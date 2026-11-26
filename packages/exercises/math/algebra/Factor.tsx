@@ -1,7 +1,6 @@
 import { Attempt } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
-import { allKeyed } from 'es-toolkit'
-import { Match, Show, Switch } from 'solid-js'
+import { Show } from 'solid-js'
 import { Root } from './Root'
 
 export const Factor = createStep({
@@ -23,25 +22,17 @@ export const Factor = createStep({
       </Attempt>
     </>
   ),
-  async grade(ctx) {
-    const { equal, factored } = await allKeyed({
-      equal: ctx.inputs.attempt.isEqual(ctx.data.expr),
-      factored: ctx.inputs.attempt.isFactored(),
-    })
-    return equal && factored
-  },
+  grade: ({ inputs: { attempt }, data: { expr } }) => [attempt.isEqual(expr), attempt.isFactored()],
   feedback: (ctx) => (
-    <Switch>
-      <Match when={!ctx.correct}>
-        <Root expr={ctx.data.expr}>
-          {(rootCtx) => (
-            <FactorFromRoot root={rootCtx.inputs.root}>
-              <ctx.Self />
-            </FactorFromRoot>
-          )}
-        </Root>
-      </Match>
-    </Switch>
+    <Show when={!ctx.correct}>
+      <Root expr={ctx.data.expr}>
+        {(rootCtx) => (
+          <FactorFromRoot root={rootCtx.inputs.root}>
+            <ctx.Self />
+          </FactorFromRoot>
+        )}
+      </Root>
+    </Show>
   ),
 })
 
@@ -62,18 +53,24 @@ const FactorFromRoot = createStep({
       </Attempt>
     </>
   ),
-  feedback: (ctx) => (
-    <Show when={!ctx.correct}>
-      <p>
-        N'oubliez pas que le facteur {tex`${ctx.inputs.factor}`} doit également avoir comme racine{' '}
-        {tex`${ctx.data.root}`}. Cependant, dans ce cas-ci, on a
-      </p>
-      {tex`
-        ${ctx.inputs.factor}
-        = ${ctx.inputs.factor.subs({ x: ctx.data.root })}
-        = ${ctx.inputs.factor.subs({ x: ctx.data.root }).simplify()}
-      `}
-      <ctx.Self />
-    </Show>
-  ),
+  feedback: (ctx) => {
+    function factor(subs?: boolean) {
+      const expr = ctx.inputs.factor
+      return subs ? expr.subs({ x: ctx.data.root }).simplify() : expr
+    }
+    return (
+      <Show when={!ctx.correct}>
+        <p>
+          N'oubliez pas que le facteur {tex`${factor()}`} doit également avoir comme racine{' '}
+          {tex`${ctx.data.root}`}. Cependant, dans ce cas-ci, on a
+        </p>
+        {tex`
+          ${factor()}
+          = ${factor(true)}
+          = ${factor(true).simplify()}
+        `}
+        <ctx.Self />
+      </Show>
+    )
+  },
 })

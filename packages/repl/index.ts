@@ -3,12 +3,17 @@ import { allKeyed } from 'es-toolkit'
 import { EventIterator } from 'event-iterator'
 import type { Expression } from '../core'
 
-const worker = new Worker(new URL('./python/worker.ts', import.meta.url), { type: 'module' })
+let worker: Worker | undefined
+function getWorker() {
+  worker ??= new Worker(new URL('./python/worker.ts', import.meta.url), { type: 'module' })
+  return worker
+}
 
 export type FinalOutput = {
   format: 'text' | 'latex' | 'image'
   result?: string
   stdout?: string
+  status: 'done'
   error?: string
 }
 
@@ -19,7 +24,7 @@ export type Output =
       error?: string
       stdout?: string
       format?: 'text' | 'latex' | 'image'
-      status?: never
+      status: 'done'
     }
   | {
       id: string
@@ -43,11 +48,12 @@ export type Input = {
 
 async function* run(code: string, options?: Options) {
   if (!code) {
-    yield { id: crypto.randomUUID(), result: '' }
+    yield { id: crypto.randomUUID(), result: '', status: 'done' } as Output
     return
   }
   const promiseId = crypto.randomUUID()
-  const iterator = new EventIterator<Output>(({ push, stop }) => {
+  const worker = getWorker()
+  const iterator = new EventIterator<Output>(({ push }) => {
     const listener = (event: MessageEvent<Output>) => {
       if (event.data?.id !== promiseId) return
       push(event.data)
@@ -63,7 +69,7 @@ async function* run(code: string, options?: Options) {
 
 async function output(code: string, options?: Options): Promise<FinalOutput> {
   for await (const chunk of run(code, options)) {
-    if (!chunk.status) {
+    if (chunk.status === 'done') {
       return chunk as FinalOutput
     }
   }
@@ -83,13 +89,16 @@ function expect(code: string, state: { negate?: boolean; math?: boolean } = {}) 
   const { negate } = state
   function getMethods<T = string | number | boolean>(type: 'result' | 'stdout' | 'error') {
     return {
-      toEqualThatOf(modelAnswer: string) {
+      toEqualThatOf(modelAnswer: string, error?: number) {
         return async () => {
           const { res1, res2 } = await allKeyed({
             res1: output(code, { math: state.math ?? false, test: true }),
             res2: output(modelAnswer, { math: state.math ?? false, test: true }),
           })
-          return (res1[type]?.trim() === res2[type]?.trim()) === !negate
+          const [a, b] = [res1[type]?.trim(), res2[type]?.trim()]
+          if (error === undefined) return (a === b) === !negate
+          const [x, y] = [Number.parseFloat(a ?? ''), Number.parseFloat(b ?? '')]
+          return Math.abs(x - y) <= error === !negate
         }
       },
       toBe: (expected: T) => async () => {
@@ -109,13 +118,18 @@ function expect(code: string, state: { negate?: boolean; math?: boolean } = {}) 
       toSatisfy: (check: (result: string) => boolean | Promise<boolean>) => async () => {
         const res = await output(code, { math: state.math ?? false, test: true })
         if (res[type] === undefined) return false
-        return check(res[type]) === !negate
+        return (await check(res[type])) === !negate
       },
     }
   }
   return {
     code: {
       toMatch: (regex: RegExp) => () => regex.test(code) === !negate,
+      toSatisfy: (check: (code: string) => boolean) => () => check(code) === !negate,
+      not: {
+        toMatch: (regex: RegExp) => () => regex.test(code) === (negate ?? false),
+        toSatisfy: (check: (code: string) => boolean) => () => check(code) === (negate ?? false),
+      },
     },
     error: <T extends string | number | boolean>() => getMethods<T>('error'),
     matplotlib: {
@@ -145,10 +159,11 @@ function expect(code: string, state: { negate?: boolean; math?: boolean } = {}) 
           )
           .result<number>(),
       plot: (fn: string | Expression<'output'>, a: number, b: number, n: number = 40) => {
-        const fnCode = typeof fn === 'string' ? fn : fn.python()
-        return expect(code, state)
-          .with(
-            dedent /* python */ `
+        return async () => {
+          const fnCode = typeof fn === 'string' ? fn : await fn.python(true)
+          return expect(code, state)
+            .with(
+              dedent /* python */ `
               import matplotlib.pyplot as plt
               import numpy as np
               ax = plt.gcf().axes[0]
@@ -170,8 +185,9 @@ function expect(code: string, state: { negate?: boolean; math?: boolean } = {}) 
               plt.close("all")
               result
             `,
-          )
-          .toReturn(true)
+            )
+            .toReturn(true)()
+        }
       },
       sameScale: () =>
         expect(code, state)

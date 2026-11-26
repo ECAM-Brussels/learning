@@ -10,6 +10,30 @@ class Dual:
         self.dual = dual
 
     def __repr__(self):
+        def _split_delta(x):
+            if isinstance(x, Dual):
+                return x.real, x.dual
+            return x, 0.0
+
+        def _is_zero(x):
+            try:
+                return _np.all(_np.asarray(x) == 0)
+            except Exception:
+                return False
+
+        if isinstance(self.real, Dual) or isinstance(self.dual, Dual):
+            a, c = _split_delta(self.real)
+            b, d = _split_delta(self.dual)
+
+            parts = [f"{a}"]
+            if not _is_zero(b):
+                parts.append(f"{b}ε")
+            if not _is_zero(c):
+                parts.append(f"{c}δ")
+            if not _is_zero(d):
+                parts.append(f"{d}εδ")
+            return " + ".join(parts)
+
         return f"{self.real} + {self.dual}ε"
 
     def __iter__(self):
@@ -57,6 +81,17 @@ class Dual:
     def __pow__(self, power):
         p = self._coerce(power)
         value = self.real**p.real
+
+        if isinstance(self.real, Dual):
+            if _np.all(_np.asarray(p.dual) == 0):
+                deriv = p.real * self.real ** (p.real - 1) * self.dual
+            else:
+                with _np.errstate(divide="ignore", invalid="ignore"):
+                    deriv = value * (
+                        p.dual * _np.log(self.real) + p.real * self.dual / self.real
+                    )
+            return Dual(value, deriv)
+
         positive = self.real > 0
 
         if _np.isscalar(positive):
@@ -138,3 +173,12 @@ class Dual:
 
 
 epsilon = Dual(0, 1)
+delta = Dual(Dual(0, 1), 0)
+
+
+def eps(n: int) -> Dual:
+    if n < 1 or not isinstance(n, int):
+        raise ValueError("n must be a positive integer")
+    if n == 1:
+        return Dual(0, 1)
+    return Dual(eps(n - 1), 0)

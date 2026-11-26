@@ -3,7 +3,6 @@ import { faBook } from '@fortawesome/free-solid-svg-icons'
 import {
   Boundary,
   Code,
-  Crumb,
   Definition,
   Example,
   Exercise,
@@ -11,6 +10,7 @@ import {
   Highlight,
   Info,
   Latex,
+  Meta,
   Question,
   Remark,
   Steps,
@@ -114,10 +114,26 @@ export const Layout: ParentComponent = (props) => {
         tr: (attrs) => <tr class="px-2 even:bg-slate-50" {...attrs} />,
         td: (attrs) => <td class="px-2" {...attrs} />,
         th: (attrs) => <th class="px-2" {...attrs} />,
-        Code,
-        Highlight,
-        Latex,
-        Steps,
+        Code: (attrs) => (
+          <Boundary>
+            <Code {...attrs} />
+          </Boundary>
+        ),
+        Highlight: (attrs) => (
+          <Boundary>
+            <Highlight {...attrs} />
+          </Boundary>
+        ),
+        Latex: (attrs) => (
+          <Boundary>
+            <Latex {...attrs} />
+          </Boundary>
+        ),
+        Steps: (attrs) => (
+          <Boundary>
+            <Steps {...attrs} />
+          </Boundary>
+        ),
       }}
     >
       <Navbar />
@@ -133,9 +149,9 @@ export const Layout: ParentComponent = (props) => {
       </Show>
       <div class="container mx-auto">
         <Boundary>
-          <Crumb href="/" title="Accueil" prefix="Learning - ">
+          <Meta href="/" title="Accueil" prefix="Learning - ">
             <div>{props.children}</div>
-          </Crumb>
+          </Meta>
         </Boundary>
       </div>
     </MDXProvider>

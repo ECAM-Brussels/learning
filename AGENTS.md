@@ -34,3 +34,72 @@ or verifying a change didn't regress update granularity:
   - `{"method":"costs"}` — running cost tables for the open session
 
 Name your signals/memos/effects (the `{ name: "..." }` option) — attribution reports scopes by name.
+
+# Visualizations with JSXGraph
+
+If asked to create a visualization with JSXGraph,
+use the components in `./packages/components/src/Board.tsx`.
+Components in that file are meant to be _declarative versions_ of their associated geometry elements.
+They are not yet comprehensive or complete.
+By any means improve them, but ensure they are compatible with Solid's reactivity system and are declarative.
+For a one-off construction the components don't cover, use `Board.Custom` with plain JSXGraph code
+rather than adding a component or managing the board by hand.
+For defaults shared by many boards, such as a teacher's preferences for a course,
+wrap them in `BoardDefaults` (e.g. in the folder's `_layout.tsx`) rather than repeating props on every element.
+
+A function prop such as `fn` redraws when the function is replaced, not when a signal read inside it changes:
+derive the function from its signals, reading them outside the function it returns.
+
+```tsx
+const f = createMemo(() => {
+  const c = k()
+  return (x: number) => c * x
+})
+<Board.Plot fn={f()} />
+```
+
+# MDX pages
+
+Keep MDX files mostly prose: TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
+Put exercises, sequences and any non-trivial JSX in a sibling `*.exercises.tsx` file
+and use them as one-line components, e.g. `import * as Exercise from './exam.exercises'` then `<Exercise.Practice id="..." />`.
+Files with an extra dot in their name, such as `*.exercises.tsx` or `*.content.mdx`, are not turned into routes.
+`bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
+Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),
+otherwise every component in MDX loses its types.
+
+# Generated exercises
+
+For randomised questions, define skills with `defineSkill` and pass them to `createQuestionBank`, both from `@learning/core` (see `apps/ecam/src/routes/MN1M/exam.exercises.tsx`).
+A skill's id is saved with students' answers: never change it, and namespace new ones (e.g. `'calculus/chain'`).
+Each skill names the `step` that answers its questions, and may list `prerequisites: () => [...]`, other skills from any module.
+Only the parameters returned by `generate` are saved, so `render` must be pure,
+and `generate` must draw from the `random` it receives (not `Math.random`) so questions can be reproduced from a seed in tests.
+With `MultipleChoice`, declare `answer` rather than `grade`: tests can then check every generated question.
+
+# SymAPI
+
+`expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
+Tests don't need SymAPI running: they answer its requests from `apps/symapi/tests/contract.json`,
+and SymAPI's own tests check that it still gives every response recorded there.
+After changing what `expr` asks, or adding a test that asks something new,
+record the contract again with `bun run test:record` in `packages/core`, where SymAPI is running (the dev container).
+Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
+SymAPI's own tests (pytest) run with the others in `bun run test` and `bun run dev`.
+
+# French typography
+
+Course content is written in French.
+In French prose, put a no-break space before two-part punctuation, never a normal space or no space:
+
+- narrow no-break space (U+202F) before `?`, `!` and `;`: `Que vaut x ?`
+- no-break space (U+00A0) before `:`: `Le programme suivant :`
+
+Type the actual characters, both in Markdown and in JSX text.
+This applies to prose only: never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
+
+# Comments
+
+Don't write comments that restate what the code already says,
+such as comments on self-explanatory lines or doc comments that repeat a name or signature.
+Only comment what the code can't say itself: a non-obvious reason, constraint or pitfall.

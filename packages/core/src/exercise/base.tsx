@@ -1,7 +1,7 @@
 import { Boundary, FeedbackContext, Form, MathField, Youtube } from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
-import { dynamic, Dynamic, type JSX } from '@solidjs/web'
-import { allKeyed, mapValues } from 'es-toolkit'
+import { dynamic, type JSX } from '@solidjs/web'
+import { allKeyed, mapValues, throttle } from 'es-toolkit'
 import {
   action,
   affects,
@@ -11,11 +11,13 @@ import {
   createOptimisticStore,
   createSignal,
   createStore,
-  isPending,
+  Match,
   omit,
   onSettled,
   refresh,
   Show,
+  Switch,
+  untrack,
   useContext,
   type Component,
   type ComponentProps,
@@ -28,31 +30,24 @@ import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
 import { StepContext } from './context'
 import local from './context.local'
-import remote from './context.remote'
+import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 
 type MaybeAsync<T> = T | Promise<T>
-type Json = string | number | boolean | null | { [key: string]: Json } | Json[]
-
-const Json: v.GenericSchema<Json> = v.lazy(() =>
-  v.union([
-    v.string(),
-    v.number(),
-    v.boolean(),
-    v.null(),
-    v.record(v.string(), Json),
-    v.array(Json),
-  ]),
-)
-
-const JsonObject = v.record(v.string(), Json)
-type JsonObject = v.InferInput<typeof JsonObject>
 
 const CustomSchemas = {
   boolean: v.boolean(),
   expr: v.union([
     v.pipe(
       v.string(),
+      v.check((latex) => {
+        try {
+          expr(latex)
+          return true
+        } catch {
+          return false
+        }
+      }),
       v.transform((latex) => expr(latex)),
     ),
     Expression,
@@ -75,7 +70,60 @@ type ResolveSchema<T> =
       : never
 
 type RawShape = Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>
-function ObjectSchema<T extends RawShape>(rawSchema: T) {
+type ObjectLikeSchema = v.GenericSchema<Record<string, any>, Record<string, any>>
+
+/**
+ * Anything that describes an object:
+ *
+ * - a raw shape, e.g. `{ a: 'number', b: v.string() }`, wrapped in `v.object` for you
+ * - a full valibot schema producing an object, e.g. `v.union([...])` or `v.variant('type', [...])`
+ * - an array of raw shapes, shorthand for `v.union([v.object(...), v.object(...)])`
+ */
+type Shape = RawShape | ObjectLikeSchema | readonly [RawShape, ...RawShape[]]
+
+type RawObjectSchema<T extends RawShape> = v.ObjectSchema<
+  { [K in keyof T]: ResolveSchema<T[K]> },
+  undefined
+>
+
+type ResolveShape<T> = T extends ObjectLikeSchema
+  ? T
+  : T extends readonly RawShape[]
+    ? v.UnionSchema<
+        { [K in keyof T]: T[K] extends RawShape ? RawObjectSchema<T[K]> : never },
+        undefined
+      >
+    : T extends RawShape
+      ? RawObjectSchema<T>
+      : never
+
+export type InferShape<T, U extends 'input' | 'output' = 'input'> = U extends 'output'
+  ? v.InferOutput<ResolveShape<T>>
+  : v.InferInput<ResolveShape<T>>
+
+/**
+ * The schema of a shape, typed as a plain `GenericSchema` so that TypeScript
+ * still knows it is a schema while `T` is generic (e.g. inside `Step`).
+ */
+type ShapeSchema<T> = v.GenericSchema<InferShape<T, 'input'>, InferShape<T, 'output'>>
+
+/**
+ * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
+ * contextual type while `T` is generic (otherwise e.g. callbacks inside `.map()` lose their types).
+ * Being a homomorphic mapped type over a type parameter, it distributes over unions.
+ */
+type Contextual<T> = { [K in keyof T]: T[K] }
+
+function isSchema(value: unknown): value is v.GenericSchema {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { kind?: unknown }).kind === 'schema' &&
+    typeof (value as { '~run'?: unknown })['~run'] === 'function'
+  )
+}
+
+function RawObjectSchema<T extends RawShape>(rawSchema: T) {
   const transformed = Object.fromEntries(
     Object.entries(rawSchema).map(([key, value]) => [
       key,
@@ -87,42 +135,34 @@ function ObjectSchema<T extends RawShape>(rawSchema: T) {
   return v.object(transformed)
 }
 
-type ObjectSchema<
-  T extends Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>,
-  U extends 'input' | 'output' = 'input',
-> =
-  ReturnType<typeof ObjectSchema<T>> extends v.ObjectSchema<
-    { [K in keyof T]: ResolveSchema<T[K]> },
-    any
-  >
-    ? U extends 'output'
-      ? v.InferOutput<ReturnType<typeof ObjectSchema<T>>>
-      : v.InferInput<ReturnType<typeof ObjectSchema<T>>>
-    : never
+function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
+  if (isSchema(shape)) return shape as unknown as ShapeSchema<T>
+  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema)) as unknown as ShapeSchema<T>
+  return RawObjectSchema(shape as RawShape) as unknown as ShapeSchema<T>
+}
 
-function StoredStep<D extends RawShape, I extends RawShape>(data: D, inputs: I) {
+function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
   return v.object({
     name: v.nullish(v.string(), undefined),
-    data: ObjectSchema(data),
-    state: v.partial(ObjectSchema(inputs)),
+    data: ShapeSchema(data),
+    state: v.partial(RawObjectSchema(inputs)),
     submitted: v.optional(v.boolean(), false),
     correct: v.pipe(
       v.nullish(v.boolean()),
       v.transform((value) => (value === null ? undefined : value)),
     ),
-    feedback: v.optional(v.object({}), {}),
   })
 }
 
 export type StoredStep<
-  D extends RawShape = Record<string, v.UnknownSchema>,
+  D extends Shape = Record<string, v.UnknownSchema>,
   I extends RawShape = Record<string, v.UnknownSchema>,
   U extends 'input' | 'output' = 'input',
 > = U extends 'output'
   ? v.InferOutput<ReturnType<typeof StoredStep<D, I>>>
   : v.InferInput<ReturnType<typeof StoredStep<D, I>>>
 
-type StepSchema = { inputs: RawShape; data: RawShape }
+export type StepSchema = { inputs: RawShape; data: Shape }
 
 type Infer<T, U extends 'input' | 'output' = 'input'> =
   T extends v.BaseSchema<any, any, any>
@@ -131,14 +171,14 @@ type Infer<T, U extends 'input' | 'output' = 'input'> =
       : v.InferInput<T>
     : T
 
-type StepBaseProps<D, I extends v.ObjectSchema<any, any>, F extends JsonObject> = {
+type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   name?: string
   class?: string
   data: Infer<D, 'input'> | (() => MaybeAsync<Infer<D, 'input'>>)
   grade: (ctx: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
-  }) => MaybeAsync<boolean | [boolean, F]>
+  }) => MaybeAsync<boolean> | MaybeAsync<boolean>[]
   prompt: (props: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
@@ -154,12 +194,12 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, F extends JsonObject> 
       correct?: boolean
     }
   }) => JSX.Element
+  initialState?: (data: Infer<NoInfer<D>, 'output'>) => Partial<v.InferInput<NoInfer<I>>>
   feedback?: (props: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
-    feedback: F
     correct: boolean
-    Self: Component<Partial<StepBaseProps<NoInfer<D>, I, F>>>
+    Self: Component<Partial<StepBaseProps<NoInfer<D>, I>>>
     next: JSX.Element
   }) => JSX.Element
   children?:
@@ -168,13 +208,13 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, F extends JsonObject> 
         data: Infer<NoInfer<D>, 'output'>
         inputs: v.InferOutput<NoInfer<I>>
       }) => JSX.Element)
+  onChange?: (exercise: Record<number, StoredStep | null | undefined>) => void
   options?: Options<'input'> | ((data: Infer<D, 'output'>) => MaybeAsync<Options<'input'>>)
 }
 
-type StepProps<S extends StepSchema, F extends JsonObject> = StepBaseProps<
-  ReturnType<typeof ObjectSchema<NoInfer<S>['data']>>,
-  ReturnType<typeof ObjectSchema<NoInfer<S>['inputs']>>,
-  F
+type StepProps<S extends StepSchema> = StepBaseProps<
+  ShapeSchema<NoInfer<S>['data']>,
+  RawObjectSchema<NoInfer<S>['inputs']>
 > & { schema: S }
 
 export function useExerciseContext() {
@@ -184,9 +224,7 @@ export function useExerciseContext() {
   }, {})
 }
 
-export function Step<S extends StepSchema, F extends JsonObject>(
-  props: StepProps<S, F> & { id?: string },
-) {
+export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -206,6 +244,7 @@ export function Step<S extends StepSchema, F extends JsonObject>(
    * - Is this an exercise (starting step) or a subsequent step?
    */
   const inherited = useContext(StepContext)
+  const slot = untrack(() => inherited?.().claim?.())
   const exerciseContext = useExerciseContext()
   const sequenceContext = createMemo(() => ({
     url: useLocation().pathname,
@@ -213,15 +252,17 @@ export function Step<S extends StepSchema, F extends JsonObject>(
   }))
   const stepContext = createMemo(() => ({
     ...sequenceContext(),
-    sequencePosition: inherited?.().sequencePosition ?? 0,
+    sequencePosition: slot ?? inherited?.().sequencePosition ?? 0,
     position: inherited?.().position ?? 0,
+    generated: props.id === undefined && (inherited?.().generated ?? false),
   }))
   const optionsCtx = useContext(OptionsContext)
   const rawOptions = createMemo(async () => {
     const inherited = optionsCtx()
     const data = exerciseData()
-    const options = typeof props.options === 'function' ? await props.options(data) : props.options
-    return { ...inherited, ...options }
+    const opts = props.options
+    if (typeof opts !== 'function') return { ...inherited, ...opts }
+    return { ...inherited, ...(await opts(data)) }
   })
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
@@ -233,21 +274,39 @@ export function Step<S extends StepSchema, F extends JsonObject>(
 
   const schema = () =>
     StoredStep(props.schema.data as S['data'], props.schema.inputs as S['inputs'])
-  const all = createMemo(() => exerciseContext().fetchSequence(sequenceContext()), {})
+  const all = createMemo(
+    async () => {
+      const seq = sequenceContext()
+      const remoteSequence = fetchRemoteSequence(seq)
+      const localSequence = local.fetchSequence(seq)
+      return (await remoteSequence) ?? (await localSequence)
+    },
+    { name: 'all' },
+  )
   const fetched = createMemo(
     () => all()[stepContext().sequencePosition]?.[stepContext().position] ?? null,
   )
+  const isGenerated = () =>
+    typeof props.data === 'function' ||
+    (stepContext().generated === true && stepContext().position === 0)
   const [step, setStep] = createOptimisticStore(() => {
     return v.parse(schema(), {
       state: {},
       ...(fetched() ?? {}),
       data: {
         ...exerciseData(),
-        // Override with saved data only if the data comes from a generator
-        ...(typeof props.data === 'function' ? fetched()?.data : {}),
+        // Static data comes from the source code, which may have been edited since it was saved
+        ...(isGenerated() ? fetched()?.data : {}),
       },
     })
   }, {} as any)
+
+  createEffect(
+    () => [all(), stepContext().sequencePosition, props.onChange] as const,
+    ([all, sequencePosition, onChange]) => {
+      onChange?.(all[sequencePosition] ?? {})
+    },
+  )
 
   /**
    * Draft state, edited by the user prior to submission.
@@ -255,15 +314,20 @@ export function Step<S extends StepSchema, F extends JsonObject>(
    * This should use primitive values only (e.g. latex instead of `expr` objects),
    * as this will be consumed by input components
    */
-  const [state, setState] = createStore<Partial<ObjectSchema<S['inputs'], 'input'>>>(
-    () => JSON.parse(JSON.stringify(step.state)),
+  const [state, setState] = createStore<Partial<InferShape<S['inputs'], 'input'>>>(
+    () => ({
+      ...props.initialState?.(step.data),
+      ...JSON.parse(JSON.stringify(step.state)),
+    }),
     {} as any,
   )
+  const isValid = createMemo(() => v.safeParse(schema().entries.state, state).success)
 
   const canSubmit = createMemo(
     () =>
       !options().readOnly && (!step.submitted || (!step.correct && options().allowResubmissions)),
   )
+  const [status, setStatus] = createOptimistic<'ready' | 'grading' | 'submitting'>('ready')
   /**
    * Handle submissions
    *
@@ -272,23 +336,32 @@ export function Step<S extends StepSchema, F extends JsonObject>(
    * - Remove unserializable props
    * - Save and refresh state
    */
-  const submit = action(async function* (newState: Partial<ObjectSchema<S['inputs'], 'input'>>) {
-    if (!canSubmit()) return
-    const state = v.parse(schema().entries.state, newState)
-    const submitted = Object.keys(state).length > 0
-    if (submitted) affects(step, 'submitted')
-    const [correct, feedback] = await (async function grade() {
-      if (!submitted) return [undefined, {}] as const
-      const gradeResult = await props.grade({ data: step.data, inputs: state })
-      return normalizeGrade(gradeResult)
-    })()
-    const payload = { ...step, state, submitted, correct, feedback }
-    yield exerciseContext().saveStep(stepContext(), JSON.parse(JSON.stringify(payload)), options())
-    revalidate([
-      exerciseContext().fetchSequence.keyFor(sequenceContext()),
-      exerciseContext().getProgress.keyFor(sequenceContext()),
-    ])
-  })
+  const submit = throttle(
+    action(async function* (newState: Partial<InferShape<S['inputs'], 'input'>>) {
+      if (!canSubmit()) return
+      const state = v.parse(schema().entries.state, newState)
+      const submitted = Object.keys(state).length > 0
+      let correct: boolean | undefined = undefined
+      if (submitted) {
+        setStatus('grading')
+        affects(step, 'submitted')
+        const result = props.grade({ data: step.data, inputs: state })
+        correct = Array.isArray(result) ? (await Promise.all(result)).every(Boolean) : await result
+        setStatus('submitting')
+      }
+      const payload = { ...step, state, submitted, correct }
+      yield exerciseContext().saveStep(
+        stepContext(),
+        JSON.parse(JSON.stringify(payload)),
+        options(),
+      )
+      revalidate([
+        exerciseContext().fetchSequence.keyFor(sequenceContext()),
+        exerciseContext().getProgress.keyFor(sequenceContext()),
+      ])
+    }),
+    1000,
+  )
 
   /**
    * Save on load
@@ -319,7 +392,6 @@ export function Step<S extends StepSchema, F extends JsonObject>(
     if (!canReset()) return
     setResetting(true)
     setStep((s) => {
-      s.feedback = {}
       s.submitted = false
       s.correct = undefined
     })
@@ -364,21 +436,23 @@ export function Step<S extends StepSchema, F extends JsonObject>(
   )
 
   const fields = createMemo(() =>
-    mapValues(props.schema.inputs as S['inputs'], (schema, name) => (
-      <Boundary>
-        <Dynamic
-          class="rounded border border-gray-200"
-          component={schema === 'expr' ? MathField : 'input'}
-          value={step.state[name] ?? ''}
-          onChange={(e: Event & { target: HTMLInputElement }) => {
-            setState((s) => {
-              s[name] = e.target.value as any
-            })
-          }}
-          readonly={!canSubmit()}
-        />
-      </Boundary>
-    )),
+    mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
+      const Field = dynamic(() => (schema === 'expr' ? MathField : 'input'))
+      return (
+        <Boundary>
+          <Field
+            class="rounded border border-gray-200"
+            value={step.state[name] ?? ''}
+            onInput={(e: { currentTarget: { value: string } }) => {
+              setState((s) => {
+                s[name] = e.currentTarget.value as any
+              })
+            }}
+            readonly={!canSubmit()}
+          />
+        </Boundary>
+      )
+    }),
   )
 
   const promptState = {
@@ -398,7 +472,7 @@ export function Step<S extends StepSchema, F extends JsonObject>(
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 
-  const Self = (attrs: Partial<StepProps<S, F>>) => (
+  const Self = (attrs: Partial<StepProps<S>>) => (
     <ExerciseOptions depth={options().depth}>
       <Step {...props} data={step.data} {...attrs} />
     </ExerciseOptions>
@@ -409,9 +483,16 @@ export function Step<S extends StepSchema, F extends JsonObject>(
       when={typeof attrs.children === 'function' && attrs.children}
       fallback={<>{attrs.children}</>}
     >
-      {(next) => <Dynamic component={next()} data={step.data} inputs={step.state} />}
+      {(next) => {
+        const NextComponent = dynamic(() => next())
+        return <NextComponent data={step.data} inputs={step.state} />
+      }}
     </Show>
   )
+
+  const Prompt = dynamic(() => props.prompt)
+  const Feedback = dynamic(() => props.feedback)
+
   return (
     <div class={['not-prose my-4', props.class]}>
       <StepBoundary fallback="Chargement de l'exercice...">
@@ -433,19 +514,19 @@ export function Step<S extends StepSchema, F extends JsonObject>(
           }}
         >
           <div class="grow">
-            <Dynamic
-              component={props.prompt}
-              data={step.data}
-              inputs={fields()}
-              state={promptState}
-            />
-            <Show when={canSubmit() && !resetting()}>
-              <button
-                class="my-4 block cursor-pointer rounded-lg bg-green-800 px-3 py-2 font-bold text-green-100 hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-                disabled={isPending(() => step.submitted)}
-              >
-                {isPending(() => step.submitted) ? 'Soumission...' : 'Soumettre'}
-              </button>
+            <Prompt data={step.data} inputs={fields()} state={promptState} />
+            <Show when={canSubmit() && !resetting() && isValid()}>
+              <div class="flex items-center gap-4">
+                <button
+                  class="my-4 block cursor-pointer rounded-lg bg-green-800 px-3 py-2 font-bold text-green-100 hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                  disabled={status() !== 'ready'}
+                >
+                  <Switch fallback="Soumettre">
+                    <Match when={status() === 'grading'}>Correction en cours...</Match>
+                    <Match when={status() === 'submitting'}>Soumission en cours...</Match>
+                  </Switch>
+                </button>
+              </div>
             </Show>
           </div>
           <Show when={options().video}>{(src) => <Youtube src={src()} zoom={0.8} />}</Show>
@@ -453,12 +534,10 @@ export function Step<S extends StepSchema, F extends JsonObject>(
       </StepBoundary>
       <Show when={step.submitted && options().showFeedback}>
         <StepBoundary fallback="Chargement du feedback..." offset={1}>
-          <Dynamic
-            component={props.feedback}
+          <Feedback
             data={step.data}
             inputs={step.state}
             correct={step.correct ?? false}
-            feedback={step.feedback as F}
             Self={Self}
             next={<Next>{props.children}</Next>}
           />
@@ -481,15 +560,24 @@ export function Step<S extends StepSchema, F extends JsonObject>(
   )
 }
 
-export function createStep<S extends StepSchema, F extends JsonObject>(
-  step: Omit<StepProps<S, F>, 'data'>,
-) {
+export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'>) {
   const StepComponent: Component<
-    { id?: string } & Pick<StepProps<S, F>, 'class' | 'feedback' | 'children' | 'options'> &
-      (ObjectSchema<S['data'], 'input'> | { data: StepProps<S, F>['data'] })
+    { id?: string } & Pick<
+      StepProps<S>,
+      'class' | 'feedback' | 'children' | 'options' | 'onChange'
+    > &
+      (InferShape<S['data'], 'input'> | { data: StepProps<S>['data'] })
   > = (props) => {
-    const data = omit(props, 'id', 'class', 'feedback', 'data', 'children', 'options') as
-      ObjectSchema<S['data'], 'input'> | undefined
+    const data = omit(
+      props,
+      'id',
+      'class',
+      'feedback',
+      'data',
+      'children',
+      'options',
+      'onChange',
+    ) as InferShape<S['data'], 'input'> | undefined
     return (
       <Step
         {...step}
@@ -509,28 +597,29 @@ export function createStep<S extends StepSchema, F extends JsonObject>(
           })
           return { ...inherited, ...options }
         }}
+        onChange={props.onChange ?? step.onChange}
       />
     )
   }
   return Object.assign(StepComponent, { config: step })
 }
 
-type StepComponent<S extends StepSchema, F extends JsonObject> = ReturnType<typeof createStep<S, F>>
+export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S>>
 
-export function createDerivedStep<R extends RawShape, S extends StepSchema, F extends JsonObject>(
-  component: StepComponent<S, F>,
+export function createDerivedStep<R extends Shape, S extends StepSchema>(
+  component: StepComponent<S>,
   schema: R,
   transform: (
-    data: ObjectSchema<NoInfer<R>, 'output'>,
-  ) => ObjectSchema<NoInfer<S>['data'], 'input'>,
-  patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }, F>> = {},
+    data: InferShape<NoInfer<R>, 'output'>,
+  ) => Contextual<InferShape<NoInfer<S>['data'], 'input'>>,
+  patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }>> = {},
 ) {
   const step = component.config
-  function fullTransform(data: ObjectSchema<NoInfer<R>, 'output'>) {
+  function fullTransform(data: InferShape<NoInfer<R>, 'output'>) {
     const transformed = transform(data)
-    return v.parse(ObjectSchema(step.schema.data as S['data']), transformed)
+    return v.parse(ShapeSchema(step.schema.data as S['data']), transformed)
   }
-  return createStep<{ data: R; inputs: S['inputs'] }, F>({
+  return createStep<{ data: R; inputs: S['inputs'] }>({
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
     prompt: (props) => {
@@ -564,13 +653,4 @@ export function createDerivedStep<R extends RawShape, S extends StepSchema, F ex
     },
     ...patch,
   })
-}
-
-function normalizeGrade<T extends boolean | [boolean, JsonObject]>(
-  result: T,
-): T extends boolean ? [boolean, {}] : T {
-  if (typeof result === 'boolean') {
-    return [result, {}] as any
-  }
-  return result as any
 }

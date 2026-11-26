@@ -34,6 +34,7 @@ type StepContext = v.InferInput<typeof StepContext>
 
 export const fetchSequence = query(async (rawCtx: SequenceContext) => {
   'use server'
+  if (!getRequestEvent()?.locals.user) return null
   await ensurePermissions(['exercise:readOwn'])
   const rows = await db.query.steps.findMany({
     columns: {
@@ -41,7 +42,6 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
       data: true,
       state: true,
       correct: true,
-      feedback: true,
       submitted: true,
       position: true,
       sequencePosition: true,
@@ -60,6 +60,7 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
 
 export const getProgress = query(async (rawSequence: SequenceContext) => {
   'use server'
+  if (!getRequestEvent()?.locals.user) return null
   await ensurePermissions(['exercise:readOwn'])
   const sequence = v.parse(SequenceContext, rawSequence)
   const rows = await db
@@ -82,6 +83,8 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
   const ctx = v.parse(StepContext, rawCtx)
+  const { name, data, state, submitted, correct } = step
+  const row = { name, data, state, submitted, correct }
   const currentExercise = and(
     eq(tables.steps.userEmail, ctx.userEmail),
     eq(tables.steps.url, ctx.url),
@@ -105,7 +108,7 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
     }
     await tx
       .insert(tables.steps)
-      .values({ ...ctx, ...step })
+      .values({ ...ctx, ...row })
       .onConflictDoUpdate({
         target: [
           tables.steps.userEmail,
@@ -114,7 +117,7 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
           tables.steps.sequencePosition,
           tables.steps.position,
         ],
-        set: { ...step, deleted: false },
+        set: { ...row, deleted: false },
         setWhere: sql`${tables.steps.submitted} = false`,
         targetWhere: sql`${tables.steps.deleted} = false`,
       })
@@ -155,7 +158,6 @@ export const reset = async (rawCtx: Omit<StepContext, 'position'>, options: Opti
       ...step,
       id: undefined,
       submitted: false,
-      feedback: {},
       correct: null,
     })
   })

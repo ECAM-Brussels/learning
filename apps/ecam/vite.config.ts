@@ -11,9 +11,9 @@ export default defineConfig({
     satteri(saterriConfig),
     solidPlugin({
       diagnostics: true,
+      env: './env.ts',
       extensions: ['.mdx'],
       start: {
-        env: './env.ts',
         middleware: 'src/middleware.ts',
       },
       serverFunctions: {

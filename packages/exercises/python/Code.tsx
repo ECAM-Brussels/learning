@@ -3,7 +3,7 @@ import { createStep, omitFromJSON } from '@learning/core'
 import { python } from '@learning/repl'
 import type { MaybePromise } from 'bun'
 import { allKeyed, mapAsync } from 'es-toolkit'
-import { createEffect, createMemo, createProjection, For, Show } from 'solid-js'
+import { createMemo, createProjection, For, Show } from 'solid-js'
 import * as v from 'valibot'
 
 // Old test format, deprecated
@@ -89,6 +89,7 @@ export const PythonCode = createStep({
       check: omitFromJSON(
         v.optional(v.custom<(code: string) => boolean | Promise<boolean>>(() => true)),
       ),
+      mode: v.optional(v.union([v.literal('automatic'), v.literal('manual')]), 'automatic'),
       math: v.optional(v.boolean(), false),
       initialCode: v.optional(v.string(), ''),
     },
@@ -104,15 +105,8 @@ export const PythonCode = createStep({
     })
     return tests.every(Boolean) && codeCheck !== false
   },
+  initialState: (data) => ({ code: data.initialCode }),
   prompt: (ctx) => {
-    createEffect(
-      () => [ctx.state.current.code, ctx.data.initialCode] as const,
-      ([current, initial]) => {
-        if (current === undefined) {
-          ctx.state.set('code', initial)
-        }
-      },
-    )
     return (
       <>
         {ctx.data.prompt}
@@ -121,7 +115,8 @@ export const PythonCode = createStep({
           children={ctx.state.current.code ?? ctx.data.initialCode}
           onChange={ctx.state.set.bind(null, 'code')}
           math={ctx.data.math}
-          run
+          run={ctx.state.saved?.code ?? true}
+          mode={ctx.data.mode}
         />
       </>
     )
