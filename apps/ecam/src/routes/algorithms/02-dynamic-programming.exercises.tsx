@@ -14,15 +14,45 @@ export function Panel(props: { children: JSX.Element }) {
   )
 }
 
-/** The questions of every dynamic programme, left blank for the teacher to answer on the slide. */
+/**
+ * The questions of every dynamic programme, each with an example from Fibonacci,
+ * so that the teacher can answer them on the slide for the problem at hand.
+ */
 export function Questions() {
+  const example = 'text-[0.8em] text-slate-500'
   return (
-    <ol class="space-y-6">
-      <li>Subproblems?</li>
-      <li>Base cases?</li>
-      <li>Guess?</li>
-      <li>Recurrence?</li>
-      <li>Complexity?</li>
+    <ol class="space-y-5">
+      <li>
+        <strong>Subproblems</strong>: which smaller problems of the same kind do we solve, and how
+        many are there?
+        <div class={example}>
+          Fibonacci: {tex`F_k`} for {tex`k = 0, 1, \ldots, n`}, so {tex`n + 1`} subproblems.
+        </div>
+      </li>
+      <li>
+        <strong>Base cases</strong>: which subproblems are small enough to answer directly?
+        <div class={example}>
+          Fibonacci: {tex`F_0 = 0`} and {tex`F_1 = 1`}.
+        </div>
+      </li>
+      <li>
+        <strong>Guess</strong>: what don't we know, so that we try every possibility and keep the
+        best?
+        <div class={example}>
+          The shortest way home: guess the first street, then go home from there. Fibonacci has
+          nothing to guess.
+        </div>
+      </li>
+      <li>
+        <strong>Recurrence</strong>: how does a subproblem combine the answers of smaller ones, for
+        each guess?
+        <div class={example}>Fibonacci: {tex`F_n = F_{n - 1} + F_{n - 2}`}.</div>
+      </li>
+      <li>
+        <strong>Complexity</strong>: the number of subproblems times the time per subproblem,
+        recursive calls apart.
+        <div class={example}>Fibonacci: {tex`(n + 1) \times O(1) = O(n)`}.</div>
+      </li>
     </ol>
   )
 }
@@ -156,10 +186,18 @@ export const FibCalls = () => (
   <PythonCode
     id="dp-fib-calls"
     prompt={
-      <p>
-        Add a global counter to the naive <code>fib</code>, incremented at each call. How many calls
-        does <code>fib(20)</code> make? Print the number.
-      </p>
+      <>
+        <p>
+          The naive <code>fib</code> calls itself again and again. Add a global counter{' '}
+          <code>calls</code>, increased by 1 at the start of each call (declare it with{' '}
+          <code>global calls</code> inside the function), then print how many calls{' '}
+          <code>fib(20)</code> makes.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>fib(3)</code> makes 5 calls, to <code>fib(3)</code>,{' '}
+          <code>fib(2)</code>, <code>fib(1)</code> twice and <code>fib(0)</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
     calls = 0
@@ -179,10 +217,18 @@ export const FibMemo = () => (
   <PythonCode
     id="dp-fib-memo"
     prompt={
-      <p>
-        Write <code>fib(n)</code> so that it remembers its results in a dictionary <code>memo</code>
-        , without <code>functools</code>.
-      </p>
+      <>
+        <p>
+          Write <code>fib(n)</code>, the <code>n</code>-th Fibonacci number, so that it remembers
+          each result in the dictionary <code>memo</code>: before computing <code>fib(n)</code>,
+          look it up in <code>memo</code>, and store it there once computed. Don't use{' '}
+          <code>functools</code>.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>fib(10)</code> is 55, and <code>fib(90)</code> returns at
+          once.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
     memo = {}
@@ -264,11 +310,17 @@ export const LCS = () => (
   <PythonCode
     id="dp-lcs"
     prompt={
-      <p>
-        Write <code>lcs(a, b)</code>, the length of the longest common subsequence of the strings{' '}
-        <code>a</code> and <code>b</code>: <code>lcs("ABCBDAB", "BDCABA")</code> is 4, for{' '}
-        <code>"BCBA"</code>.
-      </p>
+      <>
+        <p>
+          A subsequence of a string keeps some of its characters, in their order, but not
+          necessarily next to each other. Write <code>lcs(a, b)</code>, the length of the longest
+          subsequence common to the strings <code>a</code> and <code>b</code>.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>lcs("ABCBDAB", "BDCABA")</code> is 4, for the common
+          subsequence <code>"BCBA"</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -315,10 +367,19 @@ export const LCSBonus = () => (
   <PythonCode
     id="dp-lcs-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>lcs_string(a, b)</code>, which returns a longest common
-        subsequence itself. Follow the choices that give the best value, from <code>L(0, 0)</code>.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>lcs_string(a, b)</code>, which returns a longest
+          common subsequence itself rather than its length. At each step, follow the choice that
+          gives the best value: when <code>a[i] == b[j]</code>, keep the character and move on in
+          both strings; otherwise, leave out the character whose removal keeps the longest
+          subsequence.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>lcs_string("ABCBDAB", "BDCABA")</code> can return{' '}
+          <code>"BCBA"</code> or <code>"BDAB"</code>: any common subsequence of length 4 is right.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -358,10 +419,17 @@ export const Knapsack = () => (
   <PythonCode
     id="dp-knapsack"
     prompt={
-      <p>
-        Write <code>knapsack(weights, values, capacity)</code>, the largest total value of items
-        whose total weight is at most <code>capacity</code>, each item taken at most once.
-      </p>
+      <>
+        <p>
+          Item <code>i</code> weighs <code>weights[i]</code> and is worth <code>values[i]</code>.
+          Write <code>knapsack(weights, values, capacity)</code>, the largest total value of items
+          whose total weight is at most <code>capacity</code>, each item taken at most once.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)</code> is 9: the
+          items of weights 3 and 4 weigh 7 and are worth 4 + 5.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -408,10 +476,17 @@ export const KnapsackBonus = () => (
   <PythonCode
     id="dp-knapsack-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>knapsack_items(weights, values, capacity)</code>, which
-        returns the list of the indices of the items to take.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>knapsack_items(weights, values, capacity)</code>,
+          which returns the list of the indices of the items to take. Item <code>i</code> is taken
+          when taking it gives a better value than leaving it, with the capacity left at that point.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>knapsack_items([1, 3, 4, 5], [1, 4, 5, 7], 7)</code>{' '}
+          returns <code>[1, 2]</code>, the items of weights 3 and 4, in any order.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -450,10 +525,17 @@ export const Coins = () => (
   <PythonCode
     id="dp-coins"
     prompt={
-      <p>
-        Write <code>min_coins(coins, amount)</code>, the fewest coins that add up to{' '}
-        <code>amount</code>. There is always a coin of 1, and each coin can be used several times.
-      </p>
+      <>
+        <p>
+          Write <code>min_coins(coins, amount)</code>, the fewest coins that add up to{' '}
+          <code>amount</code>, each value of <code>coins</code> being usable as many times as
+          needed. There is always a coin of 1, so every amount can be given.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>min_coins([1, 3, 4], 6)</code> is 2, for 3 + 3, whereas
+          taking the largest coin first gives 4 + 1 + 1.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -495,10 +577,17 @@ export const CoinsBonus = () => (
   <PythonCode
     id="dp-coins-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>coins_used(coins, amount)</code>, which returns the list
-        of the coins to give.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>coins_used(coins, amount)</code>, which returns the
+          list of the coins to give rather than their number. Remember, for each amount, the first
+          coin of a best solution, then give it and continue with what is left.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>coins_used([1, 3, 4], 6)</code> returns{' '}
+          <code>[3, 3]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -539,11 +628,16 @@ export const EditDistance = () => (
   <PythonCode
     id="dp-edit-distance"
     prompt={
-      <p>
-        Write <code>edit_distance(a, b)</code>, the fewest insertions, deletions and substitutions
-        of one character that turn <code>a</code> into <code>b</code>:{' '}
-        <code>edit_distance("kitten", "sitting")</code> is 3.
-      </p>
+      <>
+        <p>
+          An edit inserts, deletes or replaces one character. Write <code>edit_distance(a, b)</code>
+          , the fewest edits that turn the string <code>a</code> into the string <code>b</code>.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>edit_distance("kitten", "sitting")</code> is 3: replace k
+          by s, replace e by i, and insert g.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -596,11 +690,18 @@ export const EditDistanceBonus = () => (
   <PythonCode
     id="dp-edit-distance-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>edit_path(a, b)</code>, which returns the list of the
-        strings from <code>a</code> to <code>b</code>, each one edit away from the previous:{' '}
-        <code>["kitten", "sitten", "sittin", "sitting"]</code>.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>edit_path(a, b)</code>, which returns the list of the
+          strings from <code>a</code> to <code>b</code>, each one edit away from the previous, with
+          as few edits as possible. Follow the choice that gives the best value, and write down the
+          string after each edit.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>edit_path("kitten", "sitting")</code> can return{' '}
+          <code>["kitten", "sitten", "sittin", "sitting"]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -638,11 +739,17 @@ export const LIS = () => (
   <PythonCode
     id="dp-lis"
     prompt={
-      <p>
-        Write <code>lis(a)</code>, the length of the longest strictly increasing subsequence of the
-        list <code>a</code>: <code>lis([10, 9, 2, 5, 3, 7, 101, 18])</code> is 4, for{' '}
-        <code>[2, 3, 7, 18]</code>.
-      </p>
+      <>
+        <p>
+          A subsequence of a list keeps some of its elements, in their order. Write{' '}
+          <code>lis(a)</code>, the length of the longest subsequence of the list <code>a</code>{' '}
+          whose elements strictly increase.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>lis([10, 9, 2, 5, 3, 7, 101, 18])</code> is 4, for{' '}
+          <code>[2, 3, 7, 18]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -686,10 +793,18 @@ export const LISBonus = () => (
   <PythonCode
     id="dp-lis-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>lis_sequence(a)</code>, which returns a longest
-        increasing subsequence itself, as a list.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>lis_sequence(a)</code>, which returns a longest
+          increasing subsequence itself, as a list. Remember, for each element, the next element of
+          the longest increasing subsequence that starts with it, then follow these pointers from
+          the best start.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>lis_sequence([10, 9, 2, 5, 3, 7, 101, 18])</code> can
+          return <code>[2, 3, 7, 18]</code> or <code>[2, 5, 7, 101]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -724,12 +839,17 @@ export const HouseRobber = () => (
   <PythonCode
     id="dp-house-robber"
     prompt={
-      <p>
-        A burglar visits a street of houses, <code>houses[i]</code> being the loot in house{' '}
-        <code>i</code>, but robbing two neighbouring houses sets off the alarm. Write{' '}
-        <code>max_loot(houses)</code>, the largest loot: <code>max_loot([2, 7, 9, 3, 1])</code> is
-        12.
-      </p>
+      <>
+        <p>
+          A burglar visits a street of houses, <code>houses[i]</code> being the loot in house{' '}
+          <code>i</code>, but robbing two neighbouring houses sets off the alarm. Write{' '}
+          <code>max_loot(houses)</code>, the largest loot the burglar can take.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>max_loot([2, 7, 9, 3, 1])</code> is 12, robbing the houses
+          0, 2 and 4: 2 + 9 + 1.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -769,10 +889,17 @@ export const HouseRobberBonus = () => (
   <PythonCode
     id="dp-house-robber-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>loot_houses(houses)</code>, which returns the list of
-        the indices of the houses to rob.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>loot_houses(houses)</code>, which returns the list of
+          the indices of the houses to rob. House <code>i</code> is robbed when robbing it, and
+          skipping its neighbour, gives more than leaving it.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>loot_houses([2, 7, 9, 3, 1])</code> returns{' '}
+          <code>[0, 2, 4]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -813,12 +940,18 @@ export const MinPath = () => (
   <PythonCode
     id="dp-min-path"
     prompt={
-      <p>
-        A robot crosses a grid from the top left to the bottom right, moving only right or down, and
-        pays <code>grid[i][j]</code> for each cell it enters, the first and the last included. Write{' '}
-        <code>min_path(grid)</code>, the cheapest cost:{' '}
-        <code>min_path([[1, 3, 1], [1, 5, 1], [4, 2, 1]])</code> is 7.
-      </p>
+      <>
+        <p>
+          A robot crosses a grid from the top-left cell to the bottom-right cell, moving one cell
+          right or down at a time, and pays <code>grid[i][j]</code> for each cell it enters, the
+          first and the last included. Write <code>min_path(grid)</code>, the cost of the cheapest
+          path.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>min_path([[1, 3, 1], [1, 5, 1], [4, 2, 1]])</code> is 7,
+          going right, right, down, down: 1 + 3 + 1 + 1 + 1.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
@@ -878,10 +1011,18 @@ export const MinPathBonus = () => (
   <PythonCode
     id="dp-min-path-bonus"
     prompt={
-      <p>
-        <strong>Bonus.</strong> Write <code>min_path_cells(grid)</code>, which returns the cheapest
-        path as the list of the cells <code>(i, j)</code> it visits, from <code>(0, 0)</code>.
-      </p>
+      <>
+        <p>
+          <strong>Bonus.</strong> Write <code>min_path_cells(grid)</code>, which returns the
+          cheapest path as the list of the cells <code>(i, j)</code> it visits, from{' '}
+          <code>(0, 0)</code> to the bottom-right cell. Remember the best move from each cell, right
+          or down, then follow these moves from the top left.
+        </p>
+        <p>
+          <strong>Example</strong>: <code>min_path_cells([[1, 3, 1], [1, 5, 1], [4, 2, 1]])</code>{' '}
+          returns <code>[(0, 0), (0, 1), (0, 2), (1, 2), (2, 2)]</code>.
+        </p>
+      </>
     }
     initialCode={dedent /* python */ `
       from functools import cache
