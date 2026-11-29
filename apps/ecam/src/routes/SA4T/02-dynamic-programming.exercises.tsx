@@ -92,50 +92,15 @@ export function FibTree() {
   )
 }
 
-/** Python arguments from JavaScript values: JSON reads as Python for numbers, strings and lists. */
-const args = (...values: unknown[]) => values.map((value) => JSON.stringify(value)).join(', ')
+/**
+ * Python that calls a bonus' `_check` on the given arguments,
+ * written as JSON, which reads as Python for numbers, strings and lists.
+ */
+const check = (checker: string, ...values: unknown[]) =>
+  `${checker}\n_check(${values.map((value) => JSON.stringify(value)).join(', ')})`
 
-// Inputs on which the naive recursion takes far beyond the 10 seconds a run may last,
+// Its large inputs take the naive recursion far beyond the 10 seconds a run may last,
 // and the memoized one a fraction of a second.
-const DNA = ['AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA', 'TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT']
-const WEIGHTS = [
-  40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5,
-  33, 39, 10, 17, 20,
-]
-const VALUES = [
-  25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98,
-  74, 47, 20, 63, 95, 30,
-]
-const WORDS = ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd']
-const ALMOST_SORTED = [
-  2, 2, 5, 8, 4, 5, 12, 11, 8, 11, 14, 11, 16, 14, 14, 15, 19, 20, 18, 20, 20, 25, 25, 23, 30, 29,
-  26, 28, 33, 34, 34, 31, 36, 37, 37, 35, 37, 37, 42, 45, 41, 43, 45, 44, 48, 45, 50, 49, 52, 55,
-  55, 52, 52, 57, 58, 60, 57, 59, 58, 63,
-]
-const STREET = [
-  49, 23, 47, 12, 42, 41, 7, 33, 21, 18, 38, 5, 19, 21, 11, 17, 17, 5, 1, 27, 50, 17, 27, 1, 4, 7,
-  16, 2, 20, 8, 7, 44, 36, 37, 23, 21, 50, 30, 39, 41, 42, 46, 40, 3, 26, 21, 39, 14, 39, 30, 28,
-  44, 8, 44, 24, 33, 44, 17, 25, 19, 23, 4, 48, 46, 28, 2, 19, 45, 22, 19, 47, 50, 8, 20, 50, 27,
-  21, 38, 2, 35,
-]
-const GRID = [
-  [6, 4, 9, 1, 2, 3, 2, 2, 1, 3, 9, 6, 5, 1, 7],
-  [3, 6, 7, 7, 7, 4, 7, 4, 3, 3, 9, 1, 9, 9, 7],
-  [5, 3, 4, 1, 1, 5, 9, 8, 7, 5, 6, 3, 2, 3, 9],
-  [1, 9, 5, 6, 9, 6, 1, 1, 4, 8, 1, 4, 9, 3, 7],
-  [6, 4, 9, 5, 6, 4, 6, 6, 8, 8, 9, 8, 5, 4, 3],
-  [7, 3, 8, 1, 6, 9, 7, 1, 3, 2, 5, 6, 9, 5, 3],
-  [2, 1, 9, 4, 5, 1, 7, 7, 9, 9, 3, 9, 2, 2, 3],
-  [7, 6, 9, 5, 5, 1, 4, 3, 5, 5, 9, 5, 6, 3, 7],
-  [4, 1, 8, 7, 6, 9, 3, 9, 1, 3, 6, 9, 3, 3, 1],
-  [2, 9, 1, 6, 2, 6, 5, 4, 9, 3, 4, 3, 2, 6, 8],
-  [2, 2, 7, 5, 5, 2, 6, 8, 8, 2, 9, 9, 4, 6, 8],
-  [6, 2, 2, 2, 8, 5, 5, 4, 3, 6, 7, 9, 9, 6, 6],
-  [8, 7, 6, 3, 4, 8, 4, 6, 6, 7, 7, 4, 3, 8, 3],
-  [7, 5, 6, 2, 6, 5, 8, 5, 3, 9, 5, 4, 6, 3, 9],
-  [2, 5, 5, 8, 7, 7, 1, 9, 6, 7, 6, 2, 8, 9, 9],
-]
-
 const fast = 'Fast enough on a large input (is it memoized?)'
 
 export const NaiveComplexity = () => (
@@ -309,7 +274,11 @@ export const LCS = () => (
         ['ABC', 'ABC'],
         ['AGGTAB', 'GXTXAYB'],
       ]),
-      [fast]: expect.function('lcs').toBehaveLike(LCS_MODEL, [DNA]),
+      [fast]: expect
+        .function('lcs')
+        .toBehaveLike(LCS_MODEL, [
+          ['AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA', 'TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT'],
+        ]),
     })}
   />
 )
@@ -364,12 +333,18 @@ export const LCSBonus = () => (
     tests={(expect) => ({
       'lcs_string is defined': expect.function('lcs_string').toExist(),
       'A longest common subsequence of ABCBDAB and BDCABA': expect
-        .with(`${LCS_CHECK}\n_check(${args('ABCBDAB', 'BDCABA')})`)
+        .with(check(LCS_CHECK, 'ABCBDAB', 'BDCABA'))
         .toEqual("'ok'"),
-      'An empty string has none': expect
-        .with(`${LCS_CHECK}\n_check(${args('', 'ABC')})`)
+      'An empty string has none': expect.with(check(LCS_CHECK, '', 'ABC')).toEqual("'ok'"),
+      'On long strings': expect
+        .with(
+          check(
+            LCS_CHECK,
+            'AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA',
+            'TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT',
+          ),
+        )
         .toEqual("'ok'"),
-      'On long strings': expect.with(`${LCS_CHECK}\n_check(${args(...DNA)})`).toEqual("'ok'"),
     })}
   />
 )
@@ -418,7 +393,21 @@ export const Knapsack = () => (
         [[5], [10], 4],
         [[], [], 10],
       ]),
-      [fast]: expect.function('knapsack').toBehaveLike(KNAPSACK_MODEL, [[WEIGHTS, VALUES, 400]]),
+      [fast]: expect
+        .function('knapsack')
+        .toBehaveLike(KNAPSACK_MODEL, [
+          [
+            [
+              40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33,
+              5, 10, 5, 33, 39, 10, 17, 20,
+            ],
+            [
+              25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85,
+              26, 86, 98, 74, 47, 20, 63, 95, 30,
+            ],
+            400,
+          ],
+        ]),
     })}
   />
 )
@@ -471,13 +460,26 @@ export const KnapsackBonus = () => (
     tests={(expect) => ({
       'knapsack_items is defined': expect.function('knapsack_items').toExist(),
       'A small knapsack': expect
-        .with(`${KNAPSACK_CHECK}\n_check(${args([1, 3, 4, 5], [1, 4, 5, 7], 7)})`)
+        .with(check(KNAPSACK_CHECK, [1, 3, 4, 5], [1, 4, 5, 7], 7))
         .toEqual("'ok'"),
       'The best value is not the most valuable item first': expect
-        .with(`${KNAPSACK_CHECK}\n_check(${args([10, 20, 30], [60, 100, 120], 50)})`)
+        .with(check(KNAPSACK_CHECK, [10, 20, 30], [60, 100, 120], 50))
         .toEqual("'ok'"),
       'Thirty items': expect
-        .with(`${KNAPSACK_CHECK}\n_check(${args(WEIGHTS, VALUES, 400)})`)
+        .with(
+          check(
+            KNAPSACK_CHECK,
+            [
+              40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33,
+              5, 10, 5, 33, 39, 10, 17, 20,
+            ],
+            [
+              25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85,
+              26, 86, 98, 74, 47, 20, 63, 95, 30,
+            ],
+            400,
+          ),
+        )
         .toEqual("'ok'"),
     })}
   />
@@ -572,14 +574,12 @@ export const CoinsBonus = () => (
     tests={(expect) => ({
       'coins_used is defined': expect.function('coins_used').toExist(),
       'Where greedy fails: 6 with 1, 3 and 4': expect
-        .with(`${COINS_CHECK}\n_check(${args([1, 3, 4], 6)})`)
+        .with(check(COINS_CHECK, [1, 3, 4], 6))
         .toEqual("'ok'"),
       'Where greedy fails: 14 with 1, 7 and 10': expect
-        .with(`${COINS_CHECK}\n_check(${args([1, 7, 10], 14)})`)
+        .with(check(COINS_CHECK, [1, 7, 10], 14))
         .toEqual("'ok'"),
-      'A larger amount': expect
-        .with(`${COINS_CHECK}\n_check(${args([1, 5, 6, 9], 150)})`)
-        .toEqual("'ok'"),
+      'A larger amount': expect.with(check(COINS_CHECK, [1, 5, 6, 9], 150)).toEqual("'ok'"),
     })}
   />
 )
@@ -627,7 +627,11 @@ export const EditDistance = () => (
         ['flaw', 'lawn'],
         ['intention', 'execution'],
       ]),
-      [fast]: expect.function('edit_distance').toBehaveLike(EDIT_MODEL, [WORDS]),
+      [fast]: expect
+        .function('edit_distance')
+        .toBehaveLike(EDIT_MODEL, [
+          ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'],
+        ]),
     })}
   />
 )
@@ -685,16 +689,12 @@ export const EditDistanceBonus = () => (
     `}
     tests={(expect) => ({
       'edit_path is defined': expect.function('edit_path').toExist(),
-      'From kitten to sitting': expect
-        .with(`${EDIT_CHECK}\n_check(${args('kitten', 'sitting')})`)
+      'From kitten to sitting': expect.with(check(EDIT_CHECK, 'kitten', 'sitting')).toEqual("'ok'"),
+      'From an empty string': expect.with(check(EDIT_CHECK, '', 'abc')).toEqual("'ok'"),
+      'To an empty string': expect.with(check(EDIT_CHECK, 'abc', '')).toEqual("'ok'"),
+      'Long strings': expect
+        .with(check(EDIT_CHECK, 'bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'))
         .toEqual("'ok'"),
-      'From an empty string': expect
-        .with(`${EDIT_CHECK}\n_check(${args('', 'abc')})`)
-        .toEqual("'ok'"),
-      'To an empty string': expect
-        .with(`${EDIT_CHECK}\n_check(${args('abc', '')})`)
-        .toEqual("'ok'"),
-      'Long strings': expect.with(`${EDIT_CHECK}\n_check(${args(...WORDS)})`).toEqual("'ok'"),
     })}
   />
 )
@@ -740,7 +740,17 @@ export const LIS = () => (
           [[5, 4, 3]],
           [[1, 2, 2, 3]],
         ]),
-      [fast]: expect.function('lis').toBehaveLike(LIS_MODEL, [[ALMOST_SORTED]]),
+      [fast]: expect
+        .function('lis')
+        .toBehaveLike(LIS_MODEL, [
+          [
+            [
+              2, 2, 5, 8, 4, 5, 12, 11, 8, 11, 14, 11, 16, 14, 14, 15, 19, 20, 18, 20, 20, 25, 25,
+              23, 30, 29, 26, 28, 33, 34, 34, 31, 36, 37, 37, 35, 37, 37, 42, 45, 41, 43, 45, 44,
+              48, 45, 50, 49, 52, 55, 55, 52, 52, 57, 58, 60, 57, 59, 58, 63,
+            ],
+          ],
+        ]),
     })}
   />
 )
@@ -788,11 +798,20 @@ export const LISBonus = () => (
     `}
     tests={(expect) => ({
       'lis_sequence is defined': expect.function('lis_sequence').toExist(),
-      'The example': expect
-        .with(`${LIS_CHECK}\n_check(${args([10, 9, 2, 5, 3, 7, 101, 18])})`)
+      'The example': expect.with(check(LIS_CHECK, [10, 9, 2, 5, 3, 7, 101, 18])).toEqual("'ok'"),
+      'An empty list': expect.with(check(LIS_CHECK, [])).toEqual("'ok'"),
+      'A long list': expect
+        .with(
+          check(
+            LIS_CHECK,
+            [
+              2, 2, 5, 8, 4, 5, 12, 11, 8, 11, 14, 11, 16, 14, 14, 15, 19, 20, 18, 20, 20, 25, 25,
+              23, 30, 29, 26, 28, 33, 34, 34, 31, 36, 37, 37, 35, 37, 37, 42, 45, 41, 43, 45, 44,
+              48, 45, 50, 49, 52, 55, 55, 52, 52, 57, 58, 60, 57, 59, 58, 63,
+            ],
+          ),
+        )
         .toEqual("'ok'"),
-      'An empty list': expect.with(`${LIS_CHECK}\n_check(${args([])})`).toEqual("'ok'"),
-      'A long list': expect.with(`${LIS_CHECK}\n_check(${args(ALMOST_SORTED)})`).toEqual("'ok'"),
     })}
   />
 )
@@ -835,7 +854,18 @@ export const HouseRobber = () => (
       'max_loot is correct': expect
         .function('max_loot')
         .toBehaveLike(LOOT_MODEL, [[[2, 7, 9, 3, 1]], [[]], [[5]], [[2, 1, 1, 2]]]),
-      [fast]: expect.function('max_loot').toBehaveLike(LOOT_MODEL, [[STREET]]),
+      [fast]: expect
+        .function('max_loot')
+        .toBehaveLike(LOOT_MODEL, [
+          [
+            [
+              49, 23, 47, 12, 42, 41, 7, 33, 21, 18, 38, 5, 19, 21, 11, 17, 17, 5, 1, 27, 50, 17,
+              27, 1, 4, 7, 16, 2, 20, 8, 7, 44, 36, 37, 23, 21, 50, 30, 39, 41, 42, 46, 40, 3, 26,
+              21, 39, 14, 39, 30, 28, 44, 8, 44, 24, 33, 44, 17, 25, 19, 23, 4, 48, 46, 28, 2, 19,
+              45, 22, 19, 47, 50, 8, 20, 50, 27, 21, 38, 2, 35,
+            ],
+          ],
+        ]),
     })}
   />
 )
@@ -883,11 +913,23 @@ export const HouseRobberBonus = () => (
     `}
     tests={(expect) => ({
       'loot_houses is defined': expect.function('loot_houses').toExist(),
-      'The example': expect.with(`${LOOT_CHECK}\n_check(${args([2, 7, 9, 3, 1])})`).toEqual("'ok'"),
+      'The example': expect.with(check(LOOT_CHECK, [2, 7, 9, 3, 1])).toEqual("'ok'"),
       'Every other house is not always best': expect
-        .with(`${LOOT_CHECK}\n_check(${args([2, 1, 1, 2])})`)
+        .with(check(LOOT_CHECK, [2, 1, 1, 2]))
         .toEqual("'ok'"),
-      'A long street': expect.with(`${LOOT_CHECK}\n_check(${args(STREET)})`).toEqual("'ok'"),
+      'A long street': expect
+        .with(
+          check(
+            LOOT_CHECK,
+            [
+              49, 23, 47, 12, 42, 41, 7, 33, 21, 18, 38, 5, 19, 21, 11, 17, 17, 5, 1, 27, 50, 17,
+              27, 1, 4, 7, 16, 2, 20, 8, 7, 44, 36, 37, 23, 21, 50, 30, 39, 41, 42, 46, 40, 3, 26,
+              21, 39, 14, 39, 30, 28, 44, 8, 44, 24, 33, 44, 17, 25, 19, 23, 4, 48, 46, 28, 2, 19,
+              45, 22, 19, 47, 50, 8, 20, 50, 27, 21, 38, 2, 35,
+            ],
+          ),
+        )
+        .toEqual("'ok'"),
     })}
   />
 )
@@ -950,7 +992,27 @@ export const MinPath = () => (
           ],
         ],
       ]),
-      [fast]: expect.function('min_path').toBehaveLike(PATH_MODEL, [[GRID]]),
+      [fast]: expect.function('min_path').toBehaveLike(PATH_MODEL, [
+        [
+          [
+            [6, 4, 9, 1, 2, 3, 2, 2, 1, 3, 9, 6, 5, 1, 7],
+            [3, 6, 7, 7, 7, 4, 7, 4, 3, 3, 9, 1, 9, 9, 7],
+            [5, 3, 4, 1, 1, 5, 9, 8, 7, 5, 6, 3, 2, 3, 9],
+            [1, 9, 5, 6, 9, 6, 1, 1, 4, 8, 1, 4, 9, 3, 7],
+            [6, 4, 9, 5, 6, 4, 6, 6, 8, 8, 9, 8, 5, 4, 3],
+            [7, 3, 8, 1, 6, 9, 7, 1, 3, 2, 5, 6, 9, 5, 3],
+            [2, 1, 9, 4, 5, 1, 7, 7, 9, 9, 3, 9, 2, 2, 3],
+            [7, 6, 9, 5, 5, 1, 4, 3, 5, 5, 9, 5, 6, 3, 7],
+            [4, 1, 8, 7, 6, 9, 3, 9, 1, 3, 6, 9, 3, 3, 1],
+            [2, 9, 1, 6, 2, 6, 5, 4, 9, 3, 4, 3, 2, 6, 8],
+            [2, 2, 7, 5, 5, 2, 6, 8, 8, 2, 9, 9, 4, 6, 8],
+            [6, 2, 2, 2, 8, 5, 5, 4, 3, 6, 7, 9, 9, 6, 6],
+            [8, 7, 6, 3, 4, 8, 4, 6, 6, 7, 7, 4, 3, 8, 3],
+            [7, 5, 6, 2, 6, 5, 8, 5, 3, 9, 5, 4, 6, 3, 9],
+            [2, 5, 5, 8, 7, 7, 1, 9, 6, 7, 6, 2, 8, 9, 9],
+          ],
+        ],
+      ]),
     })}
   />
 )
@@ -1008,15 +1070,35 @@ export const MinPathBonus = () => (
       'min_path_cells is defined': expect.function('min_path_cells').toExist(),
       'The example': expect
         .with(
-          `${PATH_CHECK}\n_check(${args([
+          check(PATH_CHECK, [
             [1, 3, 1],
             [1, 5, 1],
             [4, 2, 1],
-          ])})`,
+          ]),
         )
         .toEqual("'ok'"),
-      'A single cell': expect.with(`${PATH_CHECK}\n_check(${args([[5]])})`).toEqual("'ok'"),
-      'A 15 × 15 grid': expect.with(`${PATH_CHECK}\n_check(${args(GRID)})`).toEqual("'ok'"),
+      'A single cell': expect.with(check(PATH_CHECK, [[5]])).toEqual("'ok'"),
+      'A 15 × 15 grid': expect
+        .with(
+          check(PATH_CHECK, [
+            [6, 4, 9, 1, 2, 3, 2, 2, 1, 3, 9, 6, 5, 1, 7],
+            [3, 6, 7, 7, 7, 4, 7, 4, 3, 3, 9, 1, 9, 9, 7],
+            [5, 3, 4, 1, 1, 5, 9, 8, 7, 5, 6, 3, 2, 3, 9],
+            [1, 9, 5, 6, 9, 6, 1, 1, 4, 8, 1, 4, 9, 3, 7],
+            [6, 4, 9, 5, 6, 4, 6, 6, 8, 8, 9, 8, 5, 4, 3],
+            [7, 3, 8, 1, 6, 9, 7, 1, 3, 2, 5, 6, 9, 5, 3],
+            [2, 1, 9, 4, 5, 1, 7, 7, 9, 9, 3, 9, 2, 2, 3],
+            [7, 6, 9, 5, 5, 1, 4, 3, 5, 5, 9, 5, 6, 3, 7],
+            [4, 1, 8, 7, 6, 9, 3, 9, 1, 3, 6, 9, 3, 3, 1],
+            [2, 9, 1, 6, 2, 6, 5, 4, 9, 3, 4, 3, 2, 6, 8],
+            [2, 2, 7, 5, 5, 2, 6, 8, 8, 2, 9, 9, 4, 6, 8],
+            [6, 2, 2, 2, 8, 5, 5, 4, 3, 6, 7, 9, 9, 6, 6],
+            [8, 7, 6, 3, 4, 8, 4, 6, 6, 7, 7, 4, 3, 8, 3],
+            [7, 5, 6, 2, 6, 5, 8, 5, 3, 9, 5, 4, 6, 3, 9],
+            [2, 5, 5, 8, 7, 7, 1, 9, 6, 7, 6, 2, 8, 9, 9],
+          ]),
+        )
+        .toEqual("'ok'"),
     })}
   />
 )
