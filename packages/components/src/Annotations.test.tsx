@@ -143,6 +143,48 @@ describe('Annotations', () => {
     expect(queryByLabelText('Stylo')).toBeNull()
   })
 
+  test('joins the only session, even once it has ended', async () => {
+    const { backend } = fakeBackend({ canDraw: false, sessions: [{ ...session, presenter: null }] })
+    await renderDeck(backend)
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+  })
+
+  test('joins a session created while the page is open', async () => {
+    const { backend, deck } = fakeBackend({ canDraw: false, sessions: [] })
+    // Without a session, a student has no layer to wait for: wait for the deck instead.
+    let ready = false
+    render(() => (
+      <AnnotationsContext value={backend}>
+        <Deck annotators="prof@ecam.be" onReady={() => (ready = true)}>
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+        </Deck>
+      </AnnotationsContext>
+    ))
+    await waitFor(() => expect(ready).toBe(true), { timeout: 5000 })
+    await waitFor(() => expect(backend.watchDeck).toHaveBeenCalled())
+    expect(backend.watchSession).not.toHaveBeenCalled()
+    deck.push({
+      canDraw: false,
+      email: null,
+      sessions: [{ ...session, presenter: 'prof@ecam.be' }],
+    })
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+  })
+
+  test('picks none of several past sessions on its own', async () => {
+    const other = { ...session, id: '00000000-0000-4000-8000-000000000002', name: 'Groupe B' }
+    const { backend } = fakeBackend({
+      canDraw: false,
+      sessions: [
+        { ...session, presenter: null },
+        { ...other, presenter: null },
+      ],
+    })
+    const { getByText } = await renderDeck(backend)
+    await waitFor(() => expect(getByText('Séances')).toBeTruthy())
+    expect(backend.watchSession).not.toHaveBeenCalled()
+  })
+
   test("follows the presenter's slide, unless told not to", async () => {
     const { backend, events } = fakeBackend({
       canDraw: false,

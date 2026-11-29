@@ -338,6 +338,21 @@ describe('Deck.Slide', () => {
     expect(slides().queryByRole('heading', { hidden: true })).toBeNull()
   })
 
+  test('marks a titled slide, so that the up arrow shows on its dark title bar', async () => {
+    const { container } = await renderDeck(() => (
+      <>
+        <Deck.Slide title="Définition">Body</Deck.Slide>
+        <Deck.Slide>Body</Deck.Slide>
+      </>
+    ))
+    expect(sections(container).map((s) => s.getAttribute('data-state'))).toEqual(['titled', null])
+  })
+
+  test('scrolls its body rather than overflowing the slide', async () => {
+    await renderDeck(() => <Deck.Slide title="Exercice">Body</Deck.Slide>)
+    expect(slides().getByText('Body').parentElement).toHaveClass('overflow-y-auto', 'min-h-0')
+  })
+
   test('puts its class on its body', async () => {
     await renderDeck(() => <Deck.Slide class="grid grid-cols-2">Body</Deck.Slide>)
     expect(slides().getByText('Body')).toHaveClass('grid', 'grid-cols-2')

@@ -245,12 +245,19 @@ function Layer(props: {
   const key = createMemo(() => ({ url: location.pathname, deck: props.deckId }))
   const state = createMemo(() => backend.watchDeck(key()), { name: 'annotatedDeck' })
 
-  /** The session picked from the menu; undefined follows the live one, null shows none. */
+  /**
+   * The session picked from the menu; null shows none,
+   * and undefined joins the live one, or else the only one, even one created while the page is open.
+   */
   const [chosen, setChosen] = createSignal<string | null | undefined>(undefined)
   const liveSession = createMemo(() => state().sessions.find((s) => s.presenter !== null))
+  const automatic = createMemo(() => {
+    const sessions = state().sessions
+    return liveSession()?.id ?? (sessions.length === 1 ? sessions[0]!.id : null)
+  })
   const sessionId = createMemo(() => {
     const picked = chosen()
-    return picked === undefined ? (liveSession()?.id ?? null) : picked
+    return picked === undefined ? automatic() : picked
   })
   const session = createMemo(() => state().sessions.find((s) => s.id === sessionId()))
 

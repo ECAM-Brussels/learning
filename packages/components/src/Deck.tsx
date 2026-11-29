@@ -213,6 +213,8 @@ function DeckRoot(props: DeckProps) {
             // Set by reveal.js while a standout slide is shown.
             '[&.standout_.controls]:text-(--m-light) [&.standout_.slide-number]:text-(--m-light)',
             '[&.standout_[data-fullscreen-toggle]]:text-(--m-light)',
+            // The up arrow sits on the dark bar of a slide's title.
+            '[&.titled_.navigate-up]:text-(--m-light)',
           ]}
         >
           <div class="slides">
@@ -307,6 +309,8 @@ function Section(props: Omit<SlideProps, 'title'>) {
           '[&_a]:text-(--m-accent) [&_a]:underline [&_pre]:text-[32px]',
           '[&_blockquote]:border-l-4 [&_blockquote]:border-(--m-accent) [&_blockquote]:pl-6 [&_blockquote]:italic',
           '[&_:is(h3,h4,h5,h6)]:text-(--m-accent) [&_h3]:text-[54px]',
+          // Browsers draw them at a fixed size, which a 1920-pixel slide shrinks out of sight.
+          '[&_input:is([type=radio],[type=checkbox])]:size-[0.75em] [&_input:is([type=radio],[type=checkbox])]:align-middle',
           props.class,
         ]}
       >
@@ -318,21 +322,23 @@ function Section(props: Omit<SlideProps, 'title'>) {
 
 /**
  * A slide, with an optional frame title.
- * Its content is centred vertically; pass `class` to lay it out otherwise.
+ * Its content is centred vertically, and scrolls rather than overflows the slide,
+ * as an exercise does once answered; pass `class` to lay it out otherwise.
  */
 function Slide(props: SlideProps) {
   const section = omit(props, 'title', 'class', 'children')
   return (
-    <Section {...section}>
+    <Section data-state={props.title ? 'titled' : undefined} {...section}>
       <Show when={props.title}>
         <h2 class="bg-(--m-dark) px-15 py-7.5 text-[60px] leading-tight text-(--m-light)">
           {props.title}
         </h2>
       </Show>
-      <div class="flex flex-1 flex-col justify-center px-24 py-15">
+      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-15">
+        {/* Centred by its margins: centring with justify-center would cut off the top of what overflows. */}
         <div
           class={[
-            'space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
+            'my-auto space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
             props.class,
           ]}
         >
