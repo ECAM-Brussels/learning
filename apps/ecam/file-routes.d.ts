@@ -107,19 +107,19 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/index")>>>;
     },
     {
-      path: "/algorithms/02-dynamic-programming";
+      path: "/SA4T/02-dynamic-programming";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/algorithms";
+      path: "/SA4T";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/algorithms/_layout"), Extract<"default", keyof typeof import("./src/routes/algorithms/_layout")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/algorithms/_layout"), Extract<"route", keyof typeof import("./src/routes/algorithms/_layout")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"default", keyof typeof import("./src/routes/SA4T/_layout")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"route", keyof typeof import("./src/routes/SA4T/_layout")>>>;
     },
     {
-      path: "/algorithms/";
+      path: "/SA4T/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -481,11 +481,11 @@ declare module "virtual:file-routes" {
       ];
     },
     {
-      path: "/algorithms";
-      id: "/algorithms";
+      path: "/SA4T";
+      id: "/SA4T";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/algorithms/_layout"), Extract<"default", keyof typeof import("./src/routes/algorithms/_layout")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/algorithms/_layout"), Extract<"route", keyof typeof import("./src/routes/algorithms/_layout")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"default", keyof typeof import("./src/routes/SA4T/_layout")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"route", keyof typeof import("./src/routes/SA4T/_layout")>>>;
       children: readonly [
         {
           path: "/";

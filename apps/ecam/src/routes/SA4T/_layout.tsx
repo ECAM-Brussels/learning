@@ -22,7 +22,7 @@ export default function Layout(props: { children: JSX.Element }) {
           are only saved on this device.
         </p>
       </Show>
-      <Meta href={paths.algorithms} title="Algorithms" lang="en">
+      <Meta href={paths.SA4T} title="Algorithms" lang="en">
         {props.children}
       </Meta>
     </Page>
