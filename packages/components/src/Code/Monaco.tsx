@@ -99,13 +99,13 @@ export default function Code(props: EditorProps) {
       },
       readOnly: props.readOnly ?? false,
       // A deck's slide is 1920 pixels wide: Monaco's default size would be unreadable once projected.
-      ...(container.closest('.reveal') ? { fontSize: 24 } : {}),
+      // 32 pixels, as the slide's code blocks.
+      ...(container.closest('.reveal') ? { fontSize: 32 } : {}),
     })
     editor.onDidChangeModelContent(() => setValue(editor!.getValue()))
     editor.updateOptions({ scrollBeyondLastLine: false })
-    editor.onDidContentSizeChange(() => {
-      const height = editor!.getModel()!.getLineCount() * 19 + 18
-      container.style.height = `${height}px`
+    editor.onDidContentSizeChange(({ contentHeight }) => {
+      container.style.height = `${contentHeight + 18}px`
       editor!.layout()
     })
     decorations = editor.createDecorationsCollection()
