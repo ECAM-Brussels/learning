@@ -213,6 +213,8 @@ function DeckRoot(props: DeckProps) {
             // Set by reveal.js while a standout slide is shown.
             '[&.standout_.controls]:text-(--m-light) [&.standout_.slide-number]:text-(--m-light)',
             '[&.standout_[data-fullscreen-toggle]]:text-(--m-light)',
+            // The up arrow sits on the dark bar of a slide's title.
+            '[&.titled_.navigate-up]:text-(--m-light)',
           ]}
         >
           <div class="slides">
@@ -318,21 +320,23 @@ function Section(props: Omit<SlideProps, 'title'>) {
 
 /**
  * A slide, with an optional frame title.
- * Its content is centred vertically; pass `class` to lay it out otherwise.
+ * Its content is centred vertically, and scrolls rather than overflows the slide,
+ * as an exercise does once answered; pass `class` to lay it out otherwise.
  */
 function Slide(props: SlideProps) {
   const section = omit(props, 'title', 'class', 'children')
   return (
-    <Section {...section}>
+    <Section data-state={props.title ? 'titled' : undefined} {...section}>
       <Show when={props.title}>
         <h2 class="bg-(--m-dark) px-15 py-7.5 text-[60px] leading-tight text-(--m-light)">
           {props.title}
         </h2>
       </Show>
-      <div class="flex flex-1 flex-col justify-center px-24 py-15">
+      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-15">
+        {/* Centred by its margins: centring with justify-center would cut off the top of what overflows. */}
         <div
           class={[
-            'space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
+            'my-auto space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
             props.class,
           ]}
         >

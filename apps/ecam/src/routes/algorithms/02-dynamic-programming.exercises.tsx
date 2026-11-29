@@ -1,57 +1,31 @@
 import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
-import type { JSX } from '@solidjs/web'
 import { dedent } from 'es-toolkit/string'
 import { For } from 'solid-js'
 
-/** Exercises grow as students answer: they scroll inside the slide rather than overflow it. */
-export function Panel(props: { children: JSX.Element }) {
-  return (
-    <div class="max-h-170 overflow-y-auto rounded-lg bg-white p-8 text-left shadow-inner">
-      {props.children}
-    </div>
-  )
-}
-
-/**
- * The questions of every dynamic programme, each with an example from Fibonacci,
- * so that the teacher can answer them on the slide for the problem at hand.
- */
+/** The questions of every dynamic programme, left for the teacher, or the students, to answer. */
 export function Questions() {
-  const example = 'text-[0.8em] text-slate-500'
   return (
-    <ol class="space-y-5">
+    <ol class="space-y-6">
       <li>
         <strong>Subproblems</strong>: which smaller problems of the same kind do we solve, and how
         many are there?
-        <div class={example}>
-          Fibonacci: {tex`F_k`} for {tex`k = 0, 1, \ldots, n`}, so {tex`n + 1`} subproblems.
-        </div>
       </li>
       <li>
         <strong>Base cases</strong>: which subproblems are small enough to answer directly?
-        <div class={example}>
-          Fibonacci: {tex`F_0 = 0`} and {tex`F_1 = 1`}.
-        </div>
       </li>
       <li>
         <strong>Guess</strong>: what don't we know, so that we try every possibility and keep the
         best?
-        <div class={example}>
-          The shortest way home: guess the first street, then go home from there. Fibonacci has
-          nothing to guess.
-        </div>
       </li>
       <li>
         <strong>Recurrence</strong>: how does a subproblem combine the answers of smaller ones, for
         each guess?
-        <div class={example}>Fibonacci: {tex`F_n = F_{n - 1} + F_{n - 2}`}.</div>
       </li>
       <li>
         <strong>Complexity</strong>: the number of subproblems times the time per subproblem,
         recursive calls apart.
-        <div class={example}>Fibonacci: {tex`(n + 1) \times O(1) = O(n)`}.</div>
       </li>
     </ol>
   )

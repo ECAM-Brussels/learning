@@ -16,13 +16,9 @@ const muted = '#94a3b8'
 
 const decimal = (x: number, digits = 4) => x.toFixed(digits).replace('.', ',')
 
-/** Exercises grow as students answer: they scroll inside the slide rather than overflow it. */
+/** Sets an exercise apart from the slide; the slide itself scrolls when the exercise grows. */
 function Panel(props: { children: JSX.Element }) {
-  return (
-    <div class="max-h-170 overflow-y-auto rounded-lg bg-white p-8 shadow-inner">
-      {props.children}
-    </div>
-  )
+  return <div class="rounded-lg bg-white p-8 shadow-inner">{props.children}</div>
 }
 
 export const FactorLive = () => (
