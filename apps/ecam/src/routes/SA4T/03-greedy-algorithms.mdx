@@ -1,0 +1,488 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import * as Exercise from './03-greedy-algorithms.exercises'
+
+export default defineMeta({ title: 'Session 3: Greedy algorithms' })
+
+# Greedy algorithms
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="Greedy algorithms" subtitle="Algorithms, session 3" annotators="ngy@ecam.be"]
+
+# Greedy algorithms
+
+## The idea
+
+:::incremental
+
+- Build the solution **one choice at a time**.
+- At each step, make the choice that **looks best now**…
+- …and **never go back** on it.
+
+:::
+
+## Greedy or dynamic programming?
+
+Dynamic programming **tries every guess**,
+solves the subproblem each guess leaves,
+and keeps the best.
+
+. . .
+
+A greedy algorithm **makes a single guess**, the one that looks best,
+and solves only the subproblem it leaves:
+no table, no recursion, often a sort and a loop.
+
+. . .
+
+Simpler and faster, but **not always right**.
+
+## When is it right?
+
+:::incremental
+
+- **Greedy choice**: some optimal solution starts with the greedy choice.
+- **Optimal substructure**: once it is made, what is left is a smaller problem of the same kind.
+
+:::
+
+. . .
+
+To prove the greedy choice, an **exchange argument**:
+take any optimal solution,
+replace its first choice by the greedy one,
+and show that it stays as good.
+To disprove it, **a counterexample** is enough.
+
+# Making change
+
+## Making change
+
+A cashier gives an amount with as few coins as possible.
+The greedy cashier gives the **largest coin that fits**, again and again.
+
+```python run
+def greedy_change(coins, amount):
+    given = []
+    for coin in sorted(coins, reverse=True):
+        while amount >= coin:
+            given.append(coin)
+            amount -= coin
+    return given
+
+print(greedy_change([1, 2, 5, 10, 20, 50, 100, 200], 289))
+```
+
+## Greedy?
+
+<Exercise.GreedyCoins />
+
+## Is greedy right?
+
+With euro coins, **yes**:
+the greedy cashier always gives the fewest coins,
+but it takes a proof.
+
+. . .
+
+With coins of 1, 10 and 25, **no**: 30 is $10 + 10 + 10$, not $25 + 1 + 1 + 1 + 1 + 1$.
+Neither with 1, 3 and 4, as in session 2, where dynamic programming gave the answer.
+
+. . .
+
+Before trusting a greedy algorithm: **a proof, or a counterexample**.
+
+# Largest number
+
+## Largest number
+
+Put integers side by side, in the order that gives the largest number.
+
+**Example**: `[3, 30, 34, 5, 9]` gives `9534330`.
+
+. . .
+
+The largest first gives `3430953`, worse:
+`3` goes before `30` because `330` is larger than `303`.
+**Greedy**: of two numbers $a$ and $b$, $a$ goes first when $ab$, written side by side, is larger than $ba$.
+
+## Your turn
+
+<Exercise.LargestNumber />
+
+# Fractional knapsack
+
+## Fractional knapsack
+
+The thief of session 2 is back,
+but this time any fraction of an item can be taken, for that fraction of its value:
+gold dust rather than gold bars.
+
+**Example**: with weights 10, 20, 30, values 60, 100, 120 and a capacity of 50,
+the thief takes the first two items, worth $60 + 100$,
+then two thirds of the third, worth $80$: **240** in all.
+
+. . .
+
+**Greedy**: the best **value per kilogram** first, $v_i / w_i$.
+
+## Your turn
+
+<Exercise.FractionalKnapsack />
+
+# Activity selection
+
+## Activity selection
+
+A room hosts activities, one at a time, each from a start time to an end time.
+How many activities can it host, at most?
+
+| Activity | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  | 11  |
+| -------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Start    | 1   | 3   | 0   | 5   | 3   | 5   | 6   | 8   | 8   | 2   | 12  |
+| End      | 4   | 5   | 6   | 7   | 9   | 9   | 10  | 11  | 12  | 14  | 16  |
+
+**Example**: the activities 1, 4, 8 and 11 don't overlap,
+and no 5 activities can all fit.
+
+## Your turn
+
+<Exercise.ActivitySelection />
+
+## Why not the others?
+
+Each of the other rules has a counterexample:
+
+| Rule                      | Activities                    | It holds  | Best                   |
+| ------------------------- | ----------------------------- | --------- | ---------------------- |
+| The shortest first        | $(0, 5)$, $(4, 7)$, $(6, 11)$ | $(4, 7)$  | $(0, 5)$ and $(6, 11)$ |
+| The one that starts first | $(0, 10)$, $(1, 2)$, $(3, 4)$ | $(0, 10)$ | $(1, 2)$ and $(3, 4)$  |
+
+The fewest overlaps first fails too,
+on a larger counterexample.
+
+## Why the earliest end?
+
+Take any optimal selection, and its activity $A$ that ends first.
+Let $G$ be the activity that ends first of all.
+
+. . .
+
+$G$ ends no later than $A$,
+so it overlaps none of the other activities of the selection:
+**replacing $A$ by $G$** keeps as many activities.
+
+. . .
+
+Some optimal selection starts with $G$:
+the greedy choice is safe,
+and what is left is the same problem on the activities that start after $G$ ends.
+
+# Job sequencing
+
+## Job sequencing
+
+Each job takes one unit of time and earns its profit if it is done by its deadline.
+One job at a time, in the slots 1, 2, 3…:
+which jobs should we do to earn the most?
+
+| Job      | A   | B   | C   | D   | E   |
+| -------- | --- | --- | --- | --- | --- |
+| Deadline | 2   | 1   | 2   | 1   | 3   |
+| Profit   | 100 | 19  | 27  | 25  | 15  |
+
+**Example**: C, A, E in the slots 1, 2, 3 earn $27 + 100 + 15 = 142$, the most possible.
+
+. . .
+
+**Greedy**: the most profitable job first,
+in the **latest free slot** before its deadline,
+to leave the earlier slots to the jobs that need them.
+
+## Your turn
+
+<Exercise.JobSequencing />
+
+<Deck.Standout>A bit of theory</Deck.Standout>
+
+# Min heaps
+
+## A min heap
+
+A binary tree, filled level by level from left to right,
+where **each parent is at most its children**:
+the smallest element is at the root.
+
+<Exercise.HeapFigure />
+
+## Stored in a list
+
+No pointers: the levels follow each other in a list.
+The children of the element at index $i$ are at the indices $2i + 1$ and $2i + 2$,
+and its parent at the index `(i - 1) // 2`.
+
+<Exercise.HeapParent />
+
+## Push and pop
+
+:::incremental
+
+- **Push**: add the element at the end of the list,
+  then swap it with its parent while it is smaller.
+- **Pop**: take the root, put the last element in its place,
+  then swap it with its smaller child while it is larger.
+- A heap of $n$ elements has about $\log_2 n$ levels:
+  each takes $O(\log n)$ swaps.
+
+:::
+
+## heapq
+
+Python's `heapq` keeps a min heap in an ordinary list.
+
+```python run
+import heapq
+
+heap = []
+for x in [5, 1, 8, 3, 2]:
+    heapq.heappush(heap, x)
+print(heap)
+print(heap[0])
+print([heapq.heappop(heap) for _ in range(len(heap))])
+```
+
+## The complexity of heapq
+
+In a heap of $n$ elements:
+
+| Operation                    | What it does                        | Time          |
+| ---------------------------- | ----------------------------------- | ------------- |
+| `heap[0]`                    | the smallest, left in the heap      | $O(1)$        |
+| `heapq.heappush(heap, x)`    | adds `x`                            | $O(\log n)$   |
+| `heapq.heappop(heap)`        | removes the smallest and returns it | $O(\log n)$   |
+| `heapq.heappushpop(heap, x)` | pushes `x`, then pops the smallest  | $O(\log n)$   |
+| `heapq.heapreplace(heap, x)` | pops the smallest, then pushes `x`  | $O(\log n)$   |
+| `heapq.heapify(items)`       | turns a list into a heap, in place  | $O(n)$        |
+| `heapq.nsmallest(k, items)`  | the `k` smallest of `n` items       | $O(n \log k)$ |
+
+## Your turn
+
+<Exercise.HeapSort />
+
+## Tips
+
+:::incremental
+
+- Tuples are compared item by item:
+  push `(priority, item)` pairs to pop the item of smallest priority.
+- When two priorities are equal, Python compares the items, which may fail:
+  `(priority, number, item)`, with a different number for each item, avoids it.
+- For a **max heap**, push `-x` and take the opposite of what is popped.
+
+:::
+
+## Job sequencing, faster
+
+Take the jobs by **increasing deadline**,
+and keep the profits of the jobs chosen so far in a min heap.
+
+. . .
+
+When the heap holds more jobs than the deadline allows,
+pop the least profitable one, at the root:
+$O(\log n)$ per job, and $O(n \log n)$ in all, sort included.
+
+## Your turn
+
+<Exercise.JobsWithHeap />
+
+# Huffman coding
+
+## Compressing a text
+
+`abracadabra` has 11 letters, of 5 kinds.
+With the same number of bits for every letter,
+each letter takes 3 bits, since $2^2 = 4 < 5 \leq 8 = 2^3$:
+**33 bits**.
+
+. . .
+
+| Letter    | a   | b   | r   | c   | d   |
+| --------- | --- | --- | --- | --- | --- |
+| Frequency | 5   | 2   | 2   | 1   | 1   |
+
+Give the **frequent letters short codes**, and the rare ones long codes.
+
+## Which letter?
+
+With `a = 0`, `b = 1` and `r = 01`, what does `01` mean:
+`ab`, or `r`?
+
+. . .
+
+In a **prefix code**, no code is the start of another:
+reading the bits from the left, the first code we recognise is the right one.
+
+<Exercise.PrefixCode />
+
+## A prefix code is a tree
+
+:::incremental
+
+- The letters are the **leaves** of a binary tree.
+- The code of a letter is the path from the root: **0 to the left, 1 to the right**.
+- No letter is above another, so no code is the start of another.
+- The length of a code is the **depth** of its leaf,
+  and the text takes {tex`\sum \text{frequency} \times \text{depth}`} bits, over the letters.
+
+:::
+
+## Huffman's algorithm
+
+:::incremental
+
+1. Make each letter a tree of a single leaf, **weighing its frequency**.
+2. Take the **two lightest trees** and join them under a new root,
+   weighing the sum of their weights: the first to the left, the second to the right.
+3. Repeat until a **single tree** is left.
+
+:::
+
+. . .
+
+The rarest letters are joined first, so they end up the deepest:
+greedy, again.
+
+## Step by step: the letters
+
+The letters, weighing their frequencies in `abracadabra`:
+
+<Exercise.HuffmanForest step={0} />
+
+## Step 1
+
+The lightest are c and d, of weight 1 each: joined, they weigh 2.
+
+<Exercise.HuffmanForest step={1} />
+
+## Step 2
+
+b, r and the new tree all weigh 2: any two will do. Take b and r: they weigh 4.
+
+<Exercise.HuffmanForest step={2} />
+
+## Step 3
+
+The lightest are now the trees of weights 2 and 4: they weigh 6.
+
+<Exercise.HuffmanForest step={3} />
+
+## Step 4
+
+The last two trees, of weights 5 and 6, give the final tree, of weight 11.
+
+<Exercise.HuffmanForest step={4} />
+
+## The code
+
+Reading the paths from the root:
+
+| Letter        | a   | c   | d   | b   | r   |
+| ------------- | --- | --- | --- | --- | --- |
+| Frequency     | 5   | 1   | 1   | 2   | 2   |
+| Code          | 0   | 100 | 101 | 110 | 111 |
+| Bits in total | 5   | 3   | 3   | 6   | 6   |
+
+`abracadabra` takes $5 + 3 + 3 + 6 + 6 =$ **23 bits** rather than 33.
+
+. . .
+
+Taking other trees on a tie, at step 2, changes the codes, **not the number of bits**:
+every Huffman code is optimal.
+
+## Why is it optimal?
+
+:::incremental
+
+- **Greedy choice**: in some optimal tree, the two rarest letters are siblings at the deepest level.
+  If not, swap them with the letters that are: rarer letters deeper can only save bits.
+- **Optimal substructure**: once they are joined, the pair acts as a single letter,
+  whose frequency is the sum of theirs: a smaller problem of the same kind.
+
+:::
+
+## Decoding
+
+Start at the root, and follow the bits: 0 to the left, 1 to the right.
+At a leaf, write its letter, and go back to the root.
+
+<Exercise.HuffmanDecode />
+
+## On paper
+
+<Exercise.HuffmanMississippi />
+
+## Implementation
+
+:::incremental
+
+- Count the letters: `Counter(text)`.
+- Push a triple `(weight, number, tree)` for each letter into a heap,
+  a tree being a letter or a pair `(left, right)`.
+- While the heap holds more than one tree,
+  pop the two lightest and push the pair they make.
+- Walk down the last tree, adding `"0"` to the code on the left and `"1"` on the right.
+
+:::
+
+## Your turn
+
+<Exercise.Huffman />
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## Making change
+
+<Exercise.GreedyCoins />
+
+## Largest number
+
+<Exercise.LargestNumber />
+
+## Fractional knapsack
+
+<Exercise.FractionalKnapsack />
+
+## Activity selection
+
+<Exercise.ActivitySelection />
+
+## Job sequencing
+
+<Exercise.JobSequencing />
+
+## Min heaps
+
+<Exercise.HeapParent />
+
+<Exercise.HeapSort />
+
+<Exercise.JobsWithHeap />
+
+## Huffman coding
+
+<Exercise.PrefixCode />
+
+<Exercise.HuffmanDecode />
+
+<Exercise.HuffmanMississippi />
+
+<Exercise.Huffman />

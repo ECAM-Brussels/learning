@@ -113,6 +113,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/SA4T/03-greedy-algorithms";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/SA4T";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"default", keyof typeof import("./src/routes/SA4T/_layout")>>>;
@@ -490,6 +496,14 @@ declare module "virtual:file-routes" {
         {
           path: "/";
           id: "/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/03-greedy-algorithms";
+          id: "/03-greedy-algorithms";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
