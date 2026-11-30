@@ -17,11 +17,13 @@ an answer given in one place shows in the other.
 
 {tex.display`F_0 = 1, \qquad F_1 = 1, \qquad F_n = F_{n - 1} + F_{n - 2}`}
 
-```python
+```python run
 def fib(n):
     if n < 2:
         return 1
     return fib(n - 1) + fib(n - 2)
+
+print(fib(25))
 ```
 
 ## Complexity?
