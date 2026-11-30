@@ -143,53 +143,12 @@ export const FibCalls = () => (
 
     def fib(n):
         if n < 2:
-            return n
+            return 1
         return fib(n - 1) + fib(n - 2)
 
     fib(20)
   `}
     tests={(expect) => ({ 'The number of calls of fib(20)': expect.toShow(21891) })}
-  />
-)
-
-export const FibMemo = () => (
-  <PythonCode
-    id="dp-fib-memo"
-    prompt={
-      <>
-        <p>
-          Write <code>fib(n)</code>, the <code>n</code>-th Fibonacci number, so that it remembers
-          each result in the dictionary <code>memo</code>: before computing <code>fib(n)</code>,
-          look it up in <code>memo</code>, and store it there once computed. Don't use{' '}
-          <code>functools</code>.
-        </p>
-        <p>
-          <strong>Example</strong>: <code>fib(10)</code> is 55, and <code>fib(90)</code> returns at
-          once.
-        </p>
-      </>
-    }
-    initialCode={dedent /* python */ `
-    memo = {}
-
-    def fib(n):
-        pass
-  `}
-    tests={(expect) => ({
-      'fib is correct': expect.function('fib').toBehaveLike(
-        dedent /* python */ `
-        def fib(n):
-            a, b = 0, 1
-            for _ in range(n):
-                a, b = b, a + b
-            return a
-      `,
-        [[0], [1], [2], [10], [30]],
-      ),
-      // Compared in Python: the number is beyond what JavaScript represents exactly.
-      [fast]: expect.with('fib(90)').toEqual('2880067194370816120'),
-      'functools is not used': expect.code.not.toImport('functools'),
-    })}
   />
 )
 
