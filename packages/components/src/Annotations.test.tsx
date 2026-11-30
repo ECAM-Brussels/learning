@@ -1,12 +1,16 @@
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
-import { describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { RevealApi } from 'reveal.js'
 import { flush } from 'solid-js'
 import type { AnnotationBackend, DeckAnnotations, SessionEvent, Stroke } from './Annotations'
 
+let search = ''
 mock.module('@solidjs/router', () => ({
-  useLocation: () => ({ pathname: '/slides' }),
+  useLocation: () => ({ pathname: '/slides', search }),
 }))
+afterEach(() => {
+  search = ''
+})
 
 const { Deck } = await import('./Deck')
 const { AnnotationsContext, touches } = await import('./Annotations')
@@ -143,6 +147,48 @@ describe('Annotations', () => {
     expect(queryByLabelText('Stylo')).toBeNull()
   })
 
+  test('joins the only session, even once it has ended', async () => {
+    const { backend } = fakeBackend({ canDraw: false, sessions: [{ ...session, presenter: null }] })
+    await renderDeck(backend)
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+  })
+
+  test('joins a session created while the page is open', async () => {
+    const { backend, deck } = fakeBackend({ canDraw: false, sessions: [] })
+    // Without a session, a student has no layer to wait for: wait for the deck instead.
+    let ready = false
+    render(() => (
+      <AnnotationsContext value={backend}>
+        <Deck annotators="prof@ecam.be" onReady={() => (ready = true)}>
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+        </Deck>
+      </AnnotationsContext>
+    ))
+    await waitFor(() => expect(ready).toBe(true), { timeout: 5000 })
+    await waitFor(() => expect(backend.watchDeck).toHaveBeenCalled())
+    expect(backend.watchSession).not.toHaveBeenCalled()
+    deck.push({
+      canDraw: false,
+      email: null,
+      sessions: [{ ...session, presenter: 'prof@ecam.be' }],
+    })
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+  })
+
+  test('picks none of several past sessions on its own', async () => {
+    const other = { ...session, id: '00000000-0000-4000-8000-000000000002', name: 'Groupe B' }
+    const { backend } = fakeBackend({
+      canDraw: false,
+      sessions: [
+        { ...session, presenter: null },
+        { ...other, presenter: null },
+      ],
+    })
+    const { getByText } = await renderDeck(backend)
+    await waitFor(() => expect(getByText('Séances')).toBeTruthy())
+    expect(backend.watchSession).not.toHaveBeenCalled()
+  })
+
   test("follows the presenter's slide, unless told not to", async () => {
     const { backend, events } = fakeBackend({
       canDraw: false,
@@ -161,7 +207,26 @@ describe('Annotations', () => {
     expect(deck.getIndices().h).toBe(1)
   })
 
-  test('starts a live session for an annotator who picks a tool, and saves what they draw', async () => {
+  test('offers no tool until a session is picked, nor starts one on its own', async () => {
+    const { backend } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [
+        { ...session, presenter: null },
+        { ...session, id: '00000000-0000-4000-8000-000000000002', presenter: null },
+      ],
+    })
+    const { getByLabelText } = await renderDeck(backend)
+    for (const tool of ['Stylo', 'Surligneur', 'Gomme']) {
+      expect(getByLabelText(tool)).toBeDisabled()
+      fireEvent.click(getByLabelText(tool))
+    }
+    flush()
+    expect(getByLabelText('Stylo')).toHaveAttribute('aria-pressed', 'false')
+    expect(backend.createSession).not.toHaveBeenCalled()
+  })
+
+  test('starts a live session created from the menu, and saves what the annotator draws', async () => {
     const {
       backend,
       deck: deckState,
@@ -171,9 +236,10 @@ describe('Annotations', () => {
       email: 'prof@ecam.be',
       sessions: [],
     })
-    const { getByLabelText, svg, paths } = await renderDeck(backend)
-    fireEvent.click(getByLabelText('Stylo'))
+    const { getByLabelText, getByText, svg, paths } = await renderDeck(backend)
+    fireEvent.click(getByText('Séances'))
     flush()
+    fireEvent.click(getByText('Créer'))
     await waitFor(() => expect(backend.setLive).toHaveBeenCalled())
     expect(backend.createSession).toHaveBeenCalledWith(
       { url: '/slides', deck: '' },
@@ -187,6 +253,10 @@ describe('Annotations', () => {
     })
     await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
     events.push({ type: 'snapshot', strokes: [], presenter: 'prof@ecam.be', slide: null })
+    await waitFor(() => expect(getByLabelText('Stylo')).toBeEnabled())
+    fireEvent.click(getByLabelText('Stylo'))
+    flush()
+    expect(getByLabelText('Stylo')).toHaveAttribute('aria-pressed', 'true')
 
     draw(svg(), [
       [100, 100],
@@ -213,12 +283,18 @@ describe('Annotations', () => {
 
     fireEvent.click(getByLabelText('Gomme'))
     flush()
+    // Picked while the redo is still saving, it must not wait for it.
+    expect(getByLabelText('Gomme')).toHaveAttribute('aria-pressed', 'true')
     draw(svg(), [
       [500, 500],
       [205, 148],
     ])
     await waitFor(() => expect(paths()).toBe(0))
     await waitFor(() => expect(backend.removeStrokes).toHaveBeenCalledTimes(2))
+
+    fireEvent.click(getByLabelText('Aucune annotation'))
+    await waitFor(() => expect(getByLabelText('Gomme')).toBeDisabled())
+    expect(getByLabelText('Gomme')).toHaveAttribute('aria-pressed', 'false')
   })
 
   test('takes back a stroke that could not be saved, and the undo it allowed', async () => {
@@ -250,6 +326,43 @@ describe('Annotations', () => {
     }
   })
 
+  test("shows strokes at once and keeps showing others' while a slow connection saves them", async () => {
+    const { backend, events } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [{ ...session, presenter: 'prof@ecam.be' }],
+    })
+    const saving: (() => void)[] = []
+    backend.addStroke.mockImplementation(() => new Promise<void>((resolve) => saving.push(resolve)))
+    const { getByLabelText, svg, paths } = await renderDeck(backend)
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalled())
+    events.push({ type: 'snapshot', strokes: [], presenter: 'prof@ecam.be', slide: null })
+    await waitFor(() => expect(getByLabelText('Stylo')).toBeEnabled())
+    fireEvent.click(getByLabelText('Stylo'))
+    flush()
+    draw(svg(), [
+      [100, 100],
+      [200, 150],
+    ])
+    flush()
+    expect(paths()).toBe(1)
+    draw(svg(), [
+      [300, 300],
+      [400, 350],
+    ])
+    flush()
+    expect(paths()).toBe(2)
+    events.push({ type: 'add', stroke: stroke('other', [[10, 10, 0.5]]) })
+    events.push({ type: 'progress', stroke: stroke('drawing', [[20, 20, 0.5]]) })
+    await waitFor(() => expect(paths()).toBe(4))
+    // Each save waits for the one before, so that an undo can't reach the server before its stroke.
+    saving.shift()!()
+    await waitFor(() => expect(saving).toHaveLength(1))
+    saving.shift()!()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(paths()).toBe(4)
+  })
+
   test('ignores progress that arrives late, after the stroke or an older one', async () => {
     const { backend, events } = fakeBackend({
       canDraw: false,
@@ -272,6 +385,82 @@ describe('Annotations', () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(paths()).toBe(1)
     expect(svg().querySelector('path')!.getAttribute('d')).toBe(shown)
+  })
+
+  test('opens the PDF version with the session picked in the menu', async () => {
+    const { backend } = fakeBackend({
+      canDraw: false,
+      sessions: [
+        { ...session, presenter: null },
+        {
+          ...session,
+          id: '00000000-0000-4000-8000-000000000002',
+          name: 'Groupe B',
+          presenter: null,
+        },
+      ],
+    })
+    const open = spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      const { getByLabelText, getByText } = await renderDeck(backend)
+      fireEvent.click(getByLabelText('Version PDF'))
+      fireEvent.click(getByText('Séances'))
+      flush()
+      fireEvent.click(getByText('Groupe B').closest('label')!.querySelector('input')!)
+      flush()
+      fireEvent.click(getByLabelText('Version PDF'))
+      fireEvent.click(getByLabelText('Aucune annotation'))
+      flush()
+      fireEvent.click(getByLabelText('Version PDF'))
+      expect(open.mock.calls.map(([url]) => url)).toEqual([
+        '/slides?print=',
+        '/slides?print=&session=00000000-0000-4000-8000-000000000002',
+        '/slides?print=&session=',
+      ])
+    } finally {
+      open.mockRestore()
+    }
+  })
+
+  test("prints the deck alone, one page per slide, with the strokes of the URL's session", async () => {
+    search = `?print=&session=${session.id}`
+    const { backend, events } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [
+        { ...session, presenter: 'prof@ecam.be' },
+        { ...session, id: '00000000-0000-4000-8000-000000000002', presenter: null },
+      ],
+    })
+    render(() => (
+      <AnnotationsContext value={backend}>
+        <Deck annotators="prof@ecam.be">
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+          <Deck.Stack>
+            <Deck.Slide title="Deux">Second</Deck.Slide>
+            <Deck.Slide title="Trois">Troisième</Deck.Slide>
+          </Deck.Stack>
+        </Deck>
+      </AnnotationsContext>
+    ))
+    const pages = () => Array.from(document.querySelectorAll<HTMLElement>('.pdf-page'))
+    await waitFor(() => expect(pages()).toHaveLength(3), { timeout: 5000 })
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+    events.push({
+      type: 'snapshot',
+      strokes: [stroke('a', [[10, 10, 0.5]], '0.0'), stroke('b', [[20, 20, 0.5]], '1.1')],
+      presenter: 'prof@ecam.be',
+      slide: { h: 1, v: 0 },
+    })
+    const strokesOn = (page: HTMLElement) =>
+      page.querySelectorAll('svg[data-annotations] path').length
+    await waitFor(() => expect(pages().map(strokesOn)).toEqual([1, 0, 1]))
+    expect(pages()[2]!.textContent).toContain('Troisième')
+    // Out of the page's layout, without the tools or the deck's buttons.
+    const printed = document.querySelector('body > [data-deck-print]')!
+    expect(printed.textContent).toContain('Imprimer')
+    expect(document.querySelector('[data-annotations-toolbar]')).toBeNull()
+    expect(document.querySelector('[aria-label="Version PDF"]')).toBeNull()
   })
 
   test('erases the strokes the eraser touches', () => {

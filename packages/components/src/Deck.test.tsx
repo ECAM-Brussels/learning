@@ -1,13 +1,17 @@
 import { fireEvent, render, waitFor, within } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
-import { describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { RevealApi } from 'reveal.js'
 import { createSignal, flush, For, Show, type ComponentProps } from 'solid-js'
 
 // Meta, which a title slide reads, needs the router's location.
+let search = ''
 mock.module('@solidjs/router', () => ({
-  useLocation: () => ({ pathname: '/slides' }),
+  useLocation: () => ({ pathname: '/slides', search }),
 }))
+afterEach(() => {
+  search = ''
+})
 
 const { Deck, useDeck } = await import('./Deck')
 const { Heading } = await import('./Heading')
@@ -71,14 +75,49 @@ describe('Deck', () => {
     const { deck } = await renderDeck(() => <Deck.Slide />)
     expect(deck.getConfig()).toMatchObject({
       embedded: true,
-      width: 1280,
-      height: 720,
+      width: 1920,
+      height: 1080,
       center: false,
       hash: false,
-      keyboardCondition: 'focused',
       progress: true,
       slideNumber: 'c/t',
     })
+  })
+
+  test('takes keys once focused, but not those typed into a field on a slide', async () => {
+    const { container, deck } = await renderDeck(() => (
+      <>
+        <Deck.Slide>
+          <input aria-label="answer" />
+          <math-field />
+        </Deck.Slide>
+        <Deck.Slide />
+      </>
+    ))
+    const reveal = container.querySelector<HTMLElement>('.reveal')!
+    // reveal.js reads keyCode.
+    const codes: Record<string, number> = { ' ': 32, ArrowRight: 39 }
+    const press = (target: Element, key: string) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key, keyCode: codes[key], bubbles: true, composed: true }),
+      )
+
+    press(document.body, 'ArrowRight')
+    expect(deck.getIndices().h).toBe(0)
+
+    // reveal.js takes the keys from a click on the deck, such as one in a field.
+    reveal.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    for (const field of [
+      container.querySelector('input')!,
+      container.querySelector('math-field')!,
+    ]) {
+      press(field, ' ')
+      press(field, 'ArrowRight')
+      expect(deck.getIndices().h).toBe(0)
+    }
+
+    press(reveal, 'ArrowRight')
+    expect(deck.getIndices().h).toBe(1)
   })
 
   test('applies its config over the defaults, and again when it changes', async () => {
@@ -301,6 +340,21 @@ describe('Deck.Slide', () => {
   test('has no frame title without a title', async () => {
     await renderDeck(() => <Deck.Slide>Body</Deck.Slide>)
     expect(slides().queryByRole('heading', { hidden: true })).toBeNull()
+  })
+
+  test('marks a titled slide, so that the up arrow shows on its dark title bar', async () => {
+    const { container } = await renderDeck(() => (
+      <>
+        <Deck.Slide title="Définition">Body</Deck.Slide>
+        <Deck.Slide>Body</Deck.Slide>
+      </>
+    ))
+    expect(sections(container).map((s) => s.getAttribute('data-state'))).toEqual(['titled', null])
+  })
+
+  test('scrolls its body rather than overflowing the slide', async () => {
+    await renderDeck(() => <Deck.Slide title="Exercice">Body</Deck.Slide>)
+    expect(slides().getByText('Body').parentElement).toHaveClass('overflow-y-auto', 'min-h-0')
   })
 
   test('puts its class on its body', async () => {
@@ -585,5 +639,56 @@ describe('Deck.Alert', () => {
       </Deck.Slide>
     ))
     expect(slides().getByText('important')).toHaveClass('text-(--m-accent)')
+  })
+})
+
+describe('the PDF version', () => {
+  test('shows the deck the URL names alone, one page per slide with its fragments, and leaves the others', async () => {
+    search = '?print=b'
+    render(() => (
+      <>
+        <Deck id="a">
+          <Deck.Slide title="A">Autre</Deck.Slide>
+        </Deck>
+        <Deck id="b">
+          <Deck.Slide title="Un">
+            Premier <Deck.Fragment>puis</Deck.Fragment>
+          </Deck.Slide>
+          <Deck.Stack>
+            <Deck.Slide title="Deux">Second</Deck.Slide>
+            <Deck.Slide title="Trois">Troisième</Deck.Slide>
+          </Deck.Stack>
+        </Deck>
+      </>
+    ))
+    const pages = () => Array.from(document.querySelectorAll<HTMLElement>('.pdf-page'))
+    await waitFor(() => expect(pages()).toHaveLength(3), { timeout: 5000 })
+    const printed = document.querySelector('body > [data-deck-print]')!
+    expect(pages().every((page) => printed.contains(page))).toBe(true)
+    expect(pages().map((page) => page.querySelector('h2')!.textContent)).toEqual([
+      'Un',
+      'Deux',
+      'Trois',
+    ])
+    expect(pages()[0]!.querySelector('.fragment')).toHaveClass('visible')
+    expect(document.querySelectorAll('[data-deck-print]')).toHaveLength(1)
+    expect(document.querySelectorAll('[aria-label="Version PDF"]')).toHaveLength(1)
+  })
+
+  test('prints every deck without an id of a page opened for one of them', async () => {
+    search = '?print='
+    render(() => (
+      <>
+        <Deck>
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+        </Deck>
+        <Deck>
+          <Deck.Slide title="Deux">Second</Deck.Slide>
+        </Deck>
+      </>
+    ))
+    const pages = () => Array.from(document.querySelectorAll<HTMLElement>('.pdf-page'))
+    await waitFor(() => expect(pages()).toHaveLength(2), { timeout: 5000 })
+    expect(pages().map((page) => page.querySelector('h2')!.textContent)).toEqual(['Un', 'Deux'])
   })
 })

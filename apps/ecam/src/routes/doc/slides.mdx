@@ -78,6 +78,12 @@ Cliquez sur la présentation pour la piloter au clavier :
 `Espace` passe au slide suivant,
 `F` l'affiche en plein écran,
 `Échap` montre une vue d'ensemble.
+Le bouton d'impression, en bas à gauche, ouvre la version PDF de la présentation :
+un slide par page, avec toutes ses étapes ;
+son bouton « Imprimer » ouvre la fenêtre d'impression,
+où choisir « Enregistrer au format PDF ».
+Sur une page qui contient plusieurs présentations,
+celles qui n'ont pas d'`id` sont imprimées ensemble.
 
 ## La syntaxe
 
@@ -95,6 +101,13 @@ Cliquez sur la présentation pour la piloter au clavier :
 Le slide de titre reprend `title`, `subtitle`, `author`, `institute` et `date` entre les crochets du bloc ;
 ce qui n'y figure pas vient du `defineMeta` de la page.
 Le texte en **gras** prend la couleur d'accent de la présentation.
+
+Un slide mesure 1920 pixels sur 1080,
+puis s'adapte à la taille de l'écran :
+une figure avec `class="h-150 w-150"` y occupe 600 pixels de haut, sur les 1080.
+Un slide trop long défile au lieu de déborder,
+comme un exercice qui s'allonge une fois répondu :
+inutile de l'entourer d'un cadre.
 
 Le bloc de la présentation doit avoir plus de deux-points que les blocs qu'il contient :
 cinq deux-points autour de la présentation, quatre pour `columns`, trois pour les autres.
@@ -119,9 +132,10 @@ car leurs traits sont enregistrés séparément.
 Les traits sont rangés par **séance**,
 pour qu'une même présentation serve à plusieurs groupes :
 
-1. Connectez-vous, puis choisissez un outil dans la barre en haut à droite de la présentation.
-   Une séance commence en direct, au nom du jour ;
-   on peut aussi en créer une avec un autre nom dans le menu des séances.
+1. Connectez-vous, puis ouvrez le menu des séances, en haut à droite de la présentation.
+   Choisissez une séance, ou créez-en une :
+   elle commence en direct, au nom du jour si vous n'en donnez pas.
+   Les outils restent grisés tant qu'aucune séance n'est choisie.
 2. Écrivez avec le stylo ou le surligneur.
    La gomme efface les traits qu'elle touche,
    et la corbeille efface tout le slide ;
@@ -129,8 +143,14 @@ pour qu'une même présentation serve à plusieurs groupes :
 3. Pendant le direct, les étudiant·es suivent vos changements de slide.
    Ils et elles peuvent arrêter de vous suivre dans le menu des séances,
    ou y choisir une séance passée.
+   À leur arrivée, ils et elles rejoignent la séance en direct,
+   ou, s'il n'y en a qu'une, la seule séance :
+   une séance créée pendant qu'ils et elles sont sur la page est rejointe aussitôt.
 4. Dans le menu des séances, « Arrêter le direct » termine la séance :
    ses traits restent visibles quand on la choisit.
+
+La version PDF montre les traits de la séance choisie dans le menu,
+ou, si on n'en a pas choisi, de celle rejointe à l'arrivée.
 
 Seul le serveur décide qui peut écrire :
 il lit la liste `annotators` dans le fichier de la page.

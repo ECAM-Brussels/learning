@@ -29,7 +29,14 @@ const pair = { x: 'vector', y: 'vector' } as const
 
 export const DependentOrIndependent = createDerivedStep(
   MultipleChoice,
-  pair,
+  v.pipe(
+    v.object({ x: Vector, y: Vector }),
+    v.transform((data) => ({
+      ...data,
+      // Not isParallel, which asks SymAPI: answer must be known at once.
+      dependent: data.x.isZero() || data.y.isZero() || data.x.ratio(data.y) !== undefined,
+    })),
+  ),
   (data) => ({
     prompt: (
       <>
@@ -41,17 +48,17 @@ export const DependentOrIndependent = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: data.x.isParallel(data.y) ? 'dependent' : 'independent',
+    answer: data.dependent ? 'dependent' : 'independent',
     options: { allowResubmissions: true },
   }),
   {
     name: 'IA1M/vectors/dependence',
     feedback: (ctx) => (
       <Switch>
-        <Match when={ctx.data.x.isParallel(ctx.data.y) && ctx.correct}>
+        <Match when={ctx.data.dependent && ctx.correct}>
           <Multiple x={ctx.data.x} y={ctx.data.y} />
         </Match>
-        <Match when={ctx.data.x.isParallel(ctx.data.y)}>
+        <Match when={ctx.data.dependent}>
           <Parallel x={ctx.data.x} y={ctx.data.y} />
         </Match>
         <Match when={ctx.correct}>

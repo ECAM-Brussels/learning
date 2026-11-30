@@ -1,5 +1,6 @@
-import { faCompress, faExpand } from '@fortawesome/free-solid-svg-icons'
-import { dynamic, type JSX } from '@solidjs/web'
+import { faCompress, faExpand, faPrint } from '@fortawesome/free-solid-svg-icons'
+import { useLocation } from '@solidjs/router'
+import { dynamic, Portal, type JSX } from '@solidjs/web'
 import RevealJS, { type FragmentAnimation, type RevealApi, type RevealConfig } from 'reveal.js'
 import {
   createContext,
@@ -10,6 +11,7 @@ import {
   onSettled,
   Show,
   snapshot,
+  untrack,
   useContext,
 } from 'solid-js'
 import { Annotations } from './Annotations'
@@ -47,13 +49,11 @@ function useSlideLifecycle() {
 
 const defaults: RevealConfig = {
   embedded: true,
-  width: 1280,
-  height: 720,
+  width: 1920,
+  height: 1080,
   margin: 0,
   center: false,
   hash: false,
-  // Arrow keys would otherwise move every deck on the page, and stop the page from scrolling.
-  keyboardCondition: 'focused',
   progress: true,
   slideNumber: 'c/t',
   // Bottom right, the arrows would cover the slide number.
@@ -83,9 +83,54 @@ type DeckProps = {
   onFragmentHidden?: (event: RevealEvent) => void
 }
 
+/**
+ * Keys typed into a field or an editor on a slide, such as an exercise's answer, are not commands:
+ * reveal.js only leaves out inputs and textareas, not a formula field.
+ * Space and Enter on a button press the button.
+ */
+function isTyping(event: KeyboardEvent) {
+  return event
+    .composedPath()
+    .some(
+      (target) =>
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(target.tagName) ||
+          (target.tagName === 'BUTTON' && (event.key === ' ' || event.key === 'Enter'))),
+    )
+}
+
 const labels = {
-  fr: { enter: 'Plein écran', exit: 'Quitter le plein écran' },
-  en: { enter: 'Full screen', exit: 'Exit full screen' },
+  fr: {
+    enter: 'Plein écran',
+    exit: 'Quitter le plein écran',
+    pdf: 'Version PDF',
+    print: 'Imprimer',
+  },
+  en: { enter: 'Full screen', exit: 'Exit full screen', pdf: 'PDF version', print: 'Print' },
+}
+
+/**
+ * reveal.js's print view: one page per slide, its fragments shown, which the browser prints to PDF.
+ * https://revealjs.com/pdf-export/
+ */
+const printConfig: RevealConfig = {
+  view: 'print',
+  pdfSeparateFragments: false,
+  pdfMaxPagesPerSlide: 1,
+  showNotes: false,
+}
+
+/**
+ * Marks each slide with its indices, `h.v`, as annotations name slides:
+ * the print view moves the slides into pages, where reveal.js can no longer tell them.
+ */
+function markSlides(root: HTMLElement) {
+  root.querySelectorAll(':scope > .slides > section').forEach((section, h) => {
+    const stack = section.querySelectorAll<HTMLElement>(':scope > section')
+    if (stack.length === 0) (section as HTMLElement).dataset.printSlide = `${h}.0`
+    stack.forEach((slide, v) => (slide.dataset.printSlide = `${h}.${v}`))
+  })
 }
 
 const events = {
@@ -108,6 +153,13 @@ const events = {
  * </Deck>
  */
 function DeckRoot(props: DeckProps) {
+  const location = useLocation()
+  /** The page opened as `?print=<id>`, the deck's id or nothing, shows this deck alone in print view. */
+  const printing = untrack(
+    () => new URLSearchParams(location.search).get('print') === (props.id ?? ''),
+  )
+  /** The annotation session shown, which the PDF version shows too. */
+  let session: () => string | null | undefined = () => undefined
   const [deck, setDeck] = createSignal<RevealApi | null>(null)
   const [synced, setSynced] = createSignal(0)
   const [el, setEl] = createSignal<HTMLDivElement>()
@@ -115,7 +167,8 @@ function DeckRoot(props: DeckProps) {
   let disposed = false
   let pending = false
   const changed = () => {
-    if (pending || disposed || !deck()) return
+    // The print view has moved the slides into pages, where reveal.js can't read them again.
+    if (pending || disposed || printing || !deck()) return
     pending = true
     queueMicrotask(() => {
       pending = false
@@ -126,10 +179,17 @@ function DeckRoot(props: DeckProps) {
     })
   }
 
+  // Arrow keys would otherwise move every deck on the page, and stop the page from scrolling.
+  const keyboardCondition = (event: KeyboardEvent) =>
+    (deck()?.isFocused() ?? false) && !isTyping(event)
+
   onSettled(() => {
+    if (printing) markSlides(el()!)
     const instance = new RevealJS(el()!, {
       ...defaults,
+      keyboardCondition,
       ...snapshot(props.config),
+      ...(printing ? printConfig : {}),
       plugins: props.plugins ?? [],
     })
     void instance.initialize().then(() => {
@@ -147,7 +207,9 @@ function DeckRoot(props: DeckProps) {
   createEffect(
     () => [deck(), props.config] as const,
     ([deck, config]) => {
-      if (deck && config) deck.configure({ ...defaults, ...snapshot(config) })
+      if (deck && config && !printing) {
+        deck.configure({ ...defaults, keyboardCondition, ...snapshot(config) })
+      }
     },
   )
 
@@ -161,6 +223,13 @@ function DeckRoot(props: DeckProps) {
     fullscreen() ? document.exitFullscreen() : el()!.requestFullscreen()
   const lang = useLang()
 
+  const openPdf = () => {
+    const query = new URLSearchParams({ print: props.id ?? '' })
+    const shown = session()
+    if (shown !== undefined) query.set('session', shown ?? '')
+    window.open(`${location.pathname}?${query}`, '_blank')
+  }
+
   createEffect(deck, (deck) => {
     if (!deck) return
     const listeners = Object.entries(events).map(([event, prop]) => {
@@ -171,49 +240,90 @@ function DeckRoot(props: DeckProps) {
     return () => listeners.forEach((off) => off())
   })
 
+  const view = () => (
+    <div
+      data-deck-print={printing || undefined}
+      class={
+        printing
+          ? 'not-prose'
+          : ['not-prose mx-auto my-4 shadow', props.class ?? 'aspect-video w-full']
+      }
+      style={{
+        '--m-dark': '#23373b',
+        '--m-accent': '#eb811b',
+        '--m-light': '#fafafa',
+        '--r-link-color': 'var(--m-accent)',
+      }}
+    >
+      <div
+        ref={setEl}
+        class={[
+          'reveal bg-(--m-light) font-sans font-light text-(--m-dark) focus:outline-none',
+          '[&_.progress]:h-1 [&_.progress]:bg-transparent [&_.progress]:text-(--m-accent)',
+          '[&_.slide-number]:bg-transparent [&_.slide-number]:font-sans [&_.slide-number]:text-base',
+          '[&_.slide-number]:text-current [&_.slide-number]:opacity-70',
+          '[&_.controls]:text-current',
+          // Set by reveal.js while a standout slide is shown.
+          '[&.standout_.controls]:text-(--m-light) [&.standout_.slide-number]:text-(--m-light)',
+          '[&.standout_[data-deck-buttons]]:text-(--m-light)',
+          // The up arrow sits on the dark bar of a slide's title.
+          '[&.titled_.navigate-up]:text-(--m-light)',
+        ]}
+      >
+        <div class="slides">
+          {/* Headings in slides are not the page's: MDX gives them the page's heading components. */}
+          <TOCContext value={null}>{props.children}</TOCContext>
+        </div>
+        <Show when={props.annotators !== undefined}>
+          <Annotations
+            deckId={props.id ?? ''}
+            deck={deck}
+            root={el}
+            printing={printing}
+            bindSession={(shown) => (session = shown)}
+          />
+        </Show>
+        <Show when={!printing}>
+          <div data-deck-buttons class="absolute bottom-3 left-3 z-30 flex gap-4 text-xl">
+            <button
+              type="button"
+              aria-label={labels[lang()][fullscreen() ? 'exit' : 'enter']}
+              title={labels[lang()][fullscreen() ? 'exit' : 'enter']}
+              class="cursor-pointer opacity-50 hover:opacity-100"
+              onClick={() => void toggleFullscreen()}
+            >
+              <Fa icon={fullscreen() ? faCompress : faExpand} />
+            </button>
+            <button
+              type="button"
+              aria-label={labels[lang()].pdf}
+              title={labels[lang()].pdf}
+              class="cursor-pointer opacity-50 hover:opacity-100"
+              onClick={openPdf}
+            >
+              <Fa icon={faPrint} />
+            </button>
+          </div>
+        </Show>
+      </div>
+      <Show when={printing}>
+        <button
+          type="button"
+          class="fixed top-4 right-4 z-50 cursor-pointer rounded-lg bg-(--m-dark) px-4 py-2 text-2xl text-(--m-light) shadow print:hidden"
+          onClick={() => window.print()}
+        >
+          <Fa icon={faPrint} /> {labels[lang()].print}
+        </button>
+      </Show>
+    </div>
+  )
+
   return (
     <DeckContext value={{ deck, synced, changed }}>
-      <div
-        class={['not-prose mx-auto my-4 shadow', props.class ?? 'aspect-video w-full']}
-        style={{
-          '--m-dark': '#23373b',
-          '--m-accent': '#eb811b',
-          '--m-light': '#fafafa',
-          '--r-link-color': 'var(--m-accent)',
-        }}
-      >
-        <div
-          ref={setEl}
-          class={[
-            'reveal bg-(--m-light) font-sans font-light text-(--m-dark) focus:outline-none',
-            '[&_.progress]:h-1 [&_.progress]:bg-transparent [&_.progress]:text-(--m-accent)',
-            '[&_.slide-number]:bg-transparent [&_.slide-number]:font-sans [&_.slide-number]:text-base',
-            '[&_.slide-number]:text-current [&_.slide-number]:opacity-70',
-            '[&_.controls]:text-current',
-            // Set by reveal.js while a standout slide is shown.
-            '[&.standout_.controls]:text-(--m-light) [&.standout_.slide-number]:text-(--m-light)',
-            '[&.standout_[data-fullscreen-toggle]]:text-(--m-light)',
-          ]}
-        >
-          <div class="slides">
-            {/* Headings in slides are not the page's: MDX gives them the page's heading components. */}
-            <TOCContext value={null}>{props.children}</TOCContext>
-          </div>
-          <Show when={props.annotators !== undefined}>
-            <Annotations deckId={props.id ?? ''} deck={deck} root={el} />
-          </Show>
-          <button
-            type="button"
-            data-fullscreen-toggle
-            aria-label={labels[lang()][fullscreen() ? 'exit' : 'enter']}
-            title={labels[lang()][fullscreen() ? 'exit' : 'enter']}
-            class="absolute bottom-3 left-3 z-30 cursor-pointer text-xl opacity-50 hover:opacity-100"
-            onClick={() => void toggleFullscreen()}
-          >
-            <Fa icon={fullscreen() ? faCompress : faExpand} />
-          </button>
-        </div>
-      </div>
+      {/* Out of the page's layout, which the print view hides. */}
+      <Show when={printing} fallback={view()}>
+        <Portal>{view()}</Portal>
+      </Show>
     </DeckContext>
   )
 }
@@ -281,10 +391,14 @@ function Section(props: Omit<SlideProps, 'title'>) {
     <section ref={setEl} class="h-full" {...data()}>
       <div
         class={[
-          'flex h-full flex-col text-left text-[32px] leading-snug',
+          'flex h-full flex-col text-left text-[48px] leading-snug',
           // Like Beamer's \alert; in MDX, bold text and headings are the page's, which a deck can't swap.
           '[&_strong]:font-normal [&_strong]:text-(--m-accent)',
-          '[&_:is(h3,h4,h5,h6)]:text-(--m-accent) [&_h3]:text-[36px]',
+          '[&_a]:text-(--m-accent) [&_a]:underline [&_pre]:text-[32px]',
+          '[&_blockquote]:border-l-4 [&_blockquote]:border-(--m-accent) [&_blockquote]:pl-6 [&_blockquote]:italic',
+          '[&_:is(h3,h4,h5,h6)]:text-(--m-accent) [&_h3]:text-[54px]',
+          // Browsers draw them at a fixed size, which a 1920-pixel slide shrinks out of sight.
+          '[&_input:is([type=radio],[type=checkbox])]:size-[0.75em] [&_input:is([type=radio],[type=checkbox])]:align-middle',
           props.class,
         ]}
       >
@@ -296,21 +410,23 @@ function Section(props: Omit<SlideProps, 'title'>) {
 
 /**
  * A slide, with an optional frame title.
- * Its content is centred vertically; pass `class` to lay it out otherwise.
+ * Its content is centred vertically, and scrolls rather than overflows the slide,
+ * as an exercise does once answered; pass `class` to lay it out otherwise.
  */
 function Slide(props: SlideProps) {
   const section = omit(props, 'title', 'class', 'children')
   return (
-    <Section {...section}>
+    <Section data-state={props.title ? 'titled' : undefined} {...section}>
       <Show when={props.title}>
-        <h2 class="bg-(--m-dark) px-10 py-5 text-[40px] leading-tight text-(--m-light)">
+        <h2 class="bg-(--m-dark) px-15 py-7.5 text-[60px] leading-tight text-(--m-light)">
           {props.title}
         </h2>
       </Show>
-      <div class="flex flex-1 flex-col justify-center px-16 py-10">
+      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-15">
+        {/* Centred by its margins: centring with justify-center would cut off the top of what overflows. */}
         <div
           class={[
-            'space-y-6 [&_li]:my-3 [&_ol]:list-decimal [&_ol]:pl-10 [&_ul]:list-disc [&_ul]:pl-10',
+            'my-auto space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
             props.class,
           ]}
         >
@@ -342,20 +458,20 @@ function Title(
   const date = () => props.date ?? meta?.date
   return (
     <Section {...section}>
-      <div class="flex flex-1 flex-col justify-center gap-3 px-24">
-        <h1 class="text-[56px] leading-tight">{props.title ?? meta?.title}</h1>
+      <div class="flex flex-1 flex-col justify-center gap-4.5 px-36">
+        <h1 class="text-[84px] leading-tight">{props.title ?? meta?.title}</h1>
         <Show when={subtitle()}>
-          <p class="text-[36px] opacity-80">{subtitle()}</p>
+          <p class="text-[54px] opacity-80">{subtitle()}</p>
         </Show>
-        <hr class="my-6 border-t-2 border-(--m-accent)" />
+        <hr class="my-9 border-t-3 border-(--m-accent)" />
         <Show when={author()}>
           <p>{author()}</p>
         </Show>
         <Show when={institute()}>
-          <p class="text-[26px] opacity-80">{institute()}</p>
+          <p class="text-[39px] opacity-80">{institute()}</p>
         </Show>
         <Show when={date()}>
-          <p class="text-[26px] opacity-80">{date()}</p>
+          <p class="text-[39px] opacity-80">{date()}</p>
         </Show>
         {props.children}
       </div>
@@ -378,9 +494,9 @@ function SectionSlide(props: Omit<SlideProps, 'title'> & { title: JSX.Element })
   const section = omit(props, 'title', 'children')
   return (
     <Section {...section}>
-      <div ref={setEl} class="mx-auto flex w-3/5 flex-1 flex-col justify-center gap-4">
-        <h2 class="text-[48px] leading-tight">{props.title}</h2>
-        <div class="h-1 bg-(--m-dark)/15">
+      <div ref={setEl} class="mx-auto flex w-3/5 flex-1 flex-col justify-center gap-6">
+        <h2 class="text-[72px] leading-tight">{props.title}</h2>
+        <div class="h-1.5 bg-(--m-dark)/15">
           <div
             role="progressbar"
             aria-valuenow={Math.round(progress() * 100)}
@@ -401,7 +517,7 @@ function Standout(props: Omit<SlideProps, 'title'>) {
   const section = omit(props, 'children')
   return (
     <Section backgroundColor="var(--m-dark)" data-state="standout" {...section}>
-      <div class="flex flex-1 items-center justify-center px-24 text-center text-[56px] text-(--m-light)">
+      <div class="flex flex-1 items-center justify-center px-36 text-center text-[84px] text-(--m-light)">
         {props.children}
       </div>
     </Section>
@@ -435,7 +551,7 @@ function Fragment(props: {
 
 /** Its children side by side, in columns of equal width. */
 function Columns(props: { class?: string; children?: JSX.Element }) {
-  return <div class={['grid auto-cols-fr grid-flow-col gap-8', props.class]}>{props.children}</div>
+  return <div class={['grid auto-cols-fr grid-flow-col gap-12', props.class]}>{props.children}</div>
 }
 
 /** Speaker notes, shown in the speaker view (press S) when the deck has the notes plugin. */
