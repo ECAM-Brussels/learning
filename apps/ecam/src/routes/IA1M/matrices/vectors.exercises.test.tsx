@@ -27,6 +27,7 @@ describe('DependentOrIndependent', () => {
     await waitFor(() => expect(stored('independent')).toMatchObject({ correct: true }))
     expect(stored('independent').state).toEqual({ selection: ['independent'] })
     expect(stored('independent').data).toEqual({ x: [2, -1], y: [4, 1] })
+    await waitFor(() => screen.getByText(/Indeed! There is no/))
   })
 
   test('asks whether dependent vectors are parallel after a wrong answer', async () => {

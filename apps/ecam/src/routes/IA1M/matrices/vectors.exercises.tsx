@@ -1,9 +1,8 @@
-import { Board } from '@learning/components'
-import { createDerivedStep, createStep, Sequence, tex, type Vector } from '@learning/core'
-import { Simple } from '@learning/exercises/math/Simple'
+import { Attempt, Board } from '@learning/components'
+import { createDerivedStep, createStep, Sequence, tex, Vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { dynamic } from '@solidjs/web'
-import { Show } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 
 type Pair = { x: number[]; y: number[] }
@@ -43,25 +42,31 @@ export const DependentOrIndependent = createDerivedStep(
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
     answer: data.x.isParallel(data.y) ? 'dependent' : 'independent',
+    options: { allowResubmissions: true },
   }),
   {
     name: 'IA1M/vectors/dependence',
     feedback: (ctx) => (
-      <Show
-        when={ctx.data.x.isParallel(ctx.data.y)}
-        fallback={
-          <Show when={!ctx.correct}>
-            <p>
-              The ratios of the components are not all equal, so {tex`\mathbf{y}`} is not a multiple
-              of {tex`\mathbf{x}`}: the vectors are linearly independent.
-            </p>
-          </Show>
-        }
-      >
-        <Show when={ctx.correct} fallback={<Parallel x={ctx.data.x} y={ctx.data.y} />}>
+      <Switch>
+        <Match when={ctx.data.x.isParallel(ctx.data.y) && ctx.correct}>
           <Multiple x={ctx.data.x} y={ctx.data.y} />
-        </Show>
-      </Show>
+        </Match>
+        <Match when={ctx.data.x.isParallel(ctx.data.y)}>
+          <Parallel x={ctx.data.x} y={ctx.data.y} />
+        </Match>
+        <Match when={ctx.correct}>
+          <p>
+            Indeed! There is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}: the
+            vectors are linearly independent.
+          </p>
+        </Match>
+        <Match when={!ctx.correct}>
+          <p>
+            Check carefully: there is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}.
+            Try again!{' '}
+          </p>
+        </Match>
+      </Switch>
     ),
   },
 )
@@ -109,51 +114,60 @@ export const Parallel = createDerivedStep(
   },
 )
 
-// y = αx, unless x is zero: then no α may exist, and x = αy is asked instead.
-const sides = (x: Vector) => (x.isZero() ? (['x', 'y'] as const) : (['y', 'x'] as const))
-
 /** For dependent vectors: the α such that y = αx, or x = αy when x is zero. */
-export const Multiple = createDerivedStep(
-  Simple,
-  pair,
-  (data) => {
-    const [left, right] = sides(data.x)
-    const alpha = data[right].ratio(data[left])
-    return {
-      prompt: (
-        <>
-          <p>For the vectors</p>
-          <div class="flex justify-center">
-            {tex`\mathbf{x}=${data.x},\qquad\mathbf{y}=${data.y}`}
-          </div>
-          <p>
-            write one vector as a multiple of the other: find {tex`\alpha`} such that{' '}
-            {tex`\mathbf{${left}}=\alpha\mathbf{${right}}`}.
-          </p>
-        </>
-      ),
-      label: '\\alpha =',
-      // When both vectors are zero, every α is right.
-      grade: (attempt) => alpha === undefined || attempt.isEqual(alpha),
-    }
+export const Multiple = createStep({
+  name: 'IA1M/vectors/multiple',
+  options: { allowResubmissions: true },
+  schema: {
+    data: v.pipe(
+      v.object({ x: Vector, y: Vector }),
+      v.transform((data) => {
+        // y = αx, unless x is zero: then no α may exist, and x = αy is asked instead.
+        const [left, right] = data.x.isZero() ? (['x', 'y'] as const) : (['y', 'x'] as const)
+        // alpha is undefined when both vectors are zero: every α is then right.
+        return { ...data, left, right, alpha: data[right].ratio(data[left]) }
+      }),
+    ),
+    inputs: { attempt: 'expr' },
   },
-  {
-    name: 'IA1M/vectors/multiple',
-    options: { allowResubmissions: false },
-    feedback: (ctx) => {
-      const left = () => ctx.data[sides(ctx.data.x)[0]]
-      const right = () => ctx.data[sides(ctx.data.x)[1]]
-      return (
-        <Show when={!ctx.correct}>
-          <p>
-            Comparing the components gives {tex`\alpha=${right().ratio(left())}`}, and indeed{' '}
-            {tex`${left()}=${right().ratio(left())}${right()}`}.
-          </p>
-        </Show>
-      )
-    },
-  },
-)
+  prompt: (ctx) => (
+    <>
+      <p>For the vectors</p>
+      <div class="flex justify-center">
+        {tex`\mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y}`}
+      </div>
+      <p>write one vector as a multiple of the other:</p>
+      <p>
+        find {tex`\alpha`} such that{' '}
+        {tex`\mathbf{${ctx.data.left}}=\alpha\mathbf{${ctx.data.right}}`}:
+      </p>
+      <Attempt>
+        {tex`\alpha =`}
+        {ctx.inputs.attempt}
+      </Attempt>
+    </>
+  ),
+  grade: (ctx) => ctx.data.alpha === undefined || ctx.inputs.attempt.isEqual(ctx.data.alpha),
+  feedback: (ctx) => (
+    <Show
+      when={!ctx.correct}
+      fallback={
+        <p>
+          Indeed:{' '}
+          {tex`
+            \mathbf{${ctx.data.left}} = ${ctx.data.alpha}\mathbf{${ctx.data.right}}
+            `}
+          .
+        </p>
+      }
+    >
+      <p>
+        Not quite! Check this: is {tex`\mathbf{${ctx.data.left}}`} equal to{' '}
+        {tex`${ctx.inputs.attempt}`} times {tex`\mathbf{${ctx.data.right}}`}? Try again!
+      </p>
+    </Show>
+  ),
+})
 
 const unit = (dimension: number, i: number) =>
   Array.from({ length: dimension }, (_, j) => (i === j ? 1 : 0))

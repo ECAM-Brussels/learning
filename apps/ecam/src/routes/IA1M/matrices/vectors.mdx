@@ -45,8 +45,13 @@ For example, a house can be described by its area,
 its number of rooms and its age.
 These are called _features_ or _attributes_ of the house.
 
-In machine learning, vectors are used to represent data points with {tex`n`} features.
-In matrix notation this is written as a column vector:
+:::definition[Features]
+In machine learning, a _feature_ is a measurable property of the data,
+a characteristic or attribute that can be used to describe it.
+:::
+
+To represent data points with {tex`n`} features and
+we will write a vector as a column of {tex`n`} numbers:
 
 {tex`
 \mathbf{x}=\begin{bmatrix}
@@ -54,6 +59,9 @@ x_1 \\
 \vdots \\
 x_n
 \end{bmatrix}`}
+
+This is the standard notation in linear algebra and is called a _column matrix_,
+or simply a _column vector_.
 
 ## Basic vector operations
 
