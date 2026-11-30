@@ -2,7 +2,7 @@ import { mock } from 'bun:test'
 
 /** The components exercises use, without the editors and renderers that need a real browser. */
 mock.module('@learning/components', async () => {
-  const { Boundary } = await import('../../../components/src/Boundary')
+  const { Boundary, ErrorFallback } = await import('../../../components/src/Boundary')
   const { Form } = await import('../../../components/src/Form')
   const { FeedbackContext } = await import('../../../components/src/FeedbackContext')
   const { Pagination } = await import('../../../components/src/Pagination')
@@ -13,6 +13,7 @@ mock.module('@learning/components', async () => {
   return {
     Attempt,
     Boundary,
+    ErrorFallback,
     Form,
     FeedbackContext,
     Pagination,

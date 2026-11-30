@@ -1,4 +1,11 @@
-import { Boundary, FeedbackContext, Form, MathField, Youtube } from '@learning/components'
+import {
+  Boundary,
+  ErrorFallback,
+  FeedbackContext,
+  Form,
+  MathField,
+  Youtube,
+} from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { allKeyed, mapValues, throttle } from 'es-toolkit'
@@ -11,6 +18,7 @@ import {
   createOptimisticStore,
   createSignal,
   createStore,
+  Errored,
   Match,
   omit,
   onSettled,
@@ -340,6 +348,16 @@ export function useExerciseContext() {
  * `id` names the exercise on its page, to save its answers.
  */
 export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
+  // The body's effects are owned here, outside the step's own boundaries:
+  // without this one, an error they read, such as a missing id, would replace the whole page.
+  return (
+    <Errored fallback={(err) => <ErrorFallback error={err()} />}>
+      <StepBody {...props} />
+    </Errored>
+  )
+}
+
+function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -361,10 +379,16 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
   const exerciseContext = useExerciseContext()
-  const sequenceContext = createMemo(() => ({
-    url: useLocation().pathname,
-    sequenceId: props.id ?? inherited?.().sequenceId ?? '',
-  }))
+  const sequenceContext = createMemo(() => {
+    const sequenceId = props.id ?? inherited?.().sequenceId
+    // Answers are saved under the page and this id: steps without one would share, and overwrite, each other's.
+    if (!sequenceId) {
+      throw new Error(
+        'An exercise needs an id, given to it or to the Sequence around it, to save its answers',
+      )
+    }
+    return { url: useLocation().pathname, sequenceId }
+  })
   const stepContext = createMemo(() => ({
     ...sequenceContext(),
     sequencePosition: slot ?? inherited?.().sequencePosition ?? 0,
