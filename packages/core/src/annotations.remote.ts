@@ -81,7 +81,12 @@ async function canDrawOn(key: DeckKey) {
   const user = currentUser()
   if (!user) return false
   if ((await getRole()) === 'admin') return true
-  return (await annotatorsOf(key.url, key.deck)).includes(user.email.toLowerCase())
+  // A page whose annotators can't be read must still show its strokes to everyone signed in.
+  const annotators = await annotatorsOf(key.url, key.deck).catch((error: unknown): string[] => {
+    console.error(error)
+    return []
+  })
+  return annotators.includes(user.email.toLowerCase())
 }
 
 const sessionDecks = new Map<string, DeckKey>()

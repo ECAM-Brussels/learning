@@ -31,8 +31,10 @@ registerPageSources(
   {
     'deck.mdx': async () =>
       ':::::deck[title="Dérivées" annotators="Prof@ecam.be, assistant@ecam.be"]\n\n# Slide\n\n:::::\n',
+    // What a page gave when Vite compiled it despite `?raw`: its component, not its source.
+    'broken.mdx': async () => (() => null) as unknown as string,
   },
-  () => '/deck',
+  (file) => `/${file.replace(/\.mdx$/, '')}`,
 )
 const deck = { url: '/deck', deck: '' }
 
@@ -138,6 +140,26 @@ describe('who may draw', () => {
       sessions: [{ id, name: 'Groupe A', presenter: null }],
     })
     controller.abort()
+  })
+
+  test("a page whose annotators can't be read still shows its sessions, and lets no one but admins draw", async () => {
+    const broken = { url: '/broken', deck: '' }
+    const error = console.error
+    console.error = () => {}
+    try {
+      as(admin)
+      const id = await remote.createSession(broken, 'Groupe A')
+      const controller = new AbortController()
+      signal = controller.signal
+      as(student)
+      const watch = remote.watchDeck(broken)[Symbol.asyncIterator]()
+      expect((await watch.next()).value).toMatchObject({ canDraw: false, sessions: [{ id }] })
+      controller.abort()
+      as(presenter)
+      expect(await outcome(remote.createSession(broken, 'Groupe B'))).toBe(403)
+    } finally {
+      console.error = error
+    }
   })
 })
 

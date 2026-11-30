@@ -1,13 +1,17 @@
 import { fireEvent, render, waitFor, within } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
-import { describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { RevealApi } from 'reveal.js'
 import { createSignal, flush, For, Show, type ComponentProps } from 'solid-js'
 
 // Meta, which a title slide reads, needs the router's location.
+let search = ''
 mock.module('@solidjs/router', () => ({
-  useLocation: () => ({ pathname: '/slides' }),
+  useLocation: () => ({ pathname: '/slides', search }),
 }))
+afterEach(() => {
+  search = ''
+})
 
 const { Deck, useDeck } = await import('./Deck')
 const { Heading } = await import('./Heading')
@@ -635,5 +639,56 @@ describe('Deck.Alert', () => {
       </Deck.Slide>
     ))
     expect(slides().getByText('important')).toHaveClass('text-(--m-accent)')
+  })
+})
+
+describe('the PDF version', () => {
+  test('shows the deck the URL names alone, one page per slide with its fragments, and leaves the others', async () => {
+    search = '?print=b'
+    render(() => (
+      <>
+        <Deck id="a">
+          <Deck.Slide title="A">Autre</Deck.Slide>
+        </Deck>
+        <Deck id="b">
+          <Deck.Slide title="Un">
+            Premier <Deck.Fragment>puis</Deck.Fragment>
+          </Deck.Slide>
+          <Deck.Stack>
+            <Deck.Slide title="Deux">Second</Deck.Slide>
+            <Deck.Slide title="Trois">Troisième</Deck.Slide>
+          </Deck.Stack>
+        </Deck>
+      </>
+    ))
+    const pages = () => Array.from(document.querySelectorAll<HTMLElement>('.pdf-page'))
+    await waitFor(() => expect(pages()).toHaveLength(3), { timeout: 5000 })
+    const printed = document.querySelector('body > [data-deck-print]')!
+    expect(pages().every((page) => printed.contains(page))).toBe(true)
+    expect(pages().map((page) => page.querySelector('h2')!.textContent)).toEqual([
+      'Un',
+      'Deux',
+      'Trois',
+    ])
+    expect(pages()[0]!.querySelector('.fragment')).toHaveClass('visible')
+    expect(document.querySelectorAll('[data-deck-print]')).toHaveLength(1)
+    expect(document.querySelectorAll('[aria-label="Version PDF"]')).toHaveLength(1)
+  })
+
+  test('prints every deck without an id of a page opened for one of them', async () => {
+    search = '?print='
+    render(() => (
+      <>
+        <Deck>
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+        </Deck>
+        <Deck>
+          <Deck.Slide title="Deux">Second</Deck.Slide>
+        </Deck>
+      </>
+    ))
+    const pages = () => Array.from(document.querySelectorAll<HTMLElement>('.pdf-page'))
+    await waitFor(() => expect(pages()).toHaveLength(2), { timeout: 5000 })
+    expect(pages().map((page) => page.querySelector('h2')!.textContent)).toEqual(['Un', 'Deux'])
   })
 })
