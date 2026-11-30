@@ -8,7 +8,7 @@ import {
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons'
 import { useLocation } from '@solidjs/router'
-import type { JSX } from '@solidjs/web'
+import { Portal, type JSX } from '@solidjs/web'
 import { getStroke } from 'perfect-freehand'
 import type { RevealApi } from 'reveal.js'
 import {
@@ -16,7 +16,6 @@ import {
   createContext,
   createEffect,
   createMemo,
-  createOptimisticStore,
   createSignal,
   createStore,
   Errored,
@@ -24,6 +23,7 @@ import {
   For,
   latest,
   Loading,
+  onCleanup,
   onSettled,
   Show,
   untrack,
@@ -206,15 +206,24 @@ type Tool = 'pen' | 'highlighter' | 'eraser'
 /** Strokes added or removed by one gesture, which undo reverses. */
 type Action = { type: 'add' | 'remove'; strokes: Stroke[] }
 
+type LayerProps = {
+  deckId: string
+  deck: () => RevealApi | null
+  root: () => HTMLElement | undefined
+  /** In reveal.js's print view, which shows the strokes of the session the URL names on every page. */
+  printing?: boolean
+  /** Gives the deck the session shown, or null for none, or undefined for the one joined on its own. */
+  bindSession?: (session: () => string | null | undefined) => void
+}
+
+/** A page of the print view and the indices of its slide, `h.v`, which `Deck` marks. */
+type PrintedPage = { element: HTMLElement; slide: string }
+
 /**
  * Strokes drawn on a deck by the people its page allows, saved by session and shown live to everyone.
  * Rendered by `Deck` when it has `annotators` and the app provides an `AnnotationsContext`.
  */
-export function Annotations(props: {
-  deckId: string
-  deck: () => RevealApi | null
-  root: () => HTMLElement | undefined
-}) {
+export function Annotations(props: LayerProps) {
   const backend = useContext(AnnotationsContext)
   return (
     <Show when={backend}>
@@ -232,13 +241,9 @@ export function Annotations(props: {
   )
 }
 
-function Layer(props: {
-  deckId: string
-  deck: () => RevealApi | null
-  root: () => HTMLElement | undefined
-  backend: AnnotationBackend
-}) {
+function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const backend = untrack(() => props.backend)
+  const printing = untrack(() => props.printing ?? false)
   const location = useLocation()
   const lang = useLang()
   const t = () => labels[lang()]
@@ -249,7 +254,13 @@ function Layer(props: {
    * The session picked from the menu; null shows none,
    * and undefined joins the live one, or else the only one, even one created while the page is open.
    */
-  const [chosen, setChosen] = createSignal<string | null | undefined>(undefined)
+  const [chosen, setChosen] = createSignal<string | null | undefined>(
+    untrack(() => {
+      if (!printing) return undefined
+      const requested = new URLSearchParams(location.search).get('session')
+      return requested === null ? undefined : requested || null
+    }),
+  )
   const liveSession = createMemo(() => state().sessions.find((s) => s.presenter !== null))
   const automatic = createMemo(() => {
     const sessions = state().sessions
@@ -260,6 +271,9 @@ function Layer(props: {
     return picked === undefined ? automatic() : picked
   })
   const session = createMemo(() => state().sessions.find((s) => s.id === sessionId()))
+  // Read when the deck's PDF version is opened: the session the menu picked, not the one joined on its own.
+  untrack(() => props.bindSession)?.(chosen)
+  onCleanup(() => untrack(() => props.bindSession)?.(() => undefined))
 
   const [view, setView] = createStore({
     strokes: {} as Record<string, Stroke>,
@@ -276,6 +290,11 @@ function Layer(props: {
       s.presenter = null
       s.slide = null
     })
+    setUnsaved((s) => {
+      s.added = {}
+      s.removed = {}
+    })
+    unsavedBy.clear()
     setUndo([])
     setRedo([])
     if (!id) {
@@ -419,7 +438,7 @@ function Layer(props: {
 
   createEffect(
     () => {
-      const following = follow() && view.presenter !== null && !isPresenter()
+      const following = !printing && follow() && view.presenter !== null && !isPresenter()
       return [props.deck(), following && view.slide ? { ...view.slide } : null] as const
     },
     ([deck, target]) => {
@@ -438,7 +457,7 @@ function Layer(props: {
   const [redo, setRedo] = createSignal<Action[]>([])
   const [current, setCurrent] = createSignal<Stroke | null>(null)
   const [menu, setMenu] = createSignal(false)
-  // Read through latest: the deck's stream is pending while an action, such as saving a stroke, is in flight,
+  // Read through latest: the deck's stream is pending while an action, such as creating a session, is in flight,
   // and a tool picked meanwhile would wait for it.
   const drawing = createMemo(
     () => tool() !== null && latest(() => state().canDraw && sessionId() !== null),
@@ -449,19 +468,53 @@ function Layer(props: {
   createEffect(
     () => [props.deck(), drawing()] as const,
     ([deck, drawing]) => {
-      deck?.configure({ touch: !drawing })
+      if (!printing) deck?.configure({ touch: !drawing })
     },
   )
 
-  /** The session's strokes with this browser's changes shown before they are saved, and undone if saving fails. */
-  const [strokes, setStrokes] = createOptimisticStore(
-    () => Object.values(view.strokes),
-    [] as Stroke[],
+  /**
+   * This browser's changes not saved yet, shown over the session's strokes until saved, and dropped if saving fails.
+   * Not an optimistic store: its action's transition would hold back every live update, such as others' strokes,
+   * for as long as a save takes on a slow connection.
+   */
+  const [unsaved, setUnsaved] = createStore({
+    added: {} as Record<string, Stroke>,
+    removed: {} as Record<string, true>,
+  })
+  /** The latest change to each unsaved stroke: an earlier one that settles must not drop it. */
+  const unsavedBy = new Map<string, Action>()
+  const strokes = createMemo(
+    () => [
+      ...Object.values(view.strokes).filter(
+        (stroke) => !(stroke.id in unsaved.added) && !(stroke.id in unsaved.removed),
+      ),
+      ...Object.values(unsaved.added),
+    ],
+    { name: 'strokes' },
   )
   /** Strokes the eraser has touched during the gesture under way. */
   const [erasing, setErasing] = createSignal<ReadonlySet<string>>(new Set())
   const onSlide = createMemo(() =>
-    strokes.filter((stroke) => stroke.slide === slide() && !erasing().has(stroke.id)),
+    strokes().filter((stroke) => stroke.slide === slide() && !erasing().has(stroke.id)),
+  )
+  const [printedPages, setPrintedPages] = createSignal<PrintedPage[]>([])
+  // The print view may be ready before the session's strokes, or after.
+  createEffect(
+    () => [props.deck(), props.root()] as const,
+    ([deck, root]) => {
+      if (!printing || !deck || !root) return
+      const collect = () =>
+        setPrintedPages(
+          Array.from(root.querySelectorAll<HTMLElement>('.pdf-page')).flatMap((element) => {
+            const slide =
+              element.querySelector<HTMLElement>('[data-print-slide]')?.dataset.printSlide
+            return slide ? [{ element, slide }] : []
+          }),
+        )
+      collect()
+      deck.on('pdf-ready', collect)
+      return () => deck.off('pdf-ready', collect)
+    },
   )
   const pendingOnSlide = createMemo(() =>
     Object.values(view.pending).filter((stroke) => stroke.slide === slide()),
@@ -489,31 +542,54 @@ function Layer(props: {
    * which the live update repeats: if saving fails, the action is undone on screen.
    * New strokes are added, other strokes added back already exist on the server.
    */
-  const perform = action(async function* (action: Action, isNew = false) {
+  async function perform(action: Action, isNew = false) {
     const id = sessionId()
     if (!id) return
     const ids = action.strokes.map((stroke) => stroke.id)
-    setStrokes((draft) =>
-      action.type === 'add'
-        ? [...draft.filter((s) => !ids.includes(s.id)), ...action.strokes]
-        : draft.filter((s) => !ids.includes(s.id)),
-    )
-    yield save(() =>
-      action.type === 'remove'
-        ? backend.removeStrokes(id, ids)
-        : isNew
-          ? backend.addStroke(id, action.strokes[0]!)
-          : backend.restoreStrokes(id, ids),
-    )
-    // The live update of the session shown now would never undo a write meant for another.
-    if (sessionId() !== id) return
-    setView((s) => {
+    setUnsaved((s) => {
       for (const stroke of action.strokes) {
-        if (action.type === 'add') s.strokes[stroke.id] = stroke
-        else delete s.strokes[stroke.id]
+        unsavedBy.set(stroke.id, action)
+        if (action.type === 'add') {
+          s.added[stroke.id] = stroke
+          delete s.removed[stroke.id]
+        } else {
+          s.removed[stroke.id] = true
+          delete s.added[stroke.id]
+        }
       }
     })
-  })
+    let saved = false
+    try {
+      await save(() =>
+        action.type === 'remove'
+          ? backend.removeStrokes(id, ids)
+          : isNew
+            ? backend.addStroke(id, action.strokes[0]!)
+            : backend.restoreStrokes(id, ids),
+      )
+      saved = true
+    } finally {
+      // The live update of the session shown now would never undo a write meant for another.
+      if (sessionId() === id) {
+        if (saved) {
+          setView((s) => {
+            for (const stroke of action.strokes) {
+              if (action.type === 'add') s.strokes[stroke.id] = stroke
+              else delete s.strokes[stroke.id]
+            }
+          })
+        }
+        setUnsaved((s) => {
+          for (const stroke of action.strokes) {
+            if (unsavedBy.get(stroke.id) !== action) continue
+            unsavedBy.delete(stroke.id)
+            delete s.added[stroke.id]
+            delete s.removed[stroke.id]
+          }
+        })
+      }
+    }
+  }
 
   const record = (action: Action) => {
     setUndo((stack) => [...stack, action])
@@ -525,7 +601,7 @@ function Layer(props: {
    * if it cannot be saved, the screen goes back to how it was, so the gesture can no longer be undone or redone.
    */
   const commit = (entry: Action, change: Action, isNew = false) =>
-    start(() =>
+    report(
       perform(change, isNew).catch((error) => {
         setUndo((stack) => stack.filter((action) => action !== entry))
         setRedo((stack) => stack.filter((action) => action !== entry))
@@ -686,6 +762,26 @@ function Layer(props: {
       {buttonProps.children}
     </button>
   )
+
+  if (printing) {
+    return (
+      <For each={printedPages()}>
+        {(page) => (
+          <Portal mount={page.element}>
+            <svg
+              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              data-annotations
+              class="pointer-events-none absolute inset-0 z-20 h-full w-full"
+            >
+              <For each={strokes().filter((stroke) => stroke.slide === page.slide)}>
+                {(stroke) => <StrokeView stroke={stroke} />}
+              </For>
+            </svg>
+          </Portal>
+        )}
+      </For>
+    )
+  }
 
   return (
     <Show when={state().canDraw || state().sessions.length > 0}>

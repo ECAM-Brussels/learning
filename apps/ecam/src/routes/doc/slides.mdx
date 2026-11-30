@@ -78,6 +78,12 @@ Cliquez sur la présentation pour la piloter au clavier :
 `Espace` passe au slide suivant,
 `F` l'affiche en plein écran,
 `Échap` montre une vue d'ensemble.
+Le bouton d'impression, en bas à gauche, ouvre la version PDF de la présentation :
+un slide par page, avec toutes ses étapes ;
+son bouton « Imprimer » ouvre la fenêtre d'impression,
+où choisir « Enregistrer au format PDF ».
+Sur une page qui contient plusieurs présentations,
+celles qui n'ont pas d'`id` sont imprimées ensemble.
 
 ## La syntaxe
 
@@ -142,6 +148,9 @@ pour qu'une même présentation serve à plusieurs groupes :
    une séance créée pendant qu'ils et elles sont sur la page est rejointe aussitôt.
 4. Dans le menu des séances, « Arrêter le direct » termine la séance :
    ses traits restent visibles quand on la choisit.
+
+La version PDF montre les traits de la séance choisie dans le menu,
+ou, si on n'en a pas choisi, de celle rejointe à l'arrivée.
 
 Seul le serveur décide qui peut écrire :
 il lit la liste `annotators` dans le fichier de la page.
