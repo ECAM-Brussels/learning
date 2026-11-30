@@ -203,7 +203,26 @@ describe('Annotations', () => {
     expect(deck.getIndices().h).toBe(1)
   })
 
-  test('starts a live session for an annotator who picks a tool, and saves what they draw', async () => {
+  test('offers no tool until a session is picked, nor starts one on its own', async () => {
+    const { backend } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [
+        { ...session, presenter: null },
+        { ...session, id: '00000000-0000-4000-8000-000000000002', presenter: null },
+      ],
+    })
+    const { getByLabelText } = await renderDeck(backend)
+    for (const tool of ['Stylo', 'Surligneur', 'Gomme']) {
+      expect(getByLabelText(tool)).toBeDisabled()
+      fireEvent.click(getByLabelText(tool))
+    }
+    flush()
+    expect(getByLabelText('Stylo')).toHaveAttribute('aria-pressed', 'false')
+    expect(backend.createSession).not.toHaveBeenCalled()
+  })
+
+  test('starts a live session created from the menu, and saves what the annotator draws', async () => {
     const {
       backend,
       deck: deckState,
@@ -213,9 +232,10 @@ describe('Annotations', () => {
       email: 'prof@ecam.be',
       sessions: [],
     })
-    const { getByLabelText, svg, paths } = await renderDeck(backend)
-    fireEvent.click(getByLabelText('Stylo'))
+    const { getByLabelText, getByText, svg, paths } = await renderDeck(backend)
+    fireEvent.click(getByText('Séances'))
     flush()
+    fireEvent.click(getByText('Créer'))
     await waitFor(() => expect(backend.setLive).toHaveBeenCalled())
     expect(backend.createSession).toHaveBeenCalledWith(
       { url: '/slides', deck: '' },
@@ -229,6 +249,10 @@ describe('Annotations', () => {
     })
     await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
     events.push({ type: 'snapshot', strokes: [], presenter: 'prof@ecam.be', slide: null })
+    await waitFor(() => expect(getByLabelText('Stylo')).toBeEnabled())
+    fireEvent.click(getByLabelText('Stylo'))
+    flush()
+    expect(getByLabelText('Stylo')).toHaveAttribute('aria-pressed', 'true')
 
     draw(svg(), [
       [100, 100],
@@ -255,12 +279,18 @@ describe('Annotations', () => {
 
     fireEvent.click(getByLabelText('Gomme'))
     flush()
+    // Picked while the redo is still saving, it must not wait for it.
+    expect(getByLabelText('Gomme')).toHaveAttribute('aria-pressed', 'true')
     draw(svg(), [
       [500, 500],
       [205, 148],
     ])
     await waitFor(() => expect(paths()).toBe(0))
     await waitFor(() => expect(backend.removeStrokes).toHaveBeenCalledTimes(2))
+
+    fireEvent.click(getByLabelText('Aucune annotation'))
+    await waitFor(() => expect(getByLabelText('Gomme')).toBeDisabled())
+    expect(getByLabelText('Gomme')).toHaveAttribute('aria-pressed', 'false')
   })
 
   test('takes back a stroke that could not be saved, and the undo it allowed', async () => {

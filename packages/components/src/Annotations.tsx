@@ -16,13 +16,13 @@ import {
   createContext,
   createEffect,
   createMemo,
-  createOptimistic,
   createOptimisticStore,
   createSignal,
   createStore,
   Errored,
   flush,
   For,
+  latest,
   Loading,
   onSettled,
   Show,
@@ -278,7 +278,10 @@ function Layer(props: {
     })
     setUndo([])
     setRedo([])
-    if (!id) return
+    if (!id) {
+      setTool(null)
+      return
+    }
     const events = backend.watchSession(id)[Symbol.asyncIterator]()
     let stopped = false
     void (async () => {
@@ -435,7 +438,12 @@ function Layer(props: {
   const [redo, setRedo] = createSignal<Action[]>([])
   const [current, setCurrent] = createSignal<Stroke | null>(null)
   const [menu, setMenu] = createSignal(false)
-  const drawing = createMemo(() => tool() !== null && state().canDraw && sessionId() !== null)
+  // Read through latest: the deck's stream is pending while an action, such as saving a stroke, is in flight,
+  // and a tool picked meanwhile would wait for it.
+  const drawing = createMemo(
+    () => tool() !== null && latest(() => state().canDraw && sessionId() !== null),
+    { name: 'drawing' },
+  )
 
   // reveal.js reads swipes as moving to the next slide.
   createEffect(
@@ -637,9 +645,7 @@ function Layer(props: {
     commit(action, action, true)
   }
 
-  const [starting, setStarting] = createOptimistic(false)
   const startSession = action(async function* (name?: string) {
-    setStarting(true)
     const slide = props.deck()?.getIndices()
     const id: string = yield backend.createSession(
       key(),
@@ -649,18 +655,7 @@ function Layer(props: {
     setChosen(id)
   })
 
-  function pickTool(next: Tool) {
-    if (tool() === next) return setTool(null)
-    setTool(next)
-    if (sessionId() === null && !starting()) {
-      start(() =>
-        startSession().catch((error) => {
-          setTool(null)
-          throw error
-        }),
-      )
-    }
-  }
+  const pickTool = (next: Tool) => setTool(tool() === next ? null : next)
 
   const [name, setName] = createSignal('')
 
@@ -719,12 +714,18 @@ function Layer(props: {
         class="absolute top-2 right-2 z-30 flex items-center gap-1 rounded-lg bg-white/90 p-1 text-base text-(--m-dark) shadow"
       >
         <Show when={state().canDraw}>
-          <ToolButton label={t().pen} active={tool() === 'pen'} onClick={() => pickTool('pen')}>
+          <ToolButton
+            label={t().pen}
+            active={tool() === 'pen'}
+            disabled={sessionId() === null}
+            onClick={() => pickTool('pen')}
+          >
             <Fa icon={faPen} />
           </ToolButton>
           <ToolButton
             label={t().highlighter}
             active={tool() === 'highlighter'}
+            disabled={sessionId() === null}
             onClick={() => pickTool('highlighter')}
           >
             <Fa icon={faHighlighter} />
@@ -732,6 +733,7 @@ function Layer(props: {
           <ToolButton
             label={t().eraser}
             active={tool() === 'eraser'}
+            disabled={sessionId() === null}
             onClick={() => pickTool('eraser')}
           >
             <Fa icon={faEraser} />
