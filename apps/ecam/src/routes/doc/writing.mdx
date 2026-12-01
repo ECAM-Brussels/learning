@@ -70,6 +70,16 @@ La dérivée est {tex`f'(x) = \frac{1}{x}`}.
 
 {tex.display`\lim_{x \to 0} \frac{\sin x}{x} = 1`}
 
+Pour qu'un cours écrive les vecteurs et les matrices entre parenthèses plutôt qu'entre crochets,
+y compris ceux que la plateforme écrit elle-même, comme les vecteurs d'un exercice,
+entourez ses pages de `LatexDefaults` dans le `_layout.tsx` de son dossier :
+
+```tsx
+import { LatexDefaults } from '@learning/components'
+
+;<LatexDefaults parentheses>{props.children}</LatexDefaults>
+```
+
 ## Les encadrés
 
 Un encadré commence par trois deux-points suivis de son type,

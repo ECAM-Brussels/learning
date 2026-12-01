@@ -155,8 +155,8 @@ export const Transpose = createDerivedStep(
   ConceptCheck,
   { x: numbers },
   ({ x }) => {
-    const row = (cs: number[]) => tex`\begin{bmatrix}${cs.join(' & ')}\end{bmatrix}`
-    const column = (cs: number[]) => tex`\begin{bmatrix}${cs.join(' \\\\ ')}\end{bmatrix}`
+    const row = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' & ')}\end{pmatrix}`
+    const column = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' \\\\ ')}\end{pmatrix}`
     const reversed = [...x].reverse()
     return {
       prompt: (
@@ -175,7 +175,7 @@ export const Transpose = createDerivedStep(
       explanation: (
         <p>
           Transposing turns the column into a row, and keeps the components in the same order:{' '}
-          {tex`\mathbf{x}^T=\begin{bmatrix}${x.join(' & ')}\end{bmatrix}`}.
+          {tex`\mathbf{x}^T=\begin{pmatrix}${x.join(' & ')}\end{pmatrix}`}.
         </p>
       ),
     }
@@ -418,7 +418,7 @@ export const MissingComponent = createDerivedStep(
       prompt: (
         <>
           <Display>
-            {tex`\mathbf{x}=${vec(x)},\qquad\mathbf{y}=\begin{bmatrix}${d}\\${e}\\t\end{bmatrix}`}
+            {tex`\mathbf{x}=${vec(x)},\qquad\mathbf{y}=\begin{pmatrix}${d}\\${e}\\t\end{pmatrix}`}
           </Display>
           <p>
             For which {tex`t`} are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} orthogonal?

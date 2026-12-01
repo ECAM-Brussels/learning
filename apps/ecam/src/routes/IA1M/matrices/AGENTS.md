@@ -17,6 +17,12 @@ You can find more details in the file IA1M/index.mdx
 In tex expressions, never use \cdot for a scalar multiple.
 Only use it for the dot product.
 
+## Vectors and matrices in parentheses
+
+Write vectors and matrices with `pmatrix`, in parentheses, never `bmatrix`.
+The IA1M layout's `<LatexDefaults parentheses>` also draws in parentheses
+the vectors that `expr` writes with square brackets.
+
 ## Capital letters
 
 Write field names such as machine learning and artificial intelligence
@@ -33,15 +39,15 @@ For text, you can cut after a comma or a point or a double point.
 For a formula, especially for matrices, do something like this:
 
 {tex`
-\mathbf{x}=\begin{bmatrix}
+\mathbf{x}=\begin{pmatrix}
 x_1 \\
 \vdots \\
 x_n
-\end{bmatrix}`}
+\end{pmatrix}`}
 
 instead of
 
-{tex`\mathbf{x}=\begin{bmatrix} x_1 \\ \vdots \\ x_n \end{bmatrix}`}
+{tex`\mathbf{x}=\begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}`}
 
 ## Inline formulas
 

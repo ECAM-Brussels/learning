@@ -21,8 +21,8 @@ the value {tex`w_0`} is called the _bias_,
 and {tex`y`} is the output.
 
 Notation trick: if we denote
-{tex`\mathbf{\tilde{x}}=\begin{bmatrix} \mathbf{x} \\ 1 \end{bmatrix}`} and
-{tex`\mathbf{\tilde{w}}=\begin{bmatrix} \mathbf{w} \\ w_0 \end{bmatrix}`},
+{tex`\mathbf{\tilde{x}}=\begin{pmatrix} \mathbf{x} \\ 1 \end{pmatrix}`} and
+{tex`\mathbf{\tilde{w}}=\begin{pmatrix} \mathbf{w} \\ w_0 \end{pmatrix}`},
 then this linear form is simply written as:
 
 {tex`
@@ -59,12 +59,12 @@ If we have {tex`m`} data points with {tex`n`} features,
 we typically store them in a _matrix_:
 
 {tex`
-X=\begin{bmatrix}
+X=\begin{pmatrix}
 x_{11} & x_{12} & \cdots & x_{1n} \\
 x_{21} & x_{22} & \cdots & x_{2n} \\
 \vdots & \vdots & \ddots & \vdots \\
 x_{m1} & x_{m2} & \cdots & x_{mn}
-\end{bmatrix}`}
+\end{pmatrix}`}
 
 This matrix has {tex`m`} rows and {tex`n`} columns,
 we say it is an {tex`m \times n`} matrix.

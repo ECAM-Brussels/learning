@@ -1,4 +1,4 @@
-import { BreadCrumbs, Meta, Page } from '@learning/components'
+import { BreadCrumbs, LatexDefaults, Meta, Page } from '@learning/components'
 import { getUser } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web/jsx-runtime'
@@ -25,7 +25,10 @@ export default function Layout(props: { children: JSX.Element }) {
       </Show>
       <Meta href={paths.IA1M} title="Fondations mathématiques de l'IA" lang="en">
         {/* Italic correction: keep italic text from crowding the following punctuation. */}
-        <div class="[&_em]:pr-[0.20em]">{props.children}</div>
+        {/* Vectors and matrices in parentheses, including those that expr writes in brackets. */}
+        <LatexDefaults parentheses>
+          <div class="[&_em]:pr-[0.20em]">{props.children}</div>
+        </LatexDefaults>
       </Meta>
     </Page>
   )
