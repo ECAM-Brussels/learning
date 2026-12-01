@@ -10,7 +10,7 @@ import * as v from 'valibot'
 
 export function FirstExample() {
   return (
-    <Expand expr="(x + \epsilon)^2" options={{ allowResubmissions: false }}>
+    <Expand id="first-example" expr="(x + \epsilon)^2" options={{ allowResubmissions: false }}>
       {(ctx) => (
         <Simple
           prompt={

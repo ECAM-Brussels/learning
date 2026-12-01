@@ -1,5 +1,5 @@
 import { BreadCrumbs, Meta, Page } from '@learning/components'
-import { getUser } from '@learning/core'
+import { ExerciseOptions, getUser } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, Show } from 'solid-js'
@@ -23,7 +23,7 @@ export default function Layout(props: { children: JSX.Element }) {
         </p>
       </Show>
       <Meta href={paths.SA4T} title="Algorithms" lang="en">
-        {props.children}
+        <ExerciseOptions allowResubmissions>{props.children}</ExerciseOptions>
       </Meta>
     </Page>
   )
