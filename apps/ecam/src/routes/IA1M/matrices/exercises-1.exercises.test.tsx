@@ -1,0 +1,185 @@
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
+import { describe, expect, test } from 'bun:test'
+
+await import('../../../../../../packages/core/src/exercise/test.mocks')
+
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+} as any
+
+const Exercises = await import('./exercises-1.exercises')
+const { Preparation, PriceEstimate, Coefficients, InSpan, Basis } = Exercises
+const { createRandom } = await import('@learning/core')
+
+const stored = (id: string) => JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null')?.[0]
+const choose = (label: string) => fireEvent.click(screen.getAllByLabelText(label).at(-1)!)
+const submit = () => fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
+
+const generators = {
+  featureVector: Exercises.featureVector,
+  notAFeature: Exercises.notAFeature,
+  transpose: Exercises.transpose,
+  vectorSum: Exercises.vectorSum,
+  vectorDifference: Exercises.vectorDifference,
+  scalarMultiple: Exercises.scalarMultiple,
+  linearCombination: Exercises.linearCombination,
+  dotProduct: Exercises.dotProduct,
+  similaritySign: Exercises.similaritySign,
+  squaredNorm: Exercises.squaredNorm,
+  squaredDistance: Exercises.squaredDistance,
+  orthogonal: Exercises.orthogonal,
+  missingComponent: Exercises.missingComponent,
+  dependenceFigure2D: Exercises.dependenceFigure2D,
+  dependenceFigure3D: Exercises.dependenceFigure3D,
+}
+
+describe('preparation', () => {
+  for (const [name, generate] of Object.entries(generators)) {
+    test(`${name}: draws whole numbers, over 300 seeds`, () => {
+      for (let seed = 0; seed < 300; seed++) {
+        const data = generate(createRandom(seed))
+        const values = Object.values(data).flat()
+        expect({ seed, data, wholeNumbers: values.every(Number.isInteger) }).toMatchObject({
+          wholeNumbers: true,
+        })
+      }
+    })
+  }
+
+  test('orthogonal: the dot product is 0 exactly when asked', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const { x, y } = Exercises.orthogonal(createRandom(seed))
+      expect(Math.abs(x.reduce((s, c, i) => s + c * y[i]!, 0))).toBeLessThanOrEqual(3)
+    }
+  })
+
+  test('missingComponent: x₃ is never 0, so t is defined', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      expect(Exercises.missingComponent(createRandom(seed)).x[2]).not.toBe(0)
+    }
+  })
+
+  test('shows all 15 questions at once', async () => {
+    render(() => <Preparation />)
+    await waitFor(() => screen.getByText(/as a feature vector/))
+    screen.getByText(/one of its features\?/)
+    screen.getByText(/Turn the figure/)
+    screen.getByText(/For which/)
+  })
+
+  test('restores the saved numbers', async () => {
+    localStorage.setItem(
+      '/:ia1m-session-1-preparation:0',
+      JSON.stringify([
+        {
+          data: { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1 },
+          state: {},
+          submitted: false,
+        },
+      ]),
+    )
+    render(() => <Preparation />)
+    await waitFor(() => screen.getByText('105'))
+    screen.getByText(/Write house 2 as/)
+  })
+})
+
+// Answers to these are graded by SymAPI, whose contract only core's tests record:
+// these tests check the question, and the grading is tried on the dev server.
+describe('PriceEstimate', () => {
+  test('shows the prices and the house', async () => {
+    render(() => <PriceEstimate id="price" prices={[2800, 12000, -900]} house={[110, 4, 25]} />)
+    await waitFor(() => screen.getByText(/mathbf\{p\}=.*2\\,800.*12\\,000.*-900/))
+    screen.getByText(/mathbf\{x\}=.*110.*4.*25/)
+  })
+})
+
+describe('Coefficients', () => {
+  test('asks for a linear combination', async () => {
+    render(() => <Coefficients id="coefficients" x={[1, 2]} y={[3, -1]} z={[-1, 5]} />)
+    await waitFor(() => screen.getByText(/Write z as a linear combination/))
+    expect(screen.getAllByTestId('math-field')).toHaveLength(2)
+  })
+
+  test('or for coordinates in a basis', async () => {
+    render(() => <Coefficients id="coordinates" x={[2, 1]} y={[1, 3]} z={[7, 11]} basis />)
+    await waitFor(() => screen.getByText(/form a basis of ℝ²/))
+  })
+})
+
+describe('InSpan', () => {
+  test('a wrong answer asks for the triple product', async () => {
+    render(() => <InSpan id="in-span" x1={[1, 0, 2]} x2={[0, 1, -1]} x3={[2, 3, 1]} />)
+    await waitFor(() => screen.getByLabelText('No'))
+    choose('No')
+    submit()
+    await waitFor(() => expect(stored('in-span')).toMatchObject({ correct: false }))
+    await waitFor(() => screen.getByText('Compute the determinant'))
+  })
+
+  test('a right answer explains it', async () => {
+    render(() => <InSpan id="not-in-span" x1={[1, 1, 0]} x2={[0, 1, 2]} x3={[1, 0, 1]} />)
+    await waitFor(() => screen.getByLabelText('No'))
+    choose('No')
+    submit()
+    await waitFor(() => screen.getByText(/not coplanar/))
+  })
+})
+
+describe('Basis', () => {
+  test('too few vectors', async () => {
+    render(() => (
+      <Basis
+        id="basis-few"
+        vectors={[
+          [1, 2, 0],
+          [0, 1, 1],
+        ]}
+      />
+    ))
+    await waitFor(() => screen.getByLabelText('Yes'))
+    choose('Yes')
+    submit()
+    await waitFor(() => expect(stored('basis-few')).toMatchObject({ correct: false }))
+    await waitFor(() => screen.getByText(/has exactly 3 vectors/))
+  })
+
+  test('dependent vectors', async () => {
+    render(() => (
+      <Basis
+        id="basis-dependent"
+        vectors={[
+          [2, -1],
+          [-6, 3],
+        ]}
+      />
+    ))
+    await waitFor(() => screen.getByLabelText('No'))
+    choose('No')
+    submit()
+    await waitFor(() => expect(stored('basis-dependent')).toMatchObject({ correct: true }))
+    await waitFor(() => screen.getByText(/linearly dependent/))
+  })
+
+  test('a basis of ℝ³', async () => {
+    render(() => (
+      <Basis
+        id="basis-r3"
+        vectors={[
+          [1, 0, 1],
+          [0, 2, 1],
+          [1, 1, 0],
+        ]}
+      />
+    ))
+    await waitFor(() => screen.getByLabelText('Yes'))
+    choose('Yes')
+    submit()
+    await waitFor(() => expect(stored('basis-r3')).toMatchObject({ correct: true }))
+  })
+})

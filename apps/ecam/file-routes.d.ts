@@ -53,6 +53,24 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/IA1M/matrices/exercises-1";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/exercises-2";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/exercises-3";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/IA1M/matrices/";
       page: true;
       $component: FileRouteLazyRef;
@@ -481,6 +499,30 @@ declare module "virtual:file-routes" {
             {
               path: "/vectors";
               id: "/vectors";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-1";
+              id: "/exercises-1";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-2";
+              id: "/exercises-2";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-3";
+              id: "/exercises-3";
               page: true;
               $component: FileRouteLazyRef;
               $$route?: undefined;
