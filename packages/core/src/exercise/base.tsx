@@ -32,6 +32,14 @@ import {
 } from 'solid-js'
 import * as v from 'valibot'
 import { getUser } from '../auth'
+import {
+  isFormula,
+  isReaction,
+  parseFormula,
+  parseReaction,
+  type Formula,
+  type Reaction,
+} from '../chem'
 import { expr, Expression } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
@@ -69,6 +77,30 @@ const CustomSchemas = {
     Expression,
   ]),
   /**
+   * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
+   * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
+   */
+  formula: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseFormula(text).success),
+      v.transform((text) => (parseFormula(text) as { formula: Formula }).formula),
+    ),
+    v.custom<Formula>(isFormula),
+  ]),
+  /**
+   * A chemical reaction, given as text such as `'2H2 + O2 -> 2H2O'`:
+   * in `grade` and `feedback`, it is a reaction of `reaction`, with `isBalanced`, `diagnose`…
+   */
+  reaction: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseReaction(text).success),
+      v.transform((text) => (parseReaction(text) as { reaction: Reaction }).reaction),
+    ),
+    v.custom<Reaction>(isReaction),
+  ]),
+  /**
    * Text or JSX, such as a statement: JSX is not saved with the answers, text is.
    */
   jsx: v.union([v.string(), omitFromJSON(v.custom<JSX.Element>(() => true))]),
@@ -84,7 +116,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example

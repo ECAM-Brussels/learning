@@ -149,6 +149,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/chemistry";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/contributing";
       page: true;
       $component: FileRouteLazyRef;
@@ -180,6 +186,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/doc/new-exercise";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/physics";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -319,6 +331,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/physics";
+          id: "/physics";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/writing";
           id: "/writing";
           page: true;
@@ -329,6 +349,14 @@ declare module "virtual:file-routes" {
         {
           path: "/symbolic";
           id: "/symbolic";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/chemistry";
+          id: "/chemistry";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
