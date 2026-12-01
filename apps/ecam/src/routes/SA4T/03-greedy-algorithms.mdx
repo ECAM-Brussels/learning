@@ -256,36 +256,35 @@ The **depth** of a node is the number of edges between the root and it.
 
 :::
 
-## The frequent letters at the top?
+## The most frequent letter first?
 
-`a` is the most frequent letter:
-why not put it at the root,
-then `b` and `r` below it, and `c` and `d` below `b`?
+A first greedy idea:
+give the most frequent letter the shortest code,
+then the next one the shortest code left,
+and so on.
 
-<Exercise.TopHeavyTreeFigure />
+| Letter    | a   | b   | c   | d   |
+| --------- | --- | --- | --- | --- |
+| Frequency | 5   | 4   | 4   | 4   |
+
+## Too greedy
+
+<Exercise.CombTreeFigure />
+
+`a = 0` saves a bit, but then `b`, `c` and `d` all start with `1`:
+$5 + 8 + 12 + 12 =$ **37 bits**.
+
+## Better balanced
+
+<Exercise.BalancedTreeFigure />
+
+2 bits for every letter: $17 \times 2 =$ **34 bits**.
+The bit saved on `a` costs a bit on each of `b`, `c` and `d`.
 
 . . .
 
-The code of `a` would be empty,
-and `0`, the code of `b`, the start of `00`, the code of `c`:
-does `00` mean `bb`, or `c`?
-
-## Only leaves
-
-In a prefix code, **letters are only at the leaves**:
-the question is not which letter goes at the top,
-but how deep each leaf is.
-
-. . .
-
-A tree has little room near its root:
-with `a = 0`, the four other letters all start with `1`.
-Making a code shorter makes others longer.
-
-. . .
-
-Huffman's algorithm builds the tree **from the bottom**,
-starting with the rarest letters.
+Rather than with the most frequent letters, at the top,
+Huffman's algorithm starts with the **rarest**, at the bottom.
 
 ## Huffman's algorithm
 
@@ -386,90 +385,106 @@ At a leaf, write its letter, and go back to the root.
 
 ## The two lightest trees
 
-Each step of Huffman's algorithm takes the two lightest trees out, and puts one back.
-
-. . .
-
-Looking through all the trees at each step is slow.
-A **min heap** gives the smallest element at once,
-and takes one out, or in, in $O(\log n)$.
+Huffman's algorithm takes out the two lightest trees, and puts one back, again and again.
+A **min heap** does both in $O(\log n)$.
 
 ## A min heap
 
-A binary tree, filled level by level from left to right,
+A binary tree, filled level by level,
 where **each parent is at most its children**:
-the smallest element is at the root.
-Python stores it in a list, level by level.
+the smallest is at the root.
 
 <Exercise.HeapFigure />
 
-## Push and pop
+## Push 2
+
+Put it in the next free place of the last level.
+
+<Exercise.HeapPush step={1} />
+
+## Push 2: sift up
+
+2 is smaller than its parent, 7: swap them.
+
+<Exercise.HeapPush step={2} />
+
+## Push 2: sift up, again
+
+2 is smaller than its parent, 3: swap them.
+It isn't smaller than 1: stop.
+
+<Exercise.HeapPush step={3} />
+
+## Pop
+
+Take out the root, 1,
+and put the last element, 7, in its place.
+
+<Exercise.HeapPop step={1} />
+
+## Pop: sift down
+
+7 is larger than its smaller child, 2: swap them.
+
+<Exercise.HeapPop step={2} />
+
+## Pop: sift down, again
+
+7 is larger than its smaller child, 3: swap them.
+It isn't larger than 9: stop.
+
+<Exercise.HeapPop step={3} />
+
+## How many swaps?
+
+<Exercise.HeapSwaps />
+
+## The complexity
 
 :::incremental
 
-- **Push**: add the element at the end of the list,
-  then swap it with its parent while it is smaller.
-- **Pop**: take the root, put the last element in its place,
-  then swap it with its smaller child while it is larger.
-- A heap of $n$ elements has about $\log_2 n$ levels:
-  each takes $O(\log n)$ swaps.
-
-:::
-
-## heapq
-
-Python's `heapq` keeps a min heap in an ordinary list.
-
-```python run
-import heapq
-
-heap = []
-for x in [5, 1, 8, 3, 2]:
-    heapq.heappush(heap, x)
-print(heap)
-print(heap[0])
-print([heapq.heappop(heap) for _ in range(len(heap))])
-```
-
-| Operation                 | What it does                        | Time        |
-| ------------------------- | ----------------------------------- | ----------- |
-| `heap[0]`                 | the smallest, left in the heap      | $O(1)$      |
-| `heapq.heappush(heap, x)` | adds `x`                            | $O(\log n)$ |
-| `heapq.heappop(heap)`     | removes the smallest and returns it | $O(\log n)$ |
-
-## Tuples in a heap
-
-:::incremental
-
-- Tuples are compared item by item:
-  push `(weight, tree)` pairs to pop the lightest tree.
-- When two weights are equal, Python compares the trees, which may fail:
-  a letter can't be compared with a pair of trees.
-- `(weight, number, tree)`, with a different number for each tree, avoids it.
-- In Huffman's algorithm, a tree is a letter, or a pair `(left, right)` of trees.
+- The smallest is at the root: $O(1)$ to read it.
+- Filled level by level, a heap of $n$ elements has about $\log_2 n$ levels.
+- Push and pop swap at most once per level: $O(\log n)$.
 
 :::
 
 # Huffman in Python
+
+## heapq
+
+`heapq.heappush(heap, x)` and `heapq.heappop(heap)` push and pop on a min heap kept in a list.
+
+. . .
+
+The heap holds tuples `(weight, number, tree)`, compared item by item:
+the lightest tree comes out first.
+On equal weights, Python compares the numbers, different for each tree,
+and never the trees themselves:
+a letter can't be compared with a pair of trees.
 
 ## Building the tree
 
 ```python run
 import heapq
 from collections import Counter
+
 def huffman_tree(text):
     heap = []
     number = 0
     for letter, weight in Counter(text).items():
         heapq.heappush(heap, (weight, number, letter))
         number += 1
+
     while len(heap) > 1:
-        left_weight, _, left = heapq.heappop(heap)
-        right_weight, _, right = heapq.heappop(heap)
-        heapq.heappush(heap, (left_weight + right_weight, number, (left, right)))
+        weight_y, _, y = heapq.heappop(heap)
+        weight_z, _, z = heapq.heappop(heap)
+        heapq.heappush(heap, (weight_y + weight_z, number, (y, z)))
         number += 1
+
     weight, _, tree = heap[0]
     return tree
+
 print(huffman_tree("abracadabra"))
 ```
 
@@ -481,8 +496,8 @@ Walk down the tree, adding `0` to the code on the left and `1` on the right.
 def codes(tree, code=""):
     if isinstance(tree, str):
         return {tree: code}
-    left, right = tree
-    return codes(left, code + "0") | codes(right, code + "1")
+    y, z = tree
+    return codes(y, code + "0") | codes(z, code + "1")
 
 tree = ("a", (("c", "d"), ("b", "r")))
 print(codes(tree))
@@ -548,6 +563,10 @@ For your convenience, the exercises of the slides are also presented below:
 <Exercise.HuffmanMississippi />
 
 <Exercise.HuffmanFrequencies />
+
+## Min heaps
+
+<Exercise.HeapSwaps />
 
 ## Huffman in Python
 

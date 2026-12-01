@@ -407,77 +407,85 @@ export const JobSequencing = () => (
   </Sequence>
 )
 
-type Heap = { value: number; index: number; x: number; y: number }
-const heap = [1, 3, 2, 7, 4, 5, 8, 9].map((value, index): Heap => {
-  const level = Math.floor(Math.log2(index + 1))
-  const position = index + 1 - 2 ** level
-  return { value, index, x: ((position + 0.5) * 800) / 2 ** level, y: 40 + level * 90 }
-})
+const HEAP = [1, 3, 5, 7, 4, 8, 6, 9]
 
-/** A min heap drawn as a tree, above the list that stores it. */
-export function HeapFigure() {
-  const cell = 70
-  const left = 400 - (heap.length * cell) / 2
+/** Pushing 2, then popping the root, one swap at a time; `moving` is the index of the element that moves. */
+const heapSteps = {
+  push: [
+    { values: [...HEAP, 2], moving: 8 },
+    { values: [1, 3, 5, 2, 4, 8, 6, 9, 7], moving: 3 },
+    { values: [1, 2, 5, 3, 4, 8, 6, 9, 7], moving: 1 },
+  ],
+  pop: [
+    { values: [7, 2, 5, 3, 4, 8, 6, 9], moving: 0 },
+    { values: [2, 7, 5, 3, 4, 8, 6, 9], moving: 1 },
+    { values: [2, 3, 5, 7, 4, 8, 6, 9], moving: 3 },
+  ],
+}
+
+/** A min heap drawn as a tree, level by level, the moving element in orange. */
+function HeapTree(props: { values: number[]; moving?: number }) {
+  const nodes = () =>
+    props.values.map((value, index) => {
+      const level = Math.floor(Math.log2(index + 1))
+      const position = index + 1 - 2 ** level
+      return { value, index, x: ((position + 0.5) * 800) / 2 ** level, y: 40 + level * 85 }
+    })
   return (
-    <svg viewBox="0 0 800 520" class="mx-auto h-130">
-      <For each={heap.slice(1)}>
+    <svg viewBox="0 0 800 340" class="mx-auto h-110">
+      <For each={nodes().slice(1)}>
         {(node) => {
-          const parent = heap[(node.index - 1) >> 1]!
+          const parent = nodes()[(node.index - 1) >> 1]!
           return <line x1={parent.x} y1={parent.y} x2={node.x} y2={node.y} stroke="#94a3b8" />
         }}
       </For>
-      <For each={heap}>
-        {(node) => (
-          <g>
-            <circle
-              cx={node.x}
-              cy={node.y}
-              r="26"
-              fill={node.index ? '#f1f5f9' : '#eb811b'}
-              stroke="#475569"
-            />
-            <text
-              x={node.x}
-              y={node.y + 9}
-              text-anchor="middle"
-              font-size="26"
-              fill={node.index ? '#1e293b' : 'white'}
-            >
-              {node.value}
-            </text>
-            <rect
-              x={left + node.index * cell}
-              y="410"
-              width={cell}
-              height={cell}
-              fill={node.index ? '#f1f5f9' : '#eb811b'}
-              stroke="#475569"
-            />
-            <text
-              x={left + (node.index + 0.5) * cell}
-              y="455"
-              text-anchor="middle"
-              font-size="26"
-              fill={node.index ? '#1e293b' : 'white'}
-            >
-              {node.value}
-            </text>
-            <text
-              x={left + (node.index + 0.5) * cell}
-              y="510"
-              text-anchor="middle"
-              font-size="20"
-              font-family="Fira Mono, monospace"
-              fill="#64748b"
-            >
-              {node.index}
-            </text>
-          </g>
-        )}
+      <For each={nodes()}>
+        {(node) => {
+          const isMoving = node.index === props.moving
+          return (
+            <g>
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="28"
+                fill={isMoving ? '#eb811b' : '#f1f5f9'}
+                stroke="#475569"
+              />
+              <text
+                x={node.x}
+                y={node.y + 9}
+                text-anchor="middle"
+                font-size="26"
+                fill={isMoving ? 'white' : '#1e293b'}
+              >
+                {node.value}
+              </text>
+            </g>
+          )
+        }}
       </For>
     </svg>
   )
 }
+
+export const HeapFigure = () => <HeapTree values={HEAP} />
+
+/** The heap after `step` moves of pushing 2, from 1, when 2 is added at the end. */
+export const HeapPush = (props: { step: number }) => (
+  <HeapTree {...heapSteps.push[props.step - 1]!} />
+)
+
+/** The heap after `step` moves of popping the root, from 1, when the last element replaces it. */
+export const HeapPop = (props: { step: number }) => <HeapTree {...heapSteps.pop[props.step - 1]!} />
+
+export const HeapSwaps = () => (
+  <MultipleChoice
+    id="greedy-heap-swaps"
+    prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
+    choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
+    answer={'B'}
+  />
+)
 
 // A common deadline halfway makes half the jobs search through half the slots,
 // far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
@@ -675,24 +683,30 @@ function Forest(props: {
   )
 }
 
-const leaf = (letter: string, id: number): Tree => ({ letter, id })
-const node = (id: number, left: Tree, right: Tree, letter?: string): Tree => ({
+const leaf = (letter: string, id: number, weight?: number): Tree => ({ letter, id, weight })
+const join = (id: number, y: Tree, z: Tree): Tree => ({
   id,
-  letter,
-  children: [left, right],
+  weight: y.weight === undefined ? undefined : y.weight + z.weight!,
+  children: [y, z],
 })
 
 const binaryTree = place([
-  node(0, leaf('a', 1), node(2, node(3, leaf('b', 4), leaf('c', 5)), leaf('d', 6))),
+  join(0, leaf('a', 1), join(2, join(3, leaf('b', 4), leaf('c', 5)), leaf('d', 6))),
 ])
 
 /** A binary tree whose leaves are letters, without bits on its edges. */
 export const BinaryTreeFigure = () => <Forest layout={binaryTree} bits={false} />
 
-/** The tree with the frequent letters of "abracadabra" at the top, and so not a prefix code. */
-const topHeavyTree = place([node(0, node(1, leaf('c', 3), leaf('d', 4), 'b'), leaf('r', 2), 'a')])
+const [a, b, c, d] = (['a', 'b', 'c', 'd'] as const).map((letter, i) =>
+  leaf(letter, i + 1, i ? 4 : 5),
+)
 
-export const TopHeavyTreeFigure = () => <Forest layout={topHeavyTree} />
+/** The shortest code to the most frequent letter, then the shortest code left to the next one. */
+const combTree = place([join(0, a!, join(5, b!, join(6, c!, d!)))])
+export const CombTreeFigure = () => <Forest layout={combTree} />
+
+const balancedTree = place([join(0, join(5, a!, b!), join(6, c!, d!))])
+export const BalancedTreeFigure = () => <Forest layout={balancedTree} />
 
 const huffmanLayouts = huffmanSteps.map(place)
 const huffmanWidth = Math.max(...huffmanLayouts.map((layout) => layout.width))
