@@ -1,7 +1,5 @@
 import { Attempt } from '@learning/components'
-import { createDerivedStep, createStep, tex } from '@learning/core'
-import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import type { JSX } from '@solidjs/web'
+import { createStep, tex } from '@learning/core'
 import * as v from 'valibot'
 
 /** A calculation whose answer is a vector of ℝ³, entered one component at a time. */
@@ -36,7 +34,12 @@ export const VectorAnswer = createStep({
     </>
   ),
   grade: (ctx) => ctx.data.answer.isEqual([ctx.inputs.x1, ctx.inputs.x2, ctx.inputs.x3]),
-  feedback: (ctx) => <Solution correct={ctx.correct}>{ctx.data.solution}</Solution>,
+  feedback: (ctx) => (
+    <>
+      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+      {ctx.data.solution}
+    </>
+  ),
 })
 
 /** A calculation whose answer is a number. */
@@ -62,33 +65,10 @@ export const NumberAnswer = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.answer),
-  feedback: (ctx) => <Solution correct={ctx.correct}>{ctx.data.solution}</Solution>,
-})
-
-/** A multiple-choice question about a concept, explained once answered, right or wrong. */
-export const ConceptCheck = createDerivedStep(
-  MultipleChoice,
-  {
-    prompt: 'jsx',
-    choices: v.record(
-      v.string(),
-      v.custom<JSX.Element>(() => true),
-    ),
-    answer: v.string(),
-    explanation: 'jsx',
-  },
-  (data) => ({ prompt: data.prompt, choices: data.choices, answer: data.answer, shuffle: true }),
-  {
-    name: 'IA1M/concept-check',
-    feedback: (ctx) => <Solution correct={ctx.correct}>{ctx.data.explanation}</Solution>,
-  },
-)
-
-function Solution(props: { correct?: boolean; children: JSX.Element }) {
-  return (
+  feedback: (ctx) => (
     <>
-      <p>{props.correct ? 'Right!' : 'Not quite.'}</p>
-      {props.children}
+      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+      {ctx.data.solution}
     </>
-  )
-}
+  ),
+})

@@ -14,7 +14,7 @@ import type { JSX } from '@solidjs/web'
 import { range, sum, without } from 'es-toolkit'
 import { For, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { ConceptCheck, NumberAnswer, VectorAnswer } from './questions.steps'
+import { NumberAnswer, VectorAnswer } from './questions.steps'
 import {
   DependentOrIndependentThreeVectors,
   DependentOrIndependentTwoVectors,
@@ -121,7 +121,7 @@ export const notAFeature = (random: Random) => ({
 })
 
 export const NotAFeature = createDerivedStep(
-  ConceptCheck,
+  MultipleChoice,
   { features: numbers },
   ({ features }) => ({
     prompt: (
@@ -135,14 +135,20 @@ export const NotAFeature = createDerivedStep(
       price: 'Its selling price',
     },
     answer: 'price',
-    explanation: (
-      <p>
-        The selling price is what the model predicts: its output, not one of its inputs. The
-        features are the measurable properties that describe the house.
-      </p>
-    ),
+    shuffle: true,
   }),
-  { name: 'IA1M/vectors/not-a-feature' },
+  {
+    name: 'IA1M/vectors/not-a-feature',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          The selling price is what the model predicts: its output, not one of its inputs. The
+          features are the measurable properties that describe the house.
+        </p>
+      </>
+    ),
+  },
 )
 
 export const transpose = (random: Random) => {
@@ -152,7 +158,7 @@ export const transpose = (random: Random) => {
 }
 
 export const Transpose = createDerivedStep(
-  ConceptCheck,
+  MultipleChoice,
   { x: numbers },
   ({ x }) => {
     const row = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' & ')}\end{pmatrix}`
@@ -172,15 +178,21 @@ export const Transpose = createDerivedStep(
         reversedColumn: column(reversed),
       },
       answer: 'row',
-      explanation: (
-        <p>
-          Transposing turns the column into a row, and keeps the components in the same order:{' '}
-          {tex`\mathbf{x}^T=\begin{pmatrix}${x.join(' & ')}\end{pmatrix}`}.
-        </p>
-      ),
+      shuffle: true,
     }
   },
-  { name: 'IA1M/vectors/transpose' },
+  {
+    name: 'IA1M/vectors/transpose',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          Transposing turns the column into a row, and keeps the components in the same order:{' '}
+          {tex`\mathbf{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}.
+        </p>
+      </>
+    ),
+  },
 )
 
 export const vectorSum = drawPair
@@ -292,31 +304,42 @@ export const similaritySign = (random: Random) => {
 }
 
 export const SimilaritySign = createDerivedStep(
-  ConceptCheck,
-  pair,
-  ({ x, y }) => {
-    const value = dot(x, y)
-    const angle = value > 0 ? 'smaller than 90°' : value < 0 ? 'larger than 90°' : 'exactly 90°'
-    return {
-      prompt: (
-        <>
-          <Display>
-            <TwoVectors x={x} y={y} />
-          </Display>
-          <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
-        </>
-      ),
-      choices: { positive: 'Positive', zero: 'Zero', negative: 'Negative' },
-      answer: value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero',
-      explanation: (
+  MultipleChoice,
+  v.pipe(
+    v.object(pair),
+    v.transform((data) => ({ ...data, value: dot(data.x, data.y) })),
+  ),
+  ({ x, y, value }) => ({
+    prompt: (
+      <>
+        <Display>
+          <TwoVectors x={x} y={y} />
+        </Display>
+        <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
+      </>
+    ),
+    choices: { positive: 'Positive', zero: 'Zero', negative: 'Negative' },
+    answer: value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero',
+    shuffle: true,
+  }),
+  {
+    name: 'IA1M/vectors/similarity-sign',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         <p>
-          The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is {angle}. Indeed,{' '}
-          {tex`\mathbf{x}^T\mathbf{y}=${products(x, y)}=${value}`}.
+          The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
+          {ctx.data.value > 0
+            ? 'smaller than 90°'
+            : ctx.data.value < 0
+              ? 'larger than 90°'
+              : 'exactly 90°'}
+          . Indeed,{' '}
+          {tex`\mathbf{x}^T\mathbf{y}=${products(ctx.data.x, ctx.data.y)}=${ctx.data.value}`}.
         </p>
-      ),
-    }
+      </>
+    ),
   },
-  { name: 'IA1M/vectors/similarity-sign' },
 )
 
 export const squaredNorm = (random: Random) => ({ x: draw(random, 3, -6, 6) })
@@ -370,30 +393,36 @@ export const orthogonal = (random: Random) => {
 }
 
 export const Orthogonal = createDerivedStep(
-  ConceptCheck,
-  pair,
-  ({ x, y }) => {
-    const value = dot(x, y)
-    return {
-      prompt: (
-        <>
-          <Display>{xAndY(x, y)}</Display>
-          <p>
-            Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} orthogonal?
-          </p>
-        </>
-      ),
-      choices: { orthogonal: 'Orthogonal', notOrthogonal: 'Not orthogonal' },
-      answer: value === 0 ? 'orthogonal' : 'notOrthogonal',
-      explanation: (
+  MultipleChoice,
+  v.pipe(
+    v.object(pair),
+    v.transform((data) => ({ ...data, value: dot(data.x, data.y) })),
+  ),
+  ({ x, y, value }) => ({
+    prompt: (
+      <>
+        <Display>{xAndY(x, y)}</Display>
         <p>
-          {tex`\mathbf{x}^T\mathbf{y}=${products(x, y)}=${value}`}, so the vectors are{' '}
-          {value === 0 ? 'orthogonal' : 'not orthogonal'}.
+          Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} orthogonal?
         </p>
-      ),
-    }
+      </>
+    ),
+    choices: { orthogonal: 'Orthogonal', notOrthogonal: 'Not orthogonal' },
+    answer: value === 0 ? 'orthogonal' : 'notOrthogonal',
+    shuffle: true,
+  }),
+  {
+    name: 'IA1M/vectors/orthogonal',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          {tex`\mathbf{x}^T\mathbf{y}=${products(ctx.data.x, ctx.data.y)}=${ctx.data.value}`}, so
+          the vectors are {ctx.data.value === 0 ? 'orthogonal' : 'not orthogonal'}.
+        </p>
+      </>
+    ),
   },
-  { name: 'IA1M/vectors/orthogonal' },
 )
 
 export const missingComponent = (random: Random) => {
@@ -452,38 +481,48 @@ export const dependenceFigure2D = (random: Random) => {
 }
 
 export const DependenceFigure2D = createDerivedStep(
-  ConceptCheck,
-  pair,
-  ({ x, y }) => {
-    const ratio = vec(x).ratio(y)
-    return {
-      prompt: (
-        <>
-          <Display>
-            <TwoVectors x={x} y={y} />
-          </Display>
+  MultipleChoice,
+  v.pipe(
+    v.object(pair),
+    v.transform((data) => ({ ...data, ratio: vec(data.x).ratio(data.y) })),
+  ),
+  ({ x, y, ratio }) => ({
+    prompt: (
+      <>
+        <Display>
+          <TwoVectors x={x} y={y} />
+        </Display>
+        <p>
+          Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
+        </p>
+      </>
+    ),
+    choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
+    answer: ratio === undefined ? 'independent' : 'dependent',
+    shuffle: true,
+  }),
+  {
+    name: 'IA1M/vectors/dependence-figure-2d',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <Show
+          when={ctx.data.ratio !== undefined}
+          fallback={
+            <p>
+              The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
+              {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
+            </p>
+          }
+        >
           <p>
-            Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
+            The arrows are on the same line through the origin:{' '}
+            {tex`\mathbf{y}=${ctx.data.ratio}\mathbf{x}`}, so they are linearly dependent.
           </p>
-        </>
-      ),
-      choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-      answer: ratio === undefined ? 'independent' : 'dependent',
-      explanation:
-        ratio === undefined ? (
-          <p>
-            The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
-            {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
-          </p>
-        ) : (
-          <p>
-            The arrows are on the same line through the origin: {tex`\mathbf{y}=${ratio}\mathbf{x}`}
-            , so they are linearly dependent.
-          </p>
-        ),
-    }
+        </Show>
+      </>
+    ),
   },
-  { name: 'IA1M/vectors/dependence-figure-2d' },
 )
 
 export const dependenceFigure3D = (random: Random) => {
@@ -499,36 +538,43 @@ export const dependenceFigure3D = (random: Random) => {
 }
 
 export const DependenceFigure3D = createDerivedStep(
-  ConceptCheck,
-  { x1: numbers, x2: numbers, x3: numbers },
-  ({ x1, x2, x3 }) => {
-    const det = vec(x1).det(x2, x3).N()
-    return {
-      prompt: (
-        <>
-          <Display>
-            <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
-          </Display>
-          <p>
-            Turn the figure to see whether {tex`\mathbf{x_3}`} lies in the plane{' '}
-            {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}. Are the three vectors linearly
-            dependent or linearly independent?
-          </p>
-        </>
-      ),
-      choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-      answer: det === 0 ? 'dependent' : 'independent',
-      explanation: (
+  MultipleChoice,
+  v.pipe(
+    v.object({ x1: numbers, x2: numbers, x3: numbers }),
+    v.transform((data) => ({ ...data, det: vec(data.x1).det(data.x2, data.x3).N() })),
+  ),
+  ({ x1, x2, x3, det }) => ({
+    prompt: (
+      <>
+        <Display>
+          <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
+        </Display>
         <p>
-          {det === 0
+          Turn the figure to see whether {tex`\mathbf{x_3}`} lies in the plane{' '}
+          {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}. Are the three vectors linearly dependent
+          or linearly independent?
+        </p>
+      </>
+    ),
+    choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
+    answer: det === 0 ? 'dependent' : 'independent',
+    shuffle: true,
+  }),
+  {
+    name: 'IA1M/vectors/dependence-figure-3d',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          {ctx.data.det === 0
             ? 'x₃ lies in the plane spanned by x₁ and x₂: the three vectors are coplanar, so they are linearly dependent.'
             : 'x₃ points out of the plane spanned by x₁ and x₂: the three vectors are not coplanar, so they are linearly independent.'}{' '}
-          Their triple product is {tex`${vec(x1).detMatrix(x2, x3)}=${det}`}.
+          Their triple product is{' '}
+          {tex`${vec(ctx.data.x1).detMatrix(ctx.data.x2, ctx.data.x3)}=${ctx.data.det}`}.
         </p>
-      ),
-    }
+      </>
+    ),
   },
-  { name: 'IA1M/vectors/dependence-figure-3d' },
 )
 
 export const Preparation = () => (
@@ -882,17 +928,22 @@ export const InSession = () => (
   <Sequence id="ia1m-session-1">
     <PriceEstimate prices={[2800, 12000, -900]} house={[110, 4, 25]} />
     <Similarity people={MOVIES}>
-      <ConceptCheck
+      <MultipleChoice
         prompt={<p>Whose tastes are the most similar to Elise's?</p>}
         choices={{ Farid: 'Farid', Gaia: 'Gaia', Hugo: 'Hugo' }}
         answer="Farid"
-        explanation={
-          <p>
-            The largest dot product, {tex`\mathbf{e}^T\mathbf{f}=2`}, means the most similar tastes.
-            Gaia's ratings, with {tex`\mathbf{e}^T\mathbf{g}=-3`}, are almost the opposite of
-            Elise's, while Hugo's, with {tex`\mathbf{e}^T\mathbf{h}=0`}, tell us nothing about hers.
-          </p>
-        }
+        shuffle
+        feedback={(ctx) => (
+          <>
+            <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+            <p>
+              The largest dot product, {tex`\mathbf{e}^T\mathbf{f}=2`}, means the most similar
+              tastes. Gaia's ratings, with {tex`\mathbf{e}^T\mathbf{g}=-3`}, are almost the opposite
+              of Elise's, while Hugo's, with {tex`\mathbf{e}^T\mathbf{h}=0`}, tell us nothing about
+              hers.
+            </p>
+          </>
+        )}
       />
     </Similarity>
     <NumberAnswer
@@ -912,7 +963,7 @@ export const InSession = () => (
         </Display>
       }
     >
-      <ConceptCheck
+      <MultipleChoice
         prompt={<p>Which feature contributes the most to this dot product, and why?</p>}
         choices={{
           important: 'The area, because it is the most important feature of a house',
@@ -921,14 +972,18 @@ export const InSession = () => (
           age: 'The age, because it is the only feature that makes a house cheaper',
         }}
         answer="units"
-        explanation={
-          <p>
-            The area gives 14250 out of 14500, the rooms only 10. This doesn't say that the rooms
-            matter less: the result depends on the units of the features. To give each feature a
-            fair weight, the features are first rescaled to comparable ranges: this is called
-            normalization.
-          </p>
-        }
+        shuffle
+        feedback={(ctx) => (
+          <>
+            <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+            <p>
+              The area gives 14250 out of 14500, the rooms only 10. This doesn't say that the rooms
+              matter less: the result depends on the units of the features. To give each feature a
+              fair weight, the features are first rescaled to comparable ranges: this is called
+              normalization.
+            </p>
+          </>
+        )}
       />
     </NumberAnswer>
     <Coefficients x={[1, 2]} y={[3, -1]} z={[-1, 5]} />

@@ -72,6 +72,16 @@ describe('preparation', () => {
     screen.getByText(/For which/)
   })
 
+  test('a concept question explains its answer', async () => {
+    render(() => <Exercises.Orthogonal id="orthogonal" x={[1, 2, 0]} y={[2, -1, 3]} />)
+    await waitFor(() => screen.getByLabelText('Orthogonal'))
+    choose('Not orthogonal')
+    submit()
+    await waitFor(() => expect(stored('orthogonal')).toMatchObject({ correct: false }))
+    await waitFor(() => screen.getByText('Not quite.'))
+    screen.getByText(/so the vectors are orthogonal/)
+  })
+
   test('restores the saved numbers', async () => {
     localStorage.setItem(
       '/:ia1m-session-1-preparation:0',
