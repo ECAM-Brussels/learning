@@ -1493,6 +1493,24 @@ describe('vector', () => {
       result: '\\begin{bmatrix}1\\\\x\\end{bmatrix}',
     }),
     define({
+      desc: 'dot: expanded writes the products, negative numbers in parentheses',
+      promise: () => expr([5, -1, 3], 'vector').dot([2, 4, -1]).expanded(),
+      result: '5\\cdot 2+(-1)\\cdot 4+3\\cdot (-1)',
+    }),
+    define({
+      desc: 'dot: expanded writes squares for a vector with itself',
+      promise: () => {
+        const x = expr([5, -1, 3], 'vector')
+        return x.dot(x).expanded()
+      },
+      result: '5^2+(-1)^2+3^2',
+    }),
+    define({
+      desc: 'dot: expanded keeps symbols, and sums in parentheses',
+      promise: () => expr([2, 'a+b'], 'vector').dot(['t', 3]).expanded(),
+      result: '2\\cdot t+(a+b)\\cdot 3',
+    }),
+    define({
       desc: 'detMatrix: the vectors as columns, between bars',
       promise: () => expr([1, 2], 'vector').detMatrix([3, 4]).latex(),
       result: '\\begin{vmatrix}1 & 3\\\\\n2 & 4\\end{vmatrix}',

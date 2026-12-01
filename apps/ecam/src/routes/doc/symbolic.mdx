@@ -119,6 +119,19 @@ Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
 
+Pour une correction détaillée,
+`x.dot(y).expanded()` écrit le produit scalaire avant de le calculer,
+les nombres négatifs entre parenthèses,
+et `x.dot(x).expanded()` la somme des carrés de la norme au carré :
+
+```mdx
+{tex`
+\mathbf{x}^T\mathbf{y}=${x.dot(y).expanded()}=${x.dot(y)}`}
+```
+
+{tex`
+\mathbf{x}^T\mathbf{y}=${expr([5, -1, 3], 'vector').dot([2, 4, -1]).expanded()}=${expr([5, -1, 3], 'vector').dot([2, 4, -1])}`}
+
 ## Grandeurs physiques
 
 `expr('90', 'km/h')` crée une grandeur, une valeur et son unité :

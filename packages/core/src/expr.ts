@@ -1490,15 +1490,41 @@ export function vector(rawInput: VectorLike) {
       return fromJson([minor(1, 2), minor(2, 0), minor(0, 1)])
     },
     /**
-     * The dot product with another vector of the same dimension, as an expression.
+     * The dot product with another vector of the same dimension, as an expression,
+     * whose `expanded()` writes it out before computing it, for a worked solution.
+     *
+     * @example
+     * const x = expr([5, -1, 3], 'vector')
+     * tex`\mathbf{x}^T\mathbf{y}=${x.dot([2, 4, -1]).expanded()}=${x.dot([2, 4, -1])}`
+     * await x.dot([2, 4, -1]).expanded() // 5\cdot 2+(-1)\cdot 4+3\cdot (-1)
+     * await x.dot(x).expanded() // 5^2+(-1)^2+3^2
      */
     dot: (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'dot product')
-      return expression({
+      const product = expression({
         json: canonical([
           'Add',
           ...components.map((c, i) => ['Multiply', c.json, other[i]!.json] as const),
         ]),
+      })
+      // Compute Engine folds numbers even in an expression it doesn't evaluate,
+      // so the products are written here.
+      const factor = async (c: (typeof components)[number]) => {
+        const latex = await expression(c).latex()
+        const compound =
+          (typeof c.json === 'number' && c.json < 0) ||
+          (Array.isArray(c.json) && ['Add', 'Subtract', 'Negate'].includes(c.json[0] as string))
+        return compound ? `(${latex})` : latex
+      }
+      const withItself = components.every((c, i) => isEqual(c.json, other[i]!.json))
+      return Object.assign(product, {
+        expanded: async () => {
+          const terms = await mapAsync(range(components.length), async (i) => {
+            const a = await factor(components[i]!)
+            return withItself ? `${a}^2` : `${a}\\cdot ${await factor(other[i]!)}`
+          })
+          return terms.join('+')
+        },
       })
     },
     /**
