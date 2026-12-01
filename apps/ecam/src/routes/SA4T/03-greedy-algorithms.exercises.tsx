@@ -479,36 +479,6 @@ export function HeapFigure() {
   )
 }
 
-export const HeapParent = () => (
-  <MultipleChoice
-    id="greedy-heap-parent"
-    prompt={
-      <p>In a heap stored as a list, at which index is the parent of the element at index 6?</p>
-    }
-    choices={{ A: '2', B: '3', C: '5', D: '12' }}
-    answer={'A'}
-  />
-)
-
-export const HeapSort = () => (
-  <MultipleChoice
-    id="greedy-heap-sort"
-    prompt={
-      <p>
-        How does the running time grow with {tex`n`} when we push {tex`n`} numbers into an empty
-        heap with <code>heappush</code>, then pop them all with <code>heappop</code>?
-      </p>
-    }
-    choices={{
-      A: tex`O(\log n)`,
-      B: tex`O(n)`,
-      C: tex`O(n \log n)`,
-      D: tex`O(n^2)`,
-    }}
-    answer={'C'}
-  />
-)
-
 // A common deadline halfway makes half the jobs search through half the slots,
 // far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
 const JOBS_HEAP_MODEL = dedent /* python */ `
@@ -571,7 +541,7 @@ export const JobsWithHeap = () => (
   />
 )
 
-type Tree = { weight: number; id: number; letter?: string; children?: [Tree, Tree] }
+type Tree = { id: number; weight?: number; letter?: string; children?: [Tree, Tree] }
 
 /** The forests of Huffman's algorithm on "abracadabra", from the letters alone to a single tree. */
 const huffmanSteps = (() => {
@@ -587,10 +557,10 @@ const huffmanSteps = (() => {
   const steps = [forest]
   let id = forest.length
   while (forest.length > 1) {
-    const [first, second] = forest.toSorted((p, q) => p.weight - q.weight || p.id - q.id)
+    const [first, second] = forest.toSorted((p, q) => p.weight! - q.weight! || p.id - q.id)
     forest = [
       ...forest.filter((tree) => tree !== first && tree !== second),
-      { weight: first!.weight + second!.weight, id: id++, children: [first!, second!] },
+      { weight: first!.weight! + second!.weight!, id: id++, children: [first!, second!] },
     ]
     steps.push(forest)
   }
@@ -616,23 +586,38 @@ function place(forest: Tree[]) {
     visit(tree, 0)
     next += 0.6
   }
-  return { placed, width: next - 1.6 }
+  return { placed, width: next - 1.6, depth: Math.max(...placed.map((node) => node.y)) }
 }
 
-const huffmanLayouts = huffmanSteps.map(place)
-const huffmanWidth = Math.max(...huffmanLayouts.map((layout) => layout.width))
+const label = (tree: Tree) =>
+  tree.letter === undefined
+    ? (tree.weight ?? '')
+    : tree.weight === undefined
+      ? tree.letter
+      : `${tree.letter}:${tree.weight}`
 
-/** The forest after `step` merges of Huffman's algorithm on "abracadabra", the newest tree in orange. */
-export function HuffmanForest(props: { step: number }) {
+/**
+ * Draws a forest in an area `width` leaves wide, the `highlighted` tree in orange,
+ * with the bits on the edges unless `bits` is false.
+ */
+function Forest(props: {
+  layout: ReturnType<typeof place>
+  width?: number
+  highlighted?: Tree
+  bits?: boolean
+}) {
   const dx = 120
   const dy = 110
-  const layout = () => huffmanLayouts[props.step]!
-  const newest = () => (props.step ? huffmanSteps[props.step]!.at(-1) : undefined)
-  const x = (node: Placed) => 60 + (node.x + (huffmanWidth - layout().width) / 2) * dx
+  const width = () => props.width ?? props.layout.width
+  const x = (node: Placed) => 60 + (node.x + (width() - props.layout.width) / 2) * dx
   const y = (node: Placed) => 50 + node.y * dy
   return (
-    <svg viewBox={`0 0 ${120 + huffmanWidth * dx} ${100 + 3 * dy}`} class="mx-auto h-110">
-      <For each={layout().placed}>
+    <svg
+      viewBox={`0 0 ${120 + width() * dx} ${100 + props.layout.depth * dy}`}
+      class="mx-auto"
+      style={{ height: `${(100 + props.layout.depth * dy) / 16}rem`, 'max-width': '100%' }}
+    >
+      <For each={props.layout.placed}>
         {(node) => (
           <Show when={node.parent}>
             {(parent) => (
@@ -644,31 +629,33 @@ export function HuffmanForest(props: { step: number }) {
                   y2={y(node)}
                   stroke="#94a3b8"
                 />
-                <text
-                  x={(x(parent()) + x(node)) / 2 + (node.bit === '0' ? -18 : 18)}
-                  y={(y(parent()) + y(node)) / 2}
-                  text-anchor="middle"
-                  font-size="22"
-                  font-family="Fira Mono, monospace"
-                  fill="#2563eb"
-                >
-                  {node.bit}
-                </text>
+                <Show when={props.bits !== false}>
+                  <text
+                    x={(x(parent()) + x(node)) / 2 + (node.bit === '0' ? -18 : 18)}
+                    y={(y(parent()) + y(node)) / 2}
+                    text-anchor="middle"
+                    font-size="22"
+                    font-family="Fira Mono, monospace"
+                    fill="#2563eb"
+                  >
+                    {node.bit}
+                  </text>
+                </Show>
               </>
             )}
           </Show>
         )}
       </For>
-      <For each={layout().placed}>
+      <For each={props.layout.placed}>
         {(node) => {
-          const isNew = () => newest() === node.tree
+          const isHighlighted = () => props.highlighted === node.tree
           return (
             <g>
               <circle
                 cx={x(node)}
                 cy={y(node)}
                 r="30"
-                fill={isNew() ? '#eb811b' : node.tree.letter ? '#f1f5f9' : '#e2e8f0'}
+                fill={isHighlighted() ? '#eb811b' : node.tree.letter ? '#f1f5f9' : '#e2e8f0'}
                 stroke="#475569"
               />
               <text
@@ -676,15 +663,48 @@ export function HuffmanForest(props: { step: number }) {
                 y={y(node) + 9}
                 text-anchor="middle"
                 font-size="26"
-                fill={isNew() ? 'white' : '#1e293b'}
+                fill={isHighlighted() ? 'white' : '#1e293b'}
               >
-                {node.tree.letter ? `${node.tree.letter}:${node.tree.weight}` : node.tree.weight}
+                {label(node.tree)}
               </text>
             </g>
           )
         }}
       </For>
     </svg>
+  )
+}
+
+const leaf = (letter: string, id: number): Tree => ({ letter, id })
+const node = (id: number, left: Tree, right: Tree, letter?: string): Tree => ({
+  id,
+  letter,
+  children: [left, right],
+})
+
+const binaryTree = place([
+  node(0, leaf('a', 1), node(2, node(3, leaf('b', 4), leaf('c', 5)), leaf('d', 6))),
+])
+
+/** A binary tree whose leaves are letters, without bits on its edges. */
+export const BinaryTreeFigure = () => <Forest layout={binaryTree} bits={false} />
+
+/** The tree with the frequent letters of "abracadabra" at the top, and so not a prefix code. */
+const topHeavyTree = place([node(0, node(1, leaf('c', 3), leaf('d', 4), 'b'), leaf('r', 2), 'a')])
+
+export const TopHeavyTreeFigure = () => <Forest layout={topHeavyTree} />
+
+const huffmanLayouts = huffmanSteps.map(place)
+const huffmanWidth = Math.max(...huffmanLayouts.map((layout) => layout.width))
+
+/** The forest after `step` merges of Huffman's algorithm on "abracadabra", the newest tree in orange. */
+export function HuffmanForest(props: { step: number }) {
+  return (
+    <Forest
+      layout={{ ...huffmanLayouts[props.step]!, depth: 3 }}
+      width={huffmanWidth}
+      highlighted={props.step ? huffmanSteps[props.step]!.at(-1) : undefined}
+    />
   )
 }
 
@@ -702,14 +722,32 @@ export const PrefixCode = () => (
   />
 )
 
+export const HuffmanEncode = () => (
+  <MultipleChoice
+    id="greedy-huffman-encode"
+    prompt={
+      <p>
+        With the code of <code>abracadabra</code>, <code>a = 0</code>, <code>c = 100</code>,{' '}
+        <code>d = 101</code>, <code>b = 110</code> and <code>r = 111</code>, how is <code>cab</code>{' '}
+        written?
+      </p>
+    }
+    choices={{
+      A: <code>1001100</code>,
+      B: <code>1000110</code>,
+      C: <code>0100110</code>,
+      D: <code>100110</code>,
+    }}
+    answer={'B'}
+  />
+)
+
 export const HuffmanDecode = () => (
   <MultipleChoice
     id="greedy-huffman-decode"
     prompt={
       <p>
-        With the code of <code>abracadabra</code>, <code>a = 0</code>, <code>c = 100</code>,{' '}
-        <code>d = 101</code>, <code>b = 110</code> and <code>r = 111</code>, which word is{' '}
-        <code>1100111101</code>?
+        With the same code, which word is <code>1100111101</code>?
       </p>
     }
     choices={{ A: 'brad', B: 'bard', C: 'abra', D: 'drab' }}
@@ -731,140 +769,57 @@ export const HuffmanMississippi = () => (
   />
 )
 
-const HUFFMAN_CHECK = dedent /* python */ `
-  def _check(text):
-      import heapq
-      from collections import Counter
-      freqs = Counter(text)
-      codes = huffman_codes(text)
-      if not isinstance(codes, dict):
-          return f"huffman_codes should return a dictionary, not {type(codes).__name__}"
-      if set(codes) != set(freqs):
-          return f"the codes should be for the letters {sorted(freqs)}, not {sorted(codes)}"
-      for letter, code in codes.items():
-          if not isinstance(code, str) or not code or set(code) - {"0", "1"}:
-              return f"the code of {letter!r} should be a non-empty string of 0 and 1, not {code!r}"
-      for a in codes:
-          for b in codes:
-              if a != b and codes[b].startswith(codes[a]):
-                  return f"{codes[a]!r}, the code of {a!r}, is the start of {codes[b]!r}, the code of {b!r}"
-      weights = list(freqs.values())
-      heapq.heapify(weights)
-      best = 0
-      while len(weights) > 1:
-          merged = heapq.heappop(weights) + heapq.heappop(weights)
-          best += merged
-          heapq.heappush(weights, merged)
-      best = max(best, len(text))
-      bits = sum(freqs[letter] * len(code) for letter, code in codes.items())
-      if bits != best:
-          return f"the text takes {bits} bits with these codes, but {best} with Huffman's"
-      return "ok"
-`
+export const HuffmanFrequencies = () => (
+  <MultipleChoice
+    id="greedy-huffman-frequencies"
+    prompt={
+      <>
+        <p>On paper, build Huffman's tree for a text of 20 letters, with these frequencies:</p>
+        <table class="mx-auto">
+          <tbody>
+            <tr>
+              <th class="px-3">Letter</th>
+              <For each={['e', 't', 'a', 'o', 'n']}>
+                {(letter) => <td class="px-3">{letter}</td>}
+              </For>
+            </tr>
+            <tr>
+              <th class="px-3">Frequency</th>
+              <For each={[8, 5, 3, 2, 2]}>{(frequency) => <td class="px-3">{frequency}</td>}</For>
+            </tr>
+          </tbody>
+        </table>
+        <p>How many bits does the text take with its code?</p>
+      </>
+    }
+    choices={{ A: '40', B: '43', C: '47', D: '60' }}
+    answer={'B'}
+  />
+)
 
-const ABRACADABRA = { a: '0', c: '100', d: '101', b: '110', r: '111' }
-const MISSISSIPPI = { s: '0', m: '100', p: '101', i: '11' }
-
-const CODING_MODEL = dedent /* python */ `
-  def encode(text, codes):
-      return "".join(codes[letter] for letter in text)
-
-  def decode(bits, codes):
-      letters = {code: letter for letter, code in codes.items()}
-      text, current = "", ""
-      for bit in bits:
-          current += bit
-          if current in letters:
-              text += letters[current]
-              current = ""
-      return text
-`
-
-/** The codes, encoding and decoding, then the complexity. */
-export const Huffman = () => (
-  <Sequence id="greedy-huffman">
-    <PythonCode
+/** The number of merges, then the time with and without a heap. */
+export const HuffmanComplexity = () => (
+  <Sequence id="greedy-huffman-complexity">
+    <MultipleChoice
       prompt={
-        <>
-          <p>
-            Write <code>huffman_codes(text)</code>, which returns a dictionary that maps each letter
-            of <code>text</code> to its Huffman code, a string of <code>"0"</code> and{' '}
-            <code>"1"</code>. A text with a single distinct letter codes it as <code>"0"</code>.
-          </p>
-          <p>
-            <strong>Example</strong>: <code>huffman_codes("abracadabra")</code> can return{' '}
-            <code>{`{"a": "0", "c": "100", "d": "101", "b": "110", "r": "111"}`}</code>: any code
-            with as few bits as Huffman's is right.
-          </p>
-          <p>
-            <strong>Hint</strong>: count the letters with <code>Counter</code>. In the heap, put
-            triples <code>(weight, number, tree)</code>, where a tree is a letter or a pair{' '}
-            <code>(left, right)</code>: a different number for each tree decides between equal
-            weights, since Python can't compare a letter with a pair. Then walk down the final tree,
-            adding <code>"0"</code> to the code on the left and <code>"1"</code> on the right.
-          </p>
-        </>
+        <p>
+          With {tex`n`} distinct letters, how many times does the <code>while</code> loop of{' '}
+          <code>huffman_tree</code> run?
+        </p>
       }
-      initialCode={dedent /* python */ `
-      import heapq
-      from collections import Counter
-      def huffman_codes(text):
-          pass
-    `}
-      tests={(expect) => ({
-        'huffman_codes is defined': expect.function('huffman_codes').toExist(),
-        abracadabra: expect.with(check(HUFFMAN_CHECK, 'abracadabra')).toEqual("'ok'"),
-        mississippi: expect.with(check(HUFFMAN_CHECK, 'mississippi')).toEqual("'ok'"),
-        'A single letter': expect.with(check(HUFFMAN_CHECK, 'aaaa')).toEqual("'ok'"),
-        'A sentence': expect
-          .with(check(HUFFMAN_CHECK, 'the quick brown fox jumps over the lazy dog'))
-          .toEqual("'ok'"),
-      })}
-    />
-    <PythonCode
-      prompt={
-        <>
-          <p>
-            Write <code>encode(text, codes)</code>, which returns the bits of <code>text</code> as a
-            string of <code>"0"</code> and <code>"1"</code>, and <code>decode(bits, codes)</code>,
-            which turns them back into the text. To decode, read the bits one at a time, until those
-            read so far are the code of a letter: since no code is the start of another, it can only
-            be that letter.
-          </p>
-          <p>
-            <strong>Example</strong>: with{' '}
-            <code>codes = {`{"a": "0", "b": "110", "r": "111"}`}</code>,{' '}
-            <code>encode("bar", codes)</code> returns <code>"1100111"</code>, and{' '}
-            <code>decode("1100111", codes)</code> returns <code>"bar"</code>.
-          </p>
-        </>
-      }
-      initialCode={dedent /* python */ `
-      def encode(text, codes):
-          pass
-
-      def decode(bits, codes):
-          pass
-    `}
-      tests={(expect) => ({
-        'encode is correct': expect.function('encode').toBehaveLike(CODING_MODEL, [
-          ['abracadabra', ABRACADABRA],
-          ['mississippi', MISSISSIPPI],
-          ['', ABRACADABRA],
-        ]),
-        'decode is correct': expect.function('decode').toBehaveLike(CODING_MODEL, [
-          ['01101110100010101101110', ABRACADABRA],
-          ['100110011001110110111', MISSISSIPPI],
-          ['1100111101', ABRACADABRA],
-          ['', ABRACADABRA],
-        ]),
-      })}
+      choices={{
+        A: tex`\log_2 n`,
+        B: tex`n - 1`,
+        C: tex`n`,
+        D: tex`2n`,
+      }}
+      answer={'B'}
     />
     <MultipleChoice
       prompt={
         <p>
-          With a heap, how does the time to build Huffman's tree grow with the number {tex`n`} of
-          distinct letters?
+          How does the running time of <code>huffman_tree</code> grow with the number {tex`n`} of
+          distinct letters, leaving out the counting of the letters?
         </p>
       }
       choices={{
@@ -874,6 +829,21 @@ export const Huffman = () => (
         D: tex`O(2^n)`,
       }}
       answer={'B'}
+    />
+    <MultipleChoice
+      prompt={
+        <p>
+          Without a heap, the trees are kept in an ordinary list, and the two lightest are found by
+          going through it. How does the running time grow then?
+        </p>
+      }
+      choices={{
+        A: tex`O(n)`,
+        B: tex`O(n \log n)`,
+        C: tex`O(n^2)`,
+        D: tex`O(n^3)`,
+      }}
+      answer={'C'}
     />
   </Sequence>
 )

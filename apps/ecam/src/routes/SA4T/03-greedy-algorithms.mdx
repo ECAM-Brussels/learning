@@ -204,99 +204,6 @@ which jobs should we do to earn the most?
 
 <Exercise.JobSequencing />
 
-<Deck.Standout>A bit of theory</Deck.Standout>
-
-# Min heaps
-
-## A min heap
-
-A binary tree, filled level by level from left to right,
-where **each parent is at most its children**:
-the smallest element is at the root.
-
-<Exercise.HeapFigure />
-
-## Stored in a list
-
-No pointers: the levels follow each other in a list.
-The children of the element at index $i$ are at the indices $2i + 1$ and $2i + 2$,
-and its parent at the index `(i - 1) // 2`.
-
-<Exercise.HeapParent />
-
-## Push and pop
-
-:::incremental
-
-- **Push**: add the element at the end of the list,
-  then swap it with its parent while it is smaller.
-- **Pop**: take the root, put the last element in its place,
-  then swap it with its smaller child while it is larger.
-- A heap of $n$ elements has about $\log_2 n$ levels:
-  each takes $O(\log n)$ swaps.
-
-:::
-
-## heapq
-
-Python's `heapq` keeps a min heap in an ordinary list.
-
-```python run
-import heapq
-
-heap = []
-for x in [5, 1, 8, 3, 2]:
-    heapq.heappush(heap, x)
-print(heap)
-print(heap[0])
-print([heapq.heappop(heap) for _ in range(len(heap))])
-```
-
-## The complexity of heapq
-
-In a heap of $n$ elements:
-
-| Operation                    | What it does                        | Time          |
-| ---------------------------- | ----------------------------------- | ------------- |
-| `heap[0]`                    | the smallest, left in the heap      | $O(1)$        |
-| `heapq.heappush(heap, x)`    | adds `x`                            | $O(\log n)$   |
-| `heapq.heappop(heap)`        | removes the smallest and returns it | $O(\log n)$   |
-| `heapq.heappushpop(heap, x)` | pushes `x`, then pops the smallest  | $O(\log n)$   |
-| `heapq.heapreplace(heap, x)` | pops the smallest, then pushes `x`  | $O(\log n)$   |
-| `heapq.heapify(items)`       | turns a list into a heap, in place  | $O(n)$        |
-| `heapq.nsmallest(k, items)`  | the `k` smallest of `n` items       | $O(n \log k)$ |
-
-## Your turn
-
-<Exercise.HeapSort />
-
-## Tips
-
-:::incremental
-
-- Tuples are compared item by item:
-  push `(priority, item)` pairs to pop the item of smallest priority.
-- When two priorities are equal, Python compares the items, which may fail:
-  `(priority, number, item)`, with a different number for each item, avoids it.
-- For a **max heap**, push `-x` and take the opposite of what is popped.
-
-:::
-
-## Job sequencing, faster
-
-Take the jobs by **increasing deadline**,
-and keep the profits of the jobs chosen so far in a min heap.
-
-. . .
-
-When the heap holds more jobs than the deadline allows,
-pop the least profitable one, at the root:
-$O(\log n)$ per job, and $O(n \log n)$ in all, sort included.
-
-## Your turn
-
-<Exercise.JobsWithHeap />
-
 # Huffman coding
 
 ## Compressing a text
@@ -326,17 +233,59 @@ reading the bits from the left, the first code we recognise is the right one.
 
 <Exercise.PrefixCode />
 
+## Binary trees
+
+A **binary tree** is made of nodes,
+each with at most two children, a left one and a right one.
+The node at the top is the **root**,
+and the nodes without children are the **leaves**.
+The **depth** of a node is the number of edges between the root and it.
+
+<Exercise.BinaryTreeFigure />
+
 ## A prefix code is a tree
 
 :::incremental
 
 - The letters are the **leaves** of a binary tree.
 - The code of a letter is the path from the root: **0 to the left, 1 to the right**.
+  In the tree above, `a = 0`, `b = 100`, `c = 101` and `d = 11`.
 - No letter is above another, so no code is the start of another.
 - The length of a code is the **depth** of its leaf,
   and the text takes {tex`\sum \text{frequency} \times \text{depth}`} bits, over the letters.
 
 :::
+
+## The frequent letters at the top?
+
+`a` is the most frequent letter:
+why not put it at the root,
+then `b` and `r` below it, and `c` and `d` below `b`?
+
+<Exercise.TopHeavyTreeFigure />
+
+. . .
+
+The code of `a` would be empty,
+and `0`, the code of `b`, the start of `00`, the code of `c`:
+does `00` mean `bb`, or `c`?
+
+## Only leaves
+
+In a prefix code, **letters are only at the leaves**:
+the question is not which letter goes at the top,
+but how deep each leaf is.
+
+. . .
+
+A tree has little room near its root:
+with `a = 0`, the four other letters all start with `1`.
+Making a code shorter makes others longer.
+
+. . .
+
+Huffman's algorithm builds the tree **from the bottom**,
+starting with the rarest letters.
 
 ## Huffman's algorithm
 
@@ -412,6 +361,12 @@ every Huffman code is optimal.
 
 :::
 
+## Encoding
+
+Replace each letter by its code, one after the other.
+
+<Exercise.HuffmanEncode />
+
 ## Decoding
 
 Start at the root, and follow the bits: 0 to the left, 1 to the right.
@@ -423,22 +378,136 @@ At a leaf, write its letter, and go back to the root.
 
 <Exercise.HuffmanMississippi />
 
-## Implementation
+## On paper, again
+
+<Exercise.HuffmanFrequencies />
+
+# Min heaps
+
+## The two lightest trees
+
+Each step of Huffman's algorithm takes the two lightest trees out, and puts one back.
+
+. . .
+
+Looking through all the trees at each step is slow.
+A **min heap** gives the smallest element at once,
+and takes one out, or in, in $O(\log n)$.
+
+## A min heap
+
+A binary tree, filled level by level from left to right,
+where **each parent is at most its children**:
+the smallest element is at the root.
+Python stores it in a list, level by level.
+
+<Exercise.HeapFigure />
+
+## Push and pop
 
 :::incremental
 
-- Count the letters: `Counter(text)`.
-- Push a triple `(weight, number, tree)` for each letter into a heap,
-  a tree being a letter or a pair `(left, right)`.
-- While the heap holds more than one tree,
-  pop the two lightest and push the pair they make.
-- Walk down the last tree, adding `"0"` to the code on the left and `"1"` on the right.
+- **Push**: add the element at the end of the list,
+  then swap it with its parent while it is smaller.
+- **Pop**: take the root, put the last element in its place,
+  then swap it with its smaller child while it is larger.
+- A heap of $n$ elements has about $\log_2 n$ levels:
+  each takes $O(\log n)$ swaps.
 
 :::
 
+## heapq
+
+Python's `heapq` keeps a min heap in an ordinary list.
+
+```python run
+import heapq
+
+heap = []
+for x in [5, 1, 8, 3, 2]:
+    heapq.heappush(heap, x)
+print(heap)
+print(heap[0])
+print([heapq.heappop(heap) for _ in range(len(heap))])
+```
+
+| Operation                 | What it does                        | Time        |
+| ------------------------- | ----------------------------------- | ----------- |
+| `heap[0]`                 | the smallest, left in the heap      | $O(1)$      |
+| `heapq.heappush(heap, x)` | adds `x`                            | $O(\log n)$ |
+| `heapq.heappop(heap)`     | removes the smallest and returns it | $O(\log n)$ |
+
+## Tuples in a heap
+
+:::incremental
+
+- Tuples are compared item by item:
+  push `(weight, tree)` pairs to pop the lightest tree.
+- When two weights are equal, Python compares the trees, which may fail:
+  a letter can't be compared with a pair of trees.
+- `(weight, number, tree)`, with a different number for each tree, avoids it.
+- In Huffman's algorithm, a tree is a letter, or a pair `(left, right)` of trees.
+
+:::
+
+# Huffman in Python
+
+## Building the tree
+
+```python run
+import heapq
+from collections import Counter
+def huffman_tree(text):
+    heap = []
+    number = 0
+    for letter, weight in Counter(text).items():
+        heapq.heappush(heap, (weight, number, letter))
+        number += 1
+    while len(heap) > 1:
+        left_weight, _, left = heapq.heappop(heap)
+        right_weight, _, right = heapq.heappop(heap)
+        heapq.heappush(heap, (left_weight + right_weight, number, (left, right)))
+        number += 1
+    weight, _, tree = heap[0]
+    return tree
+print(huffman_tree("abracadabra"))
+```
+
+## The codes
+
+Walk down the tree, adding `0` to the code on the left and `1` on the right.
+
+```python run
+def codes(tree, code=""):
+    if isinstance(tree, str):
+        return {tree: code}
+    left, right = tree
+    return codes(left, code + "0") | codes(right, code + "1")
+
+tree = ("a", (("c", "d"), ("b", "r")))
+print(codes(tree))
+```
+
+## How fast?
+
+<Exercise.HuffmanComplexity />
+
+# Job sequencing, faster
+
+## Job sequencing, faster
+
+Take the jobs by **increasing deadline**,
+and keep the profits of the jobs chosen so far in a min heap.
+
+. . .
+
+When the heap holds more jobs than the deadline allows,
+pop the least profitable one, at the root:
+$O(\log n)$ per job, and $O(n \log n)$ in all, sort included.
+
 ## Your turn
 
-<Exercise.Huffman />
+<Exercise.JobsWithHeap />
 
 <Deck.Standout>Questions?</Deck.Standout>
 
@@ -468,20 +537,22 @@ For your convenience, the exercises of the slides are also presented below:
 
 <Exercise.JobSequencing />
 
-## Min heaps
-
-<Exercise.HeapParent />
-
-<Exercise.HeapSort />
-
-<Exercise.JobsWithHeap />
-
 ## Huffman coding
 
 <Exercise.PrefixCode />
+
+<Exercise.HuffmanEncode />
 
 <Exercise.HuffmanDecode />
 
 <Exercise.HuffmanMississippi />
 
-<Exercise.Huffman />
+<Exercise.HuffmanFrequencies />
+
+## Huffman in Python
+
+<Exercise.HuffmanComplexity />
+
+## Job sequencing, faster
+
+<Exercise.JobsWithHeap />
