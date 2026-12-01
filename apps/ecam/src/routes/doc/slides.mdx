@@ -102,6 +102,12 @@ Le slide de titre reprend `title`, `subtitle`, `author`, `institute` et `date` e
 ce qui n'y figure pas vient du `defineMeta` de la page.
 Le texte en **gras** prend la couleur d'accent de la présentation.
 
+Un `<Deck.Standout>` placé à la fin d'une partie, juste avant le `#` suivant ou à la fin de la présentation,
+comme « Des questions ? »,
+ne s'empile pas sous les slides de la partie :
+il forme sa propre pile, que l'on atteint vers la droite.
+Placé entre deux slides d'une partie, il reste dans sa pile.
+
 Un slide mesure 1920 pixels sur 1080,
 puis s'adapte à la taille de l'écran :
 une figure avec `class="h-150 w-150"` y occupe 600 pixels de haut, sur les 1080.

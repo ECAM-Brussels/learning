@@ -175,6 +175,31 @@ describe('slides', () => {
     ])
   })
 
+  test('a standout that ends a section stands on its own', () => {
+    const source = [
+      '# Un',
+      '## A',
+      '<Deck.Standout>Your turn</Deck.Standout>',
+      '# Deux',
+      '## B',
+      '<Deck.Standout>Questions?</Deck.Standout>',
+      '<Deck.Standout>Thank you</Deck.Standout>',
+    ].join('\n\n')
+    expect(slides(source)).toMatchObject([
+      {
+        type: 'Deck.Stack',
+        children: [{ type: 'Deck.Section' }, { type: 'Deck.Slide', title: fragment('A') }],
+      },
+      { type: 'Deck.Standout', children: 'Your turn' },
+      {
+        type: 'Deck.Stack',
+        children: [{ type: 'Deck.Section' }, { type: 'Deck.Slide', title: fragment('B') }],
+      },
+      { type: 'Deck.Standout', children: 'Questions?' },
+      { type: 'Deck.Standout', children: 'Thank you' },
+    ])
+  })
+
   test('refuses a stack inside a section', () => {
     expect(() => deck('# Un\n\n<Deck.Stack></Deck.Stack>')).toThrow('A section is already a stack')
   })

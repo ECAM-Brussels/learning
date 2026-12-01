@@ -146,6 +146,8 @@ function pauses(nodes: Node[]): Node[] {
  * The slides of a deck: `#` opens a section, `##` a slide with that title,
  * `---` a slide without one, and a `<Deck.…>` element is a slide of its own.
  * Each section is a vertical stack, headed by its section slide; slides before the first section stay horizontal.
+ * A `<Deck.Standout>` that ends a section, such as "Questions?", leaves its stack to stand on its own,
+ * whereas one between the slides of a section stays in it.
  */
 export function toSlides(children: Node[]): Node[] {
   const slides: Node[] = []
@@ -164,8 +166,20 @@ export function toSlides(children: Node[]): Node[] {
     if (section) slides.push(element('Deck.Stack', {}, section))
     section = undefined
   }
-  for (const node of children) {
-    if (node.type === 'heading' && node.depth === 1) {
+  const isStandout = (node: Node) =>
+    node.type === 'mdxJsxFlowElement' && node.name === 'Deck.Standout'
+  /** Whether only standouts come after `index` before the next section, or the end of the deck. */
+  const endsSection = (index: number) => {
+    const next = children.findIndex(
+      (node, i) => i > index && node.type === 'heading' && node.depth === 1,
+    )
+    return children.slice(index + 1, next === -1 ? undefined : next).every(isStandout)
+  }
+  for (const [index, node] of children.entries()) {
+    if (isStandout(node) && section && endsSection(index)) {
+      closeSection()
+      slides.push(node)
+    } else if (node.type === 'heading' && node.depth === 1) {
       closeSection()
       section = []
       current = { name: 'Deck.Section', title: node.children ?? [], children: [] }
