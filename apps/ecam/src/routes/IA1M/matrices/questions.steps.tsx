@@ -42,7 +42,11 @@ export const VectorAnswer = createStep({
   ),
 })
 
-/** A calculation whose answer is a number. */
+/**
+ * A calculation whose answer is a number, as `Simple` asks one,
+ * but given the right answer itself rather than a `grade` function,
+ * and followed by "Right!" or "Not quite." and the worked `solution`.
+ */
 export const NumberAnswer = createStep({
   name: 'IA1M/number-answer',
   schema: {
