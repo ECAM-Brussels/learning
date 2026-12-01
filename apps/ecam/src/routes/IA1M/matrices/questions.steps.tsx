@@ -41,38 +41,3 @@ export const VectorAnswer = createStep({
     </>
   ),
 })
-
-/**
- * A calculation whose answer is a number, as `Simple` asks one,
- * but given the right answer itself rather than a `grade` function,
- * and followed by "Right!" or "Not quite." and the worked `solution`.
- */
-export const NumberAnswer = createStep({
-  name: 'IA1M/number-answer',
-  schema: {
-    data: {
-      prompt: 'jsx',
-      /** LaTeX before the `=`. */
-      label: v.string(),
-      answer: 'expr',
-      solution: 'jsx',
-    },
-    inputs: { attempt: 'expr' },
-  },
-  prompt: (ctx) => (
-    <>
-      {ctx.data.prompt}
-      <Attempt>
-        {tex`${ctx.data.label}=`}
-        {ctx.inputs.attempt}
-      </Attempt>
-    </>
-  ),
-  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.answer),
-  feedback: (ctx) => (
-    <>
-      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-      {ctx.data.solution}
-    </>
-  ),
-})

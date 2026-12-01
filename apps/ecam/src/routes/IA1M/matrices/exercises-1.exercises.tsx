@@ -1,20 +1,11 @@
 import { Attempt } from '@learning/components'
-import {
-  createDerivedStep,
-  createRandom,
-  createStep,
-  expr,
-  Sequence,
-  tex,
-  Vector,
-  type Random,
-} from '@learning/core'
+import { createDerivedStep, createStep, expr, Sequence, tex, Vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import type { JSX } from '@solidjs/web'
-import { range, sum, without } from 'es-toolkit'
+import { Simple } from '@learning/exercises/math/Simple'
+import { randomInt, range, sample, shuffle, sum } from 'es-toolkit'
 import { For, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { NumberAnswer, VectorAnswer } from './questions.steps'
+import { VectorAnswer } from './questions.steps'
 import {
   DependentOrIndependentThreeVectors,
   DependentOrIndependentTwoVectors,
@@ -22,44 +13,26 @@ import {
 } from './vectors.exercises'
 import { ThreeVectors3D, TwoVectors } from './vectors.figures'
 
-const vec = (components: number[]) => expr(components, 'vector')
-
-const nonZero = (random: Random, min: number, max: number) =>
-  random.sample(without(range(min, max + 1), 0))
-const draw = (random: Random, n: number, min: number, max: number) =>
-  range(n).map(() => random.int(min, max + 1))
-
-const dot = (x: number[], y: number[]) => sum(x.map((c, i) => c * y[i]!))
-const paren = (n: number) => (n < 0 ? `(${n})` : `${n}`)
-// The products of a dot product written out, as 2\cdot 3+(-1)\cdot 4.
-const products = (x: number[], y: number[]) =>
-  x.map((c, i) => `${paren(c)}\\cdot ${paren(y[i]!)}`).join('+')
-const squares = (x: number[]) => x.map((c) => `${paren(c)}^2`).join('+')
-
-const Display = (props: { children: JSX.Element }) => (
-  <div class="flex justify-center">{props.children}</div>
-)
-
-const xAndY = (x: number[], y: number[]) => tex`\mathbf{x}=${vec(x)},\qquad\mathbf{y}=${vec(y)}`
-
-const numbers = v.array(v.number())
-const pair = { x: numbers, y: numbers }
-const drawPair = (random: Random) => ({ x: draw(random, 3, -6, 6), y: draw(random, 3, -6, 6) })
-
 // Preparation: short calculations and concept checks.
-// Each question is drawn at random by a function of `random`, given as `data={() => …}`:
-// its numbers are saved with the answer, and restored on the next visit.
+// Each question's numbers are drawn by the function before it, given as `data={featureVector}`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
 
-export const featureVector = (random: Random) => ({
-  areas: draw(random, 3, 12, 40).map((a) => 5 * a),
-  rooms: draw(random, 3, 1, 6),
-  ages: draw(random, 3, 0, 60),
-  house: random.int(0, 3),
+export const featureVector = () => ({
+  areas: [5 * randomInt(12, 41), 5 * randomInt(12, 41), 5 * randomInt(12, 41)],
+  rooms: [randomInt(1, 7), randomInt(1, 7), randomInt(1, 7)],
+  ages: [randomInt(0, 61), randomInt(0, 61), randomInt(0, 61)],
+  house: randomInt(0, 3),
 })
 
 export const FeatureVector = createDerivedStep(
   VectorAnswer,
-  { areas: numbers, rooms: numbers, ages: numbers, house: v.number() },
+  {
+    areas: v.array(v.number()),
+    rooms: v.array(v.number()),
+    ages: v.array(v.number()),
+    house: v.number(),
+  },
   ({ areas, rooms, ages, house }) => {
     const answer = [areas[house]!, rooms[house]!, ages[house]!]
     return {
@@ -99,7 +72,7 @@ export const FeatureVector = createDerivedStep(
       solution: (
         <p>
           House {house + 1} has an area of {answer[0]} m², {answer[1]} rooms and is {answer[2]}{' '}
-          years old: {tex`\mathbf{x}=${vec(answer)}`}.
+          years old: {tex`\mathbf{x}=${expr(answer, 'vector')}`}.
         </p>
       ),
     }
@@ -116,13 +89,13 @@ const FEATURES = [
   'The distance to the nearest station (km)',
 ]
 
-export const notAFeature = (random: Random) => ({
-  features: random.shuffle(range(FEATURES.length)).slice(0, 3),
+export const notAFeature = () => ({
+  features: shuffle(range(FEATURES.length)).slice(0, 3),
 })
 
 export const NotAFeature = createDerivedStep(
   MultipleChoice,
-  { features: numbers },
+  { features: v.array(v.number()) },
   ({ features }) => ({
     prompt: (
       <p>
@@ -151,25 +124,25 @@ export const NotAFeature = createDerivedStep(
   },
 )
 
-export const transpose = (random: Random) => {
+export const transpose = () => {
   // The first and last components differ, so that the reversed choices differ from the right ones.
-  const [a, c] = random.shuffle(without(range(-5, 6), 0)).slice(0, 2)
-  return { x: [a!, random.int(-5, 6), c!] }
+  const [a, c] = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]).slice(0, 2)
+  return { x: [a!, randomInt(-5, 6), c!] }
 }
 
 export const Transpose = createDerivedStep(
   MultipleChoice,
-  { x: numbers },
+  { x: v.array(v.number()) },
   ({ x }) => {
     const row = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' & ')}\end{pmatrix}`
     const column = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' \\\\ ')}\end{pmatrix}`
     const reversed = [...x].reverse()
     return {
       prompt: (
-        <>
-          <Display>{tex`\mathbf{x}=${vec(x)}`}</Display>
-          <p>What is {tex`\mathbf{x}^T`}?</p>
-        </>
+        <p>
+          What is {tex`\mathbf{x}^T`} for{' '}
+          {tex`\mathbf{x}=\begin{pmatrix}${x.join(' \\\\ ')}\end{pmatrix}`}?
+        </p>
       ),
       choices: {
         row: row(x),
@@ -195,240 +168,296 @@ export const Transpose = createDerivedStep(
   },
 )
 
-export const vectorSum = drawPair
+export const vectorSum = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})
 
 export const VectorSum = createDerivedStep(
   VectorAnswer,
-  pair,
+  { x: 'vector', y: 'vector' },
   ({ x, y }) => ({
-    prompt: <Display>{xAndY(x, y)}</Display>,
+    prompt: (
+      <p>
+        Compute the sum of {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+      </p>
+    ),
     label: '\\mathbf{x}+\\mathbf{y}',
-    answer: vec(x).add(y),
-    solution: <Display>{tex`\mathbf{x}+\mathbf{y}=${vec(x)}+${vec(y)}=${vec(x).add(y)}`}</Display>,
+    answer: x.add(y),
+    solution: <p>{tex`\mathbf{x}+\mathbf{y}=${x}+${y}=${x.add(y)}`}</p>,
   }),
   { name: 'IA1M/vectors/sum' },
 )
 
-export const vectorDifference = drawPair
+export const vectorDifference = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})
 
 export const VectorDifference = createDerivedStep(
   VectorAnswer,
-  pair,
+  { x: 'vector', y: 'vector' },
   ({ x, y }) => ({
-    prompt: <Display>{xAndY(x, y)}</Display>,
-    label: '\\mathbf{x}-\\mathbf{y}',
-    answer: vec(x).subtract(y),
-    solution: (
-      <Display>{tex`\mathbf{x}-\mathbf{y}=${vec(x)}-${vec(y)}=${vec(x).subtract(y)}`}</Display>
+    prompt: (
+      <p>
+        Compute the difference of {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+      </p>
     ),
+    label: '\\mathbf{x}-\\mathbf{y}',
+    answer: x.subtract(y),
+    solution: <p>{tex`\mathbf{x}-\mathbf{y}=${x}-${y}=${x.subtract(y)}`}</p>,
   }),
   { name: 'IA1M/vectors/difference' },
 )
 
-export const scalarMultiple = (random: Random) => ({
-  x: draw(random, 3, -5, 5),
-  alpha: random.sample([-4, -3, -2, -1, 2, 3, 4]),
+export const scalarMultiple = () => ({
+  x: range(3).map(() => randomInt(-5, 6)),
+  alpha: sample([-4, -3, -2, -1, 2, 3, 4]),
 })
 
 export const ScalarMultiple = createDerivedStep(
   VectorAnswer,
-  { x: numbers, alpha: v.number() },
-  ({ x, alpha }) => ({
-    prompt: <Display>{tex`\mathbf{x}=${vec(x)}`}</Display>,
-    label: `${alpha}\\mathbf{x}`,
-    answer: vec(x).scale(alpha),
-    solution: <Display>{tex`${alpha}\mathbf{x}=${alpha}${vec(x)}=${vec(x).scale(alpha)}`}</Display>,
-  }),
+  { x: 'vector', alpha: 'number' },
+  ({ x, alpha }) => {
+    // 1x is written x, and -1x is written -x.
+    const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+    return {
+      prompt: (
+        <p>
+          Compute {tex`${coefficient(alpha)}\mathbf{x}`} for {tex`\mathbf{x}=${x}`}.
+        </p>
+      ),
+      label: `${coefficient(alpha)}\\mathbf{x}`,
+      answer: x.scale(alpha),
+      solution: (
+        <p>{tex`${coefficient(alpha)}\mathbf{x}=${coefficient(alpha)}${x}=${x.scale(alpha)}`}</p>
+      ),
+    }
+  },
   { name: 'IA1M/vectors/scalar-multiple' },
 )
 
-export const linearCombination = (random: Random) => ({
-  x: draw(random, 3, -4, 4),
-  y: draw(random, 3, -4, 4),
-  alpha: nonZero(random, -3, 3),
-  beta: nonZero(random, -3, 3),
+export const linearCombination = () => ({
+  x: range(3).map(() => randomInt(-4, 5)),
+  y: range(3).map(() => randomInt(-4, 5)),
+  alpha: sample([-3, -2, -1, 1, 2, 3]),
+  beta: sample([-3, -2, -1, 1, 2, 3]),
 })
 
 export const LinearCombination = createDerivedStep(
   VectorAnswer,
-  { ...pair, alpha: v.number(), beta: v.number() },
+  { x: 'vector', y: 'vector', alpha: 'number', beta: 'number' },
   ({ x, y, alpha, beta }) => {
-    const term = (coefficient: number, name: string) =>
-      `${coefficient === 1 ? '' : coefficient === -1 ? '-' : coefficient}\\mathbf{${name}}`
-    const combination = `${term(alpha, 'x')}${beta > 0 ? '+' : ''}${term(beta, 'y')}`
-    const result = vec(x).scale(alpha).add(vec(y).scale(beta))
+    // 1x is written x, and -1x is written -x.
+    const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+    const combination = `${coefficient(alpha)}\\mathbf{x}${beta > 0 ? '+' : ''}${coefficient(beta)}\\mathbf{y}`
     return {
-      prompt: <Display>{xAndY(x, y)}</Display>,
+      prompt: (
+        <p>
+          Compute {tex`${combination}`} for {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+        </p>
+      ),
       label: combination,
-      answer: result,
+      answer: x.scale(alpha).add(y.scale(beta)),
       solution: (
-        <Display>
-          {tex`${combination}=${vec(x).scale(alpha)}+${vec(y).scale(beta)}=${result}`}
-        </Display>
+        <p>
+          {tex`${combination}=${x.scale(alpha)}+${y.scale(beta)}=${x.scale(alpha).add(y.scale(beta))}`}
+        </p>
       ),
     }
   },
   { name: 'IA1M/vectors/linear-combination' },
 )
 
-export const dotProduct = (random: Random) => {
-  const n = random.int(3, 5)
-  return { x: draw(random, n, -6, 6), y: draw(random, n, -6, 6) }
+export const dotProduct = () => {
+  const n = randomInt(3, 5)
+  return { x: range(n).map(() => randomInt(-6, 7)), y: range(n).map(() => randomInt(-6, 7)) }
 }
 
 export const DotProduct = createDerivedStep(
-  NumberAnswer,
-  pair,
-  ({ x, y }) => ({
-    prompt: <Display>{xAndY(x, y)}</Display>,
-    label: '\\mathbf{x}^T\\mathbf{y}',
-    answer: String(dot(x, y)),
-    solution: <Display>{tex`\mathbf{x}^T\mathbf{y}=${products(x, y)}=${dot(x, y)}`}</Display>,
+  Simple,
+  { x: 'vector', y: 'vector' },
+  (data) => ({
+    prompt: (
+      <p>
+        Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
+      </p>
+    ),
+    label: '\\mathbf{x}^T\\mathbf{y} =',
+    grade: (attempt) => attempt.isEqual(data.x.dot(data.y)),
   }),
-  { name: 'IA1M/vectors/dot-product' },
+  {
+    name: 'IA1M/vectors/dot-product',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
+        {tex`
+        \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
+      </>
+    ),
+  },
 )
 
-export const similaritySign = (random: Random) => {
-  const sign = random.sample([-1, 0, 1])
-  const x = [nonZero(random, -3, 3), random.int(-3, 4)]
+export const similaritySign = () => {
+  const sign = sample([-1, 0, 1])
+  const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
   if (sign === 0) {
-    const k = random.sample([-1, 1])
+    const k = sample([-1, 1])
     return { x, y: [-k * x[1]!, k * x[0]!] }
   }
   // Far enough from a right angle to be seen on the figure: |cos θ| ≥ 0.4.
   for (;;) {
-    const y = draw(random, 2, -3, 3)
-    const cos = dot(x, y) / Math.hypot(...x) / Math.hypot(...y)
-    if (Math.sign(dot(x, y)) === sign && Math.abs(cos) >= 0.4) return { x, y }
+    const y = [randomInt(-3, 4), randomInt(-3, 4)]
+    const xy = x[0]! * y[0]! + x[1]! * y[1]!
+    const cos = xy / Math.hypot(...x) / Math.hypot(...y)
+    if (Math.sign(xy) === sign && Math.abs(cos) >= 0.4) return { x, y }
   }
 }
 
 export const SimilaritySign = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object(pair),
-    v.transform((data) => ({ ...data, value: dot(data.x, data.y) })),
-  ),
-  ({ x, y, value }) => ({
-    prompt: (
-      <>
-        <Display>
-          <TwoVectors x={x} y={y} />
-        </Display>
-        <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
-      </>
-    ),
-    choices: { positive: 'Positive', zero: 'Zero', negative: 'Negative' },
-    answer: value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero',
-    shuffle: true,
-  }),
+  { x: 'vector', y: 'vector' },
+  ({ x, y }) => {
+    const value = x.dot(y).N()
+    return {
+      prompt: (
+        <>
+          <div class="flex justify-center">
+            <TwoVectors x={x.N()} y={y.N()} />
+          </div>
+          <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
+        </>
+      ),
+      choices: { positive: 'Positive', zero: 'Zero', negative: 'Negative' },
+      answer: value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero',
+      shuffle: true,
+    }
+  },
   {
     name: 'IA1M/vectors/similarity-sign',
+    feedback: (ctx) => {
+      const value = () => ctx.data.x.dot(ctx.data.y).N()
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <p>
+            The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
+            {value() > 0 ? 'smaller than 90°' : value() < 0 ? 'larger than 90°' : 'exactly 90°'}.
+            Indeed,{' '}
+            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}.
+          </p>
+        </>
+      )
+    },
+  },
+)
+
+export const squaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)) })
+
+export const SquaredNorm = createDerivedStep(
+  Simple,
+  { x: 'vector' },
+  (data) => ({
+    prompt: <p>Compute the squared norm of {tex`\mathbf{x}=${data.x}`}.</p>,
+    label: '||\\mathbf{x}||^2 =',
+    grade: (attempt) => attempt.isEqual(data.x.dot(data.x)),
+  }),
+  {
+    name: 'IA1M/vectors/squared-norm',
     feedback: (ctx) => (
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <p>
-          The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
-          {ctx.data.value > 0
-            ? 'smaller than 90°'
-            : ctx.data.value < 0
-              ? 'larger than 90°'
-              : 'exactly 90°'}
-          . Indeed,{' '}
-          {tex`\mathbf{x}^T\mathbf{y}=${products(ctx.data.x, ctx.data.y)}=${ctx.data.value}`}.
-        </p>
+        {tex`
+        ||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${ctx.data.x.dot(ctx.data.x).expanded()}=${ctx.data.x.dot(ctx.data.x)}`}
       </>
     ),
   },
 )
 
-export const squaredNorm = (random: Random) => ({ x: draw(random, 3, -6, 6) })
-
-export const SquaredNorm = createDerivedStep(
-  NumberAnswer,
-  { x: numbers },
-  ({ x }) => ({
-    prompt: <Display>{tex`\mathbf{x}=${vec(x)}`}</Display>,
-    label: '||\\mathbf{x}||^2',
-    answer: String(dot(x, x)),
-    solution: (
-      <Display>{tex`||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${squares(x)}=${dot(x, x)}`}</Display>
-    ),
-  }),
-  { name: 'IA1M/vectors/squared-norm' },
-)
-
-export const squaredDistance = drawPair
+export const squaredDistance = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})
 
 export const SquaredDistance = createDerivedStep(
-  NumberAnswer,
-  pair,
-  ({ x, y }) => {
-    const difference = x.map((c, i) => c - y[i]!)
-    return {
-      prompt: <Display>{xAndY(x, y)}</Display>,
-      label: '||\\mathbf{x}-\\mathbf{y}||^2',
-      answer: String(dot(difference, difference)),
-      solution: (
-        <Display>
-          {tex`||\mathbf{x}-\mathbf{y}||^2=\left|\left|${vec(difference)}\right|\right|^2=${squares(difference)}=${dot(difference, difference)}`}
-        </Display>
-      ),
-    }
+  Simple,
+  { x: 'vector', y: 'vector' },
+  (data) => ({
+    prompt: (
+      <p>
+        Compute the squared distance between {tex`\mathbf{x}=${data.x}`} and{' '}
+        {tex`\mathbf{y}=${data.y}`}.
+      </p>
+    ),
+    label: '||\\mathbf{x}-\\mathbf{y}||^2 =',
+    grade: (attempt) => {
+      const difference = data.x.subtract(data.y)
+      return attempt.isEqual(difference.dot(difference))
+    },
+  }),
+  {
+    name: 'IA1M/vectors/squared-distance',
+    feedback: (ctx) => {
+      const difference = () => ctx.data.x.subtract(ctx.data.y)
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          {tex`
+          ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2
+          =${difference().dot(difference()).expanded()}=${difference().dot(difference())}`}
+        </>
+      )
+    },
   },
-  { name: 'IA1M/vectors/squared-distance' },
 )
 
-export const orthogonal = (random: Random) => {
-  const isOrthogonal = random.int(0, 2) === 1
-  const x = draw(random, 3, -3, 3)
+export const orthogonal = () => {
+  const isOrthogonal = randomInt(0, 2) === 1
+  const x = range(3).map(() => randomInt(-3, 4))
   if (!x.some((c) => c !== 0)) x[0] = 1
   // Not orthogonal, but only just: the dot product must be computed to tell.
   for (;;) {
-    const y = draw(random, 3, -3, 3)
-    const value = dot(x, y)
+    const y = range(3).map(() => randomInt(-3, 4))
+    const xy = sum(x.map((c, i) => c * y[i]!))
     if (!y.some((c) => c !== 0)) continue
-    if (isOrthogonal ? value === 0 : value !== 0 && Math.abs(value) <= 3) return { x, y }
+    if (isOrthogonal ? xy === 0 : xy !== 0 && Math.abs(xy) <= 3) return { x, y }
   }
 }
 
 export const Orthogonal = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object(pair),
-    v.transform((data) => ({ ...data, value: dot(data.x, data.y) })),
-  ),
-  ({ x, y, value }) => ({
+  { x: 'vector', y: 'vector' },
+  ({ x, y }) => ({
     prompt: (
-      <>
-        <Display>{xAndY(x, y)}</Display>
-        <p>
-          Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} orthogonal?
-        </p>
-      </>
+      <p>
+        Are {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`} orthogonal?
+      </p>
     ),
     choices: { orthogonal: 'Orthogonal', notOrthogonal: 'Not orthogonal' },
-    answer: value === 0 ? 'orthogonal' : 'notOrthogonal',
+    answer: x.dot(y).N() === 0 ? 'orthogonal' : 'notOrthogonal',
     shuffle: true,
   }),
   {
     name: 'IA1M/vectors/orthogonal',
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <p>
-          {tex`\mathbf{x}^T\mathbf{y}=${products(ctx.data.x, ctx.data.y)}=${ctx.data.value}`}, so
-          the vectors are {ctx.data.value === 0 ? 'orthogonal' : 'not orthogonal'}.
-        </p>
-      </>
-    ),
+    feedback: (ctx) => {
+      const value = () => ctx.data.x.dot(ctx.data.y).N()
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <p>
+            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}, so
+            the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.
+          </p>
+        </>
+      )
+    },
   },
 )
 
-export const missingComponent = (random: Random) => {
+export const missingComponent = () => {
   for (;;) {
-    const [a, b, d, e] = draw(random, 4, -4, 4) as [number, number, number, number]
-    const c = nonZero(random, -2, 2)
+    const [a, b, d, e] = range(4).map(() => randomInt(-4, 5)) as [number, number, number, number]
+    const c = sample([-2, -1, 1, 2])
     const t = -(a * d + b * e) / c
     if (Number.isInteger(t) && Math.abs(t) <= 10) return { x: [a, b, c], y: [d, e] }
   }
@@ -436,119 +465,126 @@ export const missingComponent = (random: Random) => {
 
 /** x and the first two components of y; the third, t, makes them orthogonal. */
 export const MissingComponent = createDerivedStep(
-  NumberAnswer,
-  pair,
-  ({ x, y }) => {
-    const [a, b, c] = x as [number, number, number]
-    const [d, e] = y as [number, number]
-    const known = a * d + b * e
-    const t = -known / c || 0
-    return {
-      prompt: (
+  Simple,
+  { x: 'vector', y: v.array(v.number()) },
+  (data) => ({
+    prompt: (
+      <p>
+        For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and{' '}
+        {tex`\mathbf{y}=\begin{pmatrix}${data.y[0]}\\${data.y[1]}\\t\end{pmatrix}`} orthogonal?
+      </p>
+    ),
+    label: 't =',
+    grade: (attempt) => {
+      const [a, b, c] = data.x.N()
+      const [d, e] = data.y
+      return attempt.isEqual(-(a! * d! + b! * e!) / c!)
+    },
+  }),
+  {
+    name: 'IA1M/vectors/missing-component',
+    feedback: (ctx) => {
+      const t = () => {
+        const [a, b, c] = ctx.data.x.N()
+        const [d, e] = ctx.data.y
+        return -(a! * d! + b! * e!) / c! || 0
+      }
+      return (
         <>
-          <Display>
-            {tex`\mathbf{x}=${vec(x)},\qquad\mathbf{y}=\begin{pmatrix}${d}\\${e}\\t\end{pmatrix}`}
-          </Display>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>
-            For which {tex`t`} are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} orthogonal?
+            They are orthogonal when{' '}
+            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot([...ctx.data.y, 't']).expanded()}=0`}, that
+            is when {tex`t=${t()}`}.
           </p>
         </>
-      ),
-      label: 't',
-      answer: String(t),
-      solution: (
-        <p>
-          They are orthogonal when{' '}
-          {tex`\mathbf{x}^T\mathbf{y}=${paren(a)}\cdot ${paren(d)}+${paren(b)}\cdot ${paren(e)}+${paren(c)}\,t=${known}+${paren(c)}\,t=0`}
-          , that is when {tex`t=${t}`}.
-        </p>
-      ),
-    }
+      )
+    },
   },
-  { name: 'IA1M/vectors/missing-component' },
 )
 
-export const dependenceFigure2D = (random: Random) => {
-  const x = [nonZero(random, -3, 3), random.int(-3, 4)]
-  if (random.int(0, 2) === 1) {
-    const k = random.sample([-2, -1, 2])
+export const dependenceFigure2D = () => {
+  const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
+  if (randomInt(0, 2) === 1) {
+    const k = sample([-2, -1, 2])
     return { x, y: x.map((c) => k * c) }
   }
   for (;;) {
-    const y = draw(random, 2, -3, 3)
+    const y = [randomInt(-3, 4), randomInt(-3, 4)]
     if (x[0]! * y[1]! - x[1]! * y[0]! !== 0) return { x, y }
   }
 }
 
 export const DependenceFigure2D = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object(pair),
-    v.transform((data) => ({ ...data, ratio: vec(data.x).ratio(data.y) })),
-  ),
-  ({ x, y, ratio }) => ({
+  { x: 'vector', y: 'vector' },
+  ({ x, y }) => ({
     prompt: (
       <>
-        <Display>
-          <TwoVectors x={x} y={y} />
-        </Display>
+        <div class="flex justify-center">
+          <TwoVectors x={x.N()} y={y.N()} />
+        </div>
         <p>
           Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
         </p>
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: ratio === undefined ? 'independent' : 'dependent',
+    // ratio is the α such that y = αx, if there is one.
+    answer: x.ratio(y) === undefined ? 'independent' : 'dependent',
     shuffle: true,
   }),
   {
     name: 'IA1M/vectors/dependence-figure-2d',
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <Show
-          when={ctx.data.ratio !== undefined}
-          fallback={
+    feedback: (ctx) => {
+      const ratio = () => ctx.data.x.ratio(ctx.data.y)
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <Show
+            when={ratio() !== undefined}
+            fallback={
+              <p>
+                The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
+                {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
+              </p>
+            }
+          >
             <p>
-              The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
-              {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
+              The arrows are on the same line through the origin:{' '}
+              {tex`\mathbf{y}=${ratio()}\mathbf{x}`}, so they are linearly dependent.
             </p>
-          }
-        >
-          <p>
-            The arrows are on the same line through the origin:{' '}
-            {tex`\mathbf{y}=${ctx.data.ratio}\mathbf{x}`}, so they are linearly dependent.
-          </p>
-        </Show>
-      </>
-    ),
+          </Show>
+        </>
+      )
+    },
   },
 )
 
-export const dependenceFigure3D = (random: Random) => {
-  const dependent = random.int(0, 2) === 1
+export const dependenceFigure3D = () => {
+  const dependent = randomInt(0, 2) === 1
   for (;;) {
-    const [x1, x2] = [draw(random, 3, -2, 2), draw(random, 3, -2, 2)]
-    if (vec(x1).cross(x2).isZero()) continue
-    const [a, b] = [random.sample([-1, 1]), random.sample([-1, 1])]
-    const x3 = dependent ? x1.map((c, i) => a * c + b * x2[i]!) : draw(random, 3, -2, 2)
-    const det = vec(x1).det(x2, x3).N()
+    const x1 = range(3).map(() => randomInt(-2, 3))
+    const x2 = range(3).map(() => randomInt(-2, 3))
+    if (expr(x1, 'vector').cross(x2).isZero()) continue
+    const [a, b] = [sample([-1, 1]), sample([-1, 1])]
+    const x3 = dependent
+      ? x1.map((c, i) => a * c + b * x2[i]!)
+      : range(3).map(() => randomInt(-2, 3))
+    const det = expr(x1, 'vector').det(x2, x3).N()
     if (dependent === (det === 0)) return { x1, x2, x3 }
   }
 }
 
 export const DependenceFigure3D = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({ x1: numbers, x2: numbers, x3: numbers }),
-    v.transform((data) => ({ ...data, det: vec(data.x1).det(data.x2, data.x3).N() })),
-  ),
-  ({ x1, x2, x3, det }) => ({
+  { x1: 'vector', x2: 'vector', x3: 'vector' },
+  ({ x1, x2, x3 }) => ({
     prompt: (
       <>
-        <Display>
-          <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
-        </Display>
+        <div class="flex justify-center">
+          <ThreeVectors3D x1={x1.N()} x2={x2.N()} x3={x3.N()} />
+        </div>
         <p>
           Turn the figure to see whether {tex`\mathbf{x_3}`} lies in the plane{' '}
           {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}. Are the three vectors linearly dependent
@@ -557,43 +593,46 @@ export const DependenceFigure3D = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: det === 0 ? 'dependent' : 'independent',
+    answer: x1.det(x2, x3).N() === 0 ? 'dependent' : 'independent',
     shuffle: true,
   }),
   {
     name: 'IA1M/vectors/dependence-figure-3d',
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <p>
-          {ctx.data.det === 0
-            ? 'x₃ lies in the plane spanned by x₁ and x₂: the three vectors are coplanar, so they are linearly dependent.'
-            : 'x₃ points out of the plane spanned by x₁ and x₂: the three vectors are not coplanar, so they are linearly independent.'}{' '}
-          Their triple product is{' '}
-          {tex`${vec(ctx.data.x1).detMatrix(ctx.data.x2, ctx.data.x3)}=${ctx.data.det}`}.
-        </p>
-      </>
-    ),
+    feedback: (ctx) => {
+      const det = () => ctx.data.x1.det(ctx.data.x2, ctx.data.x3).N()
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <p>
+            {det() === 0
+              ? 'x₃ lies in the plane spanned by x₁ and x₂: the three vectors are coplanar, so they are linearly dependent.'
+              : 'x₃ points out of the plane spanned by x₁ and x₂: the three vectors are not coplanar, so they are linearly independent.'}{' '}
+            Their triple product is{' '}
+            {tex`${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=${det()}`}.
+          </p>
+        </>
+      )
+    },
   },
 )
 
 export const Preparation = () => (
-  <Sequence id="ia1m-session-1-preparation">
-    <FeatureVector data={() => featureVector(createRandom())} />
-    <NotAFeature data={() => notAFeature(createRandom())} />
-    <Transpose data={() => transpose(createRandom())} />
-    <VectorSum data={() => vectorSum(createRandom())} />
-    <VectorDifference data={() => vectorDifference(createRandom())} />
-    <ScalarMultiple data={() => scalarMultiple(createRandom())} />
-    <LinearCombination data={() => linearCombination(createRandom())} />
-    <DotProduct data={() => dotProduct(createRandom())} />
-    <SimilaritySign data={() => similaritySign(createRandom())} />
-    <SquaredNorm data={() => squaredNorm(createRandom())} />
-    <SquaredDistance data={() => squaredDistance(createRandom())} />
-    <Orthogonal data={() => orthogonal(createRandom())} />
-    <MissingComponent data={() => missingComponent(createRandom())} />
-    <DependenceFigure2D data={() => dependenceFigure2D(createRandom())} />
-    <DependenceFigure3D data={() => dependenceFigure3D(createRandom())} />
+  <Sequence id="IA1M-session-1-preparation">
+    <FeatureVector data={featureVector} />
+    <NotAFeature data={notAFeature} />
+    <Transpose data={transpose} />
+    <VectorSum data={vectorSum} />
+    <VectorDifference data={vectorDifference} />
+    <ScalarMultiple data={scalarMultiple} />
+    <LinearCombination data={linearCombination} />
+    <DotProduct data={dotProduct} />
+    <SimilaritySign data={similaritySign} />
+    <SquaredNorm data={squaredNorm} />
+    <SquaredDistance data={squaredDistance} />
+    <Orthogonal data={orthogonal} />
+    <MissingComponent data={missingComponent} />
+    <DependenceFigure2D data={dependenceFigure2D} />
+    <DependenceFigure3D data={dependenceFigure3D} />
   </Sequence>
 )
 
@@ -604,10 +643,7 @@ export const PriceEstimate = createStep({
   name: 'IA1M/vectors/price-estimate',
   options: { allowResubmissions: true },
   schema: {
-    data: v.pipe(
-      v.object({ prices: Vector, house: Vector }),
-      v.transform((data) => ({ ...data, price: dot(data.prices.N(), data.house.N()) })),
-    ),
+    data: { prices: 'vector', house: 'vector' },
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
@@ -616,103 +652,101 @@ export const PriceEstimate = createStep({
         A real estate agent estimates the price of a house from its area (m²), its number of rooms
         and its age (years), with these prices in euros, per m², per room and per year of age:
       </p>
-      <Display>{tex`\mathbf{p}=${ctx.data.prices}`}</Display>
+      {tex`
+      \mathbf{p}=${ctx.data.prices}`}
       <p>Estimate the price of the house</p>
-      <Display>{tex`\mathbf{x}=${ctx.data.house}`}</Display>
+      {tex`
+      \mathbf{x}=${ctx.data.house}`}
       <Attempt>
         {tex`\mathbf{p}^T\mathbf{x}=`}
         {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.price),
-  feedback: (ctx) => (
-    <Show
-      when={ctx.correct}
-      fallback={
+  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.prices.dot(ctx.data.house)),
+  feedback: (ctx) => {
+    const price = () => ctx.data.prices.dot(ctx.data.house).N()
+    return (
+      <Show
+        when={ctx.correct}
+        fallback={
+          <p>
+            Not quite: the estimate is not {tex`${ctx.inputs.attempt}`}. Go along the row{' '}
+            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`} at the same time, multiply the
+            components two by two, and add up the results. Try again!
+          </p>
+        }
+      >
         <p>
-          Not quite: the estimate is not {tex`${ctx.inputs.attempt}`}. Go along the row{' '}
-          {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`} at the same time, multiply the
-          components two by two, and add up the results. Try again!
+          Indeed:{' '}
+          {tex`\mathbf{p}^T\mathbf{x}=${ctx.data.prices.dot(ctx.data.house).expanded()}=${price()}`}
+          , so the estimated price is {price()} €.
         </p>
-      }
-    >
-      <p>
-        Indeed:{' '}
-        {tex`\mathbf{p}^T\mathbf{x}=${products(ctx.data.prices.N(), ctx.data.house.N())}=${ctx.data.price}`}
-        , so the estimated price is {ctx.data.price} €.
-      </p>
-    </Show>
-  ),
+      </Show>
+    )
+  },
 })
-
-const Person = v.object({ name: v.string(), ratings: Vector })
 
 /** The dot products of the first person's ratings with those of the three others. */
 export const Similarity = createStep({
   name: 'IA1M/vectors/similarity',
   options: { allowResubmissions: true },
   schema: {
-    data: v.pipe(
-      v.object({ people: v.array(Person) }),
-      v.transform((data) => {
-        const [first, ...others] = data.people
-        return {
-          ...data,
-          // Bold lowercase initials name the vectors: a for Adam.
-          letters: data.people.map((p) => `\\mathbf{${p.name[0]!.toLowerCase()}}`),
-          scores: others.map((p) => dot(first!.ratings.N(), p.ratings.N())),
-        }
-      }),
-    ),
+    data: { people: v.array(v.object({ name: v.string(), ratings: Vector })) },
     inputs: { b: 'expr', c: 'expr', d: 'expr' },
   },
-  prompt: (ctx) => (
-    <>
-      <p>
-        Four people rate movies: {tex`1`} means they liked it, {tex`-1`} that they disliked it, and{' '}
-        {tex`0`} that they have not seen it.
-      </p>
-      <table class="mx-auto my-4">
-        <thead>
-          <tr>
-            <th class="px-3">Person</th>
-            <For each={ctx.data.people[0]!.ratings.N()}>
-              {(_, i) => <th class="px-3">Movie {i() + 1}</th>}
+  prompt: (ctx) => {
+    // Bold lowercase initials name the vectors: e for Elise.
+    const letter = (i: number) => `\\mathbf{${ctx.data.people[i]!.name[0]!.toLowerCase()}}`
+    return (
+      <>
+        <p>
+          Four people rate movies: {tex`1`} means they liked it, {tex`-1`} that they disliked it,
+          and {tex`0`} that they have not seen it.
+        </p>
+        <table class="mx-auto my-4">
+          <thead>
+            <tr>
+              <th class="px-3">Person</th>
+              <For each={ctx.data.people[0]!.ratings.N()}>
+                {(_, i) => <th class="px-3">Movie {i() + 1}</th>}
+              </For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={ctx.data.people}>
+              {(person) => (
+                <tr>
+                  <td class="px-3">{person.name}</td>
+                  <For each={person.ratings.N()}>
+                    {(rating) => <td class="px-3 text-center">{rating}</td>}
+                  </For>
+                </tr>
+              )}
             </For>
-          </tr>
-        </thead>
-        <tbody>
-          <For each={ctx.data.people}>
-            {(person) => (
-              <tr>
-                <td class="px-3">{person.name}</td>
-                <For each={person.ratings.N()}>
-                  {(rating) => <td class="px-3 text-center">{rating}</td>}
-                </For>
-              </tr>
-            )}
-          </For>
-        </tbody>
-      </table>
-      <p>
-        Each person is described by the vector of their ratings. Compare {ctx.data.people[0]!.name}{' '}
-        ({tex`${ctx.data.letters[0]!}`}) to the others:
-      </p>
-      <For each={[ctx.inputs.b, ctx.inputs.c, ctx.inputs.d]}>
-        {(field, i) => (
-          <Attempt>
-            {tex`${ctx.data.letters[0]!}^T${ctx.data.letters[i() + 1]!}=`}
-            {field}
-          </Attempt>
-        )}
-      </For>
-    </>
-  ),
-  grade: (ctx) =>
-    [ctx.inputs.b, ctx.inputs.c, ctx.inputs.d].map((attempt, i) =>
-      attempt.isEqual(ctx.data.scores[i]!),
-    ),
+          </tbody>
+        </table>
+        <p>
+          Each person is described by the vector of their ratings. Compare{' '}
+          {ctx.data.people[0]!.name} ({tex`${letter(0)}`}) to the others:
+        </p>
+        <For each={[ctx.inputs.b, ctx.inputs.c, ctx.inputs.d]}>
+          {(field, i) => (
+            <Attempt>
+              {tex`${letter(0)}^T${letter(i() + 1)}=`}
+              {field}
+            </Attempt>
+          )}
+        </For>
+      </>
+    )
+  },
+  grade: (ctx) => {
+    const [first, ...others] = ctx.data.people
+    return [ctx.inputs.b, ctx.inputs.c, ctx.inputs.d].map((attempt, i) =>
+      attempt.isEqual(first!.ratings.dot(others[i]!.ratings)),
+    )
+  },
   feedback: (ctx) => (
     <Show
       when={ctx.correct}
@@ -761,11 +795,11 @@ export const Coefficients = createStep({
           ? 'The vectors x and y form a basis of ℝ². Find the coordinates α and β of z in this basis, such that'
           : 'Write z as a linear combination of x and y: find α and β such that'}
       </p>
-      <Display>{tex`\mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}`}</Display>
+      {tex`
+      \mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}`}
       <p>with</p>
-      <Display>
-        {tex`\mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y},\qquad\mathbf{z}=${ctx.data.z}`}
-      </Display>
+      {tex`
+      \mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y},\qquad\mathbf{z}=${ctx.data.z}`}
       <Attempt>
         {tex`\alpha=`}
         {ctx.inputs.alpha}
@@ -786,9 +820,9 @@ export const Coefficients = createStep({
       fallback={
         <>
           <p>Not quite: with your values,</p>
-          <Display>
-            {tex`${ctx.inputs.alpha}${ctx.data.x}+${ctx.inputs.beta}${ctx.data.y}=${ctx.data.x.scale(ctx.inputs.alpha).add(ctx.data.y.scale(ctx.inputs.beta))}`}
-          </Display>
+          {tex`
+          ${ctx.inputs.alpha}${ctx.data.x}+${ctx.inputs.beta}${ctx.data.y}
+          =${ctx.data.x.scale(ctx.inputs.alpha).add(ctx.data.y.scale(ctx.inputs.beta))}`}
           <p>
             which is not {tex`\mathbf{z}`}. Write one equation per component, solve this system of
             two equations, and try again!
@@ -798,15 +832,12 @@ export const Coefficients = createStep({
     >
       <p>
         Indeed:{' '}
-        {tex`\mathbf{z}=${ctx.data.alpha}${ctx.data.x}+${paren(ctx.data.beta)}${ctx.data.y}`}.
+        {tex`\mathbf{z}=${ctx.data.alpha}${ctx.data.x}+${ctx.data.beta < 0 ? `(${ctx.data.beta})` : ctx.data.beta}${ctx.data.y}`}
+        .
       </p>
     </Show>
   ),
 })
-
-const triple = { x1: Vector, x2: Vector, x3: Vector }
-const xs = (data: { x1: Vector; x2: Vector; x3: Vector }) =>
-  tex`\mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`
 
 /**
  * Whether x3 is in span(x1, x2). A wrong answer asks for the triple product,
@@ -815,13 +846,14 @@ const xs = (data: { x1: Vector; x2: Vector; x3: Vector }) =>
 export const InSpan = createDerivedStep(
   MultipleChoice,
   v.pipe(
-    v.object(triple),
+    v.object({ x1: Vector, x2: Vector, x3: Vector }),
     v.transform((data) => ({ ...data, det: data.x1.det(data.x2, data.x3).N() })),
   ),
   (data) => ({
     prompt: (
       <>
-        <Display>{xs(data)}</Display>
+        {tex`
+        \mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
         <p>
           Is {tex`\mathbf{x_3}`} in {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}?
         </p>
@@ -840,9 +872,9 @@ export const InSpan = createDerivedStep(
               ? 'Their triple product is 0: the three vectors are coplanar, so x₃ is in the plane span(x₁, x₂).'
               : 'Their triple product is not 0: the three vectors are not coplanar, so x₃ is not in the plane span(x₁, x₂).'}
           </p>
-          <Display>
+          <div class="flex justify-center">
             <ThreeVectors3D x1={ctx.data.x1.N()} x2={ctx.data.x2.N()} x3={ctx.data.x3.N()} />
-          </Display>
+          </div>
         </>
       )
       return (
@@ -887,9 +919,9 @@ export const Basis = createDerivedStep(
   (data) => ({
     prompt: (
       <>
-        <Display>
-          {tex`${data.vectors.map((x, i) => `\\mathbf{x_${i + 1}}=${x.latex()}`).join(',\\qquad ')}`}
-        </Display>
+        <div class="flex justify-center gap-8">
+          <For each={data.vectors}>{(x, i) => tex`\mathbf{x_${i() + 1}}=${x}`}</For>
+        </div>
         <p>Do these vectors form a basis of {tex`\mathbb{R}^${data.n}`}?</p>
       </>
     ),
@@ -922,10 +954,8 @@ export const Basis = createDerivedStep(
   },
 )
 
-const HOUSES = { x: [150, 5, 30], y: [95, 2, 8] }
-
 export const InSession = () => (
-  <Sequence id="ia1m-session-1">
+  <Sequence id="IA1M-session-1">
     <PriceEstimate prices={[2800, 12000, -900]} house={[110, 4, 25]} />
     <Similarity people={MOVIES}>
       <MultipleChoice
@@ -946,22 +976,27 @@ export const InSession = () => (
         )}
       />
     </Similarity>
-    <NumberAnswer
+    <Simple
       options={{ allowResubmissions: true }}
       prompt={
         <>
           <p>Two houses are described by their area (m²), their number of rooms and their age:</p>
-          <Display>{tex`\mathbf{x}=${expr(HOUSES.x, 'vector')},\qquad\mathbf{y}=${expr(HOUSES.y, 'vector')}`}</Display>
-          <p>Compute their dot product.</p>
+          <p>
+            {tex`\mathbf{x}=${expr([150, 5, 30], 'vector')}`} and{' '}
+            {tex`\mathbf{y}=${expr([95, 2, 8], 'vector')}`}. Compute their dot product.
+          </p>
         </>
       }
-      label="\mathbf{x}^T\mathbf{y}"
-      answer={String(dot(HOUSES.x, HOUSES.y))}
-      solution={
-        <Display>
-          {tex`\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
-        </Display>
-      }
+      label="\mathbf{x}^T\mathbf{y} ="
+      grade={(attempt) => attempt.isEqual(14500)}
+      feedback={(ctx) => (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <p>
+            {tex`\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
+          </p>
+        </>
+      )}
     >
       <MultipleChoice
         prompt={<p>Which feature contributes the most to this dot product, and why?</p>}
@@ -985,7 +1020,7 @@ export const InSession = () => (
           </>
         )}
       />
-    </NumberAnswer>
+    </Simple>
     <Coefficients x={[1, 2]} y={[3, -1]} z={[-1, 5]} />
     <InSpan x1={[1, 0, 2]} x2={[0, 1, -1]} x3={[2, 3, 1]} />
     <InSpan x1={[1, 1, 0]} x2={[0, 1, 2]} x3={[1, 0, 1]} />

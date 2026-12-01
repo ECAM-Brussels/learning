@@ -14,7 +14,6 @@ globalThis.IntersectionObserver ??= class {
 
 const Exercises = await import('./exercises-1.exercises')
 const { Preparation, PriceEstimate, Coefficients, InSpan, Basis } = Exercises
-const { createRandom } = await import('@learning/core')
 
 const stored = (id: string) => JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null')?.[0]
 const choose = (label: string) => fireEvent.click(screen.getAllByLabelText(label).at(-1)!)
@@ -40,11 +39,11 @@ const generators = {
 
 describe('preparation', () => {
   for (const [name, generate] of Object.entries(generators)) {
-    test(`${name}: draws whole numbers, over 300 seeds`, () => {
-      for (let seed = 0; seed < 300; seed++) {
-        const data = generate(createRandom(seed))
+    test(`${name}: draws whole numbers, 300 times`, () => {
+      for (let i = 0; i < 300; i++) {
+        const data = generate()
         const values = Object.values(data).flat()
-        expect({ seed, data, wholeNumbers: values.every(Number.isInteger) }).toMatchObject({
+        expect({ data, wholeNumbers: values.every(Number.isInteger) }).toMatchObject({
           wholeNumbers: true,
         })
       }
@@ -52,15 +51,15 @@ describe('preparation', () => {
   }
 
   test('orthogonal: the dot product is 0 exactly when asked', () => {
-    for (let seed = 0; seed < 300; seed++) {
-      const { x, y } = Exercises.orthogonal(createRandom(seed))
+    for (let i = 0; i < 300; i++) {
+      const { x, y } = Exercises.orthogonal()
       expect(Math.abs(x.reduce((s, c, i) => s + c * y[i]!, 0))).toBeLessThanOrEqual(3)
     }
   })
 
   test('missingComponent: x₃ is never 0, so t is defined', () => {
-    for (let seed = 0; seed < 300; seed++) {
-      expect(Exercises.missingComponent(createRandom(seed)).x[2]).not.toBe(0)
+    for (let i = 0; i < 300; i++) {
+      expect(Exercises.missingComponent().x[2]).not.toBe(0)
     }
   })
 
@@ -84,7 +83,7 @@ describe('preparation', () => {
 
   test('restores the saved numbers', async () => {
     localStorage.setItem(
-      '/:ia1m-session-1-preparation:0',
+      '/:IA1M-session-1-preparation:0',
       JSON.stringify([
         {
           data: { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1 },

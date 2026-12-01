@@ -1,98 +1,135 @@
-# Code style for the IA1M course
+# Guidelines for the IA1M course
 
-## Type annotations
+The teacher reads and edits this code:
+readability comes first, even at the cost of a few repeated lines.
+Follow every section below when writing or changing an exercise.
+Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 
-Write as few type annotations as possible,
-and let TypeScript infer types wherever it can.
+## Before writing
+
+- Prefer what already exists:
+  methods of `expr` (`x.add(y)`, `x.dot(y)`, `x.det(y, z)`, `x.ratio(y)`, `x.dot(y).expanded()`, …),
+  the steps `Simple` and `MultipleChoice` (`packages/exercises`),
+  es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
+  Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
+- **Ask the teacher first** before creating a step meant for several exercises
+  (a helper step such as `VectorAnswer`),
+  and before changing shared code (`packages/core`, `packages/components`, `packages/exercises`).
+  Say which existing step or function comes closest and what it lacks:
+  improving it may serve the whole platform better.
+- When in doubt about how to build an exercise, ask.
+
+## Which kind of step
+
+Exercises go in the page's `*.exercises.tsx` file, never in MDX,
+where the editor can't check them;
+the MDX page uses each as one line, `<Exercise.Preparation />`.
+
+| The question                                               | Write it as                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| a number to compute                                        | `createDerivedStep(Simple, …)`, with `grade` and a worked `feedback`        |
+| a vector of ℝ³ to compute                                  | `createDerivedStep(VectorAnswer, …)` (`matrices/questions.steps.tsx`)       |
+| a multiple choice                                          | `createDerivedStep(MultipleChoice, …)`, with `shuffle: true` and `feedback` |
+| a multiple choice asked once, with fixed data              | `<MultipleChoice … shuffle feedback={…} />` in place                        |
+| several inputs, feedback using the answer, follow-up steps | `createStep`, with the prompt and its `<Attempt>`, `grade` and `feedback`   |
+
+- Always give a derived step its own `name` in the fourth argument,
+  namespaced `'IA1M/<chapter>/<question>'`, such as `'IA1M/vectors/dot-product'`:
+  without it, answers are saved under the name of the step it derives from.
+  Never change a name once students have answered.
+- No step in between (such as a generic "concept check"),
+  and no helper component for a piece of feedback:
+  each question carries its own feedback.
+- When a step resembles an existing one, say in its doc comment what it adds.
+
+## Writing a step
+
+### Data
+
+- Declare vectors as `'vector'`, and compute with `expr`'s methods;
+  use `.N()` only to pass numbers to a figure.
+- A step's data is numbers, text or vectors, never JSX, which is not saved:
+  the step builds its prompt and feedback from its data.
+
+### Local computation
+
+Compute a value where it is used, in `prompt`, `grade` or `feedback`,
+never in a helper at the top of the file:
+a reader then sees the whole calculation in one place.
+
+- Inside `feedback`, define small functions such as `const value = () => …`
+  and call them in the JSX, so that they read `ctx.data` when it is displayed.
+- Use a `v.transform` in the data schema only for a value
+  that several of `prompt`, `grade` and `feedback` need,
+  and that takes more than a line
+  (example: `Multiple` in `matrices/vectors.exercises.tsx`).
+- To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
+  `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.
+
+### Prompt
+
+Write the question as a sentence, with its formulas inline:
+
+```tsx
+prompt: (
+  <p>
+    Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
+  </p>
+),
+```
+
+To centre a formula on its own line, write the `tex` template over several lines,
+rather than a `<div>` or `tex.display`:
+
+```mdx
+{tex`
+\mathbf{x}=${ctx.data.x}`}
+```
+
+A centred formula, an `<Attempt>` or a figure is a block:
+never put one inside a `<p>`, which is invalid HTML that the browser rearranges.
+
+### Feedback
+
+Start with "Right!" or "Not quite.", then give the worked solution or the explanation,
+written out with the student's numbers:
+
+```tsx
+feedback: (ctx) => (
+  <>
+    <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+    {tex`
+    \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
+  </>
+),
+```
+
+`x.dot(y).expanded()` writes a dot product out, negative numbers in parentheses,
+and `x.dot(x).expanded()` a squared norm as a sum of squares.
+
+### Type annotations
+
+Write as few as possible, and let TypeScript infer types.
 Annotate only where inference can't work,
 such as the parameters of a top-level function or component.
-
 Pass values straight to a component as JSX props,
-where the component's own props type checks them,
 rather than building a typed object first and spreading it:
 
 ```tsx
 <Draw2D target={ctx.data} locked={ctx.state.correct === true} />
 ```
 
-instead of
-
-```tsx
-const placing = {
-  get target(): Pair {
-    return ctx.data
-  },
-}
-<Draw2D {...placing} />
-```
-
-## Exercise steps
-
-For this course, write an exercise with `createStep`,
-even where the `new-step` skill would derive it from an existing step
-with `createDerivedStep`.
-Readability matters most here:
-the prompt with its `<Attempt>` line, the grading and the feedback
-should all be visible in the exercise itself,
-and the feedback should be able to use the student's answer (`ctx.inputs`).
-
-Derive from an existing step only for a really simple exercise,
-such as a single multiple-choice question,
-or a single calculation with `NumberAnswer` or `VectorAnswer` (see below).
-When in doubt, ask the teacher before writing it.
-
-Compute what `prompt`, `grade` and `feedback` share once,
-with a `v.transform` in the data schema,
-rather than repeating the computation in each of them.
-Example: `Multiple` in `matrices/vectors.exercises.tsx`.
-
-## Few layers, written in place
-
-**Before creating a step meant for several exercises**
-(a helper step such as `NumberAnswer` or `VectorAnswer`),
-**ask the teacher first.**
-Say which existing step comes closest (e.g. `Simple` in `packages/exercises`)
-and what it lacks,
-since improving that step may serve the whole platform better than a new one.
-
-Prefer the platform's simplest mechanism, even if it means a few repeated lines,
-over a new layer the teacher has to look up:
-
-- No small helper component for a piece of feedback (such as a "Right!" line):
-  write the feedback in the step itself.
-- No generic step in between: derive a multiple-choice question
-  directly from `MultipleChoice`, with `shuffle: true` and its own `feedback`,
-  or write it in place as `<MultipleChoice … feedback={…} />` when it appears once.
-- No new feature in core (`packages/core`, `packages/components`)
-  for something the platform can already do:
-  look first at how other courses do it (e.g. `MA1M/diagnostic-test`),
-  and ask the teacher before changing shared code.
-- When a step resembles an existing one (`NumberAnswer` and `Simple`),
-  say in its doc comment what it adds.
-
-A multiple-choice question's feedback starts with
-"Right!" or "Not quite.", followed by the explanation,
-which may use values computed in the data schema (`ctx.data`).
-
-## Calculations
-
-For a calculation, use the steps of `matrices/questions.steps.tsx`:
-`NumberAnswer` for a number, `VectorAnswer` for a vector of ℝ³.
-They take the right answer itself (not a `grade` function)
-and a worked `solution`, shown after the answer, right or wrong.
-
 ## Random data
 
 For questions with random numbers, use a plain `<Sequence>`,
 whose exercises are all visible at once,
-and give each step its data as a function: `data={() => dotProduct(createRandom())}`.
+and give each step its data as a function: `<DotProduct data={dotProduct} />`.
 The numbers are drawn once, saved with the answer and restored on the next visit.
 
-- Write the function that draws the numbers, `dotProduct(random: Random)`,
-  just before its step, `DotProduct`, and draw only from `random`,
-  so that tests can check it over a few hundred seeds.
-- A step's data must be numbers (or text), never JSX, which is not saved:
-  the step builds its prompt and feedback from those numbers.
+- Write the function that draws the numbers, `dotProduct()`,
+  just before its step, `DotProduct`,
+  with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
+  `sample` (`sample([-3, -2, -1, 1, 2, 3])` for a non-zero integer) and `shuffle`.
 - Don't use question banks (`defineSkill`, `createQuestionBank`)
   unless an endless practice of new questions is wanted.
 
@@ -100,7 +137,9 @@ Example: `Preparation` in `matrices/exercises-1.exercises.tsx`.
 
 ## Exercise sessions
 
-Each exercise session has two parts, each a `<Sequence>`:
+Each session is a page `matrices/exercises-N.mdx`,
+with its exercises in `exercises-N.exercises.tsx`,
+and two parts, each a `<Sequence>`:
 
 - **Preparation**, done at home before the session:
   short calculations and concept checks, with random numbers.
@@ -109,3 +148,16 @@ Each exercise session has two parts, each a `<Sequence>`:
   harder questions, or with a real-world context,
   with the same numbers for everyone;
   reuse existing exercises (with their feedback figures) with new numbers.
+
+## Tests
+
+Next to the exercises file, in `*.exercises.test.tsx`:
+
+- call each function that draws numbers a few hundred times,
+  and check that every question is well formed;
+- answer each multiple choice, right and wrong, and check its feedback.
+
+Answers graded with `isEqual` are checked by SymAPI,
+whose recorded answers only core's tests can add:
+for those, test that the question is shown,
+and ask the teacher to try the grading on the dev server.

@@ -66,8 +66,28 @@ et `'jsx'` (un morceau de page, comme un énoncé).
 Seules les données sont sauvegardées avec les réponses :
 la fonction doit donc toujours donner la même question pour les mêmes données.
 
-On peut aussi remplacer la correction détaillée de l'exercice de départ,
-en ajoutant `{ feedback: … }` comme quatrième argument.
+Ce quatrième argument, facultatif, remplace des parties de l'exercice de départ,
+comme sa correction détaillée, `feedback`.
+Il donne aussi au nouvel exercice son nom, `name`,
+qui l'identifie dans les réponses sauvegardées :
+
+```tsx
+export const Evaluation = createDerivedStep(
+  Simple,
+  { f: 'expr', a: 'expr' },
+  (data) => ({ … }),
+  {
+    name: 'MA1M/evaluation',
+    feedback: (ctx) => <p>{ctx.correct ? 'Bravo !' : 'Pas tout à fait.'}</p>,
+  },
+)
+```
+
+Sans nom, le nouvel exercice porterait celui de l'exercice de départ,
+et ses réponses se mêleraient à celles de tous les autres exercices construits sur lui,
+par exemple dans les statistiques.
+Préfixez le nom par le cours,
+et ne le changez plus une fois que des étudiant·es ont répondu.
 
 ## Construire un exercice
 
