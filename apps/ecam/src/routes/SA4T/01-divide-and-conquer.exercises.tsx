@@ -88,6 +88,60 @@ export function MergeSortFigure(props: { rows?: number; class?: string }) {
   )
 }
 
+/** The recursion tree of merge sort: the cost of each call's merge, and what each level adds up to. */
+export function RecursionTree() {
+  const levels = [
+    { label: 'cn', count: 1, sum: 'cn' },
+    { label: 'cn/2', count: 2, sum: '2 · cn/2 = cn' },
+    { label: 'cn/4', count: 4, sum: '4 · cn/4 = cn' },
+    { label: '⋮', count: 0, sum: '⋮' },
+    { label: 'c', count: 8, sum: 'n · c = cn' },
+  ]
+  const x = (j: number, count: number) => 40 + ((j + 0.5) * 560) / count
+  const y = (level: number) => 45 + level * 100
+  return (
+    <svg viewBox="0 0 900 470" class="mx-auto h-110">
+      <For each={levels.slice(0, 3)}>
+        {(level, i) => (
+          <For each={i() < 2 ? Array.from({ length: level.count * 2 }, (_, j) => j) : []}>
+            {(j) => (
+              <line
+                x1={x(j >> 1, level.count)}
+                y1={y(i()) + 30}
+                x2={x(j, level.count * 2)}
+                y2={y(i() + 1) - 40}
+                stroke="#94a3b8"
+              />
+            )}
+          </For>
+        )}
+      </For>
+      <For each={levels}>
+        {(level, i) => (
+          <>
+            <For
+              each={
+                level.count
+                  ? Array.from({ length: level.count }, (_, j) => x(j, level.count))
+                  : [320]
+              }
+            >
+              {(cx) => (
+                <text x={cx} y={y(i()) + 12} text-anchor="middle" font-size="38" fill="#1e293b">
+                  {level.label}
+                </text>
+              )}
+            </For>
+            <text x="650" y={y(i()) + 12} font-size="38" fill="#eb811b">
+              {level.sum}
+            </text>
+          </>
+        )}
+      </For>
+    </svg>
+  )
+}
+
 export const MergeByHand = () => (
   <MultipleChoice
     id="dc-merge-by-hand"
@@ -98,25 +152,6 @@ export const MergeByHand = () => (
       </p>
     }
     choices={{ A: '3', B: '5', C: '6', D: '9' }}
-    answer={'B'}
-  />
-)
-
-export const MergeComplexity = () => (
-  <MultipleChoice
-    id="dc-merge-complexity"
-    prompt={
-      <p>
-        How does the running time of <code>merge(left, right)</code> grow with the total number{' '}
-        {tex`n`} of elements in <code>left</code> and <code>right</code>?
-      </p>
-    }
-    choices={{
-      A: tex`O(\log n)`,
-      B: tex`O(n)`,
-      C: tex`O(n \log n)`,
-      D: tex`O(n^2)`,
-    }}
     answer={'B'}
   />
 )
@@ -137,8 +172,7 @@ export const Maximum = () => (
         <>
           <p>
             Write <code>maximum(nums, lo, hi)</code>, the largest number of <code>nums[lo:hi]</code>
-            , which holds at least one number, by divide and conquer: the largest of each half, then
-            the larger of the two.
+            , which holds at least one number, by divide and conquer.
           </p>
           <p>
             <strong>Example</strong>: <code>maximum([3, 8, 1, 5], 0, 4)</code> is 8, and{' '}
@@ -229,7 +263,7 @@ export const BinarySearch = () => (
           <p>
             <code>nums</code> is sorted in increasing order. Write{' '}
             <code>contains(nums, x, lo, hi)</code>, which tells whether <code>x</code> is in{' '}
-            <code>nums[lo:hi]</code>, by comparing <code>x</code> with the number in the middle.
+            <code>nums[lo:hi]</code>, by divide and conquer.
           </p>
           <p>
             <strong>Example</strong>: <code>contains([1, 3, 4, 8, 9], 8, 0, 5)</code> is{' '}
@@ -263,9 +297,7 @@ export const BinarySearch = () => (
           [[2, 4, 6, 8, 10, 12], 12, 0, 5],
           [[2, 4, 6, 8, 10, 12], 8, 2, 4],
         ]),
-        'Fast enough on thousands of searches (does it halve lo and hi, without slices?)': expect
-          .with(MANY_SEARCHES)
-          .toEqual('True'),
+        'Fast enough on thousands of searches': expect.with(MANY_SEARCHES).toEqual('True'),
       })}
     />
     <MultipleChoice
@@ -319,8 +351,7 @@ export const Power = () => (
         <>
           <p>
             Write <code>power(x, n)</code>, {tex`x^n`} for an integer {tex`n \geq 0`}, without{' '}
-            <code>**</code> or <code>pow</code>: compute {tex`x^{\lfloor n / 2 \rfloor}`} once, then
-            square it.
+            <code>**</code> or <code>pow</code>, by divide and conquer.
           </p>
           <p>
             <strong>Example</strong>: <code>power(3, 4)</code> is 81, and <code>power(2, 5)</code>{' '}
@@ -349,7 +380,7 @@ export const Power = () => (
           [-2, 7],
           [1.5, 6],
         ]),
-        'Fast enough on n = 10¹⁸ (does it compute the half only once?)': expect
+        'Fast enough on n = 10¹⁸': expect
           .function('power')
           .toBehaveLike(POWER_MODEL, ['1, 10 ** 18']),
       })}
@@ -424,10 +455,6 @@ export const Inversions = () => (
             <strong>Example</strong>: <code>count_inversions([3, 1, 2])</code> is 2: 3 comes before
             1 and before 2.
           </p>
-          <p>
-            <strong>Hint</strong>: start from <code>merge_sort</code>. What does <code>merge</code>{' '}
-            learn when it takes a number from the right half?
-          </p>
         </>
       }
       initialCode={dedent /* python */ `
@@ -453,7 +480,7 @@ export const Inversions = () => (
             [[5, 2, 4, 7, 1, 3, 2, 6]],
             [[8, 1, 9, 3, 3, 7, 0, 2, 6, 5]],
           ]),
-        'Fast enough on 50 000 numbers (does it avoid comparing every pair?)': expect
+        'Fast enough on 50 000 numbers': expect
           .function('count_inversions')
           .toBehaveLike(INVERSIONS_MODEL, ['[i * 7919 % 50_021 for i in range(50_000)]']),
       })}
