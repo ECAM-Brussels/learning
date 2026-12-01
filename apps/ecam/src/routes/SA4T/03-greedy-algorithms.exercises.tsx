@@ -818,7 +818,7 @@ export const HuffmanComplexity = () => (
       prompt={
         <p>
           With {tex`n`} distinct letters, how many times does the <code>while</code> loop of{' '}
-          <code>huffman_tree</code> run?
+          <code>huffman</code> run?
         </p>
       }
       choices={{
@@ -832,7 +832,7 @@ export const HuffmanComplexity = () => (
     <MultipleChoice
       prompt={
         <p>
-          How does the running time of <code>huffman_tree</code> grow with the number {tex`n`} of
+          How does the running time of <code>huffman</code> grow with the number {tex`n`} of
           distinct letters, leaving out the counting of the letters?
         </p>
       }
