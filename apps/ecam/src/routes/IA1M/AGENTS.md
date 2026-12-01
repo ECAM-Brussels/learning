@@ -48,6 +48,13 @@ Example: `Multiple` in `matrices/vectors.exercises.tsx`.
 
 ## Few layers, written in place
 
+**Before creating a step meant for several exercises**
+(a helper step such as `NumberAnswer` or `VectorAnswer`),
+**ask the teacher first.**
+Say which existing step comes closest (e.g. `Simple` in `packages/exercises`)
+and what it lacks,
+since improving that step may serve the whole platform better than a new one.
+
 Prefer the platform's simplest mechanism, even if it means a few repeated lines,
 over a new layer the teacher has to look up:
 
