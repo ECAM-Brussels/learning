@@ -490,13 +490,13 @@ export const HeapSwaps = () => (
 // A common deadline halfway makes half the jobs search through half the slots,
 // far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
 const JOBS_HEAP_MODEL = dedent /* python */ `
-  import heapq
+  from heapq import heappop, heappush
   def job_sequencing(deadlines, profits):
       heap = []
       for d, p in sorted(zip(deadlines, profits)):
-          heapq.heappush(heap, p)
+          heappush(heap, p)
           if len(heap) > d:
-              heapq.heappop(heap)
+              heappop(heap)
       return sum(heap)
 `
 
@@ -521,7 +521,7 @@ export const JobsWithHeap = () => (
       </>
     }
     initialCode={dedent /* python */ `
-      import heapq
+      from heapq import heappop, heappush
       def job_sequencing(deadlines, profits):
           pass
     `}

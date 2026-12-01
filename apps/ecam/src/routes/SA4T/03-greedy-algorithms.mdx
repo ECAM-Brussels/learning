@@ -493,7 +493,7 @@ It isn't larger than 9: stop.
 
 ## heapq
 
-`heapq.heappush(heap, x)` and `heapq.heappop(heap)` push and pop on a min heap kept in a list.
+`heappush(heap, x)` and `heappop(heap)`, from `heapq`, push and pop on a min heap kept in a list.
 They compare elements with `<`.
 
 ## A "letter"
@@ -522,12 +522,11 @@ print(Letter(2, "b") < Letter(5, "a"))
 def huffman(text):
     heap = []
     for char, frequency in Counter(text).items():
-        heapq.heappush(heap, Letter(frequency, char))
+        heappush(heap, Letter(frequency, char))
 
     while len(heap) > 1:
-        y = heapq.heappop(heap)
-        z = heapq.heappop(heap)
-        heapq.heappush(heap, Letter(y.frequency + z.frequency, children=(y, z)))
+        y, z = heappop(heap), heappop(heap)
+        heappush(heap, Letter(y.frequency + z.frequency, children=(y, z)))
 
     return heap[0]
 ```
@@ -547,9 +546,9 @@ def codes(letter, code=""):
 ## All together
 
 ```python run
-import heapq
 from collections import Counter
 from dataclasses import dataclass
+from heapq import heappop, heappush
 
 @dataclass
 class Letter:
@@ -563,12 +562,11 @@ class Letter:
 def huffman(text):
     heap = []
     for char, frequency in Counter(text).items():
-        heapq.heappush(heap, Letter(frequency, char))
+        heappush(heap, Letter(frequency, char))
 
     while len(heap) > 1:
-        y = heapq.heappop(heap)
-        z = heapq.heappop(heap)
-        heapq.heappush(heap, Letter(y.frequency + z.frequency, children=(y, z)))
+        y, z = heappop(heap), heappop(heap)
+        heappush(heap, Letter(y.frequency + z.frequency, children=(y, z)))
 
     return heap[0]
 
