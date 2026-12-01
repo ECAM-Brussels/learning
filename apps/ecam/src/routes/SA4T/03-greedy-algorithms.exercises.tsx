@@ -847,8 +847,8 @@ export const HuffmanComplexity = () => (
     <MultipleChoice
       prompt={
         <p>
-          Without a heap, the trees are kept in an ordinary list, and the two lightest are found by
-          going through it. How does the running time grow then?
+          Without a heap, the "letters" are kept in an ordinary list, and the two least frequent are
+          found by going through it. How does the running time grow then?
         </p>
       }
       choices={{

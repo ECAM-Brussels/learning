@@ -290,45 +290,47 @@ Huffman's algorithm starts with the **rarest**, at the bottom.
 
 :::incremental
 
-1. Make each letter a tree of a single leaf, **weighing its frequency**.
-2. Take the **two lightest trees** and join them under a new root,
-   weighing the sum of their weights: the first to the left, the second to the right.
-3. Repeat until a **single tree** is left.
+1. At first, the "letters" are the letters of the text, with their frequencies.
+2. Combine the **two least frequent "letters"** into another "letter",
+   whose frequency is the sum of theirs:
+   in the tree, they become the children of a new root, the first to the left.
+3. Repeat, with one "letter" less each time, until a **single "letter"** is left:
+   its tree gives the code.
 
 :::
 
 . . .
 
-The rarest letters are joined first, so they end up the deepest:
+The least frequent letters are combined first, so they end up the deepest:
 greedy, again.
 
 ## Step by step: the letters
 
-The letters, weighing their frequencies in `abracadabra`:
+The letters, with their frequencies in `abracadabra`:
 
 <Exercise.HuffmanForest step={0} />
 
 ## Step 1
 
-The lightest are c and d, of weight 1 each: joined, they weigh 2.
+The least frequent are c and d, of frequency 1 each: combined, they make a "letter" of frequency 2.
 
 <Exercise.HuffmanForest step={1} />
 
 ## Step 2
 
-b, r and the new tree all weigh 2: any two will do. Take b and r: they weigh 4.
+b, r and the new "letter" all have frequency 2: any two will do. Take b and r: a "letter" of frequency 4.
 
 <Exercise.HuffmanForest step={2} />
 
 ## Step 3
 
-The lightest are now the trees of weights 2 and 4: they weigh 6.
+The least frequent are now the "letters" of frequencies 2 and 4: they make one of frequency 6.
 
 <Exercise.HuffmanForest step={3} />
 
 ## Step 4
 
-The last two trees, of weights 5 and 6, give the final tree, of weight 11.
+The last two "letters", of frequencies 5 and 6, make the last one, of frequency 11: its tree gives the code.
 
 <Exercise.HuffmanForest step={4} />
 
@@ -346,7 +348,7 @@ Reading the paths from the root:
 
 . . .
 
-Taking other trees on a tie, at step 2, changes the codes, **not the number of bits**:
+Taking other "letters" on a tie, at step 2, changes the codes, **not the number of bits**:
 every Huffman code is optimal.
 
 ## Why is it optimal?
@@ -355,8 +357,8 @@ every Huffman code is optimal.
 
 - **Greedy choice**: in some optimal tree, the two rarest letters are siblings at the deepest level.
   If not, swap them with the letters that are: rarer letters deeper can only save bits.
-- **Optimal substructure**: once they are joined, the pair acts as a single letter,
-  whose frequency is the sum of theirs: a smaller problem of the same kind.
+- **Optimal substructure**: once they are combined, the pair is another "letter",
+  whose frequency is the sum of theirs: the same problem, with one "letter" less.
 
 :::
 
@@ -383,19 +385,19 @@ At a leaf, write its letter, and go back to the root.
 
 # Min heaps
 
-## The two lightest trees
+## The two least frequent "letters"
 
-Huffman's algorithm takes out the two lightest trees, and puts one back, again and again.
+Huffman's algorithm takes out the two least frequent "letters", and puts one back, again and again.
 
 . . .
 
-Sorting the trees once, then taking the first two, is fine,
-but the new tree must go back in its place:
+Sorting the "letters" once, then taking the first two, is fine,
+but the new "letter" must go back in its place:
 sorting again at each step costs $O(n \log n)$, $n - 1$ times.
 
 . . .
 
-Overkill: we only ever need the **lightest** tree, not the whole order.
+Overkill: we only ever need the **least frequent** "letter", not the whole order.
 
 ## A min heap
 
@@ -420,7 +422,7 @@ and **pop** the one of smallest priority.
 
 A min heap is the usual way to build one,
 with just enough order to do both in $O(\log n)$.
-In Huffman's algorithm, the priority of a tree is its weight.
+In Huffman's algorithm, the priority of a "letter" is its frequency.
 
 ## Push 2
 
@@ -495,11 +497,12 @@ It isn't larger than 9: stop.
 
 . . .
 
-The heap holds tuples `(weight, number, tree)`, compared item by item:
-the lightest tree comes out first.
-On equal weights, Python compares the numbers, different for each tree,
-and never the trees themselves:
-a letter can't be compared with a pair of trees.
+A "letter" is a letter, or a pair `(y, z)` of "letters".
+The heap holds tuples `(frequency, number, letter)`, compared item by item:
+the least frequent "letter" comes out first.
+On equal frequencies, Python compares the numbers, different for each "letter",
+and never the "letters" themselves:
+a letter can't be compared with a pair.
 
 ## Building the tree
 
@@ -510,17 +513,17 @@ from collections import Counter
 def huffman_tree(text):
     heap = []
     number = 0
-    for letter, weight in Counter(text).items():
-        heapq.heappush(heap, (weight, number, letter))
+    for letter, frequency in Counter(text).items():
+        heapq.heappush(heap, (frequency, number, letter))
         number += 1
 
     while len(heap) > 1:
-        weight_y, _, y = heapq.heappop(heap)
-        weight_z, _, z = heapq.heappop(heap)
-        heapq.heappush(heap, (weight_y + weight_z, number, (y, z)))
+        frequency_y, _, y = heapq.heappop(heap)
+        frequency_z, _, z = heapq.heappop(heap)
+        heapq.heappush(heap, (frequency_y + frequency_z, number, (y, z)))
         number += 1
 
-    weight, _, tree = heap[0]
+    _, _, tree = heap[0]
     return tree
 
 print(huffman_tree("abracadabra"))
