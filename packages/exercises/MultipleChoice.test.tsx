@@ -82,3 +82,38 @@ describe('MultipleChoice with shuffle', () => {
     expect(await order('shuffled', true)).toEqual(first)
   })
 })
+
+describe('MultipleChoice after a wrong answer', () => {
+  const answerWrong = async (id: string, allowResubmissions: boolean) => {
+    render(() => (
+      <MultipleChoice
+        id={id}
+        prompt={<p>?</p>}
+        choices={choices}
+        answer="b"
+        options={{ allowResubmissions }}
+      />
+    ))
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(4))
+    choose('Alpha')
+    submit()
+    await waitFor(() => expect(stored(id)).toMatchObject({ correct: false }))
+  }
+
+  test('lets the student change the answer when resubmissions are allowed', async () => {
+    await answerWrong('resubmit', true)
+    expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(false)
+    // Submissions are throttled to one a second, and the saved answer reloads meanwhile.
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    choose('Beta')
+    submit()
+    await waitFor(() => expect(stored('resubmit')).toMatchObject({ correct: true }))
+  })
+
+  test('locks the answer otherwise', async () => {
+    await answerWrong('locked', false)
+    await waitFor(() =>
+      expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(true),
+    )
+  })
+})

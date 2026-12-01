@@ -263,6 +263,8 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
           | ((prev: v.InferInput<NoInfer<I>>[K] | undefined) => v.InferInput<NoInfer<I>>[K]),
       ) => void
       correct?: boolean
+      /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
+      readOnly: boolean
     }
   }) => JSX.Element
   /**
@@ -615,6 +617,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
     get correct() {
       return step.correct
+    },
+    get readOnly() {
+      return !canSubmit()
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 
