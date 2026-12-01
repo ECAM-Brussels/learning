@@ -409,14 +409,16 @@ export const JobSequencing = () => (
 
 const HEAP = [1, 3, 5, 7, 4, 8, 6, 9]
 
-/** Pushing 2, then popping the root, one swap at a time; `moving` is the index of the element that moves. */
+/** Pushing 2, then popping the root, from before the first move; `moving` is the index of the element that moves. */
 const heapSteps = {
   push: [
+    { values: HEAP },
     { values: [...HEAP, 2], moving: 8 },
     { values: [1, 3, 5, 2, 4, 8, 6, 9, 7], moving: 3 },
     { values: [1, 2, 5, 3, 4, 8, 6, 9, 7], moving: 1 },
   ],
   pop: [
+    { values: [1, 2, 5, 3, 4, 8, 6, 9, 7], moving: 0 },
     { values: [7, 2, 5, 3, 4, 8, 6, 9], moving: 0 },
     { values: [2, 7, 5, 3, 4, 8, 6, 9], moving: 1 },
     { values: [2, 3, 5, 7, 4, 8, 6, 9], moving: 3 },
@@ -470,13 +472,11 @@ function HeapTree(props: { values: number[]; moving?: number }) {
 
 export const HeapFigure = () => <HeapTree values={HEAP} />
 
-/** The heap after `step` moves of pushing 2, from 1, when 2 is added at the end. */
-export const HeapPush = (props: { step: number }) => (
-  <HeapTree {...heapSteps.push[props.step - 1]!} />
-)
+/** The heap after `step` moves of pushing 2: 0 before, 1 when 2 is added at the end. */
+export const HeapPush = (props: { step: number }) => <HeapTree {...heapSteps.push[props.step]!} />
 
-/** The heap after `step` moves of popping the root, from 1, when the last element replaces it. */
-export const HeapPop = (props: { step: number }) => <HeapTree {...heapSteps.pop[props.step - 1]!} />
+/** The heap after `step` moves of popping the root: 0 before, 1 when the last element replaces it. */
+export const HeapPop = (props: { step: number }) => <HeapTree {...heapSteps.pop[props.step]!} />
 
 export const HeapSwaps = () => (
   <MultipleChoice
