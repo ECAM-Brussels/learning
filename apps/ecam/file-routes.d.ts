@@ -107,6 +107,12 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/index")>>>;
     },
     {
+      path: "/SA4T/01-divide-and-conquer";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/SA4T/02-dynamic-programming";
       page: true;
       $component: FileRouteLazyRef;
@@ -504,6 +510,14 @@ declare module "virtual:file-routes" {
         {
           path: "/03-greedy-algorithms";
           id: "/03-greedy-algorithms";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/01-divide-and-conquer";
+          id: "/01-divide-and-conquer";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
