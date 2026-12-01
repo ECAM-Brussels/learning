@@ -1493,6 +1493,11 @@ describe('vector', () => {
       result: '\\begin{bmatrix}1\\\\x\\end{bmatrix}',
     }),
     define({
+      desc: 'detMatrix: the vectors as columns, between bars',
+      promise: () => expr([1, 2], 'vector').detMatrix([3, 4]).latex(),
+      result: '\\begin{vmatrix}1 & 3\\\\\n2 & 4\\end{vmatrix}',
+    }),
+    define({
       desc: 'isZero: (0, 0, 0) is zero',
       promise: () => expr([0, 0, 0], 'vector').isZero(),
       result: true,

@@ -1519,6 +1519,21 @@ export function vector(rawInput: VectorLike) {
       return expression({ json: canonical(determinant(rows)) })
     },
     /**
+     * The determinant of the vector and the others given, written out with them as columns,
+     * to display between bars as | … |: `det` gives its value.
+     *
+     * @example
+     * tex`${u.detMatrix(v, w)} = ${u.det(v, w)}`
+     */
+    detMatrix: (...rawOthers: VectorLike[]) => {
+      const columns = [components, ...rawOthers.map((other) => sameDimension(other, 'determinant'))]
+      const rows = range(components.length).map((i): MathJsonExpression => [
+        'List',
+        ...columns.map((column) => column[i]!.json),
+      ])
+      return expression({ json: ['Determinant', ['Matrix', ['List', ...rows]]] })
+    },
+    /**
      * Whether each component equals the other vector's, as `isEqual` of expressions,
      * within `error` if given.
      */

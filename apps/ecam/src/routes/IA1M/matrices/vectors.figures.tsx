@@ -1,6 +1,6 @@
 import { Board } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal } from 'solid-js'
+import { createMemo, createSignal, Show } from 'solid-js'
 
 // The span (lines, planes and their labels) is drawn in a muted green,
 // distinct from the blue of x and the amber of y.
@@ -443,26 +443,120 @@ export function IndependentVectors3D() {
   )
 }
 
+/** Two vectors x and y from the origin, in ℝ² or ℝ³, fixed. */
+export function TwoVectors(props: { x: number[]; y: number[] }) {
+  // The same on every axis, so that the angle between the arrows is not distorted.
+  const range = () => Math.max(3, ...[...props.x, ...props.y].map(Math.abs)) + 1
+  return (
+    <Show
+      when={props.x.length === 2}
+      fallback={
+        <Board boundingBox={[-8, 8, 8, -8]} class="h-96 w-96">
+          <View3D range={range()} walls={false}>
+            <Arrow3D to={props.x as Vec3} color={X1_COLOR} />
+            <Arrow3D to={props.y as Vec3} color={X2_COLOR} />
+            <VectorName3D
+              position={props.x as Vec3}
+              tex="\mathbf{x}"
+              color={X1_COLOR}
+              autoPosition
+            />
+            <VectorName3D
+              position={props.y as Vec3}
+              tex="\mathbf{y}"
+              color={X2_COLOR}
+              autoPosition
+            />
+          </View3D>
+        </Board>
+      }
+    >
+      <Board axis grid boundingBox={[-range(), range(), range(), -range()]} class="h-80 w-80">
+        <Board.Arrow from={[0, 0]} to={props.x as Vec2} color={X1_COLOR} strokeWidth={3} fixed />
+        <Board.Arrow from={[0, 0]} to={props.y as Vec2} color={X2_COLOR} strokeWidth={3} fixed />
+        <Board.Point
+          position={props.x as Vec2}
+          name="\mathbf{x}"
+          size={0}
+          fixed
+          label={{ strokeColor: X1_COLOR, fontSize: LABEL_FONT_SIZE }}
+        />
+        <Board.Point
+          position={props.y as Vec2}
+          name="\mathbf{y}"
+          size={0}
+          fixed
+          label={{ strokeColor: X2_COLOR, fontSize: LABEL_FONT_SIZE }}
+        />
+      </Board>
+    </Show>
+  )
+}
+
+/**
+ * Three vectors of ℝ³ from the origin, with the plane span(x1, x2):
+ * x3 lies in it exactly when the three vectors are linearly dependent.
+ */
+export function ThreeVectors3D(props: { x1: number[]; x2: number[]; x3: number[] }) {
+  const vectors = () => [props.x1, props.x2, props.x3] as [Vec3, Vec3, Vec3]
+  const range = () => Math.max(3, ...vectors().flat().map(Math.abs)) + 1
+  // On the side of the plane opposite x1 + x2, where neither x1 nor x2 points.
+  const spanLabel = (): Vec3 => {
+    const [x1, x2] = vectors()
+    const away = x1.map((c, i) => -(c + x2[i]!))
+    const scale = (0.7 * range()) / Math.max(...away.map(Math.abs))
+    return away.map((c) => c * scale) as Vec3
+  }
+  const box = (): [[number, number], [number, number], [number, number]] => [
+    [-range(), range()],
+    [-range(), range()],
+    [-range(), range()],
+  ]
+  return (
+    <Board boundingBox={[-8, 8, 8, -8]} class="h-120 w-120">
+      <View3D range={range()} walls={false}>
+        <ClippedPlane u={vectors()[0]} v={vectors()[1]} bounds={box()} />
+        <SpanLabel3D
+          position={spanLabel()}
+          tex="\mathrm{span}(\mathbf{x_1},\mathbf{x_2})"
+          autoPosition
+        />
+        <Arrow3D to={vectors()[0]} color={X1_COLOR} />
+        <Arrow3D to={vectors()[1]} color={X2_COLOR} />
+        <Arrow3D to={vectors()[2]} color={X3_COLOR} />
+        <VectorName3D position={vectors()[0]} tex="\mathbf{x_1}" color={X1_COLOR} autoPosition />
+        <VectorName3D position={vectors()[1]} tex="\mathbf{x_2}" color={X2_COLOR} autoPosition />
+        <VectorName3D position={vectors()[2]} tex="\mathbf{x_3}" color={X3_COLOR} autoPosition />
+      </View3D>
+    </Board>
+  )
+}
+
 // az and el are JSXGraph's camera angles (in radians); 1 and 0.3 are its defaults.
 function View3D(props: {
+  range?: number
+  // The shaded rear planes are most of a view's cost: about 3 times to build, 7 times to update.
+  walls?: boolean
   zRange?: [number, number]
   camera?: { az: number; el: number }
   children: JSX.Element
 }) {
+  const r = () => props.range ?? 3
+  const walls = () => (props.walls === false ? { visible: false } : { fillOpacity: 0.1 })
   return (
     <Board.View3D
       position={[-6, -3]}
       size={[12, 10]}
-      bounds={[[-3, 3], [-3, 3], props.zRange ?? [-3, 3]]}
+      bounds={[[-r(), r()], [-r(), r()], props.zRange ?? [-r(), r()]]}
       depthOrder={{ enabled: true }}
       az={{ slider: { start: props.camera?.az ?? 1 } }}
       el={{ slider: { start: props.camera?.el ?? 0.3 } }}
       xAxis={{ name: '1' }}
       yAxis={{ name: '2' }}
       zAxis={{ name: '3' }}
-      xPlaneRear={{ fillOpacity: 0.1 }}
-      yPlaneRear={{ fillOpacity: 0.1 }}
-      zPlaneRear={{ fillOpacity: 0.1 }}
+      xPlaneRear={walls()}
+      yPlaneRear={walls()}
+      zPlaneRear={walls()}
     >
       {props.children}
     </Board.View3D>
@@ -491,14 +585,14 @@ function Arrow3D(props: { to: Vec3; color: string }) {
 }
 
 // An invisible point (size 0) that only carries the name of a span.
-function SpanLabel3D(props: { position: Vec3; tex: string }) {
+function SpanLabel3D(props: { position: Vec3; tex: string; autoPosition?: boolean }) {
   return (
     <Board.Point3D
       position={props.position}
       name={props.tex}
       size={0}
       fixed
-      label={{ strokeColor: SPAN_LABEL_COLOR }}
+      label={{ strokeColor: SPAN_LABEL_COLOR, autoPosition: props.autoPosition ?? false }}
     />
   )
 }
@@ -558,17 +652,27 @@ function clipPlane(
 
 // The plane span(u, v) clipped to the box, except at the top, where it stops at z = 3.5
 // (below the box's 4.5) to stay clear of the text in the top-left corner.
-function ClippedPlane(props: { u: Vec3; v: Vec3 }) {
+function ClippedPlane(props: {
+  u: Vec3
+  v: Vec3
+  bounds?: [[number, number], [number, number], [number, number]]
+}) {
   return (
     <Board.Polygon3D
-      points={clipPlane(props.u, props.v, [
-        [-3, 3],
-        [-3, 3],
-        [-1.5, 3.5],
-      ])}
+      points={clipPlane(
+        props.u,
+        props.v,
+        props.bounds ?? [
+          [-3, 3],
+          [-3, 3],
+          [-1.5, 3.5],
+        ],
+      )}
       fillColor={SPAN_COLOR}
       fillOpacity={0.2}
-      vertices={{ visible: false }}
+      // Its vertices are positions, not points: without fixed, dragging the plane moves them.
+      fixed
+      vertices={{ visible: false, fixed: true }}
       borders={{ strokeColor: SPAN_LABEL_COLOR, strokeWidth: 1 }}
     />
   )
@@ -576,7 +680,13 @@ function ClippedPlane(props: { u: Vec3; v: Vec3 }) {
 
 // An invisible point at `position` that only carries a coloured name,
 // above it or, with toTheRight, beside it.
-function VectorName3D(props: { position: Vec3; tex: string; color: string; toTheRight?: boolean }) {
+function VectorName3D(props: {
+  position: Vec3
+  tex: string
+  color: string
+  toTheRight?: boolean
+  autoPosition?: boolean
+}) {
   return (
     <Board.Point3D
       position={props.position}
@@ -589,6 +699,7 @@ function VectorName3D(props: { position: Vec3; tex: string; color: string; toThe
         anchorY: props.toTheRight ? 'middle' : 'bottom',
         strokeColor: props.color,
         fontSize: LABEL_FONT_SIZE,
+        autoPosition: props.autoPosition ?? false,
       }}
     />
   )

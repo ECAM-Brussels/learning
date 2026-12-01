@@ -12,6 +12,11 @@ You can find more details in the file IA1M/index.mdx
 
 # Formatting
 
+## The use of \cdot
+
+In tex expressions, never use \cdot for a scalar multiple.
+Only use it for the dot product.
+
 ## Capital letters
 
 Write field names such as machine learning and artificial intelligence

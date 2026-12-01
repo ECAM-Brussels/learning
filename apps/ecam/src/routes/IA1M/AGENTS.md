@@ -25,3 +25,22 @@ const placing = {
 }
 <Draw2D {...placing} />
 ```
+
+## Exercise steps
+
+For this course, write an exercise with `createStep`,
+even where the `new-step` skill would derive it from an existing step
+with `createDerivedStep`.
+Readability matters most here:
+the prompt with its `<Attempt>` line, the grading and the feedback
+should all be visible in the exercise itself,
+and the feedback should be able to use the student's answer (`ctx.inputs`).
+
+Derive from an existing step only for a really simple exercise,
+such as a single multiple-choice question.
+When in doubt, ask the teacher before writing it.
+
+Compute what `prompt`, `grade` and `feedback` share once,
+with a `v.transform` in the data schema,
+rather than repeating the computation in each of them.
+Example: `Multiple` in `matrices/vectors.exercises.tsx`.
