@@ -22,10 +22,15 @@ export const VectorAnswer = createStep({
       {ctx.data.prompt}
       <Attempt>
         {tex`${ctx.data.label}=`}
-        <div class="inline-flex flex-col gap-1 rounded-md border-x-2 border-slate-700 px-1 py-1">
-          {ctx.inputs.x1}
-          {ctx.inputs.x2}
-          {ctx.inputs.x3}
+        {/* Between half-ellipses, like the parentheses of the vectors in formulas. */}
+        <div class="inline-flex items-stretch gap-1">
+          <span class="w-3 rounded-l-[100%_50%] border-l-[3px] border-slate-800" />
+          <div class="flex flex-col gap-1 py-1">
+            {ctx.inputs.x1}
+            {ctx.inputs.x2}
+            {ctx.inputs.x3}
+          </div>
+          <span class="w-3 rounded-r-[100%_50%] border-r-[3px] border-slate-800" />
         </div>
       </Attempt>
     </>
