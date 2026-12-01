@@ -1,0 +1,224 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import * as Exercise from './01-divide-and-conquer.exercises'
+
+export default defineMeta({ title: 'Session 1: Divide and conquer' })
+
+# Divide and conquer
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="Divide and conquer" subtitle="Algorithms, session 1" annotators="ngy@ecam.be"]
+
+# Divide and conquer
+
+## The idea
+
+:::incremental
+
+- **Divide** the problem into smaller problems of the same kind, often two halves.
+- **Conquer** each of them, by the same method: recursively.
+- **Combine** their solutions into a solution of the whole problem.
+
+:::
+
+. . .
+
+A problem small enough, such as a list of a single element, is solved directly.
+
+# Merge sort
+
+## Merge sort
+
+To sort a list:
+
+:::incremental
+
+1. **Divide** it into two halves.
+2. **Sort** each half, by merge sort.
+3. **Merge** the two sorted halves into a single sorted list.
+
+:::
+
+. . .
+
+A list of 0 or 1 element is already sorted.
+
+## Split, then merge
+
+<Exercise.MergeSortFigure />
+
+## Merging two sorted lists
+
+The smallest number of all is the first of one of the two lists:
+compare their first numbers, take the smaller, and repeat.
+
+```python run
+def merge(left, right):
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+print(merge([2, 4, 5, 7], [1, 2, 3, 6]))
+```
+
+## By hand
+
+<Exercise.MergeByHand />
+
+## Merge sort in Python
+
+```python run
+def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums
+    mid = len(nums) // 2
+    return merge(merge_sort(nums[:mid]), merge_sort(nums[mid:]))
+
+def merge(left, right):
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 4, 7, 1, 3, 2, 6]))
+```
+
+## The complexity of merge
+
+<Exercise.MergeComplexity />
+
+## The complexity of merge sort
+
+<Exercise.MergeSortFigure class="h-100" />
+
+:::incremental
+
+- Each merge row handles the $n$ numbers once, in pieces: $O(n)$ per row.
+- Halving $n$ until 1 is left takes $\log_2 n$ rows.
+- In all: {tex`O(n \log n)`}.
+
+:::
+
+## As an equation
+
+With {tex`T(n)`} the time to sort $n$ numbers:
+
+{tex.display`T(n) = 2\,T(n / 2) + O(n)`}
+
+two halves to sort, and a merge.
+
+. . .
+
+Each level of the recursion costs $O(n)$, over $\log_2 n$ levels:
+{tex`T(n) = O(n \log n)`}.
+
+## Is it worth it?
+
+Simpler sorts, such as insertion sort, compare each number with the ones before it: {tex`O(n^2)`}.
+
+| $n$       | $n^2$     | {tex`n \log_2 n`} |
+| --------- | --------- | ----------------- |
+| 1 000     | 1 000 000 | 10 000            |
+| 1 000 000 | $10^{12}$ | $2 \cdot 10^7$    |
+
+. . .
+
+At $10^8$ operations a second: 3 hours, against a fifth of a second.
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+# Without copies
+
+## Slices copy
+
+`nums[:mid]` copies `mid` numbers: $O(n)$.
+In merge sort, merging costs $O(n)$ anyway: the copies don't change the complexity.
+
+. . .
+
+When the combine step is cheaper, pass the bounds instead:
+`f(nums, lo, hi)` works on `nums[lo:hi]`, without copying it,
+and its halves are `f(nums, lo, mid)` and `f(nums, mid, hi)`, with `mid = (lo + hi) // 2`.
+
+# The maximum
+
+## Your turn
+
+<Exercise.Maximum />
+
+# Binary search
+
+## Your turn
+
+<Exercise.BinarySearch />
+
+# Fast power
+
+## Your turn
+
+<Exercise.Power />
+
+# Counting inversions
+
+## A bit harder
+
+<Exercise.Inversions />
+
+# Three recurrences
+
+## Three recurrences
+
+| Algorithm                 | {tex`T(n)`}               | Time               |
+| ------------------------- | ------------------------- | ------------------ |
+| Merge sort, inversions    | {tex`2\,T(n / 2) + O(n)`} | {tex`O(n \log n)`} |
+| Maximum                   | {tex`2\,T(n / 2) + O(1)`} | $O(n)$             |
+| Binary search, fast power | {tex`T(n / 2) + O(1)`}    | {tex`O(\log n)`}   |
+
+. . .
+
+The work outside the recursive calls, and the number of calls, decide the complexity.
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## Merge sort
+
+<Exercise.MergeByHand />
+
+<Exercise.MergeComplexity />
+
+## The maximum
+
+<Exercise.Maximum />
+
+## Binary search
+
+<Exercise.BinarySearch />
+
+## Fast power
+
+<Exercise.Power />
+
+## Counting inversions
+
+<Exercise.Inversions />
