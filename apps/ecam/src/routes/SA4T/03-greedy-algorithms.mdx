@@ -67,25 +67,36 @@ The greedy cashier gives the **largest coin that fits**, again and again.
 def greedy_change(coins, amount):
     given = []
     for coin in sorted(coins, reverse=True):
-        while amount >= coin:
-            given.append(coin)
-            amount -= coin
+        given += [coin] * (amount // coin)
+        amount %= coin
     return given
 
 print(greedy_change([1, 2, 5, 10, 20, 50, 100, 200], 289))
 ```
 
+## Is greedy right?
+
+With euro coins, **yes**.
+An outline of the proof:
+
+:::incremental
+
+- With the fewest coins, no group of coins can be swapped for fewer:
+  never $1 + 1$ (a 2), $2 + 2 + 2$ (a 5 and a 1), $2 + 2 + 1$ (a 5), $5 + 5$ (a 10).
+- So the coins below 5 add up to at most $2 + 2 = 4$, and those below 10 to at most $5 + 2 + 2 = 9$;
+  the same goes for 10, 20, 50, and for 100, 200.
+- The coins below any coin $c$ thus add up to less than $c$:
+  if $c$ is the largest coin that fits, the fewest coins include it.
+- That is the greedy choice,
+  and what is left is the same problem on a smaller amount.
+
+:::
+
 ## Greedy?
 
 <Exercise.GreedyCoins />
 
-## Is greedy right?
-
-With euro coins, **yes**:
-the greedy cashier always gives the fewest coins,
-but it takes a proof.
-
-. . .
+## Not always right
 
 With coins of 1, 10 and 25, **no**: 30 is $10 + 10 + 10$, not $25 + 1 + 1 + 1 + 1 + 1$.
 Neither with 1, 3 and 4, as in session 2, where dynamic programming gave the answer.
@@ -104,9 +115,7 @@ Put integers side by side, in the order that gives the largest number.
 
 . . .
 
-The largest first gives `3430953`, worse:
-`3` goes before `30` because `330` is larger than `303`.
-**Greedy**: of two numbers $a$ and $b$, $a$ goes first when $ab$, written side by side, is larger than $ba$.
+The largest first gives `3430953`, worse.
 
 ## Your turn
 
@@ -123,10 +132,6 @@ gold dust rather than gold bars.
 **Example**: with weights 10, 20, 30, values 60, 100, 120 and a capacity of 50,
 the thief takes the first two items, worth $60 + 100$,
 then two thirds of the third, worth $80$: **240** in all.
-
-. . .
-
-**Greedy**: the best **value per kilogram** first, $v_i / w_i$.
 
 ## Your turn
 
@@ -194,12 +199,6 @@ which jobs should we do to earn the most?
 | Profit   | 100 | 19  | 27  | 25  | 15  |
 
 **Example**: C, A, E in the slots 1, 2, 3 earn $27 + 100 + 15 = 142$, the most possible.
-
-. . .
-
-**Greedy**: the most profitable job first,
-in the **latest free slot** before its deadline,
-to leave the earlier slots to the jobs that need them.
 
 ## Your turn
 

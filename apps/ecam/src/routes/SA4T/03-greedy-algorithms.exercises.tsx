@@ -55,11 +55,7 @@ export const LargestNumber = () => (
             <code>"9534330"</code>.
           </p>
           <p>
-            <strong>Hint</strong>: which of <code>3</code> and <code>30</code> goes first? Compare{' '}
-            <code>"330"</code> and <code>"303"</code>. To sort with such a comparison, give{' '}
-            <code>sorted</code> the key <code>cmp_to_key(order)</code>, where{' '}
-            <code>order(a, b)</code> is negative when <code>a</code> goes before <code>b</code>,
-            positive when it goes after, and 0 when the order doesn't matter.
+            <strong>Hint</strong>: look up <code>functools.cmp_to_key</code>.
           </p>
         </>
       }
@@ -354,10 +350,6 @@ export const JobSequencing = () => (
             <strong>Example</strong>:{' '}
             <code>job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])</code> is 142: the jobs of
             profits 27, 100 and 15 in the slots 1, 2 and 3.
-          </p>
-          <p>
-            <strong>Hint</strong>: take the jobs from the most profitable, and put each in the
-            latest free slot before its deadline, if there is one.
           </p>
         </>
       }
