@@ -3,20 +3,6 @@ import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
 
-export const MergeByHand = () => (
-  <MultipleChoice
-    id="dc-merge-by-hand"
-    prompt={
-      <p>
-        <code>merge([1, 4, 7], [2, 3, 9])</code> compares the first numbers left in each list, takes
-        the smaller, and so on. How many comparisons does it make?
-      </p>
-    }
-    choices={{ A: '3', B: '5', C: '6', D: '9' }}
-    answer={'B'}
-  />
-)
-
 const MAXIMUM_MODEL = dedent /* python */ `
   def maximum(nums):
       if len(nums) == 1:

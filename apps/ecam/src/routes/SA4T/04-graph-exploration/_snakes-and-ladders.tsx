@@ -2,6 +2,109 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
+import { For } from 'solid-js'
+
+const LADDERS = [
+  [3, 22],
+  [5, 8],
+  [11, 26],
+  [20, 29],
+]
+const SNAKES = [
+  [17, 4],
+  [19, 7],
+  [21, 9],
+  [27, 1],
+]
+
+/** The centre of a square, numbered from the bottom left, each row the other way round from the last. */
+function square(s: number): [number, number] {
+  const row = Math.floor((s - 1) / 6)
+  const column = row % 2 === 0 ? (s - 1) % 6 : 5 - ((s - 1) % 6)
+  return [column * 90 + 45, (4 - row) * 90 + 45]
+}
+
+/** Two rails from a square to another, with rungs every 22 pixels or so. */
+function ladder(from: number, to: number) {
+  const [x1, y1] = square(from)
+  const [x2, y2] = square(to)
+  const length = Math.hypot(x2 - x1, y2 - y1)
+  const [nx, ny] = [((y1 - y2) / length) * 10, ((x2 - x1) / length) * 10]
+  const rungs = Array.from(
+    { length: Math.floor(length / 22) },
+    (_, i) => (i + 0.5) / Math.floor(length / 22),
+  )
+  return [
+    `M${x1 + nx} ${y1 + ny} L${x2 + nx} ${y2 + ny}`,
+    `M${x1 - nx} ${y1 - ny} L${x2 - nx} ${y2 - ny}`,
+    ...rungs.map((t) => {
+      const [x, y] = [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]
+      return `M${x + nx} ${y + ny} L${x - nx} ${y - ny}`
+    }),
+  ].join(' ')
+}
+
+/** A wavy line from the head of a snake to its tail. */
+function snake(head: number, tail: number) {
+  const [x1, y1] = square(head)
+  const [x2, y2] = square(tail)
+  const length = Math.hypot(x2 - x1, y2 - y1)
+  const [nx, ny] = [(y1 - y2) / length, (x2 - x1) / length]
+  const points = Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40
+    const wave = 14 * Math.sin(t * Math.PI * Math.max(2, Math.round(length / 60)))
+    return `${x1 + (x2 - x1) * t + nx * wave} ${y1 + (y2 - y1) * t + ny * wave}`
+  })
+  return `M${points.join(' L')}`
+}
+
+/** The board of the exercise: 30 squares, its ladders in green and its snakes in red, their heads round. */
+export function SnakesAndLaddersBoard() {
+  return (
+    <svg viewBox="-4 -4 548 458" class="mx-auto h-150">
+      <For each={Array.from({ length: 30 }, (_, i) => i + 1)}>
+        {(s) => {
+          const [x, y] = square(s)
+          return (
+            <g>
+              <rect
+                x={x - 45}
+                y={y - 45}
+                width="90"
+                height="90"
+                fill={((x + y - 90) / 90) % 2 ? '#e2e8f0' : '#f8fafc'}
+                stroke="#94a3b8"
+              />
+              <text x={x - 38} y={y - 22} font-size="22" fill="#475569">
+                {s}
+              </text>
+            </g>
+          )
+        }}
+      </For>
+      <For each={LADDERS}>
+        {([from, to]) => (
+          <path d={ladder(from!, to!)} stroke="#15803d" stroke-width="5" stroke-linecap="round" />
+        )}
+      </For>
+      <For each={SNAKES}>
+        {([head, tail]) => (
+          <g>
+            <path
+              d={snake(head!, tail!)}
+              fill="none"
+              stroke="#dc2626"
+              stroke-width="8"
+              stroke-linecap="round"
+              stroke-opacity="0.85"
+            />
+            <circle cx={square(head!)[0]} cy={square(head!)[1]} r="12" fill="#dc2626" />
+          </g>
+        )}
+      </For>
+    </svg>
+  )
+}
 
 const THROWS_MODEL = dedent /* python */ `
   def min_throws(n, jumps):

@@ -1,79 +1,93 @@
+import { TreeDiagram, type TreeNode } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { PythonCode } from '@learning/exercises/python/Code'
-import { dedent } from 'es-toolkit/string'
 import { For } from 'solid-js'
 
-export const HeapSwaps = () => (
-  <MultipleChoice
-    id="greedy-heap-swaps"
-    prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
-    choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
-    answer={'B'}
-  />
+type Tree = { id: number; weight?: number; letter?: string; children?: [Tree, Tree] }
+
+/** The forests of Huffman's algorithm on "abracadabra", from the letters alone to a single tree. */
+const huffmanSteps = (() => {
+  let forest: Tree[] = (
+    [
+      ['a', 5],
+      ['b', 2],
+      ['r', 2],
+      ['c', 1],
+      ['d', 1],
+    ] as const
+  ).map(([letter, weight], id) => ({ letter, weight, id }))
+  const steps = [forest]
+  let id = forest.length
+  while (forest.length > 1) {
+    const [first, second] = forest.toSorted((p, q) => p.weight! - q.weight! || p.id - q.id)
+    forest = [
+      ...forest.filter((tree) => tree !== first && tree !== second),
+      { weight: first!.weight! + second!.weight!, id: id++, children: [first!, second!] },
+    ]
+    steps.push(forest)
+  }
+  return steps
+})()
+
+const label = (tree: Tree) =>
+  tree.letter === undefined
+    ? (tree.weight ?? '')
+    : tree.weight === undefined
+      ? tree.letter
+      : `${tree.letter}:${tree.weight}`
+
+/** A tree to draw: letters in light grey, merged trees darker, the `highlighted` one in orange, bits on the edges. */
+const toNode = (tree: Tree, highlighted?: Tree, bits = true, bit?: string): TreeNode => ({
+  label: label(tree),
+  color: tree === highlighted ? 'orange' : tree.letter ? undefined : 'gray',
+  edge: bits ? bit : undefined,
+  children: tree.children?.map((child, i) => toNode(child, highlighted, bits, `${i}`)),
+})
+
+const leaf = (letter: string, id: number, weight?: number): Tree => ({ letter, id, weight })
+const join = (id: number, y: Tree, z: Tree): Tree => ({
+  id,
+  weight: y.weight === undefined ? undefined : y.weight + z.weight!,
+  children: [y, z],
+})
+
+const binaryTree = join(0, leaf('a', 1), join(2, join(3, leaf('b', 4), leaf('c', 5)), leaf('d', 6)))
+
+/** A binary tree whose leaves are letters, without bits on its edges. */
+export const BinaryTreeFigure = () => <TreeDiagram tree={toNode(binaryTree, undefined, false)} />
+
+const [a, b, c, d] = (['a', 'b', 'c', 'd'] as const).map((letter, i) =>
+  leaf(letter, i + 1, i ? 4 : 5),
 )
 
-// A common deadline halfway makes half the jobs search through half the slots,
-// far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
-const JOBS_HEAP_MODEL = dedent /* python */ `
-  from heapq import heappop, heappush
-  def job_sequencing(deadlines, profits):
-      heap = []
-      for d, p in sorted(zip(deadlines, profits)):
-          heappush(heap, p)
-          if len(heap) > d:
-              heappop(heap)
-      return sum(heap)
-`
+/** The shortest code to the most frequent letter, then the shortest code left to the next one. */
+const combTree = join(0, a!, join(5, b!, join(6, c!, d!)))
+export const CombTreeFigure = () => <TreeDiagram tree={toNode(combTree)} />
 
-const MANY_JOBS = '[50_000] * 100_000, [i * 7919 % 100_003 for i in range(100_000)]'
+const balancedTree = join(0, join(5, a!, b!), join(6, c!, d!))
+export const BalancedTreeFigure = () => <TreeDiagram tree={toNode(balancedTree)} />
 
-export const JobsWithHeap = () => (
-  <PythonCode
-    id="greedy-jobs-heap"
-    prompt={
-      <>
-        <p>
-          <strong>Job sequencing, faster.</strong> Write{' '}
-          <code>job_sequencing(deadlines, profits)</code> again, in {tex`O(n \log n)`}: take the
-          jobs by increasing deadline, and keep the profits of the jobs chosen so far in a min heap.
-          When a job doesn't fit before its deadline, the least profitable job chosen so far is
-          dropped, at the top of the heap.
-        </p>
-        <p>
-          <strong>Example</strong>:{' '}
-          <code>job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])</code> is still 142.
-        </p>
-      </>
-    }
-    initialCode={dedent /* python */ `
-      from heapq import heappop, heappush
-      def job_sequencing(deadlines, profits):
-          pass
-    `}
-    tests={(expect) => ({
-      'job_sequencing is correct': expect.function('job_sequencing').toBehaveLike(JOBS_HEAP_MODEL, [
-        [
-          [2, 1, 2, 1, 3],
-          [100, 19, 27, 25, 15],
-        ],
-        [[], []],
-        [[5], [10]],
-        [
-          [4, 1, 1, 1],
-          [20, 10, 40, 30],
-        ],
-        [
-          [3, 1, 2, 4, 2, 3, 1, 5, 4, 2],
-          [35, 30, 25, 20, 15, 12, 10, 8, 5, 3],
-        ],
-      ]),
-      'Fast enough on 100 000 jobs (does it use a heap?)': expect
-        .function('job_sequencing')
-        .toBehaveLike(JOBS_HEAP_MODEL, [MANY_JOBS]),
-    })}
-  />
+const leaves = (tree: Tree): number =>
+  tree.children ? leaves(tree.children[0]) + leaves(tree.children[1]) : 1
+
+// The widest forest, in leaves, as TreeDiagram lays it out: 0.6 between trees.
+const huffmanWidth = Math.max(
+  ...huffmanSteps.map(
+    (forest) => forest.reduce((sum, tree) => sum + leaves(tree), 0) + 0.6 * forest.length - 1.6,
+  ),
 )
+
+/** The forest after `step` merges of Huffman's algorithm on "abracadabra", the newest tree in orange. */
+export function HuffmanForest(props: { step: number }) {
+  const highlighted = () => (props.step ? huffmanSteps[props.step]!.at(-1) : undefined)
+  return (
+    <TreeDiagram
+      tree={huffmanSteps[props.step]!.map((tree) => toNode(tree, highlighted()))}
+      width={huffmanWidth}
+      depth={3}
+    />
+  )
+}
 
 export const PrefixCode = () => (
   <MultipleChoice

@@ -1,7 +1,7 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
-import * as Figure from './_figures'
+import { MergeByHand, MergeSortFigure, RecursionTree } from './_merge-sort'
+import { BinarySearch, Inversions, Maximum, Power } from './_problems'
 
 export default defineMeta({ title: 'Session 1: Divide and conquer' })
 
@@ -48,7 +48,7 @@ A list of 0 or 1 element is already sorted.
 
 ## Split, then merge
 
-<Figure.MergeSortFigure />
+<MergeSortFigure />
 
 ## Merging two sorted lists
 
@@ -70,7 +70,7 @@ print(merge([2, 4, 5, 7], [1, 2, 3, 6]))
 
 ## By hand
 
-<Exercise.MergeByHand />
+<MergeByHand />
 
 ## Merge sort in Python
 
@@ -106,19 +106,19 @@ two halves to sort, and a merge.
 
 A call on $n$ numbers costs $cn$ for its merge, plus its two halves:
 
-<Figure.RecursionTree step={1} />
+<RecursionTree step={1} />
 
 ## The recursion tree
 
 Each half costs $cn / 2$ for its merge, plus its own two halves:
 
-<Figure.RecursionTree step={2} />
+<RecursionTree step={2} />
 
 ## The recursion tree
 
 Each level adds up to $cn$, and halving $n$ until 1 is left takes $\log_2 n$ levels, plus the leaves:
 
-<Figure.RecursionTree step={3} />
+<RecursionTree step={3} />
 
 ## Unrolling the recurrence
 
@@ -155,25 +155,25 @@ At $10^8$ operations a second: 3 hours, against a fifth of a second.
 
 ## Your turn
 
-<Exercise.Maximum />
+<Maximum />
 
 # Binary search
 
 ## Your turn
 
-<Exercise.BinarySearch />
+<BinarySearch />
 
 # Fast power
 
 ## Your turn
 
-<Exercise.Power />
+<Power />
 
 # Counting inversions
 
 ## A bit harder
 
-<Exercise.Inversions />
+<Inversions />
 
 # Three recurrences
 
@@ -199,20 +199,20 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## Merge sort
 
-<Exercise.MergeByHand />
+<MergeByHand />
 
 ## The maximum
 
-<Exercise.Maximum />
+<Maximum />
 
 ## Binary search
 
-<Exercise.BinarySearch />
+<BinarySearch />
 
 ## Fast power
 
-<Exercise.Power />
+<Power />
 
 ## Counting inversions
 
-<Exercise.Inversions />
+<Inversions />

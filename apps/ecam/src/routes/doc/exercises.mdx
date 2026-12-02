@@ -149,12 +149,12 @@ utilisez la balise `ExerciseOptions` dans son [`_layout.tsx`](/doc/structure).
 
 Un exercice sur une ligne a sa place dans la page `.mdx`.
 Dès qu'une séquence devient longue,
-rangez-la dans le fichier `_exercises.tsx` du dossier de la page,
-`limits/_exercises.tsx` pour la page `limits/index.mdx`,
+rangez-la dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
+comme `limits/_factorisation.tsx` pour la page `limits/index.mdx`,
 où l'éditeur détecte mieux les erreurs :
 
 ```tsx
-// limits/_exercises.tsx
+// limits/_factorisation.tsx
 import { Sequence } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 
@@ -169,7 +169,7 @@ export const Factorisation = () => (
 La page l'importe alors en une ligne :
 
 ```mdx
-import * as Exercice from './_exercises'
+import { Factorisation } from './_factorisation'
 
-<Exercice.Factorisation />
+<Factorisation />
 ```

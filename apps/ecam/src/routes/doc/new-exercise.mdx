@@ -18,7 +18,7 @@ cette page vous aidera à relire ce qu'il propose.
 Il y a deux manières de créer un exercice :
 **adapter** un exercice existant, la plus simple,
 ou en **construire** un nouveau.
-Dans les deux cas, l'exercice s'écrit dans le fichier `_exercises.tsx` du dossier de la page,
+Dans les deux cas, l'exercice s'écrit dans un fichier du dossier de la page qui commence par `_`, nommé d'après son sujet,
 puis s'utilise comme n'importe quel autre.
 
 ## Adapter un exercice existant
@@ -28,7 +28,7 @@ L'exercice `Simple` pose déjà une question à réponse libre :
 il suffit de lui dire comment construire l'énoncé et la correction à partir de $f$ et de $a$.
 
 ```tsx
-// functions/_exercises.tsx
+// functions/_evaluation.tsx
 import { createDerivedStep, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 
@@ -52,9 +52,9 @@ export const Evaluation = createDerivedStep(Simple, { f: 'expr', a: 'expr' }, (d
 Le nouvel exercice s'utilise ensuite avec ses propres données :
 
 ```mdx
-import * as Exercice from './_exercises'
+import { Evaluation } from './_evaluation'
 
-<Exercice.Evaluation id="image-de-3" f="x^2 + 1" a="3" />
+<Evaluation id="image-de-3" f="x^2 + 1" a="3" />
 ```
 
 <Demo.Evaluation id="demo-evaluation" f="x^2 + 1" a="3" />
@@ -137,7 +137,7 @@ les données qui changent d'une question à l'autre, l'énoncé,
 ce qui compte comme une bonne réponse,
 et ce que la correction doit expliquer.
 
-> Dans `functions/_exercises.tsx`, crée un exercice qui demande l'équation de la tangente au graphe de f en x = a.
+> Dans `functions/_tangent.tsx`, crée un exercice qui demande l'équation de la tangente au graphe de f en x = a.
 > Les données sont f et a.
 > Accepte toute équation équivalente à y = f'(a)(x - a) + f(a).
 > Si la réponse est fausse, rappelle la formule de la tangente et repose la question.
@@ -151,7 +151,7 @@ Vérifiez ensuite l'exercice dans le navigateur, en répondant juste puis faux.
 - Un nouveau type d'exercice se crée toujours avec `createDerivedStep` ou `createStep`,
   jamais avec une fonction qui renvoie un autre exercice déjà rempli :
   ses options, sa correction et ses données ne seraient plus accessibles.
-- Déclarez l'exercice en haut niveau d'un fichier `_exercises.tsx`, avec `export const`.
+- Déclarez l'exercice en haut niveau de son fichier, avec `export const`.
 - Si l'exercice peut servir dans d'autres cours,
   il a sa place dans le dossier `packages/exercises`, rangé par matière :
   parlez-en à l'équipe.

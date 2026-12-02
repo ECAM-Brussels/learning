@@ -2,7 +2,7 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { DIRECTED, GRAPH, GRID } from './_shared'
+import { DIRECTED, GRAPH, GRID } from './_graphs'
 
 const DISTANCES_MODEL = dedent /* python */ `
   def distances(graph, start):

@@ -1,7 +1,12 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
-import * as Figure from './_figures'
+import { FibCalls, FibTree, MemoComplexity, NaiveComplexity } from './_fibonacci'
+import { Questions } from './_questions'
+import { LCS } from './_lcs'
+import { Knapsack } from './_knapsack'
+import { Coins, GreedyCoins } from './_making-change'
+import { EditDistance } from './_edit-distance'
+import { HouseRobber, LIS, MinPath } from './_more-practice'
 
 export default defineMeta({ title: 'Session 2: Dynamic programming' })
 
@@ -29,15 +34,15 @@ print(fib(25))
 
 ## Complexity?
 
-<Exercise.NaiveComplexity />
+<NaiveComplexity />
 
 ## The same calls, again and again
 
-<Figure.FibTree />
+<FibTree />
 
 ## How many calls?
 
-<Exercise.FibCalls />
+<FibCalls />
 
 # Memoization
 
@@ -68,7 +73,7 @@ def fib(n):
 
 ## Complexity?
 
-<Exercise.MemoComplexity />
+<MemoComplexity />
 
 # Dynamic programming
 
@@ -84,7 +89,7 @@ def fib(n):
 
 ## The questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Complexity
 
@@ -112,7 +117,7 @@ but cut into two pieces of length 2 it earns $5 + 5 = 10$, the most possible.
 
 ## Rod cutting: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Solution
 
@@ -160,11 +165,11 @@ and no common subsequence is longer.
 
 ## Longest common subsequence: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.LCS />
+<LCS />
 
 # Knapsack
 
@@ -179,17 +184,17 @@ the items of weights 3 and 4 weigh 7 and are worth $4 + 5 = 9$, the most possibl
 
 ## Knapsack: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.Knapsack />
+<Knapsack />
 
 # Making change
 
 ## Greedy?
 
-<Exercise.GreedyCoins />
+<GreedyCoins />
 
 ## Making change
 
@@ -202,11 +207,11 @@ whereas taking the largest coin first gives $4 + 1 + 1$, 3 coins.
 
 ## Making change: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.Coins />
+<Coins />
 
 # Edit distance
 
@@ -220,11 +225,11 @@ What is the fewest number of edits that turn a word $a$ into a word $b$?
 
 ## Edit distance: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.EditDistance />
+<EditDistance />
 
 # More practice
 
@@ -239,11 +244,11 @@ and no increasing subsequence is longer.
 
 ## Longest increasing subsequence: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.LIS />
+<LIS />
 
 ## Robbing houses
 
@@ -256,11 +261,11 @@ robbing the houses 0, 2 and 4 gives $2 + 9 + 1 = 12$, the most possible.
 
 ## Robbing houses: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.HouseRobber />
+<HouseRobber />
 
 ## The cheapest path in a grid
 
@@ -275,11 +280,11 @@ What is the cheapest path?
 
 ## The cheapest path in a grid: the questions
 
-<Exercise.Questions />
+<Questions />
 
 ## Your turn
 
-<Exercise.MinPath />
+<MinPath />
 
 <Deck.Standout>Questions?</Deck.Standout>
 
@@ -291,30 +296,30 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## Longest common subsequence
 
-<Exercise.LCS />
+<LCS />
 
 ## Knapsack
 
-<Exercise.Knapsack />
+<Knapsack />
 
 ## Making change
 
-<Exercise.GreedyCoins />
+<GreedyCoins />
 
-<Exercise.Coins />
+<Coins />
 
 ## Edit distance
 
-<Exercise.EditDistance />
+<EditDistance />
 
 ## Longest increasing subsequence
 
-<Exercise.LIS />
+<LIS />
 
 ## Robbing houses
 
-<Exercise.HouseRobber />
+<HouseRobber />
 
 ## The cheapest path in a grid
 
-<Exercise.MinPath />
+<MinPath />

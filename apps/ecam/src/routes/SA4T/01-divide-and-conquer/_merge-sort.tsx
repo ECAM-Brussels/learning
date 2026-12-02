@@ -1,3 +1,4 @@
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { For, Show } from 'solid-js'
 
 /** Merge sort on 8 numbers: the splits, down to single numbers, then the merges. */
@@ -190,3 +191,17 @@ export function RecursionTree(props: { step: 1 | 2 | 3 }) {
     </svg>
   )
 }
+
+export const MergeByHand = () => (
+  <MultipleChoice
+    id="dc-merge-by-hand"
+    prompt={
+      <p>
+        <code>merge([1, 4, 7], [2, 3, 9])</code> compares the first numbers left in each list, takes
+        the smaller, and so on. How many comparisons does it make?
+      </p>
+    }
+    choices={{ A: '3', B: '5', C: '6', D: '9' }}
+    answer={'B'}
+  />
+)

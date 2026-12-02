@@ -1,34 +1,22 @@
+import { TreeDiagram, type TreeNode } from '@learning/components'
 import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
 
-/** The questions of every dynamic programme, left for the teacher, or the students, to answer. */
-export function Questions() {
-  return (
-    <ol class="space-y-6">
-      <li>
-        <strong>Subproblems</strong>: which smaller problems of the same kind do we solve, and how
-        many are there?
-      </li>
-      <li>
-        <strong>Base cases</strong>: which subproblems are small enough to answer directly?
-      </li>
-      <li>
-        <strong>Guess</strong>: what don't we know, so that we try every possibility and keep the
-        best?
-      </li>
-      <li>
-        <strong>Recurrence</strong>: how does a subproblem combine the answers of smaller ones, for
-        each guess?
-      </li>
-      <li>
-        <strong>Complexity</strong>: the number of subproblems times the time per subproblem,
-        recursive calls apart.
-      </li>
-    </ol>
-  )
-}
+const colors = { 3: 'orange', 2: 'blue' } as const
+
+/** The calls of the naive `fib(n)`, the calls of `fib(3)` and `fib(2)` in colour. */
+const calls = (n: number): TreeNode => ({
+  label: `fib(${n})`,
+  color: colors[n as keyof typeof colors],
+  children: n < 2 ? [] : [calls(n - 1), calls(n - 2)],
+})
+
+/** The recursion tree of the naive `fib(5)`: the same calls, in colour, are computed again and again. */
+export const FibTree = () => (
+  <TreeDiagram tree={calls(5)} shape="box" mono spacing={[95, 105]} class="h-130" />
+)
 
 export const NaiveComplexity = () => (
   <MultipleChoice
@@ -97,28 +85,3 @@ export const MemoComplexity = () => (
     answer={'B'}
   />
 )
-
-export const GreedyCoins = () => (
-  <MultipleChoice
-    id="dp-greedy-coins"
-    prompt={
-      <p>
-        With coins of 1, 3 and 4, a greedy cashier always gives the largest coin that fits. How many
-        coins does it give for 6, and is it the fewest?
-      </p>
-    }
-    choices={{
-      A: '2 coins, the fewest',
-      B: '3 coins, the fewest',
-      C: '3 coins, but 2 are enough',
-      D: '4 coins, but 3 are enough',
-    }}
-    answer={'C'}
-  />
-)
-
-export * from './_edit-distance'
-export * from './_knapsack'
-export * from './_lcs'
-export * from './_making-change'
-export * from './_more-practice'

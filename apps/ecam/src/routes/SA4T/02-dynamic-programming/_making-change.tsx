@@ -2,7 +2,26 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { fast } from './_shared'
+import { fast } from './_tests'
+
+export const GreedyCoins = () => (
+  <MultipleChoice
+    id="dp-greedy-coins"
+    prompt={
+      <p>
+        With coins of 1, 3 and 4, a greedy cashier always gives the largest coin that fits. How many
+        coins does it give for 6, and is it the fewest?
+      </p>
+    }
+    choices={{
+      A: '2 coins, the fewest',
+      B: '3 coins, the fewest',
+      C: '3 coins, but 2 are enough',
+      D: '4 coins, but 3 are enough',
+    }}
+    answer={'C'}
+  />
+)
 
 const COINS_MODEL = dedent /* python */ `
   from functools import cache

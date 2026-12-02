@@ -1,7 +1,25 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
-import * as Figure from './_figures'
+import {
+  ActivitySelection,
+  FractionalKnapsack,
+  GreedyCoins,
+  JobSequencing,
+  LargestNumber,
+} from './_problems'
+import {
+  BalancedTreeFigure,
+  BinaryTreeFigure,
+  CombTreeFigure,
+  HuffmanComplexity,
+  HuffmanDecode,
+  HuffmanEncode,
+  HuffmanForest,
+  HuffmanFrequencies,
+  HuffmanMississippi,
+  PrefixCode,
+} from './_huffman'
+import { HeapFigure, HeapPop, HeapPush, HeapSwaps, JobsWithHeap } from './_heaps'
 
 export default defineMeta({ title: 'Session 3: Greedy algorithms' })
 
@@ -95,7 +113,7 @@ An outline of the proof:
 
 ## Greedy?
 
-<Exercise.GreedyCoins />
+<GreedyCoins />
 
 ## Not always right
 
@@ -120,7 +138,7 @@ The largest first gives `3430953`, worse.
 
 ## Your turn
 
-<Exercise.LargestNumber />
+<LargestNumber />
 
 # Fractional knapsack
 
@@ -136,7 +154,7 @@ then two thirds of the third, worth $80$: **240** in all.
 
 ## Your turn
 
-<Exercise.FractionalKnapsack />
+<FractionalKnapsack />
 
 # Activity selection
 
@@ -155,7 +173,7 @@ and no 5 activities can all fit.
 
 ## Your turn
 
-<Exercise.ActivitySelection />
+<ActivitySelection />
 
 ## Why not the others?
 
@@ -203,7 +221,7 @@ which jobs should we do to earn the most?
 
 ## Your turn
 
-<Exercise.JobSequencing />
+<JobSequencing />
 
 # Huffman coding
 
@@ -232,7 +250,7 @@ With `a = 0`, `b = 1` and `r = 01`, what does `01` mean:
 In a **prefix code**, no code is the start of another:
 reading the bits from the left, the first code we recognise is the right one.
 
-<Exercise.PrefixCode />
+<PrefixCode />
 
 ## Binary trees
 
@@ -242,7 +260,7 @@ The node at the top is the **root**,
 and the nodes without children are the **leaves**.
 The **depth** of a node is the number of edges between the root and it.
 
-<Figure.BinaryTreeFigure />
+<BinaryTreeFigure />
 
 ## A prefix code is a tree
 
@@ -270,14 +288,14 @@ and so on.
 
 ## Too greedy
 
-<Figure.CombTreeFigure />
+<CombTreeFigure />
 
 `a = 0` saves a bit, but then `b`, `c` and `d` all start with `1`:
 $5 + 8 + 12 + 12 =$ **37 bits**.
 
 ## Better balanced
 
-<Figure.BalancedTreeFigure />
+<BalancedTreeFigure />
 
 2 bits for every letter: $17 \times 2 =$ **34 bits**.
 The bit saved on `a` costs a bit on each of `b`, `c` and `d`.
@@ -309,31 +327,31 @@ greedy, again.
 
 The letters, with their frequencies in `abracadabra`:
 
-<Figure.HuffmanForest step={0} />
+<HuffmanForest step={0} />
 
 ## Step 1
 
 The least frequent are c and d, of frequency 1 each: combined, they make a "letter" of frequency 2.
 
-<Figure.HuffmanForest step={1} />
+<HuffmanForest step={1} />
 
 ## Step 2
 
 b, r and the new "letter" all have frequency 2: any two will do. Take b and r: a "letter" of frequency 4.
 
-<Figure.HuffmanForest step={2} />
+<HuffmanForest step={2} />
 
 ## Step 3
 
 The least frequent are now the "letters" of frequencies 2 and 4: they make one of frequency 6.
 
-<Figure.HuffmanForest step={3} />
+<HuffmanForest step={3} />
 
 ## Step 4
 
 The last two "letters", of frequencies 5 and 6, make the last one, of frequency 11: its tree gives the code.
 
-<Figure.HuffmanForest step={4} />
+<HuffmanForest step={4} />
 
 ## The code
 
@@ -367,22 +385,22 @@ every Huffman code is optimal.
 
 Replace each letter by its code, one after the other.
 
-<Exercise.HuffmanEncode />
+<HuffmanEncode />
 
 ## Decoding
 
 Start at the root, and follow the bits: 0 to the left, 1 to the right.
 At a leaf, write its letter, and go back to the root.
 
-<Exercise.HuffmanDecode />
+<HuffmanDecode />
 
 ## On paper
 
-<Exercise.HuffmanMississippi />
+<HuffmanMississippi />
 
 ## On paper, again
 
-<Exercise.HuffmanFrequencies />
+<HuffmanFrequencies />
 
 # Min heaps
 
@@ -406,7 +424,7 @@ A binary tree, filled level by level,
 where **each parent is at most its children**:
 the smallest is at the root.
 
-<Figure.HeapFigure />
+<HeapFigure />
 
 ## A priority queue
 
@@ -429,56 +447,56 @@ In Huffman's algorithm, the priority of a "letter" is its frequency.
 
 Push 2 into this heap.
 
-<Figure.HeapPush step={0} />
+<HeapPush step={0} />
 
 ## Push 2: at the bottom
 
 Put it in the next free place of the last level.
 
-<Figure.HeapPush step={1} />
+<HeapPush step={1} />
 
 ## Push 2: sift up
 
 2 is smaller than its parent, 7: swap them.
 
-<Figure.HeapPush step={2} />
+<HeapPush step={2} />
 
 ## Push 2: sift up, again
 
 2 is smaller than its parent, 3: swap them.
 It isn't smaller than 1: stop.
 
-<Figure.HeapPush step={3} />
+<HeapPush step={3} />
 
 ## Pop
 
 Pop the smallest, at the root.
 
-<Figure.HeapPop step={0} />
+<HeapPop step={0} />
 
 ## Pop: the last to the root
 
 Take out the root, 1,
 and put the last element, 7, in its place.
 
-<Figure.HeapPop step={1} />
+<HeapPop step={1} />
 
 ## Pop: sift down
 
 7 is larger than its smaller child, 2: swap them.
 
-<Figure.HeapPop step={2} />
+<HeapPop step={2} />
 
 ## Pop: sift down, again
 
 7 is larger than its smaller child, 3: swap them.
 It isn't larger than 9: stop.
 
-<Figure.HeapPop step={3} />
+<HeapPop step={3} />
 
 ## How many swaps?
 
-<Exercise.HeapSwaps />
+<HeapSwaps />
 
 ## The complexity
 
@@ -582,7 +600,7 @@ print(codes(huffman("abracadabra")))
 
 ## How fast?
 
-<Exercise.HuffmanComplexity />
+<HuffmanComplexity />
 
 # Job sequencing, faster
 
@@ -599,7 +617,7 @@ $O(\log n)$ per job, and $O(n \log n)$ in all, sort included.
 
 ## Your turn
 
-<Exercise.JobsWithHeap />
+<JobsWithHeap />
 
 <Deck.Standout>Questions?</Deck.Standout>
 
@@ -611,44 +629,44 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## Making change
 
-<Exercise.GreedyCoins />
+<GreedyCoins />
 
 ## Largest number
 
-<Exercise.LargestNumber />
+<LargestNumber />
 
 ## Fractional knapsack
 
-<Exercise.FractionalKnapsack />
+<FractionalKnapsack />
 
 ## Activity selection
 
-<Exercise.ActivitySelection />
+<ActivitySelection />
 
 ## Job sequencing
 
-<Exercise.JobSequencing />
+<JobSequencing />
 
 ## Huffman coding
 
-<Exercise.PrefixCode />
+<PrefixCode />
 
-<Exercise.HuffmanEncode />
+<HuffmanEncode />
 
-<Exercise.HuffmanDecode />
+<HuffmanDecode />
 
-<Exercise.HuffmanMississippi />
+<HuffmanMississippi />
 
-<Exercise.HuffmanFrequencies />
+<HuffmanFrequencies />
 
 ## Min heaps
 
-<Exercise.HeapSwaps />
+<HeapSwaps />
 
 ## Huffman in Python
 
-<Exercise.HuffmanComplexity />
+<HuffmanComplexity />
 
 ## Job sequencing, faster
 
-<Exercise.JobsWithHeap />
+<JobsWithHeap />

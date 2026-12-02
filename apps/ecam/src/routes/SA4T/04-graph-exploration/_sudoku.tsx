@@ -2,7 +2,53 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { NO_SOLUTION, PUZZLE } from './_shared'
+import { For } from 'solid-js'
+
+/** The grid of the slides and of the exercise, 0 for an empty cell. */
+const PUZZLE = [
+  [5, 3, 0, 0, 7, 0, 0, 0, 0],
+  [6, 0, 0, 1, 9, 5, 0, 0, 0],
+  [0, 9, 8, 0, 0, 0, 0, 6, 0],
+  [8, 0, 0, 0, 6, 0, 0, 0, 3],
+  [4, 0, 0, 8, 0, 3, 0, 0, 1],
+  [7, 0, 0, 0, 2, 0, 0, 0, 6],
+  [0, 6, 0, 0, 0, 0, 2, 8, 0],
+  [0, 0, 0, 4, 1, 9, 0, 0, 5],
+  [0, 0, 0, 0, 8, 0, 0, 7, 9],
+]
+
+/** A solved grid where the top left cell has been emptied and its neighbour changed, so no digit fits there. */
+const NO_SOLUTION = [
+  [0, 5, 4, 6, 7, 8, 9, 1, 2],
+  [6, 7, 2, 1, 9, 5, 3, 4, 8],
+  [1, 9, 8, 3, 4, 2, 5, 6, 7],
+  [8, 5, 9, 7, 6, 1, 4, 2, 3],
+  [4, 2, 6, 8, 5, 3, 7, 9, 1],
+  [7, 1, 3, 9, 2, 4, 8, 5, 6],
+  [9, 6, 1, 5, 3, 7, 2, 8, 4],
+  [2, 8, 7, 4, 1, 9, 6, 3, 5],
+  [3, 4, 5, 2, 8, 6, 1, 7, 9],
+]
+
+export function SudokuFigure() {
+  return (
+    <div class="mx-auto grid w-fit grid-cols-9 border-2 border-slate-700 text-2xl">
+      <For each={PUZZLE.flatMap((row, r) => row.map((digit, c) => ({ digit, r, c })))}>
+        {(cell) => (
+          <div
+            class={[
+              'flex h-11 w-11 items-center justify-center border-slate-300',
+              cell.c % 3 === 2 && cell.c < 8 ? 'border-r-2 border-r-slate-700' : 'border-r',
+              cell.r % 3 === 2 && cell.r < 8 ? 'border-b-2 border-b-slate-700' : 'border-b',
+            ]}
+          >
+            {cell.digit || ''}
+          </div>
+        )}
+      </For>
+    </div>
+  )
+}
 
 const ALLOWED_MODEL = dedent /* python */ `
   def allowed(grid, r, c, d):

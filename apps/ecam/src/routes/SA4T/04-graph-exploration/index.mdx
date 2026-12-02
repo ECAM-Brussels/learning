@@ -1,7 +1,11 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
-import * as Figure from './_figures'
+import { BfsFigure, ByHand, Complexity, DfsFigure, DirectedGraph, Graph } from './_graphs'
+import { ShortestPaths } from './_shortest-paths'
+import { Sudoku, SudokuFigure } from './_sudoku'
+import { SnakesAndLadders, SnakesAndLaddersBoard } from './_snakes-and-ladders'
+import { TopologicalSort } from './_topological-sort'
+import { Cycles } from './_cycles'
 
 export default defineMeta({ title: 'Session 4: Graph exploration' })
 
@@ -16,7 +20,7 @@ an answer given in one place shows in the other.
 
 ## Graphs
 
-<Figure.Graph />
+<Graph />
 
 A **graph** is a set of **vertices**, here A to G,
 joined by **edges**, here 7 of them.
@@ -30,7 +34,7 @@ each edge goes **both ways**, the graph is **undirected**.
 
 ## Directed graphs
 
-<Figure.DirectedGraph />
+<DirectedGraph />
 
 In a **directed** graph, each edge goes **one way**, from a vertex to another:
 g leads to a, but a doesn't lead to g.
@@ -57,7 +61,7 @@ an algorithm's time is given in terms of both.
 
 :::column
 
-<Figure.Graph />
+<Graph />
 
 :::
 
@@ -89,7 +93,7 @@ the lists hold $2E$ vertices in all.
 
 :::column
 
-<Figure.DirectedGraph />
+<DirectedGraph />
 
 :::
 
@@ -158,31 +162,31 @@ Blue: in the queue;
 orange: taken out;
 in blue above each vertex, its distance from A.
 
-<Figure.BfsFigure step={0} />
+<BfsFigure step={0} />
 
 ## BFS, step 1
 
 Take out A: its neighbours B and C join the queue.
 
-<Figure.BfsFigure step={1} />
+<BfsFigure step={1} />
 
 ## BFS, step 2
 
 Take out B: A is seen already, D and E join the queue.
 
-<Figure.BfsFigure step={2} />
+<BfsFigure step={2} />
 
 ## BFS, step 3
 
 Take out C: F joins the queue.
 
-<Figure.BfsFigure step={3} />
+<BfsFigure step={3} />
 
 ## BFS, step 4
 
 Take out D: its only neighbour, B, is seen already.
 
-<Figure.BfsFigure step={4} />
+<BfsFigure step={4} />
 
 ## BFS, step 5
 
@@ -190,14 +194,14 @@ Take out E: B and F are seen already, G joins the queue.
 F is in the queue, not yet taken out, but it is seen:
 it must not be added a second time.
 
-<Figure.BfsFigure step={5} />
+<BfsFigure step={5} />
 
 ## BFS, steps 6 and 7
 
 Take out F, then G: nothing new.
 The queue is empty, BFS is over.
 
-<Figure.BfsFigure step={7} />
+<BfsFigure step={7} />
 
 . . .
 
@@ -309,52 +313,52 @@ when it returns, the search is back at the last crossroads.
 Blue: calls in progress, on the call stack;
 orange: calls finished.
 
-<Figure.DfsFigure step={0} />
+<DfsFigure step={0} />
 
 ## DFS, step 1
 
 A's first neighbour, B, is new: `dfs(B)` starts, while `dfs(A)` waits for it.
 
-<Figure.DfsFigure step={1} />
+<DfsFigure step={1} />
 
 ## DFS, step 2
 
 B's first neighbour, A, is seen; the next, D, is new: `dfs(D)` starts.
 
-<Figure.DfsFigure step={2} />
+<DfsFigure step={2} />
 
 ## DFS, step 3
 
 D's only neighbour, B, is seen: `dfs(D)` finishes.
 Back in `dfs(B)`, the next neighbour, E, is new: `dfs(E)` starts.
 
-<Figure.DfsFigure step={3} />
+<DfsFigure step={3} />
 
 ## DFS, step 4
 
 E's first neighbour, B, is seen; the next, F, is new: `dfs(F)` starts.
 
-<Figure.DfsFigure step={4} />
+<DfsFigure step={4} />
 
 ## DFS, step 5
 
 F's first neighbour, C, is new: `dfs(C)` starts.
 The search goes as deep as five calls.
 
-<Figure.DfsFigure step={5} />
+<DfsFigure step={5} />
 
 ## DFS, step 6
 
 C's neighbours, A and F, are seen: `dfs(C)` finishes, then `dfs(F)`, whose other neighbour, E, is seen.
 Back in `dfs(E)`, the last neighbour, G, is new: `dfs(G)` starts.
 
-<Figure.DfsFigure step={6} />
+<DfsFigure step={6} />
 
 ## DFS: the end
 
 G's only neighbour is seen: every call finishes, from `dfs(G)` back to `dfs(A)`.
 
-<Figure.DfsFigure step={7} />
+<DfsFigure step={7} />
 
 . . .
 
@@ -437,11 +441,11 @@ the key to the last two exercises.
 
 ## By hand
 
-<Exercise.ByHand />
+<ByHand />
 
 ## How fast?
 
-<Exercise.Complexity />
+<Complexity />
 
 ## BFS or DFS?
 
@@ -469,7 +473,7 @@ a vertex is seen when it has a distance.
 
 ## Your turn
 
-<Exercise.ShortestPaths />
+<ShortestPaths />
 
 # Sudoku
 
@@ -488,7 +492,7 @@ Exploring the graph then solves the puzzle.
 
 Fill the grid so that each row, each column and each 3 × 3 box holds every digit from 1 to 9 once.
 
-<Figure.SudokuFigure />
+<SudokuFigure />
 
 ## Backtracking
 
@@ -503,7 +507,7 @@ no need to remember the grids seen.
 
 ## Your turn
 
-<Exercise.Sudoku />
+<Sudoku />
 
 # Snakes and ladders
 
@@ -513,7 +517,7 @@ no need to remember the grids seen.
 
 :::column
 
-<Figure.SnakesAndLaddersBoard />
+<SnakesAndLaddersBoard />
 
 :::
 
@@ -550,7 +554,7 @@ Here, 3 throws: 1 → 3, up to 22, then 28, then 30.
 
 ## Your turn
 
-<Exercise.SnakesAndLadders />
+<SnakesAndLadders />
 
 # Topological sort
 
@@ -571,7 +575,7 @@ DFS finishes a vertex after every vertex it leads to:
 
 ## Your turn
 
-<Exercise.TopologicalSort />
+<TopologicalSort />
 
 # Detecting cycles
 
@@ -588,7 +592,7 @@ it closes a cycle.
 
 ## Your turn
 
-<Exercise.Cycles />
+<Cycles />
 
 <Deck.Standout>Questions?</Deck.Standout>
 
@@ -600,28 +604,28 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## BFS and DFS
 
-<Exercise.ByHand />
+<ByHand />
 
-<Exercise.Complexity />
+<Complexity />
 
 ## Shortest paths
 
-<Exercise.ShortestPaths />
+<ShortestPaths />
 
 ## Sudoku
 
-<Exercise.Sudoku />
+<Sudoku />
 
 ## Snakes and ladders
 
-<Figure.SnakesAndLaddersBoard />
+<SnakesAndLaddersBoard />
 
-<Exercise.SnakesAndLadders />
+<SnakesAndLadders />
 
 ## Topological sort
 
-<Exercise.TopologicalSort />
+<TopologicalSort />
 
 ## Detecting cycles
 
-<Exercise.Cycles />
+<Cycles />
