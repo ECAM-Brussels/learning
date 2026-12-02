@@ -33,4 +33,5 @@ export * from './src/Table'
 export * from './src/Youtube'
 
 export const MathField = clientOnly(() => import('./src/MathField'), { lazy: true })
+export const QuantityField = clientOnly(() => import('./src/QuantityField'), { lazy: true })
 export const Python = clientOnly(() => import('./src/Python'), { lazy: true })

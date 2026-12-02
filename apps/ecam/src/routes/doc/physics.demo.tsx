@@ -80,3 +80,25 @@ export const AverageSpeed = createStep({
     )
   },
 })
+
+export const TrainDistance = createStep({
+  schema: { data: {}, inputs: { attempt: 'quantity' } },
+  prompt: (ctx) => (
+    <>
+      <p>Un train roule à 90 km/h pendant 20 minutes. Quelle distance parcourt-il ?</p>
+      <Attempt>
+        {tex`d =`} {ctx.inputs.attempt}
+      </Attempt>
+    </>
+  ),
+  grade: async (ctx) =>
+    (await ctx.inputs.attempt.isEqual(['30', 'km'], { tolerance: '1%' })) ?? false,
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <Show when={ctx.inputs.attempt.diagnose(['30', 'km'])}>
+        {(found) => <p>{describeNumericIssue(found())}</p>}
+      </Show>
+      <ctx.Self />
+    </Show>
+  ),
+})

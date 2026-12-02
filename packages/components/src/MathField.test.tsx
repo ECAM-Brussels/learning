@@ -1,28 +1,8 @@
 import { fireEvent, render } from '@solidjs/testing-library'
 import { describe, expect, mock, test } from 'bun:test'
 import { createSignal, flush } from 'solid-js'
-
-// mathlive's browser build does not run in happy-dom (and Bun resolves its SSR build):
-// stand in with an element offering the part of its API MathField uses.
-class FakeMathfield extends HTMLElement {
-  #value = ''
-  setValues: string[] = []
-  get value() {
-    return this.#value
-  }
-  set value(value: string) {
-    this.#value = value
-  }
-  getValue() {
-    return this.#value
-  }
-  setValue(value: string) {
-    this.setValues.push(value)
-    this.#value = value
-  }
-}
-customElements.define('math-field', FakeMathfield)
-mock.module('mathlive', () => ({}))
+import './fakeMathfield'
+import type { FakeMathfield } from './fakeMathfield'
 
 const { MathField } = await import('./MathField')
 

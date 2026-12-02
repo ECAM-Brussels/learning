@@ -120,6 +120,54 @@ describeNumericIssue(issue, {
 
 Essayez $80$, $25.64$, $22222$, $44.4$, puis $22.2$.
 
+## Une réponse avec son unité
+
+Quand l'unité fait partie de la réponse,
+donnez à l'exercice une entrée `'quantity'` :
+l'étudiant·e remplit deux cases, la valeur et l'unité,
+et `ctx.inputs.attempt` est une grandeur, avec `isEqual`, `diagnose`, `isInUnit`…
+
+```tsx
+export const TrainDistance = createStep({
+  schema: { data: {}, inputs: { attempt: 'quantity' } },
+  prompt: (ctx) => (
+    <>
+      <p>Un train roule à 90 km/h pendant 20 minutes. Quelle distance parcourt-il ?</p>
+      <Attempt>
+        {tex`d =`} {ctx.inputs.attempt}
+      </Attempt>
+    </>
+  ),
+  grade: async (ctx) =>
+    (await ctx.inputs.attempt.isEqual(['30', 'km'], { tolerance: '1%' })) ?? false,
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <Show when={ctx.inputs.attempt.diagnose(['30', 'km'])}>
+        {(found) => <p>{describeNumericIssue(found())}</p>}
+      </Show>
+      <ctx.Self />
+    </Show>
+  ),
+})
+```
+
+:::example[Essayez]
+
+<Demo.TrainDistance id="demo-distance-train" />
+:::
+
+Essayez $3$ km, $30$ km/h, $25$ km, puis $30\,000$ m.
+Toute unité qui mesure une distance est acceptée :
+pour exiger les kilomètres, ajoutez `ctx.inputs.attempt.isInUnit('km')` à `grade`.
+
+L'étudiant·e tape l'unité comme elle s'écrit, `km/h` ou {tex`\frac{m}{s^2}`} :
+la plateforme la lit comme une unité, pas comme un produit de variables.
+Les limites de Compute Engine valent aussi ici :
+le newton dans une unité composée, une puissance négative seule comme {tex`s^{-1}`},
+le préfixe micro ne sont pas reconnus.
+Une grandeur peut aussi être une donnée de l'exercice, `{ v: 'quantity' }`,
+écrite `v="90\,\mathrm{km/h}"` ou `v={['90', 'km/h']}`.
+
 ## Les constantes physiques
 
 `constant('c')` donne une constante comme une grandeur, avec sa valeur exacte ou celle du CODATA 2018 :

@@ -89,6 +89,31 @@ describe('schemas', () => {
     expect(v.parse(schemas.expr, parsed).json).toEqual(parsed.json)
   })
 
+  test('quantity parses a quantity field, LaTeX or a magnitude and a unit', async () => {
+    const answer = v.parse(
+      schemas.quantity,
+      '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{km/h}',
+    )
+    expect(await answer.isEqual(['25', 'm/s'])).toBe(true)
+    expect(v.parse(schemas.quantity, '9.81\\,\\mathrm{m/s^2}').json).toEqual(
+      v.parse(schemas.quantity, ['9.81', 'm/s^2']).json,
+    )
+  })
+
+  test('quantity is saved as it was written, and parses again', () => {
+    const latex = '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{km/h}'
+    const saved = JSON.parse(JSON.stringify({ attempt: v.parse(schemas.quantity, latex) }))
+    expect(saved).toEqual({ attempt: latex })
+    expect(v.parse(schemas.quantity, saved.attempt).unit).toEqual(['Divide', 'km', 'h'])
+  })
+
+  test('quantity rejects a field with an empty box, or no unit', () => {
+    expect(
+      v.safeParse(schemas.quantity, '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{}').success,
+    ).toBe(false)
+    expect(v.safeParse(schemas.quantity, '90').success).toBe(false)
+  })
+
   test('jsx accepts strings as-is', () => {
     expect(v.parse(schemas.jsx, 'hello')).toBe('hello')
   })
