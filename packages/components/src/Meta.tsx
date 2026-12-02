@@ -16,6 +16,12 @@ type Meta = {
   prefix?: string
   /** Inherited by the levels inside; French if no level sets it. */
   lang?: Lang
+  /**
+   * Who may draw on the decks inside that list none themselves, emails separated by commas or spaces;
+   * inherited by the levels inside.
+   * The server reads them from the source of the page or layout, so write them as a plain string.
+   */
+  annotators?: string
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
   /** Shown with the title on a presentation's title slide, like the next three. */
@@ -32,6 +38,7 @@ const MetaContext = createContext<{
   setCrumbs: (update: (crumbs: Crumb[]) => void) => void
   prefix: () => string | undefined
   lang: () => Lang
+  annotators: () => string | undefined
   meta: Meta
 } | null>(null)
 
@@ -48,6 +55,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const location = useLocation()
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
+  const annotators = () => props.annotators ?? parent?.annotators()
   const authorized = createMemo(() => props.authorized?.() ?? true)
 
   const crumb: Crumb = {
@@ -70,7 +78,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   })
 
   return (
-    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, meta: props }}>
+    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, annotators, meta: props }}>
       <Title>
         {prefix()} {props.title}
       </Title>
@@ -112,4 +120,10 @@ export function useMeta(): Meta | undefined {
 export function useLang(): () => Lang {
   const context = useContext(MetaContext)
   return () => context?.lang() ?? 'fr'
+}
+
+/** The `annotators` of the innermost level that gives some. */
+export function useAnnotators(): () => string | undefined {
+  const context = useContext(MetaContext)
+  return () => context?.annotators()
 }

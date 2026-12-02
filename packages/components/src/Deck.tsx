@@ -17,7 +17,7 @@ import {
 import { Annotations } from './Annotations'
 import './Deck.css'
 import { Fa } from './Fa'
-import { useLang, useMeta } from './Meta'
+import { useAnnotators, useLang, useMeta } from './Meta'
 import { TOCContext } from './Page'
 
 type RevealPlugin = NonNullable<RevealConfig['plugins']>[number]
@@ -71,6 +71,7 @@ type DeckProps = {
   class?: string
   /**
    * Who may draw on the deck, live for everyone watching: emails separated by commas or spaces.
+   * Those of the page's or course's `Meta` if omitted.
    * The server reads them from the page's source, so write them as a plain string.
    */
   annotators?: string
@@ -222,6 +223,8 @@ function DeckRoot(props: DeckProps) {
   const toggleFullscreen = () =>
     fullscreen() ? document.exitFullscreen() : el()!.requestFullscreen()
   const lang = useLang()
+  const inherited = useAnnotators()
+  const annotators = () => props.annotators ?? inherited()
 
   const openPdf = () => {
     const query = new URLSearchParams({ print: props.id ?? '' })
@@ -274,7 +277,7 @@ function DeckRoot(props: DeckProps) {
           {/* Headings in slides are not the page's: MDX gives them the page's heading components. */}
           <TOCContext value={null}>{props.children}</TOCContext>
         </div>
-        <Show when={props.annotators !== undefined}>
+        <Show when={annotators() !== undefined}>
           <Annotations
             deckId={props.id ?? ''}
             deck={deck}

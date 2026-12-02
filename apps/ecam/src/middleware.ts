@@ -3,7 +3,7 @@ import { getRole, registerPageSources } from '@learning/core'
 import type { RequestEvent } from '@solidjs/web'
 import { routePathFromFile } from 'filesystem-routing'
 
-// Who may draw on a deck is written in its page, which the server reads rather than trust the browser.
+// Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.
 registerPageSources(
   import.meta.glob<string>('./routes/**/*.{mdx,tsx}', { query: '?raw', import: 'default' }),
   (file) => {

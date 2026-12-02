@@ -217,7 +217,8 @@ function label(node: Node & { data?: { hProperties?: Record<string, unknown> } }
  * It opens on a title slide when its brackets give one, as `:::::deck[title="…" author="…"]`,
  * rather than in braces, which trip the MDX language server:
  * what the title slide is not given comes from the page's `defineMeta`.
- * `annotators="…"` lists who may draw on the deck, and `id="…"` tells apart the decks of a page that do.
+ * `annotators="…"` lists who may draw on the deck, those of the page's or course's `Meta` if omitted,
+ * and `id="…"` tells apart the decks of a page that do.
  * Runs after the other plugins, so that it moves what they have already turned into components.
  */
 export const deck = defineMdastPlugin({
