@@ -140,7 +140,13 @@ These rules hold whatever the task:
   so that it exposes `options`, `feedback`, `children` and its data as props, and can be the `step` of a skill.
   Never write a function component that takes props and passes them to a step, to preset the others:
   it hides `options` and `feedback`, and its data is neither saved nor checkable.
-  For an exercise model used with different data, make a derived step.
+  For an exercise model used with different data, write a step with `createStep`,
+  or derive one with `createDerivedStep` when an existing step already fits it.
+  Deriving is a judgment call, not a rule:
+  it suits an exercise that is the base one asked about particular data, whose statement, grading and feedback carry over.
+  When it takes many patches (replacing `feedback` or `children`, reinterpreting the answer),
+  `createStep` is usually clearer.
+  When the teacher prefers the other way, do it their way rather than arguing for derivation.
   An exercise that appears once is a step with fixed props, `id` included:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.

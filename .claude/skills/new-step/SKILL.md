@@ -22,13 +22,16 @@ Ask the teacher for whatever the request leaves out.
 
 ## 2. Choose how to build it
 
-1. **An existing step almost fits** (`Simple`, `MultipleChoice`, `Factor`, `PythonCode`, …):
+1. **An existing step fits** (`Simple`, `MultipleChoice`, `Factor`, `PythonCode`, …):
    derive it with `createDerivedStep(Base, dataSchema, (data) => baseProps, overrides?)`.
    The data function maps the new step's props to the base step's;
    only the new props are saved, so it must be pure.
    The fourth argument replaces parts of the base, such as `feedback` or `children`.
    Example: `apps/ecam/src/routes/doc/new-exercise.demo.tsx`.
-2. **Nothing fits**: `createStep({ name, schema: { data, inputs }, prompt, grade, feedback })`.
+   Derive because it fits, not because it can be done:
+   if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
+   It's a judgment call: when the teacher prefers `createStep`, use it, without arguing for derivation.
+2. **Otherwise**: `createStep({ name, schema: { data, inputs }, prompt, grade, feedback })`.
    Example: `packages/exercises/math/algebra/Expand.tsx`.
    `name` is saved with answers: namespace it (`'math/algebra/expand'`) and never change it.
 3. **Randomised questions**: `defineSkill(id, { step, generate, render, prerequisites? })`
@@ -51,7 +54,7 @@ Ask the teacher for whatever the request leaves out.
    with its Python side in `checks.py`.
 
 Never a function component that takes props and passes them to a step (see `AGENTS.md`):
-`createDerivedStep` is for a model used with different data.
+a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
 An exercise that appears once is the step itself, with all its props, `id` included,
 in a component without props when the MDX should stay short.
 
