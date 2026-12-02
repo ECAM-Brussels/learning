@@ -1,0 +1,91 @@
+---
+name: new-course
+description: Create a new course on the learning platform, a folder under `apps/ecam/src/routes` with its layout, home page and card on the site's home page. Use whenever a request asks for a new course, class or module, in English or French ("crée un cours", "nouveau cours", "ajoute le cours MA2M").
+---
+
+# Creating a course
+
+The teacher may know nothing about programming.
+Ask before creating anything, in the teacher's language,
+and explain each question in a few plain words.
+`apps/ecam/src/routes/doc/structure.mdx` ("Créer un cours") is what the teacher reads about the same task:
+this skill follows it.
+
+## 1. Ask
+
+Ask for whatever the request leaves out, in one round of questions
+(with `AskUserQuestion` where available, offering the defaults below as choices):
+
+1. **The course code**, such as `MA2M`: it names the folder and the address (`/MA2M`).
+   Use it exactly as the school writes it, letters and digits without spaces.
+   Check that `apps/ecam/src/routes/<code>` does not exist yet.
+2. **The language** the course is taught in: French or English.
+3. **The course's name**, such as `Analyse 2`.
+   The breadcrumbs show it after the code, `MA2M: Analyse 2`;
+   the card on the site's home page shows the name alone.
+4. **Who may draw on its slides** during class:
+   the email addresses of the teachers and assistants, or nobody for now.
+5. **The banner** of its card on the site's home page:
+   an image the teacher supplies (put it in the course folder), or an SVG that Claude draws on the course's subject.
+6. **Its chapters**: whether to create a page for each planned chapter or session now, and if so their titles,
+   or to start with a home page that has only the title.
+
+Don't ask about exercise options: decide `allowResubmissions` from the course's subject.
+A course heavy in programming, where students run, fix and resubmit code, allows resubmissions (as MN1M and SA4T do);
+any other course leaves them out, so that a first answer counts.
+Step 4 tells the teacher what was chosen and how to change it.
+
+## 2. Create
+
+With `CODE`, the code, and `Name`, the name:
+
+1. **`routes/CODE/_layout.tsx`**: copy `routes/SA4T/_layout.tsx` (English) or `routes/MN1M/_layout.tsx` (French),
+   and change on `Meta`:
+   - `href={paths.CODE}` and `title="CODE: Name"`;
+   - `annotators="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
+     or no attribute when nobody draws yet;
+   - for English, keep `lang="en"` on both `Page` and `Meta`, and the English login notice; for French, neither.
+
+   Keep the notice that asks students to log in.
+   Keep `<ExerciseOptions allowResubmissions>` around `props.children` for a programming course;
+   for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
+
+2. **`routes/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
+   Each chapter is `routes/CODE/NN-name.mdx`,
+   numbered so that files sort in order (`01-limits.mdx`), named in English, lowercase, with hyphens,
+   holding only its title for now:
+
+   ```mdx
+   import { defineMeta } from '@learning/components'
+
+   export default defineMeta({ title: 'Les limites' })
+
+   # Les limites
+   ```
+
+   Link them as a list, `- [Les limites](/CODE/01-limits)`,
+   or as cards like `routes/SA4T/index.mdx` if the teacher wants an image for each.
+
+3. **The banner**: the teacher's image, or an SVG drawn in the style of `routes/SA4T/banner.svg`,
+   saved as `routes/CODE/banner.svg` (or `.png`, `.jpg`).
+4. **The card** on `routes/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
+
+Follow `AGENTS.md` in every MDX file: one clause per line, French typography in French prose.
+
+## 3. Check
+
+- The dev server regenerates `apps/ecam/file-routes.d.ts` once the folder exists, which gives `paths.CODE` its type:
+  start it with `bun run dev` if it isn't running, and keep the regenerated file in the change.
+- `bun run typecheck` and `bun run lint`.
+- Open `http://localhost:3000/` and `http://localhost:3000/CODE` to see the card, the breadcrumbs and each chapter page.
+
+## 4. Tell the teacher
+
+In a few plain sentences, in their language:
+
+- the address of the course and the files created, and which one to edit to write each page;
+- whether students can correct and resubmit their answers, and why (`allowResubmissions`),
+  and that this and the other options of `doc/exercises` ("Les options") can be changed in `_layout.tsx`;
+- who may draw on the slides, and that the list is `annotators` in `_layout.tsx`,
+  which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
+- that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").

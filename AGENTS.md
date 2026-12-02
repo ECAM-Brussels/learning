@@ -83,6 +83,11 @@ The server reads these lists from the sources (`packages/mdx/brackets.ts`, `pack
 so they must stay literal strings,
 and each drawable deck on a page needs its own `id="…"`.
 
+## New courses
+
+To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
+ask the teacher its code, language, name, annotators, banner and chapters before creating anything.
+
 ## Exercise steps
 
 To create or change an exercise, a question bank or a Python exercise,
