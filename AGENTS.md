@@ -125,6 +125,15 @@ record the contract again with `bun run test:record` in `packages/core`,
 where SymAPI is running (the dev container).
 Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
 
+## Chemistry and physics
+
+`formula` and `reaction` in `@learning/core` (`packages/core/src/chem`) read, compare, balance and diagnose chemistry,
+and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong numbers (`diagnose`).
+A formula or reaction written in the code is checked by the compiler, element by element:
+keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
+Their feedback in French comes from the `describe…Issue` functions;
+both are documented for teachers in `doc/chemistry.mdx` and `doc/physics.mdx`.
+
 ## French typography
 
 Course content is written in French.
