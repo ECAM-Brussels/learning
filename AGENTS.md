@@ -100,6 +100,25 @@ and write course-wide ones in that folder's `AGENTS.md`, creating it then, never
 File them under short headings (`## Ton`, `## Étudiant·es`, `## Notations`, `## Exercices`, `## Présentations`), in French,
 and apply a new preference to what is written next, not to existing pages unless asked.
 
+## Where code goes
+
+Keep a course folder to pages and what only they use; whatever several pages share goes up a level.
+
+| What                                     | Used by one page      | Used by several pages or courses                                           |
+| ---------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| Exercise (step)                          | `page.exercises.tsx`  | `packages/exercises`                                                       |
+| Figure shown in the prose, not in a step | `page.figures.tsx`    | a component in `packages/components` (`Board.tsx`)                         |
+| Helper, data, Python model               | the file that uses it | `topic.shared.ts(x)` in the course, or a package if several courses use it |
+
+- A figure inside an exercise stays with the exercise.
+- Every file in `routes` is a page unless its name has an extra dot (`.exercises.tsx`, `.figures.tsx`, `.shared.ts`):
+  never add a plain `.ts` or `.tsx` helper there.
+- A course never imports from another course's folder: what both need belongs in a package.
+- Split a file that grows past about 500 lines by section of its page (`graphs.exercises.tsx` → `graphs-bfs.exercises.tsx`, …).
+- Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
+  anything that changes what it saves waits for `next` ("Exercise steps" below).
+- To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
+
 ## Exercise steps
 
 To create or change an exercise, a question bank or a Python exercise,
