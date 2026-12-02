@@ -30,7 +30,7 @@ test('gives the source of a page imported with ?raw, as the server reads annotat
     const { default: sources } = await server.ssrLoadModule('/sources.ts')
     const source = await sources['./page.mdx']()
     expect(source).toBe(page)
-    expect(deckAnnotators(source).get('')).toEqual(['prof@ecam.be'])
+    expect(deckAnnotators(source).decks.get('')).toEqual(['prof@ecam.be'])
   } finally {
     await server.close()
   }

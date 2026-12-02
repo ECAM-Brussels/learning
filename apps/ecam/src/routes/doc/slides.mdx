@@ -131,6 +131,24 @@ et les retrouvent ensuite sur la page.
 
 Une présentation qui n'a pas de slide de titre peut ne contenir que `annotators` :
 `:::::deck[annotators="prenom.nom@ecam.be"]`.
+
+Pour ne pas répéter la liste dans chaque présentation,
+donnez-la une fois pour tout le cours, à `Meta` dans son `_layout.tsx` :
+
+```tsx
+<Meta href={paths.MA1M} title="Mathématiques de base" annotators="prenom.nom@ecam.be">
+```
+
+ou pour toute une page, dans son `defineMeta` :
+
+```mdx
+export default defineMeta({ title: 'Les dérivées', annotators: 'prenom.nom@ecam.be' })
+```
+
+Toute présentation qui ne donne pas sa propre liste prend alors celle de la page,
+ou sinon celle du cours.
+Une liste donnée dans une présentation remplace celle du cours,
+sans s'y ajouter.
 Si une page contient plusieurs présentations sur lesquelles on écrit,
 donnez à chacune un nom avec `id="…"`,
 car leurs traits sont enregistrés séparément.
@@ -159,6 +177,7 @@ La version PDF montre les traits de la séance choisie dans le menu,
 ou, si on n'en a pas choisi, de celle rejointe à l'arrivée.
 
 Seul le serveur décide qui peut écrire :
-il lit la liste `annotators` dans le fichier de la page.
+il lit la liste `annotators` dans le fichier de la page,
+ou dans le `_layout.tsx` du cours.
 Elle doit donc être écrite telle quelle entre guillemets,
 et non calculée.
