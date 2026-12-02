@@ -199,6 +199,8 @@ def _function(check):
         return _verdict(False, f"{name} n'est pas une fonction")
     if check["kind"] == "function-exists":
         return _verdict(True)
+    if check["kind"] == "function-passes":
+        return _passes(name, function, check)
 
     model = _Run(check["model"], check.get("stdin"))
     reference = model.namespace[name]
@@ -222,6 +224,22 @@ def _function(check):
                 f"{shown} affiche {printed.getvalue().strip()!r} au lieu de le renvoyer avec return",
             )
         return _verdict(False, f"{shown} renvoie {_short(value)}, au lieu de {_short(expected)}")
+    return _verdict(True)
+
+
+def _passes(name, function, check):
+    """Each call through the teacher's `check(function, *arguments)`, which returns None or what is wrong."""
+    namespace = _Run(check["checker"], check.get("stdin")).namespace
+    for call in check["calls"]:
+        arguments = _arguments(call)
+        printed = _io.StringIO()
+        try:
+            with _contextlib.redirect_stdout(printed):
+                message = _evaluate(f"check(_function, {arguments})", {**namespace, "_function": function})
+        except Exception as error:
+            return _verdict(False, f"{name}({arguments}) provoque {type(error).__name__}: {error}")
+        if message is not None:
+            return _verdict(False, str(message))
     return _verdict(True)
 
 
@@ -399,6 +417,7 @@ _CHECKS = {
     "equal": _to_equal,
     "function-exists": _function,
     "function-behaves": _function,
+    "function-passes": _function,
     "code": _code,
     "plot": _plot,
     "scatter": _scatter,

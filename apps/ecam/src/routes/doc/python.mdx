@@ -112,6 +112,28 @@ Si la fonction donne une autre réponse, affiche son résultat au lieu de le ren
 le message dit pour quel appel.
 Comme ailleurs, une erreur peut être donnée en dernier argument pour comparer les nombres.
 
+Quand plusieurs réponses sont justes,
+comme n'importe quel plus court chemin ou n'importe quel ordre qui respecte les contraintes,
+`toPass` remplace le modèle par votre propre vérification :
+une fonction Python `check` qui reçoit la fonction de l'étudiant·e, puis les arguments de l'appel.
+Elle l'appelle comme il le faut, par exemple sur une copie d'une liste que la fonction modifie,
+et renvoie `None` si la réponse est juste, ou sinon le message que l'étudiant·e lira :
+
+```tsx
+const CHECK = dedent /* python */ `
+  def check(chemin, graphe, depart, arrivee):
+      c = chemin(graphe, depart, arrivee)
+      if c[0] != depart or c[-1] != arrivee:
+          return f"{c} ne va pas de {depart} à {arrivee}"
+`
+
+tests={(expect) => ({
+  'Un plus court chemin': expect.function('chemin').toPass(CHECK, [[{ A: ['B'], B: ['A'] }, 'A', 'B']]),
+})}
+```
+
+Une erreur levée par la fonction est signalée avec l'appel qui l'a provoquée.
+
 ### Le code
 
 | Vérification                            | Vrai si…                                                                |

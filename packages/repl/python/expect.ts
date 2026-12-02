@@ -317,6 +317,24 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           (model: string, calls: (string | readonly unknown[])[], error?: number): Check =>
           () =>
             verdict({ kind: 'function-behaves', name, model, calls, error }, model),
+        /**
+         * The function passes a check of your own, for each call: for answers with several right forms,
+         * such as any shortest path, or any order that respects the constraints.
+         * `checker` is Python that defines `check(f, *arguments)`:
+         * it receives the student's function, calls it as it needs, such as on a copy of the arguments,
+         * and returns None when the answer is right, or else the message the student sees.
+         * Calls are written as in `toBehaveLike`; an error the function raises is reported with its call.
+         *
+         * @example
+         * 'tri renvoie une liste triée': expect.function('tri').toPass(
+         *   'def check(tri, l):\n    if tri(l) != sorted(l):\n        return f"tri({l}) ne trie pas"',
+         *   [[[3, 1, 2]], [[]]],
+         * )
+         */
+        toPass:
+          (checker: string, calls: (string | readonly unknown[])[]): Check =>
+          () =>
+            verdict({ kind: 'function-passes', name, checker, calls }, checker),
       }),
 
       /**
