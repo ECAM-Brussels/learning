@@ -52,6 +52,8 @@ update these pages and their live examples (`*.demo.tsx`) in the same change.
 Build figures with the declarative components in `packages/components/src/Board.tsx`,
 or `Board.Custom` for a one-off construction,
 following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`).
+Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
+whose vertices and nodes keep their place from one step of an algorithm to the next.
 
 ## Markdown and MDX pages
 
@@ -107,14 +109,15 @@ Keep a course folder to pages and what only they use; whatever several pages sha
 | What                                     | Used by one page      | Used by several pages or courses                                           |
 | ---------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
 | Exercise (step)                          | `page.exercises.tsx`  | `packages/exercises`                                                       |
-| Figure shown in the prose, not in a step | `page.figures.tsx`    | a component in `packages/components` (`Board.tsx`)                         |
+| Figure shown in the prose, not in a step | `page.figures.tsx`    | a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`)         |
 | Helper, data, Python model               | the file that uses it | `topic.shared.ts(x)` in the course, or a package if several courses use it |
 
 - A figure inside an exercise stays with the exercise.
 - Every file in `routes` is a page unless its name has an extra dot (`.exercises.tsx`, `.figures.tsx`, `.shared.ts`):
   never add a plain `.ts` or `.tsx` helper there.
 - A course never imports from another course's folder: what both need belongs in a package.
-- Split a file that grows past about 500 lines by section of its page (`graphs.exercises.tsx` → `graphs-bfs.exercises.tsx`, …).
+- Split a file that grows past about 500 lines by section of its page, into `page.section.exercises.tsx` files
+  that `page.exercises.tsx` re-exports (`export * from './graphs.bfs.exercises'`), so the page's imports don't change.
 - Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
   anything that changes what it saves waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).

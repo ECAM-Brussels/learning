@@ -1,6 +1,7 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
 import * as Exercise from './04-graph-exploration.exercises'
+import * as Figure from './04-graph-exploration.figures'
 
 export default defineMeta({ title: 'Session 4: Graph exploration' })
 
@@ -15,7 +16,7 @@ an answer given in one place shows in the other.
 
 ## Graphs
 
-<Exercise.Graph />
+<Figure.Graph />
 
 A **graph** is a set of **vertices**, here A to G,
 joined by **edges**, here 7 of them.
@@ -29,7 +30,7 @@ each edge goes **both ways**, the graph is **undirected**.
 
 ## Directed graphs
 
-<Exercise.DirectedGraph />
+<Figure.DirectedGraph />
 
 In a **directed** graph, each edge goes **one way**, from a vertex to another:
 g leads to a, but a doesn't lead to g.
@@ -56,7 +57,7 @@ an algorithm's time is given in terms of both.
 
 :::column
 
-<Exercise.Graph />
+<Figure.Graph />
 
 :::
 
@@ -88,7 +89,7 @@ the lists hold $2E$ vertices in all.
 
 :::column
 
-<Exercise.DirectedGraph />
+<Figure.DirectedGraph />
 
 :::
 
@@ -157,31 +158,31 @@ Blue: in the queue;
 orange: taken out;
 in blue above each vertex, its distance from A.
 
-<Exercise.BfsFigure step={0} />
+<Figure.BfsFigure step={0} />
 
 ## BFS, step 1
 
 Take out A: its neighbours B and C join the queue.
 
-<Exercise.BfsFigure step={1} />
+<Figure.BfsFigure step={1} />
 
 ## BFS, step 2
 
 Take out B: A is seen already, D and E join the queue.
 
-<Exercise.BfsFigure step={2} />
+<Figure.BfsFigure step={2} />
 
 ## BFS, step 3
 
 Take out C: F joins the queue.
 
-<Exercise.BfsFigure step={3} />
+<Figure.BfsFigure step={3} />
 
 ## BFS, step 4
 
 Take out D: its only neighbour, B, is seen already.
 
-<Exercise.BfsFigure step={4} />
+<Figure.BfsFigure step={4} />
 
 ## BFS, step 5
 
@@ -189,14 +190,14 @@ Take out E: B and F are seen already, G joins the queue.
 F is in the queue, not yet taken out, but it is seen:
 it must not be added a second time.
 
-<Exercise.BfsFigure step={5} />
+<Figure.BfsFigure step={5} />
 
 ## BFS, steps 6 and 7
 
 Take out F, then G: nothing new.
 The queue is empty, BFS is over.
 
-<Exercise.BfsFigure step={7} />
+<Figure.BfsFigure step={7} />
 
 . . .
 
@@ -308,52 +309,52 @@ when it returns, the search is back at the last crossroads.
 Blue: calls in progress, on the call stack;
 orange: calls finished.
 
-<Exercise.DfsFigure step={0} />
+<Figure.DfsFigure step={0} />
 
 ## DFS, step 1
 
 A's first neighbour, B, is new: `dfs(B)` starts, while `dfs(A)` waits for it.
 
-<Exercise.DfsFigure step={1} />
+<Figure.DfsFigure step={1} />
 
 ## DFS, step 2
 
 B's first neighbour, A, is seen; the next, D, is new: `dfs(D)` starts.
 
-<Exercise.DfsFigure step={2} />
+<Figure.DfsFigure step={2} />
 
 ## DFS, step 3
 
 D's only neighbour, B, is seen: `dfs(D)` finishes.
 Back in `dfs(B)`, the next neighbour, E, is new: `dfs(E)` starts.
 
-<Exercise.DfsFigure step={3} />
+<Figure.DfsFigure step={3} />
 
 ## DFS, step 4
 
 E's first neighbour, B, is seen; the next, F, is new: `dfs(F)` starts.
 
-<Exercise.DfsFigure step={4} />
+<Figure.DfsFigure step={4} />
 
 ## DFS, step 5
 
 F's first neighbour, C, is new: `dfs(C)` starts.
 The search goes as deep as five calls.
 
-<Exercise.DfsFigure step={5} />
+<Figure.DfsFigure step={5} />
 
 ## DFS, step 6
 
 C's neighbours, A and F, are seen: `dfs(C)` finishes, then `dfs(F)`, whose other neighbour, E, is seen.
 Back in `dfs(E)`, the last neighbour, G, is new: `dfs(G)` starts.
 
-<Exercise.DfsFigure step={6} />
+<Figure.DfsFigure step={6} />
 
 ## DFS: the end
 
 G's only neighbour is seen: every call finishes, from `dfs(G)` back to `dfs(A)`.
 
-<Exercise.DfsFigure step={7} />
+<Figure.DfsFigure step={7} />
 
 . . .
 
@@ -487,7 +488,7 @@ Exploring the graph then solves the puzzle.
 
 Fill the grid so that each row, each column and each 3 × 3 box holds every digit from 1 to 9 once.
 
-<Exercise.SudokuFigure />
+<Figure.SudokuFigure />
 
 ## Backtracking
 
@@ -512,7 +513,7 @@ no need to remember the grids seen.
 
 :::column
 
-<Exercise.SnakesAndLaddersBoard />
+<Figure.SnakesAndLaddersBoard />
 
 :::
 
@@ -613,7 +614,7 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## Snakes and ladders
 
-<Exercise.SnakesAndLaddersBoard />
+<Figure.SnakesAndLaddersBoard />
 
 <Exercise.SnakesAndLadders />
 

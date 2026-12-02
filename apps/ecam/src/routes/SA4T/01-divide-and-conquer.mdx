@@ -1,6 +1,7 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
 import * as Exercise from './01-divide-and-conquer.exercises'
+import * as Figure from './01-divide-and-conquer.figures'
 
 export default defineMeta({ title: 'Session 1: Divide and conquer' })
 
@@ -47,7 +48,7 @@ A list of 0 or 1 element is already sorted.
 
 ## Split, then merge
 
-<Exercise.MergeSortFigure />
+<Figure.MergeSortFigure />
 
 ## Merging two sorted lists
 
@@ -105,19 +106,19 @@ two halves to sort, and a merge.
 
 A call on $n$ numbers costs $cn$ for its merge, plus its two halves:
 
-<Exercise.RecursionTree step={1} />
+<Figure.RecursionTree step={1} />
 
 ## The recursion tree
 
 Each half costs $cn / 2$ for its merge, plus its own two halves:
 
-<Exercise.RecursionTree step={2} />
+<Figure.RecursionTree step={2} />
 
 ## The recursion tree
 
 Each level adds up to $cn$, and halving $n$ until 1 is left takes $\log_2 n$ levels, plus the leaves:
 
-<Exercise.RecursionTree step={3} />
+<Figure.RecursionTree step={3} />
 
 ## Unrolling the recurrence
 

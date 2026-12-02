@@ -2,14 +2,6 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { For, Show } from 'solid-js'
-
-/**
- * Python that calls a `_check` on the given arguments,
- * written as JSON, which reads as Python for numbers, strings, lists and dictionaries.
- */
-const check = (checker: string, ...values: unknown[]) =>
-  `${checker}\n_check(${values.map((value) => JSON.stringify(value)).join(', ')})`
 
 export const GreedyCoins = () => (
   <MultipleChoice
@@ -193,7 +185,7 @@ export const FractionalKnapsack = () => (
 )
 
 const ACTIVITIES_CHECK = dedent /* python */ `
-  def _check(activities):
+  def check(select_activities, activities):
       pool = [tuple(a) for a in activities]
       chosen = [tuple(a) for a in select_activities(activities)]
       for a in chosen:
@@ -210,7 +202,6 @@ const ACTIVITIES_CHECK = dedent /* python */ `
               best, end = best + 1, finish
       if len(chosen) != best:
           return f"{len(chosen)} activities are chosen, but {best} can be"
-      return "ok"
 `
 
 const ACTIVITIES = [
@@ -271,35 +262,41 @@ export const ActivitySelection = () => (
     `}
       tests={(expect) => ({
         'select_activities is defined': expect.function('select_activities').toExist(),
-        'The example': expect.with(check(ACTIVITIES_CHECK, ACTIVITIES)).toEqual("'ok'"),
-        'No activities': expect.with(check(ACTIVITIES_CHECK, [])).toEqual("'ok'"),
+        'The example': expect
+          .function('select_activities')
+          .toPass(ACTIVITIES_CHECK, [[ACTIVITIES]]),
+        'No activities': expect.function('select_activities').toPass(ACTIVITIES_CHECK, [[[]]]),
         'Not the one that starts first': expect
-          .with(
-            check(ACTIVITIES_CHECK, [
-              [0, 10],
-              [1, 2],
-              [3, 4],
-            ]),
-          )
-          .toEqual("'ok'"),
-        'Not the shortest': expect
-          .with(
-            check(ACTIVITIES_CHECK, [
+          .function('select_activities')
+          .toPass(ACTIVITIES_CHECK, [
+            [
+              [
+                [0, 10],
+                [1, 2],
+                [3, 4],
+              ],
+            ],
+          ]),
+        'Not the shortest': expect.function('select_activities').toPass(ACTIVITIES_CHECK, [
+          [
+            [
               [0, 5],
               [4, 7],
               [6, 11],
-            ]),
-          )
-          .toEqual("'ok'"),
+            ],
+          ],
+        ]),
         'One ends when the next starts': expect
-          .with(
-            check(ACTIVITIES_CHECK, [
-              [2, 3],
-              [1, 2],
-              [3, 4],
-            ]),
-          )
-          .toEqual("'ok'"),
+          .function('select_activities')
+          .toPass(ACTIVITIES_CHECK, [
+            [
+              [
+                [2, 3],
+                [1, 2],
+                [3, 4],
+              ],
+            ],
+          ]),
       })}
     />
     <MultipleChoice
@@ -407,457 +404,4 @@ export const JobSequencing = () => (
   </Sequence>
 )
 
-const HEAP = [1, 3, 5, 7, 4, 8, 6, 9]
-
-/** Pushing 2, then popping the root, from before the first move; `moving` is the index of the element that moves. */
-const heapSteps = {
-  push: [
-    { values: HEAP },
-    { values: [...HEAP, 2], moving: 8 },
-    { values: [1, 3, 5, 2, 4, 8, 6, 9, 7], moving: 3 },
-    { values: [1, 2, 5, 3, 4, 8, 6, 9, 7], moving: 1 },
-  ],
-  pop: [
-    { values: [1, 2, 5, 3, 4, 8, 6, 9, 7], moving: 0 },
-    { values: [7, 2, 5, 3, 4, 8, 6, 9], moving: 0 },
-    { values: [2, 7, 5, 3, 4, 8, 6, 9], moving: 1 },
-    { values: [2, 3, 5, 7, 4, 8, 6, 9], moving: 3 },
-  ],
-}
-
-/** A min heap drawn as a tree, level by level, the moving element in orange. */
-function HeapTree(props: { values: number[]; moving?: number }) {
-  const nodes = () =>
-    props.values.map((value, index) => {
-      const level = Math.floor(Math.log2(index + 1))
-      const position = index + 1 - 2 ** level
-      return { value, index, x: ((position + 0.5) * 800) / 2 ** level, y: 40 + level * 85 }
-    })
-  return (
-    <svg viewBox="0 0 800 340" class="mx-auto h-110">
-      <For each={nodes().slice(1)}>
-        {(node) => {
-          const parent = nodes()[(node.index - 1) >> 1]!
-          return <line x1={parent.x} y1={parent.y} x2={node.x} y2={node.y} stroke="#94a3b8" />
-        }}
-      </For>
-      <For each={nodes()}>
-        {(node) => {
-          const isMoving = node.index === props.moving
-          return (
-            <g>
-              <circle
-                cx={node.x}
-                cy={node.y}
-                r="28"
-                fill={isMoving ? '#eb811b' : '#f1f5f9'}
-                stroke="#475569"
-              />
-              <text
-                x={node.x}
-                y={node.y + 9}
-                text-anchor="middle"
-                font-size="26"
-                fill={isMoving ? 'white' : '#1e293b'}
-              >
-                {node.value}
-              </text>
-            </g>
-          )
-        }}
-      </For>
-    </svg>
-  )
-}
-
-export const HeapFigure = () => <HeapTree values={HEAP} />
-
-/** The heap after `step` moves of pushing 2: 0 before, 1 when 2 is added at the end. */
-export const HeapPush = (props: { step: number }) => <HeapTree {...heapSteps.push[props.step]!} />
-
-/** The heap after `step` moves of popping the root: 0 before, 1 when the last element replaces it. */
-export const HeapPop = (props: { step: number }) => <HeapTree {...heapSteps.pop[props.step]!} />
-
-export const HeapSwaps = () => (
-  <MultipleChoice
-    id="greedy-heap-swaps"
-    prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
-    choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
-    answer={'B'}
-  />
-)
-
-// A common deadline halfway makes half the jobs search through half the slots,
-// far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
-const JOBS_HEAP_MODEL = dedent /* python */ `
-  from heapq import heappop, heappush
-  def job_sequencing(deadlines, profits):
-      heap = []
-      for d, p in sorted(zip(deadlines, profits)):
-          heappush(heap, p)
-          if len(heap) > d:
-              heappop(heap)
-      return sum(heap)
-`
-
-const MANY_JOBS = '[50_000] * 100_000, [i * 7919 % 100_003 for i in range(100_000)]'
-
-export const JobsWithHeap = () => (
-  <PythonCode
-    id="greedy-jobs-heap"
-    prompt={
-      <>
-        <p>
-          <strong>Job sequencing, faster.</strong> Write{' '}
-          <code>job_sequencing(deadlines, profits)</code> again, in {tex`O(n \log n)`}: take the
-          jobs by increasing deadline, and keep the profits of the jobs chosen so far in a min heap.
-          When a job doesn't fit before its deadline, the least profitable job chosen so far is
-          dropped, at the top of the heap.
-        </p>
-        <p>
-          <strong>Example</strong>:{' '}
-          <code>job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])</code> is still 142.
-        </p>
-      </>
-    }
-    initialCode={dedent /* python */ `
-      from heapq import heappop, heappush
-      def job_sequencing(deadlines, profits):
-          pass
-    `}
-    tests={(expect) => ({
-      'job_sequencing is correct': expect.function('job_sequencing').toBehaveLike(JOBS_HEAP_MODEL, [
-        [
-          [2, 1, 2, 1, 3],
-          [100, 19, 27, 25, 15],
-        ],
-        [[], []],
-        [[5], [10]],
-        [
-          [4, 1, 1, 1],
-          [20, 10, 40, 30],
-        ],
-        [
-          [3, 1, 2, 4, 2, 3, 1, 5, 4, 2],
-          [35, 30, 25, 20, 15, 12, 10, 8, 5, 3],
-        ],
-      ]),
-      'Fast enough on 100 000 jobs (does it use a heap?)': expect
-        .function('job_sequencing')
-        .toBehaveLike(JOBS_HEAP_MODEL, [MANY_JOBS]),
-    })}
-  />
-)
-
-type Tree = { id: number; weight?: number; letter?: string; children?: [Tree, Tree] }
-
-/** The forests of Huffman's algorithm on "abracadabra", from the letters alone to a single tree. */
-const huffmanSteps = (() => {
-  let forest: Tree[] = (
-    [
-      ['a', 5],
-      ['b', 2],
-      ['r', 2],
-      ['c', 1],
-      ['d', 1],
-    ] as const
-  ).map(([letter, weight], id) => ({ letter, weight, id }))
-  const steps = [forest]
-  let id = forest.length
-  while (forest.length > 1) {
-    const [first, second] = forest.toSorted((p, q) => p.weight! - q.weight! || p.id - q.id)
-    forest = [
-      ...forest.filter((tree) => tree !== first && tree !== second),
-      { weight: first!.weight! + second!.weight!, id: id++, children: [first!, second!] },
-    ]
-    steps.push(forest)
-  }
-  return steps
-})()
-
-type Placed = { tree: Tree; x: number; y: number; parent?: Placed; bit?: string }
-
-/** Leaves evenly spaced, a gap between trees, and parents above the middle of their children. */
-function place(forest: Tree[]) {
-  const placed: Placed[] = []
-  let next = 0
-  const visit = (tree: Tree, y: number, parent?: Placed, bit?: string): Placed => {
-    const node: Placed = { tree, x: 0, y, parent, bit }
-    placed.push(node)
-    if (tree.children) {
-      const [left, right] = tree.children.map((child, i) => visit(child, y + 1, node, `${i}`))
-      node.x = (left!.x + right!.x) / 2
-    } else node.x = next++
-    return node
-  }
-  for (const tree of forest) {
-    visit(tree, 0)
-    next += 0.6
-  }
-  return { placed, width: next - 1.6, depth: Math.max(...placed.map((node) => node.y)) }
-}
-
-const label = (tree: Tree) =>
-  tree.letter === undefined
-    ? (tree.weight ?? '')
-    : tree.weight === undefined
-      ? tree.letter
-      : `${tree.letter}:${tree.weight}`
-
-/**
- * Draws a forest in an area `width` leaves wide, the `highlighted` tree in orange,
- * with the bits on the edges unless `bits` is false.
- */
-function Forest(props: {
-  layout: ReturnType<typeof place>
-  width?: number
-  highlighted?: Tree
-  bits?: boolean
-}) {
-  const dx = 120
-  const dy = 110
-  const width = () => props.width ?? props.layout.width
-  const x = (node: Placed) => 60 + (node.x + (width() - props.layout.width) / 2) * dx
-  const y = (node: Placed) => 50 + node.y * dy
-  return (
-    <svg
-      viewBox={`0 0 ${120 + width() * dx} ${100 + props.layout.depth * dy}`}
-      class="mx-auto"
-      style={{ height: `${(100 + props.layout.depth * dy) / 16}rem`, 'max-width': '100%' }}
-    >
-      <For each={props.layout.placed}>
-        {(node) => (
-          <Show when={node.parent}>
-            {(parent) => (
-              <>
-                <line
-                  x1={x(parent())}
-                  y1={y(parent())}
-                  x2={x(node)}
-                  y2={y(node)}
-                  stroke="#94a3b8"
-                />
-                <Show when={props.bits !== false}>
-                  <text
-                    x={(x(parent()) + x(node)) / 2 + (node.bit === '0' ? -18 : 18)}
-                    y={(y(parent()) + y(node)) / 2}
-                    text-anchor="middle"
-                    font-size="22"
-                    font-family="Fira Mono, monospace"
-                    fill="#2563eb"
-                  >
-                    {node.bit}
-                  </text>
-                </Show>
-              </>
-            )}
-          </Show>
-        )}
-      </For>
-      <For each={props.layout.placed}>
-        {(node) => {
-          const isHighlighted = () => props.highlighted === node.tree
-          return (
-            <g>
-              <circle
-                cx={x(node)}
-                cy={y(node)}
-                r="30"
-                fill={isHighlighted() ? '#eb811b' : node.tree.letter ? '#f1f5f9' : '#e2e8f0'}
-                stroke="#475569"
-              />
-              <text
-                x={x(node)}
-                y={y(node) + 9}
-                text-anchor="middle"
-                font-size="26"
-                fill={isHighlighted() ? 'white' : '#1e293b'}
-              >
-                {label(node.tree)}
-              </text>
-            </g>
-          )
-        }}
-      </For>
-    </svg>
-  )
-}
-
-const leaf = (letter: string, id: number, weight?: number): Tree => ({ letter, id, weight })
-const join = (id: number, y: Tree, z: Tree): Tree => ({
-  id,
-  weight: y.weight === undefined ? undefined : y.weight + z.weight!,
-  children: [y, z],
-})
-
-const binaryTree = place([
-  join(0, leaf('a', 1), join(2, join(3, leaf('b', 4), leaf('c', 5)), leaf('d', 6))),
-])
-
-/** A binary tree whose leaves are letters, without bits on its edges. */
-export const BinaryTreeFigure = () => <Forest layout={binaryTree} bits={false} />
-
-const [a, b, c, d] = (['a', 'b', 'c', 'd'] as const).map((letter, i) =>
-  leaf(letter, i + 1, i ? 4 : 5),
-)
-
-/** The shortest code to the most frequent letter, then the shortest code left to the next one. */
-const combTree = place([join(0, a!, join(5, b!, join(6, c!, d!)))])
-export const CombTreeFigure = () => <Forest layout={combTree} />
-
-const balancedTree = place([join(0, join(5, a!, b!), join(6, c!, d!))])
-export const BalancedTreeFigure = () => <Forest layout={balancedTree} />
-
-const huffmanLayouts = huffmanSteps.map(place)
-const huffmanWidth = Math.max(...huffmanLayouts.map((layout) => layout.width))
-
-/** The forest after `step` merges of Huffman's algorithm on "abracadabra", the newest tree in orange. */
-export function HuffmanForest(props: { step: number }) {
-  return (
-    <Forest
-      layout={{ ...huffmanLayouts[props.step]!, depth: 3 }}
-      width={huffmanWidth}
-      highlighted={props.step ? huffmanSteps[props.step]!.at(-1) : undefined}
-    />
-  )
-}
-
-export const PrefixCode = () => (
-  <MultipleChoice
-    id="greedy-prefix-code"
-    prompt={<p>Which of these codes is a prefix code, where no code is the start of another?</p>}
-    choices={{
-      A: <code>a = 0, b = 01, c = 11</code>,
-      B: <code>a = 0, b = 10, c = 11</code>,
-      C: <code>a = 1, b = 10, c = 0</code>,
-      D: <code>a = 00, b = 0, c = 1</code>,
-    }}
-    answer={'B'}
-  />
-)
-
-export const HuffmanEncode = () => (
-  <MultipleChoice
-    id="greedy-huffman-encode"
-    prompt={
-      <p>
-        With the code of <code>abracadabra</code>, <code>a = 0</code>, <code>c = 100</code>,{' '}
-        <code>d = 101</code>, <code>b = 110</code> and <code>r = 111</code>, how is <code>cab</code>{' '}
-        written?
-      </p>
-    }
-    choices={{
-      A: <code>1001100</code>,
-      B: <code>1000110</code>,
-      C: <code>0100110</code>,
-      D: <code>100110</code>,
-    }}
-    answer={'B'}
-  />
-)
-
-export const HuffmanDecode = () => (
-  <MultipleChoice
-    id="greedy-huffman-decode"
-    prompt={
-      <p>
-        With the same code, which word is <code>1100111101</code>?
-      </p>
-    }
-    choices={{ A: 'brad', B: 'bard', C: 'abra', D: 'drab' }}
-    answer={'B'}
-  />
-)
-
-export const HuffmanMississippi = () => (
-  <MultipleChoice
-    id="greedy-huffman-mississippi"
-    prompt={
-      <p>
-        On paper, build Huffman's tree for <code>mississippi</code>. How many bits does the text
-        take with its code?
-      </p>
-    }
-    choices={{ A: '11', B: '18', C: '21', D: '22' }}
-    answer={'C'}
-  />
-)
-
-export const HuffmanFrequencies = () => (
-  <MultipleChoice
-    id="greedy-huffman-frequencies"
-    prompt={
-      <>
-        <p>On paper, build Huffman's tree for a text of 20 letters, with these frequencies:</p>
-        <table class="mx-auto">
-          <tbody>
-            <tr>
-              <th class="px-3">Letter</th>
-              <For each={['e', 't', 'a', 'o', 'n']}>
-                {(letter) => <td class="px-3">{letter}</td>}
-              </For>
-            </tr>
-            <tr>
-              <th class="px-3">Frequency</th>
-              <For each={[8, 5, 3, 2, 2]}>{(frequency) => <td class="px-3">{frequency}</td>}</For>
-            </tr>
-          </tbody>
-        </table>
-        <p>How many bits does the text take with its code?</p>
-      </>
-    }
-    choices={{ A: '40', B: '43', C: '47', D: '60' }}
-    answer={'B'}
-  />
-)
-
-/** The number of merges, then the time with and without a heap. */
-export const HuffmanComplexity = () => (
-  <Sequence id="greedy-huffman-complexity">
-    <MultipleChoice
-      prompt={
-        <p>
-          With {tex`n`} distinct letters, how many times does the <code>while</code> loop of{' '}
-          <code>huffman</code> run?
-        </p>
-      }
-      choices={{
-        A: tex`\log_2 n`,
-        B: tex`n - 1`,
-        C: tex`n`,
-        D: tex`2n`,
-      }}
-      answer={'B'}
-    />
-    <MultipleChoice
-      prompt={
-        <p>
-          How does the running time of <code>huffman</code> grow with the number {tex`n`} of
-          distinct letters, leaving out the counting of the letters?
-        </p>
-      }
-      choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
-      }}
-      answer={'B'}
-    />
-    <MultipleChoice
-      prompt={
-        <p>
-          Without a heap, the "letters" are kept in an ordinary list, and the two least frequent are
-          found by going through it. How does the running time grow then?
-        </p>
-      }
-      choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(n^3)`,
-      }}
-      answer={'C'}
-    />
-  </Sequence>
-)
+export * from './03-greedy-algorithms.heaps-and-huffman.exercises'

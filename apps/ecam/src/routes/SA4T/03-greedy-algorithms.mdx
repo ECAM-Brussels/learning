@@ -1,6 +1,7 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
 import * as Exercise from './03-greedy-algorithms.exercises'
+import * as Figure from './03-greedy-algorithms.figures'
 
 export default defineMeta({ title: 'Session 3: Greedy algorithms' })
 
@@ -241,7 +242,7 @@ The node at the top is the **root**,
 and the nodes without children are the **leaves**.
 The **depth** of a node is the number of edges between the root and it.
 
-<Exercise.BinaryTreeFigure />
+<Figure.BinaryTreeFigure />
 
 ## A prefix code is a tree
 
@@ -269,14 +270,14 @@ and so on.
 
 ## Too greedy
 
-<Exercise.CombTreeFigure />
+<Figure.CombTreeFigure />
 
 `a = 0` saves a bit, but then `b`, `c` and `d` all start with `1`:
 $5 + 8 + 12 + 12 =$ **37 bits**.
 
 ## Better balanced
 
-<Exercise.BalancedTreeFigure />
+<Figure.BalancedTreeFigure />
 
 2 bits for every letter: $17 \times 2 =$ **34 bits**.
 The bit saved on `a` costs a bit on each of `b`, `c` and `d`.
@@ -308,31 +309,31 @@ greedy, again.
 
 The letters, with their frequencies in `abracadabra`:
 
-<Exercise.HuffmanForest step={0} />
+<Figure.HuffmanForest step={0} />
 
 ## Step 1
 
 The least frequent are c and d, of frequency 1 each: combined, they make a "letter" of frequency 2.
 
-<Exercise.HuffmanForest step={1} />
+<Figure.HuffmanForest step={1} />
 
 ## Step 2
 
 b, r and the new "letter" all have frequency 2: any two will do. Take b and r: a "letter" of frequency 4.
 
-<Exercise.HuffmanForest step={2} />
+<Figure.HuffmanForest step={2} />
 
 ## Step 3
 
 The least frequent are now the "letters" of frequencies 2 and 4: they make one of frequency 6.
 
-<Exercise.HuffmanForest step={3} />
+<Figure.HuffmanForest step={3} />
 
 ## Step 4
 
 The last two "letters", of frequencies 5 and 6, make the last one, of frequency 11: its tree gives the code.
 
-<Exercise.HuffmanForest step={4} />
+<Figure.HuffmanForest step={4} />
 
 ## The code
 
@@ -405,7 +406,7 @@ A binary tree, filled level by level,
 where **each parent is at most its children**:
 the smallest is at the root.
 
-<Exercise.HeapFigure />
+<Figure.HeapFigure />
 
 ## A priority queue
 
@@ -428,52 +429,52 @@ In Huffman's algorithm, the priority of a "letter" is its frequency.
 
 Push 2 into this heap.
 
-<Exercise.HeapPush step={0} />
+<Figure.HeapPush step={0} />
 
 ## Push 2: at the bottom
 
 Put it in the next free place of the last level.
 
-<Exercise.HeapPush step={1} />
+<Figure.HeapPush step={1} />
 
 ## Push 2: sift up
 
 2 is smaller than its parent, 7: swap them.
 
-<Exercise.HeapPush step={2} />
+<Figure.HeapPush step={2} />
 
 ## Push 2: sift up, again
 
 2 is smaller than its parent, 3: swap them.
 It isn't smaller than 1: stop.
 
-<Exercise.HeapPush step={3} />
+<Figure.HeapPush step={3} />
 
 ## Pop
 
 Pop the smallest, at the root.
 
-<Exercise.HeapPop step={0} />
+<Figure.HeapPop step={0} />
 
 ## Pop: the last to the root
 
 Take out the root, 1,
 and put the last element, 7, in its place.
 
-<Exercise.HeapPop step={1} />
+<Figure.HeapPop step={1} />
 
 ## Pop: sift down
 
 7 is larger than its smaller child, 2: swap them.
 
-<Exercise.HeapPop step={2} />
+<Figure.HeapPop step={2} />
 
 ## Pop: sift down, again
 
 7 is larger than its smaller child, 3: swap them.
 It isn't larger than 9: stop.
 
-<Exercise.HeapPop step={3} />
+<Figure.HeapPop step={3} />
 
 ## How many swaps?
 
