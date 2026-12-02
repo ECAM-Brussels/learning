@@ -99,7 +99,7 @@ This file's rules always prevail over a course's preferences.
 When a teacher states a preference that could hold beyond the current page,
 ask whether it is for the page or the whole course (or chapter),
 and write course-wide ones in that folder's `AGENTS.md`, creating it then, never in advance.
-File them under short headings (`## Ton`, `## Étudiant·es`, `## Notations`, `## Exercices`, `## Présentations`), in French,
+File them under short headings (tone, students, notation, exercises, slides), in whatever language the teacher writes them in,
 and apply a new preference to what is written next, not to existing pages unless asked.
 
 ## Where code goes
