@@ -27,7 +27,7 @@ On rencontre deux sortes de fichiers :
 - les fichiers **`.tsx`** contiennent du code,
   par exemple les exercices d'un chapitre ou la mise en page d'un cours.
 
-Un fichier dont le nom contient un point de plus, comme `limits.exercises.tsx` ou `limits.content.mdx`,
+Un fichier dont le nom contient un point de plus, comme `limits.exercises.tsx`, `limits.figures.tsx` ou `limits.content.mdx`,
 n'est **pas** une page :
 il sert à ranger ce qu'une page importe.
 
@@ -56,7 +56,9 @@ export default function Layout(props: { children: JSX.Element }) {
 }
 ```
 
-Vous n'aurez à le modifier que pour changer le nom du cours ou les [options des exercices](/doc/exercises).
+Vous n'aurez à le modifier que pour changer le nom du cours, les [options des exercices](/doc/exercises),
+ou les personnes qui peuvent [écrire sur ses présentations](/doc/slides),
+avec `annotators="…"` sur `Meta`.
 
 ## Créer une page
 
@@ -81,7 +83,8 @@ Vous n'aurez à le modifier que pour changer le nom du cours ou les [options des
 
 1. Créez un dossier, par exemple `routes/PH1M`.
 2. Copiez-y le `_layout.tsx` d'un autre cours,
-   et remplacez le nom du cours ainsi que `paths.MA1M` par `paths.PH1M`.
+   remplacez `paths.MA1M` par `paths.PH1M`,
+   et donnez au cours un titre qui commence par son code, comme `title="PH1M: Physique"`.
    Pour un cours donné en anglais, ajoutez `lang="en"` à `Page` et à `Meta` :
    la table des matières et les messages de la plateforme s'affichent alors en anglais,
    comme dans `routes/SA4T/_layout.tsx`.

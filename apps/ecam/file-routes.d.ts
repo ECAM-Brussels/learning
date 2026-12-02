@@ -191,7 +191,25 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/index")>>>;
     },
     {
+      path: "/SA4T/01-divide-and-conquer";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/SA4T/02-dynamic-programming";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/SA4T/03-greedy-algorithms";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/SA4T/04-graph-exploration";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -212,6 +230,12 @@ declare module "virtual:file-routes" {
       path: "/doc";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/doc/_layout"), Extract<"default", keyof typeof import("./src/routes/doc/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/chemistry";
+      page: true;
+      $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
@@ -246,6 +270,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/doc/new-exercise";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/physics";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -385,6 +415,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/physics";
+          id: "/physics";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/writing";
           id: "/writing";
           page: true;
@@ -395,6 +433,14 @@ declare module "virtual:file-routes" {
         {
           path: "/symbolic";
           id: "/symbolic";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/chemistry";
+          id: "/chemistry";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -688,6 +734,30 @@ declare module "virtual:file-routes" {
         {
           path: "/";
           id: "/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/03-greedy-algorithms";
+          id: "/03-greedy-algorithms";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/04-graph-exploration";
+          id: "/04-graph-exploration";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/01-divide-and-conquer";
+          id: "/01-divide-and-conquer";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

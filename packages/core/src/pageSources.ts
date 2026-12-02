@@ -1,39 +1,68 @@
-import { deckAnnotators } from '@learning/mdx/brackets'
+import { deckAnnotators, metaAnnotators } from '@learning/mdx/brackets'
 
 type Loader = () => Promise<string>
+type PageAnnotators = ReturnType<typeof deckAnnotators> & { inherited?: string[] }
 
-let pages = new Map<string, Loader>()
-const cache = new Map<string, Promise<Map<string, string[]>>>()
+let pages = new Map<string, { load: Loader; dir: string }>()
+let layouts = new Map<string, Loader>()
+const cache = new Map<string, Promise<PageAnnotators | undefined>>()
 
 const normalize = (url: string) => (url.length > 1 ? url.replace(/\/+$/, '') : url)
+const dirOf = (file: string) => file.slice(0, Math.max(file.lastIndexOf('/'), 0))
 
 /**
- * Gives the server the source of every page, by URL, so that it can read who may draw on a deck:
+ * Gives the server the source of every page and layout, so that it can read who may draw on a deck:
  * a list the browser sends cannot be trusted.
- * The app passes `import.meta.glob(…, { query: '?raw', import: 'default' })` and its route for each file.
+ * The app passes `import.meta.glob(…, { query: '?raw', import: 'default' })` and its route for each page;
+ * a `_layout` file surrounds the pages of its folder and of the folders inside.
  */
 export function registerPageSources(
   sources: Record<string, Loader>,
   toPath: (file: string) => string | undefined,
 ) {
   pages = new Map()
+  layouts = new Map()
   cache.clear()
   for (const [file, load] of Object.entries(sources)) {
+    if (/(^|\/)_layout\.[a-z]+$/.test(file)) {
+      layouts.set(dirOf(file), load)
+      continue
+    }
     const path = toPath(file)
-    if (path !== undefined) pages.set(normalize(path), load)
+    if (path !== undefined) pages.set(normalize(path), { load, dir: dirOf(file) })
   }
 }
 
-/** The lowercase emails of who may draw on a deck, `[]` when its page lists none. */
+async function read(url: string): Promise<PageAnnotators | undefined> {
+  const page = pages.get(url)
+  if (!page) return undefined
+  const source = await page.load()
+  let inherited = metaAnnotators(source)
+  for (let dir = page.dir; inherited === undefined; dir = dirOf(dir)) {
+    const layout = layouts.get(dir)
+    if (layout) inherited = metaAnnotators(await layout())
+    if (dir === '') break
+  }
+  return { ...deckAnnotators(source), inherited }
+}
+
+/**
+ * The lowercase emails of who may draw on a deck, `[]` when nobody may:
+ * the deck's own `annotators`, or else those of the page's metadata, or of the nearest layout's.
+ */
 export async function annotatorsOf(url: string, deck: string): Promise<string[]> {
   const key = normalize(url)
-  const load = pages.get(key)
-  if (!load) return []
   // In development, pages change under the server: read them again every time.
-  let decks = import.meta.env?.DEV ? undefined : cache.get(key)
-  if (!decks) {
-    decks = load().then(deckAnnotators)
-    if (!import.meta.env?.DEV) cache.set(key, decks)
+  let page = import.meta.env?.DEV ? undefined : cache.get(key)
+  if (!page) {
+    page = read(key)
+    if (!import.meta.env?.DEV) cache.set(key, page)
   }
-  return (await decks).get(deck) ?? []
+  const found = await page
+  if (!found?.decks.has(deck)) return []
+  const annotators = found.decks.get(deck) ?? found.inherited ?? []
+  if (annotators.length > 0 && found.duplicates.has(deck)) {
+    throw new Error(`Two decks on ${url} draw with id="${deck}": give each its own id="…"`)
+  }
+  return annotators
 }

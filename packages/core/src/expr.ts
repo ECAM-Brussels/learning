@@ -24,6 +24,17 @@ import {
   significantFigures,
   writtenDecimals,
 } from './form'
+import {
+  diagnoseNumber,
+  type DimensionIssue,
+  DIMENSIONLESS,
+  dimensionOf,
+  type DimensionVector as Dimensions,
+  type NumericIssue,
+  type NumericTolerance,
+  sameDimension,
+  unitText,
+} from './physics'
 import symapi from './symapi'
 
 type MaybeAsync<T> = T | Promise<T>
@@ -687,6 +698,58 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     isExpanded: () => symapi.expr.isExpanded({ expr: json }),
     /**
+     * The dimension of the expression, given the unit of each of its symbols, or `1` for none,
+     * with what makes no sense physically:
+     * a length plus a time, the sine of a mass, a symbol that isn't in the problem…
+     * The dimension is `undefined` when there is such an issue.
+     * `\\Delta x` has the dimension of `x`.
+     *
+     * @example
+     * expr('\\sqrt{2gh}').dimension({ g: 'm/s^2', h: 'm' }).dimension?.latex() // \\mathrm{m/s}
+     * expr('v + t').dimension({ v: 'm/s', t: 's' }).issues // [{ code: 'sum', … }]
+     */
+    dimension: (symbols: Readonly<Record<string, Unit | 1>>) => {
+      const { dimension, issues } = dimensionOf(json, mapValues(symbols, unitDimension))
+      return { dimension: dimension && describeDimension(dimension), issues }
+    },
+    /**
+     * Whether the expression measures what `unit` measures, given the units of its symbols:
+     * `\\sqrt{2gh}` is a speed, with `g` in m/s² and `h` in m.
+     *
+     * @example
+     * expr('\\frac{1}{2}mv^2').hasDimension('J', { m: 'kg', v: 'm/s' }) // true
+     */
+    hasDimension: (unit: Unit | 1, symbols: Readonly<Record<string, Unit | 1>>) => {
+      const { dimension } = dimensionOf(json, mapValues(symbols, unitDimension))
+      return dimension !== undefined && sameDimension(dimension, unitDimension(unit))
+    },
+    /**
+     * Which usual mistake turns the expected number into this one:
+     * a sign, a power of ten, a factor 2 or π, a square, degrees for radians,
+     * or one of the exercise's `suspects`, the answers known wrong reasonings give.
+     * `undefined` when they agree within the tolerance, absolute or a percentage, 1 % by default.
+     *
+     * @example
+     * expr('-4.9').diagnose('4.9') // { code: 'sign' }
+     * expr('9.8').diagnose('19.6', { suspects: { 'no-square': '9.8' } }) // { code: 'suspect', name: 'no-square' }
+     */
+    diagnose: <const Suspect extends string = never>(
+      expected: MathInput,
+      options: {
+        tolerance?: NumericTolerance
+        suspects?: Readonly<Record<Suspect, MathInput>>
+      } = {},
+    ): NumericIssue<Suspect> | undefined => {
+      const written = node(json).N()
+      const value = expression(expected).N()
+      if (typeof written !== 'number' || typeof value !== 'number') return { code: 'unknown' }
+      return diagnoseNumber(written, value, {
+        tolerance: options.tolerance,
+        suspects:
+          options.suspects && mapValues(options.suspects, (suspect) => expression(suspect).N()),
+      })
+    },
+    /**
      * Whether the expression is a decimal number that rounds `value` to `decimals` decimals:
      * it is within half a unit of the last decimal of `value`,
      * and written with at most that many decimals.
@@ -1106,6 +1169,54 @@ function writtenMagnitude(raw: unknown[]): string | undefined {
 const SI_BASE_UNITS = ['m', 'kg', 's', 'A', 'K', 'mol', 'cd']
 
 /** The coherent SI unit of a dimension: a named one, such as N or J, or a product of base units. */
+function unitDimension(unit: Unit | 1): Dimensions {
+  if (unit === 1) return DIMENSIONLESS
+  const dimension = getExpressionDimension(v.parse(Unit, unit) as never)
+  if (!dimension) throw new Error(`Cannot tell the dimension of ${stringify(unit)}`)
+  return dimension as unknown as Dimensions
+}
+
+/** A dimension, as `dimension` gives it. */
+export interface Dimension {
+  /** The exponents of length, mass, time, current, temperature, amount and luminous intensity. */
+  readonly vector: Dimensions
+  readonly isDimensionless: boolean
+  /** Its coherent SI unit in plain text, such as `m/s` or `kg·m/s²`, for feedback. */
+  readonly text: string
+  /** Its coherent SI unit in LaTeX. */
+  latex(): string
+  /** Whether `unit` measures it. */
+  measuresSameAs(unit: Unit | 1): boolean
+}
+
+function describeDimension(vector: Dimensions): Dimension {
+  return {
+    vector,
+    isDimensionless: sameDimension(vector, DIMENSIONLESS),
+    text: unitText(vector),
+    latex: () =>
+      sameDimension(vector, DIMENSIONLESS)
+        ? '1'
+        : // A quantity of 1 in the unit writes it upright, \\mathrm{N}, where the unit alone reads as a variable.
+          ce
+            .expr(['Quantity', 1, siUnit(vector as unknown as DimensionVector)], { form: 'raw' })
+            .latex.replace(/^1\\,/, ''),
+    measuresSameAs: (unit) => sameDimension(vector, unitDimension(unit)),
+  }
+}
+
+/** How a quantity differs from the expected one: see `diagnose` on quantities. */
+export type QuantityIssue<Suspect extends string = never> =
+  | NumericIssue<Suspect>
+  /** Units that measure something else, in their coherent SI units: `m/s` for `m`. */
+  | { code: 'dimension'; written: string; expected: string }
+  /** The right value, but not in the unit asked for. */
+  | { code: 'unit'; expected: string }
+  /** The right value, with other than the expected number of significant figures. */
+  | { code: 'significant-figures'; written: number | undefined; expected: number }
+
+export type { DimensionIssue, NumericIssue, NumericTolerance }
+
 function siUnit(dimension: DimensionVector): MathJsonExpression {
   const named = findNamedUnit(dimension)
   if (named) return named
@@ -1300,6 +1411,61 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
         .N()
       if (Number.isNaN(difference)) return undefined
       return difference <= tolerance.magnitude.N()
+    },
+    /**
+     * Which usual mistake turns the expected quantity into this one, compared in the expected unit:
+     * units that measure something else, then the mistakes of `diagnose` on expressions,
+     * such as a unit not converted, `{ code: 'power-of-ten', exponent: 3 }`.
+     * When the value is right, it can still be in another unit than `unit`, or have other than `figures` significant figures.
+     * `undefined` when nothing is wrong. The tolerance is absolute in the expected unit, or a percentage, 1 % by default.
+     *
+     * @example
+     * expr('1200', 'm').diagnose(['1.2', 'm'], { unit: 'm' }) // { code: 'power-of-ten', exponent: 3 }
+     * expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+     */
+    diagnose: <const Suspect extends string = never>(
+      rawExpected: QuantityLike,
+      options: {
+        tolerance?: NumericTolerance
+        suspects?: Readonly<Record<Suspect, QuantityLike>>
+        unit?: Unit
+        figures?: number
+      } = {},
+    ): QuantityIssue<Suspect> | undefined => {
+      const expected = quantity(rawExpected)
+      const unit = expected.unit as Unit
+      if (!compatible(expected.json))
+        return {
+          code: 'dimension',
+          written: unitText(unitDimension(json[2] as Unit)),
+          expected: unitText(unitDimension(unit)),
+        }
+      const inExpectedUnit = (q: QuantityLike) => quantity(q).convert(unit).magnitude.N()
+      const numeric = diagnoseNumber(
+        quantity(...rawQuantity)
+          .convert(unit)
+          .magnitude.N(),
+        expected.magnitude.N(),
+        {
+          tolerance: options.tolerance,
+          suspects: options.suspects && mapValues(options.suspects, inExpectedUnit),
+        },
+      )
+      if (numeric) return numeric
+      if (options.unit !== undefined && !quantity(...rawQuantity).isInUnit(options.unit))
+        return { code: 'unit', expected: unitText(unitDimension(options.unit), options.unit) }
+      if (
+        options.figures !== undefined &&
+        !quantity(...rawQuantity).hasSignificantFigures(options.figures)
+      ) {
+        const written = writtenMagnitude(rawQuantity)
+        return {
+          code: 'significant-figures',
+          written: written === undefined ? undefined : significantFigures(written),
+          expected: options.figures,
+        }
+      }
+      return undefined
     },
     /**
      * The quantity in LaTeX, magnitude and unit.

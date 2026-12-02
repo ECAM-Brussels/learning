@@ -464,6 +464,30 @@ describe('functions', () => {
     })
   })
 
+  test("toPass runs the teacher's check on each call, and shows its message", async () => {
+    const checker = [
+      'def check(tri, l):',
+      '    copy = list(l)',
+      '    result = tri(copy)',
+      '    if result != sorted(l):',
+      '        return f"tri({l}) renvoie {result}"',
+    ].join('\n')
+    const calls = [[[3, 1, 2]], [[]], [[2, 2, 1]]]
+    const check = (code: string) =>
+      verdictOf(python.expect(code).function('tri').toPass(checker, calls))
+    expect(await check('def tri(l):\n    return sorted(l)')).toEqual({ passed: true })
+    // The check called it on a copy: sorting in place, then returning the list, is right.
+    expect(await check('def tri(l):\n    l.sort()\n    return l')).toEqual({ passed: true })
+    expect(await check('def tri(l):\n    return l')).toEqual({
+      passed: false,
+      message: 'tri([3, 1, 2]) renvoie [3, 1, 2]',
+    })
+    expect((await check('def tri(l):\n    return l[5]')).message).toBe(
+      'tri([3, 1, 2]) provoque IndexError: list index out of range',
+    )
+    expect((await check('x = 1')).message).toBe("la fonction tri n'est pas définie")
+  })
+
   test('arguments can be Python source, such as arrays', async () => {
     const norm = 'import numpy as np\ndef norme(v):\n    return np.sqrt(np.sum(v ** 2))'
     const check = python

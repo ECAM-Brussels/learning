@@ -1,4 +1,11 @@
-import { Boundary, FeedbackContext, Form, MathField, Youtube } from '@learning/components'
+import {
+  Boundary,
+  ErrorFallback,
+  FeedbackContext,
+  Form,
+  MathField,
+  Youtube,
+} from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { allKeyed, mapValues, throttle } from 'es-toolkit'
@@ -11,6 +18,7 @@ import {
   createOptimisticStore,
   createSignal,
   createStore,
+  Errored,
   Match,
   omit,
   onSettled,
@@ -24,6 +32,14 @@ import {
 } from 'solid-js'
 import * as v from 'valibot'
 import { getUser } from '../auth'
+import {
+  isFormula,
+  isReaction,
+  parseFormula,
+  parseReaction,
+  type Formula,
+  type Reaction,
+} from '../chem'
 import { expr, Expression, Vector } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
@@ -61,6 +77,30 @@ const CustomSchemas = {
     Expression,
   ]),
   /**
+   * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
+   * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
+   */
+  formula: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseFormula(text).success),
+      v.transform((text) => (parseFormula(text) as { formula: Formula }).formula),
+    ),
+    v.custom<Formula>(isFormula),
+  ]),
+  /**
+   * A chemical reaction, given as text such as `'2H2 + O2 -> 2H2O'`:
+   * in `grade` and `feedback`, it is a reaction of `reaction`, with `isBalanced`, `diagnose`…
+   */
+  reaction: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseReaction(text).success),
+      v.transform((text) => (parseReaction(text) as { reaction: Reaction }).reaction),
+    ),
+    v.custom<Reaction>(isReaction),
+  ]),
+  /**
    * Text or JSX, such as a statement: JSX is not saved with the answers, text is.
    */
   jsx: v.union([v.string(), omitFromJSON(v.custom<JSX.Element>(() => true))]),
@@ -77,7 +117,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example
@@ -256,6 +296,8 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
           | ((prev: v.InferInput<NoInfer<I>>[K] | undefined) => v.InferInput<NoInfer<I>>[K]),
       ) => void
       correct?: boolean
+      /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
+      readOnly: boolean
     }
   }) => JSX.Element
   /**
@@ -341,6 +383,16 @@ export function useExerciseContext() {
  * `id` names the exercise on its page, to save its answers.
  */
 export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
+  // The body's effects are owned here, outside the step's own boundaries:
+  // without this one, an error they read, such as a missing id, would replace the whole page.
+  return (
+    <Errored fallback={(err) => <ErrorFallback error={err()} />}>
+      <StepBody {...props} />
+    </Errored>
+  )
+}
+
+function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -362,10 +414,16 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
   const exerciseContext = useExerciseContext()
-  const sequenceContext = createMemo(() => ({
-    url: useLocation().pathname,
-    sequenceId: props.id ?? inherited?.().sequenceId ?? '',
-  }))
+  const sequenceContext = createMemo(() => {
+    const sequenceId = props.id ?? inherited?.().sequenceId
+    // Answers are saved under the page and this id: steps without one would share, and overwrite, each other's.
+    if (!sequenceId) {
+      throw new Error(
+        'An exercise needs an id, given to it or to the Sequence around it, to save its answers',
+      )
+    }
+    return { url: useLocation().pathname, sequenceId }
+  })
   const stepContext = createMemo(() => ({
     ...sequenceContext(),
     sequencePosition: slot ?? inherited?.().sequencePosition ?? 0,
@@ -592,6 +650,9 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
     },
     get correct() {
       return step.correct
+    },
+    get readOnly() {
+      return !canSubmit()
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 

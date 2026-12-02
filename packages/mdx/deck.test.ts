@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { evaluate } from 'satteri'
-import { deckAnnotators } from './brackets.ts'
+import { deckAnnotators, metaAnnotators } from './brackets.ts'
 import config from './config'
 
 type Tree = { type: string; [prop: string]: unknown }
@@ -175,6 +175,31 @@ describe('slides', () => {
     ])
   })
 
+  test('a standout that ends a section stands on its own', () => {
+    const source = [
+      '# Un',
+      '## A',
+      '<Deck.Standout>Your turn</Deck.Standout>',
+      '# Deux',
+      '## B',
+      '<Deck.Standout>Questions?</Deck.Standout>',
+      '<Deck.Standout>Thank you</Deck.Standout>',
+    ].join('\n\n')
+    expect(slides(source)).toMatchObject([
+      {
+        type: 'Deck.Stack',
+        children: [{ type: 'Deck.Section' }, { type: 'Deck.Slide', title: fragment('A') }],
+      },
+      { type: 'Deck.Standout', children: 'Your turn' },
+      {
+        type: 'Deck.Stack',
+        children: [{ type: 'Deck.Section' }, { type: 'Deck.Slide', title: fragment('B') }],
+      },
+      { type: 'Deck.Standout', children: 'Questions?' },
+      { type: 'Deck.Standout', children: 'Thank you' },
+    ])
+  })
+
   test('refuses a stack inside a section', () => {
     expect(() => deck('# Un\n\n<Deck.Stack></Deck.Stack>')).toThrow('A section is already a stack')
   })
@@ -332,19 +357,46 @@ describe('deckAnnotators', () => {
       '',
       '::::::',
       '',
-      ':::::deck[title="Sans dessin"]',
+      ':::::deck[id="plain" title="Sans dessin"]',
       '',
       '<Deck id="tsx" class={["a", "b"]} annotators="x@ecam.be y@ecam.be">',
+      '<Deck.Standout>Questions ?</Deck.Standout>',
     ].join('\n')
-    expect(Object.fromEntries(deckAnnotators(source))).toEqual({
+    const { decks, duplicates } = deckAnnotators(source)
+    expect(Object.fromEntries(decks)).toEqual({
       '': ['prof@ecam.be', 'assistant@ecam.be'],
       td: ['td@ecam.be'],
+      plain: undefined,
       tsx: ['x@ecam.be', 'y@ecam.be'],
+    })
+    expect(duplicates.size).toBe(0)
+  })
+
+  test('notes ids given to more than one deck', () => {
+    const source = ':::::deck\n:::::\n:::::deck[annotators="b@ecam.be"]'
+    expect(deckAnnotators(source)).toEqual({
+      decks: new Map([['', ['b@ecam.be']]]),
+      duplicates: new Set(['']),
     })
   })
 
-  test('refuses two drawable decks with the same id', () => {
-    const source = ':::::deck[annotators="a@ecam.be"]\n:::::\n:::::deck[annotators="b@ecam.be"]'
-    expect(() => deckAnnotators(source)).toThrow('give each its own id')
+  test('leaves out decks shown as code', () => {
+    const source = '````md\n:::::deck[annotators="a@ecam.be"]\n```\n````\n:::::deck[title="Vrai"]'
+    expect(Object.fromEntries(deckAnnotators(source).decks)).toEqual({ '': undefined })
+  })
+})
+
+describe('metaAnnotators', () => {
+  test("reads a layout's Meta and a page's defineMeta", () => {
+    const layout = '<Meta href={paths.MA1M} title="Maths" annotators="Prof@ecam.be td@ecam.be">'
+    expect(metaAnnotators(layout)).toEqual(['prof@ecam.be', 'td@ecam.be'])
+    const page =
+      "export default defineMeta({\n  title: 'Les limites',\n  annotators: 'a@ecam.be',\n})"
+    expect(metaAnnotators(page)).toEqual(['a@ecam.be'])
+  })
+
+  test('gives undefined when neither lists any', () => {
+    expect(metaAnnotators('<Meta title="Maths">')).toBeUndefined()
+    expect(metaAnnotators("defineMeta({ title: 'Les limites' })")).toBeUndefined()
   })
 })

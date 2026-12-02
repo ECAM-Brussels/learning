@@ -52,6 +52,8 @@ update these pages and their live examples (`*.demo.tsx`) in the same change.
 Build figures with the declarative components in `packages/components/src/Board.tsx`,
 or `Board.Custom` for a one-off construction,
 following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`).
+Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
+whose vertices and nodes keep their place from one step of an algorithm to the next.
 
 ## Markdown and MDX pages
 
@@ -77,9 +79,48 @@ A `:::::deck` block is a reveal.js presentation, made into slides by `packages/m
 its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
 Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
 and its fence needs more colons than any directive inside it.
-`annotators="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`):
-the server reads the list from the page's source (`packages/mdx/brackets.ts`), so it must stay a literal string,
+`annotators="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
+a deck without it takes the `annotators` of the page's `defineMeta`, or else of the nearest `_layout.tsx`'s `<Meta>`.
+The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
+so they must stay literal strings,
 and each drawable deck on a page needs its own `id="…"`.
+
+## New courses
+
+To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
+ask the teacher its code, language, name, annotators, banner, chapters and a few preferences before creating anything.
+
+## Course preferences
+
+A course folder may hold its own `AGENTS.md` with its teachers' preferences,
+such as tu or vous, notation, the students' level, or how much remediation follows a wrong answer;
+Claude Code reads it when working in that folder, and a subfolder may refine it with its own.
+This file's rules always prevail over a course's preferences.
+When a teacher states a preference that could hold beyond the current page,
+ask whether it is for the page or the whole course (or chapter),
+and write course-wide ones in that folder's `AGENTS.md`, creating it then, never in advance.
+File them under short headings (`## Ton`, `## Étudiant·es`, `## Notations`, `## Exercices`, `## Présentations`), in French,
+and apply a new preference to what is written next, not to existing pages unless asked.
+
+## Where code goes
+
+Keep a course folder to pages and what only they use; whatever several pages share goes up a level.
+
+| What                                     | Used by one page      | Used by several pages or courses                                           |
+| ---------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| Exercise (step)                          | `page.exercises.tsx`  | `packages/exercises`                                                       |
+| Figure shown in the prose, not in a step | `page.figures.tsx`    | a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`)         |
+| Helper, data, Python model               | the file that uses it | `topic.shared.ts(x)` in the course, or a package if several courses use it |
+
+- A figure inside an exercise stays with the exercise.
+- Every file in `routes` is a page unless its name has an extra dot (`.exercises.tsx`, `.figures.tsx`, `.shared.ts`):
+  never add a plain `.ts` or `.tsx` helper there.
+- A course never imports from another course's folder: what both need belongs in a package.
+- Split a file that grows past about 500 lines by section of its page, into `page.section.exercises.tsx` files
+  that `page.exercises.tsx` re-exports (`export * from './graphs.bfs.exercises'`), so the page's imports don't change.
+- Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
+  anything that changes what it saves waits for `next` ("Exercise steps" below).
+- To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
 
 ## Exercise steps
 
@@ -122,6 +163,15 @@ After changing what `expr` asks, or adding a test that asks something new,
 record the contract again with `bun run test:record` in `packages/core`,
 where SymAPI is running (the dev container).
 Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
+
+## Chemistry and physics
+
+`formula` and `reaction` in `@learning/core` (`packages/core/src/chem`) read, compare, balance and diagnose chemistry,
+and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong numbers (`diagnose`).
+A formula or reaction written in the code is checked by the compiler, element by element:
+keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
+Their feedback in French comes from the `describe…Issue` functions;
+both are documented for teachers in `doc/chemistry.mdx` and `doc/physics.mdx`.
 
 ## French typography
 

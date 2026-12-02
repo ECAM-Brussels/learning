@@ -36,27 +36,54 @@ export const emails = (list: string) =>
     .filter(Boolean)
     .map((email) => email.toLowerCase())
 
+/** A page's source without its fenced code blocks, whose examples are not decks. */
+const withoutCode = (source: string) =>
+  source.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
+
+/** The attributes of each `<Name …>` tag, not of `<Name.Part>` nor `<NameElse>`. */
+const tags = (source: string, name: string) =>
+  [...source.matchAll(new RegExp(`<${name}(?=[\\s/>])((?:[^>{]|\\{[^}]*\\})*)>`, 'g'))].map(
+    ([, attributes]) =>
+      (attribute: string) =>
+        new RegExp(`\\b${attribute}="([^"]*)"`).exec(attributes!)?.[1],
+  )
+
 /**
- * The decks a page's source declares annotators for, by deck id (`''` without one):
+ * The decks of a page, by id (`''` without one), with the annotators each lists:
  * `:::::deck[annotators="…"]` in MDX, `<Deck annotators="…">` in TSX.
+ * A deck that lists none, `undefined`, leaves them to the page's metadata (`metaAnnotators`).
  * The server reads them from the source, as it cannot trust a list sent by the browser.
  */
-export function deckAnnotators(source: string): Map<string, string[]> {
-  const decks = new Map<string, string[]>()
+export function deckAnnotators(source: string) {
+  const decks = new Map<string, string[] | undefined>()
+  /** Ids given to more than one deck, whose strokes would mix if they can be drawn on. */
+  const duplicates = new Set<string>()
   const add = (id = '', annotators?: string) => {
-    if (annotators === undefined) return
-    if (decks.has(id)) {
-      throw new Error(`Two decks on one page draw with id="${id}": give each its own id="…"`)
-    }
-    decks.set(id, emails(annotators))
+    if (decks.has(id)) duplicates.add(id)
+    decks.set(id, annotators === undefined ? decks.get(id) : emails(annotators))
   }
-  for (const [, brackets] of source.matchAll(/^:{3,}deck\[(.*)\][ \t]*$/gm)) {
-    const { deck } = deckBrackets(brackets!)
+  const code = withoutCode(source)
+  for (const [, brackets] of code.matchAll(/^:{3,}deck(?:\[(.*)\])?[ \t]*$/gm)) {
+    const { deck } = deckBrackets(brackets ?? '')
     add(deck.id, deck.annotators)
   }
-  for (const [, attributes] of source.matchAll(/<Deck\b((?:[^>{]|\{[^}]*\})*)>/g)) {
-    const attribute = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(attributes!)?.[1]
-    add(attribute('id'), attribute('annotators'))
+  for (const attribute of tags(code, 'Deck')) add(attribute('id'), attribute('annotators'))
+  return { decks, duplicates }
+}
+
+/**
+ * The annotators a page or a layout gives every deck below it that lists none:
+ * `defineMeta({ annotators: '…' })` in MDX, `<Meta annotators="…">` in TSX.
+ */
+export function metaAnnotators(source: string): string[] | undefined {
+  const code = withoutCode(source)
+  const meta = tags(code, 'Meta')
+    .map((attribute) => attribute('annotators'))
+    .find((annotators) => annotators !== undefined)
+  if (meta !== undefined) return emails(meta)
+  for (const [, fields] of code.matchAll(/defineMeta\(\{((?:[^{}]|\{[^{}]*\})*)\}\)/g)) {
+    const annotators = /\bannotators:\s*(['"`])([^'"`]*)\1/.exec(fields!)?.[2]
+    if (annotators !== undefined) return emails(annotators)
   }
-  return decks
+  return undefined
 }

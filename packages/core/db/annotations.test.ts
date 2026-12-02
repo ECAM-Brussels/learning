@@ -33,6 +33,15 @@ registerPageSources(
       ':::::deck[title="Dérivées" annotators="Prof@ecam.be, assistant@ecam.be"]\n\n# Slide\n\n:::::\n',
     // What a page gave when Vite compiled it despite `?raw`: its component, not its source.
     'broken.mdx': async () => (() => null) as unknown as string,
+    'course/_layout.tsx': async () =>
+      '<Meta href={paths.C} title="Cours" annotators="prof@ecam.be">',
+    'course/plain.mdx': async () => ':::::deck[title="Hérité"]\n\n# Slide\n\n:::::\n',
+    'course/own.mdx': async () => ':::::deck[annotators="assistant@ecam.be"]\n\n:::::\n',
+    'course/page.mdx': async () =>
+      "export default defineMeta({ title: 'Page', annotators: 'other@ecam.be' })\n\n:::::deck\n:::::\n",
+    'course/twice.mdx': async () => ':::::deck\n:::::\n\n:::::deck\n:::::\n',
+    'course/sub/deep.mdx': async () => ':::::deck\n:::::\n',
+    'course/nodeck.mdx': async () => '# Pas de présentation\n',
   },
   (file) => `/${file.replace(/\.mdx$/, '')}`,
 )
@@ -115,6 +124,31 @@ describe('who may draw', () => {
   test("a deck the page doesn't list for drawing can't be drawn on", async () => {
     expect(await outcome(remote.createSession({ url: '/deck', deck: 'other' }, 'Groupe'))).toBe(403)
     expect(await outcome(remote.createSession({ url: '/elsewhere', deck: '' }, 'Groupe'))).toBe(403)
+  })
+
+  test("a deck that lists no annotators takes the page's, or else the nearest layout's", async () => {
+    const may = async (who: typeof user, url: string) => {
+      as(who)
+      return outcome(remote.createSession({ url, deck: '' }, 'Groupe'))
+    }
+    expect(await may(presenter, '/course/plain')).toBe('ok')
+    expect(await may(presenter, '/course/sub/deep')).toBe('ok')
+    expect(await may(assistant, '/course/plain')).toBe(403)
+    expect(await may(assistant, '/course/own')).toBe('ok')
+    expect(await may(presenter, '/course/own')).toBe(403)
+    expect(await may(colleague, '/course/page')).toBe('ok')
+    expect(await may(presenter, '/course/page')).toBe(403)
+    expect(await may(presenter, '/course/nodeck')).toBe(403)
+  })
+
+  test('two decks of a page that share an id may not be drawn on, as their strokes would mix', async () => {
+    const error = console.error
+    console.error = () => {}
+    try {
+      expect(await outcome(remote.createSession({ url: '/course/twice', deck: '' }, 'G'))).toBe(403)
+    } finally {
+      console.error = error
+    }
   })
 
   test('an unknown session is refused', async () => {

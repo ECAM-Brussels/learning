@@ -14,6 +14,7 @@ afterEach(() => {
 
 const { Deck } = await import('./Deck')
 const { AnnotationsContext, touches } = await import('./Annotations')
+const { Meta } = await import('./Meta')
 
 /** An async iterable that yields what is pushed to it. */
 function channel<T>() {
@@ -173,6 +174,28 @@ describe('Annotations', () => {
       sessions: [{ ...session, presenter: 'prof@ecam.be' }],
     })
     await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
+  })
+
+  test("lets a deck that lists no annotators take its course's", async () => {
+    const { backend } = fakeBackend({ canDraw: false, sessions: [] })
+    let ready = 0
+    render(() => (
+      <AnnotationsContext value={backend}>
+        <Deck id="alone" onReady={() => ready++}>
+          <Deck.Slide title="Un">Premier</Deck.Slide>
+        </Deck>
+        <Meta title="Cours" annotators="prof@ecam.be">
+          <Meta title="Page">
+            <Deck id="inherits" onReady={() => ready++}>
+              <Deck.Slide title="Un">Premier</Deck.Slide>
+            </Deck>
+          </Meta>
+        </Meta>
+      </AnnotationsContext>
+    ))
+    await waitFor(() => expect(ready).toBe(2), { timeout: 5000 })
+    await waitFor(() => expect(backend.watchDeck).toHaveBeenCalled())
+    expect(backend.watchDeck.mock.calls).toEqual([[{ url: '/slides', deck: 'inherits' }]] as never)
   })
 
   test('picks none of several past sessions on its own', async () => {

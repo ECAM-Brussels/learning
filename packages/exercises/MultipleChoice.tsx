@@ -85,7 +85,7 @@ const _MultipleChoice = createStep({
                     type={single() ? 'radio' : 'checkbox'}
                     name={single() ? group() : undefined}
                     class="mr-2"
-                    disabled={ctx.state.correct !== undefined}
+                    disabled={ctx.state.readOnly}
                     checked={ctx.state.current.selection?.includes(name)}
                     onChange={(event) =>
                       ctx.state.set('selection', (prev) => {

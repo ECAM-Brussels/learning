@@ -42,6 +42,7 @@ Ask the teacher for whatever the request leaves out.
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
    Prefer what students can't trip on: `toShow` and `output()` accept a printed answer,
    `function(name).toBehaveLike(model, calls)` tests a function on several inputs,
+   `function(name).toPass(checker, calls)` when several answers are right (any shortest path, any valid order),
    `code.toCall`/`toUse`/`toImport` read the syntax rather than the text,
    and `withInput(…)` feeds `input()`.
    The full list, for teachers, is `apps/ecam/src/routes/doc/python.mdx`.

@@ -38,7 +38,7 @@ type SumProps = Partial<Parameters<typeof Step<typeof schema>>[0]>
 /**
  * A simple "a + b = ?" step. The prompt exposes its state through the DOM so tests can drive it.
  */
-function SumStep(props: SumProps & { id: string }) {
+function SumStep(props: SumProps & { id?: string }) {
   return (
     <Step
       schema={schema}
@@ -357,6 +357,55 @@ describe('Step', () => {
     answer('5')
     submit()
     await waitFor(() => expect(stored('seq', 3)?.[0]?.correct).toBe(true))
+  })
+
+  describe('id', () => {
+    const message = /An exercise needs an id/
+
+    test('without an id, of its own or from a sequence, the step shows an error instead', async () => {
+      render(() => <SumStep />)
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(screen.queryByTestId('question')).not.toBeInTheDocument()
+    })
+
+    test('an empty id counts as none', async () => {
+      render(() => (
+        <StepContext value={() => ({ url: '/', sequenceId: '', sequencePosition: 0, position: 0 })}>
+          <SumStep id="" />
+        </StepContext>
+      ))
+      expect(await screen.findByText(message)).toBeInTheDocument()
+    })
+
+    test('the error replaces only that step', async () => {
+      render(() => (
+        <>
+          <SumStep />
+          <SumStep id="beside-missing" />
+        </>
+      ))
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')
+    })
+
+    test("the sequence's id is enough", async () => {
+      render(() => (
+        <StepContext
+          value={() => ({
+            url: '/',
+            sequenceId: 'from-sequence',
+            sequencePosition: 0,
+            position: 0,
+          })}
+        >
+          <SumStep />
+        </StepContext>
+      ))
+      await screen.findByRole('textbox')
+      answer('5')
+      submit()
+      await waitFor(() => expect(stored('from-sequence')?.[0]?.correct).toBe(true))
+    })
   })
 
   describe('reset', () => {
