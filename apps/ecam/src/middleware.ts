@@ -8,7 +8,8 @@ registerPageSources(
   import.meta.glob<string>('./routes/**/*.{mdx,tsx}', { query: '?raw', import: 'default' }),
   (file) => {
     const route = file.replace(/^\.\/routes/, '').replace(/\.(mdx|tsx)$/, '')
-    if (route.split('/').pop()!.includes('.') || route.endsWith('/_layout')) return undefined
+    const name = route.split('/').pop()!
+    if (name.includes('.') || name.startsWith('_')) return undefined
     return routePathFromFile(route)
   },
 )

@@ -117,8 +117,8 @@ export const GreedyCoins = () => (
   />
 )
 
-export * from './02-dynamic-programming.edit-distance.exercises'
-export * from './02-dynamic-programming.knapsack.exercises'
-export * from './02-dynamic-programming.lcs.exercises'
-export * from './02-dynamic-programming.making-change.exercises'
-export * from './02-dynamic-programming.more-practice.exercises'
+export * from './_edit-distance'
+export * from './_knapsack'
+export * from './_lcs'
+export * from './_making-change'
+export * from './_more-practice'

@@ -2,7 +2,7 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { fast } from './02-dynamic-programming.shared'
+import { fast } from './_shared'
 
 const LCS_MODEL = dedent /* python */ `
   from functools import cache

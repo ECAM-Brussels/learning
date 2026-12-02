@@ -10,12 +10,13 @@ Tous les cours se trouvent dans le dossier `apps/ecam/src/routes`.
 Chaque fichier de ce dossier est une page du site,
 et son adresse suit le chemin du fichier :
 
-| Fichier                  | Adresse de la page |
-| ------------------------ | ------------------ |
-| `routes/index.mdx`       | `/`                |
-| `routes/MA1M/index.mdx`  | `/MA1M`            |
-| `routes/MA1M/limits.mdx` | `/MA1M/limits`     |
-| `routes/doc/setup.mdx`   | `/doc/setup`       |
+| Fichier                        | Adresse de la page |
+| ------------------------------ | ------------------ |
+| `routes/index.mdx`             | `/`                |
+| `routes/MA1M/index.mdx`        | `/MA1M`            |
+| `routes/MA1M/limits.mdx`       | `/MA1M/limits`     |
+| `routes/MA1M/series/index.mdx` | `/MA1M/series`     |
+| `routes/doc/setup.mdx`         | `/doc/setup`       |
 
 Un fichier `index` est la page d'accueil de son dossier.
 Choisissez des noms de fichiers en anglais, en minuscules et sans espaces, comme `partial-derivatives.mdx`.
@@ -27,9 +28,13 @@ On rencontre deux sortes de fichiers :
 - les fichiers **`.tsx`** contiennent du code,
   par exemple les exercices d'un chapitre ou la mise en page d'un cours.
 
-Un fichier dont le nom contient un point de plus, comme `limits.exercises.tsx`, `limits.figures.tsx` ou `limits.content.mdx`,
-n'est **pas** une page :
-il sert à ranger ce qu'une page importe.
+Une page seule est un fichier, comme `limits.mdx`.
+Dès qu'elle a des exercices, des figures ou des données à ranger à part,
+elle devient un dossier : `limits/index.mdx` pour le texte, à la même adresse `/MA1M/limits`,
+et à côté `limits/_exercises.tsx`, `limits/_figures.tsx`, `limits/_shared.ts`.
+Un fichier dont le nom commence par `_`, sauf `_layout.tsx`, n'est **pas** une page :
+il sert à ranger ce que les pages de son dossier importent.
+Un fichier dont le nom contient un point de plus, comme `limits.content.mdx`, n'en est pas une non plus.
 
 ## Le cadre d'un cours : `_layout.tsx`
 

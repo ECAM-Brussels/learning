@@ -2,7 +2,7 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { DIRECTED } from './04-graph-exploration.shared'
+import { DIRECTED } from './_shared'
 
 const CLOTHES = {
   underwear: ['trousers', 'shoes'],

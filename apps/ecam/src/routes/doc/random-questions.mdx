@@ -16,7 +16,7 @@ toujours différentes.
 ## Décrire une compétence
 
 ```tsx
-// derivatives.exercises.tsx
+// derivatives/_exercises.tsx
 import { createQuestionBank, defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
@@ -55,7 +55,7 @@ export const bank = createQuestionBank(powerRule)
 et la page affiche un entraînement sans fin avec `Practice` :
 
 ```mdx
-import * as Exercice from './derivatives.exercises'
+import * as Exercice from './_exercises'
 
 <Exercice.bank.Practice id="entrainement" />
 ```
@@ -70,7 +70,7 @@ Décrivez la forme des questions, les valeurs possibles des données,
 et surtout les erreurs fréquentes :
 elles donnent les mauvais choix d'un choix multiple.
 
-> Ajoute à `derivatives.exercises.tsx` une compétence `MA1M/chain-rule` :
+> Ajoute à `derivatives/_exercises.tsx` une compétence `MA1M/chain-rule` :
 > un choix multiple qui demande la dérivée de (a x + b)^n,
 > avec a et b des entiers de 1 à 9 et n de 2 à 5.
 > Les mauvais choix correspondent à l'oubli du facteur a, à l'oubli de l'exposant n,

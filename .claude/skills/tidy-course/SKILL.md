@@ -18,8 +18,11 @@ Look for:
 
 - **Shared code in a course**: a step, figure or helper used by several pages, imported from another course,
   or a near copy of one in another course or in `packages/` (then the package's version should serve both).
-- **Misplaced code**: a figure shown in the prose kept in an `.exercises.tsx` file;
-  non-trivial JSX or a step written in an MDX page; a plain `.ts`/`.tsx` helper with no extra dot, which becomes a page.
+- **Misplaced code**: a figure shown in the prose kept with the exercises;
+  non-trivial JSX or a step written in an MDX page; a plain `.ts`/`.tsx` helper, without a leading `_` or an extra dot, which becomes a page.
+- **Pages to turn into folders**: a page with files beside it in the older style (`limits.mdx`, `limits.exercises.tsx`, `limits.figures.tsx`),
+  to move to `limits/index.mdx`, `limits/_exercises.tsx`, `limits/_figures.tsx` with `git mv`;
+  the address doesn't change, so saved answers and slide drawings stay, and it is safe on `main`.
 - **Long files**: past about 500 lines, with the sections of the page they could be split along.
 - **Imports from another course's folder**.
 - **Dead code**: exports nothing imports, pages nothing links to.

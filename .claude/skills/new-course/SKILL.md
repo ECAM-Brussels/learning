@@ -62,7 +62,7 @@ With `CODE`, the code, and `Name`, the name:
    for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
 
 2. **`routes/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
-   Each chapter is `routes/CODE/NN-name.mdx`,
+   Each chapter is `routes/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,
    numbered so that files sort in order (`01-limits.mdx`), named in English, lowercase, with hyphens,
    holding only its title for now:
 

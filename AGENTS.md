@@ -64,9 +64,9 @@ Text inside a JSX element is the exception: Prettier fills it up to 100 characte
 
 Keep MDX files mostly prose:
 TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
-Put exercises, sequences and any non-trivial JSX in a sibling `*.exercises.tsx` file
-and use them as one-line components, e.g. `import * as Exercise from './exam.exercises'` then `<Exercise.Practice id="..." />`.
-Files with an extra dot in their name, such as `*.exercises.tsx` or `*.content.mdx`, are not turned into routes.
+Put exercises, sequences and any non-trivial JSX in the page's `_exercises.tsx` ("Where code goes")
+and use them as one-line components, e.g. `import * as Exercise from './_exercises'` then `<Exercise.Practice id="..." />`.
+Files whose name starts with `_` (besides `_layout`) or has an extra dot, such as `*.content.mdx`, are not turned into routes.
 `bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
 Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),
 otherwise every component in MDX loses its types.
@@ -106,18 +106,24 @@ and apply a new preference to what is written next, not to existing pages unless
 
 Keep a course folder to pages and what only they use; whatever several pages share goes up a level.
 
-| What                                     | Used by one page      | Used by several pages or courses                                           |
-| ---------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
-| Exercise (step)                          | `page.exercises.tsx`  | `packages/exercises`                                                       |
-| Figure shown in the prose, not in a step | `page.figures.tsx`    | a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`)         |
-| Helper, data, Python model               | the file that uses it | `topic.shared.ts(x)` in the course, or a package if several courses use it |
+A page with nothing beside it is one file, `limits.mdx`.
+As soon as it has exercises, figures or data of its own, it is a folder, at the same address:
+`limits/index.mdx` and, beside it, files whose name starts with `_`, which the router doesn't turn into pages.
+
+| What                                     | Used by one page                            | Used by several pages or courses                                         |
+| ---------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
+| Exercise (step)                          | `page/_exercises.tsx`                       | `packages/exercises`                                                     |
+| Figure shown in the prose, not in a step | `page/_figures.tsx`                         | a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`)       |
+| Helper, data, Python model               | the file that uses it, or `page/_shared.ts` | `_topic.ts` in the course folder, or a package if several courses use it |
 
 - A figure inside an exercise stays with the exercise.
-- Every file in `routes` is a page unless its name has an extra dot (`.exercises.tsx`, `.figures.tsx`, `.shared.ts`):
+- Every file in `routes` is a page unless its name starts with `_` (besides `_layout`) or has an extra dot:
   never add a plain `.ts` or `.tsx` helper there.
+  Older pages still use the extra dot (`limits.exercises.tsx` beside `limits.mdx`); new ones use the folder.
 - A course never imports from another course's folder: what both need belongs in a package.
-- Split a file that grows past about 500 lines by section of its page, into `page.section.exercises.tsx` files
-  that `page.exercises.tsx` re-exports (`export * from './graphs.bfs.exercises'`), so the page's imports don't change.
+- Split a file that grows past about 500 lines by section of its page, into `page/_section.tsx` files
+  that `page/_exercises.tsx` re-exports (`export * from './_bfs'`), so the page's imports don't change.
+  `apps/ecam/src/routes/SA4T` is laid out this way.
 - Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
   anything that changes what it saves waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).

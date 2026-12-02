@@ -404,4 +404,4 @@ export const JobSequencing = () => (
   </Sequence>
 )
 
-export * from './03-greedy-algorithms.heaps-and-huffman.exercises'
+export * from './_heaps-and-huffman'

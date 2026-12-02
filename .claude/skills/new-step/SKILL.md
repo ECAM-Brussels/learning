@@ -61,12 +61,13 @@ in a component without props when the MDX should stay short.
   and added to the package's `exports`,
   when it could teach more than this page: a skill also taught elsewhere.
   It then takes everything as props and never names a course.
-- In the route folder, in a `*.exercises.tsx` file next to the page,
-  when it belongs to that page's content or story.
+- In the page's `_exercises.tsx`, when it belongs to that page's content or story:
+  a page `limits.mdx` with nothing beside it first becomes `limits/index.mdx`, at the same address
+  ("Where code goes" in `AGENTS.md`); an older page with a sibling `limits.exercises.tsx` keeps using it.
 - When unsure, ask.
 
 Declare it at module level with `export const`, then use it from the MDX page as a one-line component:
-`import * as Exercise from './limits.exercises'`, `<Exercise.Tangent id="tangente-1" f="x^2" a="1" />`.
+`import * as Exercise from './_exercises'`, `<Exercise.Tangent id="tangente-1" f="x^2" a="1" />`.
 
 ## 4. Changing an existing step
 

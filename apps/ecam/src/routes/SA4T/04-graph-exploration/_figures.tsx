@@ -1,6 +1,6 @@
 import { GraphDiagram, type DiagramColor } from '@learning/components'
 import { For } from 'solid-js'
-import { DIRECTED, GRAPH, PUZZLE, type AdjacencyList } from './04-graph-exploration.shared'
+import { DIRECTED, GRAPH, PUZZLE, type AdjacencyList } from './_shared'
 
 type Positions = Record<string, [number, number]>
 

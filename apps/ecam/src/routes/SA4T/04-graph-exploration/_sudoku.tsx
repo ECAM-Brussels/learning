@@ -2,7 +2,7 @@ import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
-import { NO_SOLUTION, PUZZLE } from './04-graph-exploration.shared'
+import { NO_SOLUTION, PUZZLE } from './_shared'
 
 const ALLOWED_MODEL = dedent /* python */ `
   def allowed(grid, r, c, d):

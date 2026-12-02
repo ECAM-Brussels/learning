@@ -107,25 +107,25 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/index")>>>;
     },
     {
-      path: "/SA4T/01-divide-and-conquer";
+      path: "/SA4T/01-divide-and-conquer/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/SA4T/02-dynamic-programming";
+      path: "/SA4T/02-dynamic-programming/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/SA4T/03-greedy-algorithms";
+      path: "/SA4T/03-greedy-algorithms/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/SA4T/04-graph-exploration";
+      path: "/SA4T/04-graph-exploration/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -542,32 +542,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/03-greedy-algorithms";
-          id: "/03-greedy-algorithms";
+          path: "/03-greedy-algorithms/";
+          id: "/03-greedy-algorithms/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/04-graph-exploration";
-          id: "/04-graph-exploration";
+          path: "/04-graph-exploration/";
+          id: "/04-graph-exploration/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/01-divide-and-conquer";
-          id: "/01-divide-and-conquer";
+          path: "/01-divide-and-conquer/";
+          id: "/01-divide-and-conquer/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/02-dynamic-programming";
-          id: "/02-dynamic-programming";
+          path: "/02-dynamic-programming/";
+          id: "/02-dynamic-programming/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

@@ -98,7 +98,7 @@ export const Complexity = () => (
   </Sequence>
 )
 
-export * from './04-graph-exploration.shortest-paths.exercises'
-export * from './04-graph-exploration.snakes-and-ladders.exercises'
-export * from './04-graph-exploration.sudoku.exercises'
-export * from './04-graph-exploration.topological-sort.exercises'
+export * from './_shortest-paths'
+export * from './_snakes-and-ladders'
+export * from './_sudoku'
+export * from './_topological-sort'
