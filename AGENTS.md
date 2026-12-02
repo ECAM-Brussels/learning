@@ -86,7 +86,7 @@ and each drawable deck on a page needs its own `id="…"`.
 ## New courses
 
 To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
-ask the teacher its code, language, name, annotators, banner and chapters before creating anything.
+ask the teacher its code, language, name, annotators, banner, chapters and a few preferences before creating anything.
 
 ## Course preferences
 
@@ -97,7 +97,7 @@ This file's rules always prevail over a course's preferences.
 When a teacher states a preference that could hold beyond the current page,
 ask whether it is for the page or the whole course (or chapter),
 and write course-wide ones in that folder's `AGENTS.md`, creating it then, never in advance.
-File them under short headings (`## Ton`, `## Notations`, `## Exercices`, `## Présentations`), in French,
+File them under short headings (`## Ton`, `## Étudiant·es`, `## Notations`, `## Exercices`, `## Présentations`), in French,
 and apply a new preference to what is written next, not to existing pages unless asked.
 
 ## Exercise steps

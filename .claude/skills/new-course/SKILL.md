@@ -13,8 +13,8 @@ this skill follows it.
 
 ## 1. Ask
 
-Ask for whatever the request leaves out, in one round of questions
-(with `AskUserQuestion` where available, offering the defaults below as choices):
+Ask for whatever the request leaves out, all at once
+(with `AskUserQuestion` where available, four questions at a time, offering the defaults below as choices):
 
 1. **The course code**, such as `MA2M`: it names the folder and the address (`/MA2M`).
    Use it exactly as the school writes it, letters and digits without spaces.
@@ -29,6 +29,17 @@ Ask for whatever the request leaves out, in one round of questions
    an image the teacher supplies (put it in the course folder), or an SVG that Claude draws on the course's subject.
 6. **Its chapters**: whether to create a page for each planned chapter or session now, and if so their titles,
    or to start with a home page that has only the title.
+
+Then the course's preferences, each of which the teacher may skip:
+
+7. **Tu or vous**, for a course in French: how prompts and feedback address students.
+8. **The students**: their year, and what they already know.
+9. **Notation**: anything students must see written the teacher's way,
+   such as a decimal comma, `ln` or `log`, vectors with arrows or in bold; "nothing" is a fine answer.
+
+Ask nothing else about teaching (remediation, kinds of exercise, slides or not):
+a teacher new to the platform can't answer yet,
+and those preferences are saved later, as they come up ("Course preferences" in the root `AGENTS.md`).
 
 Don't ask about exercise options: decide `allowResubmissions` from the course's subject.
 A course heavy in programming, where students run, fix and resubmit code, allows resubmissions (as MN1M and SA4T do);
@@ -70,9 +81,12 @@ With `CODE`, the code, and `Name`, the name:
    saved as `routes/CODE/banner.svg` (or `.png`, `.jpg`).
 4. **The card** on `routes/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
 
+5. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
+   in `routes/CODE/AGENTS.md`, in French, under the headings of "Course preferences" in the root `AGENTS.md`.
+   Write only what was answered, with no empty heading;
+   if every question was skipped, create no file.
+
 Follow `AGENTS.md` in every MDX file: one clause per line, French typography in French prose.
-If the teacher states preferences for the whole course while answering, such as tu or vous,
-write them in `routes/CODE/AGENTS.md` ("Course preferences" in the root `AGENTS.md`).
 
 ## 3. Check
 
@@ -90,4 +104,6 @@ In a few plain sentences, in their language:
   and that this and the other options of `doc/exercises` ("Les options") can be changed in `_layout.tsx`;
 - who may draw on the slides, and that the list is `annotators` in `_layout.tsx`,
   which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
+- the preferences saved in `routes/CODE/AGENTS.md`, if any, which they may read and edit,
+  and that Claude will ask whether a new preference is for one page or the whole course;
 - that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").
