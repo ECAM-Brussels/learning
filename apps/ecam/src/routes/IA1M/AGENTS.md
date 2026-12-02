@@ -1,74 +1,74 @@
-# Préférences du cours IA1M
+# Guidelines for the IA1M course
 
-L'enseignant lit et modifie ce code :
-la lisibilité passe avant tout, quitte à répéter quelques lignes.
-Suivez chaque section ci-dessous pour écrire ou modifier un exercice.
-Les notations et la mise en forme des pages de Matrices sont dans `matrices/AGENTS.md`.
+The teacher reads and edits this code:
+readability comes first, even at the cost of a few repeated lines.
+Follow every section below when writing or changing an exercise.
+Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 
-## Avant d'écrire
+## Before writing
 
-- Préférez ce qui existe déjà :
-  les méthodes de `expr` (`x.add(y)`, `x.dot(y)`, `x.det(y, z)`, `x.ratio(y)`, `x.dot(y).expanded()`, …),
-  les exercices `Simple` et `MultipleChoice` (`packages/exercises`),
+- Prefer what already exists:
+  methods of `expr` (`x.add(y)`, `x.dot(y)`, `x.det(y, z)`, `x.ratio(y)`, `x.dot(y).expanded()`, …),
+  the steps `Simple` and `MultipleChoice` (`packages/exercises`),
   es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
-  Regardez comment font les autres cours (par exemple `MA1M/diagnostic-test`).
-- **Demandez d'abord à l'enseignant**
-  avant de créer un exercice destiné à plusieurs autres (un exercice auxiliaire comme `VectorAnswer`),
-  et avant de modifier du code partagé (`packages/core`, `packages/components`, `packages/exercises`).
-  Dites quel exercice ou quelle fonction existante s'en approche le plus, et ce qui lui manque :
-  l'améliorer peut mieux servir toute la plateforme.
-- En cas de doute sur la façon de construire un exercice, demandez.
+  Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
+- **Ask the teacher first** before creating a step meant for several exercises
+  (a helper step such as `VectorAnswer`),
+  and before changing shared code (`packages/core`, `packages/components`, `packages/exercises`).
+  Say which existing step or function comes closest and what it lacks:
+  improving it may serve the whole platform better.
+- When in doubt about how to build an exercise, ask.
 
-## Exercices
+## Which kind of step
 
-### Quel type d'exercice
+Exercises go in the page's `*.exercises.tsx` file, never in MDX,
+where the editor can't check them;
+the MDX page uses each as one line, `<Exercise.Preparation />`.
 
-Les exercices vont dans le fichier `*.exercises.tsx` de la page, jamais dans le MDX,
-où l'éditeur ne peut pas les vérifier ;
-la page MDX utilise chacun en une ligne, `<Exercise.Preparation />`.
+| The question                                               | Write it as                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| a number to compute                                        | `createDerivedStep(Simple, …)`, with `grade` and a worked `feedback`        |
+| a vector of ℝ³ to compute                                  | `createDerivedStep(VectorAnswer, …)` (`matrices/questions.shared.tsx`)      |
+| a multiple choice                                          | `createDerivedStep(MultipleChoice, …)`, with `shuffle: true` and `feedback` |
+| a multiple choice asked once, with fixed data              | `<MultipleChoice … shuffle feedback={…} />` in place                        |
+| several inputs, feedback using the answer, follow-up steps | `createStep`, with the prompt and its `<Attempt>`, `grade` and `feedback`   |
 
-| La question                                                      | S'écrit                                                                    |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| un nombre à calculer                                             | `createDerivedStep(Simple, …)`, avec `grade` et un `feedback` détaillé     |
-| un vecteur de ℝ³ à calculer                                      | `createDerivedStep(VectorAnswer, …)` (`matrices/questions.shared.tsx`)     |
-| un choix multiple                                                | `createDerivedStep(MultipleChoice, …)`, avec `shuffle: true` et `feedback` |
-| un choix multiple posé une fois, aux données fixes               | `<MultipleChoice … shuffle feedback={…} />` sur place                      |
-| plusieurs réponses, un retour qui utilise la réponse, des suites | `createStep`, avec l'énoncé et son `<Attempt>`, `grade` et `feedback`      |
+- Always give a derived step its own `name` in the fourth argument,
+  namespaced `'IA1M/<chapter>/<question>'`, such as `'IA1M/vectors/dot-product'`:
+  without it, answers are saved under the name of the step it derives from.
+  Never change a name once students have answered.
+- No step in between (such as a generic "concept check"),
+  and no helper component for a piece of feedback:
+  each question carries its own feedback.
+- When a step resembles an existing one, say in its doc comment what it adds.
 
-- Donnez toujours à un exercice dérivé son propre `name`, dans le quatrième argument,
-  préfixé `'IA1M/<chapitre>/<question>'`, comme `'IA1M/vectors/dot-product'` :
-  sans lui, les réponses sont sauvegardées sous le nom de l'exercice de départ.
-  Ne changez jamais un nom une fois que des étudiant·es ont répondu.
-- Pas d'exercice intermédiaire (comme un « concept check » générique),
-  ni de composant auxiliaire pour un morceau de retour :
-  chaque question porte son propre retour.
-- Quand un exercice ressemble à un exercice existant, dites dans son commentaire ce qu'il ajoute.
+## Writing a step
 
-### Données
+### Data
 
-- Déclarez les vecteurs `'vector'`, et calculez avec les méthodes de `expr` ;
-  n'utilisez `.N()` que pour donner des nombres à une figure.
-- Les données d'un exercice sont des nombres, du texte ou des vecteurs, jamais du JSX, qui n'est pas sauvegardé :
-  l'exercice construit son énoncé et son retour à partir de ses données.
+- Declare vectors as `'vector'`, and compute with `expr`'s methods;
+  use `.N()` only to pass numbers to a figure.
+- A step's data is numbers, text or vectors, never JSX, which is not saved:
+  the step builds its prompt and feedback from its data.
 
-### Calcul sur place
+### Local computation
 
-Calculez une valeur là où elle sert, dans `prompt`, `grade` ou `feedback`,
-jamais dans une fonction auxiliaire en haut du fichier :
-le lecteur voit alors tout le calcul au même endroit.
+Compute a value where it is used, in `prompt`, `grade` or `feedback`,
+never in a helper at the top of the file:
+a reader then sees the whole calculation in one place.
 
-- Dans `feedback`, définissez de petites fonctions comme `const value = () => …`
-  et appelez-les dans le JSX, pour qu'elles lisent `ctx.data` au moment de l'affichage.
-- N'utilisez un `v.transform` dans le schéma des données que pour une valeur
-  dont plusieurs parties parmi `prompt`, `grade` et `feedback` ont besoin,
-  et qui demande plus d'une ligne
-  (exemple : `Multiple` dans `matrices/vectors.exercises.tsx`).
-- Pour écrire 1𝐱 comme 𝐱 et −1𝐱 comme −𝐱, définissez dans l'exercice
+- Inside `feedback`, define small functions such as `const value = () => …`
+  and call them in the JSX, so that they read `ctx.data` when it is displayed.
+- Use a `v.transform` in the data schema only for a value
+  that several of `prompt`, `grade` and `feedback` need,
+  and that takes more than a line
+  (example: `Multiple` in `matrices/vectors.exercises.tsx`).
+- To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
   `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.
 
-### Énoncé
+### Prompt
 
-Écrivez la question comme une phrase, avec ses formules dans le texte :
+Write the question as a sentence, with its formulas inline:
 
 ```tsx
 prompt: (
@@ -78,21 +78,21 @@ prompt: (
 ),
 ```
 
-Pour centrer une formule sur sa propre ligne, écrivez le gabarit `tex` sur plusieurs lignes,
-plutôt qu'une `<div>` ou `tex.display` :
+To centre a formula on its own line, write the `tex` template over several lines,
+rather than a `<div>` or `tex.display`:
 
 ```mdx
 {tex`
 \mathbf{x}=${ctx.data.x}`}
 ```
 
-Une formule centrée, un `<Attempt>` ou une figure est un bloc :
-ne le mettez jamais dans un `<p>`, ce qui est du HTML invalide que le navigateur réarrange.
+A centred formula, an `<Attempt>` or a figure is a block:
+never put one inside a `<p>`, which is invalid HTML that the browser rearranges.
 
-### Retour
+### Feedback
 
-Commencez par « Right! » ou « Not quite. »,
-puis donnez la solution détaillée ou l'explication, avec les nombres de l'étudiant·e :
+Start with "Right!" or "Not quite.", then give the worked solution or the explanation,
+written out with the student's numbers:
 
 ```tsx
 feedback: (ctx) => (
@@ -104,63 +104,60 @@ feedback: (ctx) => (
 ),
 ```
 
-`x.dot(y).expanded()` écrit un produit scalaire en détail, les nombres négatifs entre parenthèses,
-et `x.dot(x).expanded()` le carré d'une norme comme une somme de carrés.
+`x.dot(y).expanded()` writes a dot product out, negative numbers in parentheses,
+and `x.dot(x).expanded()` a squared norm as a sum of squares.
 
-### Données aléatoires
+### Type annotations
 
-Pour des questions aux nombres aléatoires, utilisez une simple `<Sequence>`,
-dont les exercices sont tous visibles à la fois,
-et donnez à chaque exercice ses données sous forme de fonction : `<DotProduct data={dotProduct} />`.
-Les nombres sont tirés une seule fois, sauvegardés avec la réponse et restitués à la visite suivante.
-
-- Écrivez la fonction qui tire les nombres, `dotProduct()`,
-  juste avant son exercice, `DotProduct`,
-  avec `randomInt` d'es-toolkit (`randomInt(-6, 7)` tire de −6 à 6),
-  `sample` (`sample([-3, -2, -1, 1, 2, 3])` pour un entier non nul) et `shuffle`.
-- N'utilisez pas de banque de questions (`defineSkill`, `createQuestionBank`),
-  sauf pour un entraînement sans fin de nouvelles questions.
-
-Exemple : `Preparation` dans `matrices/exercises-1.preparation.exercises.tsx`.
-
-### Annotations de type
-
-Écrivez-en le moins possible, et laissez TypeScript déduire les types.
-N'annotez que là où la déduction est impossible,
-comme les paramètres d'une fonction ou d'un composant de premier niveau.
-Passez les valeurs directement en attributs JSX,
-plutôt que de construire d'abord un objet typé à étaler :
+Write as few as possible, and let TypeScript infer types.
+Annotate only where inference can't work,
+such as the parameters of a top-level function or component.
+Pass values straight to a component as JSX props,
+rather than building a typed object first and spreading it:
 
 ```tsx
 <Draw2D target={ctx.data} locked={ctx.state.correct === true} />
 ```
 
-### Séances d'exercices
+## Random data
 
-Chaque séance est une page `matrices/exercises-N.mdx`,
-dont les exercices sont dans `exercises-N.exercises.tsx`,
-en deux parties, chacune une `<Sequence>` :
+For questions with random numbers, use a plain `<Sequence>`,
+whose exercises are all visible at once,
+and give each step its data as a function: `<DotProduct data={dotProduct} />`.
+The numbers are drawn once, saved with the answer and restored on the next visit.
 
-- **Preparation**, faite à la maison avant la séance :
-  de courts calculs et des questions de compréhension, aux nombres aléatoires.
-  Les produits scalaires comptent comme faciles, vus au cours de Calculus.
-- **Exercises**, en séance :
-  des questions plus difficiles, ou avec un contexte réel,
-  aux mêmes nombres pour tout le monde ;
-  réutilisez les exercices existants (avec leurs figures de retour), avec d'autres nombres.
+- Write the function that draws the numbers, `dotProduct()`,
+  just before its step, `DotProduct`,
+  with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
+  `sample` (`sample([-3, -2, -1, 1, 2, 3])` for a non-zero integer) and `shuffle`.
+- Don't use question banks (`defineSkill`, `createQuestionBank`)
+  unless an endless practice of new questions is wanted.
 
-Chaque partie a son propre fichier, `exercises-N.preparation.exercises.tsx` et `exercises-N.session.exercises.tsx`,
-que `exercises-N.exercises.tsx` réexporte.
+Example: `Preparation` in `matrices/exercises-1.preparation.exercises.tsx`.
 
-### Tests
+## Exercise sessions
 
-À côté du fichier d'exercices, dans `*.exercises.test.tsx` :
+Each session is a page `matrices/exercises-N.mdx`,
+with its exercises in `exercises-N.exercises.tsx`,
+and two parts, each a `<Sequence>`:
 
-- appelez quelques centaines de fois chaque fonction qui tire des nombres,
-  et vérifiez que chaque question est bien formée ;
-- répondez à chaque choix multiple, juste et faux, et vérifiez son retour.
+- **Preparation**, done at home before the session:
+  short calculations and concept checks, with random numbers.
+  Dot products count as easy, since students saw them in Calculus.
+- **Exercises**, in session:
+  harder questions, or with a real-world context,
+  with the same numbers for everyone;
+  reuse existing exercises (with their feedback figures) with new numbers.
 
-Les réponses corrigées avec `isEqual` sont vérifiées par SymAPI,
-dont seuls les tests de core peuvent ajouter les réponses enregistrées :
-pour celles-là, testez que la question s'affiche,
-et demandez à l'enseignant d'essayer la correction sur le serveur de développement.
+## Tests
+
+Next to the exercises file, in `*.exercises.test.tsx`:
+
+- call each function that draws numbers a few hundred times,
+  and check that every question is well formed;
+- answer each multiple choice, right and wrong, and check its feedback.
+
+Answers graded with `isEqual` are checked by SymAPI,
+whose recorded answers only core's tests can add:
+for those, test that the question is shown,
+and ask the teacher to try the grading on the dev server.

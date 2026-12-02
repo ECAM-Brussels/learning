@@ -1,50 +1,42 @@
-# Préférences du cours « Matrices »
+# About this course "Matrices"
 
-## Étudiant·es
+This course of Matrices is a part of a bigger course called
+"Fondamental Mathematics for Artificial Intelligence" (IA1M).
+This course is intended for 1st year Bachelor students in engineering.
+They previously had a basic, univariate Calculus course.
 
-Ce cours de Matrices fait partie d'un cours plus large,
-« Fondations mathématiques de l'IA » (IA1M).
-Il s'adresse aux étudiant·es de 1re année de bachelier en ingénierie,
-qui ont suivi auparavant un cours de Calculus de base, à une variable.
+For this Matrices course, I have 7 lessons of 90 minutes each,
+plus 3 exercise sessions of 90 minutes each.
 
-Pour ce cours de Matrices, j'ai 7 cours de 90 minutes,
-plus 3 séances d'exercices de 90 minutes.
+You can find more details in the file IA1M/index.mdx
 
-Plus de détails dans le fichier `IA1M/index.mdx`.
+# Formatting
 
-## Notations
+## The use of \cdot
 
-### L'usage de \cdot
+In tex expressions, never use \cdot for a scalar multiple.
+Only use it for the dot product.
 
-Dans les formules `tex`, n'utilisez jamais `\cdot` pour un multiple scalaire,
-seulement pour le produit scalaire.
+## Vectors and matrices in parentheses
 
-### Vecteurs et matrices entre parenthèses
+Write vectors and matrices with `pmatrix`, in parentheses, never `bmatrix`.
+The IA1M layout's `<LatexDefaults parentheses>` also draws in parentheses
+the vectors that `expr` writes with square brackets.
 
-Écrivez les vecteurs et les matrices avec `pmatrix`, entre parenthèses,
-jamais `bmatrix`.
-Le `<LatexDefaults parentheses>` du layout d'IA1M
-dessine aussi entre parenthèses les vecteurs que `expr` écrit entre crochets.
+## Capital letters
 
-### Majuscules
+Write field names such as machine learning and artificial intelligence
+in lowercase in running text.
+Capitalize them only at the start of a sentence,
+in titles and headings, and in proper names (e.g. a course title).
 
-Dans le texte courant en anglais,
-écrivez en minuscules les noms de domaines
-comme machine learning et artificial intelligence.
-Ne leur mettez une majuscule qu'en début de phrase,
-dans les titres et en-têtes,
-et dans les noms propres (par exemple le titre d'un cours).
+## Line cut
 
-## Mise en forme
+I want the lines to be cut, in order to have no lines longer than 80 characters.
+This is useful to track changes on Github.
 
-### Coupure des lignes
-
-Je veux que les lignes soient coupées,
-pour qu'aucune ne dépasse 80 caractères :
-cela facilite le suivi des modifications sur GitHub.
-
-Pour le texte, coupez après une virgule, un point ou un deux-points.
-Pour une formule, surtout pour une matrice, écrivez par exemple :
+For text, you can cut after a comma or a point or a double point.
+For a formula, especially for matrices, do something like this:
 
 {tex`
 \mathbf{x}=\begin{pmatrix}
@@ -53,29 +45,28 @@ x_1 \\
 x_n
 \end{pmatrix}`}
 
-plutôt que
+instead of
 
 {tex`\mathbf{x}=\begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}`}
 
-### Formules dans le texte
+## Inline formulas
 
-Ne laissez jamais une formule du texte seule sur sa ligne :
-en MDX, une ligne qui ne contient qu'une expression `{...}`
-devient un bloc séparé,
-et la formule est sortie de sa phrase.
-Gardez au moins un mot ou un signe de ponctuation sur la même ligne,
-et mettez la ponctuation après la formule, pas dedans :
+Never leave an inline formula alone on its own line.
+In MDX, a line containing only a `{...}` expression becomes a separate block,
+so the formula is taken out of its sentence.
+Keep at least one word or punctuation mark on the same line,
+and put punctuation after the formula, not inside it:
 
 We can use this linear form to write a linear equation:
 {tex`y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0`}.
 
-plutôt que
+instead of
 
 We can use this linear form to write a linear equation:
 {tex`y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0.`}
 
-### Figures
+## Figures
 
-Quand vous créez une figure, vérifiez que les étiquettes des objets
-ne chevauchent aucune autre information de la figure,
-comme les axes, d'autres vecteurs ou des pointes de flèches.
+When you generate a figure, make sure the labels of the objects
+don't overlap with other information on the figure,
+such as the axis or other vectors or arrowheads etc.
