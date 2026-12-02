@@ -137,6 +137,63 @@ Les figures sont une partie de la plateforme qui évolue :
 demandez à l'assistant de programmation de construire une figure à partir de votre description,
 il connaît les balises disponibles.
 
+## Graphes et arbres
+
+Pour un graphe ou un arbre, comme en algorithmique,
+`GraphDiagram` et `TreeDiagram` dessinent un schéma plutôt qu'une figure JSXGraph.
+Un graphe se donne comme en Python, par la liste des voisins de chaque sommet,
+avec la position de chaque sommet :
+
+```tsx
+<GraphDiagram
+  graph={{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C'] }}
+  positions={{ A: [60, 100], B: [200, 30], C: [200, 170], D: [340, 100] }}
+  colors={{ A: 'orange', B: 'blue', C: 'blue' }}
+  highlighted={[
+    ['A', 'B'],
+    ['A', 'C'],
+  ]}
+  labels={{ A: 0, B: 1, C: 1 }}
+  list={{ label: 'File', items: ['B', 'C'] }}
+/>
+```
+
+<Demo.Network />
+
+Seuls `graph` et `positions` sont obligatoires.
+`directed` dessine des flèches,
+`colors` colore des sommets en bleu, orange ou gris,
+`highlighted` épaissit des arêtes,
+`labels` écrit un petit texte au-dessus d'un sommet, comme sa distance,
+et `list` ajoute une rangée de cases sous le graphe, comme une file ou une pile.
+Les sommets restent à leur place d'une figure à l'autre :
+une suite de figures montre ainsi les étapes d'un algorithme, une par slide.
+
+Un arbre se donne nœud par nœud, chacun avec ses enfants, de gauche à droite,
+et se place tout seul :
+
+```tsx
+<TreeDiagram
+  tree={{
+    label: '+',
+    children: [
+      { label: '×', children: [{ label: 2 }, { label: 'x' }] },
+      { label: 1, color: 'orange' },
+    ],
+  }}
+/>
+```
+
+<Demo.Expression />
+
+Un nœud peut aussi porter `edge`, un texte sur l'arête qui le relie à son parent, comme un bit d'un code de Huffman.
+`tree` accepte une liste d'arbres, dessinés côte à côte ;
+`shape="box"` dessine des rectangles pour des étiquettes plus longues, comme `fib(5)` ;
+`complete` place les nœuds comme dans un tas,
+où chacun garde sa place quand on en ajoute ;
+`width` et `depth` réservent la place des étapes suivantes,
+pour que les figures d'un algorithme aient toutes la même taille.
+
 ## Demander à l'assistant
 
 :::info[Un exemple de demande]

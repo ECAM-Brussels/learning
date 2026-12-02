@@ -1,4 +1,4 @@
-import { Board } from '@learning/components'
+import { Board, GraphDiagram, TreeDiagram } from '@learning/components'
 import { createMemo, createSignal } from 'solid-js'
 
 export const Sine = () => (
@@ -56,3 +56,29 @@ export function Breathing() {
     </>
   )
 }
+
+export const Network = () => (
+  <GraphDiagram
+    graph={{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C'] }}
+    positions={{ A: [60, 100], B: [200, 30], C: [200, 170], D: [340, 100] }}
+    colors={{ A: 'orange', B: 'blue', C: 'blue' }}
+    highlighted={[
+      ['A', 'B'],
+      ['A', 'C'],
+    ]}
+    labels={{ A: 0, B: 1, C: 1 }}
+    list={{ label: 'File', items: ['B', 'C'] }}
+  />
+)
+
+export const Expression = () => (
+  <TreeDiagram
+    tree={{
+      label: '+',
+      children: [
+        { label: '×', children: [{ label: 2 }, { label: 'x' }] },
+        { label: 1, color: 'orange' },
+      ],
+    }}
+  />
+)
