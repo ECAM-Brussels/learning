@@ -88,6 +88,18 @@ and each drawable deck on a page needs its own `id="…"`.
 To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
 ask the teacher its code, language, name, annotators, banner and chapters before creating anything.
 
+## Course preferences
+
+A course folder may hold its own `AGENTS.md` with its teachers' preferences,
+such as tu or vous, notation, the students' level, or how much remediation follows a wrong answer;
+Claude Code reads it when working in that folder, and a subfolder may refine it with its own.
+This file's rules always prevail over a course's preferences.
+When a teacher states a preference that could hold beyond the current page,
+ask whether it is for the page or the whole course (or chapter),
+and write course-wide ones in that folder's `AGENTS.md`, creating it then, never in advance.
+File them under short headings (`## Ton`, `## Notations`, `## Exercices`, `## Présentations`), in French,
+and apply a new preference to what is written next, not to existing pages unless asked.
+
 ## Exercise steps
 
 To create or change an exercise, a question bank or a Python exercise,

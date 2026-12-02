@@ -71,6 +71,8 @@ With `CODE`, the code, and `Name`, the name:
 4. **The card** on `routes/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
 
 Follow `AGENTS.md` in every MDX file: one clause per line, French typography in French prose.
+If the teacher states preferences for the whole course while answering, such as tu or vous,
+write them in `routes/CODE/AGENTS.md` ("Course preferences" in the root `AGENTS.md`).
 
 ## 3. Check
 
