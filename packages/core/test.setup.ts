@@ -16,7 +16,7 @@ replaySymapi()
  * version signal so `revalidate` re-runs any memo that fetched through it,
  * mirroring how the real router refreshes cached queries after an action.
  */
-mock.module('@solidjs/router', async () => {
+await mock.module('@solidjs/router', async () => {
   const { createSignal, getObserver } = await import('solid-js')
   const [version, setVersion] = createSignal(0, { name: 'router-version' })
   return {

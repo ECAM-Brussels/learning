@@ -149,8 +149,8 @@ export function isReleased(session: Session, now = new Date()): boolean {
 export function sessionRoute(link: KnownLink) {
   return {
     preload({ location }) {
-      getUser()
-      hasPermissions(['draft:read'])
+      void getUser()
+      void hasPermissions(['draft:read'])
       preloadSequences(location.pathname, getSession(link).sequences)
     },
   } satisfies RouteDefinition

@@ -6,7 +6,7 @@ import { createSignal, flush, For, Show, type ComponentProps } from 'solid-js'
 
 // Meta, which a title slide reads, needs the router's location.
 let search = ''
-mock.module('@solidjs/router', () => ({
+await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/slides', search }),
 }))
 afterEach(() => {

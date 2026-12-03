@@ -24,7 +24,7 @@ export const repl = {
 let gate: PromiseWithResolvers<void> = Promise.withResolvers()
 repl.reset()
 
-mock.module('@learning/repl', () => ({
+await mock.module('@learning/repl', () => ({
   python: {
     async *run(
       code: string,

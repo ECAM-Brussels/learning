@@ -9,7 +9,7 @@ import { isReleased, type Session, sessions } from './sessions.meta'
 
 export const route = {
   preload() {
-    hasPermissions(['draft:read'])
+    void hasPermissions(['draft:read'])
   },
 } satisfies RouteDefinition
 

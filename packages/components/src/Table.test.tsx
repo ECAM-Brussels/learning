@@ -139,7 +139,7 @@ describe('Table', () => {
   test('exports the rows left by the filters, in their order, only when given a name', async () => {
     const toFile = mock(async (_name: string) => {})
     const write = mock((_data: unknown, _options: unknown) => ({ toFile }))
-    mock.module('write-excel-file/browser', () => ({ default: write }))
+    await mock.module('write-excel-file/browser', () => ({ default: write }))
     const { unmount } = render(() => (
       <Table rows={rows} columns={columns} key={(row) => row.name} />
     ))

@@ -7,7 +7,7 @@ import { paths } from '../../router'
 
 export const route = {
   preload() {
-    getUser()
+    void getUser()
   },
 } satisfies RouteDefinition
 

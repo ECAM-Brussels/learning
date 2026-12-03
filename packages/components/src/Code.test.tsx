@@ -6,7 +6,7 @@ import { repl } from './fakeRepl'
 // Monaco needs a real browser: stand in with a textarea that passes on what it is given.
 // CodeMirror runs in happy-dom but has its own file (CodeMirror.test.tsx):
 // once it has been mounted, later DOM updates in the same file take seconds.
-mock.module('./Code/Monaco', () => ({
+await mock.module('./Code/Monaco', () => ({
   default: (props: { children: string; readOnly?: boolean; onChange?: (v: string) => void }) => (
     <textarea
       data-testid="editor"

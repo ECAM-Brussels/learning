@@ -11,13 +11,13 @@ const database = await createTestDatabase()
 let user: { email: string; name: string } | null = null
 let signal: AbortSignal | undefined
 
-mock.module('@learning/db', () => ({ db: database.db, tables }))
-mock.module('@solidjs/web', () => ({
+await mock.module('@learning/db', () => ({ db: database.db, tables }))
+await mock.module('@solidjs/web', () => ({
   ...web,
   getRequestEvent: () => ({ locals: { user }, request: { signal } }),
 }))
-mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
-mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@example.com'] } }))
+await mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
+await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@example.com'] } }))
 
 const remote = await import('../src/exercise/context.remote')
 

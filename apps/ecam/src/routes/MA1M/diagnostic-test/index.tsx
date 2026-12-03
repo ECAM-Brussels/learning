@@ -39,7 +39,7 @@ function DiagnosticTest() {
   const show = createMemo(() => new Date() >= startDate())
   onSettled(() => {
     const interval = setInterval(() => {
-      refresh(show)
+      void refresh(show)
     }, 1000)
     return () => clearInterval(interval)
   })

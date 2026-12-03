@@ -22,7 +22,7 @@ class FakeMathfield extends HTMLElement {
   }
 }
 customElements.define('math-field', FakeMathfield)
-mock.module('mathlive', () => ({}))
+await mock.module('mathlive', () => ({}))
 
 const { MathField } = await import('./MathField')
 
