@@ -349,6 +349,60 @@ describe('Annotations', () => {
     }
   })
 
+  test('keeps a drawing gesture from the context menu, swipes, other buttons and a resting palm', async () => {
+    const { backend, events } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [{ ...session, presenter: 'prof@ecam.be' }],
+    })
+    const { container, getByLabelText, svg } = await renderDeck(backend)
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalled())
+    events.push({ type: 'snapshot', strokes: [], presenter: 'prof@ecam.be', slide: null })
+    const root = container.querySelector<HTMLElement>('.reveal')!
+    const menu = () => {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+      root.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(svg()).not.toHaveAttribute('data-prevent-swipe')
+    expect(menu()).toBe(false)
+
+    fireEvent.click(getByLabelText('Stylo'))
+    flush()
+    expect(svg()).toHaveAttribute('data-prevent-swipe')
+    expect(menu()).toBe(true)
+
+    const at = (pointerId: number, pointerType: string, [clientX, clientY]: [number, number]) => ({
+      clientX,
+      clientY,
+      pointerId,
+      pointerType,
+      isPrimary: true,
+    })
+    fireEvent.pointerDown(svg(), { ...at(1, 'mouse', [100, 100]), button: 2 })
+    fireEvent.pointerUp(svg(), { ...at(1, 'mouse', [100, 100]), button: 2 })
+    expect(svg().hasPointerCapture(1)).toBe(false)
+
+    fireEvent.pointerDown(svg(), at(1, 'pen', [100, 100]))
+    flush()
+    fireEvent.pointerDown(svg(), at(2, 'touch', [600, 600]))
+    fireEvent.pointerMove(svg(), at(2, 'touch', [650, 600]))
+    fireEvent.pointerMove(svg(), at(1, 'pen', [200, 150]))
+    fireEvent.pointerUp(svg(), at(2, 'touch', [650, 600]))
+    fireEvent.pointerUp(svg(), at(1, 'pen', [200, 150]))
+    await waitFor(() => expect(backend.addStroke).toHaveBeenCalledTimes(1))
+    const [, saved] = backend.addStroke.mock.calls[0]! as unknown as [string, Stroke]
+    expect(saved.points.map(([x, y]) => [x, y])).toEqual([
+      [100, 100],
+      [200, 150],
+    ])
+
+    fireEvent.click(getByLabelText('Stylo'))
+    flush()
+    expect(svg()).not.toHaveAttribute('data-prevent-swipe')
+    expect(menu()).toBe(false)
+  })
+
   test("shows strokes at once and keeps showing others' while a slow connection saves them", async () => {
     const { backend, events } = fakeBackend({
       canDraw: true,

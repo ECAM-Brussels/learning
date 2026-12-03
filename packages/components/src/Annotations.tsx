@@ -468,10 +468,24 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   )
 
   // reveal.js reads swipes as moving to the next slide.
+  // The overlay also carries `data-prevent-swipe`, read by reveal.js as soon as a tool is picked,
+  // before this effect runs.
   createEffect(
     () => [props.deck(), drawing()] as const,
     ([deck, drawing]) => {
       if (!printing) deck?.configure({ touch: !drawing })
+    },
+  )
+
+  // Holding a pen or finger still, or a pen's barrel button, opens the context menu.
+  // Listened on the whole deck: a stroke may wander off the overlay into the letterbox.
+  createEffect(
+    () => [props.root(), drawing()] as const,
+    ([root, drawing]) => {
+      if (printing || !root || !drawing) return
+      const prevent = (event: Event) => event.preventDefault()
+      root.addEventListener('contextmenu', prevent)
+      return () => root.removeEventListener('contextmenu', prevent)
     },
   )
 
@@ -642,6 +656,11 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   let stroke: Stroke | null = null
   let erased = new Map<string, Stroke>()
   let lastSent = 0
+  /**
+   * The pointer of the gesture under way. A palm resting on the screen while a pen draws is a primary pointer too,
+   * of another type, and would otherwise take the stroke over.
+   */
+  let gesture: number | null = null
 
   const toSlide = (event: PointerEvent): Point => {
     const rect = svg!.getBoundingClientRect()
@@ -660,9 +679,10 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   }
 
   const onPointerDown = (event: PointerEvent) => {
-    if (!drawing() || !event.isPrimary) return
+    if (!drawing() || !event.isPrimary || event.button !== 0) return
     event.preventDefault()
-    event.stopPropagation()
+    if (gesture !== null && svg!.hasPointerCapture(gesture)) return
+    gesture = event.pointerId
     svg!.setPointerCapture(event.pointerId)
     const point = toSlide(event)
     const active = tool()
@@ -683,8 +703,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   }
 
   const onPointerMove = (event: PointerEvent) => {
-    if (!drawing() || !event.isPrimary || !svg?.hasPointerCapture(event.pointerId)) return
-    event.stopPropagation()
+    if (!drawing() || event.pointerId !== gesture || !svg?.hasPointerCapture(event.pointerId))
+      return
     // Safari lacked getCoalescedEvents until version 18.
     const events = 'getCoalescedEvents' in event ? event.getCoalescedEvents() : [event]
     const points = (events.length > 0 ? events : [event]).map(toSlide)
@@ -703,7 +723,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   }
 
   const onPointerUp = (event: PointerEvent) => {
-    if (!svg?.hasPointerCapture(event.pointerId)) return
+    if (event.pointerId !== gesture || !svg?.hasPointerCapture(event.pointerId)) return
+    gesture = null
     svg.releasePointerCapture(event.pointerId)
     const id = sessionId()
     if (!id) return
@@ -797,7 +818,13 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
         ref={(el) => (svg = el)}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         data-annotations
-        class={['absolute z-20', drawing() ? 'cursor-crosshair touch-none' : 'pointer-events-none']}
+        class={[
+          'absolute z-20',
+          drawing()
+            ? 'cursor-crosshair touch-none select-none [-webkit-touch-callout:none]'
+            : 'pointer-events-none',
+        ]}
+        data-prevent-swipe={drawing() || undefined}
         style={{
           left: `${box().left}px`,
           top: `${box().top}px`,
