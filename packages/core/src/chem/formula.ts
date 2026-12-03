@@ -134,7 +134,7 @@ function parse(input: string): Parsed {
   if (rest !== '') {
     if (!chargeMatch) throw new FormulaSyntaxError({ code: 'unexpected', character: rest[0]! })
     const [, digits, sign, signFirst, digitsAfter, signs] = chargeMatch
-    if (signs) charge = signs.length * (signs[0] === '+' ? 1 : -1)
+    if (signs) charge = signs.length * (signs.startsWith('+') ? 1 : -1)
     else {
       const size = Number(digits || digitsAfter || 1)
       charge = size * ((sign ?? signFirst) === '+' ? 1 : -1)
