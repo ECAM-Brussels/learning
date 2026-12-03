@@ -18,6 +18,7 @@ export {
   type Quantity,
   type QuantityIssue,
 } from './src/expr'
+export { isMathJsonFunction } from './src/mathjson'
 export { registerPageSources } from './src/pageSources'
 export * from './src/permissions'
 export {

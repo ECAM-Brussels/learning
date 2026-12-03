@@ -42,22 +42,30 @@ const symapiRequest = query(async ({ path, body }: { path: string; body: string 
   if (!res.ok) {
     const detail = await res
       .json()
-      .then((body) => (typeof body?.detail === 'string' ? body.detail : JSON.stringify(body)))
+      .then((body: unknown) =>
+        typeof body === 'object' &&
+        body !== null &&
+        'detail' in body &&
+        typeof body.detail === 'string'
+          ? body.detail
+          : JSON.stringify(body),
+      )
       .catch(() => res.statusText)
     throw new Error(`HTTP ${res.status}: ${detail}`)
   }
-  return await res.json()
+  // Typed by the paths of the generated types, through the proxy below.
+  return (await res.json()) as unknown
 }, 'symapi')
 
 function makeProxy<const P extends string>(prefix: P) {
-  return new Proxy(noop as any, {
-    get(_, attr: Folders<P>) {
+  return new Proxy(noop, {
+    get(_, attr: string) {
       return makeProxy(`${prefix}/${attr}`)
     },
-    apply(_, __, [body]: any) {
+    apply(_, __, [body]: unknown[]) {
       return symapiRequest({ path: prefix, body: JSON.stringify(body) })
     },
-  }) as ApiTree<P>
+  }) as unknown as ApiTree<P>
 }
 
 export default makeProxy('')

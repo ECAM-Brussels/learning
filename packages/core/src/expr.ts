@@ -24,6 +24,7 @@ import {
   significantFigures,
   writtenDecimals,
 } from './form'
+import { isMathJsonFunction } from './mathjson'
 import {
   diagnoseNumber,
   type DimensionIssue,
@@ -52,7 +53,7 @@ function sanitize<T extends CEExpressionInput>(json: T): T {
 }
 
 function hasErrorNode(json: MathJsonExpression): boolean {
-  if (!Array.isArray(json)) return false
+  if (!isMathJsonFunction(json)) return false
   const [head, ...args] = json as [string, ...MathJsonExpression[]]
   return head === 'Error' || args.some(hasErrorNode)
 }
@@ -132,7 +133,7 @@ const instructionOps = new Set([
 const relations = new Set(['Equal', 'NotEqual', 'Less', 'LessEqual', 'Greater', 'GreaterEqual'])
 
 function hasInstructionOp(value: MathJsonExpression): boolean {
-  if (!Array.isArray(value)) return false
+  if (!isMathJsonFunction(value)) return false
   const [head, ...tail] = value
   if (typeof head === 'string' && instructionOps.has(head)) return true
   return tail.some(hasInstructionOp)
@@ -144,7 +145,7 @@ function hasInstructionOp(value: MathJsonExpression): boolean {
  * evaluating so both sides agree on the floored convention.
  */
 function floorMod(json: MathJsonExpression): MathJsonExpression {
-  if (!Array.isArray(json)) return json
+  if (!isMathJsonFunction(json)) return json
   const [head, ...args] = json as [string, ...MathJsonExpression[]]
   const mapped = args.map(floorMod)
   if (head === 'Mod' && mapped.length === 2) {
@@ -215,7 +216,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     typeof rawInput === 'string' || typeof rawInput === 'number' ? String(rawInput) : undefined
 
   const side = (index: 1 | 2) => {
-    if (!Array.isArray(json) || !relations.has(json[0] as string))
+    if (!isMathJsonFunction(json, 2, [...relations]))
       throw new Error(`Only equations and inequalities have sides: ${stringify(json)}`)
     return node(json[index])
   }
@@ -275,7 +276,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('x + 2y').args() // ['x', ['InvisibleOperator', 2, 'y']]
      */
     args: () => {
-      if (!Array.isArray(json)) throw new Error(`Only arrays have the property args`)
+      if (!isMathJsonFunction(json)) throw new Error(`Only arrays have the property args`)
       return json.slice(1) as MathInput[]
     },
     /**
@@ -320,9 +321,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * b.multiply(b).subtract(a.multiply(c).multiply(4))
      */
     coefficients: async (x = 'x') =>
-      (await symapi.expr.coefficients({ expr: json, x })).map((c) =>
-        expression({ json: c as MathJsonExpression }),
-      ),
+      (await symapi.expr.coefficients({ expr: json, x })).map((c) => expression({ json: c })),
     /**
      * The real roots shared with `other`, as LaTeX strings.
      * SymAPI decides, hence the promise.
@@ -349,7 +348,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     count: (symbol: string) => {
       function _count(json: MathJsonExpression): number {
         if (json === symbol) return 1
-        if (!Array.isArray(json)) return 0
+        if (!isMathJsonFunction(json)) return 0
         const [_func, ...args] = json
         return args.reduce<number>((sum, arg) => sum + _count(arg), 0)
       }
@@ -409,8 +408,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * await domain.isEqual('\\mathbb{R} \\setminus \\{1\\}') // true
      * await domain.isEqual(']-\\infty, 1[ \\cup ]1, +\\infty[') // true
      */
-    domain: async (x = 'x') =>
-      set({ json: (await symapi.expr.domain({ expr: json, x })) as MathJsonExpression }),
+    domain: async (x = 'x') => set({ json: await symapi.expr.domain({ expr: json, x }) }),
     /**
      * The expression's LaTeX, encrypted,
      * for an answer that must not be readable in the page's source:
@@ -486,8 +484,8 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('x + 1').func() // 'Add'
      */
     func: () => {
-      if (!Array.isArray(json)) throw new Error(`Only arrays have the property func`)
-      return json[0] as string
+      if (!isMathJsonFunction(json)) throw new Error(`Only arrays have the property func`)
+      return json[0]
     },
     /**
      * The imaginary part of a complex number, as a new expression.
@@ -554,23 +552,18 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
       const isImaginary = (expr: MathJsonExpression): boolean => {
         if (expr === 'ImaginaryUnit') return true
         if (
-          Array.isArray(expr) &&
-          ['InvisibleOperator', 'Multiply'].includes(expr[0]) &&
-          expr.length === 3 &&
+          isMathJsonFunction(expr, 2, ['InvisibleOperator', 'Multiply']) &&
           isReal(expr[1]) &&
           expr[2] === 'ImaginaryUnit'
         )
           return true
-        if (Array.isArray(expr) && expr[0] === 'Negate' && expr.length === 2)
-          return isImaginary(expr[1])
+        if (isMathJsonFunction(expr, 1, ['Negate'])) return isImaginary(expr[1])
         return false
       }
 
       if (isReal(json) || isImaginary(json)) return true
       if (
-        Array.isArray(json) &&
-        ['Add', 'Subtract'].includes(json[0]) &&
-        json.length === 3 &&
+        isMathJsonFunction(json, 2, ['Add', 'Subtract']) &&
         isReal(json[1]) &&
         isImaginary(json[2])
       ) {
@@ -590,15 +583,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     isComplexExponential: () => {
       function isUnitExponential(json: MathJsonExpression) {
-        if (Array.isArray(json) && json[0] === 'Power' && json.length === 3) {
+        if (isMathJsonFunction(json, 2, ['Power'])) {
           const [_, base, exponent] = json
           if (
             base === 'ExponentialE' &&
-            ['Multiply', 'InvisibleOperator'].includes(exponent[0]) &&
-            exponent.length === 3 &&
+            isMathJsonFunction(exponent, 2, ['Multiply', 'InvisibleOperator']) &&
             (exponent[1] === 'ImaginaryUnit' ||
-              (Array.isArray(exponent[1]) &&
-                exponent[1][0] === 'Negate' &&
+              (isMathJsonFunction(exponent[1], 1, ['Negate']) &&
                 exponent[1][1] === 'ImaginaryUnit')) &&
             ce.expr(exponent[2]).isReal
           )
@@ -607,11 +598,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
         return false
       }
       if (isUnitExponential(json)) return true
-      if (
-        Array.isArray(json) &&
-        ['Multiply', 'InvisibleOperator'].includes(json[0]) &&
-        json.length === 3
-      ) {
+      if (isMathJsonFunction(json, 2, ['Multiply', 'InvisibleOperator'])) {
         const [_, a, b] = json
         if (ce.expr(a).isNonNegative && isUnitExponential(b)) return true
       }
@@ -626,24 +613,23 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     isComplexPolar: () => {
       function unwrap(json: MathJsonExpression): MathJsonExpression {
-        if (Array.isArray(json) && json.length > 1) {
+        if (isMathJsonFunction(json) && json.length > 1) {
           const [func, ...args] = json
-          if (func === 'Delimiter') return unwrap(args[0])
+          if (func === 'Delimiter' && args[0] !== undefined) return unwrap(args[0])
           return [func, ...args.map(unwrap)] as MathJsonExpression
         }
         return json
       }
 
       function isUnitPolar(json: MathJsonExpression) {
-        if (Array.isArray(json) && ['Add', 'Subtract'].includes(json[0]) && json.length === 3) {
+        if (isMathJsonFunction(json, 2, ['Add', 'Subtract'])) {
           const [_, a, b] = json
           if (
-            a[0] === 'Cos' &&
+            isMathJsonFunction(a, 1, ['Cos']) &&
             ce.expr(a[1]).isReal &&
-            ['InvisibleOperator', 'Multiply'].includes(b[0]) &&
-            b.length === 3 &&
+            isMathJsonFunction(b, 2, ['InvisibleOperator', 'Multiply']) &&
             b[1] === 'ImaginaryUnit' &&
-            b[2][0] === 'Sin' &&
+            isMathJsonFunction(b[2], 1, ['Sin']) &&
             ce.expr(b[2][1]).isReal
           ) {
             return isEqual(a[1], b[2][1])
@@ -654,11 +640,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
 
       const _json = unwrap(json)
       if (isUnitPolar(_json)) return true
-      if (
-        Array.isArray(_json) &&
-        ['Multiply', 'InvisibleOperator'].includes(_json[0]) &&
-        _json.length === 3
-      ) {
+      if (isMathJsonFunction(_json, 2, ['Multiply', 'InvisibleOperator'])) {
         const [_, a, b] = _json
         if (ce.expr(a).isNonNegative && isUnitPolar(b)) return true
       }
@@ -793,7 +775,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * grade: (ctx) => [ctx.inputs.attempt.isSolvedFor(), ctx.inputs.attempt.isEquivalent(ctx.data.equation)]
      */
     isSolvedFor: (x = 'x') => {
-      if (!Array.isArray(json) || json[0] !== 'Equal' || json.length !== 3) return false
+      if (!isMathJsonFunction(json, 2, ['Equal'])) return false
       const [, a, b] = json
       const free = (side: MathJsonExpression) => node(side).count(x) === 0
       return (a === x && free(b)) || (b === x && free(a))
@@ -1105,7 +1087,11 @@ const quantityJson = (magnitude: MathJsonExpression, unit: MathJsonExpression) =
 const QuantityValue = v.union([
   v.pipe(
     v.custom<{ json: QuantityJson }>(
-      (value) => typeof value === 'object' && value !== null && isQuantityJson((value as any).json),
+      (value) =>
+        typeof value === 'object' &&
+        value !== null &&
+        'json' in value &&
+        isQuantityJson(value.json),
     ),
     v.transform(({ json }) => json),
   ),
@@ -1521,11 +1507,11 @@ export function set(input: MathInput) {
 
 /** Intervals in French notation, which Compute Engine would write in English, `(1, \\infty)`. */
 async function setLatex(json: MathJsonExpression): Promise<string> {
-  if (!Array.isArray(json)) return expression({ json }).latex()
+  if (!isMathJsonFunction(json)) return expression({ json }).latex()
   const [head, ...args] = json as [string, ...MathJsonExpression[]]
   if (head === 'Interval') {
     const bound = async (b: MathJsonExpression, infinite: string) => {
-      const open = Array.isArray(b) && b[0] === 'Open'
+      const open = isMathJsonFunction(b) && b[0] === 'Open'
       const value = open ? (b as [string, MathJsonExpression])[1] : b
       const latex = await expression({ json: value }).latex()
       return {
