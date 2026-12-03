@@ -5,6 +5,7 @@ import { createEffect } from 'solid-js'
 
 declare module '@solidjs/web' {
   namespace JSX {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- Only an interface merges into Solid's.
     interface IntrinsicElements {
       'math-field': HTMLAttributes<MathfieldElement> &
         Properties<MathfieldElement> &
@@ -22,9 +23,9 @@ export function MathField(
   createEffect(
     () => props.value,
     (value) => {
-      if (mathfield?.getValue() !== value) {
+      if (mathfield.getValue() !== value) {
         try {
-          mathfield?.setValue(value)
+          mathfield.setValue(value)
         } catch {}
       }
     },
@@ -34,8 +35,8 @@ export function MathField(
       <math-field
         ref={mathfield}
         {...props}
-        value={(props.value as string) ?? ''}
-        placeholder={`\\text{${props.placeholder ?? ''}`}
+        value={props.value}
+        placeholder={`\\text{${props.placeholder ?? ''}}`}
         onKeyDown={(event) => {
           if (event.key.startsWith('Arrow')) {
             event.stopPropagation()

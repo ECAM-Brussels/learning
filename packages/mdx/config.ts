@@ -1,4 +1,5 @@
 import { defineMdastPlugin } from 'satteri'
+import { deck } from './deck.ts'
 
 function component(
   name: string,
@@ -6,11 +7,11 @@ function component(
 ): {
   type: 'mdxJsxFlowElement'
   name: string
-  attributes: Array<{
+  attributes: {
     type: 'mdxJsxAttribute'
     name: string
     value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }>
+  }[]
   children: []
 }
 function component<C extends unknown[]>(
@@ -20,11 +21,11 @@ function component<C extends unknown[]>(
 ): {
   type: 'mdxJsxFlowElement'
   name: string
-  attributes: Array<{
+  attributes: {
     type: 'mdxJsxAttribute'
     name: string
     value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }>
+  }[]
   children: C
 }
 function component(name: string, attributes: Record<string, unknown>, children: unknown[] = []) {
@@ -45,6 +46,10 @@ function component(name: string, attributes: Record<string, unknown>, children: 
   }
 }
 
+type TextNode = { value?: string; children?: TextNode[] }
+/** A node's text, including that of links: GFM turns an email, such as an annotator's, into one. */
+const textOf = (node: TextNode): string => node.value ?? node.children?.map(textOf).join('') ?? ''
+
 const directives = defineMdastPlugin({
   name: 'directives',
   containerDirective(node, ctx) {
@@ -52,11 +57,7 @@ const directives = defineMdastPlugin({
     const isLabel = Boolean(
       (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
     )
-    const label = isLabel
-      ? (labelNode as unknown as { children: Array<{ value?: string }> }).children
-          .map(({ value }) => value ?? '')
-          .join('')
-      : undefined
+    const label = isLabel ? textOf(labelNode as unknown as TextNode) : undefined
 
     ctx.setProperty(node, 'children', isLabel ? children : node.children)
     ctx.setProperty(node, 'data', {
@@ -77,7 +78,7 @@ const code = defineMdastPlugin({
     const highlight: number[] = []
     const match = node.meta?.match(/highlight="([^"]*)"/)
     const mode = node.meta?.includes('manual') ? 'manual' : 'automatic'
-    if (match && match[1]) {
+    if (match?.[1]) {
       const list = match[1].split(',').flatMap((item) => {
         const [start, end] = item.split('-').map(Number) as [number, number | undefined]
         return end !== undefined
@@ -121,7 +122,7 @@ const steps = defineMdastPlugin({
     )
 
     const list = isLabel ? children[0] : labelNode
-    if (!list || list.type !== 'list' || !list.ordered) return
+    if (list?.type !== 'list' || !list.ordered) return
 
     const sections = list.children.map((item) => component('section', {}, [...item.children]))
     const wrapped = component('Steps', {}, sections)
@@ -138,5 +139,6 @@ const steps = defineMdastPlugin({
 export default {
   features: { math: true, directive: true },
   mdx: { jsx: true, providerImportSource: '@learning/mdx' },
-  mdastPlugins: [code, steps, directives, math],
+  // deck last: it moves what the others have turned into components.
+  mdastPlugins: [code, steps, directives, math, deck],
 }

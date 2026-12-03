@@ -7,87 +7,194 @@ reactivity is fine-grained through signals,
 and effects/memos have Solid-specific semantics.
 Do not port React patterns.
 
-## Versioned skills (in node_modules — read on demand)
-
-The installed packages ship agent skills that match their exact installed versions:
+## Solid diagnostics
 
 - `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`
-  — repair guide mapping every dev-mode diagnostic code (e.g. `REACTIVE_WRITE_IN_OWNED_SCOPE`, `STRICT_READ_UNTRACKED`) to its prescribed fix.
-  Read it whenever a Solid diagnostic code appears in test output or the browser console.
+  — repair guide mapping every dev-mode diagnostic code (e.g. `REACTIVE_WRITE_IN_OWNED_SCOPE`, `STRICT_READ_UNTRACKED`) to its fix.
+  Read it whenever a diagnostic code appears.
 - `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md`
-  — how to capture reactive evidence (which scopes re-ran and why, wasted recomputes, cost tables) and assert budgets, in tests and against live pages.
+  — how to capture which scopes re-ran and why,
+  from a page open on the dev server (`diagnostics: true` in `vite.config.ts`).
 
-## Reactive diagnostics — capture evidence instead of guessing
+Tests load Solid's production build, which reports no diagnostics:
+to see them, add `--conditions=development`, e.g. `bun test --conditions=development --conditions=browser`.
+The browser console shows them on the dev server.
+Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics report scopes by name.
 
-Use these whenever you are debugging reactivity (something doesn't update, updates too often, or is slow)
-or verifying a change didn't regress update granularity:
+## Running
 
-- **In tests:** `captureArtifact()` from `@solidjs/diagnostics` wraps a scenario
-  and returns a serializable artifact of diagnostics + rerun attribution;
-  matchers from `@solidjs/diagnostics/vitest` (`toHaveNoDiagnostics`, `toStayWithinRerunBudget`, `toHaveNoWaste`, …) assert on it.
-  No browser needed.
-- **Against the running dev server** (`diagnostics: true` in vite.config.ts; dev-only, no-op in builds).
-  Requires an open page connected to the dev server (e.g. via a browser tool):
-  - `GET /__solid/diagnostics` — status and connected client count
-  - `POST /__solid/diagnostics` with JSON `{"method":"begin"}` then `{"method":"end"}` — capture a session into an artifact
-  - `{"method":"whyDidRun","params":{"name":"<scope name>"}}` — recorded re-runs of one named scope in the open session
-  - `{"method":"costs"}` — running cost tables for the open session
+- `bun run dev`, in the dev container where SymAPI runs,
+  serves the site on port 3000 and runs every test suite in watch mode.
+- `bun run test` runs every suite once;
+  in a package, `bun run test` runs its own (`bun test --conditions=browser`).
+- `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
 
-Name your signals/memos/effects (the `{ name: "..." }` option) — attribution reports scopes by name.
+## Database tests
 
-# Visualizations with JSXGraph
+Tests of what reaches the database, saved answers above all, live in `packages/core/db`.
+They run against an in-memory Postgres with the real schema, `createTestDatabase` from `@learning/db/testing`,
+so they need no database server and can't reach a real one.
+They replace `@learning/db` and the request's user with `mock.module`,
+and Bun shares module mocks between the files of a run,
+whereas the other tests replace `context.remote.ts` itself:
+so `bun run test` in `packages/core` runs `./src`, then `./db` apart, as `bun run test:db`.
+`db/saving.test.tsx` shows the setup, from answering an exercise to the rows it saves.
 
-If asked to create a visualization with JSXGraph,
-use the components in `./packages/components/src/Board.tsx`.
-Components in that file are meant to be _declarative versions_ of their associated geometry elements.
-They are not yet comprehensive or complete.
-By any means improve them, but ensure they are compatible with Solid's reactivity system and are declarative.
-For a one-off construction the components don't cover, use `Board.Custom` with plain JSXGraph code
-rather than adding a component or managing the board by hand.
-For defaults shared by many boards, such as a teacher's preferences for a course,
-wrap them in `BoardDefaults` (e.g. in the folder's `_layout.tsx`) rather than repeating props on every element.
+## Teacher documentation
 
-A function prop such as `fn` redraws when the function is replaced, not when a signal read inside it changes:
-derive the function from its signals, reading them outside the function it returns.
+`apps/ecam/src/routes/doc` documents the platform for teachers, in French, with English page names.
+Whenever a change affects what teachers write, see or run
+(exercises and their props, components, MDX syntax, scripts, setup),
+update these pages and their live examples (`*.demo.tsx`) in the same change.
 
-```tsx
-const f = createMemo(() => {
-  const c = k()
-  return (x: number) => c * x
-})
-<Board.Plot fn={f()} />
-```
+## Visualizations with JSXGraph
 
-# MDX pages
+Build figures with the declarative components in `packages/components/src/Board.tsx`,
+or `Board.Custom` for a one-off construction,
+following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`).
+Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
+whose vertices and nodes keep their place from one step of an algorithm to the next.
 
-Keep MDX files mostly prose: TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
-Put exercises, sequences and any non-trivial JSX in a sibling `*.exercises.tsx` file
-and use them as one-line components, e.g. `import * as Exercise from './exam.exercises'` then `<Exercise.Practice id="..." />`.
-Files with an extra dot in their name, such as `*.exercises.tsx` or `*.content.mdx`, are not turned into routes.
+## Markdown and MDX pages
+
+In every Markdown and MDX file, start a new line at the end of each clause, not only of each sentence,
+so that a diff shows the clause that changed; Markdown still joins the lines into one paragraph.
+Never start the new line with what would open a block (`- `, `1. `, `#`, `>`, `<`, `{`).
+Text inside a JSX element is the exception: Prettier fills it up to 100 characters.
+
+Keep MDX files mostly prose:
+TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
+Put exercises, sequences and any non-trivial JSX in the page's `_` files ("Where code goes")
+and use them as one-line components, e.g. `import { Practice } from './_derivatives'` then `<Practice id="..." />`.
+Files whose name starts with `_` (besides `_layout`) or has an extra dot, such as `*.content.mdx`, are not turned into routes.
 `bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
 Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),
 otherwise every component in MDX loses its types.
+Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`\frac{a}{b}`}``, ``{tex.display`…`}``), not `$…$`:
+the MDX language server reads the braces as expressions,
+and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
+Leave a blank line before the `:::` that closes a directive after a list,
+otherwise Markdown, and Prettier, take it as part of the last item.
+In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
+a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
+Markdown links may keep their address, `[the guide](/doc/setup)`,
+but `.remarkrc.js` reports one that leads to no page.
 
-# Generated exercises
+A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
+its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
+Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
+and its fence needs more colons than any directive inside it.
+`annotators="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
+a deck without it takes the `annotators` of the page's `defineMeta`, or else of the nearest `_layout.tsx`'s `<Meta>`.
+The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
+so they must stay literal strings,
+and each drawable deck on a page needs its own `id="…"`.
 
-For randomised questions, define skills with `defineSkill` and pass them to `createQuestionBank`, both from `@learning/core` (see `apps/ecam/src/routes/MN1M/exam.exercises.tsx`).
-A skill's id is saved with students' answers: never change it, and namespace new ones (e.g. `'calculus/chain'`).
-Each skill names the `step` that answers its questions, and may list `prerequisites: () => [...]`, other skills from any module.
-Only the parameters returned by `generate` are saved, so `render` must be pure,
-and `generate` must draw from the `random` it receives (not `Math.random`) so questions can be reproduced from a seed in tests.
-With `MultipleChoice`, declare `answer` rather than `grade`: tests can then check every generated question.
+## New courses
 
-# SymAPI
+To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
+ask the teacher its code, language, name, annotators, banner, chapters and a few preferences before creating anything.
+
+## Course preferences
+
+A course folder may hold its own `AGENTS.md` with its teachers' preferences,
+such as tu or vous, notation, the students' level, or how much remediation follows a wrong answer;
+Claude Code reads it when working in that folder, and a subfolder may refine it with its own.
+This file's rules always prevail over a course's preferences.
+When a teacher states a preference that could hold beyond the current page,
+ask whether it is for the page or the whole course (or chapter),
+and write course-wide ones in that folder's `AGENTS.md`, creating it then, never in advance.
+File them under short headings (tone, students, notation, exercises, slides), in whatever language the teacher writes them in,
+and apply a new preference to what is written next, not to existing pages unless asked.
+
+## Where code goes
+
+Keep a course folder to pages and what only they use; whatever several pages share goes up a level.
+
+A page with nothing beside it is one file, `limits.mdx`.
+As soon as it has exercises, figures or data of its own, it is a folder, at the same address:
+`limits/index.mdx` and, beside it, files whose name starts with `_`, which the router doesn't turn into pages.
+Group them by topic, not by kind: a section of the page has one file, named after it,
+with its figures, exercises and data together (`_snakes-and-ladders.tsx` holds the board and its exercise),
+so that changing a topic means opening one file.
+Data several topics use lives with the topic that introduces it, and the others import it from there
+(`_graphs.tsx` in `SA4T/04-graph-exploration`).
+The page imports what it shows by name, `import { Sudoku, SudokuFigure } from './_sudoku'`, then `<Sudoku />`.
+
+What several pages or courses use goes up a level:
+an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`),
+a helper to a `_topic.ts` file in the course folder, or to a package if several courses use it.
+
+- Every file in `routes` is a page unless its name starts with `_` (besides `_layout`) or has an extra dot:
+  never add a plain `.ts` or `.tsx` helper there.
+  Older pages still use the extra dot (`limits.exercises.tsx` beside `limits.mdx`); new ones use the folder.
+- A course never imports from another course's folder: what both need belongs in a package.
+- A topic file past about 500 lines is split into smaller topics.
+  `apps/ecam/src/routes/SA4T` is laid out this way.
+- Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
+  anything that changes what it saves waits for `next` ("Exercise steps" below).
+- To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
+
+## Exercise steps
+
+To create or change an exercise, a question bank or a Python exercise,
+follow the `new-step` skill (`.claude/skills/new-step/SKILL.md`).
+These rules hold whatever the task:
+
+- Every exercise component is a step made with `createStep` or `createDerivedStep` from `@learning/core`,
+  so that it exposes `options`, `feedback`, `children` and its data as props, and can be the `step` of a skill.
+  Never write a function component that takes props and passes them to a step, to preset the others:
+  it hides `options` and `feedback`, and its data is neither saved nor checkable.
+  For an exercise model used with different data, write a step with `createStep`,
+  or derive one with `createDerivedStep` when an existing step already fits it.
+  Deriving is a judgment call, not a rule:
+  it suits an exercise that is the base one asked about particular data, whose statement, grading and feedback carry over.
+  When it takes many patches (replacing `feedback` or `children`, reinterpreting the answer),
+  `createStep` is usually clearer.
+  When the teacher prefers the other way, do it their way rather than arguing for derivation.
+  An exercise that appears once is a step with fixed props, `id` included:
+  write it in place, or in a component **without props** that returns it,
+  `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
+- Declare steps at module level, never inside a component.
+- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), `name` and inputs.
+  The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
+  Until then, on `main` and branches merged into it, never change what an existing step saves,
+  even to follow these rules
+  (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`, changes it):
+  make such changes on `next`.
+- A step's `name` and a skill's id (`defineSkill`) are saved with answers: never change them, and namespace new ones.
+- What is saved must reproduce the question:
+  `createDerivedStep`'s data function and a skill's `render` are pure,
+  and `generate` draws only from the `random` it receives.
+- Python exercises are `PythonCode` steps tested with `expect`;
+  the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
+  Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
+  not as a string with `\n`: VS Code then highlights it as Python.
+  `dedent` reads the template as JavaScript does, escapes processed:
+  write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
+  A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
+- Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+
+## SymAPI
 
 `expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
 Tests don't need SymAPI running: they answer its requests from `apps/symapi/tests/contract.json`,
 and SymAPI's own tests check that it still gives every response recorded there.
 After changing what `expr` asks, or adding a test that asks something new,
-record the contract again with `bun run test:record` in `packages/core`, where SymAPI is running (the dev container).
+record the contract again with `bun run test:record` in `packages/core`,
+where SymAPI is running (the dev container).
 Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
-SymAPI's own tests (pytest) run with the others in `bun run test` and `bun run dev`.
 
-# French typography
+## Chemistry and physics
+
+`formula` and `reaction` in `@learning/core` (`packages/core/src/chem`) read, compare, balance and diagnose chemistry,
+and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong numbers (`diagnose`).
+A formula or reaction written in the code is checked by the compiler, element by element:
+keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
+Their feedback in French comes from the `describe…Issue` functions;
+both are documented for teachers in `doc/chemistry.mdx` and `doc/physics.mdx`.
+
+## French typography
 
 Course content is written in French.
 In French prose, put a no-break space before two-part punctuation, never a normal space or no space:
@@ -96,9 +203,10 @@ In French prose, put a no-break space before two-part punctuation, never a norma
 - no-break space (U+00A0) before `:`: `Le programme suivant :`
 
 Type the actual characters, both in Markdown and in JSX text.
-This applies to prose only: never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
+This applies to prose only:
+never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
 
-# Comments
+## Comments
 
 Don't write comments that restate what the code already says,
 such as comments on self-explanatory lines or doc comments that repeat a name or signature.

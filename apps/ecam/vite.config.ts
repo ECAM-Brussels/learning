@@ -1,14 +1,13 @@
-import saterriConfig from '@learning/mdx/config'
+import { mdx } from '@learning/mdx/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { routePathFromFile } from 'filesystem-routing'
 import { fileRoutes } from 'filesystem-routing/vite'
 import { defineConfig } from 'vite'
-import satteri from 'vite-plugin-satteri'
 
 export default defineConfig({
   plugins: [
-    satteri(saterriConfig),
+    mdx(),
     solidPlugin({
       diagnostics: true,
       env: './env.ts',
@@ -31,11 +30,12 @@ export default defineConfig({
     fileRoutes({
       types: true,
       extensions: ['mdx', 'tsx', 'ts'],
+      // A file with an extra dot in its name, or starting with _ besides _layout, is imported by a page, not one.
       toPath: (file) => {
-        if (file.includes('.')) return undefined
+        if (file.includes('.') || /\/_(?!layout$)[^/]*$/.test(file)) return undefined
         return routePathFromFile(file).replace(/\/_layout$/, '')
       },
-    }) as any,
+    }),
     tailwindcss(),
   ],
   server: {

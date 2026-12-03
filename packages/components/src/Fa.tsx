@@ -1,6 +1,6 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-common-types'
 
-interface FaProps {
+type FaProps = {
   class?: string
   icon: IconDefinition
 }

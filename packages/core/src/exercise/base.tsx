@@ -1,4 +1,12 @@
-import { Boundary, FeedbackContext, Form, MathField, Youtube } from '@learning/components'
+import {
+  Boundary,
+  ErrorFallback,
+  FeedbackContext,
+  Form,
+  MathField,
+  QuantityField,
+  Youtube,
+} from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { allKeyed, mapValues, throttle } from 'es-toolkit'
@@ -11,6 +19,7 @@ import {
   createOptimisticStore,
   createSignal,
   createStore,
+  Errored,
   Match,
   omit,
   onSettled,
@@ -24,7 +33,15 @@ import {
 } from 'solid-js'
 import * as v from 'valibot'
 import { getUser } from '../auth'
-import { expr, Expression } from '../expr'
+import {
+  isFormula,
+  isReaction,
+  parseFormula,
+  parseReaction,
+  type Formula,
+  type Reaction,
+} from '../chem'
+import { expr, Expression, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -32,11 +49,19 @@ import { StepContext } from './context'
 import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { ExerciseOptions, Options, OptionsContext } from './options'
+import { ExerciseStats } from './stats'
 
 type MaybeAsync<T> = T | Promise<T>
 
 const CustomSchemas = {
+  /**
+   * `true` or `false`.
+   */
   boolean: v.boolean(),
+  /**
+   * A mathematical expression, given as LaTeX:
+   * in `grade` and `feedback`, it is an expression of `expr`, with `isEqual`, `diff`…
+   */
   expr: v.union([
     v.pipe(
       v.string(),
@@ -52,14 +77,75 @@ const CustomSchemas = {
     ),
     Expression,
   ]),
+  /**
+   * A physical quantity, a magnitude with a unit,
+   * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
+   * in `grade` and `feedback`, it is a quantity of `expr`, with `isEqual`, `convert`, `isInUnit`…
+   * As an input, it is a field with two boxes, one for the magnitude and one for the unit.
+   */
+  quantity: v.pipe(
+    v.custom<string | QuantityLike>((value) => {
+      try {
+        expr(value as string | QuantityLike, 'quantity')
+        return true
+      } catch {
+        return false
+      }
+    }),
+    v.transform((value) => expr(value, 'quantity')),
+  ),
+  /**
+   * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
+   * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
+   */
+  formula: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseFormula(text).success),
+      v.transform((text) => (parseFormula(text) as { formula: Formula }).formula),
+    ),
+    v.custom<Formula>(isFormula),
+  ]),
+  /**
+   * A chemical reaction, given as text such as `'2H2 + O2 -> 2H2O'`:
+   * in `grade` and `feedback`, it is a reaction of `reaction`, with `isBalanced`, `diagnose`…
+   */
+  reaction: v.union([
+    v.pipe(
+      v.string(),
+      v.check((text) => parseReaction(text).success),
+      v.transform((text) => (parseReaction(text) as { reaction: Reaction }).reaction),
+    ),
+    v.custom<Reaction>(isReaction),
+  ]),
+  /**
+   * Text or JSX, such as a statement: JSX is not saved with the answers, text is.
+   */
   jsx: v.union([v.string(), omitFromJSON(v.custom<JSX.Element>(() => true))]),
+  /**
+   * Text, such as the code a student writes.
+   */
   string: v.string(),
+  /**
+   * A JavaScript number.
+   */
   number: v.number(),
 } as const
 type CustomSchemas = typeof CustomSchemas
 
+/**
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
+ *
+ * @example
+ * schema: {
+ *   data: { expr: 'expr', prompt: v.optional(schemas.jsx) },
+ *   inputs: { attempt: 'expr' },
+ * }
+ */
 export const schemas = CustomSchemas
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type ResolveSchema<T> =
   T extends v.BaseSchema<any, any, any>
     ? T
@@ -70,7 +156,8 @@ type ResolveSchema<T> =
       : never
 
 type RawShape = Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>
-type ObjectLikeSchema = v.GenericSchema<Record<string, any>, Record<string, any>>
+type ObjectLikeSchema = v.GenericSchema<Record<string, unknown>, Record<string, unknown>>
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Anything that describes an object:
@@ -105,7 +192,7 @@ export type InferShape<T, U extends 'input' | 'output' = 'input'> = U extends 'o
  * The schema of a shape, typed as a plain `GenericSchema` so that TypeScript
  * still knows it is a schema while `T` is generic (e.g. inside `Step`).
  */
-type ShapeSchema<T> = v.GenericSchema<InferShape<T, 'input'>, InferShape<T, 'output'>>
+type ShapeSchema<T> = v.GenericSchema<InferShape<T>, InferShape<T, 'output'>>
 
 /**
  * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
@@ -128,7 +215,7 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
     Object.entries(rawSchema).map(([key, value]) => [
       key,
       typeof value === 'string' && Object.keys(CustomSchemas).includes(value)
-        ? CustomSchemas[value as keyof CustomSchemas]
+        ? CustomSchemas[value]
         : value,
     ]),
   ) as { [K in keyof T]: ResolveSchema<T[K]> }
@@ -136,9 +223,19 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
 }
 
 function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
-  if (isSchema(shape)) return shape as unknown as ShapeSchema<T>
-  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema)) as unknown as ShapeSchema<T>
-  return RawObjectSchema(shape as RawShape) as unknown as ShapeSchema<T>
+  if (isSchema(shape)) return shape
+  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema))
+  return RawObjectSchema(shape as RawShape)
+}
+
+/**
+ * What a field shows of a saved answer: the form it was saved in, such as the LaTeX of an
+ * expression or a quantity, rather than the object its schema reads it into.
+ */
+function savedForm(value: unknown): string {
+  if (value === undefined || value === null) return ''
+  const saved: unknown = JSON.parse(JSON.stringify(value))
+  return typeof saved === 'string' ? saved : JSON.stringify(saved)
 }
 
 function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
@@ -164,24 +261,63 @@ export type StoredStep<
 
 export type StepSchema = { inputs: RawShape; data: Shape }
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type Infer<T, U extends 'input' | 'output' = 'input'> =
   T extends v.BaseSchema<any, any, any>
     ? U extends 'output'
       ? v.InferOutput<T>
       : v.InferInput<T>
     : T
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
 type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
+  /**
+   * A name that identifies the step in saved answers, namespaced like `'math/algebra/factor'`.
+   * It is saved with every answer: never change it once students have answered.
+   */
   name?: string
+  /**
+   * Classes added to the exercise's frame.
+   */
   class?: string
-  data: Infer<D, 'input'> | (() => MaybeAsync<Infer<D, 'input'>>)
+  /**
+   * The exercise's data, as the schema's `data` describes it.
+   * A function draws new data, possibly random:
+   * it is called once, and the data saved with the first answer is used afterwards.
+   */
+  data: Infer<D> | (() => MaybeAsync<Infer<D>>)
+  /**
+   * Whether an answer is right, from the data and what the student entered.
+   * It returns a boolean, a promise of one, or a list of them, which must all be true.
+   *
+   * @example
+   * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
+   * grade: (ctx) => [ctx.inputs.attempt.isEqual(ctx.data.expr), ctx.inputs.attempt.isFactored()]
+   */
   grade: (ctx: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
   }) => MaybeAsync<boolean> | MaybeAsync<boolean>[]
+  /**
+   * What the student sees: the statement and the fields to answer in.
+   * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
+   * `props.state` reads and sets what has been entered, for custom fields.
+   *
+   * @example
+   * prompt: (ctx) => (
+   *   <>
+   *     <p>Calculez la dérivée de {tex`${ctx.data.f}`}.</p>
+   *     <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+   *   </>
+   * )
+   */
   prompt: (props: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
+    /**
+     * What the student entered: the saved answer, the current draft, and a function to change it.
+     */
     state: {
       saved?: v.InferInput<NoInfer<I>>
       current: Partial<v.InferInput<NoInfer<I>>>
@@ -192,24 +328,73 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
           | ((prev: v.InferInput<NoInfer<I>>[K] | undefined) => v.InferInput<NoInfer<I>>[K]),
       ) => void
       correct?: boolean
+      /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
+      readOnly: boolean
     }
   }) => JSX.Element
+  /**
+   * What the fields hold before the student types, from the data:
+   * for instance code to complete, as `PythonCode`'s `initialCode` does.
+   */
   initialState?: (data: Infer<NoInfer<D>, 'output'>) => Partial<v.InferInput<NoInfer<I>>>
+  /**
+   * What is shown after an answer:
+   * `props.correct` tells whether it was right.
+   * It can contain anything, other steps included, which makes the exercise a conversation:
+   * after a wrong answer, ask simpler questions, then the same one again with `props.Self`.
+   * By default, a check mark tells whether the answer was right.
+   *
+   * @example
+   * feedback: (ctx) => (
+   *   <Show when={!ctx.correct}>
+   *     <p>Commencez par factoriser le numérateur.</p>
+   *     <Factor expr={ctx.data.numerator}>
+   *       <ctx.Self />
+   *     </Factor>
+   *   </Show>
+   * )
+   */
   feedback?: (props: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
     correct: boolean
+    /**
+     * The same question again, with the same data: place it at the end of a remediation.
+     */
     Self: Component<Partial<StepBaseProps<NoInfer<D>, I>>>
+    /**
+     * What follows the step once answered correctly, its `children`, to show it elsewhere, such as after a wrong answer.
+     */
     next: JSX.Element
   }) => JSX.Element
+  /**
+   * What follows the step, shown only once it is answered correctly:
+   * for instance the next step of a conversation.
+   * A function receives the data and the student's answer, to pass them on.
+   *
+   * @example
+   * <Root expr={ctx.data.expr}>
+   *   {(rootCtx) => <FactorFromRoot root={rootCtx.inputs.root} />}
+   * </Root>
+   */
   children?:
     | JSX.Element
     | ((props: {
         data: Infer<NoInfer<D>, 'output'>
         inputs: v.InferOutput<NoInfer<I>>
       }) => JSX.Element)
+  /**
+   * Called with the saved steps of the exercise whenever they change.
+   */
   onChange?: (exercise: Record<number, StoredStep | null | undefined>) => void
-  options?: Options<'input'> | ((data: Infer<D, 'output'>) => MaybeAsync<Options<'input'>>)
+  /**
+   * Options of the exercise, such as `allowResubmissions` or `readOnly`, or a function of the data giving them.
+   * Those of `ExerciseOptions` around it apply too.
+   *
+   * @example
+   * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
+   */
+  options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
 }
 
 type StepProps<S extends StepSchema> = StepBaseProps<
@@ -224,7 +409,22 @@ export function useExerciseContext() {
   }, {})
 }
 
+/**
+ * An exercise written in place, without a step made by `createStep`.
+ * Prefer `createStep`: a step is reusable, can be placed in other steps' feedback, and its data is typed.
+ * `id` names the exercise on its page, to save its answers.
+ */
 export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
+  // The body's effects are owned here, outside the step's own boundaries:
+  // without this one, an error they read, such as a missing id, would replace the whole page.
+  return (
+    <Errored fallback={(err) => <ErrorFallback error={err()} />}>
+      <StepBody {...props} />
+    </Errored>
+  )
+}
+
+function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -233,9 +433,12 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
    * as some props are static and not serializable,
    * therefore the source of truth should be layered on top of the supplied props.
    */
-  const exerciseData = createMemo(() =>
-    typeof props.data === 'function' ? props.data() : props.data,
-  )
+  type Data = InferShape<NoInfer<S>['data']>
+  const exerciseData = createMemo((): MaybeAsync<Data> => {
+    const data = props.data
+    // The data's own type could be a function too, for all the compiler knows.
+    return typeof data === 'function' ? (data as () => MaybeAsync<Data>)() : data
+  })
 
   /**
    * Context information. Aims to answer the following questions:
@@ -246,10 +449,16 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
   const exerciseContext = useExerciseContext()
-  const sequenceContext = createMemo(() => ({
-    url: useLocation().pathname,
-    sequenceId: props.id ?? inherited?.().sequenceId ?? '',
-  }))
+  const sequenceContext = createMemo(() => {
+    const sequenceId = props.id ?? inherited?.().sequenceId
+    // Answers are saved under the page and this id: steps without one would share, and overwrite, each other's.
+    if (!sequenceId) {
+      throw new Error(
+        'An exercise needs an id, given to it or to the Sequence around it, to save its answers',
+      )
+    }
+    return { url: useLocation().pathname, sequenceId }
+  })
   const stepContext = createMemo(() => ({
     ...sequenceContext(),
     sequencePosition: slot ?? inherited?.().sequencePosition ?? 0,
@@ -267,7 +476,7 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
     const interval = setInterval(() => {
-      refresh(options)
+      void refresh(options)
     }, 1000)
     return () => clearInterval(interval)
   })
@@ -287,8 +496,7 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
     () => all()[stepContext().sequencePosition]?.[stepContext().position] ?? null,
   )
   const isGenerated = () =>
-    typeof props.data === 'function' ||
-    (stepContext().generated === true && stepContext().position === 0)
+    typeof props.data === 'function' || (stepContext().generated && stepContext().position === 0)
   const [step, setStep] = createOptimisticStore(() => {
     return v.parse(schema(), {
       state: {},
@@ -299,7 +507,7 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
         ...(isGenerated() ? fetched()?.data : {}),
       },
     })
-  }, {} as any)
+  }, {} as never)
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -314,12 +522,12 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
    * This should use primitive values only (e.g. latex instead of `expr` objects),
    * as this will be consumed by input components
    */
-  const [state, setState] = createStore<Partial<InferShape<S['inputs'], 'input'>>>(
+  const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
       ...props.initialState?.(step.data),
-      ...JSON.parse(JSON.stringify(step.state)),
+      ...(JSON.parse(JSON.stringify(step.state)) as typeof step.state),
     }),
-    {} as any,
+    {} as never,
   )
   const isValid = createMemo(() => v.safeParse(schema().entries.state, state).success)
 
@@ -337,7 +545,7 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
    * - Save and refresh state
    */
   const submit = throttle(
-    action(async function* (newState: Partial<InferShape<S['inputs'], 'input'>>) {
+    action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
       const state = v.parse(schema().entries.state, newState)
       const submitted = Object.keys(state).length > 0
@@ -346,13 +554,15 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
         setStatus('grading')
         affects(step, 'submitted')
         const result = props.grade({ data: step.data, inputs: state })
-        correct = Array.isArray(result) ? (await Promise.all(result)).every(Boolean) : await result
+        correct = Array.isArray(result)
+          ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
+          : await result
         setStatus('submitting')
       }
       const payload = { ...step, state, submitted, correct }
       yield exerciseContext().saveStep(
         stepContext(),
-        JSON.parse(JSON.stringify(payload)),
+        JSON.parse(JSON.stringify(payload)) as typeof payload,
         options(),
       )
       revalidate([
@@ -372,7 +582,8 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
     () => [visible(), step.submitted, fetched()] as const,
     ([isVisible, submitted, fetched]) => {
       if (isVisible && fetched === null && !submitted) {
-        submit({})
+        // The submission reads the step and its options as they are now, once.
+        untrack(() => submit({}))
       }
     },
   )
@@ -383,6 +594,12 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
     if (stepContext().position !== 0) return false
     if (!step.submitted) return false
     return options().allowResets && (await hasPermissions(['exercise:deleteOwn']))
+  })
+  const watchStats = createMemo(async () => {
+    const watch = exerciseContext().watchStats
+    if (!watch || stepContext().position !== 0) return null
+    if (!(await hasPermissions(['exercise:read']))) return null
+    return watch
   })
   const [resetting, setResetting] = createOptimistic(false)
   /**
@@ -437,15 +654,17 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
 
   const fields = createMemo(() =>
     mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
-      const Field = dynamic(() => (schema === 'expr' ? MathField : 'input'))
+      const Field = dynamic(() =>
+        schema === 'expr' ? MathField : schema === 'quantity' ? QuantityField : 'input',
+      )
       return (
         <Boundary>
           <Field
             class="rounded border border-gray-200"
-            value={step.state[name] ?? ''}
+            value={savedForm(step.state[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
-                s[name] = e.currentTarget.value as any
+                s[name] = e.currentTarget.value as (typeof s)[typeof name]
               })
             }}
             readonly={!canSubmit()}
@@ -469,6 +688,9 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
     },
     get correct() {
       return step.correct
+    },
+    get readOnly() {
+      return !canSubmit()
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 
@@ -548,25 +770,72 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
           </ExerciseOptions>
         </StepBoundary>
       </Show>
-      <Show when={canReset()}>
-        <button
-          class="cursor-pointer rounded-xl px-4 py-2 text-sm text-gray-500 hover:bg-gray-50"
-          onClick={reset}
-        >
-          Recommencer l'exercice
-        </button>
-      </Show>
+      <div class="flex flex-wrap">
+        <Show when={canReset()}>
+          <button
+            class="cursor-pointer rounded-xl px-4 py-2 text-sm text-gray-500 hover:bg-gray-50"
+            onClick={reset}
+          >
+            Recommencer l'exercice
+          </button>
+        </Show>
+        <Show when={watchStats()}>
+          {(watch) => (
+            <ExerciseStats
+              watch={() => {
+                const { position, ...ctx } = stepContext()
+                return watch()(ctx)
+              }}
+            />
+          )}
+        </Show>
+      </div>
     </div>
   )
 }
 
+/**
+ * Creates a step: a question, its correction, and what follows each answer.
+ * Steps are the building blocks of exercises:
+ * placed in a page as a tag, its data given as attributes, and placed in other steps' `feedback` to guide a student.
+ * Answers are saved with the step's data, its `name` and what the student entered.
+ *
+ * - `schema.data` declares the data of the question, such as the polynomial to factor;
+ * - `schema.inputs` declares what the student enters, such as `{ attempt: 'expr' }`;
+ * - `prompt` shows the question, `grade` corrects it, and `feedback` says what follows each answer.
+ *
+ * The step becomes a component, whose attributes are its data, plus:
+ * `id` to save the answers (required for an exercise of its own, not inside a `Sequence`),
+ * `options`, `feedback` to replace the step's for one page, `children` for what follows a right answer, and `class`.
+ * Declare steps at module level, never inside a component.
+ *
+ * @example
+ * export const Derivative = createStep({
+ *   name: 'math/calculus/derivative',
+ *   schema: { data: { f: 'expr' }, inputs: { attempt: 'expr' } },
+ *   prompt: (ctx) => (
+ *     <>
+ *       <p>Calculez la dérivée de {tex`f(x) = ${ctx.data.f}`}.</p>
+ *       <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+ *     </>
+ *   ),
+ *   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.f.diff()),
+ * })
+ *
+ * // In a page:
+ * <Derivative id="derivee-1" f="x^3 - 2x" />
+ */
 export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'>) {
   const StepComponent: Component<
-    { id?: string } & Pick<
-      StepProps<S>,
-      'class' | 'feedback' | 'children' | 'options' | 'onChange'
-    > &
-      (InferShape<S['data'], 'input'> | { data: StepProps<S>['data'] })
+    {
+      /**
+       * Names the exercise on its page, to save its answers: required for an exercise of its own,
+       * not for one in a `Sequence` or in another step's feedback.
+       * Saved with the answers: never change it once students have answered.
+       */
+      id?: string
+    } & Pick<StepProps<S>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
+      (InferShape<S['data']> | { data: StepProps<S>['data'] })
   > = (props) => {
     const data = omit(
       props,
@@ -577,7 +846,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       'children',
       'options',
       'onChange',
-    ) as InferShape<S['data'], 'input'> | undefined
+    ) as InferShape<S['data']> | undefined
     return (
       <Step
         {...step}
@@ -585,7 +854,8 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
         class={props.class ?? step.class}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
-        data={('data' in props ? props.data : data)!}
+        // `in` can't tell the data apart from attributes that might be named data.
+        data={('data' in props ? props.data : data) as StepProps<S>['data']}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}
@@ -604,14 +874,38 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
   return Object.assign(StepComponent, { config: step })
 }
 
+/**
+ * A step made by `createStep`, to be used as a tag or in another step's feedback.
+ */
 export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S>>
 
+/**
+ * Creates a step from an existing one, with data of its own:
+ * `transform` builds the existing step's data from the new data,
+ * and its prompt, correction and remediation are reused as they are.
+ * Use it to adapt an exercise to another context,
+ * such as asking for the value of a function at a point with the `Simple` step.
+ * `transform` must be pure: what is saved, the new data, must give the same question again.
+ *
+ * - `component`: the existing step;
+ * - `schema`: the new data;
+ * - `transform`: from the new data to the existing step's;
+ * - `patch`: props of the existing step to replace, such as `feedback`.
+ *
+ * @example
+ * export const Evaluation = createDerivedStep(Simple, { f: 'expr', a: 'expr' }, (data) => ({
+ *   prompt: <p>Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.</p>,
+ *   label: tex`f(${data.a}) =`,
+ *   grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
+ * }))
+ *
+ * // In a page:
+ * <Evaluation id="valeur" f="x^2 + 1" a="3" />
+ */
 export function createDerivedStep<R extends Shape, S extends StepSchema>(
   component: StepComponent<S>,
   schema: R,
-  transform: (
-    data: InferShape<NoInfer<R>, 'output'>,
-  ) => Contextual<InferShape<NoInfer<S>['data'], 'input'>>,
+  transform: (data: InferShape<NoInfer<R>, 'output'>) => Contextual<InferShape<NoInfer<S>['data']>>,
   patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }>> = {},
 ) {
   const step = component.config

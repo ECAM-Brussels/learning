@@ -31,7 +31,6 @@
     "@solidjs/web": "catalog:",
     "@viz-js/viz": "^3.31.0",
     "codemirror": "^6.0.2",
-    "dedent": "^1.7.2",
     "es-toolkit": "catalog:",
     "jsxgraph": "^1.12.2",
     "katex": "^0.16.35",
@@ -39,7 +38,10 @@
     "micromark": "^4.0.2",
     "micromark-extension-math": "^3.1.0",
     "monaco-editor": "^0.55.1",
+    "perfect-freehand": "^1.2.3",
+    "reveal.js": "6.0.2",
     "solid-js": "catalog:",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "write-excel-file": "^4.1.1"
   }
 }

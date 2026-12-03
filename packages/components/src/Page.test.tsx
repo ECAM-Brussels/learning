@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, mock, test } from 'bun:test'
 import { createSignal, Show } from 'solid-js'
 
-mock.module('@solidjs/router', () => ({
+await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/' }),
 }))
 
@@ -23,7 +23,7 @@ const placeAt = (tops: Record<string, number>) => {
   for (const heading of Array.from(
     document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3)'),
   )) {
-    const top = tops[heading.textContent!]!
+    const top = tops[heading.textContent]!
     heading.getBoundingClientRect = () => ({ top }) as DOMRect
   }
   fireEvent.scroll(document)
@@ -146,5 +146,24 @@ describe('Page current section', () => {
     }
     fireEvent.scroll(document.querySelector('main')!)
     await waitFor(() => expect(activeLink()).toBe('B'))
+  })
+
+  test('collapses and expands with the arrow beside it', async () => {
+    render(sections)
+    await waitFor(() => expect(tocLinks()).toHaveLength(3))
+    fireEvent.click(screen.getByLabelText('Masquer la table des matières'))
+    await waitFor(() => expect(tocLinks()).toHaveLength(0))
+    fireEvent.click(screen.getByLabelText('Afficher la table des matières'))
+    await waitFor(() => expect(tocLinks()).toHaveLength(3))
+  })
+
+  test('speaks English in an English course', async () => {
+    render(() => (
+      <Page lang="en">
+        <Heading level={2}>Introduction</Heading>
+      </Page>
+    ))
+    await waitFor(() => expect(screen.getByText('Contents')).toBeTruthy())
+    expect(screen.getByLabelText('Hide the table of contents')).toBeTruthy()
   })
 })

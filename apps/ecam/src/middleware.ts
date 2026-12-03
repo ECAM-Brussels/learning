@@ -1,6 +1,18 @@
 import { getAuth } from '@learning/auth'
-import { getRole } from '@learning/core'
+import { getRole, registerPageSources } from '@learning/core'
 import type { RequestEvent } from '@solidjs/web'
+import { routePathFromFile } from 'filesystem-routing'
+
+// Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.
+registerPageSources(
+  import.meta.glob<string>('./routes/**/*.{mdx,tsx}', { query: '?raw', import: 'default' }),
+  (file) => {
+    const route = file.replace(/^\.\/routes/, '').replace(/\.(mdx|tsx)$/, '')
+    const name = route.split('/').pop()!
+    if (name.includes('.') || name.startsWith('_')) return undefined
+    return routePathFromFile(route)
+  },
+)
 
 export default async (event: RequestEvent, next: () => Promise<Response>) => {
   const request = event.request

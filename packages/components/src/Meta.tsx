@@ -8,6 +8,7 @@ export type Lang = 'fr' | 'en'
 type Crumb = { href: PathEnd | string; title: string }
 
 type Meta = {
+  /** The page's title, shown in the browser tab and the breadcrumbs, and on a presentation's title slide. */
   title: string
   /** The current page if omitted. */
   href?: PathEnd | string
@@ -15,7 +16,19 @@ type Meta = {
   prefix?: string
   /** Inherited by the levels inside; French if no level sets it. */
   lang?: Lang
+  /**
+   * Who may draw on the decks inside that list none themselves, emails separated by commas or spaces;
+   * inherited by the levels inside.
+   * The server reads them from the source of the page or layout, so write them as a plain string.
+   */
+  annotators?: string
+  /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
+  /** Shown with the title on a presentation's title slide, like the next three. */
+  subtitle?: string
+  author?: string
+  institute?: string
+  date?: string
 }
 
 const MetaContext = createContext<{
@@ -25,6 +38,8 @@ const MetaContext = createContext<{
   setCrumbs: (update: (crumbs: Crumb[]) => void) => void
   prefix: () => string | undefined
   lang: () => Lang
+  annotators: () => string | undefined
+  meta: Meta
 } | null>(null)
 
 const unauthorized = {
@@ -40,6 +55,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const location = useLocation()
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
+  const annotators = () => props.annotators ?? parent?.annotators()
   const authorized = createMemo(() => props.authorized?.() ?? true)
 
   const crumb: Crumb = {
@@ -62,7 +78,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   })
 
   return (
-    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang }}>
+    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, annotators, meta: props }}>
       <Title>
         {prefix()} {props.title}
       </Title>
@@ -73,6 +89,19 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   )
 }
 
+/**
+ * The page's metadata, exported by default at the top of an MDX page:
+ * its title, and what a presentation's title slide shows, such as `author` and `date`.
+ *
+ * @example
+ * import { defineMeta } from '@learning/components'
+ *
+ * export default defineMeta({
+ *   title: 'Les dérivées',
+ *   author: 'Prénom Nom',
+ *   date: 'Novembre 2026',
+ * })
+ */
 export function defineMeta(meta: Meta) {
   return (props: { children: JSX.Element }) => {
     return <Meta {...meta} {...props} />
@@ -83,7 +112,18 @@ export function useCrumbs(): readonly Crumb[] {
   return useContext(MetaContext)?.crumbs ?? []
 }
 
+/** The innermost level's metadata, usually the page's. */
+export function useMeta(): Meta | undefined {
+  return useContext(MetaContext)?.meta
+}
+
 export function useLang(): () => Lang {
   const context = useContext(MetaContext)
   return () => context?.lang() ?? 'fr'
+}
+
+/** The `annotators` of the innermost level that gives some. */
+export function useAnnotators(): () => string | undefined {
+  const context = useContext(MetaContext)
+  return () => context?.annotators()
 }

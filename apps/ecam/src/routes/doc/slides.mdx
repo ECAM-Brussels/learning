@@ -1,0 +1,183 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+
+export default defineMeta({
+  title: 'Créer une présentation',
+  author: 'Prénom Nom',
+  date: 'Novembre 2026',
+})
+
+# Créer une présentation
+
+Une présentation s'écrit dans une page, en Markdown,
+entre deux lignes de cinq deux-points :
+
+```md
+:::::deck[title="Les dérivées" subtitle="Analyse 1"]
+
+# Définition
+
+## Taux d'accroissement
+
+La dérivée de **f** en $a$ est la limite
+
+{tex.display`f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}`}
+
+. . .
+
+si cette limite existe.
+
+# Exemple
+
+## La dérivée de $x^2$
+
+:::incremental
+
+- On calcule le taux d'accroissement.
+- On simplifie par $h$.
+- On fait tendre $h$ vers $0$.
+
+:::
+
+<Deck.Standout>Des questions ?</Deck.Standout>
+
+:::::
+```
+
+:::::deck[title="Les dérivées" subtitle="Analyse 1" annotators="ngy@ecam.be"]
+
+# Définition
+
+## Taux d'accroissement
+
+La dérivée de **f** en $a$ est la limite
+
+{tex.display`f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}`}
+
+. . .
+
+si cette limite existe.
+
+# Exemple
+
+## La dérivée de $x^2$
+
+:::incremental
+
+- On calcule le taux d'accroissement.
+- On simplifie par $h$.
+- On fait tendre $h$ vers $0$.
+
+:::
+
+<Deck.Standout>Des questions ?</Deck.Standout>
+
+:::::
+
+Cliquez sur la présentation pour la piloter au clavier :
+`Espace` passe au slide suivant,
+`F` l'affiche en plein écran,
+`Échap` montre une vue d'ensemble.
+Le bouton d'impression, en bas à gauche, ouvre la version PDF de la présentation :
+un slide par page, avec toutes ses étapes ;
+son bouton « Imprimer » ouvre la fenêtre d'impression,
+où choisir « Enregistrer au format PDF ».
+Sur une page qui contient plusieurs présentations,
+celles qui n'ont pas d'`id` sont imprimées ensemble.
+
+## La syntaxe
+
+| Syntaxe                      | Effet                                                           |
+| ---------------------------- | --------------------------------------------------------------- |
+| `# Titre`                    | Une partie ; ses slides s'empilent et se parcourent vers le bas |
+| `## Titre`                   | Un slide avec ce titre                                          |
+| `---`                        | Un slide sans titre                                             |
+| `. . .`                      | La suite du slide apparaît à l'étape suivante                   |
+| `:::incremental`             | Les éléments de la liste apparaissent un par un                 |
+| `:::notes`                   | Les notes de la personne qui présente                           |
+| `::::columns` et `:::column` | Des colonnes côte à côte                                        |
+| `<Deck.Standout>`            | Un slide sombre pour une phrase marquante                       |
+
+Le slide de titre reprend `title`, `subtitle`, `author`, `institute` et `date` entre les crochets du bloc ;
+ce qui n'y figure pas vient du `defineMeta` de la page.
+Le texte en **gras** prend la couleur d'accent de la présentation.
+
+Un `<Deck.Standout>` placé à la fin d'une partie, juste avant le `#` suivant ou à la fin de la présentation,
+comme « Des questions ? »,
+ne s'empile pas sous les slides de la partie :
+il forme sa propre pile, que l'on atteint vers la droite.
+Placé entre deux slides d'une partie, il reste dans sa pile.
+
+Un slide mesure 1920 pixels sur 1080,
+puis s'adapte à la taille de l'écran :
+une figure avec `class="h-150 w-150"` y occupe 600 pixels de haut, sur les 1080.
+Un slide trop long défile au lieu de déborder,
+comme un exercice qui s'allonge une fois répondu :
+inutile de l'entourer d'un cadre.
+
+Le bloc de la présentation doit avoir plus de deux-points que les blocs qu'il contient :
+cinq deux-points autour de la présentation, quatre pour `columns`, trois pour les autres.
+
+## Écrire sur une présentation
+
+Les personnes listées dans `annotators` peuvent écrire sur les slides,
+au stylet, à la souris ou au doigt :
+les étudiant·es voient leurs traits en direct,
+et les retrouvent ensuite sur la page.
+
+```md
+:::::deck[title="Les dérivées" annotators="prenom.nom@ecam.be, assistant@ecam.be"]
+```
+
+Une présentation qui n'a pas de slide de titre peut ne contenir que `annotators` :
+`:::::deck[annotators="prenom.nom@ecam.be"]`.
+
+Pour ne pas répéter la liste dans chaque présentation,
+donnez-la une fois pour tout le cours, à `Meta` dans son `_layout.tsx` :
+
+```tsx
+<Meta href={paths.MA1M} title="Mathématiques de base" annotators="prenom.nom@ecam.be">
+```
+
+ou pour toute une page, dans son `defineMeta` :
+
+```mdx
+export default defineMeta({ title: 'Les dérivées', annotators: 'prenom.nom@ecam.be' })
+```
+
+Toute présentation qui ne donne pas sa propre liste prend alors celle de la page,
+ou sinon celle du cours.
+Une liste donnée dans une présentation remplace celle du cours,
+sans s'y ajouter.
+Si une page contient plusieurs présentations sur lesquelles on écrit,
+donnez à chacune un nom avec `id="…"`,
+car leurs traits sont enregistrés séparément.
+
+Les traits sont rangés par **séance**,
+pour qu'une même présentation serve à plusieurs groupes :
+
+1. Connectez-vous, puis ouvrez le menu des séances, en haut à droite de la présentation.
+   Choisissez une séance, ou créez-en une :
+   elle commence en direct, au nom du jour si vous n'en donnez pas.
+   Les outils restent grisés tant qu'aucune séance n'est choisie.
+2. Écrivez avec le stylo ou le surligneur.
+   La gomme efface les traits qu'elle touche,
+   et la corbeille efface tout le slide ;
+   les flèches annulent et rétablissent.
+3. Pendant le direct, les étudiant·es suivent vos changements de slide.
+   Ils et elles peuvent arrêter de vous suivre dans le menu des séances,
+   ou y choisir une séance passée.
+   À leur arrivée, ils et elles rejoignent la séance en direct,
+   ou, s'il n'y en a qu'une, la seule séance :
+   une séance créée pendant qu'ils et elles sont sur la page est rejointe aussitôt.
+4. Dans le menu des séances, « Arrêter le direct » termine la séance :
+   ses traits restent visibles quand on la choisit.
+
+La version PDF montre les traits de la séance choisie dans le menu,
+ou, si on n'en a pas choisi, de celle rejointe à l'arrivée.
+
+Seul le serveur décide qui peut écrire :
+il lit la liste `annotators` dans le fichier de la page,
+ou dans le `_layout.tsx` du cours.
+Elle doit donc être écrite telle quelle entre guillemets,
+et non calculée.

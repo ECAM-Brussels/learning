@@ -5,10 +5,20 @@ import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquare
 import { allKeyed } from 'es-toolkit/promise'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 
+/**
+ * Asks to complete the square of a quadratic polynomial, shown expanded.
+ * The answer must equal the polynomial and contain `x` only once, as in `2(x - 1)^2 + 3`.
+ *
+ * @example
+ * <CompleteSquare id="carre" expr="2(x - 1)^2 + 3" />
+ */
 export const CompleteSquare = createStep({
   name: 'math/algebra/complete-square',
   schema: {
-    data: { expr: 'expr' },
+    data: {
+      /** The polynomial, in LaTeX, in any form: it is shown expanded. */
+      expr: 'expr',
+    },
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
@@ -50,7 +60,6 @@ export const CompleteSquare = createStep({
               const correctCoeff = (n: number) => attempt().coeff('x', n).isEqual(coeff(n))
               const a = () => coeff(2)
               const b = () => coeff(1)
-              const c = () => coeff(0)
               const correctA = createMemo(() => correctCoeff(2))
               const correctB = createMemo(() => correctCoeff(1))
               const correctC = createMemo(() => correctCoeff(0))
@@ -74,7 +83,7 @@ export const CompleteSquare = createStep({
                     <>
                       <p class="text-right">Ton produit remarquable n'est pas correct.</p>
                       <MakeSquaredBinomial expr={partialPoly()}>
-                        {(MakeSquaredBinomialCtx) => (
+                        {() => (
                           <>
                             <p class="text-right">
                               Super, tu as trouvé le bon produit remarquable:{' '}
@@ -104,7 +113,7 @@ export const CompleteSquare = createStep({
                         </Show>
                       </p>
                       <MakeSquaredBinomial expr={partialPoly()}>
-                        {(MakeSquaredBinomialCtx) => (
+                        {() => (
                           <>
                             <p class="text-right">
                               Super, tu as trouvé le bon produit remarquable:{' '}

@@ -10,10 +10,7 @@ export default function Dot(props: { class?: string; value: string }) {
     () => [viz(), props.value] as const,
     ([viz, value]) => {
       try {
-        const svg = viz.renderSVGElement(value)
-        if (svg) {
-          container!.replaceChildren(svg)
-        }
+        container!.replaceChildren(viz.renderSVGElement(value))
       } catch {}
     },
   )

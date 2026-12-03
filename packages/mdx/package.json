@@ -3,8 +3,13 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "test": "bun test --coverage --coverage-reporter=lcov",
+    "test:watch": "bun test --watch --coverage"
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "vite": "^8.0.2"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -12,10 +17,13 @@
   "dependencies": {
     "@solidjs/web": "catalog:",
     "satteri": "^0.9.5",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:",
+    "vite-plugin-satteri": "^0.2.15"
   },
   "exports": {
     ".": "./index.tsx",
-    "./config": "./config.ts"
+    "./config": "./config.ts",
+    "./brackets": "./brackets.ts",
+    "./vite": "./vite.ts"
   }
 }

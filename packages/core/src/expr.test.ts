@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
+import { isEqual } from 'es-toolkit'
+import * as v from 'valibot'
 import { takeSymapiRequests } from '../symapi.replay'
 import { decrypt } from './crypto'
-import { expr } from './expr'
+import { Expression, expr, quantity, vector } from './expr'
 
-type Test<T = any> = {
+type Test<T = unknown> = {
   desc: string
   promise: () => Promise<T> | T
   result: T
@@ -13,6 +15,8 @@ type Test<T = any> = {
 function define<T extends Test>(test: T) {
   return test
 }
+
+const components = (u: ReturnType<typeof vector>) => u.components.map((c) => c.N())
 
 describe('expression', () => {
   test.each<Test>([
@@ -284,6 +288,16 @@ describe('expression', () => {
       desc: 'hasSymbol: x + 1 has a symbol',
       promise: () => expr('x + 1').hasSymbol(),
       result: true,
+    }),
+    define({
+      desc: 'hasSymbol: constants are not symbols',
+      promise: () => ['2\\pi', 'e^2', '3 + 2i', '\\frac{\\pi}{2}'].map((s) => expr(s).hasSymbol()),
+      result: [false, false, false, false],
+    }),
+    define({
+      desc: 'hasSymbol: constants given as MathJSON are not symbols',
+      promise: () => expr(['Add', 'Pi', 'ExponentialE']).hasSymbol(),
+      result: false,
     }),
     define({
       desc: 'imaginary: Im(3 + 4i) = 4',
@@ -911,6 +925,29 @@ describe('expression', () => {
       result: 'x^2',
     }),
     define({
+      desc: 'toJSON: number input is returned as is',
+      promise: () => expr(-3).toJSON(),
+      result: -3,
+    }),
+    define({
+      desc: 'toJSON: the latex given with MathJSON is kept',
+      promise: () => expr({ rawInput: 'x^2', json: ['Power', 'x', 2] }).toJSON(),
+      result: 'x^2',
+    }),
+    define({
+      desc: 'toJSON: a constant given as MathJSON is not saved as latex',
+      promise: () => [expr({ json: 'Pi' }).toJSON(), expr('x').subs({ x: '\\pi' }).toJSON()],
+      result: [{ json: 'Pi' }, { json: 'Pi' }],
+    }),
+    define({
+      desc: 'toJSON: what is saved gives the same expression back',
+      promise: () =>
+        [expr(-3), expr('\\pi'), expr({ json: 'Pi' }), expr('x^2').diff()].map((e) =>
+          isEqual(expr(JSON.parse(JSON.stringify(e)) as Expression).json, e.json),
+        ),
+      result: [true, true, true, true],
+    }),
+    define({
       desc: 'toString: json input is stringified',
       promise: () => expr(['Power', 'x', 2]).toString(),
       result: '["Power","x",2]',
@@ -1006,75 +1043,63 @@ describe('quantity', () => {
       result: 10,
     }),
     define({
-      desc: 'convert: incompatible units throw',
-      promise: () => {
-        try {
-          expr(1, 'kg').convert('m')
-          return false
-        } catch {
-          return true
-        }
-      },
-      result: true,
-    }),
-    define({
       desc: 'isEqual with error: 0.995kg equals 1kg ± 0.01kg',
-      promise: () => expr(0.995, 'kg').isEqual([1, 'kg'], 0.01),
+      promise: () => expr(0.995, 'kg').isEqual([1, 'kg'], { tolerance: 0.01 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: 1.005kg equals 1kg ± 0.01kg',
-      promise: () => expr(1.005, 'kg').isEqual([1, 'kg'], 0.01),
+      promise: () => expr(1.005, 'kg').isEqual([1, 'kg'], { tolerance: 0.01 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: 1.02kg does not equal 1kg ± 0.01kg',
-      promise: () => expr(1.02, 'kg').isEqual([1, 'kg'], 0.01),
+      promise: () => expr(1.02, 'kg').isEqual([1, 'kg'], { tolerance: 0.01 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: 101400 Pa equals 101325 Pa ± 100 Pa',
-      promise: () => expr(101400, 'Pa').isEqual([101325, 'Pa'], 100),
+      promise: () => expr(101400, 'Pa').isEqual([101325, 'Pa'], { tolerance: 100 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: 101600 Pa does not equal 101325 Pa ± 100 Pa',
-      promise: () => expr(101600, 'Pa').isEqual([101325, 'Pa'], 100),
+      promise: () => expr(101600, 'Pa').isEqual([101325, 'Pa'], { tolerance: 100 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: 1050g equals 1kg ± 100g',
-      promise: () => expr(1050, 'g').isEqual([1, 'kg'], 0.1),
+      promise: () => expr(1050, 'g').isEqual([1, 'kg'], { tolerance: 0.1 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: 1200g does not equal 1kg ± 100g',
-      promise: () => expr(1200, 'g').isEqual([1, 'kg'], 0.1),
+      promise: () => expr(1200, 'g').isEqual([1, 'kg'], { tolerance: 0.1 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: 9.6 m/s² does not equal 9.8 m/s² ± 0.1 m/s²',
-      promise: () => expr(9.6, 'm/s^2').isEqual([9.8, 'm/s^2'], 0.1),
+      promise: () => expr(9.6, 'm/s^2').isEqual([9.8, 'm/s^2'], { tolerance: 0.1 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: 9.75 m/s² equals 9.8 m/s² ± 0.1 m/s²',
-      promise: () => expr(9.75, 'm/s^2').isEqual([9.8, 'm/s^2'], 0.1),
+      promise: () => expr(9.75, 'm/s^2').isEqual([9.8, 'm/s^2'], { tolerance: 0.1 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: 9.85 m/s² equals 9.8 m/s² ± 0.1 m/s²',
-      promise: () => expr(9.85, 'm/s^2').isEqual([9.8, 'm/s^2'], 0.1),
+      promise: () => expr(9.85, 'm/s^2').isEqual([9.8, 'm/s^2'], { tolerance: 0.1 }),
       result: true,
     }),
     define({
       desc: 'isEqual: incompatible units are not equal',
-      promise: () => expr(1, 'kg').isEqual([1, 'm'], 0.1),
+      promise: () => expr(1, 'kg').isEqual([1, 'm'], { tolerance: 0.1 }),
       result: false,
     }),
     define({
       desc: 'isEqual: without error, 1000 g equals 1 kg',
-      promise: () => expr(1000, 'g').isEqual(1, 'kg'),
+      promise: () => expr(1000, 'g').isEqual([1, 'kg']),
       result: true,
     }),
     define({
@@ -1107,12 +1132,12 @@ describe('quantity', () => {
     }),
     define({
       desc: 'subtract: 1 kg - 200 g = 0.8 kg',
-      promise: () => expr(1, 'kg').subtract(200, 'g').convert('kg').magnitude.N(),
+      promise: () => expr(1, 'kg').subtract([200, 'g']).convert('kg').magnitude.N(),
       result: 0.8,
     }),
     define({
       desc: 'subtract: negative result',
-      promise: () => expr(1, 'kg').subtract(3, 'kg').magnitude.N(),
+      promise: () => expr(1, 'kg').subtract([3, 'kg']).magnitude.N(),
       result: -2,
     }),
     define({
@@ -1125,12 +1150,207 @@ describe('quantity', () => {
       promise: () => expr(9.8, 'm/s^2').unit,
       result: ['Divide', 'm', ['Power', 's', 2]],
     }),
+    define({
+      desc: 'unit: newtons are a unit on their own',
+      promise: () => expr(1, 'N').convert('kg*m/s^2').magnitude.N(),
+      result: 1,
+    }),
+    define({
+      desc: 'input: a Quantity head with magnitude and unit',
+      promise: () => quantity('Quantity', 3, 'm').json,
+      result: ['Quantity', '3', 'm'],
+    }),
+    define({
+      desc: 'input: an object with magnitude and unit',
+      promise: () => quantity({ magnitude: '\\frac{1}{2}', unit: 'm' }).json,
+      result: ['Quantity', ['Divide', 1, 2], 'm'],
+    }),
+    define({
+      desc: 'input: an expression as magnitude',
+      promise: () => quantity({ magnitude: expr('x^2'), unit: 'm' }).json,
+      result: ['Quantity', ['Power', 'x', 2], 'm'],
+    }),
+    define({
+      desc: 'input: a LaTeX magnitude',
+      promise: () => expr('\\frac{1}{2}', 'km/h').latex(),
+      result: '\\frac{1}{2}\\,\\mathrm{km/h}',
+    }),
+    define({
+      desc: 'input: a MathJSON magnitude is kept as is',
+      promise: () => expr(['Rational', 1, 2], 'm').json,
+      result: ['Quantity', ['Rational', 1, 2], 'm'],
+    }),
+    define({
+      desc: 'input: expression.unit accepts LaTeX units',
+      promise: () => expr(3).unit('\\mathrm{km}').json,
+      result: ['Quantity', '3', 'km'],
+    }),
+    define({
+      desc: 'convert: accepts a LaTeX unit',
+      promise: () => expr(1, 'km').convert('\\mathrm{m}').magnitude.N(),
+      result: 1000,
+    }),
+    define({
+      desc: 'convert: returns a quantity in the target unit',
+      promise: () => expr(1, 'km').convert('m').json,
+      result: ['Quantity', '1000', 'm'],
+    }),
+    define({
+      desc: 'convert: 1 L = 1000 mL',
+      promise: () => expr(1, 'L').convert('mL').magnitude.N(6),
+      result: 1000,
+    }),
+    define({
+      desc: 'convert: 0 °C = 273.15 K (affine units)',
+      promise: () => expr(0, 'degC').convert('K').magnitude.N(),
+      result: 273.15,
+    }),
+    define({
+      desc: 'isEqual: without error, 36 km/h equals 10 m/s',
+      promise: () => expr(36, 'km/h').isEqual([10, 'm/s']),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: without error, 1/3 h equals 20 min',
+      promise: () => expr('\\frac{1}{3}', 'h').isEqual([20, 'min']),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: without error, 0.1 + 0.2 m equals 0.3 m',
+      promise: () => expr('0.1 + 0.2', 'm').isEqual([0.3, 'm']),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: without error, 1 kg does not equal 1 g',
+      promise: () => expr(1, 'kg').isEqual([1, 'g']),
+      result: false,
+    }),
+    define({
+      desc: 'isEqual: with error, 1/3 m equals 0.333 m ± 0.001 m',
+      promise: () => expr('\\frac{1}{3}', 'm').isEqual([0.333, 'm'], { tolerance: 0.001 }),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: accepts a Quantity head',
+      promise: () => expr(1000, 'g').isEqual(['Quantity', 1, 'kg']),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: accepts an object with magnitude and unit',
+      promise: () => expr(1000, 'g').isEqual({ magnitude: 1, unit: 'kg' }),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: undecided for symbolic magnitudes',
+      promise: () => expr('x', 'kg').isEqual(['y', 'kg']),
+      result: undefined,
+    }),
+    define({
+      desc: 'isEqual: accepts another quantity',
+      promise: () => expr(1000, 'g').isEqual(expr(1, 'kg')),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: a tolerance with a unit, 1050 g equals 1 kg ± 100 g',
+      promise: () => expr(1050, 'g').isEqual([1, 'kg'], { tolerance: [100, 'g'] }),
+      result: true,
+    }),
+    define({
+      desc: 'isEqual: a tolerance with a unit, 1200 g does not equal 1 kg ± 100 g',
+      promise: () => expr(1200, 'g').isEqual([1, 'kg'], { tolerance: [100, 'g'] }),
+      result: false,
+    }),
+    define({
+      desc: 'subtract: accepts another quantity',
+      promise: () => expr(1, 'kg').subtract(expr(200, 'g')).json,
+      result: ['Quantity', '0.8', 'kg'],
+    }),
+    define({
+      desc: 'latex: negative magnitude',
+      promise: () => expr(-3, 'm').latex(),
+      result: '-3\\,\\mathrm{m}',
+    }),
+    define({
+      desc: 'magnitude: is an expression',
+      promise: () => expr('\\frac{1}{2}', 'm').magnitude.latex(),
+      result: '\\frac{1}{2}',
+    }),
+    define({
+      desc: 'N: keeps the unit',
+      promise: () => {
+        const q = expr('\\pi', 'm').N(2)
+        return [q.json, q.latex()]
+      },
+      result: [['Quantity', '3.14', 'm'], '3.14\\,\\mathrm{m}'],
+    }),
+    define({
+      desc: 'rawInput: from expression.unit',
+      promise: () => expr(3).unit('m').rawInput,
+      result: [{ json: 3 }, 'm'],
+    }),
+    define({
+      desc: 'subtract: accepts a Quantity head',
+      promise: () => expr(1, 'kg').subtract(['Quantity', 200, 'g']).json,
+      result: ['Quantity', '0.8', 'kg'],
+    }),
+    define({
+      desc: 'subtract: equal quantities give 0',
+      promise: () => expr(1, 'kg').subtract([1000, 'g']).json,
+      result: ['Quantity', '0', 'kg'],
+    }),
   ])('$desc', async ({ promise, result }) => {
     expect(await promise()).toEqual(result)
   })
 
-  test('throws on invalid input', () => {
-    expect(() => expr({} as any, 'm')).toThrow()
+  test('isEqual: a tolerance in an incompatible unit is an error', async () => {
+    await expect(expr(1, 'kg').isEqual([1, 'kg'], { tolerance: [1, 'm'] })).rejects.toThrow(
+      'is not in a unit compatible with',
+    )
+  })
+
+  test.each<{ desc: string; f: () => unknown; error: string | RegExp }>([
+    {
+      desc: 'invalid input is reported with the input',
+      f: () => expr({} as never, 'm'),
+      error: `Invalid quantity [{},"m"]`,
+    },
+    {
+      desc: 'compound units with newtons are rejected rather than garbled',
+      f: () => expr(1, 'N*m'),
+      error: `Invalid quantity`,
+    },
+    {
+      desc: 'unknown units are rejected',
+      f: () => expr(1, 'foo'),
+      error: `Invalid quantity`,
+    },
+    {
+      desc: 'a misspelt type is an unknown unit, not a quantity',
+      f: () => expr([1, 2] as never, 'vecotr'),
+      error: `Invalid quantity`,
+    },
+    {
+      desc: 'convert: an unknown target unit is rejected',
+      f: () => expr(1, 'm').convert('foo'),
+      error: 'Unknown unit: "foo"',
+    },
+    {
+      desc: 'convert: a garbled target unit is rejected',
+      f: () => expr(1, 'J').convert('N*m'),
+      error: 'Invalid unit',
+    },
+    {
+      desc: 'convert: incompatible units name the operation',
+      f: () => expr(1, 'kg').convert('m'),
+      error: /^Expected a Quantity as result of applying UnitConvert/,
+    },
+    {
+      desc: 'subtract: incompatible units name the operation',
+      f: () => expr(1, 'kg').subtract([1, 'm']),
+      error: /^Expected a Quantity as result of applying Subtract/,
+    },
+  ])('throws: $desc', ({ f, error }) => {
+    expect(f).toThrow(error)
   })
 })
 
@@ -1174,6 +1394,80 @@ describe('vector', () => {
       result: true,
     }),
     define({
+      desc: 'cross: numeric results are folded',
+      promise: () => expr([1, 0, 0], 'vector').cross([0, 1, 0]).latex(),
+      result: '\\begin{bmatrix}0\\\\0\\\\1\\end{bmatrix}',
+    }),
+    define({
+      desc: 'cross: accepts another vector',
+      promise: () => components(expr([1, 0, 0], 'vector').cross(expr([0, 1, 0], 'vector'))),
+      result: [0, 0, 1],
+    }),
+    define({
+      desc: 'components: are expressions',
+      promise: () => expr(['\\frac{1}{2}', 'x'], 'vector').components.map((c) => c.json),
+      result: [['Divide', 1, 2], 'x'],
+    }),
+    define({
+      desc: 'json: a list of the components',
+      promise: () => expr([1, 'x'], 'vector').json,
+      result: ['List', 1, 'x'],
+    }),
+    define({
+      desc: 'toJSON / rawInput: keep the original input',
+      promise: () => {
+        const u = expr([1, 'x^2'], 'vector')
+        return [JSON.parse(JSON.stringify(u)) as unknown, u.rawInput]
+      },
+      result: [
+        [1, 'x^2'],
+        [1, 'x^2'],
+      ],
+    }),
+    define({
+      desc: 'add: (1, 2) + (3, 4) = (4, 6)',
+      promise: () => components(expr([1, 2], 'vector').add([3, 4])),
+      result: [4, 6],
+    }),
+    define({
+      desc: 'add: accepts another vector',
+      promise: () => components(expr([1, 2], 'vector').add(expr([3, 4], 'vector'))),
+      result: [4, 6],
+    }),
+    define({
+      desc: 'subtract: (1, 2) - (3, 5) = (-2, -3)',
+      promise: () => components(expr([1, 2], 'vector').subtract([3, 5])),
+      result: [-2, -3],
+    }),
+    define({
+      desc: 'subtract: symbolic components are left as written',
+      promise: () => expr(['2x', 'y'], 'vector').subtract(['x', 'y']).latex(),
+      result: '\\begin{bmatrix}2x-x\\\\y-y\\end{bmatrix}',
+    }),
+    define({
+      desc: 'scale: 3 (1, -2) = (3, -6)',
+      promise: () => components(expr([1, -2], 'vector').scale(3)),
+      result: [3, -6],
+    }),
+    define({
+      desc: 'scale: by a LaTeX factor',
+      promise: () => components(expr([2, 4], 'vector').scale('\\frac{1}{2}')),
+      result: [1, 2],
+    }),
+    define({
+      desc: 'dot: accepts another vector',
+      promise: () =>
+        expr([1, 2], 'vector')
+          .dot(expr([3, 4], 'vector'))
+          .N(),
+      result: 11,
+    }),
+    define({
+      desc: 'isEqual: accepts another vector',
+      promise: () => expr([1, 2], 'vector').isEqual(expr([1, 3], 'vector')),
+      result: false,
+    }),
+    define({
       desc: 'dot: (1, 2, 3) . (4, 5, 6) = 32',
       promise: () => expr([1, 2, 3], 'vector').dot([4, 5, 6]).N(),
       result: 32,
@@ -1208,16 +1502,106 @@ describe('vector', () => {
       promise: () => expr(['x + x', '2 - 1'], 'vector').simplify().isEqual(['2x', 1]),
       result: true,
     }),
+    define({
+      desc: 'cross: (1, 2, 3) × (4, 5, 6) = (-3, 6, -3)',
+      promise: () => components(expr([1, 2, 3], 'vector').cross([4, 5, 6])),
+      result: [-3, 6, -3],
+    }),
+    define({
+      desc: 'cross: is anticommutative',
+      promise: () => components(expr([4, 5, 6], 'vector').cross([1, 2, 3])),
+      result: [3, -6, 3],
+    }),
+    define({
+      desc: 'cross: u × u = 0',
+      promise: () => components(expr([1, 2, 3], 'vector').cross([1, 2, 3])),
+      result: [0, 0, 0],
+    }),
+    define({
+      desc: 'cross: is orthogonal to both factors',
+      promise: () => {
+        const n = expr([1, 2, 3], 'vector').cross([4, 5, 6])
+        return [n.dot([1, 2, 3]).N(), n.dot([4, 5, 6]).N()]
+      },
+      result: [0, 0],
+    }),
+    define({
+      desc: 'cross: with symbolic components',
+      promise: () => expr(['a', 'b', 'c'], 'vector').cross(['p', 'q', 'r']).latex(),
+      result: '\\begin{bmatrix}br-cq\\\\cp-ar\\\\aq-bp\\end{bmatrix}',
+    }),
+    define({
+      desc: 'dot: with symbolic components',
+      promise: () => expr(['x', 'y'], 'vector').dot(['y', 'x']).latex(),
+      result: 'xy+xy',
+    }),
+    define({
+      desc: 'dot: with LaTeX components',
+      promise: () => expr(['\\frac{1}{2}', '\\sqrt{2}'], 'vector').dot([2, '\\sqrt{2}']).N(),
+      result: 3,
+    }),
+    define({
+      desc: 'isEqual: compares components symbolically',
+      promise: () => expr(['2x', 'x^2'], 'vector').isEqual(['x + x', 'x \\cdot x']),
+      result: true,
+    }),
+    define({
+      desc: 'latex: LaTeX and MathJSON components',
+      promise: () => expr(['\\frac{1}{2}', ['Power', 'x', 2]], 'vector').latex(),
+      result: '\\begin{bmatrix}\\frac{1}{2}\\\\x^2\\end{bmatrix}',
+    }),
+    define({
+      desc: 'latex: carries out instructions in components',
+      promise: () => expr(['x + x', 1], 'vector').simplify().latex(),
+      result: '\\begin{bmatrix}2 x\\\\1\\end{bmatrix}',
+    }),
+    define({
+      desc: 'norm: with symbolic components',
+      promise: () => expr(['x', 'y'], 'vector').norm().latex(),
+      result: '\\sqrt{x^2+y^2}',
+    }),
+    define({
+      desc: 'norm: |(1, 2, 2)| = 3',
+      promise: () => expr([1, 2, 2], 'vector').norm().N(),
+      result: 3,
+    }),
   ])('$desc', async ({ promise, result }) => {
     expect(await promise()).toEqual(result)
   })
 
-  test('cross: throws on non-3D vectors', () => {
-    expect(() => expr([1, 2], 'vector').cross([3, 4])).toThrow()
-  })
-
-  test('dot: throws on different dimensions', () => {
-    expect(() => expr([1, 2], 'vector').dot([1, 2, 3])).toThrow()
+  test.each<{ desc: string; f: () => unknown; error: string | RegExp }>([
+    {
+      desc: 'cross: non-3D vectors',
+      f: () => expr([1, 2], 'vector').cross([3, 4]),
+      error: 'only defined for 3-dimensional vectors',
+    },
+    {
+      desc: 'cross: a 3D vector with a 2D one',
+      f: () => expr([1, 2, 3], 'vector').cross([3, 4]),
+      error: 'only defined for 3-dimensional vectors',
+    },
+    {
+      desc: 'dot: different dimensions',
+      f: () => expr([1, 2], 'vector').dot([1, 2, 3]),
+      error: 'dot product of vectors of different dimensions',
+    },
+    {
+      desc: 'add: different dimensions',
+      f: () => expr([1, 2], 'vector').add([1, 2, 3]),
+      error: 'sum of vectors of different dimensions',
+    },
+    {
+      desc: 'subtract: different dimensions',
+      f: () => expr([1, 2], 'vector').subtract([1]),
+      error: 'difference of vectors of different dimensions',
+    },
+    {
+      desc: 'unparsable LaTeX component',
+      f: () => expr(['\\frac{1}'], 'vector'),
+      error: /Invalid LaTeX/,
+    },
+  ])('throws: $desc', ({ f, error }) => {
+    expect(f).toThrow(error)
   })
 })
 
@@ -1308,14 +1692,14 @@ describe('requests to SymAPI', () => {
       requests: [{ path: '/expr/latex', body: { expr: ['Derivative', x2.json, 'x'] } }],
     },
     {
-      desc: 'apply asks for the latex once, then parses it',
+      desc: 'apply asks once for the result',
       promise: () => x2.expand().apply(),
-      requests: [{ path: '/expr/latex', body: { expr: ['Expand', x2.json] } }],
+      requests: [{ path: '/expr/apply', body: { expr: ['Expand', x2.json] } }],
     },
     {
       desc: 'python with sympy carries out instructions first',
       promise: () => x2.diff().python(true),
-      requests: [{ path: '/expr/latex', body: { expr: ['Derivative', x2.json, 'x'] } }],
+      requests: [{ path: '/expr/apply', body: { expr: ['Derivative', x2.json, 'x'] } }],
     },
     {
       desc: 'isEqual with an error is decided by Compute Engine',
@@ -1326,8 +1710,20 @@ describe('requests to SymAPI', () => {
       desc: 'isEqual with an error carries out instructions first',
       promise: () => x2.diff().subs({ x: 1 }).isEqual(2, 0.01),
       requests: [
-        { path: '/expr/latex', body: { expr: ['Subs', ['Derivative', x2.json, 'x'], 'x', 1] } },
+        { path: '/expr/apply', body: { expr: ['Subs', ['Derivative', x2.json, 'x'], 'x', 1] } },
       ],
+    },
+    {
+      desc: 'isEqual with an error carries out the instructions of the other expression too',
+      promise: () => expr(3).isEqual(x2.diff().subs({ x: 1.5 }), 0.01),
+      requests: [
+        { path: '/expr/apply', body: { expr: ['Subs', ['Derivative', x2.json, 'x'], 'x', 1.5] } },
+      ],
+    },
+    {
+      desc: 'apply carried out by Compute Engine asks nothing',
+      promise: () => expr('2 + 3').apply(),
+      requests: [],
     },
     {
       desc: 'set isEqual asks setEqual',
@@ -1377,7 +1773,7 @@ describe('requests to SymAPI', () => {
     },
     {
       desc: 'quantity isEqual is decided by Compute Engine',
-      promise: () => expr(1000, 'g').isEqual(1, 'kg'),
+      promise: () => expr(1000, 'g').isEqual([1, 'kg']),
       requests: [],
     },
     {
@@ -1426,5 +1822,463 @@ describe('requests to SymAPI', () => {
     await expect(expr('\\sin x').degree()).rejects.toThrow(
       /^HTTP 422: .* is not a polynomial in x$/,
     )
+  })
+})
+
+describe('Expression schema', () => {
+  test('accepts an expression', () => {
+    expect(v.is(Expression, expr('x^2'))).toBe(true)
+  })
+
+  test('takes neither a quantity nor a vector for an expression', () => {
+    expect(v.is(Expression, expr('3', 'm'))).toBe(false)
+    expect(v.is(Expression, expr(['1', '2'], 'vector'))).toBe(false)
+  })
+})
+
+describe('grading the form of an answer', () => {
+  test.each<Test>([
+    ...(
+      [
+        ['\\frac{3}{4}', true],
+        ['\\frac{6}{8}', false],
+        ['\\frac{3}{1}', false],
+        ['\\frac{3}{-4}', false],
+        ['\\frac{1.5}{2}', false],
+        ['\\frac{\\frac{1}{2}}{3}', false],
+        ['\\sqrt{8}', false],
+        ['\\sqrt{1}', false],
+        ['2\\sqrt{2} + 1', true],
+        ['\\frac{1}{\\sqrt{2}}', false],
+        ['\\frac{\\sqrt{2}}{2}', true],
+        ['\\frac{2\\sqrt{3}}{4}', false],
+        ['\\frac{2x + 4}{6}', false],
+        ['\\frac{x + 2}{3}', true],
+        ['\\sqrt[3]{16}', false],
+        ['\\sqrt[3]{5}', true],
+      ] as const
+    ).map(([latex, result]) =>
+      define({ desc: `isSimplified: ${latex}`, promise: () => expr(latex).isSimplified(), result }),
+    ),
+    define({
+      desc: 'numerator and denominator: as written',
+      promise: () => [
+        expr('\\frac{6}{8}').numerator().json,
+        expr('\\frac{6}{8}').denominator().json,
+      ],
+      result: [6, 8],
+    }),
+    define({
+      desc: 'numerator and denominator: of a negative fraction, and of what is not a fraction',
+      promise: () => [expr('-\\frac{3}{4}').numerator().json, expr('x + 1').denominator().json],
+      result: [['Negate', 3], 1],
+    }),
+    define({
+      desc: 'denominator: of the simplified fraction',
+      promise: async () => (await expr('\\frac{6}{8}').simplify().apply()).denominator().json,
+      result: 4,
+    }),
+    ...(
+      [
+        ['\\frac{\\sqrt{2}}{2}', true],
+        ['0.707', false],
+        ['3{,}14', false],
+        ['0.\\overline{3}', true],
+        [2, true],
+        [0.5, false],
+      ] as const
+    ).map(([input, result]) =>
+      define({ desc: `isExact: ${input}`, promise: () => expr(input).isExact(), result }),
+    ),
+    define({
+      desc: 'a decimal comma written 3{,}14 is read as 3.14',
+      promise: () => expr('3{,}14').N(),
+      result: 3.14,
+    }),
+    ...(
+      [
+        ['3.14', '\\pi', 2, true],
+        ['3{,}14', '\\pi', 2, true],
+        ['3.1416', '\\pi', 2, false],
+        ['3.15', '\\pi', 2, false],
+        ['3.1', '\\pi', 2, false],
+        ['3', '\\pi', 0, true],
+        ['2.67', '2.675', 2, true],
+        ['2.68', '2.675', 2, true],
+        ['1.40', '\\sqrt{2}', 2, false],
+        ['\\frac{157}{50}', '\\pi', 2, false],
+      ] as const
+    ).map(([attempt, value, decimals, result]) =>
+      define({
+        desc: `isRoundingOf: ${attempt} rounds ${value} to ${decimals} decimals: ${result}`,
+        promise: () => expr(attempt).isRoundingOf(value, decimals),
+        result,
+      }),
+    ),
+    define({
+      desc: 'isRoundingOf: of a value still to compute',
+      promise: () => expr('2.67').isRoundingOf(expr('x^2').integrate('x', 0, 2), 2),
+      result: true,
+    }),
+    ...(
+      [
+        ['0.0450', 3],
+        ['1.20 \\times 10^{3}', 3],
+        ['1200', 2],
+        ['9{,}81', 3],
+        ['-0.5', 1],
+      ] as const
+    ).map(([latex, n]) =>
+      define({
+        desc: `hasSignificantFigures: ${latex} has ${n}`,
+        promise: () => [
+          expr(latex).hasSignificantFigures(n),
+          expr(latex).hasSignificantFigures(n + 1),
+        ],
+        result: [true, false],
+      }),
+    ),
+    define({
+      desc: 'hasSignificantFigures: an expression has none',
+      promise: () => expr('x + 1').hasSignificantFigures(1),
+      result: false,
+    }),
+    ...(
+      [
+        ['x = 3', 'x', true],
+        ['3 = x', 'x', true],
+        ['x = \\frac{\\sqrt{5}}{2}', 'x', true],
+        ['2x = 6', 'x', false],
+        ['x = 2x + 1', 'x', false],
+        ['y = 3', 'y', true],
+        ['x + 1', 'x', false],
+      ] as const
+    ).map(([latex, x, result]) =>
+      define({ desc: `isSolvedFor: ${latex}`, promise: () => expr(latex).isSolvedFor(x), result }),
+    ),
+    ...(
+      [
+        ['2(x - 1)^2 + 3', true],
+        ['-(x + 2)^2', true],
+        ['2x^2 - 4x + 5', false],
+        ['(x - 1)^3', false],
+      ] as const
+    ).map(([latex, result]) =>
+      define({ desc: `isVertexForm: ${latex}`, promise: () => expr(latex).isVertexForm(), result }),
+    ),
+    define({
+      desc: 'lhs and rhs: the sides of an equation',
+      promise: () => [expr('2x + 1 = 5').lhs().json, expr('2x + 1 < 5').rhs().json],
+      result: [expr('2x + 1').json, 5],
+    }),
+    define({
+      desc: 'coefficients: from degree 0',
+      promise: async () => (await expr('2x^2 - 3x + 1').coefficients()).map((c) => c.N()),
+      result: [1, -3, 2],
+    }),
+    define({
+      desc: 'coefficients: symbolic, in another variable',
+      promise: async () => (await expr('a t^2 + b').coefficients('t')).map((c) => c.json),
+      result: ['b', 0, 'a'],
+    }),
+    define({
+      desc: 'commonRoots: the roots shared',
+      promise: () => expr('x^2 - 1').commonRoots('x^2 + x'),
+      result: ['-1'],
+    }),
+    define({
+      desc: 'domain: compared with a set minus and with French intervals',
+      promise: async () => {
+        const domain = await expr('\\frac{1}{x - 1}').domain()
+        return Promise.all([
+          domain.isEqual('\\mathbb{R} \\setminus \\{1\\}'),
+          domain.isEqual(']-\\infty, 1[ \\cup ]1, +\\infty['),
+          domain.isEqual(']-\\infty, 1]'),
+        ])
+      },
+      result: [true, true, false],
+    }),
+    define({
+      desc: 'domain: of a square root, displayed in French',
+      promise: async () => {
+        const domain = await expr('\\sqrt{x - 2}').domain()
+        return [await domain.isEqual('[2 ; +\\infty['), await domain.latex()]
+      },
+      result: [true, '[2 ; +\\infty['],
+    }),
+    define({
+      desc: 'limit: at a point, from each side and at infinity',
+      promise: () =>
+        Promise.all([
+          expr('\\frac{\\sin x}{x}').limit('x', 0).isEqual(1),
+          expr('\\frac{1}{x}').limit('x', 0, 'right').isEqual('\\infty'),
+          expr('\\frac{1}{x}').limit('x', 0, 'left').isEqual('-\\infty'),
+          expr('\\frac{2x + 1}{x}').limit('x', '\\infty').isEqual(2),
+        ]),
+      result: [true, true, true, true],
+    }),
+    define({
+      desc: 'limit: displays its value',
+      promise: () => expr('\\frac{2x + 1}{x}').limit('x', '\\infty').latex(),
+      result: '2',
+    }),
+    define({
+      desc: 'French intervals: open, closed, with ; and a decimal comma, joined, as sets',
+      promise: () =>
+        [
+          ']2, 5]',
+          '[1 ; 3[',
+          '\\left]2, 5\\right]',
+          '[1,5 ; 3]',
+          '[\\sqrt[3]{2}, 5]',
+          ']-\\infty, 0[ \\cup ]0, +\\infty[',
+        ].map((latex) => expr(latex, 'set').json),
+      result: [
+        ['Interval', ['Open', 2], 5],
+        ['Interval', 1, ['Open', 3]],
+        ['Interval', ['Open', 2], 5],
+        ['Interval', 1.5, 3],
+        ['Interval', ['Root', 2, 3], 5],
+        [
+          'Union',
+          ['Interval', ['Open', ['Negate', 'PositiveInfinity']], ['Open', 0]],
+          ['Interval', ['Open', 0], ['Open', 'PositiveInfinity']],
+        ],
+      ],
+    }),
+    define({
+      desc: 'French intervals: an expression that does not parse otherwise',
+      promise: () => expr(']2, 5]').json,
+      result: ['Interval', ['Open', 2], 5],
+    }),
+    define({
+      desc: 'French intervals: a closed one is a list for an expression, an interval for a set',
+      promise: () => [expr('[0, 10]').json, expr('[0, 10]', 'set').json],
+      result: [
+        ['List', 0, 10],
+        ['Interval', 0, 10],
+      ],
+    }),
+    define({
+      desc: 'French intervals: compared as sets',
+      promise: () => expr(']2, 5]', 'set').isSubset('[0 ; 10]'),
+      result: true,
+    }),
+    define({
+      desc: 'French intervals: displayed in French',
+      promise: () => expr(']-\\infty, 0[ \\cup ]0, 1]', 'set').latex(),
+      result: ']-\\infty ; 0[ \\cup ]0 ; 1]',
+    }),
+  ])('$desc', async ({ promise, result }) => {
+    expect(await promise()).toEqual(result)
+  })
+
+  test('lhs throws for what is not an equation', () => {
+    expect(() => expr('x + 1').lhs()).toThrow(/Only equations and inequalities have sides/)
+  })
+})
+
+describe('vector methods for grading', () => {
+  const u = vector(['1', '2'])
+  test.each<Test>([
+    define({ desc: 'dimension', promise: () => vector(['1', '2', '3']).dimension, result: 3 }),
+    define({
+      desc: 'fromPoints: from A to B',
+      promise: () => vector.fromPoints(['1', '2'], ['4', '6']).N(),
+      result: [3, 4],
+    }),
+    define({
+      desc: 'isParallel: multiples, not, the zero vector, and in 3D',
+      promise: () =>
+        Promise.all([
+          u.isParallel(['-2', '-4']),
+          u.isParallel(['2', '1']),
+          u.isParallel(['0', '0']),
+          vector(['1', '0', 'a']).isParallel(['2', '0', '2a']),
+        ]),
+      result: [true, false, true, true],
+    }),
+    define({
+      desc: 'isOrthogonal',
+      promise: () => Promise.all([u.isOrthogonal(['-2', '1']), u.isOrthogonal(['1', '1'])]),
+      result: [true, false],
+    }),
+    define({
+      desc: 'isUnit',
+      promise: () => Promise.all([vector(['\\frac{3}{5}', '\\frac{4}{5}']).isUnit(), u.isUnit()]),
+      result: [true, false],
+    }),
+    define({
+      desc: 'angle: in radians',
+      promise: () => vector(['1', '0']).angle(['1', '1']).isEqual('\\frac{\\pi}{4}'),
+      result: true,
+    }),
+    define({
+      desc: 'normalize: the unit vector',
+      promise: () => vector(['3', '4']).normalize().N(),
+      result: [0.6, 0.8],
+    }),
+    define({
+      desc: 'projection: onto another vector',
+      promise: () => vector(['2', '3']).projection(['1', '1']).N(),
+      result: [2.5, 2.5],
+    }),
+    define({
+      desc: 'det: in 2D and in 3D',
+      promise: () => [
+        u.det(['3', '4']).N(),
+        vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']).N(),
+      ],
+      result: [-2, 1],
+    }),
+    define({
+      desc: 'isEqual: within an error',
+      promise: () => vector(['\\sqrt{2}', '1']).isEqual(['1.414', '1'], 0.001),
+      result: true,
+    }),
+    define({
+      desc: 'N: rounded',
+      promise: () => vector(['\\sqrt{2}', '\\pi']).N(2),
+      result: [1.41, 3.14],
+    }),
+  ])('$desc', async ({ promise, result }) => {
+    expect(await promise()).toEqual(result)
+  })
+
+  test('det needs one fewer vector than the dimension', () => {
+    expect(() => u.det()).toThrow(/takes 1 more vectors of dimension 2/)
+  })
+})
+
+describe('quantity methods for grading', () => {
+  const magnitudeAndUnit = (q: ReturnType<typeof quantity>) => [q.magnitude.N(), q.unit]
+  test.each<Test>([
+    define({
+      desc: 'add: in the unit of the first',
+      promise: () => magnitudeAndUnit(expr('1', 'km').add(['200', 'm'])),
+      result: [1.2, 'km'],
+    }),
+    define({
+      desc: 'multiply: by a quantity and by a number',
+      promise: () => [
+        magnitudeAndUnit(expr('3', 'm').multiply(['2', 's'])),
+        magnitudeAndUnit(expr('3', 'm').multiply(2)),
+      ],
+      result: [
+        [6, ['Multiply', 'm', 's']],
+        [6, 'm'],
+      ],
+    }),
+    define({
+      desc: 'divide: a distance by a time is a speed',
+      promise: () => magnitudeAndUnit(expr('100', 'km').divide(['2', 'h'])),
+      result: [50, ['Divide', 'km', 'h']],
+    }),
+    define({
+      desc: 'pow: the unit too',
+      promise: () => magnitudeAndUnit(expr('3', 'm').pow(2)),
+      result: [9, ['Power', 'm', 2]],
+    }),
+    define({
+      desc: 'measuresSameAs: a unit or a quantity',
+      promise: () => [
+        expr('25', 'm/s').measuresSameAs('km/h'),
+        expr('25', 'm').measuresSameAs('km/h'),
+        expr('25', 'm/s').measuresSameAs(['90', 'km/h']),
+      ],
+      result: [true, false, true],
+    }),
+    define({
+      desc: 'isInUnit: the same unit or one equal to it',
+      promise: () => [
+        expr('1.2', 'km').isInUnit('km'),
+        expr('1200', 'm').isInUnit('km'),
+        expr('3', 'J').isInUnit('kg*m^2/s^2'),
+        expr('3', 'J').isInUnit('s'),
+      ],
+      result: [true, false, true, false],
+    }),
+    define({
+      desc: 'isEqual: with a relative tolerance',
+      promise: () =>
+        Promise.all([
+          expr('98', 'cm').isEqual(['1', 'm'], { tolerance: '5%' }),
+          expr('90', 'cm').isEqual(['1', 'm'], { tolerance: '5%' }),
+        ]),
+      result: [true, false],
+    }),
+    define({
+      desc: 'hasSignificantFigures: of the magnitude as written',
+      promise: () => [
+        expr('9.81', 'm/s^2').hasSignificantFigures(3),
+        quantity(['Quantity', '1.20 \\times 10^{3}', 'm']).hasSignificantFigures(3),
+        quantity({ magnitude: '0.050', unit: 'kg' }).hasSignificantFigures(2),
+        expr('9.81', 'm/s^2').hasSignificantFigures(2),
+      ],
+      result: [true, true, true, false],
+    }),
+    define({
+      desc: 'toSI: a named unit, or base units',
+      promise: () => [
+        magnitudeAndUnit(expr('2', 'kN').toSI()),
+        magnitudeAndUnit(expr('90', 'km/h').toSI()),
+      ],
+      result: [
+        [2000, 'N'],
+        [25, ['Divide', 'm', 's']],
+      ],
+    }),
+  ])('$desc', async ({ promise, result }) => {
+    expect(await promise()).toEqual(result)
+  })
+})
+
+describe('quantity from LaTeX', () => {
+  const field = (magnitude: string, unit: string) =>
+    `\\placeholder[magnitude]{${magnitude}}\\,\\placeholder[unit]{${unit}}`
+
+  test.each([
+    ['km/h', '90\\,\\mathrm{km/h}'],
+    ['\\frac{m}{s^{2}}', '90\\,\\mathrm{m/s^{2}}'],
+    ['kg\\cdot m/s^2', '90\\,\\mathrm{kg\\cdot m/s^{2}}'],
+    ['\\frac{\\mathrm{km}}{\\mathrm{h}}', '90\\,\\mathrm{km/h}'],
+    ['\\Omega', '90\\,\\mathrm{ohm}'],
+    ['\\min', '90\\,\\mathrm{min}'],
+    ['^{\\circ}C', '90\\,\\mathrm{degC}'],
+  ])('reads the unit %p as a student types it', (unit, latex) => {
+    expect(expr(field('90', unit), 'quantity').latex()).toBe(latex)
+  })
+
+  test('reads the magnitude as written, for its significant figures', () => {
+    const answer = expr(field('9{,}810', 'm/s^2'), 'quantity')
+    expect(answer.magnitude.N()).toBe(9.81)
+    expect(answer.hasSignificantFigures(4)).toBe(true)
+  })
+
+  test('compares with any unit that measures the same thing', async () => {
+    expect(await expr(field('90', 'km/h'), 'quantity').isEqual(['25', 'm/s'])).toBe(true)
+  })
+
+  test('reads a quantity written in LaTeX', () => {
+    expect(expr('9.81\\,\\mathrm{m/s^2}', 'quantity').json).toEqual(expr('9.81', 'm/s^2').json)
+  })
+
+  test('reads a magnitude and a unit', () => {
+    expect(expr(['90', 'km/h'], 'quantity').latex()).toBe('90\\,\\mathrm{km/h}')
+  })
+
+  test('is saved as the LaTeX it was read from', () => {
+    expect(JSON.stringify(expr(field('90', 'km/h'), 'quantity'))).toBe(
+      JSON.stringify(field('90', 'km/h')),
+    )
+  })
+
+  test.each([
+    ['an empty magnitude', field('', 'm'), /Incomplete quantity/],
+    ['an empty unit', field('2', ''), /Incomplete quantity/],
+    ['an unknown unit', field('2', 'xyz'), /Invalid quantity/],
+    ['no unit', '9.81', /Not a quantity/],
+  ])('throws on %s', (_, latex, error) => {
+    expect(() => expr(latex, 'quantity')).toThrow(error)
   })
 })

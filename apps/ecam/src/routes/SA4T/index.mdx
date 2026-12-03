@@ -1,0 +1,23 @@
+import { Card } from '@learning/components'
+import { paths } from '../../router'
+import divideAndConquer from './divide-and-conquer.svg'
+import dynamicProgramming from './dynamic-programming.svg'
+import graphExploration from './graph-exploration.svg'
+import greedyAlgorithms from './greedy-algorithms.svg'
+
+# Algorithms
+
+<div class="mt-8 gap-8 lg:grid lg:grid-cols-2">
+  <Card image={divideAndConquer} href={paths.SA4T['01-divide-and-conquer']}>
+    Session 1: Divide and conquer
+  </Card>
+  <Card image={dynamicProgramming} href={paths.SA4T['02-dynamic-programming']}>
+    Session 2: Dynamic programming
+  </Card>
+  <Card image={greedyAlgorithms} href={paths.SA4T['03-greedy-algorithms']}>
+    Session 3: Greedy algorithms
+  </Card>
+  <Card image={graphExploration} href={paths.SA4T['04-graph-exploration']}>
+    Session 4: Graph exploration
+  </Card>
+</div>

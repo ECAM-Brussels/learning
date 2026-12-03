@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { JSXGraph } from 'jsxgraph'
+import JXG, { JSXGraph } from 'jsxgraph'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import {
@@ -19,6 +19,7 @@ import {
 } from 'solid-js'
 import { Boundary } from './Boundary'
 
+/* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
 declare global {
   namespace JXG {
     /** Options merged into a board's when created with `theme: name`. */
@@ -87,6 +88,7 @@ declare global {
     }
   }
 }
+/* eslint-enable @typescript-eslint/consistent-type-definitions */
 
 export const BoardContext = createContext<() => JXG.Board | null>(() => null)
 export const View3DContext = createContext<() => JXG.View3D | null>(() => null)
@@ -98,10 +100,21 @@ type Domain2D = [[number, number], [number, number]]
 /** Tracks the items of an array prop; other values (absent props, JSXGraph elements) are tracked as a whole. */
 const deepArray = <T,>(value: T): T => (Array.isArray(value) ? deep(value) : value)
 
+/**
+ * A parent given as a point is the element's own defining point, already where it should be:
+ * moving it to itself would set its coordinates to NaN. Only coordinates are moved to.
+ */
+function moveTo(point: JXG.CoordsElement, where: unknown) {
+  if (Array.isArray(where)) point.moveTo(where)
+}
+
 /** Redraws after a change that JSXGraph picks up through the functions it was given. */
 const refresh = (el: { board: JXG.Board }) => {
   el.board.update()
 }
+
+/** JSXGraph's types omit the `label` that these elements accept. */
+type WithLabel<T> = T & { label?: JXG.LabelOptions }
 
 /**
  * JSXGraph options keyed by element type, as in `JXG.Options`.
@@ -137,11 +150,13 @@ export type BoardOptions = {
   text?: JXG.TextAttributes
   vectorfield?: JXG.CurveAttributes
   view3d?: JXG.View3DAttributes
-  point3d?: JXG.Point3DAttributes
+  /** The axes of a `View3D`. */
+  axes3d?: Partial<Record<'xAxis' | 'yAxis' | 'zAxis', JXG.Line3DAttributes>>
+  point3d?: WithLabel<JXG.Point3DAttributes>
   line3d?: JXG.Line3DAttributes
-  plane3d?: JXG.Plane3DAttributes
-  curve3d?: JXG.Curve3DAttributes
-  surface3d?: JXG.Surface3DAttributes
+  plane3d?: WithLabel<JXG.Plane3DAttributes>
+  curve3d?: WithLabel<JXG.Curve3DAttributes>
+  surface3d?: WithLabel<JXG.Surface3DAttributes>
 }
 
 const BoardDefaultsContext = createContext<() => BoardOptions>(() => ({}))
@@ -174,6 +189,32 @@ function mergeOptions<T extends Record<string, unknown>>(
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype
 
+const fixedLabel = { label: { autoPosition: false } }
+
+/**
+ * Where these components depart from JSXGraph's defaults.
+ * A board's theme, `BoardDefaults` and props override them.
+ */
+const builtInDefaults: BoardOptions = {
+  label: { autoPosition: true },
+  // Points JSXGraph creates for coordinates or bounds: a position is not a point.
+  // Points passed as elements keep their own attributes.
+  polygon: { vertices: { visible: false } },
+  integral: {
+    curveLeft: { visible: false },
+    curveRight: { visible: false },
+    baseLeft: { visible: false },
+    baseRight: { visible: false },
+  },
+  // A 3D view has hundreds of elements for each label to avoid, on every update, e.g. at each step of a rotation.
+  point3d: fixedLabel,
+  line3d: fixedLabel,
+  curve3d: fixedLabel,
+  surface3d: fixedLabel,
+  plane3d: fixedLabel,
+  axes3d: { xAxis: fixedLabel, yAxis: fixedLabel, zAxis: fixedLabel },
+}
+
 let themes = 0
 
 /**
@@ -185,10 +226,12 @@ function initBoard(
   attributes: Partial<JXG.BoardAttributes>,
   defaults: BoardOptions,
 ) {
-  if (Object.keys(defaults).length === 0) return JSXGraph.initBoard(container, attributes)
   const name = `board-defaults-${themes++}`
   const base = attributes.theme ? JXG.themes[attributes.theme] : undefined
-  JXG.themes[name] = mergeOptions(isPlainObject(base) ? base : {}, defaults)
+  JXG.themes[name] = mergeOptions(
+    mergeOptions(builtInDefaults, isPlainObject(base) ? base : {}),
+    defaults,
+  )
   try {
     return JSXGraph.initBoard(container, { ...attributes, theme: name })
   } finally {
@@ -200,11 +243,48 @@ function initBoard(
 Reflect.set(globalThis, 'katex', katex)
 JXG.Options.text.useKatex = true
 
+// JSXGraph places every label with autoPosition at each update, even empty labels of hidden points,
+// such as the dozens a 3D view creates: each tries 12 places against every element of the board.
+type TextInternals = JXG.Text & {
+  plaintext: string
+  element?: { visPropCalc: { visible: boolean } }
+  visPropCalc: { visible: boolean }
+  updateRenderer(): JXG.Text
+  updateRendererGeneric(method: string): JXG.Text
+}
+const textPrototype = (JXG as unknown as { Text: { prototype: TextInternals } }).Text.prototype
+// eslint-disable-next-line @typescript-eslint/unbound-method -- Called with the text as `this` below.
+const updateTextRenderer = textPrototype.updateRenderer
+textPrototype.updateRenderer = function (this: TextInternals) {
+  const shown =
+    this.visPropCalc.visible && this.element?.visPropCalc.visible !== false && this.plaintext !== ''
+  return shown ? updateTextRenderer.call(this) : this.updateRendererGeneric('updateText')
+}
+
+/**
+ * A figure, made with JSXGraph, each element a tag inside it.
+ * `axis` shows axes, and `boundingBox` the visible part: `[xmin, ymax, xmax, ymin]`;
+ * `class` sets its size, `h-175 w-175` by default.
+ * An element's `children` can be a function given the element, to build on it, such as a glider on a curve.
+ * Elements follow their props: keep what changes in signals, and the figure follows.
+ * `onFrame` animates it, and `BoardDefaults` gives defaults to every board inside it.
+ *
+ * @example
+ * <Board axis boundingBox={[-7, 2, 7, -2]} class="h-100 w-150">
+ *   <Board.Plot fn={Math.sin} />
+ *   <Board.Point position={[Math.PI / 2, 1]} name="A" />
+ * </Board>
+ */
 export const Board = Object.assign(
   (
     props: Partial<JXG.BoardAttributes> & {
       children?: JSX.Element
       class?: string
+      /**
+       * Called at every frame with the seconds since the last one, e.g. to move a signal forward.
+       * Frames are skipped while the board is hidden, as on a slide not shown; pass `undefined` to stop.
+       */
+      onFrame?: (dt: number, board: JXG.Board) => void
     },
   ) => {
     const defaults = useContext(BoardDefaultsContext)
@@ -214,13 +294,40 @@ export const Board = Object.assign(
       {
         showCopyright: false,
       } satisfies Partial<JXG.BoardAttributes>,
-      omit(props, 'children', 'class'),
+      omit(props, 'children', 'class', 'onFrame'),
     )
     onSettled(() => {
-      const board = initBoard(el()!, { ...snapshot(attrs) }, snapshot(defaults()))
+      const board = initBoard(untrack(el)!, { ...snapshot(attrs) }, snapshot(defaults()))
+      // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
+      // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
+      for (const method of ['update', 'fullUpdate'] as const) {
+        const redraw = board[method].bind(board)
+        board[method] = (...args: Parameters<typeof redraw>) => untrack(() => redraw(...args))
+      }
       setBoard(board)
       return () => JXG.JSXGraph.freeBoard(board)
     })
+
+    createEffect(
+      () => [props.onFrame, board(), el()] as const,
+      ([onFrame, board, container]) => {
+        if (!onFrame || !board || !container) return
+        let id = 0
+        let last: number | undefined
+        const frame = (now: number) => {
+          const shown = container.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+          // At most a tenth of a second, so that a figure doesn't jump after a slow frame.
+          if (shown && last !== undefined) onFrame(Math.min((now - last) / 1000, 0.1), board)
+          last = now
+          id = requestAnimationFrame(frame)
+        }
+        id = requestAnimationFrame(frame)
+        return () => cancelAnimationFrame(id)
+      },
+    )
 
     return (
       <Boundary>
@@ -238,6 +345,13 @@ export const Board = Object.assign(
     )
   },
   {
+    /**
+     * An angle, marked between two sides:
+     * `points` are a point on the first side, the vertex, and a point on the second side.
+     *
+     * @example
+     * <Board.Angle points={[[1, 0], [0, 0], [0, 1]]} name="\\alpha" />
+     */
     Angle: (
       props: {
         /** A point on the first side, the vertex, and a point on the second side. */
@@ -253,12 +367,17 @@ export const Board = Object.assign(
       return (
         <Element type="angle" parent={props.points} attrs={attrs}>
           {(angle: JXG.Angle) => {
+            // JSXGraph creates an angle's points from the global point options, which no angle attribute reaches.
+            const created = [angle.radiuspoint, angle.center, angle.anglepoint]
+            untrack(() => props.points).forEach((p, i) => {
+              if (Array.isArray(p)) created[i]!.setAttribute({ visible: false })
+            })
             createEffect(
               () => deepArray(props.points),
               ([p1, p2, p3]) => {
-                angle.radiuspoint.moveTo(p1)
-                angle.center.moveTo(p2)
-                angle.anglepoint.moveTo(p3)
+                moveTo(angle.radiuspoint, p1)
+                moveTo(angle.center, p2)
+                moveTo(angle.anglepoint, p3)
               },
             )
             return props.children?.(angle)
@@ -266,6 +385,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * An arc of a circle: its center, its start, and a point giving the direction of its end.
+     *
+     * @example
+     * <Board.Arc points={[[0, 0], [2, 0], [0, 2]]} strokeColor="red" />
+     */
     Arc: (
       props: {
         /** The center, the start of the arc, and a point giving the direction of its end. */
@@ -284,9 +409,9 @@ export const Board = Object.assign(
             createEffect(
               () => deepArray(props.points),
               ([center, radius, angle]) => {
-                arc.center.moveTo(center)
-                arc.radiuspoint.moveTo(radius)
-                arc.anglepoint.moveTo(angle)
+                moveTo(arc.center, center)
+                moveTo(arc.radiuspoint, radius)
+                moveTo(arc.anglepoint, angle)
               },
             )
             return props.children?.(arc)
@@ -294,6 +419,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * An arrow from `from` to `to`, such as a vector.
+     *
+     * @example
+     * <Board.Arrow from={[0, 0]} to={[2, 1]} name="\\vec{u}" />
+     */
     Arrow: (
       props: {
         from: [number, number] | JXG.Point
@@ -308,8 +439,8 @@ export const Board = Object.assign(
             createEffect(
               () => [props.from, props.to] as const,
               ([from, to]) => {
-                arrow.point1.moveTo(from)
-                arrow.point2.moveTo(to)
+                moveTo(arrow.point1, from)
+                moveTo(arrow.point2, to)
               },
             )
             return props.children?.(arrow)
@@ -317,6 +448,15 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * An axis through two points, with ticks, beyond the board's own:
+     * a glider can slide on it, through `children`.
+     *
+     * @example
+     * <Board.Axis from={[0, 0]} to={[1, 0]}>
+     *   {(axis) => <Board.Glider on={axis} position={[1, 0]} name="x_0" />}
+     * </Board.Axis>
+     */
     Axis: (
       props: {
         from: [number, number] | JXG.Point
@@ -331,8 +471,8 @@ export const Board = Object.assign(
             createEffect(
               () => [props.from, props.to] as const,
               ([from, to]) => {
-                axis.point1.moveTo(from)
-                axis.point2.moveTo(to)
+                moveTo(axis.point1, from)
+                moveTo(axis.point2, to)
               },
             )
             return props.children?.(axis)
@@ -340,6 +480,13 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A circle, by its center and its radius, or a point it passes through.
+     *
+     * @example
+     * <Board.Circle center={[0, 0]} radius={2} />
+     * <Board.Circle center={[0, 0]} through={[1, 1]} />
+     */
     Circle: (
       props: {
         center: [number, number] | JXG.Point
@@ -363,7 +510,7 @@ export const Board = Object.assign(
             createEffect(
               () => [props.center, props.radius, props.through] as const,
               ([center, radius]) => {
-                circle.center.moveTo(center)
+                moveTo(circle.center, center)
                 if (radius) {
                   circle.setRadius(radius)
                 }
@@ -374,6 +521,15 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A point that slides on a curve, a line or a circle, given as `on`, from that element's `children`.
+     * `onDrag` reports where it goes, to update a signal.
+     *
+     * @example
+     * <Board.Plot fn={Math.sin}>
+     *   {(curve) => <Board.Glider on={curve} position={[1, Math.sin(1)]} name="A" onDrag={(P) => setX(P.X())} />}
+     * </Board.Plot>
+     */
     Glider: (
       props: {
         position: [number, number] | JXG.Point
@@ -414,6 +570,15 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The area under a curve between two bounds, shaded, with its value:
+     * `curve` is a `Plot`, from its `children`.
+     *
+     * @example
+     * <Board.Plot fn={(x) => x * x}>
+     *   {(curve) => <Board.Integral curve={curve} domain={[0, 1]} />}
+     * </Board.Plot>
+     */
     Integral: (
       props: {
         curve: JXG.Curve
@@ -432,7 +597,7 @@ export const Board = Object.assign(
                 integral.curveRight.moveTo([b, curve.Y(b, false)])
                 integral.update()
                 integral.updateRenderer()
-                integral.board?.update()
+                integral.board.update()
               },
             )
             return props.children?.(integral)
@@ -440,6 +605,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A line through two points, infinite both ways.
+     *
+     * @example
+     * <Board.Line points={[[0, 1], [2, 3]]} />
+     */
     Line: (
       props: {
         points: [[number, number] | JXG.Point, [number, number] | JXG.Point]
@@ -453,8 +624,8 @@ export const Board = Object.assign(
             createEffect(
               () => props.points,
               ([p1, p2]) => {
-                line.point1.moveTo(p1)
-                line.point2.moveTo(p2)
+                moveTo(line.point1, p1)
+                moveTo(line.point2, p2)
               },
             )
             return props.children?.(line)
@@ -462,6 +633,15 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A point, which the student can drag unless `fixed`:
+     * `onDrag` reports where it goes.
+     * Its name is LaTeX, and moves out of the way of other elements.
+     *
+     * @example
+     * <Board.Point position={[1, 2]} name="A" />
+     * <Board.Point position={[x(), y()]} onDrag={(P) => setPosition([P.X(), P.Y()])} />
+     */
     Point: (
       props: {
         position: [number, number]
@@ -494,6 +674,19 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The graph of a function of `x`, across the board, or over `domain`.
+     * The graph is redrawn when `fn` is replaced, not when a signal read inside it changes:
+     * build `fn` with `createMemo`, reading the signals outside the function it returns.
+     *
+     * @example
+     * <Board.Plot fn={Math.sin} strokeWidth={3} />
+     * const f = createMemo(() => {
+     *   const k = a()
+     *   return (x: number) => k * x * x
+     * })
+     * <Board.Plot fn={f()} domain={[-2, 2]} />
+     */
     Plot: (
       props: {
         fn: (x: number) => number
@@ -525,9 +718,15 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A filled polygon, by its vertices.
+     *
+     * @example
+     * <Board.Polygon points={[[0, 0], [2, 0], [1, 2]]} fillColor="orange" />
+     */
     Polygon: (
       props: {
-        points: Array<[number, number] | JXG.Point>
+        points: ([number, number] | JXG.Point)[]
         children?: (polygon: JXG.Polygon) => JSX.Element
       } & JXG.PolygonAttributes,
     ) => {
@@ -539,7 +738,7 @@ export const Board = Object.assign(
               () => props.points,
               (points) => {
                 for (let i = 0; i < Math.min(points.length, polygon.vertices.length); i++) {
-                  polygon.vertices[i]!.moveTo(points[i]!)
+                  moveTo(polygon.vertices[i]!, points[i]!)
                 }
               },
             )
@@ -548,6 +747,13 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The rectangles of a Riemann sum of `f` over `domain`, `n` of them:
+     * `type` is `'left'` by default, or `'right'`, `'middle'`, `'trapezoidal'`, `'simpson'`, `'lower'`, `'upper'` or `'random'`.
+     *
+     * @example
+     * <Board.RiemannSum f={(x) => x * x} n={n()} domain={[0, 2]} type="middle" />
+     */
     RiemannSum: (
       props: {
         f: (x: number) => number
@@ -576,7 +782,7 @@ export const Board = Object.assign(
               () => {
                 riemannsum.update()
                 riemannsum.updateRenderer()
-                riemannsum.board?.update()
+                riemannsum.board.update()
               },
             )
             return props.children?.(riemannsum)
@@ -584,6 +790,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A sector of a disc, filled: its center, the start of its arc, and a point giving the direction of its end.
+     *
+     * @example
+     * <Board.Sector points={[[0, 0], [2, 0], [0, 2]]} />
+     */
     Sector: (
       props: {
         /** The center, the start of the arc, and a point giving the direction of its end. */
@@ -602,9 +814,9 @@ export const Board = Object.assign(
             createEffect(
               () => deepArray(props.points),
               ([center, radius, angle]) => {
-                sector.center.moveTo(center)
-                sector.radiuspoint.moveTo(radius)
-                sector.anglepoint.moveTo(angle)
+                moveTo(sector.center, center)
+                moveTo(sector.radiuspoint, radius)
+                moveTo(sector.anglepoint, angle)
               },
             )
             return props.children?.(sector)
@@ -612,6 +824,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A segment from `from` to `to`, its ends positions or points.
+     *
+     * @example
+     * <Board.Segment from={[0, 0]} to={[2, 1]} dash={2} />
+     */
     Segment: (
       props: {
         from: [number, number] | JXG.Point
@@ -626,8 +844,8 @@ export const Board = Object.assign(
             createEffect(
               () => [props.from, props.to] as const,
               ([from, to]) => {
-                segment.point1.moveTo(from)
-                segment.point2.moveTo(to)
+                moveTo(segment.point1, from)
+                moveTo(segment.point2, to)
               },
             )
             return props.children?.(segment)
@@ -635,6 +853,14 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A slider for a number from `min` to `max`, drawn on the board from `from` to `to`:
+     * `onChange` reports its value as it moves, to update a signal.
+     *
+     * @example
+     * const [a, setA] = createSignal(1)
+     * <Board.Slider from={[-4, 4]} to={[0, 4]} min={-2} max={2} value={a()} onChange={setA} name="a" />
+     */
     Slider: (
       props: {
         from: Coords
@@ -664,8 +890,8 @@ export const Board = Object.assign(
                   props.value,
                 ] as const,
               ([from, to, min, max, value]) => {
-                slider.point1.moveTo(from)
-                slider.point2.moveTo(to)
+                moveTo(slider.point1, from)
+                moveTo(slider.point2, to)
                 slider.setMin(min).setMax(max)
                 // Setting the value it already has would undo the snapping of a drag.
                 if (slider.Value() !== value) slider.setValue(value)
@@ -686,6 +912,18 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The tangent at a glider on a curve, following it.
+     *
+     * @example
+     * <Board.Plot fn={Math.sin}>
+     *   {(curve) => (
+     *     <Board.Glider on={curve} position={[1, Math.sin(1)]}>
+     *       {(A) => <Board.Tangent at={A} strokeColor="orange" />}
+     *     </Board.Glider>
+     *   )}
+     * </Board.Plot>
+     */
     Tangent: (
       props: {
         at: JXG.Glider
@@ -699,6 +937,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The normal at a glider on a curve, perpendicular to the tangent, following it.
+     *
+     * @example
+     * <Board.Glider on={curve} position={[1, 1]}>{(A) => <Board.Normal at={A} />}</Board.Glider>
+     */
     Normal: (
       props: {
         at: JXG.Glider
@@ -712,6 +956,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A parametric curve: `fn` gives `[x, y]` for each `t` of `domain`.
+     *
+     * @example
+     * <Board.Curve fn={(t) => [Math.cos(t), Math.sin(2 * t)]} domain={[0, 2 * Math.PI]} />
+     */
     Curve: (
       props: {
         fn: (t: number) => Coords
@@ -741,6 +991,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A curve in polar coordinates, `r` as a function of the angle, over `domain` (0 to 2π by default), around `center`.
+     *
+     * @example
+     * <Board.PolarCurve r={(theta) => 1 + Math.cos(theta)} />
+     */
     PolarCurve: (
       props: {
         r: (theta: number) => number
@@ -822,6 +1078,12 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * The arrows of a vector field: `fn` gives the vector `[x, y]` at each point of `domain`, `steps` arrows per axis.
+     *
+     * @example
+     * <Board.VectorField fn={(x, y) => [-y, x]} domain={[[-3, 3], [-3, 3]]} steps={12} />
+     */
     VectorField: (
       props: {
         fn: (x: number, y: number) => Coords
@@ -889,6 +1151,18 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A view in three dimensions, within the board:
+     * its lower-left corner and its size on the board, and the bounds of `x`, `y` and `z`.
+     * 3D elements go inside it, and the student turns it by dragging.
+     *
+     * @example
+     * <Board boundingBox={[-8, 8, 8, -8]}>
+     *   <Board.View3D position={[-6, -6]} size={[12, 12]} bounds={[[-3, 3], [-3, 3], [-3, 3]]}>
+     *     <Board.Plot3D fn={(x, y) => x * x - y * y} domain={[[-2, 2], [-2, 2]]} />
+     *   </Board.View3D>
+     * </Board>
+     */
     View3D: (
       props: {
         /** Lower-left corner of the view on the board. */
@@ -920,6 +1194,13 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A point in a 3D view, which the student can drag, or slide on a 3D element given as `on`:
+     * `onDrag` reports where it goes.
+     *
+     * @example
+     * <Board.Point3D position={[1, 1, 1]} name="P" />
+     */
     Point3D: (
       props: {
         position: Coords3D
@@ -927,7 +1208,7 @@ export const Board = Object.assign(
         on?: Pick<JXG.GeometryElement, 'board' | 'id'>
         children?: (point: JXG.Point3D) => JSX.Element
         onDrag?: (point: JXG.Point3D) => void
-      } & JXG.Point3DAttributes,
+      } & WithLabel<JXG.Point3DAttributes>,
     ) => {
       const attrs = omit(props, 'position', 'on', 'children', 'onDrag')
       return (
@@ -996,7 +1277,7 @@ export const Board = Object.assign(
         fn: (x: number, y: number) => number
         domain: Domain2D
         children?: (surface: JXG.Surface3D) => JSX.Element
-      } & JXG.Surface3DAttributes,
+      } & WithLabel<JXG.Surface3DAttributes>,
     ) => {
       const attrs = omit(props, 'fn', 'domain', 'children')
       return (
@@ -1026,7 +1307,7 @@ export const Board = Object.assign(
         fn: (u: number, v: number) => Coords3D
         domain: Domain2D
         children?: (surface: JXG.Surface3D) => JSX.Element
-      } & JXG.Surface3DAttributes,
+      } & WithLabel<JXG.Surface3DAttributes>,
     ) => {
       const attrs = omit(props, 'fn', 'domain', 'children')
       return (
@@ -1050,12 +1331,18 @@ export const Board = Object.assign(
         </Element>
       )
     },
+    /**
+     * A parametric curve in a 3D view: `fn` gives `[x, y, z]` for each `t` of `domain`.
+     *
+     * @example
+     * <Board.Curve3D fn={(t) => [Math.cos(t), Math.sin(t), t / 4]} domain={[0, 4 * Math.PI]} />
+     */
     Curve3D: (
       props: {
         fn: (t: number) => Coords3D
         domain: Coords
         children?: (curve: JXG.Curve3D) => JSX.Element
-      } & JXG.Curve3DAttributes,
+      } & WithLabel<JXG.Curve3DAttributes>,
     ) => {
       const attrs = omit(props, 'fn', 'domain', 'children')
       return (
@@ -1114,7 +1401,7 @@ export const Board = Object.assign(
         directions: [Coords3D, Coords3D]
         range?: Domain2D
         children?: (plane: JXG.Plane3D) => JSX.Element
-      } & JXG.Plane3DAttributes,
+      } & WithLabel<JXG.Plane3DAttributes>,
     ) => {
       const attrs = omit(props, 'point', 'directions', 'range', 'children')
       const bound = (i: 0 | 1, end: 0 | 1) => () =>
@@ -1147,6 +1434,7 @@ export const Board = Object.assign(
      * Elements it creates while it runs are removed when it unmounts; ones created later (e.g. in effects) are not.
      */
     Custom: (props: {
+      // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- So that a construction, `(board) => { … }`, needn't return.
       children: (board: JXG.Board, view: JXG.View3D | null) => JSX.Element | void
     }) => {
       const board = useContext(BoardContext)
@@ -1154,9 +1442,11 @@ export const Board = Object.assign(
       return (
         <Show when={board()}>
           {(board) => {
-            const objects = () => board().objects as Record<string, JXG.GeometryElement>
+            // The construction runs once, with the board and view as they are when it starts.
+            const instance = untrack(board)
+            const objects = () => instance.objects as Record<string, JXG.GeometryElement>
             const before = new Set(Object.keys(objects()))
-            const result = props.children(board(), view())
+            const result = props.children(instance, untrack(view))
             const created = Object.values(objects()).filter((el) => !before.has(el.id))
             onCleanup(() => {
               for (const el of created.reverse()) {
@@ -1165,7 +1455,7 @@ export const Board = Object.assign(
                 const elView = Reflect.get(el, 'is3D')
                   ? (Reflect.get(el, 'view') as JXG.View3D)
                   : null
-                ;(elView ?? board()).removeObject(el)
+                ;(elView ?? instance).removeObject(el)
               }
             })
             return result ?? null
@@ -1173,6 +1463,12 @@ export const Board = Object.assign(
         </Show>
       )
     },
+    /**
+     * Text at a position on the board, updated when `content` changes.
+     *
+     * @example
+     * <Board.Text position={[1, 2]} content={`aire ≈ ${area().toFixed(2)}`} />
+     */
     Text: (
       props: {
         position: [number, number]
@@ -1213,10 +1509,10 @@ export const Board = Object.assign(
  * JSXGraph reads some ranges whole and others end by end, so neither a function nor a pair of functions would do.
  */
 function liveRange(range: () => Coords): Coords {
-  return Object.defineProperties([0, 0], {
+  return Object.defineProperties<Coords>([0, 0], {
     0: { get: () => range()[0] },
     1: { get: () => range()[1] },
-  }) as Coords
+  })
 }
 
 /** A point element as is, or coordinates as functions so that the point follows them. */
@@ -1276,14 +1572,16 @@ function Element<T extends Pick<JXG.GeometryElement, 'setAttribute' | 'update'>>
   )
 
   createEffect(
-    () => [container(), shape()] as const,
-    ([parent]) => {
+    // Read here rather than in the callback: the compiler may turn a prop into a memo (e.g. for a ternary),
+    // which can only be created where there is an owner.
+    () => [container(), shape(), untrack(() => props.parent)] as const,
+    ([parent, , parents]) => {
       if (!parent)
         throw new Error(
           `<${props.type}> must be placed inside a ${props.view ? 'View3D' : 'Board'}`,
         )
       const created = untrack(() =>
-        (parent.create as (...args: unknown[]) => T)(props.type, props.parent, attrs()),
+        (parent.create as (...args: unknown[]) => T)(props.type, parents, attrs()),
       )
       setEl(() => created)
       return () => {
@@ -1293,10 +1591,13 @@ function Element<T extends Pick<JXG.GeometryElement, 'setAttribute' | 'update'>>
     },
   )
 
-  createEffect(attrs, (attrs) => {
-    el()?.setAttribute(attrs)
-    el()?.update()
-  })
+  createEffect(
+    () => [el(), attrs()] as const,
+    ([el, attrs]) => {
+      el?.setAttribute(attrs)
+      el?.update()
+    },
+  )
 
   return <Show when={el()}>{props.children?.(el()!)}</Show>
 }

@@ -11,7 +11,7 @@ export function Heading(props: { children: JSX.Element; level: 1 | 2 | 3 | 4 | 5
 
   onSettled(() => toc?.register({ title: () => props.children, level: props.level, element }))
 
-  const HeadingTag = dynamic(() => `h${props.level ?? 1}`)
+  const HeadingTag = dynamic(() => `h${props.level}`)
 
   return (
     <HeadingTag

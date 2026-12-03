@@ -8,24 +8,24 @@ self.MonacoEnvironment = {
 
     switch (label) {
       case 'json':
-        worker = await import('monaco-editor/esm/vs/language/json/json.worker?worker' as any)
+        worker = await import('monaco-editor/esm/vs/language/json/json.worker?worker')
         break
       case 'css':
       case 'scss':
       case 'less':
-        worker = await import('monaco-editor/esm/vs/language/css/css.worker?worker' as any)
+        worker = await import('monaco-editor/esm/vs/language/css/css.worker?worker')
         break
       case 'html':
       case 'handlebars':
       case 'razor':
-        worker = await import('monaco-editor/esm/vs/language/html/html.worker?worker' as any)
+        worker = await import('monaco-editor/esm/vs/language/html/html.worker?worker')
         break
       case 'typescript':
       case 'javascript':
-        worker = await import('monaco-editor/esm/vs/language/typescript/ts.worker?worker' as any)
+        worker = await import('monaco-editor/esm/vs/language/typescript/ts.worker?worker')
         break
       default:
-        worker = await import('monaco-editor/esm/vs/editor/editor.worker?worker' as any)
+        worker = await import('monaco-editor/esm/vs/editor/editor.worker?worker')
     }
 
     return new worker.default()
@@ -43,7 +43,7 @@ export default function Code(props: EditorProps) {
   let container: HTMLDivElement | undefined
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined
-  const [value, setValue] = createSignal(() => props.children ?? '')
+  const [value, setValue] = createSignal(() => props.children)
 
   createEffect(value, (value) => {
     if (editor?.getValue() !== value) {
@@ -80,7 +80,8 @@ export default function Code(props: EditorProps) {
     )
   }
   createEffect(
-    () => deep(props.highlight),
+    // deep() fails on undefined, which most editors have.
+    () => (props.highlight ? deep(props.highlight) : undefined),
     (lines) => {
       highlight(lines)
     },
@@ -97,12 +98,14 @@ export default function Code(props: EditorProps) {
         alwaysConsumeMouseWheel: false,
       },
       readOnly: props.readOnly ?? false,
+      // A deck's slide is 1920 pixels wide: Monaco's default size would be unreadable once projected.
+      // 32 pixels, as the slide's code blocks.
+      ...(container.closest('.reveal') ? { fontSize: 32 } : {}),
     })
     editor.onDidChangeModelContent(() => setValue(editor!.getValue()))
     editor.updateOptions({ scrollBeyondLastLine: false })
-    editor.onDidContentSizeChange(() => {
-      const height = editor!.getModel()!.getLineCount() * 19 + 18
-      container.style.height = `${height}px`
+    editor.onDidContentSizeChange(({ contentHeight }) => {
+      container.style.height = `${contentHeight + 18}px`
       editor!.layout()
     })
     decorations = editor.createDecorationsCollection()
@@ -129,5 +132,5 @@ export default function Code(props: EditorProps) {
       unmount()
     }
   })
-  return <div ref={container!} id="container" class={props.class ?? 'my-0 shadow'} />
+  return <div ref={container} id="container" class={props.class ?? 'my-0 shadow'} />
 }

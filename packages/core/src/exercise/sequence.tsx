@@ -2,15 +2,18 @@ import { Boundary, Pagination, Scope } from '@learning/components'
 import { useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { range } from 'es-toolkit'
-import { createMemo, onSettled, refresh, useContext, type Component } from 'solid-js'
+import { createMemo, onSettled, refresh, Show, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
+import { hasPermissions } from '../permissions'
 import { StepContext } from './context'
 import local from './context.local'
 import {
   fetchSequence as fetchRemoteSequence,
   getProgress as getRemoteProgress,
+  getStats as getRemoteStats,
 } from './context.remote'
 import { Options, OptionsContext } from './options'
+import { SequenceStats } from './stats'
 
 type Prettify<T> = {
   [K in keyof T]: T[K]
@@ -28,7 +31,7 @@ type NextProps = {
 
 type Props<T extends object> = Prettify<
   {
-    options?: Options<'input'>
+    options?: Options
   } & (
     | {
         exercise: Component<T>
@@ -44,25 +47,29 @@ type Props<T extends object> = Prettify<
 >
 
 /**
- * Create a sequence of exercises
+ * A series of exercises, shown one page at a time, with a bar of each exercise's progress.
+ * `id` names the series on its page, to save its answers:
+ * its exercises need no `id` of their own.
+ * Teachers see the progress of every student in it.
  *
- * There are two ways to use this component:
+ * There are two ways to give its exercises:
  *
- * 1. By statically predefining the sequence via children
- * 2. By dynamically generating the next exercise via the `next` prop,
- *    which takes a component that receives the current position, progress and saved data of the sequence.
- *    Alternatively, `next` can generate only the props,
- *    and the exercise component can be specified via the `exercise` prop.
+ * 1. as children, written in advance;
+ * 2. with `next`, a component that makes each exercise in turn,
+ *    from the position, the progress and the saved data of the series;
+ *    or a function giving only the exercise's data, the exercise being `exercise`.
+ *
+ * `options` apply to every exercise of the series.
  *
  * @example
- * <ExerciseSequence id="predefined">
+ * <Sequence id="predefined">
  *   <Factor expr="x^2 - 5x + 6" />
  *   <Factor expr="x^2 - 3x + 2" />
  *   <Factor expr="x^2 - x - 6" />
- * </ExerciseSequence>
+ * </Sequence>
  *
  * @example
- * <ExerciseSequence
+ * <Sequence
  *   id="generated"
  *   next={() => {
  *     const exercise = createMemo(() => {
@@ -91,7 +98,7 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
     const interval = setInterval(() => {
-      refresh(options)
+      void refresh(options)
     }, 1000)
     return () => clearInterval(interval)
   })
@@ -127,6 +134,7 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
     position: 0,
   })
   const length = createMemo(() => Object.keys(filteredProgress()).length + 1)
+  const canSeeStats = createMemo(() => hasPermissions(['exercise:read']), { name: 'canSeeStats' })
   const pages: (() => JSX.Element)[] = []
   return (
     <OptionsContext value={rawOptions}>
@@ -168,6 +176,13 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
             )}
           </Pagination>
         )}
+      </Boundary>
+      <Boundary>
+        <Show when={canSeeStats()}>
+          <div class="mx-8">
+            <SequenceStats fetch={() => getRemoteStats(sequence())} />
+          </div>
+        </Show>
       </Boundary>
     </OptionsContext>
   )

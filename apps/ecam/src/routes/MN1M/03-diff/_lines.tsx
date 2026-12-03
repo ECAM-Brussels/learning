@@ -1,0 +1,157 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+import { CheckMark, Code } from '@learning/components'
+import { Sequence, tex } from '@learning/core'
+import { Simple } from '@learning/exercises/math/Simple'
+import { PythonFunction } from '@learning/exercises/python/Function'
+import { Matplotlib } from '@learning/exercises/python/Matplotlib'
+import { dedent } from 'es-toolkit/string'
+
+export function Slope() {
+  return (
+    <PythonFunction
+      id="slope"
+      fnName="pente"
+      prompt={
+        <>
+          <p>
+            Définissez une fonction <code>pente</code> qui prend deux listes en argument
+            représentant deux points dans le plan et qui retourne la pente de la droite passant par
+            ces deux points.
+          </p>
+          <p>
+            Vous pouvez appeler la fonction pour la tester, par exemple{' '}
+            <code>pente([1, 2], [3, 4])</code> devrait retourner
+          </p>
+          {tex`
+            \frac{\Delta y}{\Delta x} = \frac{4 - 2}{3 - 1} = 1
+          `}
+          <p class="text-sm italic">
+            Remarque : cette exercice comporte deux parties. La deuxième apparaîtra après complétion
+            de la première.
+          </p>
+        </>
+      }
+      tests={[
+        { input: ['[1, 2]', '[3, 4]'], correct: (output) => output === '1' },
+        { input: ['[0, 0]', '[1, 4]'], correct: (output) => output === '4' },
+        { input: ['[0, 0]', '[1, -3]'], correct: (output) => output === '-3' },
+        { input: ['[-2, 8]', '[-1, 5]'], correct: (output) => output === '-3' },
+      ]}
+    >
+      {(ctx) => (
+        <>
+          <p />
+          <p>
+            Votre fonction est correcte ! <CheckMark value={true} /> Cependant, regardons ce qui se
+            passe lorsque nous utilisons votre code avec deux points dont les ordonnées sont
+            proches, tels que {tex`(1, 1)`} et {tex`(1 + 10^{-15}, 1 + 10^{-16})`}.
+          </p>
+          <Code
+            lang="python"
+            run
+            highlight={[-1]}
+            children={
+              ctx.inputs.code +
+              '\n\n' +
+              dedent /* python */ `
+                pente([1, 1], [1 + 1e-15, 1 + 1e-16])
+              `
+            }
+          />
+          <Simple
+            prompt={
+              <p>
+                Quel aurait dû être la réponse ? Calculez la <strong>pente réelle</strong>.
+              </p>
+            }
+            grade={(attempt) => attempt.isEqual(`\\frac{1}{10}`)}
+          >
+            <p>
+              Ceci est dû au fait que Python utilise environ {tex`15`} chiffres significatifs, et
+              donc
+            </p>
+            {tex`
+              \Delta y = \overbrace{(1 + 10^{-16})}^{\approx 1 \ \text{(15 ch. sig.)}} - 1 \approx 0
+            `}
+          </Simple>
+        </>
+      )}
+    </PythonFunction>
+  )
+}
+
+export function Secant() {
+  return (
+    <Sequence id="secant">
+      <Matplotlib
+        prompt={
+          <p>
+            Sur {tex`[-5, 5]`}, tracez le graphe de la droite ayant pour pente {tex`-2`} et passant
+            par le point {tex`(-3, -4)`}. Nommez les axes.
+          </p>
+        }
+        tests={[
+          { type: 'plot', x: [-5, 5], y: '-2 * (x + 3) - 4' },
+          { type: 'axisLabels', x: /x/, y: /y/ },
+        ]}
+      />
+      <Matplotlib
+        prompt={
+          <p>
+            Tracez le graphe de {tex`f(x) = \sin x`} sur {tex`[-\pi, \pi]`}, ainsi que de la droite
+            qui croise le graphe en {tex`x = -2`} et {tex`x = 2`}. Nommez les axes.
+          </p>
+        }
+        tests={[
+          { type: 'plot', x: [-Math.PI, Math.PI], y: 'np.sin(x)' },
+          {
+            type: 'plot',
+            x: [-Math.PI, Math.PI],
+            y: 'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2))',
+          },
+          { type: 'axisLabels', x: /x/, y: /y/ },
+        ]}
+      />
+      <Matplotlib
+        prompt={
+          <p>
+            Tracez le graphe de {tex`f(x) = e^x`} sur {tex`[-1, 1]`}, ainsi que de la droite qui
+            croise le graphe en {tex`x = 0`} et {tex`x = 0.01`}. Nommez les axes.
+          </p>
+        }
+        tests={[
+          { type: 'plot', x: [-1, 1], y: 'np.exp(x)' },
+          {
+            type: 'plot',
+            x: [-1, 1],
+            y: '1 + (np.exp(0.01) - 1) / 0.01 * x',
+          },
+          { type: 'axisLabels', x: /x/, y: /y/ },
+        ]}
+      />
+      <Matplotlib
+        prompt={
+          <p>
+            Tracez le graphe de {tex`f(x) = \cos x`} sur {tex`[-1, 3]`}. Nommez les axes. Ensuite,
+            tracez les séquentes qui passent par {tex`a = 0.25`} et {tex`b = 0.25 + h`} pour{' '}
+            {tex`h = 1`} et {tex`h = 0.1`}.
+          </p>
+        }
+        tests={[
+          { type: 'axisLabels', x: /x/, y: /y/ },
+          { type: 'plot', x: [-1, 3], y: 'np.cos(x)' },
+          {
+            type: 'plot',
+            x: [-1, 3],
+            y: 'np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25)',
+          },
+          {
+            type: 'plot',
+            x: [-1, 3],
+            y: 'np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25)',
+          },
+        ]}
+      />
+    </Sequence>
+  )
+}

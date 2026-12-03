@@ -1,0 +1,65 @@
+import { Sequence } from '@learning/core'
+import { Calculator } from '@learning/exercises/numerical/Calculator'
+import { Print } from '@learning/exercises/python/Print'
+
+export const HelloWorld = () => (
+  <Print id="hello-world" message="Vive Python" initialCode="print('Hello world')">
+    <p>
+      Modifiez le code pour afficher le message <code>Vive Python</code> à la place de{' '}
+      <code>Hello world</code>. Ensuite, cliquez sur le bouton <strong>Soumettre</strong> pour
+      vérifier votre réponse.
+    </p>
+  </Print>
+)
+
+export const PythonAsCalculator = () => (
+  <Sequence id="python-as-calculator">
+    <Calculator prompt="4^3" answer={4 ** 3} />
+    <Calculator prompt="10^{15} + 0.01" answer={10 ** 15 + 0.01} rounded />
+    <Calculator prompt="0.1 \cdot 0.1" answer={0.1 * 0.1} inexact={['0.1']} />
+    <Calculator prompt="1.1 + 2.2" answer={1.1 + 2.2} inexact={['1.1', '2.2']} />
+    <Calculator
+      prompt="0.1 + 0.1 + 0.1 - 0.3"
+      answer={0.1 + 0.1 + 0.1 - 0.3}
+      inexact={['0.1', '0.3']}
+    />
+    <Calculator prompt="i^2" answer="(-1+0j)" />
+    <Calculator prompt="\sqrt[3]{5}" answer={5 ** (1 / 3)} />
+    <Calculator prompt="(3 + 2i)^5" answer="(-597+122j)" />
+  </Sequence>
+)
+
+export const MathLibrary = () => (
+  <Sequence id="math-library">
+    <Calculator prompt="\sqrt{67}" answer={Math.sqrt(67)} />
+    <Calculator prompt="\cos {1}" answer={Math.cos(1)} />
+    <Calculator prompt="\sin{\frac \pi 4}" answer={Math.sin(Math.PI / 4)} />
+    <Calculator prompt={`\\log_{10}(85)`} answer={Math.log10(85)} />
+    <Calculator prompt="-\log_{10} (1.05 \cdot 10^{-5})" answer={-Math.log10(1.05 * 10 ** -5)} />
+  </Sequence>
+)
+
+export function Input(props: { number: number; onChange?: (n: number) => void }) {
+  return (
+    <input
+      class="rounded border border-gray-500 p-2"
+      value={props.number}
+      onInput={(e) => {
+        const newNumber = parseFloat(e.target.value)
+        if (!isNaN(newNumber)) {
+          props.onChange?.(newNumber)
+        }
+      }}
+    />
+  )
+}
+
+export const BinaryRepresentation = (props: { value: number }) => {
+  const binary = () => props.value.toString(2)
+  return (
+    <code>
+      {binary()}
+      {(binary().split('.').at(1)?.length ?? 0) > 10 ? '...' : ''}
+    </code>
+  )
+}

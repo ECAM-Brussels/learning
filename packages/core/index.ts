@@ -1,12 +1,33 @@
+export { annotations } from './src/annotations.remote'
 export * from './src/auth'
+export * from './src/chem'
+export { CONSTANTS, constant, type ConstantName } from './src/constants'
 export { Encrypted, decrypt, encrypt } from './src/crypto'
 export * from './src/exercise/bank'
 export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from './src/exercise/base'
 export { StepContext } from './src/exercise/context'
+export { Exam } from './src/exercise/exam'
 export * from './src/exercise/options'
 export { Sequence, preloadSequences } from './src/exercise/sequence'
-export { Expression, expr, type Quantity } from './src/expr'
+export {
+  Expression,
+  expr,
+  type Dimension,
+  type DimensionIssue,
+  type NumericIssue,
+  type NumericTolerance,
+  type Quantity,
+  type QuantityIssue,
+} from './src/expr'
+export { isMathJsonFunction } from './src/mathjson'
+export { registerPageSources } from './src/pageSources'
 export * from './src/permissions'
+export {
+  describeDimensionIssue,
+  describeNumericIssue,
+  diagnoseNumber,
+  type DimensionVector,
+} from './src/physics'
 export * from './src/py'
 export * from './src/random'
 export { default as symapi } from './src/symapi'

@@ -1,0 +1,18 @@
+/* reveal.js's styles go in Tailwind's components layer, so that utilities override them: unlayered, they would win. */
+@layer theme, base, components, utilities;
+@import 'reveal.js/reveal.css' layer(components);
+
+/* A deck in print view is printed alone: `Deck` moves it out of the page's layout, which this hides. */
+html.reveal-print body > :not([data-deck-print]) {
+  display: none !important;
+}
+
+/*
+  reveal.js marks the slides it doesn't show as hidden, which Tailwind's base layer keeps hidden with !important:
+  an earlier layer's !important wins over reveal.js's print styles, so this one shows every slide in print view.
+*/
+@layer base {
+  html.reveal-print .reveal .slides section[hidden] {
+    display: block !important;
+  }
+}

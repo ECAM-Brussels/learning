@@ -1,0 +1,208 @@
+import { defineMeta } from '@learning/components'
+import * as Demo from './figures.demo'
+
+export default defineMeta({ title: 'Ajouter des figures interactives' })
+
+# Ajouter des figures interactives
+
+Une figure interactive se construit avec des balises,
+une pour chaque élément : courbe, point, segment, curseur…
+Elle repose sur la bibliothèque [JSXGraph](https://jsxgraph.org).
+Pour une animation déjà prête, [GeoGebra](/doc/writing) est plus simple.
+
+## Une première figure
+
+```tsx
+// functions/_sine.tsx
+import { Board } from '@learning/components'
+
+export const Sine = () => (
+  <Board axis boundingBox={[-7, 2, 7, -2]}>
+    <Board.Plot fn={Math.sin} />
+    <Board.Point position={[Math.PI / 2, 1]} name="A" />
+  </Board>
+)
+```
+
+<Demo.Sine />
+
+Une figure se range avec le sujet qu'elle illustre,
+dans un fichier du dossier de la page qui commence par `_`, avec les exercices qui s'en servent,
+et la page l'importe par son nom :
+`import { Sine } from './_sine'`, puis `<Sine />`.
+
+`Board` est la figure.
+`axis` affiche les axes,
+et `boundingBox` donne la partie du plan visible : $x$ minimal, $y$ maximal, $x$ maximal et $y$ minimal.
+Le point peut être déplacé à la souris.
+
+| Balise           | Élément                            | Attributs principaux                |
+| ---------------- | ---------------------------------- | ----------------------------------- |
+| `Board.Plot`     | Le graphe d'une fonction           | `fn`, `domain`                      |
+| `Board.Point`    | Un point                           | `position`, `name`                  |
+| `Board.Segment`  | Un segment                         | `from`, `to`                        |
+| `Board.Line`     | Une droite par deux points         | `points`                            |
+| `Board.Circle`   | Un cercle                          | `center`, `radius`                  |
+| `Board.Polygon`  | Un polygone                        | `points`                            |
+| `Board.Glider`   | Un point qui glisse sur une courbe | `on`, `position`                    |
+| `Board.Slider`   | Un curseur                         | `from`, `to`, `min`, `max`, `value` |
+| `Board.Integral` | L'aire sous une courbe             | `curve`, `domain`                   |
+| `Board.Text`     | Un texte                           | `position`, `content`               |
+
+Les noms des points s'écrivent en LaTeX, comme `name="x_0"`,
+et se placent d'eux-mêmes pour ne pas chevaucher les autres éléments.
+Les couleurs et épaisseurs se règlent avec `color` et `strokeWidth`.
+
+## Une figure qui réagit
+
+Pour qu'un élément en modifie un autre, on garde la valeur qui change dans un **signal** :
+une variable dont la figure suit les changements,
+présentée dans [Comprendre la réactivité](/doc/reactivity).
+
+```tsx
+import { Board } from '@learning/components'
+import { createMemo, createSignal } from 'solid-js'
+
+export function Parabola() {
+  const [a, setA] = createSignal(1)
+  const f = createMemo(() => {
+    const k = a()
+    return (x: number) => k * x * x
+  })
+  return (
+    <Board axis boundingBox={[-5, 5, 5, -5]}>
+      <Board.Slider
+        from={[-4, 4]}
+        to={[0, 4]}
+        min={-2}
+        max={2}
+        value={a()}
+        onChange={setA}
+        name="a"
+      />
+      <Board.Plot fn={f()} />
+    </Board>
+  )
+}
+```
+
+<Demo.Parabola />
+
+`createSignal(1)` crée le signal, qui vaut $1$ au départ :
+`a()` lit sa valeur, et `setA` la change.
+Le curseur appelle `setA` chaque fois qu'on le déplace.
+
+La fonction tracée doit être recréée quand `a` change :
+c'est le rôle de `createMemo`, qui lit `a()` **avant** de construire la fonction.
+Écrire directement `fn={(x) => a() * x * x}` ne redessinerait pas la courbe.
+
+## Une figure animée
+
+`onFrame` est appelée à chaque image, une soixantaine de fois par seconde,
+avec le temps écoulé depuis l'image précédente, en secondes :
+
+```tsx
+export function Breathing() {
+  const [t, setT] = createSignal(0)
+  const [playing, setPlaying] = createSignal(true)
+  const f = createMemo(() => {
+    const a = Math.sin(t())
+    return (x: number) => a * x * x
+  })
+  return (
+    <>
+      <Board
+        axis
+        boundingBox={[-5, 5, 5, -5]}
+        onFrame={playing() ? (dt) => setT(t() + dt) : undefined}
+      >
+        <Board.Plot fn={f()} />
+      </Board>
+      <button onClick={() => setPlaying(!playing())}>{playing() ? 'Pause' : 'Animer'}</button>
+    </>
+  )
+}
+```
+
+<Demo.Breathing />
+
+Ici, `onFrame` fait avancer le temps `t`,
+et la courbe suit, comme si l'on déplaçait un curseur.
+Donner `undefined` à `onFrame` arrête l'animation :
+c'est ce que fait le bouton.
+Une figure cachée ne s'anime pas,
+comme celle d'un slide qui n'est pas affiché dans une présentation.
+
+Les figures sont une partie de la plateforme qui évolue :
+demandez à l'assistant de programmation de construire une figure à partir de votre description,
+il connaît les balises disponibles.
+
+## Graphes et arbres
+
+Pour un graphe ou un arbre, comme en algorithmique,
+`GraphDiagram` et `TreeDiagram` dessinent un schéma plutôt qu'une figure JSXGraph.
+Un graphe se donne comme en Python, par la liste des voisins de chaque sommet,
+avec la position de chaque sommet :
+
+```tsx
+<GraphDiagram
+  graph={{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C'] }}
+  positions={{ A: [60, 100], B: [200, 30], C: [200, 170], D: [340, 100] }}
+  colors={{ A: 'orange', B: 'blue', C: 'blue' }}
+  highlighted={[
+    ['A', 'B'],
+    ['A', 'C'],
+  ]}
+  labels={{ A: 0, B: 1, C: 1 }}
+  list={{ label: 'File', items: ['B', 'C'] }}
+/>
+```
+
+<Demo.Network />
+
+Seuls `graph` et `positions` sont obligatoires.
+`directed` dessine des flèches,
+`colors` colore des sommets en bleu, orange ou gris,
+`highlighted` épaissit des arêtes,
+`labels` écrit un petit texte au-dessus d'un sommet, comme sa distance,
+et `list` ajoute une rangée de cases sous le graphe, comme une file ou une pile.
+Les sommets restent à leur place d'une figure à l'autre :
+une suite de figures montre ainsi les étapes d'un algorithme, une par slide.
+
+Un arbre se donne nœud par nœud, chacun avec ses enfants, de gauche à droite,
+et se place tout seul :
+
+```tsx
+<TreeDiagram
+  tree={{
+    label: '+',
+    children: [
+      { label: '×', children: [{ label: 2 }, { label: 'x' }] },
+      { label: 1, color: 'orange' },
+    ],
+  }}
+/>
+```
+
+<Demo.Expression />
+
+Un nœud peut aussi porter `edge`, un texte sur l'arête qui le relie à son parent, comme un bit d'un code de Huffman.
+`tree` accepte une liste d'arbres, dessinés côte à côte ;
+`shape="box"` dessine des rectangles pour des étiquettes plus longues, comme `fib(5)` ;
+`complete` place les nœuds comme dans un tas,
+où chacun garde sa place quand on en ajoute ;
+`width` et `depth` réservent la place des étapes suivantes,
+pour que les figures d'un algorithme aient toutes la même taille.
+
+## Demander à l'assistant
+
+:::info[Un exemple de demande]
+Décrivez ce que la figure montre,
+ce que l'étudiant·e peut déplacer,
+et ce qui doit suivre ce mouvement.
+
+> Crée une figure qui trace sin(x) sur [-2π, 2π],
+> avec un point que l'on peut déplacer sur la courbe,
+> et la tangente à la courbe en ce point, qui suit le point.
+> Affiche la pente de la tangente à côté du point.
+> :::

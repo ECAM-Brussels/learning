@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" width="1600" height="720">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#040d24"/><stop offset="0.55" stop-color="#0a2150"/><stop offset="1" stop-color="#06163a"/></linearGradient>
+  <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#1d4ed8" stop-opacity="0.35"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b82f6" stop-opacity="0"/><stop offset="0.3" stop-color="#38bdf8" stop-opacity="0.5"/><stop offset="0.7" stop-color="#2dd4bf" stop-opacity="0.5"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+  <linearGradient id="cell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+  <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fed7aa"/><stop offset="0.5" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#e0f2fe" fill-opacity="0.07"/></pattern>
+</defs>
+<rect width="1600" height="720" fill="url(#bg)"/><rect width="1600" height="720" fill="url(#dots)"/>
+<ellipse cx="420" cy="360" rx="330" ry="250" fill="url(#halo)"/>
+<ellipse cx="800" cy="360" rx="330" ry="250" fill="url(#halo)"/>
+<ellipse cx="1180" cy="360" rx="330" ry="250" fill="url(#halo)"/>
+<path d="M0 657.7 L10 659.9 L20 662.1 L30 664.2 L40 666.3 L50 668.4 L60 670.4 L70 672.3 L80 674.3 L90 676.1 L100 677.9 L110 679.7 L120 681.4 L130 683.0 L140 684.6 L150 686.1 L160 687.6 L170 688.9 L180 690.2 L190 691.5 L200 692.6 L210 693.7 L220 694.7 L230 695.6 L240 696.4 L250 697.2 L260 697.8 L270 698.4 L280 698.9 L290 699.3 L300 699.6 L310 699.8 L320 700.0 L330 700.0 L340 700.0 L350 699.8 L360 699.6 L370 699.3 L380 698.9 L390 698.4 L400 697.9 L410 697.2 L420 696.5 L430 695.7 L440 694.7 L450 693.8 L460 692.7 L470 691.6 L480 690.3 L490 689.0 L500 687.7 L510 686.2 L520 684.7 L530 683.2 L540 681.5 L550 679.8 L560 678.1 L570 676.3 L580 674.4 L590 672.5 L600 670.5 L610 668.5 L620 666.5 L630 664.4 L640 662.3 L650 660.1 L660 657.9 L670 655.7 L680 653.5 L690 651.2 L700 648.9 L710 646.6 L720 644.3 L730 642.0 L740 639.7 L750 637.4 L760 635.1 L770 632.8 L780 630.5 L790 628.3 L800 626.0 L810 623.8 L820 621.6 L830 619.4 L840 617.2 L850 615.1 L860 613.0 L870 611.0 L880 609.0 L890 607.0 L900 605.1 L910 603.3 L920 601.5 L930 599.8 L940 598.1 L950 596.4 L960 594.9 L970 593.4 L980 592.0 L990 590.6 L1000 589.4 L1010 588.2 L1020 587.0 L1030 586.0 L1040 585.0 L1050 584.1 L1060 583.3 L1070 582.6 L1080 582.0 L1090 581.4 L1100 581.0 L1110 580.6 L1120 580.3 L1130 580.1 L1140 580.0 L1150 580.0 L1160 580.1 L1170 580.2 L1180 580.5 L1190 580.8 L1200 581.2 L1210 581.7 L1220 582.3 L1230 583.0 L1240 583.8 L1250 584.6 L1260 585.6 L1270 586.6 L1280 587.7 L1290 588.8 L1300 590.1 L1310 591.4 L1320 592.8 L1330 594.2 L1340 595.8 L1350 597.3 L1360 599.0 L1370 600.7 L1380 602.5 L1390 604.3 L1400 606.2 L1410 608.1 L1420 610.1 L1430 612.1 L1440 614.2 L1450 616.3 L1460 618.4 L1470 620.6 L1480 622.8 L1490 625.0 L1500 627.3 L1510 629.5 L1520 631.8 L1530 634.1 L1540 636.4 L1550 638.7 L1560 641.0 L1570 643.3 L1580 645.6 L1590 647.9 L1600 650.2" fill="none" stroke="url(#ribbon)" stroke-width="46" stroke-opacity="0.5" filter="url(#blur)"/>
+<path d="M0 694.3 L10 694.6 L20 694.8 L30 694.9 L40 695.0 L50 695.0 L60 694.9 L70 694.8 L80 694.6 L90 694.3 L100 694.0 L110 693.6 L120 693.1 L130 692.6 L140 692.0 L150 691.3 L160 690.6 L170 689.9 L180 689.0 L190 688.1 L200 687.2 L210 686.2 L220 685.1 L230 684.0 L240 682.9 L250 681.6 L260 680.4 L270 679.1 L280 677.8 L290 676.4 L300 675.0 L310 673.5 L320 672.0 L330 670.5 L340 668.9 L350 667.3 L360 665.7 L370 664.1 L380 662.4 L390 660.8 L400 659.1 L410 657.4 L420 655.7 L430 653.9 L440 652.2 L450 650.5 L460 648.8 L470 647.0 L480 645.3 L490 643.6 L500 641.9 L510 640.2 L520 638.5 L530 636.8 L540 635.2 L550 633.6 L560 632.0 L570 630.4 L580 628.9 L590 627.3 L600 625.9 L610 624.4 L620 623.0 L630 621.7 L640 620.3 L650 619.1 L660 617.8 L670 616.6 L680 615.5 L690 614.4 L700 613.4 L710 612.4 L720 611.5 L730 610.6 L740 609.8 L750 609.1 L760 608.4 L770 607.7 L780 607.2 L790 606.7 L800 606.2 L810 605.9 L820 605.6 L830 605.3 L840 605.1 L850 605.0 L860 605.0 L870 605.0 L880 605.1 L890 605.3 L900 605.5 L910 605.8 L920 606.1 L930 606.6 L940 607.0 L950 607.6 L960 608.2 L970 608.9 L980 609.6 L990 610.4 L1000 611.3 L1010 612.2 L1020 613.1 L1030 614.2 L1040 615.2 L1050 616.3 L1060 617.5 L1070 618.7 L1080 620.0 L1090 621.3 L1100 622.7 L1110 624.1 L1120 625.5 L1130 627.0 L1140 628.5 L1150 630.0 L1160 631.6 L1170 633.2 L1180 634.8 L1190 636.4 L1200 638.1 L1210 639.8 L1220 641.5 L1230 643.2 L1240 644.9 L1250 646.6 L1260 648.3 L1270 650.1 L1280 651.8 L1290 653.5 L1300 655.2 L1310 657.0 L1320 658.7 L1330 660.4 L1340 662.0 L1350 663.7 L1360 665.3 L1370 666.9 L1380 668.5 L1390 670.1 L1400 671.6 L1410 673.1 L1420 674.6 L1430 676.0 L1440 677.4 L1450 678.8 L1460 680.1 L1470 681.3 L1480 682.6 L1490 683.7 L1500 684.9 L1510 685.9 L1520 686.9 L1530 687.9 L1540 688.8 L1550 689.7 L1560 690.4 L1570 691.2 L1580 691.8 L1590 692.4 L1600 693.0" fill="none" stroke="url(#ribbon)" stroke-width="14" stroke-opacity="0.7"/>
+<path d="M0 715.6 L10 713.9 L20 712.1 L30 710.2 L40 708.2 L50 706.1 L60 703.9 L70 701.7 L80 699.4 L90 697.1 L100 694.6 L110 692.2 L120 689.6 L130 687.1 L140 684.4 L150 681.7 L160 679.0 L170 676.3 L180 673.5 L190 670.7 L200 667.9 L210 665.0 L220 662.1 L230 659.3 L240 656.4 L250 653.5 L260 650.6 L270 647.7 L280 644.9 L290 642.0 L300 639.2 L310 636.4 L320 633.6 L330 630.9 L340 628.2 L350 625.5 L360 622.8 L370 620.3 L380 617.7 L390 615.3 L400 612.8 L410 610.5 L420 608.2 L430 606.0 L440 603.8 L450 601.8 L460 599.8 L470 597.9 L480 596.0 L490 594.3 L500 592.7 L510 591.1 L520 589.6 L530 588.3 L540 587.0 L550 585.8 L560 584.8 L570 583.8 L580 583.0 L590 582.2 L600 581.6 L610 581.0 L620 580.6 L630 580.3 L640 580.1 L650 580.0 L660 580.0 L670 580.2 L680 580.4 L690 580.7 L700 581.2 L710 581.8 L720 582.5 L730 583.2 L740 584.1 L750 585.1 L760 586.2 L770 587.4 L780 588.7 L790 590.1 L800 591.6 L810 593.2 L820 594.9 L830 596.7 L840 598.5 L850 600.5 L860 602.5 L870 604.6 L880 606.8 L890 609.0 L900 611.3 L910 613.7 L920 616.1 L930 618.6 L940 621.2 L950 623.8 L960 626.4 L970 629.1 L980 631.8 L990 634.6 L1000 637.4 L1010 640.2 L1020 643.0 L1030 645.9 L1040 648.8 L1050 651.6 L1060 654.5 L1070 657.4 L1080 660.3 L1090 663.2 L1100 666.0 L1110 668.9 L1120 671.7 L1130 674.5 L1140 677.3 L1150 680.0 L1160 682.7 L1170 685.4 L1180 688.0 L1190 690.5 L1200 693.1 L1210 695.5 L1220 697.9 L1230 700.2 L1240 702.5 L1250 704.7 L1260 706.8 L1270 708.9 L1280 710.8 L1290 712.7 L1300 714.5 L1310 716.2 L1320 717.9 L1330 719.4 L1340 720.8 L1350 722.1 L1360 723.4 L1370 724.5 L1380 725.5 L1390 726.5 L1400 727.3 L1410 728.0 L1420 728.6 L1430 729.1 L1440 729.5 L1450 729.8 L1460 729.9 L1470 730.0 L1480 729.9 L1490 729.8 L1500 729.5 L1510 729.1 L1520 728.6 L1530 728.0 L1540 727.3 L1550 726.5 L1560 725.6 L1570 724.5 L1580 723.4 L1590 722.2 L1600 720.8" fill="none" stroke="url(#ribbon)" stroke-width="5" stroke-opacity="0.9"/>
+<rect x="616.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="636.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="662.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="682.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="708.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="728.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="754.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="774.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="800.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="820.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="846.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="866.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="892.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="912.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="938.0" y="70" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="958.0" y="99" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="599.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="619.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="645.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="665.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="691.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="711.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="737.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="757.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="817.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="837.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="863.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="883.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="909.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="929.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="955.0" y="148" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="975.0" y="177" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="565.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="585.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="611.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="631.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="691.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="711.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="737.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="757.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="817.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="837.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="863.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="883.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="943.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="963.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="989.0" y="226" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="1009.0" y="255" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="497.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="517.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="577.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="597.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="657.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="677.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="737.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="757.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="817.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="837.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="897.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="917.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="977.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="997.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="1057.0" y="304" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="1"/>
+<text x="1077.0" y="333" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="565.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="585.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="611.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="631.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="691.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="711.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="737.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="757.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="817.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="837.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="863.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="883.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="943.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="963.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="989.0" y="382" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="1009.0" y="411" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="599.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="619.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="645.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="665.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="691.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="711.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="737.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="757.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<rect x="817.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="837.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="863.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="883.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="909.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="929.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="955.0" y="460" width="40" height="40" rx="8" fill="url(#cell)" fill-opacity="0.8"/>
+<text x="975.0" y="489" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="616.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="636.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">1</text>
+<rect x="662.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="682.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="708.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="728.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">2</text>
+<rect x="754.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="774.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">3</text>
+<rect x="800.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="820.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">4</text>
+<rect x="846.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="866.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">5</text>
+<rect x="892.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="912.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">6</text>
+<rect x="938.0" y="538" width="40" height="40" rx="8" fill="url(#hot)" fill-opacity="1" filter="url(#glow)"/>
+<text x="958.0" y="567" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="24" fill="#0b1b3f" fill-opacity="0.85">7</text>
+<line x1="797.0" y1="112" x2="688.0" y2="144" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="797.0" y1="112" x2="906.0" y2="144" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="688.0" y1="190" x2="608.0" y2="222" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="688.0" y1="190" x2="734.0" y2="222" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="906.0" y1="190" x2="860.0" y2="222" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="906.0" y1="190" x2="986.0" y2="222" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="608.0" y1="268" x2="517.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="608.0" y1="268" x2="597.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="734.0" y1="268" x2="677.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="734.0" y1="268" x2="757.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="860.0" y1="268" x2="837.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="860.0" y1="268" x2="917.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="986.0" y1="268" x2="997.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="986.0" y1="268" x2="1077.0" y2="300" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="2"/>
+<line x1="517.0" y1="346" x2="608.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="597.0" y1="346" x2="608.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="677.0" y1="346" x2="734.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="757.0" y1="346" x2="734.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="837.0" y1="346" x2="860.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="917.0" y1="346" x2="860.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="997.0" y1="346" x2="986.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="1077.0" y1="346" x2="986.0" y2="378" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="608.0" y1="424" x2="688.0" y2="456" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="734.0" y1="424" x2="688.0" y2="456" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="860.0" y1="424" x2="906.0" y2="456" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="986.0" y1="424" x2="906.0" y2="456" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="688.0" y1="502" x2="797.0" y2="534" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+<line x1="906.0" y1="502" x2="797.0" y2="534" stroke="#fed7aa" stroke-opacity="0.5" stroke-width="2"/>
+</svg>
