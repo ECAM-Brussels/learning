@@ -363,8 +363,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * await expr('3x^4 - x').degree() // 4
      * await expr('x^2 y').degree('y') // 1
      */
-    degree: (x = 'x') =>
-      symapi.expr.degree({ expr: json, x }).then((d) => (d === null ? -Infinity : d)),
+    degree: (x = 'x') => symapi.expr.degree({ expr: json, x }).then((d) => d ?? -Infinity),
     /**
      * The change of the expression between two values of a variable, simplified:
      * `f(b) - f(a)`, as when computing an integral from an antiderivative.

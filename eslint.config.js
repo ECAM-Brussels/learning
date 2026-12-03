@@ -62,6 +62,11 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-confusing-void-expression': 'off',
+      // `||` on a string or a boolean is meant: an empty string or `false` falls back too.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true, boolean: true } },
+      ],
       // Solid ignores what an event handler returns, so async handlers are fine.
       '@typescript-eslint/no-misused-promises': [
         'error',
@@ -156,7 +161,6 @@ export default defineConfig(
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/prefer-nullish-coalescing': 'off',
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/restrict-plus-operands': 'off',
       '@typescript-eslint/unbound-method': 'off',

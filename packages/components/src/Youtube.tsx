@@ -20,8 +20,8 @@ export function Youtube(props: YoutubeProps) {
   return (
     <iframe
       class={props.class}
-      width={(props.width || 560) * (props.zoom || 1)}
-      height={(props.height || 315) * (props.zoom || 1)}
+      width={(props.width ?? 560) * (props.zoom ?? 1)}
+      height={(props.height ?? 315) * (props.zoom ?? 1)}
       src={props.src.replace('watch?v=', 'embed/')}
       allow="autoplay; encrypted-media"
       allowfullscreen
