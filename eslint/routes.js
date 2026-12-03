@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const routes = fileURLToPath(new URL('../apps/ecam/src/routes', import.meta.url))
@@ -49,4 +50,30 @@ export function closestAddress(address, addresses) {
     if (d <= 3 && (!best || d < best.d)) best = { candidate, d }
   }
   return best?.candidate ?? null
+}
+
+// `lang` on the `<Meta>` of a layout, read from its source like the annotators
+// (packages/core/src/pageSources.ts). `=>` lets the match pass arrow functions in attributes.
+const metaLang = /<Meta\b(?:[^>]|=>)*?\blang=["'](\w+)["']/
+const folderLangs = new Map()
+
+/** The language of a file under `apps/ecam/src/routes`: the `lang` of the nearest layout that sets one, or French. */
+export function pageLang(file) {
+  const folders = []
+  let lang = 'fr'
+  for (let folder = dirname(file); folder.startsWith(routes); folder = dirname(folder)) {
+    if (folderLangs.has(folder)) {
+      lang = folderLangs.get(folder)
+      break
+    }
+    folders.push(folder)
+    const layout = join(folder, '_layout.tsx')
+    const match = existsSync(layout) && metaLang.exec(readFileSync(layout, 'utf8'))
+    if (match) {
+      lang = match[1]
+      break
+    }
+  }
+  for (const folder of folders) folderLangs.set(folder, lang)
+  return lang
 }

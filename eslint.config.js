@@ -144,8 +144,8 @@ export default defineConfig(
   },
 
   {
+    // Pages in a course whose layout sets `lang="en"` on `<Meta>` are skipped by the rule itself.
     files: [`${routes}/**/*.{jsx,tsx,mdx}`],
-    ignores: [`${routes}/SA4T/**`],
     plugins: { local: { rules: { 'french-typography': frenchTypography } } },
     rules: { 'local/french-typography': 'error' },
   },

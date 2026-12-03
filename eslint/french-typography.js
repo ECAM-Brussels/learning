@@ -1,3 +1,5 @@
+import { pageLang } from './routes.js'
+
 const NARROW = ' '
 const NBSP = ' '
 
@@ -20,6 +22,7 @@ export default {
     },
   },
   create(context) {
+    if (pageLang(context.filename) !== 'fr') return {}
     const check = (node) => {
       for (let parent = node.parent; parent; parent = parent.parent) {
         if (parent.type !== 'JSXElement') continue
