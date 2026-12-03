@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- The async interface of context.remote, over localStorage. */
 import { query } from '@solidjs/router'
 import type { StoredStep } from './base'
 import type { ExerciseContext, StepContext } from './context'

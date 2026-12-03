@@ -27,6 +27,7 @@ type Scope = keyof typeof permissions
 type Role = { [K in Scope]?: readonly (typeof permissions)[K][number][] }
 type Permission<S extends Scope = Scope> = `${S}:${(typeof permissions)[S][number]}`
 
+// eslint-disable-next-line @typescript-eslint/require-await -- A server function is async, whether it awaits or not.
 export const getRole = query(async () => {
   'use server'
   const user = getRequestEvent()?.locals?.user

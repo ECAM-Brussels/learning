@@ -1381,6 +1381,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * await expr('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
      * await expr('98', 'cm').isEqual(['1', 'm'], { tolerance: '5%' }) // true
      */
+    // eslint-disable-next-line @typescript-eslint/require-await -- Async like an expression's isEqual, to be awaited the same way.
     isEqual: async (
       rawOther: QuantityLike,
       options: { tolerance?: number | `${number}%` | QuantityLike } = {},
