@@ -1,0 +1,31 @@
+import { mock } from 'bun:test'
+
+// mathlive's browser build does not run in happy-dom (and Bun resolves its SSR build):
+// stand in with an element offering the part of its API the fields use.
+// Registered once, by whichever test file imports this first.
+export class FakeMathfield extends HTMLElement {
+  #value = ''
+  setValues: string[] = []
+  locked: Record<string, boolean> = {}
+  get value() {
+    return this.#value
+  }
+  set value(value: string) {
+    this.#value = value
+  }
+  getValue() {
+    return this.#value
+  }
+  setValue(value: string) {
+    this.setValues.push(value)
+    this.#value = value
+  }
+  getPromptValue(id: string) {
+    return new RegExp(`\\\\placeholder\\[${id}\\]\\{([^}]*)\\}`).exec(this.#value)?.[1] ?? ''
+  }
+  setPromptState(id: string, _state: unknown, locked: boolean) {
+    this.locked[id] = locked
+  }
+}
+customElements.define('math-field', FakeMathfield)
+mock.module('mathlive', () => ({}))

@@ -2232,3 +2232,53 @@ describe('quantity methods for grading', () => {
     expect(await promise()).toEqual(result)
   })
 })
+
+describe('quantity from LaTeX', () => {
+  const field = (magnitude: string, unit: string) =>
+    `\\placeholder[magnitude]{${magnitude}}\\,\\placeholder[unit]{${unit}}`
+
+  test.each([
+    ['km/h', '90\\,\\mathrm{km/h}'],
+    ['\\frac{m}{s^{2}}', '90\\,\\mathrm{m/s^{2}}'],
+    ['kg\\cdot m/s^2', '90\\,\\mathrm{kg\\cdot m/s^{2}}'],
+    ['\\frac{\\mathrm{km}}{\\mathrm{h}}', '90\\,\\mathrm{km/h}'],
+    ['\\Omega', '90\\,\\mathrm{ohm}'],
+    ['\\min', '90\\,\\mathrm{min}'],
+    ['^{\\circ}C', '90\\,\\mathrm{degC}'],
+  ])('reads the unit %p as a student types it', (unit, latex) => {
+    expect(expr(field('90', unit), 'quantity').latex()).toBe(latex)
+  })
+
+  test('reads the magnitude as written, for its significant figures', () => {
+    const answer = expr(field('9{,}810', 'm/s^2'), 'quantity')
+    expect(answer.magnitude.N()).toBe(9.81)
+    expect(answer.hasSignificantFigures(4)).toBe(true)
+  })
+
+  test('compares with any unit that measures the same thing', async () => {
+    expect(await expr(field('90', 'km/h'), 'quantity').isEqual(['25', 'm/s'])).toBe(true)
+  })
+
+  test('reads a quantity written in LaTeX', () => {
+    expect(expr('9.81\\,\\mathrm{m/s^2}', 'quantity').json).toEqual(expr('9.81', 'm/s^2').json)
+  })
+
+  test('reads a magnitude and a unit', () => {
+    expect(expr(['90', 'km/h'], 'quantity').latex()).toBe('90\\,\\mathrm{km/h}')
+  })
+
+  test('is saved as the LaTeX it was read from', () => {
+    expect(JSON.stringify(expr(field('90', 'km/h'), 'quantity'))).toBe(
+      JSON.stringify(field('90', 'km/h')),
+    )
+  })
+
+  test.each([
+    ['an empty magnitude', field('', 'm'), /Incomplete quantity/],
+    ['an empty unit', field('2', ''), /Incomplete quantity/],
+    ['an unknown unit', field('2', 'xyz'), /Invalid quantity/],
+    ['no unit', '9.81', /Not a quantity/],
+  ])('throws on %s', (_, latex, error) => {
+    expect(() => expr(latex, 'quantity')).toThrow(error)
+  })
+})

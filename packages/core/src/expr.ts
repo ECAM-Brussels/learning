@@ -1789,6 +1789,56 @@ function determinant(rows: MathJsonExpression[][]): MathJsonExpression {
 
 export type Quantity = ReturnType<typeof quantity>
 
+/** The content of each `\placeholder[id]{…}` of a math field's LaTeX, by id. */
+function promptsOf(latex: string) {
+  const prompts: Record<string, string> = {}
+  const opening = /\\placeholder\[([^\]]*)\]\{/g
+  for (let match; (match = opening.exec(latex));) {
+    let depth = 1
+    let end = opening.lastIndex
+    for (; end < latex.length && depth > 0; end++) {
+      if (latex[end] === '{' && latex[end - 1] !== '\\') depth++
+      if (latex[end] === '}' && latex[end - 1] !== '\\') depth--
+    }
+    prompts[match[1]!] = latex.slice(opening.lastIndex, end - 1)
+    opening.lastIndex = end
+  }
+  return prompts
+}
+
+/**
+ * A unit as a student types it, `km/h` or `\frac{kg \cdot m}{s^2}`, in LaTeX that Compute Engine reads as a unit:
+ * typed letters are variables to it, `km` the product of k and m, and only upright ones, `\mathrm{km}`, are units.
+ */
+function unitLatex(typed: string) {
+  const commands: Record<string, string> = { '\\Omega': '\\mathrm{ohm}', '\\min': '\\mathrm{min}' }
+  return typed
+    .replace(/\\operatorname\{([^{}]*)\}/g, '\\mathrm{$1}')
+    .replace(/\^\{?\\circ\}?\s*C|°C/g, '\\mathrm{degC}')
+    .replace(/\\mathrm\{[^{}]*\}|\\[a-zA-Z]+|[a-zA-Z]+/g, (token) =>
+      token.startsWith('\\') ? (commands[token] ?? token) : `\\mathrm{${token}}`,
+    )
+}
+
+/**
+ * A quantity in LaTeX, as a teacher writes it, `9.81\,\mathrm{m/s^2}`,
+ * or as a quantity field gives it, `\placeholder[magnitude]{9.81}\,\placeholder[unit]{m/s^2}`.
+ * It is saved as that LaTeX, which the field shows again.
+ */
+function quantityFromLatex(latex: string) {
+  const { magnitude, unit } = promptsOf(latex)
+  let result: Quantity
+  if (magnitude !== undefined || unit !== undefined) {
+    if (!magnitude?.trim() || !unit?.trim()) throw new Error(`Incomplete quantity: ${latex}`)
+    result = quantity(magnitude, unitLatex(unit))
+  } else {
+    const json = ce.parse(latex).json
+    if (!isQuantityJson(json)) throw new Error(`Not a quantity: ${latex}`)
+    result = quantity(typeof json[1] === 'number' ? String(json[1]) : { json: json[1] }, json[2])
+  }
+  return Object.assign(result, { toJSON: () => latex })
+}
+
 /**
  * Nothing, for nothing: `expr(undefined)` is `undefined`, for optional data.
  */
@@ -1836,11 +1886,21 @@ export function expr(input: VectorLike, type: 'vector'): ReturnType<typeof vecto
  * @example
  * expr('90', 'km/h').convert('m/s') // 25 m/s
  */
+/**
+ * A physical quantity written in LaTeX, `9.81\,\mathrm{m/s^2}`, as a quantity field gives it,
+ * or made from its magnitude and unit, `['9.81', 'm/s^2']`: see `quantity`.
+ *
+ * @example
+ * await expr('90\\,\\mathrm{km/h}', 'quantity').isEqual(['25', 'm/s']) // true
+ */
+export function expr(input: string | QuantityLike, type: 'quantity'): Quantity
 export function expr(input: MathInput, type: string): Quantity
-export function expr(input?: MathInput | VectorLike, type?: string) {
+export function expr(input?: MathInput | VectorLike | QuantityLike, type?: string) {
   if (input === undefined) return undefined
   if (type === undefined) return expression(input as MathInput)
   if (type === 'vector') return vector(input as VectorLike)
   if (type === 'set') return set(input as MathInput)
+  if (type === 'quantity')
+    return typeof input === 'string' ? quantityFromLatex(input) : quantity(input as QuantityLike)
   return quantity(input as MathInput, type)
 }
