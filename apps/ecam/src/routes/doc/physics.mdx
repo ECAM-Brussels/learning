@@ -64,66 +64,11 @@ il ne lit pas le newton dans une unité composée,
 comme `N/m` ;
 écrivez `kg/s^2` à la place.
 
-## Un résultat numérique faux
-
-La plupart des résultats faux viennent d'une poignée d'erreurs.
-`q.diagnose(attendue)` dit laquelle,
-en comparant les grandeurs dans l'unité attendue :
-
-```ts
-expr('1200', 'm').diagnose(['1.2', 'm']) // { code: 'power-of-ten', exponent: 3 }
-expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
-```
-
-| Code                  | Erreur                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `dimension`           | Une grandeur d'une autre nature : une vitesse au lieu d'une distance                 |
-| `suspect`             | L'erreur prévue par l'exercice, voir plus bas                                        |
-| `sign`                | Le signe                                                                             |
-| `power-of-ten`        | Une puissance de dix : une unité ou un préfixe non converti                          |
-| `factor`              | Un facteur $2$, $4$, $\pi$ ou $2\pi$, ou leur inverse : un {tex`\frac{1}{2}`} oublié |
-| `power`               | Le carré, ou la racine carrée, de la valeur attendue                                 |
-| `angle-unit`          | Des degrés au lieu de radians, ou l'inverse                                          |
-| `unit`                | La bonne valeur, dans une autre unité que `unit`                                     |
-| `significant-figures` | La bonne valeur, avec un autre nombre de chiffres significatifs que `figures`        |
-| `unknown`             | Aucune de ces erreurs                                                                |
-
-`diagnose` renvoie `undefined` quand la réponse est juste,
-à $1\,\%$ près par défaut :
-passez la même tolérance qu'à `isEqual`, avec `tolerance`.
-Les expressions sans unité ont la même méthode : `expr('-4.9').diagnose('4.9')`.
-`describeNumericIssue(issue)` en fait une phrase.
-
-### Les erreurs propres à l'exercice
-
-Chaque exercice a ses erreurs typiques :
-oublier un frottement,
-lire 1 h 30 comme 1,3 h.
-`suspects` donne la réponse que chacune produit,
-et `describeNumericIssue` le message à afficher :
-le compilateur vérifie que chaque suspect a son message.
-
-```ts
-const issue = expr(attempt, 'm/s').diagnose(['22.22', 'm/s'], {
-  suspects: { 'km/h': ['80', 'm/s'], '1.3 h': ['25.64', 'm/s'] },
-})
-describeNumericIssue(issue, {
-  'km/h': 'Votre résultat est en km/h : convertissez-le en m/s.',
-  '1.3 h': '1 h 30 ne fait pas 1,3 h, mais 1,5 h.',
-})
-```
-
-:::example[Essayez]
-
-<Demo.AverageSpeed id="demo-vitesse-moyenne" />
-:::
-
-Essayez $80$, $25.64$, $22222$, $44.4$, puis $22.2$.
-
 ## Une réponse avec son unité
 
-Quand l'unité fait partie de la réponse,
-donnez à l'exercice une entrée `'quantity'` :
+Quand la réponse a une unité,
+donnez toujours à l'exercice une entrée `'quantity'`,
+plutôt qu'une entrée `'expr'` à laquelle le code ajoute l'unité :
 l'étudiant·e remplit deux cases, la valeur et l'unité,
 et `ctx.inputs.attempt` est une grandeur, avec `isEqual`, `diagnose`, `isInUnit`…
 
@@ -167,6 +112,66 @@ le newton dans une unité composée, une puissance négative seule comme {tex`s^
 le préfixe micro ne sont pas reconnus.
 Une grandeur peut aussi être une donnée de l'exercice, `{ v: 'quantity' }`,
 écrite `v="90\,\mathrm{km/h}"` ou `v={['90', 'km/h']}`.
+
+## Un résultat numérique faux
+
+La plupart des résultats faux viennent d'une poignée d'erreurs.
+`q.diagnose(attendue)` dit laquelle,
+en comparant les grandeurs dans l'unité attendue :
+
+```ts
+expr('1200', 'm').diagnose(['1.2', 'm']) // { code: 'power-of-ten', exponent: 3 }
+expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+```
+
+| Code                  | Erreur                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `dimension`           | Une grandeur d'une autre nature : une vitesse au lieu d'une distance                 |
+| `suspect`             | L'erreur prévue par l'exercice, voir plus bas                                        |
+| `sign`                | Le signe                                                                             |
+| `power-of-ten`        | Une puissance de dix : une unité ou un préfixe non converti                          |
+| `factor`              | Un facteur $2$, $4$, $\pi$ ou $2\pi$, ou leur inverse : un {tex`\frac{1}{2}`} oublié |
+| `power`               | Le carré, ou la racine carrée, de la valeur attendue                                 |
+| `angle-unit`          | Des degrés au lieu de radians, ou l'inverse                                          |
+| `unit`                | La bonne valeur, dans une autre unité que `unit`                                     |
+| `significant-figures` | La bonne valeur, avec un autre nombre de chiffres significatifs que `figures`        |
+| `unknown`             | Aucune de ces erreurs                                                                |
+
+`diagnose` renvoie `undefined` quand la réponse est juste,
+à $1\,\%$ près par défaut :
+passez la même tolérance qu'à `isEqual`, avec `tolerance`.
+Les expressions sans unité ont la même méthode : `expr('-4.9').diagnose('4.9')`.
+`describeNumericIssue(issue)` en fait une phrase.
+
+### Les erreurs propres à l'exercice
+
+Chaque exercice a ses erreurs typiques :
+oublier un frottement,
+lire 1 h 30 comme 1,3 h.
+`suspects` donne la réponse que chacune produit,
+et `describeNumericIssue` le message à afficher :
+le compilateur vérifie que chaque suspect a son message.
+
+```ts
+const issue = ctx.inputs.attempt.diagnose(['22.22', 'm/s'], {
+  unit: 'm/s',
+  suspects: { 'km/h': ['80', 'm/s'], '1.3 h': ['25.64', 'm/s'] },
+})
+describeNumericIssue(issue, {
+  'km/h': 'Votre résultat est en km/h : convertissez-le en m/s.',
+  '1.3 h': '1 h 30 ne fait pas 1,3 h, mais 1,5 h.',
+})
+```
+
+:::example[Essayez]
+
+<Demo.AverageSpeed id="demo-vitesse-moyenne-grandeur" />
+:::
+
+L'énoncé demande des m/s :
+`grade` vérifie aussi `ctx.inputs.attempt.isInUnit('m/s')`,
+et `diagnose` reçoit `unit: 'm/s'`, pour signaler une vitesse juste dans une autre unité.
+Essayez $80$ m/s, $25.64$ m/s, $22222$ m/s, $44.4$ m/s, $80$ km/h, puis $22.2$ m/s.
 
 ## Les constantes physiques
 

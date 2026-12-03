@@ -1,12 +1,5 @@
 import { Attempt } from '@learning/components'
-import {
-  createStep,
-  describeDimensionIssue,
-  describeNumericIssue,
-  expr,
-  type Expression,
-  tex,
-} from '@learning/core'
+import { createStep, describeDimensionIssue, describeNumericIssue, tex } from '@learning/core'
 import { For, Show } from 'solid-js'
 
 const symbols = { g: 'm/s^2', h: 'm', m: 'kg' }
@@ -52,24 +45,23 @@ const suspects = {
   '1.3 h': '1 h 30 ne fait pas 1,3 h, mais 1,5 h.',
 }
 
-/** The answer, typed in a math field as LaTeX, in m/s. */
-const speed = (attempt: Expression<'output'>) => expr(attempt.rawInput as string, 'm/s')
-
 export const AverageSpeed = createStep({
-  schema: { data: {}, inputs: { attempt: 'expr' } },
+  schema: { data: {}, inputs: { attempt: 'quantity' } },
   prompt: (ctx) => (
     <>
       <p>Une voiture parcourt 120 km en 1 h 30. Quelle est sa vitesse moyenne, en m/s ?</p>
       <Attempt>
-        {tex`v =`} {ctx.inputs.attempt} {tex`\mathrm{m/s}`}
+        {tex`v =`} {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
   grade: async (ctx) =>
-    (await speed(ctx.inputs.attempt).isEqual(['22.22', 'm/s'], { tolerance: '1%' })) ?? false,
+    ctx.inputs.attempt.isInUnit('m/s') &&
+    ((await ctx.inputs.attempt.isEqual(['22.22', 'm/s'], { tolerance: '1%' })) ?? false),
   feedback: (ctx) => {
     const issue = () =>
-      speed(ctx.inputs.attempt).diagnose(['22.22', 'm/s'], {
+      ctx.inputs.attempt.diagnose(['22.22', 'm/s'], {
+        unit: 'm/s',
         suspects: { 'km/h': ['80', 'm/s'], '1.3 h': ['25.64', 'm/s'] },
       })
     return (
