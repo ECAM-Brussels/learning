@@ -9,6 +9,7 @@ import { db, tables } from '@learning/db'
 import { getRequestEvent, respond } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
+import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { annotatorsOf } from './pageSources'
 import { getRole } from './permissions'
@@ -53,7 +54,7 @@ const publish = (topic: string, detail?: unknown) =>
  */
 function subscribe<T>(topic: string, signal?: AbortSignal): AsyncIterable<T> {
   const queue: T[] = []
-  let wake = () => {}
+  let wake: () => void = noop
   const listener = (event: Event) => {
     queue.push((event as CustomEvent<T>).detail)
     wake()

@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { useLocation } from '@solidjs/router'
 import { Portal, type JSX } from '@solidjs/web'
+import { noop } from 'es-toolkit'
 import { getStroke } from 'perfect-freehand'
 import type { RevealApi } from 'reveal.js'
 import {
@@ -533,7 +534,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   let saving: Promise<unknown> = Promise.resolve()
   const save = (change: () => Promise<unknown>) => {
     const saved = saving.then(change)
-    saving = saved.catch(() => {})
+    saving = saved.catch(noop)
     return saved
   }
 

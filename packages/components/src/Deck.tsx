@@ -1,6 +1,7 @@
 import { faCompress, faExpand, faPrint } from '@fortawesome/free-solid-svg-icons'
 import { useLocation } from '@solidjs/router'
 import { dynamic, Portal, type JSX } from '@solidjs/web'
+import { noop } from 'es-toolkit'
 import RevealJS, { type FragmentAnimation, type RevealApi, type RevealConfig } from 'reveal.js'
 import {
   createContext,
@@ -28,7 +29,7 @@ const DeckContext = createContext<{
   /** Changes whenever reveal.js has (re)read the slides, e.g. to recompute a slide's position. */
   synced: () => number
   changed: () => void
-}>({ deck: () => null, synced: () => 0, changed: () => {} })
+}>({ deck: () => null, synced: () => 0, changed: noop })
 
 /** The reveal.js instance of the enclosing deck, or null until it is ready. */
 export function useDeck() {

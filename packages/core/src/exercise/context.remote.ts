@@ -3,6 +3,7 @@ import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
 import { and, eq, gte, sql } from 'drizzle-orm'
+import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
 import type { StoredStep } from './base'
@@ -54,7 +55,7 @@ const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Event(chang
  */
 async function* changesOf(ctx: ExerciseKey, signal?: AbortSignal) {
   let dirty = false
-  let wake = () => {}
+  let wake: () => void = noop
   const listener = () => {
     dirty = true
     wake()

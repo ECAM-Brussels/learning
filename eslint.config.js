@@ -84,6 +84,14 @@ export default defineConfig(
     },
   },
 
+  {
+    files: ['**/*.test.{ts,tsx}', '**/test.*.{ts,tsx}', '**/*Stubs.ts', '**/fake*.ts'],
+    rules: {
+      // Stubs and mocks that do nothing are the point of a test double.
+      '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+
   ...courses.map((course) => ({
     files: [`${routes}/${course}/**/*.{ts,tsx,mdx}`],
     rules: {
@@ -131,7 +139,6 @@ export default defineConfig(
       '@typescript-eslint/await-thenable': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/no-invalid-void-type': 'off',

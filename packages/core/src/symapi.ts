@@ -1,4 +1,5 @@
 import { query } from '@solidjs/router'
+import { noop } from 'es-toolkit'
 import type { env as serverEnv } from 'virtual:solid-env/server'
 import type { paths } from './symapi.d'
 
@@ -49,7 +50,7 @@ const symapiRequest = query(async ({ path, body }: { path: string; body: string 
 }, 'symapi')
 
 function makeProxy<const P extends string>(prefix: P) {
-  return new Proxy((() => {}) as any, {
+  return new Proxy(noop as any, {
     get(_, attr: Folders<P>) {
       return makeProxy(`${prefix}/${attr}`)
     },

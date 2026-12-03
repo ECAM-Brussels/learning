@@ -1,3 +1,4 @@
+import { noop } from 'es-toolkit'
 import type { Input, Output, Transport } from './types'
 
 type Run = { input: Input<never>; onOutput: (output: Output) => void; timer?: Timer }
@@ -84,7 +85,7 @@ export async function* stream<O>(
     return
   }
   const outputs: Output[] = []
-  let wake = () => {}
+  let wake: () => void = noop
   const stop = transport({ id, code, options }, (output) => {
     outputs.push(output)
     wake()

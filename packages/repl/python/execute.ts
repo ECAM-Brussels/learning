@@ -1,4 +1,5 @@
 import dedent from 'dedent'
+import { noop } from 'es-toolkit'
 import type { PyodideAPI } from 'pyodide'
 import type { Options } from '.'
 import type { Input, Output } from '../types'
@@ -104,7 +105,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
   return (input: Input<Options>, post: (output: Output) => void) => {
     post({ id: input.id, status: 'loading' })
     const run = queue.then(() => execute(input, post))
-    queue = run.catch(() => {})
+    queue = run.catch(noop)
     return run
   }
 }
