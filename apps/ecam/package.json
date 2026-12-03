@@ -34,7 +34,6 @@
     "@solidjs/web": "catalog:",
     "@tailwindcss/vite": "^4.2.2",
     "better-auth": "catalog:",
-    "dedent": "^1.7.2",
     "es-toolkit": "catalog:",
     "filesystem-routing": "catalog:",
     "solid-js": "catalog:",

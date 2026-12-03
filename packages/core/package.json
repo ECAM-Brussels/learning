@@ -31,7 +31,6 @@
     "@learning/mdx": "workspace:*",
     "@solidjs/router": "catalog:",
     "better-auth": "catalog:",
-    "dedent": "^1.7.2",
     "drizzle-orm": "catalog:",
     "es-toolkit": "catalog:",
     "safe-stable-stringify": "^2.5.0",

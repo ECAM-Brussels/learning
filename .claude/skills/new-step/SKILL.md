@@ -43,6 +43,7 @@ Ask the teacher for whatever the request leaves out.
    tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
    Write Python, `initialCode` and models included, as ``dedent /* python */ `…` `` from `es-toolkit/string`,
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
+   A backslash of the Python is written twice (`print("a\\nb")`): `dedent` processes escapes.
    Prefer what students can't trip on: `toShow` and `output()` accept a printed answer,
    `function(name).toBehaveLike(model, calls)` tests a function on several inputs,
    `function(name).toPass(checker, calls)` when several answers are right (any shortest path, any valid order),

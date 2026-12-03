@@ -169,6 +169,8 @@ These rules hold whatever the task:
   the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
+  `dedent` reads the template as JavaScript does, escapes processed:
+  write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
 

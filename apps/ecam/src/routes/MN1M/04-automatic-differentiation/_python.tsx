@@ -3,7 +3,7 @@ import { expr, Sequence, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
 import { PythonCode } from '@learning/exercises/python/Code'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { createMemo } from 'solid-js'
 import * as v from 'valibot'
 

@@ -1,5 +1,5 @@
 import { describe, expect, mock, setDefaultTimeout, test } from 'bun:test'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { readFileSync } from 'node:fs'
 import { loadPyodide, version } from 'pyodide'
 import { createPython, type Options } from '.'

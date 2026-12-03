@@ -3,7 +3,7 @@ import { Remark } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { Code } from './_functions'
 
 export const PiecewiseLinear = () => (

@@ -1,5 +1,5 @@
 import { clientOnly } from '@solidjs/web'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { type BundledLanguage } from 'shiki'
 import { createMemo, Loading } from 'solid-js'
 

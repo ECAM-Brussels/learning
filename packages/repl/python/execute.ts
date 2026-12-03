@@ -1,5 +1,5 @@
-import dedent from 'dedent'
 import { noop } from 'es-toolkit'
+import { dedent } from 'es-toolkit/string'
 import type { PyodideAPI } from 'pyodide'
 import type { Options } from '.'
 import type { Input, Output } from '../types'

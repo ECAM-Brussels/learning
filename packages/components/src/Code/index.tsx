@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import { clientOnly, dynamic } from '@solidjs/web'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import {
   createEffect,
   createMemo,
