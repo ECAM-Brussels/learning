@@ -18,4 +18,9 @@ describe('latexOf, what tex writes of a value', () => {
   test('an expression, as written', async () => {
     expect(await latexOf(expr('\\frac{1}{2}'))).toBe('\\frac{1}{2}')
   })
+
+  test('MathJSON that is a number or a symbol, not only a list', async () => {
+    expect(await latexOf({ json: 3 })).toBe('3')
+    expect(await latexOf({ json: 'Pi' })).toBe('\\pi')
+  })
 })

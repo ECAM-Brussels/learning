@@ -191,7 +191,8 @@ function build(rawInput: string, parsed: Parsed) {
       : parsed.parts
           .map(
             (part, i) =>
-              (i > 0 && part.multiplier > 1 ? part.multiplier : '') + render(part.items, subscript),
+              (i > 0 && part.multiplier > 1 ? String(part.multiplier) : '') +
+              render(part.items, subscript),
           )
           .join(separator)
 

@@ -37,7 +37,8 @@ export function replaySymapi() {
     const url = input instanceof Request ? input.url : String(input)
     if (!url.startsWith(origin)) return realFetch(input, init)
     const path = url.slice(origin.length)
-    const body = JSON.parse(String(init?.body))
+    if (typeof init?.body !== 'string') throw new Error(`SymAPI requests send JSON text: ${path}`)
+    const body: unknown = JSON.parse(init.body)
     requests.push({ path, body })
     let exchange = exchanges.get(key(path, body))
     if (!exchange) {
@@ -48,7 +49,7 @@ export function replaySymapi() {
         )
       }
       try {
-        const res = await realFetch(upstream + path, init)
+        const res = await realFetch(`${upstream!}${path}`, init)
         exchange = { path, body, status: res.status, response: await res.json() }
       } catch (error) {
         failed = true

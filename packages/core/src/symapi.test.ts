@@ -20,7 +20,7 @@ describe('symapi', () => {
     expect(url).toBe(`${process.env.SYMAPI_URL}/expr/equal`)
     expect(init.method).toBe('POST')
     expect(init.headers).toEqual({ 'Content-Type': 'application/json' })
-    expect(JSON.parse(String(init.body))).toEqual({ expr1: 'x', expr2: ['Add', 1, 2] })
+    expect(JSON.parse(init.body as string)).toEqual({ expr1: 'x', expr2: ['Add', 1, 2] })
   })
 
   test.each([true, false, null, 3, ['1', '-1'], 'x^{2}'])(

@@ -24,7 +24,6 @@ export async function latexOf(promised: Substitution) {
   // Its own latex first: a set writes its intervals in French, a vector as a column.
   if (typeof value === 'object' && 'latex' in value && typeof value.latex === 'function')
     return value.latex()
-  if (typeof value === 'object' && 'json' in value && typeof value.json === 'object')
-    return expr({ json: value.json }).latex()
-  return String(value).replace(/e\+?(\d+)/, '\\cdot 10^{ $1 }')
+  if (typeof value === 'object' && 'json' in value) return expr({ json: value.json }).latex()
+  throw new Error(`tex can't write ${JSON.stringify(value)}`)
 }

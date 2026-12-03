@@ -127,9 +127,9 @@ export const Code: Component<Props> = (rawProps) => {
 }
 
 export function code(props: Omit<ComponentProps<typeof Code>, 'children'>) {
-  return (strings: TemplateStringsArray, ...values: unknown[]) => {
+  return (strings: TemplateStringsArray, ...values: (string | number)[]) => {
     const code = createMemo(() =>
-      dedent(strings.reduce((acc, str, i) => acc + str + (values[i] ?? ''), '')),
+      dedent(strings.reduce((acc, str, i) => acc + str + String(values[i] ?? ''), '')),
     )
     return <Code {...props} children={code()} />
   }

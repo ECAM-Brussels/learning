@@ -131,7 +131,9 @@ describe('Step', () => {
   })
 
   test('grades and saves a correct submission, then shows feedback and the next step', async () => {
-    const grade = mock(({ data, inputs }: any) => Number(inputs.answer) === data.a + data.b)
+    const grade = mock<NonNullable<SumProps['grade']>>(
+      ({ data, inputs }) => Number(inputs.answer) === data.a + data.b,
+    )
     render(() => (
       <SumStep id="correct" grade={grade}>
         <p>Next step</p>

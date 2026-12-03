@@ -19,6 +19,7 @@ for (const prototype of [Node.prototype, Element.prototype]) {
   Object.defineProperty(prototype, 'textContent', {
     ...textContent,
     set(value: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- As the DOM's own setter converts it.
       textContent.set!.call(this, value == null ? value : String(value))
     },
   })

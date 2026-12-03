@@ -353,7 +353,7 @@ const Maclaurin = createDerivedStep(
       'Le graphe de f est tracé': expect.matplotlib.plot(props.f, props.I[0], props.I[1]),
       ...Object.fromEntries(
         props.N.map((m) => [
-          "Le polynôme de MacLaurin d'ordre " + m + ' est tracé',
+          `Le polynôme de MacLaurin d'ordre ${m} est tracé`,
           expect.matplotlib.plot(props.f.taylor('x', 0, m).simplify(), props.I[0], props.I[1]),
         ]),
       ),

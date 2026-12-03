@@ -53,7 +53,7 @@ const suspects = {
 }
 
 /** The answer, typed in a math field as LaTeX, in m/s. */
-const speed = (attempt: Expression<'output'>) => expr(String(attempt.rawInput), 'm/s')
+const speed = (attempt: Expression<'output'>) => expr(attempt.rawInput as string, 'm/s')
 
 export const AverageSpeed = createStep({
   schema: { data: {}, inputs: { attempt: 'expr' } },
