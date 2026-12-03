@@ -1,4 +1,12 @@
-import { Exercises } from './_exercises'
+import { FirstFunctions, Functions, Parameters } from './_functions'
+import {
+  Discretization,
+  MultiplePlots,
+  PiecewiseLinear,
+  Polynomials,
+  PrettyPlots,
+  Vectorization,
+} from './_plots'
 
 # Fonctions
 
@@ -45,7 +53,7 @@ c'est-à-dire qui commencent par un certain nombre d'espaces.
 La convention est d'utiliser **4 espaces**.
 La première ligne non indentée signale la fin de la fonction.
 
-<Exercises.FirstFunctions />
+<FirstFunctions />
 
 ## Paramètres
 
@@ -88,7 +96,7 @@ rectangle(5, 3) # longueur = 5, largeur = 3
 rectangle(2, 4) # longueur = 2, largeur = 4
 ```
 
-<Exercises.Parameters />
+<Parameters />
 
 ## Retour de valeur
 
@@ -133,7 +141,7 @@ avec les valeurs de `rayon` et de `hauteur` que l'on souhaite.
 
 :::
 
-<Exercises.Functions />
+<Functions />
 
 # Graphe d'une fonction
 
@@ -175,7 +183,7 @@ En réalité, le graphe est toujours constitué de points reliés par des segmen
 Spécifier les points à tracer un par un peut être fastidieux.
 Nous allons voir que `numpy` permet de fortement accélérer le processus grâce à la _vectorisation_.
 
-<Exercises.PiecewiseLinear />
+<PiecewiseLinear />
 
 ## _"Multiplication"_ de vecteurs et _"addition scalaire"_
 
@@ -311,7 +319,7 @@ x = np.linspace(0, 1, 11)
 x
 ```
 
-<Exercises.Discretization />
+<Discretization />
 
 ## Graphe de polynômes
 
@@ -335,7 +343,7 @@ plt.plot(x, f(x))
 
 :::
 
-<Exercises.Polynomials />
+<Polynomials />
 
 ## Vectorisation
 
@@ -383,7 +391,7 @@ x = np.linspace(0, 10, 100)
 plt.plot(x, np.sqrt(x))
 ```
 
-<Exercises.Vectorization />
+<Vectorization />
 
 ## Personnalisation du graphe
 
@@ -430,7 +438,7 @@ plt.plot(x, np.sin(x), label="f(x) = sin(x)", color="magenta")
 
 :::
 
-<Exercises.PrettyPlots />
+<PrettyPlots />
 
 ## Plusieurs courbes
 
@@ -470,7 +478,7 @@ En pratique, une approximation polynomiale telle que $g(x)$ est utilisée pour c
 
 :::
 
-<Exercises.MultiplePlots />
+<MultiplePlots />
 
 ### Dans des graphiques séparés
 
