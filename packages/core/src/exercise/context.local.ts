@@ -15,13 +15,13 @@ export default {
         const steps = JSON.parse(localStorage.getItem(key) ?? '[]') as StoredStep[]
         return steps.map((step, position) => [sequencePosition, position, step] as const)
       })
-      .reduce(
+      .reduce<Record<number, Record<number, StoredStep>>>(
         (sequence, [sequencePosition, position, step]) => {
           sequence[sequencePosition] ??= {}
           sequence[sequencePosition][position] = step
           return sequence
         },
-        {} as Record<number, Record<number, StoredStep>>,
+        {},
       )
   }, 'fetchSequence-local'),
   getProgress: query(async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => {

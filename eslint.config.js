@@ -152,7 +152,6 @@ export default defineConfig(
       '@typescript-eslint/prefer-includes': 'off',
       '@typescript-eslint/prefer-nullish-coalescing': 'off',
       '@typescript-eslint/prefer-optional-chain': 'off',
-      '@typescript-eslint/prefer-reduce-type-parameter': 'off',
       '@typescript-eslint/prefer-regexp-exec': 'off',
       '@typescript-eslint/prefer-string-starts-ends-with': 'off',
       '@typescript-eslint/require-await': 'off',

@@ -92,13 +92,13 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
     },
     where: v.parse(SequenceContext, rawCtx),
   })
-  return rows.reduce(
+  return rows.reduce<Record<number, Record<number, StoredStep | undefined | null>>>(
     (result, { position, sequencePosition, ...step }) => {
       result[sequencePosition] ??= {}
       result[sequencePosition][position] = step as StoredStep
       return result
     },
-    {} as Record<number, Record<number, StoredStep | undefined | null>>,
+    {},
   )
 }, 'fetchSequence')
 
