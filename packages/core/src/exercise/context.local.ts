@@ -30,14 +30,14 @@ export default {
     return Object.fromEntries(
       Object.keys(localStorage)
         .filter((k) => k.startsWith(prefix))
-        .map((k) => {
-          const exercise = JSON.parse(localStorage.getItem(k) ?? '[]')
-          const filledIn = exercise.filter((part: StoredStep) => part.submitted)
+        .map((k): [number, boolean | null | undefined] => {
+          const exercise = JSON.parse(localStorage.getItem(k) ?? '[]') as StoredStep[]
+          const filledIn = exercise.filter((part) => part.submitted)
           const index = parseInt(k.split(':').at(-1)!)
           let correct: boolean | null | undefined
           if (filledIn.length === 0) correct = null
-          else if (exercise.some((part: StoredStep) => part.correct === false)) correct = false
-          else if (exercise.some((part: StoredStep) => part.correct === null)) correct = null
+          else if (exercise.some((part) => part.correct === false)) correct = false
+          else if (exercise.some((part) => part.correct === null)) correct = null
           else correct = true
           return [index, correct]
         })
@@ -46,14 +46,14 @@ export default {
   }, 'getProgress-local'),
   saveStep: async (ctx: StepContext, step: StoredStep) => {
     const id = getStorageId(ctx)
-    const stored = JSON.parse(localStorage.getItem(id) ?? '[]')
+    const stored = JSON.parse(localStorage.getItem(id) ?? '[]') as StoredStep[]
     if (ctx.position >= stored.length) stored.push(step)
     else stored[ctx.position] = step
     localStorage.setItem(id, JSON.stringify(stored))
   },
   reset: async (ctx: Omit<StepContext, 'position'>) => {
     const id = getStorageId(ctx)
-    const stored = JSON.parse(localStorage.getItem(id) ?? '[]')
+    const stored = JSON.parse(localStorage.getItem(id) ?? '[]') as StoredStep[]
     const firstStep = { ...stored[0], submitted: false, correct: undefined }
     localStorage.setItem(id, JSON.stringify([firstStep]))
   },

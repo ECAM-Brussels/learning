@@ -6,7 +6,7 @@ import { takeSymapiRequests } from '../symapi.replay'
 import { decrypt } from './crypto'
 import { Expression, expr, quantity, vector } from './expr'
 
-type Test<T = any> = {
+type Test<T = unknown> = {
   desc: string
   promise: () => Promise<T> | T
   result: T
@@ -1311,7 +1311,7 @@ describe('quantity', () => {
   test.each<{ desc: string; f: () => unknown; error: string | RegExp }>([
     {
       desc: 'invalid input is reported with the input',
-      f: () => expr({} as any, 'm'),
+      f: () => expr({} as never, 'm'),
       error: `Invalid quantity [{},"m"]`,
     },
     {
@@ -1326,7 +1326,7 @@ describe('quantity', () => {
     },
     {
       desc: 'a misspelt type is an unknown unit, not a quantity',
-      f: () => expr([1, 2] as any, 'vecotr'),
+      f: () => expr([1, 2] as never, 'vecotr'),
       error: `Invalid quantity`,
     },
     {
@@ -1417,7 +1417,7 @@ describe('vector', () => {
       desc: 'toJSON / rawInput: keep the original input',
       promise: () => {
         const u = expr([1, 'x^2'], 'vector')
-        return [JSON.parse(JSON.stringify(u)), u.rawInput]
+        return [JSON.parse(JSON.stringify(u)) as unknown, u.rawInput]
       },
       result: [
         [1, 'x^2'],

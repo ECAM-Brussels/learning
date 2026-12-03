@@ -27,14 +27,18 @@ let visible = false
 globalThis.IntersectionObserver = class {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
-    if (visible) this.callback([{ isIntersecting: true, target } as any], this as any)
+    if (visible)
+      this.callback(
+        [{ isIntersecting: true, target } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      )
   }
   unobserve() {}
   disconnect() {}
   takeRecords() {
     return []
   }
-} as any
+} as unknown as typeof IntersectionObserver
 
 const { createStep } = await import('../src/exercise/base')
 const { Sequence } = await import('../src/exercise/sequence')

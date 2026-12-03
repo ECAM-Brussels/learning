@@ -397,7 +397,7 @@ describe('2D elements', () => {
         {ref}
       </Board.Text>
     ))
-    const text = () => Reflect.get(el(), 'plaintext')
+    const text = () => (el() as JXG.Text & { plaintext: string }).plaintext
     expect(text()).toBe('a')
     setPosition([1, 2])
     setContent(42)
@@ -427,10 +427,12 @@ describe('3D elements', () => {
         </Board.Vector3D>
       </Board.View3D>
     ))
-    const tipPoint = (el() as any).point2 as JXG.Point3D
+    // JSXGraph's types leave out a 3D vector's end points and its 2D element.
+    type Vector3D = { point1: JXG.Point3D; point2: JXG.Point3D; element2D: JXG.GeometryElement }
+    const tipPoint = (el() as unknown as Vector3D).point2
     expect(xyz(tipPoint)).toEqual([1, 2, 3])
-    expect((el() as any).element2D.getAttribute('lastArrow')).toBeTruthy()
-    expect((linked as any).point1).toBe(point)
+    expect((el() as unknown as Vector3D).element2D.getAttribute('lastArrow')).toBeTruthy()
+    expect((linked as unknown as Vector3D).point1).toBe(point!)
     setTip([4, 0, -1])
     await waitFor(() => expect(xyz(tipPoint)).toEqual([4, 0, -1]))
     unmount()
@@ -475,7 +477,9 @@ describe('3D elements', () => {
     const [box, setBox] = createSignal(bounds)
     const { el } = await renderBoard<JXG.View3D>((ref) => (
       <Board.View3D position={[-6, -3]} size={[8, 8]} bounds={box()}>
-        <Board.Point3D position={[0, 0, 0]}>{(p) => ref(Reflect.get(p, 'view'))}</Board.Point3D>
+        <Board.Point3D position={[0, 0, 0]}>
+          {(p) => ref((p as JXG.Point3D & { view: JXG.View3D }).view)}
+        </Board.Point3D>
       </Board.View3D>
     ))
     const next: typeof bounds = [

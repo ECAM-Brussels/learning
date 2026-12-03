@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import * as v from 'valibot'
+import type { StoredStep } from './base'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -11,14 +12,18 @@ let visible = false
 globalThis.IntersectionObserver = class {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
-    if (visible) this.callback([{ isIntersecting: true, target } as any], this as any)
+    if (visible)
+      this.callback(
+        [{ isIntersecting: true, target } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      )
   }
   unobserve() {}
   disconnect() {}
   takeRecords() {
     return []
   }
-} as any
+} as unknown as typeof IntersectionObserver
 
 const { Step, createStep, createDerivedStep, schemas } = await import('./base')
 const { StepContext } = await import('./context')
@@ -26,7 +31,8 @@ const { ExerciseOptions } = await import('./options')
 
 const storageKey = (id: string, sequencePosition = 0) => `/:${id}:${sequencePosition}`
 const stored = (id: string, sequencePosition = 0) =>
-  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null')
+  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null') as
+    StoredStep[] | null
 
 const schema = {
   data: { a: 'number', b: 'number' },
@@ -167,7 +173,7 @@ describe('Step', () => {
 
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Faux (4)')
     expect(screen.queryByText('Next step')).not.toBeInTheDocument()
-    expect(stored('incorrect')[0]).toMatchObject({ submitted: true, correct: false })
+    expect(stored('incorrect')?.[0]).toMatchObject({ submitted: true, correct: false })
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
   })
 
@@ -177,7 +183,7 @@ describe('Step', () => {
     answer('5')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Faux')
-    expect(stored('array')[0].correct).toBe(false)
+    expect(stored('array')?.[0]?.correct).toBe(false)
   })
 
   test('allowResubmissions keeps the submit button after an incorrect answer', async () => {
@@ -340,7 +346,7 @@ describe('Step', () => {
     fireEvent.input(inputs[1]!)
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     await waitFor(() => expect(stored('nested')).toHaveLength(2))
-    expect(stored('nested')[1]).toMatchObject({
+    expect(stored('nested')?.[1]).toMatchObject({
       data: { a: 1, b: 1 },
       state: { answer: '2' },
       correct: true,
@@ -545,11 +551,11 @@ describe('createDerivedStep', () => {
     answer('8')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo 4+4')
-    expect(stored('derived-grade')[0]).toMatchObject({ data: { n: 4 }, correct: true })
+    expect(stored('derived-grade')?.[0]).toMatchObject({ data: { n: 4 }, correct: true })
   })
 
   test('validates the transformed data against the base schema', async () => {
-    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as any }))
+    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as never }))
     const error = console.error
     console.error = () => {}
     try {
@@ -592,7 +598,7 @@ describe('union data schemas', () => {
     answer('9')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo')
-    expect(stored('union-square')[0]).toMatchObject({ data: { kind: 'square', side: 3 } })
+    expect(stored('union-square')?.[0]).toMatchObject({ data: { kind: 'square', side: 3 } })
   })
 
   test('narrows on each union member', async () => {
