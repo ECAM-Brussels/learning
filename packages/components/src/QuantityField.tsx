@@ -1,6 +1,6 @@
 import 'mathlive'
 import type { MathfieldElement } from 'mathlive'
-import { createEffect, untrack } from 'solid-js'
+import { createEffect } from 'solid-js'
 
 const prompts = ['magnitude', 'unit'] as const
 
@@ -24,7 +24,8 @@ export function QuantityField(props: {
     const [magnitude, unit] = prompts.map((id) => mathfield.getPromptValue(id))
     return magnitude || unit ? quantityFieldLatex(magnitude, unit) : ''
   }
-  // The field itself is read-only, so that only its boxes can be edited: these lock too.
+  // The field itself is read-only, so that only its boxes can be edited: these lock too, which
+  // shows them as such.
   const lock = (readonly: boolean) => {
     for (const id of prompts) mathfield.setPromptState(id, undefined, readonly)
   }
@@ -40,14 +41,13 @@ export function QuantityField(props: {
   return (
     <span ref={field}>
       <math-field
-        ref={(element: MathfieldElement) => {
-          mathfield = element
-          // Out of the document, as while a step loads, mathlive drops prompt states but keeps the
-          // value, and creates the boxes once mounted: lock them then.
-          element.addEventListener('mount', () => lock(untrack(() => props.readonly) ?? false))
-        }}
+        ref={mathfield}
         class={props.class}
         read-only
+        // mathlive's locked boxes still take typed characters (0.109): only a disabled field is
+        // safe from edits. It would grey the answer out, which stays legible instead.
+        disabled={props.readonly ?? false}
+        style={{ opacity: 1 }}
         onInput={() => props.onInput?.({ currentTarget: { value: current() } })}
         onKeyDown={(event) => {
           // Arrows move within the field, never to another slide.

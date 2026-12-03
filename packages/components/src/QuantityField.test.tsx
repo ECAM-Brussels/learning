@@ -50,13 +50,20 @@ describe('QuantityField', () => {
     expect(field(container).locked).toEqual({ magnitude: true, unit: true })
   })
 
-  test('locks its boxes when read-only before it is in the document', async () => {
-    const container = document.createElement('div')
-    render(() => <QuantityField value={quantityFieldLatex('30', 'km')} readonly />, { container })
-    document.body.append(container)
-    await new Promise((resolve) => queueMicrotask(() => resolve(undefined)))
-    expect(field(container).locked).toEqual({ magnitude: true, unit: true })
-    container.remove()
+  test('cannot be edited once read-only, even made so before it is in the document', () => {
+    const [readonly, setReadonly] = createSignal(false)
+    const { container } = render(() => <QuantityField value="" readonly={readonly()} />)
+    expect(field(container)).not.toHaveAttribute('disabled')
+    setReadonly(true)
+    flush()
+    expect(field(container)).toHaveAttribute('disabled')
+    const detached = document.createElement('div')
+    render(() => <QuantityField value={quantityFieldLatex('30', 'km')} readonly />, {
+      container: detached,
+    })
+    document.body.append(detached)
+    expect(field(detached)).toHaveAttribute('disabled')
+    detached.remove()
   })
 
   test('Enter submits its form', () => {
