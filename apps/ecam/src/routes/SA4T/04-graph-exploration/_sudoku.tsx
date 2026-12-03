@@ -168,7 +168,7 @@ export const Sudoku = () => (
         'The grid of the slides': expect.function('solve').toPass(SUDOKU_CHECK, [[PUZZLE]]),
         'An empty grid': expect
           .function('solve')
-          .toPass(SUDOKU_CHECK, [[Array.from({ length: 9 }, () => Array(9).fill(0))]]),
+          .toPass(SUDOKU_CHECK, [[Array.from({ length: 9 }, () => Array<number>(9).fill(0))]]),
         'A grid with no solution': expect
           .function('solve')
           .toPass(NO_SOLUTION_CHECK, [[NO_SOLUTION]]),

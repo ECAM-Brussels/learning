@@ -9,7 +9,7 @@ type Value =
   | string
   | number
   | { rawInput: string }
-  | { json: Extract<Parameters<typeof expr>[0], { json: any }>['json'] }
+  | { json: Extract<Parameters<typeof expr>[0], { json: unknown }>['json'] }
   | { latex: () => MaybePromise<string> }
 
 export type Substitution = Value | Promise<Value>

@@ -4,21 +4,23 @@ import Dot from './Dot'
 
 const ce = new ComputeEngine()
 
+// Array.isArray narrows MathJSON's readonly lists to any[].
+const isFunction = (json: MathJsonExpression): json is readonly [string, ...MathJsonExpression[]] =>
+  Array.isArray(json)
+
 function mathjsonToDot(expr: MathJsonExpression) {
   let nodeId = 0
   const nodes: string[] = []
   const edges: string[] = []
   function walk(node: MathJsonExpression, parentId: string | null = null) {
     const currentId = `n${nodeId++}`
-    if (Array.isArray(node)) {
+    if (isFunction(node)) {
       const operator = node[0]
       nodes.push(`${currentId} [label="${operator}"]`)
       if (parentId !== null) {
         edges.push(`${parentId} -> ${currentId}`)
       }
-      for (let i = 1; i < node.length; i++) {
-        walk(node[i], currentId)
-      }
+      for (const child of node.slice(1)) walk(child, currentId)
     } else {
       nodes.push(`${currentId} [label="${typeof node === 'object' ? JSON.stringify(node) : node}"]`)
       if (parentId !== null) {

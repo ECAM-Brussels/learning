@@ -43,7 +43,7 @@ export const hasPermissions = query(async (permissions: Permission[]) => {
   const role = await getRole()
   return permissions.every(<S extends Scope>(p: Permission<S>) => {
     const [scope, action] = p.split(':') as [S, string]
-    return [...roles[role][scope]].includes(action as any)
+    return (roles[role][scope] as readonly string[]).includes(action)
   })
 }, 'hasPermissions')
 

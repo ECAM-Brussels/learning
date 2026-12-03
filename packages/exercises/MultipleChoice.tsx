@@ -12,7 +12,7 @@ function convertToSet<const T extends string>(selection: T[]) {
 }
 type SpecialSet<T extends string> = ReturnType<typeof convertToSet<T>>
 
-function Options<T extends v.BaseSchema<any, any, any>>(schema: T) {
+function Options<T extends v.GenericSchema<string>>(schema: T) {
   return v.union([
     v.map(
       schema,

@@ -11,7 +11,7 @@ import * as v from 'valibot'
  *   inputs: { attempt: 'expr' },
  * }
  */
-export function omitFromJSON<T extends v.BaseSchema<any, any, any>>(schema: T) {
+export function omitFromJSON<T extends v.GenericSchema>(schema: T) {
   return v.pipe(
     schema,
     v.transform(<R>(value: R): R => {

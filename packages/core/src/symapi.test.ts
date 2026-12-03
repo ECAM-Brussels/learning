@@ -27,7 +27,7 @@ describe('symapi', () => {
     'returns the response %p',
     async (value) => {
       server.mockImplementation(async () => Response.json(value))
-      expect(await symapi.expr.latex({ expr: 'x' })).toEqual(value as any)
+      expect((await symapi.expr.latex({ expr: 'x' })) as unknown).toEqual(value)
     },
   )
 
@@ -43,7 +43,9 @@ describe('symapi', () => {
   test('rejects with the whole body when the detail is not a string', async () => {
     const body = { detail: [{ loc: ['body', 'expr'], msg: 'Field required' }] }
     server.mockImplementation(async () => Response.json(body, { status: 422 }))
-    await expect(symapi.expr.degree({} as any)).rejects.toThrow(`HTTP 422: ${JSON.stringify(body)}`)
+    await expect(symapi.expr.degree({} as never)).rejects.toThrow(
+      `HTTP 422: ${JSON.stringify(body)}`,
+    )
   })
 
   test('rejects with the status text when the body is not JSON', async () => {

@@ -35,7 +35,7 @@ export default defineConfig({
         if (file.includes('.') || /\/_(?!layout$)[^/]*$/.test(file)) return undefined
         return routePathFromFile(file).replace(/\/_layout$/, '')
       },
-    }) as any,
+    }),
     tailwindcss(),
   ],
   server: {

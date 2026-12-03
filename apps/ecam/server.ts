@@ -3,9 +3,9 @@ import type { Serve } from 'bun'
 
 // The server bundle (entry: `virtual:solid-ssr-handler`) only exists after `vite build`,
 // so it is imported through a non-literal specifier and typed from the plugin's declarations.
-const { handleRequest }: typeof import('virtual:solid-ssr-handler') = await import(
+const { handleRequest } = (await import(
   new URL('./dist/server/server.js', import.meta.url).href
-)
+)) as typeof import('virtual:solid-ssr-handler')
 
 const MIME: Partial<Record<string, string>> = {
   '.js': 'application/javascript',

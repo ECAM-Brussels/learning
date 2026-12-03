@@ -1,5 +1,13 @@
 import { Attempt, Boundary, CheckMark, Highlight, Question } from '@learning/components'
-import { createDerivedStep, Exercise, expr, omitFromJSON, Sequence, tex } from '@learning/core'
+import {
+  createDerivedStep,
+  Exercise,
+  expr,
+  isMathJsonFunction,
+  omitFromJSON,
+  Sequence,
+  tex,
+} from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { type JSX } from '@solidjs/web'
@@ -610,9 +618,9 @@ export const Representable = createDerivedStep(
     ]),
     grade: (sel) => {
       const expr = props.x.simplify().evaluate().json
-      if (!Array.isArray(expr) || !['Rational', 'Divide'].includes(expr[0]))
+      if (!isMathJsonFunction(expr, 2, ['Rational', 'Divide']) || typeof expr[2] !== 'number')
         throw new Error('Expected a rational number')
-      const [, , n] = expr as [string, number, number]
+      const n = expr[2]
       const answer = n > 0 && (n & (n - 1)) === 0
       return sel.equals([answer ? 'true' : 'false'])
     },

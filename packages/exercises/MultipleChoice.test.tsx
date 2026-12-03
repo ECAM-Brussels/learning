@@ -17,7 +17,8 @@ if (!('IntersectionObserver' in globalThis))
 
 const { MultipleChoice } = await import('./MultipleChoice')
 
-const stored = (id: string) => JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null')?.[0]
+const stored = (id: string) =>
+  (JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as { state: unknown }[] | null)?.[0]
 const choose = (label: string) => fireEvent.click(screen.getByLabelText(label))
 const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
 const labels = () => screen.getAllByRole('radio').map((el) => el.parentElement?.textContent)
@@ -33,7 +34,7 @@ describe('MultipleChoice with an answer', () => {
     choose('Beta')
     submit()
     await waitFor(() => expect(stored('single')).toMatchObject({ correct: true }))
-    expect(stored('single').state).toEqual({ selection: ['b'] })
+    expect(stored('single')?.state).toEqual({ selection: ['b'] })
   })
 
   test('several answers render checkboxes and require all of them', async () => {

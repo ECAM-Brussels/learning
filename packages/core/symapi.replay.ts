@@ -28,7 +28,7 @@ export function replaySymapi() {
   if (recording && !upstream) throw new Error('Recording needs SYMAPI_URL to reach SymAPI')
   process.env.SYMAPI_URL = origin
 
-  const contract: Exchange[] = recording ? [] : JSON.parse(readFileSync(contractFile, 'utf8'))
+  const contract = recording ? [] : (JSON.parse(readFileSync(contractFile, 'utf8')) as Exchange[])
   const exchanges = new Map(contract.map((e) => [key(e.path, e.body), e]))
   const realFetch = globalThis.fetch
   let failed = false

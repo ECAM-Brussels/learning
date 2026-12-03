@@ -1,4 +1,5 @@
 import type { MathJsonExpression } from '@cortex-js/compute-engine'
+import { isMathJsonFunction } from './mathjson'
 
 /**
  * How expressions are written, rather than what they are worth:
@@ -74,7 +75,7 @@ export function isSimplified(json: MathJsonExpression): boolean {
 /** The numerator and the denominator as written: the expression and 1 if it is not a fraction. */
 export function fractionParts(json: MathJsonExpression): [MathJsonExpression, MathJsonExpression] {
   if (isFraction(json)) return [json[1], json[2]]
-  if (Array.isArray(json) && json[0] === 'Negate' && isFraction(json[1]))
+  if (isMathJsonFunction(json, 1, ['Negate']) && isFraction(json[1]))
     return [['Negate', json[1][1]], json[1][2]]
   return [json, 1]
 }

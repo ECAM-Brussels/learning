@@ -93,7 +93,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       const out = await output(program, options({ source: code, imports }))
       const result: { passed: boolean; message?: string | null; error?: string | null } = out.error
         ? { passed: false, error: out.error }
-        : JSON.parse(out.result ?? '')
+        : (JSON.parse(out.result ?? '') as { passed: boolean; message?: string | null })
       if (result.passed !== negated) return { passed: true }
       if (negated) return { passed: false }
       const message = result.error ? formatError(result.error, code) : result.message

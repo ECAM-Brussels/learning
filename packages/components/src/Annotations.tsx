@@ -726,7 +726,9 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
     commit(action, action, true)
   }
 
-  const startSession = action(async function* (name?: string) {
+  const startSession = action(async function* (
+    name?: string,
+  ): AsyncGenerator<unknown, void, string> {
     const slide = props.deck()?.getIndices()
     const id: string = yield backend.createSession(
       key(),

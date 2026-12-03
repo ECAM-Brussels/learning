@@ -12,7 +12,9 @@ describe('MN1M question bank', () => {
         const { choices, answer } = bank.render(data)
         if (answer === undefined) throw new Error(`${kind} must declare its answer`)
         const keys = choices instanceof Map ? [...choices.keys()] : Object.keys(choices)
-        expect({ data, keys }).toMatchObject({ keys: expect.arrayContaining([answer].flat()) })
+        // Bun types its asymmetric matchers as any.
+        const contains = expect.arrayContaining([answer].flat()) as unknown
+        expect({ data, keys }).toMatchObject({ keys: contains })
         expect(keys.length).toBeWithin(3, 5)
         expect(keys.join('|')).not.toMatch(/NaN|undefined|Infinity/)
       }
