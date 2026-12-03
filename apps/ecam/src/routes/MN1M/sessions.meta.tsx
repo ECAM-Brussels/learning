@@ -10,7 +10,7 @@ import session2 from './matplotlib.jpg'
 import session5 from './optimisation.jpg'
 import session1 from './python.jpg'
 
-export interface Session {
+export type Session = {
   index: number
   title: string
   link: keyof typeof paths.MN1M

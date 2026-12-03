@@ -5,6 +5,7 @@ import { createEffect } from 'solid-js'
 
 declare module '@solidjs/web' {
   namespace JSX {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- Only an interface merges into Solid's.
     interface IntrinsicElements {
       'math-field': HTMLAttributes<MathfieldElement> &
         Properties<MathfieldElement> &

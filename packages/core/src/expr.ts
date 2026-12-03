@@ -1177,7 +1177,7 @@ function unitDimension(unit: Unit | 1): Dimensions {
 }
 
 /** A dimension, as `dimension` gives it. */
-export interface Dimension {
+export type Dimension = {
   /** The exponents of length, mass, time, current, temperature, amount and luminous intensity. */
   readonly vector: Dimensions
   readonly isDimensionless: boolean

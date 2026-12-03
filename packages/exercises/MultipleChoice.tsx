@@ -134,10 +134,10 @@ type MultipleChoiceProps<K extends string> = Omit<
       }
   )
 
-interface MultipleChoiceComponent extends Pick<typeof _MultipleChoice, 'config'> {
+type MultipleChoiceComponent = {
   <K extends string>(props: MultipleChoiceProps<K>): JSX.Element
   (props: ComponentProps<typeof _MultipleChoice>): JSX.Element
-}
+} & Pick<typeof _MultipleChoice, 'config'>
 
 /**
  * A multiple choice question.

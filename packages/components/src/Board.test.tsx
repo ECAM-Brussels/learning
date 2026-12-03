@@ -1099,7 +1099,7 @@ describe('defaults that differ from JSXGraph', () => {
       </>
     ))
     await waitFor(() => expect(placed).toBeDefined())
-    const point2D = (p: JXG.Point3D) => (p as JXG.Point3D & { element2D: JXG.Point }).element2D
+    const point2D = (p: JXG.Point3D) => p.element2D
     expect(label(point2D(el())).getAttribute('autoPosition')).toBe(false)
     expect(label(point2D(placed!)).getAttribute('autoPosition')).toBe(true)
   })

@@ -22,7 +22,7 @@ class ReactionSyntaxError extends Error {
 }
 
 /** A species of a reaction, with its coefficient. */
-export interface Term<S extends string = string> {
+export type Term<S extends string = string> = {
   readonly coefficient: number
   /** The species as written, without its coefficient: `H2O(l)` in `2H2O(l)`. */
   readonly species: S
@@ -79,7 +79,7 @@ function parse(input: string) {
 }
 
 /** Where a reaction is unbalanced: the atoms of each element, and the charges, on both sides. */
-export interface Imbalance<E extends Element = Element> {
+export type Imbalance<E extends Element = Element> = {
   readonly elements: Readonly<Partial<Record<E, { reactants: number; products: number }>>>
   readonly charge?: { reactants: number; products: number }
 }
@@ -104,7 +104,7 @@ export type ReactionIssue<E extends Element = Element> =
   | { code: 'state'; species: string; written: string | undefined; expected: string }
 
 /** What `reaction` makes, whatever its species. */
-export interface AnyReaction<S extends string = string, E extends Element = Element> {
+export type AnyReaction<S extends string = string, E extends Element = Element> = {
   /** The reaction as it was given. */
   readonly rawInput: string
   readonly reactants: readonly Term<S>[]

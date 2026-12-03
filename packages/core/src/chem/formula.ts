@@ -248,7 +248,7 @@ function build(rawInput: string, parsed: Parsed) {
 }
 
 /** What `formula` makes, whatever its elements. */
-export interface AnyFormula {
+export type AnyFormula = {
   readonly [brand]: true
   /** The formula as it was given. */
   readonly rawInput: string
@@ -319,9 +319,9 @@ export interface AnyFormula {
 }
 
 /** A chemical formula; `E` is the union of its elements when it is written in the code. */
-export interface Formula<E extends Element = Element> extends Omit<AnyFormula, 'elements'> {
+export type Formula<E extends Element = Element> = {
   readonly elements: Composition<E>
-}
+} & Omit<AnyFormula, 'elements'>
 
 export const isFormula = (value: unknown): value is AnyFormula =>
   typeof value === 'object' && value !== null && brand in value

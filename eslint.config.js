@@ -129,7 +129,6 @@ export default defineConfig(
     // Rules not yet satisfied by the existing code: each is removed once its problems are fixed.
     rules: {
       '@typescript-eslint/await-thenable': 'off',
-      '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-empty-function': 'off',
