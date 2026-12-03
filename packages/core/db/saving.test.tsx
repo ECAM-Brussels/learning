@@ -13,28 +13,32 @@ setDefaultTimeout(20_000)
 /** Who is logged in: the server functions act for them, and exercises save to the database. */
 let user: { email: string; name: string } | null = null
 
-mock.module('@learning/db', () => ({ db: database.db, tables }))
-mock.module('@solidjs/web', () => ({
+await mock.module('@learning/db', () => ({ db: database.db, tables }))
+await mock.module('@solidjs/web', () => ({
   ...web,
   getRequestEvent: () => ({ locals: { user }, request: { signal: undefined } }),
 }))
-mock.module('@solidjs/web/server-functions', () => ({ live: <T,>(fn: T) => fn }))
-mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
-mock.module('../src/auth', () => ({ getUser: async () => user }))
+await mock.module('@solidjs/web/server-functions', () => ({ live: <T,>(fn: T) => fn }))
+await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
+await mock.module('../src/auth', () => ({ getUser: async () => user }))
 
 /** Whether steps are on screen: a visible step saves itself unanswered, as it does on a page. */
 let visible = false
 globalThis.IntersectionObserver = class {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
-    if (visible) this.callback([{ isIntersecting: true, target } as any], this as any)
+    if (visible)
+      this.callback(
+        [{ isIntersecting: true, target } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      )
   }
   unobserve() {}
   disconnect() {}
   takeRecords() {
     return []
   }
-} as any
+} as unknown as typeof IntersectionObserver
 
 const { createStep } = await import('../src/exercise/base')
 const { Sequence } = await import('../src/exercise/sequence')
@@ -91,8 +95,7 @@ async function answer(value: string, index = 0) {
   fireEvent.click(buttons[buttons.length - 1]!)
 }
 
-const eventually = (assertion: () => unknown | Promise<unknown>) =>
-  waitFor(assertion, { timeout: 5000 })
+const eventually = (assertion: () => unknown) => waitFor(assertion, { timeout: 5000 })
 
 beforeEach(async () => {
   await database.clear()

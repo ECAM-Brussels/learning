@@ -3,6 +3,7 @@ import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
 import { and, eq, gte, sql } from 'drizzle-orm'
+import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
 import type { StoredStep } from './base'
@@ -53,8 +54,9 @@ const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Event(chang
  * Changes made while the consumer is busy are coalesced into one.
  */
 async function* changesOf(ctx: ExerciseKey, signal?: AbortSignal) {
-  let dirty = false
-  let wake = () => {}
+  // A listener sets it, which the compiler doesn't see from the loop.
+  let dirty = false as boolean
+  let wake: () => void = noop
   const listener = () => {
     dirty = true
     wake()
@@ -92,13 +94,13 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
     },
     where: v.parse(SequenceContext, rawCtx),
   })
-  return rows.reduce(
+  return rows.reduce<Record<number, Record<number, StoredStep | undefined | null>>>(
     (result, { position, sequencePosition, ...step }) => {
       result[sequencePosition] ??= {}
       result[sequencePosition][position] = step as StoredStep
       return result
     },
-    {} as Record<number, Record<number, StoredStep | undefined | null>>,
+    {},
   )
 }, 'fetchSequence')
 

@@ -1,5 +1,6 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
+import { paths } from '../../../router'
 import {
   IndependentVectors3D,
   LinearCombination2D,
@@ -556,7 +557,7 @@ Figures of three **linearly dependent** vectors in
 In {tex`\mathbb{R}^2`}, three vectors are always linearly dependent:
 it is always possible to express (at least) one of them as a linear combination of the other two.
 We will prove this later on
-(see <a href="/IA1M/matrices/linear-transformations#8" target="_blank">The determinant</a>),
+(see <a href={`${paths.IA1M.matrices['linear-transformations']}#8`} target="\_blank">The determinant</a>),
 but it is easy to see geometrically:
 suppose {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`} are not parallel,
 then we can project {tex`\mathbf{x_3}`} on {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`},

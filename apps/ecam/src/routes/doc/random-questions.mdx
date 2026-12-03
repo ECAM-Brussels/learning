@@ -16,7 +16,7 @@ toujours différentes.
 ## Décrire une compétence
 
 ```tsx
-// derivatives.exercises.tsx
+// derivatives/_practice.tsx
 import { createQuestionBank, defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
@@ -25,17 +25,20 @@ const power = (k: number) => (k === 1 ? 'x' : `x^{${k}}`)
 const powerRule = defineSkill('MA1M/power-rule', {
   step: MultipleChoice,
   generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
-  render: ({ a, n }) => ({
-    prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
-    choices: {
-      right: tex`${a * n}${power(n - 1)}`,
-      exponent: tex`${a}${power(n - 1)}`,
-      coefficient: tex`${a * n}x^{${n}}`,
-      antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
-    },
-    answer: 'right',
-    shuffle: true,
-  }),
+  render: (data) => {
+    const { a, n } = data
+    return {
+      prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
+      choices: {
+        right: tex`${a * n}${power(n - 1)}`,
+        exponent: tex`${a}${power(n - 1)}`,
+        coefficient: tex`${a * n}x^{${n}}`,
+        antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
+      },
+      answer: 'right',
+      shuffle: true,
+    }
+  },
 })
 
 export const bank = createQuestionBank(powerRule)
@@ -51,13 +54,18 @@ export const bank = createQuestionBank(powerRule)
 | `tags`          | Facultatif : des étiquettes pour regrouper les compétences, comme `['s1']` |
 | `prerequisites` | Facultatif : les compétences qui la précèdent, comme `() => [addition]`    |
 
+`render` reçoit les données en un seul paramètre, `data`,
+et les décompose sur sa première ligne, `const { a, n } = data` :
+le linter refuse qu'on les décompose dès la liste des paramètres,
+comme il le refuse pour les attributs d'un composant, qui perdraient leur réactivité.
+
 `createQuestionBank` rassemble les compétences en une banque de questions,
 et la page affiche un entraînement sans fin avec `Practice` :
 
 ```mdx
-import * as Exercice from './derivatives.exercises'
+import { bank } from './_practice'
 
-<Exercice.bank.Practice id="entrainement" />
+<bank.Practice id="entrainement" />
 ```
 
 `Practice` peut se limiter à certaines compétences, `skills={['MA1M/power-rule']}`,
@@ -70,7 +78,7 @@ Décrivez la forme des questions, les valeurs possibles des données,
 et surtout les erreurs fréquentes :
 elles donnent les mauvais choix d'un choix multiple.
 
-> Ajoute à `derivatives.exercises.tsx` une compétence `MA1M/chain-rule` :
+> Ajoute à `derivatives/_practice.tsx` une compétence `MA1M/chain-rule` :
 > un choix multiple qui demande la dérivée de (a x + b)^n,
 > avec a et b des entiers de 1 à 9 et n de 2 à 5.
 > Les mauvais choix correspondent à l'oubli du facteur a, à l'oubli de l'exposant n,
@@ -98,7 +106,7 @@ Faites défiler une dizaine de questions pour vérifier qu'elles sont toutes cor
   ne le changez jamais, et préfixez-le par le cours, comme `'MA1M/power-rule'`.
 - Avec un choix multiple, indiquez la bonne réponse avec `answer` :
   un test peut alors générer des centaines de questions et vérifier chacune,
-  comme le fait `apps/ecam/src/routes/MN1M/exam.exercises.test.tsx`.
+  comme le fait `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`.
 - Vérifiez que deux choix ne peuvent jamais être identiques,
   quelles que soient les données :
   ici, leurs exposants ou leurs coefficients diffèrent toujours.

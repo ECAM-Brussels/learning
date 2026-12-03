@@ -104,7 +104,7 @@ describe('TreeDiagram', () => {
     expect(container.querySelectorAll('rect')).toHaveLength(3)
     expect(container.querySelector('rect')!.getAttribute('fill')).toBe('#eb811b')
     const bits = Array.from(container.querySelectorAll('text')).filter((t) =>
-      /^[01]$/.test(t.textContent!),
+      /^[01]$/.test(t.textContent),
     )
     expect(bits.map((t) => Number(t.getAttribute('x')))).toEqual([72, 168])
   })

@@ -79,6 +79,7 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
       format: (rank) => (typeof rank === 'number' ? results[rank]!.symbol : ''),
       cell: (row) => {
         const rank = row.results.get(i)
+        // eslint-disable-next-line solid/components-return-once -- A table cell's render function, run for each row, not a component.
         if (rank === undefined) return null
         return (
           <span class={['block rounded px-1 py-0.5 font-bold', results[rank]!.class]}>

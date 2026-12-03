@@ -1,6 +1,6 @@
 import { Python } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { createMemo } from 'solid-js'
 
 type Options = {

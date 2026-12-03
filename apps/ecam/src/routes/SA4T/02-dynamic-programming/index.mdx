@@ -1,0 +1,325 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import { FibCalls, FibTree, MemoComplexity, NaiveComplexity } from './_fibonacci'
+import { Questions } from './_questions'
+import { LCS } from './_lcs'
+import { Knapsack } from './_knapsack'
+import { Coins, GreedyCoins } from './_making-change'
+import { EditDistance } from './_edit-distance'
+import { HouseRobber, LIS, MinPath } from './_more-practice'
+
+export default defineMeta({ title: 'Session 2: Dynamic programming' })
+
+# Dynamic programming
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="Dynamic programming" subtitle="Algorithms, session 2"]
+
+# Fibonacci
+
+## Fibonacci
+
+{tex.display`F_0 = 1, \qquad F_1 = 1, \qquad F_n = F_{n - 1} + F_{n - 2}`}
+
+```python run
+def fib(n):
+    if n < 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(25))
+```
+
+## Complexity?
+
+<NaiveComplexity />
+
+## The same calls, again and again
+
+<FibTree />
+
+## How many calls?
+
+<FibCalls />
+
+# Memoization
+
+## A cache, by hand
+
+```python
+memo = {}
+
+def fib(n):
+    if n in memo:
+        return memo[n]
+    result = 1 if n < 2 else fib(n - 1) + fib(n - 2)
+    memo[n] = result
+    return result
+```
+
+## functools.cache
+
+```python
+from functools import cache
+
+@cache
+def fib(n):
+    if n < 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+```
+
+## Complexity?
+
+<MemoComplexity />
+
+# Dynamic programming
+
+## The idea
+
+:::incremental
+
+- Smaller subproblems, which **overlap**.
+- Each solved **once**, then remembered: **memoization**.
+- Top down: a recursive function with `@cache`.
+
+:::
+
+## The questions
+
+<Questions />
+
+## Complexity
+
+{tex.display`\#\text{subproblems} \times \text{time per subproblem}`}
+
+## Parent pointers
+
+For each subproblem, remember the **best guess**,
+then follow these pointers to rebuild the solution.
+
+# Rod cutting
+
+## Rod cutting
+
+A rod of length $n$ can be cut into pieces of whole lengths,
+and a piece of length $i$ sells for $p_i$.
+Where should we cut it to earn the most?
+
+| $i$   | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+| ----- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $p_i$ | 1   | 5   | 8   | 9   | 10  | 17  | 17  | 20  |
+
+**Example**: a rod of length 4 sells for 9 whole,
+but cut into two pieces of length 2 it earns $5 + 5 = 10$, the most possible.
+
+## Rod cutting: the questions
+
+<Questions />
+
+## Solution
+
+```python
+from functools import cache
+
+def cut_rod(prices, n):
+    @cache
+    def best(k):
+        if k == 0:
+            return 0
+        return max(prices[i - 1] + best(k - i) for i in range(1, k + 1))
+    return best(n)
+```
+
+## Bonus: where to cut?
+
+```python
+def cut_pieces(prices, n):
+    @cache
+    def best(k):
+        if k == 0:
+            return 0, None
+        return max((prices[i - 1] + best(k - i)[0], i) for i in range(1, k + 1))
+    pieces = []
+    while n > 0:
+        pieces.append(best(n)[1])
+        n -= pieces[-1]
+    return pieces
+```
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+# Longest common subsequence
+
+## Longest common subsequence
+
+A **subsequence** of a string keeps some of its characters, in their order,
+but not necessarily next to each other:
+`"BCBA"` is a subsequence of `"ABCBDAB"`.
+What is the length of the longest subsequence common to two strings $a$ and $b$?
+
+**Example**: `"ABCBDAB"` and `"BDCABA"` have `"BCBA"` in common, of length 4,
+and no common subsequence is longer.
+
+## Longest common subsequence: the questions
+
+<Questions />
+
+## Your turn
+
+<LCS />
+
+# Knapsack
+
+## Knapsack
+
+A thief's knapsack carries a total weight of at most $C$.
+Item $i$ weighs $w_i$ and is worth $v_i$, and each item can be taken at most once.
+What is the largest total value the thief can carry?
+
+**Example**: with weights 1, 3, 4, 5, values 1, 4, 5, 7 and $C = 7$,
+the items of weights 3 and 4 weigh 7 and are worth $4 + 5 = 9$, the most possible.
+
+## Knapsack: the questions
+
+<Questions />
+
+## Your turn
+
+<Knapsack />
+
+# Making change
+
+## Greedy?
+
+<GreedyCoins />
+
+## Making change
+
+A cashier gives an amount $A$ with coins of given values,
+each value as many times as needed, and there is always a coin of 1.
+What is the fewest number of coins that add up to $A$?
+
+**Example**: with coins of 1, 3 and 4, the amount 6 takes **2** coins, $3 + 3$,
+whereas taking the largest coin first gives $4 + 1 + 1$, 3 coins.
+
+## Making change: the questions
+
+<Questions />
+
+## Your turn
+
+<Coins />
+
+# Edit distance
+
+## Edit distance
+
+An **edit** inserts, deletes or replaces one character of a word.
+What is the fewest number of edits that turn a word $a$ into a word $b$?
+
+**Example**: `kitten` → `sitten` (replace k by s) → `sittin` (replace e by i) → `sitting` (insert g):
+3 edits, and fewer can't turn `kitten` into `sitting`.
+
+## Edit distance: the questions
+
+<Questions />
+
+## Your turn
+
+<EditDistance />
+
+# More practice
+
+## Longest increasing subsequence
+
+A **subsequence** of a list keeps some of its elements, in their order.
+What is the length of the longest subsequence whose elements strictly increase?
+
+**Example**: in `[10, 9, 2, 5, 3, 7, 101, 18]`,
+the subsequence `[2, 3, 7, 18]` increases and has length 4,
+and no increasing subsequence is longer.
+
+## Longest increasing subsequence: the questions
+
+<Questions />
+
+## Your turn
+
+<LIS />
+
+## Robbing houses
+
+A burglar visits a street of houses, house $i$ holding a loot $h_i$,
+but robbing two neighbouring houses sets off the alarm.
+What is the largest loot the burglar can take?
+
+**Example**: in the street `[2, 7, 9, 3, 1]`,
+robbing the houses 0, 2 and 4 gives $2 + 9 + 1 = 12$, the most possible.
+
+## Robbing houses: the questions
+
+<Questions />
+
+## Your turn
+
+<HouseRobber />
+
+## The cheapest path in a grid
+
+A robot crosses a grid from the top-left cell to the bottom-right cell,
+moving one cell right or down at a time,
+and pays the number written in each cell it enters, the first and the last included.
+What is the cheapest path?
+
+**Example**: in the grid below, going right, right, down, down costs $1 + 3 + 1 + 1 + 1 = 7$, the cheapest.
+
+{tex.display`\begin{pmatrix} 1 & 3 & 1 \\ 1 & 5 & 1 \\ 4 & 2 & 1 \end{pmatrix}`}
+
+## The cheapest path in a grid: the questions
+
+<Questions />
+
+## Your turn
+
+<MinPath />
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## Longest common subsequence
+
+<LCS />
+
+## Knapsack
+
+<Knapsack />
+
+## Making change
+
+<GreedyCoins />
+
+<Coins />
+
+## Edit distance
+
+<EditDistance />
+
+## Longest increasing subsequence
+
+<LIS />
+
+## Robbing houses
+
+<HouseRobber />
+
+## The cheapest path in a grid
+
+<MinPath />

@@ -9,7 +9,7 @@ import { isReleased, type Session, sessions } from './sessions.meta'
 
 export const route = {
   preload() {
-    hasPermissions(['draft:read'])
+    void hasPermissions(['draft:read'])
   },
 } satisfies RouteDefinition
 
@@ -43,8 +43,8 @@ export default () => (
           <TH>Charge de travail</TH>
           <TD>
             <ul>
-              <li>Q1: 6 séances d'exercices</li>
-              <li>Q2: 6 séances d'exercices</li>
+              <li>Q1 : 6 séances d'exercices</li>
+              <li>Q2 : 6 séances d'exercices</li>
             </ul>
           </TD>
         </TR>
@@ -53,9 +53,9 @@ export default () => (
           <TD>
             <ul>
               <li>
-                Janvier: examen écrit (50%) – <a href={paths.MN1M.exam}>préparation à l'examen</a>
+                Janvier : examen écrit (50%) – <a href={paths.MN1M.exam}>préparation à l'examen</a>
               </li>
-              <li>Juin: examen écrit (50%)</li>
+              <li>Juin : examen écrit (50%)</li>
             </ul>
           </TD>
         </TR>
@@ -86,7 +86,7 @@ function SessionCard(props: { session: Session }) {
   return (
     <Boundary>
       <Show when={show()}>
-        <a href={paths.MN1M[props.session.link] as string} class="not-prose no-underline">
+        <a href={paths.MN1M[props.session.link]} class="not-prose no-underline">
           <div class="border border-slate-200 bg-cover bg-center shadow-xs hover:bg-blue-50">
             <Show when={props.session.img} fallback={<div class="h-48 w-full bg-slate-100" />}>
               <img

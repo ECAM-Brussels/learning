@@ -241,7 +241,7 @@ type TreeDiagramProps = {
 
 /** A tree or a forest, laid out on its own. */
 export function TreeDiagram(props: TreeDiagramProps) {
-  const roots = () => (Array.isArray(props.tree) ? props.tree : [props.tree as TreeNode])
+  const roots = (): readonly TreeNode[] => ('label' in props.tree ? [props.tree] : props.tree)
   const placed = () => layout(roots(), props.complete ?? false)
   const dx = () => props.spacing?.[0] ?? 120
   const dy = () => props.spacing?.[1] ?? 110

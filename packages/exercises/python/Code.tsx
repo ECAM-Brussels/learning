@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- Runs the deprecated `{ desc, test, check }` tests until steps that use them move to `expect` on `next`. */
 import { CheckMark, Code } from '@learning/components'
 import { createStep, omitFromJSON } from '@learning/core'
 import { python, type Check, type CheckResult } from '@learning/repl'
@@ -125,7 +126,7 @@ export const PythonCode = createStep({
   grade: async (ctx) => {
     const { tests, codeCheck } = await allKeyed({
       tests: mapAsync(
-        testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math ?? false })),
+        testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
         async (t) => t.fn(),
       ),
       codeCheck: ctx.data.check?.(ctx.inputs.code),
@@ -151,13 +152,10 @@ export const PythonCode = createStep({
   feedback: (ctx) => {
     const tests = createProjection(
       () =>
-        mapAsync(
-          testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math ?? false })),
-          async (t) => ({
-            desc: t.desc,
-            ...verdict(await t.fn()),
-          }),
-        ),
+        mapAsync(testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })), async (t) => ({
+          desc: t.desc,
+          ...verdict(await t.fn()),
+        })),
       [],
     )
     const passed = createMemo(() => tests.filter((t) => t.passed).length)

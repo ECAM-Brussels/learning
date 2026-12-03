@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@solidjs/testing-library'
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 import { createMemo, createSignal, flush, useContext } from 'solid-js'
 import { Boundary } from './Boundary'
 import { Form, FormState } from './Form'
@@ -10,7 +10,7 @@ function Throws(): never {
 }
 
 describe('Boundary', () => {
-  let consoleError: ReturnType<typeof spyOn>
+  let consoleError: Mock<typeof console.error>
   beforeEach(() => {
     consoleError = spyOn(console, 'error').mockImplementation(() => {})
   })

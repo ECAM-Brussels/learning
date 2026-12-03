@@ -1,0 +1,42 @@
+import { createDerivedStep, tex } from '@learning/core'
+import { For } from 'solid-js'
+import * as v from 'valibot'
+import { PythonCode } from '../python/Code'
+
+export const Maclaurin = createDerivedStep(
+  PythonCode,
+  { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
+  (props) => ({
+    math: true,
+    prompt: (
+      <>
+        <p>Sur l'intervalle {tex`[${props.I[0]}, ${props.I[1]}]`}, tracez les graphes suivants :</p>
+        <ul class="list-inside list-disc">
+          <li>{tex`f(x) = ${props.f}`}</li>
+          <For each={props.N}>
+            {(m) => (
+              <li>
+                Le polynôme de MacLaurin d'ordre {m} associé à {tex`f(x)`}
+              </li>
+            )}
+          </For>
+        </ul>
+        <p>Nommez les axes</p>
+      </>
+    ),
+    tests: (expect) => ({
+      "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+      "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+      'Le code emploie la fonction sum': expect.code.toMatch(/sum\(/),
+      'Le code emploie des nombres duaux': expect.code.toCall('eps'),
+      'Le code utilise la factorielle': expect.code.toCall('math.factorial'),
+      'Le graphe de f est tracé': expect.matplotlib.plot(props.f, props.I[0], props.I[1]),
+      ...Object.fromEntries(
+        props.N.map((m) => [
+          `Le polynôme de MacLaurin d'ordre ${m} est tracé`,
+          expect.matplotlib.plot(props.f.taylor('x', 0, m).simplify(), props.I[0], props.I[1]),
+        ]),
+      ),
+    }),
+  }),
+)

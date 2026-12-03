@@ -4,6 +4,7 @@ import {
   FeedbackContext,
   Form,
   MathField,
+  QuantityField,
   Youtube,
 } from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
@@ -40,7 +41,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, Vector } from '../expr'
+import { expr, Expression, Vector, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -76,6 +77,23 @@ const CustomSchemas = {
     ),
     Expression,
   ]),
+  /**
+   * A physical quantity, a magnitude with a unit,
+   * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
+   * in `grade` and `feedback`, it is a quantity of `expr`, with `isEqual`, `convert`, `isInUnit`…
+   * As an input, it is a field with two boxes, one for the magnitude and one for the unit.
+   */
+  quantity: v.pipe(
+    v.custom<string | QuantityLike>((value) => {
+      try {
+        expr(value as string | QuantityLike, 'quantity')
+        return true
+      } catch {
+        return false
+      }
+    }),
+    v.transform((value) => expr(value, 'quantity')),
+  ),
   /**
    * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
    * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
@@ -117,7 +135,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example
@@ -128,6 +146,7 @@ type CustomSchemas = typeof CustomSchemas
  */
 export const schemas = CustomSchemas
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type ResolveSchema<T> =
   T extends v.BaseSchema<any, any, any>
     ? T
@@ -138,7 +157,8 @@ type ResolveSchema<T> =
       : never
 
 type RawShape = Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>
-type ObjectLikeSchema = v.GenericSchema<Record<string, any>, Record<string, any>>
+type ObjectLikeSchema = v.GenericSchema<Record<string, unknown>, Record<string, unknown>>
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Anything that describes an object:
@@ -173,7 +193,7 @@ export type InferShape<T, U extends 'input' | 'output' = 'input'> = U extends 'o
  * The schema of a shape, typed as a plain `GenericSchema` so that TypeScript
  * still knows it is a schema while `T` is generic (e.g. inside `Step`).
  */
-type ShapeSchema<T> = v.GenericSchema<InferShape<T, 'input'>, InferShape<T, 'output'>>
+type ShapeSchema<T> = v.GenericSchema<InferShape<T>, InferShape<T, 'output'>>
 
 /**
  * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
@@ -196,7 +216,7 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
     Object.entries(rawSchema).map(([key, value]) => [
       key,
       typeof value === 'string' && Object.keys(CustomSchemas).includes(value)
-        ? CustomSchemas[value as keyof CustomSchemas]
+        ? CustomSchemas[value]
         : value,
     ]),
   ) as { [K in keyof T]: ResolveSchema<T[K]> }
@@ -204,9 +224,19 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
 }
 
 function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
-  if (isSchema(shape)) return shape as unknown as ShapeSchema<T>
-  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema)) as unknown as ShapeSchema<T>
-  return RawObjectSchema(shape as RawShape) as unknown as ShapeSchema<T>
+  if (isSchema(shape)) return shape
+  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema))
+  return RawObjectSchema(shape as RawShape)
+}
+
+/**
+ * What a field shows of a saved answer: the form it was saved in, such as the LaTeX of an
+ * expression or a quantity, rather than the object its schema reads it into.
+ */
+function savedForm(value: unknown): string {
+  if (value === undefined || value === null) return ''
+  const saved: unknown = JSON.parse(JSON.stringify(value))
+  return typeof saved === 'string' ? saved : JSON.stringify(saved)
 }
 
 function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
@@ -232,13 +262,16 @@ export type StoredStep<
 
 export type StepSchema = { inputs: RawShape; data: Shape }
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type Infer<T, U extends 'input' | 'output' = 'input'> =
   T extends v.BaseSchema<any, any, any>
     ? U extends 'output'
       ? v.InferOutput<T>
       : v.InferInput<T>
     : T
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
 type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   /**
    * A name that identifies the step in saved answers, namespaced like `'math/algebra/factor'`.
@@ -254,7 +287,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * A function draws new data, possibly random:
    * it is called once, and the data saved with the first answer is used afterwards.
    */
-  data: Infer<D, 'input'> | (() => MaybeAsync<Infer<D, 'input'>>)
+  data: Infer<D> | (() => MaybeAsync<Infer<D>>)
   /**
    * Whether an answer is right, from the data and what the student entered.
    * It returns a boolean, a promise of one, or a list of them, which must all be true.
@@ -362,7 +395,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * @example
    * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
    */
-  options?: Options<'input'> | ((data: Infer<D, 'output'>) => MaybeAsync<Options<'input'>>)
+  options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
 }
 
 type StepProps<S extends StepSchema> = StepBaseProps<
@@ -401,9 +434,12 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * as some props are static and not serializable,
    * therefore the source of truth should be layered on top of the supplied props.
    */
-  const exerciseData = createMemo(() =>
-    typeof props.data === 'function' ? props.data() : props.data,
-  )
+  type Data = InferShape<NoInfer<S>['data']>
+  const exerciseData = createMemo((): MaybeAsync<Data> => {
+    const data = props.data
+    // The data's own type could be a function too, for all the compiler knows.
+    return typeof data === 'function' ? (data as () => MaybeAsync<Data>)() : data
+  })
 
   /**
    * Context information. Aims to answer the following questions:
@@ -441,7 +477,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
     const interval = setInterval(() => {
-      refresh(options)
+      void refresh(options)
     }, 1000)
     return () => clearInterval(interval)
   })
@@ -461,8 +497,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     () => all()[stepContext().sequencePosition]?.[stepContext().position] ?? null,
   )
   const isGenerated = () =>
-    typeof props.data === 'function' ||
-    (stepContext().generated === true && stepContext().position === 0)
+    typeof props.data === 'function' || (stepContext().generated && stepContext().position === 0)
   const [step, setStep] = createOptimisticStore(() => {
     return v.parse(schema(), {
       state: {},
@@ -473,7 +508,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         ...(isGenerated() ? fetched()?.data : {}),
       },
     })
-  }, {} as any)
+  }, {} as never)
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -488,12 +523,12 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * This should use primitive values only (e.g. latex instead of `expr` objects),
    * as this will be consumed by input components
    */
-  const [state, setState] = createStore<Partial<InferShape<S['inputs'], 'input'>>>(
+  const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
       ...props.initialState?.(step.data),
-      ...JSON.parse(JSON.stringify(step.state)),
+      ...(JSON.parse(JSON.stringify(step.state)) as typeof step.state),
     }),
-    {} as any,
+    {} as never,
   )
   const isValid = createMemo(() => v.safeParse(schema().entries.state, state).success)
 
@@ -511,7 +546,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * - Save and refresh state
    */
   const submit = throttle(
-    action(async function* (newState: Partial<InferShape<S['inputs'], 'input'>>) {
+    action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
       const state = v.parse(schema().entries.state, newState)
       const submitted = Object.keys(state).length > 0
@@ -520,13 +555,15 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         setStatus('grading')
         affects(step, 'submitted')
         const result = props.grade({ data: step.data, inputs: state })
-        correct = Array.isArray(result) ? (await Promise.all(result)).every(Boolean) : await result
+        correct = Array.isArray(result)
+          ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
+          : await result
         setStatus('submitting')
       }
       const payload = { ...step, state, submitted, correct }
       yield exerciseContext().saveStep(
         stepContext(),
-        JSON.parse(JSON.stringify(payload)),
+        JSON.parse(JSON.stringify(payload)) as typeof payload,
         options(),
       )
       revalidate([
@@ -618,15 +655,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const fields = createMemo(() =>
     mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
-      const Field = dynamic(() => (schema === 'expr' ? MathField : 'input'))
+      const Field = dynamic(() =>
+        schema === 'expr' ? MathField : schema === 'quantity' ? QuantityField : 'input',
+      )
       return (
         <Boundary>
           <Field
             class="rounded border border-gray-200"
-            value={step.state[name] ?? ''}
+            value={savedForm(step.state[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
-                s[name] = e.currentTarget.value as any
+                s[name] = e.currentTarget.value as (typeof s)[typeof name]
               })
             }}
             readonly={!canSubmit()}
@@ -797,7 +836,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
        */
       id?: string
     } & Pick<StepProps<S>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data'], 'input'> | { data: StepProps<S>['data'] })
+      (InferShape<S['data']> | { data: StepProps<S>['data'] })
   > = (props) => {
     const data = omit(
       props,
@@ -808,7 +847,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       'children',
       'options',
       'onChange',
-    ) as InferShape<S['data'], 'input'> | undefined
+    ) as InferShape<S['data']> | undefined
     return (
       <Step
         {...step}
@@ -816,7 +855,8 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
         class={props.class ?? step.class}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
-        data={('data' in props ? props.data : data)!}
+        // `in` can't tell the data apart from attributes that might be named data.
+        data={('data' in props ? props.data : data) as StepProps<S>['data']}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}
@@ -866,9 +906,7 @@ export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S
 export function createDerivedStep<R extends Shape, S extends StepSchema>(
   component: StepComponent<S>,
   schema: R,
-  transform: (
-    data: InferShape<NoInfer<R>, 'output'>,
-  ) => Contextual<InferShape<NoInfer<S>['data'], 'input'>>,
+  transform: (data: InferShape<NoInfer<R>, 'output'>) => Contextual<InferShape<NoInfer<S>['data']>>,
   patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }>> = {},
 ) {
   const step = component.config

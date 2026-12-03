@@ -18,14 +18,14 @@ const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()
 export type Skill<Id extends string, D, T extends string = string> = {
   /** Saved with the answers, so it must not change once students have answered. */
   id: Id
-  step: StepComponent<any>
+  step: StepComponent<StepSchema>
   tags?: readonly T[]
   prerequisites?: () => readonly AnySkill[]
   generate: (random: Random) => Params
   render: (params: Params) => D
 }
 
-type AnySkill = Skill<string, any, any>
+type AnySkill = Skill<string, unknown>
 
 /**
  * Defines a skill: questions of one kind, generated from a few random parameters.
@@ -43,12 +43,16 @@ type AnySkill = Skill<string, any, any>
  *   step: MultipleChoice,
  *   prerequisites: () => [counting],
  *   generate: (random) => ({ a: random.int(1, 10), b: random.int(1, 10) }),
- *   render: ({ a, b }) => ({
- *     prompt: <p>Calculez {tex`${a} + ${b}`}</p>,
- *     choices: { [a + b]: a + b, [a * b]: a * b, [a - b]: a - b },
- *     answer: String(a + b),
- *     shuffle: true,
- *   }),
+ *   render: (data) => {
+ *     // Destructured here, not in the parameters, which solid/no-destructure takes for a component's props.
+ *     const { a, b } = data
+ *     return {
+ *       prompt: <p>Calculez {tex`${a} + ${b}`}</p>,
+ *       choices: { [a + b]: a + b, [a * b]: a * b, [a - b]: a - b },
+ *       answer: String(a + b),
+ *       shuffle: true,
+ *     }
+ *   },
  * })
  */
 export function defineSkill<
@@ -63,11 +67,11 @@ export function defineSkill<
     tags?: readonly T[]
     prerequisites?: () => readonly AnySkill[]
     generate: (random: Random) => P
-    render: (params: P) => InferShape<S['data'], 'input'>
+    render: (params: P) => InferShape<S['data']>
   },
-): Skill<Id, InferShape<S['data'], 'input'>, T> {
+): Skill<Id, InferShape<S['data']>, T> {
   // The parameters' type only matters between generate and render, which it has been checked for.
-  return { id, ...skill } as unknown as Skill<Id, InferShape<S['data'], 'input'>, T>
+  return { id, ...skill } as unknown as Skill<Id, InferShape<S['data']>, T>
 }
 
 /**
@@ -120,8 +124,8 @@ function prerequisiteGraph(skills: readonly AnySkill[]) {
 
 function bank<S extends AnySkill>(list: readonly S[]) {
   type Id = S['id']
-  type Tag = S extends Skill<any, any, infer T> ? T : never
-  type Rendered = S extends Skill<any, infer D, any> ? D : never
+  type Tag = S extends Skill<string, unknown, infer T> ? T : never
+  type Rendered = S extends Skill<string, infer D> ? D : never
   // `kind` is the name saved answers already use for the skill's id.
   type Data = { kind: Id; params: Params }
   type Filter = { skills?: readonly Id[]; tags?: readonly Tag[] }
@@ -158,7 +162,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
       createDerivedStep(
         byId[id].step,
         { kind: v.literal(id), params: Params },
-        ({ params }) => byId[id].render(params) as any,
+        ({ params }) => byId[id].render(params) as Record<string, unknown>,
       ),
     ]),
   ) as unknown as Record<string, Component<{ data: Data }>>
@@ -166,7 +170,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
     const fresh = untrack(() => generate(props.filter))
     const data = createMemo(() => {
       const saved = v.safeParse(Data, props.saved)
-      return saved.success ? (saved.output as Data) : fresh
+      return saved.success ? saved.output : fresh
     })
     const Step = dynamic(() => steps[data().kind])
     return <Step data={data()} />
@@ -179,7 +183,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
    * @example
    * <bank.Practice id="entrainement" tags={['s1']} />
    */
-  function Practice(props: Filter & { id: string; options?: Options<'input'> }) {
+  function Practice(props: Filter & { id: string; options?: Options }) {
     return (
       <Sequence
         id={props.id}

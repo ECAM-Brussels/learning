@@ -19,17 +19,19 @@ for (const prototype of [Node.prototype, Element.prototype]) {
   Object.defineProperty(prototype, 'textContent', {
     ...textContent,
     set(value: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- As the DOM's own setter converts it.
       textContent.set!.call(this, value == null ? value : String(value))
     },
   })
 }
 
 // happy-dom has no view transitions: run the update straight away, as browsers without them do.
-document.startViewTransition ??= ((update?: () => void) => {
+const startViewTransition = (update?: () => void) => {
   update?.()
   const done = Promise.resolve()
   return { finished: done, ready: done, updateCallbackDone: done, skipTransition() {} }
-}) as unknown as Document['startViewTransition']
+}
+if (!('startViewTransition' in document)) Object.assign(document, { startViewTransition })
 
 /**
  * Compile Solid JSX with Solid's own compiler (Bun's built-in JSX transform is React-style).
@@ -39,7 +41,7 @@ plugin({
   name: 'solid-jsx',
   setup(build) {
     build.onLoad({ filter: /\.[jt]sx$/ }, async ({ path }) => {
-      if (path.includes('/node_modules/')) return undefined as never
+      if (path.includes('/node_modules/')) return undefined
       const source = await Bun.file(path).text()
       const { code } = await transformAsync(source, {
         filename: path,
@@ -52,8 +54,8 @@ plugin({
   },
 })
 
-const matchers = await import('@testing-library/jest-dom/matchers')
-expect.extend(matchers as any)
+const { default: _, ...matchers } = await import('@testing-library/jest-dom/matchers')
+expect.extend(matchers)
 
 const { cleanup } = await import('@solidjs/testing-library')
 afterEach(() => {

@@ -22,13 +22,16 @@ Ask the teacher for whatever the request leaves out.
 
 ## 2. Choose how to build it
 
-1. **An existing step almost fits** (`Simple`, `MultipleChoice`, `Factor`, `PythonCode`, …):
+1. **An existing step fits** (`Simple`, `MultipleChoice`, `Factor`, `PythonCode`, …):
    derive it with `createDerivedStep(Base, dataSchema, (data) => baseProps, overrides?)`.
    The data function maps the new step's props to the base step's;
    only the new props are saved, so it must be pure.
    The fourth argument replaces parts of the base, such as `feedback` or `children`.
    Example: `apps/ecam/src/routes/doc/new-exercise.demo.tsx`.
-2. **Nothing fits**: `createStep({ name, schema: { data, inputs }, prompt, grade, feedback })`.
+   Derive because it fits, not because it can be done:
+   if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
+   It's a judgment call: when the teacher prefers `createStep`, use it, without arguing for derivation.
+2. **Otherwise**: `createStep({ name, schema: { data, inputs }, prompt, grade, feedback })`.
    Example: `packages/exercises/math/algebra/Expand.tsx`.
    `name` is saved with answers: namespace it (`'math/algebra/expand'`) and never change it.
 3. **Randomised questions**: `defineSkill(id, { step, generate, render, prerequisites? })`
@@ -40,6 +43,7 @@ Ask the teacher for whatever the request leaves out.
    tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
    Write Python, `initialCode` and models included, as ``dedent /* python */ `…` `` from `es-toolkit/string`,
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
+   A backslash of the Python is written twice (`print("a\\nb")`): `dedent` processes escapes.
    Prefer what students can't trip on: `toShow` and `output()` accept a printed answer,
    `function(name).toBehaveLike(model, calls)` tests a function on several inputs,
    `function(name).toPass(checker, calls)` when several answers are right (any shortest path, any valid order),
@@ -51,7 +55,7 @@ Ask the teacher for whatever the request leaves out.
    with its Python side in `checks.py`.
 
 Never a function component that takes props and passes them to a step (see `AGENTS.md`):
-`createDerivedStep` is for a model used with different data.
+a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
 An exercise that appears once is the step itself, with all its props, `id` included,
 in a component without props when the MDX should stay short.
 
@@ -61,12 +65,13 @@ in a component without props when the MDX should stay short.
   and added to the package's `exports`,
   when it could teach more than this page: a skill also taught elsewhere.
   It then takes everything as props and never names a course.
-- In the route folder, in a `*.exercises.tsx` file next to the page,
-  when it belongs to that page's content or story.
+- In the page's `_` file for its topic, beside that topic's figures and data, when it belongs to that page's content or story:
+  a page `limits.mdx` with nothing beside it first becomes `limits/index.mdx`, at the same address
+  ("Where code goes" in `AGENTS.md`); an older page with a sibling `limits.exercises.tsx` keeps using it.
 - When unsure, ask.
 
 Declare it at module level with `export const`, then use it from the MDX page as a one-line component:
-`import * as Exercise from './limits.exercises'`, `<Exercise.Tangent id="tangente-1" f="x^2" a="1" />`.
+`import { Tangent } from './_tangent'`, `<Tangent id="tangente-1" f="x^2" a="1" />`.
 
 ## 4. Changing an existing step
 

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, mock, test } from 'bun:test'
 import { createSignal, Show } from 'solid-js'
 
-mock.module('@solidjs/router', () => ({
+await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/' }),
 }))
 
@@ -23,7 +23,7 @@ const placeAt = (tops: Record<string, number>) => {
   for (const heading of Array.from(
     document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3)'),
   )) {
-    const top = tops[heading.textContent!]!
+    const top = tops[heading.textContent]!
     heading.getBoundingClientRect = () => ({ top }) as DOMRect
   }
   fireEvent.scroll(document)

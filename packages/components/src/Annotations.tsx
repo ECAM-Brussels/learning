@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { useLocation } from '@solidjs/router'
 import { Portal, type JSX } from '@solidjs/web'
+import { noop } from 'es-toolkit'
 import { getStroke } from 'perfect-freehand'
 import type { RevealApi } from 'reveal.js'
 import {
@@ -158,7 +159,7 @@ export function penPath(stroke: Stroke) {
   const mid = (a: number[], b: number[]) => [(a[0]! + b[0]!) / 2, (a[1]! + b[1]!) / 2]
   const d = outline.map((point, i) => {
     const [x, y] = mid(point, outline[(i + 1) % outline.length]!)
-    return `${round(point[0]!, 2)},${round(point[1]!, 2)} ${round(x!, 2)},${round(y!, 2)}`
+    return `${round(point[0], 2)},${round(point[1], 2)} ${round(x!, 2)},${round(y!, 2)}`
   })
   return `M${outline[0]![0]},${outline[0]![1]} Q${d.join(' ')} Z`
 }
@@ -275,13 +276,13 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   untrack(() => props.bindSession)?.(chosen)
   onCleanup(() => untrack(() => props.bindSession)?.(() => undefined))
 
-  const [view, setView] = createStore({
-    strokes: {} as Record<string, Stroke>,
+  const [view, setView] = createStore<{
+    strokes: Record<string, Stroke>
     /** Strokes being drawn by others, not saved yet. */
-    pending: {} as Record<string, Stroke>,
-    presenter: null as string | null,
-    slide: null as SlidePosition | null,
-  })
+    pending: Record<string, Stroke>
+    presenter: string | null
+    slide: SlidePosition | null
+  }>({ strokes: {}, pending: {}, presenter: null, slide: null })
 
   createEffect(sessionId, (id) => {
     setView((s) => {
@@ -302,16 +303,18 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       return
     }
     const events = backend.watchSession(id)[Symbol.asyncIterator]()
-    let stopped = false
+    const stop = new AbortController()
+    // A function, so that the compiler doesn't keep `aborted` narrowed across the await.
+    const stopped = () => stop.signal.aborted
     void (async () => {
-      while (!stopped) {
+      while (!stopped()) {
         const next = await events.next()
-        if (stopped || next.done) break
+        if (stopped() || next.done) break
         apply(next.value)
       }
-    })().catch((error) => console.error(error))
+    })().catch((error: unknown) => console.error(error))
     return () => {
-      stopped = true
+      stop.abort()
       void events.return?.()
     }
   })
@@ -330,7 +333,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       while (nextSlide) {
         const [session, position] = nextSlide
         nextSlide = null
-        await backend.setSlide(session, position).catch((error) => console.error(error))
+        await backend.setSlide(session, position).catch((error: unknown) => console.error(error))
       }
       slideInFlight = false
     })()
@@ -477,10 +480,10 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
    * Not an optimistic store: its action's transition would hold back every live update, such as others' strokes,
    * for as long as a save takes on a slow connection.
    */
-  const [unsaved, setUnsaved] = createStore({
-    added: {} as Record<string, Stroke>,
-    removed: {} as Record<string, true>,
-  })
+  const [unsaved, setUnsaved] = createStore<{
+    added: Record<string, Stroke>
+    removed: Record<string, true>
+  }>({ added: {}, removed: {} })
   /** The latest change to each unsaved stroke: an earlier one that settles must not drop it. */
   const unsavedBy = new Map<string, Action>()
   const strokes = createMemo(
@@ -520,7 +523,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
     Object.values(view.pending).filter((stroke) => stroke.slide === slide()),
   )
 
-  const report = (promise: Promise<unknown>) => void promise.catch((error) => console.error(error))
+  const report = (promise: Promise<unknown>) =>
+    void promise.catch((error: unknown) => console.error(error))
   /**
    * Starts an action once the event's own writes, such as the undo stack, are applied:
    * writes not yet flushed when an action is called wait until it settles.
@@ -533,7 +537,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   let saving: Promise<unknown> = Promise.resolve()
   const save = (change: () => Promise<unknown>) => {
     const saved = saving.then(change)
-    saving = saved.catch(() => {})
+    saving = saved.catch(noop)
     return saved
   }
 
@@ -602,7 +606,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
    */
   const commit = (entry: Action, change: Action, isNew = false) =>
     report(
-      perform(change, isNew).catch((error) => {
+      perform(change, isNew).catch((error: unknown) => {
         setUndo((stack) => stack.filter((action) => action !== entry))
         setRedo((stack) => stack.filter((action) => action !== entry))
         throw error
@@ -681,7 +685,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const onPointerMove = (event: PointerEvent) => {
     if (!drawing() || !event.isPrimary || !svg?.hasPointerCapture(event.pointerId)) return
     event.stopPropagation()
-    const events = event.getCoalescedEvents?.() ?? [event]
+    // Safari lacked getCoalescedEvents until version 18.
+    const events = 'getCoalescedEvents' in event ? event.getCoalescedEvents() : [event]
     const points = (events.length > 0 ? events : [event]).map(toSlide)
     if (tool() === 'eraser') {
       points.forEach(erase)
@@ -721,7 +726,9 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
     commit(action, action, true)
   }
 
-  const startSession = action(async function* (name?: string) {
+  const startSession = action(async function* (
+    name?: string,
+  ): AsyncGenerator<unknown, void, string> {
     const slide = props.deck()?.getIndices()
     const id: string = yield backend.createSession(
       key(),
@@ -764,6 +771,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   )
 
   if (printing) {
+    // eslint-disable-next-line solid/components-return-once -- `printing` is read once, untracked.
     return (
       <For each={printedPages()}>
         {(page) => (

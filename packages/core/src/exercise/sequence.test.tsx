@@ -2,17 +2,21 @@ import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-lib
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
 import { createMemo, useContext } from 'solid-js'
+import type { StoredStep } from './base'
 
 const { hasPermissions } = await import('./test.mocks')
 
-globalThis.IntersectionObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return []
-  }
-} as any
+if (!('IntersectionObserver' in globalThis))
+  Object.assign(globalThis, {
+    IntersectionObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  })
 
 const { Sequence } = await import('./sequence')
 const { Step } = await import('./base')
@@ -91,7 +95,11 @@ describe('Sequence with static children', () => {
     ))
     // Children see the sequence's StepContext, so they were created beneath it
     await waitFor(() => expect(created).toHaveLength(2))
-    expect(created.every((c) => (c.ctx as any)?.sequenceId === 'boundary')).toBe(true)
+    expect(
+      created.every(
+        (c) => (c.ctx as { sequenceId?: string } | undefined)?.sequenceId === 'boundary',
+      ),
+    ).toBe(true)
     // A pending child suspends a boundary inside the sequence, not one above it
     expect(await screen.findByText(/^Chargement/)).toBeInTheDocument()
     resolve('ready')
@@ -132,7 +140,7 @@ describe('Sequence with static children', () => {
 /**
  * Pagination switches pages inside a view transition, which happy-dom doesn't implement.
  */
-;(document as any).startViewTransition ??= (callback: () => void) => {
+const startViewTransition = (callback: () => void) => {
   callback()
   return {
     finished: Promise.resolve(),
@@ -140,6 +148,7 @@ describe('Sequence with static children', () => {
     updateCallbackDone: Promise.resolve(),
   }
 }
+if (!('startViewTransition' in document)) Object.assign(document, { startViewTransition })
 
 const sumSchema = { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } } as const
 
@@ -166,7 +175,8 @@ function Sum(props: { a: number; b?: number; children?: JSX.Element }) {
 
 const storageKey = (id: string, sequencePosition: number) => `/:${id}:${sequencePosition}`
 const stored = (id: string, sequencePosition: number) =>
-  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null')
+  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null') as
+    StoredStep[] | null
 
 /** The page of the pagination containing an element. */
 const pageOf = (el: HTMLElement) => {
@@ -228,7 +238,7 @@ describe('Sequence with static children: behaviour', () => {
     await waitFor(() => expect(sums()).toHaveLength(2))
     answerIn(sums()[1]!, '3')
     await waitFor(() => expect(stored('save', 1)?.[0]).toMatchObject({ correct: true }))
-    expect(stored('save', 1)[0]).toMatchObject({ data: { a: 2, b: 1 }, state: { answer: '3' } })
+    expect(stored('save', 1)?.[0]).toMatchObject({ data: { a: 2, b: 1 }, state: { answer: '3' } })
     expect(stored('save', 0)).toBeNull()
     answerIn(sums()[0]!, '0')
     await waitFor(() => expect(stored('save', 0)?.[0]).toMatchObject({ correct: false }))
@@ -311,7 +321,7 @@ describe('Sequence with static children: behaviour', () => {
     expect(positions()).toEqual(['0', '0', '1'])
     answerIn(sums()[1]!, '11')
     await waitFor(() => expect(stored('children', 0)).toHaveLength(2))
-    expect(stored('children', 0)[1]).toMatchObject({ data: { a: 10, b: 1 }, correct: true })
+    expect(stored('children', 0)?.[1]).toMatchObject({ data: { a: 10, b: 1 }, correct: true })
     expect(stored('children', 1)).toBeNull()
   })
 

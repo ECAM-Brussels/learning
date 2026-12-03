@@ -347,10 +347,8 @@ export interface components {
       /** Detail */
       detail?: components['schemas']['ValidationError'][]
     }
-    'MathJSON-Input':
-      string | number | components['schemas']['MathJSON-Input'][] | components['schemas']['Num']
-    'MathJSON-Output':
-      string | number | components['schemas']['MathJSON-Output'][] | components['schemas']['Num']
+    'MathJSON-Input': import('@cortex-js/compute-engine').MathJsonExpression
+    'MathJSON-Output': import('@cortex-js/compute-engine').MathJsonExpression
     /** Num */
     Num: {
       /** Num */

@@ -1,5 +1,5 @@
 import { describe, expect, mock, setDefaultTimeout, test } from 'bun:test'
-import dedent from 'dedent'
+import { dedent } from 'es-toolkit/string'
 import { readFileSync } from 'node:fs'
 import { loadPyodide, version } from 'pyodide'
 import { createPython, type Options } from '.'
@@ -178,7 +178,7 @@ describe('expect', () => {
     check.result().toBe('1', 0.5)
     // @ts-expect-error a boolean has no error
     check.toReturn(true, 0)
-    const answer: number | string = 1 as number | string
+    const answer: number | string = 1
     // Unknown until it runs, as in the Calculator exercise: allowed.
     check.result().toBe(answer, 0)
   })

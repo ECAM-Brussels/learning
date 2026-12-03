@@ -3,14 +3,17 @@ import { describe, expect, test } from 'bun:test'
 
 await import('../../../../../../packages/core/src/exercise/test.mocks')
 
-globalThis.IntersectionObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return []
-  }
-} as any
+if (!('IntersectionObserver' in globalThis))
+  Object.assign(globalThis, {
+    IntersectionObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  })
 
 const {
   Coplanar,
@@ -20,7 +23,11 @@ const {
   DependentOrIndependentThreeVectors,
 } = await import('./vectors.exercises')
 
-const stored = (id: string) => JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null')?.[0]
+const stored = (id: string) =>
+  (
+    JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as
+      { state: unknown; data: unknown; correct?: boolean }[] | null
+  )?.[0]
 const choose = (label: string) => fireEvent.click(screen.getAllByLabelText(label).at(-1)!)
 const submit = () => fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
 
@@ -31,8 +38,8 @@ describe('DependentOrIndependentTwoVectors', () => {
     choose('Linearly independent')
     submit()
     await waitFor(() => expect(stored('independent')).toMatchObject({ correct: true }))
-    expect(stored('independent').state).toEqual({ selection: ['independent'] })
-    expect(stored('independent').data).toMatchObject({ x: [2, -1], y: [4, 1] })
+    expect(stored('independent')?.state).toEqual({ selection: ['independent'] })
+    expect(stored('independent')?.data).toMatchObject({ x: [2, -1], y: [4, 1] })
     await waitFor(() => screen.getByText(/Indeed! There is no/))
   })
 

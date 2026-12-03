@@ -19,6 +19,7 @@ import {
 } from 'solid-js'
 import { Boundary } from './Boundary'
 
+/* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
 declare global {
   namespace JXG {
     /** Options merged into a board's when created with `theme: name`. */
@@ -106,6 +107,7 @@ declare global {
     }
   }
 }
+/* eslint-enable @typescript-eslint/consistent-type-definitions */
 
 export const BoardContext = createContext<() => JXG.Board | null>(() => null)
 export const View3DContext = createContext<() => JXG.View3D | null>(() => null)
@@ -270,6 +272,7 @@ type TextInternals = JXG.Text & {
   updateRendererGeneric(method: string): JXG.Text
 }
 const textPrototype = (JXG as unknown as { Text: { prototype: TextInternals } }).Text.prototype
+// eslint-disable-next-line @typescript-eslint/unbound-method -- Called with the text as `this` below.
 const updateTextRenderer = textPrototype.updateRenderer
 textPrototype.updateRenderer = function (this: TextInternals) {
   const shown =
@@ -613,7 +616,7 @@ export const Board = Object.assign(
                 integral.curveRight.moveTo([b, curve.Y(b, false)])
                 integral.update()
                 integral.updateRenderer()
-                integral.board?.update()
+                integral.board.update()
               },
             )
             return props.children?.(integral)
@@ -742,7 +745,7 @@ export const Board = Object.assign(
      */
     Polygon: (
       props: {
-        points: Array<[number, number] | JXG.Point>
+        points: ([number, number] | JXG.Point)[]
         children?: (polygon: JXG.Polygon) => JSX.Element
       } & JXG.PolygonAttributes,
     ) => {
@@ -798,7 +801,7 @@ export const Board = Object.assign(
               () => {
                 riemannsum.update()
                 riemannsum.updateRenderer()
-                riemannsum.board?.update()
+                riemannsum.board.update()
               },
             )
             return props.children?.(riemannsum)
@@ -1454,7 +1457,7 @@ export const Board = Object.assign(
     },
     Polygon3D: (
       props: {
-        points: Array<Coords3D | JXG.Point3D>
+        points: (Coords3D | JXG.Point3D)[]
         children?: (polygon: JXG.Polygon3D) => JSX.Element
       } & JXG.Polygon3DAttributes,
     ) => {
@@ -1466,7 +1469,7 @@ export const Board = Object.assign(
               () => deepArray(props.points),
               (points) => {
                 // Points given as elements move on their own; only coordinates are ours to update.
-                const vertices = polygon.vertices as unknown as JXG.Point3D[]
+                const vertices = polygon.vertices
                 for (let i = 0; i < Math.min(points.length, vertices.length); i++) {
                   const point = points[i]!
                   if (Array.isArray(point)) vertices[i]!.setPosition(point)
@@ -1484,6 +1487,7 @@ export const Board = Object.assign(
      * Elements it creates while it runs are removed when it unmounts; ones created later (e.g. in effects) are not.
      */
     Custom: (props: {
+      // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- So that a construction, `(board) => { … }`, needn't return.
       children: (board: JXG.Board, view: JXG.View3D | null) => JSX.Element | void
     }) => {
       const board = useContext(BoardContext)
@@ -1558,10 +1562,10 @@ export const Board = Object.assign(
  * JSXGraph reads some ranges whole and others end by end, so neither a function nor a pair of functions would do.
  */
 function liveRange(range: () => Coords): Coords {
-  return Object.defineProperties([0, 0], {
+  return Object.defineProperties<Coords>([0, 0], {
     0: { get: () => range()[0] },
     1: { get: () => range()[1] },
-  }) as Coords
+  })
 }
 
 /** A point element as is, or coordinates as functions so that the point follows them. */

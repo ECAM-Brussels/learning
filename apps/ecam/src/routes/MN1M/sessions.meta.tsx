@@ -1,5 +1,6 @@
 import { Meta } from '@learning/components'
 import { getUser, hasPermissions, preloadSequences } from '@learning/core'
+import type { DefaultSearchTypes, PathEnd } from '@solidjs/router'
 import { type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import type { paths } from '../../router'
@@ -10,10 +11,18 @@ import session2 from './matplotlib.jpg'
 import session5 from './optimisation.jpg'
 import session1 from './python.jpg'
 
-export interface Session {
+type Pages = typeof paths.MN1M
+/** A page of the course: `keyof Pages` also holds what every path offers, such as its search types. */
+type Page = {
+  [K in keyof Pages]: Pages[K] extends PathEnd<DefaultSearchTypes, Record<string, never>>
+    ? K
+    : never
+}[keyof Pages]
+
+export type Session = {
   index: number
   title: string
-  link: keyof typeof paths.MN1M
+  link: Page
   img?: string
   release?: Date
   /**
@@ -82,6 +91,7 @@ export const sessions = [
     title: 'Dérivation automatique',
     link: '04-automatic-differentiation',
     sequences: [
+      'first-example',
       'sin-x2-image-at-1',
       'sin-x2-derivative-at-1',
       'newton-raphson-sqrt3',
@@ -140,8 +150,8 @@ export function isReleased(session: Session, now = new Date()): boolean {
 export function sessionRoute(link: KnownLink) {
   return {
     preload({ location }) {
-      getUser()
-      hasPermissions(['draft:read'])
+      void getUser()
+      void hasPermissions(['draft:read'])
       preloadSequences(location.pathname, getSession(link).sequences)
     },
   } satisfies RouteDefinition

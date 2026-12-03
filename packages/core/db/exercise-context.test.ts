@@ -11,13 +11,13 @@ const database = await createTestDatabase()
 let user: { email: string; name: string } | null = null
 let signal: AbortSignal | undefined
 
-mock.module('@learning/db', () => ({ db: database.db, tables }))
-mock.module('@solidjs/web', () => ({
+await mock.module('@learning/db', () => ({ db: database.db, tables }))
+await mock.module('@solidjs/web', () => ({
   ...web,
   getRequestEvent: () => ({ locals: { user }, request: { signal } }),
 }))
-mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
-mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@example.com'] } }))
+await mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
+await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@example.com'] } }))
 
 const remote = await import('../src/exercise/context.remote')
 
@@ -262,7 +262,7 @@ describe('statistics', () => {
 
   test('students may not read them', async () => {
     expect(remote.getStats(sequence)).rejects.toBeDefined()
-    expect(remote.watchStats!({ ...sequence, sequencePosition: 0 }).next()).rejects.toBeDefined()
+    expect(remote.watchStats({ ...sequence, sequencePosition: 0 }).next()).rejects.toBeDefined()
   })
 
   test("getStats lists each student's results by exercise, by name", async () => {
@@ -288,7 +288,7 @@ describe('statistics', () => {
     as(teacher)
     const controller = new AbortController()
     signal = controller.signal
-    const watch = remote.watchStats!({ ...sequence, sequencePosition: 0 })[Symbol.asyncIterator]()
+    const watch = remote.watchStats({ ...sequence, sequencePosition: 0 })[Symbol.asyncIterator]()
     expect((await watch.next()).value).toEqual({
       students: [{ email: student.email, name: 'Alice', correct: false, submitted: true }],
     })

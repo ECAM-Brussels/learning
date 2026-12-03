@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, type Mock, spyOn, test } from 'bun:test'
 import { flush } from 'solid-js'
 import { Pagination } from './Pagination'
 
@@ -34,7 +34,7 @@ describe('Pagination', () => {
   })
 
   test('moves by number, previous and next, without going past either end', () => {
-    const onChange = mock()
+    const onChange = mock((_page: number) => {})
     render(() => <Pagination onChange={onChange}>{pages}</Pagination>)
     click('‹')
     expect(visible()).toEqual(['Page A'])
@@ -68,7 +68,7 @@ describe('Pagination', () => {
   })
 
   describe('an error on one page', () => {
-    let consoleError: ReturnType<typeof spyOn>
+    let consoleError: Mock<typeof console.error>
     beforeEach(() => {
       consoleError = spyOn(console, 'error').mockImplementation(() => {})
     })

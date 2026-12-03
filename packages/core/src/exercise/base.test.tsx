@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import * as v from 'valibot'
+import type { StoredStep } from './base'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -11,14 +12,18 @@ let visible = false
 globalThis.IntersectionObserver = class {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
-    if (visible) this.callback([{ isIntersecting: true, target } as any], this as any)
+    if (visible)
+      this.callback(
+        [{ isIntersecting: true, target } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      )
   }
   unobserve() {}
   disconnect() {}
   takeRecords() {
     return []
   }
-} as any
+} as unknown as typeof IntersectionObserver
 
 const { Step, createStep, createDerivedStep, schemas } = await import('./base')
 const { StepContext } = await import('./context')
@@ -26,7 +31,8 @@ const { ExerciseOptions } = await import('./options')
 
 const storageKey = (id: string, sequencePosition = 0) => `/:${id}:${sequencePosition}`
 const stored = (id: string, sequencePosition = 0) =>
-  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null')
+  JSON.parse(localStorage.getItem(storageKey(id, sequencePosition)) ?? 'null') as
+    StoredStep[] | null
 
 const schema = {
   data: { a: 'number', b: 'number' },
@@ -66,7 +72,7 @@ function SumStep(props: SumProps & { id?: string }) {
 }
 
 const answer = (value: string) => {
-  const input = screen.getByRole('textbox') as HTMLInputElement
+  const input = screen.getByRole<HTMLInputElement>('textbox')
   input.value = value
   fireEvent.input(input)
 }
@@ -89,6 +95,33 @@ describe('schemas', () => {
     expect(v.parse(schemas.expr, parsed).json).toEqual(parsed.json)
   })
 
+  test('quantity parses a quantity field, LaTeX or a magnitude and a unit', async () => {
+    const answer = v.parse(
+      schemas.quantity,
+      '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{km/h}',
+    )
+    expect(await answer.isEqual(['25', 'm/s'])).toBe(true)
+    expect(v.parse(schemas.quantity, '9.81\\,\\mathrm{m/s^2}').json).toEqual(
+      v.parse(schemas.quantity, ['9.81', 'm/s^2']).json,
+    )
+  })
+
+  test('quantity is saved as it was written, and parses again', () => {
+    const latex = '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{km/h}'
+    const saved = JSON.parse(JSON.stringify({ attempt: v.parse(schemas.quantity, latex) })) as {
+      attempt: string
+    }
+    expect(saved).toEqual({ attempt: latex })
+    expect(v.parse(schemas.quantity, saved.attempt).unit).toEqual(['Divide', 'km', 'h'])
+  })
+
+  test('quantity rejects a field with an empty box, or no unit', () => {
+    expect(
+      v.safeParse(schemas.quantity, '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{}').success,
+    ).toBe(false)
+    expect(v.safeParse(schemas.quantity, '90').success).toBe(false)
+  })
+
   test('jsx accepts strings as-is', () => {
     expect(v.parse(schemas.jsx, 'hello')).toBe('hello')
   })
@@ -109,6 +142,36 @@ describe('schemas', () => {
 })
 
 describe('Step', () => {
+  test('fields show saved answers as they were written', async () => {
+    const quantity = '\\placeholder[magnitude]{30}\\,\\placeholder[unit]{\\mathrm{km}}'
+    const QuantityStep = () => (
+      <Step
+        id="saved-fields"
+        schema={{ data: {}, inputs: { attempt: 'quantity', expression: 'expr' } }}
+        data={{}}
+        prompt={(p) => (
+          <>
+            {p.inputs.attempt}
+            {p.inputs.expression}
+            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+          </>
+        )}
+        grade={() => true}
+      />
+    )
+    const { unmount } = render(() => <QuantityStep />)
+    fireEvent.input(await screen.findByTestId('quantity-field'), { target: { value: quantity } })
+    fireEvent.input(screen.getByTestId('math-field'), { target: { value: 'x^2' } })
+    submit()
+    await waitFor(() => expect(stored('saved-fields')?.[0]?.submitted).toBe(true))
+    unmount()
+    // Coming back to the page: the fields start from the saved answers.
+    render(() => <QuantityStep />)
+    await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
+    expect(screen.getByTestId('quantity-field')).toHaveValue(quantity)
+    expect(screen.getByTestId('math-field')).toHaveValue('x^2')
+  })
+
   test('renders the prompt with static data and an input per schema field', async () => {
     render(() => <SumStep id="render" />)
     expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')
@@ -131,7 +194,9 @@ describe('Step', () => {
   })
 
   test('grades and saves a correct submission, then shows feedback and the next step', async () => {
-    const grade = mock(({ data, inputs }: any) => Number(inputs.answer) === data.a + data.b)
+    const grade = mock<NonNullable<SumProps['grade']>>(
+      ({ data, inputs }) => Number(inputs.answer) === data.a + data.b,
+    )
     render(() => (
       <SumStep id="correct" grade={grade}>
         <p>Next step</p>
@@ -165,7 +230,7 @@ describe('Step', () => {
 
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Faux (4)')
     expect(screen.queryByText('Next step')).not.toBeInTheDocument()
-    expect(stored('incorrect')[0]).toMatchObject({ submitted: true, correct: false })
+    expect(stored('incorrect')?.[0]).toMatchObject({ submitted: true, correct: false })
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
   })
 
@@ -175,7 +240,7 @@ describe('Step', () => {
     answer('5')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Faux')
-    expect(stored('array')[0].correct).toBe(false)
+    expect(stored('array')?.[0]?.correct).toBe(false)
   })
 
   test('allowResubmissions keeps the submit button after an incorrect answer', async () => {
@@ -333,12 +398,12 @@ describe('Step', () => {
     answer('5')
     submit()
     await waitFor(() => expect(screen.getAllByTestId('question')).toHaveLength(2))
-    const inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    const inputs = screen.getAllByRole<HTMLInputElement>('textbox')
     inputs[1]!.value = '2'
     fireEvent.input(inputs[1]!)
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     await waitFor(() => expect(stored('nested')).toHaveLength(2))
-    expect(stored('nested')[1]).toMatchObject({
+    expect(stored('nested')?.[1]).toMatchObject({
       data: { a: 1, b: 1 },
       state: { answer: '2' },
       correct: true,
@@ -543,11 +608,11 @@ describe('createDerivedStep', () => {
     answer('8')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo 4+4')
-    expect(stored('derived-grade')[0]).toMatchObject({ data: { n: 4 }, correct: true })
+    expect(stored('derived-grade')?.[0]).toMatchObject({ data: { n: 4 }, correct: true })
   })
 
   test('validates the transformed data against the base schema', async () => {
-    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as any }))
+    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as never }))
     const error = console.error
     console.error = () => {}
     try {
@@ -590,7 +655,7 @@ describe('union data schemas', () => {
     answer('9')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo')
-    expect(stored('union-square')[0]).toMatchObject({ data: { kind: 'square', side: 3 } })
+    expect(stored('union-square')?.[0]).toMatchObject({ data: { kind: 'square', side: 3 } })
   })
 
   test('narrows on each union member', async () => {

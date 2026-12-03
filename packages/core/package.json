@@ -17,7 +17,7 @@
     "typescript": "^5"
   },
   "scripts": {
-    "codegen": "openapi-typescript http://localhost:8088/openapi.json -o ./src/symapi.d.ts && prettier --write ./src/symapi.d.ts",
+    "codegen": "openapi-typescript http://localhost:8088/openapi.json -o ./src/symapi.d.ts && bun ./symapi.codegen.ts && prettier --write ./src/symapi.d.ts",
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:db",
     "test:db": "bun test --conditions=browser --coverage --coverage-reporter=lcov --coverage-dir=coverage/db ./db",
     "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser ./src",
@@ -31,7 +31,6 @@
     "@learning/mdx": "workspace:*",
     "@solidjs/router": "catalog:",
     "better-auth": "catalog:",
-    "dedent": "^1.7.2",
     "drizzle-orm": "catalog:",
     "es-toolkit": "catalog:",
     "safe-stable-stringify": "^2.5.0",

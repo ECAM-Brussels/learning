@@ -37,7 +37,7 @@ export function createPython(transport: Transport<Options>) {
    */
   async function output(code: string, options?: Options): Promise<FinalOutput> {
     for await (const chunk of run(code, options)) {
-      if (chunk.status === 'done') return chunk as FinalOutput
+      if (chunk.status === 'done') return chunk
     }
     throw new Error('No output received')
   }

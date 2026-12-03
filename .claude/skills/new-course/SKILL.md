@@ -62,7 +62,7 @@ With `CODE`, the code, and `Name`, the name:
    for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
 
 2. **`routes/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
-   Each chapter is `routes/CODE/NN-name.mdx`,
+   Each chapter is `routes/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,
    numbered so that files sort in order (`01-limits.mdx`), named in English, lowercase, with hyphens,
    holding only its title for now:
 
@@ -82,7 +82,7 @@ With `CODE`, the code, and `Name`, the name:
 4. **The card** on `routes/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
 
 5. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
-   in `routes/CODE/AGENTS.md`, in French, under the headings of "Course preferences" in the root `AGENTS.md`.
+   in `routes/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in the root `AGENTS.md`.
    Write only what was answered, with no empty heading;
    if every question was skipped, create no file.
 

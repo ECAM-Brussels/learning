@@ -31,7 +31,7 @@ type NextProps = {
 
 type Props<T extends object> = Prettify<
   {
-    options?: Options<'input'>
+    options?: Options
   } & (
     | {
         exercise: Component<T>
@@ -98,7 +98,7 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
     const interval = setInterval(() => {
-      refresh(options)
+      void refresh(options)
     }, 1000)
     return () => clearInterval(interval)
   })

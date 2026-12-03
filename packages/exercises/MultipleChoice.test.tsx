@@ -3,18 +3,22 @@ import { describe, expect, test } from 'bun:test'
 
 await import('../core/src/exercise/test.mocks')
 
-globalThis.IntersectionObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return []
-  }
-} as any
+if (!('IntersectionObserver' in globalThis))
+  Object.assign(globalThis, {
+    IntersectionObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  })
 
 const { MultipleChoice } = await import('./MultipleChoice')
 
-const stored = (id: string) => JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null')?.[0]
+const stored = (id: string) =>
+  (JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as { state: unknown }[] | null)?.[0]
 const choose = (label: string) => fireEvent.click(screen.getByLabelText(label))
 const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
 const labels = () => screen.getAllByRole('radio').map((el) => el.parentElement?.textContent)
@@ -30,7 +34,7 @@ describe('MultipleChoice with an answer', () => {
     choose('Beta')
     submit()
     await waitFor(() => expect(stored('single')).toMatchObject({ correct: true }))
-    expect(stored('single').state).toEqual({ selection: ['b'] })
+    expect(stored('single')?.state).toEqual({ selection: ['b'] })
   })
 
   test('several answers render checkboxes and require all of them', async () => {
@@ -102,7 +106,7 @@ describe('MultipleChoice after a wrong answer', () => {
 
   test('lets the student change the answer when resubmissions are allowed', async () => {
     await answerWrong('resubmit', true)
-    expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(false)
+    expect(screen.getByLabelText<HTMLInputElement>('Beta').disabled).toBe(false)
     // Submissions are throttled to one a second, and the saved answer reloads meanwhile.
     await new Promise((resolve) => setTimeout(resolve, 1000))
     choose('Beta')
@@ -112,8 +116,6 @@ describe('MultipleChoice after a wrong answer', () => {
 
   test('locks the answer otherwise', async () => {
     await answerWrong('locked', false)
-    await waitFor(() =>
-      expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(true),
-    )
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Beta').disabled).toBe(true))
   })
 })

@@ -313,7 +313,7 @@ describe('2D elements', () => {
   })
 
   test('Polygon follows its points', async () => {
-    const [points, setPoints] = createSignal<Array<[number, number]>>([
+    const [points, setPoints] = createSignal<[number, number][]>([
       [0, 0],
       [1, 0],
       [0, 1],
@@ -397,7 +397,7 @@ describe('2D elements', () => {
         {ref}
       </Board.Text>
     ))
-    const text = () => Reflect.get(el(), 'plaintext')
+    const text = () => (el() as JXG.Text & { plaintext: string }).plaintext
     expect(text()).toBe('a')
     setPosition([1, 2])
     setContent(42)
@@ -427,10 +427,12 @@ describe('3D elements', () => {
         </Board.Vector3D>
       </Board.View3D>
     ))
-    const tipPoint = (el() as any).point2 as JXG.Point3D
+    // JSXGraph's types leave out a 3D vector's end points and its 2D element.
+    type Vector3D = { point1: JXG.Point3D; point2: JXG.Point3D; element2D: JXG.GeometryElement }
+    const tipPoint = (el() as unknown as Vector3D).point2
     expect(xyz(tipPoint)).toEqual([1, 2, 3])
-    expect((el() as any).element2D.getAttribute('lastArrow')).toBeTruthy()
-    expect((linked as any).point1).toBe(point)
+    expect((el() as unknown as Vector3D).element2D.getAttribute('lastArrow')).toBeTruthy()
+    expect((linked as unknown as Vector3D).point1).toBe(point!)
     setTip([4, 0, -1])
     await waitFor(() => expect(xyz(tipPoint)).toEqual([4, 0, -1]))
     unmount()
@@ -475,7 +477,9 @@ describe('3D elements', () => {
     const [box, setBox] = createSignal(bounds)
     const { el } = await renderBoard<JXG.View3D>((ref) => (
       <Board.View3D position={[-6, -3]} size={[8, 8]} bounds={box()}>
-        <Board.Point3D position={[0, 0, 0]}>{(p) => ref(Reflect.get(p, 'view'))}</Board.Point3D>
+        <Board.Point3D position={[0, 0, 0]}>
+          {(p) => ref((p as JXG.Point3D & { view: JXG.View3D }).view)}
+        </Board.Point3D>
       </Board.View3D>
     ))
     const next: typeof bounds = [
@@ -954,7 +958,10 @@ describe('multivariable elements', () => {
         (o) => o.elType === 'face3d' && o.parents.includes(plane.id),
       ).length
     const infinite = el()
-    expect(points((infinite as any).element2D).length).toBeGreaterThan(0)
+    expect(
+      points((infinite as unknown as { element2D: { dataX: number[]; dataY: number[] } }).element2D)
+        .length,
+    ).toBeGreaterThan(0)
     expect(faces(infinite)).toBe(0)
     setRange([
       [-1, 1],
@@ -979,7 +986,7 @@ describe('multivariable elements', () => {
         }}
       </Board.Point3D>
     ))
-    expect(el().vertices[1]).toBe(corner!)
+    expect(el().vertices[1]).toBe(corner)
     setTop([0, 2, 3])
     await waitFor(() => expect(xyz(el().vertices[2] as XYZ)).toEqual([0, 2, 3]))
   })
@@ -1127,7 +1134,7 @@ describe('BoardDefaults', () => {
 
 describe('defaults that differ from JSXGraph', () => {
   const visible = (el: JXG.GeometryElement) => Boolean(Reflect.get(el, 'visPropCalc').visible)
-  const label = (el: JXG.GeometryElement) => Reflect.get(el, 'label') as JXG.Text
+  const label = (el: JXG.GeometryElement) => el.label!
 
   test('labels position themselves, unless BoardDefaults or props say otherwise', async () => {
     const { el } = await renderBoard<JXG.Point>((ref) => (
@@ -1170,7 +1177,7 @@ describe('defaults that differ from JSXGraph', () => {
       </>
     ))
     await waitFor(() => expect(placed).toBeDefined())
-    const point2D = (p: JXG.Point3D) => Reflect.get(p, 'element2D') as JXG.Point
+    const point2D = (p: JXG.Point3D) => p.element2D
     expect(label(point2D(el())).getAttribute('autoPosition')).toBe(false)
     expect(label(point2D(placed!)).getAttribute('autoPosition')).toBe(true)
   })

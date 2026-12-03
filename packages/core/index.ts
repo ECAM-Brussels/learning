@@ -6,6 +6,7 @@ export { Encrypted, decrypt, encrypt } from './src/crypto'
 export * from './src/exercise/bank'
 export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from './src/exercise/base'
 export { StepContext } from './src/exercise/context'
+export { Exam } from './src/exercise/exam'
 export * from './src/exercise/options'
 export { Sequence, preloadSequences } from './src/exercise/sequence'
 export {
@@ -19,6 +20,7 @@ export {
   type Quantity,
   type QuantityIssue,
 } from './src/expr'
+export { isMathJsonFunction } from './src/mathjson'
 export { registerPageSources } from './src/pageSources'
 export * from './src/permissions'
 export {

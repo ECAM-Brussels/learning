@@ -153,7 +153,7 @@ export const Layout: ParentComponent = (props) => {
       <div class="container mx-auto">
         <Boundary>
           <AnnotationsContext value={annotations}>
-            <Meta href="/" title="Accueil" prefix="Learning - ">
+            <Meta href={paths()} title="Accueil" prefix="Learning - ">
               <div>{props.children}</div>
             </Meta>
           </AnnotationsContext>

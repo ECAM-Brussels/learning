@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- PythonFunction is itself deprecated and built on the deprecated tests, until it goes on `next`. */
 import { createDerivedStep, omitFromJSON } from '@learning/core'
 import type { FinalOutput } from '@learning/repl'
 import * as v from 'valibot'

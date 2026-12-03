@@ -89,7 +89,7 @@ describe('diagnose', () => {
     const issue = diagnoseNumber(20, 10, { suspects: { 'g-equals-20': 20 } })
     expect(issue).toEqual({ code: 'suspect', name: 'g-equals-20' })
     // @ts-expect-error: the name of a suspect is one of those given
-    expect(issue?.code === 'suspect' && issue.name === 'other').toBe(false)
+    expect(issue?.code === 'suspect' && issue.name === 'other').toBe(false) // eslint-disable-line @typescript-eslint/no-unnecessary-condition -- A test of the type.
   })
 
   test('expressions', () => {

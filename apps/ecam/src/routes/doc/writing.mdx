@@ -29,7 +29,7 @@ Une ligne vide commence un nouveau paragraphe.
 1. une liste numérotée
 2. avec deux éléments
 
-Un [lien vers une autre page](/MA1M/limits) et un [lien externe](https://www.ecam.be).
+Un [lien vers une autre page](/MA1M/diagnostic-test) et un [lien externe](https://www.ecam.be).
 
 | Colonne 1 | Colonne 2 |
 | --------- | --------- |
@@ -42,6 +42,13 @@ Le paragraphe s'affiche de la même manière,
 mais lorsque vous modifierez une proposition, la modification sera facile à repérer.
 :::
 
+:::info[Des liens vérifiés]
+`bun run lint` vérifie que chaque lien Markdown vers le site mène à une page qui existe,
+et propose l'adresse la plus proche en cas de faute de frappe.
+Dans du JSX, une adresse du site s'écrit avec `paths`, importé du routeur, comme `href={paths.MN1M.exam}` :
+le compilateur la vérifie aussi, et la signale si la page change de nom.
+:::
+
 ## Les formules
 
 Une formule s'écrit en LaTeX, entre dollars dans le texte : `$x^2 + 1$` donne $x^2 + 1$.
@@ -49,13 +56,13 @@ Entre doubles dollars, elle est centrée sur sa propre ligne :
 
 ```md
 $$
-\int_0^1 x^2 \, \mathrm{d}x = \frac 1 3
+\int_0^1 x^2 \, dx = \frac 1 3
 $$
 ```
 
 Les accolades ont un sens particulier dans un fichier `.mdx` :
 l'éditeur les souligne parfois en rouge dans les formules.
-Pour une formule qui contient des accolades, comme une fraction, préférez la fonction `tex`,
+Une formule qui contient des accolades, comme une fraction, s'écrit donc avec la fonction `tex`,
 importée en haut du fichier :
 
 ```mdx
@@ -70,15 +77,19 @@ La dérivée est {tex`f'(x) = \frac{1}{x}`}.
 
 {tex.display`\lim_{x \to 0} \frac{\sin x}{x} = 1`}
 
+ESLint signale une formule entre dollars qui contient des accolades,
+et VS Code la réécrit avec `tex` à l'enregistrement du fichier,
+import compris.
+
 Pour qu'un cours écrive les vecteurs et les matrices entre parenthèses plutôt qu'entre crochets,
 y compris ceux que la plateforme écrit elle-même, comme les vecteurs d'un exercice,
 entourez ses pages de `LatexDefaults` dans le `_layout.tsx` de son dossier :
 
 ```tsx
-import { LatexDefaults } from '@learning/components'
-
-;<LatexDefaults parentheses>{props.children}</LatexDefaults>
+<LatexDefaults parentheses>{props.children}</LatexDefaults>
 ```
+
+`LatexDefaults` s'importe de `@learning/components`.
 
 ## Les encadrés
 

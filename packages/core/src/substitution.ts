@@ -9,7 +9,7 @@ type Value =
   | string
   | number
   | { rawInput: string }
-  | { json: Extract<Parameters<typeof expr>[0], { json: any }>['json'] }
+  | { json: Extract<Parameters<typeof expr>[0], { json: unknown }>['json'] }
   | { latex: () => MaybePromise<string> }
 
 export type Substitution = Value | Promise<Value>
@@ -27,7 +27,6 @@ export async function latexOf(promised: Substitution): Promise<string | number> 
   // Its own latex first: a set writes its intervals in French, a vector as a column.
   if (typeof value === 'object' && 'latex' in value && typeof value.latex === 'function')
     return value.latex()
-  if (typeof value === 'object' && 'json' in value && typeof value.json === 'object')
-    return expr({ json: value.json }).latex()
-  return String(value).replace(/e\+?(\d+)/, '\\cdot 10^{ $1 }')
+  if (typeof value === 'object' && 'json' in value) return expr({ json: value.json }).latex()
+  throw new Error(`tex can't write ${JSON.stringify(value)}`)
 }

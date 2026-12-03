@@ -53,10 +53,13 @@ async function read(url: string): Promise<PageAnnotators | undefined> {
 export async function annotatorsOf(url: string, deck: string): Promise<string[]> {
   const key = normalize(url)
   // In development, pages change under the server: read them again every time.
-  let page = import.meta.env?.DEV ? undefined : cache.get(key)
+  // import.meta.env exists only under Vite, not when Bun runs the tests.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const dev = import.meta.env?.DEV ?? false
+  let page = dev ? undefined : cache.get(key)
   if (!page) {
     page = read(key)
-    if (!import.meta.env?.DEV) cache.set(key, page)
+    if (!dev) cache.set(key, page)
   }
   const found = await page
   if (!found?.decks.has(deck)) return []

@@ -52,5 +52,5 @@ export default function CodeMirror(props: EditorProps) {
     return () => editor?.destroy()
   })
 
-  return <div ref={container!} class={props.class ?? 'my-0 shadow'} />
+  return <div ref={container} class={props.class ?? 'my-0 shadow'} />
 }

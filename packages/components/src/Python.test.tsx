@@ -30,7 +30,7 @@ describe('Python', () => {
   })
 
   test('renders LaTeX results with KaTeX', async () => {
-    repl.outputs['x'] = { result: 'x^2', format: 'latex' }
+    repl.outputs.x = { result: 'x^2', format: 'latex' }
     const { container } = render(() => <Python value="x" math />)
     repl.release()
     await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull())
@@ -38,7 +38,7 @@ describe('Python', () => {
   })
 
   test('renders image results', async () => {
-    repl.outputs['plot'] = { result: 'data:image/png;base64,AAAA', format: 'image' }
+    repl.outputs.plot = { result: 'data:image/png;base64,AAAA', format: 'image' }
     render(() => <Python value="plot" />)
     repl.release()
     await waitFor(() =>

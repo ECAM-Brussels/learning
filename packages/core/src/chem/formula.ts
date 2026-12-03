@@ -41,7 +41,8 @@ function normalize(input: string) {
   return input
     .replace(/[₀-₉]/g, (c) => String(SUBSCRIPTS.indexOf(c)))
     .replace(/[⁰¹²³⁴-⁹⁺⁻]+/g, (run) =>
-      [...run]
+      run
+        .split('')
         .map((c) => (c === '⁺' ? '+' : c === '⁻' ? '-' : String(SUPERSCRIPTS.indexOf(c))))
         .reduce((text, c) => text + c, '^'),
     )
@@ -134,7 +135,7 @@ function parse(input: string): Parsed {
   if (rest !== '') {
     if (!chargeMatch) throw new FormulaSyntaxError({ code: 'unexpected', character: rest[0]! })
     const [, digits, sign, signFirst, digitsAfter, signs] = chargeMatch
-    if (signs) charge = signs.length * (signs[0] === '+' ? 1 : -1)
+    if (signs) charge = signs.length * (signs.startsWith('+') ? 1 : -1)
     else {
       const size = Number(digits || digitsAfter || 1)
       charge = size * ((sign ?? signFirst) === '+' ? 1 : -1)
@@ -190,7 +191,8 @@ function build(rawInput: string, parsed: Parsed) {
       : parsed.parts
           .map(
             (part, i) =>
-              (i > 0 && part.multiplier > 1 ? part.multiplier : '') + render(part.items, subscript),
+              (i > 0 && part.multiplier > 1 ? String(part.multiplier) : '') +
+              render(part.items, subscript),
           )
           .join(separator)
 
@@ -248,7 +250,7 @@ function build(rawInput: string, parsed: Parsed) {
 }
 
 /** What `formula` makes, whatever its elements. */
-export interface AnyFormula {
+export type AnyFormula = {
   readonly [brand]: true
   /** The formula as it was given. */
   readonly rawInput: string
@@ -319,9 +321,9 @@ export interface AnyFormula {
 }
 
 /** A chemical formula; `E` is the union of its elements when it is written in the code. */
-export interface Formula<E extends Element = Element> extends Omit<AnyFormula, 'elements'> {
+export type Formula<E extends Element = Element> = {
   readonly elements: Composition<E>
-}
+} & Omit<AnyFormula, 'elements'>
 
 export const isFormula = (value: unknown): value is AnyFormula =>
   typeof value === 'object' && value !== null && brand in value
@@ -373,7 +375,7 @@ export type FormulaIssue =
   /** Atoms that differ, element by element. */
   | {
       code: 'composition'
-      differences: { readonly [K in Element]?: { written: number; expected: number } }
+      differences: Readonly<Partial<Record<Element, { written: number; expected: number }>>>
     }
   | { code: 'charge'; written: number; expected: number }
   | { code: 'state'; written: State | undefined; expected: State }

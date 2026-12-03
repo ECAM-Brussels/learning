@@ -5,7 +5,7 @@ import { flush } from 'solid-js'
 import type { AnnotationBackend, DeckAnnotations, SessionEvent, Stroke } from './Annotations'
 
 let search = ''
-mock.module('@solidjs/router', () => ({
+await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/slides', search }),
 }))
 afterEach(() => {

@@ -1,4 +1,5 @@
 import type { MathJsonExpression } from '@cortex-js/compute-engine'
+import { isMathJsonFunction } from './mathjson'
 
 /**
  * How expressions are written, rather than what they are worth:
@@ -74,7 +75,7 @@ export function isSimplified(json: MathJsonExpression): boolean {
 /** The numerator and the denominator as written: the expression and 1 if it is not a fraction. */
 export function fractionParts(json: MathJsonExpression): [MathJsonExpression, MathJsonExpression] {
   if (isFraction(json)) return [json[1], json[2]]
-  if (Array.isArray(json) && json[0] === 'Negate' && isFraction(json[1]!))
+  if (isMathJsonFunction(json, 1, ['Negate']) && isFraction(json[1]))
     return [['Negate', json[1][1]], json[1][2]]
   return [json, 1]
 }
@@ -94,6 +95,7 @@ export function hasDecimal(latex: string) {
 /** Whether MathJSON has a number that is not an integer. */
 export function hasDecimalNumber(json: MathJsonExpression): boolean {
   if (typeof json === 'number') return !Number.isInteger(json)
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Compute Engine writes long numbers as { num }, which its MathJSON type leaves out.
   if (typeof json === 'object' && json !== null && 'num' in json) return /[.e]/i.test(json.num)
   return Array.isArray(json) && (json.slice(1) as MathJsonExpression[]).some(hasDecimalNumber)
 }
@@ -104,9 +106,9 @@ export function hasDecimalNumber(json: MathJsonExpression): boolean {
  * and whether it had a power of 10; `undefined` for anything else.
  */
 function writtenDigits(latex: string) {
-  const match = decimalPoint(latex)
-    .replace(/^[-+]/, '')
-    .match(/^(\d*\.?\d*)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/)
+  const match = /^(\d*\.?\d*)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/.exec(
+    decimalPoint(latex).replace(/^[-+]/, ''),
+  )
   if (!match || !/\d/.test(match[1]!)) return undefined
   return { digits: match[1]!, scientific: match[2] !== undefined }
 }

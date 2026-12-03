@@ -18,7 +18,7 @@ afterAll(() => {
 
 const editor = async () => {
   await waitFor(() => expect(document.querySelector('.cm-editor')).not.toBeNull())
-  return EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement)!
+  return EditorView.findFromDOM(document.querySelector('.cm-editor')!)!
 }
 const type = (view: EditorView, text: string) =>
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } })

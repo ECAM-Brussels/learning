@@ -32,7 +32,7 @@ function element(name: string, props: Props, children: Node[] = []): Node {
           : typeof value === 'string'
             ? value
             : { type: 'mdxJsxAttributeValueExpression', value: value.expression },
-    })) as Attribute[],
+    })),
     children,
   }
 }

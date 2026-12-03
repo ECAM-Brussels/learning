@@ -6,7 +6,7 @@ import { repl } from './fakeRepl'
 // Monaco needs a real browser: stand in with a textarea that passes on what it is given.
 // CodeMirror runs in happy-dom but has its own file (CodeMirror.test.tsx):
 // once it has been mounted, later DOM updates in the same file take seconds.
-mock.module('./Code/Monaco', () => ({
+await mock.module('./Code/Monaco', () => ({
   default: (props: { children: string; readOnly?: boolean; onChange?: (v: string) => void }) => (
     <textarea
       data-testid="editor"
@@ -22,7 +22,7 @@ const { Form } = await import('./Form')
 
 beforeEach(() => repl.reset())
 
-const editor = () => waitFor(() => screen.getByTestId('editor') as HTMLTextAreaElement)
+const editor = () => waitFor(() => screen.getByTestId<HTMLTextAreaElement>('editor'))
 const type = async (text: string) => fireEvent.input(await editor(), { target: { value: text } })
 const runButton = () => screen.getByRole('button', { name: '▶' })
 
@@ -89,9 +89,9 @@ describe('Code', () => {
     await editor()
     expect(screen.queryByLabelText('Entrées du programme, une par ligne')).toBeNull()
     await type('name = input()\nprint(name)')
-    const box = (await screen.findByLabelText(
+    const box = await screen.findByLabelText<HTMLTextAreaElement>(
       'Entrées du programme, une par ligne',
-    )) as HTMLTextAreaElement
+    )
     fireEvent.input(box, { target: { value: 'Alice\nBob\n' } })
     await waitFor(() =>
       expect(repl.runs.at(-1)).toEqual({

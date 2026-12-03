@@ -21,8 +21,8 @@ rather than adding a component or managing the board by hand.
 A graph or a tree, as in algorithms, is not a JSXGraph figure:
 draw it with `GraphDiagram` or `TreeDiagram` from `packages/components/src/Diagrams.tsx`.
 
-A figure shown in a page's prose goes in the sibling `page.figures.tsx`;
-one inside an exercise stays with the exercise ("Where code goes" in `AGENTS.md`).
+A figure goes with the topic it illustrates, in one of the page's `_` files, beside the exercises that use it
+("Where code goes" in `AGENTS.md`).
 
 Teachers' view of these components: `apps/ecam/src/routes/doc/figures.mdx`.
 Update it, and `figures.demo.tsx`, when a component is added or its props change.

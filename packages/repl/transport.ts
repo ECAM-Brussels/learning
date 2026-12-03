@@ -1,3 +1,4 @@
+import { noop } from 'es-toolkit'
 import type { Input, Output, Transport } from './types'
 
 type Run = { input: Input<never>; onOutput: (output: Output) => void; timer?: Timer }
@@ -26,10 +27,10 @@ export function createWorkerTransport<O>(
   function start() {
     const current = create()
     current.addEventListener('message', (event: MessageEvent<Output>) => {
-      const run = runs.get(event.data?.id)
+      const run = runs.get(event.data.id)
       if (!run || current !== worker) return
       if (event.data.status === 'executing') {
-        const milliseconds = options.timeout?.(run.input as Input<O>)
+        const milliseconds = options.timeout?.(run.input)
         if (milliseconds !== undefined) {
           run.timer = setTimeout(() => stop(run, milliseconds), milliseconds)
         }
@@ -84,7 +85,7 @@ export async function* stream<O>(
     return
   }
   const outputs: Output[] = []
-  let wake = () => {}
+  let wake: () => void = noop
   const stop = transport({ id, code, options }, (output) => {
     outputs.push(output)
     wake()

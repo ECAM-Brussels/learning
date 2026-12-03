@@ -1,7 +1,8 @@
+import type { JSX } from '@solidjs/web'
 import { mock } from 'bun:test'
 
 /** The components exercises use, without the editors and renderers that need a real browser. */
-mock.module('@learning/components', async () => {
+await mock.module('@learning/components', async () => {
   const { Boundary, ErrorFallback } = await import('../../../components/src/Boundary')
   const { Form } = await import('../../../components/src/Form')
   const { FeedbackContext } = await import('../../../components/src/FeedbackContext')
@@ -20,7 +21,12 @@ mock.module('@learning/components', async () => {
     Modal,
     Scope,
     Table,
-    MathField: (props: any) => <input data-testid="math-field" {...props} />,
+    MathField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
+      <input data-testid="math-field" {...props} />
+    ),
+    QuantityField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
+      <input data-testid="quantity-field" {...props} />
+    ),
     Youtube: (props: { src: string }) => <div data-testid="video" data-src={props.src} />,
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
     Latex: (props: { value: string }) => <span>{props.value}</span>,

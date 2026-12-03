@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, mock, test } from 'bun:test'
 import { createSignal, Show } from 'solid-js'
 
-mock.module('@solidjs/router', () => ({
+await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/course/page' }),
 }))
 

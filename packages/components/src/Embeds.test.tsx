@@ -1,5 +1,5 @@
 import { render, screen } from '@solidjs/testing-library'
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 import { Card } from './Card'
 import { Geogebra } from './Geogebra'
 import { Youtube } from './Youtube'
@@ -7,7 +7,7 @@ import { Youtube } from './Youtube'
 const iframe = (container: HTMLElement) => container.querySelector('iframe')!
 
 // happy-dom reports every iframe it refuses to load.
-let consoleError: ReturnType<typeof spyOn>
+let consoleError: Mock<typeof console.error>
 beforeEach(() => {
   consoleError = spyOn(console, 'error').mockImplementation(() => {})
 })

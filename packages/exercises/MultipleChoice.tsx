@@ -12,7 +12,7 @@ function convertToSet<const T extends string>(selection: T[]) {
 }
 type SpecialSet<T extends string> = ReturnType<typeof convertToSet<T>>
 
-function Options<T extends v.BaseSchema<any, any, any>>(schema: T) {
+function Options<T extends v.GenericSchema<string>>(schema: T) {
   return v.union([
     v.map(
       schema,
@@ -28,7 +28,7 @@ function Options<T extends v.BaseSchema<any, any, any>>(schema: T) {
   ])
 }
 
-type Options<K extends string> = { [P in K]: JSX.Element }
+type Options<K extends string> = Record<K, JSX.Element>
 
 const common = {
   prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),
@@ -57,7 +57,7 @@ const _MultipleChoice = createStep({
   grade(ctx) {
     const selection = convertToSet(ctx.inputs.selection)
     const { answer, grade } = ctx.data
-    return grade ? grade(selection) : selection.equals([answer ?? []].flat())
+    return grade ? grade(selection) : selection.equals([answer].flat())
   },
   prompt: (ctx) => {
     const step = useContext(StepContext)
@@ -134,10 +134,10 @@ type MultipleChoiceProps<K extends string> = Omit<
       }
   )
 
-interface MultipleChoiceComponent extends Pick<typeof _MultipleChoice, 'config'> {
+type MultipleChoiceComponent = {
   <K extends string>(props: MultipleChoiceProps<K>): JSX.Element
   (props: ComponentProps<typeof _MultipleChoice>): JSX.Element
-}
+} & Pick<typeof _MultipleChoice, 'config'>
 
 /**
  * A multiple choice question.
@@ -158,4 +158,4 @@ interface MultipleChoiceComponent extends Pick<typeof _MultipleChoice, 'config'>
  * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
  *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
  */
-export const MultipleChoice = _MultipleChoice as unknown as MultipleChoiceComponent
+export const MultipleChoice: MultipleChoiceComponent = _MultipleChoice

@@ -13,7 +13,7 @@ Pour une animation déjà prête, [GeoGebra](/doc/writing) est plus simple.
 ## Une première figure
 
 ```tsx
-// functions.figures.tsx
+// functions/_sine.tsx
 import { Board } from '@learning/components'
 
 export const Sine = () => (
@@ -26,10 +26,10 @@ export const Sine = () => (
 
 <Demo.Sine />
 
-Une figure montrée dans le texte de la page se range dans un fichier voisin dont le nom se termine par `.figures.tsx`,
-et la page l'importe comme un exercice :
-`import * as Figure from './functions.figures'`, puis `<Figure.Sine />`.
-Une figure qui fait partie d'un exercice reste avec lui, dans le fichier `.exercises.tsx`.
+Une figure se range avec le sujet qu'elle illustre,
+dans un fichier du dossier de la page qui commence par `_`, avec les exercices qui s'en servent,
+et la page l'importe par son nom :
+`import { Sine } from './_sine'`, puis `<Sine />`.
 
 `Board` est la figure.
 `axis` affiche les axes,

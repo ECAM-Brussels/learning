@@ -25,9 +25,7 @@ type Components = Partial<
     }>
     /** What a `:::::deck` block is made of (see deck.ts). */
     Deck: Component<{ children?: JSX.Element }>
-  } & {
-    [K in LowercaseKey]?: ParentComponent
-  }
+  } & Partial<Record<LowercaseKey, ParentComponent>>
 >
 
 export const MDXContext = createContext<Components>({

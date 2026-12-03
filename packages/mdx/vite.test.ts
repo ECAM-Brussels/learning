@@ -27,8 +27,10 @@ test('gives the source of a page imported with ?raw, as the server reads annotat
     plugins: [mdx()],
   })
   try {
-    const { default: sources } = await server.ssrLoadModule('/sources.ts')
-    const source = await sources['./page.mdx']()
+    const { default: sources } = (await server.ssrLoadModule('/sources.ts')) as {
+      default: Record<string, () => Promise<string>>
+    }
+    const source = await sources['./page.mdx']!()
     expect(source).toBe(page)
     expect(deckAnnotators(source).decks.get('')).toEqual(['prof@ecam.be'])
   } finally {

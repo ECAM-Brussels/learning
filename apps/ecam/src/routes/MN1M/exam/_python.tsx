@@ -1,0 +1,162 @@
+import { Highlight } from '@learning/components'
+import { defineSkill, tex } from '@learning/core'
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
+import { range } from 'es-toolkit'
+
+import { codeChoices, fmt, list, numbers, texChoices } from './_questions'
+
+export const exactBinary = defineSkill('exact-binary', {
+  step: MultipleChoice,
+  tags: ['s1'],
+  generate: (random) => ({
+    numerator: random.sample([1, 3, 5, 7]),
+    power: random.int(1, 4),
+    seed: random.int(0, 6),
+  }),
+  render: (data) => {
+    const { numerator, power, seed } = data
+
+    const inexact = ['0.1', '0.2', '0.3', '0.6', '0.7', '0.9']
+    return {
+      prompt: <p>Lequel de ces nombres est représentable exactement en binaire ?</p>,
+      ...texChoices(
+        fmt((numerator % 2 ** power) / 2 ** power),
+        [...inexact.slice(seed), ...inexact.slice(0, seed)].filter((_, i) => i % 2 === 0),
+      ),
+    }
+  },
+})
+
+export const vectorPower = defineSkill('vector-power', {
+  step: MultipleChoice,
+  tags: ['s1'],
+  generate: (random) => ({
+    a: random.int(1, 5),
+    b: random.int(1, 5),
+    c: random.int(1, 5),
+    k: random.sample([2, 3]),
+  }),
+  render: (data) => {
+    const { a, b, c, k } = data
+    return {
+      prompt: (
+        <p>
+          Que vaut{' '}
+          <code>
+            np.array({list([a, b, c])}) ** {k}
+          </code>
+           ?
+        </p>
+      ),
+      ...codeChoices(`array(${list([a ** k, b ** k, c ** k])})`, [
+        `array(${list([a * k, b * k, c * k])})`,
+        fmt(a ** k + b ** k + c ** k),
+        'Une erreur',
+      ]),
+    }
+  },
+})
+
+export const norm = defineSkill('norm', {
+  step: MultipleChoice,
+  tags: ['s1'],
+  generate: (random) => {
+    const [a, b] = random.sample([
+      [3, 4],
+      [6, 8],
+      [5, 12],
+      [8, 15],
+    ])
+    return { a, b }
+  },
+  render: (data) => {
+    const { a, b } = data
+    return {
+      prompt: (
+        <p>
+          Que vaut <code>np.linalg.norm({list([a, b])})</code> ?
+        </p>
+      ),
+      ...numbers(Math.hypot(a, b), [a + b, a ** 2 + b ** 2, Math.abs(b - a)]),
+    }
+  },
+})
+
+export const linspace = defineSkill('linspace', {
+  step: MultipleChoice,
+  tags: ['s2'],
+  prerequisites: () => [vectorPower],
+  generate: (random) => ({
+    start: random.int(0, 3),
+    step: random.sample([0.25, 0.5, 1, 2]),
+    n: random.int(3, 6),
+  }),
+  render: (data) => {
+    const { start, step, n } = data
+
+    const stop = start + step * (n - 1)
+    const points = (count: number, dx: number) => range(count).map((i) => start + i * dx)
+    return {
+      prompt: (
+        <p>
+          Que vaut <code>np.linspace({`${start}, ${fmt(stop)}, ${n}`})</code> ?
+        </p>
+      ),
+      ...codeChoices(list(points(n, step)), [
+        list(points(n, (stop - start) / n)),
+        list(points(n - 1, step)),
+        list(points(n, step).map((x) => x + step)),
+      ]),
+    }
+  },
+})
+
+export const missingReturn = defineSkill('missing-return', {
+  step: MultipleChoice,
+  tags: ['s2'],
+  generate: (random) => ({
+    a: random.int(2, 6),
+    b: random.int(1, 6),
+    x: random.int(1, 5),
+    returns: random.int(0, 2),
+  }),
+  render: (data) => {
+    const { a, b, x, returns } = data
+
+    const value = a * x + b
+    return {
+      prompt: (
+        <>
+          <p>Quel est le résultat du programme suivant ?</p>
+          <Highlight
+            lang="python"
+            code={`def f(x):\n    ${returns ? 'return ' : ''}${a} * x + ${b}\n\nf(${x})`}
+          />
+        </>
+      ),
+      ...codeChoices(returns ? fmt(value) : 'None', [
+        returns ? 'None' : fmt(value),
+        fmt(a * (x + b)),
+        'Une erreur',
+      ]),
+    }
+  },
+})
+
+export const segments = defineSkill('segments', {
+  step: MultipleChoice,
+  tags: ['s2'],
+  generate: (random) => ({ n: random.int(3, 8) }),
+  render: (data) => {
+    const { n } = data
+    return {
+      prompt: (
+        <p>
+          Combien de segments de droite sont tracés par <code>plt.plot(x, y)</code> si{' '}
+          <code>x</code> et <code>y</code> contiennent {tex`${n}`} valeurs ?
+        </p>
+      ),
+      ...numbers(n - 1, [n, n + 1, n - 2]),
+    }
+  },
+})

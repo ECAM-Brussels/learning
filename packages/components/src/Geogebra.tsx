@@ -1,6 +1,6 @@
 import { createProjection, merge } from 'solid-js'
 
-interface GeogebraProps {
+type GeogebraProps = {
   class?: string
   /** In pixels, 600 by default. */
   height?: number
