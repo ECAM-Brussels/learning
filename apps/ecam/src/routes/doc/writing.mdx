@@ -29,7 +29,7 @@ Une ligne vide commence un nouveau paragraphe.
 1. une liste numérotée
 2. avec deux éléments
 
-Un [lien vers une autre page](/MA1M/limits) et un [lien externe](https://www.ecam.be).
+Un [lien vers une autre page](/MA1M/diagnostic-test) et un [lien externe](https://www.ecam.be).
 
 | Colonne 1 | Colonne 2 |
 | --------- | --------- |
@@ -40,6 +40,13 @@ Un [lien vers une autre page](/MA1M/limits) et un [lien externe](https://www.eca
 Allez à la ligne à la fin de chaque proposition, et pas seulement de chaque phrase.
 Le paragraphe s'affiche de la même manière,
 mais lorsque vous modifierez une proposition, la modification sera facile à repérer.
+:::
+
+:::info[Des liens vérifiés]
+`bun run lint` vérifie que chaque lien Markdown vers le site mène à une page qui existe,
+et propose l'adresse la plus proche en cas de faute de frappe.
+Dans du JSX, une adresse du site s'écrit avec `paths`, importé du routeur, comme `href={paths.MN1M.exam}` :
+le compilateur la vérifie aussi, et la signale si la page change de nom.
 :::
 
 ## Les formules

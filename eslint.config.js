@@ -8,6 +8,7 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
+import pageLinks from './eslint/page-links.js'
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url))
 const routes = 'apps/ecam/src/routes'
@@ -144,11 +145,19 @@ export default defineConfig(
   },
 
   {
+    files: ['apps/ecam/src/**/*.{ts,tsx,mdx}'],
+    plugins: { links: { rules: { 'page-links': pageLinks } } },
+    rules: { 'links/page-links': 'error' },
+  },
+
+  {
     ...mdx.flat,
     files: ['**/*.mdx'],
     processor: mdx.createRemarkProcessor({ lintCodeBlocks: false }),
     rules: {
       ...mdx.flat.rules,
+      // Markdown links to a page that doesn't exist, among others (`.remarkrc.js`).
+      'mdx/remark': 'error',
       'no-unused-vars': 'error',
     },
   },
