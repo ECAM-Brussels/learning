@@ -102,6 +102,8 @@ export default defineConfig(
     rules: {
       // Stubs and mocks that do nothing are the point of a test double.
       '@typescript-eslint/no-empty-function': 'off',
+      // Testing Library's queries are bound to their container, so they can be destructured.
+      '@typescript-eslint/unbound-method': 'off',
       // Bun types `expect(…).rejects` and `.resolves` matchers as returning void, though they
       // return promises that must be awaited.
       '@typescript-eslint/await-thenable': 'off',
@@ -163,7 +165,6 @@ export default defineConfig(
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/unbound-method': 'off',
       'max-lines': 'off',
     },
   },

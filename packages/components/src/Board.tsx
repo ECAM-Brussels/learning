@@ -253,6 +253,7 @@ type TextInternals = JXG.Text & {
   updateRendererGeneric(method: string): JXG.Text
 }
 const textPrototype = (JXG as unknown as { Text: { prototype: TextInternals } }).Text.prototype
+// eslint-disable-next-line @typescript-eslint/unbound-method -- Called with the text as `this` below.
 const updateTextRenderer = textPrototype.updateRenderer
 textPrototype.updateRenderer = function (this: TextInternals) {
   const shown =

@@ -86,7 +86,7 @@ function SessionCard(props: { session: Session }) {
   return (
     <Boundary>
       <Show when={show()}>
-        <a href={paths.MN1M[props.session.link] as string} class="not-prose no-underline">
+        <a href={paths.MN1M[props.session.link]} class="not-prose no-underline">
           <div class="border border-slate-200 bg-cover bg-center shadow-xs hover:bg-blue-50">
             <Show when={props.session.img} fallback={<div class="h-48 w-full bg-slate-100" />}>
               <img
