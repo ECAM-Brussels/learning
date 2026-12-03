@@ -2,6 +2,7 @@ import type { JavaScriptFramework } from '@learning/repl'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import type { CodeLang, EditorProps } from './index'
+import { registerPython } from './python'
 import { collectTypes, FRAMEWORK_PACKAGES, JSX_IMPORT_SOURCE } from './types'
 
 self.MonacoEnvironment = {
@@ -160,6 +161,7 @@ export default function Code(props: EditorProps) {
       monaco.Uri.parse(`file:///code/${++models}.${extension}`),
     )
     if (props.framework) useFramework(props.framework)
+    if (props.lang === 'python') registerPython(monaco)
     editor = monaco.editor.create(container, {
       model,
       automaticLayout: true,
@@ -168,6 +170,8 @@ export default function Code(props: EditorProps) {
         alwaysConsumeMouseWheel: false,
       },
       readOnly: props.readOnly ?? false,
+      // Jedi completes Python: words of the page would only repeat its names.
+      ...(props.lang === 'python' ? { wordBasedSuggestions: 'off' as const } : {}),
       // A deck's slide is 1920 pixels wide: Monaco's default size would be unreadable once projected.
       // 32 pixels, as the slide's code blocks.
       ...(container.closest('.reveal') ? { fontSize: 32 } : {}),

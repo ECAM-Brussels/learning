@@ -15,6 +15,19 @@ export type Options = {
   source?: string
   /** For a check, other code it runs, whose imports are loaded too. */
   imports?: string
+  /** Asks Jedi about the code at a place, for the editor, rather than running it. */
+  complete?: { kind: CompletionKind; line: number; column: number }
+}
+
+type CompletionKind = 'completions' | 'signatures' | 'help'
+
+/** What Jedi gives the editor, for each kind of request. */
+export type CompletionResults = {
+  /** `type` is Jedi's: `module`, `class`, `instance`, `function`, `param`, `path`, `keyword`, `property` or `statement`. */
+  completions: { name: string; type: string; detail: string }[]
+  /** `index` is the parameter the cursor is in, if any. */
+  signatures: { label: string; doc: string; params: string[]; index: number | null }[]
+  help: { name: string; type: string; doc: string }[]
 }
 
 /** The Python API, running code through `transport`: the page's worker, or Pyodide itself in tests. */
@@ -68,7 +81,28 @@ export function createPython(transport: Transport<Options>) {
    */
   const expect = createExpect(output)
 
+  /**
+   * What the editor shows at a place in the code, from Jedi: completions, the signatures of the call around it,
+   * or the documentation of the name under it.
+   * The objects the last run left are used: a NumPy array or a SymPy expression completes with its methods.
+   * `line` counts from 1, `column` from 0. Gives nothing if Jedi fails.
+   *
+   * @example
+   * const items = await python.complete('import math\nmath.sq', 'completions', 2, 7) // [{ name: 'sqrt', … }]
+   */
+  async function complete<K extends CompletionKind>(
+    code: string,
+    kind: K,
+    line: number,
+    column: number,
+  ): Promise<CompletionResults[K]> {
+    const { result, error } = await output(code, { complete: { kind, line, column } })
+    if (error !== undefined || !result) return []
+    return JSON.parse(result) as CompletionResults[K]
+  }
+
   return {
+    complete,
     expect,
     run,
     /** @deprecated Checks are written with `expect`. */
@@ -87,7 +121,9 @@ export const python = createPython(
   createWorkerTransport<Options>(
     () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
     {
-      timeout: (input) => (input.options?.timeout ?? 10) * 1000,
+      // Stopping the worker would lose Pyodide for a slow completion, which can't loop forever.
+      timeout: (input) =>
+        input.options?.complete ? undefined : (input.options?.timeout ?? 10) * 1000,
       timeoutError: (milliseconds) =>
         `Le code a été arrêté après ${milliseconds / 1000} secondes\u00a0: contient-il une boucle infinie\u202f?`,
     },

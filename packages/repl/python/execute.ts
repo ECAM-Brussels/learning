@@ -10,6 +10,8 @@ export type Helpers = {
   dualNumbers: string
   /** The checks called by `expect`, for `test`. */
   checks: string
+  /** Jedi's completions, signatures and help, for the editor. */
+  complete: string
 }
 
 /**
@@ -33,23 +35,69 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
   let pyodide: Promise<PyodideAPI> | undefined
   // Runs share the interpreter: run concurrently, a student's code could see the model answer's names.
   let queue: Promise<void> = Promise.resolve()
+  const interpreter = () =>
+    (pyodide ??= load().catch((error: unknown) => {
+      pyodide = undefined
+      throw error
+    }))
+
+  /**
+   * Answers the editor with Jedi, from the code and what the last run left in its globals, which it keeps.
+   * Only the import lines are read for packages: the line being typed is seldom valid Python.
+   */
+  async function complete({ id, code, options }: Input<Options>, post: (output: Output) => void) {
+    const output: Output = { id, status: 'done' }
+    try {
+      const request = options!.complete!
+      const py = await interpreter()
+      post({ id, status: 'importing' })
+      const imports = code
+        .split('\n')
+        .filter((line) => /^\s*(import|from)\s/.test(line))
+        .join('\n')
+      await py.loadPackagesFromImports(imports).catch(noop)
+      await py.loadPackage('jedi')
+      post({ id, status: 'executing' })
+      // A module of its own, kept out of the student's globals, which runs clear.
+      py.runPython(
+        dedent`
+          import sys, types
+          if "_learning_complete" not in sys.modules:
+              module = types.ModuleType("_learning_complete")
+              exec(compile(source, "complete.py", "exec"), module.__dict__)
+              sys.modules["_learning_complete"] = module
+        `,
+        { globals: py.toPy({ source: helpers.complete }) as never },
+      )
+      const module = py.pyimport('_learning_complete') as unknown as {
+        answer: (kind: string, code: string, line: number, column: number) => string
+      }
+      output.result = module.answer(request.kind, code, request.line, request.column)
+    } catch (error) {
+      output.error = error instanceof Error ? error.message : String(error)
+    } finally {
+      post(output)
+    }
+  }
 
   async function execute({ id, code, options }: Input<Options>, post: (output: Output) => void) {
     const output: Output = { id, status: 'done' }
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
     try {
-      pyodide ??= load().catch((error: unknown) => {
-        pyodide = undefined
-        throw error
-      })
-      const py = await pyodide
+      const py = await interpreter()
       post({ id, status: 'importing' })
       for (const source of sources) await py.loadPackagesFromImports(source)
       if (options?.math || options?.test) await py.loadPackage('numpy')
       post({ id, status: 'executing' })
       const globals = py.globals as unknown as Globals
-      globals.clear()
+      // Code being typed is often invalid: its run fails as before, but leaves the last valid run's names,
+      // which the editor's completions read.
+      const compiles = py.runPython(
+        'def _compiles(source):\n    try:\n        compile(source, "<exec>", "exec")\n        return True\n    except SyntaxError:\n        return False\n_compiles(source)',
+        { globals: py.toPy({ source: code }) as never },
+      ) as boolean
+      if (compiles) globals.clear()
       const helper = (source: string, filename: string) => {
         py.runPython(source, { filename })
       }
@@ -119,7 +167,8 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
 
   return (input: Input<Options>, post: (output: Output) => void) => {
     post({ id: input.id, status: 'loading' })
-    const run = queue.then(() => execute(input, post))
+    const job = input.options?.complete ? complete : execute
+    const run = queue.then(() => job(input, post))
     queue = run.catch(noop)
     return run
   }
