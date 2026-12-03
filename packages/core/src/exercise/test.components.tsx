@@ -24,6 +24,9 @@ await mock.module('@learning/components', async () => {
     MathField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
       <input data-testid="math-field" {...props} />
     ),
+    QuantityField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
+      <input data-testid="quantity-field" {...props} />
+    ),
     Youtube: (props: { src: string }) => <div data-testid="video" data-src={props.src} />,
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
     Latex: (props: { tex: string }) => <span>{props.tex}</span>,

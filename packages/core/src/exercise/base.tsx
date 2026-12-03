@@ -4,6 +4,7 @@ import {
   FeedbackContext,
   Form,
   MathField,
+  QuantityField,
   Youtube,
 } from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
@@ -40,7 +41,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression } from '../expr'
+import { expr, Expression, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -76,6 +77,23 @@ const CustomSchemas = {
     ),
     Expression,
   ]),
+  /**
+   * A physical quantity, a magnitude with a unit,
+   * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
+   * in `grade` and `feedback`, it is a quantity of `expr`, with `isEqual`, `convert`, `isInUnit`…
+   * As an input, it is a field with two boxes, one for the magnitude and one for the unit.
+   */
+  quantity: v.pipe(
+    v.custom<string | QuantityLike>((value) => {
+      try {
+        expr(value as string | QuantityLike, 'quantity')
+        return true
+      } catch {
+        return false
+      }
+    }),
+    v.transform((value) => expr(value, 'quantity')),
+  ),
   /**
    * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
    * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
@@ -116,7 +134,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example
@@ -626,7 +644,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const fields = createMemo(() =>
     mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
-      const Field = dynamic(() => (schema === 'expr' ? MathField : 'input'))
+      const Field = dynamic(() =>
+        schema === 'expr' ? MathField : schema === 'quantity' ? QuantityField : 'input',
+      )
       return (
         <Boundary>
           <Field
