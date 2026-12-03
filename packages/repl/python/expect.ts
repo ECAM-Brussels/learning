@@ -173,7 +173,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           (check: (result: string) => boolean | Promise<boolean>): Check =>
           async () => {
             const values = candidates(await run(), source)
-            const results = await Promise.all(values.map(check))
+            const results = await Promise.all(values.map((value) => Promise.resolve(check(value))))
             return results.some(Boolean) === !negate
           },
       }

@@ -518,7 +518,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         setStatus('grading')
         affects(step, 'submitted')
         const result = props.grade({ data: step.data, inputs: state })
-        correct = Array.isArray(result) ? (await Promise.all(result)).every(Boolean) : await result
+        correct = Array.isArray(result)
+          ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
+          : await result
         setStatus('submitting')
       }
       const payload = { ...step, state, submitted, correct }

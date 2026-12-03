@@ -94,6 +94,11 @@ export default defineConfig(
     rules: {
       // Stubs and mocks that do nothing are the point of a test double.
       '@typescript-eslint/no-empty-function': 'off',
+      // Bun types `expect(…).rejects` and `.resolves` matchers as returning void, though they
+      // return promises that must be awaited.
+      '@typescript-eslint/await-thenable': 'off',
+      // Bun types `expect(…).rejects` and `.resolves` matchers as returning void, though they
+      // return promises that must be awaited.
     },
   },
 
@@ -141,7 +146,6 @@ export default defineConfig(
   {
     // Rules not yet satisfied by the existing code: each is removed once its problems are fixed.
     rules: {
-      '@typescript-eslint/await-thenable': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
