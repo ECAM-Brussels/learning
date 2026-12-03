@@ -158,4 +158,4 @@ interface MultipleChoiceComponent extends Pick<typeof _MultipleChoice, 'config'>
  * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
  *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
  */
-export const MultipleChoice = _MultipleChoice as unknown as MultipleChoiceComponent
+export const MultipleChoice: MultipleChoiceComponent = _MultipleChoice
