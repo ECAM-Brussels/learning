@@ -1,6 +1,8 @@
 import { Geogebra, Youtube } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
+import { Secant, Slope } from './_lines'
+import { Differences, Tangents } from './_differences'
+import { Derivatives, SecondDerivatives } from './_derivatives'
 
 # Introduction
 
@@ -36,7 +38,7 @@ Rappelons que la **pente** d'une droite passant par deux points $(x_1, y_1)$ et 
 
 :::exercise[Pente d'une droite]
 
-<Exercise.Slope />
+<Slope />
 
 :::
 
@@ -146,7 +148,7 @@ se rapproche de la tangente à la fonction.
 
 :::exercise[Sécante à un graphe]
 
-<Exercise.Secant />
+<Secant />
 
 :::
 
@@ -249,7 +251,7 @@ L'erreur se propage alors
 
 :::exercise
 
-<Exercise.Differences />
+<Differences />
 
 :::
 
@@ -281,7 +283,7 @@ il se rapproche plus vite de la valeur théorique de la dérivée.
 
 Nous privilégierons dès lors l'emploi du **quotient différentiel central**.
 
-<Exercise.Tangents />
+<Tangents />
 
 # Fonctions dérivées
 
@@ -336,7 +338,7 @@ pour $h = 10^{-6}$, mais complètement fausse pour $h = 10^{-20}$.
 
 :::
 
-<Exercise.Derivatives />
+<Derivatives />
 
 # Dérivées secondes
 
@@ -454,7 +456,7 @@ Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée p
 
 :::
 
-<Exercise.SecondDerivatives />
+<SecondDerivatives />
 
 # Résumé
 
