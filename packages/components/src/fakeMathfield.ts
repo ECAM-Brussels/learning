@@ -23,8 +23,14 @@ export class FakeMathfield extends HTMLElement {
   getPromptValue(id: string) {
     return new RegExp(`\\\\placeholder\\[${id}\\]\\{([^}]*)\\}`).exec(this.#value)?.[1] ?? ''
   }
+  // As mathlive's, the prompts exist once the element is in the document, which it announces.
+  connectedCallback() {
+    queueMicrotask(() => {
+      if (this.isConnected) this.dispatchEvent(new Event('mount'))
+    })
+  }
   setPromptState(id: string, _state: unknown, locked: boolean) {
-    this.locked[id] = locked
+    if (this.isConnected) this.locked[id] = locked
   }
 }
 customElements.define('math-field', FakeMathfield)

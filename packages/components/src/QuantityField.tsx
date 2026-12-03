@@ -1,6 +1,6 @@
 import 'mathlive'
 import type { MathfieldElement } from 'mathlive'
-import { createEffect } from 'solid-js'
+import { createEffect, untrack } from 'solid-js'
 
 const prompts = ['magnitude', 'unit'] as const
 
@@ -24,20 +24,28 @@ export function QuantityField(props: {
     const [magnitude, unit] = prompts.map((id) => mathfield.getPromptValue(id))
     return magnitude || unit ? quantityFieldLatex(magnitude, unit) : ''
   }
+  // The field itself is read-only, so that only its boxes can be edited: these lock too.
+  const lock = (readonly: boolean) => {
+    for (const id of prompts) mathfield.setPromptState(id, undefined, readonly)
+  }
   let shown = false
   createEffect(
     () => [props.value, props.readonly ?? false] as const,
     ([value, readonly]) => {
       if (!shown || current() !== value) mathfield.setValue(value || quantityFieldLatex())
       shown = true
-      // The field itself is read-only, so that only its boxes can be edited: these lock too.
-      for (const id of prompts) mathfield.setPromptState(id, undefined, readonly)
+      lock(readonly)
     },
   )
   return (
     <span ref={field}>
       <math-field
-        ref={mathfield}
+        ref={(element: MathfieldElement) => {
+          mathfield = element
+          // Out of the document, as while a step loads, mathlive drops prompt states but keeps the
+          // value, and creates the boxes once mounted: lock them then.
+          element.addEventListener('mount', () => lock(untrack(() => props.readonly) ?? false))
+        }}
         class={props.class}
         read-only
         onInput={() => props.onInput?.({ currentTarget: { value: current() } })}

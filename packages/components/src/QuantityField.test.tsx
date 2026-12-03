@@ -50,6 +50,15 @@ describe('QuantityField', () => {
     expect(field(container).locked).toEqual({ magnitude: true, unit: true })
   })
 
+  test('locks its boxes when read-only before it is in the document', async () => {
+    const container = document.createElement('div')
+    render(() => <QuantityField value={quantityFieldLatex('30', 'km')} readonly />, { container })
+    document.body.append(container)
+    await new Promise((resolve) => queueMicrotask(() => resolve(undefined)))
+    expect(field(container).locked).toEqual({ magnitude: true, unit: true })
+    container.remove()
+  })
+
   test('Enter submits its form', () => {
     const onSubmit = mock((e: SubmitEvent) => e.preventDefault())
     const { container } = render(() => (
