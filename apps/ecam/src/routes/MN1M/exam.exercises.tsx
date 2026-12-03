@@ -44,7 +44,9 @@ const exactBinary = defineSkill('exact-binary', {
     power: random.int(1, 4),
     seed: random.int(0, 6),
   }),
-  render: ({ numerator, power, seed }) => {
+  render: (data) => {
+    const { numerator, power, seed } = data
+
     const inexact = ['0.1', '0.2', '0.3', '0.6', '0.7', '0.9']
     return {
       prompt: <p>Lequel de ces nombres est représentable exactement en binaire ?</p>,
@@ -65,22 +67,25 @@ const vectorPower = defineSkill('vector-power', {
     c: random.int(1, 5),
     k: random.sample([2, 3]),
   }),
-  render: ({ a, b, c, k }) => ({
-    prompt: (
-      <p>
-        Que vaut{' '}
-        <code>
-          np.array({list([a, b, c])}) ** {k}
-        </code>
-         ?
-      </p>
-    ),
-    ...codeChoices(`array(${list([a ** k, b ** k, c ** k])})`, [
-      `array(${list([a * k, b * k, c * k])})`,
-      fmt(a ** k + b ** k + c ** k),
-      'Une erreur',
-    ]),
-  }),
+  render: (data) => {
+    const { a, b, c, k } = data
+    return {
+      prompt: (
+        <p>
+          Que vaut{' '}
+          <code>
+            np.array({list([a, b, c])}) ** {k}
+          </code>
+           ?
+        </p>
+      ),
+      ...codeChoices(`array(${list([a ** k, b ** k, c ** k])})`, [
+        `array(${list([a * k, b * k, c * k])})`,
+        fmt(a ** k + b ** k + c ** k),
+        'Une erreur',
+      ]),
+    }
+  },
 })
 
 const norm = defineSkill('norm', {
@@ -95,14 +100,17 @@ const norm = defineSkill('norm', {
     ])
     return { a, b }
   },
-  render: ({ a, b }) => ({
-    prompt: (
-      <p>
-        Que vaut <code>np.linalg.norm({list([a, b])})</code> ?
-      </p>
-    ),
-    ...numbers(Math.hypot(a, b), [a + b, a ** 2 + b ** 2, Math.abs(b - a)]),
-  }),
+  render: (data) => {
+    const { a, b } = data
+    return {
+      prompt: (
+        <p>
+          Que vaut <code>np.linalg.norm({list([a, b])})</code> ?
+        </p>
+      ),
+      ...numbers(Math.hypot(a, b), [a + b, a ** 2 + b ** 2, Math.abs(b - a)]),
+    }
+  },
 })
 
 const linspace = defineSkill('linspace', {
@@ -114,7 +122,9 @@ const linspace = defineSkill('linspace', {
     step: random.sample([0.25, 0.5, 1, 2]),
     n: random.int(3, 6),
   }),
-  render: ({ start, step, n }) => {
+  render: (data) => {
+    const { start, step, n } = data
+
     const stop = start + step * (n - 1)
     const points = (count: number, dx: number) => range(count).map((i) => start + i * dx)
     return {
@@ -141,7 +151,9 @@ const missingReturn = defineSkill('missing-return', {
     x: random.int(1, 5),
     returns: random.int(0, 2),
   }),
-  render: ({ a, b, x, returns }) => {
+  render: (data) => {
+    const { a, b, x, returns } = data
+
     const value = a * x + b
     return {
       prompt: (
@@ -166,15 +178,18 @@ const segments = defineSkill('segments', {
   step: MultipleChoice,
   tags: ['s2'],
   generate: (random) => ({ n: random.int(3, 8) }),
-  render: ({ n }) => ({
-    prompt: (
-      <p>
-        Combien de segments de droite sont tracés par <code>plt.plot(x, y)</code> si <code>x</code>{' '}
-        et <code>y</code> contiennent {tex`${n}`} valeurs ?
-      </p>
-    ),
-    ...numbers(n - 1, [n, n + 1, n - 2]),
-  }),
+  render: (data) => {
+    const { n } = data
+    return {
+      prompt: (
+        <p>
+          Combien de segments de droite sont tracés par <code>plt.plot(x, y)</code> si{' '}
+          <code>x</code> et <code>y</code> contiennent {tex`${n}`} valeurs ?
+        </p>
+      ),
+      ...numbers(n - 1, [n, n + 1, n - 2]),
+    }
+  },
 })
 
 const secant = defineSkill('secant', {
@@ -184,15 +199,18 @@ const secant = defineSkill('secant', {
     const a = random.int(-3, 4)
     return { a, b: a + random.int(1, 4) }
   },
-  render: ({ a, b }) => ({
-    prompt: (
-      <p>
-        Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = ${a}`} et {tex`x = ${b}`}
-         ?
-      </p>
-    ),
-    ...numbers(a + b, [b ** 2 - a ** 2, (a + b) / 2, 2 * b, b - a, a ** 2 + b ** 2, 2 * a]),
-  }),
+  render: (data) => {
+    const { a, b } = data
+    return {
+      prompt: (
+        <p>
+          Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = ${a}`} et {tex`x = ${b}`}
+           ?
+        </p>
+      ),
+      ...numbers(a + b, [b ** 2 - a ** 2, (a + b) / 2, 2 * b, b - a, a ** 2 + b ** 2, 2 * a]),
+    }
+  },
 })
 
 const differenceQuotient = defineSkill('difference-quotient', {
@@ -204,24 +222,27 @@ const differenceQuotient = defineSkill('difference-quotient', {
     h: random.sample([0.1, 0.5, 1]),
     central: random.int(0, 2),
   }),
-  render: ({ a, h, central }) => ({
-    prompt: (
-      <p>
-        Pour {tex`f(x) = x^2`}, {tex`a = ${a}`} et {tex`h = ${h}`}, que vaut le quotient
-        différentiel {central ? 'central' : 'avant'}{' '}
-        {central
-          ? tex`\displaystyle \frac{f(a+h) - f(a-h)}{2h}`
-          : tex`\displaystyle \frac{f(a+h) - f(a)}{h}`}
-         ?
-      </p>
-    ),
-    ...numbers(central ? 2 * a : 2 * a + h, [
-      central ? 2 * a + h : 2 * a,
-      2 * a - h,
-      2 * a + 2 * h,
-      a ** 2,
-    ]),
-  }),
+  render: (data) => {
+    const { a, h, central } = data
+    return {
+      prompt: (
+        <p>
+          Pour {tex`f(x) = x^2`}, {tex`a = ${a}`} et {tex`h = ${h}`}, que vaut le quotient
+          différentiel {central ? 'central' : 'avant'}{' '}
+          {central
+            ? tex`\displaystyle \frac{f(a+h) - f(a-h)}{2h}`
+            : tex`\displaystyle \frac{f(a+h) - f(a)}{h}`}
+           ?
+        </p>
+      ),
+      ...numbers(central ? 2 * a : 2 * a + h, [
+        central ? 2 * a + h : 2 * a,
+        2 * a - h,
+        2 * a + 2 * h,
+        a ** 2,
+      ]),
+    }
+  },
 })
 
 const dualProduct = defineSkill('dual-product', {
@@ -233,14 +254,17 @@ const dualProduct = defineSkill('dual-product', {
     c: random.int(1, 5),
     d: nonZero(random, -3, 3),
   }),
-  render: ({ a, b, c, d }) => ({
-    prompt: <p>Que vaut {tex`(${dual(a, b)})(${dual(c, d)})`} après simplification ?</p>,
-    ...texChoices(dual(a * c, a * d + b * c), [
-      dual(a * c, b * d),
-      dual(a * c, a * d - b * c),
-      dual(a * c + b * d, a * d + b * c),
-    ]),
-  }),
+  render: (data) => {
+    const { a, b, c, d } = data
+    return {
+      prompt: <p>Que vaut {tex`(${dual(a, b)})(${dual(c, d)})`} après simplification ?</p>,
+      ...texChoices(dual(a * c, a * d + b * c), [
+        dual(a * c, b * d),
+        dual(a * c, a * d - b * c),
+        dual(a * c + b * d, a * d + b * c),
+      ]),
+    }
+  },
 })
 
 const tangent = defineSkill('tangent', {
@@ -252,19 +276,22 @@ const tangent = defineSkill('tangent', {
     value: random.int(1, 10),
     slope: nonZero(random, -9, 9),
   }),
-  render: ({ a, value, slope }) => ({
-    prompt: (
-      <p>
-        Le code <code>f({a} + epsilon)</code> affiche <code>{dual(value, slope, 'ε')}</code>. Quelle
-        est l'équation de la tangente au graphe de {tex`f`} en {tex`x = ${a}`} ?
-      </p>
-    ),
-    ...texChoices(`y = ${slope}(x - ${a}) + ${value}`, [
-      `y = ${value}(x - ${a}) + ${slope}`,
-      `y = ${slope}x + ${value}`,
-      `y = ${slope}(x + ${a}) + ${value}`,
-    ]),
-  }),
+  render: (data) => {
+    const { a, value, slope } = data
+    return {
+      prompt: (
+        <p>
+          Le code <code>f({a} + epsilon)</code> affiche <code>{dual(value, slope, 'ε')}</code>.
+          Quelle est l'équation de la tangente au graphe de {tex`f`} en {tex`x = ${a}`} ?
+        </p>
+      ),
+      ...texChoices(`y = ${slope}(x - ${a}) + ${value}`, [
+        `y = ${value}(x - ${a}) + ${slope}`,
+        `y = ${slope}x + ${value}`,
+        `y = ${slope}(x + ${a}) + ${value}`,
+      ]),
+    }
+  },
 })
 
 const newtonRoot = defineSkill('newton-root', {
@@ -272,7 +299,9 @@ const newtonRoot = defineSkill('newton-root', {
   tags: ['s4'],
   prerequisites: () => [tangent],
   generate: (random) => ({ x0: random.sample([1, 2, 4]), c: random.sample([2, 3, 5, 6, 7]) }),
-  render: ({ x0, c }) => {
+  render: (data) => {
+    const { x0, c } = data
+
     const step = (x0 ** 2 - c) / (2 * x0)
     return {
       prompt: (
@@ -291,20 +320,23 @@ const secondDerivativeDual = defineSkill('second-derivative-dual', {
   tags: ['s5'],
   prerequisites: () => [dualProduct],
   generate: (random) => ({ a: random.int(1, 3), n: random.int(2, 5) }),
-  render: ({ a, n }) => ({
-    prompt: (
-      <p>
-        Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
-        {tex`\epsilon\delta`} dans {tex`(${a} + \epsilon + \delta)^${n}`} ?
-      </p>
-    ),
-    ...numbers(n * (n - 1) * a ** (n - 2), [
-      n * a ** (n - 1),
-      (n * (n - 1) * a ** (n - 2)) / 2,
-      a ** n,
-      n * (n + 1) * a ** (n - 2),
-    ]),
-  }),
+  render: (data) => {
+    const { a, n } = data
+    return {
+      prompt: (
+        <p>
+          Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
+          {tex`\epsilon\delta`} dans {tex`(${a} + \epsilon + \delta)^${n}`} ?
+        </p>
+      ),
+      ...numbers(n * (n - 1) * a ** (n - 2), [
+        n * a ** (n - 1),
+        (n * (n - 1) * a ** (n - 2)) / 2,
+        a ** n,
+        n * (n + 1) * a ** (n - 2),
+      ]),
+    }
+  },
 })
 
 const newtonMinimum = defineSkill('newton-minimum', {
@@ -317,16 +349,19 @@ const newtonMinimum = defineSkill('newton-minimum', {
     c: random.int(0, 6),
     x0: random.int(-2, 3),
   }),
-  render: ({ a, b, c, x0 }) => ({
-    prompt: (
-      <p>
-        En appliquant une itération de Newton-Raphson pour minimiser{' '}
-        {tex`f(x) = ${a === 1 ? '' : a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}x + ${c}`} en partant
-        de {tex`x_0 = ${x0}`}, que vaut {tex`x_1`} ?
-      </p>
-    ),
-    ...numbers(-b / (2 * a), [-b / a, b / (2 * a), x0 - (2 * a * x0 + b)]),
-  }),
+  render: (data) => {
+    const { a, b, c, x0 } = data
+    return {
+      prompt: (
+        <p>
+          En appliquant une itération de Newton-Raphson pour minimiser{' '}
+          {tex`f(x) = ${a === 1 ? '' : a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}x + ${c}`} en
+          partant de {tex`x_0 = ${x0}`}, que vaut {tex`x_1`} ?
+        </p>
+      ),
+      ...numbers(-b / (2 * a), [-b / a, b / (2 * a), x0 - (2 * a * x0 + b)]),
+    }
+  },
 })
 
 const gradientDescent = defineSkill('gradient-descent', {
@@ -338,33 +373,43 @@ const gradientDescent = defineSkill('gradient-descent', {
     x0: nonZero(random, -3, 3),
     eta: random.sample([0.1, 0.25]),
   }),
-  render: ({ a, x0, eta }) => ({
-    prompt: (
-      <p>
-        En appliquant une itération de la descente de gradient à{' '}
-        {tex`f(x) = ${a === 1 ? '' : a}x^2`} avec {tex`x_0 = ${x0}`} et {tex`\eta = ${eta}`}, que
-        vaut {tex`x_1`} ?
-      </p>
-    ),
-    ...numbers(x0 - eta * 2 * a * x0, [x0 + eta * 2 * a * x0, x0 - eta * a * x0, x0 - 2 * a * x0]),
-  }),
+  render: (data) => {
+    const { a, x0, eta } = data
+    return {
+      prompt: (
+        <p>
+          En appliquant une itération de la descente de gradient à{' '}
+          {tex`f(x) = ${a === 1 ? '' : a}x^2`} avec {tex`x_0 = ${x0}`} et {tex`\eta = ${eta}`}, que
+          vaut {tex`x_1`} ?
+        </p>
+      ),
+      ...numbers(x0 - eta * 2 * a * x0, [
+        x0 + eta * 2 * a * x0,
+        x0 - eta * a * x0,
+        x0 - 2 * a * x0,
+      ]),
+    }
+  },
 })
 
 const gradientDirection = defineSkill('gradient-direction', {
   step: MultipleChoice,
   tags: ['s5'],
   generate: (random) => ({ positive: random.int(0, 2) }),
-  render: ({ positive }) => ({
-    prompt: (
-      <p>
-        Lors d'une descente de gradient, si {tex`f'(x_n) ${positive ? '>' : '<'} 0`}, où se situe{' '}
-        {tex`x_{n+1}`} par rapport à {tex`x_n`} ?
-      </p>
-    ),
-    ...choices(positive ? 'left' : 'right', [positive ? 'right' : 'left', 'same'], (key) =>
-      key === 'left' ? 'À gauche' : key === 'right' ? 'À droite' : 'Au même endroit',
-    ),
-  }),
+  render: (data) => {
+    const { positive } = data
+    return {
+      prompt: (
+        <p>
+          Lors d'une descente de gradient, si {tex`f'(x_n) ${positive ? '>' : '<'} 0`}, où se situe{' '}
+          {tex`x_{n+1}`} par rapport à {tex`x_n`} ?
+        </p>
+      ),
+      ...choices(positive ? 'left' : 'right', [positive ? 'right' : 'left', 'same'], (key) =>
+        key === 'left' ? 'À gauche' : key === 'right' ? 'À droite' : 'Au même endroit',
+      ),
+    }
+  },
 })
 
 const midpoints = defineSkill('midpoints', {
@@ -375,7 +420,9 @@ const midpoints = defineSkill('midpoints', {
     dx: random.sample([0.5, 1, 2]),
     n: random.int(2, 5),
   }),
-  render: ({ a, dx, n }) => {
+  render: (data) => {
+    const { a, dx, n } = data
+
     const left = range(n).map((i) => a + i * dx)
     return {
       prompt: (
@@ -402,7 +449,9 @@ const integrationRule = defineSkill('integration-rule', {
     n: random.int(1, 3),
     trapezoid: random.int(0, 2),
   }),
-  render: ({ b, n, trapezoid }) => {
+  render: (data) => {
+    const { b, n, trapezoid } = data
+
     const dx = b / n
     const f = (x: number) => x ** 2
     const left = range(n).map((i) => i * dx)
@@ -431,7 +480,9 @@ const integrationCode = defineSkill('integration-code', {
   tags: ['s6'],
   prerequisites: () => [integrationRule, linspace],
   generate: (random) => ({ method: random.int(0, 3) }),
-  render: ({ method }) => {
+  render: (data) => {
+    const { method } = data
+
     const code = [
       'f(x + dx / 2)',
       '(f(x) + f(x + dx)) / 2',

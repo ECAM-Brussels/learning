@@ -157,7 +157,6 @@ export default defineConfig(
       '@typescript-eslint/restrict-plus-operands': 'off',
       '@typescript-eslint/unbound-method': 'off',
       'max-lines': 'off',
-      'solid/no-destructure': 'off',
     },
   },
 

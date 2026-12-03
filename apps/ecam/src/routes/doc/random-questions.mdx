@@ -25,17 +25,20 @@ const power = (k: number) => (k === 1 ? 'x' : `x^{${k}}`)
 const powerRule = defineSkill('MA1M/power-rule', {
   step: MultipleChoice,
   generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
-  render: ({ a, n }) => ({
-    prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
-    choices: {
-      right: tex`${a * n}${power(n - 1)}`,
-      exponent: tex`${a}${power(n - 1)}`,
-      coefficient: tex`${a * n}x^{${n}}`,
-      antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
-    },
-    answer: 'right',
-    shuffle: true,
-  }),
+  render: (data) => {
+    const { a, n } = data
+    return {
+      prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
+      choices: {
+        right: tex`${a * n}${power(n - 1)}`,
+        exponent: tex`${a}${power(n - 1)}`,
+        coefficient: tex`${a * n}x^{${n}}`,
+        antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
+      },
+      answer: 'right',
+      shuffle: true,
+    }
+  },
 })
 
 export const bank = createQuestionBank(powerRule)
@@ -50,6 +53,11 @@ export const bank = createQuestionBank(powerRule)
 | `render`        | Transforme ces données en attributs de l'exercice : énoncé, choix, réponse |
 | `tags`          | Facultatif : des étiquettes pour regrouper les compétences, comme `['s1']` |
 | `prerequisites` | Facultatif : les compétences qui la précèdent, comme `() => [addition]`    |
+
+`render` reçoit les données en un seul paramètre, `data`,
+et les décompose sur sa première ligne, `const { a, n } = data` :
+le linter refuse qu'on les décompose dès la liste des paramètres,
+comme il le refuse pour les attributs d'un composant, qui perdraient leur réactivité.
 
 `createQuestionBank` rassemble les compétences en une banque de questions,
 et la page affiche un entraînement sans fin avec `Practice` :

@@ -43,12 +43,16 @@ type AnySkill = Skill<string, any, any>
  *   step: MultipleChoice,
  *   prerequisites: () => [counting],
  *   generate: (random) => ({ a: random.int(1, 10), b: random.int(1, 10) }),
- *   render: ({ a, b }) => ({
- *     prompt: <p>Calculez {tex`${a} + ${b}`}</p>,
- *     choices: { [a + b]: a + b, [a * b]: a * b, [a - b]: a - b },
- *     answer: String(a + b),
- *     shuffle: true,
- *   }),
+ *   render: (data) => {
+ *     // Destructured here, not in the parameters, which solid/no-destructure takes for a component's props.
+ *     const { a, b } = data
+ *     return {
+ *       prompt: <p>Calculez {tex`${a} + ${b}`}</p>,
+ *       choices: { [a + b]: a + b, [a * b]: a * b, [a - b]: a - b },
+ *       answer: String(a + b),
+ *       shuffle: true,
+ *     }
+ *   },
  * })
  */
 export function defineSkill<
