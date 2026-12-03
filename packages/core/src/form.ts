@@ -104,9 +104,9 @@ export function hasDecimalNumber(json: MathJsonExpression): boolean {
  * and whether it had a power of 10; `undefined` for anything else.
  */
 function writtenDigits(latex: string) {
-  const match = decimalPoint(latex)
-    .replace(/^[-+]/, '')
-    .match(/^(\d*\.?\d*)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/)
+  const match = /^(\d*\.?\d*)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/.exec(
+    decimalPoint(latex).replace(/^[-+]/, ''),
+  )
   if (!match || !/\d/.test(match[1]!)) return undefined
   return { digits: match[1]!, scientific: match[2] !== undefined }
 }

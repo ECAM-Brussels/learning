@@ -121,7 +121,7 @@ export function formatError(error: unknown, code: string) {
   const lines: string[] = []
   let inCode = true
   traceback.forEach((line, i) => {
-    const frame = line.match(/^ {2}File "(.*)", line (\d+)/)
+    const frame = /^ {2}File "(.*)", line (\d+)/.exec(line)
     if (frame) {
       inCode = frame[1] === '<exec>'
       if (!inCode) return
