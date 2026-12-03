@@ -1,4 +1,9 @@
-import { javascript, type JavaScriptOutput } from '@learning/repl'
+import {
+  javascript,
+  type JavaScriptFramework,
+  type JavaScriptLang,
+  type JavaScriptOutput,
+} from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
 import { RunOutput } from './RunOutput'
@@ -10,7 +15,11 @@ import { RunOutput } from './RunOutput'
 export default function JavaScript(props: {
   class?: string
   value: string
-  lang?: 'javascript' | 'typescript'
+  lang?: JavaScriptLang
+  /** Compiles JSX for the framework, and puts `root` on the page once the code has run. */
+  framework?: JavaScriptFramework | undefined
+  /** The component put on the page, `App` by default. */
+  root?: string | undefined
   /** The lines `prompt()` reads, in order. */
   stdin?: string[]
   /** The HTML the code's page starts with. */
@@ -25,6 +34,8 @@ export default function JavaScript(props: {
       javascript.run(props.value, {
         preview,
         ...(props.lang ? { lang: props.lang } : {}),
+        ...(props.framework ? { framework: props.framework } : {}),
+        ...(props.root ? { root: props.root } : {}),
         ...(props.stdin ? { stdin: props.stdin } : {}),
         ...(props.html ? { html: props.html } : {}),
       }),

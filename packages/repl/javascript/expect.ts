@@ -11,11 +11,41 @@ import {
   type Value,
 } from '../python/expect'
 import type { FinalOutput } from '../types'
-import type { Lang } from './compile'
-import { createRuntime, type Done, type PageElement } from './frame'
+import type { Framework, Lang } from './compile'
+import { createRuntime, type Action, type Done, type PageElement } from './frame'
 
 type Run = FinalOutput<Done>
-type State = { negate?: boolean; stdin?: string[]; lang?: Lang; html?: string }
+type State = {
+  negate?: boolean
+  stdin?: string[]
+  lang?: Lang
+  html?: string
+  framework?: Framework
+  root?: string
+  actions?: Action[]
+}
+
+/** What the actions did, for a message: `2 clics sur button et la saisie de « Alice » dans input`. */
+function describeActions(actions: Action[]): string {
+  const groups: { action: Action; count: number }[] = []
+  for (const action of actions) {
+    const last = groups.at(-1)
+    if (
+      last &&
+      action.type === 'click' &&
+      last.action.type === 'click' &&
+      last.action.selector === action.selector
+    ) {
+      last.count++
+    } else groups.push({ action, count: 1 })
+  }
+  const parts = groups.map(({ action, count }) =>
+    action.type === 'type'
+      ? `la saisie de « ${action.text} » dans ${action.selector}`
+      : `${count === 1 ? 'un clic' : `${count} clics`} sur ${action.selector}`,
+  )
+  return parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)!}`
+}
 
 /** The constructs `code.toUse` recognises. */
 export type Construct =
@@ -129,6 +159,9 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       ...(state.lang ? { lang: state.lang } : {}),
       ...(state.stdin ? { stdin: state.stdin } : {}),
       ...(state.html ? { html: state.html } : {}),
+      ...(state.framework ? { framework: state.framework } : {}),
+      ...(state.root ? { root: state.root } : {}),
+      ...(state.actions ? { actions: state.actions } : {}),
       ...extra,
     })
     const run = (source = code, extra?: Partial<Options>) => output(source, options(extra))
@@ -369,12 +402,21 @@ export function createExpect(output: (code: string, options?: Options) => Promis
     }
 
     /** Checks of the elements the code leaves in its page, those matching `selector`. */
+    const verdict = decide
     const dom = (selector: string) => {
       const elements = async (): Promise<{ found: PageElement[]; error?: string }> => {
         const out = await run(code, { query: selector })
         return { found: out.elements ?? [], ...(out.error ? { error: out.error } : {}) }
       }
       const none = `aucun élément ne correspond à ${selector}`
+      const actions = state.actions ?? []
+      /** The message of a failed check, after what the actions did, or the error that kept the check from running. */
+      const decide = (passed: boolean, message: string, error?: string) =>
+        verdict(
+          passed,
+          error ??
+            (actions.length > 0 ? `Après ${describeActions(actions)} : ${message}` : message),
+        )
       return {
         /**
          * An element matches the selector.
@@ -384,7 +426,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          */
         toExist: (): Check => async () => {
           const { found, error } = await elements()
-          return decide(found.length > 0, error ?? none)
+          return decide(found.length > 0, none, error)
         },
         /**
          * As many elements as `count` match the selector.
@@ -396,10 +438,8 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           (count: number): Check =>
           async () => {
             const { found, error } = await elements()
-            const message =
-              error ??
-              `${found.length} élément${found.length === 1 ? '' : 's'} correspond${found.length === 1 ? '' : 'ent'} à ${selector}, au lieu de ${count}`
-            return decide(found.length === count, message)
+            const message = `${found.length} élément${found.length === 1 ? '' : 's'} correspond${found.length === 1 ? '' : 'ent'} à ${selector}, au lieu de ${count}`
+            return decide(found.length === count, message, error)
           },
         /**
          * An element matching the selector has this text, spaces around it aside, or matches the regular expression.
@@ -418,11 +458,10 @@ export function createExpect(output: (code: string, options?: Options) => Promis
             )
             const wanted = typeof expected === 'string' ? short(expected) : String(expected)
             const message =
-              error ??
-              (texts[0] === undefined
+              texts[0] === undefined
                 ? none
-                : `${selector} contient ${short(texts[0])}, au lieu de ${wanted}`)
-            return decide(passed, message)
+                : `${selector} contient ${short(texts[0])}, au lieu de ${wanted}`
+            return decide(passed, message, error)
           },
         /**
          * An element matching the selector has the attribute, with this value if given.
@@ -441,13 +480,12 @@ export function createExpect(output: (code: string, options?: Options) => Promis
                 (value === undefined || element.attributes[name] === value),
             )
             const message =
-              error ??
-              (found.length === 0
+              found.length === 0
                 ? none
                 : value === undefined
                   ? `${selector} n'a pas d'attribut ${name}`
-                  : `${selector} n'a pas ${name}=${short(value)}`)
-            return decide(passed, message)
+                  : `${selector} n'a pas ${name}=${short(value)}`
+            return decide(passed, message, error)
           },
       }
     }
@@ -718,6 +756,31 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * 'Bonjour Alice': expect.withInput('Alice').toShow('Bonjour Alice')
        */
       withInput: (...lines: string[]) => expect(code, { ...state, stdin: lines }),
+      /**
+       * Clicks the first element matching the selector, once the code has run and its component is on the page,
+       * then lets the page update: the checks that follow see the page after the click.
+       * Clicks and typing chain, in order.
+       *
+       * @example
+       * 'Deux clics donnent 2': expect.click('button').click('button').dom('p').toHaveText('2')
+       */
+      click: (selector: string) =>
+        expect(code, {
+          ...state,
+          actions: [...(state.actions ?? []), { type: 'click', selector }],
+        }),
+      /**
+       * Types the text in the first field matching the selector, replacing what it holds, as a user would,
+       * then lets the page update: the checks that follow see the page after it.
+       *
+       * @example
+       * 'Le nom est repris': expect.type('input', 'Alice').dom('h1').toHaveText('Bonjour Alice')
+       */
+      type: (selector: string, text: string) =>
+        expect(code, {
+          ...state,
+          actions: [...(state.actions ?? []), { type: 'type', selector, text }],
+        }),
     }
   }
 }

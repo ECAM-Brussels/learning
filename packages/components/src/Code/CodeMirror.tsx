@@ -44,7 +44,10 @@ export default function CodeMirror(props: EditorProps) {
             basicSetup,
             props.lang === 'python'
               ? python()
-              : javascript({ typescript: props.lang === 'typescript' }),
+              : javascript({
+                  typescript: props.lang === 'typescript' || props.lang === 'tsx',
+                  jsx: props.lang === 'jsx' || props.lang === 'tsx',
+                }),
             onChange,
             compartment.of(EditorState.readOnly.of(props.readOnly === true)),
           ],

@@ -1,7 +1,21 @@
 import { parse as parseJs, type AnyNode, type Program } from 'acorn'
 import { transform } from 'sucrase'
 
-export type Lang = 'javascript' | 'typescript'
+export type Lang = 'javascript' | 'typescript' | 'jsx' | 'tsx'
+
+/** The framework a component is written for, which compiles its JSX and puts it on the page. */
+export type Framework = 'solid' | 'react'
+
+/** Solid's JSX compiler, loaded with Babel when a Solid run needs it: JavaScript with JSX in, without out. */
+export type SolidCompiler = (js: string) => string
+
+export type CompileOptions = {
+  framework?: Framework | undefined
+  /** The component put on the page once the code has run, `App` by default. */
+  root?: string | undefined
+  /** Required for Solid. */
+  solid?: SolidCompiler | undefined
+}
 
 /** Code ready for the frame, with the modules it imports, or the syntax error that prevents it. */
 export type Compiled = { code: string; imports: string[] } | { error: string }
@@ -9,21 +23,48 @@ export type Compiled = { code: string; imports: string[] } | { error: string }
 /** The names the compiled code expects from the frame, as parameters of the function it becomes. */
 export const GUARD = '__learning_guard'
 export const MODULES = '__learning_modules'
+export const ROOT = '__learning_root'
+export const FAIL = '__learning_fail'
+const RESULT = '__learning_result'
 
 /** Where a bare module name, such as `lodash`, is loaded from. */
 const CDN = 'https://esm.sh/'
 
+const hasTypes = (lang: Lang) => lang === 'typescript' || lang === 'tsx'
+
 /**
- * The code as JavaScript: TypeScript loses its types, line for line, so that errors keep their lines.
+ * The code as JavaScript, line for line, so that errors keep their lines:
+ * TypeScript loses its types, and a framework's JSX becomes calls, React's with sucrase, Solid's with its own compiler.
  * Imports used only as values are kept, unlike `tsc`, so that `code.toImport` still sees them.
  */
-export function transpile(source: string, lang: Lang = 'javascript'): string {
-  if (lang === 'javascript') return source
-  return transform(source, {
-    transforms: ['typescript'],
-    disableESTransforms: true,
-    keepUnusedImports: true,
-  }).code
+export function transpile(
+  source: string,
+  lang: Lang = 'javascript',
+  options: CompileOptions = {},
+): string {
+  const { framework } = options
+  if (!hasTypes(lang) && !framework) return source
+  const common = { disableESTransforms: true, keepUnusedImports: true }
+  const types = hasTypes(lang) ? (['typescript'] as const) : []
+  if (framework === 'react') {
+    return transform(source, {
+      ...common,
+      transforms: [...types, 'jsx'],
+      jsxRuntime: 'automatic',
+      production: false,
+      filePath: 'App.jsx',
+    }).code
+  }
+  if (framework === 'solid') {
+    if (!options.solid) throw new Error('Solid code needs its compiler')
+    const js = transform(source, {
+      ...common,
+      transforms: [...types, 'jsx'],
+      jsxRuntime: 'preserve',
+    })
+    return options.solid(js.code)
+  }
+  return transform(source, { ...common, transforms: [...types] }).code
 }
 
 /** The syntax tree of JavaScript, read as a module: top-level `await` and `import` are allowed. */
@@ -55,11 +96,15 @@ type Edit = { start: number; end: number; text: string; close?: boolean }
  *   rather than freezing the page, which a sandboxed iframe shares in most browsers.
  * No edit adds a line: errors point to the student's lines.
  */
-export function compile(source: string, lang: Lang = 'javascript'): Compiled {
+export function compile(
+  source: string,
+  lang: Lang = 'javascript',
+  options: CompileOptions = {},
+): Compiled {
   let program: Program
   let js: string
   try {
-    js = transpile(source, lang)
+    js = transpile(source, lang, options)
     program = parse(js)
   } catch (error) {
     return { error: syntaxError(error, source) }
@@ -72,9 +117,10 @@ export function compile(source: string, lang: Lang = 'javascript'): Compiled {
     edits.push({ start: node.start, end: node.end, text })
   const imports: string[] = []
 
+  const { framework } = options
   for (const node of program.body) {
     if (node.type === 'ImportDeclaration') {
-      const url = resolve(String(node.source.value))
+      const url = resolve(String(node.source.value), framework !== undefined)
       if (url === undefined) {
         return {
           error: `SyntaxError: le module « ${String(node.source.value)} » ne peut pas être importé ici, à la ligne ${node.loc!.start.line}`,
@@ -115,7 +161,22 @@ export function compile(source: string, lang: Lang = 'javascript'): Compiled {
   }
 
   const last = program.body.at(-1)
-  if (last?.type === 'ExpressionStatement' && !('directive' in last && last.directive)) {
+  const returnsLast =
+    last?.type === 'ExpressionStatement' && !('directive' in last && last.directive)
+  // After the code, on a line of its own: it must not move the student's lines.
+  let tail = ''
+  if (framework) {
+    const module = (specifier: string) => {
+      imports.push(resolve(specifier, true)!)
+      return `${MODULES}[${imports.length - 1}]`
+    }
+    if (returnsLast) {
+      insert(last.start, `const ${RESULT} = (`)
+      insert(last.expression.end, ');', true)
+    }
+    const mounted = mount(program, framework, options.root ?? 'App', module)
+    tail = `\n;${mounted}${returnsLast ? `return ${RESULT};` : ''}`
+  } else if (returnsLast) {
     insert(last.start, 'return (')
     insert(last.expression.end, ');', true)
   }
@@ -146,7 +207,7 @@ export function compile(source: string, lang: Lang = 'javascript'): Compiled {
     }
   }
 
-  return { code: apply(js, edits), imports }
+  return { code: apply(js, edits) + tail, imports }
 }
 
 /**
@@ -165,11 +226,45 @@ function apply(text: string, edits: Edit[]): string {
   return code
 }
 
-/** The address of an imported module: a bare name from esm.sh, an address as is, nothing relative. */
-function resolve(specifier: string): string | undefined {
+/**
+ * The code that puts the root component on the page, after the student's code:
+ * none if the code mounts something itself, with `render` or `createRoot`, and defines no root.
+ * React's first render is flushed, and its errors reported, so that the run ends with the page built.
+ */
+function mount(
+  program: Program,
+  framework: Framework,
+  root: string,
+  module: (specifier: string) => string,
+): string {
+  const mountsItself = [...walk(program)].some(
+    (node) =>
+      node.type === 'CallExpression' &&
+      ((node.callee.type === 'Identifier' && ['render', 'createRoot'].includes(node.callee.name)) ||
+        (node.callee.type === 'MemberExpression' &&
+          node.callee.property.type === 'Identifier' &&
+          ['render', 'createRoot'].includes(node.callee.property.name))),
+  )
+  const missing = mountsItself
+    ? ''
+    : `throw new ReferenceError(${JSON.stringify(`${root} n'est pas défini : définissez le composant ${root}, que la page affiche`)});`
+  const component = `typeof ${root} === 'undefined'`
+  const render =
+    framework === 'solid'
+      ? `${module('@solidjs/web')}.render(() => ${module('solid-js')}.createComponent(${root}, {}), ${ROOT}(), undefined, { onError: ${FAIL} });`
+      : `{ const root = ${module('react-dom/client')}.createRoot(${ROOT}(), { onUncaughtError: ${FAIL} });` +
+        ` ${module('react-dom')}.flushSync(() => root.render(${module('react')}.createElement(${root}))); }`
+  return `if (${component}) { ${missing} } else { ${render} }`
+}
+
+/**
+ * The address of an imported module: a bare name from esm.sh, an address as is, nothing relative.
+ * A framework's run loads development builds, which explain mistakes in the console.
+ */
+function resolve(specifier: string, development = false): string | undefined {
   if (/^https?:\/\//.test(specifier)) return specifier
   if (/^[./]|^node:|^[a-z]+:/i.test(specifier)) return undefined
-  return CDN + specifier
+  return `${CDN}${specifier}${development ? '?dev' : ''}`
 }
 
 /** A syntax error, with the line it is on and a caret under the place. */

@@ -1,6 +1,8 @@
+import type { JavaScriptFramework } from '@learning/repl'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
-import type { EditorProps } from './index'
+import type { CodeLang, EditorProps } from './index'
+import { collectTypes, FRAMEWORK_PACKAGES, JSX_IMPORT_SOURCE } from './types'
 
 self.MonacoEnvironment = {
   getWorker: async function (workerId, label) {
@@ -34,22 +36,64 @@ self.MonacoEnvironment = {
 
 // Each editor of a page is a file of its own, as a module, rather than a script sharing names with the others:
 // two exercises can then both define `carre`, and top-level `await` is allowed.
-// Modules from npm are loaded from esm.sh when the code runs: Monaco can't find their types.
-for (const defaults of [
-  monaco.typescript.typescriptDefaults,
-  monaco.typescript.javascriptDefaults,
-]) {
+// Modules from npm are loaded from esm.sh when the code runs: Monaco only knows the types of Solid and React.
+// While those load, or if they can't, JSX shouldn't be all errors (2875, 7026).
+const DEFAULTS = [monaco.typescript.typescriptDefaults, monaco.typescript.javascriptDefaults]
+for (const defaults of DEFAULTS) {
   defaults.setCompilerOptions({
     ...defaults.getCompilerOptions(),
     moduleDetection: 3,
     module: monaco.typescript.ModuleKind.ESNext,
     target: monaco.typescript.ScriptTarget.ESNext,
+    // Bundler: Solid's packages give their types through `exports`.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- Monaco's enum stops at NodeJs, its TypeScript doesn't.
+    moduleResolution: 100 as monaco.typescript.ModuleResolutionKind,
+    jsx: monaco.typescript.JsxEmit.ReactJSX,
   })
   defaults.setDiagnosticsOptions({
     ...defaults.getDiagnosticsOptions(),
-    diagnosticCodesToIgnore: [2307, 2792, 7016],
+    diagnosticCodesToIgnore: [2307, 2792, 7016, 2875, 7026],
   })
 }
+
+const typesLoaded = new Set<JavaScriptFramework>()
+/**
+ * Gives Monaco the types of a framework, fetched once per page, and compiles JSX for it.
+ * JSX takes the framework of the last editor shown: a page that mixes Solid and React
+ * types the elements of one of them as the other's.
+ */
+function useFramework(framework: JavaScriptFramework) {
+  for (const defaults of DEFAULTS) {
+    defaults.setCompilerOptions({
+      ...defaults.getCompilerOptions(),
+      jsxImportSource: JSX_IMPORT_SOURCE[framework],
+    })
+  }
+  if (typesLoaded.has(framework)) return
+  typesLoaded.add(framework)
+  const fetchText = async (url: string) => {
+    const response = await fetch(url)
+    return response.ok ? response.text() : undefined
+  }
+  collectTypes(FRAMEWORK_PACKAGES[framework], fetchText, JSX_IMPORT_SOURCE[framework]).then(
+    (files) => {
+      for (const [path, text] of files) {
+        for (const defaults of DEFAULTS) defaults.addExtraLib(text, `file://${path}`)
+      }
+    },
+    () => typesLoaded.delete(framework),
+  )
+}
+
+/** Monaco's language, and the extension that tells TypeScript whether a file has JSX. */
+const LANGUAGES: Record<CodeLang, [language: string, extension: string]> = {
+  python: ['python', 'py'],
+  javascript: ['javascript', 'js'],
+  typescript: ['typescript', 'ts'],
+  jsx: ['javascript', 'jsx'],
+  tsx: ['typescript', 'tsx'],
+}
+let models = 0
 
 /**
  * Display the Monaco editor (used in VSCode)
@@ -74,7 +118,7 @@ export default function Code(props: EditorProps) {
   createEffect(
     () => props.lang,
     (lang) => {
-      if (editor) monaco.editor.setModelLanguage(editor.getModel()!, lang)
+      if (editor) monaco.editor.setModelLanguage(editor.getModel()!, LANGUAGES[lang][0])
     },
   )
   createEffect(
@@ -108,9 +152,16 @@ export default function Code(props: EditorProps) {
 
   function mount() {
     if (editor || !container) return
+    const [language, extension] = LANGUAGES[props.lang]
+    // Each editor a file of its own, at its own path.
+    const model = monaco.editor.createModel(
+      value(),
+      language,
+      monaco.Uri.parse(`file:///code/${++models}.${extension}`),
+    )
+    if (props.framework) useFramework(props.framework)
     editor = monaco.editor.create(container, {
-      value: value(),
-      language: props.lang,
+      model,
       automaticLayout: true,
       minimap: { enabled: false },
       scrollbar: {
@@ -132,7 +183,9 @@ export default function Code(props: EditorProps) {
   }
 
   function unmount() {
+    const model = editor?.getModel()
     editor?.dispose()
+    model?.dispose()
     editor = undefined
   }
 

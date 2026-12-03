@@ -1,3 +1,4 @@
+import type { JavaScriptFramework } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { clientOnly, dynamic } from '@solidjs/web'
 import { dedent } from 'es-toolkit/string'
@@ -19,7 +20,7 @@ const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
 const Python = clientOnly(() => import('../Python'), { lazy: true })
 const JavaScript = clientOnly(() => import('../JavaScript'), { lazy: true })
 
-export type CodeLang = 'python' | 'javascript' | 'typescript'
+export type CodeLang = 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
 
 export type EditorProps = {
   class?: JSX.ClassValue | string
@@ -28,6 +29,8 @@ export type EditorProps = {
   highlight?: number[]
   onChange?: (value: string) => void
   readOnly?: boolean
+  /** The framework the JSX is written for: the editor loads its types. */
+  framework?: JavaScriptFramework | undefined
 }
 
 type Props = Omit<EditorProps, 'lang'> & {
@@ -39,6 +42,8 @@ type Props = Omit<EditorProps, 'lang'> & {
   math?: boolean
   /** JavaScript: the HTML the code's page starts with. */
   html?: string
+  /** JavaScript: the component a framework's run puts on the page, `App` by default. */
+  root?: string
   mode?: 'automatic' | 'manual'
 }
 
@@ -47,6 +52,8 @@ const INPUT: Record<CodeLang, RegExp> = {
   python: /\binput\s*\(/,
   javascript: /\bprompt\s*\(/,
   typescript: /\bprompt\s*\(/,
+  jsx: /\bprompt\s*\(/,
+  tsx: /\bprompt\s*\(/,
 }
 
 export const Code: Component<Props> = (rawProps) => {
@@ -98,6 +105,7 @@ export const Code: Component<Props> = (rawProps) => {
             class="grow"
             children={value()}
             lang={props.lang}
+            framework={props.framework}
             highlight={props.highlight}
             onChange={(newValue) => {
               setValue(newValue)
@@ -125,7 +133,9 @@ export const Code: Component<Props> = (rawProps) => {
                 <JavaScript
                   class="my-0 py-0"
                   value={code()}
-                  lang={props.lang === 'typescript' ? 'typescript' : 'javascript'}
+                  lang={props.lang === 'python' ? 'javascript' : props.lang}
+                  framework={props.framework}
+                  root={props.root}
                   stdin={asksInput() ? stdin() : undefined}
                   html={props.html}
                   onChange={(output) => {

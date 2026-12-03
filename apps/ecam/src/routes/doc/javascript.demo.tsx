@@ -60,3 +60,27 @@ export const List = () => (
     })}
   />
 )
+
+export const Counter = () => (
+  <JavaScriptCode
+    id="demo-js-compteur"
+    framework="solid"
+    lang="typescript"
+    prompt={
+      <p>
+        Écrivez un composant <code>App</code> : un bouton qui affiche le nombre de clics.
+      </p>
+    }
+    initialCode={dedent /* tsx */ `
+      import { createSignal } from 'solid-js'
+
+      function App() {
+        return <button></button>
+      }
+    `}
+    tests={(expect) => ({
+      'Le bouton affiche 0': expect.dom('button').toHaveText('0'),
+      'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),
+    })}
+  />
+)

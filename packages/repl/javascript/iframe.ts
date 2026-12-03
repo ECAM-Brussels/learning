@@ -37,6 +37,7 @@ export function createRequest(
     ...(options.test ? { test: true } : {}),
     ...(options.query ? { query: options.query } : {}),
     ...(options.preview ? { preview: true } : {}),
+    ...(options.actions ? { actions: options.actions } : {}),
   }
 }
 
@@ -57,14 +58,34 @@ export function createFrameTransport(
   return (input, onOutput) => {
     const { id } = input
     const options = input.options ?? {}
-    let stopped = false
+    // Set when the run is stopped, while it compiles: `as boolean` keeps TypeScript from taking it as always false.
+    let stopped = false as boolean
     let fallback: ReturnType<typeof setTimeout> | undefined
     let remove = noop
     onOutput({ id, status: 'loading' })
 
-    void import('./compile').then(({ compile }) => {
+    void (async () => {
+      const { compile } = await import('./compile')
+      let solid
+      if (options.framework === 'solid') {
+        try {
+          solid = await (await import('./solid')).loadSolidCompiler()
+        } catch (error) {
+          onOutput({
+            id,
+            status: 'done',
+            stdout: '',
+            error: `Le compilateur de Solid ne peut pas être chargé (${String(error)})`,
+          })
+          return
+        }
+      }
       if (stopped) return
-      const compiled = compile(input.code, options.lang)
+      const compiled = compile(input.code, options.lang, {
+        framework: options.framework,
+        root: options.root,
+        solid,
+      })
       if ('error' in compiled) {
         onOutput({ id, status: 'done', error: compiled.error, stdout: '' })
         return
@@ -117,7 +138,7 @@ export function createFrameTransport(
           iframe.remove()
         }
       }
-    })
+    })()
 
     return () => {
       stopped = true

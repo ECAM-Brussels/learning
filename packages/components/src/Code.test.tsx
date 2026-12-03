@@ -129,6 +129,21 @@ describe('Code', () => {
     await waitFor(() => expect(lastRun()?.options).toMatchObject({ stdin: ['Alice'] }))
   })
 
+  test('runs a component with its framework and root', async () => {
+    render(() => (
+      <Code lang="tsx" run framework="react" root="Counter">
+        {'const Counter = () => <p />'}
+      </Code>
+    ))
+    await editor()
+    await waitFor(() =>
+      expect(lastRun()).toEqual({
+        code: 'const Counter = () => <p />',
+        options: { lang: 'tsx', framework: 'react', root: 'Counter' },
+      }),
+    )
+  })
+
   test('▶ is disabled while the code runs', async () => {
     render(() => (
       <Code lang="python" run="x" mode="manual">

@@ -19,7 +19,13 @@ export type Request = {
   query?: string
   /** The page stays shown: timers and intervals keep going after the run. */
   preview?: boolean
+  /** What a check does in the page once the code has run, in order, before it reads the elements. */
+  actions?: Action[]
 }
+
+/** A click on the first element a selector matches, or text typed in it, replacing its value. */
+export type Action =
+  { type: 'click'; selector: string } | { type: 'type'; selector: string; text: string }
 
 /** An element the code left in the page, as a check reads it. */
 export type PageElement = { text: string; html: string; attributes: Record<string, string> }
@@ -75,6 +81,8 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
     '__learning_modules',
     '__learning_calls',
     '__learning_check',
+    '__learning_root',
+    '__learning_fail',
   ]
   /** Marks a value that `postMessage` can't send, kept as its text. */
   const TEXT = '__learning_text'
@@ -348,6 +356,36 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       return results
     }
 
+    /** Where the root component goes: after the page's own HTML. */
+    const root = () => {
+      const element = global.document!.createElement('div')
+      global.document!.body.append(element)
+      return element
+    }
+    // A macrotask: frameworks apply updates in microtasks, React's scheduler in a message.
+    const settle = () => new Promise<void>((resolve) => global.setTimeout(resolve, 0))
+
+    /** Clicks or types as a user does: React only sees a value set through the element's own setter. */
+    function act(action: Action) {
+      const element = global.document?.querySelector(action.selector)
+      if (!element) throw new Error(`aucun élément ne correspond à « ${action.selector} »`)
+      const view = element.ownerDocument.defaultView
+      if (!view) return
+      if (action.type === 'click') {
+        element.dispatchEvent(new view.MouseEvent('click', { bubbles: true, cancelable: true }))
+        return
+      }
+      let prototype = Object.getPrototypeOf(element) as object | null
+      while (prototype && !Object.getOwnPropertyDescriptor(prototype, 'value')) {
+        prototype = Object.getPrototypeOf(prototype) as object | null
+      }
+      const descriptor = prototype ? Object.getOwnPropertyDescriptor(prototype, 'value') : undefined
+      if (!descriptor?.set) throw new Error(`« ${action.selector} » n'est pas un champ où écrire`)
+      descriptor.set.call(element, action.text)
+      element.dispatchEvent(new view.Event('input', { bubbles: true }))
+      element.dispatchEvent(new view.Event('change', { bubbles: true }))
+    }
+
     const output: Message & { status: 'done' } = { id, status: 'done' }
     const timer = { current: undefined as ReturnType<typeof setTimeout> | undefined }
     try {
@@ -386,6 +424,8 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
         modules,
         calls,
         checkCalls,
+        root,
+        report,
       ).then((result) => {
         value = result
         returned = true
@@ -396,6 +436,14 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       if (failure) throw failure.error
       output.result = value === undefined ? '' : format(value)
       if (request.test) output.value = clone(value)
+      if (request.actions || request.query) await settle()
+      for (const action of request.actions ?? []) {
+        act(action)
+        await settle()
+        // Set by handlers during the action, which TypeScript can't see.
+        const failed = failure as { error: unknown } | undefined
+        if (failed) throw failed.error
+      }
     } catch (error) {
       output.error =
         error === timeoutError ? request.timeoutError : await describe(error, request.source)
@@ -442,6 +490,10 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
     })
     window.addEventListener('unhandledrejection', (event) => {
       fail?.(event.reason)
+    })
+    // An error in an event handler reaches no caller: the browser reports it here.
+    window.addEventListener('error', (event) => {
+      fail?.(event.error)
     })
     const document = window.document
     const size = () => {

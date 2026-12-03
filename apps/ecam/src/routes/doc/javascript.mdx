@@ -39,14 +39,16 @@ import { JavaScriptCode } from '@learning/exercises/javascript/Code'
 
 <Demo.Square />
 
-| Attribut      | Rôle                                                                          |
-| ------------- | ----------------------------------------------------------------------------- |
-| `prompt`      | L'énoncé                                                                      |
-| `tests`       | Les tests, écrits avec `expect`                                               |
-| `initialCode` | Le code affiché au départ                                                     |
-| `lang`        | `'typescript'` permet d'écrire des types ; par défaut `'javascript'`          |
-| `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'` |
-| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                  |
+| Attribut      | Rôle                                                                             |
+| ------------- | -------------------------------------------------------------------------------- |
+| `prompt`      | L'énoncé                                                                         |
+| `tests`       | Les tests, écrits avec `expect`                                                  |
+| `initialCode` | Le code affiché au départ                                                        |
+| `lang`        | `'typescript'` permet d'écrire des types ; par défaut `'javascript'`             |
+| `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'`    |
+| `framework`   | `'solid'` ou `'react'` : l'étudiant·e écrit un composant, affiché sous l'éditeur |
+| `root`        | Le composant affiché, `App` par défaut                                           |
+| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                     |
 
 Écrivez le code de départ avec ``dedent /* javascript */ `…` `` (`dedent` vient de `es-toolkit/string`),
 ou `/* typescript */` :
@@ -173,6 +175,97 @@ La page commence avec le HTML de l'attribut `html`.
 | `expect.dom('img').toHaveAttribute('alt')` | Une image a un texte alternatif          |
 
 <Demo.List />
+
+## Des composants Solid et React
+
+Avec un `framework`, le code est un composant Solid 2 ou React, écrit en JSX :
+la plateforme le compile,
+puis affiche sous l'éditeur le composant `App`, ou celui que nomme `root`.
+Solid et React sont chargés depuis esm.sh, dans leur dernière version,
+et en version de développement :
+leurs avertissements, comme une clé manquante dans une liste React, apparaissent sous « Console ».
+L'éditeur connaît leurs types, et complète donc les composants, les props et les fonctions comme `createSignal`.
+
+### Dans une page
+
+Dans un bloc de code Markdown, `framework` rend le bloc modifiable et exécutable,
+comme `run` pour Python,
+et `root` choisit le composant affiché :
+
+````md
+```tsx framework="solid"
+import { createSignal } from 'solid-js'
+
+function App() {
+  const [count, setCount] = createSignal(0)
+  return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
+}
+```
+````
+
+```tsx framework="solid"
+import { createSignal } from 'solid-js'
+
+function App() {
+  const [count, setCount] = createSignal(0)
+  return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
+}
+```
+
+Le même composant en React, affiché sous un autre nom :
+
+```tsx framework="react" root="Compteur"
+import { useState } from 'react'
+
+function Compteur() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{count} clics</button>
+}
+```
+
+`tsx` permet d'écrire des types, `jsx` non.
+Un bloc `tsx` sans `framework` est seulement affiché.
+Un code qui affiche lui-même son composant, avec `render` ou `createRoot`, n'a pas besoin d'`App`.
+
+### Dans un exercice
+
+`JavaScriptCode` prend les mêmes attributs,
+et ses vérifications peuvent cliquer et écrire dans le composant avant de regarder la page :
+
+```tsx
+<JavaScriptCode
+  id="compteur"
+  framework="solid"
+  lang="typescript"
+  prompt={
+    <p>
+      Écrivez un composant <code>App</code> : un bouton qui affiche le nombre de clics.
+    </p>
+  }
+  tests={(expect) => ({
+    'Le bouton affiche 0': expect.dom('button').toHaveText('0'),
+    'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),
+  })}
+/>
+```
+
+<Demo.Counter />
+
+| Action                          | Effet                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `expect.click('button')`        | Clique sur le premier élément désigné                                  |
+| `expect.type('input', 'Alice')` | Écrit « Alice » dans le premier champ désigné, à la place de son texte |
+
+Les actions s'enchaînent dans l'ordre,
+une fois le composant affiché,
+et chacune laisse la page se mettre à jour avant la suivante.
+La vérification qui suit, souvent `dom`, voit la page après les actions.
+Quand elle échoue, l'étudiant·e lit ce qui a été fait,
+par exemple `Après 2 clics sur button : button contient '1', au lieu de '2'`.
+
+La première exécution d'un composant Solid charge son compilateur,
+ce qui prend quelques secondes ;
+les suivantes sont immédiates.
 
 ## Un extrait à exécuter
 

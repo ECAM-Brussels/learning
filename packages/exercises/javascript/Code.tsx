@@ -10,7 +10,13 @@ type Data = {
   tests: (expect: Expect) => Record<string, Check>
   lang: 'javascript' | 'typescript'
   html?: string | undefined
+  framework?: 'solid' | 'react' | undefined
+  root?: string | undefined
 }
+
+/** The editor's language: a framework's code has JSX. */
+const langOf = (data: Data) =>
+  data.framework ? (data.lang === 'typescript' ? 'tsx' : 'jsx') : data.lang
 
 const verdict = (result: boolean | CheckResult): CheckResult =>
   typeof result === 'boolean' ? { passed: result } : result
@@ -19,7 +25,12 @@ const run = (data: Data, code: string) =>
   mapAsync(
     Object.entries(
       data.tests(
-        javascript.expect(code, { lang: data.lang, ...(data.html ? { html: data.html } : {}) }),
+        javascript.expect(code, {
+          lang: langOf(data),
+          ...(data.html ? { html: data.html } : {}),
+          ...(data.framework ? { framework: data.framework } : {}),
+          ...(data.root ? { root: data.root } : {}),
+        }),
       ),
     ),
     async ([desc, check]) => ({ desc, ...verdict(await check()) }),
@@ -51,6 +62,17 @@ const run = (data: Data, code: string) =>
  *   prompt={<p>Écrivez « Bonjour » dans le titre.</p>}
  *   tests={(expect) => ({ 'Le titre dit bonjour': expect.dom('#titre').toHaveText('Bonjour') })}
  * />
+ * // A Solid component, `App`, clicked by the checks:
+ * <JavaScriptCode
+ *   id="compteur"
+ *   framework="solid"
+ *   lang="typescript"
+ *   prompt={<p>Écrivez un composant <code>App</code> : un bouton qui compte ses clics.</p>}
+ *   tests={(expect) => ({
+ *     'Le bouton affiche 0': expect.dom('button').toHaveText('0'),
+ *     'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),
+ *   })}
+ * />
  */
 export const JavaScriptCode = createStep({
   name: 'javascript/code',
@@ -75,6 +97,13 @@ export const JavaScriptCode = createStep({
       /** The HTML the code's page starts with, such as `<canvas id="dessin"></canvas>`. */
       html: v.optional(v.string()),
       /**
+       * The framework the student writes a component for, in JSX:
+       * the component is put on the page once the code has run, and checks can click and type in it.
+       */
+      framework: v.optional(v.union([v.literal('solid'), v.literal('react')])),
+      /** The component put on the page, `App` by default. */
+      root: v.optional(v.string()),
+      /**
        * `'automatic'` runs the code as the student types, by default;
        * `'manual'` runs it only on ▶.
        */
@@ -90,7 +119,9 @@ export const JavaScriptCode = createStep({
     <>
       {ctx.data.prompt}
       <Code
-        lang={ctx.data.lang}
+        lang={langOf(ctx.data)}
+        framework={ctx.data.framework}
+        root={ctx.data.root}
         children={ctx.state.current.code ?? ctx.data.initialCode}
         onChange={ctx.state.set.bind(null, 'code')}
         html={ctx.data.html}

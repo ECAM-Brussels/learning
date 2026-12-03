@@ -1,13 +1,22 @@
 import { stream } from '../transport'
 import type { FinalOutput, Output, Transport } from '../types'
-import type { Lang } from './compile'
+import type { Framework, Lang } from './compile'
 import { createExpect } from './expect'
-import type { Done } from './frame'
+import type { Action, Done } from './frame'
 import { createFrameTransport } from './iframe'
 
 export type Options = {
-  /** `'typescript'` strips the types before running; they are not checked. */
+  /** `'typescript'` and `'tsx'` strip the types before running; they are not checked. */
   lang?: Lang
+  /**
+   * Compiles JSX for this framework, loads its development build from esm.sh,
+   * and puts the `root` component on the page once the code has run.
+   */
+  framework?: Framework
+  /** The component a framework's run puts on the page, `App` by default. */
+  root?: string
+  /** What a check does in the page once the code has run, before it reads the elements. */
+  actions?: Action[]
   /** The lines `prompt()` reads, in order. */
   stdin?: string[]
   /** Seconds the code may run before it is stopped, 10 by default. */
