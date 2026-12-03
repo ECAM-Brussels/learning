@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { createMemo, useContext } from 'solid-js'
 import * as v from 'valibot'
 
@@ -38,6 +38,11 @@ describe('Exam', () => {
     localStorage.clear()
     hasPermissions.mockImplementation(async () => true)
     getUser.mockImplementation(async () => ({ id: 'user' }))
+  })
+  // The mocks are shared with the other test files of the run, which expect a guest who may answer.
+  afterEach(() => {
+    hasPermissions.mockImplementation(async () => true)
+    getUser.mockImplementation(async () => null)
   })
 
   test('hides the test from students until it starts', async () => {
