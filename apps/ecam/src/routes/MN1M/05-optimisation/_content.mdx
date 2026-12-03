@@ -1,6 +1,8 @@
-import { Board } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Exercise from './_exercises'
+import { SecondDerivativeSequence } from './_second-derivative'
+import { NewtonRaphsonAnimation, NewtonRaphsonSequence } from './_newton-raphson'
+import { GradientDescentAnimation, GradientDescentSequence, SlopeFigure } from './_gradient-descent'
+import { MaclaurinAnimation, MaclaurinSequence } from './_maclaurin'
 
 # Introduction
 
@@ -188,7 +190,7 @@ Définissez la fonction `diff2(x)` qui est la dérivée seconde de {tex`\display
 ::::
 :::
 
-<Exercise.SecondDerivativeSequence />
+<SecondDerivativeSequence />
 
 # Newton-Raphson pour l'optimisation
 
@@ -212,7 +214,7 @@ On part de $x_0$, on se dirige verticalement vers le graphe.
 Ensuite, on se déplace _le long de la tangente_ vers la **racine**, qu'on appelle $x_1$.
 On recommence ensuite.
 
-<Exercise.NewtonRaphsonAnimation />
+<NewtonRaphsonAnimation />
 
 :::example
 En employant 5 itérations de la méthode de Newton-Raphson,
@@ -344,7 +346,7 @@ Ce choix est motivé par le fait qu'une boucle `while` risque de ne jamais s'arr
 si le code n'est pas correct.
 :::
 
-<Exercise.NewtonRaphsonSequence />
+<NewtonRaphsonSequence />
 
 # Descente de gradient
 
@@ -358,18 +360,7 @@ Deux cas se présentent:
 
 - Si $f'(x_n) > 0$, la pente est positive et donc le minimum se trouve _à gauche_ de $x_n$.
 
-  <Board class="h-96 w-96">
-    <Board.Axis from={[0, 0]} to={[1, 0]} ticks={{ visible: false }} />
-    <Board.Plot fn={(x) => x ** 2 - 4.5} fixed />
-    <Board.Point position={[1, 0]} fixed name="x_n" />
-    <Board.Segment from={[1, 0]} to={[1, -3.5]} color="lightgray" dash={1} fixed />
-    <Board.Plot
-      fn={(x) => 2 * (x - 1) - 3.5}
-      domain={[0.8, 1.2]}
-      color="darkgreen"
-      strokeWidth={3}
-    />
-  </Board>
+  <SlopeFigure at={1} />
 
   Donc si $f'(x_n)$ est **positif**, on veut {tex`x_{n + 1} < x_n`},
   c'est-à-dire un déplacement vers la **gauche**.
@@ -382,18 +373,7 @@ Deux cas se présentent:
 
 - Si $f'(x_n) < 0$, la pente est négative, donc le minimum se trouve _à droite_ de $x_n$.
 
-  <Board class="h-96 w-96">
-    <Board.Axis from={[0, 0]} to={[1, 0]} ticks={{ visible: false }} />
-    <Board.Plot fn={(x) => x ** 2 - 4.5} fixed />
-    <Board.Point position={[-1, 0]} fixed name="x_n" />
-    <Board.Segment from={[-1, 0]} to={[-1, -3.5]} color="lightgray" dash={1} fixed />
-    <Board.Plot
-      fn={(x) => -2 * (x + 1) - 3.5}
-      domain={[-1.2, -0.8]}
-      color="darkgreen"
-      strokeWidth={3}
-    />
-  </Board>
+  <SlopeFigure at={-1} />
 
   Donc si $f'(x_n)$ est **négatif**, on veut {tex`x_{n + 1} > x_n`},
   c'est-à-dire un déplacement vers la **droite**.
@@ -433,7 +413,7 @@ Prenez un moment pour utiliser l'animation ci-dessous.
 D'abord, faites augmenter $n$ pour voir les déplacements successifs,
 ensuite, changez le taux d'apprentissage $\eta$ pour voir l'effet sur la vitesse de convergence.
 
-<Exercise.GradientDescentAnimation />
+<GradientDescentAnimation />
 
 :::example
 En utilisant la descente de gradient sur $f(x) = x^2$ avec un taux d'apprentissage $\eta = 0.01$
@@ -473,7 +453,7 @@ trouvez le minimum de $f$ en utilisant la condition d'arrêt $|f'(x)| \leq 10^{-
 ::::
 :::
 
-<Exercise.GradientDescentSequence />
+<GradientDescentSequence />
 
 # Approximations polynomiales (non-examinable)
 
@@ -560,7 +540,7 @@ En fait, l'exponentielle est implémentée sur les ordinateurs par cette formule
 
 À titre d'exemple, voici la fonction $f(x) = \sin x$ approximée par un polynôme de Maclaurin d'ordre $5$:
 
-<Exercise.MaclaurinAnimation />
+<MaclaurinAnimation />
 
 Remarquez que chacun des termes a la forme:
 
@@ -647,4 +627,4 @@ tracez les graphes suivants:
 ::::
 :::
 
-<Exercise.MaclaurinSequence />
+<MaclaurinSequence />
