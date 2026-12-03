@@ -54,7 +54,7 @@ export function Integer(rawProps: {
   return (
     <div class="not-prose m-4 rounded-xl p-4 shadow-sm">
       <div class="flex items-center gap-4">
-        <h4 class="font-bold">Nombre:</h4>
+        <h4 class="font-bold">Nombre :</h4>
         <input
           class="rounded-xl border border-gray-200 px-2 text-right"
           type="number"
@@ -76,7 +76,7 @@ export function Integer(rawProps: {
         <h4 class="font-bold">
           Représentation en base {props.base}
           <Show when={props.base !== 10}>
-            : <code>{number().toString(props.base)}</code>
+             : <code>{number().toString(props.base)}</code>
           </Show>
         </h4>
         <table class="mx-auto rounded-lg">
@@ -167,7 +167,7 @@ export function Print(props: {
             when={!ctx.correct}
             fallback={
               <p>
-                Correct! <CheckMark value={true} />
+                Correct ! <CheckMark value={true} />
               </p>
             }
           >
@@ -178,7 +178,7 @@ export function Print(props: {
                 value={message()}
                 onInput={(e) => setMessage(e.target.value)}
               />{' '}
-              en Python, tapez:
+              en Python, tapez :
             </p>
             <Highlight lang="python" code={`print('${message().replace("'", "\\'")}')`} />
             <p>
@@ -257,7 +257,7 @@ export const Calculator = createDerivedStep(
           data={{}}
           prompt={(ctx) => (
             <>
-              <p>Quel aurait dû être le résultat?</p>
+              <p>Quel aurait dû être le résultat ?</p>
               <Attempt>
                 {tex`${props.data.prompt} =`} {ctx.inputs.attempt}
               </Attempt>
@@ -271,7 +271,7 @@ export const Calculator = createDerivedStep(
                   <p>On vérifie que</p>
                   {tex`${props.data.prompt} = ${expr(props.data.prompt).simplify()}`}
                 </Show>
-                <Question>Pourquoi la réponse de Python est-elle incorrecte?</Question>
+                <Question>Pourquoi la réponse de Python est-elle incorrecte ?</Question>
                 <Show when={props.data.rounded}>
                   <p>
                     Pour les nombres <strong>non entiers</strong>, Python travaille avec une
@@ -282,7 +282,7 @@ export const Calculator = createDerivedStep(
                   <p>
                     Puisque l'ordinateur utilise le <strong>binaire</strong>, certains des nombres
                     du code ont été remplacés par des <strong>approximations</strong>. Dans ce
-                    cas-ci:
+                    cas-ci :
                   </p>
                   <table class="mx-auto my-4">
                     <thead>
@@ -326,7 +326,7 @@ export const Calculator = createDerivedStep(
         when={!ctx.correct}
         fallback={
           <p>
-            Correct! <CheckMark value={true} />
+            Correct ! <CheckMark value={true} />
           </p>
         }
       >
@@ -348,7 +348,7 @@ export const Variables = createDerivedStep(
   (props) => ({
     prompt: (
       <>
-        <p>Définissez:</p>
+        <p>Définissez :</p>
         <ul class="list-disc pl-8">
           <For each={Object.entries(props.vars)}>
             {([name, value]) => (
@@ -627,7 +627,7 @@ export const Representable = createDerivedStep(
         <>
           <Show when={ctx.correct}>
             <p>
-              Correct! <CheckMark value={true} />
+              Correct ! <CheckMark value={true} />
             </p>
           </Show>
           <p>

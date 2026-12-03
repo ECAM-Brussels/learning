@@ -26,7 +26,7 @@ export function Slope() {
             \frac{\Delta y}{\Delta x} = \frac{4 - 2}{3 - 1} = 1
           `}
           <p class="text-sm italic">
-            Remarque: cette exercice comporte deux parties. La deuxième apparaîtra après complétion
+            Remarque : cette exercice comporte deux parties. La deuxième apparaîtra après complétion
             de la première.
           </p>
         </>
@@ -42,7 +42,7 @@ export function Slope() {
         <>
           <p></p>
           <p>
-            Votre fonction est correcte! <CheckMark value={true} /> Cependant, regardons ce qui se
+            Votre fonction est correcte ! <CheckMark value={true} /> Cependant, regardons ce qui se
             passe lorsque nous utilisons votre code avec deux points dont les ordonnées sont
             proches, tels que {tex`(1, 1)`} et {tex`(1 + 10^{-15}, 1 + 10^{-16})`}.
           </p>
@@ -61,7 +61,7 @@ export function Slope() {
           <Simple
             prompt={
               <p>
-                Quel aurait dû être la réponse? Calculez la <strong>pente réelle</strong>.
+                Quel aurait dû être la réponse ? Calculez la <strong>pente réelle</strong>.
               </p>
             }
             grade={(attempt) => attempt.isEqual(`\\frac{1}{10}`)}
@@ -173,7 +173,7 @@ export function Tangents() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[0.5, 1.5]`}, tracez le graphe des fonctions suivantes:</p>
+            <p>Sur l'intervalle {tex`[0.5, 1.5]`}, tracez le graphe des fonctions suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = \sin x`}</li>
               <li>
@@ -190,7 +190,7 @@ export function Tangents() {
             </ul>
             <p>Nommez les axes.</p>
             <p class="text-sm italic">
-              Indication: pour distinguer les courbes, vous pouvez utiliser l'argument{' '}
+              Indication : pour distinguer les courbes, vous pouvez utiliser l'argument{' '}
               <code>label</code> de <code>plt.plot</code> et ensuite appeler{' '}
               <code>plt.legend()</code> pour afficher la légende.
             </p>
@@ -217,7 +217,7 @@ export function Tangents() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-0.5, 0.5]`}, tracez le graphe des fonctions suivantes:</p>
+            <p>Sur l'intervalle {tex`[-0.5, 0.5]`}, tracez le graphe des fonctions suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = e^x`}</li>
               <li>
@@ -263,7 +263,7 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = \sin x`}</li>
               <li>
@@ -296,7 +296,7 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = e^x`}</li>
               <li>
@@ -329,7 +329,7 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée</strong> de {tex`f(x) = e^{-x}`}
@@ -371,7 +371,7 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`f(x) = \sin x`}
@@ -397,7 +397,7 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`f(x) = \cos x`}
@@ -423,7 +423,7 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes:</p>
+            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`e^{-x}`}

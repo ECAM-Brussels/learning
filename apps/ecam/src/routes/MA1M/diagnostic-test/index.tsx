@@ -83,7 +83,7 @@ function DiagnosticTest() {
                   alt="Triangle isocèle"
                   class="mx-auto my-4 block h-auto w-90"
                 />
-                <p>Quelle est la longueur du coté {tex`AC`} ?</p>
+                <p>Quelle est la longueur du coté {tex`AC`} ?</p>
               </>
             }
             choices={{
@@ -116,7 +116,7 @@ function DiagnosticTest() {
             }}
             prompt={(ctx) => (
               <>
-                <p>Déterminez une solution de l'équation :</p>
+                <p>Déterminez une solution de l'équation :</p>
                 {tex`${ctx.data.equation}
               `}
                 <p>
@@ -171,7 +171,7 @@ function DiagnosticTest() {
             }
             feedback={(ctx) => (
               <>
-                <p>Le produit scalaire est :</p>
+                <p>Le produit scalaire est :</p>
                 <div class="flex justify-center">
                   {tex`\vec{u} \cdot \vec{v}
                 = ${expr(tex.raw`u v \cos{\frac{a \pi}{180}}`).subs(ctx.data)}
@@ -194,11 +194,11 @@ function DiagnosticTest() {
           <MultipleChoice
             prompt={
               <>
-                <p>En utilisant les propriétés, calculez:</p>
+                <p>En utilisant les propriétés, calculez :</p>
                 <div class="flex justify-center">
                   {tex`\left(\overrightarrow{1_x}+\overrightarrow{1_z}\right) \times \left(\overrightarrow{1_x} \times\overrightarrow{1_y}\right)`}
                 </div>
-                <p>Cochez la bonne réponse:</p>
+                <p>Cochez la bonne réponse :</p>
               </>
             }
             choices={{
@@ -224,7 +224,7 @@ function DiagnosticTest() {
                     Isabelle dépense {tex`\frac{3}{5}`} de ses économies pour offrir un cadeau à sa
                     meilleure amie. Elle dépense les {tex`\frac{3}{4}`} de ce qui lui reste pour
                     offrir un cadeau à son prof de maths. Sachant qu'elle a en tout dépensé{' '}
-                    {tex`${amount()}`} &euro;, combien d'argent lui reste-t-elle ?
+                    {tex`${amount()}`} &euro;, combien d'argent lui reste-t-elle ?
                   </p>
                   <p class="mt-4">
                     <Attempt>Il lui reste {ctx.inputs.attempt} &euro;.</Attempt>
@@ -256,7 +256,7 @@ function DiagnosticTest() {
                   <>
                     <p>
                       Pour un nombre {tex`a\in \mathbb{R}`}, quelle est la distance entre {tex`a`}{' '}
-                      et {tex`${b}`} ?
+                      et {tex`${b}`} ?
                     </p>
                   </>
                 ),
@@ -282,7 +282,7 @@ function DiagnosticTest() {
               const expression = () => expr(`a (x - b)^2 + c`).subs(ctx.data).expand()
               return (
                 <>
-                  <p>Complétez le carré:</p>
+                  <p>Complétez le carré :</p>
                   <p>
                     <Attempt>
                       {tex`${expression()} = `} {ctx.inputs.attempt}
@@ -308,7 +308,7 @@ function DiagnosticTest() {
             }
             prompt={(ctx) => (
               <>
-                <p>Résolvez le système d'équations suivant :</p>
+                <p>Résolvez le système d'équations suivant :</p>
                 <div class="flex justify-center">
                   {tex`\left\{\begin{array}{l} ${ctx.data.equation1} \\ ${ctx.data.equation2} \end{array}\right.`}
                 </div>
@@ -331,7 +331,7 @@ function DiagnosticTest() {
             prompt={
               <p>
                 Lors de la résolution d'un système linéaire à trois équations et trois inconnues,
-                supposons qu'on obtient par la méthode de Gauss la forme réduite suivante :
+                supposons qu'on obtient par la méthode de Gauss la forme réduite suivante :
                 {tex`\left\{
               \begin{array}{rcl}
               x - y + 4z & = & 6 \\
@@ -360,7 +360,7 @@ function DiagnosticTest() {
                     Une boîte rectangulaire a pour dimensions {tex`${ctx.data.u}`} cm x{' '}
                     {tex`${ctx.data.v}`} cm x {tex`${ctx.data.w}`} cm. Quelle est la longueur du
                     plus grand segment que l'on peut tracer entre un sommet de la boîte et le sommet
-                    opposé ?
+                    opposé ?
                   </p>
                   <p class="mt-4">
                     <Attempt>
@@ -417,7 +417,7 @@ function DiagnosticTest() {
           <MultipleChoice
             prompt={
               <>
-                <p>Pour translater une conique de 3 vers la droite, on remplace {tex`x`} par:</p>
+                <p>Pour translater une conique de 3 vers la droite, on remplace {tex`x`} par :</p>
               </>
             }
             choices={{
@@ -440,7 +440,7 @@ const TrueOrFalse = createDerivedStep(
   (props) => ({
     prompt: (
       <div>
-        <p>Vrai ou faux:</p>
+        <p>Vrai ou faux :</p>
         <p>{props.prompt}</p>
       </div>
     ),

@@ -5,6 +5,8 @@ const NBSP = ' '
 // space or the end of the text), so that URLs, times and `a:b` in JSX text are left alone.
 const pattern = /([\p{L}\p{N}).»*_]?)([ \t\n  ]*)([?!;:])(?=\s|$)/gu
 
+const CODE = new Set(['code', 'Code', 'pre', 'kbd', 'samp'])
+
 /** @type {import('eslint').Rule.RuleModule} */
 export default {
   meta: {
@@ -18,6 +20,10 @@ export default {
   create(context) {
     return {
       JSXText(node) {
+        for (let parent = node.parent; parent?.type === 'JSXElement'; parent = parent.parent) {
+          const { name } = parent.openingElement
+          if (name.type === 'JSXIdentifier' && CODE.has(name.name)) return
+        }
         // The raw text, not `node.value`, so that offsets match the source despite entities.
         const text = context.sourceCode.getText(node)
         for (const match of text.matchAll(pattern)) {

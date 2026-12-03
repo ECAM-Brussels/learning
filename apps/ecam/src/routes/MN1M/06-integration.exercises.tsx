@@ -41,7 +41,7 @@ export function RiemannSum(props: {
           </label>
         </h3>
         <div class="flex justify-center gap-8">
-          <label>Aire approchée: {integral()}</label>
+          <label>Aire approchée : {integral()}</label>
           <label>Résultat théorique {tex`\approx ${theoretical()?.N()}`}</label>
         </div>
       </Show>

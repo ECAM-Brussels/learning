@@ -164,7 +164,6 @@ export default defineConfig(
       '@typescript-eslint/restrict-plus-operands': 'off',
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
-      'local/french-typography': 'off',
       'max-lines': 'off',
       'no-irregular-whitespace': 'off',
       'solid/components-return-once': 'off',

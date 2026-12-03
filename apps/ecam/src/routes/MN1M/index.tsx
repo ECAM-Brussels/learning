@@ -43,8 +43,8 @@ export default () => (
           <TH>Charge de travail</TH>
           <TD>
             <ul>
-              <li>Q1: 6 séances d'exercices</li>
-              <li>Q2: 6 séances d'exercices</li>
+              <li>Q1 : 6 séances d'exercices</li>
+              <li>Q2 : 6 séances d'exercices</li>
             </ul>
           </TD>
         </TR>
@@ -53,9 +53,9 @@ export default () => (
           <TD>
             <ul>
               <li>
-                Janvier: examen écrit (50%) – <a href={paths.MN1M.exam}>préparation à l'examen</a>
+                Janvier : examen écrit (50%) – <a href={paths.MN1M.exam}>préparation à l'examen</a>
               </li>
-              <li>Juin: examen écrit (50%)</li>
+              <li>Juin : examen écrit (50%)</li>
             </ul>
           </TD>
         </TR>
