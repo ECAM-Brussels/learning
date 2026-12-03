@@ -494,16 +494,36 @@ export function TwoVectors(props: { x: number[]; y: number[] }) {
 }
 
 /**
- * Three vectors of ℝ³ from the origin, with the plane span(x1, x2):
- * x3 lies in it exactly when the three vectors are linearly dependent.
+ * Three vectors of ℝ³ from the origin, with the plane spanned by two of them:
+ * the three are linearly dependent exactly when the third lies in it.
  */
-export function ThreeVectors3D(props: { x1: number[]; x2: number[]; x3: number[] }) {
+export function ThreeVectors3D(props: {
+  x1: number[]
+  x2: number[]
+  x3: number[]
+  /** The two vectors that span the plane, by index (0 for x1); chosen from the vectors if not given. */
+  plane?: [number, number]
+}) {
   const vectors = () => [props.x1, props.x2, props.x3] as [Vec3, Vec3, Vec3]
+  const names = ['\\mathbf{x_1}', '\\mathbf{x_2}', '\\mathbf{x_3}']
+  // Not always x1 and x2, which would suggest that dependence is a property of x3 alone.
+  // Chosen from the components, so that it varies between questions but not between visits.
+  const plane = () => {
+    const pairs: [number, number][] = [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ]
+    const sum = vectors()
+      .flat()
+      .reduce((total, c) => total + Math.abs(c), 0)
+    return props.plane ?? pairs[sum % 3]!
+  }
   const range = () => Math.max(3, ...vectors().flat().map(Math.abs)) + 1
-  // On the side of the plane opposite x1 + x2, where neither x1 nor x2 points.
+  // On the side of the plane opposite u + v, where neither of its two vectors points.
   const spanLabel = (): Vec3 => {
-    const [x1, x2] = vectors()
-    const away = x1.map((c, i) => -(c + x2[i]!))
+    const [u, v] = plane().map((i) => vectors()[i]!) as [Vec3, Vec3]
+    const away = u.map((c, i) => -(c + v[i]!))
     const scale = (0.7 * range()) / Math.max(...away.map(Math.abs))
     return away.map((c) => c * scale) as Vec3
   }
@@ -515,18 +535,18 @@ export function ThreeVectors3D(props: { x1: number[]; x2: number[]; x3: number[]
   return (
     <Board boundingBox={[-8, 8, 8, -8]} class="h-120 w-120">
       <View3D range={range()} walls={false}>
-        <ClippedPlane u={vectors()[0]} v={vectors()[1]} bounds={box()} />
+        <ClippedPlane u={vectors()[plane()[0]]!} v={vectors()[plane()[1]]!} bounds={box()} />
         <SpanLabel3D
           position={spanLabel()}
-          tex="\mathrm{span}(\mathbf{x_1},\mathbf{x_2})"
+          tex={`\\mathrm{span}(${names[plane()[0]]},${names[plane()[1]]})`}
           autoPosition
         />
         <Arrow3D to={vectors()[0]} color={X1_COLOR} />
         <Arrow3D to={vectors()[1]} color={X2_COLOR} />
         <Arrow3D to={vectors()[2]} color={X3_COLOR} />
-        <VectorName3D position={vectors()[0]} tex="\mathbf{x_1}" color={X1_COLOR} autoPosition />
-        <VectorName3D position={vectors()[1]} tex="\mathbf{x_2}" color={X2_COLOR} autoPosition />
-        <VectorName3D position={vectors()[2]} tex="\mathbf{x_3}" color={X3_COLOR} autoPosition />
+        <VectorName3D position={vectors()[0]} tex={names[0]!} color={X1_COLOR} autoPosition />
+        <VectorName3D position={vectors()[1]} tex={names[1]!} color={X2_COLOR} autoPosition />
+        <VectorName3D position={vectors()[2]} tex={names[2]!} color={X3_COLOR} autoPosition />
       </View3D>
     </Board>
   )

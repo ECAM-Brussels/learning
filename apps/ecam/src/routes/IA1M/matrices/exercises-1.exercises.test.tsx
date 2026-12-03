@@ -94,7 +94,7 @@ describe('preparation', () => {
 
   test('restores the saved numbers', async () => {
     localStorage.setItem(
-      '/:IA1M-session-1-preparation:0',
+      '/:IA1M-session-1-preparation-draft-2:0',
       JSON.stringify([
         {
           data: { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1 },

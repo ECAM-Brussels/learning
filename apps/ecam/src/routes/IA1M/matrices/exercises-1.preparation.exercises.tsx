@@ -316,6 +316,10 @@ export const LinearCombination = createDerivedStep(
   },
 )
 
+export const randomDotProduct2D = () => {
+  return { x: range(2).map(() => randomInt(-6, 7)), y: range(2).map(() => randomInt(-6, 7)) }
+}
+
 export const randomDotProduct = () => {
   const n = randomInt(3, 5)
   return { x: range(n).map(() => randomInt(-6, 7)), y: range(n).map(() => randomInt(-6, 7)) }
@@ -389,11 +393,13 @@ export const SimilaritySign = createDerivedStep(
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>
             The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
-            {value() > 0 ? 'smaller than 90°' : value() < 0 ? 'larger than 90°' : 'exactly 90°'}.
-            Indeed,
+            {value() > 0
+              ? 'smaller than 90°, so the dot product is positive'
+              : value() < 0
+                ? 'larger than 90°, so the dot product is negative'
+                : 'exactly 90°, so the dot product is zero'}
+            .
           </p>
-          {tex`
-          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}
         </>
       )
     },
@@ -634,9 +640,9 @@ export const DependenceFigure3D = createDerivedStep(
           <ThreeVectors3D x1={x1.N()} x2={x2.N()} x3={x3.N()} />
         </div>
         <p>
-          Turn the figure to see whether {tex`\mathbf{x_3}`} lies in the plane{' '}
-          {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}. Are the three vectors linearly dependent
-          or linearly independent?
+          Turn the figure to see whether the three vectors{' '}
+          {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`} are linearly dependent or linearly
+          independent.
         </p>
       </>
     ),
@@ -652,13 +658,19 @@ export const DependenceFigure3D = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>
-            {det() === 0
-              ? 'x₃ lies in the plane spanned by x₁ and x₂: the three vectors are coplanar, so they are linearly dependent.'
-              : 'x₃ points out of the plane spanned by x₁ and x₂: the three vectors are not coplanar, so they are linearly independent.'}{' '}
-            Their triple product is
+            <Show
+              when={det() === 0}
+              fallback={
+                <>
+                  The three vectors {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`} are not
+                  coplanar, so they are linearly independent.
+                </>
+              }
+            >
+              The three vectors {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`}
+              are coplanar, so they are linearly dependent.
+            </Show>{' '}
           </p>
-          {tex`
-          ${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=${det()}`}
         </>
       )
     },
@@ -666,7 +678,7 @@ export const DependenceFigure3D = createDerivedStep(
 )
 
 export const Preparation = () => (
-  <Sequence id="IA1M-session-1-preparation">
+  <Sequence id="IA1M-session-1-preparation-draft-2">
     <FeatureVector data={randomFeatureVector} />
     <NotAFeature data={randomNotAFeature} />
     <Transpose data={randomTranspose} />
@@ -675,12 +687,13 @@ export const Preparation = () => (
     <ScalarMultiple data={randomScalarMultiple} /> */}
     <LinearCombination data={randomLinearCombination2D} />
     <LinearCombination data={randomLinearCombination3D} />
+    <DotProduct data={randomDotProduct2D} />
     <DotProduct data={randomDotProduct} />
     <SimilaritySign data={randomSimilaritySign} />
-    <SquaredNorm data={randomSquaredNorm} />
-    <SquaredDistance data={randomSquaredDistance} />
     <Orthogonal data={randomOrthogonal} />
     <MissingComponent data={randomMissingComponent} />
+    <SquaredNorm data={randomSquaredNorm} />
+    <SquaredDistance data={randomSquaredDistance} />
     <DependenceFigure2D data={randomDependenceFigure2D} />
     <DependenceFigure3D data={randomDependenceFigure3D} />
   </Sequence>

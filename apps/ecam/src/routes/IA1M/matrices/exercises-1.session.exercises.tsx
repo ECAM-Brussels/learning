@@ -240,12 +240,27 @@ export const InSpan = createDerivedStep(
       const conclusion = () => (
         <>
           <p>
-            {ctx.data.det === 0
-              ? 'Their triple product is 0: the three vectors are coplanar, so x₃ is in the plane span(x₁, x₂).'
-              : 'Their triple product is not 0: the three vectors are not coplanar, so x₃ is not in the plane span(x₁, x₂).'}
+            <Show
+              when={ctx.data.det === 0}
+              fallback={
+                <>
+                  Their triple product is not 0: the three vectors are not coplanar, so{' '}
+                  {tex`\mathbf{x_3}`} is not in the plane{' '}
+                  {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+                </>
+              }
+            >
+              Their triple product is 0: the three vectors are coplanar, so {tex`\mathbf{x_3}`} is
+              in the plane {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+            </Show>
           </p>
           <div class="flex justify-center">
-            <ThreeVectors3D x1={ctx.data.x1.N()} x2={ctx.data.x2.N()} x3={ctx.data.x3.N()} />
+            <ThreeVectors3D
+              x1={ctx.data.x1.N()}
+              x2={ctx.data.x2.N()}
+              x3={ctx.data.x3.N()}
+              plane={[0, 1]}
+            />
           </div>
         </>
       )
