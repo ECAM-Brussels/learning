@@ -1056,7 +1056,7 @@ describe('BoardDefaults', () => {
 
 describe('defaults that differ from JSXGraph', () => {
   const visible = (el: JXG.GeometryElement) => Boolean(Reflect.get(el, 'visPropCalc').visible)
-  const label = (el: JXG.GeometryElement) => Reflect.get(el, 'label') as JXG.Text
+  const label = (el: JXG.GeometryElement) => el.label!
 
   test('labels position themselves, unless BoardDefaults or props say otherwise', async () => {
     const { el } = await renderBoard<JXG.Point>((ref) => (

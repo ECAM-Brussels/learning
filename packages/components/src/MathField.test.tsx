@@ -26,7 +26,7 @@ mock.module('mathlive', () => ({}))
 
 const { MathField } = await import('./MathField')
 
-const field = (container: HTMLElement) => container.querySelector('math-field') as FakeMathfield
+const field = (container: HTMLElement) => container.querySelector<FakeMathfield>('math-field')!
 
 describe('MathField', () => {
   test('shows its value and wraps its placeholder in \\text', () => {
