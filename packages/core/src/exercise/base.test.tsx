@@ -142,6 +142,36 @@ describe('schemas', () => {
 })
 
 describe('Step', () => {
+  test('fields show saved answers as they were written', async () => {
+    const quantity = '\\placeholder[magnitude]{30}\\,\\placeholder[unit]{\\mathrm{km}}'
+    const QuantityStep = () => (
+      <Step
+        id="saved-fields"
+        schema={{ data: {}, inputs: { attempt: 'quantity', expression: 'expr' } }}
+        data={{}}
+        prompt={(p) => (
+          <>
+            {p.inputs.attempt}
+            {p.inputs.expression}
+            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+          </>
+        )}
+        grade={() => true}
+      />
+    )
+    const { unmount } = render(() => <QuantityStep />)
+    fireEvent.input(await screen.findByTestId('quantity-field'), { target: { value: quantity } })
+    fireEvent.input(screen.getByTestId('math-field'), { target: { value: 'x^2' } })
+    submit()
+    await waitFor(() => expect(stored('saved-fields')?.[0]?.submitted).toBe(true))
+    unmount()
+    // Coming back to the page: the fields start from the saved answers.
+    render(() => <QuantityStep />)
+    await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
+    expect(screen.getByTestId('quantity-field')).toHaveValue(quantity)
+    expect(screen.getByTestId('math-field')).toHaveValue('x^2')
+  })
+
   test('renders the prompt with static data and an input per schema field', async () => {
     render(() => <SumStep id="render" />)
     expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')

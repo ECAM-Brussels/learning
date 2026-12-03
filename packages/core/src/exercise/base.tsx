@@ -228,6 +228,16 @@ function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
   return RawObjectSchema(shape as RawShape)
 }
 
+/**
+ * What a field shows of a saved answer: the form it was saved in, such as the LaTeX of an
+ * expression or a quantity, rather than the object its schema reads it into.
+ */
+function savedForm(value: unknown): string {
+  if (value === undefined || value === null) return ''
+  const saved: unknown = JSON.parse(JSON.stringify(value))
+  return typeof saved === 'string' ? saved : JSON.stringify(saved)
+}
+
 function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
   return v.object({
     name: v.nullish(v.string(), undefined),
@@ -651,7 +661,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         <Boundary>
           <Field
             class="rounded border border-gray-200"
-            value={step.state[name] ?? ''}
+            value={savedForm(step.state[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
                 s[name] = e.currentTarget.value as (typeof s)[typeof name]
