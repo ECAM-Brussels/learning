@@ -57,6 +57,16 @@ plugin({
 const { default: _, ...matchers } = await import('@testing-library/jest-dom/matchers')
 expect.extend(matchers)
 
+// A failing jest-dom matcher prints its element, and Bun prints a happy-dom node by walking every object
+// it reaches, the whole document and window included: once earlier files had filled the run, each failed
+// check inside `waitFor` took seconds, and `Code.test.tsx` timed out. Print the markup instead.
+// `toEqual` diffs ignore this and still walk the node: strip elements before comparing them.
+Object.defineProperty(Node.prototype, Bun.inspect.custom, {
+  value(this: Node) {
+    return this instanceof Element ? this.outerHTML : this.nodeName
+  },
+})
+
 const { cleanup } = await import('@solidjs/testing-library')
 afterEach(() => {
   cleanup()
