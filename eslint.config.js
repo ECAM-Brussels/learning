@@ -125,7 +125,6 @@ export default defineConfig(
   {
     // Rules not yet satisfied by the existing code: each is removed once its problems are fixed.
     rules: {
-      '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/await-thenable': 'off',
       '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/dot-notation': 'off',

@@ -723,7 +723,7 @@ export const Board = Object.assign(
      */
     Polygon: (
       props: {
-        points: Array<[number, number] | JXG.Point>
+        points: ([number, number] | JXG.Point)[]
         children?: (polygon: JXG.Polygon) => JSX.Element
       } & JXG.PolygonAttributes,
     ) => {

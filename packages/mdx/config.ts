@@ -7,11 +7,11 @@ function component(
 ): {
   type: 'mdxJsxFlowElement'
   name: string
-  attributes: Array<{
+  attributes: {
     type: 'mdxJsxAttribute'
     name: string
     value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }>
+  }[]
   children: []
 }
 function component<C extends unknown[]>(
@@ -21,11 +21,11 @@ function component<C extends unknown[]>(
 ): {
   type: 'mdxJsxFlowElement'
   name: string
-  attributes: Array<{
+  attributes: {
     type: 'mdxJsxAttribute'
     name: string
     value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }>
+  }[]
   children: C
 }
 function component(name: string, attributes: Record<string, unknown>, children: unknown[] = []) {

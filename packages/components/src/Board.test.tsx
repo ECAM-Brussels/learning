@@ -313,7 +313,7 @@ describe('2D elements', () => {
   })
 
   test('Polygon follows its points', async () => {
-    const [points, setPoints] = createSignal<Array<[number, number]>>([
+    const [points, setPoints] = createSignal<[number, number][]>([
       [0, 0],
       [1, 0],
       [0, 1],
