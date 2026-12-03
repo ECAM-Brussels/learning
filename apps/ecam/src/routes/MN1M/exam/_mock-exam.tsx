@@ -1,39 +1,6 @@
 import { Highlight } from '@learning/components'
-import { createQuestionBank, Sequence, tex } from '@learning/core'
+import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-
-import { differenceQuotient, dualProduct, newtonRoot, secant, tangent } from './_derivatives'
-import { integrationCode, integrationRule, midpoints } from './_integration'
-import {
-  gradientDescent,
-  gradientDirection,
-  newtonMinimum,
-  secondDerivativeDual,
-} from './_optimisation'
-import { exactBinary, linspace, missingReturn, norm, segments, vectorPower } from './_python'
-
-export const bank = createQuestionBank(
-  exactBinary,
-  vectorPower,
-  norm,
-  linspace,
-  missingReturn,
-  segments,
-  secant,
-  differenceQuotient,
-  dualProduct,
-  tangent,
-  newtonRoot,
-  secondDerivativeDual,
-  newtonMinimum,
-  gradientDescent,
-  gradientDirection,
-  midpoints,
-  integrationRule,
-  integrationCode,
-)
-
-export const Practice = bank.Practice
 
 export const MockExam = () => (
   <Sequence id="mn1m-mock-exam" options={{ allowResubmissions: false }}>

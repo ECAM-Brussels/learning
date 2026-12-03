@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 await import('../../../../../../packages/core/src/exercise/test.mocks')
 
-const { bank } = await import('./_exercises')
+const { bank } = await import('./_bank')
 
 describe('MN1M question bank', () => {
   for (const kind of bank.skills) {
