@@ -678,7 +678,7 @@ export const DependenceFigure3D = createDerivedStep(
 )
 
 export const Preparation = () => (
-  <Sequence id="IA1M-session-1-preparation-draft-2">
+  <Sequence id="IA1M-session-1-preparation">
     <FeatureVector data={randomFeatureVector} />
     <NotAFeature data={randomNotAFeature} />
     <Transpose data={randomTranspose} />
