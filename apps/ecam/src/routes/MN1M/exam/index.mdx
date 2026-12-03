@@ -146,7 +146,7 @@ Elle n'est pour le moment pas exhaustive et sera complétée au fur et à mesure
 - Calculer la pente d'une droite passant par deux points,
   et la pente de la sécante à $f$ en $a$ et $a + h$.
 - Prédire quand le calcul d'une pente donne faussement $0$ :
-  c'est le cas lorsque $\Delta y$ nécessite plus d'environ $15$ chiffres significatifs (e.g. $1 + h = 1$ pour $h = 10^{-20}$).
+  c'est le cas lorsque $\Delta y$ nécessite plus d'environ $15$ chiffres significatifs (e.g. $1 + h = 1$ pour {tex`h = 10^{-20}`}).
 - {tex`\displaystyle f'(a) \approx \frac{f(a+h) - f(a)}{h}`} est une bonne approximation si $h$ est petit,
   mais pas si $h$ est trop petit.
 - Les différences finies sont **numériquement instables**.
@@ -177,7 +177,7 @@ Elle n'est pour le moment pas exhaustive et sera complétée au fur et à mesure
   ```
 
 - Pour approximer $f'(1)$ avec un quotient différentiel,
-  quel pas $h$ donne le meilleur résultat : $1$, $10^{-6}$, $10^{-20}$ ou $10^{-30}$ ?
+  quel pas $h$ donne le meilleur résultat : $1$, {tex`10^{-6}`}, {tex`10^{-20}`} ou {tex`10^{-30}`} ?
 - Vrai ou faux : `1 + 1e-20 == 1` donne `True` en Python.
 - Vrai ou faux : avec le même pas $h$,
   l'approximation numérique de $f''$ est moins précise que celle de $f'$.
@@ -244,7 +244,7 @@ Elle n'est pour le moment pas exhaustive et sera complétée au fur et à mesure
   avec $x_0 = 2$ et $\eta = 0.1$, que vaut $x_1$ ?
 - Lors d'une descente de gradient, si $f'(x_n) > 0$,
   le point {tex`x_{n+1}`} est-il à gauche ou à droite de $x_n$ ?
-- Quelle boucle correspond à la condition d'arrêt $|f'(x)| \leq 10^{-6}$ :
+- Quelle boucle correspond à la condition d'arrêt {tex`|f'(x)| \leq 10^{-6}`} :
   `while np.abs(diff(x)) > 1e-6:` ou `while np.abs(diff(x)) <= 1e-6:` ?
 - Laquelle de ces itérations est une descente de gradient :
   `x = x - diff(x) / diff2(x)` ou `x = x - eta * diff(x)` ?

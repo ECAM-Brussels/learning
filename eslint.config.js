@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
 import pageLinks from './eslint/page-links.js'
+import texBraces from './eslint/tex-braces.js'
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url))
 const routes = 'apps/ecam/src/routes'
@@ -166,6 +167,12 @@ export default defineConfig(
       'mdx/remark': 'error',
       'no-unused-vars': 'error',
     },
+  },
+
+  {
+    files: ['**/*.mdx'],
+    plugins: { tex: { rules: { braces: texBraces } } },
+    rules: { 'tex/braces': 'error' },
   },
 
   // Must stay last: turns off every rule that would conflict with prettier.

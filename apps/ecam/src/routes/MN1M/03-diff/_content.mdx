@@ -190,7 +190,7 @@ La quantité $|h|$ est appelée le **pas**.
 :::example
 
 Approximons la dérivée de $f(x) = \cos x$ en $a = 0$
-à l'aide du _quotient différentiel_ avec un pas $h = 10^{-6}$.
+à l'aide du _quotient différentiel_ avec un pas {tex`h = 10^{-6}`}.
 
 ```python run
 import numpy as np
@@ -214,7 +214,7 @@ La valeur théorique est
 :::example
 
 Approximons la dérivée de $f(x) = x^2 + 1$ en $a = 1$
-avec comme pas $h = 10^{-30}$.
+avec comme pas {tex`h = 10^{-30}`}.
 
 ```python run
 import numpy as np
@@ -310,9 +310,9 @@ def diff(x, h = 1e-6):
 :::example[Approximation de la fonction dérivée]
 
 Approximons la fonction dérivée de {tex`f(x) = e^{-x^2}`} pour $x \in [-1, 1]$
-avec le _quotient différentiel central_ de pas $h = 10^{-6}$.
+avec le _quotient différentiel central_ de pas {tex`h = 10^{-6}`}.
 Ensuite, tracez le graphe de la fonction dérivée théorique et celui de l'approximation numérique.
-Ajoutez également le graphe de l'approximation numérique avec les pas $h = 10^{-15}$ et $h = 10^{-20}$.
+Ajoutez également le graphe de l'approximation numérique avec les pas {tex`h = 10^{-15}`} et {tex`h = 10^{-20}`}.
 
 ```python run math
 import matplotlib.pyplot as plt
@@ -334,7 +334,7 @@ plt.legend()
 ```
 
 On constate que l'approximation numérique est proche de la fonction dérivée théorique
-pour $h = 10^{-6}$, mais complètement fausse pour $h = 10^{-20}$.
+pour {tex`h = 10^{-6}`}, mais complètement fausse pour {tex`h = 10^{-20}`}.
 
 :::
 
@@ -349,7 +349,7 @@ nous nous contenterons d'appliquer le _quotient différentiel central_ **deux fo
 :::example[Derivée seconde numérique]
 Approximons la dérivée seconde de {tex`f(x) = \sin x`}
 en appliquant deux fois la différence centrale
-avec $h = 10^{-6}$,
+avec {tex`h = 10^{-6}`},
 et graphez le résultat sur $[-\pi, \pi]$.
 Tracez également le graphe de la dérivée seconde théorique.
 
@@ -426,7 +426,7 @@ plt.legend()
 
 :::example[Empirement de la précision]
 
-Calculons les dérivées première et seconde de {tex`f(x) = e^x`} sur $[-1, 1]$ avec le _quotient différentiel central_ de pas $h = 10^{-8}$.
+Calculons les dérivées première et seconde de {tex`f(x) = e^x`} sur $[-1, 1]$ avec le _quotient différentiel central_ de pas {tex`h = 10^{-8}`}.
 
 ```python run math
 import matplotlib.pyplot as plt
@@ -450,7 +450,7 @@ plt.plot(x, diff2(x), '--', label="approx f''")
 plt.legend()
 ```
 
-Avec $h = 10^{-8}$, la dérivée première est approximée correctement mais pas la seconde.
+Avec {tex`h = 10^{-8}`}, la dérivée première est approximée correctement mais pas la seconde.
 À votre avis pourquoi ?
 Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée première et de la dérivée seconde ?
 

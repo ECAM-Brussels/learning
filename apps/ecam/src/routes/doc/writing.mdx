@@ -56,13 +56,13 @@ Entre doubles dollars, elle est centrée sur sa propre ligne :
 
 ```md
 $$
-\int_0^1 x^2 \, \mathrm{d}x = \frac 1 3
+\int_0^1 x^2 \, dx = \frac 1 3
 $$
 ```
 
 Les accolades ont un sens particulier dans un fichier `.mdx` :
 l'éditeur les souligne parfois en rouge dans les formules.
-Pour une formule qui contient des accolades, comme une fraction, préférez la fonction `tex`,
+Une formule qui contient des accolades, comme une fraction, s'écrit donc avec la fonction `tex`,
 importée en haut du fichier :
 
 ```mdx
@@ -76,6 +76,10 @@ La dérivée est {tex`f'(x) = \frac{1}{x}`}.
 `tex` affiche la formule dans le texte, et `tex.display` la centre sur sa ligne :
 
 {tex.display`\lim_{x \to 0} \frac{\sin x}{x} = 1`}
+
+ESLint signale une formule entre dollars qui contient des accolades,
+et VS Code la réécrit avec `tex` à l'enregistrement du fichier,
+import compris.
 
 ## Les encadrés
 

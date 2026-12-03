@@ -71,7 +71,8 @@ Files whose name starts with `_` (besides `_layout`) or has an extra dot, such a
 Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),
 otherwise every component in MDX loses its types.
 Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`\frac{a}{b}`}``, ``{tex.display`…`}``), not `$…$`:
-the MDX language server reads the braces as expressions.
+the MDX language server reads the braces as expressions,
+and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
 Leave a blank line before the `:::` that closes a directive after a list,
 otherwise Markdown, and Prettier, take it as part of the last item.
 In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
