@@ -74,6 +74,10 @@ Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`
 the MDX language server reads the braces as expressions.
 Leave a blank line before the `:::` that closes a directive after a list,
 otherwise Markdown, and Prettier, take it as part of the last item.
+In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
+a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
+Markdown links may keep their address, `[the guide](/doc/setup)`,
+but `.remarkrc.js` reports one that leads to no page.
 
 A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
 its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
