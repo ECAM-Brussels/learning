@@ -78,6 +78,9 @@ export default defineConfig(
       ...solid.rules,
       // Reports async callbacks passed as props (`grade={async …}`), which are not tracked scopes.
       'solid/reactivity': 'off',
+      // `.map` in JSX here builds arrays that components take as arrays (`Pagination`, `Sequence`),
+      // which `<For>` would replace with a single accessor.
+      'solid/prefer-for': 'off',
     },
   },
 
@@ -157,7 +160,6 @@ export default defineConfig(
       'solid/components-return-once': 'off',
       'solid/no-destructure': 'off',
       'solid/no-innerhtml': 'off',
-      'solid/prefer-for': 'off',
     },
   },
 
