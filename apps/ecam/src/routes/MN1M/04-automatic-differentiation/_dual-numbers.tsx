@@ -1,0 +1,68 @@
+import { Sequence, tex } from '@learning/core'
+import { Expand } from '@learning/exercises/math/algebra/Expand'
+import { Simple } from '@learning/exercises/math/Simple'
+import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
+import { DualMultiplication, FunctionExtension } from '@learning/exercises/numerical/DualNumbers'
+
+export function FirstExample() {
+  return (
+    <Expand id="first-example" expr="(x + \epsilon)^2" options={{ allowResubmissions: false }}>
+      {(ctx) => (
+        <Simple
+          prompt={
+            <p>
+              Excellent ! Maintenant, imaginons que l'on soit dans un monde où{' '}
+              {tex`\epsilon \neq 0`}, mais {tex`\epsilon^2 = 0`}. Pouvez-vous encore simplifier
+              l'expression ?
+            </p>
+          }
+          label="(x + \epsilon)^2 ="
+          grade={(attempt) => ctx.data.expr.taylor('\\epsilon', 0, 1).isEqual(attempt)}
+        >
+          <p>
+            Remarquez que le coefficient de {tex`\epsilon`} est précisément la{' '}
+            <strong>dérivée</strong> de l'autre terme,
+          </p>
+          {tex`
+            \underbrace{${ctx.data.expr.subs({ epsilon: 0 }).simplify()}}_{f(x)}
+            + \underbrace{${ctx.data.expr.diff('epsilon', 0).simplify()}}_{f'(x)} \epsilon
+          `}
+          <p>
+            Le calcul de la dérivée a été une conséquence <strong>automatique</strong> du fait que{' '}
+            {tex`\epsilon^2 = 0`}.
+          </p>
+        </Simple>
+      )}
+    </Expand>
+  )
+}
+
+export const MultiplicationSequence = () => (
+  <Sequence id="dual-multiplication" options={{ allowResubmissions: false }}>
+    <DualMultiplication z1="1 + 3 \epsilon" z2="2 - 4 \epsilon" />
+    <DualMultiplication z1="-1 - 3 \epsilon" z2="4 - \epsilon" />
+    <DualMultiplication z1="3 - \epsilon" z2="1 + \epsilon" />
+  </Sequence>
+)
+
+export function PolynomialSequence() {
+  return (
+    <Sequence id="polynomial-sequence">
+      <DiffAtPoint expr="x^3" a={2} check />
+      <DiffAtPoint expr="x^2 + 2x + 1" a={1} check />
+      <DiffAtPoint expr="(x^3 + 3x^2 + 1) (x^2 + 1)" a={3} />
+    </Sequence>
+  )
+}
+
+export function FunctionExtensionSequence() {
+  return (
+    <Sequence id="function-extension" options={{ allowResubmissions: false }}>
+      <FunctionExtension expr="\sin(x)" a={2} b={1} />
+      <FunctionExtension expr="e^x" a={1} b={1} />
+      <FunctionExtension expr="x^2" a={2} b={3} />
+      <FunctionExtension expr="e^x" a={1} b={-1} />
+      <FunctionExtension expr="\sin(x)" a={0} b={1} />
+    </Sequence>
+  )
+}

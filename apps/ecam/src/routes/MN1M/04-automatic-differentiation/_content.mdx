@@ -1,6 +1,23 @@
 import { tex } from '@learning/core'
-import { Simple } from '@learning/exercises/math/Simple'
-import * as Exercise from './_exercises'
+import {
+  FirstExample,
+  FunctionExtensionSequence,
+  MultiplicationSequence,
+  PolynomialSequence,
+} from './_dual-numbers'
+import {
+  AutomaticDifferentiation,
+  DerivativeSequence,
+  SinSquaredDerivative,
+  SinSquaredImage,
+  TangentSequence,
+} from './_python'
+import {
+  NewtonRaphsonAnimation,
+  NewtonRaphsonSequence,
+  NewtonRaphsonSqrt3,
+  NewtonRaphsonSqrt3Twice,
+} from './_newton-raphson'
 
 # Introduction
 
@@ -25,7 +42,7 @@ vous allez être amenés à utilire la lettre grecque $\epsilon$.
 Dans les champs de saisie,
 vous pouvez taper `epsilon` et le champ le convertira automatiquement pour vous.)_
 
-<Exercise.FirstExample />
+<FirstExample />
 
 En rajoutant la règle $\epsilon^2 = 0$ à l'arithmétique des nombres réels,
 on a dérivé $x^2$ _automatiquement_.
@@ -73,7 +90,7 @@ et nous le verrons de cette manière à partir de maintenant.
 
 :::
 
-<Exercise.MultiplicationSequence />
+<MultiplicationSequence />
 
 :::question
 Pourquoi les nombres duaux sont-ils utiles pour calculer des dérivées?
@@ -170,7 +187,7 @@ Calculez la dérivée de $f(x) = x^3 + 2x^2 - 5x + 1$ en $x = 2$ en utilisant $\
 
 La méthode présentée ci-dessus s'appelle la **dérivation automatique**.
 
-<Exercise.PolynomialSequence />
+<PolynomialSequence />
 
 Nous verrons que le calcul de $f'(a)$ via `f(a + epsilon).dual` fonctionne **de manière générale**.
 
@@ -223,7 +240,7 @@ qui nous donne ensuite
 {tex.display`\cos(\underbrace{2}_{a} \underbrace{- 4}_b \epsilon) = \cos(2) + \underbrace{(-4)}_b \underbrace{(-\sin(2))}_{\cos'(a)} \epsilon = \cos(2) + 4 \sin(2) \epsilon`}
 :::
 
-<Exercise.FunctionExtensionSequence />
+<FunctionExtensionSequence />
 
 Nous avons étendu les fonctions de `numpy` pour qu'elles fonctionnent avec les nombres duaux.
 Par exemple,
@@ -311,20 +328,8 @@ Calculez la dérivée de $f(x) = \sin(x^2)$ en $x = 1$ en utilisant la dérivati
    En regardant **uniquement la sortie du code** ci-dessus,
    répondez aux questions suivantes:
 
-   <Simple
-     id="sin-x2-image-at-1"
-     label="f(1) ="
-     tex
-     prompt={<p>Que vaut {tex`f(1)`} ?</p>}
-     grade={(attempt) => attempt.isEqual(0.8414709848078965)}
-   />
-   <Simple
-     id="sin-x2-derivative-at-1"
-     label="f'(1) ="
-     tex
-     prompt={<p>Que vaut {tex`f'(1)`} ?</p>}
-     grade={(attempt) => attempt.isEqual(1.0806046117362795)}
-   />
+   <SinSquaredImage />
+   <SinSquaredDerivative />
 
 3. On prend la _partie duale_ pour obtenir $f'(1)$.
 
@@ -341,7 +346,7 @@ Calculez la dérivée de $f(x) = \sin(x^2)$ en $x = 1$ en utilisant la dérivati
 
 :::
 
-<Exercise.AutomaticDifferentiation />
+<AutomaticDifferentiation />
 
 ### Dérivée de fonctions
 
@@ -396,7 +401,7 @@ ensuite tracez la fonction et sa dérivée.
 ::::
 :::
 
-<Exercise.DerivativeSequence />
+<DerivativeSequence />
 
 ### Tangentes
 
@@ -467,7 +472,7 @@ Tracez le graphe de la fonction et sa tangente sur l'intervalle $[0, 2]$.
 ::::
 :::
 
-<Exercise.TangentSequence />
+<TangentSequence />
 
 # Newton-Raphson
 
@@ -487,7 +492,7 @@ En partant de $x_0$, on trace la tangente et on trouve la racine de cette derni�
 (en rouge sur le dessin).
 On s'est alors approché de la racine réelle de $f(x)$.
 
-<Exercise.NewtonRaphsonAnimation />
+<NewtonRaphsonAnimation />
 
 :::example
 Déterminez une racine approchée de {tex`f(x) = e^{-x^2} - \frac{1}{2}`}
@@ -525,20 +530,7 @@ en approximant $f(x)$ par sa tangente autour de $x_0 = 0.8$.
 :::exercise
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`}.
 
-<Exercise.NewtonRaphson
-  prompt={
-    <>
-      <p>
-        Déterminez une racine approchée de {tex`f(x) = x^2 - 3`} en utilisant une approximation de{' '}
-        {tex`f(x)`} par sa tangente en {tex`x_0 = 1.5`}.
-      </p>
-    </>
-  }
-  id="newton-raphson-sqrt3"
-  expr="x^2 - 3"
-  x0={1.5}
-  n={1}
-/>
+<NewtonRaphsonSqrt3 />
 
 :::
 
@@ -555,7 +547,7 @@ En utilisant la tangente en $x_0$,
 on trouve une meilleure approximation $x_1$ de la racine.
 On prend ensuite la tangente en $x_1$ pour trouver une approximation encore meilleure $x_2$.
 
-<Exercise.NewtonRaphsonAnimation twoIterations />
+<NewtonRaphsonAnimation twoIterations />
 
 :::example
 
@@ -617,7 +609,7 @@ en appliquant la méthode de Newton-Raphson **deux fois** à partir de $x_0 = 0.
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`} de nouveau,
 mais avec deux itérations cette fois-ci.
 
-<Exercise.NewtonRaphson id="newton-raphson-sqrt3-2" expr="x^2 - 3" x0={1.5} n={2} loop={false} />
+<NewtonRaphsonSqrt3Twice />
 :::
 
 On peut bien entendu répéter l'itération autant de fois que l'on souhaite
@@ -721,7 +713,7 @@ approximez $\sqrt{2}$.
 
 ## Exercices
 
-<Exercise.NewtonRaphsonSequence />
+<NewtonRaphsonSequence />
 
 # Résumé
 
