@@ -122,13 +122,47 @@ describe('PriceEstimate', () => {
 describe('Coefficients', () => {
   test('asks for a linear combination', async () => {
     render(() => <Coefficients id="coefficients" x={[1, 2]} y={[3, -1]} z={[-1, 5]} />)
-    await waitFor(() => screen.getByText(/Write z as a linear combination/))
+    await waitFor(() => screen.getByText(/as a linear combination of/))
     expect(screen.getAllByTestId('math-field')).toHaveLength(2)
+  })
+
+  test('marks α and β each right or wrong', async () => {
+    localStorage.setItem(
+      '/:coefficients-marks:0',
+      JSON.stringify([
+        // α = 2 is right, β is -1.
+        { data: {}, state: { alpha: '2', beta: '1' }, submitted: true, correct: false },
+      ]),
+    )
+    render(() => <Coefficients id="coefficients-marks" x={[1, 2]} y={[3, -1]} z={[-1, 5]} />)
+    await waitFor(() => expect(screen.getAllByText('✓')).toHaveLength(1))
+    expect(screen.getAllByText('❌')).toHaveLength(1)
   })
 
   test('or for coordinates in a basis', async () => {
     render(() => <Coefficients id="coordinates" x={[2, 1]} y={[1, 3]} z={[7, 11]} basis />)
-    await waitFor(() => screen.getByText(/form a basis of ℝ²/))
+    await waitFor(() => screen.getByText(/Find the coordinates/))
+  })
+})
+
+describe('Similarity', () => {
+  test('marks each dot product right or wrong, rather than all three at once', async () => {
+    const people = [
+      { name: 'Elise', ratings: [1, -1, 1, 0] },
+      { name: 'Farid', ratings: [1, -1, 0, 1] },
+      { name: 'Gaia', ratings: [-1, 1, -1, 1] },
+      { name: 'Hugo', ratings: [0, 1, 1, -1] },
+    ]
+    localStorage.setItem(
+      '/:similarity:0',
+      JSON.stringify([
+        // e·f = 2 and e·h = 0 are right; e·g is -3, not 3.
+        { data: { people }, state: { b: '2', c: '3', d: '0' }, submitted: true, correct: false },
+      ]),
+    )
+    render(() => <Exercises.Similarity id="similarity" people={people} />)
+    await waitFor(() => expect(screen.getAllByText('✓')).toHaveLength(2))
+    expect(screen.getAllByText('❌')).toHaveLength(1)
   })
 })
 

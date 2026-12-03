@@ -112,6 +112,14 @@ Only a formula that names an object (𝐱, ℝ³) stays inline.
 `x.dot(y).expanded()` writes a dot product out, negative numbers in parentheses,
 and `x.dot(x).expanded()` a squared norm as a sum of squares.
 
+### Several inputs
+
+When a step has several input boxes, give each `<Attempt>` its own mark once graded,
+with `correct={isRight(…)}`, so that a student sees which value is wrong:
+compare the saved answer (`ctx.state.saved`) with its own expected value,
+as numbers with `.N()` (a small tolerance for fractions).
+Examples: `Similarity` and `Coefficients` in `matrices/exercises-1.session.exercises.tsx`.
+
 ### Type annotations
 
 Write as few as possible, and let TypeScript infer types.

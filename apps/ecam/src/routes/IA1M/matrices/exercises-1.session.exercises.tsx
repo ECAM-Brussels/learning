@@ -47,8 +47,8 @@ export const PriceEstimate = createStep({
         fallback={
           <p>
             Not quite: the estimate is not {tex`${ctx.inputs.attempt}`}. Go along the row{' '}
-            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`} at the same time, multiply the
-            components two by two, and add up the results. Try again!
+            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`}
+            at the same time, multiply the components two by two, and add up the results. Try again!
           </p>
         }
       >
@@ -72,18 +72,26 @@ export const Similarity = createStep({
   prompt: (ctx) => {
     // Bold lowercase initials name the vectors: e for Elise.
     const letter = (i: number) => `\\mathbf{${ctx.data.people[i]!.name[0]!.toLowerCase()}}`
+    // Once graded, each line gets its own mark, rather than the grade of all three.
+    // The dot products are whole numbers, so they are compared at once, without SymAPI.
+    const isRight = (i: number) => {
+      if (ctx.state.correct === undefined) return undefined
+      const attempt = [ctx.state.saved?.b, ctx.state.saved?.c, ctx.state.saved?.d][i]
+      const expected = ctx.data.people[0]!.ratings.dot(ctx.data.people[i + 1]!.ratings).N()
+      return attempt !== undefined && expr(attempt).N() === expected
+    }
     return (
       <>
         <p>
-          Four people rate movies: {tex`1`} means they liked it, {tex`-1`} that they disliked it,
-          and {tex`0`} that they have not seen it.
+          A music app asks four people to rate songs: {tex`1`} means they liked it, {tex`-1`} that
+          they disliked it, and {tex`0`} that they have not heard it.
         </p>
         <table class="mx-auto my-4">
           <thead>
             <tr>
               <th class="px-3">Person</th>
               <For each={ctx.data.people[0]!.ratings.N()}>
-                {(_, i) => <th class="px-3">Movie {i() + 1}</th>}
+                {(_, i) => <th class="px-3">Song {i() + 1}</th>}
               </For>
             </tr>
           </thead>
@@ -106,7 +114,7 @@ export const Similarity = createStep({
         </p>
         <For each={[ctx.inputs.b, ctx.inputs.c, ctx.inputs.d]}>
           {(field, i) => (
-            <Attempt>
+            <Attempt correct={isRight(i())}>
               {tex`${letter(0)}^T${letter(i() + 1)}=`}
               {field}
             </Attempt>
@@ -126,8 +134,8 @@ export const Similarity = createStep({
       when={ctx.correct}
       fallback={
         <p>
-          Not quite: multiply the ratings two by two, movie by movie, and add up the results. Try
-          again!
+          Not quite: check the dot products marked with a cross. Multiply the ratings two by two,
+          song by song, and add up the results. Try again!
         </p>
       }
     >
@@ -136,7 +144,7 @@ export const Similarity = createStep({
   ),
 })
 
-const MOVIES = [
+const SONGS = [
   { name: 'Elise', ratings: [1, -1, 1, 0] },
   { name: 'Farid', ratings: [1, -1, 0, 1] },
   { name: 'Gaia', ratings: [-1, 1, -1, 1] },
@@ -162,28 +170,47 @@ export const Coefficients = createStep({
     ),
     inputs: { alpha: 'expr', beta: 'expr' },
   },
-  prompt: (ctx) => (
-    <>
-      <p>
-        {ctx.data.basis
-          ? 'The vectors x and y form a basis of ℝ². Find the coordinates α and β of z in this basis, such that'
-          : 'Write z as a linear combination of x and y: find α and β such that'}
-      </p>
-      {tex`
+  prompt: (ctx) => {
+    // Once graded, α and β each get their own mark, rather than the grade of both.
+    // Compared as numbers, at once, without SymAPI; the tolerance absorbs rounding, as for 1/3.
+    const isRight = (name: 'alpha' | 'beta') => {
+      if (ctx.state.correct === undefined) return undefined
+      const attempt = ctx.state.saved?.[name]
+      return attempt !== undefined && Math.abs(expr(attempt).N() - ctx.data[name]) < 1e-9
+    }
+    return (
+      <>
+        <p>
+          <Show
+            when={ctx.data.basis}
+            fallback={
+              <>
+                Write {tex`\mathbf{z}`} as a linear combination of {tex`\mathbf{x}`} and{' '}
+                {tex`\mathbf{y}`}: find {tex`\alpha`} and {tex`\beta`} such that
+              </>
+            }
+          >
+            The vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`} form a basis of {tex`\mathbb{R}^2`}.
+            Find the coordinates {tex`\alpha`} and {tex`\beta`} of {tex`\mathbf{z}`} in this basis,
+            such that
+          </Show>
+        </p>
+        {tex`
       \mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}`}
-      <p>with</p>
-      {tex`
+        <p>with</p>
+        {tex`
       \mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y},\qquad\mathbf{z}=${ctx.data.z}`}
-      <Attempt>
-        {tex`\alpha=`}
-        {ctx.inputs.alpha}
-      </Attempt>
-      <Attempt>
-        {tex`\beta=`}
-        {ctx.inputs.beta}
-      </Attempt>
-    </>
-  ),
+        <Attempt correct={isRight('alpha')}>
+          {tex`\alpha=`}
+          {ctx.inputs.alpha}
+        </Attempt>
+        <Attempt correct={isRight('beta')}>
+          {tex`\beta=`}
+          {ctx.inputs.beta}
+        </Attempt>
+      </>
+    )
+  },
   grade: (ctx) => [
     ctx.inputs.alpha.isEqual(ctx.data.alpha),
     ctx.inputs.beta.isEqual(ctx.data.beta),
@@ -342,9 +369,9 @@ export const Basis = createDerivedStep(
 )
 
 export const InSession = () => (
-  <Sequence id="IA1M-session-1">
+  <Sequence id="IA1M-session-1-draft">
     <PriceEstimate prices={[2800, 12000, -900]} house={[110, 4, 25]} />
-    <Similarity people={MOVIES}>
+    <Similarity people={SONGS}>
       <MultipleChoice
         prompt={<p>Whose tastes are the most similar to Elise's?</p>}
         choices={{ Farid: 'Farid', Gaia: 'Gaia', Hugo: 'Hugo' }}
@@ -369,8 +396,10 @@ export const InSession = () => (
         <>
           <p>Two houses are described by their area (m²), their number of rooms and their age:</p>
           <p>
-            {tex`\mathbf{x}=${expr([150, 5, 30], 'vector')}`} and{' '}
-            {tex`\mathbf{y}=${expr([95, 2, 8], 'vector')}`}. Compute their dot product.
+            {tex`
+            \mathbf{x}=${expr([150, 5, 30], 'vector')}\qquad\text{and}\qquad
+            \mathbf{y}=${expr([95, 2, 8], 'vector')}.`}
+            Compute their dot product.
           </p>
         </>
       }
