@@ -7,7 +7,7 @@ const { handleRequest }: typeof import('virtual:solid-ssr-handler') = await impo
   new URL('./dist/server/server.js', import.meta.url).href
 )
 
-const MIME = {
+const MIME: Partial<Record<string, string>> = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.html': 'text/html',
@@ -19,7 +19,7 @@ const MIME = {
 export default {
   async fetch(request) {
     const path = new URL(request.url).pathname
-    const ext = path.slice(path.lastIndexOf('.')) as keyof typeof MIME
+    const ext = path.slice(path.lastIndexOf('.'))
     if (path !== '/' && !path.includes('..')) {
       const file = Bun.file(`./dist/client${path}`)
       if (await file.exists()) {

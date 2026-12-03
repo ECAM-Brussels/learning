@@ -3,14 +3,17 @@ import { describe, expect, test } from 'bun:test'
 
 await import('../core/src/exercise/test.mocks')
 
-globalThis.IntersectionObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return []
-  }
-} as any
+if (!('IntersectionObserver' in globalThis))
+  Object.assign(globalThis, {
+    IntersectionObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  })
 
 const { MultipleChoice } = await import('./MultipleChoice')
 

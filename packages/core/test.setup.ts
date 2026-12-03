@@ -6,7 +6,7 @@ import { replaySymapi } from './symapi.replay'
 
 const rootEnv = resolve(import.meta.dir, '../../.env')
 // `process.loadEnvFile` is missing from some Bun builds; the root `test` script passes --env-file anyway.
-if (existsSync(rootEnv)) process.loadEnvFile?.(rootEnv)
+if (existsSync(rootEnv) && 'loadEnvFile' in process) process.loadEnvFile(rootEnv)
 replaySymapi()
 
 /**
@@ -33,7 +33,9 @@ await mock.module('@solidjs/router', async () => {
         },
       ),
     revalidate: () => setVersion((v) => v + 1),
-    useLocation: () => ({ pathname: globalThis.location?.pathname ?? '/' }),
+    useLocation: () => ({
+      pathname: 'location' in globalThis ? globalThis.location.pathname : '/',
+    }),
     formAction: (fn: any) => fn,
   }
 })

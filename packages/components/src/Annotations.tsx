@@ -303,16 +303,18 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       return
     }
     const events = backend.watchSession(id)[Symbol.asyncIterator]()
-    let stopped = false
+    const stop = new AbortController()
+    // A function, so that the compiler doesn't keep `aborted` narrowed across the await.
+    const stopped = () => stop.signal.aborted
     void (async () => {
-      while (!stopped) {
+      while (!stopped()) {
         const next = await events.next()
-        if (stopped || next.done) break
+        if (stopped() || next.done) break
         apply(next.value)
       }
     })().catch((error: unknown) => console.error(error))
     return () => {
-      stopped = true
+      stop.abort()
       void events.return?.()
     }
   })
@@ -683,7 +685,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const onPointerMove = (event: PointerEvent) => {
     if (!drawing() || !event.isPrimary || !svg?.hasPointerCapture(event.pointerId)) return
     event.stopPropagation()
-    const events = event.getCoalescedEvents?.() ?? [event]
+    // Safari lacked getCoalescedEvents until version 18.
+    const events = 'getCoalescedEvents' in event ? event.getCoalescedEvents() : [event]
     const points = (events.length > 0 ? events : [event]).map(toSlide)
     if (tool() === 'eraser') {
       points.forEach(erase)

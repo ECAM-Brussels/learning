@@ -94,6 +94,7 @@ export function hasDecimal(latex: string) {
 /** Whether MathJSON has a number that is not an integer. */
 export function hasDecimalNumber(json: MathJsonExpression): boolean {
   if (typeof json === 'number') return !Number.isInteger(json)
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Compute Engine writes long numbers as { num }, which its MathJSON type leaves out.
   if (typeof json === 'object' && json !== null && 'num' in json) return /[.e]/i.test(json.num)
   return Array.isArray(json) && (json.slice(1) as MathJsonExpression[]).some(hasDecimalNumber)
 }

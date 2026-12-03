@@ -93,7 +93,7 @@ export const Code: Component<Props> = (rawProps) => {
             readOnly={props.readOnly ?? formState().readOnly}
           />
         </div>
-        <Show when={props.lang === 'python' && props.run && asksInput()}>
+        <Show when={props.run && asksInput()}>
           <label class="not-prose mt-2 block text-xs text-slate-700">
             Entrées du programme, une par ligne
             <textarea
@@ -104,7 +104,7 @@ export const Code: Component<Props> = (rawProps) => {
             />
           </label>
         </Show>
-        <Show when={props.lang === 'python' && props.run}>
+        <Show when={props.run}>
           <Loading on={code()}>
             <Python
               class="my-0 py-0"

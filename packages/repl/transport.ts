@@ -27,7 +27,7 @@ export function createWorkerTransport<O>(
   function start() {
     const current = create()
     current.addEventListener('message', (event: MessageEvent<Output>) => {
-      const run = runs.get(event.data?.id)
+      const run = runs.get(event.data.id)
       if (!run || current !== worker) return
       if (event.data.status === 'executing') {
         const milliseconds = options.timeout?.(run.input)

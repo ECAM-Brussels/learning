@@ -30,7 +30,7 @@ type Permission<S extends Scope = Scope> = `${S}:${(typeof permissions)[S][numbe
 // eslint-disable-next-line @typescript-eslint/require-await -- A server function is async, whether it awaits or not.
 export const getRole = query(async () => {
   'use server'
-  const user = getRequestEvent()?.locals?.user
+  const user = getRequestEvent()?.locals.user
   if (!user) return 'guest'
   let role: keyof typeof roles = 'student'
   if (env.ADMINS.includes(user.email)) role = 'admin'
@@ -41,7 +41,6 @@ export const getRole = query(async () => {
 export const hasPermissions = query(async (permissions: Permission[]) => {
   'use server'
   const role = await getRole()
-  if (!role) return false
   return permissions.every(<S extends Scope>(p: Permission<S>) => {
     const [scope, action] = p.split(':') as [S, string]
     return [...roles[role][scope]].includes(action as any)

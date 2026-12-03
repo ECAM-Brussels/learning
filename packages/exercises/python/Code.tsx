@@ -126,7 +126,7 @@ export const PythonCode = createStep({
   grade: async (ctx) => {
     const { tests, codeCheck } = await allKeyed({
       tests: mapAsync(
-        testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math ?? false })),
+        testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
         async (t) => t.fn(),
       ),
       codeCheck: ctx.data.check?.(ctx.inputs.code),
@@ -152,13 +152,10 @@ export const PythonCode = createStep({
   feedback: (ctx) => {
     const tests = createProjection(
       () =>
-        mapAsync(
-          testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math ?? false })),
-          async (t) => ({
-            desc: t.desc,
-            ...verdict(await t.fn()),
-          }),
-        ),
+        mapAsync(testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })), async (t) => ({
+          desc: t.desc,
+          ...verdict(await t.fn()),
+        })),
       [],
     )
     const passed = createMemo(() => tests.filter((t) => t.passed).length)

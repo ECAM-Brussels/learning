@@ -33,7 +33,7 @@ export const Simple = createStep({
   prompt: (ctx) => {
     const isTex = () => {
       if (ctx.data.tex !== undefined) return ctx.data.tex
-      return typeof ctx.data.label === 'string' && (ctx.data.label?.includes('=') ?? false)
+      return typeof ctx.data.label === 'string' && ctx.data.label.includes('=')
     }
     return (
       <>

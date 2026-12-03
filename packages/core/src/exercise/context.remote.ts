@@ -54,7 +54,8 @@ const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Event(chang
  * Changes made while the consumer is busy are coalesced into one.
  */
 async function* changesOf(ctx: ExerciseKey, signal?: AbortSignal) {
-  let dirty = false
+  // A listener sets it, which the compiler doesn't see from the loop.
+  let dirty = false as boolean
   let wake: () => void = noop
   const listener = () => {
     dirty = true

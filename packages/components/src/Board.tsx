@@ -597,7 +597,7 @@ export const Board = Object.assign(
                 integral.curveRight.moveTo([b, curve.Y(b, false)])
                 integral.update()
                 integral.updateRenderer()
-                integral.board?.update()
+                integral.board.update()
               },
             )
             return props.children?.(integral)
@@ -782,7 +782,7 @@ export const Board = Object.assign(
               () => {
                 riemannsum.update()
                 riemannsum.updateRenderer()
-                riemannsum.board?.update()
+                riemannsum.board.update()
               },
             )
             return props.children?.(riemannsum)

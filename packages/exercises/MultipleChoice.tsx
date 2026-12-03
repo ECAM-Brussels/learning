@@ -57,7 +57,7 @@ const _MultipleChoice = createStep({
   grade(ctx) {
     const selection = convertToSet(ctx.inputs.selection)
     const { answer, grade } = ctx.data
-    return grade ? grade(selection) : selection.equals([answer ?? []].flat())
+    return grade ? grade(selection) : selection.equals([answer].flat())
   },
   prompt: (ctx) => {
     const step = useContext(StepContext)

@@ -23,9 +23,9 @@ export function MathField(
   createEffect(
     () => props.value,
     (value) => {
-      if (mathfield?.getValue() !== value) {
+      if (mathfield.getValue() !== value) {
         try {
-          mathfield?.setValue(value)
+          mathfield.setValue(value)
         } catch {}
       }
     },
@@ -35,7 +35,7 @@ export function MathField(
       <math-field
         ref={mathfield}
         {...props}
-        value={props.value ?? ''}
+        value={props.value}
         placeholder={`\\text{${props.placeholder ?? ''}}`}
         onKeyDown={(event) => {
           if (event.key.startsWith('Arrow')) {

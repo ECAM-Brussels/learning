@@ -66,6 +66,10 @@ export default defineConfig(
       // Solid stores hold entries in records by id, not in Maps they couldn't track: deleting a key
       // is how an entry goes.
       '@typescript-eslint/no-dynamic-delete': 'off',
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { allowConstantLoopConditions: 'only-allowed-literals' },
+      ],
       // `||` on a string or a boolean is meant: an empty string or `false` falls back too.
       '@typescript-eslint/prefer-nullish-coalescing': [
         'error',
@@ -168,7 +172,6 @@ export default defineConfig(
     // Rules not yet satisfied by the existing code: each is removed once its problems are fixed.
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unnecessary-condition': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',

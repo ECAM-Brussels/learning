@@ -96,7 +96,7 @@ export function CheckPoint(props: {
     return props.passed ?? false
   })
   createEffect(passed, (passed, prev) => {
-    if (passed && !prev) document.startViewTransition(() => ctx?.setStep(ctx.step() + 1))
+    if (passed && !prev) document.startViewTransition(() => ctx.setStep(ctx.step() + 1))
   })
   // eslint-disable-next-line solid/components-return-once -- A sequence's children don't change from a function to elements.
   if (typeof props.children === 'function') return props.children(() => setPassed(true))

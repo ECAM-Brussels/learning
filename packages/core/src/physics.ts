@@ -63,6 +63,7 @@ const CONSTANTS = new Set(['Pi', 'ExponentialE', 'ImaginaryUnit'])
 /** The value of an expression made of numbers only, such as the exponent `1/2`. */
 function numeric(json: MathJsonExpression): number | undefined {
   if (typeof json === 'number') return json
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Compute Engine writes long numbers as { num }, which its MathJSON type leaves out.
   if (typeof json === 'object' && json !== null && !Array.isArray(json) && 'num' in json)
     return Number((json as { num: string }).num)
   if (json === 'Half') return 0.5

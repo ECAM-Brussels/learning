@@ -5,14 +5,17 @@ import { createMemo, useContext } from 'solid-js'
 
 const { hasPermissions } = await import('./test.mocks')
 
-globalThis.IntersectionObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-  takeRecords() {
-    return []
-  }
-} as any
+if (!('IntersectionObserver' in globalThis))
+  Object.assign(globalThis, {
+    IntersectionObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  })
 
 const { Sequence } = await import('./sequence')
 const { Step } = await import('./base')

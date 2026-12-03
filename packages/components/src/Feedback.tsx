@@ -7,7 +7,7 @@ export const Feedback: ParentComponent<{
   const context = useContext(FeedbackContext)
   const correct = createMemo(
     () =>
-      (typeof props.correct === 'function' ? props.correct() : props.correct) ?? context?.correct,
+      (typeof props.correct === 'function' ? props.correct() : props.correct) ?? context.correct,
   )
   return (
     <Loading fallback={<p>Chargement du feedback...</p>}>
