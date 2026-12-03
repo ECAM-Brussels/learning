@@ -91,6 +91,7 @@ export const sessions = [
     title: 'Dérivation automatique',
     link: '04-automatic-differentiation',
     sequences: [
+      'first-example',
       'sin-x2-image-at-1',
       'sin-x2-derivative-at-1',
       'newton-raphson-sqrt3',

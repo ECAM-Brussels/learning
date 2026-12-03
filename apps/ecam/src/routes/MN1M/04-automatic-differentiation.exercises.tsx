@@ -100,30 +100,32 @@ export function PolynomialSequence() {
   )
 }
 
+const display = (a: number, b: number) =>
+  `${a !== 0 ? a : ''} ${b > 0 ? (a !== 0 ? '+' : '') : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)} \\epsilon`
+
+const FunctionExtension = createDerivedStep(
+  Simple,
+  { expr: 'expr', a: 'number', b: 'number' },
+  (props) => ({
+    prompt: (
+      <p>
+        Calculez {tex`f(x) = ${props.expr}`} en {tex`x = ${display(props.a, props.b)}`}, en laissant
+        vos réponses sous <strong>forme exacte</strong>.
+      </p>
+    ),
+    label: tex`f(${display(props.a, props.b)}) =`,
+    grade: (attempt) => {
+      const answer = expr('y + m b \\epsilon').subs({
+        y: props.expr.subs({ x: props.a }),
+        m: props.expr.diff('x', props.a),
+        b: props.b,
+      })
+      return attempt.isEqual(answer)
+    },
+  }),
+)
+
 export function FunctionExtensionSequence() {
-  const display = (a: number, b: number) =>
-    `${a !== 0 ? a : ''} ${b > 0 ? (a !== 0 ? '+' : '') : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)} \\epsilon`
-  const FunctionExtension = createDerivedStep(
-    Simple,
-    { expr: 'expr', a: 'number', b: 'number' },
-    (props) => ({
-      prompt: (
-        <p>
-          Calculez {tex`f(x) = ${props.expr}`} en {tex`x = ${display(props.a, props.b)}`}, en
-          laissant vos réponses sous <strong>forme exacte</strong>.
-        </p>
-      ),
-      label: tex`f(${display(props.a, props.b)}) =`,
-      grade: (attempt) => {
-        const answer = expr('y + m b \\epsilon').subs({
-          y: props.expr.subs({ x: props.a }),
-          m: props.expr.diff('x', props.a),
-          b: props.b,
-        })
-        return attempt.isEqual(answer)
-      },
-    }),
-  )
   return (
     <Sequence id="function-extension" options={{ allowResubmissions: false }}>
       <FunctionExtension expr="\sin(x)" a={2} b={1} />
