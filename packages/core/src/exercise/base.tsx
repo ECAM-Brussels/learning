@@ -460,8 +460,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     () => all()[stepContext().sequencePosition]?.[stepContext().position] ?? null,
   )
   const isGenerated = () =>
-    typeof props.data === 'function' ||
-    (stepContext().generated === true && stepContext().position === 0)
+    typeof props.data === 'function' || (stepContext().generated && stepContext().position === 0)
   const [step, setStep] = createOptimisticStore(() => {
     return v.parse(schema(), {
       state: {},
