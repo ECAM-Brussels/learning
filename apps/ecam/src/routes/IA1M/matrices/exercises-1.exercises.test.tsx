@@ -20,21 +20,22 @@ const choose = (label: string) => fireEvent.click(screen.getAllByLabelText(label
 const submit = () => fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
 
 const generators = {
-  featureVector: Exercises.featureVector,
-  notAFeature: Exercises.notAFeature,
-  transpose: Exercises.transpose,
-  vectorSum: Exercises.vectorSum,
-  vectorDifference: Exercises.vectorDifference,
-  scalarMultiple: Exercises.scalarMultiple,
-  linearCombination: Exercises.linearCombination,
-  dotProduct: Exercises.dotProduct,
-  similaritySign: Exercises.similaritySign,
-  squaredNorm: Exercises.squaredNorm,
-  squaredDistance: Exercises.squaredDistance,
-  orthogonal: Exercises.orthogonal,
-  missingComponent: Exercises.missingComponent,
-  dependenceFigure2D: Exercises.dependenceFigure2D,
-  dependenceFigure3D: Exercises.dependenceFigure3D,
+  randomFeatureVector: Exercises.randomFeatureVector,
+  randomNotAFeature: Exercises.randomNotAFeature,
+  randomTranspose: Exercises.randomTranspose,
+  randomVectorSum: Exercises.randomVectorSum,
+  randomVectorDifference: Exercises.randomVectorDifference,
+  randomScalarMultiple: Exercises.randomScalarMultiple,
+  randomLinearCombination2D: Exercises.randomLinearCombination2D,
+  randomLinearCombination3D: Exercises.randomLinearCombination3D,
+  randomDotProduct: Exercises.randomDotProduct,
+  randomSimilaritySign: Exercises.randomSimilaritySign,
+  randomSquaredNorm: Exercises.randomSquaredNorm,
+  randomSquaredDistance: Exercises.randomSquaredDistance,
+  randomOrthogonal: Exercises.randomOrthogonal,
+  randomMissingComponent: Exercises.randomMissingComponent,
+  randomDependenceFigure2D: Exercises.randomDependenceFigure2D,
+  randomDependenceFigure3D: Exercises.randomDependenceFigure3D,
 }
 
 describe('preparation', () => {
@@ -52,14 +53,14 @@ describe('preparation', () => {
 
   test('orthogonal: the dot product is 0 exactly when asked', () => {
     for (let i = 0; i < 300; i++) {
-      const { x, y } = Exercises.orthogonal()
+      const { x, y } = Exercises.randomOrthogonal()
       expect(Math.abs(x.reduce((s, c, i) => s + c * y[i]!, 0))).toBeLessThanOrEqual(3)
     }
   })
 
   test('missingComponent: x₃ is never 0, so t is defined', () => {
     for (let i = 0; i < 300; i++) {
-      expect(Exercises.missingComponent().x[2]).not.toBe(0)
+      expect(Exercises.randomMissingComponent().x[2]).not.toBe(0)
     }
   })
 
@@ -71,6 +72,16 @@ describe('preparation', () => {
     screen.getByText(/For which/)
   })
 
+  test('a vector of ℝ² is entered in two boxes, one of ℝ³ in three', async () => {
+    render(() => (
+      <>
+        <Exercises.LinearCombination id="r2" x={[1, 2]} y={[3, 4]} alpha={2} beta={-1} />
+        <Exercises.LinearCombination id="r3" x={[1, 2, 3]} y={[4, 5, 6]} alpha={2} beta={-1} />
+      </>
+    ))
+    await waitFor(() => expect(screen.getAllByTestId('math-field')).toHaveLength(5))
+  })
+
   test('a concept question explains its answer', async () => {
     render(() => <Exercises.Orthogonal id="orthogonal" x={[1, 2, 0]} y={[2, -1, 3]} />)
     await waitFor(() => screen.getByLabelText('Orthogonal'))
@@ -78,7 +89,7 @@ describe('preparation', () => {
     submit()
     await waitFor(() => expect(stored('orthogonal')).toMatchObject({ correct: false }))
     await waitFor(() => screen.getByText('Not quite.'))
-    screen.getByText(/so the vectors are orthogonal/)
+    screen.getByText(/So the vectors are orthogonal/)
   })
 
   test('restores the saved numbers', async () => {

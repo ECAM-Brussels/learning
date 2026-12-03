@@ -8,11 +8,11 @@ import { VectorAnswer } from './questions.shared'
 import { ThreeVectors3D, TwoVectors } from './vectors.figures'
 
 // Preparation: short calculations and concept checks.
-// Each question's numbers are drawn by the function before it, given as `data={featureVector}`:
+// Each question's numbers are drawn by the function before it, given as `data={randomFeatureVector}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 
-export const featureVector = () => ({
+export const randomFeatureVector = () => ({
   areas: [5 * randomInt(12, 41), 5 * randomInt(12, 41), 5 * randomInt(12, 41)],
   rooms: [randomInt(1, 7), randomInt(1, 7), randomInt(1, 7)],
   ages: [randomInt(0, 61), randomInt(0, 61), randomInt(0, 61)],
@@ -63,15 +63,25 @@ export const FeatureVector = createDerivedStep(
       ),
       label: '\\mathbf{x}',
       answer,
-      solution: (
-        <p>
-          House {house + 1} has an area of {answer[0]} m², {answer[1]} rooms and is {answer[2]}{' '}
-          years old: {tex`\mathbf{x}=${expr(answer, 'vector')}`}.
-        </p>
-      ),
     }
   },
-  { name: 'IA1M/vectors/feature-vector' },
+  {
+    name: 'IA1M/vectors/feature-vector',
+    feedback: (ctx) => {
+      const house = () => ctx.data.house
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <p>
+            House {house() + 1} has an area of {ctx.data.areas[house()]} m²,{' '}
+            {ctx.data.rooms[house()]} rooms and is {ctx.data.ages[house()]} years old:
+          </p>
+          {tex`
+          \mathbf{x}=${expr([ctx.data.areas[house()]!, ctx.data.rooms[house()]!, ctx.data.ages[house()]!], 'vector')}`}
+        </>
+      )
+    },
+  },
 )
 
 const FEATURES = [
@@ -83,7 +93,7 @@ const FEATURES = [
   'The distance to the nearest station (km)',
 ]
 
-export const notAFeature = () => ({
+export const randomNotAFeature = () => ({
   features: shuffle(range(FEATURES.length)).slice(0, 3),
 })
 
@@ -118,7 +128,7 @@ export const NotAFeature = createDerivedStep(
   },
 )
 
-export const transpose = () => {
+export const randomTranspose = () => {
   // The first and last components differ, so that the reversed choices differ from the right ones.
   const [a, c] = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]).slice(0, 2)
   return { x: [a!, randomInt(-5, 6), c!] }
@@ -153,16 +163,15 @@ export const Transpose = createDerivedStep(
     feedback: (ctx) => (
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <p>
-          Transposing turns the column into a row, and keeps the components in the same order:{' '}
-          {tex`\mathbf{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}.
-        </p>
+        <p>Transposing turns the column into a row, and keeps the components in the same order:</p>
+        {tex`
+        \mathbf{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}
       </>
     ),
   },
 )
 
-export const vectorSum = () => ({
+export const randomVectorSum = () => ({
   x: range(3).map(() => randomInt(-6, 7)),
   y: range(3).map(() => randomInt(-6, 7)),
 })
@@ -178,12 +187,20 @@ export const VectorSum = createDerivedStep(
     ),
     label: '\\mathbf{x}+\\mathbf{y}',
     answer: x.add(y),
-    solution: <p>{tex`\mathbf{x}+\mathbf{y}=${x}+${y}=${x.add(y)}`}</p>,
   }),
-  { name: 'IA1M/vectors/sum' },
+  {
+    name: 'IA1M/vectors/sum',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        {tex`
+        \mathbf{x}+\mathbf{y}=${ctx.data.x}+${ctx.data.y}=${ctx.data.x.add(ctx.data.y)}`}
+      </>
+    ),
+  },
 )
 
-export const vectorDifference = () => ({
+export const randomVectorDifference = () => ({
   x: range(3).map(() => randomInt(-6, 7)),
   y: range(3).map(() => randomInt(-6, 7)),
 })
@@ -199,14 +216,22 @@ export const VectorDifference = createDerivedStep(
     ),
     label: '\\mathbf{x}-\\mathbf{y}',
     answer: x.subtract(y),
-    solution: <p>{tex`\mathbf{x}-\mathbf{y}=${x}-${y}=${x.subtract(y)}`}</p>,
   }),
-  { name: 'IA1M/vectors/difference' },
+  {
+    name: 'IA1M/vectors/difference',
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        {tex`
+        \mathbf{x}-\mathbf{y}=${ctx.data.x}-${ctx.data.y}=${ctx.data.x.subtract(ctx.data.y)}`}
+      </>
+    ),
+  },
 )
 
-export const scalarMultiple = () => ({
+export const randomScalarMultiple = () => ({
   x: range(3).map(() => randomInt(-5, 6)),
-  alpha: sample([-4, -3, -2, -1, 2, 3, 4]),
+  alpha: sample([-4, -3, -2, 2, 3, 4]),
 })
 
 export const ScalarMultiple = createDerivedStep(
@@ -223,15 +248,32 @@ export const ScalarMultiple = createDerivedStep(
       ),
       label: `${coefficient(alpha)}\\mathbf{x}`,
       answer: x.scale(alpha),
-      solution: (
-        <p>{tex`${coefficient(alpha)}\mathbf{x}=${coefficient(alpha)}${x}=${x.scale(alpha)}`}</p>
-      ),
     }
   },
-  { name: 'IA1M/vectors/scalar-multiple' },
+  {
+    name: 'IA1M/vectors/scalar-multiple',
+    feedback: (ctx) => {
+      // 1x is written x, and -1x is written -x.
+      const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          {tex`
+          ${coefficient(ctx.data.alpha)}\mathbf{x}=${coefficient(ctx.data.alpha)}${ctx.data.x}=${ctx.data.x.scale(ctx.data.alpha)}`}
+        </>
+      )
+    },
+  },
 )
 
-export const linearCombination = () => ({
+export const randomLinearCombination2D = () => ({
+  x: range(2).map(() => randomInt(-4, 5)),
+  y: range(2).map(() => randomInt(-4, 5)),
+  alpha: sample([-3, -2, -1, 1, 2, 3]),
+  beta: sample([-3, -2, -1, 1, 2, 3]),
+})
+
+export const randomLinearCombination3D = () => ({
   x: range(3).map(() => randomInt(-4, 5)),
   y: range(3).map(() => randomInt(-4, 5)),
   alpha: sample([-3, -2, -1, 1, 2, 3]),
@@ -253,17 +295,28 @@ export const LinearCombination = createDerivedStep(
       ),
       label: combination,
       answer: x.scale(alpha).add(y.scale(beta)),
-      solution: (
-        <p>
-          {tex`${combination}=${x.scale(alpha)}+${y.scale(beta)}=${x.scale(alpha).add(y.scale(beta))}`}
-        </p>
-      ),
     }
   },
-  { name: 'IA1M/vectors/linear-combination' },
+  {
+    name: 'IA1M/vectors/linear-combination',
+    feedback: (ctx) => {
+      // 1x is written x, and -1x is written -x.
+      const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+      const ax = () => ctx.data.x.scale(ctx.data.alpha)
+      const by = () => ctx.data.y.scale(ctx.data.beta)
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          {tex`
+          ${coefficient(ctx.data.alpha)}\mathbf{x}${ctx.data.beta > 0 ? '+' : ''}${coefficient(ctx.data.beta)}\mathbf{y}
+          =${ax()}+${by()}=${ax().add(by())}`}
+        </>
+      )
+    },
+  },
 )
 
-export const dotProduct = () => {
+export const randomDotProduct = () => {
   const n = randomInt(3, 5)
   return { x: range(n).map(() => randomInt(-6, 7)), y: range(n).map(() => randomInt(-6, 7)) }
 }
@@ -292,7 +345,7 @@ export const DotProduct = createDerivedStep(
   },
 )
 
-export const similaritySign = () => {
+export const randomSimilaritySign = () => {
   const sign = sample([-1, 0, 1])
   const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
   if (sign === 0) {
@@ -337,16 +390,17 @@ export const SimilaritySign = createDerivedStep(
           <p>
             The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
             {value() > 0 ? 'smaller than 90°' : value() < 0 ? 'larger than 90°' : 'exactly 90°'}.
-            Indeed,{' '}
-            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}.
+            Indeed,
           </p>
+          {tex`
+          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}
         </>
       )
     },
   },
 )
 
-export const squaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)) })
+export const randomSquaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)) })
 
 export const SquaredNorm = createDerivedStep(
   Simple,
@@ -368,7 +422,7 @@ export const SquaredNorm = createDerivedStep(
   },
 )
 
-export const squaredDistance = () => ({
+export const randomSquaredDistance = () => ({
   x: range(3).map(() => randomInt(-6, 7)),
   y: range(3).map(() => randomInt(-6, 7)),
 })
@@ -405,7 +459,7 @@ export const SquaredDistance = createDerivedStep(
   },
 )
 
-export const orthogonal = () => {
+export const randomOrthogonal = () => {
   const isOrthogonal = randomInt(0, 2) === 1
   const x = range(3).map(() => randomInt(-3, 4))
   if (!x.some((c) => c !== 0)) x[0] = 1
@@ -438,17 +492,16 @@ export const Orthogonal = createDerivedStep(
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}, so
-            the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.
-          </p>
+          {tex`
+          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}
+          <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
         </>
       )
     },
   },
 )
 
-export const missingComponent = () => {
+export const randomMissingComponent = () => {
   for (;;) {
     const [a, b, d, e] = range(4).map(() => randomInt(-4, 5)) as [number, number, number, number]
     const c = sample([-2, -1, 1, 2])
@@ -486,18 +539,19 @@ export const MissingComponent = createDerivedStep(
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            They are orthogonal when{' '}
-            {tex`\mathbf{x}^T\mathbf{y}=${ctx.data.x.dot([...ctx.data.y, 't']).expanded()}=0`}, that
-            is when {tex`t=${t()}`}.
-          </p>
+          <p>They are orthogonal when</p>
+          {tex`
+          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot([...ctx.data.y, 't']).expanded()}=0`}
+          <p>that is when</p>
+          {tex`
+          t=${t()}`}
         </>
       )
     },
   },
 )
 
-export const dependenceFigure2D = () => {
+export const randomDependenceFigure2D = () => {
   const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
   if (randomInt(0, 2) === 1) {
     const k = sample([-2, -1, 2])
@@ -544,10 +598,10 @@ export const DependenceFigure2D = createDerivedStep(
               </p>
             }
           >
-            <p>
-              The arrows are on the same line through the origin:{' '}
-              {tex`\mathbf{y}=${ratio()}\mathbf{x}`}, so they are linearly dependent.
-            </p>
+            <p>The arrows are on the same line through the origin:</p>
+            {tex`
+            \mathbf{y}=${ratio()}\mathbf{x}`}
+            <p>So they are linearly dependent.</p>
           </Show>
         </>
       )
@@ -555,7 +609,7 @@ export const DependenceFigure2D = createDerivedStep(
   },
 )
 
-export const dependenceFigure3D = () => {
+export const randomDependenceFigure3D = () => {
   const dependent = randomInt(0, 2) === 1
   for (;;) {
     const x1 = range(3).map(() => randomInt(-2, 3))
@@ -601,9 +655,10 @@ export const DependenceFigure3D = createDerivedStep(
             {det() === 0
               ? 'x₃ lies in the plane spanned by x₁ and x₂: the three vectors are coplanar, so they are linearly dependent.'
               : 'x₃ points out of the plane spanned by x₁ and x₂: the three vectors are not coplanar, so they are linearly independent.'}{' '}
-            Their triple product is{' '}
-            {tex`${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=${det()}`}.
+            Their triple product is
           </p>
+          {tex`
+          ${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=${det()}`}
         </>
       )
     },
@@ -612,20 +667,21 @@ export const DependenceFigure3D = createDerivedStep(
 
 export const Preparation = () => (
   <Sequence id="IA1M-session-1-preparation">
-    <FeatureVector data={featureVector} />
-    <NotAFeature data={notAFeature} />
-    <Transpose data={transpose} />
-    <VectorSum data={vectorSum} />
-    <VectorDifference data={vectorDifference} />
-    <ScalarMultiple data={scalarMultiple} />
-    <LinearCombination data={linearCombination} />
-    <DotProduct data={dotProduct} />
-    <SimilaritySign data={similaritySign} />
-    <SquaredNorm data={squaredNorm} />
-    <SquaredDistance data={squaredDistance} />
-    <Orthogonal data={orthogonal} />
-    <MissingComponent data={missingComponent} />
-    <DependenceFigure2D data={dependenceFigure2D} />
-    <DependenceFigure3D data={dependenceFigure3D} />
+    <FeatureVector data={randomFeatureVector} />
+    <NotAFeature data={randomNotAFeature} />
+    <Transpose data={randomTranspose} />
+    {/* <VectorSum data={randomVectorSum} />
+    <VectorDifference data={randomVectorDifference} />
+    <ScalarMultiple data={randomScalarMultiple} /> */}
+    <LinearCombination data={randomLinearCombination2D} />
+    <LinearCombination data={randomLinearCombination3D} />
+    <DotProduct data={randomDotProduct} />
+    <SimilaritySign data={randomSimilaritySign} />
+    <SquaredNorm data={randomSquaredNorm} />
+    <SquaredDistance data={randomSquaredDistance} />
+    <Orthogonal data={randomOrthogonal} />
+    <MissingComponent data={randomMissingComponent} />
+    <DependenceFigure2D data={randomDependenceFigure2D} />
+    <DependenceFigure3D data={randomDependenceFigure3D} />
   </Sequence>
 )

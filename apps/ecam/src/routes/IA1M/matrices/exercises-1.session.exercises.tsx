@@ -52,11 +52,10 @@ export const PriceEstimate = createStep({
           </p>
         }
       >
-        <p>
-          Indeed:{' '}
-          {tex`\mathbf{p}^T\mathbf{x}=${ctx.data.prices.dot(ctx.data.house).expanded()}=${price()}`}
-          , so the estimated price is {price()} €.
-        </p>
+        <p>Indeed:</p>
+        {tex`
+        \mathbf{p}^T\mathbf{x}=${ctx.data.prices.dot(ctx.data.house).expanded()}=${price()}`}
+        <p>So the estimated price is {price()} €.</p>
       </Show>
     )
   },
@@ -205,11 +204,9 @@ export const Coefficients = createStep({
         </>
       }
     >
-      <p>
-        Indeed:{' '}
-        {tex`\mathbf{z}=${ctx.data.alpha}${ctx.data.x}+${ctx.data.beta < 0 ? `(${ctx.data.beta})` : ctx.data.beta}${ctx.data.y}`}
-        .
-      </p>
+      <p>Indeed:</p>
+      {tex`
+      \mathbf{z}=${ctx.data.alpha}${ctx.data.x}+${ctx.data.beta < 0 ? `(${ctx.data.beta})` : ctx.data.beta}${ctx.data.y}`}
     </Show>
   ),
 })
@@ -367,9 +364,8 @@ export const InSession = () => (
       feedback={(ctx) => (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            {tex`\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
-          </p>
+          {tex`
+          \mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
         </>
       )}
     >

@@ -25,13 +25,13 @@ Exercises go in the page's `*.exercises.tsx` file, never in MDX,
 where the editor can't check them;
 the MDX page uses each as one line, `<Exercise.Preparation />`.
 
-| The question                                               | Write it as                                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
-| a number to compute                                        | `createDerivedStep(Simple, …)`, with `grade` and a worked `feedback`        |
-| a vector of ℝ³ to compute                                  | `createDerivedStep(VectorAnswer, …)` (`matrices/questions.shared.tsx`)      |
-| a multiple choice                                          | `createDerivedStep(MultipleChoice, …)`, with `shuffle: true` and `feedback` |
-| a multiple choice asked once, with fixed data              | `<MultipleChoice … shuffle feedback={…} />` in place                        |
-| several inputs, feedback using the answer, follow-up steps | `createStep`, with the prompt and its `<Attempt>`, `grade` and `feedback`   |
+| The question                                               | Write it as                                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| a number to compute                                        | `createDerivedStep(Simple, …)`, with `grade` and a worked `feedback`                             |
+| a vector of ℝ² or ℝ³ to compute                            | `createDerivedStep(VectorAnswer, …)`, with a worked `feedback` (`matrices/questions.shared.tsx`) |
+| a multiple choice                                          | `createDerivedStep(MultipleChoice, …)`, with `shuffle: true` and `feedback`                      |
+| a multiple choice asked once, with fixed data              | `<MultipleChoice … shuffle feedback={…} />` in place                                             |
+| several inputs, feedback using the answer, follow-up steps | `createStep`, with the prompt and its `<Attempt>`, `grade` and `feedback`                        |
 
 - Always give a derived step its own `name` in the fourth argument,
   namespaced `'IA1M/<chapter>/<question>'`, such as `'IA1M/vectors/dot-product'`:
@@ -104,6 +104,11 @@ feedback: (ctx) => (
 ),
 ```
 
+The formulas of a solution or a result are always centred,
+with the `tex` template starting on its own line;
+a sentence that leads to one ends with a colon, and goes on in a new `<p>` after it.
+Only a formula that names an object (𝐱, ℝ³) stays inline.
+
 `x.dot(y).expanded()` writes a dot product out, negative numbers in parentheses,
 and `x.dot(x).expanded()` a squared norm as a sum of squares.
 
@@ -123,10 +128,10 @@ rather than building a typed object first and spreading it:
 
 For questions with random numbers, use a plain `<Sequence>`,
 whose exercises are all visible at once,
-and give each step its data as a function: `<DotProduct data={dotProduct} />`.
+and give each step its data as a function: `<DotProduct data={randomDotProduct} />`.
 The numbers are drawn once, saved with the answer and restored on the next visit.
 
-- Write the function that draws the numbers, `dotProduct()`,
+- Write the function that draws the numbers, `randomDotProduct()`,
   just before its step, `DotProduct`,
   with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
   `sample` (`sample([-3, -2, -1, 1, 2, 3])` for a non-zero integer) and `shuffle`.

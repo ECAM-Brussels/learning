@@ -1,8 +1,12 @@
 import { Attempt } from '@learning/components'
 import { createStep, tex } from '@learning/core'
+import { Show } from 'solid-js'
 import * as v from 'valibot'
 
-/** A calculation whose answer is a vector of ℝ³, entered one component at a time. */
+/**
+ * A calculation whose answer is a vector of ℝ² or ℝ³, entered one component at a time.
+ * Each question derived from it gives its own `feedback`.
+ */
 export const VectorAnswer = createStep({
   name: 'IA1M/vector-answer',
   schema: {
@@ -11,7 +15,6 @@ export const VectorAnswer = createStep({
       /** LaTeX before the `=`, such as `\mathbf{x}+\mathbf{y}`. */
       label: v.string(),
       answer: 'vector',
-      solution: 'jsx',
     },
     inputs: { x1: 'expr', x2: 'expr', x3: 'expr' },
   },
@@ -26,18 +29,15 @@ export const VectorAnswer = createStep({
           <div class="flex flex-col gap-1 py-1">
             {ctx.inputs.x1}
             {ctx.inputs.x2}
-            {ctx.inputs.x3}
+            <Show when={ctx.data.answer.dimension === 3}>{ctx.inputs.x3}</Show>
           </div>
           <span class="w-3 rounded-r-[100%_50%] border-r-[3px] border-slate-800" />
         </div>
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.data.answer.isEqual([ctx.inputs.x1, ctx.inputs.x2, ctx.inputs.x3]),
-  feedback: (ctx) => (
-    <>
-      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-      {ctx.data.solution}
-    </>
-  ),
+  grade: (ctx) =>
+    ctx.data.answer.isEqual(
+      [ctx.inputs.x1, ctx.inputs.x2, ctx.inputs.x3].slice(0, ctx.data.answer.dimension),
+    ),
 })
