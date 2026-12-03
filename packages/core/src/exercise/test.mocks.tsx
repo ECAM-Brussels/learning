@@ -2,7 +2,8 @@ import { mock } from 'bun:test'
 import './test.components'
 
 export const hasPermissions = mock(async (_: string[]) => true)
-await mock.module('../auth', () => ({ getUser: async () => null }))
+export const getUser = mock(async (): Promise<{ id: string } | null> => null)
+await mock.module('../auth', () => ({ getUser }))
 await mock.module('./context.remote', () => ({
   default: {},
   fetchSequence: async () => null,
