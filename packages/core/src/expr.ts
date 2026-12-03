@@ -531,7 +531,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * // In a step, the usual correction:
      * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
      */
-    isEqual: async (other: MaybeAsync<MathInput>, error: number = 0) => {
+    isEqual: async (other: MaybeAsync<MathInput>, error = 0) => {
       if (error > 0) {
         const applied = async (e: {
           json: MathJsonExpression
