@@ -121,8 +121,8 @@ export type ElementsOf<S extends string> = string extends S
  * otherwise, any element, which may be absent.
  */
 export type Composition<E extends Element = Element> = [Element] extends [E]
-  ? { readonly [K in Element]?: number }
-  : { readonly [K in E]: number }
+  ? Readonly<Partial<Record<Element, number>>>
+  : Readonly<Record<E, number>>
 
 type Side<S extends string> = S extends `${infer Term} + ${infer Rest}`
   ? [Term, ...Side<Rest>]

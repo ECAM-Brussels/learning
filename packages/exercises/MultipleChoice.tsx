@@ -28,7 +28,7 @@ function Options<T extends v.BaseSchema<any, any, any>>(schema: T) {
   ])
 }
 
-type Options<K extends string> = { [P in K]: JSX.Element }
+type Options<K extends string> = Record<K, JSX.Element>
 
 const common = {
   prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),

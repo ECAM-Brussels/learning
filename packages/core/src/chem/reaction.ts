@@ -80,7 +80,7 @@ function parse(input: string) {
 
 /** Where a reaction is unbalanced: the atoms of each element, and the charges, on both sides. */
 export interface Imbalance<E extends Element = Element> {
-  readonly elements: { readonly [K in E]?: { reactants: number; products: number } }
+  readonly elements: Readonly<Partial<Record<E, { reactants: number; products: number }>>>
   readonly charge?: { reactants: number; products: number }
 }
 

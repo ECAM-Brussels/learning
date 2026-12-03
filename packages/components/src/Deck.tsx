@@ -350,7 +350,7 @@ type SlideProps = {
    */
   visibility?: 'uncounted'
   children?: JSX.Element
-} & { [key: `data-${string}`]: string | number | boolean | undefined }
+} & Record<`data-${string}`, string | number | boolean | undefined>
 
 /** Props a section turns into attributes itself: any other is passed on, such as `data-*`. */
 const sectionProps = [

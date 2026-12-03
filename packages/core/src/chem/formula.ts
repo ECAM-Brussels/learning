@@ -373,7 +373,7 @@ export type FormulaIssue =
   /** Atoms that differ, element by element. */
   | {
       code: 'composition'
-      differences: { readonly [K in Element]?: { written: number; expected: number } }
+      differences: Readonly<Partial<Record<Element, { written: number; expected: number }>>>
     }
   | { code: 'charge'; written: number; expected: number }
   | { code: 'state'; written: State | undefined; expected: State }

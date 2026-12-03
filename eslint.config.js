@@ -127,7 +127,6 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/await-thenable': 'off',
-      '@typescript-eslint/consistent-indexed-object-style': 'off',
       '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/dot-notation': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
