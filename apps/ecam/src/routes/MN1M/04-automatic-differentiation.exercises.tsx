@@ -1,12 +1,16 @@
 import { Board, Boundary, Scope } from '@learning/components'
-import { createDerivedStep, expr, schemas, Sequence, tex } from '@learning/core'
+import { expr, Sequence, tex } from '@learning/core'
 import { Expand } from '@learning/exercises/math/algebra/Expand'
-import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
 import { Simple } from '@learning/exercises/math/Simple'
+import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
+import { DualMultiplication, FunctionExtension } from '@learning/exercises/numerical/DualNumbers'
+import { NewtonRaphson } from '@learning/exercises/numerical/NewtonRaphson'
 import { PythonCode } from '@learning/exercises/python/Code'
 import dedent from 'dedent'
 import { createMemo, createSignal, Show } from 'solid-js'
 import * as v from 'valibot'
+
+export { NewtonRaphson }
 
 export function FirstExample() {
   return (
@@ -41,53 +45,12 @@ export function FirstExample() {
   )
 }
 
-const DualMultiplication = createDerivedStep(Simple, { z1: 'expr', z2: 'expr' }, (props) => ({
-  prompt: <p>Calculez le produit {tex`(${props.z1}) (${props.z2})`}</p>,
-  label: tex`(${props.z1})(${props.z2}) =`,
-  grade: (attempt) => props.z1.multiply(props.z2).taylor('\\epsilon', 0, 1).isEqual(attempt),
-}))
-
 export const MultiplicationSequence = () => (
   <Sequence id="dual-multiplication" options={{ allowResubmissions: false }}>
     <DualMultiplication z1="1 + 3 \epsilon" z2="2 - 4 \epsilon" />
     <DualMultiplication z1="-1 - 3 \epsilon" z2="4 - \epsilon" />
     <DualMultiplication z1="3 - \epsilon" z2="1 + \epsilon" />
   </Sequence>
-)
-
-const DiffAtPoint = createDerivedStep(
-  PythonCode,
-  { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
-  (props) => ({
-    math: true,
-    prompt: (
-      <p>
-        Calculez la dérivée de {tex`\displaystyle f(x) = ${props.expr}`} en{' '}
-        {tex`\displaystyle x = ${props.a}`} avec la <strong>dérivation automatique</strong>.
-      </p>
-    ),
-    tests: (expect) => ({
-      'Epsilon est utilisé': expect.code.toMatch(/epsilon/),
-      '`.dual` est utilisé': expect.code.toMatch(/\.dual/),
-      "Le code s'execute sans erreur": expect.not().toError(),
-      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /*python */ `
-        import numpy as np
-
-        def f(x):
-            return ${props.expr.python()}
-        
-        f(${props.a} + epsilon).dual
-      `),
-    }),
-  }),
-  {
-    children: (props) => (
-      <Show when={props.data.check}>
-        <p>Vérifions que cela correspond au résultat théorique.</p>
-        <DerivativeAtPoint f={props.data.expr} x={props.data.a} />
-      </Show>
-    ),
-  },
 )
 
 export function PolynomialSequence() {
@@ -99,31 +62,6 @@ export function PolynomialSequence() {
     </Sequence>
   )
 }
-
-const display = (a: number, b: number) =>
-  `${a !== 0 ? a : ''} ${b > 0 ? (a !== 0 ? '+' : '') : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)} \\epsilon`
-
-const FunctionExtension = createDerivedStep(
-  Simple,
-  { expr: 'expr', a: 'number', b: 'number' },
-  (props) => ({
-    prompt: (
-      <p>
-        Calculez {tex`f(x) = ${props.expr}`} en {tex`x = ${display(props.a, props.b)}`}, en laissant
-        vos réponses sous <strong>forme exacte</strong>.
-      </p>
-    ),
-    label: tex`f(${display(props.a, props.b)}) =`,
-    grade: (attempt) => {
-      const answer = expr('y + m b \\epsilon').subs({
-        y: props.expr.subs({ x: props.a }),
-        m: props.expr.diff('x', props.a),
-        b: props.b,
-      })
-      return attempt.isEqual(answer)
-    },
-  }),
-)
 
 export function FunctionExtensionSequence() {
   return (
@@ -313,51 +251,6 @@ export function NewtonRaphsonAnimation(props: { twoIterations?: boolean }) {
     </>
   )
 }
-
-export const NewtonRaphson = createDerivedStep(
-  PythonCode,
-  {
-    expr: 'expr',
-    x0: 'number',
-    n: 'number',
-    loop: v.optional(v.boolean(), true),
-    prompt: v.optional(schemas.jsx),
-  },
-  (props) => ({
-    math: true,
-    prompt: props.prompt ?? (
-      <p>
-        Appliquez {props.n} itération{props.n > 1 ? 's' : ''} de la méthode de Newton-Raphson à la
-        fonction {tex`f(x) = ${props.expr}`} en partant de {tex`x = ${props.x0}`}.
-      </p>
-    ),
-    tests: (expect) => ({
-      "Le code s'exécute sans erreur": expect.not().toError(),
-      'Le code utilise epsilon': expect.code.toMatch(/epsilon/),
-      'Le code utilise la dérivation automatique': expect.code.toMatch(/\.dual/),
-      ...(props.loop && props.n > 1
-        ? {
-            'Le code utilise une boucle': expect.code.toUse('for'),
-            "Le nombre d'itérations est correct": expect.code.toMatch(
-              new RegExp(`range\\(${props.n}\\)`),
-            ),
-          }
-        : {}),
-      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /*python */ `
-        import numpy as np
-
-        def f(x):
-            return ${props.expr.python()}
-
-        x = ${props.x0}
-        for _ in range(${props.n}):
-            x = x - f(x) / f(x + epsilon).dual
-
-        x
-      `),
-    }),
-  }),
-)
 
 export function NewtonRaphsonSequence() {
   return (

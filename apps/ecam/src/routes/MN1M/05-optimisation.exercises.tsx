@@ -1,40 +1,10 @@
 import { Board } from '@learning/components'
-import { createDerivedStep, expr, Sequence, tex } from '@learning/core'
-import { PythonCode } from '@learning/exercises/python/Code'
-import dedent from 'dedent'
+import { expr, Sequence, tex } from '@learning/core'
+import { SecondDerivative } from '@learning/exercises/numerical/AutomaticDifferentiation'
+import { Maclaurin } from '@learning/exercises/numerical/Maclaurin'
+import { Optimisation } from '@learning/exercises/numerical/Optimisation'
 import { range } from 'es-toolkit'
 import { createEffect, createProjection, createSignal, For, Repeat, Show } from 'solid-js'
-import * as v from 'valibot'
-
-const SecondDerivative = createDerivedStep(PythonCode, { f: 'expr' }, (props) => ({
-  math: true,
-  prompt: (
-    <>
-      <p>
-        Définissez la fonction <code>diff2(x)</code> qui correspond à la dérivée seconde de{' '}
-        {tex`f(x) = ${props.f}`}, calculée avec la dérivation automatique.
-      </p>
-    </>
-  ),
-  tests: (expect) => ({
-    'Le code utilise epsilon': expect.code.toMatch(/epsilon/),
-    'Le code utilise delta': expect.code.toMatch(/delta/),
-    'Le code utilise la dérivation automatique': expect.code.toMatch(/dual/),
-    ...Object.fromEntries(
-      range(-5, 6).map((n) => [
-        `diff2(${n}) est correct`,
-        expect.with(`diff2(${n})`).result().toEqualThatOf(dedent /* python */ `
-          import numpy as np
-
-          def f(x):
-              return ${props.f.python()}
-
-          f(${n} + epsilon + delta).dual.dual
-        `),
-      ]),
-    ),
-  }),
-}))
 
 export function SecondDerivativeSequence() {
   return (
@@ -113,49 +83,6 @@ export function NewtonRaphsonAnimation() {
     </Board>
   )
 }
-
-const Optimisation = createDerivedStep(
-  PythonCode,
-  {
-    f: 'expr',
-    error: 'expr',
-    method: v.optional(v.union([v.literal('newton'), v.literal('gradient')]), 'newton'),
-  },
-  (props) => ({
-    math: true,
-    mode: 'manual' as const,
-    prompt: (
-      <>
-        <p>
-          À l'aide de la{' '}
-          {props.method === 'newton' ? 'méthode de Newton-Raphson' : 'descente de gradient'},
-          trouvez une approximation du minimum de la fonction {tex.display`f(x) = ${props.f}`} Comme
-          condition d'arrêt, utilisez {tex`|f'(x)| \leq ${props.error}`}.
-        </p>
-        <p>Vous pouvez choisir n'importe quel point de départ.</p>
-      </>
-    ),
-    tests: (expect) => ({
-      "La condition d'arrêt est respectée": expect.result().toSatisfy((x) =>
-        props.f
-          .diff('x', x)
-          .abs()
-          .leq(props.error)
-          .then((ok) => ok === true),
-      ),
-      'Le code emploie une boucle while': expect.code.toUse('while'),
-      'Le code emploie la dérivée première': expect.code.toMatch(/epsilon/),
-      'Le code emploie .dual pour dériver': expect.code.toMatch(/\.dual/),
-      ...(props.method === 'newton'
-        ? {
-            'Le code emploie la dérivée seconde': expect.code.toMatch(/delta/),
-          }
-        : {
-            "Le code n'emploie pas la dérivée seconde": expect.code.not.toMatch(/delta/),
-          }),
-    }),
-  }),
-)
 
 export const NewtonRaphsonSequence = () => {
   return (
@@ -322,44 +249,6 @@ export const MaclaurinAnimation = () => {
     </>
   )
 }
-
-const Maclaurin = createDerivedStep(
-  PythonCode,
-  { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
-  (props) => ({
-    math: true,
-    prompt: (
-      <>
-        <p>Sur l'intervalle {tex`[${props.I[0]}, ${props.I[1]}]`}, tracez les graphes suivants :</p>
-        <ul class="list-inside list-disc">
-          <li>{tex`f(x) = ${props.f}`}</li>
-          <For each={props.N}>
-            {(m) => (
-              <li>
-                Le polynôme de MacLaurin d'ordre {m} associé à {tex`f(x)`}
-              </li>
-            )}
-          </For>
-        </ul>
-        <p>Nommez les axes</p>
-      </>
-    ),
-    tests: (expect) => ({
-      "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-      "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-      'Le code emploie la fonction sum': expect.code.toMatch(/sum\(/),
-      'Le code emploie des nombres duaux': expect.code.toCall('eps'),
-      'Le code utilise la factorielle': expect.code.toCall('math.factorial'),
-      'Le graphe de f est tracé': expect.matplotlib.plot(props.f, props.I[0], props.I[1]),
-      ...Object.fromEntries(
-        props.N.map((m) => [
-          `Le polynôme de MacLaurin d'ordre ${m} est tracé`,
-          expect.matplotlib.plot(props.f.taylor('x', 0, m).simplify(), props.I[0], props.I[1]),
-        ]),
-      ),
-    }),
-  }),
-)
 
 export const MaclaurinSequence = () => {
   return (
