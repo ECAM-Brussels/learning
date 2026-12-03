@@ -37,7 +37,7 @@ export const getRole = query(async () => {
   return role
 }, 'getRole')
 
-export const hasPermissions = query(async <P extends Permission[]>(permissions: P) => {
+export const hasPermissions = query(async (permissions: Permission[]) => {
   'use server'
   const role = await getRole()
   if (!role) return false
@@ -47,7 +47,8 @@ export const hasPermissions = query(async <P extends Permission[]>(permissions: 
   })
 }, 'hasPermissions')
 
-export async function ensurePermissions<P extends Permission[]>(permissions: P): Promise<void> {
+export async function ensurePermissions(permissions: Permission[]): Promise<void> {
   if (!(await hasPermissions(permissions)))
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
     throw respond({ error: 'Permissions manquantes' }, { status: 403 })
 }

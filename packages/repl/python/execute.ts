@@ -27,7 +27,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
     try {
-      pyodide ??= load().catch((error) => {
+      pyodide ??= load().catch((error: unknown) => {
         pyodide = undefined
         throw error
       })

@@ -61,7 +61,7 @@ const stroke = (overrides: Partial<{ id: string; slide: string }> = {}) => ({
 const outcome = (call: Promise<unknown>) =>
   call.then(
     () => 'ok',
-    (error) => (error instanceof Response ? error.status : String(error)),
+    (error: unknown) => (error instanceof Response ? error.status : String(error)),
   )
 
 const as = (who: typeof user) => {

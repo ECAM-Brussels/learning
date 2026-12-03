@@ -20,5 +20,6 @@ export function Markdown(props: MarkdownProps) {
       extensions: [math()],
       htmlExtensions: [mathHtml()],
     })
+  // eslint-disable-next-line solid/no-innerhtml -- the HTML is rendered from the page's own Markdown.
   return <span class={props.class ?? 'prose'} innerHTML={html()} />
 }

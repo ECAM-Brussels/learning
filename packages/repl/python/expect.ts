@@ -101,6 +101,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
     }
 
     /** Checks of a text the code gives: its result, what it printed, its error, or the first two. */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T restricts what `toBe` accepts, as in `result<number>()`.
     function getMethods<T extends Value = Value>(source: Source) {
       return {
         /**
@@ -262,6 +263,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * "L'erreur est une division par zéro": expect.with('inverse(0)').error().toMatch(/ZeroDivisionError/)
        */
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T restricts what `toBe` accepts, as in `result<number>()`.
       error: <T extends Value>() => getMethods<T>('error'),
       /**
        * Checks of the answer the code returns or prints:
@@ -272,6 +274,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * 'Résultat final': expect.output().toEqualThatOf('2 * 21')
        */
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T restricts what `toBe` accepts, as in `result<number>()`.
       output: <T extends Value>() => getMethods<T>('output'),
       /**
        * Checks of the code's result: the value of its last line, as in a calculator.
@@ -279,6 +282,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * 'Le résultat est celui du modèle': expect.result().toEqualThatOf('sum(range(10))')
        */
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T restricts what `toBe` accepts, as in `result<number>()`.
       result: <T extends Value>() => getMethods<T>('result'),
       /**
        * Checks of what the code printed with `print`, as text.
@@ -286,6 +290,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * 'Le code affiche Bonjour': expect.stdout().toBe('Bonjour')
        */
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T restricts what `toBe` accepts, as in `result<number>()`.
       stdout: <T extends Value>() => getMethods<T>('stdout'),
 
       /**

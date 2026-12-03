@@ -310,7 +310,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
         if (stopped || next.done) break
         apply(next.value)
       }
-    })().catch((error) => console.error(error))
+    })().catch((error: unknown) => console.error(error))
     return () => {
       stopped = true
       void events.return?.()
@@ -331,7 +331,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       while (nextSlide) {
         const [session, position] = nextSlide
         nextSlide = null
-        await backend.setSlide(session, position).catch((error) => console.error(error))
+        await backend.setSlide(session, position).catch((error: unknown) => console.error(error))
       }
       slideInFlight = false
     })()
@@ -521,7 +521,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
     Object.values(view.pending).filter((stroke) => stroke.slide === slide()),
   )
 
-  const report = (promise: Promise<unknown>) => void promise.catch((error) => console.error(error))
+  const report = (promise: Promise<unknown>) =>
+    void promise.catch((error: unknown) => console.error(error))
   /**
    * Starts an action once the event's own writes, such as the undo stack, are applied:
    * writes not yet flushed when an action is called wait until it settles.
@@ -603,7 +604,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
    */
   const commit = (entry: Action, change: Action, isNew = false) =>
     report(
-      perform(change, isNew).catch((error) => {
+      perform(change, isNew).catch((error: unknown) => {
         setUndo((stack) => stack.filter((action) => action !== entry))
         setRedo((stack) => stack.filter((action) => action !== entry))
         throw error
@@ -765,6 +766,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   )
 
   if (printing) {
+    // eslint-disable-next-line solid/components-return-once -- `printing` is read once, untracked.
     return (
       <For each={printedPages()}>
         {(page) => (

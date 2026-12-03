@@ -1433,6 +1433,7 @@ export const Board = Object.assign(
      * Elements it creates while it runs are removed when it unmounts; ones created later (e.g. in effects) are not.
      */
     Custom: (props: {
+      // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- So that a construction, `(board) => { … }`, needn't return.
       children: (board: JXG.Board, view: JXG.View3D | null) => JSX.Element | void
     }) => {
       const board = useContext(BoardContext)

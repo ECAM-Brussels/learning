@@ -182,7 +182,10 @@ const superscript = (n: number) =>
   n === 1
     ? ''
     : Number.isInteger(n)
-      ? [...String(n)].map((c) => (c === '-' ? '⁻' : SUPERSCRIPT_DIGITS[Number(c)])).join('')
+      ? String(n)
+          .split('')
+          .map((c) => (c === '-' ? '⁻' : SUPERSCRIPT_DIGITS[Number(c)]))
+          .join('')
       : `^${n}`
 
 /**

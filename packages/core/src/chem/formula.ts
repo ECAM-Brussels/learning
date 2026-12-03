@@ -41,7 +41,8 @@ function normalize(input: string) {
   return input
     .replace(/[₀-₉]/g, (c) => String(SUBSCRIPTS.indexOf(c)))
     .replace(/[⁰¹²³⁴-⁹⁺⁻]+/g, (run) =>
-      [...run]
+      run
+        .split('')
         .map((c) => (c === '⁺' ? '+' : c === '⁻' ? '-' : String(SUPERSCRIPTS.indexOf(c))))
         .reduce((text, c) => text + c, '^'),
     )

@@ -99,7 +99,9 @@ async function deckOf(sessionId: string): Promise<DeckKey> {
     .select({ url: tables.annotationSessions.url, deck: tables.annotationSessions.deck })
     .from(tables.annotationSessions)
     .where(eq(tables.annotationSessions.id, sessionId))
-  if (!session) throw respond({ error: 'Séance introuvable' }, { status: 404 })
+  if (!session)
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
+    throw respond({ error: 'Séance introuvable' }, { status: 404 })
   sessionDecks.set(sessionId, session)
   return session
 }
@@ -108,6 +110,7 @@ async function deckOf(sessionId: string): Promise<DeckKey> {
 async function ensureAnnotator(sessionId: string) {
   const deck = await deckOf(sessionId)
   if (!(await canDrawOn(deck))) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
     throw respond({ error: 'Vous ne pouvez pas dessiner sur cette présentation' }, { status: 403 })
   }
   return { email: currentUser()!.email, deck }
@@ -153,7 +156,9 @@ export const watchSession = live(async function* (rawId: string) {
     })
     .from(tables.annotationSessions)
     .where(eq(tables.annotationSessions.id, id))
-  if (!session) throw respond({ error: 'Séance introuvable' }, { status: 404 })
+  if (!session)
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
+    throw respond({ error: 'Séance introuvable' }, { status: 404 })
   const strokes = await db
     .select({
       id: tables.strokes.id,
@@ -180,6 +185,7 @@ export async function createSession(rawKey: DeckKey, rawName: string) {
   const key = v.parse(DeckKey, rawKey)
   const name = v.parse(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100)), rawName)
   if (!(await canDrawOn(key))) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
     throw respond({ error: 'Vous ne pouvez pas dessiner sur cette présentation' }, { status: 403 })
   }
   const email = currentUser()!.email

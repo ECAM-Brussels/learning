@@ -3,7 +3,7 @@ const NBSP = ' '
 
 // Only the space before the mark is checked, and only when the mark ends a word (followed by a
 // space or the end of the text), so that URLs, times and `a:b` in JSX text are left alone.
-const pattern = /([\p{L}\p{N}).»*_]?)([ \t\n  ]*)([?!;:])(?=\s|$)/gu
+const pattern = /([\p{L}\p{N}).»*_]?)([ \t\n\u00A0\u202F]*)([?!;:])(?=\s|$)/gu
 
 const CODE = new Set(['code', 'Code', 'pre', 'kbd', 'samp'])
 

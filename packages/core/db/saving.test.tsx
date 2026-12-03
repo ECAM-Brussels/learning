@@ -91,8 +91,7 @@ async function answer(value: string, index = 0) {
   fireEvent.click(buttons[buttons.length - 1]!)
 }
 
-const eventually = (assertion: () => unknown | Promise<unknown>) =>
-  waitFor(assertion, { timeout: 5000 })
+const eventually = (assertion: () => unknown) => waitFor(assertion, { timeout: 5000 })
 
 beforeEach(async () => {
   await database.clear()

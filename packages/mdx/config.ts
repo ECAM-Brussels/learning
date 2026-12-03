@@ -78,7 +78,7 @@ const code = defineMdastPlugin({
     const highlight: number[] = []
     const match = node.meta?.match(/highlight="([^"]*)"/)
     const mode = node.meta?.includes('manual') ? 'manual' : 'automatic'
-    if (match && match[1]) {
+    if (match?.[1]) {
       const list = match[1].split(',').flatMap((item) => {
         const [start, end] = item.split('-').map(Number) as [number, number | undefined]
         return end !== undefined
@@ -122,7 +122,7 @@ const steps = defineMdastPlugin({
     )
 
     const list = isLabel ? children[0] : labelNode
-    if (!list || list.type !== 'list' || !list.ordered) return
+    if (list?.type !== 'list' || !list.ordered) return
 
     const sections = list.children.map((item) => component('section', {}, [...item.children]))
     const wrapped = component('Steps', {}, sections)

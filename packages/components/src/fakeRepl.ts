@@ -17,11 +17,11 @@ export const repl = {
   reset() {
     repl.runs = []
     repl.outputs = {}
-    gate = Promise.withResolvers<void>()
+    gate = Promise.withResolvers()
     repl.release = gate.resolve
   },
 }
-let gate = Promise.withResolvers<void>()
+let gate: PromiseWithResolvers<void> = Promise.withResolvers()
 repl.reset()
 
 mock.module('@learning/repl', () => ({

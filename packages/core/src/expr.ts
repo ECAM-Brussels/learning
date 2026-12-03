@@ -708,7 +708,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('\\sqrt{2gh}').dimension({ g: 'm/s^2', h: 'm' }).dimension?.latex() // \\mathrm{m/s}
      * expr('v + t').dimension({ v: 'm/s', t: 's' }).issues // [{ code: 'sum', … }]
      */
-    dimension: (symbols: Readonly<Record<string, Unit | 1>>) => {
+    dimension: (symbols: Readonly<Record<string, Unit>>) => {
       const { dimension, issues } = dimensionOf(json, mapValues(symbols, unitDimension))
       return { dimension: dimension && describeDimension(dimension), issues }
     },
@@ -719,7 +719,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * @example
      * expr('\\frac{1}{2}mv^2').hasDimension('J', { m: 'kg', v: 'm/s' }) // true
      */
-    hasDimension: (unit: Unit | 1, symbols: Readonly<Record<string, Unit | 1>>) => {
+    hasDimension: (unit: Unit, symbols: Readonly<Record<string, Unit>>) => {
       const { dimension } = dimensionOf(json, mapValues(symbols, unitDimension))
       return dimension !== undefined && sameDimension(dimension, unitDimension(unit))
     },
@@ -1169,7 +1169,7 @@ function writtenMagnitude(raw: unknown[]): string | undefined {
 const SI_BASE_UNITS = ['m', 'kg', 's', 'A', 'K', 'mol', 'cd']
 
 /** The coherent SI unit of a dimension: a named one, such as N or J, or a product of base units. */
-function unitDimension(unit: Unit | 1): Dimensions {
+function unitDimension(unit: Unit): Dimensions {
   if (unit === 1) return DIMENSIONLESS
   const dimension = getExpressionDimension(v.parse(Unit, unit) as never)
   if (!dimension) throw new Error(`Cannot tell the dimension of ${stringify(unit)}`)
@@ -1186,7 +1186,7 @@ export type Dimension = {
   /** Its coherent SI unit in LaTeX. */
   latex(): string
   /** Whether `unit` measures it. */
-  measuresSameAs(unit: Unit | 1): boolean
+  measuresSameAs(unit: Unit): boolean
 }
 
 function describeDimension(vector: Dimensions): Dimension {

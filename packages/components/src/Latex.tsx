@@ -32,6 +32,7 @@ export function Latex(props: {
   const Tag = dynamic(() => (props.displayMode ? 'div' : 'span'))
   return (
     <Loading>
+      {/* eslint-disable-next-line solid/no-innerhtml -- the HTML is KaTeX's rendering of the page's own LaTeX. */}
       <Tag class={props.class} innerHTML={html()} />
     </Loading>
   )

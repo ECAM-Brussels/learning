@@ -15,6 +15,7 @@ export default function Highlight(props: { code: string; class?: string } & Part
         props.class,
       ]}
       aria-busy={pending() ? 'true' : 'false'}
+      // eslint-disable-next-line solid/no-innerhtml -- the HTML is Shiki's highlighting of the page's own code.
       innerHTML={html()}
     />
   )

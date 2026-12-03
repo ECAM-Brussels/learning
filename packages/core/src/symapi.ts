@@ -19,7 +19,7 @@ type Fetch<Path extends keyof paths> = paths[Path] extends { post: infer Post }
       responses: infer Res
     }
     ? (
-        params: Req extends undefined ? void : Req,
+        ...params: Req extends undefined ? [] : [Req]
       ) => Promise<Res extends { 200?: { content: { 'application/json': infer R } } } ? R : unknown>
     : never
   : never
