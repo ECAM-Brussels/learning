@@ -127,6 +127,7 @@ type CustomSchemas = typeof CustomSchemas
  */
 export const schemas = CustomSchemas
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type ResolveSchema<T> =
   T extends v.BaseSchema<any, any, any>
     ? T
@@ -137,7 +138,8 @@ type ResolveSchema<T> =
       : never
 
 type RawShape = Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>
-type ObjectLikeSchema = v.GenericSchema<Record<string, any>, Record<string, any>>
+type ObjectLikeSchema = v.GenericSchema<Record<string, unknown>, Record<string, unknown>>
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Anything that describes an object:
@@ -231,13 +233,16 @@ export type StoredStep<
 
 export type StepSchema = { inputs: RawShape; data: Shape }
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type Infer<T, U extends 'input' | 'output' = 'input'> =
   T extends v.BaseSchema<any, any, any>
     ? U extends 'output'
       ? v.InferOutput<T>
       : v.InferInput<T>
     : T
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
 type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   /**
    * A name that identifies the step in saved answers, namespaced like `'math/algebra/factor'`.
@@ -400,9 +405,12 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * as some props are static and not serializable,
    * therefore the source of truth should be layered on top of the supplied props.
    */
-  const exerciseData = createMemo(() =>
-    typeof props.data === 'function' ? props.data() : props.data,
-  )
+  type Data = InferShape<NoInfer<S>['data']>
+  const exerciseData = createMemo((): MaybeAsync<Data> => {
+    const data = props.data
+    // The data's own type could be a function too, for all the compiler knows.
+    return typeof data === 'function' ? (data as () => MaybeAsync<Data>)() : data
+  })
 
   /**
    * Context information. Aims to answer the following questions:
@@ -471,7 +479,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         ...(isGenerated() ? fetched()?.data : {}),
       },
     })
-  }, {} as any)
+  }, {} as never)
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -489,9 +497,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
       ...props.initialState?.(step.data),
-      ...JSON.parse(JSON.stringify(step.state)),
+      ...(JSON.parse(JSON.stringify(step.state)) as typeof step.state),
     }),
-    {} as any,
+    {} as never,
   )
   const isValid = createMemo(() => v.safeParse(schema().entries.state, state).success)
 
@@ -526,7 +534,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       const payload = { ...step, state, submitted, correct }
       yield exerciseContext().saveStep(
         stepContext(),
-        JSON.parse(JSON.stringify(payload)),
+        JSON.parse(JSON.stringify(payload)) as typeof payload,
         options(),
       )
       revalidate([
@@ -626,7 +634,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             value={step.state[name] ?? ''}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
-                s[name] = e.currentTarget.value as any
+                s[name] = e.currentTarget.value as (typeof s)[typeof name]
               })
             }}
             readonly={!canSubmit()}
@@ -816,7 +824,8 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
         class={props.class ?? step.class}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
-        data={'data' in props ? props.data : data}
+        // `in` can't tell the data apart from attributes that might be named data.
+        data={('data' in props ? props.data : data) as StepProps<S>['data']}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}

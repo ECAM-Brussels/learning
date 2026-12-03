@@ -18,14 +18,14 @@ const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()
 export type Skill<Id extends string, D, T extends string = string> = {
   /** Saved with the answers, so it must not change once students have answered. */
   id: Id
-  step: StepComponent<any>
+  step: StepComponent<StepSchema>
   tags?: readonly T[]
   prerequisites?: () => readonly AnySkill[]
   generate: (random: Random) => Params
   render: (params: Params) => D
 }
 
-type AnySkill = Skill<string, any, any>
+type AnySkill = Skill<string, unknown>
 
 /**
  * Defines a skill: questions of one kind, generated from a few random parameters.
@@ -124,8 +124,8 @@ function prerequisiteGraph(skills: readonly AnySkill[]) {
 
 function bank<S extends AnySkill>(list: readonly S[]) {
   type Id = S['id']
-  type Tag = S extends Skill<any, any, infer T> ? T : never
-  type Rendered = S extends Skill<any, infer D, any> ? D : never
+  type Tag = S extends Skill<string, unknown, infer T> ? T : never
+  type Rendered = S extends Skill<string, infer D> ? D : never
   // `kind` is the name saved answers already use for the skill's id.
   type Data = { kind: Id; params: Params }
   type Filter = { skills?: readonly Id[]; tags?: readonly Tag[] }
@@ -162,7 +162,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
       createDerivedStep(
         byId[id].step,
         { kind: v.literal(id), params: Params },
-        ({ params }) => byId[id].render(params) as any,
+        ({ params }) => byId[id].render(params) as Record<string, unknown>,
       ),
     ]),
   ) as unknown as Record<string, Component<{ data: Data }>>
