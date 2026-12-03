@@ -88,8 +88,8 @@ const MathInput = v.union([
       v.custom<MathJsonExpression>(() => true),
     ),
     v.transform((json) => ({
-      rawInput: sanitize(json) as MathJsonExpression,
-      json: sanitize(json) as MathJsonExpression,
+      rawInput: sanitize<MathJsonExpression>(json),
+      json: sanitize<MathJsonExpression>(json),
     })),
   ),
   v.pipe(
@@ -217,7 +217,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
   const side = (index: 1 | 2) => {
     if (!Array.isArray(json) || !relations.has(json[0] as string))
       throw new Error(`Only equations and inequalities have sides: ${stringify(json)}`)
-    return node(json[index]!)
+    return node(json[index])
   }
 
   // The LaTeX or number as written; MathJSON otherwise, and for a symbol given as MathJSON,
@@ -797,7 +797,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
       if (!Array.isArray(json) || json[0] !== 'Equal' || json.length !== 3) return false
       const [, a, b] = json
       const free = (side: MathJsonExpression) => node(side).count(x) === 0
-      return (a === x && free(b!)) || (b === x && free(a!))
+      return (a === x && free(b)) || (b === x && free(a))
     },
     /**
      * Whether the expression is a single symbol, such as `x`.
@@ -1173,7 +1173,7 @@ function unitDimension(unit: Unit | 1): Dimensions {
   if (unit === 1) return DIMENSIONLESS
   const dimension = getExpressionDimension(v.parse(Unit, unit) as never)
   if (!dimension) throw new Error(`Cannot tell the dimension of ${stringify(unit)}`)
-  return dimension as unknown as Dimensions
+  return dimension
 }
 
 /** A dimension, as `dimension` gives it. */
@@ -1256,7 +1256,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
   }
 
   const compatible = (other: QuantityJson) =>
-    isQuantityJson(evaluate('UnitConvert', other, json[2] as MathJsonExpression))
+    isQuantityJson(evaluate('UnitConvert', other, json[2]))
 
   /** Another quantity, or a number or an expression, which has no unit. */
   const operand = (other: QuantityLike | MathInput): MathJsonExpression => {
@@ -1341,9 +1341,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
     isInUnit: (unit: Unit) => {
       const target = v.parse(Unit, unit)
       if (!compatible(quantityJson(1, target))) return false
-      const factor = quantity(1, json[2] as Unit)
-        .convert(target as Unit)
-        .magnitude.N()
+      const factor = quantity(1, json[2]).convert(target).magnitude.N()
       return Math.abs(factor - 1) < 1e-9
     },
     /**
@@ -1391,24 +1389,21 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       const other = v.parse(QuantityValue, rawOther)
       if (!compatible(other)) return false
       const relative = (percentage: string) =>
-        quantity(
-          (Math.abs(node(other[1]).N()) * Number(percentage.slice(0, -1))) / 100,
-          other[2] as Unit,
-        )
+        quantity((Math.abs(node(other[1]).N()) * Number(percentage.slice(0, -1))) / 100, other[2])
+      const given = options.tolerance ?? 0
+      const isPercentage = (t: typeof given): t is `${number}%` =>
+        typeof t === 'string' && t.endsWith('%')
       const tolerance =
-        options.tolerance === undefined || typeof options.tolerance === 'number'
-          ? quantity(options.tolerance ?? 0, other[2])
-          : typeof options.tolerance === 'string' && options.tolerance.endsWith('%')
-            ? relative(options.tolerance)
-            : quantity(options.tolerance as QuantityLike)
+        typeof given === 'number'
+          ? quantity(given, other[2])
+          : isPercentage(given)
+            ? relative(given)
+            : quantity(given)
       if (!compatible(tolerance.json))
         throw new Error(
           `The tolerance ${stringify(tolerance.json)} is not in a unit compatible with ${stringify(json)}`,
         )
-      const difference = apply('Subtract', json, other)
-        .convert(tolerance.unit as Unit)
-        .magnitude.abs()
-        .N()
+      const difference = apply('Subtract', json, other).convert(tolerance.unit).magnitude.abs().N()
       if (Number.isNaN(difference)) return undefined
       return difference <= tolerance.magnitude.N()
     },
@@ -1433,11 +1428,11 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       } = {},
     ): QuantityIssue<Suspect> | undefined => {
       const expected = quantity(rawExpected)
-      const unit = expected.unit as Unit
+      const unit = expected.unit
       if (!compatible(expected.json))
         return {
           code: 'dimension',
-          written: unitText(unitDimension(json[2] as Unit)),
+          written: unitText(unitDimension(json[2])),
           expected: unitText(unitDimension(unit)),
         }
       const inExpectedUnit = (q: QuantityLike) => quantity(q).convert(unit).magnitude.N()

@@ -1505,10 +1505,10 @@ export const Board = Object.assign(
  * JSXGraph reads some ranges whole and others end by end, so neither a function nor a pair of functions would do.
  */
 function liveRange(range: () => Coords): Coords {
-  return Object.defineProperties([0, 0], {
+  return Object.defineProperties<Coords>([0, 0], {
     0: { get: () => range()[0] },
     1: { get: () => range()[1] },
-  }) as Coords
+  })
 }
 
 /** A point element as is, or coordinates as functions so that the point follows them. */

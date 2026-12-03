@@ -102,7 +102,7 @@ describe('MultipleChoice after a wrong answer', () => {
 
   test('lets the student change the answer when resubmissions are allowed', async () => {
     await answerWrong('resubmit', true)
-    expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(false)
+    expect(screen.getByLabelText<HTMLInputElement>('Beta').disabled).toBe(false)
     // Submissions are throttled to one a second, and the saved answer reloads meanwhile.
     await new Promise((resolve) => setTimeout(resolve, 1000))
     choose('Beta')
@@ -112,8 +112,6 @@ describe('MultipleChoice after a wrong answer', () => {
 
   test('locks the answer otherwise', async () => {
     await answerWrong('locked', false)
-    await waitFor(() =>
-      expect((screen.getByLabelText('Beta') as HTMLInputElement).disabled).toBe(true),
-    )
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Beta').disabled).toBe(true))
   })
 })

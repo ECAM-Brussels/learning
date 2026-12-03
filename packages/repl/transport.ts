@@ -29,7 +29,7 @@ export function createWorkerTransport<O>(
       const run = runs.get(event.data?.id)
       if (!run || current !== worker) return
       if (event.data.status === 'executing') {
-        const milliseconds = options.timeout?.(run.input as Input<O>)
+        const milliseconds = options.timeout?.(run.input)
         if (milliseconds !== undefined) {
           run.timer = setTimeout(() => stop(run, milliseconds), milliseconds)
         }

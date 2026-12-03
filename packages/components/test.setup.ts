@@ -39,7 +39,7 @@ plugin({
   name: 'solid-jsx',
   setup(build) {
     build.onLoad({ filter: /\.[jt]sx$/ }, async ({ path }) => {
-      if (path.includes('/node_modules/')) return undefined as never
+      if (path.includes('/node_modules/')) return undefined
       const source = await Bun.file(path).text()
       const { code } = await transformAsync(source, {
         filename: path,
@@ -52,8 +52,8 @@ plugin({
   },
 })
 
-const matchers = await import('@testing-library/jest-dom/matchers')
-expect.extend(matchers as any)
+const { default: _, ...matchers } = await import('@testing-library/jest-dom/matchers')
+expect.extend(matchers)
 
 const { cleanup } = await import('@solidjs/testing-library')
 afterEach(() => {

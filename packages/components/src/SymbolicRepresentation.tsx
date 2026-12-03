@@ -17,7 +17,7 @@ function mathjsonToDot(expr: MathJsonExpression) {
         edges.push(`${parentId} -> ${currentId}`)
       }
       for (let i = 1; i < node.length; i++) {
-        walk(node[i]!, currentId)
+        walk(node[i], currentId)
       }
     } else {
       nodes.push(`${currentId} [label="${node}"]`)

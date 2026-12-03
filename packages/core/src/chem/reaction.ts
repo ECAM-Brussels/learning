@@ -186,11 +186,11 @@ function build(rawInput: string): AnyReaction {
     const atoms = new Map<Element, Fraction>()
     let charge = new Fraction(0)
     for (const term of side) {
-      for (const [symbol, count] of Object.entries(term.formula.elements as Composition))
+      for (const [symbol, count] of Object.entries(term.formula.elements))
         atoms.set(
           symbol as Element,
           (atoms.get(symbol as Element) ?? new Fraction(0)).add(
-            term.fraction.multiply(new Fraction(count!)),
+            term.fraction.multiply(new Fraction(count)),
           ),
         )
       charge = charge.add(term.fraction.multiply(new Fraction(term.formula.charge)))
@@ -243,9 +243,7 @@ function build(rawInput: string): AnyReaction {
   const balance = () => {
     const symbols = [...new Set(terms.flatMap((t) => Object.keys(t.formula.elements)))] as Element[]
     const rows = [
-      ...symbols.map(
-        (symbol) => (t: ParsedTerm) => (t.formula.elements as Composition)[symbol] ?? 0,
-      ),
+      ...symbols.map((symbol) => (t: ParsedTerm) => t.formula.elements[symbol] ?? 0),
       (t: ParsedTerm) => t.formula.charge,
     ].map((count) => terms.map((t) => new Fraction(count(t) * (reactants.includes(t) ? 1 : -1))))
     const solution = nullVector(rows)
@@ -296,7 +294,7 @@ function build(rawInput: string): AnyReaction {
     )
     const extra = terms
       .filter((t) => !expectedTerms[sideOf(t)].some((e) => key(e) === key(t)))
-      .map((t) => ({ side: sideOf(t), term: t as Term }))
+      .map((t) => ({ side: sideOf(t), term: t }))
     for (const written of [...extra]) {
       const paired =
         missing.find((m) => m.side !== written.side && key(m.term) === key(written.term)) ??
@@ -306,10 +304,7 @@ function build(rawInput: string): AnyReaction {
         missing.find(
           (m) =>
             m.side === written.side &&
-            sameElements(
-              m.term.formula.elements as Composition,
-              written.term.formula.elements as Composition,
-            ),
+            sameElements(m.term.formula.elements, written.term.formula.elements),
         )
       if (!paired) continue
       missing.splice(missing.indexOf(paired), 1)

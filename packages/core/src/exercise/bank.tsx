@@ -166,7 +166,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
     const fresh = untrack(() => generate(props.filter))
     const data = createMemo(() => {
       const saved = v.safeParse(Data, props.saved)
-      return saved.success ? (saved.output as Data) : fresh
+      return saved.success ? saved.output : fresh
     })
     const Step = dynamic(() => steps[data().kind])
     return <Step data={data()} />

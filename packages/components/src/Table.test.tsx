@@ -63,7 +63,7 @@ describe('Table', () => {
 
   test('filters text ignoring case and accents', () => {
     render(() => <Table rows={rows} columns={columns} key={(row) => row.name} />)
-    const input = screen.getByRole('searchbox', { name: 'Filtrer par Nom' }) as HTMLInputElement
+    const input = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Filtrer par Nom' })
     input.value = 'EMI'
     fireEvent.input(input)
     flush()
@@ -73,9 +73,9 @@ describe('Table', () => {
 
   test('filters by a value chosen among those of the column', () => {
     render(() => <Table rows={rows} columns={columns} key={(row) => row.name} />)
-    const select = screen.getByRole('combobox', {
+    const select = screen.getByRole<HTMLSelectElement>('combobox', {
       name: 'Filtrer par Résultat',
-    }) as HTMLSelectElement
+    })
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual([
       'Tous',
       'Échoué',
@@ -89,7 +89,7 @@ describe('Table', () => {
 
   test('says when the filters leave no row', () => {
     render(() => <Table rows={rows} columns={columns} key={(row) => row.name} />)
-    const input = screen.getByRole('searchbox', { name: 'Filtrer par Nom' }) as HTMLInputElement
+    const input = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Filtrer par Nom' })
     input.value = 'zz'
     fireEvent.input(input)
     flush()
@@ -106,9 +106,9 @@ describe('Table', () => {
     const [current, setCurrent] = createSignal(rows)
     render(() => <Table rows={current()} columns={columns} key={(row) => row.name} />)
     sortBy('Nom')
-    const select = screen.getByRole('combobox', {
+    const select = screen.getByRole<HTMLSelectElement>('combobox', {
       name: 'Filtrer par Résultat',
-    }) as HTMLSelectElement
+    })
     select.value = '=true'
     fireEvent.change(select)
     flush()
@@ -147,9 +147,9 @@ describe('Table', () => {
     unmount()
 
     render(() => <Table rows={rows} columns={columns} key={(row) => row.name} exportName="notes" />)
-    const select = screen.getByRole('combobox', {
+    const select = screen.getByRole<HTMLSelectElement>('combobox', {
       name: 'Filtrer par Résultat',
-    }) as HTMLSelectElement
+    })
     select.value = '=true'
     fireEvent.change(select)
     sortBy('Note')

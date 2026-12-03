@@ -6,7 +6,7 @@ import { SymbolicRepresentation } from './SymbolicRepresentation'
 
 // Sorted: Graphviz writes nodes rank by rank, not in tree order.
 const labels = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll('g.node text'), (t) => t.textContent!).sort()
+  Array.from(container.querySelectorAll('g.node text'), (t) => t.textContent).sort()
 const edges = (container: HTMLElement) => container.querySelectorAll('g.edge').length
 
 describe('Dot', () => {

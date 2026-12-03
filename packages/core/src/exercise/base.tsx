@@ -195,7 +195,7 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
     Object.entries(rawSchema).map(([key, value]) => [
       key,
       typeof value === 'string' && Object.keys(CustomSchemas).includes(value)
-        ? CustomSchemas[value as keyof CustomSchemas]
+        ? CustomSchemas[value]
         : value,
     ]),
   ) as { [K in keyof T]: ResolveSchema<T[K]> }
@@ -203,9 +203,9 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
 }
 
 function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
-  if (isSchema(shape)) return shape as unknown as ShapeSchema<T>
-  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema)) as unknown as ShapeSchema<T>
-  return RawObjectSchema(shape as RawShape) as unknown as ShapeSchema<T>
+  if (isSchema(shape)) return shape
+  if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema))
+  return RawObjectSchema(shape as RawShape)
 }
 
 function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
@@ -814,7 +814,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
         class={props.class ?? step.class}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
-        data={('data' in props ? props.data : data)!}
+        data={'data' in props ? props.data : data}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}

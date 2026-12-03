@@ -111,7 +111,7 @@ export function CheckPoint(props: {
           Continuer à lire ↓
         </button>
       </Show>
-      <Show when={passed()}>{props.children as JSX.Element}</Show>
+      <Show when={passed()}>{props.children}</Show>
     </Loading>
   )
 }

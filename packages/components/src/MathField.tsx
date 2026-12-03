@@ -34,7 +34,7 @@ export function MathField(
       <math-field
         ref={mathfield}
         {...props}
-        value={(props.value as string) ?? ''}
+        value={props.value ?? ''}
         placeholder={`\\text{${props.placeholder ?? ''}}`}
         onKeyDown={(event) => {
           if (event.key.startsWith('Arrow')) {

@@ -22,7 +22,7 @@ const { Form } = await import('./Form')
 
 beforeEach(() => repl.reset())
 
-const editor = () => waitFor(() => screen.getByTestId('editor') as HTMLTextAreaElement)
+const editor = () => waitFor(() => screen.getByTestId<HTMLTextAreaElement>('editor'))
 const type = async (text: string) => fireEvent.input(await editor(), { target: { value: text } })
 const runButton = () => screen.getByRole('button', { name: '▶' })
 
@@ -89,9 +89,9 @@ describe('Code', () => {
     await editor()
     expect(screen.queryByLabelText('Entrées du programme, une par ligne')).toBeNull()
     await type('name = input()\nprint(name)')
-    const box = (await screen.findByLabelText(
+    const box = await screen.findByLabelText<HTMLTextAreaElement>(
       'Entrées du programme, une par ligne',
-    )) as HTMLTextAreaElement
+    )
     fireEvent.input(box, { target: { value: 'Alice\nBob\n' } })
     await waitFor(() =>
       expect(repl.runs.at(-1)).toEqual({

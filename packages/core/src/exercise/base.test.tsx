@@ -66,7 +66,7 @@ function SumStep(props: SumProps & { id?: string }) {
 }
 
 const answer = (value: string) => {
-  const input = screen.getByRole('textbox') as HTMLInputElement
+  const input = screen.getByRole<HTMLInputElement>('textbox')
   input.value = value
   fireEvent.input(input)
 }
@@ -333,7 +333,7 @@ describe('Step', () => {
     answer('5')
     submit()
     await waitFor(() => expect(screen.getAllByTestId('question')).toHaveLength(2))
-    const inputs = screen.getAllByRole('textbox') as HTMLInputElement[]
+    const inputs = screen.getAllByRole<HTMLInputElement>('textbox')
     inputs[1]!.value = '2'
     fireEvent.input(inputs[1]!)
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
