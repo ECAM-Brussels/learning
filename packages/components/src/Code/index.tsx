@@ -1,3 +1,4 @@
+import type { JavaScriptFramework } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { clientOnly, dynamic } from '@solidjs/web'
 import { dedent } from 'es-toolkit/string'
@@ -17,23 +18,42 @@ import { FormState } from '../Form'
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
 const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
 const Python = clientOnly(() => import('../Python'), { lazy: true })
+const JavaScript = clientOnly(() => import('../JavaScript'), { lazy: true })
+
+export type CodeLang = 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
 
 export type EditorProps = {
   class?: JSX.ClassValue | string
-  lang: 'python'
+  lang: CodeLang
   children: string
   highlight?: number[]
   onChange?: (value: string) => void
   readOnly?: boolean
+  /** The framework the JSX is written for: the editor loads its types. */
+  framework?: JavaScriptFramework | undefined
 }
 
 type Props = Omit<EditorProps, 'lang'> & {
   backend?: 'monaco' | 'codemirror'
 } & {
-  lang: 'python'
+  lang: CodeLang
   run?: string | boolean
+  /** Python: adds NumPy and dual numbers, and shows LaTeX results and Matplotlib figures. */
   math?: boolean
+  /** JavaScript: the HTML the code's page starts with. */
+  html?: string
+  /** JavaScript: the component a framework's run puts on the page, `App` by default. */
+  root?: string
   mode?: 'automatic' | 'manual'
+}
+
+/** How the code asks for a line of input, which shows the field to type the lines in. */
+const INPUT: Record<CodeLang, RegExp> = {
+  python: /\binput\s*\(/,
+  javascript: /\bprompt\s*\(/,
+  typescript: /\bprompt\s*\(/,
+  jsx: /\bprompt\s*\(/,
+  tsx: /\bprompt\s*\(/,
 }
 
 export const Code: Component<Props> = (rawProps) => {
@@ -47,11 +67,11 @@ export const Code: Component<Props> = (rawProps) => {
   const formState = useContext(FormState)
 
   const [code, setCode] = createSignal(() => (typeof props.run === 'string' ? props.run : ''))
-  // The lines the code's `input()` reads, typed by the student: applied with the code, on ▶ in manual mode.
+  // The lines the code's `input()` or `prompt()` reads, typed by the student: applied with the code, on ▶ in manual mode.
   const [lines, setLines] = createSignal('', { name: 'stdin-draft' })
   const [stdin, setStdin] = createSignal<string[]>([], { name: 'stdin' })
   const toLines = (text: string) => (text === '' ? [] : text.replace(/\n$/, '').split('\n'))
-  const asksInput = createMemo(() => /\binput\s*\(/.test(value()), { name: 'asks-input' })
+  const asksInput = createMemo(() => INPUT[props.lang].test(value()), { name: 'asks-input' })
   createEffect(
     () => [value(), lines(), props.mode] as const,
     ([value, lines, mode]) => {
@@ -85,6 +105,7 @@ export const Code: Component<Props> = (rawProps) => {
             class="grow"
             children={value()}
             lang={props.lang}
+            framework={props.framework}
             highlight={props.highlight}
             onChange={(newValue) => {
               setValue(newValue)
@@ -106,19 +127,33 @@ export const Code: Component<Props> = (rawProps) => {
         </Show>
         <Show when={props.run}>
           <Loading on={code()}>
-            <Python
-              class="my-0 py-0"
-              value={code()}
-              math={props.math}
-              stdin={asksInput() ? stdin() : undefined}
-              onChange={(output) => {
-                if (output.status === 'done') {
-                  setStatus('done')
-                } else {
-                  setStatus('running')
-                }
-              }}
-            />
+            <Show
+              when={props.lang === 'python'}
+              fallback={
+                <JavaScript
+                  class="my-0 py-0"
+                  value={code()}
+                  lang={props.lang === 'python' ? 'javascript' : props.lang}
+                  framework={props.framework}
+                  root={props.root}
+                  stdin={asksInput() ? stdin() : undefined}
+                  html={props.html}
+                  onChange={(output) => {
+                    setStatus(output.status === 'done' ? 'done' : 'running')
+                  }}
+                />
+              }
+            >
+              <Python
+                class="my-0 py-0"
+                value={code()}
+                math={props.math}
+                stdin={asksInput() ? stdin() : undefined}
+                onChange={(output) => {
+                  setStatus(output.status === 'done' ? 'done' : 'running')
+                }}
+              />
+            </Show>
           </Loading>
         </Show>
       </div>

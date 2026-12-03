@@ -9,12 +9,12 @@ export type CheckResult = { passed: boolean; message?: string }
 /** A check of a student's code: older checks answer with a boolean. */
 export type Check = () => boolean | CheckResult | Promise<boolean | CheckResult>
 
-type Value = string | number | boolean
-type Source = 'result' | 'stdout' | 'error' | 'output'
+export type Value = string | number | boolean
+export type Source = 'result' | 'stdout' | 'error' | 'output'
 type State = { negate?: boolean; math?: boolean; stdin?: string[] }
 
 /** An error only goes with a number: `toBe(42, 0.01)` compiles, `toBe('bonjour', 0.01)` doesn't. */
-type ErrorFor<E> = E extends number ? [error?: number] : []
+export type ErrorFor<E> = E extends number ? [error?: number] : []
 
 /** The constructs `code.toUse` recognises. */
 export type Construct =
@@ -34,17 +34,17 @@ export type PlotOptions = {
  * as Python's `math.isclose`: `0.1 + 0.2` is `0.3`, but `0` isn't `1e-17`.
  * `error = 0` asks for the very float, as when an exercise teaches how floats are rounded.
  */
-function close(a: number, b: number, error?: number) {
+export function close(a: number, b: number, error?: number) {
   if (a === b) return true
   const gap = Math.abs(a - b)
   return error === undefined ? gap <= 1e-9 * Math.max(Math.abs(a), Math.abs(b)) : gap <= error
 }
 
 /** The number a text is, or NaN: `Number('')` would be 0. */
-const toNumber = (text: string) => (text.trim() === '' ? Number.NaN : Number(text))
+export const toNumber = (text: string) => (text.trim() === '' ? Number.NaN : Number(text))
 
 /** Whether Python's text for a value is the expected value: `True` is `true`, numbers are `close`. */
-function same(out: string, expected: Value, error?: number) {
+export function same(out: string, expected: Value, error?: number) {
   if (typeof expected === 'boolean') return out.toLowerCase() === String(expected)
   if (typeof expected === 'number') return close(toNumber(out), expected, error)
   return out === expected.trim()
@@ -54,7 +54,7 @@ function same(out: string, expected: Value, error?: number) {
  * The texts a check reads.
  * For `output`, any of the result, everything printed, and the last line printed, whichever there is.
  */
-function candidates(out: FinalOutput, source: Source): string[] {
+export function candidates(out: FinalOutput, source: Source): string[] {
   if (source !== 'output') return [out[source] ?? '']
   const printed = out.stdout?.trim() ?? ''
   return [out.result ?? '', printed, printed.split('\n').at(-1) ?? ''].filter(

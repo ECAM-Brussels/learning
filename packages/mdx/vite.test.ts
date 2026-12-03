@@ -42,3 +42,25 @@ test('still compiles a page imported without ?raw', async () => {
   const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
   expect((await transform('# Slide\n', '/routes/page.mdx')).code).toContain('MDXContent')
 })
+
+test('runs a fence with a framework, mounting App or its root, and only highlights the others', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```tsx framework="react" root="Counter"',
+    'function Counter() {}',
+    '```',
+    '',
+    '```jsx framework="solid"',
+    'function App() {}',
+    '```',
+    '',
+    '```tsx',
+    'const plain = 1',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code).toMatch(/lang=\{"tsx"\}[^>]*framework=\{"react"\} root=\{"Counter"\}/)
+  expect(code).toMatch(/lang=\{"jsx"\}[^>]*framework=\{"solid"\}/)
+  expect(code).toContain('const plain = 1')
+  expect(code.match(/framework=/g)).toHaveLength(2)
+})

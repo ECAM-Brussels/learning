@@ -179,6 +179,18 @@ Un code qui tourne plus de 10 secondes est arrêté,
 comme une boucle infinie :
 l'étudiant·e voit un message, et peut corriger son code.
 
+### L'autocomplétion
+
+Dans l'éditeur, Python est complété comme dans VS Code :
+après un point, l'éditeur propose les fonctions de la bibliothèque standard, de NumPy, de SymPy
+et de tout module importé,
+une parenthèse ouvrante affiche les paramètres de la fonction,
+et le survol d'un nom affiche sa documentation.
+Ce que le code a déjà calculé est complété avec ses propres méthodes :
+après `a = np.array([1, 2])`, `a.` propose `reshape`,
+et après `d = sp.diff(x**3)`, `d.` propose `factor`.
+Sur téléphone, l'éditeur plus simple ne complète pas.
+
 ## Les graphiques
 
 Avec `math`, les vérifications suivantes portent sur les graphiques Matplotlib de l'étudiant·e :

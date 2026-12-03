@@ -1,3 +1,4 @@
+import { javascript } from '@codemirror/lang-javascript'
 import { python } from '@codemirror/lang-python'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -41,7 +42,12 @@ export default function CodeMirror(props: EditorProps) {
           doc: props.children,
           extensions: [
             basicSetup,
-            python(),
+            props.lang === 'python'
+              ? python()
+              : javascript({
+                  typescript: props.lang === 'typescript' || props.lang === 'tsx',
+                  jsx: props.lang === 'jsx' || props.lang === 'tsx',
+                }),
             onChange,
             compartment.of(EditorState.readOnly.of(props.readOnly === true)),
           ],

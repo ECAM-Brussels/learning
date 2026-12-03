@@ -7,10 +7,13 @@ type Components = Partial<
     a: ParentComponent<{ href?: string }>
     div: ParentComponent<{ 'data-type'?: string; 'data-label'?: string }>
     Code: Component<{
-      lang: 'python'
+      lang: 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
       children: string
       run?: boolean
       math?: boolean
+      /** A fence with `framework="solid"` or `"react"` runs its component, `root="…"` or `App`. */
+      framework?: 'solid' | 'react'
+      root?: string
     }>
     Highlight: Component<{
       lang?: string

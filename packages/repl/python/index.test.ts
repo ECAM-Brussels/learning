@@ -14,6 +14,7 @@ setDefaultTimeout(120_000)
 const helpers = {
   dualNumbers: readFileSync(new URL('./automatic_diff.py', import.meta.url), 'utf8'),
   checks: readFileSync(new URL('./checks.py', import.meta.url), 'utf8'),
+  complete: readFileSync(new URL('./complete.py', import.meta.url), 'utf8'),
 }
 const cdn = `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
 // Cached in node_modules: Pyodide would otherwise make a folder named after the CDN's address.
@@ -666,5 +667,46 @@ describe('timeout', () => {
     expect(loop).toMatchObject({ status: 'done', error: 'stopped after 50 ms' })
     expect(waiting).toMatchObject({ status: 'done', result: 'ok' })
     expect(FakeWorker.made[0]!.terminated).toBe(true)
+  })
+})
+
+describe('complete', () => {
+  const names = (items: { name: string }[]) => items.map((item) => item.name)
+
+  test('completes the standard library, NumPy and SymPy', async () => {
+    expect(names(await python.complete('import math\nmath.sq', 'completions', 2, 7))).toContain(
+      'sqrt',
+    )
+    const numpy = names(await python.complete('import numpy as np\nnp.lin', 'completions', 2, 6))
+    expect(numpy).toContain('linalg')
+    expect(numpy).toContain('linspace')
+    expect(
+      names(await python.complete('import sympy as sp\nsp.integ', 'completions', 2, 8)),
+    ).toContain('integrate')
+  })
+
+  test("completes what the last run computed with that object's own methods", async () => {
+    const code = 'import numpy as np\na = np.array([1, 2])'
+    await python.output(code)
+    // As the student types `a.`, the code runs and fails: what the last valid run computed stays.
+    expect((await python.output(`${code}\na.`)).error).toContain('SyntaxError')
+    const items = await python.complete(`${code}\na.res`, 'completions', 3, 5)
+    expect(names(items)).toContain('reshape')
+  })
+
+  test('gives the signature of the call around the cursor, and the parameter it is in', async () => {
+    const [signature] = await python.complete(
+      'import numpy as np\nnp.linspace(0, ',
+      'signatures',
+      2,
+      15,
+    )
+    expect(signature?.label).toStartWith('linspace(start, stop')
+    expect(signature?.index).toBe(1)
+  })
+
+  test('documents the name under the cursor', async () => {
+    const [help] = await python.complete('import math\nmath.sqrt(2)', 'help', 2, 7)
+    expect(help?.doc).toContain('square root')
   })
 })

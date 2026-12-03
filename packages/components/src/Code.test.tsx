@@ -25,6 +25,13 @@ beforeEach(() => repl.reset())
 const editor = () => waitFor(() => screen.getByTestId<HTMLTextAreaElement>('editor'))
 const type = async (text: string) => fireEvent.input(await editor(), { target: { value: text } })
 const runButton = () => screen.getByRole('button', { name: '▶' })
+// Without the element the page goes in: a failing match prints it, and printing happy-dom's runs out of memory.
+const lastRun = () => {
+  const run = repl.runs.at(-1)
+  if (!run) return undefined
+  const { preview: _, ...options } = run.options ?? {}
+  return { ...run, options }
+}
 
 describe('Code', () => {
   test('shows the code and reports edits', async () => {
@@ -97,6 +104,42 @@ describe('Code', () => {
       expect(repl.runs.at(-1)).toEqual({
         code: 'name = input()\nprint(name)',
         options: { math: false, stdin: ['Alice', 'Bob'] },
+      }),
+    )
+  })
+
+  test('runs JavaScript with its page, and asks for the lines prompt() reads', async () => {
+    render(() => (
+      <Code lang="typescript" run html="<p></p>">
+        const x: number = 1
+      </Code>
+    ))
+    await editor()
+    await waitFor(() =>
+      expect(lastRun()).toEqual({
+        code: 'const x: number = 1',
+        options: { lang: 'typescript', html: '<p></p>' },
+      }),
+    )
+    await type('input()')
+    expect(screen.queryByLabelText('Entrées du programme, une par ligne')).toBeNull()
+    await type('console.log(prompt())')
+    const box = await screen.findByLabelText('Entrées du programme, une par ligne')
+    fireEvent.input(box, { target: { value: 'Alice' } })
+    await waitFor(() => expect(lastRun()?.options).toMatchObject({ stdin: ['Alice'] }))
+  })
+
+  test('runs a component with its framework and root', async () => {
+    render(() => (
+      <Code lang="tsx" run framework="react" root="Counter">
+        {'const Counter = () => <p />'}
+      </Code>
+    ))
+    await editor()
+    await waitFor(() =>
+      expect(lastRun()).toEqual({
+        code: 'const Counter = () => <p />',
+        options: { lang: 'tsx', framework: 'react', root: 'Counter' },
       }),
     )
   })

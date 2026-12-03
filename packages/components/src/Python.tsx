@@ -2,6 +2,7 @@ import { python } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
 import { Latex } from './Latex'
+import { RunOutput } from './RunOutput'
 
 type Output = ReturnType<typeof python.run> extends AsyncGenerator<infer T> ? T : never
 
@@ -30,15 +31,15 @@ export default function Python(props: {
         </Switch>
       </pre>
       <Show when={output().error !== undefined}>
-        <Output type="Erreur" class="bg-red-50 text-xs">
+        <RunOutput type="Erreur" class="bg-red-50 text-xs">
           {output().error}
-        </Output>
+        </RunOutput>
       </Show>
       <Show when={output().stdout !== undefined && output().stdout !== ''}>
-        <Output type="stdout">{output().stdout}</Output>
+        <RunOutput type="stdout">{output().stdout}</RunOutput>
       </Show>
       <Show when={output().result !== '' && output().result !== undefined}>
-        <Output type="Résultat">
+        <RunOutput type="Résultat">
           <Switch fallback={output().result}>
             <Match when={output().format == 'latex'}>
               <Latex value={output().result ?? ''} />
@@ -51,19 +52,8 @@ export default function Python(props: {
               />
             </Match>
           </Switch>
-        </Output>
+        </RunOutput>
       </Show>
     </Loading>
-  )
-}
-
-function Output(props: { class?: string; type: string; children: JSX.Element }) {
-  return (
-    <div class="not-prose flex items-center gap-2 leading-none">
-      <pre class="py-2 text-xs text-slate-700">{props.type}:</pre>
-      <pre class={['grow rounded-xs border border-gray-200 p-2 shadow-xs', props.class]}>
-        {props.children}
-      </pre>
-    </div>
   )
 }
