@@ -162,7 +162,6 @@ export default defineConfig(
       'solid/no-destructure': 'off',
       'solid/no-innerhtml': 'off',
       'solid/prefer-for': 'off',
-      'solid/self-closing-comp': 'off',
     },
   },
 

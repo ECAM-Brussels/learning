@@ -40,7 +40,7 @@ export function Slope() {
     >
       {(ctx) => (
         <>
-          <p></p>
+          <p />
           <p>
             Votre fonction est correcte ! <CheckMark value={true} /> Cependant, regardons ce qui se
             passe lorsque nous utilisons votre code avec deux points dont les ordonnées sont
