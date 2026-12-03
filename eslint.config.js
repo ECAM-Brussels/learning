@@ -168,13 +168,6 @@ export default defineConfig(
     },
   },
 
-  {
-    // Rules not yet satisfied by the existing code: each is removed once its problems are fixed.
-    rules: {
-      'max-lines': 'off',
-    },
-  },
-
   // Must stay last: turns off every rule that would conflict with prettier.
   prettier,
 )
