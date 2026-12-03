@@ -158,7 +158,6 @@ export default defineConfig(
       'max-lines': 'off',
       'no-irregular-whitespace': 'off',
       'solid/components-return-once': 'off',
-      'solid/imports': 'off',
       'solid/no-destructure': 'off',
       'solid/no-innerhtml': 'off',
       'solid/prefer-for': 'off',
