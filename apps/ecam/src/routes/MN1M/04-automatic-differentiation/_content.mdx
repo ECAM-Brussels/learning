@@ -93,21 +93,21 @@ et nous le verrons de cette manière à partir de maintenant.
 <MultiplicationSequence />
 
 :::question
-Pourquoi les nombres duaux sont-ils utiles pour calculer des dérivées?
+Pourquoi les nombres duaux sont-ils utiles pour calculer des dérivées ?
 :::
 
 La multiplication des nombres duaux est définie
-de telle sorte que le calcul suivant soit vrai:
+de telle sorte que le calcul suivant soit vrai :
 {tex.display`\begin{align*} (f(x) + f'(x) \epsilon) (g(x) + g'(x) \epsilon) &= f(x) g(x) + f'(x) g(x) \epsilon + f(x) g'(x) \epsilon + f'(x) g'(x) \underbrace{\epsilon^2}_{0} \\ &= f(x) g(x) + {\color{darkgreen} (f(x) g'(x) + f'(x) g(x))} \epsilon \end{align*}`}
 
-On a obtenu la règle du produit des dérivées!
+On a obtenu la règle du produit des dérivées !
 En fait, vous verrez
 qu'avec les nombres duaux, toutes les règles de dérivation sont automatiquement appliquées.
 
 ---
 
 À partir de maintenant,
-nous ferons les calculs par ordinateur:
+nous ferons les calculs par ordinateur :
 
 ```python run math
 (3 + 2 * epsilon) * (1 + 4 * epsilon)
@@ -122,7 +122,7 @@ mais cela ne marchera pas si vous installez Python sur votre ordinateur.
 Lorsque nous avons un nombre $a + b \epsilon$,
 nous pouvons extraire la partie réelle $a$
 et la partie duale $b$
-en utilisant `.real` et `.dual` respectivement:
+en utilisant `.real` et `.dual` respectivement :
 
 ```python run math
 x = 2 + 3 * epsilon
@@ -132,7 +132,7 @@ x.real
 ## Dérivée automatique de fonctions polynomiales
 
 Puisque les nombres duaux vérifient les mêmes règles arithmétiques que les nombres réels,
-la [formule du binôme de Newton](https://fr.wikipedia.org/wiki/Formule_du_bin%C3%B4me_de_Newton) s'applique et on a:
+la [formule du binôme de Newton](https://fr.wikipedia.org/wiki/Formule_du_bin%C3%B4me_de_Newton) s'applique et on a :
 
 {tex.display`\underbrace{(a + \epsilon)^n}_{f(a + \epsilon)} = \underbrace{a^n}_{f(a)} + \underbrace{\color{green} n a^{n-1}}_{f'(a)} \epsilon + \underbrace{\binom{n}{2} a^{n-2} \epsilon^2 + \dots + \epsilon^n}_{0}`}
 
@@ -170,7 +170,7 @@ Calculez la dérivée de $f(x) = x^3 + 2x^2 - 5x + 1$ en $x = 2$ en utilisant $\
    En analysant la sortie, on remarque que
    {tex.display`\underbrace{7 + 15 \epsilon}_{f(2 + \epsilon)} = \underbrace{7}_{f(2)} + \underbrace{15}_{f'(2)} \epsilon,`}
    donc $f'(2) = 15$.
-   Vérifiez-le!
+   Vérifiez-le !
 
 3. Pour extraire le coefficient de $\epsilon$, on peut utiliser `.dual`:
 
@@ -326,7 +326,7 @@ Calculez la dérivée de $f(x) = \sin(x^2)$ en $x = 1$ en utilisant la dérivati
    ```
 
    En regardant **uniquement la sortie du code** ci-dessus,
-   répondez aux questions suivantes:
+   répondez aux questions suivantes :
 
    <SinSquaredImage />
    <SinSquaredDerivative />
@@ -483,7 +483,7 @@ Par extension, elle permet de résoudre de nombreuses équations de la forme
 
 ## Première itération
 
-L'idée derrière la méthode de Newton-Raphson est la suivante:
+L'idée derrière la méthode de Newton-Raphson est la suivante :
 si trouver la racine de $f(x)$ est difficile,
 remplaçons $f(x)$ par sa tangente.
 

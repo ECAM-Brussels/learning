@@ -17,7 +17,7 @@ qui sont définies comme étant une **limite**:
 Malheureusement,
 nous verrons que le concept de **limite** est _problématique en calcul numérique_,
 car la précision est limitée, surtout si on s'éloigne de $0$.
-Une tension apparaîtra:
+Une tension apparaîtra :
 
 - D'un côté, les mathématiques nous disent que $h$ doit être petit.
 
@@ -70,9 +70,9 @@ En d'autre termes, elle passe par $(a, f(a))$ et $(b, f(b))$.
 
 Mathématiquement, pour trouver l'équation
 qui passe par $(a, f(a))$ et $(b, f(b))$,
-on peut procéder comme suit:
+on peut procéder comme suit :
 
-1. On calcule la pente:
+1. On calcule la pente :
    {tex.display`m = \frac{f(b) - f(a)}{b - a}.`}
 
 2. On translate $y = mx$ pour qu'elle passe passe par $(a, f(a))$:
@@ -81,7 +81,7 @@ on peut procéder comme suit:
 3. On obtient la fonction correspondante à la sécante en isolant $y$:
    {tex.display`y = m (x - a) + f(a), \quad m = \frac{f(b) - f(a)}{b - a}.`}
 
-Ce raisonnement peut être traduit en code Python comme suit:
+Ce raisonnement peut être traduit en code Python comme suit :
 
 ```python run
 def secante(a, b, x):
@@ -93,9 +93,9 @@ def secante(a, b, x):
 Souvent, on sera dans une situation où $b$ nous est donné via $b = a + h$.
 La quantité $h$ est appelée le **pas**.
 Dans ce cas-ci, pour que notre droite passe par $(a, f(a))$ et $(a + h, f(a + h))$,
-on procède comme suit:
+on procède comme suit :
 
-1. On calcule la pente:
+1. On calcule la pente :
    {tex.display`m = \frac{f(a + h) - f(a)}{(a + h) - a} = \frac{f(a + h) - f(a)}{h}.`}
 
 2. On translate $y = m x$ pour qu'elle passe par $(a, f(a))$:
@@ -114,7 +114,7 @@ def secante(a, h, x):
 :::example[Sécantes à un graphe]
 
 Sur l'intervalle $[0, 2.5]$,
-tracez les fonctions suivantes:
+tracez les fonctions suivantes :
 
 - la fonction {tex`f(x) = \sin x`}
 
@@ -155,7 +155,7 @@ se rapproche de la tangente à la fonction.
 # Quotient différentiel
 
 À la section précédente,
-nous avons vu deux choses:
+nous avons vu deux choses :
 
 1. La pente d'une droite sécante à un graphe d'une fonction $f$ en $a$ et $a + h$ est donnée par
    {tex.display`\frac{f(a + h) - f(a)}{h}.`}
@@ -163,7 +163,7 @@ nous avons vu deux choses:
 2. Si $h$ est petit, la sécante se rapproche de la _tangente_ au graphe.
 
 La **dérivée** a pour objectif de représenter **la pente de la tangente** au graphe de $f$ en $x = a$.
-Les observations ci-dessus nous mènent à la définition suivante:
+Les observations ci-dessus nous mènent à la définition suivante :
 
 :::definition[Dérivée]
 La **dérivée** de $f$ en $a$ est
@@ -229,7 +229,7 @@ h = 1e-30
 ```
 
 Le résultat n'est **absolument pas correct**,
-puisque nous aurions dû obtenir:
+puisque nous aurions dû obtenir :
 {tex`f'(1)
 = \left. 2x \right|_{x = 1}
 = 2.
@@ -381,7 +381,7 @@ Au lieu de définir une fonction pour chaque dérivée,
 où chaque fonction fait essentiellement la même chose,
 on peut faire en sorte qu'une fonction s'**appelle elle-même** autant de fois que nécessaire.
 
-On pourrait calculer la dérivée d'ordre $n$ de $f$ avec la fonction récursive suivante:
+On pourrait calculer la dérivée d'ordre $n$ de $f$ avec la fonction récursive suivante :
 
 ```python run
 def diff(x, n):
@@ -391,7 +391,7 @@ def diff(x, n):
         return (diff(x + h, n - 1) - diff(x - h, n - 1)) / (2 * h)
 ```
 
-L'idée est simple:
+L'idée est simple :
 
 - Pour la dérivée d'ordre $0$,
   on retourne simplement $f(x)$
@@ -403,7 +403,7 @@ L'idée est simple:
 - La dérivée seconde est calculée comme étant une différence centrale de `diff(x, 1)`.
   Par le point précédent, on a alors la différence centrale de la différence centrale de $f$.
 
-L'exemple ci-dessus peut alors être raccourci comme suit:
+L'exemple ci-dessus peut alors être raccourci comme suit :
 
 ```python run math highlight="7-10"
 import matplotlib.pyplot as plt
@@ -451,8 +451,8 @@ plt.legend()
 ```
 
 Avec $h = 10^{-8}$, la dérivée première est approximée correctement mais pas la seconde.
-À votre avis pourquoi?
-Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée première et de la dérivée seconde?
+À votre avis pourquoi ?
+Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée première et de la dérivée seconde ?
 
 :::
 

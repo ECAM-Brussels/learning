@@ -10,7 +10,7 @@ import {
 
 # Fonctions
 
-Les objectifs de la session sont les suivants:
+Les objectifs de la session sont les suivants :
 
 1. Pouvoir définir une **fonction** en Python.
 
@@ -149,16 +149,16 @@ avec les valeurs de `rayon` et de `hauteur` que l'on souhaite.
 
 Pour tracer un graphe passant par plusieurs points,
 on utilise la fonction `matplotlib.pyplot.plot`,
-qui prend en argument:
+qui prend en argument :
 
-- un vecteur `x` qui contient les _abscisses_ de vos points;
+- un vecteur `x` qui contient les _abscisses_ de vos points ;
 - un vecteur `y` qui contient les _ordonnées_ de vos points.
 
 En général, `matplotlib.pyplot` est souvent importé sous le nom `plt`.
 
 :::example
 
-Pour tracer un graphe passant par $(2, 4)$, $(3, 1)$ et $(5, 0)$, on peut faire:
+Pour tracer un graphe passant par $(2, 4)$, $(3, 1)$ et $(5, 0)$, on peut faire :
 
 ```python run math
 # On importe la librairie `matplotlib.pyplot` sous le nom `plt`
@@ -263,7 +263,7 @@ y = x ** 2 + 1
 y
 ```
 
-On peut alors tracer le graphe comme ceci:
+On peut alors tracer le graphe comme ceci :
 
 ```python run math
 import matplotlib.pyplot as plt
@@ -298,7 +298,7 @@ pour que le graphe paraisse lisse.
 ## Vecteurs linéairement espacés
 
 La fonction `numpy.linspace` permet de générer un vecteur dont les composantes sont **uniformément espacées** sur un intervalle donné.
-Trois paramètres sont nécessaires:
+Trois paramètres sont nécessaires :
 
 1. la première composante
 2. la dernière composante
@@ -360,7 +360,7 @@ np.sqrt(9)
 
 :::question
 
-Quel est l'intérêt d'utiliser `numpy` plutôt que `math` si ces fonctions paraissent similaires?
+Quel est l'intérêt d'utiliser `numpy` plutôt que `math` si ces fonctions paraissent similaires ?
 
 :::
 
@@ -449,7 +449,7 @@ on peut tracer plusieurs courbes sur le même graphe.
 
 :::example
 
-Traçons les graphes suivants:
+Traçons les graphes suivants :
 
 - $f(x) = \ln x$
 - $\displaystyle g(x) = (x - 1) - \frac{(x - 1)^2}{2} + \frac{(x - 1)^3}{3} - \frac{(x - 1)^4}{4} + \frac{(x - 1)^5}{5}$
@@ -484,7 +484,7 @@ En pratique, une approximation polynomiale telle que $g(x)$ est utilisée pour c
 
 Pour créer plusieurs graphiques dans la même figure,
 on peut utiliser la fonction `plt.subplot` pour changer le graphe courant.
-Les fonctions dont nous aurons besoin sont:
+Les fonctions dont nous aurons besoin sont :
 
 | Instruction                    | Description                                                               |
 | ------------------------------ | ------------------------------------------------------------------------- |
@@ -563,7 +563,7 @@ plt.tight_layout()
 
 - Définir une **fonction** permet un code plus _lisible_ et _réutilisable_.
 
-- Anatomie d'une fonction:
+- Anatomie d'une fonction :
 
   ```python
   def nom_de_la_fonction(parametre1, parametre2):

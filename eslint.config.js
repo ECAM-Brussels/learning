@@ -144,7 +144,7 @@ export default defineConfig(
   },
 
   {
-    files: [`${routes}/**/*.{jsx,tsx}`],
+    files: [`${routes}/**/*.{jsx,tsx,mdx}`],
     ignores: [`${routes}/SA4T/**`],
     plugins: { local: { rules: { 'french-typography': frenchTypography } } },
     rules: { 'local/french-typography': 'error' },

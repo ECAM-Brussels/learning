@@ -33,7 +33,7 @@ nous allons commencer par afficher un message à l'écran.
 
 La première chose que nous apprendrons est d'_utiliser Python comme une simple calculatrice_.
 La syntaxe est relativement intuitive,
-comme le montre l'exemple suivant:
+comme le montre l'exemple suivant :
 
 :::example[Opérations arithmétiques]
 
@@ -43,7 +43,7 @@ comme le montre l'exemple suivant:
 
 :::
 
-Voici un tableau récapitulatif des opérations de base en Python:
+Voici un tableau récapitulatif des opérations de base en Python :
 
 | Concept               | Exemple mathématique | Code Python |
 | --------------------- | -------------------- | ----------- |
@@ -56,7 +56,7 @@ Voici un tableau récapitulatif des opérations de base en Python:
 | Nombre complexe       | $3 + 4i$             | `3 + 4j`    |
 | Notation scientifique | $1.3 \cdot 10^{-9}$  | `1.3e-9`    |
 
-Nous attirons votre attention sur les points suivants:
+Nous attirons votre attention sur les points suivants :
 
 - L'exponentiation est représentée par `**` et non par `^`.
 - Le séparateur décimal est le point `.` et non la virgule `,`.
@@ -78,11 +78,11 @@ vous pouvez ignorer ces exercices et les faire plus tard.
 ### Erreurs liées au binaire
 
 :::question
-Pourquoi certains calculs, comme $0.1 \cdot 0.1$, donnent des résultats inattendus?
+Pourquoi certains calculs, comme $0.1 \cdot 0.1$, donnent des résultats inattendus ?
 :::
 
 La raison est que l'ordinateur utilise le **binaire** pour stocker les nombres.
-Voici quelques exemples de nombres décimaux et leur représentation binaire:
+Voici quelques exemples de nombres décimaux et leur représentation binaire :
 
 export const [number, setNumber] = createSignal(0.3)
 export const real = createMemo(() => getRep(number()))
@@ -112,7 +112,7 @@ l'ordinateur **arrondit** et on perd en précision.
 | <Input number={number()} onChange={setNumber} /> | <code>{real()}</code>                                       |
 
 Pour obtenir le nombre exact qui se cache derrière un nombre dans Python,
-vous pouvez utiliser le code suivant:
+vous pouvez utiliser le code suivant :
 
 ```python run
 # On importe la bibliothèque 'decimal' pour travailler en base 10
@@ -122,7 +122,7 @@ decimal.Decimal(0.1)
 ```
 
 Si jamais vous avez besoin de faire des calculs financiers,
-il est préférable de procéder de la manière suivante:
+il est préférable de procéder de la manière suivante :
 
 ```python run
 import decimal
@@ -155,7 +155,7 @@ Ceci posera problème plus tard pour le calcul des limites, des dérivées et de
 
 ## Python comme calculatrice scientifique
 
-Qu'en est-il de la racine carré, des fonctions trigonométriques, exponentielles et logarithmiques?
+Qu'en est-il de la racine carré, des fonctions trigonométriques, exponentielles et logarithmiques ?
 Nous aurons besoin d'importer la bibliothèque `math` pour accéder à ces fonctions.
 
 ```python
@@ -168,7 +168,7 @@ comme le montre l'exemple ci-dessous.
 
 :::example[Bibliothèque math]
 Pour calculer la racine carrée de $2$,
-on écrit:
+on écrit :
 
 ```python run
 import math
@@ -178,7 +178,7 @@ math.sqrt(2)
 
 :::
 
-Voici un tableau récapitulatif des fonctions mathématiques les plus courantes en Python:
+Voici un tableau récapitulatif des fonctions mathématiques les plus courantes en Python :
 
 | Opération ou concept      | Exemple                        | Code Python       |
 | ------------------------- | ------------------------------ | ----------------- |
@@ -240,7 +240,7 @@ peut porter à confusion,
 mais est acceptable pour des calculs rapides et simples.
 
 À titre d'exemple,
-il existe plusieurs implémentations de la fonction racine carrée:
+il existe plusieurs implémentations de la fonction racine carrée :
 `sympy.sqrt`, `numpy.sqrt`, `math.sqrt`, etc.
 Avec l'import simple, le choix est _délibéré_ et _explicite_ à chaque appel.
 Ceci facilite la lecture pour les humains et pour les agents.
@@ -270,7 +270,7 @@ volume = math.pi * rayon**2 * hauteur
 volume
 ```
 
-Les avantages des variables sont les suivants:
+Les avantages des variables sont les suivants :
 
 - il faut seulement modifier les valeurs de `rayon` et `hauteur`
   pour calculer le volume avec d'autres données.
@@ -336,7 +336,7 @@ v + w
 ```
 
 Pour additioner deux vecteurs,
-il faudrait procéder de cette manière:
+il faudrait procéder de cette manière :
 
 ```python run
 v = [1, 2, 3]
@@ -365,7 +365,7 @@ qui contient les coordonnées du vecteur.
 
 :::example[Vecteurs avec numpy]
 Pour créer le vecteur $\vec v = (1, 2, 3)$,
-on écrit:
+on écrit :
 
 ```python run
 # On importe numpy pour pouvoir travailler avec les vecteurs
@@ -395,7 +395,7 @@ il suffit d'utiliser l'opérateur `+` comme pour les nombres,
 :::example[Addition de vecteurs]
 
 Pour calculer la somme $\vec v + \vec w$ avec $\vec v = (1, 2, 3)$ et $\vec w = (4, 5, 6)$,
-on écrit:
+on écrit :
 
 ```python run
 import numpy as np
@@ -417,7 +417,7 @@ on peut multiplier le vecteur par un nombre avec l'opérateur `*`.
 :::example[Multiplication d'un vecteur par un scalaire]
 
 Pour calculer $2 \vec v$ avec $\vec v = (1, 2, 3)$,
-on écrit:
+on écrit :
 
 ```python run
 import numpy as np
@@ -503,7 +503,7 @@ Il n'y a pas de notation équivalente pour le produit vectoriel.
 :::remark[Conversions implicites]
 
 Pour les paresseux, `np.dot` et `np.cross` peuvent implicitement convertir en un vecteur si vous le souhaitez.
-L'exemple ci-dessus peut être réduit à:
+L'exemple ci-dessus peut être réduit à :
 
 ```python run
 import numpy as np
@@ -538,7 +538,7 @@ norme
 :::remark[Conversion implicite]
 
 Encore une fois, `np.linalg.norm` peut s'occuper de la conversion en vecteurs,
-de sorte qu'on aurait pu écrire:
+de sorte qu'on aurait pu écrire :
 
 ```python run
 import numpy as np
@@ -562,7 +562,7 @@ import numpy as np
 np.sqrt(2)
 ```
 
-La différence étant que `numpy` peut appliquer ces fonctions sur des listes ou vecteurs:
+La différence étant que `numpy` peut appliquer ces fonctions sur des listes ou vecteurs :
 
 ```python run
 import numpy as np
@@ -585,7 +585,7 @@ sera très utile pour tracer les graphes des fonctions.
 ### Exemples récapitulatifs
 
 Pour rappel,
-on peut calculer l'angle entre deux vecteurs $\vec a$ et $\vec b$ via:
+on peut calculer l'angle entre deux vecteurs $\vec a$ et $\vec b$ via :
 
 {tex`\cos \theta
   = \frac{\vec a \cdot \vec b}{\|\vec a\| \|\vec b\|}
@@ -620,7 +620,7 @@ nous nous attarderons un peu sur la conversion en binaire.
 ## Conversion entre systèmes de numération
 
 Pour rappel, nous utilisons la _base $10$_ pour représenter un nombre.
-Ceci signifie les choses suivantes:
+Ceci signifie les choses suivantes :
 
 - Nous utilisons $10$ _chiffres_: $0$, $1$, $2$, $3$, $4$, $5$, $6$, $7$, $8$, $9$.
 - La valeur des chiffres dépend de la _position_ dans le nombre,
@@ -670,7 +670,7 @@ Par conséquent, le nombre
 n'est **pas représentable** dans la mémoire de l'ordinateur,
 puisqu'il faudrait une **infinité de bits** pour le stocker.
 
-Quels nombres sont donc représentables ou non représentables exactement en binaire?
+Quels nombres sont donc représentables ou non représentables exactement en binaire ?
 Pour répondre à cette question,
 utilisons la base $10$ par analogie.
 En base $10$,
