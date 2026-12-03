@@ -487,7 +487,7 @@ export const Exercises = {
   ),
 }
 
-function approx(a: string | number, b: number | number, error = 1e-6) {
+function approx(a: string | number, b: number, error = 1e-6) {
   const parse = (x: string | number) => (typeof x === 'string' ? parseFloat(x) : x)
   return Math.abs(parse(a) - parse(b)) < error
 }
