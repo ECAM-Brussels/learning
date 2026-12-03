@@ -31,7 +31,7 @@ type NextProps = {
 
 type Props<T extends object> = Prettify<
   {
-    options?: Options<'input'>
+    options?: Options
   } & (
     | {
         exercise: Component<T>

@@ -172,7 +172,7 @@ export type InferShape<T, U extends 'input' | 'output' = 'input'> = U extends 'o
  * The schema of a shape, typed as a plain `GenericSchema` so that TypeScript
  * still knows it is a schema while `T` is generic (e.g. inside `Step`).
  */
-type ShapeSchema<T> = v.GenericSchema<InferShape<T, 'input'>, InferShape<T, 'output'>>
+type ShapeSchema<T> = v.GenericSchema<InferShape<T>, InferShape<T, 'output'>>
 
 /**
  * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
@@ -253,7 +253,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * A function draws new data, possibly random:
    * it is called once, and the data saved with the first answer is used afterwards.
    */
-  data: Infer<D, 'input'> | (() => MaybeAsync<Infer<D, 'input'>>)
+  data: Infer<D> | (() => MaybeAsync<Infer<D>>)
   /**
    * Whether an answer is right, from the data and what the student entered.
    * It returns a boolean, a promise of one, or a list of them, which must all be true.
@@ -361,7 +361,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * @example
    * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
    */
-  options?: Options<'input'> | ((data: Infer<D, 'output'>) => MaybeAsync<Options<'input'>>)
+  options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
 }
 
 type StepProps<S extends StepSchema> = StepBaseProps<
@@ -487,7 +487,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * This should use primitive values only (e.g. latex instead of `expr` objects),
    * as this will be consumed by input components
    */
-  const [state, setState] = createStore<Partial<InferShape<S['inputs'], 'input'>>>(
+  const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
       ...props.initialState?.(step.data),
       ...JSON.parse(JSON.stringify(step.state)),
@@ -510,7 +510,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    * - Save and refresh state
    */
   const submit = throttle(
-    action(async function* (newState: Partial<InferShape<S['inputs'], 'input'>>) {
+    action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
       const state = v.parse(schema().entries.state, newState)
       const submitted = Object.keys(state).length > 0
@@ -796,7 +796,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
        */
       id?: string
     } & Pick<StepProps<S>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data'], 'input'> | { data: StepProps<S>['data'] })
+      (InferShape<S['data']> | { data: StepProps<S>['data'] })
   > = (props) => {
     const data = omit(
       props,
@@ -807,7 +807,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       'children',
       'options',
       'onChange',
-    ) as InferShape<S['data'], 'input'> | undefined
+    ) as InferShape<S['data']> | undefined
     return (
       <Step
         {...step}
@@ -865,9 +865,7 @@ export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S
 export function createDerivedStep<R extends Shape, S extends StepSchema>(
   component: StepComponent<S>,
   schema: R,
-  transform: (
-    data: InferShape<NoInfer<R>, 'output'>,
-  ) => Contextual<InferShape<NoInfer<S>['data'], 'input'>>,
+  transform: (data: InferShape<NoInfer<R>, 'output'>) => Contextual<InferShape<NoInfer<S>['data']>>,
   patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }>> = {},
 ) {
   const step = component.config

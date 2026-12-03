@@ -63,11 +63,11 @@ export function defineSkill<
     tags?: readonly T[]
     prerequisites?: () => readonly AnySkill[]
     generate: (random: Random) => P
-    render: (params: P) => InferShape<S['data'], 'input'>
+    render: (params: P) => InferShape<S['data']>
   },
-): Skill<Id, InferShape<S['data'], 'input'>, T> {
+): Skill<Id, InferShape<S['data']>, T> {
   // The parameters' type only matters between generate and render, which it has been checked for.
-  return { id, ...skill } as unknown as Skill<Id, InferShape<S['data'], 'input'>, T>
+  return { id, ...skill } as unknown as Skill<Id, InferShape<S['data']>, T>
 }
 
 /**
@@ -179,7 +179,7 @@ function bank<S extends AnySkill>(list: readonly S[]) {
    * @example
    * <bank.Practice id="entrainement" tags={['s1']} />
    */
-  function Practice(props: Filter & { id: string; options?: Options<'input'> }) {
+  function Practice(props: Filter & { id: string; options?: Options }) {
     return (
       <Sequence
         id={props.id}
