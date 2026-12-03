@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
 import { CheckMark, Code } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'

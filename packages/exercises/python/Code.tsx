@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- Runs the deprecated `{ desc, test, check }` tests until steps that use them move to `expect` on `next`. */
 import { CheckMark, Code } from '@learning/components'
 import { createStep, omitFromJSON } from '@learning/core'
 import { python, type Check, type CheckResult } from '@learning/repl'
