@@ -21,7 +21,7 @@ export function Integer(rawProps: {
   const bits = createMemo(() => {
     const bits: Record<number, number> = {}
     const rep = number().toString(props.base)
-    let power = rep.indexOf('.') >= 0 ? rep.indexOf('.') - 1 : rep.length - 1
+    let power = rep.includes('.') ? rep.indexOf('.') - 1 : rep.length - 1
     if (!rep.startsWith('0')) bits[power + 1] = 0
     for (const char of rep) {
       if (char === '.') continue
