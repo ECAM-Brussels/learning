@@ -127,7 +127,6 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/await-thenable': 'off',
       '@typescript-eslint/consistent-type-definitions': 'off',
-      '@typescript-eslint/dot-notation': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-deprecated': 'off',
       '@typescript-eslint/no-duplicate-type-constituents': 'off',
