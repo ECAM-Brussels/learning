@@ -1,5 +1,5 @@
-import Page from './03-diff.content.mdx'
-import { SessionPage, sessionRoute } from './sessions.meta'
+import { SessionPage, sessionRoute } from '../sessions.meta'
+import Page from './_content.mdx'
 
 export const route = sessionRoute('03-diff')
 

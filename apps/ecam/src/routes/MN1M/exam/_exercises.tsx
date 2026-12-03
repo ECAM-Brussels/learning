@@ -2,15 +2,15 @@ import { Highlight } from '@learning/components'
 import { createQuestionBank, Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
-import { differenceQuotient, dualProduct, newtonRoot, secant, tangent } from './exam.derivatives'
-import { integrationCode, integrationRule, midpoints } from './exam.integration'
+import { differenceQuotient, dualProduct, newtonRoot, secant, tangent } from './_derivatives'
+import { integrationCode, integrationRule, midpoints } from './_integration'
 import {
   gradientDescent,
   gradientDirection,
   newtonMinimum,
   secondDerivativeDual,
-} from './exam.optimisation'
-import { exactBinary, linspace, missingReturn, norm, segments, vectorPower } from './exam.python'
+} from './_optimisation'
+import { exactBinary, linspace, missingReturn, norm, segments, vectorPower } from './_python'
 
 export const bank = createQuestionBank(
   exactBinary,

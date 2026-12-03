@@ -3,7 +3,7 @@ import { defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range } from 'es-toolkit'
 
-import { codeChoices, fmt, list, numbers, texChoices } from './exam.questions'
+import { codeChoices, fmt, list, numbers, texChoices } from './_questions'
 
 export const exactBinary = defineSkill('exact-binary', {
   step: MultipleChoice,

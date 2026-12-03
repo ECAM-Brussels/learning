@@ -3,8 +3,8 @@ import { defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range, sumBy } from 'es-toolkit'
 
-import { linspace } from './exam.python'
-import { choices, codeChoices, fmt, list, numbers } from './exam.questions'
+import { linspace } from './_python'
+import { choices, codeChoices, fmt, list, numbers } from './_questions'
 
 export const midpoints = defineSkill('midpoints', {
   step: MultipleChoice,

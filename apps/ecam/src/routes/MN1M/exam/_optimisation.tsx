@@ -1,8 +1,8 @@
 import { defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
-import { dualProduct, newtonRoot } from './exam.derivatives'
-import { choices, nonZero, numbers } from './exam.questions'
+import { dualProduct, newtonRoot } from './_derivatives'
+import { choices, nonZero, numbers } from './_questions'
 
 export const secondDerivativeDual = defineSkill('second-derivative-dual', {
   step: MultipleChoice,

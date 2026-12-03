@@ -1,7 +1,7 @@
 import { defineSkill, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
-import { dual, nonZero, numbers, texChoices } from './exam.questions'
+import { dual, nonZero, numbers, texChoices } from './_questions'
 
 export const secant = defineSkill('secant', {
   step: MultipleChoice,
