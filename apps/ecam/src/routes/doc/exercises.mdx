@@ -161,6 +161,29 @@ L'attribut `options` règle le comportement d'un exercice ou d'une séquence :
 Pour régler tous les exercices d'un cours,
 utilisez la balise `ExerciseOptions` dans son [`_layout.tsx`](/doc/structure).
 
+## Un test à heure fixe
+
+Pour un test ou un examen,
+entourez ses exercices de la balise `Exam`, avec son heure de début et de fin :
+
+```tsx
+import { Exam, Sequence } from '@learning/core'
+
+export const DiagnosticTest = () => (
+  <Exam start="2026-10-09 12:45" end="2026-10-09 13:45">
+    <Sequence id="diagnostic-test-algebra">…</Sequence>
+  </Exam>
+)
+```
+
+Les étudiant·es connecté·es voient le test à partir de `start`,
+y répondent jusqu'à `end`,
+et n'en voient la correction qu'après `end`.
+Avant, la page annonce l'heure de début.
+Vous, enseignant·e, voyez le test à tout moment,
+pouvez toujours y répondre,
+et pouvez cocher « Montrer la correction » pour la vérifier.
+
 ## Ranger les exercices d'une page
 
 Un exercice sur une ligne a sa place dans la page `.mdx`.
