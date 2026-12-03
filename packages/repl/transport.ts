@@ -74,17 +74,17 @@ export function createWorkerTransport<O>(
 }
 
 /** Each output of running `code` through `transport`, ending with the `done` one. */
-export async function* stream<O>(
-  transport: Transport<O>,
+export async function* stream<O, Done extends object = object>(
+  transport: Transport<O, Done>,
   code: string,
   options?: O,
-): AsyncGenerator<Output> {
+): AsyncGenerator<Output<Done>> {
   const id = crypto.randomUUID()
   if (!code) {
-    yield { id, result: '', stdout: '', status: 'done' }
+    yield { id, result: '', stdout: '', status: 'done' } as Output<Done>
     return
   }
-  const outputs: Output[] = []
+  const outputs: Output<Done>[] = []
   let wake: () => void = noop
   const stop = transport({ id, code, options }, (output) => {
     outputs.push(output)

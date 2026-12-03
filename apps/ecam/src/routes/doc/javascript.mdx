@@ -1,0 +1,204 @@
+import { defineMeta } from '@learning/components'
+import * as Demo from './javascript.demo'
+
+export default defineMeta({ title: 'Créer des exercices JavaScript' })
+
+# Créer des exercices JavaScript
+
+Dans un exercice JavaScript, l'étudiant·e écrit du code directement dans la page,
+en JavaScript ou en TypeScript,
+l'exécute dans son navigateur,
+et la plateforme le corrige en vérifiant une liste de tests.
+Les exercices fonctionnent comme [les exercices Python](/doc/python) :
+si vous les connaissez, seules les différences sont nouvelles.
+
+## Un premier exercice
+
+```tsx
+import { JavaScriptCode } from '@learning/exercises/javascript/Code'
+
+;<JavaScriptCode
+  id="carre"
+  prompt={
+    <p>
+      Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
+    </p>
+  }
+  initialCode={dedent /* javascript */ `
+    function carre(x) {
+    }
+  `}
+  tests={(expect) => ({
+    'carre est correcte': expect
+      .function('carre')
+      .toBehaveLike('const carre = (x) => x * x', [[3], [-2], [0.5]]),
+    "Pas d'appel à Math.pow": expect.code.not.toCall('Math.pow'),
+  })}
+/>
+```
+
+<Demo.Square />
+
+| Attribut      | Rôle                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| `prompt`      | L'énoncé                                                                      |
+| `tests`       | Les tests, écrits avec `expect`                                               |
+| `initialCode` | Le code affiché au départ                                                     |
+| `lang`        | `'typescript'` permet d'écrire des types ; par défaut `'javascript'`          |
+| `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'` |
+| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                  |
+
+Écrivez le code de départ avec ``dedent /* javascript */ `…` `` (`dedent` vient de `es-toolkit/string`),
+ou `/* typescript */` :
+VS Code le colore alors comme du code.
+
+## Ce que le code peut faire
+
+Le code de chaque éditeur s'exécute dans une page à part, isolée du reste du site :
+il ne voit ni la page du cours ni les données de l'étudiant·e.
+Dès que le code met quelque chose dans sa page, elle apparaît sous l'éditeur.
+
+- `console.log` affiche du texte, sous « Console ».
+- La valeur de la dernière ligne s'affiche sous « Résultat », comme dans une calculatrice.
+- `prompt()` lit une ligne d'entrée, et `alert` affiche un message.
+- `await` s'écrit directement, sans fonction `async` autour,
+  et le code attend la fin des `setTimeout` qu'il a lancés.
+- `import` charge un paquet npm depuis esm.sh,
+  comme `import confetti from 'canvas-confetti'` ;
+  un fichier local ou un module de Node, comme `node:fs`, ne peut pas être importé.
+- En TypeScript, les types sont retirés avant l'exécution, sans être vérifiés :
+  une erreur de type est soulignée dans l'éditeur, mais n'empêche pas le code de tourner.
+
+Une erreur indique la ligne du code où elle s'est produite, par exemple `TypeError: … à la ligne 3 : a.b`.
+Un code qui tourne plus de 10 secondes est arrêté, comme une boucle infinie,
+même si une boucle attrape les erreurs avec `try`.
+
+## Les vérifications
+
+Les vérifications ont les mêmes noms qu'en Python,
+avec le sens qu'elles ont en JavaScript :
+le **résultat** est la valeur de la dernière ligne,
+ce qui est **affiché** est ce qu'écrit `console.log`.
+
+### Les valeurs
+
+| Vérification                                           | Vrai si…                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| `expect.toShow(42)`                                    | Le code renvoie ou affiche `42`                               |
+| `expect.with('carre(3)').toReturn(9)`                  | Après le code de l'étudiant·e, `carre(3)` vaut `9`            |
+| `expect.with('trier([3, 1, 2])').toEqual('[1, 2, 3]')` | Le résultat est le tableau `[1, 2, 3]`, comparé en JavaScript |
+| `expect.output().toEqualThatOf('Math.hypot(3, 4)')`    | Le résultat, ou ce qui est affiché, est celui du code donné   |
+| `expect.result().toBe(0.1 + 0.2, 0)`                   | Le résultat est exactement le nombre que JavaScript calcule   |
+| `expect.toPrint('Bonjour')`                            | Le code affiche `Bonjour`, et rien d'autre                    |
+| `expect.stdout().toMatch(/bonjour/i)`                  | Ce qui est affiché contient « bonjour », en majuscules ou non |
+| `expect.with('racine(-1)').toRaise('RangeError')`      | `racine(-1)` lève une `RangeError`                            |
+| `expect.not().toError()`                               | Le code s'exécute sans erreur                                 |
+
+Comme en Python, préférez `toShow` et `output()` pour une réponse finale :
+ils acceptent la réponse affichée avec `console.log` comme la réponse en dernière ligne.
+Les tableaux, objets, `Map` et `Set` sont comparés par leur contenu,
+et les nombres à une erreur relative de `1e-9` près,
+ou à l'erreur absolue donnée en second argument.
+
+### Les fonctions
+
+`expect.function('moyenne').toExist()` vérifie que la fonction est définie,
+et `toBehaveLike` l'appelle sur plusieurs entrées pour comparer ses réponses à celles de votre modèle :
+
+```tsx
+'moyenne est correcte': expect.function('moyenne').toBehaveLike(
+  'const moyenne = (l) => l.reduce((a, b) => a + b) / l.length',
+  [[[2, 4, 6]], [[5]], [[-1, 1]]],
+),
+```
+
+Chaque entrée est la liste des arguments d'un appel :
+`[[2, 4, 6]]` appelle `moyenne([2, 4, 6])`.
+Chaque appel reçoit des arguments neufs,
+si bien qu'une fonction qui modifie son tableau ne fausse pas l'appel suivant.
+Une fonction `async` est attendue.
+Si le modèle lève une erreur, la fonction de l'étudiant·e doit lever la même.
+
+Quand plusieurs réponses sont justes,
+`toPass` remplace le modèle par votre propre vérification :
+du JavaScript qui définit `function check(f, ...args)`,
+reçoit la fonction de l'étudiant·e et les arguments de l'appel,
+et ne renvoie rien si la réponse est juste, ou sinon le message que l'étudiant·e lira.
+
+### Le code
+
+| Vérification                         | Vrai si…                                                         |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `expect.code.toCall('map')`          | Le code appelle `map`, comme dans `[1, 2].map(…)`                |
+| `expect.code.not.toCall('Math.max')` | Le code n'appelle pas `Math.max`                                 |
+| `expect.code.toUse('for')`           | Le code contient une boucle `for`, `for … of` ou `for … in`      |
+| `expect.code.toImport('lodash')`     | Le code importe `lodash`                                         |
+| `expect.code.toDefine('carre')`      | Le code définit une fonction, une classe ou une variable `carre` |
+| `expect.code.toMatch(/reduce/)`      | Le texte du code contient « reduce »                             |
+
+Comme en Python, `toCall`, `toUse`, `toImport` et `toDefine` lisent la structure du code :
+un commentaire ou un texte entre guillemets ne compte pas.
+`toUse` reconnaît `for`, `while`, `if`, `function`, `arrow` (`=>`), `return`, `import`, `try`, `class`, `switch`, `async` et `await`.
+
+### Les entrées
+
+Pour un programme qui lit des entrées avec `prompt()`,
+`withInput` donne les lignes qu'il lira, dans l'ordre :
+
+```tsx
+tests={(expect) => ({
+  'Bonjour Alice': expect.withInput('Alice').toShow('Bonjour Alice'),
+})}
+```
+
+Comme dans un terminal, `prompt()` affiche sa question, puis la ligne lue :
+vérifiez donc ce qui est affiché avec `toShow`, qui accepte la dernière ligne affichée.
+Dans la page, quand le code appelle `prompt()`,
+un cadre « Entrées du programme » apparaît sous l'éditeur pour y écrire ces lignes.
+
+<Demo.Greeting />
+
+### La page
+
+`expect.dom` vérifie les éléments que le code laisse dans sa page,
+désignés par un sélecteur CSS.
+La page commence avec le HTML de l'attribut `html`.
+
+| Vérification                               | Vrai si…                                 |
+| ------------------------------------------ | ---------------------------------------- |
+| `expect.dom('h1').toExist()`               | La page contient un titre `h1`           |
+| `expect.dom('ul > li').toHaveCount(3)`     | La liste contient 3 éléments             |
+| `expect.dom('h1').toHaveText('Bonjour')`   | Un titre dit `Bonjour`, aux espaces près |
+| `expect.dom('#total').toHaveText(/\d+ €/)` | Le total affiche un nombre d'euros       |
+| `expect.dom('img').toHaveAttribute('alt')` | Une image a un texte alternatif          |
+
+<Demo.List />
+
+## Un extrait à exécuter
+
+Pour montrer du code sans le corriger, `Code` l'exécute dans la page,
+comme pour Python :
+
+```tsx
+<Code lang="javascript" run>
+  {'console.log([1, 2, 3].map((x) => x * x))'}
+</Code>
+```
+
+`lang="typescript"` accepte des types,
+et `html` donne le HTML de départ de la page du code.
+
+## Demander à l'assistant
+
+:::info[Un exemple de demande]
+Décrivez ce que le code doit faire,
+les cas sur lesquels le tester, y compris les cas limites,
+et ce que le code ne doit pas utiliser.
+
+> Crée un exercice JavaScript où l'étudiant·e définit une fonction `moyenne(tableau)`.
+> Teste-la sur [2, 4, 6], sur [5] et sur [-1, 1].
+> Vérifie que le code n'utilise pas de boucle `for`.
+
+Écrivez ensuite une solution juste, puis une solution fausse,
+pour vérifier que les tests font la différence.
+:::

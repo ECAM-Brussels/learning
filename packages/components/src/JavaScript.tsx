@@ -1,0 +1,61 @@
+import { javascript, type JavaScriptOutput } from '@learning/repl'
+import type { JSX } from '@solidjs/web'
+import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
+import { RunOutput } from './RunOutput'
+
+/**
+ * Runs JavaScript or TypeScript, and shows what it printed, its result or its error,
+ * and the page it builds, if it puts anything in it.
+ */
+export default function JavaScript(props: {
+  class?: string
+  value: string
+  lang?: 'javascript' | 'typescript'
+  /** The lines `prompt()` reads, in order. */
+  stdin?: string[]
+  /** The HTML the code's page starts with. */
+  html?: string
+  onChange?: (output: JavaScriptOutput) => void
+}): JSX.Element {
+  // Made here rather than by `ref`: the run needs it as soon as it starts.
+  const preview = document.createElement('div')
+  preview.className = 'not-prose my-2'
+  const output = createMemo(
+    () =>
+      javascript.run(props.value, {
+        preview,
+        ...(props.lang ? { lang: props.lang } : {}),
+        ...(props.stdin ? { stdin: props.stdin } : {}),
+        ...(props.html ? { html: props.html } : {}),
+      }),
+    { name: 'javascript-run' },
+  )
+  createEffect(output, (output) => {
+    props.onChange?.(output)
+  })
+  return (
+    <>
+      <Loading>
+        <pre class="not-prose my-2 text-xs">
+          <Switch>
+            <Match when={output().status === 'loading'}>Préparation du code...</Match>
+            <Match when={output().status === 'importing'}>Import des modules...</Match>
+            <Match when={output().status === 'executing'}>Exécution du code...</Match>
+          </Switch>
+        </pre>
+        <Show when={output().error !== undefined}>
+          <RunOutput type="Erreur" class="bg-red-50 text-xs">
+            {output().error}
+          </RunOutput>
+        </Show>
+        <Show when={output().stdout !== undefined && output().stdout !== ''}>
+          <RunOutput type="Console">{output().stdout}</RunOutput>
+        </Show>
+        <Show when={output().result !== '' && output().result !== undefined}>
+          <RunOutput type="Résultat">{output().result}</RunOutput>
+        </Show>
+      </Loading>
+      {preview}
+    </>
+  )
+}

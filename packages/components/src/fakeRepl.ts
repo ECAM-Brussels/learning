@@ -8,9 +8,12 @@ type Output = {
   format?: 'text' | 'latex' | 'image'
 }
 
-/** Stands in for Pyodide: `run` reports loading, then yields what `outputs` has for the code. */
+/**
+ * Stands in for Pyodide and the JavaScript iframes: `run` reports loading, then yields what `outputs` has for the code.
+ * Runs of either language are recorded in `runs`, with their options.
+ */
 export const repl = {
-  runs: [] as { code: string; options?: { math?: boolean; stdin?: string[] } }[],
+  runs: [] as { code: string; options?: Record<string, unknown> }[],
   outputs: {} as Record<string, Omit<Output, 'status'>>,
   /** Resolves the pending runs; until then they stay at `loading`. */
   release: () => {},
@@ -24,16 +27,11 @@ export const repl = {
 let gate: PromiseWithResolvers<void> = Promise.withResolvers()
 repl.reset()
 
-await mock.module('@learning/repl', () => ({
-  python: {
-    async *run(
-      code: string,
-      options?: { math?: boolean; stdin?: string[] },
-    ): AsyncGenerator<Output> {
-      repl.runs.push({ code, options })
-      yield { status: 'loading' }
-      await gate.promise
-      yield { status: 'done', ...(repl.outputs[code] ?? { result: '' }) }
-    },
-  },
-}))
+async function* run(code: string, options?: Record<string, unknown>): AsyncGenerator<Output> {
+  repl.runs.push({ code, options })
+  yield { status: 'loading' }
+  await gate.promise
+  yield { status: 'done', ...(repl.outputs[code] ?? { result: '' }) }
+}
+
+await mock.module('@learning/repl', () => ({ python: { run }, javascript: { run } }))

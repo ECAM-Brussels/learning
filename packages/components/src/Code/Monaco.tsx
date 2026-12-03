@@ -32,6 +32,25 @@ self.MonacoEnvironment = {
   },
 }
 
+// Each editor of a page is a file of its own, as a module, rather than a script sharing names with the others:
+// two exercises can then both define `carre`, and top-level `await` is allowed.
+// Modules from npm are loaded from esm.sh when the code runs: Monaco can't find their types.
+for (const defaults of [
+  monaco.typescript.typescriptDefaults,
+  monaco.typescript.javascriptDefaults,
+]) {
+  defaults.setCompilerOptions({
+    ...defaults.getCompilerOptions(),
+    moduleDetection: 3,
+    module: monaco.typescript.ModuleKind.ESNext,
+    target: monaco.typescript.ScriptTarget.ESNext,
+  })
+  defaults.setDiagnosticsOptions({
+    ...defaults.getDiagnosticsOptions(),
+    diagnosticCodesToIgnore: [2307, 2792, 7016],
+  })
+}
+
 /**
  * Display the Monaco editor (used in VSCode)
  *
