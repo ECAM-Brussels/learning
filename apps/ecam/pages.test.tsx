@@ -72,7 +72,8 @@ const pathTo = (path: string): unknown =>
           ? pathTo(`${path}/${key}`)
           : undefined,
   })
-await mock.module('./src/router', () => ({ paths: pathTo('') }))
+// pageEntry reads the list this test writes: pages that show other pages' titles go without them.
+await mock.module('./src/router', () => ({ paths: pathTo(''), pageEntry: () => undefined }))
 
 const { Meta, PageRecorder } = await import('@learning/components')
 const { MDXProvider } = await import('@learning/mdx')

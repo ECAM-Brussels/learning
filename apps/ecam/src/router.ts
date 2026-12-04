@@ -6,7 +6,8 @@ import { fileRoutes } from '@solidjs/router/fs'
 import { pageRoutes } from 'virtual:file-routes'
 import pages from './pages.json'
 
-const sequencesOf = (pathname: string): PageEntry | undefined =>
+/** A page's title, release date and exercises, as `pages.test.tsx` lists them. */
+export const pageEntry = (pathname: string): PageEntry | undefined =>
   (pages as Record<string, PageEntry>)[
     pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   ]
@@ -19,7 +20,7 @@ function withExercises<T extends readonly RouteDefinition[]>(routes: T): T {
   return routes.map((route) => ({
     ...route,
     preload(args: Parameters<NonNullable<RouteDefinition['preload']>>[0]) {
-      const page = sequencesOf(args.location.pathname)
+      const page = pageEntry(args.location.pathname)
       if (page) {
         if (page.release) void hasPermissions(['draft:read'])
         preloadSequences(

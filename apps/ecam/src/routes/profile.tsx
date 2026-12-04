@@ -48,31 +48,33 @@ export default function Profile() {
   return (
     <Meta href={paths.profile} title="Mon profil">
       <main class="rounded-b-xl bg-white p-8 pb-16 shadow-sm">
-        <Show
-          when={user()}
-          fallback={
-            <p>
-              Connectez-vous pour retrouver votre progression.{' '}
-              <button
-                class="cursor-pointer text-sky-800 underline"
-                onClick={async () => {
-                  await login({ provider: 'microsoft' })
-                }}
-              >
-                Se connecter
-              </button>
-            </p>
-          }
-        >
-          {(user) => (
-            <>
-              <Identity name={user().name} email={user().email} />
-              <Boundary fallback="Chargement de votre progression...">
-                <Progress />
-              </Boundary>
-            </>
-          )}
-        </Show>
+        <Boundary>
+          <Show
+            when={user()}
+            fallback={
+              <p>
+                Connectez-vous pour retrouver votre progression.{' '}
+                <button
+                  class="cursor-pointer text-sky-800 underline"
+                  onClick={async () => {
+                    await login({ provider: 'microsoft' })
+                  }}
+                >
+                  Se connecter
+                </button>
+              </p>
+            }
+          >
+            {(user) => (
+              <>
+                <Identity name={user().name} email={user().email} />
+                <Boundary fallback="Chargement de votre progression...">
+                  <Progress />
+                </Boundary>
+              </>
+            )}
+          </Show>
+        </Boundary>
       </main>
     </Meta>
   )
