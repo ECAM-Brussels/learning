@@ -45,6 +45,11 @@ type Props = Omit<EditorProps, 'lang'> & {
   /** JavaScript: the component a framework's run puts on the page, `App` by default. */
   root?: string
   mode?: 'automatic' | 'manual'
+  /**
+   * `'side'` puts what the code shows to the right of the editor, as in a playground,
+   * on screens wide enough; by default it goes below.
+   */
+  layout?: 'below' | 'side'
 }
 
 /** How the code asks for a line of input, which shows the field to type the lines in. */
@@ -86,75 +91,86 @@ export const Code: Component<Props> = (rawProps) => {
 
   return (
     <Loading fallback={<p>Chargement de l'éditeur...</p>}>
-      <div class="my-4 flex flex-col gap-0">
-        <div class="flex items-end gap-4">
-          <Show when={props.mode === 'manual'}>
-            <button
-              class="rounded-full border border-cyan-700 px-2 text-cyan-700 disabled:border-gray-200 disabled:text-gray-200"
-              type="button"
-              disabled={status() === 'running'}
-              onClick={() => {
-                setCode(value())
-                setStdin(toLines(lines()))
+      <div
+        class={[
+          'my-4',
+          props.run && props.layout === 'side'
+            ? 'grid items-start gap-4 md:grid-cols-2'
+            : 'flex flex-col gap-0',
+        ]}
+      >
+        <div class="flex min-w-0 flex-col">
+          <div class="flex items-end gap-4">
+            <Show when={props.mode === 'manual'}>
+              <button
+                class="rounded-full border border-cyan-700 px-2 text-cyan-700 disabled:border-gray-200 disabled:text-gray-200"
+                type="button"
+                disabled={status() === 'running'}
+                onClick={() => {
+                  setCode(value())
+                  setStdin(toLines(lines()))
+                }}
+              >
+                ▶
+              </button>
+            </Show>
+            <Editor
+              class="grow"
+              children={value()}
+              lang={props.lang}
+              framework={props.framework}
+              highlight={props.highlight}
+              onChange={(newValue) => {
+                setValue(newValue)
+                props.onChange?.(newValue)
               }}
-            >
-              ▶
-            </button>
-          </Show>
-          <Editor
-            class="grow"
-            children={value()}
-            lang={props.lang}
-            framework={props.framework}
-            highlight={props.highlight}
-            onChange={(newValue) => {
-              setValue(newValue)
-              props.onChange?.(newValue)
-            }}
-            readOnly={props.readOnly ?? formState().readOnly}
-          />
-        </div>
-        <Show when={props.run && asksInput()}>
-          <label class="not-prose mt-2 block text-xs text-slate-700">
-            Entrées du programme, une par ligne
-            <textarea
-              class="mt-1 block w-full rounded-xs border border-gray-200 p-2 font-mono"
-              rows={2}
-              value={lines()}
-              onInput={(event) => setLines(event.currentTarget.value)}
+              readOnly={props.readOnly ?? formState().readOnly}
             />
-          </label>
-        </Show>
+          </div>
+          <Show when={props.run && asksInput()}>
+            <label class="not-prose mt-2 block text-xs text-slate-700">
+              Entrées du programme, une par ligne
+              <textarea
+                class="mt-1 block w-full rounded-xs border border-gray-200 p-2 font-mono"
+                rows={2}
+                value={lines()}
+                onInput={(event) => setLines(event.currentTarget.value)}
+              />
+            </label>
+          </Show>
+        </div>
         <Show when={props.run}>
-          <Loading on={code()}>
-            <Show
-              when={props.lang === 'python'}
-              fallback={
-                <JavaScript
+          <div class="min-w-0">
+            <Loading on={code()}>
+              <Show
+                when={props.lang === 'python'}
+                fallback={
+                  <JavaScript
+                    class="my-0 py-0"
+                    value={code()}
+                    lang={props.lang === 'python' ? 'javascript' : props.lang}
+                    framework={props.framework}
+                    root={props.root}
+                    stdin={asksInput() ? stdin() : undefined}
+                    html={props.html}
+                    onChange={(output) => {
+                      setStatus(output.status === 'done' ? 'done' : 'running')
+                    }}
+                  />
+                }
+              >
+                <Python
                   class="my-0 py-0"
                   value={code()}
-                  lang={props.lang === 'python' ? 'javascript' : props.lang}
-                  framework={props.framework}
-                  root={props.root}
+                  math={props.math}
                   stdin={asksInput() ? stdin() : undefined}
-                  html={props.html}
                   onChange={(output) => {
                     setStatus(output.status === 'done' ? 'done' : 'running')
                   }}
                 />
-              }
-            >
-              <Python
-                class="my-0 py-0"
-                value={code()}
-                math={props.math}
-                stdin={asksInput() ? stdin() : undefined}
-                onChange={(output) => {
-                  setStatus(output.status === 'done' ? 'done' : 'running')
-                }}
-              />
-            </Show>
-          </Loading>
+              </Show>
+            </Loading>
+          </div>
         </Show>
       </div>
     </Loading>

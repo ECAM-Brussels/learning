@@ -9,8 +9,8 @@ import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js
 import { RunOutput } from './RunOutput'
 
 /**
- * Runs JavaScript or TypeScript, and shows what it printed, its result or its error,
- * and the page it builds, if it puts anything in it.
+ * Runs JavaScript or TypeScript, and shows the page it builds, if it puts anything in it,
+ * then what it printed, its result or its error.
  */
 export default function JavaScript(props: {
   class?: string
@@ -46,6 +46,8 @@ export default function JavaScript(props: {
   })
   return (
     <>
+      {/* Above the console: what a click prints must not move the page under the pointer. */}
+      {preview}
       <Loading>
         <pre class="not-prose my-2 text-xs">
           <Switch>
@@ -66,7 +68,6 @@ export default function JavaScript(props: {
           <RunOutput type="Résultat">{output().result}</RunOutput>
         </Show>
       </Loading>
-      {preview}
     </>
   )
 }

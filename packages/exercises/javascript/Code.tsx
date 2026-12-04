@@ -108,6 +108,11 @@ export const JavaScriptCode = createStep({
        * `'manual'` runs it only on ▶.
        */
       mode: v.optional(v.union([v.literal('automatic'), v.literal('manual')]), 'automatic'),
+      /**
+       * `'side'` puts the page and the console to the right of the editor, as in a playground;
+       * by default they go below. Not saved: it changes only how the exercise looks.
+       */
+      layout: omitFromJSON(v.optional(v.union([v.literal('below'), v.literal('side')]))),
       /** The code in the editor at first, to complete. */
       initialCode: v.optional(v.string(), ''),
     },
@@ -127,6 +132,7 @@ export const JavaScriptCode = createStep({
         html={ctx.data.html}
         run={ctx.state.saved?.code ?? true}
         mode={ctx.data.mode}
+        layout={ctx.data.layout}
       />
     </>
   ),

@@ -73,7 +73,10 @@ export function createWorkerTransport<O>(
   }
 }
 
-/** Each output of running `code` through `transport`, ending with the `done` one. */
+/**
+ * Each output of running `code` through `transport`, ending with the `done` one,
+ * unless it is `live`: then it goes on until the caller stops reading.
+ */
 export async function* stream<O, Done extends object = object>(
   transport: Transport<O, Done>,
   code: string,
@@ -95,7 +98,7 @@ export async function* stream<O, Done extends object = object>(
       if (outputs.length === 0) await new Promise<void>((resolve) => (wake = resolve))
       const output = outputs.shift()!
       yield output
-      if (output.status === 'done') return
+      if (output.status === 'done' && !output.live) return
     }
   } finally {
     stop()

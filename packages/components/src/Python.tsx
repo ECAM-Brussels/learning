@@ -21,8 +21,15 @@ export default function Python(props: {
     }),
   )
   createEffect(output, (output) => props.onChange?.(output))
+  const image = () => output().format === 'image' && output().result
   return (
     <Loading>
+      {/* Above the console, as JavaScript's page: the figure the code draws. */}
+      <Show when={image()}>
+        {(src) => (
+          <img class="not-prose mx-auto my-2" src={src()} alt="Figure tracée par le code" />
+        )}
+      </Show>
       <pre class="not-prose my-2 text-xs">
         <Switch>
           <Match when={output().status === 'loading'}>Chargement de Pyodide...</Match>
@@ -36,20 +43,17 @@ export default function Python(props: {
         </RunOutput>
       </Show>
       <Show when={output().stdout !== undefined && output().stdout !== ''}>
-        <RunOutput type="stdout">{output().stdout}</RunOutput>
+        <RunOutput type="Console">{output().stdout}</RunOutput>
       </Show>
-      <Show when={output().result !== '' && output().result !== undefined}>
+      <Show
+        when={
+          output().result !== '' && output().result !== undefined && output().format !== 'image'
+        }
+      >
         <RunOutput type="Résultat">
           <Switch fallback={output().result}>
             <Match when={output().format == 'latex'}>
               <Latex value={output().result ?? ''} />
-            </Match>
-            <Match when={output().format == 'image'}>
-              <img
-                class="mx-auto my-0"
-                src={output().result}
-                alt="Résultat de l'exécution du code"
-              />
             </Match>
           </Switch>
         </RunOutput>

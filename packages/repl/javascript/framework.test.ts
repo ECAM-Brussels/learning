@@ -4,7 +4,7 @@ import solidPlugin from '@solidjs/babel-plugin'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
 import { createJavaScript, type Options } from '.'
-import type { Output, Transport } from '../types'
+import type { FinalOutput, Output, Transport } from '../types'
 import { compile } from './compile'
 import { createRuntime, type Done } from './frame'
 import { createRequest } from './iframe'
@@ -188,6 +188,55 @@ describe('React', () => {
     const code = 'function App() {\n  throw new RangeError("trop grand")\n}'
     const { error } = await javascript.output(code, { lang: 'jsx', framework: 'react' })
     expect(error).toMatch(/^RangeError: trop grand/)
+  })
+
+  test('keeps printing in its preview, render after render, after the run', async () => {
+    const code = dedent /* tsx */ `
+      import { useState } from 'react'
+
+      function App() {
+        const [count, setCount] = useState(0)
+        console.log('rendu', count)
+        return (
+          <button
+            onClick={() => {
+              let total = 0
+              for (let i = 0; i < 1000; i++) total += i
+              setCount(count + 1)
+              if (count === 1) setTimeout(() => { throw new Error('après') })
+            }}
+          >
+            {count}
+          </button>
+        )
+      }
+    `
+    const outputs = javascript.run(code, {
+      lang: 'tsx',
+      framework: 'react',
+      timeout: 0.05,
+      preview: document.createElement('div'),
+    })
+    const next = async (): Promise<FinalOutput<Done>> => {
+      for (;;) {
+        const result = await outputs.next()
+        if (result.done) throw new Error('the run stopped')
+        if (result.value.status === 'done') return result.value
+      }
+    }
+    const done = await next()
+    expect(done).toMatchObject({ live: true, stdout: 'rendu 0\n' })
+    expect(done.error).toBeUndefined()
+    // Past the run's time, the click's loop must not be taken for an infinite one.
+    await Bun.sleep(100)
+    document.querySelector('button')!.click()
+    const clicked = await next()
+    expect(clicked.stdout).toBe('rendu 0\nrendu 1\n')
+    expect(clicked.error).toBeUndefined()
+    document.querySelector('button')!.click()
+    expect((await next()).stdout).toBe('rendu 0\nrendu 1\nrendu 2\n')
+    expect((await next()).error).toMatch(/^Error: après/)
+    await outputs.return(undefined)
   })
 
   test('says which selector an action finds nothing for', async () => {
