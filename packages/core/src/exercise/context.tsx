@@ -1,5 +1,5 @@
-import { type CachedFunction } from '@solidjs/router'
-import { createContext, type Accessor } from 'solid-js'
+import { useLocation, type CachedFunction } from '@solidjs/router'
+import { createContext, onSettled, type Accessor } from 'solid-js'
 import type { StoredStep } from './base'
 import type { Options } from './options'
 
@@ -38,4 +38,38 @@ export type ExerciseContext = {
     { email: string; name: string; progress: { i: number; correct: boolean | null }[] }[]
   >
   watchStats?: (ctx: Omit<StepContext, 'position'>) => AsyncIterable<ExerciseStats>
+}
+
+/** The id of the element around an exercise or a sequence on its page, to link to it from elsewhere. */
+export const exerciseAnchor = (sequenceId: string) => `exercise-${sequenceId}`
+
+/**
+ * Brings the exercise or sequence into view once it has loaded, when the address links to it:
+ * the router scrolls to the address's hash on arrival, before the exercise is on the page,
+ * and what loads above it afterwards (code outputs, figures) pushes it down,
+ * so it stays in view until the reader scrolls, clicks or types, or for 10 seconds.
+ */
+export function useScrollWhenLinked(
+  sequenceId: () => string | undefined,
+  element: () => HTMLElement | undefined,
+) {
+  const location = useLocation()
+  onSettled(() => {
+    const id = sequenceId()
+    const target = element()
+    if (id === undefined || !target || location.hash !== `#${exerciseAnchor(id)}`) return
+    const follow = () => target.scrollIntoView()
+    follow()
+    const observer = new ResizeObserver(follow)
+    observer.observe(document.body)
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    const stop = () => {
+      observer.disconnect()
+      clearTimeout(timer)
+      for (const event of events) removeEventListener(event, stop)
+    }
+    const timer = setTimeout(stop, 10_000)
+    for (const event of events) addEventListener(event, stop, { passive: true })
+    return stop
+  })
 }

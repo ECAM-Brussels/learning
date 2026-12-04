@@ -10,5 +10,6 @@ await mock.module('./context.remote', () => ({
   getProgress: async () => null,
   getStats: async () => [],
 }))
+await mock.module('./progress.remote', () => ({ getMyProgress: async () => null }))
 await mock.module('../permissions', () => ({ hasPermissions, getRole: async () => 'guest' }))
 await mock.module('../annotations.remote', () => ({ annotations: {} }))

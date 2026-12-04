@@ -1,7 +1,8 @@
 import { getAuth } from '@learning/auth'
-import { getRole, registerPageSources } from '@learning/core'
+import { getRole, registerPages, registerPageSources } from '@learning/core'
 import type { RequestEvent } from '@solidjs/web'
 import { routePathFromFile } from 'filesystem-routing'
+import pages from './pages.json'
 
 // Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.
 registerPageSources(
@@ -13,6 +14,9 @@ registerPageSources(
     return routePathFromFile(route)
   },
 )
+
+// Students' progress counts the exercises of every page, which `pages.test.tsx` lists.
+registerPages(pages)
 
 export default async (event: RequestEvent, next: () => Promise<Response>) => {
   const request = event.request

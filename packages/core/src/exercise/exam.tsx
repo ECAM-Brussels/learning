@@ -1,5 +1,6 @@
+import { PageRecorder } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, onSettled, refresh, Show } from 'solid-js'
+import { createMemo, createSignal, onSettled, refresh, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
 import { hasPermissions } from '../permissions'
 import { ExerciseOptions } from './options'
@@ -26,36 +27,45 @@ export function Exam(props: { start: Date | string; end: Date | string; children
     return () => clearInterval(interval)
   })
   const [showFeedback, setShowFeedback] = createSignal(false, { name: 'exam-show-feedback' })
+  const recorder = useContext(PageRecorder)
+  // Its exercises count in students' progress once it starts.
+  const recordStart = recorder && {
+    ...recorder,
+    sequence: (sequence: Parameters<typeof recorder.sequence>[0]) =>
+      recorder.sequence({ ...sequence, release: start().toISOString() }),
+  }
 
   return (
-    <Show
-      when={user() && (started() || isTeacher())}
-      fallback={
-        <Show
-          when={started()}
-          fallback={
-            <p>
-              Ce test sera disponible à partir du{' '}
-              {start().toLocaleString('fr-BE', { dateStyle: 'long', timeStyle: 'short' })}.
-            </p>
-          }
-        >
-          <p>Connectez-vous pour passer ce test.</p>
-        </Show>
-      }
-    >
-      <ExerciseOptions
-        showFeedback={showFeedback() || props.end}
-        readOnly={isTeacher() ? false : props.end}
+    <PageRecorder value={recordStart}>
+      <Show
+        when={user() && (started() || isTeacher())}
+        fallback={
+          <Show
+            when={started()}
+            fallback={
+              <p>
+                Ce test sera disponible à partir du{' '}
+                {start().toLocaleString('fr-BE', { dateStyle: 'long', timeStyle: 'short' })}.
+              </p>
+            }
+          >
+            <p>Connectez-vous pour passer ce test.</p>
+          </Show>
+        }
       >
-        <Show when={isTeacher()}>
-          <label>
-            <input type="checkbox" onChange={(e) => setShowFeedback(e.target.checked)} /> Montrer la
-            correction
-          </label>
-        </Show>
-        {props.children}
-      </ExerciseOptions>
-    </Show>
+        <ExerciseOptions
+          showFeedback={showFeedback() || props.end}
+          readOnly={isTeacher() ? false : props.end}
+        >
+          <Show when={isTeacher()}>
+            <label>
+              <input type="checkbox" onChange={(e) => setShowFeedback(e.target.checked)} /> Montrer
+              la correction
+            </label>
+          </Show>
+          {props.children}
+        </ExerciseOptions>
+      </Show>
+    </PageRecorder>
   )
 }

@@ -1,15 +1,37 @@
 import { Boundary, Heading } from '@learning/components'
-import { hasPermissions } from '@learning/core'
-import { type RouteDefinition } from '@solidjs/router'
+import { getMyProgress, hasPermissions, MyPageProgress, MyProgress } from '@learning/core'
+import { type PathEnd, type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { createMemo, For, Show } from 'solid-js'
-import { paths } from '../../router'
+import { pageEntry, paths } from '../../router'
+import session4 from './automatic-differentiation.jpg'
 import banner from './banner.jpg'
-import { isReleased, type Session, sessions } from './sessions.meta'
+import session3 from './differences.jpg'
+import session6 from './integration.svg'
+import session2 from './matplotlib.jpg'
+import session5 from './optimisation.jpg'
+import session1 from './python.jpg'
+
+type Pages = typeof paths.MN1M
+/** A page of the course: `keyof Pages` also holds what every path offers, such as its search types. */
+type Page = { [K in keyof Pages]: Pages[K] extends PathEnd ? K : never }[keyof Pages]
+
+/** The sessions' cards; each page gives its own title and release date (`defineMeta`). */
+const sessions = [
+  { link: '01-python', img: session1 },
+  { link: '02-plots', img: session2 },
+  { link: '03-diff', img: session3 },
+  { link: '04-automatic-differentiation', img: session4 },
+  { link: '05-optimisation', img: session5 },
+  { link: '06-integration', img: session6 },
+] as const satisfies readonly { link: Page; img: string }[]
+
+type Session = (typeof sessions)[number]
 
 export const route = {
   preload() {
     void hasPermissions(['draft:read'])
+    void getMyProgress('/MN1M')
   },
 } satisfies RouteDefinition
 
@@ -61,6 +83,8 @@ export default () => (
         </TR>
       </tbody>
     </table>
+    <Heading level={2}>Ma progression</Heading>
+    <MyProgress open={false} />
     <Heading level={2}>Séances d'exercices</Heading>
     <div class="grid gap-2 lg:grid-cols-2">
       <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
@@ -81,29 +105,32 @@ function TR(props: JSX.IntrinsicElements['tr']) {
 }
 
 function SessionCard(props: { session: Session }) {
-  const isDraft = createMemo(() => !isReleased(props.session))
+  const url = () => paths.MN1M[props.session.link]()
+  const page = () => pageEntry(url())
+  const isDraft = createMemo(() => {
+    const release = page()?.release
+    return release !== undefined && new Date() < new Date(release)
+  })
   const show = createMemo(() => (isDraft() ? hasPermissions(['draft:read']) : true))
   return (
     <Boundary>
       <Show when={show()}>
-        <a href={paths.MN1M[props.session.link]} class="not-prose no-underline">
+        <a href={url()} class="not-prose no-underline">
           <div class="border border-slate-200 bg-cover bg-center shadow-xs hover:bg-blue-50">
-            <Show when={props.session.img} fallback={<div class="h-48 w-full bg-slate-100" />}>
-              <img
-                src={props.session.img}
-                class={[
-                  'h-48 w-full object-cover transition ease-in-out',
-                  {
-                    'opacity-30 grayscale hover:opacity-100 hover:grayscale-0': isDraft(),
-                    'opacity-80 hover:opacity-100': !isDraft(),
-                  },
-                ]}
-              />
-            </Show>
+            <img
+              src={props.session.img}
+              class={[
+                'h-48 w-full object-cover transition ease-in-out',
+                {
+                  'opacity-30 grayscale hover:opacity-100 hover:grayscale-0': isDraft(),
+                  'opacity-80 hover:opacity-100': !isDraft(),
+                },
+              ]}
+            />
             <h3 class="px-2 py-4 text-lg font-bold text-stone-700">
-              Session {props.session.index} - {props.session.title}{' '}
-              <Show when={isDraft()}>(non publié)</Show>
+              {page()?.title} <Show when={isDraft()}>(non publié)</Show>
             </h3>
+            <MyPageProgress url={url()} class="px-2 pb-3" />
           </div>
         </a>
       </Show>

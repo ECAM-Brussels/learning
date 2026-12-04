@@ -8,12 +8,15 @@
     "dev": "bunx --bun vite",
     "build": "vite build",
     "serve": "vite preview",
-    "test": "bun test --conditions=browser",
-    "test:watch": "bun test --conditions=browser --watch"
+    "test": "bun test --conditions=browser ./src && bun run test:pages",
+    "test:pages": "bun test --conditions=browser ./pages.test.tsx",
+    "test:watch": "bun test --conditions=browser --watch ./src"
   },
   "license": "MIT",
   "devDependencies": {
+    "@solidjs/compiler": "catalog:",
     "@solidjs/diagnostics": "catalog:",
+    "@solidjs/testing-library": "catalog:",
     "@solidjs/vite-plugin": "catalog:",
     "@tailwindcss/typography": "^0.5.19",
     "satteri": "^0.9.5",

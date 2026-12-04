@@ -1,4 +1,5 @@
 import { defineMeta } from '@learning/components'
+import { MyProgress } from '@learning/core'
 
 export default defineMeta({ title: "L'organisation des cours" })
 
@@ -84,6 +85,45 @@ avec `annotators="…"` sur `Meta`.
 3. Ouvrez `http://localhost:3000/MA1M/limits` :
    la page existe déjà.
 4. Ajoutez un lien depuis la page d'accueil du cours, par exemple `[Les limites](/MA1M/limits)`.
+
+Pour publier la page à une date donnée,
+ajoutez-lui `release` :
+avant cette date, seuls les enseignant·es la voient,
+et ses exercices ne comptent pas encore dans la progression des étudiant·es.
+
+```mdx
+export default defineMeta({ title: 'Les limites', release: '2027-02-15 08:00' })
+```
+
+## La liste des exercices
+
+La plateforme tient la liste des exercices de chaque page dans `apps/ecam/src/pages.json` :
+elle s'en sert pour charger leurs réponses avec la page,
+et pour compter la progression des étudiant·es sur tous les exercices publiés,
+même ceux qu'ils n'ont pas encore ouverts.
+Ce fichier est écrit par les tests, qui affichent chaque page :
+après avoir ajouté, retiré ou renommé un exercice,
+lancez `bun run test` dans `apps/ecam`,
+et joignez le `pages.json` modifié à vos changements.
+Sur GitHub, les tests échouent tant que ce fichier n'est pas à jour.
+
+Une série générée, avec `next` comme un entraînement, compte pour un seul exercice,
+réussi si sa dernière réponse l'est.
+Les exercices d'un `Exam` ne comptent qu'à partir de son début.
+
+Pour montrer à l'étudiant·e sa progression dans le cours,
+sur sa page d'accueil par exemple,
+importez `MyProgress` de `@learning/core` et écrivez `<MyProgress />` :
+il prend le cours de l'adresse de la page,
+ou celui que vous donnez, comme `<MyProgress course="/MN1M" />`.
+Ajoutez `open={false}` pour n'afficher d'abord que la ligne du cours.
+Voici votre progression dans cette documentation :
+
+<MyProgress />
+
+`<MyPageProgress url={paths.MN1M['03-diff']()} />` montre la barre d'une seule page,
+comme sur les cartes des séances de MN1M.
+Les étudiant·es retrouvent tous leurs cours sur leur profil.
 
 ## Créer un cours
 
