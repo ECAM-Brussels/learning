@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
-import { StudentProfileContext, type ExerciseStats as Stats } from './context'
+import { TeacherLinks, type ExerciseStats as Stats } from './context'
 
 await import('./test.mocks')
 const { ExerciseStats, SequenceStats } = await import('./stats')
@@ -73,9 +73,9 @@ describe('ExerciseStats', () => {
   test("links each name to the student's profile when the app gives its address", async () => {
     const stats = source({ students: [student('Alice', true)] })
     render(() => (
-      <StudentProfileContext value={(id) => `/students/${id}`}>
+      <TeacherLinks value={{ student: (id) => `/students/${id}`, course: (c) => c }}>
         <ExerciseStats watch={stats.watch} />
-      </StudentProfileContext>
+      </TeacherLinks>
     ))
     open()
     const name = await screen.findByText('Alice')

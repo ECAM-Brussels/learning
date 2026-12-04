@@ -1,8 +1,10 @@
 import { Boundary, CourseProgress, ProgressBar, ProgressCount, useLang } from '@learning/components'
 import { useLocation } from '@solidjs/router'
-import { createMemo, Show } from 'solid-js'
+import { createMemo, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
 import { normalizeUrl } from '../pages'
+import { hasPermissions } from '../permissions'
+import { TeacherLinks } from './context'
 import { getMyProgress } from './progress.remote'
 
 /** The course an address belongs to, `/MN1M` for `/MN1M/03-diff`. */
@@ -13,9 +15,12 @@ const signIn = {
   en: 'Log in to follow your progress.',
 }
 
+const byStudent = { fr: 'Résultats par étudiant·e', en: 'Results by student' }
+
 /**
  * The reader's progress in a course, which opens onto each of its pages:
  * the course of the current page unless `course` gives its address, such as `/MN1M`.
+ * A teacher also finds a link to each student's results in the course.
  *
  * @example
  * import { MyProgress } from '@learning/core'
@@ -42,8 +47,28 @@ export function MyProgress(props: { course?: string; open?: boolean }) {
             />
           )}
         </Show>
+        <ByStudentLink course={course()} />
       </Show>
     </Boundary>
+  )
+}
+
+function ByStudentLink(props: { course: string }) {
+  const lang = useLang()
+  const links = useContext(TeacherLinks)
+  const isTeacher = createMemo(() => hasPermissions(['exercise:read']), {
+    name: 'my-progress-is-teacher',
+  })
+  return (
+    <Show when={links && isTeacher() && links}>
+      {(links) => (
+        <p class="not-prose mt-1 text-right text-sm">
+          <a href={links().course(props.course)} class="text-sky-800 hover:underline">
+            {byStudent[lang()]}
+          </a>
+        </p>
+      )}
+    </Show>
   )
 }
 

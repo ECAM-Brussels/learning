@@ -14,7 +14,7 @@ await mock.module('@solidjs/web', () => ({
 }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 
-const { getMyProgress, getStudentProgress, getStudents } =
+const { getCourseProgress, getMyProgress, getStudentProgress, getStudents } =
   await import('../src/exercise/progress.remote')
 const { registerPages } = await import('../src/pages')
 
@@ -173,5 +173,44 @@ describe('students', () => {
     })
     expect(await getStudentProgress(teacher.email)).toBeNull()
     expect(await getStudentProgress('nobody')).toBeNull()
+  })
+})
+
+describe('getCourseProgress', () => {
+  test('is hidden from students', async () => {
+    user = alice
+    await expect(getCourseProgress('/C')).rejects.toBeDefined()
+  })
+
+  test('gives each student of the course their progress on its open pages, by name', async () => {
+    await insert(bob.email, [
+      { url: '/C/limits', created: day(3), submitted: true, correct: true },
+      { url: '/C/untouched', created: day(5), sequenceId: 'one' },
+    ])
+    await insert(alice.email, [{ url: '/C/limits/', created: day(4), sequencePosition: 1 }])
+    // Teachers, other courses and pages not yet open leave no row.
+    await insert(teacher.email, [{ url: '/C/limits', created: day(4) }])
+    user = teacher
+    const progress = await getCourseProgress('/C')
+    expect(progress.title).toBe('C: Le cours')
+    expect(progress.pages).toEqual([
+      { url: '/C/limits', title: 'Les limites' },
+      { url: '/C/untouched', title: 'Pas commencé' },
+    ])
+    expect(progress.students.map(({ student }) => student)).toEqual([
+      { id: alice.email, name: 'Alice', email: alice.email, lastActive: day(4) },
+      { id: bob.email, name: 'Bob', email: bob.email, lastActive: day(5) },
+    ])
+    expect(progress.students[1]!.pages.map((page) => page.exercises.map((e) => e.status))).toEqual([
+      ['correct', 'todo', 'todo'],
+      ['todo'],
+    ])
+  })
+
+  test('leaves out students who only worked on other courses', async () => {
+    await insert(alice.email, [{ url: '/Cx/other', created: day(2) }])
+    await insert(bob.email, [{ url: '/C/later', created: day(2) }])
+    user = teacher
+    expect((await getCourseProgress('/C')).students).toEqual([])
   })
 })

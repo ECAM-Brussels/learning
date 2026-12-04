@@ -46,6 +46,7 @@ await mock.module(`${core}/exercise/progress.remote`, () => ({
   getMyProgress: async () => null,
   getStudents: async () => [],
   getStudentProgress: async () => null,
+  getCourseProgress: async () => ({ pages: [], students: [] }),
 }))
 await mock.module(`${core}/annotations.remote`, () => ({ annotations: {} }))
 await mock.module('@solidjs/router', () => ({
