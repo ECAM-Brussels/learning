@@ -88,6 +88,7 @@ const code = defineMdastPlugin({
     const highlight: number[] = []
     const match = node.meta?.match(/highlight="([^"]*)"/)
     const mode = node.meta?.includes('manual') ? 'manual' : 'automatic'
+    const layout = node.meta && /(?:^|\s)side(?:\s|$)/.test(node.meta) ? { layout: 'side' } : {}
     if (match?.[1]) {
       const list = match[1].split(',').flatMap((item) => {
         const [start, end] = item.split('-').map(Number) as [number, number | undefined]
@@ -108,6 +109,7 @@ const code = defineMdastPlugin({
         ...(root ? { root } : {}),
         highlight,
         mode,
+        ...layout,
       })
     }
     if (node.lang === 'python' && run) {
@@ -119,6 +121,7 @@ const code = defineMdastPlugin({
         math,
         highlight,
         mode,
+        ...layout,
       })
     }
     return component('Highlight', {

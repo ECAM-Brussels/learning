@@ -14,7 +14,7 @@ describe('Python', () => {
     repl.release()
     await waitFor(() => expect(screen.getByText('Résultat:')).toBeInTheDocument())
     expect(screen.queryByText('Chargement de Pyodide...')).toBeNull()
-    expect(screen.getByText('stdout:').nextElementSibling).toHaveTextContent('1')
+    expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('1')
     expect(screen.getByText('Résultat:').nextElementSibling).toHaveTextContent('2')
     expect(screen.queryByText('Erreur:')).toBeNull()
   })
@@ -26,7 +26,7 @@ describe('Python', () => {
     await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
     expect(screen.getByText('ZeroDivisionError')).toHaveClass('bg-red-50')
     expect(screen.queryByText('Résultat:')).toBeNull()
-    expect(screen.queryByText('stdout:')).toBeNull()
+    expect(screen.queryByText('Console:')).toBeNull()
   })
 
   test('renders LaTeX results with KaTeX', async () => {
@@ -37,13 +37,18 @@ describe('Python', () => {
     expect(repl.runs).toEqual([{ code: 'x', options: { math: true } }])
   })
 
-  test('renders image results', async () => {
-    repl.outputs.plot = { result: 'data:image/png;base64,AAAA', format: 'image' }
+  test('shows an image result above the console, as a figure rather than a result', async () => {
+    repl.outputs.plot = { stdout: 'tracé', result: 'data:image/png;base64,AAAA', format: 'image' }
     render(() => <Python value="plot" />)
     repl.release()
     await waitFor(() =>
       expect(screen.getByRole('img')).toHaveAttribute('src', 'data:image/png;base64,AAAA'),
     )
+    const console = screen.getByText('Console:')
+    expect(
+      screen.getByRole('img').compareDocumentPosition(console) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.queryByText('Résultat:')).toBeNull()
   })
 
   test('runs without math by default and reports each output', async () => {

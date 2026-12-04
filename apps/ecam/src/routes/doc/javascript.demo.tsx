@@ -65,6 +65,7 @@ export const Counter = () => (
   <JavaScriptCode
     id="demo-js-compteur"
     framework="solid"
+    layout="side"
     lang="typescript"
     prompt={
       <p>

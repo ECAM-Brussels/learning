@@ -64,3 +64,22 @@ test('runs a fence with a framework, mounting App or its root, and only highligh
   expect(code).toContain('const plain = 1')
   expect(code.match(/framework=/g)).toHaveLength(2)
 })
+
+test('puts the output beside the editor for a fence marked side, in Python as in JavaScript', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```tsx framework="react" side',
+    'function App() {}',
+    '```',
+    '',
+    '```python run side',
+    'print(1)',
+    '```',
+    '',
+    '```python run root="inside"',
+    'print(2)',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code.match(/layout=\{"side"\}/g)).toHaveLength(2)
+})

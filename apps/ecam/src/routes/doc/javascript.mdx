@@ -39,16 +39,17 @@ import { JavaScriptCode } from '@learning/exercises/javascript/Code'
 
 <Demo.Square />
 
-| Attribut      | Rôle                                                                             |
-| ------------- | -------------------------------------------------------------------------------- |
-| `prompt`      | L'énoncé                                                                         |
-| `tests`       | Les tests, écrits avec `expect`                                                  |
-| `initialCode` | Le code affiché au départ                                                        |
-| `lang`        | `'typescript'` permet d'écrire des types ; par défaut `'javascript'`             |
-| `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'`    |
-| `framework`   | `'solid'` ou `'react'` : l'étudiant·e écrit un composant, affiché sous l'éditeur |
-| `root`        | Le composant affiché, `App` par défaut                                           |
-| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                     |
+| Attribut      | Rôle                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `prompt`      | L'énoncé                                                                              |
+| `tests`       | Les tests, écrits avec `expect`                                                       |
+| `initialCode` | Le code affiché au départ                                                             |
+| `lang`        | `'typescript'` permet d'écrire des types ; par défaut `'javascript'`                  |
+| `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'`         |
+| `framework`   | `'solid'` ou `'react'` : l'étudiant·e écrit un composant, affiché sous l'éditeur      |
+| `root`        | Le composant affiché, `App` par défaut                                                |
+| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                          |
+| `layout`      | `'side'` place la page et la console à droite de l'éditeur, comme dans un bac à sable |
 
 Écrivez le code de départ avec ``dedent /* javascript */ `…` `` (`dedent` vient de `es-toolkit/string`),
 ou `/* typescript */` :
@@ -58,7 +59,8 @@ VS Code le colore alors comme du code.
 
 Le code de chaque éditeur s'exécute dans une page à part, isolée du reste du site :
 il ne voit ni la page du cours ni les données de l'étudiant·e.
-Dès que le code met quelque chose dans sa page, elle apparaît sous l'éditeur.
+Dès que le code met quelque chose dans sa page, elle apparaît sous l'éditeur,
+au-dessus de la console.
 
 - `console.log` affiche du texte, sous « Console ».
 - La valeur de la dernière ligne s'affiche sous « Résultat », comme dans une calculatrice.
@@ -219,9 +221,11 @@ function App() {
 }
 ```
 
-Le même composant en React, affiché sous un autre nom :
+Le même composant en React, affiché sous un autre nom,
+avec `side`, qui place la page et la console à droite de l'éditeur
+quand l'écran est assez large, comme dans un bac à sable en ligne :
 
-```tsx framework="react" root="Compteur"
+```tsx framework="react" root="Compteur" side
 import { useState } from 'react'
 
 function Compteur() {

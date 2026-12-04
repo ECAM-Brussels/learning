@@ -116,6 +116,11 @@ export const PythonCode = createStep({
        * `'manual'` runs it only on ▶, for long computations.
        */
       mode: v.optional(v.union([v.literal('automatic'), v.literal('manual')]), 'automatic'),
+      /**
+       * `'side'` puts the figure and the console to the right of the editor, as in a playground;
+       * by default they go below. Not saved: it changes only how the exercise looks.
+       */
+      layout: omitFromJSON(v.optional(v.union([v.literal('below'), v.literal('side')]))),
       /** Adds NumPy and dual numbers, and shows Matplotlib figures and LaTeX results. */
       math: v.optional(v.boolean(), false),
       /** The code in the editor at first, to complete: `\n` starts a new line. */
@@ -145,6 +150,7 @@ export const PythonCode = createStep({
           math={ctx.data.math}
           run={ctx.state.saved?.code ?? true}
           mode={ctx.data.mode}
+          layout={ctx.data.layout}
         />
       </>
     )
