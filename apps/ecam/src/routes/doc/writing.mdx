@@ -81,6 +81,16 @@ ESLint signale une formule entre dollars qui contient des accolades,
 et VS Code la réécrit avec `tex` à l'enregistrement du fichier,
 import compris.
 
+Pour qu'un cours écrive les vecteurs et les matrices entre parenthèses plutôt qu'entre crochets,
+y compris ceux que la plateforme écrit elle-même, comme les vecteurs d'un exercice,
+entourez ses pages de `LatexDefaults` dans le `_layout.tsx` de son dossier :
+
+```tsx
+<LatexDefaults parentheses>{props.children}</LatexDefaults>
+```
+
+`LatexDefaults` s'importe de `@learning/components`.
+
 ## Les encadrés
 
 Un encadré commence par trois deux-points suivis de son type,
