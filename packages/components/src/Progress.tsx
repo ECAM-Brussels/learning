@@ -152,7 +152,7 @@ export function CourseProgress(props: { title: string; pages: PageStatuses[]; op
         ]}
       >
         <span class="flex items-center gap-2 font-bold text-gray-700">
-          <Fa icon={faChevronRight} class="text-xs text-gray-400 group-open:rotate-90" />
+          <Fa icon={faChevronRight} class="shrink-0 text-xs text-gray-400 group-open:rotate-90" />
           {props.title}
         </span>
         <ProgressBar exercises={exercises()} />
