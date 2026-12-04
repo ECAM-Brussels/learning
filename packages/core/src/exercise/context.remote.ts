@@ -218,6 +218,7 @@ export const getStats = query(async (rawSequence: SequenceContext) => {
   const sequence = v.parse(SequenceContext, rawSequence)
   return await db
     .select({
+      id: tables.user.id,
       email: exercise.userEmail,
       name: tables.user.name,
       progress: sql<{ i: number; correct: boolean | null }[]>`
@@ -233,13 +234,14 @@ export const getStats = query(async (rawSequence: SequenceContext) => {
     .from(exercise)
     .innerJoin(tables.user, eq(tables.user.email, exercise.userEmail))
     .where(and(eq(exercise.url, sequence.url), eq(exercise.sequenceId, sequence.sequenceId)))
-    .groupBy(exercise.userEmail, tables.user.name)
+    .groupBy(exercise.userEmail, tables.user.id, tables.user.name)
     .orderBy(tables.user.name)
 }, 'getStats')
 
 async function exerciseStats(ctx: ExerciseKey): Promise<ExerciseStats> {
   const students = await db
     .select({
+      id: tables.user.id,
       email: exercise.userEmail,
       name: tables.user.name,
       correct: exercise.correct,

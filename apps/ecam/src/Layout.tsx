@@ -1,7 +1,14 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faBook, faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
-import { annotations, getUser, hasPermissions, login, logout } from '@learning/core'
+import {
+  annotations,
+  getUser,
+  hasPermissions,
+  login,
+  logout,
+  StudentProfileContext,
+} from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
 import { useIsRouting, type PathEnd } from '@solidjs/router'
 import { Portal } from '@solidjs/web'
@@ -60,6 +67,8 @@ function UserMenu(props: { name: string }) {
     </>
   )
 }
+
+const studentProfile = (id: string) => paths.students(id)()
 
 function Navbar() {
   const user = createMemo(() => getUser())
@@ -125,14 +134,16 @@ export const Layout: ParentComponent = (props) => {
       <div class="container mx-auto">
         <Boundary>
           <AnnotationsContext value={annotations}>
-            <Meta
-              href={paths()}
-              title="Accueil"
-              prefix="Learning - "
-              canSeeUnreleased={() => hasPermissions(['draft:read'])}
-            >
-              <div>{props.children}</div>
-            </Meta>
+            <StudentProfileContext value={studentProfile}>
+              <Meta
+                href={paths()}
+                title="Accueil"
+                prefix="Learning - "
+                canSeeUnreleased={() => hasPermissions(['draft:read'])}
+              >
+                <div>{props.children}</div>
+              </Meta>
+            </StudentProfileContext>
           </AnnotationsContext>
         </Boundary>
       </div>

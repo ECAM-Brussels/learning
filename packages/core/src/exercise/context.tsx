@@ -16,8 +16,17 @@ export const StepContext = createContext<Accessor<StepContext & { claim?: () => 
 )
 
 export type ExerciseStats = {
-  students: { email: string; name: string; correct: boolean | null; submitted: boolean }[]
+  students: {
+    id: string
+    email: string
+    name: string
+    correct: boolean | null
+    submitted: boolean
+  }[]
 }
+
+/** The address of a student's profile, from their id, which the app provides to link the statistics to it. */
+export const StudentProfileContext = createContext<((id: string) => string) | null>(null)
 
 export type ExerciseContext = {
   fetchSequence: CachedFunction<
@@ -32,10 +41,13 @@ export type ExerciseContext = {
   >
   saveStep: (ctx: StepContext, step: StoredStep, options: Options) => Promise<void>
   reset: (ctx: Omit<StepContext, 'position'>, options: Options) => Promise<void>
-  getStats?: (
-    ctx: Omit<StepContext, 'position' | 'sequencePosition'>,
-  ) => Promise<
-    { email: string; name: string; progress: { i: number; correct: boolean | null }[] }[]
+  getStats?: (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => Promise<
+    {
+      id: string
+      email: string
+      name: string
+      progress: { i: number; correct: boolean | null }[]
+    }[]
   >
   watchStats?: (ctx: Omit<StepContext, 'position'>) => AsyncIterable<ExerciseStats>
 }
