@@ -1,20 +1,33 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { Boundary, Fa, Meta } from '@learning/components'
 import { getStudents, hasPermissions, type Student } from '@learning/core'
-import { type RouteDefinition } from '@solidjs/router'
+import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
+import * as v from 'valibot'
+import pages from '../../pages.json'
 import { paths } from '../../router'
 import { dateFormat } from '../_profile'
+import { CourseTable } from './_course'
 
 export const route = {
+  search: v.object({ course: v.optional(v.string()) }),
   preload() {
     void hasPermissions(['exercise:read'])
-    void getStudents()
   },
 } satisfies RouteDefinition
 
+/** Each course with exercises, by address, such as `/MN1M`, and title. */
+const courses = [
+  ...new Map(
+    Object.entries(pages as Record<string, { course?: string }>).flatMap(([url, page]) =>
+      page.course ? [[`/${url.split('/')[1]}`, page.course] as const] : [],
+    ),
+  ),
+].toSorted(([, a], [, b]) => a.localeCompare(b, 'fr'))
+
 export default function Students() {
   const canSee = createMemo(() => hasPermissions(['exercise:read']), { name: 'can-see-students' })
+  const [params] = useSearchParams(paths.students)
   return (
     <Meta href={paths.students} title="Étudiants">
       <main class="rounded-b-xl bg-white p-8 shadow-sm">
@@ -24,13 +37,39 @@ export default function Students() {
             when={canSee()}
             fallback={<p>Seuls les enseignants peuvent voir le profil des étudiants.</p>}
           >
+            <Courses current={params.course} />
             <Boundary fallback={<p class="text-gray-500">Chargement des étudiants...</p>}>
-              <Directory />
+              <Show when={params.course} fallback={<Directory />}>
+                {(course) => <CourseTable course={course()} />}
+              </Show>
             </Boundary>
           </Show>
         </Boundary>
       </main>
     </Meta>
+  )
+}
+
+function Courses(props: { current?: string }) {
+  const chip = (active: boolean) => [
+    'rounded-full border px-3 py-1 text-sm',
+    active
+      ? 'border-sky-800 bg-sky-800 text-white'
+      : 'border-gray-300 text-gray-600 hover:border-sky-800 hover:text-sky-800',
+  ]
+  return (
+    <nav class="mb-6 flex flex-wrap gap-2" aria-label="Cours">
+      <a href={paths.students} class={chip(!props.current)}>
+        Tous les étudiants
+      </a>
+      <For each={courses}>
+        {([course, title]) => (
+          <a href={paths.students({ course })} class={chip(props.current === course)}>
+            {title}
+          </a>
+        )}
+      </For>
+    </nav>
   )
 }
 

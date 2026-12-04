@@ -25,8 +25,13 @@ export type ExerciseStats = {
   }[]
 }
 
-/** The address of a student's profile, from their id, which the app provides to link the statistics to it. */
-export const StudentProfileContext = createContext<((id: string) => string) | null>(null)
+/**
+ * Addresses of the app's pages for teachers, which core can't know:
+ * a student's profile from their id, and a course's progress by student from its address, such as `/MN1M`.
+ */
+export type TeacherLinks = { student: (id: string) => string; course: (course: string) => string }
+
+export const TeacherLinks = createContext<TeacherLinks | null>(null)
 
 export type ExerciseContext = {
   fetchSequence: CachedFunction<

@@ -2,8 +2,8 @@ import type { ExerciseStatus } from '@learning/components'
 import { db, tables } from '@learning/db'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
-import { eq, max } from 'drizzle-orm'
-import { normalizeUrl, openPages } from '../pages'
+import { eq, like, max } from 'drizzle-orm'
+import { normalizeUrl, openPages, type PageEntry } from '../pages'
 import { ensurePermissions } from '../permissions'
 import { roleOf } from '../roles'
 import { exercise } from './exercises'
@@ -31,28 +31,30 @@ function statusOf(row: Row | undefined): ExerciseStatus {
   return row.correct ? 'correct' : 'incorrect'
 }
 
-/**
- * A user's progress on every published exercise, by page, as the app lists them (`pages.json`):
- * answers to exercises that are no longer on their page, or not yet published, are left out.
- * A generated sequence has no end: it counts as one exercise, as its last answer went.
- * `course`, such as `/MN1M`, keeps only the pages under it.
- */
-async function progressOf(email: string, course?: string): Promise<PageProgress[]> {
-  const rows = await db
-    .select({
-      url: exercise.url,
-      sequenceId: exercise.sequenceId,
-      sequencePosition: exercise.sequencePosition,
-      correct: exercise.correct,
-      submitted: exercise.submitted,
-      lastActive: exercise.lastActive,
-    })
-    .from(exercise)
-    .where(eq(exercise.userEmail, email))
-  const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
-  const pages = openPages().filter(
+type SavedExercise = Row & { url: string; sequenceId: string; sequencePosition: number }
+
+const savedColumns = {
+  url: exercise.url,
+  sequenceId: exercise.sequenceId,
+  sequencePosition: exercise.sequencePosition,
+  correct: exercise.correct,
+  submitted: exercise.submitted,
+  lastActive: exercise.lastActive,
+}
+
+/** The open pages, as the app lists them (`pages.json`), under `course` (such as `/MN1M`) when given. */
+const pagesOf = (course?: string) =>
+  openPages().filter(
     ([url]) => course === undefined || `${url}/`.startsWith(`${normalizeUrl(course)}/`),
   )
+
+/**
+ * A user's progress on every published exercise, by page, from their saved exercises:
+ * answers to exercises that are no longer on their page, or not yet published, are left out.
+ * A generated sequence has no end: it counts as one exercise, as its last answer went.
+ */
+function summarize(rows: SavedExercise[], pages: [string, PageEntry][]): PageProgress[] {
+  const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
   return pages.map(([url, page]) => {
     let lastActive: Date | undefined
     const exercises = page.sequences.flatMap((sequence) => {
@@ -86,7 +88,12 @@ async function progressOf(email: string, course?: string): Promise<PageProgress[
   })
 }
 
-/** The logged-in user's progress (see `progressOf`); null for a guest. */
+async function progressOf(email: string, course?: string): Promise<PageProgress[]> {
+  const rows = await db.select(savedColumns).from(exercise).where(eq(exercise.userEmail, email))
+  return summarize(rows, pagesOf(course))
+}
+
+/** The logged-in user's progress (see `summarize`); null for a guest. */
 export const getMyProgress = query(async (course?: string): Promise<PageProgress[] | null> => {
   'use server'
   const user = getRequestEvent()?.locals.user
@@ -143,3 +150,46 @@ export const getStudentProgress = query(
   },
   'getStudentProgress',
 )
+
+export type ClassProgress = {
+  /** The course's title, such as `MN1M: Méthodes numériques`, from its pages. */
+  title?: string
+  /** The course's pages, in the order of their addresses. */
+  pages: { url: string; title: string }[]
+  /** Each student who opened one of its exercises, by name, with their progress on every page. */
+  students: { student: Student; pages: PageProgress[] }[]
+}
+
+/** The progress of every student of a course, such as `/MN1M`, for teachers. */
+export const getCourseProgress = query(async (course: string): Promise<ClassProgress> => {
+  'use server'
+  await ensurePermissions(['exercise:read'])
+  const pages = pagesOf(course).toSorted(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }))
+  const rows = await db
+    .select({
+      ...savedColumns,
+      id: tables.user.id,
+      name: tables.user.name,
+      email: tables.user.email,
+    })
+    .from(exercise)
+    .innerJoin(tables.user, eq(tables.user.email, exercise.userEmail))
+    // Only narrows the rows down: `summarize` keeps those of the course's pages.
+    .where(like(exercise.url, `${normalizeUrl(course)}%`))
+  const students = [...Map.groupBy(rows, (row) => row.email).values()]
+    .filter((rows) => isStudent(rows[0]!))
+    .map((rows) => {
+      const { id, name, email } = rows[0]!
+      const progress = summarize(rows, pages)
+      const times = progress.flatMap((page) => (page.lastActive ? [page.lastActive.getTime()] : []))
+      const lastActive = times.length > 0 ? new Date(Math.max(...times)) : undefined
+      return { student: { id, name, email, lastActive }, pages: progress }
+    })
+    .filter(({ student }) => student.lastActive)
+    .toSorted((a, b) => a.student.name.localeCompare(b.student.name, 'fr'))
+  return {
+    title: pages[0]?.[1].course,
+    pages: pages.map(([url, page]) => ({ url, title: page.title })),
+    students,
+  }
+}, 'getCourseProgress')

@@ -5,14 +5,16 @@ export { CONSTANTS, constant, type ConstantName } from './src/constants'
 export { Encrypted, decrypt, encrypt } from './src/crypto'
 export * from './src/exercise/bank'
 export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from './src/exercise/base'
-export { StepContext, StudentProfileContext, exerciseAnchor } from './src/exercise/context'
+export { StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { Exam } from './src/exercise/exam'
 export * from './src/exercise/options'
 export { MyPageProgress, MyProgress } from './src/exercise/progress'
 export {
+  getCourseProgress,
   getMyProgress,
   getStudentProgress,
   getStudents,
+  type ClassProgress,
   type PageProgress,
   type Student,
 } from './src/exercise/progress.remote'
