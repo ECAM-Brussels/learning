@@ -23,6 +23,9 @@ const NavLink: ParentComponent<{ class?: string; href: PathEnd | string }> = (pr
 
 function UserMenu(props: { name: string }) {
   let menu!: HTMLDivElement
+  const canSeeStudents = createMemo(() => hasPermissions(['exercise:read']), {
+    name: 'can-see-students',
+  })
   const item = 'block w-full cursor-pointer px-4 py-2 text-left hover:bg-sky-50 hover:text-sky-800'
   return (
     <>
@@ -43,6 +46,13 @@ function UserMenu(props: { name: string }) {
         <a href={paths.profile} class={item} onClick={() => menu.hidePopover()}>
           Mon profil
         </a>
+        <Boundary>
+          <Show when={canSeeStudents()}>
+            <a href={paths.students} class={item} onClick={() => menu.hidePopover()}>
+              Étudiants
+            </a>
+          </Show>
+        </Boundary>
         <form action={logout} method="post">
           <button class={item}>Se déconnecter</button>
         </form>

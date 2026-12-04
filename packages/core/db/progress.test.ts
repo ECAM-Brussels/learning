@@ -14,7 +14,8 @@ await mock.module('@solidjs/web', () => ({
 }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 
-const { getMyProgress } = await import('../src/exercise/progress.remote')
+const { getMyProgress, getStudentProgress, getStudents } =
+  await import('../src/exercise/progress.remote')
 const { registerPages } = await import('../src/pages')
 
 registerPages({
@@ -42,6 +43,7 @@ registerPages({
 
 const alice = { email: 'alice@student.ecam.be', name: 'Alice' }
 const bob = { email: 'bob@student.ecam.be', name: 'Bob' }
+const teacher = { email: 'prof@ecam.be', name: 'Prof' }
 
 type Row = Partial<typeof tables.steps.$inferInsert> & { url: string; created: Date }
 const insert = (email: string, rows: Row[]) =>
@@ -62,7 +64,7 @@ beforeEach(async () => {
   await database.db.delete(tables.steps)
   await database.db.delete(tables.user)
   await database.db.insert(tables.user).values(
-    [alice, bob].map((u) => ({
+    [alice, bob, teacher].map((u) => ({
       id: u.email,
       ...u,
       emailVerified: true,
@@ -135,5 +137,41 @@ describe('getMyProgress', () => {
         exercises: [{ sequenceId: 'one', sequencePosition: 0, status: 'todo' }],
       },
     ])
+  })
+})
+
+describe('students', () => {
+  test('are hidden from students and guests', async () => {
+    await expect(getStudents()).rejects.toBeDefined()
+    user = alice
+    await expect(getStudents()).rejects.toBeDefined()
+    await expect(getStudentProgress(bob.email)).rejects.toBeDefined()
+  })
+
+  test('are listed for teachers, most recently active first, without teachers', async () => {
+    await insert(alice.email, [{ url: '/C/limits', created: day(2) }])
+    await insert(bob.email, [{ url: '/C/limits', created: day(5) }])
+    await insert(teacher.email, [{ url: '/C/limits', created: day(9) }])
+    user = teacher
+    expect(await getStudents()).toEqual([
+      { id: bob.email, name: 'Bob', email: bob.email, lastActive: day(5) },
+      { id: alice.email, name: 'Alice', email: alice.email, lastActive: day(2) },
+    ])
+  })
+
+  test("show a student's progress to teachers, and no one else's", async () => {
+    await insert(bob.email, [
+      { url: '/C/limits', created: day(6), sequencePosition: 1, submitted: true, correct: true },
+    ])
+    user = teacher
+    const profile = await getStudentProgress(bob.email)
+    expect(profile?.student).toEqual({ id: bob.email, name: 'Bob', email: bob.email })
+    expect(profile?.pages[0]?.exercises[1]).toEqual({
+      sequenceId: 'seq',
+      sequencePosition: 1,
+      status: 'correct',
+    })
+    expect(await getStudentProgress(teacher.email)).toBeNull()
+    expect(await getStudentProgress('nobody')).toBeNull()
   })
 })

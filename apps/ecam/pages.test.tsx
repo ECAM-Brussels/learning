@@ -42,7 +42,11 @@ await mock.module(`${core}/exercise/context.remote`, () => ({
   getProgress: async () => null,
   getStats: async () => [],
 }))
-await mock.module(`${core}/exercise/progress.remote`, () => ({ getMyProgress: async () => null }))
+await mock.module(`${core}/exercise/progress.remote`, () => ({
+  getMyProgress: async () => null,
+  getStudents: async () => [],
+  getStudentProgress: async () => null,
+}))
 await mock.module(`${core}/annotations.remote`, () => ({ annotations: {} }))
 await mock.module('@solidjs/router', () => ({
   query: <A extends unknown[], R>(fn: (...args: A) => R, name: string) =>
