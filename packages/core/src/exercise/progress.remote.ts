@@ -1,3 +1,4 @@
+import type { ExerciseStatus } from '@learning/components'
 import { db } from '@learning/db'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
@@ -5,8 +6,6 @@ import { eq } from 'drizzle-orm'
 import { normalizeUrl, openPages } from '../pages'
 import { ensurePermissions } from '../permissions'
 import { exercise } from './exercises'
-
-export type ExerciseStatus = 'correct' | 'incorrect' | 'started' | 'todo'
 
 export type PageProgress = {
   url: string
@@ -35,9 +34,10 @@ function statusOf(row: Row | undefined): ExerciseStatus {
  * The logged-in user's progress on every published exercise, by page, as the app lists them (`pages.json`):
  * answers to exercises that are no longer on their page, or not yet published, are left out.
  * A generated sequence has no end: it counts as one exercise, as its last answer went.
+ * `course`, such as `/MN1M`, keeps only the pages under it.
  * Null for a guest.
  */
-export const getMyProgress = query(async (): Promise<PageProgress[] | null> => {
+export const getMyProgress = query(async (course?: string): Promise<PageProgress[] | null> => {
   'use server'
   const user = getRequestEvent()?.locals.user
   if (!user) return null
@@ -54,7 +54,10 @@ export const getMyProgress = query(async (): Promise<PageProgress[] | null> => {
     .from(exercise)
     .where(eq(exercise.userEmail, user.email))
   const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
-  return openPages().map(([url, page]) => {
+  const pages = openPages().filter(
+    ([url]) => course === undefined || `${url}/`.startsWith(`${normalizeUrl(course)}/`),
+  )
+  return pages.map(([url, page]) => {
     let lastActive: Date | undefined
     const exercises = page.sequences.flatMap((sequence) => {
       const answered = saved.get(`${url}\n${sequence.id}`) ?? []

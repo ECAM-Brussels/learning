@@ -1,12 +1,17 @@
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { Boundary, Fa, Meta } from '@learning/components'
+import {
+  Boundary,
+  CourseProgress,
+  Meta,
+  ProgressLegend,
+  statusColors,
+  useStatusLabel,
+} from '@learning/components'
 import {
   exerciseAnchor,
   getMyProgress,
   getRole,
   getUser,
   login,
-  type ExerciseStatus,
   type PageProgress,
 } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
@@ -23,15 +28,6 @@ export const route = {
 } satisfies RouteDefinition
 
 type Exercise = PageProgress['exercises'][number]
-type Status = ExerciseStatus
-
-const statuses = {
-  correct: { label: 'Réussis', bar: 'bg-green-600', badge: 'bg-green-100 text-green-800' },
-  incorrect: { label: 'Échoués', bar: 'bg-red-600', badge: 'bg-red-100 text-red-800' },
-  started: { label: 'En cours', bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-800' },
-  todo: { label: 'À faire', bar: 'bg-gray-300', badge: 'bg-gray-100 text-gray-600' },
-} as const satisfies Record<Status, { label: string; bar: string; badge: string }>
-
 const roles = {
   student: 'Étudiant·e',
   teacher: 'Enseignant·e',
@@ -203,6 +199,7 @@ function ToReview(props: { pages: PageProgress[] }) {
 }
 
 function ReviewLine(props: { page: PageProgress; exercises: Exercise[] }) {
+  const label = useStatusLabel()
   const inSequence = (sequenceId: string) =>
     props.page.exercises.filter((exercise) => exercise.sequenceId === sequenceId).length > 1
   return (
@@ -214,8 +211,11 @@ function ReviewLine(props: { page: PageProgress; exercises: Exercise[] }) {
         {(exercise) => (
           <a
             href={`${props.page.url}#${exerciseAnchor(exercise.sequenceId)}`}
-            class={['rounded px-2 py-0.5 text-xs hover:underline', statuses[exercise.status].badge]}
-            title={statuses[exercise.status].label}
+            class={[
+              'rounded px-2 py-0.5 text-xs hover:underline',
+              statusColors[exercise.status].badge,
+            ]}
+            title={label(exercise.status)}
           >
             {exercise.sequenceId}
             <Show when={!exercise.generated && inSequence(exercise.sequenceId)}>
@@ -253,82 +253,11 @@ function ByCourse(props: { pages: PageProgress[] }) {
         when={courses().length > 0}
         fallback={<p class="text-gray-500">Vous n'avez encore répondu à aucun exercice.</p>}
       >
-        <ul class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-          <For each={Object.keys(statuses) as Status[]}>
-            {(status) => (
-              <li class="flex items-center gap-1">
-                <span class={['inline-block size-2.5 rounded-full', statuses[status].bar]} />
-                {statuses[status].label}
-              </li>
-            )}
-          </For>
-        </ul>
+        <ProgressLegend class="mb-2" />
         <For each={courses()}>
-          {({ course, pages }) => (
-            <details class="group border-b border-gray-100">
-              <summary class="grid cursor-pointer list-none grid-cols-[1fr_2fr_3rem] items-center gap-4 py-2 hover:bg-sky-50 [&::-webkit-details-marker]:hidden">
-                <span class="flex items-center gap-2 font-bold text-gray-700">
-                  <Fa icon={faChevronRight} class="text-xs text-gray-400 group-open:rotate-90" />
-                  {course}
-                </span>
-                <ProgressBar exercises={pages.flatMap((page) => page.exercises)} />
-              </summary>
-              <div class="pb-2">
-                <For each={pages}>
-                  {(page) => (
-                    <div class="grid grid-cols-[1fr_2fr_3rem] items-center gap-4 py-1 text-sm">
-                      <a href={page.url} class="pl-6 text-sky-800 hover:underline">
-                        {page.title}
-                      </a>
-                      <ProgressBar exercises={page.exercises} />
-                    </div>
-                  )}
-                </For>
-              </div>
-            </details>
-          )}
+          {({ course, pages }) => <CourseProgress title={course} pages={pages} />}
         </For>
       </Show>
     </Section>
-  )
-}
-
-/** A bar of the exercises' statuses, then how many succeeded: two cells of a grid row. */
-function ProgressBar(props: { exercises: Exercise[] }) {
-  const counts = createMemo(() => {
-    const counts = { correct: 0, incorrect: 0, started: 0, todo: 0 }
-    for (const exercise of props.exercises) counts[exercise.status]++
-    return counts
-  })
-  const total = () => props.exercises.length
-  const segments = () =>
-    (Object.keys(statuses) as Status[])
-      .map((status) => ({ status, count: counts()[status] }))
-      .filter(({ count }) => count > 0)
-  const summary = () =>
-    segments()
-      .map(({ status, count }) => `${statuses[status].label}\u00a0: ${count}`)
-      .join(', ')
-  return (
-    <>
-      <div
-        class="flex h-3 w-full overflow-hidden rounded-full bg-gray-100"
-        role="img"
-        aria-label={summary()}
-        title={summary()}
-      >
-        <For each={segments()}>
-          {(segment) => (
-            <div
-              class={statuses[segment.status].bar}
-              style={{ width: `${(100 * segment.count) / total()}%` }}
-            />
-          )}
-        </For>
-      </div>
-      <span class="text-right text-sm whitespace-nowrap text-gray-500">
-        {counts().correct}/{total()}
-      </span>
-    </>
   )
 }

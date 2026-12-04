@@ -1,5 +1,5 @@
 import { Boundary, Heading } from '@learning/components'
-import { hasPermissions } from '@learning/core'
+import { getMyProgress, hasPermissions, MyPageProgress, MyProgress } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { createMemo, For, Show } from 'solid-js'
@@ -10,6 +10,7 @@ import { isReleased, type Session, sessions } from './sessions.meta'
 export const route = {
   preload() {
     void hasPermissions(['draft:read'])
+    void getMyProgress('/MN1M')
   },
 } satisfies RouteDefinition
 
@@ -61,6 +62,8 @@ export default () => (
         </TR>
       </tbody>
     </table>
+    <Heading level={2}>Ma progression</Heading>
+    <MyProgress open={false} />
     <Heading level={2}>Séances d'exercices</Heading>
     <div class="grid gap-2 lg:grid-cols-2">
       <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
@@ -104,6 +107,7 @@ function SessionCard(props: { session: Session }) {
               Session {props.session.index} - {props.session.title}{' '}
               <Show when={isDraft()}>(non publié)</Show>
             </h3>
+            <MyPageProgress url={paths.MN1M[props.session.link]()} class="px-2 pb-3" />
           </div>
         </a>
       </Show>

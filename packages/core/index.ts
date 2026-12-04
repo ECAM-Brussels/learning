@@ -8,11 +8,8 @@ export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from '
 export { StepContext, exerciseAnchor } from './src/exercise/context'
 export { Exam } from './src/exercise/exam'
 export * from './src/exercise/options'
-export {
-  getMyProgress,
-  type ExerciseStatus,
-  type PageProgress,
-} from './src/exercise/progress.remote'
+export { MyPageProgress, MyProgress } from './src/exercise/progress'
+export { getMyProgress, type PageProgress } from './src/exercise/progress.remote'
 export { Sequence, preloadSequences } from './src/exercise/sequence'
 export {
   Expression,
