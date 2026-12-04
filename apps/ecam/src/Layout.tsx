@@ -1,27 +1,12 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faBook, faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import {
-  AnnotationsContext,
-  Boundary,
-  Code,
-  Deck,
-  Definition,
-  Example,
-  Exercise,
-  Fa,
-  Highlight,
-  Info,
-  Latex,
-  Meta,
-  Question,
-  Remark,
-  Steps,
-} from '@learning/components'
-import { annotations, getUser, login, logout } from '@learning/core'
+import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
+import { annotations, getUser, hasPermissions, login, logout } from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
 import { useIsRouting, type PathEnd } from '@solidjs/router'
 import { Portal } from '@solidjs/web'
-import { createMemo, Match, Show, Switch, type ParentComponent } from 'solid-js'
+import { createMemo, Show, type ParentComponent } from 'solid-js'
+import { mdxComponents } from './mdxComponents'
 import { paths } from './router'
 
 const NavLink: ParentComponent<{ class?: string; href: PathEnd | string }> = (props) => (
@@ -115,57 +100,7 @@ function Navbar() {
 export const Layout: ParentComponent = (props) => {
   const routing = useIsRouting()
   return (
-    <MDXProvider
-      components={{
-        div: (attrs) => (
-          <Switch fallback={<div>{attrs.children}</div>}>
-            <Match when={attrs['data-type'] === 'definition'}>
-              <Definition {...attrs} title={attrs['data-label']} />
-            </Match>
-            <Match when={attrs['data-type'] === 'example'}>
-              <Example {...attrs} title={attrs['data-label']} />
-            </Match>
-            <Match when={attrs['data-type'] === 'exercise'}>
-              <Exercise {...attrs} title={attrs['data-label']} />
-            </Match>
-            <Match when={attrs['data-type'] === 'info'}>
-              <Info {...attrs} title={attrs['data-label']} />
-            </Match>
-            <Match when={attrs['data-type'] === 'question'}>
-              <Question {...attrs} title={attrs['data-label']} />
-            </Match>
-            <Match when={attrs['data-type'] === 'remark'}>
-              <Remark {...attrs} title={attrs['data-label']} />
-            </Match>
-          </Switch>
-        ),
-        table: (attrs) => <table class="mx-auto max-w-4/5" {...attrs} />,
-        tr: (attrs) => <tr class="px-2 even:bg-slate-50" {...attrs} />,
-        td: (attrs) => <td class="px-2" {...attrs} />,
-        th: (attrs) => <th class="px-2" {...attrs} />,
-        Code: (attrs) => (
-          <Boundary>
-            <Code {...attrs} />
-          </Boundary>
-        ),
-        Highlight: (attrs) => (
-          <Boundary>
-            <Highlight {...attrs} />
-          </Boundary>
-        ),
-        Latex: (attrs) => (
-          <Boundary>
-            <Latex {...attrs} />
-          </Boundary>
-        ),
-        Deck,
-        Steps: (attrs) => (
-          <Boundary>
-            <Steps {...attrs} />
-          </Boundary>
-        ),
-      }}
-    >
+    <MDXProvider components={mdxComponents}>
       <Navbar />
       <Show when={routing()}>
         <div class="h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
@@ -180,7 +115,12 @@ export const Layout: ParentComponent = (props) => {
       <div class="container mx-auto">
         <Boundary>
           <AnnotationsContext value={annotations}>
-            <Meta href={paths()} title="Accueil" prefix="Learning - ">
+            <Meta
+              href={paths()}
+              title="Accueil"
+              prefix="Learning - "
+              canSeeUnreleased={() => hasPermissions(['draft:read'])}
+            >
               <div>{props.children}</div>
             </Meta>
           </AnnotationsContext>

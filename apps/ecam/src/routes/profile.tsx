@@ -6,6 +6,7 @@ import {
   getRole,
   getUser,
   login,
+  type ExerciseStatus,
   type PageProgress,
 } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
@@ -22,20 +23,14 @@ export const route = {
 } satisfies RouteDefinition
 
 type Exercise = PageProgress['exercises'][number]
-type Status = 'correct' | 'incorrect' | 'started' | 'opened'
+type Status = ExerciseStatus
 
 const statuses = {
   correct: { label: 'Réussis', bar: 'bg-green-600', badge: 'bg-green-100 text-green-800' },
   incorrect: { label: 'Échoués', bar: 'bg-red-600', badge: 'bg-red-100 text-red-800' },
   started: { label: 'En cours', bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-800' },
-  opened: { label: 'Pas encore répondu', bar: 'bg-gray-300', badge: 'bg-gray-100 text-gray-600' },
+  todo: { label: 'À faire', bar: 'bg-gray-300', badge: 'bg-gray-100 text-gray-600' },
 } as const satisfies Record<Status, { label: string; bar: string; badge: string }>
-
-function statusOf(exercise: Exercise): Status {
-  if (exercise.correct === true) return 'correct'
-  if (exercise.correct === false) return 'incorrect'
-  return exercise.submitted ? 'started' : 'opened'
-}
 
 const roles = {
   student: 'Étudiant·e',
@@ -51,8 +46,6 @@ const dateFormat = new Intl.DateTimeFormat('fr-BE', {
   minute: '2-digit',
   timeZone: 'Europe/Brussels',
 })
-
-const titleOf = (page: PageProgress) => page.title ?? page.url.split('/').pop() ?? page.url
 
 export default function Profile() {
   const user = createMemo(() => getUser())
@@ -108,9 +101,16 @@ function Identity(props: { name: string; email: string }) {
 
 function Progress() {
   const pages = createMemo(async () => (await getMyProgress()) ?? [], { name: 'my-progress' })
+  const visited = createMemo(
+    () =>
+      pages()
+        .filter((page) => page.lastActive)
+        .toSorted((a, b) => b.lastActive!.getTime() - a.lastActive!.getTime()),
+    { name: 'visited-pages' },
+  )
   return (
     <Show
-      when={pages().length > 0}
+      when={visited().length > 0}
       fallback={
         <p class="text-gray-500">
           Vous n'avez encore ouvert aucun exercice. Vos réponses apparaîtront ici dès que vous en
@@ -119,8 +119,8 @@ function Progress() {
       }
     >
       <div class="grid gap-x-12 lg:grid-cols-2">
-        <Recent pages={pages()} />
-        <ToReview pages={pages()} />
+        <Recent pages={visited()} />
+        <ToReview pages={visited()} />
       </div>
       <ByCourse pages={pages()} />
     </Show>
@@ -144,7 +144,7 @@ function Recent(props: { pages: PageProgress[] }) {
           {(page) => (
             <li class="flex flex-wrap items-baseline gap-x-2 py-1">
               <a href={page.url} class="font-bold text-sky-800 hover:underline">
-                {titleOf(page)}
+                {page.title}
               </a>
               <span class="text-xs text-gray-500">
                 <Show when={page.course}>{(course) => <>{course()} · </>}</Show>
@@ -167,12 +167,9 @@ function ToReview(props: { pages: PageProgress[] }) {
       props.pages
         .map((page) => ({
           page,
-          exercises: page.exercises
-            .filter((exercise) => ['incorrect', 'started'].includes(statusOf(exercise)))
-            .toSorted(
-              (a, b) =>
-                a.sequenceId.localeCompare(b.sequenceId) || a.sequencePosition - b.sequencePosition,
-            ),
+          exercises: page.exercises.filter((exercise) =>
+            ['incorrect', 'started'].includes(exercise.status),
+          ),
         }))
         .filter(({ exercises }) => exercises.length > 0),
     { name: 'to-review' },
@@ -211,20 +208,20 @@ function ReviewLine(props: { page: PageProgress; exercises: Exercise[] }) {
   return (
     <li class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1">
       <a href={props.page.url} class="font-bold text-sky-800 hover:underline">
-        {titleOf(props.page)}
+        {props.page.title}
       </a>
       <For each={props.exercises}>
         {(exercise) => (
           <a
             href={`${props.page.url}#${exerciseAnchor(exercise.sequenceId)}`}
-            class={[
-              'rounded px-2 py-0.5 text-xs hover:underline',
-              statuses[statusOf(exercise)].badge,
-            ]}
-            title={statuses[statusOf(exercise)].label}
+            class={['rounded px-2 py-0.5 text-xs hover:underline', statuses[exercise.status].badge]}
+            title={statuses[exercise.status].label}
           >
             {exercise.sequenceId}
-            <Show when={inSequence(exercise.sequenceId)}> {exercise.sequencePosition + 1}</Show>
+            <Show when={!exercise.generated && inSequence(exercise.sequenceId)}>
+              {' '}
+              {exercise.sequencePosition + 1}
+            </Show>
           </a>
         )}
       </For>
@@ -235,13 +232,18 @@ function ReviewLine(props: { page: PageProgress; exercises: Exercise[] }) {
 function ByCourse(props: { pages: PageProgress[] }) {
   const courses = createMemo(
     () => {
-      // Opening a page saves its exercises unanswered: only an answer counts as work done.
-      const worked = props.pages.filter((page) => page.exercises.some((e) => e.submitted))
-      const byCourse = Map.groupBy(worked, (page) => page.course ?? 'Autres pages')
-      return [...byCourse].map(([course, pages]) => ({
-        course,
-        pages: pages.toSorted((a, b) => a.url.localeCompare(b.url, 'fr', { numeric: true })),
-      }))
+      const byCourse = Map.groupBy(props.pages, (page) => page.course ?? 'Autres pages')
+      return (
+        [...byCourse]
+          .map(([course, pages]) => ({
+            course,
+            pages: pages.toSorted((a, b) => a.url.localeCompare(b.url, 'fr', { numeric: true })),
+          }))
+          // A course appears once the user answered one of its exercises: opening a page answers none.
+          .filter(({ pages }) =>
+            pages.some((page) => page.exercises.some((e) => e.status !== 'todo')),
+          )
+      )
     },
     { name: 'by-course' },
   )
@@ -276,7 +278,7 @@ function ByCourse(props: { pages: PageProgress[] }) {
                   {(page) => (
                     <div class="grid grid-cols-[1fr_2fr_3rem] items-center gap-4 py-1 text-sm">
                       <a href={page.url} class="pl-6 text-sky-800 hover:underline">
-                        {titleOf(page)}
+                        {page.title}
                       </a>
                       <ProgressBar exercises={page.exercises} />
                     </div>
@@ -294,8 +296,8 @@ function ByCourse(props: { pages: PageProgress[] }) {
 /** A bar of the exercises' statuses, then how many succeeded: two cells of a grid row. */
 function ProgressBar(props: { exercises: Exercise[] }) {
   const counts = createMemo(() => {
-    const counts = { correct: 0, incorrect: 0, started: 0, opened: 0 }
-    for (const exercise of props.exercises) counts[statusOf(exercise)]++
+    const counts = { correct: 0, incorrect: 0, started: 0, todo: 0 }
+    for (const exercise of props.exercises) counts[exercise.status]++
     return counts
   })
   const total = () => props.exercises.length

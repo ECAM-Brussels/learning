@@ -1,8 +1,8 @@
-import { Boundary, Pagination, Scope } from '@learning/components'
+import { Boundary, PageRecorder, Pagination, Scope } from '@learning/components'
 import { useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { range } from 'es-toolkit'
-import { createMemo, onSettled, refresh, Show, useContext, type Component } from 'solid-js'
+import { createMemo, onSettled, refresh, Show, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { hasPermissions } from '../permissions'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
@@ -103,6 +103,12 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
     return () => clearInterval(interval)
   })
 
+  const recorder = useContext(PageRecorder)
+  untrack(() => {
+    recorder?.sequence(
+      'children' in props ? { id: props.id } : { id: props.id, exercises: 1, generated: true },
+    )
+  })
   let anchor: HTMLDivElement | undefined
   useScrollWhenLinked(
     () => props.id,
@@ -201,6 +207,7 @@ function StaticPages(props: {
   progress: Record<number, boolean | null | undefined>
   showFeedback: boolean
 }) {
+  const recorder = useContext(PageRecorder)
   let next = 0
   const claim = () => next++
   return (
@@ -214,6 +221,9 @@ function StaticPages(props: {
           },
           { name: 'sequence-children' },
         )
+        onSettled(() => {
+          recorder?.sequence({ id: props.context.sequenceId, exercises: pages().length })
+        })
         return (
           <Pagination progress={props.progress} showFeedback={props.showFeedback}>
             {pages()}

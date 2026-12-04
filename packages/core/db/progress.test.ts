@@ -15,16 +15,30 @@ await mock.module('@solidjs/web', () => ({
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 
 const { getMyProgress } = await import('../src/exercise/progress.remote')
-const { registerPageSources } = await import('../src/pageSources')
+const { registerPages } = await import('../src/pages')
 
-registerPageSources(
-  {
-    './routes/C/_layout.tsx': async () => '<Meta href={paths.C} title="C: Le cours">',
-    './routes/C/limits.mdx': async () => "export default defineMeta({ title: 'Les limites' })\n",
-    './routes/C/untitled.mdx': async () => '# Sans titre dans les métadonnées\n',
+registerPages({
+  '/C/limits': {
+    title: 'Les limites',
+    course: 'C: Le cours',
+    sequences: [
+      { id: 'seq', exercises: 2 },
+      { id: 'bank', exercises: 1, generated: true },
+      { id: 'exam', exercises: 1, release: '2999-01-01T00:00:00.000Z' },
+    ],
   },
-  (file) => file.replace(/^\.\/routes/, '').replace(/\.mdx$/, ''),
-)
+  '/C/untouched': {
+    title: 'Pas commencé',
+    course: 'C: Le cours',
+    sequences: [{ id: 'one', exercises: 1 }],
+  },
+  '/C/later': {
+    title: 'Plus tard',
+    course: 'C: Le cours',
+    release: '2999-01-01T00:00:00.000Z',
+    sequences: [{ id: 'seq', exercises: 1 }],
+  },
+})
 
 const alice = { email: 'alice@student.ecam.be', name: 'Alice' }
 const bob = { email: 'bob@student.ecam.be', name: 'Bob' }
@@ -65,74 +79,60 @@ describe('getMyProgress', () => {
     expect(await getMyProgress()).toBeNull()
   })
 
-  test("sums up each of the user's exercises, by page, the latest page first", async () => {
+  test("sums up each published exercise, the user's answers or not", async () => {
     await insert(alice.email, [
       // Failed, though its last step succeeded: a step failed on the way.
       { url: '/C/limits', created: day(2), submitted: true, correct: false },
       { url: '/C/limits', created: day(3), position: 1, submitted: true, correct: true },
-      { url: '/C/limits', created: day(2), sequencePosition: 1, submitted: true, correct: true },
-      { url: '/C/untitled', created: day(4), sequenceId: 'other' },
-      // Erased by a new attempt: no longer counted.
-      { url: '/C/gone', created: day(5), submitted: true, correct: false, deleted: true },
-      { url: '/C/gone', created: day(1), submitted: true, correct: null },
-    ])
-    await insert(bob.email, [{ url: '/C/limits', created: day(6), submitted: true, correct: true }])
-    user = alice
-
-    const progress = await getMyProgress()
-
-    expect(progress).toEqual([
-      {
-        url: '/C/untitled',
-        course: 'C: Le cours',
-        title: undefined,
-        lastActive: day(4),
-        exercises: [
-          {
-            sequenceId: 'other',
-            sequencePosition: 0,
-            correct: null,
-            submitted: false,
-            lastActive: day(4),
-          },
-        ],
-      },
+      // A generated sequence goes as its last answer, not as the question it shows next.
+      { url: '/C/limits', created: day(2), sequenceId: 'bank', submitted: true, correct: false },
       {
         url: '/C/limits',
-        course: 'C: Le cours',
+        created: day(3),
+        sequenceId: 'bank',
+        sequencePosition: 1,
+        submitted: true,
+        correct: true,
+      },
+      { url: '/C/limits', created: day(4), sequenceId: 'bank', sequencePosition: 2 },
+      // Removed from the page, beyond the sequence's end, or not yet open: left out.
+      { url: '/C/limits', created: day(9), sequenceId: 'gone', submitted: true, correct: true },
+      { url: '/C/limits', created: day(9), sequencePosition: 5, submitted: true, correct: true },
+      { url: '/C/limits', created: day(9), sequenceId: 'exam', submitted: true, correct: true },
+      { url: '/C/later', created: day(9), submitted: true, correct: true },
+      // Erased by a new attempt.
+      {
+        url: '/C/limits',
+        created: day(9),
+        sequencePosition: 1,
+        submitted: true,
+        correct: false,
+        deleted: true,
+      },
+    ])
+    await insert(bob.email, [
+      { url: '/C/limits', created: day(6), sequencePosition: 1, submitted: true, correct: true },
+    ])
+    user = alice
+
+    expect(await getMyProgress()).toEqual([
+      {
+        url: '/C/limits',
         title: 'Les limites',
-        lastActive: day(3),
+        course: 'C: Le cours',
+        lastActive: day(4),
         exercises: [
-          {
-            sequenceId: 'seq',
-            sequencePosition: 0,
-            correct: false,
-            submitted: true,
-            lastActive: day(3),
-          },
-          {
-            sequenceId: 'seq',
-            sequencePosition: 1,
-            correct: true,
-            submitted: true,
-            lastActive: day(2),
-          },
+          { sequenceId: 'seq', sequencePosition: 0, status: 'incorrect' },
+          { sequenceId: 'seq', sequencePosition: 1, status: 'todo' },
+          { sequenceId: 'bank', sequencePosition: 0, generated: true, status: 'correct' },
         ],
       },
       {
-        url: '/C/gone',
-        course: undefined,
-        title: undefined,
-        lastActive: day(1),
-        exercises: [
-          {
-            sequenceId: 'seq',
-            sequencePosition: 0,
-            correct: null,
-            submitted: true,
-            lastActive: day(1),
-          },
-        ],
+        url: '/C/untouched',
+        title: 'Pas commencé',
+        course: 'C: Le cours',
+        lastActive: undefined,
+        exercises: [{ sequenceId: 'one', sequencePosition: 0, status: 'todo' }],
       },
     ])
   })

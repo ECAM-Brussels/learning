@@ -4,6 +4,7 @@ import {
   FeedbackContext,
   Form,
   MathField,
+  PageRecorder,
   QuantityField,
   Youtube,
 } from '@learning/components'
@@ -448,6 +449,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    */
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
+  const recorder = useContext(PageRecorder)
+  untrack(() => {
+    if (!inherited && props.id) recorder?.sequence({ id: props.id, exercises: 1 })
+  })
   const exerciseContext = useExerciseContext()
   const sequenceContext = createMemo(() => {
     const sequenceId = props.id ?? inherited?.().sequenceId

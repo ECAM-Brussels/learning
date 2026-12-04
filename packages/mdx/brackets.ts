@@ -72,27 +72,18 @@ export function deckAnnotators(source: string) {
 }
 
 /**
- * A field of a page's or a layout's metadata, written as a literal string:
- * `defineMeta({ field: '…' })` in MDX, `<Meta field="…">` in TSX.
+ * The annotators a page or a layout gives every deck below it that lists none:
+ * `defineMeta({ annotators: '…' })` in MDX, `<Meta annotators="…">` in TSX.
  */
-function metaField(source: string, field: string): string | undefined {
+export function metaAnnotators(source: string): string[] | undefined {
   const code = withoutCode(source)
   const meta = tags(code, 'Meta')
-    .map((attribute) => attribute(field))
-    .find((value) => value !== undefined)
-  if (meta !== undefined) return meta
+    .map((attribute) => attribute('annotators'))
+    .find((annotators) => annotators !== undefined)
+  if (meta !== undefined) return emails(meta)
   for (const [, fields] of code.matchAll(/defineMeta\(\{((?:[^{}]|\{[^{}]*\})*)\}\)/g)) {
-    const value = new RegExp(`\\b${field}:\\s*(['"\`])((?:(?!\\1).)*)\\1`).exec(fields!)?.[2]
-    if (value !== undefined) return value
+    const annotators = /\bannotators:\s*(['"`])([^'"`]*)\1/.exec(fields!)?.[2]
+    if (annotators !== undefined) return emails(annotators)
   }
   return undefined
 }
-
-/** The annotators a page or a layout gives every deck below it that lists none. */
-export function metaAnnotators(source: string): string[] | undefined {
-  const annotators = metaField(source, 'annotators')
-  return annotators === undefined ? undefined : emails(annotators)
-}
-
-/** The title a page or a layout gives itself, when it is a literal string. */
-export const metaTitle = (source: string) => metaField(source, 'title')

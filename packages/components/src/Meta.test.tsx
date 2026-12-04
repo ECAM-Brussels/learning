@@ -6,7 +6,7 @@ await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/course/page' }),
 }))
 
-const { Meta, defineMeta } = await import('./Meta')
+const { Meta, PageRecorder, defineMeta } = await import('./Meta')
 const { BreadCrumbs } = await import('./Breadcrumbs')
 const { Example, Definition } = await import('./Environment')
 
@@ -72,6 +72,41 @@ describe('Meta', () => {
     ))
     await waitFor(() => expect(screen.getByText('You are not allowed to see this page')))
     expect(screen.queryByText('Secret')).toBeNull()
+  })
+
+  test('hides a page before its release, except from who may see unreleased pages', async () => {
+    const [teacher, setTeacher] = createSignal(false)
+    render(() => (
+      <Meta title="Cours" lang="en" canSeeUnreleased={teacher}>
+        <Meta title="Later" release="2999-01-01 08:00">
+          <p>Later</p>
+        </Meta>
+        <Meta title="Earlier" release="2000-01-01 08:00">
+          <p>Earlier</p>
+        </Meta>
+      </Meta>
+    ))
+    await waitFor(() => expect(screen.getByText('Earlier')))
+    expect(screen.queryByText('Later')).toBeNull()
+    setTeacher(true)
+    await waitFor(() => expect(screen.getByText('Later')))
+  })
+
+  test("gives a page recorder each level's title and release", () => {
+    const levels: unknown[] = []
+    render(() => (
+      <PageRecorder value={{ meta: (...args) => levels.push(args), sequence: () => {} }}>
+        <Meta title="Cours">
+          <Meta title="Séance" release="2026-11-24T07:00:00Z">
+            <p />
+          </Meta>
+        </Meta>
+      </PageRecorder>
+    ))
+    expect(levels).toEqual([
+      [0, { title: 'Cours', release: undefined }],
+      [1, { title: 'Séance', release: '2026-11-24T07:00:00.000Z' }],
+    ])
   })
 })
 

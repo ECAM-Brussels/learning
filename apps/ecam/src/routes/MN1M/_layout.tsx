@@ -1,9 +1,10 @@
 import { BreadCrumbs, Meta, Page } from '@learning/components'
 import { ExerciseOptions, getUser } from '@learning/core'
-import { type RouteDefinition } from '@solidjs/router'
+import { useLocation, type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, Show } from 'solid-js'
 import { paths } from '../../router'
+import { sessionAt } from './sessions.meta'
 
 export const route = {
   preload() {
@@ -13,6 +14,8 @@ export const route = {
 
 export default function Layout(props: { children: JSX.Element }) {
   const user = createMemo(() => getUser())
+  const location = useLocation()
+  const session = createMemo(() => sessionAt(location.pathname), { name: 'mn1m-session' })
   return (
     <Page>
       <BreadCrumbs />
@@ -24,7 +27,18 @@ export default function Layout(props: { children: JSX.Element }) {
         </p>
       </Show>
       <Meta href={paths.MN1M} title="MN1M: Méthodes numériques">
-        <ExerciseOptions allowResubmissions>{props.children}</ExerciseOptions>
+        <ExerciseOptions allowResubmissions>
+          <Show when={session()} fallback={props.children}>
+            {(session) => (
+              <Meta
+                title={`Séance ${session().index}: ${session().title}`}
+                release={session().release}
+              >
+                {props.children}
+              </Meta>
+            )}
+          </Show>
+        </ExerciseOptions>
       </Meta>
     </Page>
   )

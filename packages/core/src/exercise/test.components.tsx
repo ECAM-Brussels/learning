@@ -11,6 +11,7 @@ await mock.module('@learning/components', async () => {
   const { Attempt } = await import('../../../components/src/Attempt')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
+  const { PageRecorder } = await import('../../../components/src/Meta')
   return {
     Attempt,
     Boundary,
@@ -19,6 +20,7 @@ await mock.module('@learning/components', async () => {
     FeedbackContext,
     Pagination,
     Modal,
+    PageRecorder,
     Scope,
     Table,
     MathField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
