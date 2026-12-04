@@ -272,6 +272,7 @@ describe('statistics', () => {
     as(teacher)
     expect(await remote.getStats(sequence)).toEqual([
       {
+        id: student.email,
         email: student.email,
         name: 'Alice',
         progress: [
@@ -279,7 +280,7 @@ describe('statistics', () => {
           { i: 1, correct: null },
         ],
       },
-      { email: other.email, name: 'Bob', progress: [{ i: 0, correct: true }] },
+      { id: other.email, email: other.email, name: 'Bob', progress: [{ i: 0, correct: true }] },
     ])
   })
 
@@ -290,15 +291,17 @@ describe('statistics', () => {
     signal = controller.signal
     const watch = remote.watchStats({ ...sequence, sequencePosition: 0 })[Symbol.asyncIterator]()
     expect((await watch.next()).value).toEqual({
-      students: [{ email: student.email, name: 'Alice', correct: false, submitted: true }],
+      students: [
+        { id: student.email, email: student.email, name: 'Alice', correct: false, submitted: true },
+      ],
     })
 
     const next = watch.next()
     await answer(other, 0)
     expect((await next).value).toEqual({
       students: [
-        { email: student.email, name: 'Alice', correct: false, submitted: true },
-        { email: other.email, name: 'Bob', correct: null, submitted: false },
+        { id: student.email, email: student.email, name: 'Alice', correct: false, submitted: true },
+        { id: other.email, email: other.email, name: 'Bob', correct: null, submitted: false },
       ],
     })
 

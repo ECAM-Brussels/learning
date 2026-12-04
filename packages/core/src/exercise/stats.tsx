@@ -9,8 +9,8 @@ import {
   type ExerciseStatus,
   type TableColumn,
 } from '@learning/components'
-import { createMemo, Show } from 'solid-js'
-import type { ExerciseContext, ExerciseStats as Stats } from './context'
+import { createMemo, Show, useContext } from 'solid-js'
+import { StudentProfileContext, type ExerciseContext, type ExerciseStats as Stats } from './context'
 
 type SequenceProgress = Awaited<ReturnType<NonNullable<ExerciseContext['getStats']>>>
 
@@ -70,7 +70,28 @@ function rankResult(correct: boolean | null | undefined) {
   return correct ? 2 : 0
 }
 
+/** The table's name column, a link to each student's profile when the app provides one. */
+function nameColumn<Row extends { id: string; name: string }>(
+  profile: ((id: string) => string) | null,
+): TableColumn<Row> {
+  return {
+    id: 'name',
+    header: 'Nom',
+    value: (row) => row.name,
+    cell: profile
+      ? (row) => (
+          <a href={profile(row.id)} class="text-sky-800 hover:underline">
+            {row.name}
+          </a>
+        )
+      : undefined,
+    filter: 'text',
+    class: 'whitespace-nowrap',
+  }
+}
+
 function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
+  const profile = useContext(StudentProfileContext)
   const progress = createMemo(() => props.fetch(), { name: 'sequenceStats' })
   const students = createMemo(() =>
     progress().map((student) => ({
@@ -104,13 +125,7 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
       class: 'w-12',
     }))
     return [
-      {
-        id: 'name',
-        header: 'Nom',
-        value: (row) => row.name,
-        filter: 'text',
-        class: 'whitespace-nowrap',
-      },
+      nameColumn<Row>(profile),
       ...exercises,
       {
         id: 'correct',
@@ -142,8 +157,10 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
   )
 }
 
-const studentColumns: TableColumn<Student & { status: Status }>[] = [
-  { id: 'name', header: 'Nom', value: (row) => row.name, filter: 'text' },
+const studentColumns = (
+  profile: ((id: string) => string) | null,
+): TableColumn<Student & { status: Status }>[] => [
+  nameColumn(profile),
   {
     id: 'email',
     header: 'Adresse e-mail',
@@ -166,6 +183,7 @@ const studentColumns: TableColumn<Student & { status: Status }>[] = [
 ]
 
 function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
+  const columns = studentColumns(useContext(StudentProfileContext))
   const stats = createMemo(() => props.watch(), { name: 'exerciseStats' })
   const students = createMemo(() =>
     stats().students.map((student) => ({ ...student, status: statusOf(student) })),
@@ -188,7 +206,7 @@ function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
         <summary class="cursor-pointer text-sm text-gray-500">Afficher les détails</summary>
         <Table
           rows={students()}
-          columns={studentColumns}
+          columns={columns}
           key={(row) => row.email}
           exportName="resultats"
           class="mt-2"

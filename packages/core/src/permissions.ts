@@ -1,6 +1,6 @@
 import { query } from '@solidjs/router'
 import { getRequestEvent, respond } from '@solidjs/web'
-import { env } from 'virtual:solid-env/server'
+import { roleOf } from './roles'
 
 const permissions = {
   exercise: ['readOwn', 'read', 'answerOwn', 'delete', 'deleteOwn'],
@@ -21,7 +21,7 @@ const roles = {
     draft: ['read'],
   },
   admin: permissions,
-} as const satisfies Record<string, Role>
+} as const satisfies Record<ReturnType<typeof roleOf> | 'guest', Role>
 
 type Scope = keyof typeof permissions
 type Role = { [K in Scope]?: readonly (typeof permissions)[K][number][] }
@@ -31,11 +31,7 @@ type Permission<S extends Scope = Scope> = `${S}:${(typeof permissions)[S][numbe
 export const getRole = query(async () => {
   'use server'
   const user = getRequestEvent()?.locals.user
-  if (!user) return 'guest'
-  let role: keyof typeof roles = 'student'
-  if (env.ADMINS.includes(user.email)) role = 'admin'
-  else if (/^[a-zA-Z]/.test(user.email) && user.email.endsWith('@ecam.be')) role = 'teacher'
-  return role
+  return user ? roleOf(user.email) : 'guest'
 }, 'getRole')
 
 export const hasPermissions = query(async (permissions: Permission[]) => {

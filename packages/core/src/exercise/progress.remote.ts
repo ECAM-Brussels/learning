@@ -1,10 +1,11 @@
 import type { ExerciseStatus } from '@learning/components'
-import { db } from '@learning/db'
+import { db, tables } from '@learning/db'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
-import { eq } from 'drizzle-orm'
+import { eq, max } from 'drizzle-orm'
 import { normalizeUrl, openPages } from '../pages'
 import { ensurePermissions } from '../permissions'
+import { roleOf } from '../roles'
 import { exercise } from './exercises'
 
 export type PageProgress = {
@@ -31,17 +32,12 @@ function statusOf(row: Row | undefined): ExerciseStatus {
 }
 
 /**
- * The logged-in user's progress on every published exercise, by page, as the app lists them (`pages.json`):
+ * A user's progress on every published exercise, by page, as the app lists them (`pages.json`):
  * answers to exercises that are no longer on their page, or not yet published, are left out.
  * A generated sequence has no end: it counts as one exercise, as its last answer went.
  * `course`, such as `/MN1M`, keeps only the pages under it.
- * Null for a guest.
  */
-export const getMyProgress = query(async (course?: string): Promise<PageProgress[] | null> => {
-  'use server'
-  const user = getRequestEvent()?.locals.user
-  if (!user) return null
-  await ensurePermissions(['exercise:readOwn'])
+async function progressOf(email: string, course?: string): Promise<PageProgress[]> {
   const rows = await db
     .select({
       url: exercise.url,
@@ -52,7 +48,7 @@ export const getMyProgress = query(async (course?: string): Promise<PageProgress
       lastActive: exercise.lastActive,
     })
     .from(exercise)
-    .where(eq(exercise.userEmail, user.email))
+    .where(eq(exercise.userEmail, email))
   const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
   const pages = openPages().filter(
     ([url]) => course === undefined || `${url}/`.startsWith(`${normalizeUrl(course)}/`),
@@ -88,4 +84,62 @@ export const getMyProgress = query(async (course?: string): Promise<PageProgress
     })
     return { url, title: page.title, course: page.course, lastActive, exercises }
   })
+}
+
+/** The logged-in user's progress (see `progressOf`); null for a guest. */
+export const getMyProgress = query(async (course?: string): Promise<PageProgress[] | null> => {
+  'use server'
+  const user = getRequestEvent()?.locals.user
+  if (!user) return null
+  await ensurePermissions(['exercise:readOwn'])
+  return await progressOf(user.email, course)
 }, 'getMyProgress')
+
+export type Student = {
+  id: string
+  name: string
+  email: string
+  /** When the student last opened an exercise; absent if they never did. */
+  lastActive?: Date
+}
+
+const isStudent = (student: { email: string }) => roleOf(student.email) === 'student'
+
+/** Every student who has signed in, for teachers, most recently active first. */
+export const getStudents = query(async (): Promise<Student[]> => {
+  'use server'
+  await ensurePermissions(['exercise:read'])
+  const users = await db
+    .select({
+      id: tables.user.id,
+      name: tables.user.name,
+      email: tables.user.email,
+      lastActive: max(tables.steps.created),
+    })
+    .from(tables.user)
+    .leftJoin(tables.steps, eq(tables.steps.userEmail, tables.user.email))
+    .groupBy(tables.user.id)
+  return users
+    .filter(isStudent)
+    .map(({ lastActive, ...user }) => ({ ...user, lastActive: lastActive ?? undefined }))
+    .toSorted(
+      (a, b) =>
+        (b.lastActive?.getTime() ?? 0) - (a.lastActive?.getTime() ?? 0) ||
+        a.name.localeCompare(b.name, 'fr'),
+    )
+}, 'getStudents')
+
+/** A student and their progress, for teachers; null if no student has this id. */
+export const getStudentProgress = query(
+  async (id: string): Promise<{ student: Student; pages: PageProgress[] } | null> => {
+    'use server'
+    await ensurePermissions(['exercise:read'])
+    const [student] = await db
+      .select({ id: tables.user.id, name: tables.user.name, email: tables.user.email })
+      .from(tables.user)
+      .where(eq(tables.user.id, id))
+    if (!student || !isStudent(student)) return null
+    return { student, pages: await progressOf(student.email) }
+  },
+  'getStudentProgress',
+)
