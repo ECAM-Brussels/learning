@@ -9,6 +9,8 @@ export type Output<Done extends object = object> =
       error?: string
       stdout?: string
       format?: 'text' | 'latex' | 'image'
+      /** The run goes on, as a page shown after it: later outputs replace this one. */
+      live?: boolean
       status: 'done'
     } & Done)
   | {
@@ -18,6 +20,7 @@ export type Output<Done extends object = object> =
       result?: never
       stdout?: never
       format?: never
+      live?: never
     }
 
 export type FinalOutput<Done extends object = object> = Extract<Output<Done>, { status: 'done' }>
@@ -29,7 +32,8 @@ export type Input<O = Record<string, unknown>> = {
 }
 
 /**
- * Sends code to run, and calls `onOutput` with each output for it until it is done.
+ * Sends code to run, and calls `onOutput` with each output for it until it is done,
+ * or, once it is `live`, until it is stopped.
  * Returns a function that stops listening.
  */
 export type Transport<O = Record<string, unknown>, Done extends object = object> = (

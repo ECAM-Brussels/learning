@@ -184,6 +184,11 @@ puis affiche sous l'éditeur le composant `App`, ou celui que nomme `root`.
 Solid et React sont chargés depuis esm.sh, dans leur dernière version,
 et en version de développement :
 leurs avertissements, comme une clé manquante dans une liste React, apparaissent sous « Console ».
+La console reste ouverte tant que le composant est affiché :
+ce qu'il écrit après l'exécution, à chaque rendu ou clic, s'y ajoute,
+et elle ne se vide que lorsque le code change.
+Un `console.log` dans le corps du composant montre ainsi que React l'exécute à chaque rendu,
+et Solid une seule fois.
 L'éditeur connaît leurs types, et complète donc les composants, les props et les fonctions comme `createSignal`.
 
 ### Dans une page
@@ -198,6 +203,7 @@ import { createSignal } from 'solid-js'
 
 function App() {
   const [count, setCount] = createSignal(0)
+  console.log('rendu de App')
   return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
 }
 ```
@@ -208,6 +214,7 @@ import { createSignal } from 'solid-js'
 
 function App() {
   const [count, setCount] = createSignal(0)
+  console.log('rendu de App')
   return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
 }
 ```
@@ -219,6 +226,7 @@ import { useState } from 'react'
 
 function Compteur() {
   const [count, setCount] = useState(0)
+  console.log('rendu de Compteur')
   return <button onClick={() => setCount(count + 1)}>{count} clics</button>
 }
 ```

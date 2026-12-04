@@ -48,6 +48,8 @@ export type Message =
       result?: string
       stdout?: string
       error?: string
+      /** The run goes on in its preview: later outputs replace this one. */
+      live?: boolean
     } & Done)
 
 /** What the runtime uses of the window it runs in: in tests, Bun's globals and a happy-dom document. */
@@ -236,8 +238,11 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   async function run(request: Request, post: (message: Message) => void) {
     const { id } = request
     let stdout = ''
+    /** Set once a preview's run is over: sends its output again, with what it printed since. */
+    let update: (() => void) | undefined
     const print = (...values: unknown[]) => {
       stdout += `${values.map((value) => format(value)).join(' ')}\n`
+      update?.()
     }
     const console = {
       log: print,
@@ -282,7 +287,13 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
     const check = () => {
       if (failure || expired || (returned && timeouts.size === 0)) finish()
     }
+    /** Set once a preview's run is over: shows an error raised later, by a handler or a timer. */
+    let late: ((error: unknown) => void) | undefined
     const report = (error: unknown) => {
+      if (late) {
+        late(error)
+        return
+      }
       failure ??= { error }
       check()
     }
@@ -448,9 +459,14 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       output.error =
         error === timeoutError ? request.timeoutError : await describe(error, request.source)
     } finally {
-      fail = undefined
       global.clearTimeout(timer.current)
-      if (!request.preview || expired) {
+      const live = request.preview && !expired
+      if (live) {
+        output.live = true
+        // Rerenders and handlers run the checked code long after the run's own time is up.
+        deadline = Infinity
+      } else {
+        fail = undefined
         for (const timeout of timeouts) global.clearTimeout(timeout)
         for (const interval of intervals) global.clearInterval(interval)
       }
@@ -472,6 +488,24 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
         }
       }
       post(output)
+      if (live) {
+        // One message for all a render prints.
+        let scheduled = false
+        update = () => {
+          if (scheduled) return
+          scheduled = true
+          global.setTimeout(() => {
+            scheduled = false
+            post({ ...output, stdout })
+          }, 0)
+        }
+        late = (error) => {
+          void describe(error, request.source).then((text) => {
+            output.error ??= text
+            update?.()
+          })
+        }
+      }
     }
   }
 
