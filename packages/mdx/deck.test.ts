@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { evaluate } from 'satteri'
-import { deckAnnotators, metaAnnotators } from './brackets.ts'
+import { deckAnnotators, metaAnnotators, metaTitle } from './brackets.ts'
 import config from './config'
 
 type Tree = { type: string; [prop: string]: unknown }
@@ -398,5 +398,24 @@ describe('metaAnnotators', () => {
   test('gives undefined when neither lists any', () => {
     expect(metaAnnotators('<Meta title="Maths">')).toBeUndefined()
     expect(metaAnnotators("defineMeta({ title: 'Les limites' })")).toBeUndefined()
+  })
+})
+
+describe('metaTitle', () => {
+  test("reads a layout's Meta and a page's defineMeta, apostrophes included", () => {
+    expect(metaTitle('<Meta href={paths.MN1M} title="MN1M: Méthodes numériques">')).toBe(
+      'MN1M: Méthodes numériques',
+    )
+    expect(metaTitle('export default defineMeta({ title: "Guider l\'étudiant·e" })')).toBe(
+      "Guider l'étudiant·e",
+    )
+    expect(metaTitle("defineMeta({\n  subtitle: 'Sous-titre',\n  title: 'Les limites',\n})")).toBe(
+      'Les limites',
+    )
+  })
+
+  test('gives undefined without a literal title', () => {
+    expect(metaTitle('<Meta title={session.title}>')).toBeUndefined()
+    expect(metaTitle('# Les limites')).toBeUndefined()
   })
 })

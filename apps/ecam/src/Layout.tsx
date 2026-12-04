@@ -1,5 +1,5 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faBook } from '@fortawesome/free-solid-svg-icons'
+import { faBook, faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import {
   AnnotationsContext,
   Boundary,
@@ -36,6 +36,36 @@ const NavLink: ParentComponent<{ class?: string; href: PathEnd | string }> = (pr
   </a>
 )
 
+function UserMenu(props: { name: string }) {
+  let menu!: HTMLDivElement
+  const item = 'block w-full cursor-pointer px-4 py-2 text-left hover:bg-sky-50 hover:text-sky-800'
+  return (
+    <>
+      <button
+        type="button"
+        popovertarget="user-menu"
+        class="flex cursor-pointer items-center gap-2 p-4 [anchor-name:--user-menu] hover:text-sky-800"
+      >
+        {props.name}
+        <Fa icon={faChevronDown} class="text-xs" />
+      </button>
+      <div
+        id="user-menu"
+        ref={menu}
+        popover
+        class="m-0 mt-1 min-w-48 rounded-lg border border-gray-200 bg-white py-1 text-gray-600 shadow-lg [position-anchor:--user-menu] [position-area:bottom_span-left]"
+      >
+        <a href={paths.profile} class={item} onClick={() => menu.hidePopover()}>
+          Mon profil
+        </a>
+        <form action={logout} method="post">
+          <button class={item}>Se déconnecter</button>
+        </form>
+      </div>
+    </>
+  )
+}
+
 function Navbar() {
   const user = createMemo(() => getUser())
   return (
@@ -61,11 +91,8 @@ function Navbar() {
                 </li>
               }
             >
-              <li>{user()?.name}</li>
               <li>
-                <form action={logout} method="post">
-                  <button class="cursor-pointer">Logout</button>
-                </form>
+                <UserMenu name={user()?.name ?? ''} />
               </li>
             </Show>
           </Boundary>

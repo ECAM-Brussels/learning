@@ -5,7 +5,7 @@ import { range } from 'es-toolkit'
 import { createMemo, onSettled, refresh, Show, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { hasPermissions } from '../permissions'
-import { StepContext } from './context'
+import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import {
   fetchSequence as fetchRemoteSequence,
@@ -103,6 +103,11 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
     return () => clearInterval(interval)
   })
 
+  let anchor: HTMLDivElement | undefined
+  useScrollWhenLinked(
+    () => props.id,
+    () => anchor,
+  )
   const sequence = createMemo(() => ({ url: useLocation().pathname, sequenceId: props.id }))
   const progress = createMemo(
     async () => {
@@ -138,52 +143,54 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   const pages: (() => JSX.Element)[] = []
   return (
     <OptionsContext value={rawOptions}>
-      <Boundary fallback="Chargement des exercices...">
-        {'children' in props ? (
-          <StaticPages
-            context={stepContext()}
-            progress={progress()}
-            showFeedback={options().showFeedback}
-          >
-            {props.children}
-          </StaticPages>
-        ) : (
-          <Pagination progress={progress()} showFeedback={options().showFeedback}>
-            {range(length()).map(
-              (i) =>
-                (pages[i] ??= () => (
-                  <StepContext value={() => ({ ...stepContext(i), generated: true })}>
-                    <Boundary fallback="Chargement de l'exercice...">
-                      {'exercise' in props ? (
-                        <Scope>
-                          {() => {
-                            const next = createMemo(() =>
-                              props.next({ position: i, progress: progress(), saved: saved(i) }),
-                            )
-                            const Exercise = dynamic(() => props.exercise)
-                            return <Exercise {...next()} />
-                          }}
-                        </Scope>
-                      ) : (
-                        (() => {
-                          const Next = dynamic(() => props.next)
-                          return <Next position={i} progress={progress()} saved={saved(i)} />
-                        })()
-                      )}
-                    </Boundary>
-                  </StepContext>
-                )),
-            )}
-          </Pagination>
-        )}
-      </Boundary>
-      <Boundary>
-        <Show when={canSeeStats()}>
-          <div class="mx-8">
-            <SequenceStats fetch={() => getRemoteStats(sequence())} />
-          </div>
-        </Show>
-      </Boundary>
+      <div ref={anchor} id={exerciseAnchor(props.id)} class="scroll-mt-4">
+        <Boundary fallback="Chargement des exercices...">
+          {'children' in props ? (
+            <StaticPages
+              context={stepContext()}
+              progress={progress()}
+              showFeedback={options().showFeedback}
+            >
+              {props.children}
+            </StaticPages>
+          ) : (
+            <Pagination progress={progress()} showFeedback={options().showFeedback}>
+              {range(length()).map(
+                (i) =>
+                  (pages[i] ??= () => (
+                    <StepContext value={() => ({ ...stepContext(i), generated: true })}>
+                      <Boundary fallback="Chargement de l'exercice...">
+                        {'exercise' in props ? (
+                          <Scope>
+                            {() => {
+                              const next = createMemo(() =>
+                                props.next({ position: i, progress: progress(), saved: saved(i) }),
+                              )
+                              const Exercise = dynamic(() => props.exercise)
+                              return <Exercise {...next()} />
+                            }}
+                          </Scope>
+                        ) : (
+                          (() => {
+                            const Next = dynamic(() => props.next)
+                            return <Next position={i} progress={progress()} saved={saved(i)} />
+                          })()
+                        )}
+                      </Boundary>
+                    </StepContext>
+                  )),
+              )}
+            </Pagination>
+          )}
+        </Boundary>
+        <Boundary>
+          <Show when={canSeeStats()}>
+            <div class="mx-8">
+              <SequenceStats fetch={() => getRemoteStats(sequence())} />
+            </div>
+          </Show>
+        </Boundary>
+      </div>
     </OptionsContext>
   )
 }

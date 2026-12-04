@@ -1,4 +1,4 @@
-import { deckAnnotators, metaAnnotators } from '@learning/mdx/brackets'
+import { deckAnnotators, metaAnnotators, metaTitle } from '@learning/mdx/brackets'
 
 type Loader = () => Promise<string>
 type PageAnnotators = ReturnType<typeof deckAnnotators> & { inherited?: string[] }
@@ -68,4 +68,20 @@ export async function annotatorsOf(url: string, deck: string): Promise<string[]>
     throw new Error(`Two decks on ${url} draw with id="${deck}": give each its own id="…"`)
   }
   return annotators
+}
+
+/**
+ * The titles a page and its course give themselves, when they are literal strings:
+ * the course's is that of the outermost layout above the page.
+ */
+export async function titlesOf(url: string): Promise<{ page?: string; course?: string }> {
+  const page = pages.get(normalize(url))
+  if (!page) return {}
+  let course: string | undefined
+  for (let dir = page.dir; ; dir = dirOf(dir)) {
+    const layout = layouts.get(dir)
+    if (layout) course = metaTitle(await layout()) ?? course
+    if (dir === '') break
+  }
+  return { page: metaTitle(await page.load()), course }
 }
