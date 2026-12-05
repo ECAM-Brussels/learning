@@ -160,6 +160,45 @@ quand l'écran est assez large :
 écrivez `python run side`.
 Elle vaut de même pour les [blocs JavaScript](/doc/javascript).
 
+Les lignes qui suivent `#| hidden` s'exécutent après le code de l'étudiant·e,
+mais ne sont pas affichées :
+par exemple l'appel à `interact` qui ajoute des [curseurs](/doc/python#les-curseurs) à une fonction qu'il ou elle modifie.
+Une erreur dans ces lignes n'en montre aucune :
+elle indique seulement qu'elle vient du code caché de la page.
+
+````md
+```python run math
+import numpy as np
+import matplotlib.pyplot as plt
+
+def parabole(a, b):
+    x = np.linspace(-5, 5, 200)
+    plt.plot(x, a * x**2 + b)
+    plt.ylim(-10, 10)
+#| hidden
+from ipywidgets import interact
+interact(parabole, a=(-3.0, 3.0), b=(-5, 5))
+```
+````
+
+```python run math
+import numpy as np
+import matplotlib.pyplot as plt
+
+def parabole(a, b):
+    x = np.linspace(-5, 5, 200)
+    plt.plot(x, a * x**2 + b)
+    plt.ylim(-10, 10)
+#| hidden
+from ipywidgets import interact
+interact(parabole, a=(-3.0, 3.0), b=(-5, 5))
+```
+
+Cacher l'appel convient quand la page porte sur la fonction elle-même, comme un modèle à explorer.
+Dans une page qui apprend à écrire des fonctions,
+laissez-le visible :
+une fonction qui s'exécute sans appel visible contredit ce que la page enseigne.
+
 ## Les vidéos et les animations GeoGebra
 
 Importez le composant en haut du fichier, puis placez-le où la vidéo doit apparaître :

@@ -8,10 +8,14 @@ export type { Framework as JavaScriptFramework, Lang as JavaScriptLang } from '.
 export type { Construct as JavaScriptConstruct } from './javascript/expect'
 export type { Action as JavaScriptAction, PageElement } from './javascript/frame'
 export {
+  controlKey,
   createPython,
   python,
   type CompletionResults as PythonCompletions,
+  type Control as PythonControl,
+  type PythonDone,
   type Options as PythonOptions,
+  type WidgetValues,
 } from './python'
 export type { Check, CheckResult, Construct, PlotOptions } from './python/expect'
 export { createWorkerTransport, stream } from './transport'

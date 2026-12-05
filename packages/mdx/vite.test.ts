@@ -83,3 +83,18 @@ test('puts the output beside the editor for a fence marked side, in Python as in
   const { code } = await transform(page, '/routes/page.mdx')
   expect(code.match(/layout=\{"side"\}/g)).toHaveLength(2)
 })
+
+test('runs the lines after #| hidden in a Python fence without showing them', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```python run math',
+    'def f(a):',
+    '    print(a)',
+    '#| hidden',
+    'interact(f, a=(0, 3))',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code).toContain('children={"def f(a):\\n    print(a)"}')
+  expect(code).toContain('hidden={"interact(f, a=(0, 3))"}')
+})

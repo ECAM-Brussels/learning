@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@solidjs/testing-library'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { repl } from './fakeRepl'
 
@@ -58,5 +58,61 @@ describe('Python', () => {
     await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ status: 'done', result: '' }))
     expect(onChange.mock.calls[0]![0]).toEqual({ status: 'loading' })
     expect(repl.runs).toEqual([{ code: 'pass', options: { math: false } }])
+  })
+
+  test('runs the hidden code after the code', async () => {
+    render(() => <Python value="def f(): pass" hidden="f()" />)
+    expect(repl.runs).toEqual([{ code: 'def f(): pass', options: { math: false, hidden: 'f()' } }])
+  })
+
+  describe('interact', () => {
+    const code = 'interact(f, x=(0, 10), c=["a", "b"], grid=True)'
+    const controls = [
+      { group: 0, name: 'x', kind: 'slider', min: 0, max: 10, step: 1, value: 5 },
+      { group: 0, name: 'c', kind: 'dropdown', options: ['a', 'b'], value: 0 },
+      { group: 0, name: 'grid', kind: 'checkbox', value: true },
+    ]
+    const lastWidgets = () => repl.runs.at(-1)?.options?.widgets
+
+    test('draws its controls, and runs the code again with the value of the one moved', async () => {
+      repl.outputs[code] = { stdout: '25', controls }
+      render(() => <Python value={code} />)
+      repl.release()
+      const slider = await waitFor(() => screen.getByLabelText<HTMLInputElement>('x'))
+      expect(slider.value).toBe('5')
+      expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('25')
+      slider.value = '7'
+      fireEvent.input(slider)
+      await waitFor(() => expect(lastWidgets()).toEqual({ '0.x': 7 }))
+      fireEvent.change(screen.getByLabelText('c'), { target: { selectedIndex: 1 } })
+      await waitFor(() => expect(lastWidgets()).toEqual({ '0.x': 7, '0.c': 1 }))
+      fireEvent.click(screen.getByLabelText('grid'))
+      await waitFor(() => expect(lastWidgets()).toEqual({ '0.x': 7, '0.c': 1, '0.grid': false }))
+      expect(screen.getByLabelText<HTMLInputElement>('x').value).toBe('7')
+    })
+
+    test('keeps the last output during a run, and runs only the latest values after it', async () => {
+      repl.outputs[code] = { stdout: '25', controls }
+      render(() => <Python value={code} />)
+      repl.release()
+      const slider = await waitFor(() => screen.getByLabelText<HTMLInputElement>('x'))
+      repl.reset()
+      repl.outputs[code] = { stdout: '36', controls }
+      slider.value = '6'
+      fireEvent.input(slider)
+      await waitFor(() => expect(screen.getByText('Chargement de Pyodide...')).toBeInTheDocument())
+      expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('25')
+      for (const value of ['7', '8']) {
+        slider.value = value
+        fireEvent.input(slider)
+      }
+      expect(repl.runs.map((run) => run.options?.widgets)).toEqual([{ '0.x': 6 }])
+      repl.release()
+      await waitFor(() => expect(lastWidgets()).toEqual({ '0.x': 8 }))
+      expect(repl.runs).toHaveLength(2)
+      await waitFor(() =>
+        expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('36'),
+      )
+    })
   })
 })

@@ -15,9 +15,33 @@ export type Options = {
   source?: string
   /** For a check, other code it runs, whose imports are loaded too. */
   imports?: string
+  /** Code run after `code`, which the page doesn't show: errors in it don't show its lines. */
+  hidden?: string
+  /** The values of the controls of `interact`, as the page set them, keyed by `Control.key`. */
+  widgets?: WidgetValues
   /** Asks Jedi about the code at a place, for the editor, rather than running it. */
   complete?: { kind: CompletionKind; line: number; column: number }
 }
+
+export type WidgetValues = Record<string, number | boolean | string>
+
+/**
+ * A control `interact` asks the page for, one for each parameter of its function.
+ * `group` is the call of `interact` it belongs to; a dropdown's `value` is the index of its option.
+ */
+export type Control = { group: number; name: string } & (
+  | { kind: 'slider'; min: number; max: number; step: number; value: number }
+  | { kind: 'dropdown'; options: string[]; value: number }
+  | { kind: 'checkbox'; value: boolean }
+  | { kind: 'text'; value: string }
+)
+
+/** What a Python run adds to its last output: the controls of `interact`, if it called it. */
+export type PythonDone = { controls?: Control[] }
+
+/** The key of a control's value in `Options.widgets`. */
+export const controlKey = (control: Pick<Control, 'group' | 'name'>) =>
+  `${control.group}.${control.name}`
 
 type CompletionKind = 'completions' | 'signatures' | 'help'
 
@@ -31,7 +55,7 @@ export type CompletionResults = {
 }
 
 /** The Python API, running code through `transport`: the page's worker, or Pyodide itself in tests. */
-export function createPython(transport: Transport<Options>) {
+export function createPython(transport: Transport<Options, PythonDone>) {
   /**
    * Runs the code, giving each step as it happens, then the result, what was printed, or the error.
    *
@@ -48,7 +72,7 @@ export function createPython(transport: Transport<Options>) {
    * @example
    * const { result } = await python.output('6 * 7', { math: true }) // '42'
    */
-  async function output(code: string, options?: Options): Promise<FinalOutput> {
+  async function output(code: string, options?: Options): Promise<FinalOutput<PythonDone>> {
     for await (const chunk of run(code, options)) {
       if (chunk.status === 'done') return chunk
     }
@@ -118,7 +142,7 @@ export function createPython(transport: Transport<Options>) {
  * Code running for more than 10 seconds is stopped, as an infinite loop.
  */
 export const python = createPython(
-  createWorkerTransport<Options>(
+  createWorkerTransport<Options, PythonDone>(
     () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
     {
       // Stopping the worker would lose Pyodide for a slow completion, which can't loop forever.

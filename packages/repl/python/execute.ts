@@ -1,8 +1,10 @@
 import { noop } from 'es-toolkit'
 import { dedent } from 'es-toolkit/string'
 import type { PyodideAPI } from 'pyodide'
-import type { Options } from '.'
-import type { Input, Output } from '../types'
+import type { Control, Options, PythonDone } from '.'
+import type { Output as BaseOutput, Input } from '../types'
+
+type Output = BaseOutput<PythonDone>
 
 /** Python the runner adds to a run, each under its own name: its frames never show in a traceback. */
 export type Helpers = {
@@ -12,6 +14,8 @@ export type Helpers = {
   checks: string
   /** Jedi's completions, signatures and help, for the editor. */
   complete: string
+  /** `interact` and `fixed`, as the module `ipywidgets`. */
+  widgets: string
 }
 
 /**
@@ -80,12 +84,17 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     }
   }
 
-  async function execute({ id, code, options }: Input<Options>, post: (output: Output) => void) {
+  async function execute(input: Input<Options>, post: (output: Output) => void) {
+    const { id, options } = input
+    const shown = options?.hidden ? input.code.split('\n').length : undefined
+    const code = options?.hidden ? `${input.code}\n${options.hidden}` : input.code
     const output: Output = { id, status: 'done' }
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
+    const widgets = sources.some((source) => source.includes('ipywidgets'))
+    let loaded: PyodideAPI | undefined
     try {
-      const py = await interpreter()
+      const py = (loaded = await interpreter())
       post({ id, status: 'importing' })
       for (const source of sources) await py.loadPackagesFromImports(source)
       if (options?.math || options?.test) await py.loadPackage('numpy')
@@ -111,6 +120,21 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       )
       if (sources.some((source) => source.includes('matplotlib'))) {
         helper('import os\nos.environ["MPLBACKEND"] = "AGG"', 'reset.py')
+      }
+      if (widgets) {
+        // Made anew on each run, with the values the page sent: it holds the run's controls.
+        py.runPython(
+          dedent`
+            import sys, types
+            module = types.ModuleType("ipywidgets")
+            exec(compile(source, "ipywidgets.py", "exec"), module.__dict__)
+            module._values = values
+            sys.modules["ipywidgets"] = module
+          `,
+          {
+            globals: py.toPy({ source: helpers.widgets, values: options?.widgets ?? {} }) as never,
+          },
+        )
       }
       if (options?.math) helper(helpers.dualNumbers, 'automatic_diff.py')
       if (options?.test) helper(helpers.checks, 'checks.py')
@@ -159,8 +183,15 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
         if (typeof result === 'object') result?.destroy?.()
       }
     } catch (error) {
-      output.error = formatError(error, options?.source ?? code)
+      output.error = options?.source
+        ? formatError(error, options.source)
+        : formatError(error, code, shown)
     } finally {
+      // Read after an error too: a slider whose value makes the code fail must stay, to move it back.
+      if (widgets && loaded) {
+        const controls = readControls(loaded)
+        if (controls.length > 0) output.controls = controls
+      }
       post(output)
     }
   }
@@ -174,11 +205,28 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
   }
 }
 
+function readControls(py: PyodideAPI): Control[] {
+  try {
+    return JSON.parse(
+      py.runPython(dedent`
+        import json, sys
+        module = sys.modules.get("ipywidgets")
+        json.dumps(getattr(module, "_controls", []))
+      `) as string,
+    ) as Control[]
+  } catch {
+    return []
+  }
+}
+
+const HIDDEN_FRAME = '  Dans le code caché de la page'
+
 /**
  * Keeps the frames of a Python traceback that are in the code that was run, `<exec>`, each with its line:
  * Pyodide's own frames tell a student nothing.
+ * Frames past the first `shown` lines, in code the page hides, become one line that says so.
  */
-export function formatError(error: unknown, code: string) {
+export function formatError(error: unknown, code: string, shown = Infinity) {
   const message = error instanceof Error ? error.message : String(error)
   if (!message.startsWith('Traceback')) return message
   const source = code.split('\n')
@@ -188,7 +236,9 @@ export function formatError(error: unknown, code: string) {
   traceback.forEach((line, i) => {
     const frame = /^ {2}File "(.*)", line (\d+)/.exec(line)
     if (frame) {
-      inCode = frame[1] === '<exec>'
+      inCode = frame[1] === '<exec>' && Number(frame[2]) <= shown
+      if (frame[1] === '<exec>' && !inCode && lines.at(-1) !== HIDDEN_FRAME)
+        lines.push(HIDDEN_FRAME)
       if (!inCode) return
       lines.push(line)
       // A syntax error shows its line, with a caret under it; other frames of the code don't.
