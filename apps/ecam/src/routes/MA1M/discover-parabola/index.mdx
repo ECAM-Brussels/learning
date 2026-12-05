@@ -1,0 +1,290 @@
+import { expr, Sequence, tex } from '@learning/core'
+import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
+import { Expand } from '@learning/exercises/math/algebra/Expand'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
+import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex'
+import { randomInt, sample } from 'es-toolkit'
+import { CenteredParabola, OpeningFigure, ReadOpening } from './_centered-parabola'
+import { DrawParabola } from './_drawing'
+import { ParabolaEquation, TranslateParabola, TranslationFigure } from './_translation'
+
+# Découvrir la parabole
+
+L'objectif de cette page est de savoir tracer à la main
+la parabole d'équation $y = ax^2 + bx + c$.
+On y arrive pas à pas :
+les produits remarquables,
+la complétion du carré,
+la parabole la plus simple, $y = ax^2$,
+son déplacement,
+et enfin son sommet.
+Chaque étape se termine par une série d'exercices :
+une nouvelle question apparaît après chaque réponse,
+faites-en quelques-unes avant de passer à la suite.
+
+## Les produits remarquables
+
+En développant le carré d'une somme, on obtient trois termes :
+
+{tex.display`(x + p)^2 = x^2 + 2px + p^2.`}
+
+Le terme en $x$, appelé _double produit_, vaut $2p$ fois $x$,
+et le terme constant est le carré de $p$.
+Avec une différence, seul le signe du double produit change :
+
+{tex.display`(x - p)^2 = x^2 - 2px + p^2.`}
+
+:::example
+Par exemple, $(x + 3)^2 = x^2 + 6x + 9$ et $(x - 5)^2 = x^2 - 10x + 25$.
+Dans l'autre sens,
+$x^2 + 8x + 16$ est un produit remarquable,
+car $8x$ est le double produit de $x$ et de $4$, et $16 = 4^2$ :
+$x^2 + 8x + 16 = (x + 4)^2$.
+:::
+
+Développez :
+
+<Sequence
+  id="developper-carre"
+  next={() => (
+    <Expand
+      data={() => {
+        const p = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('(x + p)^2').subs({ p }) }
+      }}
+    />
+  )}
+/>
+
+Factorisez :
+
+<Sequence
+  id="factoriser-carre"
+  next={() => (
+    <Factor
+      data={() => {
+        const p = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('(x + p)^2').subs({ p }).expand() }
+      }}
+    />
+  )}
+/>
+
+Pour faire apparaître un produit remarquable dans $x^2 + bx$,
+il manque le carré de la moitié de $b$ :
+le double produit $bx$ est $2 \cdot \frac b2 \cdot x$,
+donc {tex`x^2 + bx + \left(\frac{b}{2}\right)^2 = \left(x + \frac{b}{2}\right)^2`}.
+
+:::example
+Dans $x^2 - 6x$, la moitié de $-6$ est $-3$,
+et $x^2 - 6x + 9 = (x - 3)^2$.
+:::
+
+<Sequence
+  id="completer-produit-remarquable"
+  next={() => (
+    <MakeSquaredBinomial
+      data={() => {
+        const p = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('x^2 + b x').subs({ b: 2 * p }) }
+      }}
+    />
+  )}
+/>
+
+## Compléter le carré
+
+### Quand le coefficient de $x^2$ vaut 1
+
+Tout polynôme $x^2 + bx + c$ s'écrit sous la forme $(x - \alpha)^2 + \beta$,
+où $x$ n'apparaît plus qu'une fois :
+c'est _compléter le carré_.
+On ajoute le terme qui manque au produit remarquable,
+et on le retire aussitôt, pour ne rien changer.
+
+:::example
+Dans $x^2 + 6x + 2$, le produit remarquable $x^2 + 6x + 9$ demande d'ajouter $9$ :
+
+{tex.display`x^2 + 6x + 2 = x^2 + 6x + 9 - 9 + 2 = (x + 3)^2 - 7.`}
+
+:::
+
+Complétez le carré :
+
+<Sequence
+  id="completer-carre-unitaire"
+  next={() => (
+    <CompleteSquare
+      data={() => {
+        const p = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const q = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('(x + p)^2 + q').subs({ p, q }) }
+      }}
+    />
+  )}
+/>
+
+### Dans le cas général
+
+Quand le coefficient $a$ de $x^2$ n'est pas 1,
+on le met d'abord en évidence dans les deux premiers termes,
+puis on complète le carré à l'intérieur de la parenthèse.
+
+:::example
+
+{tex.display`\begin{aligned}
+2x^2 - 12x + 13 &= 2(x^2 - 6x) + 13 \\
+&= 2(x^2 - 6x + 9 - 9) + 13 \\
+&= 2(x - 3)^2 - 18 + 13 \\
+&= 2(x - 3)^2 - 5.
+\end{aligned}`}
+
+:::
+
+Complétez le carré :
+
+<Sequence
+  id="completer-carre-general"
+  next={() => (
+    <CompleteSquare
+      data={() => {
+        const a = sample([-3, -2, 2, 3])
+        const p = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const q = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('a (x + p)^2 + q').subs({ a, p, q }) }
+      }}
+    />
+  )}
+/>
+
+## La parabole $y = ax^2$
+
+La plus simple des paraboles a son sommet à l'origine $O$.
+Elle est symétrique par rapport à l'axe des ordonnées,
+et le coefficient $a$ donne son _ouverture_ :
+depuis le sommet, quand on avance de 1, vers la droite ou vers la gauche,
+la parabole monte de $a$.
+Elle est donc tournée vers le haut quand $a$ est positif, vers le bas quand $a$ est négatif,
+et d'autant plus étroite que $a$ est grand en valeur absolue.
+Déplacez le curseur pour le voir :
+
+<OpeningFigure />
+
+Lisez $a$ sur le graphique :
+
+<Sequence
+  id="lire-ouverture"
+  next={() => <ReadOpening data={() => ({ a: sample([-3, -2, -1, 1, 2, 3]) })} />}
+/>
+
+Tracez la parabole :
+
+<Sequence
+  id="tracer-parabole-centree"
+  next={() => <CenteredParabola data={() => ({ a: sample([-3, -2, -1, 1, 2, 3]) })} />}
+/>
+
+## Déplacer une parabole
+
+En faisant glisser la parabole $y = ax^2$ sans la tourner,
+son sommet passe de $O$ à un point $S = (p, q)$,
+et sa forme ne change pas :
+depuis $S$, en avançant de 1, elle monte toujours de $a$.
+Son équation devient
+
+{tex.display`y - q = a(x - p)^2,`}
+
+c'est-à-dire $y = a(x - p)^2 + q$.
+Attention au signe :
+un sommet en $x = 3$ donne $(x - 3)^2$, qui s'annule en $x = 3$.
+Déplacez les curseurs :
+
+<TranslationFigure />
+
+Donnez l'équation d'une parabole à partir de son graphique :
+
+<Sequence
+  id="equation-parabole"
+  next={() => (
+    <ParabolaEquation
+      data={() => ({
+        a: sample([-2, -1, 1, 2]),
+        p: randomInt(-4, 5),
+        q: randomInt(-4, 5),
+      })}
+    />
+  )}
+/>
+
+Faites glisser la parabole jusqu'à son sommet :
+
+<Sequence
+  id="deplacer-parabole"
+  next={() => (
+    <TranslateParabola
+      data={() => {
+        const a = sample([-2, -1, 1, 2])
+        const p = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const q = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        return { expr: expr('a (x + p)^2 + q').subs({ a, p, q }).expand() }
+      }}
+    />
+  )}
+/>
+
+## Le sommet d'une parabole
+
+Pour trouver le sommet de $y = ax^2 + bx + c$,
+on complète le carré :
+la forme $y = a(x - p)^2 + q$ montre une parabole $y = ax^2$ déplacée jusqu'au sommet $S = (p, q)$.
+
+:::example
+
+{tex.display`y = 2x^2 - 12x + 13 = 2(x - 3)^2 - 5,`}
+
+donc le sommet est $S = (3, -5)$,
+et la parabole est tournée vers le haut, deux fois plus étroite que $y = x^2$.
+:::
+
+<Sequence
+  id="sommet-parabole"
+  next={() => (
+    <ParabolaVertex
+      data={() => {
+        const a = sample([-2, -1, 1, 2])
+        const p = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const q = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        return { expr: expr('a (x + p)^2 + q').subs({ a, p, q }).expand() }
+      }}
+    />
+  )}
+/>
+
+## Tracer une parabole
+
+Tout est prêt pour tracer la parabole d'équation $y = ax^2 + bx + c$ :
+
+:::steps
+
+1. Complétez le carré, pour l'écrire $y = a(x - p)^2 + q$.
+2. Placez le sommet $S = (p, q)$.
+3. Depuis $S$, avancez de 1 vers la droite et vers la gauche, puis montez de $a$ : vous avez deux autres points de la parabole.
+
+:::
+
+Tracez la parabole :
+
+<Sequence
+  id="tracer-parabole"
+  next={() => (
+    <DrawParabola
+      data={() => {
+        const a = sample([-2, -1, 1, 2])
+        const p = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const q = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        return { expr: expr('a (x + p)^2 + q').subs({ a, p, q }).expand() }
+      }}
+    />
+  )}
+/>
