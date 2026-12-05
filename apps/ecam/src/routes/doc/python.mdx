@@ -247,11 +247,13 @@ ou un autre si on donne son numéro, comme `xLabel(1)`.
 
 ## Les curseurs
 
-`interact`, de la bibliothèque [ipywidgets](https://ipywidgets.readthedocs.io/en/stable/examples/Using%20Interact.html) de Jupyter,
-ajoute au-dessus de la sortie un contrôle pour chaque paramètre d'une fonction :
+La plateforme imite `interact`, de la bibliothèque [ipywidgets](https://ipywidgets.readthedocs.io/en/stable/examples/Using%20Interact.html) de Jupyter :
+même syntaxe, import compris,
+si bien que le même code tourne tel quel dans Jupyter,
+mais seuls `interact` et `fixed` existent ici.
+`interact` ajoute au-dessus de la sortie un contrôle pour chaque paramètre d'une fonction :
 quand l'étudiant·e le déplace,
 le code s'exécute de nouveau avec la nouvelle valeur.
-Le même code tourne tel quel dans Jupyter.
 Avec `math`, la figure que trace la fonction s'affiche sous les curseurs :
 
 <Demo.Sliders />
@@ -287,8 +289,8 @@ def carre(x=5):
 La valeur par défaut d'un paramètre est la position de départ de son contrôle ;
 sans valeur donnée à `interact`, c'est elle qui choisit le contrôle.
 Ce que renvoie la fonction est affiché dans la console.
-Seuls `interact` et `fixed` existent :
-`IntSlider`, `Button`, `observe` ou `HBox` donnent une erreur qui le dit.
+Le reste d'ipywidgets, comme `IntSlider`, `Button`, `observe` ou `HBox`,
+donne une erreur qui le dit.
 Chaque déplacement exécute tout le code :
 un calcul long rend les curseurs lents.
 Dans un bloc `python run`, l'appel à `interact` peut être caché à l'étudiant·e :

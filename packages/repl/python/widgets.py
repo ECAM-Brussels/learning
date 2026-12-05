@@ -1,5 +1,6 @@
 """
-The part of ipywidgets that students meet first, `interact` and `fixed`, installed as `ipywidgets`.
+An imitation of the part of ipywidgets that students meet first, `interact` and `fixed`,
+installed as `ipywidgets` so that the same code runs in Jupyter, with the real library.
 `interact` records a control for each parameter, which the page draws,
 and calls the function with the values the page sent, or the defaults:
 moving a control runs the whole code again with its new value.
