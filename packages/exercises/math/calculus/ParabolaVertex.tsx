@@ -108,7 +108,10 @@ export const ParabolaVertex = createStep({
                         </Switch>
                       )
                     }}
-                  />
+                  >
+                    {/* What follows the vertex, once found after the remediation too. */}
+                    {ctx.next}
+                  </ParabolaVertex>
                 </>
               )}
             </CompleteSquare>
