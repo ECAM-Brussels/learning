@@ -1,4 +1,6 @@
+import { Code } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
+import { dedent } from 'es-toolkit/string'
 
 export const Square = () => (
   <PythonCode
@@ -32,4 +34,21 @@ export const Greeting = () => (
       'Bonjour Bob': expect.withInput('Bob').toShow('Bonjour Bob'),
     })}
   />
+)
+
+export const Sliders = () => (
+  <Code lang="python" run math>
+    {dedent /* python */ `
+      import numpy as np
+      import matplotlib.pyplot as plt
+      from ipywidgets import interact
+
+      @interact(a=(-3.0, 3.0), b=(-5, 5), f={"Sinus": np.sin, "Cosinus": np.cos}, grille=True)
+      def trace(a=1.0, b=0, f=np.sin, grille=True):
+          x = np.linspace(-2 * np.pi, 2 * np.pi, 400)
+          plt.plot(x, a * f(x) + b)
+          plt.ylim(-8, 8)
+          plt.grid(grille)
+    `}
+  </Code>
 )

@@ -17,10 +17,10 @@ export type WorkerOptions<O> = {
  * A run that executes for longer than its timeout, such as an infinite loop, stops the worker:
  * the run reports an error, and the runs waiting behind it start again in a new worker.
  */
-export function createWorkerTransport<O>(
+export function createWorkerTransport<O, Done extends object = object>(
   create: () => Worker,
   options: WorkerOptions<O> = {},
-): Transport<O> {
+): Transport<O, Done> {
   let worker: Worker | undefined
   const runs = new Map<string, Run>()
 
@@ -64,7 +64,11 @@ export function createWorkerTransport<O>(
 
   return (input, onOutput) => {
     worker ??= start()
-    runs.set(input.id, { input: input as Input<never>, onOutput })
+    // The worker's outputs are whatever it posts: Done is its promise.
+    runs.set(input.id, {
+      input: input as Input<never>,
+      onOutput: onOutput as (output: Output) => void,
+    })
     worker.postMessage(input)
     return () => {
       clearTimeout(runs.get(input.id)?.timer)

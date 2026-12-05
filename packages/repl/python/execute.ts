@@ -1,8 +1,10 @@
 import { noop } from 'es-toolkit'
 import { dedent } from 'es-toolkit/string'
 import type { PyodideAPI } from 'pyodide'
-import type { Options } from '.'
-import type { Input, Output } from '../types'
+import type { Control, Options, PythonDone } from '.'
+import type { Output as BaseOutput, Input } from '../types'
+
+type Output = BaseOutput<PythonDone>
 
 /** Python the runner adds to a run, each under its own name: its frames never show in a traceback. */
 export type Helpers = {
@@ -12,6 +14,8 @@ export type Helpers = {
   checks: string
   /** Jedi's completions, signatures and help, for the editor. */
   complete: string
+  /** `interact` and `fixed`, as the module `ipywidgets`. */
+  widgets: string
 }
 
 /**
@@ -84,8 +88,10 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     const output: Output = { id, status: 'done' }
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
+    const widgets = sources.some((source) => source.includes('ipywidgets'))
+    let loaded: PyodideAPI | undefined
     try {
-      const py = await interpreter()
+      const py = (loaded = await interpreter())
       post({ id, status: 'importing' })
       for (const source of sources) await py.loadPackagesFromImports(source)
       if (options?.math || options?.test) await py.loadPackage('numpy')
@@ -111,6 +117,21 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       )
       if (sources.some((source) => source.includes('matplotlib'))) {
         helper('import os\nos.environ["MPLBACKEND"] = "AGG"', 'reset.py')
+      }
+      if (widgets) {
+        // Made anew on each run, with the values the page sent: it holds the run's controls.
+        py.runPython(
+          dedent`
+            import sys, types
+            module = types.ModuleType("ipywidgets")
+            exec(compile(source, "ipywidgets.py", "exec"), module.__dict__)
+            module._values = values
+            sys.modules["ipywidgets"] = module
+          `,
+          {
+            globals: py.toPy({ source: helpers.widgets, values: options?.widgets ?? {} }) as never,
+          },
+        )
       }
       if (options?.math) helper(helpers.dualNumbers, 'automatic_diff.py')
       if (options?.test) helper(helpers.checks, 'checks.py')
@@ -161,6 +182,11 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     } catch (error) {
       output.error = formatError(error, options?.source ?? code)
     } finally {
+      // Read after an error too: a slider whose value makes the code fail must stay, to move it back.
+      if (widgets && loaded) {
+        const controls = readControls(loaded)
+        if (controls.length > 0) output.controls = controls
+      }
       post(output)
     }
   }
@@ -171,6 +197,20 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     const run = queue.then(() => job(input, post))
     queue = run.catch(noop)
     return run
+  }
+}
+
+function readControls(py: PyodideAPI): Control[] {
+  try {
+    return JSON.parse(
+      py.runPython(dedent`
+        import json, sys
+        module = sys.modules.get("ipywidgets")
+        json.dumps(getattr(module, "_controls", []))
+      `) as string,
+    ) as Control[]
+  } catch {
+    return []
   }
 }
 

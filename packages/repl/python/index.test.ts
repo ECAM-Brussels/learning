@@ -15,6 +15,7 @@ const helpers = {
   dualNumbers: readFileSync(new URL('./automatic_diff.py', import.meta.url), 'utf8'),
   checks: readFileSync(new URL('./checks.py', import.meta.url), 'utf8'),
   complete: readFileSync(new URL('./complete.py', import.meta.url), 'utf8'),
+  widgets: readFileSync(new URL('./widgets.py', import.meta.url), 'utf8'),
 }
 const cdn = `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
 // Cached in node_modules: Pyodide would otherwise make a folder named after the CDN's address.
@@ -124,6 +125,99 @@ describe('errors', () => {
     await flaky({ id: 'b', code: '1 + 1' }, (output) => done.push(output))
     expect(done.at(-1)).toMatchObject({ result: '2' })
     expect(attempts).toBe(2)
+  })
+})
+
+describe('interact', () => {
+  test('gives a control for each parameter, from the abbreviations ipywidgets reads', async () => {
+    const out = await python.output(dedent`
+      from ipywidgets import interact, fixed
+
+      @interact(n=(0, 10), a=(-1.0, 1.0), step=(0, 100, 5), color=["red", "blue"],
+                f={"Sine": "sin", "Cosine": "cos"}, grid=True, name="Alice", k=fixed(3))
+      def show(n, a, step, color, f, grid, name, k, scale=5):
+          print(n, a, step, color, f, grid, name, k, scale)
+    `)
+    expect(out.error).toBeUndefined()
+    expect(out.stdout).toBe('5 0.0 50 red sin True Alice 3 5\n')
+    expect(out.controls).toEqual([
+      { group: 0, name: 'n', kind: 'slider', min: 0, max: 10, step: 1, value: 5 },
+      { group: 0, name: 'a', kind: 'slider', min: -1, max: 1, step: 0.1, value: 0 },
+      { group: 0, name: 'step', kind: 'slider', min: 0, max: 100, step: 5, value: 50 },
+      { group: 0, name: 'color', kind: 'dropdown', options: ['red', 'blue'], value: 0 },
+      { group: 0, name: 'f', kind: 'dropdown', options: ['Sine', 'Cosine'], value: 0 },
+      { group: 0, name: 'grid', kind: 'checkbox', value: true },
+      { group: 0, name: 'name', kind: 'text', value: 'Alice' },
+      { group: 0, name: 'scale', kind: 'slider', min: -5, max: 15, step: 1, value: 5 },
+    ])
+  })
+
+  test('calls the function with the values the page sent, in each form of interact', async () => {
+    const code = dedent`
+      import ipywidgets as widgets
+
+      def square(x):
+          return x * x
+      widgets.interact(square, x=(0, 10))
+
+      @widgets.interact
+      def greet(name="Alice", polite=False):
+          print(("Bonjour " if polite else "Salut ") + name)
+
+      @widgets.interact(op={"plus": 1, "moins": -1})
+      def sign(op):
+          print(op)
+    `
+    const out = await python.output(code, {
+      widgets: { '0.x': 7, '1.name': 'Bob', '1.polite': true, '2.op': 1 },
+    })
+    expect(out.stdout).toBe('49\nBonjour Bob\n-1\n')
+    expect(out.controls?.map(({ group, name, value }) => [group, name, value])).toEqual([
+      [0, 'x', 7],
+      [1, 'name', 'Bob'],
+      [1, 'polite', true],
+      [2, 'op', 1],
+    ])
+  })
+
+  test('keeps a value in its range, and the default when the value sent does not fit', async () => {
+    const code =
+      'from ipywidgets import interact\ninteract(lambda x, c: print(x, c), x=(0, 10), c=["a", "b"])'
+    const out = await python.output(code, { widgets: { '0.x': 50, '0.c': 'b' } })
+    expect(out.stdout).toBe('10 a\n')
+  })
+
+  test('keeps the controls when the function fails, to move the value back', async () => {
+    const code = 'from ipywidgets import interact\ninteract(lambda x: 1 / x, x=(0, 2))'
+    const out = await python.output(code, { widgets: { '0.x': 0 } })
+    expect(out.error).toContain('ZeroDivisionError')
+    expect(out.controls).toMatchObject([{ name: 'x', value: 0 }])
+  })
+
+  test('explains what it lacks, in French', async () => {
+    const run = (code: string) => python.output(`from ipywidgets import interact\n${code}`)
+    expect((await run('from ipywidgets import IntSlider')).error).toContain(
+      "ipywidgets n'est disponible ici qu'en partie",
+    )
+    expect((await run('interact(lambda x: x)')).error).toContain("le paramètre x n'a ni valeur")
+    expect((await run('interact(lambda x: x, y=(0, 1))')).error).toContain("n'a pas de paramètre y")
+  })
+
+  test('shows the figure the function draws, with math', async () => {
+    const code = dedent`
+      import matplotlib.pyplot as plt
+      from ipywidgets import interact
+
+      @interact(a=(0.0, 2.0))
+      def plot(a):
+          plt.plot([0, 1], [0, a])
+    `
+    const out = await python.output(code, { math: true, widgets: { '0.a': 1.5 } })
+    expect(out).toMatchObject({ format: 'image', controls: [{ name: 'a', value: 1.5 }] })
+  })
+
+  test('gives no controls to code without interact', async () => {
+    expect((await python.output('1 + 1')).controls).toBeUndefined()
   })
 })
 

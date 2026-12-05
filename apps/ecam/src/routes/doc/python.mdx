@@ -245,6 +245,53 @@ ou un autre si on donne son numéro, comme `xLabel(1)`.
 />
 ```
 
+## Les curseurs
+
+`interact`, de la bibliothèque [ipywidgets](https://ipywidgets.readthedocs.io/en/stable/examples/Using%20Interact.html) de Jupyter,
+ajoute au-dessus de la sortie un contrôle pour chaque paramètre d'une fonction :
+quand l'étudiant·e le déplace,
+le code s'exécute de nouveau avec la nouvelle valeur.
+Le même code tourne tel quel dans Jupyter.
+Avec `math`, la figure que trace la fonction s'affiche sous les curseurs :
+
+<Demo.Sliders />
+
+La valeur donnée à chaque paramètre choisit le contrôle :
+
+| Valeur                                 | Contrôle                                           |
+| -------------------------------------- | -------------------------------------------------- |
+| `(0, 10)`                              | Curseur d'entiers, de pas $1$                      |
+| `(0, 100, 5)`                          | Curseur de pas $5$                                 |
+| `(-1.0, 1.0)` ou `(0, 1, 0.1)`         | Curseur décimal, dès qu'un des nombres est décimal |
+| `["rouge", "bleu"]`                    | Menu de ces choix                                  |
+| `{"Sinus": np.sin, "Cosinus": np.cos}` | Menu qui affiche les noms et passe les valeurs     |
+| `True`                                 | Case à cocher                                      |
+| `"Alice"`                              | Champ de texte                                     |
+| `5`                                    | Curseur de $-5$ à $15$, comme dans ipywidgets      |
+| `fixed(3)`                             | Aucun contrôle : la valeur est passée telle quelle |
+
+On l'écrit de trois façons, qui font la même chose :
+
+```python
+interact(carre, x=(0, 10))
+
+@interact(x=(0, 10))
+def carre(x):
+    print(x * x)
+
+@interact
+def carre(x=5):
+    print(x * x)
+```
+
+La valeur par défaut d'un paramètre est la position de départ de son contrôle ;
+sans valeur donnée à `interact`, c'est elle qui choisit le contrôle.
+Ce que renvoie la fonction est affiché dans la console.
+Seuls `interact` et `fixed` existent :
+`IntSlider`, `Button`, `observe` ou `HBox` donnent une erreur qui le dit.
+Chaque déplacement exécute tout le code :
+un calcul long rend les curseurs lents.
+
 ## Demander à l'assistant
 
 :::info[Un exemple de demande]

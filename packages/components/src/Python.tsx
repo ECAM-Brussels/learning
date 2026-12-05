@@ -1,10 +1,21 @@
-import { python } from '@learning/repl'
+import { controlKey, python, type PythonControl, type WidgetValues } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  Loading,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js'
 import { Latex } from './Latex'
 import { RunOutput } from './RunOutput'
 
 type Output = ReturnType<typeof python.run> extends AsyncGenerator<infer T> ? T : never
+type Done = Extract<Output, { status: 'done' }>
 
 export default function Python(props: {
   class?: string
@@ -14,16 +25,53 @@ export default function Python(props: {
   stdin?: string[]
   onChange?: (output: Output) => void
 }): JSX.Element {
-  const output = createMemo(() =>
-    python.run(props.value, {
-      math: props.math ?? false,
-      ...(props.stdin ? { stdin: props.stdin } : {}),
-    }),
+  // What the controls of `interact` show, at once, and what the run uses:
+  // a control moved during a run waits for its end, then the latest values run, so runs never pile up.
+  // One object for both: the effect below compares them by identity.
+  const none: WidgetValues = {}
+  const [values, setValues] = createSignal(none, { name: 'widget-values' })
+  const [applied, setApplied] = createSignal(none, { name: 'widget-values-applied' })
+  const output = createMemo(
+    () =>
+      python.run(props.value, {
+        math: props.math ?? false,
+        ...(props.stdin ? { stdin: props.stdin } : {}),
+        ...(Object.keys(applied()).length > 0 ? { widgets: applied() } : {}),
+      }),
+    { name: 'python-output' },
   )
   createEffect(output, (output) => props.onChange?.(output))
-  const image = () => output().format === 'image' && output().result
+  createEffect(
+    () => ({ done: output().status === 'done', values: values(), applied: applied() }),
+    ({ done, values, applied }) => {
+      if (done && values !== applied) setApplied(values)
+    },
+  )
+  // The last finished run stays shown during the next, so that the figure doesn't blink as a slider moves.
+  const last = createMemo<Done | undefined>(
+    (previous) => (output().status === 'done' ? (output() as Done) : previous),
+    { name: 'python-last-output' },
+  )
+  const image = () => last()?.format === 'image' && last()?.result
   return (
     <Loading>
+      <Show when={last()?.controls}>
+        {(controls) => (
+          <div class="not-prose my-2 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 text-xs">
+            <For each={controls()} keyed={(control) => `${controlKey(control)}.${control.kind}`}>
+              {(control) => (
+                <Control
+                  control={control()}
+                  value={values()[controlKey(control())] ?? control().value}
+                  onChange={(value) =>
+                    setValues((values) => ({ ...values, [controlKey(control())]: value }))
+                  }
+                />
+              )}
+            </For>
+          </div>
+        )}
+      </Show>
       {/* Above the console, as JavaScript's page: the figure the code draws. */}
       <Show when={image()}>
         {(src) => (
@@ -37,27 +85,98 @@ export default function Python(props: {
           <Match when={output().status === 'executing'}>Exécution du code...</Match>
         </Switch>
       </pre>
-      <Show when={output().error !== undefined}>
+      <Show when={last()?.error !== undefined}>
         <RunOutput type="Erreur" class="bg-red-50 text-xs">
-          {output().error}
+          {last()?.error}
         </RunOutput>
       </Show>
-      <Show when={output().stdout !== undefined && output().stdout !== ''}>
-        <RunOutput type="Console">{output().stdout}</RunOutput>
+      <Show when={last()?.stdout !== undefined && last()?.stdout !== ''}>
+        <RunOutput type="Console">{last()?.stdout}</RunOutput>
       </Show>
       <Show
-        when={
-          output().result !== '' && output().result !== undefined && output().format !== 'image'
-        }
+        when={last()?.result !== '' && last()?.result !== undefined && last()?.format !== 'image'}
       >
         <RunOutput type="Résultat">
-          <Switch fallback={output().result}>
-            <Match when={output().format == 'latex'}>
-              <Latex value={output().result ?? ''} />
+          <Switch fallback={last()?.result}>
+            <Match when={last()?.format == 'latex'}>
+              <Latex value={last()?.result ?? ''} />
             </Match>
           </Switch>
         </RunOutput>
       </Show>
     </Loading>
+  )
+}
+
+/** One control of `interact`: its parameter's name, then the input, then its value for a slider. */
+function Control(props: {
+  control: PythonControl
+  value: number | boolean | string
+  onChange: (value: number | boolean | string) => void
+}) {
+  // Several Python blocks on a page may each have a parameter `x`.
+  const id = createUniqueId()
+  const decimals = () =>
+    props.control.kind === 'slider' ? (String(props.control.step).split('.')[1]?.length ?? 0) : 0
+  return (
+    <>
+      <label class="font-mono text-slate-700" for={id}>
+        {props.control.name}
+      </label>
+      <Switch>
+        <Match when={props.control.kind === 'slider' && props.control}>
+          {(slider) => (
+            <input
+              id={id}
+              type="range"
+              class="w-full accent-cyan-700"
+              min={slider().min}
+              max={slider().max}
+              step={slider().step}
+              value={Number(props.value)}
+              onInput={(event) => props.onChange(event.currentTarget.valueAsNumber)}
+            />
+          )}
+        </Match>
+        <Match when={props.control.kind === 'dropdown' && props.control}>
+          {(dropdown) => (
+            <select
+              id={id}
+              class="justify-self-start rounded-xs border border-gray-200 px-1 py-0.5"
+              onChange={(event) => props.onChange(event.currentTarget.selectedIndex)}
+            >
+              <For each={dropdown().options}>
+                {(label, index) => (
+                  <option value={index()} selected={index() === props.value}>
+                    {label}
+                  </option>
+                )}
+              </For>
+            </select>
+          )}
+        </Match>
+        <Match when={props.control.kind === 'checkbox'}>
+          <input
+            id={id}
+            type="checkbox"
+            class="justify-self-start accent-cyan-700"
+            checked={props.value === true}
+            onChange={(event) => props.onChange(event.currentTarget.checked)}
+          />
+        </Match>
+        <Match when={props.control.kind === 'text'}>
+          <input
+            id={id}
+            type="text"
+            class="rounded-xs border border-gray-200 px-1 py-0.5 font-mono"
+            value={String(props.value)}
+            onInput={(event) => props.onChange(event.currentTarget.value)}
+          />
+        </Match>
+      </Switch>
+      <output class="min-w-8 text-right font-mono text-slate-700" for={id}>
+        {props.control.kind === 'slider' ? Number(props.value).toFixed(decimals()) : ''}
+      </output>
+    </>
   )
 }

@@ -6,6 +6,7 @@ type Output = {
   stdout?: string
   error?: string
   format?: 'text' | 'latex' | 'image'
+  controls?: Record<string, unknown>[]
 }
 
 /**
@@ -34,4 +35,8 @@ async function* run(code: string, options?: Record<string, unknown>): AsyncGener
   yield { status: 'done', ...(repl.outputs[code] ?? { result: '' }) }
 }
 
-await mock.module('@learning/repl', () => ({ python: { run }, javascript: { run } }))
+await mock.module('@learning/repl', () => ({
+  python: { run },
+  javascript: { run },
+  controlKey: (control: { group: number; name: string }) => `${control.group}.${control.name}`,
+}))
