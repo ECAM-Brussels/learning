@@ -143,12 +143,26 @@ rather than building a typed object first and spreading it:
 
 For questions with random numbers, use a plain `<Sequence>`,
 whose exercises are all visible at once,
-and give each step its data as a function: `<Derivative data={randomDerivative} />`.
+and give each step its data as a function.
 The numbers are drawn once, saved with the answer and restored on the next visit.
 
-- Write the function that draws the numbers, `randomDerivative()`,
-  just before its step, `Derivative`,
-  with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
+- Write the function that draws the numbers where the step is used, in the MDX page,
+  never in a function imported from elsewhere (`randomParabola`),
+  so that the teacher sees the data beside the exercise:
+
+  ```mdx
+  <Derivative
+    id="derivee-1"
+    data={() => {
+      const a = sample([-3, -2, -1, 1, 2, 3])
+      return { f: expr('a x^2').subs({ a }) }
+    }}
+  />
+  ```
+
+  It is the teacher's choice, against the repository's advice to keep MDX free of code.
+
+- Draw with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
   `sample` (`sample([-3, -2, -1, 1, 2, 3])` for a non-zero integer) and `shuffle`.
 - Don't use question banks (`defineSkill`, `createQuestionBank`)
   unless an endless practice of new questions is wanted,
@@ -158,8 +172,7 @@ The numbers are drawn once, saved with the answer and restored on the next visit
 
 Next to the exercises file, in `_topic.test.tsx`:
 
-- call each function that draws numbers a few hundred times,
-  and check that every question is well formed;
+- for a question bank, draw a few hundred questions and check that every one is well formed;
 - answer each multiple choice, right and wrong, and check its feedback.
 
 Answers graded with `isEqual` are checked by SymAPI,

@@ -1,18 +1,8 @@
 import { Attempt, Board, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex'
-import { sample } from 'es-toolkit'
-import { createMemo, Match, Switch } from 'solid-js'
+import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-
-export function randomParabola() {
-  const a = sample([-2, -1, 1, 2])
-  const b = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
-  const c = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
-  return { expr: expr('a (x - b)^2 + c').subs({ a, b, c }).expand() }
-}
-
-export const Vertex = () => <ParabolaVertex id="sommetparabole" data={randomParabola} />
 
 /**
  * The opening of a parabola, without its translation: draw y = ax² around the origin.
@@ -179,20 +169,25 @@ export const TranslateParabola = createStep({
           .
         </p>
         <Attempt>
-          <Board axis grid boundingBox={[-8, 8, 8, -8]} class="h-100 w-100">
-            <Board.Plot fn={curve()} strokeColor="#2563eb" strokeWidth={2} />
-            <Board.Point position={[numbers().xVertex, numbers().yVertex]} name="S" fixed />
-            {/* A and B of the centered parabola, a step left and right of the vertex: they move with it. */}
-            <Board.Point position={[vertex()[0] - 1, vertex()[1] + numbers().a]} name="A" fixed />
-            <Board.Point position={[vertex()[0] + 1, vertex()[1] + numbers().a]} name="B" fixed />
-            <Board.Point
-              position={vertex()}
-              name=""
-              snapToGrid
-              fixed={ctx.state.readOnly}
-              onDrag={(P) => ctx.state.set('vertex', [Math.round(P.X()), Math.round(P.Y())])}
-            />
-          </Board>
+          {/* The board's points are created with these numbers: they must have arrived first. */}
+          <Show when={numbers()}>
+            {(n) => (
+              <Board axis grid boundingBox={[-8, 8, 8, -8]} class="h-100 w-100">
+                <Board.Plot fn={curve()} strokeColor="#2563eb" strokeWidth={2} />
+                <Board.Point position={[n().xVertex, n().yVertex]} name="S" fixed />
+                {/* A and B of the centered parabola, a step left and right of the vertex: they move with it. */}
+                <Board.Point position={[vertex()[0] - 1, vertex()[1] + n().a]} name="A" fixed />
+                <Board.Point position={[vertex()[0] + 1, vertex()[1] + n().a]} name="B" fixed />
+                <Board.Point
+                  position={vertex()}
+                  name=""
+                  snapToGrid
+                  fixed={ctx.state.readOnly}
+                  onDrag={(P) => ctx.state.set('vertex', [Math.round(P.X()), Math.round(P.Y())])}
+                />
+              </Board>
+            )}
+          </Show>
         </Attempt>
       </>
     )
@@ -375,8 +370,9 @@ export const DrawParabola = createStep({
           </Coach>
           <CenteredParabola a={a()}>
             <Coach>
-              Toute parabole a cette forme, déplacée jusqu’à son sommet. Déplace-la jusqu’au sommet
-              de ta parabole :
+              La parabole demandée a exactement la même forme que{' '}
+              {tex`y = ${expr('a x^2').subs({ a: a() }).simplify()}`} : il suffit de la translater
+              pour que son sommet arrive en {tex`S = (${xVertex()}, ${yVertex()})`}.
             </Coach>
             {/* The translated parabola is the one asked for: what follows the drawing comes next. */}
             <TranslateParabola expr={ctx.data.expr}>{ctx.next}</TranslateParabola>

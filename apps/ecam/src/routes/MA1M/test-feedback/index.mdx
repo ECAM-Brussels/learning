@@ -1,8 +1,22 @@
-import { DrawParabola, randomParabola } from './_parabolas'
+import { expr, Sequence } from '@learning/core'
+import { sample } from 'es-toolkit'
+import { DrawParabola } from './_parabolas'
 
 # Test Feedback : tracer une parabole
 
-<DrawParabola id="tracer-parabole" data={randomParabola} />
+<Sequence
+  id="trace-parabola"
+  next={() => (
+    <DrawParabola
+      data={() => {
+        const a = sample([-2, -1, 1, 2])
+        const b = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        const c = sample([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])
+        return { expr: expr('a (x - b)^2 + c').subs({ a, b, c }).expand() }
+      }}
+    />
+  )}
+/>
 {/* 
 <Sequence
   id="complete-square"
