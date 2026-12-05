@@ -52,7 +52,7 @@ Le contenu d'un exercice permet d'enchaîner sur la suite une fois qu'il est ré
 
 ```tsx
 // limits/_factorisation.tsx
-import { Attempt } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Show } from 'solid-js'
@@ -74,12 +74,12 @@ export const Limit = createStep({
   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.limit),
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
-      <p>
+      <Coach>
         En {tex`x = ${ctx.data.a}`}, le numérateur et le dénominateur s'annulent. Commencez par
         factoriser le numérateur.
-      </p>
+      </Coach>
       <Factor expr={ctx.data.numerator}>
-        <p>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</p>
+        <Coach>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</Coach>
         <ctx.Self />
       </Factor>
     </Show>
@@ -88,6 +88,9 @@ export const Limit = createStep({
 ```
 
 `<Show when={!ctx.correct}>` n'affiche la remédiation qu'après une mauvaise réponse.
+Chaque message de `<Coach>` s'affiche dans une bulle à droite, comme dans une messagerie :
+la remédiation se lit comme une conversation entre le coach et l'étudiant·e,
+dont les réponses sont les exercices placés entre les bulles.
 L'exercice `Factor` est placé dans `feedback` :
 il apparaît sous la réponse fausse, et se corrige comme n'importe quel exercice.
 Ce qui est entre ses balises n'apparaît qu'une fois la factorisation réussie,
@@ -145,4 +148,7 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   ils apportent leur propre remédiation.
 - Terminez la remédiation par `<ctx.Self />`,
   pour que l'étudiant·e applique ce qu'il ou elle vient de comprendre à la question de départ.
+- Écrivez les messages de la remédiation dans `<Coach>`,
+  et seulement eux :
+  les exercices restent dans leur propre cadre.
 - Essayez chaque chemin dans le navigateur : en répondant juste, puis faux à chaque étape.

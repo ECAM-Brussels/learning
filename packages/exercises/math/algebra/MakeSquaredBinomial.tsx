@@ -1,4 +1,4 @@
-import { Attempt } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { createMemo, Match, Switch } from 'solid-js'
 
@@ -11,12 +11,12 @@ export const MakeSquaredBinomial = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Quel nombre permet de compléter l'expression:
+        Quel nombre permet de compléter l'expression :
         {tex`
         ${ctx.data.expr} + \ldots
         `}
       </p>
-      <p>afin que ce soit un produit remarquable?</p>
+      <p>afin que ce soit un produit remarquable ?</p>
       <Attempt>{ctx.inputs.attempt}</Attempt>
     </>
   ),
@@ -33,27 +33,24 @@ export const MakeSquaredBinomial = createStep({
     const completeExpr = () =>
       expr('ax^2 + bx + c').subs({ a: a(), b: b(), c: ctx.inputs.attempt }).expand()
     const rootAttempt = () => expr('\\sqrt{c}').subs({ c: ctx.inputs.attempt }).simplify()
-    const exprToExpand = () => expr('(x + r)^2').subs({ r: rootAttempt() })
     return (
       <Switch
         fallback={
-          <p class="text-right">
-            En effet, le terme correct est {tex`${answer()}=${answer().simplify()}`} .
-          </p>
+          <Coach>En effet, le terme correct est {tex`${answer()}=${answer().simplify()}`} .</Coach>
         }
       >
         <Match when={!correct() && b().gt(0)}>
-          <p class="text-right">
+          <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x + ${rootAttempt()})^2`}, ce qui est
             faux! Fais attention au <em>double produit</em> !
-          </p>
+          </Coach>
           <ctx.Self />
         </Match>
         <Match when={!correct() && b().lt(0)}>
-          <p class="text-right">
+          <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x - ${rootAttempt()})^2`}, ce qui est
             faux! Fais attention au <em>double produit</em> !
-          </p>
+          </Coach>
           <ctx.Self />
         </Match>
       </Switch>

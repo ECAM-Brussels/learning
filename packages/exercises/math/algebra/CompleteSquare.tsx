@@ -1,4 +1,4 @@
-import { Attempt, Scope } from '@learning/components'
+import { Attempt, Coach, Scope } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { Expand } from '@learning/exercises/math/algebra/Expand'
 import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
@@ -23,7 +23,7 @@ export const CompleteSquare = createStep({
   },
   prompt: (ctx) => (
     <>
-      <p>Complète le carré:</p>
+      <p>Complétez le carré :</p>
       <Attempt>
         {tex`${ctx.data.expr.expand()} =`} {ctx.inputs.attempt}
       </Attempt>
@@ -45,12 +45,12 @@ export const CompleteSquare = createStep({
     return (
       <Switch>
         <Match when={degree() !== 2 || !hasOneX() || isExpanded()}>
-          <p class="text-right">
+          <Coach>
             L'objectif de l'exercice est d'écrire l'expression donnée sous la forme
             {tex`
             a(x - \alpha)^2 + \beta`}
             Réessaie!
-          </p>
+          </Coach>
           <ctx.Self />
         </Match>
         <Match when={degree() === 2}>
@@ -67,29 +67,29 @@ export const CompleteSquare = createStep({
               const isMonic = createMemo(() => a().isEqual(1))
               const isAntiMonic = createMemo(() => a().isEqual(-1))
               return (
-                <Switch fallback={<p class="text-right">Parfait!</p>}>
+                <Switch fallback={<Coach>Parfait!</Coach>}>
                   <Match when={!correctA()}>
                     <>
-                      <p class="text-right">
+                      <Coach>
                         Le coefficient de {tex`x^2`} n'est pas correct!{' '}
                         <Show when={!isMonic()}>
                           Indice: commence par mettre en évidence le coefficient de {tex`x^2`}.
                         </Show>
-                      </p>
+                      </Coach>
                       <ctx.Self />
                     </>
                   </Match>
                   <Match when={!correctB() && isMonic()}>
                     <>
-                      <p class="text-right">Ton produit remarquable n'est pas correct.</p>
+                      <Coach>Ton produit remarquable n'est pas correct.</Coach>
                       <MakeSquaredBinomial expr={partialPoly()}>
                         {() => (
                           <>
-                            <p class="text-right">
+                            <Coach>
                               Super, tu as trouvé le bon produit remarquable:{' '}
                               {tex`${expr('(x + b/2)^2').subs({ b: b() }).simplify()}`}. Réessaie
                               maintenant!
-                            </p>
+                            </Coach>
                             <ctx.Self />
                           </>
                         )}
@@ -98,7 +98,7 @@ export const CompleteSquare = createStep({
                   </Match>
                   <Match when={!correctB()}>
                     <>
-                      <p class="text-right">
+                      <Coach>
                         Ton produit remarquable n'est pas correct. Indice&nbsp;: il faut d'abord
                         mettre en évidence le facteur {tex`${a()}:`}
                         <Show when={!isAntiMonic()}>
@@ -111,15 +111,15 @@ export const CompleteSquare = createStep({
                           ${ctx.data.expr.expand()} = -( ${partialPoly()} + \ldots )
                           `}
                         </Show>
-                      </p>
+                      </Coach>
                       <MakeSquaredBinomial expr={partialPoly()}>
                         {() => (
                           <>
-                            <p class="text-right">
+                            <Coach>
                               Super, tu as trouvé le bon produit remarquable:{' '}
                               {tex`${expr('(x + b/(2a))^2').subs({ a: a(), b: b() }).simplify()}`}.
                               Réessaie maintenant!
-                            </p>
+                            </Coach>
                             <ctx.Self />
                           </>
                         )}
@@ -128,17 +128,17 @@ export const CompleteSquare = createStep({
                   </Match>
                   <Match when={!correctC()}>
                     <>
-                      <p class="text-right">
+                      <Coach>
                         Ton produit remarquable est correct, mais pas le terme constant.
-                      </p>
+                      </Coach>
                       <Expand expr={attempt()}>
                         {(expandCtx) => (
                           <>
-                            <p class="text-right">
+                            <Coach>
                               On voit que le développement de ta réponse{' '}
                               {tex`${expandCtx.inputs.attempt.simplify()}`} n'a pas le même terme
                               constant que l'expression de départ. Réessaie!
-                            </p>
+                            </Coach>
                             <ctx.Self />
                           </>
                         )}

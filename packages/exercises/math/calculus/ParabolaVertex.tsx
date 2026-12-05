@@ -1,4 +1,4 @@
-import { Attempt } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { createMemo, Match, Switch } from 'solid-js'
 import { CompleteSquare } from '../algebra/CompleteSquare'
@@ -11,7 +11,7 @@ export const ParabolaVertex = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Détermine les coordonnées du sommet de la parabole d'équation:{' '}
+        Déterminez les coordonnées du sommet de la parabole d'équation :{' '}
         {tex`
         y = ${ctx.data.expr}
         `}
@@ -39,31 +39,32 @@ export const ParabolaVertex = createStep({
     return (
       <Switch
         fallback={
-          <p class="text-right">
+          <Coach>
             Parfait! En effet, en complétant le carré, on voit que{' '}
             {tex`
             ${ctx.data.expr} = ${completedSquare()},
             `}
             donc il y a bien une translation de {tex`${xVertex()}`} en {tex`x`}, et de{' '}
             {tex`${yVertex()}`} en {tex`y`}.
-          </p>
+          </Coach>
         }
       >
         <Match when={!ctx.correct}>
           <>
-            <p class="text-right">
+            <Coach>
               Pour faire apparaître les translations de la parabole, je te propose d'abord
               l'exercice suivant:
-            </p>
+            </Coach>
             <CompleteSquare expr={ctx.data.expr}>
               {(CompleteSquareCtx) => (
                 <>
-                  <p class="text-right">
+                  <Coach>
                     Tu as bien complété le carré, ce qui fait apparaître les translations de la
                     parabole. Réessaie maintenant!
-                  </p>
-                  <ParabolaVertex
-                    expr={CompleteSquareCtx.inputs.attempt}
+                  </Coach>
+                  {/* The same question, about the completed square: it keeps what follows it. */}
+                  <ctx.Self
+                    data={{ expr: CompleteSquareCtx.inputs.attempt }}
                     feedback={(retryCtx) => {
                       const coeff = (n: number) => ctx.data.expr.coeff('x', n)
                       const a = () => coeff(2)
@@ -79,39 +80,36 @@ export const ParabolaVertex = createStep({
                         retryCtx.inputs.attempty.isEqual(yVertex()),
                       )
                       return (
-                        <Switch fallback={<p class="text-right">Parfait!</p>}>
+                        <Switch fallback={<Coach>Parfait!</Coach>}>
                           <Match when={!xVertexIsCorrect() && !yVertexIsCorrect()}>
                             <>
-                              <p class="text-right">Les deux translations sont fausses!</p>
+                              <Coach>Les deux translations sont fausses!</Coach>
                               <retryCtx.Self />
                             </>
                           </Match>
 
                           <Match when={!yVertexIsCorrect()}>
                             <>
-                              <p class="text-right">
+                              <Coach>
                                 La translation en {tex`x`} est correcte, mais pas celle en {tex`y`}
                                 &nbsp;!
-                              </p>
+                              </Coach>
                               <retryCtx.Self />
                             </>
                           </Match>
                           <Match when={!xVertexIsCorrect()}>
                             <>
-                              <p class="text-right">
+                              <Coach>
                                 La translation en {tex`y`} est correcte, mais pas celle en {tex`x`}
                                 &nbsp;!
-                              </p>
+                              </Coach>
                               <retryCtx.Self />
                             </>
                           </Match>
                         </Switch>
                       )
                     }}
-                  >
-                    {/* What follows the vertex, once found after the remediation too. */}
-                    {ctx.next}
-                  </ParabolaVertex>
+                  />
                 </>
               )}
             </CompleteSquare>

@@ -1,4 +1,4 @@
-import { Attempt, Board } from '@learning/components'
+import { Attempt, Board, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex'
 import { sample } from 'es-toolkit'
@@ -59,7 +59,7 @@ export const DrawParabola = createStep({
     return (
       <>
         <p>
-          Trace la parabole d’équation {tex`y = ${ctx.data.expr}`} en déplaçant les trois points.
+          Tracez la parabole d’équation {tex`y = ${ctx.data.expr}`} en déplaçant les trois points.
         </p>
         <Attempt>
           <Board axis grid boundingBox={[-8, 8, 8, -8]} class="h-100 w-100">
@@ -100,15 +100,15 @@ export const DrawParabola = createStep({
       <Show
         when={!ctx.correct}
         fallback={
-          <p>
+          <Coach>
             Correct ! Le sommet de cette parabole est le point {tex`(${xVertex()}, ${yVertex()})`},
             et le coefficient {tex`${a()}`} de {tex`x^2`} donne son ouverture.
-          </p>
+          </Coach>
         }
       >
-        <p>Pas tout à fait. Pour tracer une parabole, commence par trouver son sommet :</p>
+        <Coach>Pas tout à fait. Pour tracer une parabole, commence par trouver son sommet :</Coach>
         <ParabolaVertex expr={ctx.data.expr}>
-          <p>Maintenant que tu connais son sommet, trace à nouveau la parabole :</p>
+          <Coach>Maintenant que tu connais son sommet, trace à nouveau la parabole :</Coach>
           <ctx.Self />
         </ParabolaVertex>
       </Show>
