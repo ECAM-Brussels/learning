@@ -98,20 +98,24 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
           </TOCContext>
         </MDXProvider>
       </main>
-      <aside class="sticky top-0 flex max-w-96 gap-2 p-4 text-slate-600 xl:h-screen print:hidden">
+      <aside class="sticky top-0 flex max-w-96 text-slate-600 xl:h-screen print:hidden">
         <button
           type="button"
           aria-label={hidden() ? label().show : label().hide}
           title={hidden() ? label().show : label().hide}
           aria-expanded={hidden() ? 'false' : 'true'}
-          class="cursor-pointer self-center rounded p-2 hover:bg-slate-100"
+          class="group flex w-3 shrink-0 cursor-pointer items-center justify-center self-stretch"
           onClick={() => setHidden((hidden) => !hidden)}
         >
-          <Fa icon={hidden() ? faChevronLeft : faChevronRight} />
+          <span class="flex h-10 w-2.5 items-center justify-center rounded-full bg-slate-200 text-[0.5rem] text-slate-400 transition-colors group-hover:bg-slate-300 group-hover:text-slate-700 group-focus-visible:bg-sky-200 group-focus-visible:text-sky-800">
+            <Fa icon={hidden() ? faChevronLeft : faChevronRight} />
+          </span>
         </button>
         <Show when={!hidden()}>
-          <nav class="max-h-full overflow-y-auto">
-            <h1 class="my-4 text-2xl font-bold">{label().contents}</h1>
+          <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
+            <h1 class="mt-2 mb-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+              {label().contents}
+            </h1>
             <For each={toc()}>
               {(entry, i) => (
                 <a
