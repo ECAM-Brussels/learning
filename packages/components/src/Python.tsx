@@ -23,6 +23,8 @@ export default function Python(props: {
   math?: boolean
   /** The lines `input()` reads, in order. */
   stdin?: string[]
+  /** Code run after `value`, which the page doesn't show. */
+  hidden?: string | undefined
   onChange?: (output: Output) => void
 }): JSX.Element {
   // What the controls of `interact` show, at once, and what the run uses:
@@ -36,6 +38,7 @@ export default function Python(props: {
       python.run(props.value, {
         math: props.math ?? false,
         ...(props.stdin ? { stdin: props.stdin } : {}),
+        ...(props.hidden ? { hidden: props.hidden } : {}),
         ...(Object.keys(applied()).length > 0 ? { widgets: applied() } : {}),
       }),
     { name: 'python-output' },

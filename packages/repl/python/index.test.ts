@@ -128,6 +128,24 @@ describe('errors', () => {
   })
 })
 
+describe('hidden code', () => {
+  test('runs after the code, which it can use', async () => {
+    const out = await python.output('def f(x):\n    return 2 * x', { hidden: 'print(f(21))' })
+    expect(out).toMatchObject({ stdout: '42\n' })
+  })
+
+  test('shows no line of its own in an error, but where the code it calls fails', async () => {
+    const renamed = await python.output('def g(x):\n    return x', { hidden: 'x = 1\nf(1)' })
+    expect(renamed.error).toBe(
+      "Traceback (most recent call last):\n  Dans le code caché de la page\nNameError: name 'f' is not defined",
+    )
+    const failing = await python.output('def f(x):\n    return 1 / x', { hidden: 'f(0)' })
+    expect(failing.error).toContain('  Dans le code caché de la page\n  File "<exec>", line 2')
+    expect(failing.error).toContain('return 1 / x')
+    expect(failing.error).not.toContain('f(0)')
+  })
+})
+
 describe('interact', () => {
   test('gives a control for each parameter, from the abbreviations ipywidgets reads', async () => {
     const out = await python.output(dedent`

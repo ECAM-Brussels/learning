@@ -84,7 +84,10 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
     }
   }
 
-  async function execute({ id, code, options }: Input<Options>, post: (output: Output) => void) {
+  async function execute(input: Input<Options>, post: (output: Output) => void) {
+    const { id, options } = input
+    const shown = options?.hidden ? input.code.split('\n').length : undefined
+    const code = options?.hidden ? `${input.code}\n${options.hidden}` : input.code
     const output: Output = { id, status: 'done' }
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
@@ -180,7 +183,9 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
         if (typeof result === 'object') result?.destroy?.()
       }
     } catch (error) {
-      output.error = formatError(error, options?.source ?? code)
+      output.error = options?.source
+        ? formatError(error, options.source)
+        : formatError(error, code, shown)
     } finally {
       // Read after an error too: a slider whose value makes the code fail must stay, to move it back.
       if (widgets && loaded) {
@@ -214,11 +219,14 @@ function readControls(py: PyodideAPI): Control[] {
   }
 }
 
+const HIDDEN_FRAME = '  Dans le code caché de la page'
+
 /**
  * Keeps the frames of a Python traceback that are in the code that was run, `<exec>`, each with its line:
  * Pyodide's own frames tell a student nothing.
+ * Frames past the first `shown` lines, in code the page hides, become one line that says so.
  */
-export function formatError(error: unknown, code: string) {
+export function formatError(error: unknown, code: string, shown = Infinity) {
   const message = error instanceof Error ? error.message : String(error)
   if (!message.startsWith('Traceback')) return message
   const source = code.split('\n')
@@ -228,7 +236,9 @@ export function formatError(error: unknown, code: string) {
   traceback.forEach((line, i) => {
     const frame = /^ {2}File "(.*)", line (\d+)/.exec(line)
     if (frame) {
-      inCode = frame[1] === '<exec>'
+      inCode = frame[1] === '<exec>' && Number(frame[2]) <= shown
+      if (frame[1] === '<exec>' && !inCode && lines.at(-1) !== HIDDEN_FRAME)
+        lines.push(HIDDEN_FRAME)
       if (!inCode) return
       lines.push(line)
       // A syntax error shows its line, with a caret under it; other frames of the code don't.

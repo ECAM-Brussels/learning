@@ -15,6 +15,8 @@ export type Options = {
   source?: string
   /** For a check, other code it runs, whose imports are loaded too. */
   imports?: string
+  /** Code run after `code`, which the page doesn't show: errors in it don't show its lines. */
+  hidden?: string
   /** The values of the controls of `interact`, as the page set them, keyed by `Control.key`. */
   widgets?: WidgetValues
   /** Asks Jedi about the code at a place, for the editor, rather than running it. */

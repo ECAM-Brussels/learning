@@ -81,6 +81,13 @@ const JS_LANGS: Record<string, string> = {
   javascript: 'javascript',
 }
 
+function splitHidden(code: string): [string, string | undefined] {
+  const lines = code.split('\n')
+  const marker = lines.findIndex((line) => line.trim() === '#| hidden')
+  if (marker === -1) return [code, undefined]
+  return [lines.slice(0, marker).join('\n'), lines.slice(marker + 1).join('\n')]
+}
+
 const code = defineMdastPlugin({
   name: 'code-meta',
   code(node) {
@@ -114,9 +121,12 @@ const code = defineMdastPlugin({
     }
     if (node.lang === 'python' && run) {
       const math = node.meta?.includes('math') ?? false
+      // Lines after `#| hidden` run after the student's code but aren't shown.
+      const [shown, hidden] = splitHidden(node.value)
       return component('Code', {
         lang: node.lang,
-        children: node.value,
+        children: shown,
+        ...(hidden ? { hidden } : {}),
         run,
         math,
         highlight,

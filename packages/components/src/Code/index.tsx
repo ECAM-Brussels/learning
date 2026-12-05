@@ -45,6 +45,8 @@ type Props = Omit<EditorProps, 'lang'> & {
   /** JavaScript: the component a framework's run puts on the page, `App` by default. */
   root?: string
   mode?: 'automatic' | 'manual'
+  /** Python: code run after the student's, which the page doesn't show, such as a call to `interact`. */
+  hidden?: string
   /**
    * `'side'` puts what the code shows to the right of the editor, as in a playground,
    * on screens wide enough; by default it goes below.
@@ -165,6 +167,7 @@ export const Code: Component<Props> = (rawProps) => {
                   value={code()}
                   math={props.math}
                   stdin={asksInput() ? stdin() : undefined}
+                  hidden={props.hidden}
                   onChange={(output) => {
                     setStatus(output.status === 'done' ? 'done' : 'running')
                   }}

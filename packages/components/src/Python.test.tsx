@@ -60,6 +60,11 @@ describe('Python', () => {
     expect(repl.runs).toEqual([{ code: 'pass', options: { math: false } }])
   })
 
+  test('runs the hidden code after the code', async () => {
+    render(() => <Python value="def f(): pass" hidden="f()" />)
+    expect(repl.runs).toEqual([{ code: 'def f(): pass', options: { math: false, hidden: 'f()' } }])
+  })
+
   describe('interact', () => {
     const code = 'interact(f, x=(0, 10), c=["a", "b"], grid=True)'
     const controls = [
