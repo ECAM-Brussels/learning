@@ -31,6 +31,8 @@ export type EditorProps = {
   readOnly?: boolean
   /** The framework the JSX is written for: the editor loads its types. */
   framework?: JavaScriptFramework | undefined
+  /** Python: adds NumPy and dual numbers, and shows LaTeX results and Matplotlib figures. */
+  math?: boolean | undefined
 }
 
 type Props = Omit<EditorProps, 'lang'> & {
@@ -38,8 +40,6 @@ type Props = Omit<EditorProps, 'lang'> & {
 } & {
   lang: CodeLang
   run?: string | boolean
-  /** Python: adds NumPy and dual numbers, and shows LaTeX results and Matplotlib figures. */
-  math?: boolean
   /** JavaScript: the HTML the code's page starts with. */
   html?: string
   /** JavaScript: the component a framework's run puts on the page, `App` by default. */
@@ -119,6 +119,7 @@ export const Code: Component<Props> = (rawProps) => {
               children={value()}
               lang={props.lang}
               framework={props.framework}
+              math={props.math}
               highlight={props.highlight}
               onChange={(newValue) => {
                 setValue(newValue)

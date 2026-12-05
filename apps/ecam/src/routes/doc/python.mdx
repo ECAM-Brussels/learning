@@ -192,6 +192,20 @@ après `a = np.array([1, 2])`, `a.` propose `reshape`,
 et après `d = sp.diff(x**3)`, `d.` propose `factor`.
 Sur téléphone, l'éditeur plus simple ne complète pas.
 
+### Le soulignement des erreurs
+
+Pendant la frappe, l'éditeur souligne ce que [Ruff](https://docs.astral.sh/ruff/) trouve dans le code,
+comme VS Code :
+en rouge les erreurs de syntaxe et les noms qui n'existent pas (`pritn(x)`, une variable mal orthographiée),
+en grisé un import inutilisé,
+et en jaune le reste.
+Le survol d'un soulignement en donne la raison.
+Les noms que `math` définit, comme `epsilon`, ne sont pas soulignés.
+Ruff lit le code sans l'exécuter :
+il ne vérifie pas les types,
+et une erreur de type n'apparaît qu'à l'exécution.
+Le code en lecture seule n'est pas souligné.
+
 ## Les graphiques
 
 Avec `math`, les vérifications suivantes portent sur les graphiques Matplotlib de l'étudiant·e :
