@@ -42,14 +42,14 @@ export const MakeSquaredBinomial = createStep({
         <Match when={!correct() && b().gt(0)}>
           <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x + ${rootAttempt()})^2`}, ce qui est
-            faux! Fais attention au <em>double produit</em> !
+            faux ! Fais attention au <em>double produit</em> !
           </Coach>
           <ctx.Self />
         </Match>
         <Match when={!correct() && b().lt(0)}>
           <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x - ${rootAttempt()})^2`}, ce qui est
-            faux! Fais attention au <em>double produit</em> !
+            faux ! Fais attention au <em>double produit</em> !
           </Coach>
           <ctx.Self />
         </Match>

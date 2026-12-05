@@ -49,7 +49,7 @@ export const CompleteSquare = createStep({
             L'objectif de l'exercice est d'écrire l'expression donnée sous la forme
             {tex`
             a(x - \alpha)^2 + \beta`}
-            Réessaie!
+            Réessaie !
           </Coach>
           <ctx.Self />
         </Match>
@@ -67,13 +67,13 @@ export const CompleteSquare = createStep({
               const isMonic = createMemo(() => a().isEqual(1))
               const isAntiMonic = createMemo(() => a().isEqual(-1))
               return (
-                <Switch fallback={<Coach>Parfait!</Coach>}>
+                <Switch fallback={<Coach>Parfait !</Coach>}>
                   <Match when={!correctA()}>
                     <>
                       <Coach>
-                        Le coefficient de {tex`x^2`} n'est pas correct!{' '}
+                        Le coefficient de {tex`x^2`} n'est pas correct !{' '}
                         <Show when={!isMonic()}>
-                          Indice: commence par mettre en évidence le coefficient de {tex`x^2`}.
+                          Indice : commence par mettre en évidence le coefficient de {tex`x^2`}.
                         </Show>
                       </Coach>
                       <ctx.Self />
@@ -88,7 +88,7 @@ export const CompleteSquare = createStep({
                             <Coach>
                               Super, tu as trouvé le bon produit remarquable:{' '}
                               {tex`${expr('(x + b/2)^2').subs({ b: b() }).simplify()}`}. Réessaie
-                              maintenant!
+                              maintenant !
                             </Coach>
                             <ctx.Self />
                           </>
@@ -99,8 +99,8 @@ export const CompleteSquare = createStep({
                   <Match when={!correctB()}>
                     <>
                       <Coach>
-                        Ton produit remarquable n'est pas correct. Indice&nbsp;: il faut d'abord
-                        mettre en évidence le facteur {tex`${a()}:`}
+                        Ton produit remarquable n'est pas correct. Indice : il faut d'abord mettre
+                        en évidence le facteur {tex`${a()}:`}
                         <Show when={!isAntiMonic()}>
                           {tex`
                           ${ctx.data.expr.expand()} = ${a()}( ${partialPoly()} + \ldots )
@@ -118,7 +118,7 @@ export const CompleteSquare = createStep({
                             <Coach>
                               Super, tu as trouvé le bon produit remarquable:{' '}
                               {tex`${expr('(x + b/(2a))^2').subs({ a: a(), b: b() }).simplify()}`}.
-                              Réessaie maintenant!
+                              Réessaie maintenant !
                             </Coach>
                             <ctx.Self />
                           </>
@@ -137,7 +137,7 @@ export const CompleteSquare = createStep({
                             <Coach>
                               On voit que le développement de ta réponse{' '}
                               {tex`${expandCtx.inputs.attempt.simplify()}`} n'a pas le même terme
-                              constant que l'expression de départ. Réessaie!
+                              constant que l'expression de départ. Réessaie !
                             </Coach>
                             <ctx.Self />
                           </>

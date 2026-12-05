@@ -40,7 +40,7 @@ export const ParabolaVertex = createStep({
       <Switch
         fallback={
           <Coach>
-            Parfait! En effet, en complétant le carré, on voit que{' '}
+            Parfait ! En effet, en complétant le carré, on voit que{' '}
             {tex`
             ${ctx.data.expr} = ${completedSquare()},
             `}
@@ -53,14 +53,14 @@ export const ParabolaVertex = createStep({
           <>
             <Coach>
               Pour faire apparaître les translations de la parabole, je te propose d'abord
-              l'exercice suivant:
+              l'exercice suivant :
             </Coach>
             <CompleteSquare expr={ctx.data.expr}>
               {(CompleteSquareCtx) => (
                 <>
                   <Coach>
                     Tu as bien complété le carré, ce qui fait apparaître les translations de la
-                    parabole. Réessaie maintenant!
+                    parabole. Réessaie maintenant !
                   </Coach>
                   {/* The same question, about the completed square: it keeps what follows it. */}
                   <ctx.Self
@@ -80,10 +80,10 @@ export const ParabolaVertex = createStep({
                         retryCtx.inputs.attempty.isEqual(yVertex()),
                       )
                       return (
-                        <Switch fallback={<Coach>Parfait!</Coach>}>
+                        <Switch fallback={<Coach>Parfait !</Coach>}>
                           <Match when={!xVertexIsCorrect() && !yVertexIsCorrect()}>
                             <>
-                              <Coach>Les deux translations sont fausses!</Coach>
+                              <Coach>Les deux translations sont fausses !</Coach>
                               <retryCtx.Self />
                             </>
                           </Match>
@@ -92,7 +92,7 @@ export const ParabolaVertex = createStep({
                             <>
                               <Coach>
                                 La translation en {tex`x`} est correcte, mais pas celle en {tex`y`}
-                                &nbsp;!
+                                &#8239;!
                               </Coach>
                               <retryCtx.Self />
                             </>
@@ -101,7 +101,7 @@ export const ParabolaVertex = createStep({
                             <>
                               <Coach>
                                 La translation en {tex`y`} est correcte, mais pas celle en {tex`x`}
-                                &nbsp;!
+                                &#8239;!
                               </Coach>
                               <retryCtx.Self />
                             </>
