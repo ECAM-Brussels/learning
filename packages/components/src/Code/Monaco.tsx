@@ -3,6 +3,7 @@ import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import type { CodeLang, EditorProps } from './index'
 import { registerPython } from './python'
+import { lintPython } from './pythonLint'
 import { collectTypes, FRAMEWORK_PACKAGES, JSX_IMPORT_SOURCE } from './types'
 
 self.MonacoEnvironment = {
@@ -107,6 +108,7 @@ export default function Code(props: EditorProps) {
   let container: HTMLDivElement | undefined
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined
+  let lint: monaco.IDisposable | undefined
   const [value, setValue] = createSignal(() => props.children)
 
   createEffect(value, (value) => {
@@ -162,6 +164,10 @@ export default function Code(props: EditorProps) {
     )
     if (props.framework) useFramework(props.framework)
     if (props.lang === 'python') registerPython(monaco)
+    // An example to read, rather than code to write, isn't underlined.
+    if (props.lang === 'python' && !props.readOnly) {
+      lint = lintPython(monaco, model, { math: props.math })
+    }
     editor = monaco.editor.create(container, {
       model,
       automaticLayout: true,
@@ -188,6 +194,8 @@ export default function Code(props: EditorProps) {
 
   function unmount() {
     const model = editor?.getModel()
+    lint?.dispose()
+    lint = undefined
     editor?.dispose()
     model?.dispose()
     editor = undefined
