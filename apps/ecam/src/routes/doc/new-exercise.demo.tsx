@@ -22,7 +22,8 @@ export const Slope = createStep({
     <>
       <p>
         Quelle est la pente de la droite qui passe par {tex`(${ctx.data.x1}, ${ctx.data.y1})`} et{' '}
-        {tex`(${ctx.data.x2}, ${ctx.data.y2})`} ?
+        {tex`(${ctx.data.x2}, ${ctx.data.y2})`}
+        {'\u202f'}?
       </p>
       <Attempt>
         {tex`m =`} {ctx.inputs.attempt}
@@ -38,7 +39,7 @@ export const Slope = createStep({
       <p>
         La pente est le quotient{' '}
         {tex`\frac{\Delta y}{\Delta x} = \frac{${ctx.data.y2} - ${ctx.data.y1}}{${ctx.data.x2} - ${ctx.data.x1}}`}
-        . Essayez à nouveau :
+        . Essayez à nouveau{'\u00a0'}:
       </p>
       <ctx.Self />
     </Show>

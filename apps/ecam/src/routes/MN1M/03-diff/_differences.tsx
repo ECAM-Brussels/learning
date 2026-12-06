@@ -20,7 +20,10 @@ export function Tangents() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[0.5, 1.5]`}, tracez le graphe des fonctions suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[0.5, 1.5]`}, tracez le graphe des fonctions suivantes{'\u00a0'}
+              :
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = \sin x`}</li>
               <li>
@@ -37,7 +40,7 @@ export function Tangents() {
             </ul>
             <p>Nommez les axes.</p>
             <p class="text-sm italic">
-              Indication : pour distinguer les courbes, vous pouvez utiliser l'argument{' '}
+              Indication{'\u00a0'}: pour distinguer les courbes, vous pouvez utiliser l'argument{' '}
               <code>label</code> de <code>plt.plot</code> et ensuite appeler{' '}
               <code>plt.legend()</code> pour afficher la légende.
             </p>
@@ -64,7 +67,10 @@ export function Tangents() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-0.5, 0.5]`}, tracez le graphe des fonctions suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-0.5, 0.5]`}, tracez le graphe des fonctions suivantes
+              {'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = e^x`}</li>
               <li>

@@ -10,7 +10,10 @@ export const Maclaurin = createDerivedStep(
     math: true,
     prompt: (
       <>
-        <p>Sur l'intervalle {tex`[${props.I[0]}, ${props.I[1]}]`}, tracez les graphes suivants :</p>
+        <p>
+          Sur l'intervalle {tex`[${props.I[0]}, ${props.I[1]}]`}, tracez les graphes suivants
+          {'\u00a0'}:
+        </p>
         <ul class="list-inside list-disc">
           <li>{tex`f(x) = ${props.f}`}</li>
           <For each={props.N}>

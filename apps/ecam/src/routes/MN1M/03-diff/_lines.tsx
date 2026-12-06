@@ -26,8 +26,8 @@ export function Slope() {
             \frac{\Delta y}{\Delta x} = \frac{4 - 2}{3 - 1} = 1
           `}
           <p class="text-sm italic">
-            Remarque : cette exercice comporte deux parties. La deuxième apparaîtra après complétion
-            de la première.
+            Remarque{'\u00a0'}: cette exercice comporte deux parties. La deuxième apparaîtra après
+            complétion de la première.
           </p>
         </>
       }
@@ -42,9 +42,9 @@ export function Slope() {
         <>
           <p />
           <p>
-            Votre fonction est correcte ! <CheckMark value={true} /> Cependant, regardons ce qui se
-            passe lorsque nous utilisons votre code avec deux points dont les ordonnées sont
-            proches, tels que {tex`(1, 1)`} et {tex`(1 + 10^{-15}, 1 + 10^{-16})`}.
+            Votre fonction est correcte{'\u202f'}! <CheckMark value={true} /> Cependant, regardons
+            ce qui se passe lorsque nous utilisons votre code avec deux points dont les ordonnées
+            sont proches, tels que {tex`(1, 1)`} et {tex`(1 + 10^{-15}, 1 + 10^{-16})`}.
           </p>
           <Code
             lang="python"
@@ -61,7 +61,7 @@ export function Slope() {
           <Simple
             prompt={
               <p>
-                Quel aurait dû être la réponse ? Calculez la <strong>pente réelle</strong>.
+                Quel aurait dû être la réponse{'\u202f'}? Calculez la <strong>pente réelle</strong>.
               </p>
             }
             grade={(attempt) => attempt.isEqual(`\\frac{1}{10}`)}

@@ -43,7 +43,7 @@ export const ChoiceLive = () => (
   <Panel>
     <MultipleChoice
       id="presentation-choice"
-      prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
+      prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
       choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
       answer="B"
       shuffle
@@ -219,7 +219,10 @@ export function Playground() {
             <Row label="Factorisée" value={results().factored} />
             <Row label="Dérivée" value={results().derivative} />
             <tr>
-              <td class="py-2 pr-6 text-slate-500">{tex`f = g`} ?</td>
+              <td class="py-2 pr-6 text-slate-500">
+                {tex`f = g`}
+                {'\u202f'}?
+              </td>
               <td
                 class={[
                   'py-2 font-normal',

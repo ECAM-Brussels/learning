@@ -69,7 +69,8 @@ export const Counter = () => (
     lang="typescript"
     prompt={
       <p>
-        Écrivez un composant <code>App</code> : un bouton qui affiche le nombre de clics.
+        Écrivez un composant <code>App</code>
+        {'\u00a0'}: un bouton qui affiche le nombre de clics.
       </p>
     }
     initialCode={dedent /* tsx */ `

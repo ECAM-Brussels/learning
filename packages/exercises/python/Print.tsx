@@ -32,7 +32,7 @@ export function Print(props: {
             when={!ctx.correct}
             fallback={
               <p>
-                Correct ! <CheckMark value={true} />
+                Correct{'\u202f'}! <CheckMark value={true} />
               </p>
             }
           >
@@ -43,7 +43,7 @@ export function Print(props: {
                 value={message()}
                 onInput={(e) => setMessage(e.target.value)}
               />{' '}
-              en Python, tapez :
+              en Python, tapez{'\u00a0'}:
             </p>
             <Highlight lang="python" code={`print('${message().replace("'", "\\'")}')`} />
             <p>

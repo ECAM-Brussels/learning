@@ -49,7 +49,7 @@ export function Integer(rawProps: {
   return (
     <div class="not-prose m-4 rounded-xl p-4 shadow-sm">
       <div class="flex items-center gap-4">
-        <h4 class="font-bold">Nombre :</h4>
+        <h4 class="font-bold">Nombre{'\u00a0'}:</h4>
         <input
           class="rounded-xl border border-gray-200 px-2 text-right"
           type="number"
@@ -71,7 +71,7 @@ export function Integer(rawProps: {
         <h4 class="font-bold">
           Représentation en base {props.base}
           <Show when={props.base !== 10}>
-             : <code>{number().toString(props.base)}</code>
+            {'\u00a0'}: <code>{number().toString(props.base)}</code>
           </Show>
         </h4>
         <table class="mx-auto rounded-lg">

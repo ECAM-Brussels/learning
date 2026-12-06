@@ -8,6 +8,7 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
+import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
 import texBraces from './eslint/tex-braces.js'
 
@@ -142,6 +143,12 @@ export default defineConfig(
     rules: {
       'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
     },
+  },
+
+  {
+    files: ['{apps/ecam,packages}/**/*.{jsx,tsx}'],
+    plugins: { jsx: { rules: { 'no-break-space': jsxNoBreakSpace } } },
+    rules: { 'jsx/no-break-space': 'error' },
   },
 
   {

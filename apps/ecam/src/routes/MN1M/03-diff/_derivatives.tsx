@@ -8,7 +8,9 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = \sin x`}</li>
               <li>
@@ -41,7 +43,9 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>{tex`f(x) = e^x`}</li>
               <li>
@@ -74,7 +78,9 @@ export function Derivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée</strong> de {tex`f(x) = e^{-x}`}
@@ -116,7 +122,9 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`f(x) = \sin x`}
@@ -142,7 +150,9 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`f(x) = \cos x`}
@@ -168,7 +178,9 @@ export function SecondDerivatives() {
       <Matplotlib
         prompt={
           <>
-            <p>Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes :</p>
+            <p>
+              Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
+            </p>
             <ul class="my-2 list-inside list-disc px-2">
               <li>
                 la <strong>dérivée seconde</strong> de {tex`e^{-x}`}

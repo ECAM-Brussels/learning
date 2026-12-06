@@ -214,7 +214,10 @@ In French prose, put a no-break space before two-part punctuation, never a norma
 - narrow no-break space (U+202F) before `?`, `!` and `;`: `Que vaut x ?`
 - no-break space (U+00A0) before `:`: `Le programme suivant :`
 
-Type the actual characters, both in Markdown and in JSX text.
+Type the actual characters in Markdown and MDX.
+In the JSX text of a `.tsx` file, write them as `{'\u202f'}` and `{'\u00a0'}` (`Que vaut x{'\u202f'}?`):
+Solid's compiler turns a literal one into a normal space,
+and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
 

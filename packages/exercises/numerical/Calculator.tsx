@@ -71,7 +71,7 @@ export const Calculator = createDerivedStep(
           data={{}}
           prompt={(ctx) => (
             <>
-              <p>Quel aurait dû être le résultat ?</p>
+              <p>Quel aurait dû être le résultat{'\u202f'}?</p>
               <Attempt>
                 {tex`${props.data.prompt} =`} {ctx.inputs.attempt}
               </Attempt>
@@ -85,7 +85,7 @@ export const Calculator = createDerivedStep(
                   <p>On vérifie que</p>
                   {tex`${props.data.prompt} = ${expr(props.data.prompt).simplify()}`}
                 </Show>
-                <Question>Pourquoi la réponse de Python est-elle incorrecte ?</Question>
+                <Question>Pourquoi la réponse de Python est-elle incorrecte{'\u202f'}?</Question>
                 <Show when={props.data.rounded}>
                   <p>
                     Pour les nombres <strong>non entiers</strong>, Python travaille avec une
@@ -96,7 +96,7 @@ export const Calculator = createDerivedStep(
                   <p>
                     Puisque l'ordinateur utilise le <strong>binaire</strong>, certains des nombres
                     du code ont été remplacés par des <strong>approximations</strong>. Dans ce
-                    cas-ci :
+                    cas-ci{'\u00a0'}:
                   </p>
                   <table class="mx-auto my-4">
                     <thead>
@@ -140,7 +140,7 @@ export const Calculator = createDerivedStep(
         when={!ctx.correct}
         fallback={
           <p>
-            Correct ! <CheckMark value={true} />
+            Correct{'\u202f'}! <CheckMark value={true} />
           </p>
         }
       >

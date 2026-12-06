@@ -81,8 +81,8 @@ export function Riemann() {
         <Choice options={riemannTypes} value={type()} onChange={setType} />
       </Controls>
       <p class="mt-3 text-center text-[38px]">
-        {n()} rectangles : somme ≈ {decimal(sum())}, intégrale ≈ {decimal(riemannExact)}, erreur ≈{' '}
-        {decimal(Math.abs(sum() - riemannExact))}
+        {n()} rectangles{'\u00a0'}: somme ≈ {decimal(sum())}, intégrale ≈ {decimal(riemannExact)},
+        erreur ≈ {decimal(Math.abs(sum() - riemannExact))}
       </p>
     </div>
   )
@@ -147,7 +147,9 @@ export function TangentTrace() {
       </Board>
       <Controls>
         <PlayButton playing={playing()} onClick={() => setPlaying(!playing())} />
-        <span>pente de la tangente : {decimal(cubicSlope(a()), 2)}</span>
+        <span>
+          pente de la tangente{'\u00a0'}: {decimal(cubicSlope(a()), 2)}
+        </span>
       </Controls>
     </div>
   )
