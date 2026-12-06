@@ -33,7 +33,7 @@ export const Representable = createDerivedStep(
         <>
           <Show when={ctx.correct}>
             <p>
-              Correct ! <CheckMark value={true} />
+              Correct{'\u202f'}! <CheckMark value={true} />
             </p>
           </Show>
           <p>

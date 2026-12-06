@@ -22,7 +22,7 @@ export const midpoints = defineSkill('midpoints', {
       prompt: (
         <p>
           Quels sont les points milieux d'une partition de {tex`[${a}, ${fmt(a + n * dx)}]`} en{' '}
-          {tex`${n}`} sous-intervalles ?
+          {tex`${n}`} sous-intervalles{'\u202f'}?
         </p>
       ),
       ...codeChoices(list(left.map((x) => x + dx / 2)), [
@@ -57,7 +57,8 @@ export const integrationRule = defineSkill('integration-rule', {
         <p>
           Avec la {trapezoid ? 'règle des trapèzes' : 'méthode du point milieu'} et {tex`${n}`}{' '}
           sous-intervalle{n > 1 ? 's' : ''}, que vaut l'approximation de{' '}
-          {tex`\int_0^${b} x^2 \, \mathrm{d}x`} ?
+          {tex`\int_0^${b} x^2 \, \mathrm{d}x`}
+          {'\u202f'}?
         </p>
       ),
       ...numbers(trapezoid ? trapezes : midpoint, [
@@ -85,7 +86,7 @@ export const integrationCode = defineSkill('integration-code', {
     return {
       prompt: (
         <>
-          <p>Quelle méthode d'intégration est utilisée dans le code suivant ?</p>
+          <p>Quelle méthode d'intégration est utilisée dans le code suivant{'\u202f'}?</p>
           <Highlight
             lang="python"
             code={`x, dx = np.linspace(a, b, n, endpoint=False, retstep=True)\ny = ${code}\nnp.sum(y * dx)`}

@@ -14,7 +14,7 @@ export const Variables = createDerivedStep(
   (props) => ({
     prompt: (
       <>
-        <p>Définissez :</p>
+        <p>Définissez{'\u00a0'}:</p>
         <ul class="list-disc pl-8">
           <For each={Object.entries(props.vars)}>
             {([name, value]) => (

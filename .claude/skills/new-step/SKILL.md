@@ -83,7 +83,8 @@ Say so and ask before making such a change elsewhere.
 ## 5. Write it
 
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
-  typed as the characters themselves; not inside `tex` or code.
+  written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
+  and as the characters themselves in strings; not inside `tex` or code.
 - Formulas with braces go through `` tex`…` ``.
 - In `feedback`, `<ctx.Self />` asks the same question again;
   other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).

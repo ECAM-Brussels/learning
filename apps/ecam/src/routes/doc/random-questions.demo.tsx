@@ -9,7 +9,12 @@ const powerRule = defineSkill('doc/power-rule', {
   render: (data) => {
     const { a, n } = data
     return {
-      prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
+      prompt: (
+        <p>
+          Quelle est la dérivée de {tex`${a}x^{${n}}`}
+          {'\u202f'}?
+        </p>
+      ),
       choices: {
         right: tex`${a * n}${power(n - 1)}`,
         exponent: tex`${a}${power(n - 1)}`,

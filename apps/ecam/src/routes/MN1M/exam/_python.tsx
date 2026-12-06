@@ -18,7 +18,7 @@ export const exactBinary = defineSkill('exact-binary', {
 
     const inexact = ['0.1', '0.2', '0.3', '0.6', '0.7', '0.9']
     return {
-      prompt: <p>Lequel de ces nombres est représentable exactement en binaire ?</p>,
+      prompt: <p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>,
       ...texChoices(
         fmt((numerator % 2 ** power) / 2 ** power),
         [...inexact.slice(seed), ...inexact.slice(0, seed)].filter((_, i) => i % 2 === 0),
@@ -45,7 +45,7 @@ export const vectorPower = defineSkill('vector-power', {
           <code>
             np.array({list([a, b, c])}) ** {k}
           </code>
-           ?
+          {'\u202f'}?
         </p>
       ),
       ...codeChoices(`array(${list([a ** k, b ** k, c ** k])})`, [
@@ -74,7 +74,8 @@ export const norm = defineSkill('norm', {
     return {
       prompt: (
         <p>
-          Que vaut <code>np.linalg.norm({list([a, b])})</code> ?
+          Que vaut <code>np.linalg.norm({list([a, b])})</code>
+          {'\u202f'}?
         </p>
       ),
       ...numbers(Math.hypot(a, b), [a + b, a ** 2 + b ** 2, Math.abs(b - a)]),
@@ -99,7 +100,8 @@ export const linspace = defineSkill('linspace', {
     return {
       prompt: (
         <p>
-          Que vaut <code>np.linspace({`${start}, ${fmt(stop)}, ${n}`})</code> ?
+          Que vaut <code>np.linspace({`${start}, ${fmt(stop)}, ${n}`})</code>
+          {'\u202f'}?
         </p>
       ),
       ...codeChoices(list(points(n, step)), [
@@ -127,7 +129,7 @@ export const missingReturn = defineSkill('missing-return', {
     return {
       prompt: (
         <>
-          <p>Quel est le résultat du programme suivant ?</p>
+          <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
           <Highlight
             lang="python"
             code={`def f(x):\n    ${returns ? 'return ' : ''}${a} * x + ${b}\n\nf(${x})`}
@@ -153,7 +155,7 @@ export const segments = defineSkill('segments', {
       prompt: (
         <p>
           Combien de segments de droite sont tracés par <code>plt.plot(x, y)</code> si{' '}
-          <code>x</code> et <code>y</code> contiennent {tex`${n}`} valeurs ?
+          <code>x</code> et <code>y</code> contiennent {tex`${n}`} valeurs{'\u202f'}?
         </p>
       ),
       ...numbers(n - 1, [n, n + 1, n - 2]),

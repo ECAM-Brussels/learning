@@ -11,9 +11,9 @@ export function FirstExample() {
         <Simple
           prompt={
             <p>
-              Excellent ! Maintenant, imaginons que l'on soit dans un monde où{' '}
+              Excellent{'\u202f'}! Maintenant, imaginons que l'on soit dans un monde où{' '}
               {tex`\epsilon \neq 0`}, mais {tex`\epsilon^2 = 0`}. Pouvez-vous encore simplifier
-              l'expression ?
+              l'expression{'\u202f'}?
             </p>
           }
           label="(x + \epsilon)^2 ="

@@ -15,7 +15,8 @@ export const secondDerivativeDual = defineSkill('second-derivative-dual', {
       prompt: (
         <p>
           Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
-          {tex`\epsilon\delta`} dans {tex`(${a} + \epsilon + \delta)^${n}`} ?
+          {tex`\epsilon\delta`} dans {tex`(${a} + \epsilon + \delta)^${n}`}
+          {'\u202f'}?
         </p>
       ),
       ...numbers(n * (n - 1) * a ** (n - 2), [
@@ -45,7 +46,8 @@ export const newtonMinimum = defineSkill('newton-minimum', {
         <p>
           En appliquant une itération de Newton-Raphson pour minimiser{' '}
           {tex`f(x) = ${a === 1 ? '' : a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}x + ${c}`} en
-          partant de {tex`x_0 = ${x0}`}, que vaut {tex`x_1`} ?
+          partant de {tex`x_0 = ${x0}`}, que vaut {tex`x_1`}
+          {'\u202f'}?
         </p>
       ),
       ...numbers(-b / (2 * a), [-b / a, b / (2 * a), x0 - (2 * a * x0 + b)]),
@@ -69,7 +71,8 @@ export const gradientDescent = defineSkill('gradient-descent', {
         <p>
           En appliquant une itération de la descente de gradient à{' '}
           {tex`f(x) = ${a === 1 ? '' : a}x^2`} avec {tex`x_0 = ${x0}`} et {tex`\eta = ${eta}`}, que
-          vaut {tex`x_1`} ?
+          vaut {tex`x_1`}
+          {'\u202f'}?
         </p>
       ),
       ...numbers(x0 - eta * 2 * a * x0, [
@@ -91,7 +94,8 @@ export const gradientDirection = defineSkill('gradient-direction', {
       prompt: (
         <p>
           Lors d'une descente de gradient, si {tex`f'(x_n) ${positive ? '>' : '<'} 0`}, où se situe{' '}
-          {tex`x_{n+1}`} par rapport à {tex`x_n`} ?
+          {tex`x_{n+1}`} par rapport à {tex`x_n`}
+          {'\u202f'}?
         </p>
       ),
       ...choices(positive ? 'left' : 'right', [positive ? 'right' : 'left', 'same'], (key) =>

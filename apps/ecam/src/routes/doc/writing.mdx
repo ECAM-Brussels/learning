@@ -223,3 +223,6 @@ et avant `:`, une espace insécable (U+00A0) :
 elles empêchent le signe de passer seul à la ligne suivante.
 Le plus simple est de copier ces caractères depuis une page existante,
 ou de demander à l'assistant de programmation de corriger la typographie d'un fichier.
+Dans le texte JSX d'un fichier `.tsx`, écrivez-les `{'\u202f'}` et `{'\u00a0'}` :
+le compilateur de Solid change ces caractères en espaces ordinaires,
+et `bun run lint` les réécrit ainsi.
