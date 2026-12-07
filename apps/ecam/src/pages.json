@@ -442,6 +442,10 @@
     "course": "Algorithms",
     "sequences": [
       {
+        "id": "weighted-dijkstra-by-hand",
+        "exercises": 1
+      },
+      {
         "id": "weighted-bellman-ford",
         "exercises": 3
       },

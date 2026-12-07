@@ -22,7 +22,7 @@ export const ELECTRIC: WeightedGraph = {
   T: {},
 }
 
-const positions: Record<string, [number, number]> = {
+export const positions: Record<string, [number, number]> = {
   A: [80, 150],
   B: [250, 50],
   C: [250, 250],
@@ -38,7 +38,7 @@ const electricPositions: Record<string, [number, number]> = {
   T: [460, 150],
 }
 
-function dijkstra(graph: WeightedGraph, start: string) {
+export function dijkstra(graph: WeightedGraph, start: string) {
   const dist: Record<string, number> = { [start]: 0 }
   const parent: Record<string, string> = {}
   const done = new Set<string>()

@@ -22,6 +22,12 @@ const FLOYD_WARSHALL_MODEL = dedent /* python */ `
       return dist
 `
 
+export const FloydWarshallSubproblems = () => (
+  <>
+    {tex`FW(i, j, k)`}: shortest path from {tex`i`} to {tex`j`} via {tex`v_1, \ldots, v_k`} only.
+  </>
+)
+
 /** Floyd-Warshall's distances, its complexity, how it compares with Dijkstra, and negative cycles. */
 export const FloydWarshall = () => (
   <Sequence id="weighted-floyd-warshall">

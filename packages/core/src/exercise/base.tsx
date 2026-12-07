@@ -320,7 +320,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
      * What the student entered: the saved answer, the current draft, and a function to change it.
      */
     state: {
-      saved?: v.InferInput<NoInfer<I>>
+      saved?: Partial<v.InferInput<NoInfer<I>>>
       current: Partial<v.InferInput<NoInfer<I>>>
       set: <K extends keyof NoInfer<I>['entries']>(
         key: K,

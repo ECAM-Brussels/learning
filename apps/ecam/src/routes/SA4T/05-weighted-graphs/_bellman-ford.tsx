@@ -55,6 +55,12 @@ const NEGATIVE_CYCLE_MODEL = dedent /* python */ `
       return any(dist[u] + w < dist[v] for u in dist for v, w in graph[u].items())
 `
 
+export const BellmanFordSubproblems = () => (
+  <>
+    {tex`BF(v, k)`}: shortest path to {tex`v`} using {tex`\leq k`} edges.
+  </>
+)
+
 /** Bellman-Ford's distances, its complexity, then, as a bonus, negative cycles. */
 export const BellmanFord = () => (
   <Sequence id="weighted-bellman-ford">
