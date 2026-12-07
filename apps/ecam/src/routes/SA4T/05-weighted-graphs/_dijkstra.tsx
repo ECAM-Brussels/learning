@@ -58,7 +58,7 @@ export const DijkstraByHand = createStep({
         Apply Dijkstra's algorithm from {ctx.data.start}, on paper, then give the order in which the
         vertices are taken out, and the distance from {ctx.data.start} to each vertex.
       </p>
-      <GraphDiagram graph={ctx.data.graph} positions={ctx.data.positions} />
+      <GraphDiagram graph={ctx.data.graph} positions={ctx.data.positions} class="w-full max-w-lg" />
       <Attempt>
         <div class="my-4 space-y-4">
           <label class="block">

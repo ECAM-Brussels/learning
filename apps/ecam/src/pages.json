@@ -473,6 +473,38 @@
       }
     ]
   },
+  "/SA4T/exam": {
+    "title": "Exam preparation",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "sa4t-by-hand",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "sa4t-complexity",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "sa4t-exam-divide-and-conquer",
+        "exercises": 5
+      },
+      {
+        "id": "sa4t-exam-dynamic-programming",
+        "exercises": 5
+      },
+      {
+        "id": "sa4t-exam-greedy",
+        "exercises": 5
+      },
+      {
+        "id": "sa4t-exam-graphs",
+        "exercises": 5
+      }
+    ]
+  },
   "/doc/chemistry": {
     "title": "Corriger des exercices de chimie",
     "course": "Documentation",

@@ -1,0 +1,73 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import { Practice } from './_bank'
+import { DivideAndConquerPractice } from './_divide-and-conquer'
+import { DynamicProgrammingPractice } from './_dynamic-programming'
+import { GraphPractice } from './_graphs'
+import { GreedyPractice } from './_greedy'
+
+export default defineMeta({ title: 'Exam preparation' })
+
+# Exam preparation
+
+The exam asks three kinds of questions:
+apply a well-known algorithm by hand,
+find the complexity of a code,
+and implement an algorithm like those of the sessions.
+Each kind has exercises below.
+
+## Applying an algorithm by hand
+
+On specific data, on paper, be able to apply:
+
+- BFS and DFS, taking the neighbours in the order of their lists;
+- merge sort, and the merging of two sorted lists;
+- Huffman's algorithm, and the number of bits its code takes;
+- a min heap: what `heappush` and `heappop` do to its list;
+- greedy algorithms such as activity selection, earliest end first;
+- Dijkstra: the order in which the vertices are taken out, and their distances;
+- Prim: the order in which the vertices join the tree;
+- PageRank: one click, {tex`\vec p_{k+1} = T \vec p_k`}, from a web and {tex`\vec p_k`}.
+
+These questions are generated at random:
+a new one follows each answer, without end.
+When an answer is wrong, the right one is shown.
+
+<Practice id="sa4t-by-hand" tags={['by-hand']} />
+
+## Complexity
+
+Given a code, find how its running time grows:
+
+- **Divide and conquer**: write the recurrence, such as {tex`T(n) = 2T(n/2) + O(n)`}, and solve it with the recursion tree.
+- **Dynamic programming**: the number of subproblems times the time per subproblem, recursive calls apart.
+- **Greedy algorithms**: often a sort, {tex`O(n \log n)`}, then a loop; a heap makes each choice {tex`O(\log n)`}.
+- **Graphs**: BFS and DFS take {tex`O(V + E)`} with lists of neighbours, {tex`O(V^2)`} with a matrix;
+  Dijkstra {tex`O((V + E) \log V)`}, Bellman-Ford {tex`O(VE)`}, Floyd-Warshall {tex`O(V^3)`}.
+
+<Practice id="sa4t-complexity" tags={['complexity']} />
+
+## Implementation
+
+Implement, in Python, an algorithm like those of the sessions.
+Five exercises for each family follow.
+
+### Divide and conquer
+
+<DivideAndConquerPractice />
+
+### Dynamic programming
+
+Answer the five questions first:
+subproblems, base cases, guess, recurrence and complexity.
+If you are stuck, each exercise gives their answers as a hint.
+
+<DynamicProgrammingPractice />
+
+### Greedy algorithms
+
+<GreedyPractice />
+
+### Graphs
+
+<GraphPractice />

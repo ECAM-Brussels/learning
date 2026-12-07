@@ -149,6 +149,12 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"route", keyof typeof import("./src/routes/SA4T/_layout")>>>;
     },
     {
+      path: "/SA4T/exam/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/SA4T/";
       page: true;
       $component: FileRouteLazyRef;
@@ -580,6 +586,14 @@ declare module "virtual:file-routes" {
         {
           path: "/";
           id: "/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/exam/";
+          id: "/exam/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
