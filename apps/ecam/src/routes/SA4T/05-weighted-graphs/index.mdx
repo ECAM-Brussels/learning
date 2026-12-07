@@ -1,7 +1,15 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
 import { Questions } from '../_questions'
-import { DijkstraResult, DijkstraStart, DijkstraTable, Electric, Weighted } from './_graphs'
+import {
+  DijkstraResult,
+  DijkstraStart,
+  DijkstraTable,
+  Electric,
+  LightestPath,
+  Relaxing,
+  Weighted,
+} from './_graphs'
 import { BellmanFord } from './_bellman-ford'
 import { FloydWarshall } from './_floyd-warshall'
 
@@ -56,49 +64,33 @@ graph = {
 
 ::::
 
-The list of the neighbours of each vertex becomes a dictionary,
-from each neighbour to the weight of the edge that leads to it:
-`graph["A"]["B"]` is 4.
-
-. . .
-
-`for v, w in graph[u].items()` goes through the neighbours `v` of `u`,
-with the weights `w` of their edges.
-
 # Shortest paths
 
 ## The shortest path problem
 
-The **weight of a path** is the sum of the weights of its edges.
-A **shortest path** from $s$ to $t$ is a path of least weight,
-and its weight is the **distance** from $s$ to $t$.
+<LightestPath />
+
+The **distance** from $s$ to $t$ is the least weight of a path from $s$ to $t$,
+the sum of its edges' weights.
 
 . . .
 
-From A to F, A → B → D → F has only 3 edges, but weighs $4 + 5 + 6 = 15$;
-A → C → B → D → E → F has 5 edges, and weighs $2 + 1 + 5 + 2 + 3 = 13$.
+- A → B → D → F: 3 edges, weight 15.
+- A → C → B → D → E → F: 5 edges, weight 13.
 
-. . .
-
-BFS finds the paths of **fewest edges**:
-with weights, they need not be the lightest.
+BFS's paths of fewest edges need not be the lightest.
 
 ## Relaxing an edge
 
-Suppose we know a path from $s$ to $u$ of weight `dist[u]`,
-and there is an edge from $u$ to $v$ of weight $w$.
+<Relaxing />
+
+Going through $u$ is lighter: `dist[v]` drops from 9 to $5 + 3 = 8$.
 
 . . .
 
-If `dist[u] + w < dist[v]`,
-going through $u$ is a better way to $v$:
-`dist[v]` drops to `dist[u] + w`.
-This is **relaxing** the edge from $u$ to $v$.
-
-. . .
-
-The algorithms of this session relax edges,
-and differ only in the order they do it.
+**Relaxing** the edge $u \to v$:
+if `dist[u] + w < dist[v]`, then `dist[v] = dist[u] + w`.
+Every algorithm of this session relaxes edges, in its own order.
 
 # Dijkstra
 

@@ -61,6 +61,32 @@ const result = dijkstra(WEIGHTED, 'A')
 
 export const Weighted = () => <GraphDiagram graph={WEIGHTED} positions={positions} />
 
+export const LightestPath = () => (
+  <GraphDiagram
+    graph={WEIGHTED}
+    positions={positions}
+    highlighted={[
+      ['A', 'C'],
+      ['C', 'B'],
+      ['B', 'D'],
+      ['D', 'E'],
+      ['E', 'F'],
+    ]}
+  />
+)
+
+/** An edge u → v that improves v's distance, 9, to 5 + 3. */
+export const Relaxing = () => (
+  <GraphDiagram
+    graph={{ s: { u: 5, v: 9 }, u: { v: 3 }, v: {} }}
+    positions={{ s: [60, 150], u: [260, 40], v: [460, 150] }}
+    directed
+    colors={{ u: 'blue', v: 'blue' }}
+    highlighted={[['u', 'v']]}
+    labels={{ s: 0, u: 5, v: '9 → 8' }}
+  />
+)
+
 /** Dijkstra's start: A at distance 0, the others unknown. */
 export const DijkstraStart = () => (
   <GraphDiagram
@@ -83,7 +109,16 @@ export const DijkstraResult = () => (
   />
 )
 
-/** An empty table, one row per vertex taken out, for the teacher to fill in by hand during the lecture. */
+/**
+ * The first two rows of Dijkstra's table from A: the start, then A taken out;
+ * a vertex already taken out shows a dash, its distance being final.
+ */
+const filled = [
+  ['', '0', '∞', '∞', '∞', '∞', '∞'],
+  ['A', '—', '4', '2', '∞', '∞', '∞'],
+]
+
+/** A table, one row per vertex taken out, which the teacher completes by hand during the lecture. */
 export const DijkstraTable = () => (
   <table class="w-full table-fixed border-collapse text-center">
     <thead>
@@ -96,10 +131,12 @@ export const DijkstraTable = () => (
     </thead>
     <tbody>
       <For each={Array.from({ length: Object.keys(WEIGHTED).length + 1 }, (_, i) => i)}>
-        {() => (
+        {(row) => (
           <tr class="h-16">
-            <td class="border border-slate-400" />
-            <For each={Object.keys(WEIGHTED)}>{() => <td class="border border-slate-400" />}</For>
+            <td class="border border-slate-400">{filled[row]?.[0]}</td>
+            <For each={Object.keys(WEIGHTED)}>
+              {(_, i) => <td class="border border-slate-400">{filled[row]?.[i() + 1]}</td>}
+            </For>
           </tr>
         )}
       </For>
