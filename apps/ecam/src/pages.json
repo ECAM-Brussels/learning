@@ -452,6 +452,10 @@
       {
         "id": "weighted-floyd-warshall",
         "exercises": 4
+      },
+      {
+        "id": "weighted-prim",
+        "exercises": 3
       }
     ]
   },

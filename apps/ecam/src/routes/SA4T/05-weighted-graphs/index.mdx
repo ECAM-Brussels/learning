@@ -13,6 +13,7 @@ import {
 import { BellmanFord, BellmanFordSubproblems } from './_bellman-ford'
 import { DijkstraPractice } from './_dijkstra'
 import { FloydWarshall, FloydWarshallSubproblems } from './_floyd-warshall'
+import { Network, Prim, PrimResult, PrimStart, PrimTable, SpanningTree } from './_prim'
 
 export default defineMeta({ title: 'Session 5: Weighted graphs' })
 
@@ -382,16 +383,92 @@ then at any vertex.
 
 <FloydWarshall />
 
+# Minimum spanning trees
+
+## Connecting every town
+
+<Network />
+
+Lay cables so that every town is connected, as cheaply as possible.
+
+. . .
+
+A **spanning tree**: $V - 1$ edges that connect every vertex, without a cycle.
+A **minimum spanning tree**: one of least total weight.
+
+## A spanning tree
+
+<SpanningTree />
+
+Weight $5 + 2 + 8 + 4 + 2 + 7 = 28$.
+Can we do better?
+
+## Prim's algorithm
+
+:::incremental
+
+1. Start: the tree holds one vertex.
+2. Add the **lightest edge** from the tree to a vertex outside it.
+3. Repeat until every vertex is in the tree.
+
+:::
+
+. . .
+
+Greedy, like Dijkstra:
+the priority of a vertex is the weight of the edge that connects it, not its distance from the start.
+
+## Prim, by hand
+
+::::columns
+
+:::column
+
+<PrimStart />
+
+:::
+
+:::column
+
+<PrimTable />
+
+:::
+
+::::
+
+## Prim: the result
+
+<PrimResult />
+
+Weight $1 + 3 + 2 + 4 + 2 + 3 = 15$.
+
+## Why it works
+
+Split the vertices into the tree and the rest:
+every spanning tree has an edge that crosses.
+
+. . .
+
+Swapping it for the **lightest crossing edge** can't make the tree heavier:
+some minimum spanning tree contains that edge.
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<Prim />
+
 # Summary
 
 ## Which algorithm?
 
-| Algorithm      | Weights                | Distances          | Time                     |
-| -------------- | ---------------------- | ------------------ | ------------------------ |
-| BFS            | All 1                  | From one vertex    | {tex`O(V + E)`}          |
-| Dijkstra       | {tex`\geq 0`}          | From one vertex    | {tex`O((V + E) \log V)`} |
-| Bellman-Ford   | Any, no negative cycle | From one vertex    | Your turn                |
-| Floyd-Warshall | Any, no negative cycle | Between every pair | Your turn                |
+| Algorithm      | Weights                | Finds                   | Time                     |
+| -------------- | ---------------------- | ----------------------- | ------------------------ |
+| BFS            | All 1                  | From one vertex         | {tex`O(V + E)`}          |
+| Dijkstra       | {tex`\geq 0`}          | From one vertex         | {tex`O((V + E) \log V)`} |
+| Bellman-Ford   | Any, no negative cycle | From one vertex         | Your turn                |
+| Floyd-Warshall | Any, no negative cycle | Between every pair      | Your turn                |
+| Prim           | Any, undirected        | A minimum spanning tree | Your turn                |
 
 <Deck.Standout>Questions?</Deck.Standout>
 
@@ -412,3 +489,7 @@ For your convenience, the exercises of the slides are also presented below:
 ## Floyd-Warshall
 
 <FloydWarshall />
+
+## Prim
+
+<Prim />

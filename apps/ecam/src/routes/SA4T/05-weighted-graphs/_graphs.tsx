@@ -110,38 +110,48 @@ export const DijkstraResult = () => (
 )
 
 /**
- * The first two rows of Dijkstra's table from A: the start, then A taken out;
- * a vertex already taken out shows a dash, its distance being final.
+ * A table for an algorithm run by hand, one row per vertex it takes, which the teacher completes during the lecture;
+ * `filled` gives its first rows, the vertex taken out first.
  */
-const filled = [
-  ['', '0', '∞', '∞', '∞', '∞', '∞'],
-  ['A', '—', '4', '2', '∞', '∞', '∞'],
-]
-
-/** A table, one row per vertex taken out, which the teacher completes by hand during the lecture. */
-export const DijkstraTable = () => (
+export const ByHandTable = (props: {
+  graph: WeightedGraph
+  filled: string[][]
+  heading: string
+}) => (
   <table class="w-full table-fixed border-collapse text-center">
     <thead>
       <tr>
-        <th class="w-40 border border-slate-400 p-2">Taken out</th>
-        <For each={Object.keys(WEIGHTED)}>
+        <th class="w-40 border border-slate-400 p-2">{props.heading}</th>
+        <For each={Object.keys(props.graph)}>
           {(vertex) => <th class="border border-slate-400 p-2">{vertex}</th>}
         </For>
       </tr>
     </thead>
     <tbody>
-      <For each={Array.from({ length: Object.keys(WEIGHTED).length + 1 }, (_, i) => i)}>
+      <For each={Array.from({ length: Object.keys(props.graph).length + 1 }, (_, i) => i)}>
         {(row) => (
-          <tr class="h-16">
-            <td class="border border-slate-400">{filled[row]?.[0]}</td>
-            <For each={Object.keys(WEIGHTED)}>
-              {(_, i) => <td class="border border-slate-400">{filled[row]?.[i() + 1]}</td>}
+          <tr class="h-14">
+            <td class="border border-slate-400">{props.filled[row]?.[0]}</td>
+            <For each={Object.keys(props.graph)}>
+              {(_, i) => <td class="border border-slate-400">{props.filled[row]?.[i() + 1]}</td>}
             </For>
           </tr>
         )}
       </For>
     </tbody>
   </table>
+)
+
+/** Dijkstra from A: the start, then A taken out; a vertex taken out shows a dash, its distance being final. */
+export const DijkstraTable = () => (
+  <ByHandTable
+    graph={WEIGHTED}
+    heading="Taken out"
+    filled={[
+      ['', '0', '∞', '∞', '∞', '∞', '∞'],
+      ['A', '—', '4', '2', '∞', '∞', '∞'],
+    ]}
+  />
 )
 
 export const Electric = () => (
