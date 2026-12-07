@@ -1,4 +1,7 @@
+import { Sequence } from '@learning/core'
+import { sample, sampleSize } from 'es-toolkit'
 import { Cosine, efficiencyBank, Product, Projectile } from './_exercises'
+import { Notation, NotationFromName } from './_notations'
 
 <Cosine id="cosine-test" result={0.5} />
 
@@ -9,3 +12,39 @@ import { Cosine, efficiencyBank, Product, Projectile } from './_exercises'
 {/* <FallFigure height={10} ratio={75} /> */}
 
 <efficiencyBank.Practice id="efficiency-practice" />
+
+<Sequence
+  id="notations"
+  next={() => (
+    <Notation
+      data={() => ({
+        kind: sample([
+          'segment',
+          'demiDroite',
+          'longueur',
+          'droiteParPoints',
+          'droite',
+          'plan',
+          'point',
+        ]),
+        points: sampleSize(['A', 'B', 'C', 'D', 'E', 'M', 'N', 'P', 'Q', 'R', 'S'], 2).join(''),
+        line: sample(['a', 'b', 'd', 'l', 'm']),
+        plane: sample(['\\alpha', '\\beta', '\\pi']),
+      })}
+    />
+  )}
+/>
+
+<Sequence
+  id="notations-inverse"
+  next={() => (
+    <NotationFromName
+      data={() => ({
+        kind: sample(['segment', 'demiDroite', 'longueur', 'droite', 'point', 'plan']),
+        points: sampleSize(['A', 'B', 'C', 'D', 'E', 'M', 'N', 'P', 'Q', 'R', 'S'], 2).join(''),
+        line: sample(['a', 'b', 'd', 'l', 'm']),
+        plane: sample(['\\alpha', '\\beta', '\\pi']),
+      })}
+    />
+  )}
+/>

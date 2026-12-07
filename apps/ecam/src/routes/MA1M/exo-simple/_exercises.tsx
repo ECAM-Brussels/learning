@@ -1,4 +1,4 @@
-import { Attempt, Board } from '@learning/components'
+import { Attempt, Board, Coach } from '@learning/components'
 import { createQuestionBank, createStep, defineSkill, expr, tex } from '@learning/core'
 import { createMemo, createSignal, Show } from 'solid-js'
 
@@ -14,7 +14,11 @@ export const Cosine = createStep({
   grade: (ctx) => expr('\\cos(a) = b').subs({ a: ctx.inputs.attempt, b: ctx.data.result }).isTrue(),
   feedback: (ctx) => {
     const test = () => expr('\\cos(a)').subs({ a: ctx.inputs.attempt }).simplify()
-    return <p>Output : {tex`${test()}`}</p>
+    return (
+      <Coach>
+        Output{'\u00a0'}: {tex`${test()}`}
+      </Coach>
+    )
   },
 })
 
@@ -68,11 +72,14 @@ export const Efficiency = createStep({
     <>
       <p>
         Une masse tombe d’une hauteur de {tex`${ctx.data.height}`} m. À cause du frottement, elle
-        atteint le sol avec seulement {tex`${ctx.data.ratio}`} % de la vitesse qu’elle aurait sans
-        frottement.
+        atteint le sol avec seulement {tex`${ctx.data.ratio}`}
+        {'\u00a0'}% de la vitesse qu’elle aurait sans frottement.
       </p>
       <p>Calcule le rendement.</p>
-      <Attempt>rendement = {ctx.inputs.attempt} %</Attempt>
+      <Attempt>
+        rendement = {ctx.inputs.attempt}
+        {'\u00a0'}%
+      </Attempt>
     </>
   ),
   grade: (ctx) => ctx.inputs.attempt.isEqual(expr('r^2 / 100').subs({ r: ctx.data.ratio })),

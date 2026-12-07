@@ -25,6 +25,111 @@
       }
     ]
   },
+  "/MA1M/discover-parabola": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "developper-carre",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "factoriser-carre",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "completer-produit-remarquable",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "completer-carre-unitaire",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "completer-carre-general",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "lire-ouverture",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "tracer-parabole-centree",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "equation-parabole",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "deplacer-parabole",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "sommet-parabole",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "tracer-parabole",
+        "exercises": 1,
+        "generated": true
+      }
+    ]
+  },
+  "/MA1M/exo-simple": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "cosine-test",
+        "exercises": 1
+      },
+      {
+        "id": "product-two-numbers",
+        "exercises": 1
+      },
+      {
+        "id": "projectile-test",
+        "exercises": 1
+      },
+      {
+        "id": "efficiency-practice",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "notations",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "notations-inverse",
+        "exercises": 1,
+        "generated": true
+      }
+    ]
+  },
+  "/MA1M/test-feedback": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "trace-parabola",
+        "exercises": 1,
+        "generated": true
+      }
+    ]
+  },
   "/MN1M/01-python": {
     "title": "Séance 1: Introduction à Python",
     "course": "MN1M: Méthodes numériques",
