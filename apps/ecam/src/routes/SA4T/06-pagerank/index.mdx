@@ -125,13 +125,11 @@ So {tex`\vec p_{k+1} = T \vec p_k`}, and {tex`\vec p_k = T^k \vec p_0`}.
 
 ## The iteration
 
-| $k$      | {tex`(\vec p_k)_1`} | {tex`(\vec p_k)_2`} | {tex`(\vec p_k)_3`} | {tex`(\vec p_k)_4`} |
-| -------- | ------------------- | ------------------- | ------------------- | ------------------- |
-| 0        | 1                   | 0                   | 0                   | 0                   |
-| 1        | 0                   | 1/2                 | 1/2                 | 0                   |
-| 2        | 1/4                 | 0                   | 1/2                 | 1/4                 |
-| 3        | 1/3                 | 5/24                | 5/24                | 1/4                 |
-| $\infty$ | 1/4                 | 3/16                | 3/8                 | 3/16                |
+From page 1, multiplying by $T$ each time:
+
+{tex.display`\vec p_{0} = \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix}, \quad \vec p_{1} = \begin{pmatrix} 0 \\ 1/2 \\ 1/2 \\ 0 \end{pmatrix}, \quad \vec p_{2} = \begin{pmatrix} 1/4 \\ 0 \\ 1/2 \\ 1/4 \end{pmatrix}, \quad \vec p_{3} = \begin{pmatrix} 1/3 \\ 5/24 \\ 5/24 \\ 1/4 \end{pmatrix}, \quad \ldots`}
+
+{tex.display`\vec p_k \to \vec p_{\infty} = \begin{pmatrix} 1/4 \\ 3/16 \\ 3/8 \\ 3/16 \end{pmatrix}`}
 
 ## The PageRank vector
 
