@@ -10,10 +10,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    # A Docker volume, not a folder of the workspace: on a Mac the workspace is a shared folder,
+    # where Postgres's writes don't reliably reach the disk, and its data gets corrupted.
     volumes:
-      - ./db-data/:/var/lib/postgresql
+      - db-data:/var/lib/postgresql
   adminer:
     image: adminer
     restart: unless-stopped
     ports:
       - '8080:8080'
+
+volumes:
+  db-data:
