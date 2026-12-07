@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta'
 import { useLocation, type PathEnd } from '@solidjs/router'
 import { type JSX } from '@solidjs/web'
 import { createContext, createMemo, createStore, onSettled, Show, useContext } from 'solid-js'
+import type { CoachName } from './Coach'
 
 export type Lang = 'fr' | 'en'
 
@@ -22,6 +23,11 @@ type Meta = {
    * The server reads them from the source of the page or layout, so write them as a plain string.
    */
   annotators?: string
+  /**
+   * The coach of the remediations, one of `coaches`, inherited by the levels inside:
+   * each page draws its own from its address if no level names one.
+   */
+  coach?: CoachName
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
   /** Shown with the title on a presentation's title slide, like the next three. */
@@ -39,6 +45,7 @@ const MetaContext = createContext<{
   prefix: () => string | undefined
   lang: () => Lang
   annotators: () => string | undefined
+  coach: () => CoachName | undefined
   meta: Meta
 } | null>(null)
 
@@ -56,6 +63,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
   const annotators = () => props.annotators ?? parent?.annotators()
+  const coach = () => props.coach ?? parent?.coach()
   const authorized = createMemo(() => props.authorized?.() ?? true)
 
   const crumb: Crumb = {
@@ -78,7 +86,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   })
 
   return (
-    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, annotators, meta: props }}>
+    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, annotators, coach, meta: props }}>
       <Title>
         {prefix()} {props.title}
       </Title>
@@ -126,4 +134,10 @@ export function useLang(): () => Lang {
 export function useAnnotators(): () => string | undefined {
   const context = useContext(MetaContext)
   return () => context?.annotators()
+}
+
+/** The `coach` of the innermost level that names one. */
+export function useCoach(): () => CoachName | undefined {
+  const context = useContext(MetaContext)
+  return () => context?.coach()
 }

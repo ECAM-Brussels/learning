@@ -99,6 +99,26 @@ même si l'étudiant·e a dû passer par la remédiation de `Factor` pour y arri
 
 La page [Créer un nouveau type d'exercice](/doc/new-exercise) explique `createStep` en détail.
 
+## Le coach
+
+Chaque page a son propre coach,
+tiré de son adresse parmi les huit ci-dessous :
+autant de femmes que d'hommes, de toutes les couleurs de peau, avec ou sans lunettes.
+D'une page à l'autre, les étudiant·es rencontrent ainsi des coachs différents.
+
+<Demo.CoachGallery />
+
+Pour choisir le coach d'une page, donnez son nom à `coach` dans `defineMeta` :
+
+```mdx
+export default defineMeta({ title: 'Les limites', coach: 'amina' })
+```
+
+Dans le `<Meta>` d'un `_layout.tsx`, `coach` vaut pour toutes les pages du cours ou du chapitre.
+Un message peut aussi nommer le sien, `<Coach coach="karim">`,
+mais gardez le même coach tout au long d'une page,
+pour que la conversation reste celle d'une seule personne.
+
 ## Ajouter une remédiation à un exercice existant
 
 `feedback` peut aussi être donné à un exercice existant, directement dans la page,

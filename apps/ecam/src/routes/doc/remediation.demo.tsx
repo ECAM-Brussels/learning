@@ -1,4 +1,4 @@
-import { Attempt, Coach } from '@learning/components'
+import { Attempt, Coach, CoachFace, coaches, type CoachName } from '@learning/components'
 import { createStep, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Show } from 'solid-js'
@@ -31,3 +31,15 @@ export const Limit = createStep({
     </Show>
   ),
 })
+
+/** Every coach, with the name to give to `coach`. */
+export const CoachGallery = () => (
+  <div class="not-prose my-4 flex flex-wrap gap-6">
+    {(Object.keys(coaches) as CoachName[]).map((name) => (
+      <figure class="flex flex-col items-center gap-1">
+        <CoachFace coach={name} class="size-16" />
+        <figcaption class="font-mono text-sm">{name}</figcaption>
+      </figure>
+    ))}
+  </div>
+)
