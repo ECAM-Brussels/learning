@@ -1,0 +1,112 @@
+import { GraphDiagram } from '@learning/components'
+import { For } from 'solid-js'
+
+/** A weighted graph as in Python: for each vertex, the weight of the edge to each of its neighbours. */
+export type WeightedGraph = Record<string, Record<string, number>>
+
+/** Its lightest path from A to F takes 5 edges, where the paths of fewest edges take 3 and weigh more. */
+export const WEIGHTED: WeightedGraph = {
+  A: { B: 4, C: 2 },
+  B: { A: 4, C: 1, D: 5 },
+  C: { A: 2, B: 1, D: 8, E: 10 },
+  D: { B: 5, C: 8, E: 2, F: 6 },
+  E: { C: 10, D: 2, F: 3 },
+  F: { D: 6, E: 3 },
+}
+
+/** An electric car's energy, in kWh: going down from B to A recharges the battery, which Dijkstra misses. */
+export const ELECTRIC: WeightedGraph = {
+  S: { A: 3, B: 6 },
+  A: { T: 2 },
+  B: { A: -4, T: 5 },
+  T: {},
+}
+
+const positions: Record<string, [number, number]> = {
+  A: [80, 150],
+  B: [250, 50],
+  C: [250, 250],
+  D: [450, 50],
+  E: [450, 250],
+  F: [620, 150],
+}
+
+const electricPositions: Record<string, [number, number]> = {
+  S: [60, 150],
+  B: [260, 40],
+  A: [260, 260],
+  T: [460, 150],
+}
+
+function dijkstra(graph: WeightedGraph, start: string) {
+  const dist: Record<string, number> = { [start]: 0 }
+  const parent: Record<string, string> = {}
+  const done = new Set<string>()
+  while (true) {
+    const u = Object.keys(dist)
+      .filter((v) => !done.has(v))
+      .sort((a, b) => dist[a]! - dist[b]!)[0]
+    if (u === undefined) return { dist, parent }
+    done.add(u)
+    for (const [v, w] of Object.entries(graph[u]!)) {
+      if (!(v in dist) || dist[u]! + w < dist[v]!) {
+        dist[v] = dist[u]! + w
+        parent[v] = u
+      }
+    }
+  }
+}
+
+const result = dijkstra(WEIGHTED, 'A')
+
+export const Weighted = () => <GraphDiagram graph={WEIGHTED} positions={positions} />
+
+/** Dijkstra's start: A at distance 0, the others unknown. */
+export const DijkstraStart = () => (
+  <GraphDiagram
+    graph={WEIGHTED}
+    positions={positions}
+    colors={{ A: 'blue' }}
+    class="w-full"
+    labels={Object.fromEntries(Object.keys(WEIGHTED).map((v) => [v, v === 'A' ? 0 : '∞']))}
+  />
+)
+
+/** Dijkstra's distances from A, and the edges that last lowered them. */
+export const DijkstraResult = () => (
+  <GraphDiagram
+    graph={WEIGHTED}
+    positions={positions}
+    colors={Object.fromEntries(Object.keys(WEIGHTED).map((v) => [v, 'orange'] as const))}
+    labels={result.dist}
+    highlighted={Object.entries(result.parent)}
+  />
+)
+
+/** An empty table, one row per vertex taken out, for the teacher to fill in by hand during the lecture. */
+export const DijkstraTable = () => (
+  <table class="w-full table-fixed border-collapse text-center">
+    <thead>
+      <tr>
+        <th class="w-40 border border-slate-400 p-2">Taken out</th>
+        <For each={Object.keys(WEIGHTED)}>
+          {(vertex) => <th class="border border-slate-400 p-2">{vertex}</th>}
+        </For>
+      </tr>
+    </thead>
+    <tbody>
+      <For each={Array.from({ length: Object.keys(WEIGHTED).length + 1 }, (_, i) => i)}>
+        {() => (
+          <tr class="h-16">
+            <td class="border border-slate-400" />
+            <For each={Object.keys(WEIGHTED)}>{() => <td class="border border-slate-400" />}</For>
+          </tr>
+        )}
+      </For>
+    </tbody>
+  </table>
+)
+
+export const Electric = () => (
+  <GraphDiagram graph={ELECTRIC} positions={electricPositions} directed />
+)

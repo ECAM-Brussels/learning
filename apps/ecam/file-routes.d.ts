@@ -131,6 +131,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/SA4T/05-weighted-graphs/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/SA4T";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/SA4T/_layout"), Extract<"default", keyof typeof import("./src/routes/SA4T/_layout")>>>;
@@ -568,6 +574,14 @@ declare module "virtual:file-routes" {
         {
           path: "/";
           id: "/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/05-weighted-graphs/";
+          id: "/05-weighted-graphs/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

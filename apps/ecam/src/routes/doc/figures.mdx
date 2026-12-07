@@ -166,6 +166,20 @@ Seuls `graph` et `positions` sont obligatoires.
 `highlighted` épaissit des arêtes,
 `labels` écrit un petit texte au-dessus d'un sommet, comme sa distance,
 et `list` ajoute une rangée de cases sous le graphe, comme une file ou une pile.
+Un graphe pondéré se donne aussi comme en Python,
+par un dictionnaire des poids des arêtes vers chaque voisin,
+et ses poids s'écrivent sur les arêtes :
+
+```tsx
+<GraphDiagram
+  graph={{ A: { B: 4, C: 2 }, B: { C: -1 }, C: {} }}
+  positions={{ A: [60, 100], B: [200, 30], C: [200, 170] }}
+  directed
+/>
+```
+
+<Demo.Weighted />
+
 Les sommets restent à leur place d'une figure à l'autre :
 une suite de figures montre ainsi les étapes d'un algorithme, une par slide.
 

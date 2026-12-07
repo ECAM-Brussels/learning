@@ -1,0 +1,452 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import { Questions } from '../_questions'
+import { DijkstraResult, DijkstraStart, DijkstraTable, Electric, Weighted } from './_graphs'
+import { BellmanFord } from './_bellman-ford'
+import { FloydWarshall } from './_floyd-warshall'
+
+export default defineMeta({ title: 'Session 5: Weighted graphs' })
+
+# Weighted graphs
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="Weighted graphs" subtitle="Algorithms, session 5"]
+
+# Weighted graphs
+
+## Weighted graphs
+
+<Weighted />
+
+In a **weighted** graph, each edge has a number, its **weight**:
+a length, a time, a price…
+Here, the road from A to B is 4 km long.
+
+. . .
+
+Directed or not, as in the last session:
+here, each road goes both ways.
+
+## In Python
+
+::::columns
+
+:::column
+
+<Weighted />
+
+:::
+
+:::column
+
+```python
+graph = {
+    "A": {"B": 4, "C": 2},
+    "B": {"A": 4, "C": 1, "D": 5},
+    "C": {"A": 2, "B": 1, "D": 8, "E": 10},
+    "D": {"B": 5, "C": 8, "E": 2, "F": 6},
+    "E": {"C": 10, "D": 2, "F": 3},
+    "F": {"D": 6, "E": 3},
+}
+```
+
+:::
+
+::::
+
+The list of the neighbours of each vertex becomes a dictionary,
+from each neighbour to the weight of the edge that leads to it:
+`graph["A"]["B"]` is 4.
+
+. . .
+
+`for v, w in graph[u].items()` goes through the neighbours `v` of `u`,
+with the weights `w` of their edges.
+
+# Shortest paths
+
+## The shortest path problem
+
+The **weight of a path** is the sum of the weights of its edges.
+A **shortest path** from $s$ to $t$ is a path of least weight,
+and its weight is the **distance** from $s$ to $t$.
+
+. . .
+
+From A to F, A → B → D → F has only 3 edges, but weighs $4 + 5 + 6 = 15$;
+A → C → B → D → E → F has 5 edges, and weighs $2 + 1 + 5 + 2 + 3 = 13$.
+
+. . .
+
+BFS finds the paths of **fewest edges**:
+with weights, they need not be the lightest.
+
+## Relaxing an edge
+
+Suppose we know a path from $s$ to $u$ of weight `dist[u]`,
+and there is an edge from $u$ to $v$ of weight $w$.
+
+. . .
+
+If `dist[u] + w < dist[v]`,
+going through $u$ is a better way to $v$:
+`dist[v]` drops to `dist[u] + w`.
+This is **relaxing** the edge from $u$ to $v$.
+
+. . .
+
+The algorithms of this session relax edges,
+and differ only in the order they do it.
+
+# Dijkstra
+
+## Dijkstra's algorithm
+
+:::incremental
+
+1. Give the start the distance 0,
+   and every other vertex the distance ∞, not yet known.
+2. Take out the vertex $u$ of smallest distance not yet done:
+   its distance is final, $u$ is done.
+3. Relax each edge from $u$.
+4. Repeat from 2 until no vertex is left with a finite distance.
+
+:::
+
+. . .
+
+Like BFS, it explores the vertices by increasing distance from the start,
+but the distance is now a weight, not a number of edges.
+
+## Dijkstra, by hand
+
+::::columns
+
+:::column
+
+<DijkstraStart />
+
+:::
+
+:::column
+
+<DijkstraTable />
+
+:::
+
+::::
+
+## Dijkstra: the result
+
+<DijkstraResult />
+
+The orange edges are those that last lowered each distance:
+following them back from a vertex gives its shortest path, as BFS's parents did.
+
+## Why it works
+
+When $u$ is taken out, with the smallest distance $d$ not yet done,
+could another path to $u$ be lighter?
+
+. . .
+
+Such a path leaves the vertices done at some vertex $x$ not yet done,
+whose distance is at least $d$, since $u$ was taken out first;
+the rest of the path, from $x$ to $u$, weighs at least 0.
+
+. . .
+
+So it weighs at least $d$:
+the distance of $u$ is final, **as long as no weight is negative**.
+
+## A priority queue
+
+Taking out the vertex of smallest distance is what a **priority queue** does,
+as in Huffman's algorithm:
+a min heap, with `heapq`.
+
+. . .
+
+The heap holds pairs `(distance, vertex)`:
+tuples are compared item by item, so the smallest distance comes out first.
+
+. . .
+
+A heap can't lower the priority of what it holds:
+instead, we push the vertex again with its new distance,
+and skip the outdated pairs when they come out.
+
+## Dijkstra in Python
+
+```python run
+from heapq import heappop, heappush
+
+def dijkstra(graph, start):
+    dist = {start: 0}
+    done = set()
+    heap = [(0, start)]
+    while heap:
+        d, u = heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in graph[u].items():
+            if v not in dist or d + w < dist[v]:
+                dist[v] = d + w
+                heappush(heap, (dist[v], v))
+    return dist
+
+graph = {
+    "A": {"B": 4, "C": 2}, "B": {"A": 4, "C": 1, "D": 5}, "C": {"A": 2, "B": 1, "D": 8, "E": 10},
+    "D": {"B": 5, "C": 8, "E": 2, "F": 6}, "E": {"C": 10, "D": 2, "F": 3}, "F": {"D": 6, "E": 3},
+}
+print(dijkstra(graph, "A"))
+```
+
+## The complexity of Dijkstra
+
+:::incremental
+
+- Each vertex is done **once**:
+  `for` goes through each adjacency list once,
+  $2E$ turns in all, or $E$ if directed.
+- Each turn pushes at most one pair:
+  the heap holds at most $2E + 1$ pairs,
+  and each comes out once.
+- A push or a pop takes {tex`O(\log E)`},
+  which is {tex`O(\log V)`}, since {tex`E < V^2`}.
+
+:::
+
+. . .
+
+Dijkstra takes {tex`O((V + E) \log V)`}:
+hardly more than reading the graph.
+
+# Negative weights
+
+## An electric car
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+An electric car goes from S to T,
+and each road costs the energy it uses, in kWh.
+
+Going downhill, from B to A,
+the brakes recharge the battery:
+the road **gives** energy, a weight of −4.
+
+What is the cheapest way to T?
+
+:::
+
+::::
+
+. . .
+
+Prices that come with a discount, profits that count against costs, rates of exchange (through their logarithm)
+also make negative weights.
+
+## In Python
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+```python
+graph = {
+    "S": {"A": 3, "B": 6},
+    "A": {"T": 2},
+    "B": {"A": -4, "T": 5},
+    "T": {},
+}
+```
+
+:::
+
+::::
+
+Directed, each edge is only in the dictionary of the vertex it leaves,
+and T, which no edge leaves, has an empty one.
+
+## Dijkstra fails
+
+```python run
+from heapq import heappop, heappush
+
+def dijkstra(graph, start):
+    dist = {start: 0}
+    done = set()
+    heap = [(0, start)]
+    while heap:
+        d, u = heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in graph[u].items():
+            if v not in dist or d + w < dist[v]:
+                dist[v] = d + w
+                heappush(heap, (dist[v], v))
+    return dist
+
+graph = {"S": {"A": 3, "B": 6}, "A": {"T": 2}, "B": {"A": -4, "T": 5}, "T": {}}
+print(dijkstra(graph, "S"))
+```
+
+. . .
+
+S → B → A → T costs $6 - 4 + 2 = 4$, but Dijkstra answers 5.
+
+## What went wrong
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+Dijkstra takes out S, then A at 3, whose distance it takes as final, then T at 5, then B at 6.
+Relaxing B → A lowers A to 2:
+too late, T's distance came from A's old one.
+
+:::
+
+::::
+
+. . .
+
+A path that goes through B, farther away, can come back lighter:
+the argument of "Why it works" fails.
+
+. . .
+
+Adding the same amount to every weight to make them positive doesn't help:
+it favours the paths of fewer edges.
+
+## Negative cycles
+
+A **negative cycle**, a cycle whose weights add up to less than 0,
+can be gone round again and again:
+the paths that pass through it have no least weight.
+
+. . .
+
+The electric car has none, since a round trip can't produce energy;
+a cycle of exchanges between currencies that ends with more money than it started with is one.
+
+. . .
+
+From now on, the weights may be negative, **but there is no negative cycle**.
+
+# Bellman-Ford
+
+## Bellman-Ford: the idea
+
+Without a negative cycle, a shortest path never needs to go through a vertex twice:
+it has at most $V - 1$ edges.
+
+. . .
+
+Find the lightest paths of **at most 1 edge**,
+then of at most 2 edges, …,
+up to $V - 1$ edges.
+
+. . .
+
+A dynamic programme, whose subproblems overlap:
+the lightest paths of $k$ edges extend those of $k - 1$.
+
+## Bellman-Ford: the questions
+
+<Questions />
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<BellmanFord />
+
+# Floyd-Warshall
+
+## All pairs
+
+What is the distance **from every vertex to every other**?
+A table of distances between cities, the routing tables of a network…
+
+. . .
+
+Bellman-Ford from every vertex would work;
+Floyd-Warshall does it with a dynamic programme of its own.
+
+## Floyd-Warshall: the idea
+
+Put the vertices in some order, $v_1, v_2, \ldots, v_V$.
+
+. . .
+
+Find the lightest paths that stop **at no vertex on the way**: the edges themselves.
+Then those that may stop at $v_1$ on the way,
+then at $v_1$ or $v_2$, …,
+up to any vertex.
+
+. . .
+
+Each time, a single new vertex may be used:
+does the lightest path go through it, or not?
+
+## Floyd-Warshall: the questions
+
+<Questions />
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<FloydWarshall />
+
+# Summary
+
+## Which algorithm?
+
+| Algorithm      | Weights                | Distances          | Time                     |
+| -------------- | ---------------------- | ------------------ | ------------------------ |
+| BFS            | All 1                  | From one vertex    | {tex`O(V + E)`}          |
+| Dijkstra       | {tex`\geq 0`}          | From one vertex    | {tex`O((V + E) \log V)`} |
+| Bellman-Ford   | Any, no negative cycle | From one vertex    | Your turn                |
+| Floyd-Warshall | Any, no negative cycle | Between every pair | Your turn                |
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## Bellman-Ford
+
+<BellmanFord />
+
+## Floyd-Warshall
+
+<FloydWarshall />

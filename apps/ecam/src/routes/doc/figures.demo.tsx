@@ -71,6 +71,14 @@ export const Network = () => (
   />
 )
 
+export const Weighted = () => (
+  <GraphDiagram
+    graph={{ A: { B: 4, C: 2 }, B: { C: -1 }, C: {} }}
+    positions={{ A: [60, 100], B: [200, 30], C: [200, 170] }}
+    directed
+  />
+)
+
 export const Expression = () => (
   <TreeDiagram
     tree={{
