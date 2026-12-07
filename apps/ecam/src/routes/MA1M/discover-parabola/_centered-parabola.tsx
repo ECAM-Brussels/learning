@@ -128,10 +128,10 @@ export const CenteredParabola = createStep({
         fallback={
           <>
             <Coach>
-              Pas tout à fait. Depuis le sommet {tex`O`}, avance de 1 vers la droite : comme{' '}
-              {tex`y = a \cdot 1^2 = a`}, la parabole {goesUp() ? 'monte' : 'descend'} de{' '}
+              Pas tout à fait. Depuis le sommet {tex`O`}, avance de 1 vers la droite{'\u00a0'}:
+              comme {tex`y = a \cdot 1^2 = a`}, la parabole {goesUp() ? 'monte' : 'descend'} de{' '}
               {tex`${Math.abs(a())}`}. Elle passe donc par {tex`(1, ${a()})`}, et par symétrie par{' '}
-              {tex`(-1, ${a()})`}. Réessaie :
+              {tex`(-1, ${a()})`}. Réessaie{'\u00a0'}:
             </Coach>
             <ctx.Self />
           </>
@@ -139,16 +139,16 @@ export const CenteredParabola = createStep({
       >
         <Match when={ctx.correct}>
           <Coach>
-            Correct ! Depuis le sommet {tex`O`}, quand on avance de 1, vers la droite ou vers la
-            gauche, la parabole {goesUp() ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`} : c’est
-            le rôle du coefficient {tex`a = ${a()}`}.
+            Correct{'\u202f'}! Depuis le sommet {tex`O`}, quand on avance de 1, vers la droite ou
+            vers la gauche, la parabole {goesUp() ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`}
+            {'\u00a0'}: c’est le rôle du coefficient {tex`a = ${a()}`}.
           </Coach>
         </Match>
         <Match when={drawnOpening() === -a()}>
           <Coach>
             Pas tout à fait. Ta parabole est tournée vers le {goesUp() ? 'bas' : 'haut'}, mais{' '}
-            {tex`a = ${a()}`} est {goesUp() ? 'positif' : 'négatif'} : elle est tournée vers le{' '}
-            {goesUp() ? 'haut' : 'bas'}. Réessaie :
+            {tex`a = ${a()}`} est {goesUp() ? 'positif' : 'négatif'}
+            {'\u00a0'}: elle est tournée vers le {goesUp() ? 'haut' : 'bas'}. Réessaie{'\u00a0'}:
           </Coach>
           <ctx.Self />
         </Match>
@@ -177,7 +177,8 @@ export const ReadOpening = createStep({
     return (
       <>
         <p>
-          La parabole ci-dessous a pour équation {tex`y = ax^2`}. Que vaut {tex`a`} ?
+          La parabole ci-dessous a pour équation {tex`y = ax^2`}. Que vaut {tex`a`}
+          {'\u202f'}?
         </p>
         <Board axis grid boundingBox={[-6, 8, 6, -8]} class="h-100 w-100">
           <Board.Plot fn={curve()} strokeColor="#2563eb" strokeWidth={2} />
@@ -200,22 +201,24 @@ export const ReadOpening = createStep({
       <Switch
         fallback={
           <Coach>
-            Pas tout à fait. Depuis le sommet {tex`O`}, avance de 1 vers la droite : la parabole{' '}
-            {a() > 0 ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`}, donc {tex`a = ${a()}`}.
+            Pas tout à fait. Depuis le sommet {tex`O`}, avance de 1 vers la droite{'\u00a0'}: la
+            parabole {a() > 0 ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`}, donc{' '}
+            {tex`a = ${a()}`}.
           </Coach>
         }
       >
         <Match when={ctx.correct}>
           <Coach>
-            Correct ! Depuis le sommet {tex`O`}, en avançant de 1, la parabole{' '}
-            {a() > 0 ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`} : {tex`a = ${a()}`}.
+            Correct{'\u202f'}! Depuis le sommet {tex`O`}, en avançant de 1, la parabole{' '}
+            {a() > 0 ? 'monte' : 'descend'} de {tex`${Math.abs(a())}`}
+            {'\u00a0'}: {tex`a = ${a()}`}.
           </Coach>
         </Match>
         <Match when={isOpposite()}>
           <Coach>
-            Pas tout à fait. Attention au signe : la parabole est tournée vers le{' '}
+            Pas tout à fait. Attention au signe{'\u00a0'}: la parabole est tournée vers le{' '}
             {a() > 0 ? 'haut' : 'bas'}, donc {tex`a`} est {a() > 0 ? 'positif' : 'négatif'}.
-            Réessaie :
+            Réessaie{'\u00a0'}:
           </Coach>
           <ctx.Self />
         </Match>

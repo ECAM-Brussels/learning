@@ -113,10 +113,12 @@ export const DrawParabola = createStep({
         fallback={
           <>
             <Coach>
-              Pas tout à fait. Pour tracer une parabole, commence par trouver son sommet :
+              Pas tout à fait. Pour tracer une parabole, commence par trouver son sommet{'\u00a0'}:
             </Coach>
             <ParabolaVertex expr={ctx.data.expr}>
-              <Coach>Maintenant que tu connais son sommet, trace à nouveau la parabole :</Coach>
+              <Coach>
+                Maintenant que tu connais son sommet, trace à nouveau la parabole{'\u00a0'}:
+              </Coach>
               <ctx.Self />
             </ParabolaVertex>
           </>
@@ -124,20 +126,22 @@ export const DrawParabola = createStep({
       >
         <Match when={ctx.correct}>
           <Coach>
-            Correct ! Le sommet de cette parabole est le point {tex`(${xVertex()}, ${yVertex()})`},
-            et le coefficient {tex`${a()}`} de {tex`x^2`} donne son ouverture.
+            Correct{'\u202f'}! Le sommet de cette parabole est le point{' '}
+            {tex`(${xVertex()}, ${yVertex()})`}, et le coefficient {tex`${a()}`} de {tex`x^2`} donne
+            son ouverture.
           </Coach>
         </Match>
         <Match when={drawnVertexIsRight()}>
           <Coach>
             Pas tout à fait. Ton sommet est correct, mais pas l’ouverture de ta parabole. Oublions
-            d’abord la translation :
+            d’abord la translation{'\u00a0'}:
           </Coach>
           <CenteredParabola a={a()}>
             <Coach>
               La parabole demandée a exactement la même forme que{' '}
-              {tex`y = ${expr('a x^2').subs({ a: a() }).simplify()}`} : il suffit de la translater
-              pour que son sommet arrive en {tex`S = (${xVertex()}, ${yVertex()})`}.
+              {tex`y = ${expr('a x^2').subs({ a: a() }).simplify()}`}
+              {'\u00a0'}: il suffit de la translater pour que son sommet arrive en{' '}
+              {tex`S = (${xVertex()}, ${yVertex()})`}.
             </Coach>
             {/* The translated parabola is the one asked for: what follows the drawing comes next. */}
             <TranslateParabola expr={ctx.data.expr}>{ctx.next}</TranslateParabola>

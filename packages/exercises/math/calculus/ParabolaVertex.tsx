@@ -11,7 +11,7 @@ export const ParabolaVertex = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Déterminez les coordonnées du sommet de la parabole d'équation :{' '}
+        Déterminez les coordonnées du sommet de la parabole d'équation{'\u00a0'}:{' '}
         {tex`
         y = ${ctx.data.expr}
         `}
@@ -40,7 +40,7 @@ export const ParabolaVertex = createStep({
       <Switch
         fallback={
           <Coach>
-            Parfait ! En effet, en complétant le carré, on voit que{' '}
+            Parfait{'\u202f'}! En effet, en complétant le carré, on voit que{' '}
             {tex`
             ${ctx.data.expr} = ${completedSquare()},
             `}
@@ -53,14 +53,14 @@ export const ParabolaVertex = createStep({
           <>
             <Coach>
               Pour faire apparaître les translations de la parabole, je te propose d'abord
-              l'exercice suivant :
+              l'exercice suivant{'\u00a0'}:
             </Coach>
             <CompleteSquare expr={ctx.data.expr}>
               {(CompleteSquareCtx) => (
                 <>
                   <Coach>
                     Tu as bien complété le carré, ce qui fait apparaître les translations de la
-                    parabole. Réessaie maintenant !
+                    parabole. Réessaie maintenant{'\u202f'}!
                   </Coach>
                   {/* The same question, about the completed square: it keeps what follows it. */}
                   <ctx.Self
@@ -80,10 +80,10 @@ export const ParabolaVertex = createStep({
                         retryCtx.inputs.attempty.isEqual(yVertex()),
                       )
                       return (
-                        <Switch fallback={<Coach>Parfait !</Coach>}>
+                        <Switch fallback={<Coach>Parfait{'\u202f'}!</Coach>}>
                           <Match when={!xVertexIsCorrect() && !yVertexIsCorrect()}>
                             <>
-                              <Coach>Les deux translations sont fausses !</Coach>
+                              <Coach>Les deux translations sont fausses{'\u202f'}!</Coach>
                               <retryCtx.Self />
                             </>
                           </Match>

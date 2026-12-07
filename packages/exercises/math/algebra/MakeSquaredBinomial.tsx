@@ -11,12 +11,12 @@ export const MakeSquaredBinomial = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Quel nombre permet de compléter l'expression :
+        Quel nombre permet de compléter l'expression{'\u00a0'}:
         {tex`
         ${ctx.data.expr} + \ldots
         `}
       </p>
-      <p>afin que ce soit un produit remarquable ?</p>
+      <p>afin que ce soit un produit remarquable{'\u202f'}?</p>
       <Attempt>{ctx.inputs.attempt}</Attempt>
     </>
   ),
@@ -42,14 +42,16 @@ export const MakeSquaredBinomial = createStep({
         <Match when={!correct() && b().gt(0)}>
           <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x + ${rootAttempt()})^2`}, ce qui est
-            faux ! Fais attention au <em>double produit</em> !
+            faux{'\u202f'}! Fais attention au <em>double produit</em>
+            {'\u202f'}!
           </Coach>
           <ctx.Self />
         </Match>
         <Match when={!correct() && b().lt(0)}>
           <Coach>
             Cela voudrait dire que {tex`${completeExpr()} = (x - ${rootAttempt()})^2`}, ce qui est
-            faux ! Fais attention au <em>double produit</em> !
+            faux{'\u202f'}! Fais attention au <em>double produit</em>
+            {'\u202f'}!
           </Coach>
           <ctx.Self />
         </Match>

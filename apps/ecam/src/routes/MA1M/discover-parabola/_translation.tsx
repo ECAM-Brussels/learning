@@ -157,7 +157,7 @@ export const TranslateParabola = createStep({
           <>
             <Coach>
               Pas tout à fait. Le sommet de la parabole doit arriver en{' '}
-              {tex`S = (${xVertex()}, ${yVertex()})`}. Réessaie :
+              {tex`S = (${xVertex()}, ${yVertex()})`}. Réessaie{'\u00a0'}:
             </Coach>
             <ctx.Self />
           </>
@@ -166,8 +166,8 @@ export const TranslateParabola = createStep({
         <Match when={ctx.correct}>
           <Coach>
             <p>
-              Correct ! En amenant le sommet de {tex`O`} en {tex`S`}, toute la parabole a glissé,
-              sans changer de forme : son équation devient
+              Correct{'\u202f'}! En amenant le sommet de {tex`O`} en {tex`S`}, toute la parabole a
+              glissé, sans changer de forme{'\u00a0'}: son équation devient
             </p>
             {tex`
             ${leftSide()} = ${rightSide()}
@@ -246,7 +246,8 @@ export const ParabolaEquation = createStep({
             <p>
               Pas tout à fait. Le sommet de cette parabole est {tex`S = (${p()}, ${q()})`}, et
               depuis {tex`S`}, en avançant de 1, elle {a() > 0 ? 'monte' : 'descend'} de{' '}
-              {tex`${Math.abs(a())}`} : {tex`a = ${a()}`}. Son équation est donc :
+              {tex`${Math.abs(a())}`}
+              {'\u00a0'}: {tex`a = ${a()}`}. Son équation est donc{'\u00a0'}:
             </p>
             {tex`
             ${leftSide()} = ${rightSide()}
@@ -257,8 +258,8 @@ export const ParabolaEquation = createStep({
         <Match when={ctx.correct}>
           <Coach>
             <p>
-              Correct ! Le sommet est {tex`S = (${p()}, ${q()})`} et {tex`a = ${a()}`}, ce qui
-              donne :
+              Correct{'\u202f'}! Le sommet est {tex`S = (${p()}, ${q()})`} et {tex`a = ${a()}`}, ce
+              qui donne{'\u00a0'}:
             </p>
             {tex`
             ${leftSide()} = ${rightSide()}
@@ -267,18 +268,18 @@ export const ParabolaEquation = createStep({
         </Match>
         <Match when={p() !== 0 && wrongSignOfP()}>
           <Coach>
-            Pas tout à fait. Ta parabole a son sommet en {tex`x = ${-p()}`} : pour un sommet en{' '}
-            {tex`x = ${p()}`}, il faut{' '}
+            Pas tout à fait. Ta parabole a son sommet en {tex`x = ${-p()}`}
+            {'\u00a0'}: pour un sommet en {tex`x = ${p()}`}, il faut{' '}
             {tex`${expr('(x - p)^2').subs({ p: ctx.data.p }).simplify()}`}, qui s'annule en{' '}
-            {tex`x = ${p()}`}. Réessaie :
+            {tex`x = ${p()}`}. Réessaie{'\u00a0'}:
           </Coach>
           <ctx.Self />
         </Match>
         <Match when={wrongSignOfA()}>
           <Coach>
             Pas tout à fait. Ta parabole est tournée vers le {a() > 0 ? 'bas' : 'haut'}, mais
-            celle-ci est tournée vers le {a() > 0 ? 'haut' : 'bas'} : le signe de {tex`a`} est à
-            revoir. Réessaie :
+            celle-ci est tournée vers le {a() > 0 ? 'haut' : 'bas'}
+            {'\u00a0'}: le signe de {tex`a`} est à revoir. Réessaie{'\u00a0'}:
           </Coach>
           <ctx.Self />
         </Match>
