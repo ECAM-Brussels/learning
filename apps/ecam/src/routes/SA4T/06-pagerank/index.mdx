@@ -1,0 +1,223 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import { OneClickProof, Web, WebRanks } from './_surfer'
+import { SmallWebPractice } from './_small-web'
+import { WikipediaMatrix, WikipediaRanking } from './_wikipedia'
+
+export default defineMeta({ title: 'Session 6: PageRank' })
+
+# PageRank
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="PageRank" subtitle="Algorithms, session 6"]
+
+# The random surfer
+
+## Ranking the web
+
+A search finds thousands of pages: which come first?
+
+. . .
+
+A page matters if pages that matter link to it
+(Brin and Page, 1998).
+
+## A monkey on the web
+
+<Web />
+
+A monkey clicks links at random, forever.
+The **PageRank** of a page: the fraction of time the monkey spends there.
+
+## Let it run
+
+```python run
+import random
+
+web = {1: [2, 3], 2: [3], 3: [1, 4], 4: [1, 2, 3]}
+page = 1
+visits = {p: 0 for p in web}
+for _ in range(100_000):
+    page = random.choice(web[page])
+    visits[page] += 1
+for p in web:
+    print(p, visits[p] / 100_000)
+```
+
+. . .
+
+Page 3 comes first.
+
+# The PageRank vector
+
+## Where is the monkey?
+
+{tex`X_k`}: the page after $k$ clicks, a random variable.
+Here, the monkey starts on page 1.
+
+{tex.display`\vec p_k = \begin{pmatrix} P(X_k = 1) \\ P(X_k = 2) \\ P(X_k = 3) \\ P(X_k = 4) \end{pmatrix}, \qquad \vec p_0 = \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix}, \qquad \vec p_1 = \begin{pmatrix} 0 \\ 1/2 \\ 1/2 \\ 0 \end{pmatrix}`}
+
+## One click
+
+::::columns
+
+:::column
+
+<Web />
+
+:::
+
+:::column
+
+To be on page 1 after $k + 1$ clicks:
+
+- on page 3, then 1 of its 2 links;
+- or on page 4, then 1 of its 3 links.
+
+:::
+
+::::
+
+{tex.display`\begin{aligned} P(X_{k+1} = 1) &= P(X_{k+1} = 1 \mid X_k = 3) \, P(X_k = 3) \\ &\quad + P(X_{k+1} = 1 \mid X_k = 4) \, P(X_k = 4) \\ &= \tfrac12 \, P(X_k = 3) + \tfrac13 \, P(X_k = 4) \end{aligned}`}
+
+# The transition matrix
+
+## The transition matrix
+
+::::columns
+
+:::column
+
+<Web />
+
+:::
+
+:::column
+
+{tex.display`T_{ij} = P(X_{k+1} = i \mid X_k = j)`}
+
+{tex.display`= \begin{cases} \dfrac{1}{d_j} & \text{if } j \to i \\[6pt] 0 & \text{otherwise} \end{cases}`}
+
+$d_j$: the number of links out of $j$.
+
+:::
+
+:::column
+
+{tex.display`T = \begin{pmatrix} 0 & 0 & \dfrac12 & \dfrac13 \\[8pt] \dfrac12 & 0 & 0 & \dfrac13 \\[8pt] \dfrac12 & 1 & 0 & \dfrac13 \\[8pt] 0 & 0 & \dfrac12 & 0 \end{pmatrix}`}
+
+Column $j$: from $j$.
+Each sums to 1.
+
+:::
+
+::::
+
+## One click is a product
+
+<OneClickProof />
+
+. . .
+
+So {tex`\vec p_{k+1} = T \vec p_k`}, and {tex`\vec p_k = T^k \vec p_0`}.
+
+## The iteration
+
+| $k$      | {tex`(ec p_k)_1`} | {tex`(ec p_k)_2`} | {tex`(ec p_k)_3`} | {tex`(ec p_k)_4`} |
+| -------- | ----------------- | ----------------- | ----------------- | ----------------- |
+| 0        | 1                 | 0                 | 0                 | 0                 |
+| 1        | 0                 | 1/2               | 1/2               | 0                 |
+| 2        | 1/4               | 0                 | 1/2               | 1/4               |
+| 3        | 1/3               | 5/24              | 5/24              | 1/4               |
+| $\infty$ | 1/4               | 3/16              | 3/8               | 3/16              |
+
+## The PageRank vector
+
+<WebRanks />
+
+{tex`\vec p_\infty = \lim_{k \to \infty} \vec p_k`}: the **PageRank vector**.
+
+. . .
+
+{tex`\vec p_\infty = T \vec p_\infty`}: an eigenvector of $T$, for the eigenvalue 1.
+To find it, multiply by $T$ until nothing changes.
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<SmallWebPractice />
+
+# Wikipedia
+
+## The data
+
+A snapshot of Wikipedia: **199,903** articles, **10.7 million** links.
+
+- `names.csv`: one title per line.
+- `edges.csv`: one link per line, as `from,to`.
+
+## A dense matrix?
+
+$T$ would have {tex`199\,903^2 \approx 4 \cdot 10^{10}`} entries.
+
+. . .
+
+- 8 bytes each: **320 GB**, where a laptop has 8 to 16 GB.
+- Each click, `T @ p`: {tex`4 \cdot 10^{10}`} multiplications.
+
+## Almost all zeros
+
+An article has about 54 links,
+so a column of $T$ has about 54 non-zero entries, out of 199,903.
+
+. . .
+
+**99.97%** of $T$ is zero:
+the memory and the multiplications go to zeros.
+
+## Sparse matrices
+
+A **sparse** matrix stores only its non-zero entries: their row, column and value.
+
+```python
+import scipy.sparse as sp
+
+# The web of the slides: pages 1, 2, 3, 4 are 0, 1, 2, 3
+rows    = [1, 2, 2, 0, 3, 0, 1, 2]                    # to
+columns = [0, 0, 1, 2, 2, 3, 3, 3]                    # from
+values  = [1/2, 1/2, 1, 1/2, 1/2, 1/3, 1/3, 1/3]
+T = sp.csr_matrix((values, (rows, columns)), shape=(4, 4))
+```
+
+. . .
+
+For Wikipedia: **130 MB**, and `T @ p` takes {tex`O(E)`}, about {tex`10^7`} operations.
+
+## Your turn: the matrix
+
+<WikipediaMatrix />
+
+## Your turn: the ranking
+
+<WikipediaRanking />
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## A small web
+
+<SmallWebPractice />
+
+## Wikipedia
+
+<WikipediaMatrix />
+
+<WikipediaRanking />

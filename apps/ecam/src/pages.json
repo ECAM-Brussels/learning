@@ -459,6 +459,20 @@
       }
     ]
   },
+  "/SA4T/06-pagerank": {
+    "title": "Session 6: PageRank",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "pagerank-small-web",
+        "exercises": 6
+      },
+      {
+        "id": "pagerank-wikipedia",
+        "exercises": 2
+      }
+    ]
+  },
   "/doc/chemistry": {
     "title": "Corriger des exercices de chimie",
     "course": "Documentation",
