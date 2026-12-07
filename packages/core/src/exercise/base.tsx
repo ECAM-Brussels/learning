@@ -4,6 +4,7 @@ import {
   FeedbackContext,
   Form,
   MathField,
+  PageRecorder,
   QuantityField,
   Youtube,
 } from '@learning/components'
@@ -45,7 +46,7 @@ import { expr, Expression, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
-import { StepContext } from './context'
+import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { ExerciseOptions, Options, OptionsContext } from './options'
@@ -448,6 +449,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    */
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
+  const recorder = useContext(PageRecorder)
+  untrack(() => {
+    if (!inherited && props.id) recorder?.sequence({ id: props.id, exercises: 1 })
+  })
   const exerciseContext = useExerciseContext()
   const sequenceContext = createMemo(() => {
     const sequenceId = props.id ?? inherited?.().sequenceId
@@ -715,8 +720,18 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const Prompt = dynamic(() => props.prompt)
   const Feedback = dynamic(() => props.feedback)
 
+  let anchor: HTMLDivElement | undefined
+  useScrollWhenLinked(
+    () => (inherited ? undefined : props.id),
+    () => anchor,
+  )
+
   return (
-    <div class={['not-prose my-4', props.class]}>
+    <div
+      ref={anchor}
+      id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
+      class={['not-prose my-4 scroll-mt-4', props.class]}
+    >
       <StepBoundary fallback="Chargement de l'exercice...">
         <Form
           class={[

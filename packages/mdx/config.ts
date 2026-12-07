@@ -71,6 +71,23 @@ const directives = defineMdastPlugin({
   },
 })
 
+/** The fences a framework's component is written in, and the language `Code` takes for each. */
+const JS_LANGS: Record<string, string> = {
+  tsx: 'tsx',
+  jsx: 'jsx',
+  ts: 'typescript',
+  typescript: 'typescript',
+  js: 'javascript',
+  javascript: 'javascript',
+}
+
+function splitHidden(code: string): [string, string | undefined] {
+  const lines = code.split('\n')
+  const marker = lines.findIndex((line) => line.trim() === '#| hidden')
+  if (marker === -1) return [code, undefined]
+  return [lines.slice(0, marker).join('\n'), lines.slice(marker + 1).join('\n')]
+}
+
 const code = defineMdastPlugin({
   name: 'code-meta',
   code(node) {
@@ -78,6 +95,7 @@ const code = defineMdastPlugin({
     const highlight: number[] = []
     const match = node.meta?.match(/highlight="([^"]*)"/)
     const mode = node.meta?.includes('manual') ? 'manual' : 'automatic'
+    const layout = node.meta && /(?:^|\s)side(?:\s|$)/.test(node.meta) ? { layout: 'side' } : {}
     if (match?.[1]) {
       const list = match[1].split(',').flatMap((item) => {
         const [start, end] = item.split('-').map(Number) as [number, number | undefined]
@@ -87,15 +105,33 @@ const code = defineMdastPlugin({
       })
       highlight.push(...list)
     }
+    const framework = node.meta?.match(/framework="(solid|react)"/)?.[1]
+    if (framework && node.lang && node.lang in JS_LANGS) {
+      const root = /root="([^"]*)"/.exec(node.meta)?.[1]
+      return component('Code', {
+        lang: JS_LANGS[node.lang],
+        children: node.value,
+        run: true,
+        framework,
+        ...(root ? { root } : {}),
+        highlight,
+        mode,
+        ...layout,
+      })
+    }
     if (node.lang === 'python' && run) {
       const math = node.meta?.includes('math') ?? false
+      // Lines after `#| hidden` run after the student's code but aren't shown.
+      const [shown, hidden] = splitHidden(node.value)
       return component('Code', {
         lang: node.lang,
-        children: node.value,
+        children: shown,
+        ...(hidden ? { hidden } : {}),
         run,
         math,
         highlight,
         mode,
+        ...layout,
       })
     }
     return component('Highlight', {

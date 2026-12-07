@@ -1,8 +1,10 @@
 import { noop } from 'es-toolkit'
 import { dedent } from 'es-toolkit/string'
 import type { PyodideAPI } from 'pyodide'
-import type { Options } from '.'
-import type { Input, Output } from '../types'
+import type { Control, Options, PythonDone } from '.'
+import type { Output as BaseOutput, Input } from '../types'
+
+type Output = BaseOutput<PythonDone>
 
 /** Python the runner adds to a run, each under its own name: its frames never show in a traceback. */
 export type Helpers = {
@@ -10,6 +12,10 @@ export type Helpers = {
   dualNumbers: string
   /** The checks called by `expect`, for `test`. */
   checks: string
+  /** Jedi's completions, signatures and help, for the editor. */
+  complete: string
+  /** `interact` and `fixed`, as the module `ipywidgets`. */
+  widgets: string
 }
 
 /**
@@ -33,23 +39,74 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
   let pyodide: Promise<PyodideAPI> | undefined
   // Runs share the interpreter: run concurrently, a student's code could see the model answer's names.
   let queue: Promise<void> = Promise.resolve()
+  const interpreter = () =>
+    (pyodide ??= load().catch((error: unknown) => {
+      pyodide = undefined
+      throw error
+    }))
 
-  async function execute({ id, code, options }: Input<Options>, post: (output: Output) => void) {
+  /**
+   * Answers the editor with Jedi, from the code and what the last run left in its globals, which it keeps.
+   * Only the import lines are read for packages: the line being typed is seldom valid Python.
+   */
+  async function complete({ id, code, options }: Input<Options>, post: (output: Output) => void) {
+    const output: Output = { id, status: 'done' }
+    try {
+      const request = options!.complete!
+      const py = await interpreter()
+      post({ id, status: 'importing' })
+      const imports = code
+        .split('\n')
+        .filter((line) => /^\s*(import|from)\s/.test(line))
+        .join('\n')
+      await py.loadPackagesFromImports(imports).catch(noop)
+      await py.loadPackage('jedi')
+      post({ id, status: 'executing' })
+      // A module of its own, kept out of the student's globals, which runs clear.
+      py.runPython(
+        dedent`
+          import sys, types
+          if "_learning_complete" not in sys.modules:
+              module = types.ModuleType("_learning_complete")
+              exec(compile(source, "complete.py", "exec"), module.__dict__)
+              sys.modules["_learning_complete"] = module
+        `,
+        { globals: py.toPy({ source: helpers.complete }) as never },
+      )
+      const module = py.pyimport('_learning_complete') as unknown as {
+        answer: (kind: string, code: string, line: number, column: number) => string
+      }
+      output.result = module.answer(request.kind, code, request.line, request.column)
+    } catch (error) {
+      output.error = error instanceof Error ? error.message : String(error)
+    } finally {
+      post(output)
+    }
+  }
+
+  async function execute(input: Input<Options>, post: (output: Output) => void) {
+    const { id, options } = input
+    const shown = options?.hidden ? input.code.split('\n').length : undefined
+    const code = options?.hidden ? `${input.code}\n${options.hidden}` : input.code
     const output: Output = { id, status: 'done' }
     // A check runs the student's code from within its own: imports and errors are the student's.
     const sources = [code, options?.source, options?.imports].filter((s) => s !== undefined)
+    const widgets = sources.some((source) => source.includes('ipywidgets'))
+    let loaded: PyodideAPI | undefined
     try {
-      pyodide ??= load().catch((error: unknown) => {
-        pyodide = undefined
-        throw error
-      })
-      const py = await pyodide
+      const py = (loaded = await interpreter())
       post({ id, status: 'importing' })
       for (const source of sources) await py.loadPackagesFromImports(source)
       if (options?.math || options?.test) await py.loadPackage('numpy')
       post({ id, status: 'executing' })
       const globals = py.globals as unknown as Globals
-      globals.clear()
+      // Code being typed is often invalid: its run fails as before, but leaves the last valid run's names,
+      // which the editor's completions read.
+      const compiles = py.runPython(
+        'def _compiles(source):\n    try:\n        compile(source, "<exec>", "exec")\n        return True\n    except SyntaxError:\n        return False\n_compiles(source)',
+        { globals: py.toPy({ source: code }) as never },
+      ) as boolean
+      if (compiles) globals.clear()
       const helper = (source: string, filename: string) => {
         py.runPython(source, { filename })
       }
@@ -63,6 +120,21 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       )
       if (sources.some((source) => source.includes('matplotlib'))) {
         helper('import os\nos.environ["MPLBACKEND"] = "AGG"', 'reset.py')
+      }
+      if (widgets) {
+        // Made anew on each run, with the values the page sent: it holds the run's controls.
+        py.runPython(
+          dedent`
+            import sys, types
+            module = types.ModuleType("ipywidgets")
+            exec(compile(source, "ipywidgets.py", "exec"), module.__dict__)
+            module._values = values
+            sys.modules["ipywidgets"] = module
+          `,
+          {
+            globals: py.toPy({ source: helpers.widgets, values: options?.widgets ?? {} }) as never,
+          },
+        )
       }
       if (options?.math) helper(helpers.dualNumbers, 'automatic_diff.py')
       if (options?.test) helper(helpers.checks, 'checks.py')
@@ -111,25 +183,50 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
         if (typeof result === 'object') result?.destroy?.()
       }
     } catch (error) {
-      output.error = formatError(error, options?.source ?? code)
+      output.error = options?.source
+        ? formatError(error, options.source)
+        : formatError(error, code, shown)
     } finally {
+      // Read after an error too: a slider whose value makes the code fail must stay, to move it back.
+      if (widgets && loaded) {
+        const controls = readControls(loaded)
+        if (controls.length > 0) output.controls = controls
+      }
       post(output)
     }
   }
 
   return (input: Input<Options>, post: (output: Output) => void) => {
     post({ id: input.id, status: 'loading' })
-    const run = queue.then(() => execute(input, post))
+    const job = input.options?.complete ? complete : execute
+    const run = queue.then(() => job(input, post))
     queue = run.catch(noop)
     return run
   }
 }
 
+function readControls(py: PyodideAPI): Control[] {
+  try {
+    return JSON.parse(
+      py.runPython(dedent`
+        import json, sys
+        module = sys.modules.get("ipywidgets")
+        json.dumps(getattr(module, "_controls", []))
+      `) as string,
+    ) as Control[]
+  } catch {
+    return []
+  }
+}
+
+const HIDDEN_FRAME = '  Dans le code caché de la page'
+
 /**
  * Keeps the frames of a Python traceback that are in the code that was run, `<exec>`, each with its line:
  * Pyodide's own frames tell a student nothing.
+ * Frames past the first `shown` lines, in code the page hides, become one line that says so.
  */
-export function formatError(error: unknown, code: string) {
+export function formatError(error: unknown, code: string, shown = Infinity) {
   const message = error instanceof Error ? error.message : String(error)
   if (!message.startsWith('Traceback')) return message
   const source = code.split('\n')
@@ -139,7 +236,9 @@ export function formatError(error: unknown, code: string) {
   traceback.forEach((line, i) => {
     const frame = /^ {2}File "(.*)", line (\d+)/.exec(line)
     if (frame) {
-      inCode = frame[1] === '<exec>'
+      inCode = frame[1] === '<exec>' && Number(frame[2]) <= shown
+      if (frame[1] === '<exec>' && !inCode && lines.at(-1) !== HIDDEN_FRAME)
+        lines.push(HIDDEN_FRAME)
       if (!inCode) return
       lines.push(line)
       // A syntax error shows its line, with a caret under it; other frames of the code don't.

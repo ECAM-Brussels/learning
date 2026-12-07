@@ -12,7 +12,12 @@ export const SinSquaredImage = () => (
     id="sin-x2-image-at-1"
     label="f(1) ="
     tex
-    prompt={<p>Que vaut {tex`f(1)`} ?</p>}
+    prompt={
+      <p>
+        Que vaut {tex`f(1)`}
+        {'\u202f'}?
+      </p>
+    }
     grade={(attempt) => attempt.isEqual(0.8414709848078965)}
   />
 )
@@ -22,7 +27,12 @@ export const SinSquaredDerivative = () => (
     id="sin-x2-derivative-at-1"
     label="f'(1) ="
     tex
-    prompt={<p>Que vaut {tex`f'(1)`} ?</p>}
+    prompt={
+      <p>
+        Que vaut {tex`f'(1)`}
+        {'\u202f'}?
+      </p>
+    }
     grade={(attempt) => attempt.isEqual(1.0806046117362795)}
   />
 )

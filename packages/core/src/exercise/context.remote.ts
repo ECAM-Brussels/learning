@@ -8,6 +8,7 @@ import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
 import type { StoredStep } from './base'
 import type { ExerciseContext, ExerciseStats } from './context'
+import { exercise } from './exercises'
 import type { Options } from './options'
 
 function addEmail<T>(ctx: T) {
@@ -217,6 +218,7 @@ export const getStats = query(async (rawSequence: SequenceContext) => {
   const sequence = v.parse(SequenceContext, rawSequence)
   return await db
     .select({
+      id: tables.user.id,
       email: exercise.userEmail,
       name: tables.user.name,
       progress: sql<{ i: number; correct: boolean | null }[]>`
@@ -232,13 +234,14 @@ export const getStats = query(async (rawSequence: SequenceContext) => {
     .from(exercise)
     .innerJoin(tables.user, eq(tables.user.email, exercise.userEmail))
     .where(and(eq(exercise.url, sequence.url), eq(exercise.sequenceId, sequence.sequenceId)))
-    .groupBy(exercise.userEmail, tables.user.name)
+    .groupBy(exercise.userEmail, tables.user.id, tables.user.name)
     .orderBy(tables.user.name)
 }, 'getStats')
 
 async function exerciseStats(ctx: ExerciseKey): Promise<ExerciseStats> {
   const students = await db
     .select({
+      id: tables.user.id,
       email: exercise.userEmail,
       name: tables.user.name,
       correct: exercise.correct,
@@ -265,31 +268,6 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
   yield await exerciseStats(ctx)
   for await (const _ of changesOf(ctx, signal)) yield await exerciseStats(ctx)
 })
-
-const exercise = db
-  .select({
-    userEmail: tables.steps.userEmail,
-    url: tables.steps.url,
-    sequenceId: tables.steps.sequenceId,
-    sequencePosition: tables.steps.sequencePosition,
-    correct: sql<boolean | null>`
-      case
-        when bool_or(${tables.steps.correct} = false) then false
-        when bool_or(${tables.steps.correct} is null) then null
-        else true
-      end
-    `.as('correct'),
-    submitted: sql<boolean>`bool_or(${tables.steps.submitted})`.as('submitted'),
-  })
-  .from(tables.steps)
-  .where(and(eq(tables.steps.deleted, false)))
-  .groupBy(
-    tables.steps.userEmail,
-    tables.steps.url,
-    tables.steps.sequenceId,
-    tables.steps.sequencePosition,
-  )
-  .as('exercise')
 
 export default {
   fetchSequence,

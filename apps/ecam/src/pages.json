@@ -1,0 +1,620 @@
+{
+  "/MA1M/diagnostic-test": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "diagnostic-test-trigonometry",
+        "exercises": 3,
+        "release": "2026-10-09T10:45:00.000Z"
+      },
+      {
+        "id": "diagnostic-test-vectors",
+        "exercises": 4,
+        "release": "2026-10-09T10:45:00.000Z"
+      },
+      {
+        "id": "diagnostic-test-algebra",
+        "exercises": 6,
+        "release": "2026-10-09T10:45:00.000Z"
+      },
+      {
+        "id": "diagnostic-test-geometry",
+        "exercises": 3,
+        "release": "2026-10-09T10:45:00.000Z"
+      }
+    ]
+  },
+  "/MN1M/01-python": {
+    "title": "Séance 1: Introduction à Python",
+    "course": "MN1M: Méthodes numériques",
+    "sequences": [
+      {
+        "id": "hello-world",
+        "exercises": 1
+      },
+      {
+        "id": "python-as-calculator",
+        "exercises": 8
+      },
+      {
+        "id": "math-library",
+        "exercises": 5
+      },
+      {
+        "id": "variables",
+        "exercises": 4
+      },
+      {
+        "id": "linear-combination",
+        "exercises": 5
+      },
+      {
+        "id": "vector-products",
+        "exercises": 4
+      },
+      {
+        "id": "norm",
+        "exercises": 4
+      },
+      {
+        "id": "vectorization",
+        "exercises": 5
+      },
+      {
+        "id": "final-exercises",
+        "exercises": 5
+      },
+      {
+        "id": "has-binary-representation",
+        "exercises": 6
+      }
+    ]
+  },
+  "/MN1M/02-plots": {
+    "title": "Séance 2: Fonctions et graphiques",
+    "course": "MN1M: Méthodes numériques",
+    "release": "2026-10-02T05:00:00.000Z",
+    "sequences": [
+      {
+        "id": "first-functions",
+        "exercises": 2
+      },
+      {
+        "id": "parameters",
+        "exercises": 2
+      },
+      {
+        "id": "functions",
+        "exercises": 4
+      },
+      {
+        "id": "piecewise-linear",
+        "exercises": 3
+      },
+      {
+        "id": "discretization",
+        "exercises": 3
+      },
+      {
+        "id": "polynomials",
+        "exercises": 3
+      },
+      {
+        "id": "vectorization",
+        "exercises": 2
+      },
+      {
+        "id": "pretty-plots",
+        "exercises": 3
+      },
+      {
+        "id": "multiple-plots",
+        "exercises": 2
+      }
+    ]
+  },
+  "/MN1M/03-diff": {
+    "title": "Séance 3: Différences finies",
+    "course": "MN1M: Méthodes numériques",
+    "release": "2026-10-16T05:00:00.000Z",
+    "sequences": [
+      {
+        "id": "slope",
+        "exercises": 1
+      },
+      {
+        "id": "secant",
+        "exercises": 4
+      },
+      {
+        "id": "differential-quotients",
+        "exercises": 4
+      },
+      {
+        "id": "tangents",
+        "exercises": 2
+      },
+      {
+        "id": "derivatives",
+        "exercises": 3
+      },
+      {
+        "id": "second-derivatives",
+        "exercises": 3
+      }
+    ]
+  },
+  "/MN1M/04-automatic-differentiation": {
+    "title": "Séance 4: Dérivation automatique",
+    "course": "MN1M: Méthodes numériques",
+    "release": "2026-11-05T06:00:00.000Z",
+    "sequences": [
+      {
+        "id": "first-example",
+        "exercises": 1
+      },
+      {
+        "id": "dual-multiplication",
+        "exercises": 3
+      },
+      {
+        "id": "polynomial-sequence",
+        "exercises": 3
+      },
+      {
+        "id": "function-extension",
+        "exercises": 5
+      },
+      {
+        "id": "sin-x2-image-at-1",
+        "exercises": 1
+      },
+      {
+        "id": "sin-x2-derivative-at-1",
+        "exercises": 1
+      },
+      {
+        "id": "automatic-differentiation-with-python",
+        "exercises": 3
+      },
+      {
+        "id": "derivative-sequence",
+        "exercises": 3
+      },
+      {
+        "id": "tangent-sequence",
+        "exercises": 3
+      },
+      {
+        "id": "newton-raphson-sqrt3",
+        "exercises": 1
+      },
+      {
+        "id": "newton-raphson-sqrt3-2",
+        "exercises": 1
+      },
+      {
+        "id": "newton-raphson-sequence",
+        "exercises": 3
+      }
+    ]
+  },
+  "/MN1M/05-optimisation": {
+    "title": "Séance 5: Optimisation",
+    "course": "MN1M: Méthodes numériques",
+    "release": "2026-11-16T06:00:00.000Z",
+    "sequences": [
+      {
+        "id": "second-derivative-sequence",
+        "exercises": 3
+      },
+      {
+        "id": "newton-raphson-sequence",
+        "exercises": 4
+      },
+      {
+        "id": "gradient-descent-sequence",
+        "exercises": 4
+      },
+      {
+        "id": "maclaurin-sequence",
+        "exercises": 3
+      }
+    ]
+  },
+  "/MN1M/06-integration": {
+    "title": "Séance 6: Intégration",
+    "course": "MN1M: Méthodes numériques",
+    "release": "2026-11-24T06:00:00.000Z",
+    "sequences": [
+      {
+        "id": "partition",
+        "exercises": 3
+      },
+      {
+        "id": "average-example",
+        "exercises": 2
+      },
+      {
+        "id": "kinematics-example",
+        "exercises": 2
+      },
+      {
+        "id": "trapezoid",
+        "exercises": 3
+      },
+      {
+        "id": "simpson",
+        "exercises": 3
+      },
+      {
+        "id": "fundamental-theorem",
+        "exercises": 2
+      }
+    ]
+  },
+  "/MN1M/exam": {
+    "title": "Préparation à l'examen",
+    "course": "MN1M: Méthodes numériques",
+    "sequences": [
+      {
+        "id": "mn1m-mock-exam",
+        "exercises": 20
+      },
+      {
+        "id": "mn1m-practice",
+        "exercises": 1,
+        "generated": true
+      }
+    ]
+  },
+  "/SA4T/01-divide-and-conquer": {
+    "title": "Session 1: Divide and conquer",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "dc-merge-by-hand",
+        "exercises": 1
+      },
+      {
+        "id": "dc-maximum",
+        "exercises": 2
+      },
+      {
+        "id": "dc-binary-search",
+        "exercises": 2
+      },
+      {
+        "id": "dc-power",
+        "exercises": 3
+      },
+      {
+        "id": "dc-inversions",
+        "exercises": 2
+      }
+    ]
+  },
+  "/SA4T/02-dynamic-programming": {
+    "title": "Session 2: Dynamic programming",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "dp-lcs",
+        "exercises": 3
+      },
+      {
+        "id": "dp-knapsack",
+        "exercises": 3
+      },
+      {
+        "id": "dp-greedy-coins",
+        "exercises": 1
+      },
+      {
+        "id": "dp-coins",
+        "exercises": 3
+      },
+      {
+        "id": "dp-edit-distance",
+        "exercises": 3
+      },
+      {
+        "id": "dp-lis",
+        "exercises": 3
+      },
+      {
+        "id": "dp-house-robber",
+        "exercises": 3
+      },
+      {
+        "id": "dp-min-path",
+        "exercises": 3
+      },
+      {
+        "id": "dp-naive-complexity",
+        "exercises": 1
+      },
+      {
+        "id": "dp-fib-calls",
+        "exercises": 1
+      },
+      {
+        "id": "dp-memo-complexity",
+        "exercises": 1
+      }
+    ]
+  },
+  "/SA4T/03-greedy-algorithms": {
+    "title": "Session 3: Greedy algorithms",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "greedy-coins-30",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-largest-number",
+        "exercises": 2
+      },
+      {
+        "id": "greedy-fractional-knapsack",
+        "exercises": 3
+      },
+      {
+        "id": "greedy-activity-selection",
+        "exercises": 3
+      },
+      {
+        "id": "greedy-job-sequencing",
+        "exercises": 2
+      },
+      {
+        "id": "greedy-prefix-code",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-huffman-encode",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-huffman-decode",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-huffman-mississippi",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-huffman-frequencies",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-heap-swaps",
+        "exercises": 1
+      },
+      {
+        "id": "greedy-huffman-complexity",
+        "exercises": 3
+      },
+      {
+        "id": "greedy-jobs-heap",
+        "exercises": 1
+      }
+    ]
+  },
+  "/SA4T/04-graph-exploration": {
+    "title": "Session 4: Graph exploration",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "graphs-by-hand",
+        "exercises": 2
+      },
+      {
+        "id": "graphs-complexity",
+        "exercises": 3
+      },
+      {
+        "id": "graphs-shortest-paths",
+        "exercises": 5
+      },
+      {
+        "id": "graphs-sudoku",
+        "exercises": 5
+      },
+      {
+        "id": "graphs-snakes-and-ladders",
+        "exercises": 4
+      },
+      {
+        "id": "graphs-topological-sort",
+        "exercises": 5
+      },
+      {
+        "id": "graphs-cycles",
+        "exercises": 4
+      }
+    ]
+  },
+  "/doc/chemistry": {
+    "title": "Corriger des exercices de chimie",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-sulfate",
+        "exercises": 1
+      },
+      {
+        "id": "demo-rouille",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/design": {
+    "title": "La conception de la plateforme",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "conception-factor",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/exercises": {
+    "title": "Ajouter des exercices",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-developpement",
+        "exercises": 1
+      },
+      {
+        "id": "demo-factorisation",
+        "exercises": 3
+      },
+      {
+        "id": "demo-choix-multiple",
+        "exercises": 1
+      },
+      {
+        "id": "demo-reponse-libre",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc": {
+    "title": "Documentation",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "accueil",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/javascript": {
+    "title": "Créer des exercices JavaScript",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-js-carre",
+        "exercises": 1
+      },
+      {
+        "id": "demo-js-bonjour",
+        "exercises": 1
+      },
+      {
+        "id": "demo-js-liste",
+        "exercises": 1
+      },
+      {
+        "id": "demo-js-compteur",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/new-exercise": {
+    "title": "Créer un nouveau type d'exercice",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-evaluation",
+        "exercises": 1
+      },
+      {
+        "id": "demo-pente",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/physics": {
+    "title": "Corriger des exercices de physique",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-chute",
+        "exercises": 1
+      },
+      {
+        "id": "demo-distance-train",
+        "exercises": 1
+      },
+      {
+        "id": "demo-vitesse-moyenne-grandeur",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/presentation": {
+    "title": "Présenter la plateforme",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "presentation-factor",
+        "exercises": 1
+      },
+      {
+        "id": "presentation-limit",
+        "exercises": 1
+      },
+      {
+        "id": "presentation-integrate",
+        "exercises": 1
+      },
+      {
+        "id": "presentation-choice",
+        "exercises": 1
+      },
+      {
+        "id": "presentation-bank",
+        "exercises": 1,
+        "generated": true
+      },
+      {
+        "id": "presentation-python",
+        "exercises": 1
+      },
+      {
+        "id": "presentation-python-plot",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/python": {
+    "title": "Créer des exercices Python",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-carre",
+        "exercises": 1
+      },
+      {
+        "id": "demo-bonjour",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/random-questions": {
+    "title": "Générer des questions aléatoires",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-entrainement",
+        "exercises": 1,
+        "generated": true
+      }
+    ]
+  },
+  "/doc/remediation": {
+    "title": "Guider l'étudiant·e pas à pas",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-limite",
+        "exercises": 1
+      }
+    ]
+  }
+}

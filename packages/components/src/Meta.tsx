@@ -1,7 +1,15 @@
 import { Title } from '@solidjs/meta'
 import { useLocation, type PathEnd } from '@solidjs/router'
 import { type JSX } from '@solidjs/web'
-import { createContext, createMemo, createStore, onSettled, Show, useContext } from 'solid-js'
+import {
+  createContext,
+  createMemo,
+  createStore,
+  onSettled,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js'
 import type { CoachName } from './Coach'
 
 export type Lang = 'fr' | 'en'
@@ -30,12 +38,43 @@ type Meta = {
   coach?: CoachName
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
+  /**
+   * When the page is published, as text such as `'2026-11-24 07:00'`:
+   * before then, only readers who may see unreleased pages see it,
+   * and its exercises don't count in students' progress.
+   */
+  release?: Date | string
+  /** Whether the reader may see pages before their `release`; inherited by the levels inside. */
+  canSeeUnreleased?: () => boolean | Promise<boolean>
   /** Shown with the title on a presentation's title slide, like the next three. */
   subtitle?: string
   author?: string
   institute?: string
   date?: string
 }
+
+/** A sequence of exercises, or an exercise outside any sequence, as a page renders it. */
+export type RecordedSequence = {
+  id: string
+  /**
+   * How many exercises a sequence written in advance holds, once they are rendered; 1 for a generated one.
+   * Undefined until then, so that a recorder knows to wait.
+   */
+  exercises?: number
+  /** Made one exercise at a time with `next`, with no end. */
+  generated?: boolean
+  /** When it opens, such as an exam's start, if later than the page. */
+  release?: string
+}
+
+/**
+ * Collects what a page renders: each level's title and release, and its exercises.
+ * Only the test that lists every page's exercises (`apps/ecam/pages.test.tsx`) provides one.
+ */
+export const PageRecorder = createContext<{
+  meta: (level: number, meta: { title: string; release?: string }) => void
+  sequence: (sequence: RecordedSequence) => void
+} | null>(null)
 
 const MetaContext = createContext<{
   level: number
@@ -46,6 +85,7 @@ const MetaContext = createContext<{
   lang: () => Lang
   annotators: () => string | undefined
   coach: () => CoachName | undefined
+  canSeeUnreleased: () => Meta['canSeeUnreleased']
   meta: Meta
 } | null>(null)
 
@@ -64,7 +104,25 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
   const annotators = () => props.annotators ?? parent?.annotators()
   const coach = () => props.coach ?? parent?.coach()
-  const authorized = createMemo(() => props.authorized?.() ?? true)
+  const canSeeUnreleased = () => props.canSeeUnreleased ?? parent?.canSeeUnreleased()
+  const authorized = createMemo(
+    () => {
+      const own = props.authorized?.() ?? true
+      const early = props.release !== undefined && new Date() < new Date(props.release)
+      const allowed = early ? (canSeeUnreleased()?.() ?? false) : true
+      if (own instanceof Promise || allowed instanceof Promise) {
+        return Promise.all([own, allowed]).then(([own, allowed]) => own && allowed)
+      }
+      return own && allowed
+    },
+    { name: 'meta-authorized' },
+  )
+  untrack(() =>
+    useContext(PageRecorder)?.meta(level, {
+      title: props.title,
+      release: props.release === undefined ? undefined : new Date(props.release).toISOString(),
+    }),
+  )
 
   const crumb: Crumb = {
     get href() {
@@ -86,7 +144,19 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   })
 
   return (
-    <MetaContext value={{ level, crumbs, setCrumbs, prefix, lang, annotators, coach, meta: props }}>
+    <MetaContext
+      value={{
+        level,
+        crumbs,
+        setCrumbs,
+        prefix,
+        lang,
+        annotators,
+        coach,
+        canSeeUnreleased,
+        meta: props,
+      }}
+    >
       <Title>
         {prefix()} {props.title}
       </Title>

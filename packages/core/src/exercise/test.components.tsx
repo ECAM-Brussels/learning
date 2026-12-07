@@ -12,7 +12,10 @@ await mock.module('@learning/components', async () => {
   const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
+  const { PageRecorder, useLang } = await import('../../../components/src/Meta')
+  const progress = await import('../../../components/src/Progress')
   return {
+    ...progress,
     Attempt,
     Coach,
     Boundary,
@@ -21,8 +24,10 @@ await mock.module('@learning/components', async () => {
     FeedbackContext,
     Pagination,
     Modal,
+    PageRecorder,
     Scope,
     Table,
+    useLang,
     MathField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
       <input data-testid="math-field" {...props} />
     ),

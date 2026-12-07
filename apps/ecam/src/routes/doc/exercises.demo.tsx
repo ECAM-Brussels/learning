@@ -14,7 +14,7 @@ export const Factorisation = () => (
 export const ChoixMultiple = () => (
   <MultipleChoice
     id="demo-choix-multiple"
-    prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
+    prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
     choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
     answer="B"
     shuffle
@@ -24,7 +24,12 @@ export const ChoixMultiple = () => (
 export const ReponseLibre = () => (
   <Simple
     id="demo-reponse-libre"
-    prompt={<p>Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
+    prompt={
+      <p>
+        Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`}
+        {'\u202f'}?
+      </p>
+    }
     label="\int_0^1 x^2 \, \mathrm{d}x ="
     grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
   />

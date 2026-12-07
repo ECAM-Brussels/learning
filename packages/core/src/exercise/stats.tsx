@@ -1,23 +1,35 @@
-import { Modal, Table, type TableColumn } from '@learning/components'
-import { createMemo, For, Show } from 'solid-js'
-import type { ExerciseContext, ExerciseStats as Stats } from './context'
+import {
+  countStatuses,
+  exerciseStatuses,
+  Modal,
+  ProgressLegend,
+  StatusBar,
+  statusColors,
+  Table,
+  type ExerciseStatus,
+  type TableColumn,
+} from '@learning/components'
+import { createMemo, Show, useContext } from 'solid-js'
+import { TeacherLinks, type ExerciseContext, type ExerciseStats as Stats } from './context'
 
 type SequenceProgress = Awaited<ReturnType<NonNullable<ExerciseContext['getStats']>>>
 
 type Student = Stats['students'][number]
-type Status = 'correct' | 'incorrect' | 'started' | 'opened'
+type Status = ExerciseStatus
 
-const statuses = {
-  correct: { label: 'Réussi', bar: 'bg-green-600', badge: 'bg-green-100 text-green-800' },
-  incorrect: { label: 'Échoué', bar: 'bg-red-600', badge: 'bg-red-100 text-red-800' },
-  started: { label: 'En cours', bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-800' },
-  opened: { label: 'Pas encore répondu', bar: 'bg-gray-300', badge: 'bg-gray-100 text-gray-600' },
-} as const satisfies Record<Status, { label: string; bar: string; badge: string }>
+/** What a status says of a student: `todo` is one who opened the exercise without answering it. */
+const labels = {
+  correct: 'Réussi',
+  incorrect: 'Échoué',
+  started: 'En cours',
+  todo: 'Pas encore répondu',
+} satisfies Record<Status, string>
+const label = (status: Status) => labels[status]
 
 function statusOf(student: Student): Status {
   if (student.correct === true) return 'correct'
   if (student.correct === false) return 'incorrect'
-  return student.submitted ? 'started' : 'opened'
+  return student.submitted ? 'started' : 'todo'
 }
 
 export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
@@ -46,9 +58,9 @@ export function SequenceStats(props: { fetch: () => Promise<SequenceProgress> })
 }
 
 const results = [
-  { symbol: '✗', class: 'bg-red-100 text-red-800' },
-  { symbol: '…', class: 'bg-gray-100 text-gray-500' },
-  { symbol: '✓', class: 'bg-green-100 text-green-800' },
+  { symbol: '✗', class: statusColors.incorrect.badge },
+  { symbol: '…', class: statusColors.todo.badge },
+  { symbol: '✓', class: statusColors.correct.badge },
 ] as const
 
 /** Ranks a result so that sorting goes from failed to succeeded, with unreached exercises last. */
@@ -58,7 +70,28 @@ function rankResult(correct: boolean | null | undefined) {
   return correct ? 2 : 0
 }
 
+/** The table's name column, a link to each student's profile when the app provides one. */
+function nameColumn<Row extends { id: string; name: string }>(
+  profile: ((id: string) => string) | null,
+): TableColumn<Row> {
+  return {
+    id: 'name',
+    header: 'Nom',
+    value: (row) => row.name,
+    cell: profile
+      ? (row) => (
+          <a href={profile(row.id)} class="text-sky-800 hover:underline">
+            {row.name}
+          </a>
+        )
+      : undefined,
+    filter: 'text',
+    class: 'whitespace-nowrap',
+  }
+}
+
 function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
+  const profile = useContext(TeacherLinks)?.student ?? null
   const progress = createMemo(() => props.fetch(), { name: 'sequenceStats' })
   const students = createMemo(() =>
     progress().map((student) => ({
@@ -92,13 +125,7 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
       class: 'w-12',
     }))
     return [
-      {
-        id: 'name',
-        header: 'Nom',
-        value: (row) => row.name,
-        filter: 'text',
-        class: 'whitespace-nowrap',
-      },
+      nameColumn<Row>(profile),
       ...exercises,
       {
         id: 'correct',
@@ -130,10 +157,10 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
   )
 }
 
-const statusOrder = Object.keys(statuses) as Status[]
-
-const studentColumns: TableColumn<Student & { status: Status }>[] = [
-  { id: 'name', header: 'Nom', value: (row) => row.name, filter: 'text' },
+const studentColumns = (
+  profile: ((id: string) => string) | null,
+): TableColumn<Student & { status: Status }>[] => [
+  nameColumn(profile),
   {
     id: 'email',
     header: 'Adresse e-mail',
@@ -144,11 +171,11 @@ const studentColumns: TableColumn<Student & { status: Status }>[] = [
   {
     id: 'status',
     header: 'Statut',
-    value: (row) => statusOrder.indexOf(row.status),
-    format: (rank) => (typeof rank === 'number' ? statuses[statusOrder[rank]!].label : ''),
+    value: (row) => exerciseStatuses.indexOf(row.status),
+    format: (rank) => (typeof rank === 'number' ? label(exerciseStatuses[rank]!) : ''),
     cell: (row) => (
-      <span class={['rounded-full px-2 py-0.5 text-xs', statuses[row.status].badge]}>
-        {statuses[row.status].label}
+      <span class={['rounded-full px-2 py-0.5 text-xs', statusColors[row.status].badge]}>
+        {label(row.status)}
       </span>
     ),
     filter: 'select',
@@ -156,24 +183,13 @@ const studentColumns: TableColumn<Student & { status: Status }>[] = [
 ]
 
 function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
+  const columns = studentColumns(useContext(TeacherLinks)?.student ?? null)
   const stats = createMemo(() => props.watch(), { name: 'exerciseStats' })
   const students = createMemo(() =>
     stats().students.map((student) => ({ ...student, status: statusOf(student) })),
   )
-  const counts = createMemo(() => {
-    const counts = { correct: 0, incorrect: 0, started: 0, opened: 0 } satisfies Record<
-      Status,
-      number
-    >
-    for (const { status } of students()) counts[status]++
-    return counts
-  })
+  const counts = createMemo(() => countStatuses(students()), { name: 'exerciseStatusCounts' })
   const total = () => students().length
-  const segments = createMemo(() =>
-    (Object.keys(statuses) as Status[])
-      .map((status) => ({ status, count: counts()[status] }))
-      .filter(({ count }) => count > 0),
-  )
 
   return (
     <Show
@@ -184,43 +200,13 @@ function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
         <strong>{counts().correct}</strong> sur {total()} étudiant{total() > 1 ? 's' : ''} ont
         réussi, <strong>{counts().incorrect}</strong> ont échoué.
       </p>
-      <div
-        class="flex h-6 w-full overflow-hidden rounded-full bg-gray-100"
-        role="img"
-        aria-label={segments()
-          .map(({ status, count }) => `${statuses[status].label}\u00a0: ${count}`)
-          .join(', ')}
-      >
-        <For each={segments()} keyed={(segment) => segment.status}>
-          {(segment) => (
-            <div
-              class={[
-                'flex items-center justify-center text-xs font-bold text-white transition-[width]',
-                statuses[segment().status].bar,
-              ]}
-              style={{ width: `${(100 * segment().count) / total()}%` }}
-              title={`${statuses[segment().status].label}\u00a0: ${segment().count}`}
-            >
-              {segment().count}
-            </div>
-          )}
-        </For>
-      </div>
-      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
-        <For each={Object.keys(statuses) as Status[]}>
-          {(status) => (
-            <li class="flex items-center gap-1">
-              <span class={['inline-block size-3 rounded-full', statuses[status].bar]} />
-              {statuses[status].label} ({counts()[status]})
-            </li>
-          )}
-        </For>
-      </ul>
+      <StatusBar counts={counts()} label={label} large />
+      <ProgressLegend counts={counts()} label={label} class="mt-2 text-sm text-gray-600" />
       <details class="mt-4">
         <summary class="cursor-pointer text-sm text-gray-500">Afficher les détails</summary>
         <Table
           rows={students()}
-          columns={studentColumns}
+          columns={columns}
           key={(row) => row.email}
           exportName="resultats"
           class="mt-2"

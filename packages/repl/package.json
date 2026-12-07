@@ -4,16 +4,29 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@babel/standalone": "8.1.5",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@solidjs/babel-plugin": "2.0.3",
+    "@solidjs/web": "catalog:",
+    "@tsrx/core": "^0.13.0",
+    "@types/bun": "latest",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "solid-js": "catalog:"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
+    "acorn": "^8.19.0",
     "es-toolkit": "catalog:",
-    "pyodide": "^0.29.3"
+    "pyodide": "^0.29.3",
+    "sucrase": "^3.35.1"
   },
   "scripts": {
-    "test": "bun test --coverage --coverage-reporter=lcov"
+    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov"
   }
 }

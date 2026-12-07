@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
-import type { ExerciseStats as Stats } from './context'
+import { TeacherLinks, type ExerciseStats as Stats } from './context'
 
 await import('./test.mocks')
 const { ExerciseStats, SequenceStats } = await import('./stats')
 
 const student = (name: string, correct: boolean | null, submitted = correct !== null) => ({
+  id: name.toLowerCase(),
   email: `${name.toLowerCase()}@ecam.be`,
   name,
   correct,
@@ -69,6 +70,25 @@ describe('ExerciseStats', () => {
     expect(screen.getByText('david@ecam.be')).toBeTruthy()
   })
 
+  test("links each name to the student's profile when the app gives its address", async () => {
+    const stats = source({ students: [student('Alice', true)] })
+    render(() => (
+      <TeacherLinks value={{ student: (id) => `/students/${id}`, course: (c) => c }}>
+        <ExerciseStats watch={stats.watch} />
+      </TeacherLinks>
+    ))
+    open()
+    const name = await screen.findByText('Alice')
+    expect(name.closest('a')?.getAttribute('href')).toBe('/students/alice')
+  })
+
+  test('shows names without links otherwise', async () => {
+    const stats = source({ students: [student('Alice', true)] })
+    render(() => <ExerciseStats watch={stats.watch} />)
+    open()
+    expect((await screen.findByText('Alice')).closest('a')).toBeNull()
+  })
+
   test('follows new values from the live source', async () => {
     const stats = source({ students: [student('Alice', null)] })
     render(() => <ExerciseStats watch={stats.watch} />)
@@ -102,6 +122,7 @@ describe('SequenceStats', () => {
       fetches++
       return [
         {
+          id: 'alice',
           email: 'alice@ecam.be',
           name: 'Alice',
           progress: [
@@ -110,7 +131,7 @@ describe('SequenceStats', () => {
             { i: 2, correct: null },
           ],
         },
-        { email: 'bob@ecam.be', name: 'Bob', progress: [{ i: 0, correct: true }] },
+        { id: 'bob', email: 'bob@ecam.be', name: 'Bob', progress: [{ i: 0, correct: true }] },
       ]
     }
     render(() => <SequenceStats fetch={fetch} />)

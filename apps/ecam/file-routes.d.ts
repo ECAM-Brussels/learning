@@ -47,7 +47,25 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MA1M/diagnostic-test/index"), Extract<"route", keyof typeof import("./src/routes/MA1M/diagnostic-test/index")>>>;
     },
     {
+      path: "/MA1M/discover-parabola/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/exo-simple/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/MA1M/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/test-feedback/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -55,38 +73,38 @@ declare module "virtual:file-routes" {
     {
       path: "/MN1M/01-python/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/01-python/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/01-python/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/01-python/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/01-python/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M/02-plots/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/02-plots/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/02-plots/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/02-plots/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/02-plots/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M/03-diff/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/03-diff/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/03-diff/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/03-diff/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/03-diff/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M/04-automatic-differentiation/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/04-automatic-differentiation/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/04-automatic-differentiation/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/04-automatic-differentiation/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/04-automatic-differentiation/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M/05-optimisation/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/05-optimisation/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/05-optimisation/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/05-optimisation/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/05-optimisation/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M/06-integration/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/06-integration/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/06-integration/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/06-integration/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/06-integration/index")>>>;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
     },
     {
       path: "/MN1M";
@@ -185,6 +203,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/javascript";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/new-exercise";
       page: true;
       $component: FileRouteLazyRef;
@@ -261,6 +285,24 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
+    },
+    {
+      path: "/profile";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/profile"), Extract<"default", keyof typeof import("./src/routes/profile")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/profile"), Extract<"route", keyof typeof import("./src/routes/profile")>>>;
+    },
+    {
+      path: "/students/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/students/[id]"), Extract<"default", keyof typeof import("./src/routes/students/[id]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/[id]"), Extract<"route", keyof typeof import("./src/routes/students/[id]")>>>;
+    },
+    {
+      path: "/students/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/students/index"), Extract<"default", keyof typeof import("./src/routes/students/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/index"), Extract<"route", keyof typeof import("./src/routes/students/index")>>>;
     }
   ];
   export default routes;
@@ -379,6 +421,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/javascript";
+          id: "/javascript";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/reactivity";
           id: "/reactivity";
           page: true;
@@ -444,11 +494,35 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/exo-simple/";
+          id: "/exo-simple/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/test-feedback/";
+          id: "/test-feedback/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/diagnostic-test/";
           id: "/diagnostic-test/";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MA1M/diagnostic-test/index"), Extract<"default", keyof typeof import("./src/routes/MA1M/diagnostic-test/index")>>>;
           $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MA1M/diagnostic-test/index"), Extract<"route", keyof typeof import("./src/routes/MA1M/diagnostic-test/index")>>>;
+          children?: undefined;
+        },
+        {
+          path: "/discover-parabola/";
+          id: "/discover-parabola/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         }
       ];
@@ -480,48 +554,48 @@ declare module "virtual:file-routes" {
           path: "/03-diff/";
           id: "/03-diff/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/03-diff/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/03-diff/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/03-diff/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/03-diff/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         },
         {
           path: "/02-plots/";
           id: "/02-plots/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/02-plots/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/02-plots/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/02-plots/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/02-plots/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         },
         {
           path: "/01-python/";
           id: "/01-python/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/01-python/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/01-python/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/01-python/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/01-python/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         },
         {
           path: "/06-integration/";
           id: "/06-integration/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/06-integration/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/06-integration/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/06-integration/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/06-integration/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         },
         {
           path: "/05-optimisation/";
           id: "/05-optimisation/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/05-optimisation/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/05-optimisation/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/05-optimisation/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/05-optimisation/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         },
         {
           path: "/04-automatic-differentiation/";
           id: "/04-automatic-differentiation/";
           page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/MN1M/04-automatic-differentiation/index"), Extract<"default", keyof typeof import("./src/routes/MN1M/04-automatic-differentiation/index")>>>;
-          $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/04-automatic-differentiation/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/04-automatic-differentiation/index")>>>;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         }
       ];
@@ -574,6 +648,30 @@ declare module "virtual:file-routes" {
           children?: undefined;
         }
       ];
+    },
+    {
+      path: "/profile";
+      id: "/profile";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/profile"), Extract<"default", keyof typeof import("./src/routes/profile")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/profile"), Extract<"route", keyof typeof import("./src/routes/profile")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/students/";
+      id: "/students/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/students/index"), Extract<"default", keyof typeof import("./src/routes/students/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/index"), Extract<"route", keyof typeof import("./src/routes/students/index")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/students/:id";
+      id: "/students/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/students/[id]"), Extract<"default", keyof typeof import("./src/routes/students/[id]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/[id]"), Extract<"route", keyof typeof import("./src/routes/students/[id]")>>>;
+      children?: undefined;
     }
   ];
 }

@@ -42,3 +42,59 @@ test('still compiles a page imported without ?raw', async () => {
   const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
   expect((await transform('# Slide\n', '/routes/page.mdx')).code).toContain('MDXContent')
 })
+
+test('runs a fence with a framework, mounting App or its root, and only highlights the others', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```tsx framework="react" root="Counter"',
+    'function Counter() {}',
+    '```',
+    '',
+    '```jsx framework="solid"',
+    'function App() {}',
+    '```',
+    '',
+    '```tsx',
+    'const plain = 1',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code).toMatch(/lang=\{"tsx"\}[^>]*framework=\{"react"\} root=\{"Counter"\}/)
+  expect(code).toMatch(/lang=\{"jsx"\}[^>]*framework=\{"solid"\}/)
+  expect(code).toContain('const plain = 1')
+  expect(code.match(/framework=/g)).toHaveLength(2)
+})
+
+test('puts the output beside the editor for a fence marked side, in Python as in JavaScript', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```tsx framework="react" side',
+    'function App() {}',
+    '```',
+    '',
+    '```python run side',
+    'print(1)',
+    '```',
+    '',
+    '```python run root="inside"',
+    'print(2)',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code.match(/layout=\{"side"\}/g)).toHaveLength(2)
+})
+
+test('runs the lines after #| hidden in a Python fence without showing them', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page = [
+    '```python run math',
+    'def f(a):',
+    '    print(a)',
+    '#| hidden',
+    'interact(f, a=(0, 3))',
+    '```',
+  ].join('\n')
+  const { code } = await transform(page, '/routes/page.mdx')
+  expect(code).toContain('children={"def f(a):\\n    print(a)"}')
+  expect(code).toContain('hidden={"interact(f, a=(0, 3))"}')
+})

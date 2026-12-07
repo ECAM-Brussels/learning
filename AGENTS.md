@@ -29,6 +29,18 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
 
+## The list of exercises
+
+`apps/ecam/src/pages.json` lists every page's exercises, title, course and release date:
+the router preloads a page's answers from it, and the server counts students' progress against it.
+`apps/ecam/pages.test.tsx` writes it by rendering every page in happy-dom
+(Step, Sequence and Exam report themselves to `PageRecorder`, and `Meta` its title and `release`);
+outside CI it rewrites a stale list, in CI it fails.
+It runs apart from the other suites (`bun run test:pages` in `apps/ecam`, which `bun run test` includes) and not in watch mode:
+Bun shares module mocks between the files of a run, and the other tests mock `@learning/components`.
+After adding, removing or renaming an exercise, run `bun run test` in `apps/ecam` and commit the list with the change.
+`PAGES_ONLY=<part of a file name>` renders only some pages, and `PAGES_DEBUG=1` shows what they log.
+
 ## Database tests
 
 Tests of what reaches the database, saved answers above all, live in `packages/core/db`.
@@ -202,7 +214,10 @@ In French prose, put a no-break space before two-part punctuation, never a norma
 - narrow no-break space (U+202F) before `?`, `!` and `;`: `Que vaut x ?`
 - no-break space (U+00A0) before `:`: `Le programme suivant :`
 
-Type the actual characters, both in Markdown and in JSX text.
+Type the actual characters in Markdown and MDX.
+In the JSX text of a `.tsx` file, write them as `{'\u202f'}` and `{'\u00a0'}` (`Que vaut x{'\u202f'}?`):
+Solid's compiler turns a literal one into a normal space,
+and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
 

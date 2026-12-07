@@ -16,7 +16,7 @@ export const secant = defineSkill('secant', {
       prompt: (
         <p>
           Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = ${a}`} et {tex`x = ${b}`}
-           ?
+          {'\u202f'}?
         </p>
       ),
       ...numbers(a + b, [b ** 2 - a ** 2, (a + b) / 2, 2 * b, b - a, a ** 2 + b ** 2, 2 * a]),
@@ -43,7 +43,7 @@ export const differenceQuotient = defineSkill('difference-quotient', {
           {central
             ? tex`\displaystyle \frac{f(a+h) - f(a-h)}{2h}`
             : tex`\displaystyle \frac{f(a+h) - f(a)}{h}`}
-           ?
+          {'\u202f'}?
         </p>
       ),
       ...numbers(central ? 2 * a : 2 * a + h, [
@@ -68,7 +68,11 @@ export const dualProduct = defineSkill('dual-product', {
   render: (data) => {
     const { a, b, c, d } = data
     return {
-      prompt: <p>Que vaut {tex`(${dual(a, b)})(${dual(c, d)})`} après simplification ?</p>,
+      prompt: (
+        <p>
+          Que vaut {tex`(${dual(a, b)})(${dual(c, d)})`} après simplification{'\u202f'}?
+        </p>
+      ),
       ...texChoices(dual(a * c, a * d + b * c), [
         dual(a * c, b * d),
         dual(a * c, a * d - b * c),
@@ -93,7 +97,8 @@ export const tangent = defineSkill('tangent', {
       prompt: (
         <p>
           Le code <code>f({a} + epsilon)</code> affiche <code>{dual(value, slope, 'ε')}</code>.
-          Quelle est l'équation de la tangente au graphe de {tex`f`} en {tex`x = ${a}`} ?
+          Quelle est l'équation de la tangente au graphe de {tex`f`} en {tex`x = ${a}`}
+          {'\u202f'}?
         </p>
       ),
       ...texChoices(`y = ${slope}(x - ${a}) + ${value}`, [
@@ -118,7 +123,8 @@ export const newtonRoot = defineSkill('newton-root', {
       prompt: (
         <p>
           En appliquant une itération de Newton-Raphson à {tex`f(x) = x^2 - ${c}`} en partant de{' '}
-          {tex`x_0 = ${x0}`}, que vaut {tex`x_1`} ?
+          {tex`x_0 = ${x0}`}, que vaut {tex`x_1`}
+          {'\u202f'}?
         </p>
       ),
       ...numbers(x0 - step, [x0 + step, x0 - 2 * step, x0 - (x0 ** 2 - c)]),
