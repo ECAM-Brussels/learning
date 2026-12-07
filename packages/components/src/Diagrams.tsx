@@ -17,9 +17,18 @@ const strokes: Record<DiagramColor | 'default', string> = {
 }
 const ink = (color?: DiagramColor) => (color === 'orange' ? 'white' : '#1e293b')
 
+/** A vertex's neighbours, or, in a weighted graph, the weight of the edge to each of them, as in Python. */
+type Neighbours = readonly string[] | Readonly<Record<string, number>>
+
+const isList = (neighbours: Neighbours | undefined): neighbours is readonly string[] =>
+  Array.isArray(neighbours)
+
 type GraphDiagramProps = {
-  /** Each vertex's neighbours, as a Python adjacency list; undirected, each edge is in the lists of both its ends. */
-  graph: Readonly<Record<string, readonly string[]>>
+  /**
+   * Each vertex's neighbours, as a Python adjacency list, or a dictionary of weights for a weighted graph,
+   * drawn on the edges; undirected, each edge is in the lists of both its ends.
+   */
+  graph: Readonly<Record<string, Neighbours>>
   /** Where each vertex is drawn, in units where a vertex has a radius of 24. */
   positions: Readonly<Record<string, readonly [number, number]>>
   /** Draws each edge as an arrow, from the vertex whose list holds it. */
@@ -57,9 +66,19 @@ export function GraphDiagram(props: GraphDiagramProps) {
     const height = bottom - top + 60 + (props.list ? 80 : 0)
     return { x: left - 60, y: top - 30, width: right - left + 130, height }
   }
+  const neighbours = (u: string) => {
+    const vs = props.graph[u]
+    return isList(vs) ? vs : Object.keys(vs ?? {})
+  }
+  const weight = (u: string, v: string) => {
+    const vs = props.graph[u]
+    return isList(vs) ? undefined : vs?.[v]
+  }
   const edges = () =>
-    Object.entries(props.graph).flatMap(([u, vs]) =>
-      vs.filter((v) => props.directed || u < v).map((v) => [u, v] as const),
+    Object.keys(props.graph).flatMap((u) =>
+      neighbours(u)
+        .filter((v) => props.directed || u < v)
+        .map((v) => [u, v] as const),
     )
   /** The edge from u to v, stopped short of v's circle so that its arrowhead shows. */
   const line = (u: string, v: string) => {
@@ -98,6 +117,26 @@ export function GraphDiagram(props: GraphDiagramProps) {
               <path d={arrowhead(u, v)} fill="#475569" />
             </Show>
           </>
+        )}
+      </For>
+      <For each={edges()}>
+        {([u, v]) => (
+          <Show when={weight(u, v) !== undefined}>
+            {/* A white outline keeps the weight readable over its edge. */}
+            <text
+              x={(at(u)[0] + at(v)[0]) / 2}
+              y={(at(u)[1] + at(v)[1]) / 2 + 8}
+              text-anchor="middle"
+              font-size="22"
+              font-weight="bold"
+              fill="#1e293b"
+              stroke="white"
+              stroke-width="8"
+              paint-order="stroke"
+            >
+              {weight(u, v)}
+            </text>
+          </Show>
         )}
       </For>
       <For each={Object.keys(props.graph)}>

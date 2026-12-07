@@ -437,6 +437,28 @@
       }
     ]
   },
+  "/SA4T/05-weighted-graphs": {
+    "title": "Session 5: Weighted graphs",
+    "course": "Algorithms",
+    "sequences": [
+      {
+        "id": "weighted-dijkstra-by-hand",
+        "exercises": 1
+      },
+      {
+        "id": "weighted-bellman-ford",
+        "exercises": 3
+      },
+      {
+        "id": "weighted-floyd-warshall",
+        "exercises": 4
+      },
+      {
+        "id": "weighted-prim",
+        "exercises": 3
+      }
+    ]
+  },
   "/doc/chemistry": {
     "title": "Corriger des exercices de chimie",
     "course": "Documentation",

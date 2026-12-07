@@ -1,0 +1,495 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import { Questions } from '../_questions'
+import {
+  DijkstraResult,
+  DijkstraStart,
+  DijkstraTable,
+  Electric,
+  LightestPath,
+  Relaxing,
+  Weighted,
+} from './_graphs'
+import { BellmanFord, BellmanFordSubproblems } from './_bellman-ford'
+import { DijkstraPractice } from './_dijkstra'
+import { FloydWarshall, FloydWarshallSubproblems } from './_floyd-warshall'
+import { Network, Prim, PrimResult, PrimStart, PrimTable, SpanningTree } from './_prim'
+
+export default defineMeta({ title: 'Session 5: Weighted graphs' })
+
+# Weighted graphs
+
+The exercises of the slides are also below the presentation, all at once:
+an answer given in one place shows in the other.
+
+:::::deck[title="Weighted graphs" subtitle="Algorithms, session 5"]
+
+# Weighted graphs
+
+## Weighted graphs
+
+<Weighted />
+
+Each edge has a **weight**: a length, a time, a price…
+Here, the road from A to B is 4 km long.
+
+## In Python
+
+::::columns
+
+:::column
+
+<Weighted />
+
+:::
+
+:::column
+
+```python
+graph = {
+    "A": {"B": 4, "C": 2},
+    "B": {"A": 4, "C": 1, "D": 5},
+    "C": {"A": 2, "B": 1, "D": 8, "E": 10},
+    "D": {"B": 5, "C": 8, "E": 2, "F": 6},
+    "E": {"C": 10, "D": 2, "F": 3},
+    "F": {"D": 6, "E": 3},
+}
+```
+
+:::
+
+::::
+
+# Shortest paths
+
+## The shortest path problem
+
+<LightestPath />
+
+The **distance** from $s$ to $t$: the least total weight of a path from $s$ to $t$.
+
+. . .
+
+- A → B → D → F: 3 edges, weight 15.
+- A → C → B → D → E → F: 5 edges, weight 13.
+
+Fewest edges (BFS) ≠ lightest.
+
+## Relaxing an edge
+
+<Relaxing />
+
+**Relaxing** the edge $u \to v$:
+if going through $u$ is shorter, lower the distance of $v$.
+
+```python
+if dist[u] + w < dist[v]:
+    dist[v] = dist[u] + w
+```
+
+# Dijkstra
+
+## Dijkstra's algorithm
+
+:::incremental
+
+1. Start: distance 0; every other vertex: ∞.
+2. Take out the closest vertex $u$ not yet done: it is **done**.
+3. Relax each edge from $u$.
+4. Repeat from 2.
+
+:::
+
+## Dijkstra, by hand
+
+::::columns
+
+:::column
+
+<DijkstraStart />
+
+:::
+
+:::column
+
+<DijkstraTable />
+
+:::
+
+::::
+
+## Dijkstra: the result
+
+<DijkstraResult />
+
+Orange: the edge that last lowered each distance.
+Followed back, they give the shortest paths.
+
+## Why it works
+
+Dijkstra is **greedy**:
+it takes the closest vertex, and never goes back on it.
+
+. . .
+
+Any other path to $u$ leaves the done vertices at some $x$, no closer than $u$,
+then can only get heavier.
+
+. . .
+
+So the distance of $u$ is final, **if no weight is negative**.
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<DijkstraPractice />
+
+## A priority queue
+
+Taking out the closest vertex: a **priority queue**, a min heap with `heapq`.
+
+. . .
+
+- The heap holds pairs `(distance, vertex)`: tuples compare item by item.
+- A distance lowered? Push the vertex again, and skip the outdated pair: `d > dist[u]`.
+
+## Dijkstra in Python
+
+```python run
+from heapq import heappop, heappush
+
+def dijkstra(graph, start):
+    dist = {v: float("inf") for v in graph} | {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, u = heappop(heap)
+        if d > dist[u]:
+            continue
+        for v, w in graph[u].items():
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                heappush(heap, (dist[v], v))
+    return dist
+
+graph = {
+    "A": {"B": 4, "C": 2}, "B": {"A": 4, "C": 1, "D": 5}, "C": {"A": 2, "B": 1, "D": 8, "E": 10},
+    "D": {"B": 5, "C": 8, "E": 2, "F": 6}, "E": {"C": 10, "D": 2, "F": 3}, "F": {"D": 6, "E": 3},
+}
+print(dijkstra(graph, "A"))
+```
+
+## The complexity of Dijkstra
+
+::::columns
+
+:::column
+
+```python
+while heap:
+    d, u = heappop(heap)
+    if d > dist[u]:
+        continue
+    for v, w in graph[u].items():
+        if dist[u] + w < dist[v]:
+            dist[v] = dist[u] + w
+            heappush(heap, (dist[v], v))
+```
+
+:::
+
+:::column
+
+- Each vertex handled **once**: {tex`E`} turns of `for`
+- At most one push per turn
+- Push, pop: {tex`O(\log E) = O(\log V)`}
+
+:::
+
+::::
+
+. . .
+
+Dijkstra takes {tex`O((V + E) \log V)`}.
+
+# Negative weights
+
+## An electric car
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+Weights: the energy each road uses, in kWh.
+
+Downhill, from B to A, the brakes recharge the battery: −4.
+
+:::
+
+::::
+
+. . .
+
+Also: discounts, profits against costs, exchange rates…
+
+## In Python
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+```python
+graph = {
+    "S": {"A": 3, "B": 6},
+    "A": {"T": 2},
+    "B": {"A": -4, "T": 5},
+    "T": {},
+}
+```
+
+:::
+
+::::
+
+Directed: each edge is in the dictionary of the vertex it leaves.
+
+## Dijkstra, with a negative weight
+
+```python run
+from heapq import heappop, heappush
+
+def dijkstra(graph, start):
+    dist = {v: float("inf") for v in graph} | {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, u = heappop(heap)
+        if d > dist[u]:
+            continue
+        print("take out", u, "at", d)
+        for v, w in graph[u].items():
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                heappush(heap, (dist[v], v))
+    return dist
+
+graph = {"S": {"A": 3, "B": 6}, "A": {"T": 2}, "B": {"A": -4, "T": 5}, "T": {}}
+print(dijkstra(graph, "S"))
+```
+
+. . .
+
+A and T come out **twice**: their first distance wasn't final.
+
+## What went wrong
+
+::::columns
+
+:::column
+
+<Electric />
+
+:::
+
+:::column
+
+- Order: S, A (3), T (5), B (6).
+- B lowers A to 2: A and T must be redone.
+
+:::
+
+::::
+
+. . .
+
+The answer is right here, but a vertex can come out many times:
+on some graphs, exponentially many.
+
+. . .
+
+Adding a constant to every weight doesn't help:
+it favours paths of fewer edges.
+
+## Negative cycles
+
+A **negative cycle**: a cycle of negative total weight.
+Going round it forever, no path is the lightest.
+
+. . .
+
+- The car: none, a round trip can't produce energy.
+- Currencies: an exchange loop that makes money is one.
+
+. . .
+
+From now on: negative weights allowed, **but no negative cycle**.
+
+# Bellman-Ford
+
+## Bellman-Ford: the idea
+
+Without a negative cycle, a shortest path has at most $V - 1$ edges.
+
+. . .
+
+Find the lightest paths of **at most 1 edge**, then 2, …, then $V - 1$.
+
+## Bellman-Ford: the questions
+
+<Questions subproblems={<BellmanFordSubproblems />} />
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<BellmanFord />
+
+# Floyd-Warshall
+
+## All pairs
+
+The distance **from every vertex to every other**:
+a table of distances between cities, a network's routing tables…
+
+## Floyd-Warshall: the idea
+
+Number the vertices $v_1, v_2, \ldots, v_V$.
+
+. . .
+
+Find the lightest paths that may stop on the way **at no vertex**,
+then at $v_1$,
+then at $v_1$ or $v_2$, …,
+then at any vertex.
+
+## Floyd-Warshall: the questions
+
+<Questions subproblems={<FloydWarshallSubproblems />} />
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<FloydWarshall />
+
+# Minimum spanning trees
+
+## Connecting every town
+
+<Network />
+
+Lay cables so that every town is connected, as cheaply as possible.
+
+. . .
+
+A **spanning tree**: $V - 1$ edges that connect every vertex, without a cycle.
+A **minimum spanning tree**: one of least total weight.
+
+## A spanning tree
+
+<SpanningTree />
+
+Weight $5 + 2 + 8 + 4 + 2 + 7 = 28$.
+Can we do better?
+
+## Prim's algorithm
+
+:::incremental
+
+1. Start: the tree holds one vertex.
+2. Add the **lightest edge** from the tree to a vertex outside it.
+3. Repeat until every vertex is in the tree.
+
+:::
+
+. . .
+
+Greedy, like Dijkstra:
+the priority of a vertex is the weight of the edge that connects it, not its distance from the start.
+
+## Prim, by hand
+
+::::columns
+
+:::column
+
+<PrimStart />
+
+:::
+
+:::column
+
+<PrimTable />
+
+:::
+
+::::
+
+## Prim: the result
+
+<PrimResult />
+
+Weight $1 + 3 + 2 + 4 + 2 + 3 = 15$.
+
+## Why it works
+
+Split the vertices into the tree and the rest:
+every spanning tree has an edge that crosses.
+
+. . .
+
+Swapping it for the **lightest crossing edge** can't make the tree heavier:
+some minimum spanning tree contains that edge.
+
+<Deck.Standout>Your turn</Deck.Standout>
+
+## Your turn
+
+<Prim />
+
+# Summary
+
+## Which algorithm?
+
+| Algorithm      | Weights                | Finds                   | Time                     |
+| -------------- | ---------------------- | ----------------------- | ------------------------ |
+| BFS            | All 1                  | From one vertex         | {tex`O(V + E)`}          |
+| Dijkstra       | {tex`\geq 0`}          | From one vertex         | {tex`O((V + E) \log V)`} |
+| Bellman-Ford   | Any, no negative cycle | From one vertex         | Your turn                |
+| Floyd-Warshall | Any, no negative cycle | Between every pair      | Your turn                |
+| Prim           | Any, undirected        | A minimum spanning tree | Your turn                |
+
+<Deck.Standout>Questions?</Deck.Standout>
+
+:::::
+
+# Exercises
+
+For your convenience, the exercises of the slides are also presented below:
+
+## Dijkstra
+
+<DijkstraPractice />
+
+## Bellman-Ford
+
+<BellmanFord />
+
+## Floyd-Warshall
+
+<FloydWarshall />
+
+## Prim
+
+<Prim />
