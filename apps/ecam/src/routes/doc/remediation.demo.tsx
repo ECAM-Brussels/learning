@@ -1,4 +1,4 @@
-import { Attempt } from '@learning/components'
+import { Attempt, Coach, CoachFace, coaches, type CoachName } from '@learning/components'
 import { createStep, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Show } from 'solid-js'
@@ -20,14 +20,26 @@ export const Limit = createStep({
   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.limit),
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
-      <p>
+      <Coach>
         En {tex`x = ${ctx.data.a}`}, le numérateur et le dénominateur s'annulent. Commencez par
         factoriser le numérateur.
-      </p>
+      </Coach>
       <Factor expr={ctx.data.numerator}>
-        <p>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</p>
+        <Coach>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</Coach>
         <ctx.Self />
       </Factor>
     </Show>
   ),
 })
+
+/** Every coach, with the name to give to `coach`. */
+export const CoachGallery = () => (
+  <div class="not-prose my-4 flex flex-wrap gap-6">
+    {(Object.keys(coaches) as CoachName[]).map((name) => (
+      <figure class="flex flex-col items-center gap-1">
+        <CoachFace coach={name} class="size-16" />
+        <figcaption class="font-mono text-sm">{name}</figcaption>
+      </figure>
+    ))}
+  </div>
+)

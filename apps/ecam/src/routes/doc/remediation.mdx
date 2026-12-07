@@ -52,7 +52,7 @@ Le contenu d'un exercice permet d'enchaîner sur la suite une fois qu'il est ré
 
 ```tsx
 // limits/_factorisation.tsx
-import { Attempt } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Show } from 'solid-js'
@@ -74,12 +74,12 @@ export const Limit = createStep({
   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.limit),
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
-      <p>
+      <Coach>
         En {tex`x = ${ctx.data.a}`}, le numérateur et le dénominateur s'annulent. Commencez par
         factoriser le numérateur.
-      </p>
+      </Coach>
       <Factor expr={ctx.data.numerator}>
-        <p>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</p>
+        <Coach>Simplifiez maintenant la fraction, puis calculez à nouveau la limite.</Coach>
         <ctx.Self />
       </Factor>
     </Show>
@@ -88,6 +88,9 @@ export const Limit = createStep({
 ```
 
 `<Show when={!ctx.correct}>` n'affiche la remédiation qu'après une mauvaise réponse.
+Chaque message de `<Coach>` s'affiche dans une bulle à droite, comme dans une messagerie :
+la remédiation se lit comme une conversation entre le coach et l'étudiant·e,
+dont les réponses sont les exercices placés entre les bulles.
 L'exercice `Factor` est placé dans `feedback` :
 il apparaît sous la réponse fausse, et se corrige comme n'importe quel exercice.
 Ce qui est entre ses balises n'apparaît qu'une fois la factorisation réussie,
@@ -95,6 +98,26 @@ même si l'étudiant·e a dû passer par la remédiation de `Factor` pour y arri
 `<ctx.Self />` repose enfin la limite.
 
 La page [Créer un nouveau type d'exercice](/doc/new-exercise) explique `createStep` en détail.
+
+## Le coach
+
+Chaque page a son propre coach,
+tiré de son adresse parmi les huit ci-dessous :
+autant de femmes que d'hommes, de toutes les couleurs de peau, avec ou sans lunettes.
+D'une page à l'autre, les étudiant·es rencontrent ainsi des coachs différents.
+
+<Demo.CoachGallery />
+
+Pour choisir le coach d'une page, donnez son nom à `coach` dans `defineMeta` :
+
+```mdx
+export default defineMeta({ title: 'Les limites', coach: 'amina' })
+```
+
+Dans le `<Meta>` d'un `_layout.tsx`, `coach` vaut pour toutes les pages du cours ou du chapitre.
+Un message peut aussi nommer le sien, `<Coach coach="karim">`,
+mais gardez le même coach tout au long d'une page,
+pour que la conversation reste celle d'une seule personne.
 
 ## Ajouter une remédiation à un exercice existant
 
@@ -145,4 +168,7 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   ils apportent leur propre remédiation.
 - Terminez la remédiation par `<ctx.Self />`,
   pour que l'étudiant·e applique ce qu'il ou elle vient de comprendre à la question de départ.
+- Écrivez les messages de la remédiation dans `<Coach>`,
+  et seulement eux :
+  les exercices restent dans leur propre cadre.
 - Essayez chaque chemin dans le navigateur : en répondant juste, puis faux à chaque étape.

@@ -10,6 +10,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js'
+import type { CoachName } from './Coach'
 
 export type Lang = 'fr' | 'en'
 
@@ -30,6 +31,11 @@ type Meta = {
    * The server reads them from the source of the page or layout, so write them as a plain string.
    */
   annotators?: string
+  /**
+   * The coach of the remediations, one of `coaches`, inherited by the levels inside:
+   * each page draws its own from its address if no level names one.
+   */
+  coach?: CoachName
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
   /**
@@ -78,6 +84,7 @@ const MetaContext = createContext<{
   prefix: () => string | undefined
   lang: () => Lang
   annotators: () => string | undefined
+  coach: () => CoachName | undefined
   canSeeUnreleased: () => Meta['canSeeUnreleased']
   meta: Meta
 } | null>(null)
@@ -96,6 +103,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
   const annotators = () => props.annotators ?? parent?.annotators()
+  const coach = () => props.coach ?? parent?.coach()
   const canSeeUnreleased = () => props.canSeeUnreleased ?? parent?.canSeeUnreleased()
   const authorized = createMemo(
     () => {
@@ -137,7 +145,17 @@ export function Meta(props: Meta & { children: JSX.Element }) {
 
   return (
     <MetaContext
-      value={{ level, crumbs, setCrumbs, prefix, lang, annotators, canSeeUnreleased, meta: props }}
+      value={{
+        level,
+        crumbs,
+        setCrumbs,
+        prefix,
+        lang,
+        annotators,
+        coach,
+        canSeeUnreleased,
+        meta: props,
+      }}
     >
       <Title>
         {prefix()} {props.title}
@@ -186,4 +204,10 @@ export function useLang(): () => Lang {
 export function useAnnotators(): () => string | undefined {
   const context = useContext(MetaContext)
   return () => context?.annotators()
+}
+
+/** The `coach` of the innermost level that names one. */
+export function useCoach(): () => CoachName | undefined {
+  const context = useContext(MetaContext)
+  return () => context?.coach()
 }
