@@ -9,6 +9,7 @@ await mock.module('@learning/components', async () => {
   const { Pagination } = await import('../../../components/src/Pagination')
   const { Scope } = await import('../../../components/src/Scope')
   const { Attempt } = await import('../../../components/src/Attempt')
+  const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
   const { PageRecorder, useLang } = await import('../../../components/src/Meta')
@@ -16,6 +17,7 @@ await mock.module('@learning/components', async () => {
   return {
     ...progress,
     Attempt,
+    Coach,
     Boundary,
     ErrorFallback,
     Form,
