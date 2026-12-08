@@ -2,6 +2,7 @@ import { Attempt, Board, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { createMemo, createSignal, Match, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { gridPosition, moveInPlace } from './_drag'
 
 /**
  * The parabola y = ax², with a slider for a:
@@ -38,6 +39,12 @@ export function OpeningFigure() {
   )
 }
 
+/** Where A and B start. */
+const start: [number, number][] = [
+  [-1, 0],
+  [1, 0],
+]
+
 /**
  * The opening of a parabola, without its translation: draw y = ax² around the origin.
  * O is fixed, and the student drags A and B, as in `DrawParabola`.
@@ -47,18 +54,13 @@ export const CenteredParabola = createStep({
   schema: {
     data: { a: 'expr' },
     inputs: {
-      points: v.optional(v.array(v.tuple([v.number(), v.number()])), [
-        [-1, 0],
-        [1, 0],
-      ]),
+      points: v.optional(v.array(v.tuple([v.number(), v.number()])), start),
     },
   },
+  // Submitting the points where they start is an answer too: without them, it would save nothing.
+  initialState: () => ({ points: start.map(([x, y]): [number, number] => [x, y]) }),
   prompt: (ctx) => {
-    const points = () =>
-      ctx.state.current.points ?? [
-        [-1, 0],
-        [1, 0],
-      ]
+    const points = () => ctx.state.current.points ?? start
     // The parabola through O, A and B, by Lagrange's formula: none if two share an abscissa.
     const curve = createMemo(
       () => {
@@ -96,9 +98,10 @@ export const CenteredParabola = createStep({
                 fixed={ctx.state.readOnly}
                 onDrag={(P) =>
                   ctx.state.set('points', (previous) => {
-                    const next = [...(previous ?? points())]
-                    // While dragging, JSXGraph reports the position before snapping it to the grid.
-                    next[i] = [Math.round(P.X()), Math.round(P.Y())]
+                    const next = previous ?? points().map(([x, y]): [number, number] => [x, y])
+                    const point = next[i]
+                    if (point) moveInPlace(point, gridPosition(P))
+                    else next[i] = gridPosition(P)
                     return next
                   })
                 }

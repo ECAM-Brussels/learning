@@ -4,7 +4,15 @@ import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex
 import { createMemo, Match, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { CenteredParabola } from './_centered-parabola'
+import { gridPosition, moveInPlace } from './_drag'
 import { TranslateParabola } from './_translation'
+
+/** Where the three points start. */
+const start: [number, number][] = [
+  [-1, 1],
+  [0, 0],
+  [1, 1],
+]
 
 /**
  * Draw the parabola of a given equation by dragging three points of the grid:
@@ -16,20 +24,13 @@ export const DrawParabola = createStep({
   schema: {
     data: { expr: 'expr' },
     inputs: {
-      points: v.optional(v.array(v.tuple([v.number(), v.number()])), [
-        [-1, 1],
-        [0, 0],
-        [1, 1],
-      ]),
+      points: v.optional(v.array(v.tuple([v.number(), v.number()])), start),
     },
   },
+  // Submitting the points where they start is an answer too: without them, it would save nothing.
+  initialState: () => ({ points: start.map(([x, y]): [number, number] => [x, y]) }),
   prompt: (ctx) => {
-    const points = () =>
-      ctx.state.current.points ?? [
-        [-1, 1],
-        [0, 0],
-        [1, 1],
-      ]
+    const points = () => ctx.state.current.points ?? start
     // The parabola through the three points, by Lagrange's formula: none if two share an abscissa.
     const curve = createMemo(
       () => {
@@ -64,9 +65,10 @@ export const DrawParabola = createStep({
                 fixed={ctx.state.readOnly}
                 onDrag={(P) =>
                   ctx.state.set('points', (previous) => {
-                    const next = [...(previous ?? points())]
-                    // While dragging, JSXGraph reports the position before snapping it to the grid.
-                    next[i] = [Math.round(P.X()), Math.round(P.Y())]
+                    const next = previous ?? points().map(([x, y]): [number, number] => [x, y])
+                    const point = next[i]
+                    if (point) moveInPlace(point, gridPosition(P))
+                    else next[i] = gridPosition(P)
                     return next
                   })
                 }

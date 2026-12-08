@@ -2,6 +2,7 @@ import { Attempt, Board, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { gridPosition, moveInPlace } from './_drag'
 
 /**
  * y = a(x − p)² + q beside y = ax²: sliders move the vertex from O to S = (p, q),
@@ -76,6 +77,8 @@ export const TranslateParabola = createStep({
     data: { expr: 'expr' },
     inputs: { vertex: v.optional(v.tuple([v.number(), v.number()]), [0, 0]) },
   },
+  // Submitting the vertex where it starts is an answer too: without it, it would save nothing.
+  initialState: () => ({ vertex: [0, 0] as [number, number] }),
   prompt: (ctx) => {
     const a = () => ctx.data.expr.coeff('x', 2)
     const b = () => ctx.data.expr.coeff('x', 1)
@@ -126,7 +129,11 @@ export const TranslateParabola = createStep({
                   name=""
                   snapToGrid
                   fixed={ctx.state.readOnly}
-                  onDrag={(P) => ctx.state.set('vertex', [Math.round(P.X()), Math.round(P.Y())])}
+                  onDrag={(P) =>
+                    ctx.state.set('vertex', (previous) =>
+                      previous ? moveInPlace(previous, gridPosition(P)) : gridPosition(P),
+                    )
+                  }
                 />
               </Board>
             )}
