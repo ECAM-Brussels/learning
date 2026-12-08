@@ -10,7 +10,7 @@ import {
 } from '@learning/components'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
-import { allKeyed, mapValues, throttle } from 'es-toolkit'
+import { allKeyed, isEqual, mapValues, throttle } from 'es-toolkit'
 import {
   action,
   affects,
@@ -24,7 +24,6 @@ import {
   Match,
   omit,
   onSettled,
-  refresh,
   Show,
   Switch,
   untrack,
@@ -471,18 +470,28 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     generated: props.id === undefined && (inherited?.().generated ?? false),
   }))
   const optionsCtx = useContext(OptionsContext)
-  const rawOptions = createMemo(async () => {
-    const inherited = optionsCtx()
-    const data = exerciseData()
-    const opts = props.options
-    if (typeof opts !== 'function') return { ...inherited, ...opts }
-    return { ...inherited, ...(await opts(data)) }
-  })
-  const options = createMemo(() => v.parse(Options, rawOptions()))
+  const rawOptions = createMemo(
+    async () => {
+      const inherited = optionsCtx()
+      const data = exerciseData()
+      const opts = props.options
+      if (typeof opts !== 'function') return { ...inherited, ...opts }
+      return { ...inherited, ...(await opts(data)) }
+    },
+    { name: 'rawOptions', equals: isEqual },
+  )
+  // Dates in the options (a deadline, feedback shown from a day) take effect when parsed after them,
+  // so the parsing runs again every second, without fetching `rawOptions` again.
+  const [now, setNow] = createSignal(Date.now(), { name: 'options-clock' })
+  const options = createMemo(
+    () => {
+      now()
+      return v.parse(Options, rawOptions())
+    },
+    { name: 'options', equals: isEqual },
+  )
   onSettled(() => {
-    const interval = setInterval(() => {
-      void refresh(options)
-    }, 1000)
+    const interval = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(interval)
   })
 
@@ -513,6 +522,15 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       },
     })
   }, {} as never)
+
+  // Nested steps inherit these rather than `options`: a step whose `options` the clock re-parses,
+  // even to an equal value, would make every nested step fetch its own again, each second,
+  // and the deepest step of a nested remediation several times a second.
+  const depth = createMemo(() => options().depth, { name: 'depth' })
+  const resubmissionsClosed = createMemo(
+    () => options().allowResubmissions && step.correct === false,
+    { name: 'resubmissionsClosed' },
+  )
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -637,11 +655,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         value={() => ({
           ...rawOptions(),
           // Some options need to be overriden or can't be inherited
-          depth: options().depth + (props.offset ?? 0),
+          depth: depth() + (props.offset ?? 0),
           video: null,
-          ...(options().allowResubmissions && step.correct === false
-            ? { allowResubmissions: false, readOnly: true }
-            : {}),
+          ...(resubmissionsClosed() ? { allowResubmissions: false, readOnly: true } : {}),
         })}
       >
         <FeedbackContext
@@ -688,7 +704,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
     set: (key, value) => {
       setState((s) => {
-        s[key] = value instanceof Function ? value(s[key]) : value
+        const next = value instanceof Function ? value(s[key]) : value
+        // A function may change the draft it is given in place: assigning it again would replace it.
+        if (next !== s[key]) s[key] = next
       })
     },
     get correct() {
@@ -700,7 +718,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   } satisfies ComponentProps<typeof props.prompt>['state']
 
   const Self = (attrs: Partial<StepProps<S>>) => (
-    <ExerciseOptions depth={options().depth}>
+    <ExerciseOptions depth={depth()}>
       <Step {...props} data={step.data} {...attrs} />
     </ExerciseOptions>
   )
@@ -778,7 +796,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             Self={Self}
             next={<Next>{props.children}</Next>}
           />
-          <ExerciseOptions depth={options().depth}>
+          <ExerciseOptions depth={depth()}>
             <Show when={step.correct}>
               <Next>{props.children}</Next>
             </Show>

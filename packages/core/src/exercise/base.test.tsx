@@ -325,6 +325,40 @@ describe('Step', () => {
     expect(screen.getAllByRole('button', { name: 'Soumettre' })).toHaveLength(1)
   })
 
+  test('a date in the options takes effect while the page stays open', async () => {
+    render(() => <SumStep id="deadline" options={{ readOnly: new Date(Date.now() + 500) }} />)
+    await screen.findByRole('button', { name: 'Soumettre' })
+    await waitFor(
+      () => expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    )
+  })
+
+  test('a step in a feedback does not ask its options again while nothing changes', async () => {
+    let asked = 0
+    render(() => (
+      <SumStep
+        id="nested-options"
+        feedback={() => (
+          <SumStep
+            data={{ a: 1, b: 1 }}
+            options={() => {
+              asked++
+              return {}
+            }}
+          />
+        )}
+      />
+    ))
+    await screen.findByRole('textbox')
+    answer('4')
+    submit()
+    await waitFor(() => expect(screen.getAllByTestId('question')).toHaveLength(2))
+    const before = asked
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    expect(asked - before).toBe(0)
+  })
+
   test('options are inherited from ExerciseOptions', async () => {
     render(() => (
       <ExerciseOptions readOnly>

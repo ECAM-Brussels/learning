@@ -651,7 +651,8 @@ export const Board = Object.assign(
     ) => {
       const attrs = omit(props, 'position', 'children', 'onDrag')
       return (
-        <Element type="point" parent={props.position} attrs={attrs}>
+        // A copy: JSXGraph writes into the coordinates it is given, which may be in a read-only store.
+        <Element type="point" parent={[...props.position]} attrs={attrs}>
           {(point: JXG.Point) => {
             createEffect(
               () => props.onDrag,
@@ -664,7 +665,8 @@ export const Board = Object.assign(
               },
             )
             createEffect(
-              () => props.position,
+              // Copied here so that each coordinate is tracked, as in a store whose `[1]` changes alone.
+              () => [...props.position] as [number, number],
               (position) => {
                 point.moveTo(position)
               },

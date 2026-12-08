@@ -538,15 +538,20 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
      */
     isEqual: async (other: MaybeAsync<MathInput>, error = 0) => {
+      // Read before any `await`, so that a memo comparing a student's answer, in a store, follows it.
+      const otherJson = other instanceof Promise ? jsonOf(await other) : jsonOf(other)
       if (error > 0) {
         const applied = async (e: {
           json: MathJsonExpression
           apply: () => Promise<{ json: MathJsonExpression }>
         }) => (hasInstructionOp(e.json) ? (await e.apply()).json : e.json)
-        const [a, b] = await Promise.all([applied(node(json)), applied(expression(await other))])
+        const [a, b] = await Promise.all([
+          applied(node(json)),
+          applied(expression({ json: otherJson })),
+        ])
         return node(['Subtract', a, b]).abs().N() <= error
       }
-      return await symapi.expr.equal({ expr1: json, expr2: jsonOf(await other) })
+      return await symapi.expr.equal({ expr1: json, expr2: otherJson })
     },
     /**
      * Whether a complex number is written as `a + bi`, with `a` and `b` real.

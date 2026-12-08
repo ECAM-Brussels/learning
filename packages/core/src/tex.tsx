@@ -1,14 +1,35 @@
 import { Latex } from '@learning/components'
 import { mapAsync } from 'es-toolkit'
-import { createMemo, Errored, Loading } from 'solid-js'
+import { createMemo, Errored, Loading, untrack } from 'solid-js'
 import { latexOf, type Substitution } from './substitution'
+
+/**
+ * What a value writes, as a key that a new but equal object keeps:
+ * a store refreshing an expression replaces its `json` with an equal one, which would ask for its LaTeX again.
+ */
+function keyOf(value: Substitution) {
+  if (typeof value !== 'object' || !value || value instanceof Promise || !('json' in value))
+    return value
+  return JSON.stringify(['rawInput' in value ? value.rawInput : null, value.json])
+}
 
 function Tex(props: {
   strings: TemplateStringsArray
   values: Substitution[]
   displayMode?: boolean
 }) {
-  const parsed = createMemo(() => mapAsync(props.values, latexOf))
+  const keys = createMemo(() => props.values.map(keyOf), {
+    name: 'tex-keys',
+    equals: (a, b) => a.length === b.length && a.every((key, i) => Object.is(key, b[i])),
+  })
+  // Follows the keys, not the fields `latexOf` reads, which a refresh writes again unchanged.
+  const parsed = createMemo(
+    () => {
+      void keys()
+      return untrack(() => mapAsync(props.values, latexOf))
+    },
+    { name: 'parsed' },
+  )
   const latex = createMemo(() => {
     return String.raw(props.strings, ...parsed())
   })

@@ -1,4 +1,4 @@
-import { Attempt, Coach, Scope } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
 import { Expand } from '@learning/exercises/math/algebra/Expand'
 import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
@@ -41,6 +41,18 @@ export const CompleteSquare = createStep({
     const hasOneX = createMemo(() => attempt().count('x') === 1)
     const degree = createMemo(() => attempt().degree())
     const isExpanded = createMemo(() => attempt().isExpanded())
+    // Created with the others rather than under the second `Match`, so that all start together:
+    // the second `Match` would otherwise ask only once `isExpanded` has answered.
+    const coeff = (n: number) => ctx.data.expr.coeff('x', n)
+    const correctCoeff = (n: number) => attempt().coeff('x', n).isEqual(coeff(n))
+    const a = () => coeff(2)
+    const b = () => coeff(1)
+    const correctA = createMemo(() => correctCoeff(2))
+    const correctB = createMemo(() => correctCoeff(1))
+    const correctC = createMemo(() => correctCoeff(0))
+    const partialPoly = () => expr('x^2 + (b/a)x').subs({ a: a(), b: b() }).expand()
+    const isMonic = createMemo(() => a().isEqual(1))
+    const isAntiMonic = createMemo(() => a().isEqual(-1))
 
     return (
       <Switch>
@@ -54,102 +66,83 @@ export const CompleteSquare = createStep({
           <ctx.Self />
         </Match>
         <Match when={degree() === 2}>
-          <Scope>
-            {() => {
-              const coeff = (n: number) => ctx.data.expr.coeff('x', n)
-              const correctCoeff = (n: number) => attempt().coeff('x', n).isEqual(coeff(n))
-              const a = () => coeff(2)
-              const b = () => coeff(1)
-              const correctA = createMemo(() => correctCoeff(2))
-              const correctB = createMemo(() => correctCoeff(1))
-              const correctC = createMemo(() => correctCoeff(0))
-              const partialPoly = () => expr('x^2 + (b/a)x').subs({ a: a(), b: b() }).expand()
-              const isMonic = createMemo(() => a().isEqual(1))
-              const isAntiMonic = createMemo(() => a().isEqual(-1))
-              return (
-                <Switch fallback={<Coach>Parfait{'\u202f'}!</Coach>}>
-                  <Match when={!correctA()}>
+          <Switch fallback={<Coach>Parfait{'\u202f'}!</Coach>}>
+            <Match when={!correctA()}>
+              <>
+                <Coach>
+                  Le coefficient de {tex`x^2`} n'est pas correct{'\u202f'}!{' '}
+                  <Show when={!isMonic()}>
+                    Indice{'\u00a0'}: commence par mettre en évidence le coefficient de {tex`x^2`}.
+                  </Show>
+                </Coach>
+                <ctx.Self />
+              </>
+            </Match>
+            <Match when={!correctB() && isMonic()}>
+              <>
+                <Coach>Ton produit remarquable n'est pas correct.</Coach>
+                <MakeSquaredBinomial expr={partialPoly()}>
+                  {() => (
                     <>
                       <Coach>
-                        Le coefficient de {tex`x^2`} n'est pas correct{'\u202f'}!{' '}
-                        <Show when={!isMonic()}>
-                          Indice{'\u00a0'}: commence par mettre en évidence le coefficient de{' '}
-                          {tex`x^2`}.
-                        </Show>
+                        Super, tu as trouvé le bon produit remarquable:{' '}
+                        {tex`${expr('(x + b/2)^2').subs({ b: b() }).simplify()}`}. Réessaie
+                        maintenant{'\u202f'}!
                       </Coach>
                       <ctx.Self />
                     </>
-                  </Match>
-                  <Match when={!correctB() && isMonic()}>
-                    <>
-                      <Coach>Ton produit remarquable n'est pas correct.</Coach>
-                      <MakeSquaredBinomial expr={partialPoly()}>
-                        {() => (
-                          <>
-                            <Coach>
-                              Super, tu as trouvé le bon produit remarquable:{' '}
-                              {tex`${expr('(x + b/2)^2').subs({ b: b() }).simplify()}`}. Réessaie
-                              maintenant{'\u202f'}!
-                            </Coach>
-                            <ctx.Self />
-                          </>
-                        )}
-                      </MakeSquaredBinomial>
-                    </>
-                  </Match>
-                  <Match when={!correctB()}>
-                    <>
-                      <Coach>
-                        Ton produit remarquable n'est pas correct. Indice{'\u00a0'}: il faut d'abord
-                        mettre en évidence le facteur {tex`${a()}:`}
-                        <Show when={!isAntiMonic()}>
-                          {tex`
-                          ${ctx.data.expr.expand()} = ${a()}( ${partialPoly()} + \ldots )
-                          `}
-                        </Show>
-                        <Show when={isAntiMonic()}>
-                          {tex`
-                          ${ctx.data.expr.expand()} = -( ${partialPoly()} + \ldots )
-                          `}
-                        </Show>
-                      </Coach>
-                      <MakeSquaredBinomial expr={partialPoly()}>
-                        {() => (
-                          <>
-                            <Coach>
-                              Super, tu as trouvé le bon produit remarquable:{' '}
-                              {tex`${expr('(x + b/(2a))^2').subs({ a: a(), b: b() }).simplify()}`}.
-                              Réessaie maintenant{'\u202f'}!
-                            </Coach>
-                            <ctx.Self />
-                          </>
-                        )}
-                      </MakeSquaredBinomial>
-                    </>
-                  </Match>
-                  <Match when={!correctC()}>
+                  )}
+                </MakeSquaredBinomial>
+              </>
+            </Match>
+            <Match when={!correctB()}>
+              <>
+                <Coach>
+                  Ton produit remarquable n'est pas correct. Indice{'\u00a0'}: il faut d'abord
+                  mettre en évidence le facteur {tex`${a()}:`}
+                  <Show when={!isAntiMonic()}>
+                    {tex`
+                    ${ctx.data.expr.expand()} = ${a()}( ${partialPoly()} + \ldots )
+                    `}
+                  </Show>
+                  <Show when={isAntiMonic()}>
+                    {tex`
+                    ${ctx.data.expr.expand()} = -( ${partialPoly()} + \ldots )
+                    `}
+                  </Show>
+                </Coach>
+                <MakeSquaredBinomial expr={partialPoly()}>
+                  {() => (
                     <>
                       <Coach>
-                        Ton produit remarquable est correct, mais pas le terme constant.
+                        Super, tu as trouvé le bon produit remarquable:{' '}
+                        {tex`${expr('(x + b/(2a))^2').subs({ a: a(), b: b() }).simplify()}`}.
+                        Réessaie maintenant{'\u202f'}!
                       </Coach>
-                      <Expand expr={attempt()}>
-                        {(expandCtx) => (
-                          <>
-                            <Coach>
-                              On voit que le développement de ta réponse{' '}
-                              {tex`${expandCtx.inputs.attempt.simplify()}`} n'a pas le même terme
-                              constant que l'expression de départ. Réessaie{'\u202f'}!
-                            </Coach>
-                            <ctx.Self />
-                          </>
-                        )}
-                      </Expand>
+                      <ctx.Self />
                     </>
-                  </Match>
-                </Switch>
-              )
-            }}
-          </Scope>
+                  )}
+                </MakeSquaredBinomial>
+              </>
+            </Match>
+            <Match when={!correctC()}>
+              <>
+                <Coach>Ton produit remarquable est correct, mais pas le terme constant.</Coach>
+                <Expand expr={attempt()}>
+                  {(expandCtx) => (
+                    <>
+                      <Coach>
+                        On voit que le développement de ta réponse{' '}
+                        {tex`${expandCtx.inputs.attempt.simplify()}`} n'a pas le même terme constant
+                        que l'expression de départ. Réessaie{'\u202f'}!
+                      </Coach>
+                      <ctx.Self />
+                    </>
+                  )}
+                </Expand>
+              </>
+            </Match>
+          </Switch>
         </Match>
       </Switch>
     )
