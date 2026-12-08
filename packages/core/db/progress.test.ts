@@ -12,6 +12,7 @@ await mock.module('@solidjs/web', () => ({
   ...web,
   getRequestEvent: () => ({ locals: { user }, request: { signal: undefined } }),
 }))
+await mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 
 const { getCourseProgress, getMyMastery, getMyProgress, getStudentProgress, getStudents } =
