@@ -109,7 +109,7 @@ const STREAK = 5
 /**
  * The logged-in user's mastery of the skills a course practises, such as `/MN1M`; null for a guest.
  * A skill is mastered when the last exercises answered are right,
- * or when all its exercises in the course are.
+ * or when all its exercises in the course are, if no random question gives more of them.
  * Only an exercise's first step counts, not its remediation, and tests (`Exam`) are left out:
  * their results may not be out yet.
  *
@@ -146,6 +146,7 @@ export const getMyMastery = query(async (course: string): Promise<Mastery | null
     )
   const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
   const totals = new Map<SkillId, number>()
+  const endless = new Set<string>()
   const answered = new Map<
     SkillId,
     { listed: boolean; right: boolean; clean: boolean; since: number }[]
@@ -154,6 +155,7 @@ export const getMyMastery = query(async (course: string): Promise<Mastery | null
     for (const sequence of page.sequences.filter((s) => s.release === undefined)) {
       const listed = (sequence.skills ?? []).map((skill) => (isSkillId(skill) ? skill : undefined))
       for (const skill of listed) if (skill) totals.set(skill, (totals.get(skill) ?? 0) + 1)
+      for (const skill of sequence.practises ?? []) endless.add(skill)
       const exercises = Map.groupBy(
         saved.get(`${url}\n${sequence.id}`) ?? [],
         (row) => row.sequencePosition,
@@ -182,7 +184,9 @@ export const getMyMastery = query(async (course: string): Promise<Mastery | null
     const total = totals.get(skill) ?? 0
     const mastered =
       (latest.length === STREAK && latest.every((exercise) => exercise.clean)) ||
-      (total > 0 && exercises.filter((e) => e.listed && e.right).length === total)
+      (!endless.has(skill) &&
+        total > 0 &&
+        exercises.filter((e) => e.listed && e.right).length === total)
     mastery[skill] = mastered ? 'mastered' : 'started'
   }
   return mastery

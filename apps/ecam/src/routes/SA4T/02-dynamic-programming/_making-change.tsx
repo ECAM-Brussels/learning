@@ -6,7 +6,7 @@ import { fast } from './_tests'
 
 export const GreedyCoins = () => (
   <MultipleChoice
-    skill="algorithms/greedy"
+    skill="algorithms/greedy/design"
     id="dp-greedy-coins"
     prompt={
       <p>

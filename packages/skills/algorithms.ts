@@ -22,6 +22,9 @@ export const algorithms = defineSkills({
   'algorithms/divide-and-conquer': {
     label: { fr: 'Diviser pour régner', en: 'Divide and conquer' },
     children: {
+      'algorithms/divide-and-conquer/design': {
+        label: { fr: 'Diviser un problème en deux', en: 'Splitting a problem in two' },
+      },
       'algorithms/merge-sort': { label: { fr: 'Tri fusion', en: 'Merge sort' } },
       'algorithms/divide-and-conquer/binary-search': {
         label: { fr: 'Recherche dichotomique', en: 'Binary search' },
@@ -48,6 +51,9 @@ export const algorithms = defineSkills({
   'algorithms/greedy': {
     label: { fr: 'Algorithmes gloutons', en: 'Greedy algorithms' },
     children: {
+      'algorithms/greedy/design': {
+        label: { fr: 'Trouver une règle gloutonne', en: 'Finding a greedy rule' },
+      },
       'algorithms/greedy/activity-selection': {
         label: { fr: "Sélection d'activités", en: 'Activity selection' },
       },

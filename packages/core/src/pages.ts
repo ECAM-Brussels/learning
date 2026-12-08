@@ -9,6 +9,8 @@ export type PageEntry = {
     exercises: number
     /** The skill of each exercise, by position, null without one. */
     skills?: (string | null)[]
+    /** The skills that the random questions of a generated sequence practise, without end. */
+    practises?: string[]
   })[]
 }
 

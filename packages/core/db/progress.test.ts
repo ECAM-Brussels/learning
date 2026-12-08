@@ -39,7 +39,8 @@ registerPages({
     sequences: [
       { id: 'norm', exercises: 7, skills: Array<string>(7).fill('python/numpy/norm') },
       { id: 'two', exercises: 2, skills: Array<string>(2).fill('numerical/taylor') },
-      { id: 'bank', exercises: 1, generated: true },
+      { id: 'heap', exercises: 1, skills: ['algorithms/heap'] },
+      { id: 'bank', exercises: 1, generated: true, practises: ['algorithms/heap'] },
       {
         id: 'exam',
         exercises: 1,
@@ -217,6 +218,16 @@ describe('getMyMastery', () => {
     const first = [answer(0, false, { ...two, deleted: true }), answer(0, true, two)]
     expect(await masteryAfter(...first)).toEqual({ 'numerical/taylor': 'started' })
     expect(await masteryAfter(answer(1, true, two))).toEqual({ 'numerical/taylor': 'mastered' })
+  })
+
+  test('takes five right answers when random questions give more than the exercises', async () => {
+    const heap = 'algorithms/heap'
+    expect(await masteryAfter(answer(0, true, { sequenceId: 'heap', skill: heap }))).toEqual({
+      [heap]: 'started',
+    })
+    expect(await masteryAfter(...right(1, 4, { sequenceId: 'bank', skill: heap }))).toEqual({
+      [heap]: 'mastered',
+    })
   })
 
   test('knows the skill of answers saved without one', async () => {

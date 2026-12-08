@@ -112,6 +112,7 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
   const levels: { title: string; release?: string }[] = []
   const sequences = new Map<string, RecordedSequence>()
   const skills = new Map<string, (string | null)[]>()
+  const practices = new Map<string, string[]>()
   let changed: number
   const recorder = {
     meta: (level: number, meta: { title: string; release?: string }) => {
@@ -133,6 +134,9 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
       const recorded = skills.get(sequenceId) ?? []
       recorded[position] = skill ?? null
       skills.set(sequenceId, recorded)
+    },
+    practice: (practice: { sequenceId: string; skills: string[] }) => {
+      practices.set(practice.sequenceId, practice.skills)
     },
   }
   const load = async (path: string) =>
@@ -193,6 +197,8 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
       sequences: [...sequences.values()].map((sequence) => {
         const recorded = skills.get(sequence.id)
         const exercises = sequence.exercises!
+        const practises = practices.get(sequence.id)
+        if (practises) return { ...sequence, exercises, practises }
         return recorded?.some(Boolean)
           ? {
               ...sequence,

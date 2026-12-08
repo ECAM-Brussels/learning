@@ -77,6 +77,8 @@ export const PageRecorder = createContext<{
   sequence: (sequence: RecordedSequence) => void
   /** An exercise of a sequence, or outside any, and the skill it practises if it needs no CAS to find it. */
   step?: (step: { sequenceId: string; position: number; skill?: SkillId }) => void
+  /** The skills that a series of random questions can practise. */
+  practice?: (practice: { sequenceId: string; skills: SkillId[] }) => void
 } | null>(null)
 
 const MetaContext = createContext<{

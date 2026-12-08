@@ -5,7 +5,7 @@ import { dedent } from 'es-toolkit/string'
 
 export const GreedyCoins = () => (
   <MultipleChoice
-    skill="algorithms/greedy"
+    skill="algorithms/greedy/design"
     id="greedy-coins-30"
     prompt={
       <p>
@@ -36,7 +36,7 @@ const LARGEST_MODEL = dedent /* python */ `
 export const LargestNumber = () => (
   <Sequence id="greedy-largest-number">
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -113,7 +113,7 @@ const FRACTIONAL_MODEL = dedent /* python */ `
 export const FractionalKnapsack = () => (
   <Sequence id="greedy-fractional-knapsack">
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -171,7 +171,7 @@ export const FractionalKnapsack = () => (
       answer={'B'}
     />
     <MultipleChoice
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <p>
           The same rule, the best value per kilogram first, on the 0/1 knapsack of session 2, where
@@ -343,7 +343,7 @@ const JOBS_MODEL = dedent /* python */ `
 export const JobSequencing = () => (
   <Sequence id="greedy-job-sequencing">
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>

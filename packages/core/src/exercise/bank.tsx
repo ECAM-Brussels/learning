@@ -1,6 +1,7 @@
+import { PageRecorder } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
 import { dynamic } from '@solidjs/web'
-import { createMemo, untrack, type Component } from 'solid-js'
+import { createMemo, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { createRandom, type Random } from '../random'
 import {
@@ -153,6 +154,19 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
   /** The skill a question practises, before its step finds a more precise one. */
   const skill = (data: Data) => skillOf(byId.get(data.kind)!, data.params)
 
+  /** The skills its questions can practise, found by drawing those whose skill depends on their parameters. */
+  function skillsOf(filter: Filter = {}): SkillId[] {
+    const found = list
+      .filter((question) => filter.questions?.includes(question.id as Id) ?? true)
+      .flatMap((question) => {
+        if (typeof question.skill !== 'function') return [question.skill]
+        // Seeded, to find the same skills each time.
+        const random = createRandom(question.id)
+        return Array.from({ length: ATTEMPTS }, () => skillOf(question, question.generate(random)))
+      })
+    return [...new Set(found)].filter((id) => !filter.skill || isWithin(id, filter.skill)).sort()
+  }
+
   // The id is saved with the parameters, so that a saved question is restored with its own step.
   const steps = Object.fromEntries(
     list.map((question) => [question.id, questionStep(question)]),
@@ -178,6 +192,8 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
    * <bank.Practice id="entrainement" skill="numerical/integration" />
    */
   function Practice(props: Filter & { id: string; options?: Options }) {
+    const recorder = useContext(PageRecorder)
+    untrack(() => recorder?.practice?.({ sequenceId: props.id, skills: skillsOf(props) }))
     return (
       <Sequence
         id={props.id}
@@ -187,5 +203,5 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
     )
   }
 
-  return { Practice, generate, render, skill, questions, steps }
+  return { Practice, generate, render, skill, skillsOf, questions, steps }
 }

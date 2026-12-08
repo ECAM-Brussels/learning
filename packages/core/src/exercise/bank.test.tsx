@@ -106,6 +106,18 @@ describe('createQuestionBank', () => {
     ])
   })
 
+  test('skillsOf lists the skills its questions can practise', () => {
+    expect(bank.skillsOf()).toEqual([
+      'algebra/expanding',
+      'algebra/factoring/common-factor',
+      'algebra/factoring/perfect-square',
+    ])
+    expect(bank.skillsOf({ skill: 'algebra/factoring/perfect-square' })).toEqual([
+      'algebra/factoring/perfect-square',
+    ])
+    expect(bank.skillsOf({ questions: ['product'] })).toEqual(['algebra/expanding'])
+  })
+
   test('a skill no question practises is reported', () => {
     expect(() => bank.generate({ skill: 'algebra/polynomial-roots' })).toThrow(
       'No question of this bank matches {"skill":"algebra/polynomial-roots"}',
@@ -180,6 +192,10 @@ describe('defineQuestion', () => {
       expect(common.params.square).toBe(0)
     }
     expect(() => questions.generate({ skill: 'algebra/expanding' })).toThrow('No question')
+    expect(questions.skillsOf()).toEqual([
+      'algebra/factoring/common-factor',
+      'algebra/factoring/perfect-square',
+    ])
   })
 
   test('every question must name its step and its skill', () => {

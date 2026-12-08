@@ -523,7 +523,27 @@
       {
         "id": "mn1m-practice",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/second-derivative",
+          "numerical/automatic-differentiation/tangent",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/secant",
+          "numerical/gradient-descent",
+          "numerical/integration/midpoint",
+          "numerical/integration/partition",
+          "numerical/integration/simpson",
+          "numerical/integration/trapezoid",
+          "numerical/newton-raphson/minimum",
+          "numerical/newton-raphson/root",
+          "python/floating-point",
+          "python/functions",
+          "python/numpy/elementwise",
+          "python/numpy/linspace",
+          "python/numpy/norm",
+          "python/plotting"
+        ]
       }
     ]
   },
@@ -542,7 +562,7 @@
         "id": "dc-maximum",
         "exercises": 2,
         "skills": [
-          "algorithms/divide-and-conquer",
+          "algorithms/divide-and-conquer/design",
           "algorithms/complexity/divide-and-conquer"
         ]
       },
@@ -558,7 +578,7 @@
         "id": "dc-power",
         "exercises": 3,
         "skills": [
-          "algorithms/divide-and-conquer",
+          "algorithms/divide-and-conquer/design",
           "algorithms/complexity/divide-and-conquer",
           "algorithms/complexity/divide-and-conquer"
         ]
@@ -567,7 +587,7 @@
         "id": "dc-inversions",
         "exercises": 2,
         "skills": [
-          "algorithms/divide-and-conquer",
+          "algorithms/divide-and-conquer/design",
           "algorithms/complexity/iterative"
         ]
       }
@@ -599,7 +619,7 @@
         "id": "dp-greedy-coins",
         "exercises": 1,
         "skills": [
-          "algorithms/greedy"
+          "algorithms/greedy/design"
         ]
       },
       {
@@ -678,14 +698,14 @@
         "id": "greedy-coins-30",
         "exercises": 1,
         "skills": [
-          "algorithms/greedy"
+          "algorithms/greedy/design"
         ]
       },
       {
         "id": "greedy-largest-number",
         "exercises": 2,
         "skills": [
-          "algorithms/greedy",
+          "algorithms/greedy/design",
           "algorithms/complexity/iterative"
         ]
       },
@@ -693,9 +713,9 @@
         "id": "greedy-fractional-knapsack",
         "exercises": 3,
         "skills": [
-          "algorithms/greedy",
+          "algorithms/greedy/design",
           "algorithms/complexity/iterative",
-          "algorithms/greedy"
+          "algorithms/greedy/design"
         ]
       },
       {
@@ -711,7 +731,7 @@
         "id": "greedy-job-sequencing",
         "exercises": 2,
         "skills": [
-          "algorithms/greedy",
+          "algorithms/greedy/design",
           "algorithms/complexity/iterative"
         ]
       },
@@ -925,22 +945,39 @@
       {
         "id": "sa4t-by-hand",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/dfs",
+          "algorithms/graphs/dijkstra",
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/prim",
+          "algorithms/greedy/activity-selection",
+          "algorithms/greedy/huffman",
+          "algorithms/heap",
+          "algorithms/merge-sort"
+        ]
       },
       {
         "id": "sa4t-complexity",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "algorithms/complexity/divide-and-conquer",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/complexity/graphs",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "sa4t-exam-divide-and-conquer",
         "exercises": 5,
         "skills": [
           "algorithms/divide-and-conquer/binary-search",
-          "algorithms/divide-and-conquer",
+          "algorithms/divide-and-conquer/design",
           "algorithms/divide-and-conquer/binary-search",
           "algorithms/divide-and-conquer/binary-search",
-          "algorithms/divide-and-conquer"
+          "algorithms/divide-and-conquer/design"
         ]
       },
       {
@@ -958,11 +995,11 @@
         "id": "sa4t-exam-greedy",
         "exercises": 5,
         "skills": [
-          "algorithms/greedy",
-          "algorithms/greedy",
-          "algorithms/greedy",
-          "algorithms/greedy",
-          "algorithms/greedy"
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design"
         ]
       },
       {
@@ -1114,7 +1151,10 @@
       {
         "id": "presentation-bank",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ]
       },
       {
         "id": "presentation-python",
@@ -1147,7 +1187,10 @@
       {
         "id": "demo-entrainement",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ]
       }
     ]
   },

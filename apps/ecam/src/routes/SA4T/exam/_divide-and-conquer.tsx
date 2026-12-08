@@ -96,7 +96,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/divide-and-conquer"
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -190,7 +190,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/divide-and-conquer"
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>

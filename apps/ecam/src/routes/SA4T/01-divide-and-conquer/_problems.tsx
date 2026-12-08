@@ -19,7 +19,7 @@ const LONG = '[i * 7919 % 10_007 for i in range(10_000)]'
 export const Maximum = () => (
   <Sequence id="dc-maximum">
     <PythonCode
-      skill="algorithms/divide-and-conquer"
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -151,7 +151,7 @@ const POWER_MODEL = dedent /* python */ `
 export const Power = () => (
   <Sequence id="dc-power">
     <PythonCode
-      skill="algorithms/divide-and-conquer"
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -249,7 +249,7 @@ const INVERSIONS_MODEL = dedent /* python */ `
 export const Inversions = () => (
   <Sequence id="dc-inversions">
     <PythonCode
-      skill="algorithms/divide-and-conquer"
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>

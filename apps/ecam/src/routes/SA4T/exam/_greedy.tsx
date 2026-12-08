@@ -66,7 +66,7 @@ const MIN_JUMPS = dedent /* python */ `
 export const GreedyPractice = () => (
   <Sequence id="sa4t-exam-greedy">
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -124,7 +124,7 @@ export const GreedyPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -195,7 +195,7 @@ export const GreedyPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -227,7 +227,7 @@ export const GreedyPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -261,7 +261,7 @@ export const GreedyPractice = () => (
       })}
     />
     <PythonCode
-      skill="algorithms/greedy"
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
