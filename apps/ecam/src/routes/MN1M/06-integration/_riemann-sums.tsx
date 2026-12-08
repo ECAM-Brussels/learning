@@ -136,6 +136,7 @@ export const PartitionSequence = () => {
   return (
     <Sequence id="partition">
       <PythonCode
+        skill="numerical/integration/partition"
         prompt={
           <p>
             Donnez le <strong>vecteur des points milieux</strong> d'une partition de l'intervalle{' '}
@@ -151,6 +152,7 @@ export const PartitionSequence = () => {
         })}
       />
       <PythonCode
+        skill="numerical/integration/partition"
         prompt={
           <p>
             Donnez les <strong>bornes droites</strong> d'une partition de l'intervalle{' '}
@@ -166,6 +168,7 @@ export const PartitionSequence = () => {
         })}
       />
       <PythonCode
+        skill="numerical/integration/partition"
         prompt={
           <p>
             Donnez le <strong>pas</strong> d'une partition de l'intervalle {tex`[-\pi, \pi]`}

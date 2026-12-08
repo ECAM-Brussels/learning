@@ -9,6 +9,7 @@ import { createStep, tex } from '@learning/core'
  * <Derivative id="derivee" f="x^3 - 2x" />
  */
 export const Derivative = createStep({
+  skill: 'analysis/derivatives',
   schema: {
     data: {
       /** The function of `x` to differentiate, in LaTeX, such as `'x^3 - 2x'`. */

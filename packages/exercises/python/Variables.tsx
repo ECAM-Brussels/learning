@@ -38,4 +38,5 @@ export const Variables = createDerivedStep(
       'La réponse finale est correcte': expect.toShow(props.answer),
     }),
   }),
+  { skill: 'python/variables' },
 )

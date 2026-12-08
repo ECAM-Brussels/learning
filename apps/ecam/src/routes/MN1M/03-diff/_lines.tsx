@@ -9,6 +9,7 @@ import { dedent } from 'es-toolkit/string'
 export function Slope() {
   return (
     <PythonFunction
+      skill="numerical/finite-differences/secant"
       id="slope"
       fnName="pente"
       prompt={
@@ -59,6 +60,7 @@ export function Slope() {
             }
           />
           <Simple
+            skill="numerical/finite-differences/secant"
             prompt={
               <p>
                 Quel aurait dû être la réponse{'\u202f'}? Calculez la <strong>pente réelle</strong>.
@@ -84,6 +86,7 @@ export function Secant() {
   return (
     <Sequence id="secant">
       <Matplotlib
+        skill="python/plotting"
         prompt={
           <p>
             Sur {tex`[-5, 5]`}, tracez le graphe de la droite ayant pour pente {tex`-2`} et passant
@@ -96,6 +99,7 @@ export function Secant() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/secant"
         prompt={
           <p>
             Tracez le graphe de {tex`f(x) = \sin x`} sur {tex`[-\pi, \pi]`}, ainsi que de la droite
@@ -113,6 +117,7 @@ export function Secant() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/secant"
         prompt={
           <p>
             Tracez le graphe de {tex`f(x) = e^x`} sur {tex`[-1, 1]`}, ainsi que de la droite qui
@@ -130,6 +135,7 @@ export function Secant() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/secant"
         prompt={
           <p>
             Tracez le graphe de {tex`f(x) = \cos x`} sur {tex`[-1, 3]`}. Nommez les axes. Ensuite,

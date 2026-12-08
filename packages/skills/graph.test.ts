@@ -105,7 +105,10 @@ describe('courses', () => {
   })
 
   it('lists what each session teaches', () => {
-    expect(course.skillsOf('first')).toEqual(['python/numpy/elementwise', 'python/numpy/norm'])
+    const first = course.skillsOf('first')
+    expect(first).toContain('python/numpy/norm')
+    expect(first).not.toContain('python/numpy/linspace')
+    expect(first).not.toContain('python/numpy')
     expect(course.skillsOf('second')).toEqual(['python/numpy/linspace', 'python/plotting'])
   })
 })

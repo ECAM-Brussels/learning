@@ -49,6 +49,10 @@ export const numerical = defineSkills({
     label: { fr: 'Descente de gradient', en: 'Gradient descent' },
     requires: ['analysis/derivatives'],
   },
+  'numerical/taylor': {
+    label: { fr: 'Polynômes de Maclaurin', en: 'Maclaurin polynomials' },
+    requires: ['numerical/automatic-differentiation/dual-numbers'],
+  },
   'numerical/integration': {
     label: { fr: 'Intégration numérique', en: 'Numerical integration' },
     children: {
@@ -66,6 +70,13 @@ export const numerical = defineSkills({
       'numerical/integration/simpson': {
         label: { fr: 'Règle de Simpson', en: "Simpson's rule" },
         requires: ['numerical/integration/partition'],
+      },
+      'numerical/integration/antiderivative': {
+        label: { fr: 'Primitive numérique', en: 'Numerical antiderivative' },
+        requires: [
+          'numerical/integration/partition',
+          'numerical/finite-differences/difference-quotient',
+        ],
       },
     },
   },

@@ -48,4 +48,10 @@ export const NumericalIntegral = createDerivedStep(
       ),
     }),
   }),
+  {
+    skill: ({ method }) =>
+      method === 'left' || method === 'right'
+        ? 'numerical/integration'
+        : `numerical/integration/${method}`,
+  },
 )

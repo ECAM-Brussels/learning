@@ -9,6 +9,7 @@ export function FirstExample() {
     <Expand id="first-example" expr="(x + \epsilon)^2" options={{ allowResubmissions: false }}>
       {(ctx) => (
         <Simple
+          skill="numerical/automatic-differentiation/dual-numbers"
           prompt={
             <p>
               Excellent{'\u202f'}! Maintenant, imaginons que l'on soit dans un monde où{' '}

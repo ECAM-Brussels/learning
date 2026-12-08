@@ -6,6 +6,7 @@ export function Derivatives() {
   return (
     <Sequence id="derivatives">
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -41,6 +42,7 @@ export function Derivatives() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -76,6 +78,7 @@ export function Derivatives() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -120,6 +123,7 @@ export function SecondDerivatives() {
   return (
     <Sequence id="second-derivatives">
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -148,6 +152,7 @@ export function SecondDerivatives() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -176,6 +181,7 @@ export function SecondDerivatives() {
         ]}
       />
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>

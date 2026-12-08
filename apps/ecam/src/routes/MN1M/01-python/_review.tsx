@@ -6,6 +6,7 @@ export function Review() {
   return (
     <Sequence id="final-exercises">
       <PythonCode
+        skill="python/numpy/products"
         prompt={
           <p>
             Avec l'aide de <code>numpy</code>, calculez le volume du parallélépipède engendré par
@@ -27,6 +28,7 @@ export function Review() {
         })}
       />
       <PythonCode
+        skill="python/numpy/norm"
         prompt={
           <p>
             Avec l'aide de <code>numpy</code>, calculez la distance entre les points{' '}
@@ -44,6 +46,7 @@ export function Review() {
         })}
       />
       <PythonCode
+        skill="python/numpy/products"
         prompt={
           <p>
             Avec l'aide de <code>numpy</code>, calculez l'angle <strong>en degrés</strong> entre les
@@ -64,6 +67,7 @@ export function Review() {
         })}
       />
       <PythonCode
+        skill="python/numpy/norm"
         prompt={
           <p>
             À l'aide de <code>numpy</code>, calculez la <strong>norme</strong> du vecteur{' '}
@@ -84,6 +88,7 @@ export function Review() {
         })}
       />
       <PythonCode
+        skill="python/numpy/products"
         prompt={
           <p>
             À l'aide de <code>numpy</code>, calculez la <strong>projection vectorielle</strong> du

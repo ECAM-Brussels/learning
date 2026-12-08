@@ -5,6 +5,7 @@ import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 export const MockExam = () => (
   <Sequence id="mn1m-mock-exam" options={{ allowResubmissions: false }}>
     <MultipleChoice
+      skill="python/floating-point"
       prompt={
         <p>
           Quel est le résultat de <code>1e16 + 1 - 1e16</code>
@@ -20,11 +21,13 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="python/floating-point"
       prompt={<p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>}
       choices={{ A: tex`0.1`, B: tex`0.3`, C: tex`\frac 1 3`, D: tex`0.375` }}
       answer="D"
     />
     <MultipleChoice
+      skill="python/numpy/elementwise"
       prompt={
         <>
           <p>Quel est le résultat du code suivant{'\u202f'}?</p>
@@ -40,6 +43,7 @@ export const MockExam = () => (
       answer="A"
     />
     <MultipleChoice
+      skill="python/numpy/linspace"
       prompt={
         <p>
           Quel est le résultat de <code>np.linspace(0, 1, 5)</code>
@@ -55,6 +59,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="python/functions"
       prompt={
         <>
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
@@ -65,6 +70,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="python/plotting"
       prompt={
         <p>
           Combien de segments de droite sont tracés par <code>plt.plot([0, 1, 2], [1, 3, 2])</code>
@@ -75,6 +81,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="numerical/finite-differences/secant"
       prompt={
         <p>
           Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = 1`} et {tex`x = 3`}
@@ -85,6 +92,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="numerical/finite-differences/difference-quotient"
       prompt={
         <p>
           Pour {tex`f(x) = x^2`}, {tex`a = 1`} et {tex`h = 0.1`}, que vaut le quotient différentiel
@@ -96,6 +104,7 @@ export const MockExam = () => (
       answer="D"
     />
     <MultipleChoice
+      skill="numerical/finite-differences/difference-quotient"
       prompt={
         <>
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
@@ -109,6 +118,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="numerical/finite-differences/difference-quotient"
       prompt={
         <p>
           Pour approximer {tex`f'(1)`} avec un quotient différentiel avant, quel pas {tex`h`} donne
@@ -119,6 +129,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="numerical/automatic-differentiation/dual-numbers"
       prompt={
         <p>
           Que vaut {tex`(3 + 2 \epsilon) (1 - \epsilon)`} après simplification{'\u202f'}?
@@ -133,6 +144,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="numerical/automatic-differentiation/dual-numbers"
       prompt={
         <p>
           Que vaut {tex`\sin(3 + 4 \epsilon)`}
@@ -147,6 +159,7 @@ export const MockExam = () => (
       answer="A"
     />
     <MultipleChoice
+      skill="numerical/automatic-differentiation/tangent"
       prompt={
         <p>
           Le code <code>f(2 + epsilon)</code> affiche <code>7 + 15ε</code>. Quelle est l'équation de
@@ -163,6 +176,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="numerical/newton-raphson/root"
       prompt={
         <p>
           En appliquant une itération de Newton-Raphson à {tex`f(x) = x^2 - 3`} en partant de{' '}
@@ -174,6 +188,7 @@ export const MockExam = () => (
       answer="B"
     />
     <MultipleChoice
+      skill="numerical/automatic-differentiation/second-derivative"
       prompt={
         <p>
           Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
@@ -185,6 +200,7 @@ export const MockExam = () => (
       answer="D"
     />
     <MultipleChoice
+      skill="numerical/newton-raphson/minimum"
       prompt={
         <p>
           En appliquant une itération de Newton-Raphson pour minimiser {tex`f(x) = x^2 + 3x + 5`} en
@@ -196,6 +212,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="numerical/gradient-descent"
       prompt={
         <p>
           En appliquant une itération de la descente de gradient à {tex`f(x) = x^2`} avec{' '}
@@ -207,6 +224,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="numerical/integration/partition"
       prompt={
         <p>
           Quels sont les points milieux d'une partition de {tex`[0, 1]`} en {tex`2`}{' '}
@@ -222,6 +240,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
+      skill="numerical/integration/midpoint"
       prompt={
         <p>
           Avec la méthode du point milieu et {tex`2`} sous-intervalles, que vaut l'approximation de{' '}
@@ -233,6 +252,7 @@ export const MockExam = () => (
       answer="A"
     />
     <MultipleChoice
+      skill="numerical/integration/trapezoid"
       prompt={
         <p>
           Avec la règle des trapèzes et {tex`1`} seul sous-intervalle, que vaut l'approximation de{' '}
