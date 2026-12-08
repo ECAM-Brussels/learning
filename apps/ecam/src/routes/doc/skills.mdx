@@ -116,6 +116,28 @@ sauf `linspace`, que nomme la deuxième.
 et `SkillsBySession` une liste par séance :
 copiez le dossier `MN1M/skills` pour votre cours.
 
+### La maîtrise
+
+Sur ces deux composants, `mastery` montre à chaque étudiant·e connecté·e où il ou elle en est :
+une compétence est pas commencée, en cours ou maîtrisée,
+et celles dont tous les prérequis sont maîtrisés ressortent, à travailler ensuite.
+Personne d'autre ne voit ces résultats sur la carte.
+
+Une compétence est maîtrisée dans l'un de ces deux cas :
+
+- les cinq derniers exercices répondus sont justes ;
+- tous ses exercices du cours sont justes.
+
+Corriger sa réponse ne coûte rien :
+en Python surtout, essayer, se tromper et corriger fait partie de l'exercice.
+Seul un choix multiple doit être juste du premier coup pour compter parmi les cinq derniers,
+puisqu'on peut en trouver la réponse par élimination.
+
+Un groupe est maîtrisé quand toutes ses compétences le sont.
+Les questions de remédiation et les tests (`Exam`) ne comptent pas.
+
+`getMyMastery('/MN1M')` calcule cette maîtrise à partir des réponses enregistrées.
+
 ## La page d'une compétence
 
 Chaque compétence a une page à son adresse,

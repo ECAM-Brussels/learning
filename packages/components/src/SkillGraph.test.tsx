@@ -61,6 +61,28 @@ describe('SkillGraph', () => {
     await waitFor(() => expect(opacity('Skill d')).toBe('1'))
   })
 
+  test('shows how far the student is, with a count on a group', async () => {
+    render(() => (
+      <Loading>
+        <SkillGraph
+          nodes={[
+            {
+              ...collapsed[0]!,
+              href: '/a',
+              mastery: { state: 'started', mastered: 1, total: 3 },
+            },
+            { ...chain[1]!, href: '/b', mastery: { state: 'mastered', mastered: 1, total: 1 } },
+          ]}
+          edges={[]}
+          onToggle={() => {}}
+        />
+      </Loading>
+    ))
+    expect(await screen.findByRole('link', { name: 'Factoriser, en cours' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Skill b, maîtrisée' })).toBeTruthy()
+    expect(screen.getByText('1/3')).toBeTruthy()
+  })
+
   test('many skills are dots, whose labels appear when pointed at', async () => {
     const many = Array.from({ length: 21 }, (_, i) => ({
       id: String(i),

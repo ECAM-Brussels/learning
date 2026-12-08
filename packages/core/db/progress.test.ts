@@ -14,8 +14,9 @@ await mock.module('@solidjs/web', () => ({
 }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 
-const { getCourseProgress, getMyProgress, getStudentProgress, getStudents } =
+const { getCourseProgress, getMyMastery, getMyProgress, getStudentProgress, getStudents } =
   await import('../src/exercise/progress.remote')
+const { saveStep } = await import('../src/exercise/context.remote')
 const { registerPages } = await import('../src/pages')
 
 registerPages({
@@ -32,6 +33,20 @@ registerPages({
     title: 'Pas commencé',
     course: 'C: Le cours',
     sequences: [{ id: 'one', exercises: 1 }],
+  },
+  '/S/skills': {
+    title: 'Les compétences',
+    sequences: [
+      { id: 'norm', exercises: 7, skills: Array<string>(7).fill('python/numpy/norm') },
+      { id: 'two', exercises: 2, skills: Array<string>(2).fill('numerical/taylor') },
+      { id: 'bank', exercises: 1, generated: true },
+      {
+        id: 'exam',
+        exercises: 1,
+        release: '2020-01-01T00:00:00.000Z',
+        skills: ['python/variables'],
+      },
+    ],
   },
   '/C/later': {
     title: 'Plus tard',
@@ -117,7 +132,7 @@ describe('getMyProgress', () => {
     ])
     user = alice
 
-    expect(await getMyProgress()).toEqual([
+    expect(await getMyProgress('/C')).toEqual([
       {
         url: '/C/limits',
         title: 'Les limites',
@@ -137,6 +152,91 @@ describe('getMyProgress', () => {
         exercises: [{ sequenceId: 'one', sequencePosition: 0, status: 'todo' }],
       },
     ])
+  })
+})
+
+describe('getMyMastery', () => {
+  const norm = 'python/numpy/norm'
+  const answer = (sequencePosition: number, correct: boolean, row: Partial<Row> = {}): Row => ({
+    url: '/S/skills',
+    sequenceId: 'norm',
+    sequencePosition,
+    skill: norm,
+    submitted: true,
+    correct,
+    created: day(sequencePosition + 1),
+    ...row,
+  })
+  const right = (from: number, to: number, row?: Partial<Row>) =>
+    Array.from({ length: to - from + 1 }, (_, i) => answer(from + i, true, row))
+  const masteryAfter = async (...rows: Row[]) => {
+    await insert(alice.email, rows)
+    user = alice
+    return await getMyMastery('/S')
+  }
+
+  test('gives null to a guest, and nothing to a student who answered nothing', async () => {
+    expect(await getMyMastery('/S')).toBeNull()
+    expect(await masteryAfter(answer(0, true, { submitted: false, correct: null }))).toEqual({})
+  })
+
+  test('is in progress before five exercises are right', async () => {
+    expect(await masteryAfter(...right(0, 3))).toEqual({ [norm]: 'started' })
+    expect(await masteryAfter(answer(4, true))).toEqual({ [norm]: 'mastered' })
+  })
+
+  test('is reached with the last five right, whatever came before', async () => {
+    expect(await masteryAfter(answer(0, false), ...right(1, 5))).toEqual({ [norm]: 'mastered' })
+  })
+
+  test('costs nothing to correct an answer, as in Python, where the wrong one is deleted', async () => {
+    const step = { data: {}, state: {}, submitted: true, skill: norm }
+    user = alice
+    for (const sequencePosition of [0, 1, 2, 3, 4]) {
+      const exercise = { url: '/S/skills', sequenceId: 'norm', sequencePosition, position: 0 }
+      await saveStep(exercise, { ...step, correct: false }, { allowResubmissions: true })
+      expect(await getMyMastery('/S')).toEqual({ [norm]: 'started' })
+      await saveStep(exercise, { ...step, correct: true }, { allowResubmissions: true })
+    }
+    expect(await getMyMastery('/S')).toEqual({ [norm]: 'mastered' })
+  })
+
+  test('counts against a step that keeps its wrong answers, such as a multiple choice', async () => {
+    const replaced = answer(5, false, { deleted: true })
+    const rows = [...right(1, 4), replaced, answer(5, true, { created: day(9) })]
+    expect(await masteryAfter(...rows)).toEqual({ [norm]: 'started' })
+  })
+
+  test('is not lost by coming back to an old mistake', async () => {
+    const old = [answer(0, false, { deleted: true }), answer(0, false, { created: day(9) })]
+    expect(await masteryAfter(...old, ...right(1, 5))).toEqual({ [norm]: 'mastered' })
+  })
+
+  test('is reached once every exercise is right, however many attempts they took', async () => {
+    const two = { sequenceId: 'two', skill: 'numerical/taylor' }
+    const first = [answer(0, false, { ...two, deleted: true }), answer(0, true, two)]
+    expect(await masteryAfter(...first)).toEqual({ 'numerical/taylor': 'started' })
+    expect(await masteryAfter(answer(1, true, two))).toEqual({ 'numerical/taylor': 'mastered' })
+  })
+
+  test('knows the skill of answers saved without one', async () => {
+    expect(await masteryAfter(...right(1, 5, { skill: null }))).toEqual({ [norm]: 'mastered' })
+  })
+
+  test('counts random questions by the skill saved with them', async () => {
+    expect(await masteryAfter(...right(0, 4, { sequenceId: 'bank' }))).toEqual({
+      [norm]: 'mastered',
+    })
+  })
+
+  test('leaves out tests, remediation and other students', async () => {
+    await insert(bob.email, [answer(0, true)])
+    expect(
+      await masteryAfter(
+        answer(0, true, { sequenceId: 'exam', skill: 'python/variables' }),
+        answer(0, true, { position: 1, skill: 'analysis/derivatives' }),
+      ),
+    ).toEqual({})
   })
 })
 

@@ -44,6 +44,7 @@ await mock.module(`${core}/exercise/context.remote`, () => ({
 }))
 await mock.module(`${core}/exercise/progress.remote`, () => ({
   getMyProgress: async () => null,
+  getMyMastery: async () => null,
   getStudents: async () => [],
   getStudentProgress: async () => null,
   getCourseProgress: async () => ({ pages: [], students: [] }),
@@ -110,6 +111,7 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
   if (process.env.PAGES_DEBUG) console.info('rendering', url)
   const levels: { title: string; release?: string }[] = []
   const sequences = new Map<string, RecordedSequence>()
+  const skills = new Map<string, (string | null)[]>()
   let changed: number
   const recorder = {
     meta: (level: number, meta: { title: string; release?: string }) => {
@@ -118,6 +120,19 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
     sequence: (sequence: RecordedSequence) => {
       sequences.set(sequence.id, sequence)
       changed = Date.now()
+    },
+    step: ({
+      sequenceId,
+      position,
+      skill,
+    }: {
+      sequenceId: string
+      position: number
+      skill?: string
+    }) => {
+      const recorded = skills.get(sequenceId) ?? []
+      recorded[position] = skill ?? null
+      skills.set(sequenceId, recorded)
     },
   }
   const load = async (path: string) =>
@@ -175,7 +190,17 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
       title: page.title,
       course: levels[1]?.title,
       release: levels.findLast((level) => level.release)?.release,
-      sequences: [...sequences.values()] as PageEntry['sequences'],
+      sequences: [...sequences.values()].map((sequence) => {
+        const recorded = skills.get(sequence.id)
+        const exercises = sequence.exercises!
+        return recorded?.some(Boolean)
+          ? {
+              ...sequence,
+              exercises,
+              skills: Array.from({ length: exercises }, (_, i) => recorded[i] ?? null),
+            }
+          : { ...sequence, exercises }
+      }),
     },
   }
 }

@@ -7,3 +7,6 @@ apps/ecam/solid-env.d.ts
 
 # Written by `bun run test:record`; reformatting would just be overwritten
 apps/symapi/tests/contract.json
+
+# Written by `apps/ecam/pages.test.tsx`, which fails in CI if it is reformatted
+apps/ecam/src/pages.json

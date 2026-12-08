@@ -1,3 +1,4 @@
+import type { SkillId } from '@learning/skills'
 import { Title } from '@solidjs/meta'
 import { useLocation, type PathEnd } from '@solidjs/router'
 import { type JSX } from '@solidjs/web'
@@ -74,6 +75,8 @@ export type RecordedSequence = {
 export const PageRecorder = createContext<{
   meta: (level: number, meta: { title: string; release?: string }) => void
   sequence: (sequence: RecordedSequence) => void
+  /** An exercise of a sequence, or outside any, and the skill it practises if it needs no CAS to find it. */
+  step?: (step: { sequenceId: string; position: number; skill?: SkillId }) => void
 } | null>(null)
 
 const MetaContext = createContext<{

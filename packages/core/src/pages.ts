@@ -5,7 +5,11 @@ export type PageEntry = {
   title: string
   course?: string
   release?: string
-  sequences: (RecordedSequence & { exercises: number })[]
+  sequences: (RecordedSequence & {
+    exercises: number
+    /** The skill of each exercise, by position, null without one. */
+    skills?: (string | null)[]
+  })[]
 }
 
 let pages: Record<string, PageEntry> = {}

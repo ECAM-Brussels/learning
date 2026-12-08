@@ -17,6 +17,7 @@ await mock.module('./context.remote', () => ({
 }))
 await mock.module('./progress.remote', () => ({
   getMyProgress: async () => null,
+  getMyMastery: async () => null,
   getStudents: async () => [],
   getStudentProgress: async () => null,
   getCourseProgress,

@@ -11,7 +11,7 @@ import {
 import { isWithin, type SkillId } from '@learning/skills'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
-import { allKeyed, mapValues, throttle } from 'es-toolkit'
+import { allKeyed, mapValues, noop, throttle } from 'es-toolkit'
 import {
   action,
   affects,
@@ -488,9 +488,26 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       // An answer is saved without its skill rather than not at all, for instance while SymAPI is down.
       console.error('Could not find the skill of a step', error)
     }
-    if (!contextSkill) return found
-    return found && isWithin(found, contextSkill) ? found : contextSkill
+    return withinContext(found)
   }
+  const withinContext = (found: SkillId | undefined) =>
+    !contextSkill || (found && isWithin(found, contextSkill)) ? found : contextSkill
+  untrack(() => {
+    const sequenceId = inherited ? inherited().sequenceId : props.id
+    if (!recorder?.step || !sequenceId || (inherited && slot === undefined)) return
+    let skill: SkillId | undefined
+    if (typeof props.skill === 'string') skill = props.skill
+    else {
+      // What the CAS finds is left out: the list of exercises can't depend on whether SymAPI is running.
+      const found =
+        props.skill && typeof props.data !== 'function'
+          ? props.skill(v.parse(ShapeSchema(props.schema.data as S['data']), props.data))
+          : undefined
+      if (found instanceof Promise) found.catch(noop)
+      skill = withinContext(found instanceof Promise ? undefined : found)
+    }
+    recorder.step({ sequenceId, position: slot ?? 0, skill })
+  })
   const rawOptions = createMemo(async () => {
     const inherited = optionsCtx()
     const data = exerciseData()

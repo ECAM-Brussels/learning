@@ -6,6 +6,7 @@ import { numerical } from './numerical'
 import { python } from './python'
 
 export { tracks, type Track, type Translated } from './define'
+export * from './mastery'
 
 const trees = [algebra, analysis, numerical, python, algorithms] as const
 

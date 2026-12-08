@@ -1,5 +1,7 @@
+import type { MasteryState } from '@learning/skills'
 import ELK, { type ElkExtendedEdge, type ElkNode } from 'elkjs/lib/elk.bundled.js'
 import { createMemo, createSignal, For, Show } from 'solid-js'
+import { MasteryMark } from './MasteryMark'
 import { useLang } from './Meta'
 
 export type SkillGraphNode = {
@@ -15,6 +17,10 @@ export type SkillGraphNode = {
   size?: number
   color?: string
   href?: string
+  /** How far the student is, and how many of its skills are mastered if it is a group. */
+  mastery?: { state: MasteryState; mastered: number; total: number }
+  /** One to work on next, which stands out. */
+  next?: boolean
 }
 
 type Edge = { from: string; to: string }
@@ -44,7 +50,12 @@ const dotBox = 40
 const MIN_SCALE = 0.75
 const header = 42
 const padding = 14
-const toggleWidth = 40
+const toggleWidth = (node: SkillGraphNode) => (node.mastery ? 56 : 40)
+
+const stateLabels = {
+  fr: { todo: 'pas commencée', started: 'en cours', mastered: 'maîtrisée' },
+  en: { todo: 'not started', started: 'in progress', mastered: 'mastered' },
+}
 
 let canvas: CanvasRenderingContext2D | null | undefined
 function textWidth(text: string) {
@@ -55,7 +66,10 @@ function textWidth(text: string) {
 }
 
 const cardWidth = (node: SkillGraphNode) =>
-  Math.ceil(30 + textWidth(node.label) + (node.expandable ? toggleWidth + 14 : 16))
+  Math.ceil(30 + textWidth(node.label) + (node.expandable ? toggleWidth(node) + 14 : 16))
+
+const count = ({ mastery, size }: SkillGraphNode) =>
+  mastery ? `${mastery.mastered}/${mastery.total}` : size
 
 const radius = (node: SkillGraphNode) => Math.min(12, 7 + 1.5 * Math.sqrt(node.size ?? 0))
 
@@ -299,6 +313,16 @@ export default function SkillGraph(props: SkillGraphProps) {
             const node = () => p().node
             const color = () => node().color ?? DEFAULT_COLOR
             const isActive = () => active() === node().id
+            const name = () => {
+              const mastery = node().mastery
+              return mastery
+                ? `${node().label}, ${stateLabels[lang()][mastery.state]}`
+                : node().label
+            }
+            const outline = () => {
+              if (isActive() || node().next) return color()
+              return node().boundary ? '#94a3b8' : '#d5dde7'
+            }
             return (
               <g
                 class={motion}
@@ -309,7 +333,7 @@ export default function SkillGraph(props: SkillGraphProps) {
                 onFocusIn={() => setActive(node().id)}
                 onFocusOut={() => setActive(undefined)}
               >
-                <a href={node().href} aria-label={node().label} class="outline-none">
+                <a href={node().href} aria-label={name()} class="outline-none">
                   <Show
                     when={drawn().compact && !node().expanded}
                     fallback={
@@ -320,20 +344,31 @@ export default function SkillGraph(props: SkillGraphProps) {
                             height={p().height}
                             rx="12"
                             fill={node().boundary ? '#f8fafc' : 'white'}
-                            stroke={isActive() ? color() : node().boundary ? '#94a3b8' : '#d5dde7'}
-                            stroke-width={isActive() ? 2 : 1.25}
+                            stroke={outline()}
+                            stroke-width={isActive() || node().next ? 2 : 1.25}
                             stroke-dasharray={node().boundary ? '5 4' : undefined}
                             class={{ 'drop-shadow-sm': !node().boundary }}
                           />
                         </Show>
-                        <circle
-                          cx="17"
-                          cy={cardHeight / 2}
-                          r="4.5"
-                          fill={node().boundary ? 'white' : color()}
-                          stroke={color()}
-                          stroke-width="1.5"
-                        />
+                        <Show
+                          when={node().mastery}
+                          fallback={
+                            <circle
+                              cx="17"
+                              cy={cardHeight / 2}
+                              r="4.5"
+                              fill={node().boundary ? 'white' : color()}
+                              stroke={color()}
+                              stroke-width="1.5"
+                            />
+                          }
+                        >
+                          {(mastery) => (
+                            <g transform={`translate(17, ${cardHeight / 2})`}>
+                              <MasteryMark state={mastery().state} color={color()} />
+                            </g>
+                          )}
+                        </Show>
                         <text
                           x="30"
                           y={cardHeight / 2 + 5}
@@ -356,15 +391,30 @@ export default function SkillGraph(props: SkillGraphProps) {
                         fill-opacity="0.18"
                       />
                     </Show>
-                    <circle
-                      cx={p().width / 2}
-                      cy={p().height / 2}
-                      r={radius(node()) + (isActive() ? 2 : 0)}
-                      fill={node().boundary ? 'white' : color()}
-                      stroke={node().boundary ? color() : 'white'}
-                      stroke-width="2"
-                      class={motion}
-                    />
+                    <Show
+                      when={node().mastery}
+                      fallback={
+                        <circle
+                          cx={p().width / 2}
+                          cy={p().height / 2}
+                          r={radius(node()) + (isActive() ? 2 : 0)}
+                          fill={node().boundary ? 'white' : color()}
+                          stroke={node().boundary ? color() : 'white'}
+                          stroke-width="2"
+                          class={motion}
+                        />
+                      }
+                    >
+                      {(mastery) => (
+                        <g transform={`translate(${p().width / 2}, ${p().height / 2})`}>
+                          <MasteryMark
+                            state={mastery().state}
+                            color={color()}
+                            radius={radius(node()) + (isActive() ? 2 : 0)}
+                          />
+                        </g>
+                      )}
+                    </Show>
                   </Show>
                 </a>
                 <Show
@@ -378,7 +428,9 @@ export default function SkillGraph(props: SkillGraphProps) {
                     aria-expanded={node().expanded ? 'true' : 'false'}
                     aria-label={`${toggleLabel(node().expanded)} ${node().label}`}
                     class="group cursor-pointer outline-none"
-                    style={{ transform: `translate(${p().width - toggleWidth - 8}px, 9px)` }}
+                    style={{
+                      transform: `translate(${p().width - toggleWidth(node()) - 8}px, 9px)`,
+                    }}
                     onClick={() => props.onToggle?.(node().id)}
                     onKeyDown={(e) => {
                       if (e.key !== 'Enter' && e.key !== ' ') return
@@ -387,17 +439,24 @@ export default function SkillGraph(props: SkillGraphProps) {
                     }}
                   >
                     <rect
-                      width={toggleWidth}
+                      width={toggleWidth(node())}
                       height="24"
                       rx="12"
                       fill={color()}
                       class="[fill-opacity:0.12] group-hover:[fill-opacity:0.25] group-focus-visible:[fill-opacity:0.35]"
                     />
-                    <text x="14" y="17" text-anchor="middle" font-size="13" fill={INK}>
-                      {node().size}
+                    <text
+                      x={(toggleWidth(node()) - 12) / 2}
+                      y="17"
+                      text-anchor="middle"
+                      font-size="13"
+                      fill={INK}
+                    >
+                      {count(node())}
                     </text>
                     <path
-                      d={node().expanded ? 'M 24 10 l 4 4 l 4 -4' : 'M 26 8 l 4 4 l -4 4'}
+                      d={node().expanded ? 'M -16 10 l 4 4 l 4 -4' : 'M -14 8 l 4 4 l -4 4'}
+                      transform={`translate(${toggleWidth(node())}, 0)`}
                       fill="none"
                       stroke={INK}
                       stroke-width="1.75"

@@ -31,14 +31,15 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 
 ## The list of exercises
 
-`apps/ecam/src/pages.json` lists every page's exercises, title, course and release date:
-the router preloads a page's answers from it, and the server counts students' progress against it.
+`apps/ecam/src/pages.json` lists every page's exercises and their skills, title, course and release date:
+the router preloads a page's answers from it, and the server counts students' progress and mastery (`getMyMastery`) against it.
+A skill that a step finds by asking SymAPI is left out of it.
 `apps/ecam/pages.test.tsx` writes it by rendering every page in happy-dom
 (Step, Sequence and Exam report themselves to `PageRecorder`, and `Meta` its title and `release`);
 outside CI it rewrites a stale list, in CI it fails.
 It runs apart from the other suites (`bun run test:pages` in `apps/ecam`, which `bun run test` includes) and not in watch mode:
 Bun shares module mocks between the files of a run, and the other tests mock `@learning/components`.
-After adding, removing or renaming an exercise, run `bun run test` in `apps/ecam` and commit the list with the change.
+After adding, removing or renaming an exercise, or changing its skill, run `bun run test` in `apps/ecam` and commit the list with the change.
 `PAGES_ONLY=<part of a file name>` renders only some pages, and `PAGES_DEBUG=1` shows what they log.
 
 ## Database tests

@@ -2,8 +2,12 @@ import {
   descendants,
   domainOf,
   domains,
+  isNext,
+  masteryOf,
+  skills,
   visibleGraph,
   type DomainId,
+  type Mastery,
   type SkillId,
   type View,
 } from '@learning/skills'
@@ -23,15 +27,31 @@ const colors: Record<DomainId, string> = {
   algorithms: '#ee7fac',
 }
 
-function draw(view: View | undefined, expanded: ReadonlySet<SkillId>, lang: Lang) {
+/** The colour of a skill's domain. */
+export const skillColor = (id: SkillId) => colors[domainOf(id).id]
+
+const everything: View = new Set(skills.keys())
+
+function draw(
+  view: View = everything,
+  expanded: ReadonlySet<SkillId>,
+  lang: Lang,
+  mastery?: Mastery,
+) {
   const { nodes, edges } = visibleGraph(view, expanded)
   return {
     edges,
     nodes: nodes.map((node) => ({
       ...node,
       label: node.label[lang],
-      color: colors[domainOf(node.id).id],
-      size: descendants(node.id).filter((id) => view?.has(id) ?? true).length,
+      color: skillColor(node.id),
+      size: descendants(node.id).filter((id) => view.has(id)).length,
+      ...(mastery && !node.boundary
+        ? {
+            mastery: masteryOf(node.id, mastery, view),
+            next: !node.expanded && isNext(node.id, mastery, view),
+          }
+        : {}),
     })),
   }
 }
@@ -39,6 +59,7 @@ function draw(view: View | undefined, expanded: ReadonlySet<SkillId>, lang: Lang
 /**
  * A view of the skill graph whose skills expand and collapse, each linking to `href` of its id.
  * Without a view, the whole graph.
+ * `mastery`, a student's, marks how far they are on each skill and those to work on next.
  * Its labels are in the page's language; when many skills are shown, they appear on hover.
  *
  * @example
@@ -47,6 +68,7 @@ function draw(view: View | undefined, expanded: ReadonlySet<SkillId>, lang: Lang
 export function SkillMap(props: {
   view?: View
   expanded?: readonly SkillId[]
+  mastery?: Mastery
   href: (id: SkillId) => string
 }) {
   const lang = useLang()
@@ -55,7 +77,7 @@ export function SkillMap(props: {
     () => new Set(props.expanded),
     { name: 'skill-map-expanded' },
   )
-  const graph = createMemo(() => draw(props.view, expanded(), lang()), {
+  const graph = createMemo(() => draw(props.view, expanded(), lang(), props.mastery), {
     name: 'skill-map-visible',
   })
   const toggle = (id: string) =>

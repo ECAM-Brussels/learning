@@ -11,6 +11,7 @@ export * from './src/exercise/options'
 export { MyPageProgress, MyProgress } from './src/exercise/progress'
 export {
   getCourseProgress,
+  getMyMastery,
   getMyProgress,
   getStudentProgress,
   getStudents,
