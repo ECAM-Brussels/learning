@@ -9,6 +9,7 @@ export const algorithms = defineSkills({
       },
       'algorithms/complexity/dynamic-programming': {
         label: { fr: 'Programmation dynamique', en: 'Dynamic programming' },
+        requires: ['algorithms/dynamic-programming/memoization'],
       },
       'algorithms/complexity/iterative': {
         label: { fr: 'Boucles, tris et tas', en: 'Loops, sorts and heaps' },
@@ -18,7 +19,31 @@ export const algorithms = defineSkills({
       },
     },
   },
-  'algorithms/merge-sort': { label: { fr: 'Tri fusion', en: 'Merge sort' } },
+  'algorithms/divide-and-conquer': {
+    label: { fr: 'Diviser pour régner', en: 'Divide and conquer' },
+    children: {
+      'algorithms/merge-sort': { label: { fr: 'Tri fusion', en: 'Merge sort' } },
+      'algorithms/divide-and-conquer/binary-search': {
+        label: { fr: 'Recherche dichotomique', en: 'Binary search' },
+      },
+    },
+  },
+  'algorithms/dynamic-programming': {
+    label: { fr: 'Programmation dynamique', en: 'Dynamic programming' },
+    children: {
+      'algorithms/dynamic-programming/memoization': {
+        label: { fr: 'Mémoïsation', en: 'Memoization' },
+      },
+      'algorithms/dynamic-programming/recurrence': {
+        label: { fr: 'Trouver la récurrence', en: 'Finding the recurrence' },
+        requires: ['algorithms/dynamic-programming/memoization'],
+      },
+      'algorithms/dynamic-programming/parent-pointers': {
+        label: { fr: 'Reconstruire la solution', en: 'Rebuilding the solution' },
+        requires: ['algorithms/dynamic-programming/recurrence'],
+      },
+    },
+  },
   'algorithms/heap': { label: { fr: 'Tas', en: 'Heaps' } },
   'algorithms/greedy': {
     label: { fr: 'Algorithmes gloutons', en: 'Greedy algorithms' },
@@ -36,11 +61,26 @@ export const algorithms = defineSkills({
       'algorithms/graphs/dfs': {
         label: { fr: 'Parcours en profondeur', en: 'Depth-first search' },
       },
+      'algorithms/graphs/topological-sort': {
+        label: { fr: 'Tri topologique', en: 'Topological sort' },
+        requires: ['algorithms/graphs/dfs'],
+      },
       'algorithms/graphs/dijkstra': {
         label: { fr: 'Algorithme de Dijkstra', en: "Dijkstra's algorithm" },
-        requires: ['algorithms/graphs/bfs'],
+        requires: ['algorithms/graphs/bfs', 'algorithms/heap'],
       },
-      'algorithms/graphs/prim': { label: { fr: 'Algorithme de Prim', en: "Prim's algorithm" } },
+      'algorithms/graphs/bellman-ford': {
+        label: { fr: 'Algorithme de Bellman-Ford', en: 'Bellman-Ford algorithm' },
+        requires: ['algorithms/dynamic-programming/recurrence'],
+      },
+      'algorithms/graphs/floyd-warshall': {
+        label: { fr: 'Algorithme de Floyd-Warshall', en: 'Floyd-Warshall algorithm' },
+        requires: ['algorithms/dynamic-programming/recurrence'],
+      },
+      'algorithms/graphs/prim': {
+        label: { fr: 'Algorithme de Prim', en: "Prim's algorithm" },
+        requires: ['algorithms/heap'],
+      },
       'algorithms/graphs/pagerank': { label: { fr: 'PageRank', en: 'PageRank' } },
     },
   },

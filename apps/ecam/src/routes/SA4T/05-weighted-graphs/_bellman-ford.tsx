@@ -65,6 +65,7 @@ export const BellmanFordSubproblems = () => (
 export const BellmanFord = () => (
   <Sequence id="weighted-bellman-ford">
     <PythonCode
+      skill="algorithms/graphs/bellman-ford"
       prompt={
         <>
           <p>
@@ -114,6 +115,7 @@ export const BellmanFord = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>bellman_ford</code> grow, with {tex`V`} vertices and{' '}
@@ -129,6 +131,7 @@ export const BellmanFord = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/graphs/bellman-ford"
       prompt={
         <p>
           <strong>Bonus.</strong> Write <code>has_negative_cycle(graph, start)</code>, which tells

@@ -20,6 +20,7 @@ export const FibTree = () => (
 
 export const NaiveComplexity = () => (
   <MultipleChoice
+    skill="algorithms/complexity/dynamic-programming"
     id="dp-naive-complexity"
     prompt={
       <p>
@@ -38,6 +39,7 @@ export const NaiveComplexity = () => (
 
 export const FibCalls = () => (
   <PythonCode
+    skill="algorithms/dynamic-programming/memoization"
     id="dp-fib-calls"
     prompt={
       <>
@@ -69,6 +71,7 @@ export const FibCalls = () => (
 
 export const MemoComplexity = () => (
   <MultipleChoice
+    skill="algorithms/complexity/dynamic-programming"
     id="dp-memo-complexity"
     prompt={
       <p>

@@ -115,6 +115,7 @@ const LONGEST_PALINDROME = dedent /* python */ `
 export const DynamicProgrammingPractice = () => (
   <Sequence id="sa4t-exam-dynamic-programming">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -160,6 +161,7 @@ export const DynamicProgrammingPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -242,6 +244,7 @@ export const DynamicProgrammingPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -309,6 +312,7 @@ export const DynamicProgrammingPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -368,6 +372,7 @@ export const DynamicProgrammingPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>

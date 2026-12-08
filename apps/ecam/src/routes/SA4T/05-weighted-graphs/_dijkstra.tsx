@@ -134,5 +134,11 @@ export const PRACTICE: WeightedGraph = {
 }
 
 export const DijkstraPractice = () => (
-  <DijkstraByHand id="weighted-dijkstra-by-hand" graph={PRACTICE} start="A" positions={positions} />
+  <DijkstraByHand
+    skill="algorithms/graphs/dijkstra"
+    id="weighted-dijkstra-by-hand"
+    graph={PRACTICE}
+    start="A"
+    positions={positions}
+  />
 )

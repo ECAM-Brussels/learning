@@ -123,6 +123,7 @@ const SQUARE: WeightedGraph = {
 export const Prim = () => (
   <Sequence id="weighted-prim">
     <PythonCode
+      skill="algorithms/graphs/prim"
       prompt={
         <>
           <p>
@@ -163,6 +164,7 @@ export const Prim = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>prim</code> grow, with {tex`V`} vertices and {tex`E`}{' '}
@@ -178,6 +180,7 @@ export const Prim = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/prim"
       prompt={<p>Some weights are negative. What does Prim's algorithm do?</p>}
       choices={{
         A: 'It still finds a minimum spanning tree',

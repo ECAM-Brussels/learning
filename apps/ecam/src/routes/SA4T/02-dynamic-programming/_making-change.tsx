@@ -6,6 +6,7 @@ import { fast } from './_tests'
 
 export const GreedyCoins = () => (
   <MultipleChoice
+    skill="algorithms/greedy"
     id="dp-greedy-coins"
     prompt={
       <p>
@@ -56,6 +57,7 @@ const COINS_CHECK = dedent /* python */ `
 export const Coins = () => (
   <Sequence id="dp-coins">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -86,6 +88,7 @@ export const Coins = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>min_coins</code> grow with the amount{' '}
@@ -101,6 +104,7 @@ export const Coins = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>

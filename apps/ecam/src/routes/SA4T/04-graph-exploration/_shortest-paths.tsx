@@ -41,6 +41,7 @@ const PATH_CHECK = dedent /* python */ `
 export const ShortestPaths = () => (
   <Sequence id="graphs-shortest-paths">
     <PythonCode
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <p>
@@ -77,6 +78,7 @@ export const ShortestPaths = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>distances</code> grow, with {tex`V`} vertices and{' '}
@@ -92,6 +94,7 @@ export const ShortestPaths = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/bfs"
       prompt={
         <p>
           Why would a DFS, giving each vertex the distance of the vertex that discovered it plus 1,
@@ -107,6 +110,7 @@ export const ShortestPaths = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <p>
@@ -143,6 +147,7 @@ export const ShortestPaths = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           Once the parents are known, how long does walking back from <code>end</code> take, with a

@@ -49,6 +49,7 @@ const EDIT_CHECK = dedent /* python */ `
 export const EditDistance = () => (
   <Sequence id="dp-edit-distance">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -84,6 +85,7 @@ export const EditDistance = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>edit_distance(a, b)</code> grow with
@@ -99,6 +101,7 @@ export const EditDistance = () => (
       answer={'D'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>

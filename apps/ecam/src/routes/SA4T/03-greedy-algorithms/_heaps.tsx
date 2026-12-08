@@ -53,6 +53,7 @@ export const HeapPop = (props: { step: number }) => <HeapTree {...heapSteps.pop[
 
 export const HeapSwaps = () => (
   <MultipleChoice
+    skill="algorithms/heap"
     id="greedy-heap-swaps"
     prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
     choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
@@ -77,6 +78,7 @@ const MANY_JOBS = '[50_000] * 100_000, [i * 7919 % 100_003 for i in range(100_00
 
 export const JobsWithHeap = () => (
   <PythonCode
+    skill="algorithms/heap"
     id="greedy-jobs-heap"
     prompt={
       <>

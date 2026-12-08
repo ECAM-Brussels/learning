@@ -93,6 +93,7 @@ const LONGEST_PATH = dedent /* python */ `
 export const GraphPractice = () => (
   <Sequence id="sa4t-exam-graphs">
     <PythonCode
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <p>
@@ -137,6 +138,7 @@ export const GraphPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <p>
@@ -174,6 +176,7 @@ export const GraphPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/dijkstra"
       prompt={
         <>
           <p>
@@ -220,6 +223,7 @@ export const GraphPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/dfs"
       prompt={
         <>
           <p>
@@ -257,6 +261,7 @@ export const GraphPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
