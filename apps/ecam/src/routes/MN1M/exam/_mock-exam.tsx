@@ -176,7 +176,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
-      skill="numerical/newton-raphson/root"
+      skill="numerical/newton-raphson"
       prompt={
         <p>
           En appliquant une itération de Newton-Raphson à {tex`f(x) = x^2 - 3`} en partant de{' '}
@@ -200,7 +200,7 @@ export const MockExam = () => (
       answer="D"
     />
     <MultipleChoice
-      skill="numerical/newton-raphson/minimum"
+      skill="numerical/optimisation/newton-raphson"
       prompt={
         <p>
           En appliquant une itération de Newton-Raphson pour minimiser {tex`f(x) = x^2 + 3x + 5`} en
@@ -212,7 +212,7 @@ export const MockExam = () => (
       answer="C"
     />
     <MultipleChoice
-      skill="numerical/gradient-descent"
+      skill="numerical/optimisation/gradient-descent"
       prompt={
         <p>
           En appliquant une itération de la descente de gradient à {tex`f(x) = x^2`} avec{' '}

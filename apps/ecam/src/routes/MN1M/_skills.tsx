@@ -13,7 +13,7 @@ export function CourseSkills() {
     <Boundary>
       <CourseSkillMap
         course={course}
-        expanded={['numerical/differentiation']}
+        expanded={['numerical/differentiation', 'numerical/optimisation']}
         mastery={mastery()}
         href={href}
         skillHref={(id) => paths.skills(id)()}

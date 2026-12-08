@@ -14,7 +14,7 @@ const { Meta } = await import('./Meta')
 const { CourseSkillMap, SkillsBySession } = await import('./CourseSkills')
 
 const course = defineCourse({
-  '01-descent': ['numerical/gradient-descent'],
+  '01-descent': ['numerical/optimisation/gradient-descent'],
   '02-taylor': ['numerical/taylor'],
 })
 
@@ -57,7 +57,7 @@ describe("a course's skills", () => {
   })
 
   test('show students their mastery, on the map and in the sessions', async () => {
-    show({ 'numerical/gradient-descent': 'mastered' })
+    show({ 'numerical/optimisation/gradient-descent': 'mastered' })
     await screen.findByRole('link', { name: 'Descente de gradient, maîtrisée' })
     screen.getByRole('link', { name: 'Polynômes de Maclaurin, pas commencée' })
     screen.getByText('À travailler ensuite')

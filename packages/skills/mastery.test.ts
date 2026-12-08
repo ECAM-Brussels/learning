@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 import { defineView, isNext, masteryOf } from './index'
 
-const view = defineView({ skills: ['numerical/differentiation', 'numerical/newton-raphson'] })
+const view = defineView({
+  skills: ['numerical/differentiation', 'numerical/newton-raphson', 'numerical/optimisation'],
+})
 const AD = 'numerical/automatic-differentiation'
-const root = 'numerical/newton-raphson/root'
+const root = 'numerical/newton-raphson'
 
 describe('masteryOf', () => {
   it('sums up a group from its skills, however deep', () => {
@@ -13,8 +15,11 @@ describe('masteryOf', () => {
       state: 'started',
       mastered: 1,
     })
-    const both = { [root]: 'mastered', 'numerical/newton-raphson/minimum': 'mastered' } as const
-    expect(masteryOf('numerical/newton-raphson', both, view).state).toBe('mastered')
+    const both = {
+      'numerical/optimisation/newton-raphson': 'mastered',
+      'numerical/optimisation/gradient-descent': 'mastered',
+    } as const
+    expect(masteryOf('numerical/optimisation', both, view).state).toBe('mastered')
   })
 })
 

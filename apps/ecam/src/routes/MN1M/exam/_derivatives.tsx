@@ -109,7 +109,7 @@ export const tangent = defineQuestion('tangent', {
 })
 
 export const newtonRoot = defineQuestion('newton-root', {
-  skill: 'numerical/newton-raphson/root',
+  skill: 'numerical/newton-raphson',
   step: MultipleChoice,
   generate: (random) => ({ x0: random.sample([1, 2, 4]), c: random.sample([2, 3, 5, 6, 7]) }),
   render: (data) => {

@@ -37,23 +37,23 @@ export const numerical = defineSkills({
   },
   'numerical/newton-raphson': {
     label: { fr: 'Méthode de Newton-Raphson', en: 'Newton-Raphson method' },
+    requires: ['numerical/automatic-differentiation/tangent'],
+  },
+  'numerical/optimisation': {
+    label: { fr: 'Optimisation', en: 'Optimisation' },
     children: {
-      'numerical/newton-raphson/root': {
-        label: { fr: 'Trouver une racine', en: 'Finding a root' },
-        requires: ['numerical/automatic-differentiation/tangent'],
-      },
-      'numerical/newton-raphson/minimum': {
-        label: { fr: 'Trouver un minimum', en: 'Finding a minimum' },
+      'numerical/optimisation/newton-raphson': {
+        label: { fr: 'Optimiser avec Newton-Raphson', en: 'Optimising with Newton-Raphson' },
         requires: [
-          'numerical/newton-raphson/root',
+          'numerical/newton-raphson',
           'numerical/automatic-differentiation/second-derivative',
         ],
       },
+      'numerical/optimisation/gradient-descent': {
+        label: { fr: 'Descente de gradient', en: 'Gradient descent' },
+        requires: ['numerical/automatic-differentiation/dual-numbers'],
+      },
     },
-  },
-  'numerical/gradient-descent': {
-    label: { fr: 'Descente de gradient', en: 'Gradient descent' },
-    requires: ['numerical/automatic-differentiation/dual-numbers'],
   },
   'numerical/taylor': {
     label: { fr: 'Polynômes de Maclaurin', en: 'Maclaurin polynomials' },

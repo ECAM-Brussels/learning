@@ -46,5 +46,5 @@ export const NewtonRaphson = createDerivedStep(
       `),
     }),
   }),
-  { skill: 'numerical/newton-raphson/root' },
+  { skill: 'numerical/newton-raphson' },
 )

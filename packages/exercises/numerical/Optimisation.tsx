@@ -46,7 +46,7 @@ export const Optimisation = createDerivedStep(
   {
     skill: (data) =>
       data.method === 'gradient'
-        ? 'numerical/gradient-descent'
-        : 'numerical/newton-raphson/minimum',
+        ? 'numerical/optimisation/gradient-descent'
+        : 'numerical/optimisation/newton-raphson',
   },
 )

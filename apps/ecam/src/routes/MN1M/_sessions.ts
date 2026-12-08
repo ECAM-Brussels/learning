@@ -10,8 +10,7 @@ export const course = defineCourse({
   ],
   '05-optimisation': [
     'numerical/automatic-differentiation/second-derivative',
-    'numerical/newton-raphson/minimum',
-    'numerical/gradient-descent',
+    'numerical/optimisation',
     'numerical/taylor',
   ],
   '06-integration': ['numerical/integration'],

@@ -366,23 +366,23 @@
         "id": "newton-raphson-sqrt3",
         "exercises": 1,
         "skills": [
-          "numerical/newton-raphson/root"
+          "numerical/newton-raphson"
         ]
       },
       {
         "id": "newton-raphson-sqrt3-2",
         "exercises": 1,
         "skills": [
-          "numerical/newton-raphson/root"
+          "numerical/newton-raphson"
         ]
       },
       {
         "id": "newton-raphson-sequence",
         "exercises": 3,
         "skills": [
-          "numerical/newton-raphson/root",
-          "numerical/newton-raphson/root",
-          "numerical/newton-raphson/root"
+          "numerical/newton-raphson",
+          "numerical/newton-raphson",
+          "numerical/newton-raphson"
         ]
       }
     ]
@@ -405,20 +405,20 @@
         "id": "newton-raphson-sequence",
         "exercises": 4,
         "skills": [
-          "numerical/newton-raphson/minimum",
-          "numerical/newton-raphson/minimum",
-          "numerical/newton-raphson/minimum",
-          "numerical/newton-raphson/minimum"
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson"
         ]
       },
       {
         "id": "gradient-descent-sequence",
         "exercises": 4,
         "skills": [
-          "numerical/gradient-descent",
-          "numerical/gradient-descent",
-          "numerical/gradient-descent",
-          "numerical/gradient-descent"
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent"
         ]
       },
       {
@@ -511,10 +511,10 @@
           "numerical/automatic-differentiation/dual-numbers",
           "numerical/automatic-differentiation/dual-numbers",
           "numerical/automatic-differentiation/tangent",
-          "numerical/newton-raphson/root",
+          "numerical/newton-raphson",
           "numerical/automatic-differentiation/second-derivative",
-          "numerical/newton-raphson/minimum",
-          "numerical/gradient-descent",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/gradient-descent",
           "numerical/integration/partition",
           "numerical/integration/midpoint",
           "numerical/integration/trapezoid"
@@ -530,13 +530,13 @@
           "numerical/automatic-differentiation/tangent",
           "numerical/finite-differences/difference-quotient",
           "numerical/finite-differences/secant",
-          "numerical/gradient-descent",
           "numerical/integration/midpoint",
           "numerical/integration/partition",
           "numerical/integration/simpson",
           "numerical/integration/trapezoid",
-          "numerical/newton-raphson/minimum",
-          "numerical/newton-raphson/root",
+          "numerical/newton-raphson",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/newton-raphson",
           "python/floating-point",
           "python/functions",
           "python/numpy/elementwise",

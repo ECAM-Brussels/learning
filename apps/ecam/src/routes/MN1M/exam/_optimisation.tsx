@@ -28,7 +28,7 @@ export const secondDerivativeDual = defineQuestion('second-derivative-dual', {
 })
 
 export const newtonMinimum = defineQuestion('newton-minimum', {
-  skill: 'numerical/newton-raphson/minimum',
+  skill: 'numerical/optimisation/newton-raphson',
   step: MultipleChoice,
   generate: (random) => ({
     a: random.sample([1, 2]),
@@ -53,7 +53,7 @@ export const newtonMinimum = defineQuestion('newton-minimum', {
 })
 
 export const gradientDescent = defineQuestion('gradient-descent', {
-  skill: 'numerical/gradient-descent',
+  skill: 'numerical/optimisation/gradient-descent',
   step: MultipleChoice,
   generate: (random) => ({
     a: random.sample([1, 2]),
@@ -81,7 +81,7 @@ export const gradientDescent = defineQuestion('gradient-descent', {
 })
 
 export const gradientDirection = defineQuestion('gradient-direction', {
-  skill: 'numerical/gradient-descent',
+  skill: 'numerical/optimisation/gradient-descent',
   step: MultipleChoice,
   generate: (random) => ({ positive: random.int(0, 2) }),
   render: (data) => {
