@@ -6,9 +6,12 @@ export const tracks = ['1M5', '2M5', '3M5', '4M5', '5M4', '5M6', '6M4', '6M6'] a
 
 export type Track = (typeof tracks)[number]
 
+/** A text in each language of the site's pages (`lang` of `Meta`). */
+export type Translated = Readonly<Record<'fr' | 'en', string>>
+
 export type SkillDefinition = {
-  /** What students and teachers read, in French. */
-  label: string
+  /** What students and teachers read. */
+  label: Translated
   /**
    * The skills to acquire first, by id, from any domain.
    * Drawn at the finest level where it holds: a collapsed view moves it to the ancestors it shows.

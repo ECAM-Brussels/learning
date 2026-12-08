@@ -35,4 +35,48 @@ describe('SkillGraph', () => {
     await waitFor(() => expect(screen.getByText('Mettre en évidence')).toBeTruthy())
     expect(screen.getByRole('button', { name: 'Replier Factoriser' })).toBeTruthy()
   })
+
+  const chain = ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Skill ${id}`, ...leaf() }))
+  const opacity = (label: string) =>
+    screen.getByRole('link', { name: label }).closest('g')!.getAttribute('opacity')
+
+  test('pointing at a skill fades those that are not on a path through it', async () => {
+    render(() => (
+      <Loading>
+        <SkillGraph
+          nodes={chain.map((node) => ({ ...node, href: `/${node.id}` }))}
+          edges={[
+            { from: 'a', to: 'b' },
+            { from: 'b', to: 'c' },
+            { from: 'a', to: 'd' },
+          ]}
+        />
+      </Loading>
+    ))
+    const link = await screen.findByRole('link', { name: 'Skill b' })
+    fireEvent.pointerEnter(link.closest('g')!)
+    await waitFor(() => expect(opacity('Skill d')).toBe('0.35'))
+    for (const label of ['Skill a', 'Skill b', 'Skill c']) expect(opacity(label)).toBe('1')
+    fireEvent.pointerLeave(link.closest('g')!)
+    await waitFor(() => expect(opacity('Skill d')).toBe('1'))
+  })
+
+  test('many skills are dots, whose labels appear when pointed at', async () => {
+    const many = Array.from({ length: 21 }, (_, i) => ({
+      id: String(i),
+      label: `Skill ${i}`,
+      href: `/${i}`,
+      ...leaf(),
+    }))
+    render(() => (
+      <Loading>
+        <SkillGraph nodes={many} edges={[]} />
+      </Loading>
+    ))
+    const link = await screen.findByRole('link', { name: 'Skill 7' })
+    expect(screen.queryByText('Skill 7')).toBeNull()
+    fireEvent.pointerEnter(link.closest('g')!)
+    expect(await screen.findByText('Skill 7')).toBeTruthy()
+    expect(screen.queryByText('Skill 8')).toBeNull()
+  })
 })

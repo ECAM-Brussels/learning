@@ -3,6 +3,7 @@ import {
   ancestors,
   defineView,
   dependents,
+  domainOf,
   getSkill,
   isSkillId,
   type SkillId,
@@ -33,14 +34,16 @@ export default function Layout(props: { children: JSX.Element }) {
       <Meta href={paths.skills} title="Compétences">
         {/* Keyed by the id: another skill's page builds its levels again. */}
         <For each={skill() ? [skill()!] : []} fallback={props.children}>
-          {(id) =>
-            levels([...ancestors(id).toReversed(), id], () => (
-              <>
-                <SkillHeader id={id} />
-                {props.children}
-              </>
-            ))
-          }
+          {(id) => (
+            <Meta href={paths.skills(domainOf(id).id)()} title={domainOf(id).label.fr}>
+              {levels([...ancestors(id).toReversed(), id], () => (
+                <>
+                  <SkillHeader id={id} />
+                  {props.children}
+                </>
+              ))}
+            </Meta>
+          )}
         </For>
       </Meta>
     </Page>
@@ -52,7 +55,7 @@ function levels(ids: readonly SkillId[], content: () => JSX.Element): JSX.Elemen
   const [id, ...rest] = ids
   if (!id) return content()
   return (
-    <Meta href={paths.skills(id)()} title={getSkill(id).label}>
+    <Meta href={paths.skills(id)()} title={getSkill(id).label.fr}>
       {levels(rest, content)}
     </Meta>
   )
@@ -64,7 +67,7 @@ function SkillLinks(props: { ids: readonly SkillId[] }) {
       <For each={props.ids}>
         {(id) => (
           <li>
-            <a href={paths.skills(id)()}>{getSkill(id).label}</a>
+            <a href={paths.skills(id)()}>{getSkill(id).label.fr}</a>
           </li>
         )}
       </For>
@@ -77,7 +80,7 @@ function SkillHeader(props: { id: SkillId }) {
   const needed = () => dependents(props.id)
   return (
     <>
-      <Heading level={1}>{skill().label}</Heading>
+      <Heading level={1}>{skill().label.fr}</Heading>
       <Show when={skill().tracks.length > 0}>
         <p>
           Au programme de{' '}: {skill().tracks.join(', ')}

@@ -1,4 +1,4 @@
-import { Heading, SkillMap } from '@learning/components'
+import { Heading, SkillDomains } from '@learning/components'
 import { paths } from '../../router'
 
 export default function Skills() {
@@ -6,10 +6,9 @@ export default function Skills() {
     <>
       <Heading level={1}>Compétences</Heading>
       <p>
-        Chaque flèche part d'une compétence vers celle qui en a besoin. Dépliez une compétence avec
-        le bouton + pour voir celles qui la composent, ou cliquez sur son nom pour ouvrir sa page.
+        Choisissez un domaine pour explorer ses compétences, et voir dans quel ordre les apprendre.
       </p>
-      <SkillMap href={(id) => paths.skills(id)()} />
+      <SkillDomains href={(id) => paths.skills(id)()} />
     </>
   )
 }

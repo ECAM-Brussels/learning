@@ -1,11 +1,15 @@
 import { algebra } from './algebra'
-import type { IdsOf, RequiresOf, SkillTree, Track } from './define'
+import { algorithms } from './algorithms'
+import { analysis } from './analysis'
+import type { IdsOf, RequiresOf, SkillTree, Track, Translated } from './define'
+import { numerical } from './numerical'
+import { python } from './python'
 
-export { tracks, type Track } from './define'
+export { tracks, type Track, type Translated } from './define'
 
-const domains = [algebra] as const
+const trees = [algebra, analysis, numerical, python, algorithms] as const
 
-type Domain = (typeof domains)[number]
+type Domain = (typeof trees)[number]
 export type SkillId = Domain extends infer D ? (D extends unknown ? IdsOf<D> : never) : never
 type Prerequisite = Domain extends infer D ? (D extends unknown ? RequiresOf<D> : never) : never
 type UnknownPrerequisite = Exclude<Prerequisite, SkillId>
@@ -16,7 +20,7 @@ export const prerequisitesExist: [UnknownPrerequisite] extends [never]
 
 export type Skill = {
   id: SkillId
-  label: string
+  label: Translated
   parent?: SkillId
   children: readonly SkillId[]
   requires: readonly SkillId[]
@@ -42,7 +46,7 @@ function flatten(tree: SkillTree, parent: Skill | undefined, into: Map<SkillId, 
   return into
 }
 
-export const skills: ReadonlyMap<SkillId, Skill> = domains.reduce<Map<SkillId, Skill>>(
+export const skills: ReadonlyMap<SkillId, Skill> = trees.reduce<Map<SkillId, Skill>>(
   (all, domain) => flatten(domain, undefined, all),
   new Map(),
 )
@@ -105,6 +109,33 @@ export function defineView(definition: {
   return view
 }
 
+const domain = <const Id extends string>(id: Id, label: Translated, tree: SkillTree) => ({
+  id,
+  label,
+  view: defineView({ skills: Object.keys(tree) as SkillId[] }),
+})
+
+/** The whole graph, one domain per file: `/skills` shows the domains, each opening its own skills. */
+export const domains = [
+  domain('algebra', { fr: 'Algèbre', en: 'Algebra' }, algebra),
+  domain('analysis', { fr: 'Analyse', en: 'Analysis' }, analysis),
+  domain('numerical', { fr: 'Méthodes numériques', en: 'Numerical methods' }, numerical),
+  domain('python', { fr: 'Python', en: 'Python' }, python),
+  domain('algorithms', { fr: 'Algorithmique', en: 'Algorithms' }, algorithms),
+] as const
+
+export type SkillDomain = (typeof domains)[number]
+export type DomainId = SkillDomain['id']
+
+export function getDomain(id: string): SkillDomain | undefined {
+  return domains.find((domain) => domain.id === id)
+}
+
+/** The domain whose file defines a skill, whatever its id starts with. */
+export function domainOf(id: SkillId): SkillDomain {
+  return domains.find((domain) => domain.view.has(id))!
+}
+
 /** The skills of several views, such as the courses of a year. */
 export function union(...views: View[]): View {
   return new Set(views.flatMap((view) => [...view]))
@@ -112,7 +143,7 @@ export function union(...views: View[]): View {
 
 export type GraphNode = {
   id: SkillId
-  label: string
+  label: Translated
   /** The expanded skill it is drawn inside. */
   container?: SkillId
   expandable: boolean

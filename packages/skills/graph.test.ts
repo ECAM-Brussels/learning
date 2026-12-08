@@ -3,6 +3,7 @@ import {
   ancestors,
   defineView,
   descendants,
+  domains,
   isSkillId,
   isWithin,
   skills,
@@ -36,8 +37,17 @@ describe('the skill graph', () => {
     for (const id of skills.keys()) visit(id, [])
   })
 
-  it('has labels', () => {
-    for (const skill of skills.values()) expect(skill.label.trim()).not.toBe('')
+  it('shows every skill in one domain', () => {
+    const shown = domains.flatMap((domain) => [...domain.view])
+    expect(shown.sort()).toEqual([...skills.keys()].sort())
+    // Both have their page at /skills/<id>.
+    expect(domains.filter((domain) => isSkillId(domain.id))).toEqual([])
+  })
+
+  it('has labels in every language', () => {
+    for (const skill of skills.values()) {
+      for (const label of Object.values(skill.label)) expect(label.trim()).not.toBe('')
+    }
   })
 })
 

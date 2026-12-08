@@ -14,8 +14,16 @@ et une compétence peut se déplier pour montrer celles qui la composent.
 
 <Demo.FactoringGraph />
 
-Dépliez « Factoriser à partir des racines » avec son bouton +,
+Dépliez « Factoriser à partir des racines » avec son bouton, qui indique combien de compétences elle contient,
 puis cliquez sur le nom d'une compétence pour ouvrir sa page.
+
+Le graphe se lit de gauche à droite, dans l'ordre où l'on apprend.
+Pointer une compétence met en évidence le chemin qui y mène et ce qu'elle permet d'apprendre.
+Quand plus de vingt compétences sont affichées,
+elles deviennent des points dont le nom apparaît au survol.
+
+La page [des compétences](/skills) ne montre que les domaines :
+chacun a sa couleur et sa page, comme [l'algèbre](/skills/algebra).
 
 ## Le graphe
 
@@ -25,12 +33,14 @@ un fichier par domaine, comme `algebra.ts` :
 ```ts
 export const algebra = defineSkills({
   'algebra/completing-the-square': {
-    label: 'Compléter le carré',
+    label: { fr: 'Compléter le carré', en: 'Completing the square' },
     requires: ['algebra/remarkable-identities'],
     children: {
-      'algebra/completing-the-square/monic': { label: 'Polynôme unitaire' },
+      'algebra/completing-the-square/monic': {
+        label: { fr: 'Polynôme unitaire', en: 'Monic polynomial' },
+      },
       'algebra/completing-the-square/general': {
-        label: 'Cas général',
+        label: { fr: 'Cas général', en: 'General case' },
         requires: ['algebra/completing-the-square/monic'],
       },
     },
@@ -43,10 +53,14 @@ Chaque compétence a :
 | Champ      | Rôle                                                                             |
 | ---------- | -------------------------------------------------------------------------------- |
 | la clé     | Son identifiant, enregistré avec les réponses : ne le changez jamais             |
-| `label`    | Ce que lisent les étudiant·es                                                    |
+| `label`    | Ce que lisent les étudiant·es, en français (`fr`) et en anglais (`en`)           |
 | `requires` | Facultatif : les compétences à acquérir avant, de n'importe quel domaine         |
 | `tracks`   | Facultatif : les années du programme de la FWB qui la contiennent, comme `'3M5'` |
 | `children` | Facultatif : les compétences qui la composent, ou ses cas particuliers           |
+
+Le graphe s'affiche dans la langue de la page, le `lang` de son cours ;
+les pages des compétences sont en français.
+Une traduction oubliée est signalée par `bun run typecheck`.
 
 Une compétence n'a qu'un seul parent.
 Une compétence dont beaucoup d'autres ont besoin,
@@ -162,5 +176,5 @@ Les questions posées par la remédiation d'un exercice gardent leur propre comp
 Changer la compétence d'un exercice est sans danger :
 les réponses déjà enregistrées gardent la leur.
 
-Les « compétences » des [questions aléatoires](/doc/random-questions) (`defineSkill`)
-sont pour l'instant distinctes de ce graphe.
+Les [questions aléatoires](/doc/random-questions) indiquent aussi leur compétence,
+et un entraînement peut se limiter à l'une d'elles.
