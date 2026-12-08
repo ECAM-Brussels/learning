@@ -17,13 +17,8 @@ export default function SkillPage() {
     >
       <Match when={getDomain(params.id)}>
         {(domain) => (
-          <Meta href={paths.skills(domain().id)()} title={domain().label.fr}>
+          <Meta href={paths.skills(domain().id)()} title={domain().label.fr} toc={false}>
             <Heading level={1}>{domain().label.fr}</Heading>
-            <p>
-              Le graphe se lit de gauche à droite{'\u00a0'}: chaque flèche part d'une compétence
-              vers celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles
-              qui la composent, ou cliquez sur son nom pour ouvrir sa page.
-            </p>
             <SkillMap view={domain().view} href={(id) => paths.skills(id)()} />
           </Meta>
         )}
