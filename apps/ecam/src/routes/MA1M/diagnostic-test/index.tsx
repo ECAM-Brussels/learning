@@ -1,4 +1,4 @@
-import { Attempt, Heading } from '@learning/components'
+import { Attempt, Heading, Meta } from '@learning/components'
 import { createDerivedStep, Exam, Exercise, expr, Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
@@ -414,4 +414,11 @@ const TrueOrFalse = createDerivedStep(
   }),
 )
 
-export default DiagnosticTest
+export default function DiagnosticTestPage() {
+  const [params] = useSearchParams(paths.MA1M['diagnostic-test'])
+  return (
+    <Meta href={paths.MA1M['diagnostic-test']({ group: params.group })} title="Test diagnostique">
+      <DiagnosticTest />
+    </Meta>
+  )
+}

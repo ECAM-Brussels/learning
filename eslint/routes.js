@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const routes = fileURLToPath(new URL('../apps/ecam/src/routes', import.meta.url))
@@ -37,6 +37,19 @@ export function pageAddresses() {
   }
   for (const id of skillIds()) addresses.add(`/skills/${id}`)
   return addresses
+}
+
+/**
+ * Whether a file is a page that must give its own title:
+ * a folder's home page takes the title of the `_layout.tsx` beside it,
+ * the site's that of `Layout.tsx`, and a skill's page its label.
+ */
+export function needsTitle(file) {
+  const parts = relative(routes, file).split(sep)
+  if (parts[0] === '..' || parts[0] === 'skills') return false
+  if (!isPage(basename(file)) || parts.some((part) => part.startsWith('_'))) return false
+  const isHome = /^index\./.test(basename(file))
+  return !(isHome && (parts.length === 1 || existsSync(join(dirname(file), '_layout.tsx'))))
 }
 
 /** The address of a link to a page of the site, without its search, hash or trailing slash, or null. */

@@ -95,6 +95,20 @@ et ses exercices ne comptent pas encore dans la progression des étudiant·es.
 export default defineMeta({ title: 'Les limites', release: '2027-02-15 08:00' })
 ```
 
+Pour masquer la table des matières d'une page,
+ajoutez-lui `toc: false` ; la page occupe alors toute la largeur :
+
+```mdx
+export default defineMeta({ title: 'Les limites', toc: false })
+```
+
+La page d'accueil d'un cours n'a pas besoin de titre, `defineMeta({ toc: false })` suffit :
+sans `title`, elle prend celui du cours et n'ajoute rien au fil d'Ariane.
+Toute autre page a besoin d'un titre : `bun run lint` signale celles qui n'en ont pas.
+
+Pour la masquer dans tout un cours, ajoutez `toc={false}` au `Meta` de son `_layout.tsx` ;
+une page peut alors la rétablir avec `toc: true`.
+
 ## La liste des exercices
 
 La plateforme tient la liste des exercices de chaque page dans `apps/ecam/src/pages.json` :

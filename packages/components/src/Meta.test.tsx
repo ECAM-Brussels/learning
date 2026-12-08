@@ -6,7 +6,7 @@ await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/course/page' }),
 }))
 
-const { Meta, PageRecorder, defineMeta } = await import('./Meta')
+const { Meta, PageRecorder, defineMeta, useMeta } = await import('./Meta')
 const { BreadCrumbs } = await import('./Breadcrumbs')
 const { Example, Definition } = await import('./Environment')
 
@@ -29,6 +29,27 @@ describe('Meta', () => {
       </Meta>
     ))
     await waitFor(() => expect(trail()).toEqual(['Home /', 'Course /course', 'Page /course/page']))
+  })
+
+  test('a level without a title adds no crumb and takes the title around it', async () => {
+    const titles: string[] = []
+    const Title = () => <p>{useMeta()?.title}</p>
+    render(() => (
+      <PageRecorder value={{ meta: (_, { title }) => titles.push(title), sequence: () => {} }}>
+        <Meta href="/" title="Home">
+          <BreadCrumbs />
+          <Meta href="/course" title="Course">
+            <Meta toc={false}>
+              <Title />
+            </Meta>
+          </Meta>
+        </Meta>
+      </PageRecorder>
+    ))
+    await waitFor(() => expect(trail()).toEqual(['Home /', 'Course /course']))
+    expect(document.title.trim()).toBe('Course')
+    expect(screen.getByText('Course', { selector: 'p' })).toBeTruthy()
+    expect(titles).toEqual(['Home', 'Course', 'Course'])
   })
 
   test('the trail follows titles and levels that come and go', async () => {

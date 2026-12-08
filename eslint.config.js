@@ -10,6 +10,7 @@ import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
 import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
+import pageTitle from './eslint/page-title.js'
 import texBraces from './eslint/tex-braces.js'
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url))
@@ -163,6 +164,12 @@ export default defineConfig(
     files: ['apps/ecam/src/**/*.{ts,tsx,mdx}'],
     plugins: { links: { rules: { 'page-links': pageLinks } } },
     rules: { 'links/page-links': 'error' },
+  },
+
+  {
+    files: [`${routes}/**/*.{tsx,mdx}`],
+    plugins: { pages: { rules: { title: pageTitle } } },
+    rules: { 'pages/title': 'error' },
   },
 
   {

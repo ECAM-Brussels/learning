@@ -8,6 +8,7 @@ await mock.module('@solidjs/router', () => ({
 
 const { Page } = await import('./Page')
 const { Heading } = await import('./Heading')
+const { Meta } = await import('./Meta')
 
 const tocLinks = () =>
   Array.from(document.querySelectorAll('aside a')).map(
@@ -102,6 +103,52 @@ describe('Page table of contents', () => {
     await waitFor(() => expect(tocLinks()).toEqual(['#0 Before']))
     setTitle('After')
     await waitFor(() => expect(tocLinks()).toEqual(['#0 After']))
+  })
+
+  test('`toc` hides it on the pages inside, unless one sets it again', async () => {
+    const [inner, setInner] = createSignal<boolean>()
+    render(() => (
+      <Meta href="/" title="Home">
+        <Page>
+          <Meta href="/course" title="Course" toc={false}>
+            <Meta href="/course/page" title="Page" toc={inner()}>
+              <Heading level={1}>Page</Heading>
+            </Meta>
+          </Meta>
+        </Page>
+      </Meta>
+    ))
+    const shown = () => document.querySelectorAll('aside').length
+    await waitFor(() => expect(shown()).toBe(0))
+    setInner(true)
+    await waitFor(() => expect(tocLinks()).toEqual(['#0 Page']))
+  })
+
+  test('a page without it leaves it to the other pages of the course', async () => {
+    const [home, setHome] = createSignal(true)
+    render(() => (
+      <Meta href="/" title="Home">
+        <Page>
+          <Meta href="/course" title="Course">
+            <Show
+              when={home()}
+              fallback={
+                <Meta href="/course/page" title="Page">
+                  <Heading level={1}>Page</Heading>
+                </Meta>
+              }
+            >
+              <Meta toc={false}>
+                <Heading level={1}>Course</Heading>
+              </Meta>
+            </Show>
+          </Meta>
+        </Page>
+      </Meta>
+    ))
+    await waitFor(() => expect(document.querySelectorAll('aside').length).toBe(0))
+    setHome(false)
+    await waitFor(() => expect(tocLinks()).toEqual(['#0 Page']))
   })
 
   test('without a page, a heading renders without an id', async () => {

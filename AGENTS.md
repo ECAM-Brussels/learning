@@ -104,6 +104,8 @@ In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam
 a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
 Markdown links may keep their address, `[the guide](/doc/setup)`,
 but `.remarkrc.js` reports one that leads to no page.
+Give every page a `title`, with `defineMeta` in MDX or `<Meta>` in TSX (`eslint/page-title.js` reports one without):
+only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
 
 A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
 its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
