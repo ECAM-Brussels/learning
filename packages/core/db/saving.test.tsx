@@ -42,9 +42,9 @@ globalThis.IntersectionObserver = class {
 
 const { createStep } = await import('../src/exercise/base')
 const { Sequence } = await import('../src/exercise/sequence')
+const { SkillContext } = await import('../src/exercise/context')
 
 const Hint = createStep({
-  name: 'test/hint',
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => (
     <>
@@ -57,7 +57,6 @@ const Hint = createStep({
 
 /** "a + b = ?", which asks "a + 0 = ?" after a wrong answer, then the question again. */
 const Sum = createStep({
-  name: 'test/sum',
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => (
     <>
@@ -222,5 +221,96 @@ describe('exercises answered by a logged-in student', () => {
       expect(screen.getByRole('button', { name: 'Soumettre' })).toBeInTheDocument(),
     )
     expect(screen.getByRole('textbox')).toHaveValue('')
+  })
+})
+
+/** "a × b = ?", classified as a common factor when a is 2, as factoring otherwise. */
+const Product = createStep({
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  skill: async (data) => (data.a === 2 ? 'algebra/factoring/common-factor' : 'algebra/factoring'),
+  prompt: (ctx) => (
+    <>
+      <p>
+        {ctx.data.a} × {ctx.data.b} = ?
+      </p>
+      {ctx.inputs.answer}
+    </>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a * ctx.data.b,
+})
+
+const skills = async () => (await rows()).map((row) => row.skill)
+
+describe('the skill saved with an answer', () => {
+  test("is the step's own when it is fixed", async () => {
+    const Expanded = createStep({ ...Sum.config, skill: 'algebra/expanding', feedback: undefined })
+    render(() => <Expanded id="fixed" a={2} b={3} />)
+    await answer('5')
+    await eventually(async () => expect(await skills()).toEqual(['algebra/expanding']))
+  })
+
+  test("is found from the data by the step's function", async () => {
+    render(() => <Product id="found" a={2} b={3} />)
+    await answer('6')
+    await eventually(async () =>
+      expect(await skills()).toEqual(['algebra/factoring/common-factor']),
+    )
+  })
+
+  test('is the one given to the exercise, over what the step finds', async () => {
+    render(() => <Product id="given" skill="algebra/expanding" a={2} b={3} />)
+    await answer('6')
+    await eventually(async () => expect(await skills()).toEqual(['algebra/expanding']))
+  })
+
+  test("is the context's, unless the step finds one within it", async () => {
+    for (const [id, a, skill] of [
+      ['within', 2, 'algebra/factoring/common-factor'],
+      ['outside', 3, 'algebra/factoring'],
+    ] as const) {
+      const { unmount } = render(() => (
+        <SkillContext value="algebra/factoring">
+          <Product id={id} a={a} b={3} />
+        </SkillContext>
+      ))
+      await answer(String(a * 3))
+      await eventually(async () => expect(await rows()).toMatchObject([{ sequenceId: id, skill }]))
+      unmount()
+      await database.db.delete(tables.steps)
+    }
+  })
+
+  test("is not inherited by the steps of an exercise's feedback", async () => {
+    render(() => (
+      <SkillContext value="algebra/expanding">
+        <Sum id="remediation" a={2} b={3} />
+      </SkillContext>
+    ))
+    visible = true
+    await answer('4')
+    await eventually(async () => expect(await skills()).toEqual(['algebra/expanding', null]))
+  })
+
+  test('is left out when the graph does not know it, or when finding it fails', async () => {
+    const Unknown = createStep({ ...Product.config, skill: 'algebra/unknown' as never })
+    const Failing = createStep({
+      ...Product.config,
+      skill: () => Promise.reject(new Error('SymAPI is down')),
+    })
+    const error = mock(() => {})
+    const consoleError = console.error
+    console.error = error
+    try {
+      for (const Exercise of [Unknown, Failing]) {
+        const { unmount } = render(() => <Exercise id="left-out" a={2} b={3} />)
+        await answer('6')
+        await eventually(async () => expect(await skills()).toEqual([null]))
+        unmount()
+        await database.db.delete(tables.steps)
+      }
+      expect(error).toHaveBeenCalled()
+    } finally {
+      console.error = consoleError
+    }
   })
 })

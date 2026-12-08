@@ -1,7 +1,33 @@
 import { Attempt } from '@learning/components'
 import { createStep, expr, tex } from '@learning/core'
+import type { SkillId } from '@learning/skills'
 import { Show } from 'solid-js'
 import { Root } from './Root'
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
+
+/**
+ * The technique a polynomial calls for, from its coefficients, constant first:
+ * taking out a common factor comes first, then the remarkable identities, otherwise its roots.
+ * Coefficients that aren't numbers, such as parameters, leave it to factoring in general.
+ *
+ * @example
+ * factoringSkill([-9, 0, 1]) // 'algebra/factoring/difference-of-squares', for x^2 - 9
+ */
+export function factoringSkill(coefficients: readonly number[]): SkillId {
+  const nonzero = coefficients.filter((c) => c !== 0)
+  if (nonzero.length < 2 || nonzero.some((c) => !Number.isFinite(c))) return 'algebra/factoring'
+  const integers = nonzero.every(Number.isInteger)
+  if (coefficients[0] === 0 || (integers && nonzero.map(Math.abs).reduce(gcd) > 1)) {
+    return 'algebra/factoring/common-factor'
+  }
+  if (coefficients.length === 3) {
+    const [c, b, a] = coefficients as [number, number, number]
+    if (b === 0 && a * c < 0) return 'algebra/factoring/difference-of-squares'
+    if (b * b === 4 * a * c) return 'algebra/factoring/perfect-square'
+  }
+  return 'algebra/factoring/from-roots'
+}
 
 /**
  * Asks to factor a polynomial completely.
@@ -10,6 +36,7 @@ import { Root } from './Root'
  * After a wrong answer, the student is guided:
  * find a root, then the factor of that root, then factor again.
  * A video on factoring is shown beside it.
+ * Its skill is the technique the polynomial calls for, as `factoringSkill` finds it.
  *
  * @example
  * <Factor id="factorisation" expr="x^2 - 5x + 6" />
@@ -20,7 +47,7 @@ import { Root } from './Root'
  * </Sequence>
  */
 export const Factor = createStep({
-  name: 'math/algebra/factor',
+  skill: async ({ expr }) => factoringSkill((await expr.coefficients()).map((c) => c.N())),
   schema: {
     data: {
       /** The polynomial to factor, in LaTeX, such as `'x^2 - 5x + 6'`. */
@@ -56,7 +83,7 @@ export const Factor = createStep({
 })
 
 const FactorFromRoot = createStep({
-  name: 'math/algebra/factor-from-root',
+  skill: 'algebra/factoring/factor-of-root',
   schema: {
     data: { root: 'expr' },
     inputs: { factor: 'expr' },

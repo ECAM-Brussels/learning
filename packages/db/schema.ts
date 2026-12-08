@@ -26,7 +26,8 @@ export const steps = snakeCase.table(
     sequencePosition: integer().notNull().default(0),
     position: integer().notNull().default(0),
 
-    name: text(),
+    /** The id of the skill practised, in `@learning/skills`. */
+    skill: text(),
     data: jsonb().notNull(),
     state: jsonb().notNull(),
     submitted: boolean().notNull().default(false),
@@ -39,6 +40,7 @@ export const steps = snakeCase.table(
     uniqueIndex('steps_active_unique')
       .on(table.userEmail, table.url, table.sequenceId, table.sequencePosition, table.position)
       .where(sql`${table.deleted} = false`),
+    index('steps_skill').on(table.skill, table.userEmail),
   ],
 )
 

@@ -78,7 +78,7 @@ describe('saveStep', () => {
     expect(await remote.fetchSequence(sequence)).toEqual({
       0: {
         0: {
-          name: null,
+          skill: null,
           data: { expr: 'x^2 - 1' },
           state: { attempt: '(x-1)(x+1)' },
           submitted: true,

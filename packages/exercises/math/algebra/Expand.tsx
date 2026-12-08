@@ -23,7 +23,7 @@ import { Match, Switch } from 'solid-js'
  * />
  */
 export const Expand = createStep({
-  name: 'math/algebra/expand',
+  skill: 'algebra/expanding',
   schema: {
     data: {
       /** The expression to expand, in LaTeX, such as `'(x + 2)^2'`. */

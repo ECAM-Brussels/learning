@@ -29,6 +29,7 @@
     "@learning/components": "workspace:",
     "@learning/db": "workspace:*",
     "@learning/mdx": "workspace:*",
+    "@learning/skills": "workspace:*",
     "@solidjs/router": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",

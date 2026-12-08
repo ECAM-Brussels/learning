@@ -14,7 +14,6 @@ import { Derivative } from './Derivative'
  * <Antiderivative id="primitive" expr="3x^2 + 2x" />
  */
 export const Antiderivative = createStep({
-  name: 'math/calculus/antiderivative',
   schema: {
     data: {
       /** The function of `x` to integrate, in LaTeX. */
@@ -78,7 +77,6 @@ export const Antiderivative = createStep({
  * <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
  */
 export const Integrate = createStep({
-  name: 'math/calculus/integrate',
   schema: {
     data: {
       /** The function of `x` to integrate, in LaTeX. */

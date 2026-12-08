@@ -143,7 +143,7 @@ a helper to a `_topic.ts` file in the course folder, or to a package if several 
 - A course never imports from another course's folder: what both need belongs in a package.
 - A topic file past about 500 lines is split into smaller topics.
   `apps/ecam/src/routes/SA4T` is laid out this way.
-- Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
+- Moving a step to another file or package keeps its saved answers (its props don't change);
   anything that changes what it saves waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
 
@@ -168,13 +168,13 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
-- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), `name` and inputs.
+- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), skill and inputs.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
   Until then, on `main` and branches merged into it, never change what an existing step saves,
   even to follow these rules
   (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`, changes it):
   make such changes on `next`.
-- A step's `name` and a skill's id (`defineSkill`) are saved with answers: never change them, and namespace new ones.
+- A skill's id, in `packages/skills` or a question bank's `defineSkill`, is saved with answers: never change it, and namespace new ones.
 - What is saved must reproduce the question:
   `createDerivedStep`'s data function and a skill's `render` are pure,
   and `generate` draws only from the `random` it receives.
@@ -186,6 +186,28 @@ These rules hold whatever the task:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+
+## Skills
+
+`packages/skills` (`@learning/skills`) holds the graph of skills that every course shares, one file per domain (`algebra.ts`).
+A skill has a French `label`, the skills it `requires`, the FWB `tracks` whose program includes it (`S3`, `S6M4`),
+and `children`: its subgraph, the skills it is made of or its special cases.
+Its id is its key, saved with every answer, so never change it,
+and it is a key rather than a path built from where the skill sits, so that moving a skill to another parent keeps it.
+Each skill has a single parent: a skill several others need is a prerequisite, not a shared child.
+`index.ts` builds the `SkillId` type, so a typo in an id fails `bun run typecheck`;
+`graph.test.ts` checks that there is no cycle of prerequisites.
+
+Each step names the skill it practises with `skill`: an id, or a function of its data that finds it,
+such as `Factor`'s, which asks SymAPI for the coefficients.
+Keep such a function's logic testable without SymAPI, as `factoringSkill` is.
+A `skill` given to an exercise on a page wins, then a `SkillContext` around it, then the step's function,
+unless the function finds a skill within the context's.
+Steps in a feedback don't inherit the context.
+Changing a step's skill is safe: answers already saved keep theirs.
+
+A class's or a year's skills are a view (`defineView`, `union`), declared where the course is, never as a tag on the skills:
+only the FWB tracks, the same in every school, are written on the skills.
 
 ## SymAPI
 

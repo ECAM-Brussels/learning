@@ -31,9 +31,11 @@ Ask the teacher for whatever the request leaves out.
    Derive because it fits, not because it can be done:
    if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
    It's a judgment call: when the teacher prefers `createStep`, use it, without arguing for derivation.
-2. **Otherwise**: `createStep({ name, schema: { data, inputs }, prompt, grade, feedback })`.
+2. **Otherwise**: `createStep({ skill, schema: { data, inputs }, prompt, grade, feedback })`.
    Example: `packages/exercises/math/algebra/Expand.tsx`.
-   `name` is saved with answers: namespace it (`'math/algebra/expand'`) and never change it.
+   `skill` is the id of the skill it practises in `packages/skills`,
+   or a function of the data that finds it, as `Factor`'s does (see "Skills" in AGENTS.md);
+   when no skill fits, add one to the graph.
 3. **Randomised questions**: `defineSkill(id, { step, generate, render, prerequisites? })`
    for each kind of question, then `createQuestionBank(...skills)`.
    Example: `apps/ecam/src/routes/MN1M/exam.exercises.tsx`.
@@ -76,7 +78,7 @@ Declare it at module level with `export const`, then use it from the MDX page as
 ## 4. Changing an existing step
 
 If students may already have answered it,
-anything that changes what it saves (its props, `name`, inputs, or turning a component into a derived step)
+anything that changes what it saves (its props, inputs, or turning a component into a derived step)
 goes on the `next` branch, never on `main` or a branch merged into it.
 Say so and ask before making such a change elsewhere.
 
