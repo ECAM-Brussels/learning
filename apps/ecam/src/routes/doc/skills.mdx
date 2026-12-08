@@ -99,7 +99,7 @@ export const skills = defineView({
 ```
 
 Pour montrer les compétences d'un cours séance par séance,
-comme [celles de MN1M](/MN1M/skills),
+comme sur [la page d'accueil de MN1M](/MN1M),
 `defineCourse` associe chaque page aux compétences qu'elle enseigne :
 
 ```ts
@@ -114,7 +114,8 @@ sauf `linspace`, que nomme la deuxième.
 `CourseSkillMap` en fait une carte dont chaque compétence ouvre sa séance
 (`expanded` donne les groupes dépliés au départ),
 et `SkillsBySession` une liste par séance :
-copiez le dossier `MN1M/skills` pour votre cours.
+copiez `_sessions.ts` et `_skills.tsx` du dossier `MN1M` dans celui de votre cours,
+et montrez `<CourseSkills />` sur sa page d'accueil.
 
 ### La maîtrise
 

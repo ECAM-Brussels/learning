@@ -107,12 +107,6 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/MN1M/index"), Extract<"route", keyof typeof import("./src/routes/MN1M/index")>>>;
     },
     {
-      path: "/MN1M/skills/";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/SA4T/01-divide-and-conquer/";
       page: true;
       $component: FileRouteLazyRef;
@@ -162,12 +156,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/SA4T/";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/SA4T/skills/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -577,14 +565,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/skills/";
-          id: "/skills/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/03-diff/";
           id: "/03-diff/";
           page: true;
@@ -652,14 +632,6 @@ declare module "virtual:file-routes" {
         {
           path: "/exam/";
           id: "/exam/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/skills/";
-          id: "/skills/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
