@@ -1,5 +1,5 @@
 import { Highlight } from '@learning/components'
-import { defineSkill } from '@learning/core'
+import { defineQuestion } from '@learning/core'
 import { For } from 'solid-js'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
@@ -22,9 +22,9 @@ export function huffmanBits(frequencies: number[]) {
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
-export const huffmanByHand = defineSkill('algorithms/exam/huffman', {
+export const huffmanByHand = defineQuestion('algorithms/exam/huffman', {
+  skill: 'algorithms/greedy/huffman',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => ({
       frequencies: Array.from({ length: random.int(5, 7) }, () => random.int(1, 21)),
@@ -91,9 +91,9 @@ export function heapAfter(values: number[], pops: number) {
   return heap
 }
 
-export const heapByHand = defineSkill('algorithms/exam/heap', {
+export const heapByHand = defineQuestion('algorithms/exam/heap', {
+  skill: 'algorithms/heap',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => ({
       values: random
@@ -143,9 +143,9 @@ export function selectActivities(activities: Activity[]) {
   return selected
 }
 
-export const activitiesByHand = defineSkill('algorithms/exam/activity-selection', {
+export const activitiesByHand = defineQuestion('algorithms/exam/activity-selection', {
+  skill: 'algorithms/greedy/activity-selection',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => {
       const ends = random.shuffle(Array.from({ length: 12 }, (_, i) => i + 3)).slice(0, 6)

@@ -91,6 +91,7 @@ export function HuffmanForest(props: { step: number }) {
 
 export const PrefixCode = () => (
   <MultipleChoice
+    skill="algorithms/greedy/huffman"
     id="greedy-prefix-code"
     prompt={<p>Which of these codes is a prefix code, where no code is the start of another?</p>}
     choices={{
@@ -105,6 +106,7 @@ export const PrefixCode = () => (
 
 export const HuffmanEncode = () => (
   <MultipleChoice
+    skill="algorithms/greedy/huffman"
     id="greedy-huffman-encode"
     prompt={
       <p>
@@ -125,6 +127,7 @@ export const HuffmanEncode = () => (
 
 export const HuffmanDecode = () => (
   <MultipleChoice
+    skill="algorithms/greedy/huffman"
     id="greedy-huffman-decode"
     prompt={
       <p>
@@ -138,6 +141,7 @@ export const HuffmanDecode = () => (
 
 export const HuffmanMississippi = () => (
   <MultipleChoice
+    skill="algorithms/greedy/huffman"
     id="greedy-huffman-mississippi"
     prompt={
       <p>
@@ -152,6 +156,7 @@ export const HuffmanMississippi = () => (
 
 export const HuffmanFrequencies = () => (
   <MultipleChoice
+    skill="algorithms/greedy/huffman"
     id="greedy-huffman-frequencies"
     prompt={
       <>
@@ -182,6 +187,7 @@ export const HuffmanFrequencies = () => (
 export const HuffmanComplexity = () => (
   <Sequence id="greedy-huffman-complexity">
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           With {tex`n`} distinct letters, how many times does the <code>while</code> loop of{' '}
@@ -197,6 +203,7 @@ export const HuffmanComplexity = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           How does the running time of <code>huffman</code> grow with the number {tex`n`} of
@@ -212,6 +219,7 @@ export const HuffmanComplexity = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           Without a heap, the "letters" are kept in an ordinary list, and the two least frequent are

@@ -40,7 +40,7 @@ For each finding give:
 - **safe on `main`** or **for `next`**:
   moving a step to another file or package, or a figure or helper anywhere, keeps saved answers and is safe;
   so is changing a prop wrapped in `omitFromJSON`, which is not saved, such as `PythonCode`'s `tests`;
-  anything that changes what a step saves (its props, `name`, inputs,
+  anything that changes what a step saves (its props, inputs,
   turning a component into a derived step, replacing `Matplotlib` with `PythonCode`) is for `next`;
 - for a move to a package, whether another course would use it: say so when unsure, it is the teacher's call.
 

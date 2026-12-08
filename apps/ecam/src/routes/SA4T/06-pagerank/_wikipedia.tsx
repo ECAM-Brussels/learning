@@ -49,11 +49,13 @@ export const WikipediaRanking = () => (
     </p>
     <Sequence id="pagerank-wikipedia">
       <MultipleChoice
+        skill="algorithms/graphs/pagerank"
         prompt={<p>Which article has the highest PageRank?</p>}
         choices={{ A: 'Wikipedia', B: 'United States', C: 'Earth', D: 'English language' }}
         answer={'B'}
       />
       <MultipleChoice
+        skill="algorithms/graphs/pagerank"
         prompt={<p>Which article comes third?</p>}
         choices={{ A: 'France', B: 'Germany', C: 'World War II', D: 'Latin' }}
         answer={'C'}

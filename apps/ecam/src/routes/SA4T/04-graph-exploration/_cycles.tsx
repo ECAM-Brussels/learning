@@ -22,6 +22,7 @@ const CYCLE_MODEL = dedent /* python */ `
 export const Cycles = () => (
   <Sequence id="graphs-cycles">
     <MultipleChoice
+      skill="algorithms/graphs/dfs"
       prompt={
         <p>
           During a DFS of a directed graph, an edge {tex`u \to v`} leads to a vertex {tex`v`}{' '}
@@ -37,6 +38,7 @@ export const Cycles = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/graphs/dfs"
       prompt={
         <>
           <p>
@@ -75,6 +77,7 @@ export const Cycles = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>has_cycle</code> grow, with {tex`V`} vertices and{' '}
@@ -90,6 +93,7 @@ export const Cycles = () => (
       answer={'A'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/dfs"
       prompt={
         <p>
           In an undirected graph, stored with each edge in the lists of both its ends,{' '}

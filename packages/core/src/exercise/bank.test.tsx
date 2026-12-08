@@ -15,7 +15,7 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
-const { createQuestionBank, defineSkill } = await import('./bank')
+const { createQuestionBank, defineQuestion } = await import('./bank')
 const { createStep } = await import('./base')
 const { createRandom } = await import('../random')
 
@@ -39,23 +39,23 @@ const Product = createStep({
   ),
 })
 
-const small = defineSkill('small', {
+const small = defineQuestion('small', {
+  skill: 'algebra/factoring/common-factor',
   step: Sum,
-  tags: ['easy'],
   generate: (random) => ({ n: random.int(1, 10) }),
   render: ({ n }) => ({ a: n, b: 1 }),
 })
 
-const big = defineSkill('big', {
+const big = defineQuestion('big', {
+  skill: 'algebra/factoring/perfect-square',
   step: Sum,
-  tags: ['hard'],
   generate: (random) => ({ n: random.int(100, 1000) }),
   render: ({ n }) => ({ a: n, b: n }),
 })
 
-const product = defineSkill('product', {
+const product = defineQuestion('product', {
+  skill: 'algebra/expanding',
   step: Product,
-  tags: ['multiplication'],
   generate: (random) => ({ n: random.int(2, 10) }),
   render: ({ n }) => ({ x: n, y: 3 }),
 })
@@ -94,29 +94,54 @@ describe('createQuestionBank', () => {
     expect(bank.generate({}, 42)).toEqual(bank.generate({}, 42))
   })
 
-  test('generate only draws from the requested tags or skills', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      expect(bank.generate({ tags: ['easy'] }, seed).kind).toBe('small')
-      expect(bank.generate({ skills: ['big'] }, seed).kind).toBe('big')
-    }
+  test('generate only draws from the requested skill, its subgraph included, or questions', () => {
+    const drawn = (filter: Parameters<typeof bank.generate>[0]) =>
+      [...new Set(Array.from({ length: 50 }, (_, seed) => bank.generate(filter, seed).kind))].sort()
+    expect(drawn({})).toEqual(['big', 'product', 'small'])
+    expect(drawn({ skill: 'algebra/factoring' })).toEqual(['big', 'small'])
+    expect(drawn({ skill: 'algebra/factoring/perfect-square' })).toEqual(['big'])
+    expect(drawn({ questions: ['small', 'product'] })).toEqual(['product', 'small'])
+    expect(drawn({ questions: ['small', 'product'], skill: 'algebra/factoring' })).toEqual([
+      'small',
+    ])
   })
 
-  test('tags are typed from the bank', () => {
-    // @ts-expect-error: no question has this tag
-    expect(() => bank.generate({ tags: ['typo'] })).toThrow()
+  test('skillsOf lists the skills its questions can practise', () => {
+    expect(bank.skillsOf()).toEqual([
+      'algebra/expanding',
+      'algebra/factoring/common-factor',
+      'algebra/factoring/perfect-square',
+    ])
+    expect(bank.skillsOf({ skill: 'algebra/factoring/perfect-square' })).toEqual([
+      'algebra/factoring/perfect-square',
+    ])
+    expect(bank.skillsOf({ questions: ['product'] })).toEqual(['algebra/expanding'])
+  })
+
+  test('a skill no question practises is reported', () => {
+    expect(() => bank.generate({ skill: 'algebra/polynomial-roots' })).toThrow(
+      'No question of this bank matches {"skill":"algebra/polynomial-roots"}',
+    )
+  })
+
+  test('skills and questions are typed', () => {
+    // @ts-expect-error: the graph has no such skill
+    expect(() => bank.generate({ skill: 'algebra/typo' })).toThrow()
+    // @ts-expect-error: the bank has no such question
+    expect(() => bank.generate({ questions: ['typo'] })).toThrow()
   })
 
   test('render turns parameters into the data of the step', () => {
     expect(bank.render({ kind: 'big', params: { n: 7 } })).toEqual({ a: 7, b: 7 })
   })
 
-  test('Practice renders questions of the requested tags', async () => {
-    render(() => <bank.Practice id="practice-easy" tags={['easy']} />)
+  test('Practice renders questions of the requested skill', async () => {
+    render(() => <bank.Practice id="practice-easy" skill="algebra/factoring/common-factor" />)
     await waitFor(() => expect(screen.getByTestId('sum')).toHaveTextContent(/^\d \+ 1 = \?/))
   })
 
   test('a question can be answered with its own step', async () => {
-    render(() => <bank.Practice id="practice-product" skills={['product']} />)
+    render(() => <bank.Practice id="practice-product" questions={['product']} />)
     await waitFor(() => expect(screen.getByTestId('product')).toHaveTextContent(/^\d+ × 3 = \?/))
   })
 
@@ -127,7 +152,7 @@ describe('createQuestionBank', () => {
         { data: { kind: 'product', params: { n: 4 } }, state: {}, submitted: false },
       ]),
     )
-    render(() => <bank.Practice id="practice-saved-step" tags={['easy']} />)
+    render(() => <bank.Practice id="practice-saved-step" skill="algebra/factoring/common-factor" />)
     await waitFor(() => expect(screen.getByTestId('product')).toHaveTextContent('4 × 3 = ?'))
   })
 
@@ -143,120 +168,54 @@ describe('createQuestionBank', () => {
         },
       ]),
     )
-    render(() => <bank.Practice id="practice-saved" tags={['easy']} />)
+    render(() => <bank.Practice id="practice-saved" skill="algebra/factoring/common-factor" />)
     await waitFor(() => expect(screen.getAllByTestId('sum')[0]).toHaveTextContent('500 + 500 = ?'))
   })
 })
 
-describe('skills', () => {
-  const sums = [
-    defineSkill('sums/double', {
-      step: Sum,
-      tags: ['quick'],
-      generate: (random) => ({ n: random.int(1, 10) }),
-      render: ({ n }) => ({ a: n, b: n }),
-    }),
-  ]
-  const products = [
-    defineSkill('products/square', {
-      step: Product,
-      generate: (random) => ({ n: random.int(1, 10) }),
-      render: ({ n }) => ({ x: n, y: n }),
-    }),
-  ]
-  const combined = createQuestionBank(...sums, ...products)
-
-  test('a bank draws from every skill it is given', () => {
-    const drawn = new Set(Array.from({ length: 50 }, (_, seed) => combined.generate({}, seed).kind))
-    expect([...drawn].sort()).toEqual(['products/square', 'sums/double'])
+describe('defineQuestion', () => {
+  const either = defineQuestion('either', {
+    step: Sum,
+    generate: (random) => ({ square: random.int(0, 2), n: random.int(1, 10) }),
+    skill: (data) =>
+      data.square ? 'algebra/factoring/perfect-square' : 'algebra/factoring/common-factor',
+    render: ({ n }) => ({ a: n, b: n }),
   })
 
-  test('each skill is answered with its own step', async () => {
-    render(() => <combined.Practice id="combined-products" skills={['products/square']} />)
-    await waitFor(() => expect(screen.getByTestId('product')).toHaveTextContent(/^(\d+) × \1 = \?/))
+  test('the skill may depend on the parameters, and restricts what is drawn', () => {
+    const questions = createQuestionBank(either)
+    for (let seed = 0; seed < 50; seed++) {
+      const square = questions.generate({ skill: 'algebra/factoring/perfect-square' }, seed)
+      expect(square.params.square).toBe(1)
+      expect(questions.skill(square)).toBe('algebra/factoring/perfect-square')
+      const common = questions.generate({ skill: 'algebra/factoring/common-factor' }, seed)
+      expect(common.params.square).toBe(0)
+    }
+    expect(() => questions.generate({ skill: 'algebra/expanding' })).toThrow('No question')
+    expect(questions.skillsOf()).toEqual([
+      'algebra/factoring/common-factor',
+      'algebra/factoring/perfect-square',
+    ])
   })
 
-  test('ids and tags are typed across groups of skills', () => {
-    expect(combined.generate({ tags: ['quick'] }, 1).kind).toBe('sums/double')
-    // @ts-expect-error: no skill has this tag
-    expect(() => combined.generate({ tags: ['typo'] })).toThrow()
-    // @ts-expect-error: no skill has this id
-    expect(() => combined.generate({ skills: ['sums/typo'] })).toThrow()
-  })
-
-  test('every skill must name its step', () => {
+  test('every question must name its step and its skill', () => {
     // @ts-expect-error: the step is missing
-    defineSkill('missing', {
+    defineQuestion('missing', {
+      skill: 'algebra/expanding',
       generate: () => ({}),
       render: () => ({ a: 1, b: 1 }),
     })
-  })
-
-  test('an id given to two skills is rejected', () => {
-    const impostor = defineSkill('sums/double', { ...sums[0]! })
-    expect(() => createQuestionBank(...sums, impostor)).toThrow(
-      'The skill id "sums/double" is defined twice',
-    )
-    expect(() => createQuestionBank(...sums, ...sums)).toThrow(
-      'The skill id "sums/double" is defined twice',
-    )
-  })
-})
-
-describe('prerequisites', () => {
-  const skill = (id: string, prerequisites?: Parameters<typeof defineSkill>[1]['prerequisites']) =>
-    defineSkill(id, {
+    // @ts-expect-error: the skill is missing
+    defineQuestion('missing', {
       step: Sum,
-      prerequisites,
       generate: () => ({}),
       render: () => ({ a: 1, b: 1 }),
     })
+  })
 
-  test('a bank knows the prerequisites of its skills, even those in no bank of theirs', () => {
-    const counting = skill('elsewhere/counting')
-    const addition = skill('elsewhere/addition', () => [counting])
-    const doubling = skill('doubling', () => [addition])
-    const practice = createQuestionBank(doubling)
-    expect(practice.skills).toEqual(['doubling'])
-    expect(practice.prerequisitesOf('doubling')).toEqual([addition])
-    expect(practice.prerequisitesOf('elsewhere/addition')).toEqual([counting])
-    expect(practice.prerequisitesOf('elsewhere/counting')).toEqual([])
-    expect(() => practice.prerequisitesOf('nowhere')).toThrow(
-      'The skill "nowhere" is not known to this bank',
+  test('an id given to two questions is rejected', () => {
+    expect(() => createQuestionBank(small, product, small)).toThrow(
+      'The question id "small" is defined twice',
     )
-  })
-
-  test('are read lazily, so a skill may name one defined after it', () => {
-    const late: { current?: ReturnType<typeof skill> } = {}
-    const early = skill('early', () => [late.current!])
-    late.current = skill('late')
-    expect(createQuestionBank(early).prerequisitesOf('early')).toEqual([late.current])
-  })
-
-  test('must not form a cycle', () => {
-    const a: ReturnType<typeof skill> = skill('a', () => [b])
-    const b: ReturnType<typeof skill> = skill('b', () => [a])
-    expect(() => createQuestionBank(a)).toThrow('The prerequisites form a cycle: a → b → a')
-  })
-
-  test('must not reuse the id of another skill', () => {
-    const clash = skill('clash')
-    const other = skill('clash')
-    expect(() =>
-      createQuestionBank(
-        clash,
-        skill('needs', () => [other]),
-      ),
-    ).toThrow('The skill id "clash" is defined twice')
-  })
-
-  test('are skills', () => {
-    defineSkill('typed', {
-      step: Sum,
-      // @ts-expect-error: prerequisites are skills, not ids
-      prerequisites: () => ['small'],
-      generate: () => ({}),
-      render: () => ({ a: 1, b: 1 }),
-    })
   })
 })

@@ -24,6 +24,7 @@ export const Representable = createDerivedStep(
     },
   }),
   {
+    skill: 'python/floating-point',
     feedback: (ctx) => {
       const frac = () => ctx.data.x.simplify().evaluate().json as [string, number, number]
       const powerOfTwo = (n: number) => n > 0 && (n & (n - 1)) === 0

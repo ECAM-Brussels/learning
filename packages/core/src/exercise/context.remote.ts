@@ -1,4 +1,5 @@
 import { db, tables } from '@learning/db'
+import { isSkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
@@ -85,7 +86,7 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
   await ensurePermissions(['exercise:readOwn'])
   const rows = await db.query.steps.findMany({
     columns: {
-      name: true,
+      skill: true,
       data: true,
       state: true,
       correct: true,
@@ -130,8 +131,10 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
   const ctx = v.parse(StepContext, rawCtx)
-  const { name, data, state, submitted, correct } = step
-  const row = { name, data, state, submitted, correct }
+  const { data, state, submitted, correct } = step
+  // The browser finds the skill: one the graph doesn't know isn't saved.
+  const skill = isSkillId(step.skill) ? step.skill : null
+  const row = { skill, data, state, submitted, correct }
   const currentExercise = and(
     eq(tables.steps.userEmail, ctx.userEmail),
     eq(tables.steps.url, ctx.url),

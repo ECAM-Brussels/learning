@@ -42,4 +42,5 @@ export const Maclaurin = createDerivedStep(
       ),
     }),
   }),
+  { skill: 'numerical/taylor' },
 )

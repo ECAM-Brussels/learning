@@ -1,11 +1,11 @@
-import { defineSkill, tex } from '@learning/core'
+import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
 import { dual, nonZero, numbers, texChoices } from './_questions'
 
-export const secant = defineSkill('secant', {
+export const secant = defineQuestion('secant', {
+  skill: 'numerical/finite-differences/secant',
   step: MultipleChoice,
-  tags: ['s3'],
   generate: (random) => {
     const a = random.int(-3, 4)
     return { a, b: a + random.int(1, 4) }
@@ -24,10 +24,9 @@ export const secant = defineSkill('secant', {
   },
 })
 
-export const differenceQuotient = defineSkill('difference-quotient', {
+export const differenceQuotient = defineQuestion('difference-quotient', {
+  skill: 'numerical/finite-differences/difference-quotient',
   step: MultipleChoice,
-  tags: ['s3'],
-  prerequisites: () => [secant],
   generate: (random) => ({
     a: random.int(1, 5),
     h: random.sample([0.1, 0.5, 1]),
@@ -56,9 +55,9 @@ export const differenceQuotient = defineSkill('difference-quotient', {
   },
 })
 
-export const dualProduct = defineSkill('dual-product', {
+export const dualProduct = defineQuestion('dual-product', {
+  skill: 'numerical/automatic-differentiation/dual-numbers',
   step: MultipleChoice,
-  tags: ['s4'],
   generate: (random) => ({
     a: random.int(1, 5),
     b: nonZero(random, -3, 3),
@@ -82,10 +81,9 @@ export const dualProduct = defineSkill('dual-product', {
   },
 })
 
-export const tangent = defineSkill('tangent', {
+export const tangent = defineQuestion('tangent', {
+  skill: 'numerical/automatic-differentiation/tangent',
   step: MultipleChoice,
-  tags: ['s4'],
-  prerequisites: () => [dualProduct],
   generate: (random) => ({
     a: random.int(1, 4),
     value: random.int(1, 10),
@@ -110,10 +108,9 @@ export const tangent = defineSkill('tangent', {
   },
 })
 
-export const newtonRoot = defineSkill('newton-root', {
+export const newtonRoot = defineQuestion('newton-root', {
+  skill: 'numerical/newton-raphson',
   step: MultipleChoice,
-  tags: ['s4'],
-  prerequisites: () => [tangent],
   generate: (random) => ({ x0: random.sample([1, 2, 4]), c: random.sample([2, 3, 5, 6, 7]) }),
   render: (data) => {
     const { x0, c } = data

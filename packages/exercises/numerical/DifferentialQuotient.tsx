@@ -66,6 +66,7 @@ export const DifferentialQuotient = createDerivedStep(
     ],
   }),
   {
+    skill: 'numerical/finite-differences/difference-quotient',
     children: (ctx) => (
       <ExerciseOptions allowResubmissions={false}>
         <p>Comparons cela au résultat théorique.</p>

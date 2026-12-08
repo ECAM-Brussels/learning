@@ -1,5 +1,5 @@
 import { GraphDiagram, Highlight } from '@learning/components'
-import { defineSkill, tex, type Random } from '@learning/core'
+import { defineQuestion, tex, type Random } from '@learning/core'
 import { DijkstraByHand } from '../05-weighted-graphs/_dijkstra'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
@@ -117,9 +117,9 @@ const DFS_CODE = `def dfs(graph, u, seen):
         if v not in seen:
             dfs(graph, v, seen)`
 
-export const bfsOrder = defineSkill('algorithms/exam/bfs', {
+export const bfsOrder = defineQuestion('algorithms/exam/bfs', {
+  skill: 'algorithms/graphs/bfs',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => ({ graph: randomGraph(random), start: random.sample(VERTICES) }),
     (data) => ({
@@ -140,9 +140,9 @@ export const bfsOrder = defineSkill('algorithms/exam/bfs', {
   ),
 })
 
-export const dfsOrder = defineSkill('algorithms/exam/dfs', {
+export const dfsOrder = defineQuestion('algorithms/exam/dfs', {
+  skill: 'algorithms/graphs/dfs',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => ({ graph: randomGraph(random), start: random.sample(VERTICES) }),
     (data) => ({
@@ -174,9 +174,9 @@ function weighted(edges: [string, string][], weights: number[]): WeightedGraph {
   return graph
 }
 
-export const dijkstraByHand = defineSkill('algorithms/exam/dijkstra', {
+export const dijkstraByHand = defineQuestion('algorithms/exam/dijkstra', {
+  skill: 'algorithms/graphs/dijkstra',
   step: DijkstraByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => {
       const edges = randomEdges(random, random.int(7, 10))
@@ -205,9 +205,9 @@ export function prim(graph: WeightedGraph) {
   return { tree, total }
 }
 
-export const primByHand = defineSkill('algorithms/exam/prim', {
+export const primByHand = defineQuestion('algorithms/exam/prim', {
+  skill: 'algorithms/graphs/prim',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => {
       const edges = randomEdges(random, random.int(7, 10))
@@ -260,9 +260,9 @@ export function click(web: Record<string, string[]>, twelfths: number[]) {
   return next
 }
 
-export const pagerankClick = defineSkill('algorithms/exam/pagerank', {
+export const pagerankClick = defineQuestion('algorithms/exam/pagerank', {
+  skill: 'algorithms/graphs/pagerank',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => {
       const web = Object.fromEntries(

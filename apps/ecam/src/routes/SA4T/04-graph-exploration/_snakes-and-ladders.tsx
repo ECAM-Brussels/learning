@@ -127,6 +127,7 @@ const BOARD = '30, {3: 22, 5: 8, 11: 26, 20: 29, 17: 4, 19: 7, 21: 9, 27: 1}'
 export const SnakesAndLadders = () => (
   <Sequence id="graphs-snakes-and-ladders">
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           On a board of {tex`n`} squares, a throw of a die moves a token from 1 to 6 squares
@@ -139,6 +140,7 @@ export const SnakesAndLadders = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <p>
@@ -175,6 +177,7 @@ export const SnakesAndLadders = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>min_throws</code> grow with the number {tex`n`} of
@@ -190,6 +193,7 @@ export const SnakesAndLadders = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/bfs"
       prompt={
         <p>
           A player who chooses the number on the die always takes the one that leads furthest, after

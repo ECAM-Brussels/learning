@@ -18,6 +18,7 @@ export function Tangents() {
   return (
     <Sequence id="tangents">
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>
@@ -65,6 +66,7 @@ export function Tangents() {
         <p>Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.</p>
       </Matplotlib>
       <Matplotlib
+        skill="numerical/finite-differences/difference-quotient"
         prompt={
           <>
             <p>

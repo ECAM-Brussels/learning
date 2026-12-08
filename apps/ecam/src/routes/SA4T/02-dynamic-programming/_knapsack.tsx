@@ -45,6 +45,7 @@ const KNAPSACK_CHECK = dedent /* python */ `
 export const Knapsack = () => (
   <Sequence id="dp-knapsack">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -89,6 +90,7 @@ export const Knapsack = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>knapsack</code> grow with the number
@@ -104,6 +106,7 @@ export const Knapsack = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>

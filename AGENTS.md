@@ -31,20 +31,33 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 
 ## The list of exercises
 
-`apps/ecam/src/pages.json` lists every page's exercises, title, course and release date:
-the router preloads a page's answers from it, and the server counts students' progress against it.
+`apps/ecam/src/pages.json` lists every page's exercises and their skills, title, course and release date:
+the router preloads a page's answers from it, and the server counts students' progress and mastery (`getMyMastery`) against it.
+A skill that a step finds by asking SymAPI is left out of it.
 `apps/ecam/pages.test.tsx` writes it by rendering every page in happy-dom
 (Step, Sequence and Exam report themselves to `PageRecorder`, and `Meta` its title and `release`);
 outside CI it rewrites a stale list, in CI it fails.
 It runs apart from the other suites (`bun run test:pages` in `apps/ecam`, which `bun run test` includes) and not in watch mode:
 Bun shares module mocks between the files of a run, and the other tests mock `@learning/components`.
-After adding, removing or renaming an exercise, run `bun run test` in `apps/ecam` and commit the list with the change.
+After adding, removing or renaming an exercise, or changing its skill, run `bun run test` in `apps/ecam` and commit the list with the change.
 `PAGES_ONLY=<part of a file name>` renders only some pages, and `PAGES_DEBUG=1` shows what they log.
+
+## Database migrations
+
+`bun run dev` and each deployment apply the migrations of `packages/db/drizzle` that a database hasn't had yet (`db:migrate`).
+After changing `packages/db/schema.ts` or `auth.ts`,
+run `bun run db:generate --name what_changes`, read the SQL it writes, and commit it with the change:
+`packages/db/migrations.test.ts` fails without it.
+It asks whether a column is new or renamed: a wrong answer loses the column's data.
+Without a terminal, it prints the question instead, to answer with `--hints` (`--output json` gives their form).
+Never edit or delete a migration that has reached `main`, write another one,
+and never run `drizzle-kit push`, which changes a database without recording it.
+A migration runs while the previous version of the site still does.
 
 ## Database tests
 
 Tests of what reaches the database, saved answers above all, live in `packages/core/db`.
-They run against an in-memory Postgres with the real schema, `createTestDatabase` from `@learning/db/testing`,
+They run against an in-memory Postgres created by the migrations, `createTestDatabase` from `@learning/db/testing`,
 so they need no database server and can't reach a real one.
 They replace `@learning/db` and the request's user with `mock.module`,
 and Bun shares module mocks between the files of a run,
@@ -143,7 +156,7 @@ a helper to a `_topic.ts` file in the course folder, or to a package if several 
 - A course never imports from another course's folder: what both need belongs in a package.
 - A topic file past about 500 lines is split into smaller topics.
   `apps/ecam/src/routes/SA4T` is laid out this way.
-- Moving a step to another file or package keeps its saved answers (its `name` and props don't change);
+- Moving a step to another file or package keeps its saved answers (its props don't change);
   anything that changes what it saves waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
 
@@ -168,15 +181,15 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
-- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), `name` and inputs.
+- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), skill and inputs.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
   Until then, on `main` and branches merged into it, never change what an existing step saves,
   even to follow these rules
   (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`, changes it):
   make such changes on `next`.
-- A step's `name` and a skill's id (`defineSkill`) are saved with answers: never change them, and namespace new ones.
+- A skill's id in `packages/skills` and a question's id in a bank (`defineQuestion`) are saved with answers: never change them, and namespace new ones.
 - What is saved must reproduce the question:
-  `createDerivedStep`'s data function and a skill's `render` are pure,
+  `createDerivedStep`'s data function and a bank question's `render` are pure,
   and `generate` draws only from the `random` it receives.
 - Python exercises are `PythonCode` steps tested with `expect`;
   the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
@@ -186,6 +199,41 @@ These rules hold whatever the task:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+
+## Skills
+
+`packages/skills` (`@learning/skills`) holds the graph of skills that every course shares, one file per domain (`algebra.ts`).
+A skill has a `label` in French and English (`{ fr, en }`), the skills it `requires`, the FWB `tracks` whose program includes it (`3M5`, `6M4`),
+and `children`: its subgraph, the skills it is made of or its special cases.
+Its id is its key, saved with every answer, so never change it,
+and it is a key rather than a path built from where the skill sits, so that moving a skill to another parent keeps it.
+Each skill has a single parent: a skill several others need is a prerequisite, not a shared child.
+A new domain is added to both `trees` and `domains` in `index.ts`: the second gives it its card on `/skills` and its page, `/skills/algebra`.
+Its colour is in `packages/components/src/SkillMap.tsx`.
+`index.ts` builds the `SkillId` type, so a typo in an id fails `bun run typecheck`;
+`graph.test.ts` checks that there is no cycle of prerequisites.
+
+Each step names the skill it practises with `skill`: an id, or a function of its data that finds it,
+such as `Factor`'s, which asks SymAPI for the coefficients.
+Keep such a function's logic testable without SymAPI, as `factoringSkill` is.
+A `skill` given to an exercise on a page wins, then a `SkillContext` around it, then the step's function,
+unless the function finds a skill within the context's.
+Steps in a feedback don't inherit the context.
+Changing a step's skill is safe: answers already saved keep theirs.
+
+A question of a bank (`defineQuestion`) names the skill it practises, or finds it from its parameters;
+a more precise one found by its step wins.
+Skills are concepts, not questions: several questions may share one,
+and a skill gets children only where students can master one without the other.
+
+Each skill has a public page at `/skills/<id>`, where `routes/skills/_layout.tsx` shows what the graph says of it.
+To give it content, write an ordinary page at the path of its id, `routes/skills/algebra/factoring/index.mdx`,
+with its exercises in `_` files beside it, without a `defineMeta`: the skill's label is its title.
+A skill without a page falls back on `routes/skills/[...id].tsx`;
+`routes/skills/_pages.test.ts` fails on a page whose path is no skill's id.
+
+A class's or a year's skills are a view (`defineView`, `union`), declared where the course is, never as a tag on the skills:
+only the FWB tracks, the same in every school, are written on the skills.
 
 ## SymAPI
 

@@ -39,7 +39,6 @@ type Mode = 'order' | 'set' | 'numbers'
  * when the answer is wrong, the right one is shown, as practice questions follow one another.
  */
 export const ByHand = createStep({
-  name: 'algorithms/exam/by-hand',
   schema: {
     data: {
       prompt: 'jsx',

@@ -92,7 +92,6 @@ export const Tests = v.union([
  * />
  */
 export const PythonCode = createStep({
-  name: 'python/code',
   schema: {
     data: {
       /** The statement, shown above the editor. */

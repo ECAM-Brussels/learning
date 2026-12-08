@@ -32,6 +32,7 @@ export const FloydWarshallSubproblems = () => (
 export const FloydWarshall = () => (
   <Sequence id="weighted-floyd-warshall">
     <PythonCode
+      skill="algorithms/graphs/floyd-warshall"
       prompt={
         <>
           <p>
@@ -77,6 +78,7 @@ export const FloydWarshall = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>floyd_warshall</code> grow, with {tex`V`} vertices and{' '}
@@ -92,6 +94,7 @@ export const FloydWarshall = () => (
       answer={'D'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           The weights are positive and the graph is sparse: {tex`E`} is about {tex`V`}, as in a road
@@ -108,6 +111,7 @@ export const FloydWarshall = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/floyd-warshall"
       prompt={
         <p>
           <strong>Bonus.</strong> Run on a graph that has a negative cycle,{' '}

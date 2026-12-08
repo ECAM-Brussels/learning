@@ -1,13 +1,13 @@
 import { Highlight } from '@learning/components'
-import { defineSkill, tex } from '@learning/core'
+import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range } from 'es-toolkit'
 
 import { codeChoices, fmt, list, numbers, texChoices } from './_questions'
 
-export const exactBinary = defineSkill('exact-binary', {
+export const exactBinary = defineQuestion('exact-binary', {
+  skill: 'python/floating-point',
   step: MultipleChoice,
-  tags: ['s1'],
   generate: (random) => ({
     numerator: random.sample([1, 3, 5, 7]),
     power: random.int(1, 4),
@@ -27,9 +27,9 @@ export const exactBinary = defineSkill('exact-binary', {
   },
 })
 
-export const vectorPower = defineSkill('vector-power', {
+export const vectorPower = defineQuestion('vector-power', {
+  skill: 'python/numpy/elementwise',
   step: MultipleChoice,
-  tags: ['s1'],
   generate: (random) => ({
     a: random.int(1, 5),
     b: random.int(1, 5),
@@ -57,9 +57,9 @@ export const vectorPower = defineSkill('vector-power', {
   },
 })
 
-export const norm = defineSkill('norm', {
+export const norm = defineQuestion('norm', {
+  skill: 'python/numpy/norm',
   step: MultipleChoice,
-  tags: ['s1'],
   generate: (random) => {
     const [a, b] = random.sample([
       [3, 4],
@@ -83,10 +83,9 @@ export const norm = defineSkill('norm', {
   },
 })
 
-export const linspace = defineSkill('linspace', {
+export const linspace = defineQuestion('linspace', {
+  skill: 'python/numpy/linspace',
   step: MultipleChoice,
-  tags: ['s2'],
-  prerequisites: () => [vectorPower],
   generate: (random) => ({
     start: random.int(0, 3),
     step: random.sample([0.25, 0.5, 1, 2]),
@@ -113,9 +112,9 @@ export const linspace = defineSkill('linspace', {
   },
 })
 
-export const missingReturn = defineSkill('missing-return', {
+export const missingReturn = defineQuestion('missing-return', {
+  skill: 'python/functions',
   step: MultipleChoice,
-  tags: ['s2'],
   generate: (random) => ({
     a: random.int(2, 6),
     b: random.int(1, 6),
@@ -145,9 +144,9 @@ export const missingReturn = defineSkill('missing-return', {
   },
 })
 
-export const segments = defineSkill('segments', {
+export const segments = defineQuestion('segments', {
+  skill: 'python/plotting',
   step: MultipleChoice,
-  tags: ['s2'],
   generate: (random) => ({ n: random.int(3, 8) }),
   render: (data) => {
     const { n } = data

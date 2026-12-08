@@ -42,7 +42,6 @@ export function wrongDistances(
  * the order in which the vertices are taken out, then the distance of each.
  */
 export const DijkstraByHand = createStep({
-  name: 'algorithms/graphs/dijkstra-by-hand',
   schema: {
     data: {
       /** A weighted graph as in Python, whose vertices are letters. */
@@ -135,5 +134,11 @@ export const PRACTICE: WeightedGraph = {
 }
 
 export const DijkstraPractice = () => (
-  <DijkstraByHand id="weighted-dijkstra-by-hand" graph={PRACTICE} start="A" positions={positions} />
+  <DijkstraByHand
+    skill="algorithms/graphs/dijkstra"
+    id="weighted-dijkstra-by-hand"
+    graph={PRACTICE}
+    start="A"
+    positions={positions}
+  />
 )

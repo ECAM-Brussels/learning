@@ -30,6 +30,7 @@ export const LinearCombination = createDerivedStep(
       'Le code comporte au moins deux vecteurs': expect.code.toMatch(/array[\s\S]*array/),
     }),
   }),
+  { skill: 'python/numpy/elementwise' },
 )
 
 export const VectorProduct = createDerivedStep(
@@ -59,6 +60,7 @@ export const VectorProduct = createDerivedStep(
       [`${props.type} ou @ est utilisé`]: expect.code.toMatch(new RegExp(`${props.type}|@`)),
     }),
   }),
+  { skill: 'python/numpy/products' },
 )
 
 export const Vectorization = createDerivedStep(
@@ -92,25 +94,31 @@ export const Vectorization = createDerivedStep(
       ),
     }),
   }),
+  { skill: 'python/numpy/elementwise' },
 )
 
-export const Norm = createDerivedStep(PythonCode, { x: v.array(v.number()) }, (props) => ({
-  prompt: (
-    <>
-      <p>
-        Avec l'aide de <code>numpy</code>, calculez la norme du vecteur
-      </p>
-      {tex`
+export const Norm = createDerivedStep(
+  PythonCode,
+  { x: v.array(v.number()) },
+  (props) => ({
+    prompt: (
+      <>
+        <p>
+          Avec l'aide de <code>numpy</code>, calculez la norme du vecteur
+        </p>
+        {tex`
         \begin{pmatrix}
           ${props.x.join('\\\\')}
         \end{pmatrix}
       `}
-    </>
-  ),
-  tests: (expect) => ({
-    'Résultat final': expect.output().toEqualThatOf(dedent /* python */ `
+      </>
+    ),
+    tests: (expect) => ({
+      'Résultat final': expect.output().toEqualThatOf(dedent /* python */ `
       import numpy as np
       np.linalg.norm([${props.x.join(',')}])
     `),
+    }),
   }),
-}))
+  { skill: 'python/numpy/norm' },
+)

@@ -5,6 +5,7 @@ import { dedent } from 'es-toolkit/string'
 
 export const GreedyCoins = () => (
   <MultipleChoice
+    skill="algorithms/greedy/design"
     id="greedy-coins-30"
     prompt={
       <p>
@@ -35,6 +36,7 @@ const LARGEST_MODEL = dedent /* python */ `
 export const LargestNumber = () => (
   <Sequence id="greedy-largest-number">
     <PythonCode
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -79,6 +81,7 @@ export const LargestNumber = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           How does the running time of <code>largest_number</code> grow with the number {tex`n`} of
@@ -110,6 +113,7 @@ const FRACTIONAL_MODEL = dedent /* python */ `
 export const FractionalKnapsack = () => (
   <Sequence id="greedy-fractional-knapsack">
     <PythonCode
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -151,6 +155,7 @@ export const FractionalKnapsack = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           How does the running time of <code>fractional_knapsack</code> grow with the number of
@@ -166,6 +171,7 @@ export const FractionalKnapsack = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/greedy/design"
       prompt={
         <p>
           The same rule, the best value per kilogram first, on the 0/1 knapsack of session 2, where
@@ -222,6 +228,7 @@ const ACTIVITIES = [
 export const ActivitySelection = () => (
   <Sequence id="greedy-activity-selection">
     <MultipleChoice
+      skill="algorithms/greedy/activity-selection"
       prompt={
         <p>
           A room hosts activities, each from a start time to an end time, one at a time. Which
@@ -237,6 +244,7 @@ export const ActivitySelection = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/greedy/activity-selection"
       prompt={
         <>
           <p>
@@ -300,6 +308,7 @@ export const ActivitySelection = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           How does the running time of <code>select_activities</code> grow with the number {tex`n`}{' '}
@@ -334,6 +343,7 @@ const JOBS_MODEL = dedent /* python */ `
 export const JobSequencing = () => (
   <Sequence id="greedy-job-sequencing">
     <PythonCode
+      skill="algorithms/greedy/design"
       prompt={
         <>
           <p>
@@ -386,6 +396,7 @@ export const JobSequencing = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           When each job looks for its slot by going back one slot at a time from its deadline, how

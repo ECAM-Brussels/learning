@@ -1,21 +1,19 @@
 import { PGlite } from '@electric-sql/pglite'
-import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api-postgres'
 import { drizzle } from 'drizzle-orm/pglite'
-import { relations, schema } from './relations'
+import { migrate } from 'drizzle-orm/pglite/migrator'
+import { relations } from './relations'
 import { user } from './schema'
 
+export const migrationsFolder = `${import.meta.dir}/drizzle`
+
 /**
- * A Postgres database for tests, in memory, with the schema of `schema.ts`.
+ * A Postgres database for tests, in memory, created by the migrations, as the real ones are.
  * It runs in the test process (PGlite), so tests need no database server, and can't reach a real one.
  */
 export async function createTestDatabase() {
   const client = new PGlite()
-  const statements = await generateMigration(
-    await generateDrizzleJson({}),
-    await generateDrizzleJson(schema),
-  )
-  for (const statement of statements) await client.exec(statement)
   const db = drizzle({ client, relations })
+  await migrate(db, { migrationsFolder })
 
   return {
     db,

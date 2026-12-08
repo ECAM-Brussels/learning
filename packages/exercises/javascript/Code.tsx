@@ -75,7 +75,6 @@ const run = (data: Data, code: string) =>
  * />
  */
 export const JavaScriptCode = createStep({
-  name: 'javascript/code',
   schema: {
     data: {
       /** The statement, shown above the editor. */

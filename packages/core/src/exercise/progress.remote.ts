@@ -1,8 +1,9 @@
 import type { ExerciseStatus } from '@learning/components'
 import { db, tables } from '@learning/db'
+import { isSkillId, type Mastery, type SkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
-import { eq, like, max } from 'drizzle-orm'
+import { and, eq, isNotNull, like, max } from 'drizzle-orm'
 import { normalizeUrl, openPages, type PageEntry } from '../pages'
 import { ensurePermissions } from '../permissions'
 import { roleOf } from '../roles'
@@ -101,6 +102,95 @@ export const getMyProgress = query(async (course?: string): Promise<PageProgress
   await ensurePermissions(['exercise:readOwn'])
   return await progressOf(user.email, course)
 }, 'getMyProgress')
+
+/** How many right exercises in a row show that a skill is mastered. */
+const STREAK = 5
+
+/**
+ * The logged-in user's mastery of the skills a course practises, such as `/MN1M`; null for a guest.
+ * A skill is mastered when the last exercises answered are right,
+ * or when all its exercises in the course are, if no random question gives more of them.
+ * Only an exercise's first step counts, not its remediation, and tests (`Exam`) are left out:
+ * their results may not be out yet.
+ *
+ * Correcting an answer is part of the work, above all in Python, and costs nothing:
+ * the wrong one is deleted. Only a step that keeps it (`softDelete`), as `MultipleChoice` does
+ * since its answer can be found by elimination, must be right at the first attempt to count among the last ones.
+ */
+export const getMyMastery = query(async (course: string): Promise<Mastery | null> => {
+  'use server'
+  const user = getRequestEvent()?.locals.user
+  if (!user) return null
+  await ensurePermissions(['exercise:readOwn'])
+  const { steps } = tables
+  const rows = await db
+    .select({
+      url: steps.url,
+      sequenceId: steps.sequenceId,
+      sequencePosition: steps.sequencePosition,
+      skill: steps.skill,
+      correct: steps.correct,
+      created: steps.created,
+      deleted: steps.deleted,
+    })
+    .from(steps)
+    .where(
+      and(
+        eq(steps.userEmail, user.email),
+        // Only narrows the rows down: those of the course's pages are looked up below.
+        like(steps.url, `${normalizeUrl(course)}%`),
+        eq(steps.position, 0),
+        eq(steps.submitted, true),
+        isNotNull(steps.correct),
+      ),
+    )
+  const saved = Map.groupBy(rows, (row) => `${normalizeUrl(row.url)}\n${row.sequenceId}`)
+  const totals = new Map<SkillId, number>()
+  const endless = new Set<string>()
+  const answered = new Map<
+    SkillId,
+    { listed: boolean; right: boolean; clean: boolean; since: number }[]
+  >()
+  for (const [url, page] of pagesOf(course)) {
+    for (const sequence of page.sequences.filter((s) => s.release === undefined)) {
+      const listed = (sequence.skills ?? []).map((skill) => (isSkillId(skill) ? skill : undefined))
+      for (const skill of listed) if (skill) totals.set(skill, (totals.get(skill) ?? 0) + 1)
+      for (const skill of sequence.practises ?? []) endless.add(skill)
+      const exercises = Map.groupBy(
+        saved.get(`${url}\n${sequence.id}`) ?? [],
+        (row) => row.sequencePosition,
+      )
+      for (const [position, attempts] of exercises) {
+        if (!sequence.generated && position >= sequence.exercises) continue
+        const last = attempts
+          .toSorted((a, b) => Number(b.deleted) - Number(a.deleted) || +a.created - +b.created)
+          .at(-1)!
+        const skill = listed[position] ?? last.skill
+        if (!isSkillId(skill)) continue
+        const exercise = {
+          listed: listed[position] !== undefined,
+          right: last.correct === true,
+          clean: attempts.every((attempt) => attempt.correct),
+          // When it appeared: correcting an old mistake doesn't make it recent.
+          since: Math.min(...attempts.map((attempt) => +attempt.created)),
+        }
+        answered.set(skill, [...(answered.get(skill) ?? []), exercise])
+      }
+    }
+  }
+  const mastery: Mastery = {}
+  for (const [skill, exercises] of answered) {
+    const latest = exercises.toSorted((a, b) => a.since - b.since).slice(-STREAK)
+    const total = totals.get(skill) ?? 0
+    const mastered =
+      (latest.length === STREAK && latest.every((exercise) => exercise.clean)) ||
+      (!endless.has(skill) &&
+        total > 0 &&
+        exercises.filter((e) => e.listed && e.right).length === total)
+    mastery[skill] = mastered ? 'mastered' : 'started'
+  }
+  return mastery
+}, 'getMyMastery')
 
 export type Student = {
   id: string

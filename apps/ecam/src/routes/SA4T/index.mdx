@@ -1,5 +1,6 @@
 import { Card } from '@learning/components'
 import { paths } from '../../router'
+import { CourseSkills } from './_skills'
 import divideAndConquer from './divide-and-conquer.svg'
 import dynamicProgramming from './dynamic-programming.svg'
 import graphExploration from './graph-exploration.svg'
@@ -8,6 +9,17 @@ import pagerank from './pagerank.svg'
 import weightedGraphs from './weighted-graphs.svg'
 
 # Algorithms
+
+## Skills
+
+This is what you learn in this course:
+each arrow goes from a skill to one that needs it.
+Expand a skill with its button to see the skills it is made of,
+or click its name to open the session that teaches it.
+
+<CourseSkills />
+
+## Sessions
 
 <div class="mt-8 gap-8 lg:grid lg:grid-cols-2">
   <Card image={divideAndConquer} href={paths.SA4T['01-divide-and-conquer']}>

@@ -18,7 +18,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ['bun', 'run', '--filter', '@learning/db', 'db:push']
+    command: ['bun', 'run', '--filter', '@learning/db', 'db:migrate']
     restart: 'no'
   symapi-dev:
     profiles: [dev]

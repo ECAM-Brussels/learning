@@ -8,9 +8,10 @@ import {
   QuantityField,
   Youtube,
 } from '@learning/components'
+import { isWithin, type SkillId } from '@learning/skills'
 import { revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
-import { allKeyed, mapValues, throttle } from 'es-toolkit'
+import { allKeyed, mapValues, noop, throttle } from 'es-toolkit'
 import {
   action,
   affects,
@@ -46,7 +47,7 @@ import { expr, Expression, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
-import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
+import { exerciseAnchor, SkillContext, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { ExerciseOptions, Options, OptionsContext } from './options'
@@ -241,7 +242,7 @@ function savedForm(value: unknown): string {
 
 function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
   return v.object({
-    name: v.nullish(v.string(), undefined),
+    skill: v.nullish(v.string(), undefined),
     data: ShapeSchema(data),
     state: v.partial(RawObjectSchema(inputs)),
     submitted: v.optional(v.boolean(), false),
@@ -274,10 +275,15 @@ type Infer<T, U extends 'input' | 'output' = 'input'> =
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
 type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   /**
-   * A name that identifies the step in saved answers, namespaced like `'math/algebra/factor'`.
-   * It is saved with every answer: never change it once students have answered.
+   * The skill of the graph (`@learning/skills`) the exercise practises, saved with every answer.
+   * A function finds it from the data, such as whether an equation is linear or quadratic;
+   * it may ask the CAS, and it runs in the browser when an answer is saved.
+   * A fixed skill wins over a `SkillContext` around the step, a function's answer only when it is within it.
+   *
+   * @example
+   * skill: async (data) => ((await data.expr.degree()) === 1 ? 'algebra/linear-equations' : 'algebra/quadratic-equations')
    */
-  name?: string
+  skill?: SkillId | ((data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<SkillId | undefined>)
   /**
    * Classes added to the exercise's frame.
    */
@@ -471,6 +477,37 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     generated: props.id === undefined && (inherited?.().generated ?? false),
   }))
   const optionsCtx = useContext(OptionsContext)
+  const contextSkill = useContext(SkillContext)
+  async function findSkill(data: InferShape<S['data'], 'output'>) {
+    const skill = props.skill
+    if (typeof skill === 'string') return skill
+    let found: SkillId | undefined
+    try {
+      found = await skill?.(data)
+    } catch (error) {
+      // An answer is saved without its skill rather than not at all, for instance while SymAPI is down.
+      console.error('Could not find the skill of a step', error)
+    }
+    return withinContext(found)
+  }
+  const withinContext = (found: SkillId | undefined) =>
+    !contextSkill || (found && isWithin(found, contextSkill)) ? found : contextSkill
+  untrack(() => {
+    const sequenceId = inherited ? inherited().sequenceId : props.id
+    if (!recorder?.step || !sequenceId || (inherited && slot === undefined)) return
+    let skill: SkillId | undefined
+    if (typeof props.skill === 'string') skill = props.skill
+    else {
+      // What the CAS finds is left out: the list of exercises can't depend on whether SymAPI is running.
+      const found =
+        props.skill && typeof props.data !== 'function'
+          ? props.skill(v.parse(ShapeSchema(props.schema.data as S['data']), props.data))
+          : undefined
+      if (found instanceof Promise) found.catch(noop)
+      skill = withinContext(found instanceof Promise ? undefined : found)
+    }
+    recorder.step({ sequenceId, position: slot ?? 0, skill })
+  })
   const rawOptions = createMemo(async () => {
     const inherited = optionsCtx()
     const data = exerciseData()
@@ -564,7 +601,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           : await result
         setStatus('submitting')
       }
-      const payload = { ...step, state, submitted, correct }
+      const skill = await findSkill(step.data)
+      const payload = { ...step, state, submitted, correct, skill }
       yield exerciseContext().saveStep(
         stepContext(),
         JSON.parse(JSON.stringify(payload)) as typeof payload,
@@ -651,7 +689,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             },
           }}
         >
-          <Boundary fallback={props.fallback}>{props.children}</Boundary>
+          <SkillContext value={null}>
+            <Boundary fallback={props.fallback}>{props.children}</Boundary>
+          </SkillContext>
         </FeedbackContext>
       </OptionsContext>
     </StepContext>
@@ -813,7 +853,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
  * Creates a step: a question, its correction, and what follows each answer.
  * Steps are the building blocks of exercises:
  * placed in a page as a tag, its data given as attributes, and placed in other steps' `feedback` to guide a student.
- * Answers are saved with the step's data, its `name` and what the student entered.
+ * Answers are saved with the step's data, its skill and what the student entered.
  *
  * - `schema.data` declares the data of the question, such as the polynomial to factor;
  * - `schema.inputs` declares what the student enters, such as `{ attempt: 'expr' }`;
@@ -821,12 +861,13 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
  *
  * The step becomes a component, whose attributes are its data, plus:
  * `id` to save the answers (required for an exercise of its own, not inside a `Sequence`),
- * `options`, `feedback` to replace the step's for one page, `children` for what follows a right answer, and `class`.
+ * `options`, `feedback` to replace the step's for one page, `children` for what follows a right answer, `class`,
+ * and `skill` to fix the skill it practises on this page.
  * Declare steps at module level, never inside a component.
  *
  * @example
  * export const Derivative = createStep({
- *   name: 'math/calculus/derivative',
+ *   skill: 'analysis/derivatives',
  *   schema: { data: { f: 'expr' }, inputs: { attempt: 'expr' } },
  *   prompt: (ctx) => (
  *     <>
@@ -849,6 +890,8 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
        * Saved with the answers: never change it once students have answered.
        */
       id?: string
+      /** The skill the exercise practises here, instead of the one its step finds. */
+      skill?: SkillId
     } & Pick<StepProps<S>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
       (InferShape<S['data']> | { data: StepProps<S>['data'] })
   > = (props) => {
@@ -861,12 +904,14 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       'children',
       'options',
       'onChange',
+      'skill',
     ) as InferShape<S['data']> | undefined
     return (
       <Step
         {...step}
         id={props.id}
         class={props.class ?? step.class}
+        skill={props.skill ?? step.skill}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
         // `in` can't tell the data apart from attributes that might be named data.
@@ -937,6 +982,10 @@ export function createDerivedStep<R extends Shape, S extends StepSchema>(
       return <Prompt {...props} data={data()} />
     },
     grade: (ctx) => step.grade({ ...ctx, data: fullTransform(ctx.data) }),
+    skill: (data) => {
+      const skill = step.skill
+      return typeof skill === 'function' ? skill(fullTransform(data)) : skill
+    },
     feedback: (props) => {
       const Self: ComponentProps<NonNullable<typeof step.feedback>>['Self'] = (attrs) => {
         const Component = dynamic(() => props.Self)

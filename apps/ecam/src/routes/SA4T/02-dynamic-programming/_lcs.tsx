@@ -44,6 +44,7 @@ const LCS_CHECK = dedent /* python */ `
 export const LCS = () => (
   <Sequence id="dp-lcs">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -81,6 +82,7 @@ export const LCS = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>lcs(a, b)</code> grow with the
@@ -96,6 +98,7 @@ export const LCS = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>

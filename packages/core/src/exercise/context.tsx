@@ -1,3 +1,4 @@
+import type { SkillId } from '@learning/skills'
 import { useLocation, type CachedFunction } from '@solidjs/router'
 import { createContext, onSettled, type Accessor } from 'solid-js'
 import type { StoredStep } from './base'
@@ -14,6 +15,18 @@ export type StepContext = {
 export const StepContext = createContext<Accessor<StepContext & { claim?: () => number }> | null>(
   null,
 )
+
+/**
+ * The skill the exercises inside practise, unless a step's own `skill` says otherwise.
+ * A step whose classifier finds a skill within this one keeps its more precise answer.
+ * Steps in an exercise's feedback don't inherit it: a remediation practises skills of its own.
+ *
+ * @example
+ * <SkillContext value="algebra/factoring/common-factor">
+ *   <Factor id="mise-en-evidence" expr="6x^2 + 4x" />
+ * </SkillContext>
+ */
+export const SkillContext = createContext<SkillId | null>(null)
 
 export type ExerciseStats = {
   students: {

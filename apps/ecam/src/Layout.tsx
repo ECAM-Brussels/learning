@@ -1,5 +1,5 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faBook, faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import { faBook, faChevronDown, faDiagramProject } from '@fortawesome/free-solid-svg-icons'
 import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
 import { annotations, getUser, hasPermissions, login, logout, TeacherLinks } from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
@@ -9,11 +9,15 @@ import { createMemo, Show, type ParentComponent } from 'solid-js'
 import { mdxComponents } from './mdxComponents'
 import { paths } from './router'
 
-const NavLink: ParentComponent<{ class?: string; href: PathEnd | string }> = (props) => (
+const NavLink: ParentComponent<{ class?: string; href: PathEnd | string; label?: string }> = (
+  props,
+) => (
   <a
     href={props.href}
+    title={props.label}
+    aria-label={props.label}
     class={[
-      'block p-4 text-gray-400 hover:bg-sky-50 hover:text-sky-800 data-active:bg-gray-100 data-active:text-gray-600',
+      'block px-2 py-4 text-gray-400 hover:bg-sky-50 hover:text-sky-800 data-active:bg-gray-100 data-active:text-gray-600 sm:px-4',
       props.class,
     ]}
   >
@@ -32,9 +36,9 @@ function UserMenu(props: { name: string }) {
       <button
         type="button"
         popovertarget="user-menu"
-        class="flex cursor-pointer items-center gap-2 p-4 [anchor-name:--user-menu] hover:text-sky-800"
+        class="flex cursor-pointer items-center gap-2 px-2 py-4 [anchor-name:--user-menu] hover:text-sky-800 sm:px-4"
       >
-        {props.name}
+        <span class="max-w-24 truncate sm:max-w-none">{props.name}</span>
         <Fa icon={faChevronDown} class="text-xs" />
       </button>
       <div
@@ -70,11 +74,11 @@ function Navbar() {
   const user = createMemo(() => getUser())
   return (
     <nav class="mx-auto mb-0.5 bg-white shadow-sm print:hidden">
-      <div class="container mx-auto flex items-center justify-between gap-8">
+      <div class="container mx-auto flex items-center justify-between gap-2 sm:gap-8">
         <NavLink class="text-xl font-bold text-sky-800" href={paths()}>
           learning
         </NavLink>
-        <ul class="flex items-center gap-4 text-gray-500">
+        <ul class="flex items-center gap-1 text-gray-500 sm:gap-4">
           <Boundary>
             <Show
               when={user()}
@@ -96,6 +100,11 @@ function Navbar() {
               </li>
             </Show>
           </Boundary>
+          <li>
+            <NavLink href={paths.skills} label="Compétences">
+              <Fa icon={faDiagramProject} />
+            </NavLink>
+          </li>
           <li>
             <NavLink href={paths.doc}>
               <Fa icon={faBook} />

@@ -43,4 +43,10 @@ export const Optimisation = createDerivedStep(
           }),
     }),
   }),
+  {
+    skill: (data) =>
+      data.method === 'gradient'
+        ? 'numerical/optimisation/gradient-descent'
+        : 'numerical/optimisation/newton-raphson',
+  },
 )

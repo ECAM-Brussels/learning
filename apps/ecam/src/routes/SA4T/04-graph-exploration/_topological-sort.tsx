@@ -46,6 +46,7 @@ const TOPOLOGICAL_CHECK = dedent /* python */ `
 export const TopologicalSort = () => (
   <Sequence id="graphs-topological-sort">
     <MultipleChoice
+      skill="algorithms/graphs/topological-sort"
       prompt={
         <>
           <p>An edge from a piece of clothing to another means that it must be put on first:</p>
@@ -62,6 +63,7 @@ export const TopologicalSort = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/topological-sort"
       prompt={
         <p>
           In a graph without cycles, when the DFS call on a vertex {tex`u`} finishes, which vertices
@@ -77,6 +79,7 @@ export const TopologicalSort = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/graphs/topological-sort"
       prompt={
         <>
           <p>
@@ -113,6 +116,7 @@ export const TopologicalSort = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           How does the running time of <code>topological_sort</code> grow, with {tex`V`} vertices
@@ -128,6 +132,7 @@ export const TopologicalSort = () => (
       answer={'A'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/topological-sort"
       prompt={
         <p>
           What does <code>topological_sort</code> return on a graph with a cycle, such as{' '}

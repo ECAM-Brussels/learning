@@ -9,6 +9,7 @@ import * as v from 'valibot'
 
 export const SinSquaredImage = () => (
   <Simple
+    skill="numerical/automatic-differentiation/dual-numbers"
     id="sin-x2-image-at-1"
     label="f(1) ="
     tex
@@ -24,6 +25,7 @@ export const SinSquaredImage = () => (
 
 export const SinSquaredDerivative = () => (
   <Simple
+    skill="numerical/automatic-differentiation/dual-numbers"
     id="sin-x2-derivative-at-1"
     label="f'(1) ="
     tex
@@ -64,6 +66,7 @@ export function DerivativeSequence() {
     <Sequence id="derivative-sequence">
       {exercises.map((ex) => (
         <PythonCode
+          skill="numerical/automatic-differentiation/dual-numbers"
           math
           prompt={
             <p>
@@ -92,6 +95,7 @@ export function DerivativeSequence() {
             return (
               <Boundary>
                 <PythonCode
+                  skill="python/plotting"
                   math
                   initialCode={ctx.inputs.code}
                   prompt={
@@ -139,6 +143,7 @@ export function TangentSequence() {
             )
             return (
               <PythonCode
+                skill="numerical/automatic-differentiation/tangent"
                 math
                 prompt={
                   <p>

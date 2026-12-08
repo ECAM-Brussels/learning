@@ -37,6 +37,8 @@ const common = {
 }
 
 const _MultipleChoice = createStep({
+  // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
+  options: { softDelete: true },
   schema: {
     data: [
       // Each member also lists the other's key as `undefined`, so that both keys are common to the union

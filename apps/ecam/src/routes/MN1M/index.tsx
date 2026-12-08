@@ -1,9 +1,16 @@
 import { Boundary, Heading } from '@learning/components'
-import { getMyProgress, hasPermissions, MyPageProgress, MyProgress } from '@learning/core'
+import {
+  getMyMastery,
+  getMyProgress,
+  hasPermissions,
+  MyPageProgress,
+  MyProgress,
+} from '@learning/core'
 import { type PathEnd, type RouteDefinition } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { createMemo, For, Show } from 'solid-js'
 import { pageEntry, paths } from '../../router'
+import { CourseSkills } from './_skills'
 import session4 from './automatic-differentiation.jpg'
 import banner from './banner.jpg'
 import session3 from './differences.jpg'
@@ -32,6 +39,7 @@ export const route = {
   preload() {
     void hasPermissions(['draft:read'])
     void getMyProgress('/MN1M')
+    void getMyMastery('/MN1M')
   },
 } satisfies RouteDefinition
 
@@ -84,6 +92,13 @@ export default () => (
         </TR>
       </tbody>
     </table>
+    <Heading level={2}>Compétences</Heading>
+    <p>
+      Voici ce que vous apprenez dans ce cours{'\u00a0'}: chaque flèche part d'une compétence vers
+      celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles qui la
+      composent, ou cliquez sur son nom pour ouvrir la séance qui l'enseigne.
+    </p>
+    <CourseSkills />
     <Heading level={2}>Ma progression</Heading>
     <MyProgress open={false} />
     <Heading level={2}>Séances d'exercices</Heading>

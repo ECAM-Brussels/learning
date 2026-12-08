@@ -27,6 +27,7 @@ export const Antiderivative = createDerivedStep(
       'Vectorisation de F': expect.code.toMatch(/vectorize/),
     }),
   }),
+  { skill: 'numerical/integration/antiderivative' },
 )
 
 export const FundamentalTheorem = () => (

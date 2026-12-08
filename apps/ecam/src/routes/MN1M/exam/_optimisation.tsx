@@ -1,13 +1,11 @@
-import { defineSkill, tex } from '@learning/core'
+import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
-import { dualProduct, newtonRoot } from './_derivatives'
 import { choices, nonZero, numbers } from './_questions'
 
-export const secondDerivativeDual = defineSkill('second-derivative-dual', {
+export const secondDerivativeDual = defineQuestion('second-derivative-dual', {
+  skill: 'numerical/automatic-differentiation/second-derivative',
   step: MultipleChoice,
-  tags: ['s5'],
-  prerequisites: () => [dualProduct],
   generate: (random) => ({ a: random.int(1, 3), n: random.int(2, 5) }),
   render: (data) => {
     const { a, n } = data
@@ -29,10 +27,9 @@ export const secondDerivativeDual = defineSkill('second-derivative-dual', {
   },
 })
 
-export const newtonMinimum = defineSkill('newton-minimum', {
+export const newtonMinimum = defineQuestion('newton-minimum', {
+  skill: 'numerical/optimisation/newton-raphson',
   step: MultipleChoice,
-  tags: ['s5'],
-  prerequisites: () => [newtonRoot],
   generate: (random) => ({
     a: random.sample([1, 2]),
     b: nonZero(random, -6, 6),
@@ -55,10 +52,9 @@ export const newtonMinimum = defineSkill('newton-minimum', {
   },
 })
 
-export const gradientDescent = defineSkill('gradient-descent', {
+export const gradientDescent = defineQuestion('gradient-descent', {
+  skill: 'numerical/optimisation/gradient-descent',
   step: MultipleChoice,
-  tags: ['s5'],
-  prerequisites: () => [gradientDirection],
   generate: (random) => ({
     a: random.sample([1, 2]),
     x0: nonZero(random, -3, 3),
@@ -84,9 +80,9 @@ export const gradientDescent = defineSkill('gradient-descent', {
   },
 })
 
-export const gradientDirection = defineSkill('gradient-direction', {
+export const gradientDirection = defineQuestion('gradient-direction', {
+  skill: 'numerical/optimisation/gradient-descent',
   step: MultipleChoice,
-  tags: ['s5'],
   generate: (random) => ({ positive: random.int(0, 2) }),
   render: (data) => {
     const { positive } = data

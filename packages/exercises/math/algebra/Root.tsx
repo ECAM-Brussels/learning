@@ -11,7 +11,7 @@ import { Show } from 'solid-js'
  * <Root id="racine" expr="x^2 - 5x + 6" />
  */
 export const Root = createStep({
-  name: 'math/algebra/root',
+  skill: 'algebra/polynomial-roots',
   schema: {
     data: {
       /** The expression, in `x`, in LaTeX. */

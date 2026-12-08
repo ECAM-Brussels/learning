@@ -2,37 +2,49 @@ import { describe, expect, test } from 'bun:test'
 
 await import('../../../../../../packages/core/src/exercise/test.mocks')
 
-const { bank } = await import('./_bank')
+const { byHand, complexity } = await import('./_bank')
 const { matches, tokens } = await import('./_by-hand')
 const { dijkstra } = await import('../05-weighted-graphs/_graphs')
 const { bfs, click, dfs, prim } = await import('./_graphs-by-hand')
 const { heapAfter, huffmanBits, selectActivities } = await import('./_greedy-by-hand')
 const { mergePrints } = await import('./_merge-sort-by-hand')
 
-describe('SA4T exam bank', () => {
-  for (const kind of bank.skills) {
-    test(`${kind}: every question has a well-formed answer`, () => {
-      for (let seed = 0; seed < 300; seed++) {
-        const data = bank.generate({ skills: [kind] }, seed)
-        const rendered = bank.render(data) as Record<string, unknown>
-        if ('graph' in rendered) {
-          const graph = rendered.graph as Record<string, Record<string, number>>
-          const { dist } = dijkstra(graph, rendered.start as string)
-          expect(Object.keys(dist).length).toBe(Object.keys(graph).length)
-          continue
+function testBank<Id extends string>(
+  name: string,
+  questions: readonly Id[],
+  draw: (id: Id, seed: number) => unknown,
+) {
+  describe(`SA4T exam bank, ${name}`, () => {
+    for (const id of questions) {
+      test(`${id}: every question has a well-formed answer`, () => {
+        for (let seed = 0; seed < 300; seed++) {
+          const rendered = draw(id, seed) as Record<string, unknown>
+          if ('graph' in rendered) {
+            const graph = rendered.graph as Record<string, Record<string, number>>
+            const { dist } = dijkstra(graph, rendered.start as string)
+            expect(Object.keys(dist).length).toBe(Object.keys(graph).length)
+            continue
+          }
+          const answer = rendered.answer as string
+          if ('choices' in rendered) {
+            expect(Object.keys(rendered.choices as object)).toContain(answer)
+            continue
+          }
+          expect(answer).not.toMatch(/NaN|undefined|Infinity/)
+          expect(tokens(answer).length).toBeGreaterThan(0)
+          expect(matches(answer, answer, rendered.mode as 'order')).toBe(true)
         }
-        const answer = rendered.answer as string
-        if ('choices' in rendered) {
-          expect(Object.keys(rendered.choices as object)).toContain(answer)
-          continue
-        }
-        expect(answer).not.toMatch(/NaN|undefined|Infinity/)
-        expect(tokens(answer).length).toBeGreaterThan(0)
-        expect(matches(answer, answer, rendered.mode as 'order')).toBe(true)
-      }
-    })
-  }
-})
+      })
+    }
+  })
+}
+
+testBank('by hand', byHand.questions, (id, seed) =>
+  byHand.render(byHand.generate({ questions: [id] }, seed)),
+)
+testBank('complexity', complexity.questions, (id, seed) =>
+  complexity.render(complexity.generate({ questions: [id] }, seed)),
+)
 
 describe('answers', () => {
   test('orders, sets and numbers', () => {

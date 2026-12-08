@@ -32,6 +32,7 @@ export const DiffAtPoint = createDerivedStep(
     }),
   }),
   {
+    skill: 'numerical/automatic-differentiation/dual-numbers',
     children: (props) => (
       <Show when={props.data.check}>
         <p>Vérifions que cela correspond au résultat théorique.</p>
@@ -41,24 +42,27 @@ export const DiffAtPoint = createDerivedStep(
   },
 )
 
-export const SecondDerivative = createDerivedStep(PythonCode, { f: 'expr' }, (props) => ({
-  math: true,
-  prompt: (
-    <>
-      <p>
-        Définissez la fonction <code>diff2(x)</code> qui correspond à la dérivée seconde de{' '}
-        {tex`f(x) = ${props.f}`}, calculée avec la dérivation automatique.
-      </p>
-    </>
-  ),
-  tests: (expect) => ({
-    'Le code utilise epsilon': expect.code.toMatch(/epsilon/),
-    'Le code utilise delta': expect.code.toMatch(/delta/),
-    'Le code utilise la dérivation automatique': expect.code.toMatch(/dual/),
-    ...Object.fromEntries(
-      range(-5, 6).map((n) => [
-        `diff2(${n}) est correct`,
-        expect.with(`diff2(${n})`).result().toEqualThatOf(dedent /* python */ `
+export const SecondDerivative = createDerivedStep(
+  PythonCode,
+  { f: 'expr' },
+  (props) => ({
+    math: true,
+    prompt: (
+      <>
+        <p>
+          Définissez la fonction <code>diff2(x)</code> qui correspond à la dérivée seconde de{' '}
+          {tex`f(x) = ${props.f}`}, calculée avec la dérivation automatique.
+        </p>
+      </>
+    ),
+    tests: (expect) => ({
+      'Le code utilise epsilon': expect.code.toMatch(/epsilon/),
+      'Le code utilise delta': expect.code.toMatch(/delta/),
+      'Le code utilise la dérivation automatique': expect.code.toMatch(/dual/),
+      ...Object.fromEntries(
+        range(-5, 6).map((n) => [
+          `diff2(${n}) est correct`,
+          expect.with(`diff2(${n})`).result().toEqualThatOf(dedent /* python */ `
           import numpy as np
 
           def f(x):
@@ -66,7 +70,9 @@ export const SecondDerivative = createDerivedStep(PythonCode, { f: 'expr' }, (pr
 
           f(${n} + epsilon + delta).dual.dual
         `),
-      ]),
-    ),
+        ]),
+      ),
+    }),
   }),
-}))
+  { skill: 'numerical/automatic-differentiation/second-derivative' },
+)

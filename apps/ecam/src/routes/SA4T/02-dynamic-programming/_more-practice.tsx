@@ -35,6 +35,7 @@ const LIS_CHECK = dedent /* python */ `
 export const LIS = () => (
   <Sequence id="dp-lis">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -77,6 +78,7 @@ export const LIS = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>lis(a)</code> grow with the length{' '}
@@ -92,6 +94,7 @@ export const LIS = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>
@@ -168,6 +171,7 @@ const LOOT_CHECK = dedent /* python */ `
 export const HouseRobber = () => (
   <Sequence id="dp-house-robber">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -206,6 +210,7 @@ export const HouseRobber = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>max_loot</code> grow with the number
@@ -221,6 +226,7 @@ export const HouseRobber = () => (
       answer={'A'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>
@@ -310,6 +316,7 @@ const PATH_CHECK = dedent /* python */ `
 export const MinPath = () => (
   <Sequence id="dp-min-path">
     <PythonCode
+      skill="algorithms/dynamic-programming/recurrence"
       prompt={
         <>
           <p>
@@ -371,6 +378,7 @@ export const MinPath = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/dynamic-programming"
       prompt={
         <p>
           With memoization, how does the running time of <code>min_path</code> grow with the number
@@ -386,6 +394,7 @@ export const MinPath = () => (
       answer={'C'}
     />
     <PythonCode
+      skill="algorithms/dynamic-programming/parent-pointers"
       prompt={
         <>
           <p>

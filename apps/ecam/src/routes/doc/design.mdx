@@ -34,7 +34,7 @@ et qu'un assistant de programmation puisse aider.
 | ----------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ |
 | Pages                   | Du texte en Markdown, avec des composants : exercices, figures, présentations     | `apps/ecam/src/routes`                     |
 | Étapes                  | Une question, sa correction et ce qui suit ; elles s'emboîtent en conversation    | `packages/core/src/exercise/base.tsx`      |
-| Banques de questions    | Des questions générées à partir de compétences, reproductibles                    | `packages/core/src/exercise/bank.tsx`      |
+| Banques de questions    | Des questions générées au hasard, reproductibles                                  | `packages/core/src/exercise/bank.tsx`      |
 | Expressions             | Le calcul formel, dans le navigateur ou sur le serveur                            | `packages/core/src/expr.ts`, `apps/symapi` |
 | Exercices réutilisables | Factoriser, dériver, programmer en Python…, utilisables dans n'importe quel cours | `packages/exercises`                       |
 | Enregistrement          | Les réponses, dans le navigateur ou dans la base de données                       | `packages/core/src/exercise/context.*.ts`  |
@@ -230,15 +230,17 @@ Trois autres choix vont dans le même sens :
   en disant seulement comment construire l'énoncé et la correction à partir de nouvelles données
   ([Créer un nouveau type d'exercice](/doc/new-exercise)) ;
 - **générer plutôt que recopier** :
-  une banque de questions tire ses questions de **compétences**,
-  chacune décrite par une fonction qui choisit des paramètres au hasard
+  une banque rassemble des sortes de questions,
+  chacune décrite par la compétence qu'elle entraîne,
+  une fonction qui choisit des paramètres au hasard
   et une autre qui en fait une question ([Générer des questions aléatoires](/doc/random-questions)).
   Seuls les paramètres sont enregistrés, et le hasard part d'une graine,
   si bien que chaque question se reproduit à l'identique, y compris dans les tests ;
 - **relier les compétences** :
-  une compétence peut nommer ses prérequis, d'autres compétences, d'un même cours ou non.
-  Elles forment un second graphe, entre compétences cette fois,
-  que la plateforme vérifie (pas de cycle, pas de nom en double).
+  un graphe partagé par tous les cours donne à chaque compétence ses prérequis et celles qui la composent
+  ([Relier les exercices aux compétences](/doc/skills)).
+  La plateforme le vérifie (pas de cycle, pas de nom en double),
+  et chaque réponse est enregistrée avec la compétence entraînée.
 
 ## Deuxième idée : le calcul formel en chaîne
 

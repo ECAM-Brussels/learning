@@ -1,5 +1,5 @@
 import { Highlight } from '@learning/components'
-import { defineSkill } from '@learning/core'
+import { defineQuestion } from '@learning/core'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
 
@@ -25,9 +25,9 @@ export function mergePrints(nums: number[]): string[] {
   ]
 }
 
-export const mergeSortByHand = defineSkill('algorithms/exam/merge-sort', {
+export const mergeSortByHand = defineQuestion('algorithms/exam/merge-sort', {
+  skill: 'algorithms/merge-sort',
   step: ByHand,
-  tags: ['by-hand'],
   ...seeded(
     (random) => ({
       nums: random.shuffle(Array.from({ length: 20 }, (_, i) => i + 1)).slice(0, random.int(6, 9)),

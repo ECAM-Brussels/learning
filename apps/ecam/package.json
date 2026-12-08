@@ -33,6 +33,7 @@
     "@learning/exercises": "workspace:*",
     "@learning/mdx": "workspace:*",
     "@learning/repl": "workspace:*",
+    "@learning/skills": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "@tailwindcss/vite": "^4.2.2",

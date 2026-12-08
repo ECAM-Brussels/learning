@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@learning/components": "workspace:*",
+    "@learning/skills": "workspace:*",
     "@learning/core": "workspace:*",
     "@learning/repl": "workspace:*",
     "@solidjs/web": "catalog:",

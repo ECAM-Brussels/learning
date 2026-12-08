@@ -4,12 +4,16 @@ import { createStep, tex } from '@learning/core'
 /**
  * Asks to complete the square of a quadratic polynomial, shown expanded.
  * The answer must equal the polynomial and contain `x` only once, as in `2(x - 1)^2 + 3`.
+ * Its skill is the monic case when the leading coefficient is 1, the general case otherwise.
  *
  * @example
  * <CompleteSquare id="carre" expr="2(x - 1)^2 + 3" />
  */
 export const CompleteSquare = createStep({
-  name: 'math/algebra/complete-square',
+  skill: async ({ expr }) =>
+    (await expr.coefficients()).at(-1)?.N() === 1
+      ? 'algebra/completing-the-square/monic'
+      : 'algebra/completing-the-square/general',
   schema: {
     data: {
       /** The polynomial, in LaTeX, in any form: it is shown expanded. */

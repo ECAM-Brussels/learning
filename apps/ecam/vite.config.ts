@@ -31,8 +31,10 @@ export default defineConfig({
       types: true,
       extensions: ['mdx', 'tsx', 'ts'],
       // A file with an extra dot in its name, or starting with _ besides _layout, is imported by a page, not one.
+      // The dots of a catch-all, `[...id]`, don't count.
       toPath: (file) => {
-        if (file.includes('.') || /\/_(?!layout$)[^/]*$/.test(file)) return undefined
+        if (file.replaceAll('[...', '[').includes('.') || /\/_(?!layout$)[^/]*$/.test(file))
+          return undefined
         return routePathFromFile(file).replace(/\/_layout$/, '')
       },
     }),

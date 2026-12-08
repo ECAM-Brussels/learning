@@ -13,6 +13,7 @@ import { Derivative } from './Derivative'
  * <DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
  */
 export const DerivativeAtPoint = createStep({
+  skill: 'analysis/derivatives',
   schema: {
     data: {
       /** The function of `x`, in LaTeX. */

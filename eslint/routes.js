@@ -7,7 +7,24 @@ const routes = fileURLToPath(new URL('../apps/ecam/src/routes', import.meta.url)
 /** Whether the router makes a page of this file: `_` files, besides `_layout`, and names with an extra dot are not. */
 const isPage = (name) => /^[^._][^.]*\.(mdx|tsx)$/.test(name) || /^index\.(mdx|tsx)$/.test(name)
 
-/** Every page's address, without a trailing slash, as the router builds it from `apps/ecam/src/routes`. */
+const skills = fileURLToPath(new URL('../packages/skills', import.meta.url))
+
+/** The ids of the skills and their domains, which `skills/[...id].tsx` gives a page, read from their sources. */
+function skillIds() {
+  return readdirSync(skills)
+    .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+    .flatMap((name) => [
+      ...readFileSync(join(skills, name), 'utf8').matchAll(
+        /^\s*(?:'([\w-]+(?:\/[\w-]+)+)': \{|domain\('([\w-]+)')/gm,
+      ),
+    ])
+    .map((match) => match[1] ?? match[2])
+}
+
+/**
+ * Every page's address, without a trailing slash, as the router builds it from `apps/ecam/src/routes`,
+ * and those of the skills.
+ */
 export function pageAddresses() {
   const addresses = new Set()
   for (const entry of readdirSync(routes, { recursive: true, withFileTypes: true })) {
@@ -18,6 +35,7 @@ export function pageAddresses() {
     const parts = name === 'index' ? folder : [...folder, name]
     addresses.add('/' + parts.join('/'))
   }
+  for (const id of skillIds()) addresses.add(`/skills/${id}`)
   return addresses
 }
 

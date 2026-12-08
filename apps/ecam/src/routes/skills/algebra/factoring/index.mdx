@@ -1,0 +1,30 @@
+import { tex } from '@learning/core'
+import { Practice } from './_practice'
+
+Factoriser un polynôme,
+c'est l'écrire comme un produit de facteurs plus simples.
+Une forme factorisée donne directement les racines du polynôme :
+un produit est nul quand l'un de ses facteurs l'est.
+
+## Quelle technique choisir ?
+
+Essayez les techniques dans cet ordre,
+et recommencez avec chaque facteur obtenu tant qu'il peut encore être factorisé.
+
+1. **Mettre en évidence** un facteur commun à tous les termes :
+   {tex`6x^2 + 4x = 2x(3x + 2)`}.
+2. **Reconnaître un produit remarquable**,
+   une différence de deux carrés ou un trinôme carré parfait :
+   {tex`x^2 - 9 = (x - 3)(x + 3)`} et {tex`x^2 - 6x + 9 = (x - 3)^2`}.
+3. **Trouver une racine** {tex`a`} :
+   le polynôme est alors divisible par {tex`x - a`}.
+   Pour {tex`x^2 - 5x + 6`}, {tex`2`} est une racine,
+   donc {tex`x^2 - 5x + 6 = (x - 2)(x - 3)`}.
+
+## Exercices
+
+Après une erreur,
+l'exercice vous guide en vous demandant une racine du polynôme,
+puis le facteur qui lui correspond.
+
+<Practice />

@@ -10,6 +10,7 @@ export function Code(props: { children: JSX.Element }) {
 export const FirstFunctions = () => (
   <Sequence id="first-functions">
     <PythonFunction
+      skill="python/functions"
       fnName="ma_premiere_fonction"
       prompt={
         <p>
@@ -31,6 +32,7 @@ export const FirstFunctions = () => (
       ]}
     />
     <PythonFunction
+      skill="python/functions"
       fnName="test"
       prompt={
         <p>
@@ -53,6 +55,7 @@ export const FirstFunctions = () => (
 export const Parameters = () => (
   <Sequence id="parameters">
     <PythonFunction
+      skill="python/functions"
       fnName="double"
       prompt={
         <p>
@@ -67,6 +70,7 @@ export const Parameters = () => (
       ]}
     />
     <PythonFunction
+      skill="python/functions"
       fnName="produit"
       prompt={
         <p>
@@ -86,6 +90,7 @@ export const Parameters = () => (
 export const Functions = () => (
   <Sequence id="functions">
     <PythonFunction
+      skill="python/functions"
       fnName="perimetre_carre"
       prompt={
         <p>
@@ -102,6 +107,7 @@ export const Functions = () => (
       ]}
     />
     <PythonFunction
+      skill="python/functions"
       fnName="aire_triangle"
       prompt={
         <p>
@@ -116,6 +122,7 @@ export const Functions = () => (
       }))}
     />
     <PythonFunction
+      skill="python/functions"
       fnName="angle_vecteurs"
       prompt={
         <p>
@@ -144,6 +151,7 @@ export const Functions = () => (
       ]}
     />
     <PythonFunction
+      skill="python/functions"
       fnName="distance"
       prompt={
         <p>

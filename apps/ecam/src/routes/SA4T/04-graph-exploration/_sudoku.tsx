@@ -85,6 +85,7 @@ const NO_SOLUTION_CHECK = dedent /* python */ `
 export const Sudoku = () => (
   <Sequence id="graphs-sudoku">
     <MultipleChoice
+      skill="algorithms/graphs/dfs"
       prompt={
         <p>
           The vertices of the graph are the grids, partly filled, and an edge goes from a grid to
@@ -101,6 +102,7 @@ export const Sudoku = () => (
       answer={'B'}
     />
     <PythonCode
+      skill="algorithms/graphs/dfs"
       prompt={
         <>
           <p>
@@ -142,6 +144,7 @@ export const Sudoku = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/dfs"
       prompt={
         <>
           <p>
@@ -175,6 +178,7 @@ export const Sudoku = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           With {tex`k`} empty cells, how many grids can <code>solve</code> try, in the worst case?
@@ -189,6 +193,7 @@ export const Sudoku = () => (
       answer={'D'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/dfs"
       prompt={
         <p>
           Python stops a recursion deeper than about 1000 calls. How deep can the calls of{' '}

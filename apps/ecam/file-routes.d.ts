@@ -257,6 +257,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/skills";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/slides";
       page: true;
       $component: FileRouteLazyRef;
@@ -291,6 +297,30 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/profile"), Extract<"default", keyof typeof import("./src/routes/profile")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/profile"), Extract<"route", keyof typeof import("./src/routes/profile")>>>;
+    },
+    {
+      path: "/skills/*id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/[...id]"), Extract<"default", keyof typeof import("./src/routes/skills/[...id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/_layout"), Extract<"default", keyof typeof import("./src/routes/skills/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills/algebra/factoring/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
+      $$route?: undefined;
     },
     {
       path: "/students/:id";
@@ -351,6 +381,14 @@ declare module "virtual:file-routes" {
         {
           path: "/python";
           id: "/python";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/skills";
+          id: "/skills";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -642,6 +680,39 @@ declare module "virtual:file-routes" {
         {
           path: "/02-dynamic-programming/";
           id: "/02-dynamic-programming/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        }
+      ];
+    },
+    {
+      path: "/skills";
+      id: "/skills";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/_layout"), Extract<"default", keyof typeof import("./src/routes/skills/_layout")>>>;
+      $$route?: undefined;
+      children: readonly [
+        {
+          path: "/";
+          id: "/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/*id";
+          id: "/*id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/[...id]"), Extract<"default", keyof typeof import("./src/routes/skills/[...id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/algebra/factoring/";
+          id: "/algebra/factoring/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

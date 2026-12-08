@@ -58,6 +58,7 @@ const LONG_SLICES = '[(i * 7919) % 201 - 100 for i in range(20_000)]'
 export const DivideAndConquerPractice = () => (
   <Sequence id="sa4t-exam-divide-and-conquer">
     <PythonCode
+      skill="algorithms/divide-and-conquer/binary-search"
       prompt={
         <>
           <p>
@@ -95,6 +96,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -129,6 +131,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/divide-and-conquer/binary-search"
       prompt={
         <>
           <p>
@@ -156,6 +159,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/divide-and-conquer/binary-search"
       prompt={
         <>
           <p>
@@ -186,6 +190,7 @@ export const DivideAndConquerPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>

@@ -64,6 +64,8 @@ export const Calculator = createDerivedStep(
     }),
   }),
   {
+    skill: (data) =>
+      data.inexact !== undefined || data.rounded ? 'python/floating-point' : 'python/expressions',
     children: (props) => (
       <Show when={props.data.inexact !== undefined || props.data.rounded}>
         <Exercise

@@ -35,39 +35,103 @@
       },
       {
         "id": "python-as-calculator",
-        "exercises": 8
+        "exercises": 8,
+        "skills": [
+          "python/expressions",
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point",
+          "python/expressions",
+          "python/expressions",
+          "python/expressions"
+        ]
       },
       {
         "id": "math-library",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "python/expressions",
+          "python/expressions",
+          "python/expressions",
+          "python/expressions",
+          "python/expressions"
+        ]
       },
       {
         "id": "variables",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "python/variables",
+          "python/variables",
+          "python/variables",
+          "python/variables"
+        ]
       },
       {
         "id": "linear-combination",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise"
+        ]
       },
       {
         "id": "vector-products",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "python/numpy/products",
+          "python/numpy/products",
+          "python/numpy/products",
+          "python/numpy/products"
+        ]
       },
       {
         "id": "norm",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "python/numpy/norm",
+          "python/numpy/norm",
+          "python/numpy/norm",
+          "python/numpy/norm"
+        ]
       },
       {
         "id": "vectorization",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise",
+          "python/numpy/elementwise"
+        ]
       },
       {
         "id": "final-exercises",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "python/numpy/products",
+          "python/numpy/norm",
+          "python/numpy/products",
+          "python/numpy/norm",
+          "python/numpy/products"
+        ]
       },
       {
         "id": "has-binary-representation",
-        "exercises": 6
+        "exercises": 6,
+        "skills": [
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point",
+          "python/floating-point"
+        ]
       }
     ]
   },
@@ -78,39 +142,81 @@
     "sequences": [
       {
         "id": "first-functions",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "python/functions",
+          "python/functions"
+        ]
       },
       {
         "id": "parameters",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "python/functions",
+          "python/functions"
+        ]
       },
       {
         "id": "functions",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "python/functions",
+          "python/functions",
+          "python/functions",
+          "python/functions"
+        ]
       },
       {
         "id": "piecewise-linear",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "python/plotting",
+          "python/plotting",
+          "python/plotting"
+        ]
       },
       {
         "id": "discretization",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "python/numpy/linspace",
+          "python/numpy/linspace",
+          "python/numpy/linspace"
+        ]
       },
       {
         "id": "polynomials",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "python/plotting",
+          "python/plotting",
+          "python/plotting"
+        ]
       },
       {
         "id": "vectorization",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "python/plotting",
+          "python/plotting"
+        ]
       },
       {
         "id": "pretty-plots",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "python/plotting",
+          "python/plotting",
+          "python/plotting"
+        ]
       },
       {
         "id": "multiple-plots",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "python/plotting",
+          "python/plotting"
+        ]
       }
     ]
   },
@@ -121,27 +227,56 @@
     "sequences": [
       {
         "id": "slope",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "numerical/finite-differences/secant"
+        ]
       },
       {
         "id": "secant",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "python/plotting",
+          "numerical/finite-differences/secant",
+          "numerical/finite-differences/secant",
+          "numerical/finite-differences/secant"
+        ]
       },
       {
         "id": "differential-quotients",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient"
+        ]
       },
       {
         "id": "tangents",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient"
+        ]
       },
       {
         "id": "derivatives",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient"
+        ]
       },
       {
         "id": "second-derivatives",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient"
+        ]
       }
     ]
   },
@@ -152,51 +287,103 @@
     "sequences": [
       {
         "id": "first-example",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algebra/expanding"
+        ]
       },
       {
         "id": "dual-multiplication",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "polynomial-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "function-extension",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "sin-x2-image-at-1",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "sin-x2-derivative-at-1",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "automatic-differentiation-with-python",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "derivative-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
       },
       {
         "id": "tangent-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/tangent",
+          "numerical/automatic-differentiation/tangent",
+          "numerical/automatic-differentiation/tangent"
+        ]
       },
       {
         "id": "newton-raphson-sqrt3",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "numerical/newton-raphson"
+        ]
       },
       {
         "id": "newton-raphson-sqrt3-2",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "numerical/newton-raphson"
+        ]
       },
       {
         "id": "newton-raphson-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/newton-raphson",
+          "numerical/newton-raphson",
+          "numerical/newton-raphson"
+        ]
       }
     ]
   },
@@ -207,19 +394,41 @@
     "sequences": [
       {
         "id": "second-derivative-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/automatic-differentiation/second-derivative",
+          "numerical/automatic-differentiation/second-derivative",
+          "numerical/automatic-differentiation/second-derivative"
+        ]
       },
       {
         "id": "newton-raphson-sequence",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/newton-raphson"
+        ]
       },
       {
         "id": "gradient-descent-sequence",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/gradient-descent"
+        ]
       },
       {
         "id": "maclaurin-sequence",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/taylor",
+          "numerical/taylor",
+          "numerical/taylor"
+        ]
       }
     ]
   },
@@ -230,27 +439,54 @@
     "sequences": [
       {
         "id": "partition",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/integration/partition",
+          "numerical/integration/partition",
+          "numerical/integration/partition"
+        ]
       },
       {
         "id": "average-example",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "numerical/integration/midpoint",
+          "numerical/integration/midpoint"
+        ]
       },
       {
         "id": "kinematics-example",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "numerical/integration",
+          "numerical/integration"
+        ]
       },
       {
         "id": "trapezoid",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/integration/trapezoid",
+          "numerical/integration/trapezoid",
+          "numerical/integration/trapezoid"
+        ]
       },
       {
         "id": "simpson",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "numerical/integration/simpson",
+          "numerical/integration/simpson",
+          "numerical/integration/simpson"
+        ]
       },
       {
         "id": "fundamental-theorem",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "numerical/integration/antiderivative",
+          "numerical/integration/antiderivative"
+        ]
       }
     ]
   },
@@ -260,12 +496,54 @@
     "sequences": [
       {
         "id": "mn1m-mock-exam",
-        "exercises": 20
+        "exercises": 20,
+        "skills": [
+          "python/floating-point",
+          "python/floating-point",
+          "python/numpy/elementwise",
+          "python/numpy/linspace",
+          "python/functions",
+          "python/plotting",
+          "numerical/finite-differences/secant",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/tangent",
+          "numerical/newton-raphson",
+          "numerical/automatic-differentiation/second-derivative",
+          "numerical/optimisation/newton-raphson",
+          "numerical/optimisation/gradient-descent",
+          "numerical/integration/partition",
+          "numerical/integration/midpoint",
+          "numerical/integration/trapezoid"
+        ]
       },
       {
         "id": "mn1m-practice",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "numerical/automatic-differentiation/dual-numbers",
+          "numerical/automatic-differentiation/second-derivative",
+          "numerical/automatic-differentiation/tangent",
+          "numerical/finite-differences/difference-quotient",
+          "numerical/finite-differences/secant",
+          "numerical/integration/midpoint",
+          "numerical/integration/partition",
+          "numerical/integration/simpson",
+          "numerical/integration/trapezoid",
+          "numerical/newton-raphson",
+          "numerical/optimisation/gradient-descent",
+          "numerical/optimisation/newton-raphson",
+          "python/floating-point",
+          "python/functions",
+          "python/numpy/elementwise",
+          "python/numpy/linspace",
+          "python/numpy/norm",
+          "python/plotting"
+        ]
       }
     ]
   },
@@ -275,23 +553,43 @@
     "sequences": [
       {
         "id": "dc-merge-by-hand",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/merge-sort"
+        ]
       },
       {
         "id": "dc-maximum",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/divide-and-conquer/design",
+          "algorithms/complexity/divide-and-conquer"
+        ]
       },
       {
         "id": "dc-binary-search",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/divide-and-conquer/binary-search",
+          "algorithms/complexity/divide-and-conquer"
+        ]
       },
       {
         "id": "dc-power",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/divide-and-conquer/design",
+          "algorithms/complexity/divide-and-conquer",
+          "algorithms/complexity/divide-and-conquer"
+        ]
       },
       {
         "id": "dc-inversions",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/divide-and-conquer/design",
+          "algorithms/complexity/iterative"
+        ]
       }
     ]
   },
@@ -301,47 +599,94 @@
     "sequences": [
       {
         "id": "dp-lcs",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-knapsack",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-greedy-coins",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/design"
+        ]
       },
       {
         "id": "dp-coins",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-edit-distance",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-lis",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-house-robber",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-min-path",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/dynamic-programming/parent-pointers"
+        ]
       },
       {
         "id": "dp-naive-complexity",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/complexity/dynamic-programming"
+        ]
       },
       {
         "id": "dp-fib-calls",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/dynamic-programming/memoization"
+        ]
       },
       {
         "id": "dp-memo-complexity",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/complexity/dynamic-programming"
+        ]
       }
     ]
   },
@@ -351,55 +696,102 @@
     "sequences": [
       {
         "id": "greedy-coins-30",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/design"
+        ]
       },
       {
         "id": "greedy-largest-number",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/greedy/design",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "greedy-fractional-knapsack",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/greedy/design",
+          "algorithms/complexity/iterative",
+          "algorithms/greedy/design"
+        ]
       },
       {
         "id": "greedy-activity-selection",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/greedy/activity-selection",
+          "algorithms/greedy/activity-selection",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "greedy-job-sequencing",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/greedy/design",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "greedy-prefix-code",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/huffman"
+        ]
       },
       {
         "id": "greedy-huffman-encode",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/huffman"
+        ]
       },
       {
         "id": "greedy-huffman-decode",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/huffman"
+        ]
       },
       {
         "id": "greedy-huffman-mississippi",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/huffman"
+        ]
       },
       {
         "id": "greedy-huffman-frequencies",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/greedy/huffman"
+        ]
       },
       {
         "id": "greedy-heap-swaps",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/heap"
+        ]
       },
       {
         "id": "greedy-huffman-complexity",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/complexity/iterative",
+          "algorithms/complexity/iterative",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "greedy-jobs-heap",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/heap"
+        ]
       }
     ]
   },
@@ -409,31 +801,73 @@
     "sequences": [
       {
         "id": "graphs-by-hand",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/dfs"
+        ]
       },
       {
         "id": "graphs-complexity",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/complexity/graphs",
+          "algorithms/complexity/graphs",
+          "algorithms/complexity/graphs"
+        ]
       },
       {
         "id": "graphs-shortest-paths",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/graphs/bfs",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/bfs",
+          "algorithms/complexity/graphs"
+        ]
       },
       {
         "id": "graphs-sudoku",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/graphs/dfs",
+          "algorithms/graphs/dfs",
+          "algorithms/graphs/dfs",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/dfs"
+        ]
       },
       {
         "id": "graphs-snakes-and-ladders",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/bfs",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/bfs"
+        ]
       },
       {
         "id": "graphs-topological-sort",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/graphs/topological-sort",
+          "algorithms/graphs/topological-sort",
+          "algorithms/graphs/topological-sort",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/topological-sort"
+        ]
       },
       {
         "id": "graphs-cycles",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "algorithms/graphs/dfs",
+          "algorithms/graphs/dfs",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/dfs"
+        ]
       }
     ]
   },
@@ -443,19 +877,38 @@
     "sequences": [
       {
         "id": "weighted-dijkstra-by-hand",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algorithms/graphs/dijkstra"
+        ]
       },
       {
         "id": "weighted-bellman-ford",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/graphs/bellman-ford",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/bellman-ford"
+        ]
       },
       {
         "id": "weighted-floyd-warshall",
-        "exercises": 4
+        "exercises": 4,
+        "skills": [
+          "algorithms/graphs/floyd-warshall",
+          "algorithms/complexity/graphs",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/floyd-warshall"
+        ]
       },
       {
         "id": "weighted-prim",
-        "exercises": 3
+        "exercises": 3,
+        "skills": [
+          "algorithms/graphs/prim",
+          "algorithms/complexity/graphs",
+          "algorithms/graphs/prim"
+        ]
       }
     ]
   },
@@ -465,11 +918,23 @@
     "sequences": [
       {
         "id": "pagerank-small-web",
-        "exercises": 6
+        "exercises": 6,
+        "skills": [
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/pagerank",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "pagerank-wikipedia",
-        "exercises": 2
+        "exercises": 2,
+        "skills": [
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/pagerank"
+        ]
       }
     ]
   },
@@ -480,28 +945,73 @@
       {
         "id": "sa4t-by-hand",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/dfs",
+          "algorithms/graphs/dijkstra",
+          "algorithms/graphs/pagerank",
+          "algorithms/graphs/prim",
+          "algorithms/greedy/activity-selection",
+          "algorithms/greedy/huffman",
+          "algorithms/heap",
+          "algorithms/merge-sort"
+        ]
       },
       {
         "id": "sa4t-complexity",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "algorithms/complexity/divide-and-conquer",
+          "algorithms/complexity/dynamic-programming",
+          "algorithms/complexity/graphs",
+          "algorithms/complexity/iterative"
+        ]
       },
       {
         "id": "sa4t-exam-divide-and-conquer",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/divide-and-conquer/binary-search",
+          "algorithms/divide-and-conquer/design",
+          "algorithms/divide-and-conquer/binary-search",
+          "algorithms/divide-and-conquer/binary-search",
+          "algorithms/divide-and-conquer/design"
+        ]
       },
       {
         "id": "sa4t-exam-dynamic-programming",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/dynamic-programming/recurrence",
+          "algorithms/dynamic-programming/recurrence"
+        ]
       },
       {
         "id": "sa4t-exam-greedy",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design",
+          "algorithms/greedy/design"
+        ]
       },
       {
         "id": "sa4t-exam-graphs",
-        "exercises": 5
+        "exercises": 5,
+        "skills": [
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/bfs",
+          "algorithms/graphs/dijkstra",
+          "algorithms/graphs/dfs",
+          "algorithms/dynamic-programming/recurrence"
+        ]
       }
     ]
   },
@@ -535,7 +1045,10 @@
     "sequences": [
       {
         "id": "demo-developpement",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "algebra/expanding"
+        ]
       },
       {
         "id": "demo-factorisation",
@@ -638,7 +1151,10 @@
       {
         "id": "presentation-bank",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ]
       },
       {
         "id": "presentation-python",
@@ -671,7 +1187,10 @@
       {
         "id": "demo-entrainement",
         "exercises": 1,
-        "generated": true
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ]
       }
     ]
   },
@@ -682,6 +1201,16 @@
       {
         "id": "demo-limite",
         "exercises": 1
+      }
+    ]
+  },
+  "/skills/algebra/factoring": {
+    "title": "Factoriser un polynôme",
+    "course": "Compétences",
+    "sequences": [
+      {
+        "id": "factoring-practice",
+        "exercises": 6
       }
     ]
   }

@@ -185,6 +185,7 @@ const orders = {
 export const ByHand = () => (
   <Sequence id="graphs-by-hand">
     <MultipleChoice
+      skill="algorithms/graphs/bfs"
       prompt={
         <>
           <GridCode />
@@ -197,6 +198,7 @@ export const ByHand = () => (
       answer={'A'}
     />
     <MultipleChoice
+      skill="algorithms/graphs/dfs"
       prompt={
         <>
           <GridCode />
@@ -215,6 +217,7 @@ export const ByHand = () => (
 export const Complexity = () => (
   <Sequence id="graphs-complexity">
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           In <code>bfs</code>, how many times can a vertex be added to the queue?
@@ -229,6 +232,7 @@ export const Complexity = () => (
       answer={'A'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           On an undirected graph with {tex`V`} vertices and {tex`E`} edges, reachable from{' '}
@@ -240,6 +244,7 @@ export const Complexity = () => (
       answer={'B'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/graphs"
       prompt={
         <p>
           A graph can also be stored as an <strong>adjacency matrix</strong>, a {tex`V \times V`}{' '}

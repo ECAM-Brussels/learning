@@ -9,6 +9,7 @@ import { Code } from './_functions'
 export const PiecewiseLinear = () => (
   <Sequence id="piecewise-linear">
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points {tex`(0, 0)`}
@@ -18,6 +19,7 @@ export const PiecewiseLinear = () => (
       tests={[{ type: 'points', x: [0, 1, 2], y: [0, 1, 0] }]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points{' '}
@@ -27,6 +29,7 @@ export const PiecewiseLinear = () => (
       tests={[{ type: 'points', x: [3, 5, 7], y: [-2, 7, 3] }]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points{' '}
@@ -41,6 +44,7 @@ export const PiecewiseLinear = () => (
 export const Discretization = () => (
   <Sequence id="discretization">
     <PythonCode
+      skill="python/numpy/linspace"
       prompt={
         <p>
           Créez une variable <Code>x</Code> contenant {tex`100`} points uniformément répartis entre{' '}
@@ -74,6 +78,7 @@ export const Discretization = () => (
       ]}
     />
     <PythonCode
+      skill="python/numpy/linspace"
       prompt={
         <p>
           Définissez un vecteur <Code>x</Code> contenant {tex`50`} points uniformément répartis
@@ -107,6 +112,7 @@ export const Discretization = () => (
       ]}
     />
     <PythonCode
+      skill="python/numpy/linspace"
       prompt={
         <>
           <p>
@@ -159,6 +165,7 @@ export const Discretization = () => (
 export const Polynomials = () => (
   <Sequence id="polynomials">
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = x^2 - 5x + 3`} sur {tex`[-4, 4]`}.
@@ -167,6 +174,7 @@ export const Polynomials = () => (
       tests={[{ type: 'plot', x: [-4, 4], y: 'x**2 - 5*x + 3', n: 40 }]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = 1 / (x^2 + 1)`} sur {tex`[-1, 1]`}.
@@ -175,6 +183,7 @@ export const Polynomials = () => (
       tests={[{ type: 'plot', x: [-1, 1], y: '1 / (x**2 + 1)', n: 40 }]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = x^3 - 3x^2 + 5x - 1`} sur {tex`[0, 7]`}.
@@ -188,6 +197,7 @@ export const Polynomials = () => (
 export const Vectorization = () => (
   <Sequence id="vectorization">
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = \ln x`} sur {tex`[3, 7]`}.
@@ -196,6 +206,7 @@ export const Vectorization = () => (
       tests={[{ type: 'plot', x: [3, 7], y: 'np.log(x)', n: 40 }]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = \sqrt x`} sur {tex`[0, 9]`}.
@@ -209,6 +220,7 @@ export const Vectorization = () => (
 export const PrettyPlots = () => (
   <Sequence id="pretty-plots">
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = x^3`} sur {tex`[-1, 1]`}. Assurez-vous que les axes sont
@@ -222,6 +234,7 @@ export const PrettyPlots = () => (
       ]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = x^2`} sur {tex`[-2, 2]`}. Assurez-vous que les axes sont
@@ -235,6 +248,7 @@ export const PrettyPlots = () => (
       ]}
     />
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez le graphe de {tex`f(x) = \cos x`} sur {tex`[-\pi, \pi]`}. Assurez-vous que les axes
@@ -256,6 +270,7 @@ export const PrettyPlots = () => (
 export const MultiplePlots = () => (
   <Sequence id="multiple-plots">
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez les graphes de {tex`f(x) = x^2`}, {tex`g(x) = \sqrt x`} et {tex`h(x) = x`} sur{' '}
@@ -284,6 +299,7 @@ export const MultiplePlots = () => (
       </Remark>
     </Matplotlib>
     <Matplotlib
+      skill="python/plotting"
       prompt={
         <p>
           Tracez les graphes de {tex`f(x) = \sin x`} et{' '}

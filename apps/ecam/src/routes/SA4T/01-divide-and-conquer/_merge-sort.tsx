@@ -194,6 +194,7 @@ export function RecursionTree(props: { step: 1 | 2 | 3 }) {
 
 export const MergeByHand = () => (
   <MultipleChoice
+    skill="algorithms/merge-sort"
     id="dc-merge-by-hand"
     prompt={
       <p>

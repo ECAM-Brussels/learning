@@ -44,6 +44,7 @@ await mock.module(`${core}/exercise/context.remote`, () => ({
 }))
 await mock.module(`${core}/exercise/progress.remote`, () => ({
   getMyProgress: async () => null,
+  getMyMastery: async () => null,
   getStudents: async () => [],
   getStudentProgress: async () => null,
   getCourseProgress: async () => ({ pages: [], students: [] }),
@@ -67,9 +68,9 @@ await mock.module('@solidjs/router', () => ({
   useIsRouting: () => () => false,
 }))
 
-/** `paths.MN1M.exam` and the like, as the address they stand for. */
+/** `paths.MN1M.exam`, `paths.skills(id)` and the like, as the address they stand for. */
 const pathTo = (path: string): unknown =>
-  new Proxy(() => path || '/', {
+  new Proxy((param?: string) => (param === undefined ? path || '/' : pathTo(`${path}/${param}`)), {
     get: (_, key) =>
       key === Symbol.toPrimitive || key === 'toString'
         ? () => path || '/'
@@ -94,7 +95,7 @@ const isPage = (file: string) => {
     .split('/')
     .pop()!
     .replace(/\.(mdx|tsx)$/, '')
-  return !name.includes('.') && !name.startsWith('_')
+  return !name.replaceAll('[...', '[').includes('.') && !name.startsWith('_')
 }
 /** The layouts around a page, outermost first. */
 const layoutsOf = (file: string) =>
@@ -110,6 +111,8 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
   if (process.env.PAGES_DEBUG) console.info('rendering', url)
   const levels: { title: string; release?: string }[] = []
   const sequences = new Map<string, RecordedSequence>()
+  const skills = new Map<string, (string | null)[]>()
+  const practices = new Map<string, string[]>()
   let changed: number
   const recorder = {
     meta: (level: number, meta: { title: string; release?: string }) => {
@@ -118,6 +121,22 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
     sequence: (sequence: RecordedSequence) => {
       sequences.set(sequence.id, sequence)
       changed = Date.now()
+    },
+    step: ({
+      sequenceId,
+      position,
+      skill,
+    }: {
+      sequenceId: string
+      position: number
+      skill?: string
+    }) => {
+      const recorded = skills.get(sequenceId) ?? []
+      recorded[position] = skill ?? null
+      skills.set(sequenceId, recorded)
+    },
+    practice: (practice: { sequenceId: string; skills: string[] }) => {
+      practices.set(practice.sequenceId, practice.skills)
     },
   }
   const load = async (path: string) =>
@@ -175,7 +194,19 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
       title: page.title,
       course: levels[1]?.title,
       release: levels.findLast((level) => level.release)?.release,
-      sequences: [...sequences.values()] as PageEntry['sequences'],
+      sequences: [...sequences.values()].map((sequence) => {
+        const recorded = skills.get(sequence.id)
+        const exercises = sequence.exercises!
+        const practises = practices.get(sequence.id)
+        if (practises) return { ...sequence, exercises, practises }
+        return recorded?.some(Boolean)
+          ? {
+              ...sequence,
+              exercises,
+              skills: Array.from({ length: exercises }, (_, i) => recorded[i] ?? null),
+            }
+          : { ...sequence, exercises }
+      }),
     },
   }
 }

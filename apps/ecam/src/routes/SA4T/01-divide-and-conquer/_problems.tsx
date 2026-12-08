@@ -19,6 +19,7 @@ const LONG = '[i * 7919 % 10_007 for i in range(10_000)]'
 export const Maximum = () => (
   <Sequence id="dc-maximum">
     <PythonCode
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -45,6 +46,7 @@ export const Maximum = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/divide-and-conquer"
       prompt={
         <p>
           How does the running time of <code>maximum</code> grow with the number {tex`n`} of
@@ -78,6 +80,7 @@ const CONTAINS_MODEL = dedent /* python */ `
 export const BinarySearch = () => (
   <Sequence id="dc-binary-search">
     <PythonCode
+      skill="algorithms/divide-and-conquer/binary-search"
       prompt={
         <>
           <p>
@@ -116,6 +119,7 @@ export const BinarySearch = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/divide-and-conquer"
       prompt={
         <p>
           How does the running time of <code>contains</code> grow with the number {tex`n`} of
@@ -147,6 +151,7 @@ const POWER_MODEL = dedent /* python */ `
 export const Power = () => (
   <Sequence id="dc-power">
     <PythonCode
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -186,6 +191,7 @@ export const Power = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/divide-and-conquer"
       prompt={
         <p>
           How does the running time of <code>power(x, n)</code> grow with {tex`n`}, counting each
@@ -201,6 +207,7 @@ export const Power = () => (
       answer={'A'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/divide-and-conquer"
       prompt={
         <p>
           Written <code>power(x, n // 2) * power(x, n // 2)</code> instead, with two calls, how does
@@ -242,6 +249,7 @@ const INVERSIONS_MODEL = dedent /* python */ `
 export const Inversions = () => (
   <Sequence id="dc-inversions">
     <PythonCode
+      skill="algorithms/divide-and-conquer/design"
       prompt={
         <>
           <p>
@@ -284,6 +292,7 @@ export const Inversions = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           Comparing every pair of positions also counts the inversions. How does its running time

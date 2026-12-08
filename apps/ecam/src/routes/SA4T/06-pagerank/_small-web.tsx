@@ -73,6 +73,7 @@ const SLIDES_T = [
 export const SmallWebPractice = () => (
   <Sequence id="pagerank-small-web">
     <PythonCode
+      skill="algorithms/graphs/pagerank"
       prompt={
         <>
           <SmallWeb />
@@ -100,6 +101,7 @@ export const SmallWebPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/pagerank"
       prompt={
         <>
           <p>
@@ -129,6 +131,7 @@ export const SmallWebPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/pagerank"
       math
       prompt={
         <>
@@ -151,6 +154,7 @@ export const SmallWebPractice = () => (
       })}
     />
     <PythonCode
+      skill="algorithms/graphs/pagerank"
       math
       prompt={
         <>
@@ -177,11 +181,13 @@ export const SmallWebPractice = () => (
       })}
     />
     <MultipleChoice
+      skill="algorithms/graphs/pagerank"
       prompt={<p>Which page of the small web has the lowest PageRank?</p>}
       choices={{ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' }}
       answer={'4'}
     />
     <MultipleChoice
+      skill="algorithms/complexity/iterative"
       prompt={
         <p>
           With {tex`n`} pages, how many operations does one product <code>T @ p</code> take?

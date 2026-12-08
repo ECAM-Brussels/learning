@@ -1,8 +1,16 @@
+import { PageRecorder } from '@learning/components'
+import { isWithin, type SkillId } from '@learning/skills'
 import { dynamic } from '@solidjs/web'
-import { createMemo, untrack, type Component } from 'solid-js'
+import { createMemo, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { createRandom, type Random } from '../random'
-import { createDerivedStep, type InferShape, type StepComponent, type StepSchema } from './base'
+import {
+  createDerivedStep,
+  createStep,
+  type InferShape,
+  type StepComponent,
+  type StepSchema,
+} from './base'
 import type { Options } from './options'
 import { Sequence } from './sequence'
 
@@ -10,195 +18,190 @@ type Params = Record<string, number | string | boolean>
 const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()]))
 
 /**
- * What a student practises, through questions generated from a few parameters.
+ * A kind of question, generated from a few parameters, that practises a skill of the graph.
  *
  * Only the parameters are saved, so `render` must be pure:
  * the same parameters must always give the same question.
  */
-export type Skill<Id extends string, D, T extends string = string> = {
+export type Question<Id extends string, D> = {
   /** Saved with the answers, so it must not change once students have answered. */
   id: Id
+  skill: SkillId | ((params: Params) => SkillId)
   step: StepComponent<StepSchema>
-  tags?: readonly T[]
-  prerequisites?: () => readonly AnySkill[]
   generate: (random: Random) => Params
   render: (params: Params) => D
 }
 
-type AnySkill = Skill<string, unknown>
+type AnyQuestion = Question<string, unknown>
 
 /**
- * Defines a skill: questions of one kind, generated from a few random parameters.
+ * Defines a kind of question, generated from a few random parameters.
  *
  * - `id`: saved with the answers, namespaced by course like `'MA1M/power-rule'`: never change it;
+ * - `skill`: the skill of the graph (`@learning/skills`) it practises, which several questions may share,
+ *   or a function of the parameters that gives it, written after `generate`, from which TypeScript infers their types.
+ *   When the step finds a more precise skill within it, as `Factor` does, that one is saved;
  * - `step`: the exercise that asks the question, such as `MultipleChoice` or `Simple`;
  * - `generate`: draws the parameters, only from the `random` it receives, never from `Math.random`;
  * - `render`: turns the parameters into the step's data, and must be pure,
- *   since only the parameters are saved and the question is rebuilt from them;
- * - `tags`: labels to group skills, as in `<bank.Practice tags={['s1']} />`;
- * - `prerequisites`: the skills that come before, read lazily so that modules may refer to each other's skills.
+ *   since only the parameters are saved and the question is rebuilt from them.
  *
  * @example
- * export const addition = defineSkill('arithmetic/addition', {
+ * export const powerRule = defineQuestion('MA1M/power-rule', {
+ *   skill: 'analysis/derivatives',
  *   step: MultipleChoice,
- *   prerequisites: () => [counting],
- *   generate: (random) => ({ a: random.int(1, 10), b: random.int(1, 10) }),
+ *   generate: (random) => ({ a: random.int(2, 10), n: random.int(3, 7) }),
  *   render: (data) => {
  *     // Destructured here, not in the parameters, which solid/no-destructure takes for a component's props.
- *     const { a, b } = data
+ *     const { a, n } = data
  *     return {
- *       prompt: <p>Calculez {tex`${a} + ${b}`}</p>,
- *       choices: { [a + b]: a + b, [a * b]: a * b, [a - b]: a - b },
- *       answer: String(a + b),
+ *       prompt: <p>Dérivez {tex`${a}x^${n}`}</p>,
+ *       choices: { right: tex`${a * n}x^${n - 1}`, exponent: tex`${a}x^${n - 1}` },
+ *       answer: 'right',
  *       shuffle: true,
  *     }
  *   },
  * })
  */
-export function defineSkill<
-  const Id extends string,
-  P extends Params,
-  S extends StepSchema,
-  const T extends string = never,
->(
+export function defineQuestion<const Id extends string, P extends Params, S extends StepSchema>(
   id: Id,
-  skill: {
+  question: {
+    skill: SkillId | ((params: NoInfer<P>) => SkillId)
     step: StepComponent<S>
-    tags?: readonly T[]
-    prerequisites?: () => readonly AnySkill[]
     generate: (random: Random) => P
     render: (params: P) => InferShape<S['data']>
   },
-): Skill<Id, InferShape<S['data']>, T> {
-  // The parameters' type only matters between generate and render, which it has been checked for.
-  return { id, ...skill } as unknown as Skill<Id, InferShape<S['data']>, T>
+): Question<Id, InferShape<S['data']>> {
+  // The parameters' type only matters between generate, skill and render, which it has been checked for.
+  return { id, ...question } as unknown as Question<Id, InferShape<S['data']>>
 }
 
+const skillOf = (question: AnyQuestion, params: Params) =>
+  typeof question.skill === 'function' ? question.skill(params) : question.skill
+
+/** The step that asks a question, whose saved data is the question's id and parameters. */
+function questionStep(question: AnyQuestion) {
+  const { config } = createDerivedStep(
+    question.step,
+    { kind: v.literal(question.id), params: Params },
+    ({ params }) => question.render(params) as Record<string, unknown>,
+  )
+  return createStep({
+    ...config,
+    // Part of the step rather than a SkillContext around it, which a retry in its feedback wouldn't inherit.
+    skill: async (data) => {
+      const declared = skillOf(question, data.params)
+      try {
+        const found = typeof config.skill === 'function' ? await config.skill(data) : config.skill
+        return found && isWithin(found, declared) ? found : declared
+      } catch (error) {
+        console.error('Could not find a more precise skill for a question', error)
+        return declared
+      }
+    },
+  })
+}
+
+/** How many times a question whose skill depends on its parameters is drawn, to find the skill asked. */
+const ATTEMPTS = 100
+
 /**
- * A bank of questions, drawn from the given skills, not from their prerequisites.
- * Its `Practice` is an endless series of questions, each from a skill drawn at random,
- * restricted to some skills or tags if given.
+ * A bank of questions.
+ * Its `Practice` is an endless series of them, drawn at random,
+ * restricted to a skill and its subgraph, or to some questions, if given.
  *
  * @example
- * export const bank = createQuestionBank(addition, multiplication)
+ * export const bank = createQuestionBank(powerRule, chainRule)
  *
  * // In a page:
  * <bank.Practice id="entrainement" />
- * <bank.Practice id="additions" skills={['arithmetic/addition']} />
+ * <bank.Practice id="derivees" skill="analysis/derivatives" />
  */
-export function createQuestionBank<const S extends readonly AnySkill[]>(...skills: S) {
-  return bank<S[number]>(skills)
-}
-
-/**
- * Checks the skills reachable through prerequisites: their ids are unique, and they form no cycle.
- */
-function prerequisiteGraph(skills: readonly AnySkill[]) {
-  const byId = new Map<string, AnySkill>()
-  const register = (skill: AnySkill) => {
-    const known = byId.get(skill.id)
-    if (known && known !== skill) throw new Error(`The skill id "${skill.id}" is defined twice`)
-    byId.set(skill.id, skill)
-  }
-  for (const skill of skills) {
-    if (byId.has(skill.id)) throw new Error(`The skill id "${skill.id}" is defined twice`)
-    register(skill)
-  }
-
-  const graph = new Map<string, readonly AnySkill[]>()
-  const visit = (skill: AnySkill, path: string[]) => {
-    if (path.includes(skill.id)) {
-      throw new Error(`The prerequisites form a cycle: ${[...path, skill.id].join(' → ')}`)
-    }
-    if (graph.has(skill.id)) return
-    const prerequisites = skill.prerequisites?.() ?? []
-    for (const prerequisite of prerequisites) {
-      register(prerequisite)
-      visit(prerequisite, [...path, skill.id])
-    }
-    graph.set(skill.id, prerequisites)
-  }
-  for (const skill of skills) visit(skill, [])
-  return graph
-}
-
-function bank<S extends AnySkill>(list: readonly S[]) {
-  type Id = S['id']
-  type Tag = S extends Skill<string, unknown, infer T> ? T : never
-  type Rendered = S extends Skill<string, infer D> ? D : never
-  // `kind` is the name saved answers already use for the skill's id.
+export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...list: Q) {
+  type Id = Q[number]['id']
+  type Rendered = Q[number] extends Question<string, infer D> ? D : never
+  // `kind` is the name saved answers already use for the question's id.
   type Data = { kind: Id; params: Params }
-  type Filter = { skills?: readonly Id[]; tags?: readonly Tag[] }
+  type Filter = { skill?: SkillId; questions?: readonly Id[] }
 
-  if (list.length === 0) throw new Error('A question bank needs at least one skill')
-  const graph = prerequisiteGraph(list)
-  const byId = Object.fromEntries(list.map((s) => [s.id, s])) as unknown as Record<
-    Id,
-    Skill<Id, Rendered, Tag>
-  >
-  const skills = list.map((s) => s.id) as [Id, ...Id[]]
-  const Data = v.object({ kind: v.picklist(skills), params: Params })
-
-  function available(filter: Filter = {}) {
-    return skills.filter(
-      (id) =>
-        (!filter.skills || filter.skills.includes(id)) &&
-        (!filter.tags || byId[id].tags?.some((tag) => filter.tags!.includes(tag))),
-    )
+  if (list.length === 0) throw new Error('A question bank needs at least one question')
+  const byId = new Map<string, AnyQuestion>()
+  for (const question of list) {
+    if (byId.has(question.id)) throw new Error(`The question id "${question.id}" is defined twice`)
+    byId.set(question.id, question)
   }
+  const questions = list.map((question) => question.id) as [Id, ...Id[]]
+  const Data = v.object({ kind: v.picklist(questions), params: Params })
 
   function generate(filter: Filter = {}, seed?: string | number): Data {
     const random = createRandom(seed)
-    const id = random.sample(available(filter))
-    return { kind: id, params: byId[id].generate(random) }
+    const candidates = questions.filter((id) => filter.questions?.includes(id) ?? true)
+    for (const kind of random.shuffle(candidates)) {
+      const question = byId.get(kind)!
+      const attempts = typeof question.skill === 'function' ? ATTEMPTS : 1
+      for (let i = 0; i < attempts; i++) {
+        const params = question.generate(random)
+        if (!filter.skill || isWithin(skillOf(question, params), filter.skill)) {
+          return { kind, params }
+        }
+      }
+    }
+    throw new Error(`No question of this bank matches ${JSON.stringify(filter)}`)
   }
 
-  const render = (data: Data): Rendered => byId[data.kind].render(data.params)
+  const render = (data: Data) => byId.get(data.kind)!.render(data.params) as Rendered
 
-  // The skill is saved with the parameters, so that a saved question is restored with its own step.
+  /** The skill a question practises, before its step finds a more precise one. */
+  const skill = (data: Data) => skillOf(byId.get(data.kind)!, data.params)
+
+  /** The skills its questions can practise, found by drawing those whose skill depends on their parameters. */
+  function skillsOf(filter: Filter = {}): SkillId[] {
+    const found = list
+      .filter((question) => filter.questions?.includes(question.id as Id) ?? true)
+      .flatMap((question) => {
+        if (typeof question.skill !== 'function') return [question.skill]
+        // Seeded, to find the same skills each time.
+        const random = createRandom(question.id)
+        return Array.from({ length: ATTEMPTS }, () => skillOf(question, question.generate(random)))
+      })
+    return [...new Set(found)].filter((id) => !filter.skill || isWithin(id, filter.skill)).sort()
+  }
+
+  // The id is saved with the parameters, so that a saved question is restored with its own step.
   const steps = Object.fromEntries(
-    skills.map((id) => [
-      id,
-      createDerivedStep(
-        byId[id].step,
-        { kind: v.literal(id), params: Params },
-        ({ params }) => byId[id].render(params) as Record<string, unknown>,
-      ),
-    ]),
-  ) as unknown as Record<string, Component<{ data: Data }>>
-  function Question(props: { saved: unknown; filter: Filter }) {
-    const fresh = untrack(() => generate(props.filter))
+    list.map((question) => [question.id, questionStep(question)]),
+  ) as unknown as Record<Id, Component<{ data: Data }>>
+
+  function PracticeQuestion(props: { saved: unknown; filter: Filter }) {
+    const fresh = untrack(() =>
+      generate({ skill: props.filter.skill, questions: props.filter.questions }),
+    )
     const data = createMemo(() => {
       const saved = v.safeParse(Data, props.saved)
       return saved.success ? saved.output : fresh
     })
-    const Step = dynamic(() => steps[data().kind])
+    const Step = dynamic((): Component<{ data: Data }> => steps[data().kind])
     return <Step data={data()} />
   }
 
   /**
-   * An endless series of questions from the bank, restricted to some skills or tags if given.
+   * An endless series of questions from the bank, restricted to a skill or some questions if given.
    * Resubmissions are off by default, as a new question follows each answer.
    *
    * @example
-   * <bank.Practice id="entrainement" tags={['s1']} />
+   * <bank.Practice id="entrainement" skill="numerical/integration" />
    */
   function Practice(props: Filter & { id: string; options?: Options }) {
+    const recorder = useContext(PageRecorder)
+    untrack(() => recorder?.practice?.({ sequenceId: props.id, skills: skillsOf(props) }))
     return (
       <Sequence
         id={props.id}
         options={{ allowResubmissions: false, ...props.options }}
-        next={(page) => <Question saved={page.saved} filter={props} />}
+        next={(page) => <PracticeQuestion saved={page.saved} filter={props} />}
       />
     )
   }
 
-  /** Direct prerequisites only; they need not be in any bank. */
-  const prerequisitesOf = (id: Id | (string & {})): readonly AnySkill[] => {
-    const prerequisites = graph.get(id)
-    if (!prerequisites) throw new Error(`The skill "${id}" is not known to this bank`)
-    return prerequisites
-  }
-
-  return { Practice, generate, render, skills, available, steps, prerequisitesOf }
+  return { Practice, generate, render, skill, skillsOf, questions, steps }
 }

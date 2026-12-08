@@ -18,7 +18,9 @@
     "valibot": "^1.4.2"
   },
   "scripts": {
-    "db:start": "docker compose up -d",
-    "db:push": "drizzle-kit push"
+    "db:start": "docker compose up -d --wait",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "test": "drizzle-kit check && bun test"
   }
 }

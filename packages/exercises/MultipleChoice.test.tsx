@@ -87,6 +87,10 @@ describe('MultipleChoice with shuffle', () => {
   })
 })
 
+test('MultipleChoice keeps its wrong answers, which mastery counts', () => {
+  expect(MultipleChoice.config.options).toEqual({ softDelete: true })
+})
+
 describe('MultipleChoice after a wrong answer', () => {
   const answerWrong = async (id: string, allowResubmissions: boolean) => {
     render(() => (

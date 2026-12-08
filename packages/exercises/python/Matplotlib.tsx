@@ -189,5 +189,4 @@ export const Matplotlib = createDerivedStep(
       }
     }),
   }),
-  { name: 'python/matplotlib' },
 )
