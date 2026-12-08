@@ -40,16 +40,22 @@ describe('the migrations lead to schema.ts', () => {
     const database = await migrated(...baseline!.sql, answer, `update steps set name = 'Sum'`)
     expect(await missing(database)).toEqual([])
     const { rows } = await database.client.query(
-      'select url, data, state, correct, skill from steps',
+      'select url, name, data, state, correct, skill from steps',
     )
     expect(rows).toEqual([
-      { url: '/S', data: { a: 1 }, state: { answer: 2 }, correct: true, skill: null },
+      { url: '/S', name: 'Sum', data: { a: 1 }, state: { answer: 2 }, correct: true, skill: null },
     ])
   })
 
-  test('from a database already pushed with the skill column, whose skills are kept', async () => {
+  test('from a database that already has skill and lost name, whose skills are kept', async () => {
     const skill = `update steps set skill = 'algebra/expanding'`
-    const database = await migrated(...baseline!.sql, ...stepSkill!.sql, answer, skill)
+    const database = await migrated(
+      ...baseline!.sql,
+      ...stepSkill!.sql,
+      answer,
+      skill,
+      'alter table steps drop name',
+    )
     expect(await missing(database)).toEqual([])
     const { rows } = await database.client.query('select skill from steps')
     expect(rows).toEqual([{ skill: 'algebra/expanding' }])

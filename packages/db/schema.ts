@@ -26,6 +26,8 @@ export const steps = snakeCase.table(
     sequencePosition: integer().notNull().default(0),
     position: integer().notNull().default(0),
 
+    /** The step's name, such as `math/algebra/factor`, in answers saved before `skill`: kept, but no longer written. */
+    name: text(),
     /** The id of the skill practised, in `@learning/skills`. */
     skill: text(),
     data: jsonb().notNull(),

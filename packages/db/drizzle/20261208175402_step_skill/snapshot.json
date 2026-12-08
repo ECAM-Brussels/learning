@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "71c8812b-4da0-4841-98ec-8291386352c7",
+  "id": "470646fd-2593-4093-b41d-b9b99471a9b3",
   "prevIds": [
     "84ec04da-b6b9-44f0-9526-5f8fca520c4a"
   ],
@@ -226,6 +226,19 @@
       "generated": null,
       "identity": null,
       "name": "position",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "steps"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
       "entityType": "columns",
       "schema": "public",
       "table": "steps"

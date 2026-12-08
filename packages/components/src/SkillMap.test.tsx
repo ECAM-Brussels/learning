@@ -1,5 +1,5 @@
-import { defineView } from '@learning/skills'
-import { configure, render, screen } from '@solidjs/testing-library'
+import { defineView, domains } from '@learning/skills'
+import { configure, fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { expect, mock, setDefaultTimeout, test } from 'bun:test'
 
 // Laying out the first graph can take over a second, the default, on a busy machine such as CI's.
@@ -11,7 +11,7 @@ await mock.module('@solidjs/router', () => ({
 }))
 
 const { Meta } = await import('./Meta')
-const { SkillMap } = await import('./SkillMap')
+const { SkillDomains, SkillMap } = await import('./SkillMap')
 
 test("the skill map is in the page's language", async () => {
   const view = defineView({ skills: ['algebra/factoring'] })
@@ -25,4 +25,34 @@ test("the skill map is in the page's language", async () => {
   unmount()
   render(() => map('en'))
   expect(await screen.findByRole('button', { name: 'Expand Factoring a polynomial' })).toBeTruthy()
+})
+
+test('a skill expands and collapses its subgraph', async () => {
+  const view = defineView({ skills: ['algebra/factoring'] })
+  render(() => (
+    <Meta href="/" title="Test" lang="en">
+      <SkillMap view={view} href={(id) => `/skills/${id}`} />
+    </Meta>
+  ))
+  const inside = () => document.querySelector('a[href="/skills/algebra/factoring/common-factor"]')
+  fireEvent.click(await screen.findByRole('button', { name: 'Expand Factoring a polynomial' }))
+  await waitFor(() => expect(inside() !== null).toBe(true))
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse Factoring a polynomial' }))
+  await waitFor(() => expect(inside() === null).toBe(true))
+})
+
+test('each domain has a card, with its number of skills', async () => {
+  const { container } = render(() => (
+    <Meta href="/" title="Test" lang="en">
+      <SkillDomains href={(id) => `/skills/${id}`} />
+    </Meta>
+  ))
+  await waitFor(() =>
+    expect(container.querySelectorAll('svg[role="group"]').length).toBe(domains.length),
+  )
+  for (const { id, label, view } of domains) {
+    const card = container.querySelector(`a[href="/skills/${id}"]`)
+    expect(card?.textContent).toContain(label.en)
+    expect(card?.textContent).toContain(`${view.size} skills`)
+  }
 })
