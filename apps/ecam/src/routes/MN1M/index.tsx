@@ -1,4 +1,4 @@
-import { Boundary, Heading } from '@learning/components'
+import { Boundary, Heading, Meta } from '@learning/components'
 import {
   getMyMastery,
   getMyProgress,
@@ -44,7 +44,7 @@ export const route = {
 } satisfies RouteDefinition
 
 export default () => (
-  <>
+  <Meta toc={false}>
     <img src={banner} class="h-90 w-full rounded-xl object-cover opacity-90" />
     <Heading level={1}>Méthodes numériques</Heading>
     <Heading level={2}>Informations</Heading>
@@ -105,7 +105,7 @@ export default () => (
     <div class="grid gap-2 lg:grid-cols-2">
       <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
     </div>
-  </>
+  </Meta>
 )
 
 function TD(props: JSX.IntrinsicElements['td']) {

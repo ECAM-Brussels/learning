@@ -14,7 +14,7 @@ import {
 import { Boundary } from './Boundary'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
-import { useLang, type Lang } from './Meta'
+import { useLang, useShowsTOC, type Lang } from './Meta'
 
 export type TOCEntry = {
   title: () => JSX.Element
@@ -67,6 +67,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     return () => document.removeEventListener('scroll', onScroll, { capture: true })
   })
 
+  const showsTOC = useShowsTOC()
   const [hidden, setHidden] = createSignal(false, { name: 'toc-hidden' })
 
   const context = {
@@ -82,7 +83,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
       <main
         class={[
           'prose prose-code:before:content-none prose-code:after:content-none grow overflow-auto scroll-smooth rounded-b-xl bg-white p-8 pb-200 shadow-sm',
-          hidden() ? 'max-w-none' : 'max-w-270',
+          hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
         ]}
       >
         <MDXProvider
@@ -98,48 +99,50 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
           </TOCContext>
         </MDXProvider>
       </main>
-      <aside class="sticky top-0 flex max-w-96 text-slate-600 xl:h-screen print:hidden">
-        <button
-          type="button"
-          aria-label={hidden() ? label().show : label().hide}
-          title={hidden() ? label().show : label().hide}
-          aria-expanded={hidden() ? 'false' : 'true'}
-          class="group flex w-3 shrink-0 cursor-pointer items-center justify-center self-stretch"
-          onClick={() => setHidden((hidden) => !hidden)}
-        >
-          <span class="flex h-10 w-2.5 items-center justify-center rounded-full bg-slate-200 text-[0.5rem] text-slate-400 transition-colors group-hover:bg-slate-300 group-hover:text-slate-700 group-focus-visible:bg-sky-200 group-focus-visible:text-sky-800">
-            <Fa icon={hidden() ? faChevronLeft : faChevronRight} />
-          </span>
-        </button>
-        <Show when={!hidden()}>
-          <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
-            <h1 class="mt-2 mb-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
-              {label().contents}
-            </h1>
-            <For each={toc()}>
-              {(entry, i) => (
-                <a
-                  replace
-                  href={`#${i()}`}
-                  class={[
-                    'font-lg block border-l-4 py-2',
-                    {
-                      'pl-2': entry.level === 1,
-                      'pl-4': entry.level === 2,
-                      'pl-6': entry.level === 3,
-                      'border-sky-600 bg-blue-50': active() === i(),
-                      'border-transparent hover:border-slate-300 hover:bg-slate-50':
-                        active() !== i(),
-                    },
-                  ]}
-                >
-                  {entry.title()}
-                </a>
-              )}
-            </For>
-          </nav>
-        </Show>
-      </aside>
+      <Show when={showsTOC()}>
+        <aside class="sticky top-0 flex max-w-96 text-slate-600 xl:h-screen print:hidden">
+          <button
+            type="button"
+            aria-label={hidden() ? label().show : label().hide}
+            title={hidden() ? label().show : label().hide}
+            aria-expanded={hidden() ? 'false' : 'true'}
+            class="group flex w-3 shrink-0 cursor-pointer items-center justify-center self-stretch"
+            onClick={() => setHidden((hidden) => !hidden)}
+          >
+            <span class="flex h-10 w-2.5 items-center justify-center rounded-full bg-slate-200 text-[0.5rem] text-slate-400 transition-colors group-hover:bg-slate-300 group-hover:text-slate-700 group-focus-visible:bg-sky-200 group-focus-visible:text-sky-800">
+              <Fa icon={hidden() ? faChevronLeft : faChevronRight} />
+            </span>
+          </button>
+          <Show when={!hidden()}>
+            <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
+              <h1 class="mt-2 mb-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+                {label().contents}
+              </h1>
+              <For each={toc()}>
+                {(entry, i) => (
+                  <a
+                    replace
+                    href={`#${i()}`}
+                    class={[
+                      'font-lg block border-l-4 py-2',
+                      {
+                        'pl-2': entry.level === 1,
+                        'pl-4': entry.level === 2,
+                        'pl-6': entry.level === 3,
+                        'border-sky-600 bg-blue-50': active() === i(),
+                        'border-transparent hover:border-slate-300 hover:bg-slate-50':
+                          active() !== i(),
+                      },
+                    ]}
+                  >
+                    {entry.title()}
+                  </a>
+                )}
+              </For>
+            </nav>
+          </Show>
+        </aside>
+      </Show>
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   createContext,
   createMemo,
   createStore,
+  merge,
   onSettled,
   Show,
   untrack,
@@ -15,11 +16,14 @@ import type { CoachName } from './Coach'
 
 export type Lang = 'fr' | 'en'
 
-type Crumb = { href: PathEnd | string; title: string }
+type Crumb = { href: PathEnd | string; title?: string; toc: boolean }
 
 type Meta = {
-  /** The page's title, shown in the browser tab and the breadcrumbs, and on a presentation's title slide. */
-  title: string
+  /**
+   * The page's title, shown in the browser tab and the breadcrumbs, and on a presentation's title slide.
+   * A level without one, such as a course's home page, adds no breadcrumb and takes the title of the level around it.
+   */
+  title?: string
   /** The current page if omitted. */
   href?: PathEnd | string
   /** Put before the title in the browser tab; inherited by the levels inside. */
@@ -37,6 +41,8 @@ type Meta = {
    * each page draws its own from its address if no level names one.
    */
   coach?: CoachName
+  /** Whether `Page` shows the table of contents; inherited by the levels inside, shown if no level sets it. */
+  toc?: boolean
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
   /**
@@ -86,10 +92,12 @@ const MetaContext = createContext<{
   // Shared by every level: BreadCrumbs is usually rendered above the levels it shows.
   crumbs: Crumb[]
   setCrumbs: (update: (crumbs: Crumb[]) => void) => void
+  title: () => string
   prefix: () => string | undefined
   lang: () => Lang
   annotators: () => string | undefined
   coach: () => CoachName | undefined
+  toc: () => boolean
   canSeeUnreleased: () => Meta['canSeeUnreleased']
   meta: Meta
 } | null>(null)
@@ -105,10 +113,12 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const level = parent ? parent.level + 1 : 0
   const [crumbs, setCrumbs] = parent ? [parent.crumbs, parent.setCrumbs] : createStore<Crumb[]>([])
   const location = useLocation()
+  const title = () => props.title ?? parent?.title() ?? ''
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
   const annotators = () => props.annotators ?? parent?.annotators()
   const coach = () => props.coach ?? parent?.coach()
+  const toc = () => props.toc ?? parent?.toc() ?? true
   const canSeeUnreleased = () => props.canSeeUnreleased ?? parent?.canSeeUnreleased()
   const authorized = createMemo(
     () => {
@@ -124,7 +134,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   )
   untrack(() =>
     useContext(PageRecorder)?.meta(level, {
-      title: props.title,
+      title: title(),
       release: props.release === undefined ? undefined : new Date(props.release).toISOString(),
     }),
   )
@@ -135,6 +145,9 @@ export function Meta(props: Meta & { children: JSX.Element }) {
     },
     get title() {
       return props.title
+    },
+    get toc() {
+      return toc()
     },
   }
   onSettled(() => {
@@ -148,22 +161,30 @@ export function Meta(props: Meta & { children: JSX.Element }) {
     }
   })
 
+  const meta = merge(props, {
+    get title() {
+      return title()
+    },
+  })
+
   return (
     <MetaContext
       value={{
         level,
         crumbs,
         setCrumbs,
+        title,
         prefix,
         lang,
         annotators,
         coach,
+        toc,
         canSeeUnreleased,
-        meta: props,
+        meta,
       }}
     >
       <Title>
-        {prefix()} {props.title}
+        {prefix()} {title()}
       </Title>
       <Show when={authorized()} fallback={<p>{unauthorized[lang()]}</p>}>
         {props.children}
@@ -193,6 +214,12 @@ export function defineMeta(meta: Meta) {
 
 export function useCrumbs(): readonly Crumb[] {
   return useContext(MetaContext)?.crumbs ?? []
+}
+
+/** Whether the innermost level shows a table of contents, even when read above it, as `Page` does. */
+export function useShowsTOC(): () => boolean {
+  const crumbs = useCrumbs()
+  return () => crumbs.at(-1)?.toc ?? true
 }
 
 /** The innermost level's metadata, usually the page's. */
