@@ -24,7 +24,7 @@ The simplest way is the dev container, which has everything installed:
 To work without the container, install [Bun](https://bun.com/), [uv](https://docs.astral.sh/uv/) and Docker,
 then follow steps 3 and 4.
 
-`bun dev` installs the dependencies, starts PostgreSQL in Docker and applies the schema,
+`bun dev` installs the dependencies, starts PostgreSQL in Docker and applies the database's migrations,
 then runs the site on <http://localhost:3000>, SymAPI on port 8088, and every test suite in watch mode.
 The site's `/doc` pages explain how to write courses and exercises.
 
@@ -44,15 +44,16 @@ The site's `/doc` pages explain how to write courses and exercises.
 
 ## Scripts
 
-| Command                       | What it does                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `bun dev`                     | Development servers and tests in watch mode                                             |
-| `bun run test`                | Every test suite once                                                                   |
-| `bun run typecheck`           | Type-checks the whole repository, MDX included                                          |
-| `bun run lint`                | Fixes and formats the code (`lint:check` only checks)                                   |
-| `bun run codegen`             | Regenerates SymAPI's TypeScript types from a running SymAPI                             |
-| `bun run db:start`, `db:push` | Starts PostgreSQL, applies the schema                                                   |
-| `bun run docker`              | Builds and runs the production stack with Docker Compose (`docker:dev` for development) |
+| Command                          | What it does                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| `bun dev`                        | Development servers and tests in watch mode                                             |
+| `bun run test`                   | Every test suite once                                                                   |
+| `bun run typecheck`              | Type-checks the whole repository, MDX included                                          |
+| `bun run lint`                   | Fixes and formats the code (`lint:check` only checks)                                   |
+| `bun run codegen`                | Regenerates SymAPI's TypeScript types from a running SymAPI                             |
+| `bun run db:start`, `db:migrate` | Starts PostgreSQL, applies the migrations, as `bun dev` does                            |
+| `bun run db:generate`            | Writes the migration for a change of the database's schema                              |
+| `bun run docker`                 | Builds and runs the production stack with Docker Compose (`docker:dev` for development) |
 
 A pre-commit hook (lefthook) runs ESLint, Prettier, Black and the type checker on staged files.
 

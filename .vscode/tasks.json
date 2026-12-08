@@ -15,9 +15,9 @@
       }
     },
     {
-      "label": "Push schema database",
+      "label": "Create a database migration",
       "type": "shell",
-      "command": "bun db:push",
+      "command": "bun db:generate",
       "isBackground": false,
       "presentation": {
         "reveal": "always",

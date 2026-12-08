@@ -42,10 +42,22 @@ Bun shares module mocks between the files of a run, and the other tests mock `@l
 After adding, removing or renaming an exercise, or changing its skill, run `bun run test` in `apps/ecam` and commit the list with the change.
 `PAGES_ONLY=<part of a file name>` renders only some pages, and `PAGES_DEBUG=1` shows what they log.
 
+## Database migrations
+
+`bun run dev` and each deployment apply the migrations of `packages/db/drizzle` that a database hasn't had yet (`db:migrate`).
+After changing `packages/db/schema.ts` or `auth.ts`,
+run `bun run db:generate --name what_changes`, read the SQL it writes, and commit it with the change:
+`packages/db/migrations.test.ts` fails without it.
+It asks whether a column is new or renamed: a wrong answer loses the column's data.
+Without a terminal, it prints the question instead, to answer with `--hints` (`--output json` gives their form).
+Never edit or delete a migration that has reached `main`, write another one,
+and never run `drizzle-kit push`, which changes a database without recording it.
+A migration runs while the previous version of the site still does.
+
 ## Database tests
 
 Tests of what reaches the database, saved answers above all, live in `packages/core/db`.
-They run against an in-memory Postgres with the real schema, `createTestDatabase` from `@learning/db/testing`,
+They run against an in-memory Postgres created by the migrations, `createTestDatabase` from `@learning/db/testing`,
 so they need no database server and can't reach a real one.
 They replace `@learning/db` and the request's user with `mock.module`,
 and Bun shares module mocks between the files of a run,

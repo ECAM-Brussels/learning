@@ -22,7 +22,10 @@ jobs:
             cd git/learning
             git fetch origin main
             git reset --hard origin/main
-            docker compose --profile prod up -d --build --remove-orphans
+            docker compose --profile prod build
+            # Before the site is replaced: if a migration fails, the deployment stops and the current site keeps running.
+            docker compose run --rm -T seed </dev/null
+            docker compose --profile prod up -d --remove-orphans
             docker image prune -f
             docker builder prune -f --filter "until=168h"
             docker compose ps
