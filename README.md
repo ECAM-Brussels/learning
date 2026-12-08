@@ -1,7 +1,7 @@
 # Learning
 
 [![codecov](https://codecov.io/gh/ECAM-Brussels/learning/graph/badge.svg?token=V6LLJII67E)](https://codecov.io/gh/ECAM-Brussels/learning)
-[![Tests](https://github.com/ECAM-Brussels/learning/actions/workflows/tests.yaml/badge.svg)](https://github.com/ECAM-Brussels/learning/actions/workflows/tests.yaml)
+[![Tests and deployment](https://github.com/ECAM-Brussels/learning/actions/workflows/deploy.yaml/badge.svg)](https://github.com/ECAM-Brussels/learning/actions/workflows/deploy.yaml)
 
 _Learning_ is an open-source platform for interactive mathematics and science courses.
 Its exercise engine grades answers symbolically,
@@ -54,6 +54,8 @@ The site's `/doc` pages explain how to write courses and exercises.
 | `bun run db:start`, `db:migrate` | Starts PostgreSQL, applies the migrations, as `bun dev` does                            |
 | `bun run db:generate`            | Writes the migration for a change of the database's schema                              |
 | `bun run docker`                 | Builds and runs the production stack with Docker Compose (`docker:dev` for development) |
+
+A push to `main` deploys the site once the tests have passed (`.github/workflows/deploy.yaml`).
 
 A pre-commit hook (lefthook) runs ESLint, Prettier, Black and the type checker on staged files.
 
