@@ -1,6 +1,6 @@
 ---
 name: new-step
-description: Create or change an exercise (a step), a randomised question bank, or a Python exercise on the learning platform. Use whenever a request asks for an exercise, a question, a quiz, a step, a skill for `createQuestionBank`, or a Python exercise, in English or French ("crée un exercice", "ajoute une question"), and before changing what an existing step saves.
+description: Create or change an exercise (a step), a randomised question bank, or a Python exercise on the learning platform. Use whenever a request asks for an exercise, a question, a quiz, a step, a question for `createQuestionBank`, or a Python exercise, in English or French ("crée un exercice", "ajoute une question"), and before changing what an existing step saves.
 ---
 
 # Creating an exercise step
@@ -36,9 +36,10 @@ Ask the teacher for whatever the request leaves out.
    `skill` is the id of the skill it practises in `packages/skills`,
    or a function of the data that finds it, as `Factor`'s does (see "Skills" in AGENTS.md);
    when no skill fits, add one to the graph.
-3. **Randomised questions**: `defineSkill(id, { step, generate, render, prerequisites? })`
-   for each kind of question, then `createQuestionBank(...skills)`.
-   Example: `apps/ecam/src/routes/MN1M/exam.exercises.tsx`.
+3. **Randomised questions**: `defineQuestion(id, { skill, step, generate, render })`
+   for each kind of question, then `createQuestionBank(...questions)`.
+   `skill` is an id of `packages/skills`, or a function of the parameters written after `generate`.
+   Example: `apps/ecam/src/routes/MN1M/exam/_integration.tsx`.
    `generate` draws only from the `random` it receives; `render` is pure;
    with `MultipleChoice`, return `answer` rather than `grade`.
 4. **Python**: a `PythonCode` step, or one derived from it,
@@ -97,8 +98,8 @@ Say so and ask before making such a change elsewhere.
 
 - A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
-- A question bank: check every skill over a few hundred seeds,
-  like `apps/ecam/src/routes/MN1M/exam.exercises.test.tsx`
+- A question bank: check every question over a few hundred seeds,
+  like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
 - If a test makes `expr` ask SymAPI something new, record the contract again:

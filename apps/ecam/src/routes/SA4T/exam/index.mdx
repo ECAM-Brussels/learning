@@ -1,6 +1,6 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import { Practice } from './_bank'
+import { ByHandPractice, ComplexityPractice } from './_bank'
 import { DivideAndConquerPractice } from './_divide-and-conquer'
 import { DynamicProgrammingPractice } from './_dynamic-programming'
 import { GraphPractice } from './_graphs'
@@ -33,7 +33,7 @@ These questions are generated at random:
 a new one follows each answer, without end.
 When an answer is wrong, the right one is shown.
 
-<Practice id="sa4t-by-hand" tags={['by-hand']} />
+<ByHandPractice id="sa4t-by-hand" />
 
 ## Complexity
 
@@ -45,7 +45,7 @@ Given a code, find how its running time grows:
 - **Graphs**: BFS and DFS take {tex`O(V + E)`} with lists of neighbours, {tex`O(V^2)`} with a matrix;
   Dijkstra {tex`O((V + E) \log V)`}, Bellman-Ford {tex`O(VE)`}, Floyd-Warshall {tex`O(V^3)`}.
 
-<Practice id="sa4t-complexity" tags={['complexity']} />
+<ComplexityPractice id="sa4t-complexity" />
 
 ## Implementation
 

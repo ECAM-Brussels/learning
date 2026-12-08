@@ -174,9 +174,9 @@ These rules hold whatever the task:
   even to follow these rules
   (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`, changes it):
   make such changes on `next`.
-- A skill's id, in `packages/skills` or a question bank's `defineSkill`, is saved with answers: never change it, and namespace new ones.
+- A skill's id in `packages/skills` and a question's id in a bank (`defineQuestion`) are saved with answers: never change them, and namespace new ones.
 - What is saved must reproduce the question:
-  `createDerivedStep`'s data function and a skill's `render` are pure,
+  `createDerivedStep`'s data function and a bank question's `render` are pure,
   and `generate` draws only from the `random` it receives.
 - Python exercises are `PythonCode` steps tested with `expect`;
   the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
@@ -190,11 +190,13 @@ These rules hold whatever the task:
 ## Skills
 
 `packages/skills` (`@learning/skills`) holds the graph of skills that every course shares, one file per domain (`algebra.ts`).
-A skill has a French `label`, the skills it `requires`, the FWB `tracks` whose program includes it (`3M5`, `6M4`),
+A skill has a `label` in French and English (`{ fr, en }`), the skills it `requires`, the FWB `tracks` whose program includes it (`3M5`, `6M4`),
 and `children`: its subgraph, the skills it is made of or its special cases.
 Its id is its key, saved with every answer, so never change it,
 and it is a key rather than a path built from where the skill sits, so that moving a skill to another parent keeps it.
 Each skill has a single parent: a skill several others need is a prerequisite, not a shared child.
+A new domain is added to both `trees` and `domains` in `index.ts`: the second gives it its card on `/skills` and its page, `/skills/algebra`.
+Its colour is in `packages/components/src/SkillMap.tsx`.
 `index.ts` builds the `SkillId` type, so a typo in an id fails `bun run typecheck`;
 `graph.test.ts` checks that there is no cycle of prerequisites.
 
@@ -205,6 +207,11 @@ A `skill` given to an exercise on a page wins, then a `SkillContext` around it, 
 unless the function finds a skill within the context's.
 Steps in a feedback don't inherit the context.
 Changing a step's skill is safe: answers already saved keep theirs.
+
+A question of a bank (`defineQuestion`) names the skill it practises, or finds it from its parameters;
+a more precise one found by its step wins.
+Skills are concepts, not questions: several questions may share one,
+and a skill gets children only where students can master one without the other.
 
 Each skill has a public page at `/skills/<id>`, where `routes/skills/_layout.tsx` shows what the graph says of it.
 To give it content, write an ordinary page at the path of its id, `routes/skills/algebra/factoring/index.mdx`,

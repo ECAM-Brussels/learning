@@ -1,7 +1,7 @@
 import { createRandom, type Random } from '@learning/core'
 
 /**
- * `generate` and `render` for a skill whose question is drawn from a seed, the only parameter saved:
+ * `generate` and `render` for a question drawn from a seed, the only parameter saved:
  * a bank's parameters are flat values, and these questions are graphs, lists and tables.
  * The question is drawn only from the `random` made from the seed, so `render` stays pure.
  */

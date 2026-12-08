@@ -9,7 +9,7 @@ import { bfsOrder, dfsOrder, dijkstraByHand, pagerankClick, primByHand } from '.
 import { activitiesByHand, heapByHand, huffmanByHand } from './_greedy-by-hand'
 import { mergeSortByHand } from './_merge-sort-by-hand'
 
-export const bank = createQuestionBank(
+export const byHand = createQuestionBank(
   mergeSortByHand,
   bfsOrder,
   dfsOrder,
@@ -19,10 +19,14 @@ export const bank = createQuestionBank(
   huffmanByHand,
   heapByHand,
   activitiesByHand,
+)
+
+export const complexity = createQuestionBank(
   divideAndConquerComplexity,
   dynamicProgrammingComplexity,
   greedyComplexity,
   graphComplexity,
 )
 
-export const Practice = bank.Practice
+export const ByHandPractice = byHand.Practice
+export const ComplexityPractice = complexity.Practice

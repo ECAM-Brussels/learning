@@ -1,14 +1,13 @@
 import { Highlight } from '@learning/components'
-import { defineSkill, tex } from '@learning/core'
+import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range, sumBy } from 'es-toolkit'
 
-import { linspace } from './_python'
 import { choices, codeChoices, fmt, list, numbers } from './_questions'
 
-export const midpoints = defineSkill('midpoints', {
+export const midpoints = defineQuestion('midpoints', {
+  skill: 'numerical/integration/partition',
   step: MultipleChoice,
-  tags: ['s6'],
   generate: (random) => ({
     a: random.int(0, 3),
     dx: random.sample([0.5, 1, 2]),
@@ -34,15 +33,15 @@ export const midpoints = defineSkill('midpoints', {
   },
 })
 
-export const integrationRule = defineSkill('integration-rule', {
+export const integrationRule = defineQuestion('integration-rule', {
   step: MultipleChoice,
-  tags: ['s6'],
-  prerequisites: () => [midpoints],
   generate: (random) => ({
     b: random.sample([2, 4]),
     n: random.int(1, 3),
     trapezoid: random.int(0, 2),
   }),
+  skill: (data) =>
+    data.trapezoid ? 'numerical/integration/trapezoid' : 'numerical/integration/midpoint',
   render: (data) => {
     const { b, n, trapezoid } = data
 
@@ -70,11 +69,17 @@ export const integrationRule = defineSkill('integration-rule', {
   },
 })
 
-export const integrationCode = defineSkill('integration-code', {
+export const integrationCode = defineQuestion('integration-code', {
   step: MultipleChoice,
-  tags: ['s6'],
-  prerequisites: () => [integrationRule, linspace],
   generate: (random) => ({ method: random.int(0, 3) }),
+  skill: (data) =>
+    (
+      [
+        'numerical/integration/midpoint',
+        'numerical/integration/trapezoid',
+        'numerical/integration/simpson',
+      ] as const
+    )[data.method]!,
   render: (data) => {
     const { method } = data
 

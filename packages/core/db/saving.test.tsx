@@ -40,6 +40,7 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
+const { createQuestionBank, defineQuestion } = await import('../src/exercise/bank')
 const { createStep } = await import('../src/exercise/base')
 const { Sequence } = await import('../src/exercise/sequence')
 const { SkillContext } = await import('../src/exercise/context')
@@ -312,5 +313,65 @@ describe('the skill saved with an answer', () => {
     } finally {
       console.error = consoleError
     }
+  })
+})
+
+describe('a question of a bank', () => {
+  const bank = createQuestionBank(
+    defineQuestion('test/factoring', {
+      skill: 'algebra/factoring',
+      step: Product,
+      generate: () => ({ a: 2 }),
+      render: ({ a }) => ({ a, b: 3 }),
+    }),
+    defineQuestion('test/expanding', {
+      skill: 'algebra/expanding',
+      step: Product,
+      generate: () => ({ a: 2 }),
+      render: ({ a }) => ({ a, b: 3 }),
+    }),
+    defineQuestion('test/sum', {
+      step: Sum,
+      generate: () => ({ a: 2 }),
+      skill: ({ a }) => (a === 2 ? 'algebra/expanding' : 'algebra/factoring'),
+      render: ({ a }) => ({ a, b: 3 }),
+    }),
+  )
+
+  test("is saved as its id and parameters, with its skill or a more precise one of its step's", async () => {
+    for (const [kind, skill] of [
+      ['test/factoring', 'algebra/factoring/common-factor'],
+      ['test/expanding', 'algebra/expanding'],
+    ] as const) {
+      const Question = bank.steps[kind]
+      const { unmount } = render(() => (
+        <Sequence id="bank">
+          <Question data={{ kind, params: { a: 2 } }} />
+        </Sequence>
+      ))
+      await answer('6')
+      await eventually(async () =>
+        expect(await rows()).toMatchObject([{ skill, data: { kind, params: { a: 2 } } }]),
+      )
+      unmount()
+      await database.db.delete(tables.steps)
+    }
+  })
+
+  test('keeps its skill when its feedback asks it again', async () => {
+    const Question = bank.steps['test/sum']
+    render(() => (
+      <Sequence id="bank-retry">
+        <Question data={{ kind: 'test/sum', params: { a: 2 } }} />
+      </Sequence>
+    ))
+    await answer('4')
+    await eventually(() => expect(screen.getAllByRole('textbox')).toHaveLength(2))
+    await answer('2', 1)
+    await eventually(() => expect(screen.getAllByRole('textbox')).toHaveLength(3))
+    await answer('5', 2)
+    await eventually(async () =>
+      expect(await skills()).toEqual(['algebra/expanding', null, 'algebra/expanding']),
+    )
   })
 })

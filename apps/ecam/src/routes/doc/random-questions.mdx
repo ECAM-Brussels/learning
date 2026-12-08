@@ -6,23 +6,25 @@ export default defineMeta({ title: 'Générer des questions aléatoires' })
 # Générer des questions aléatoires
 
 Plutôt que d'écrire chaque question,
-on peut décrire une **compétence** :
-comment tirer les données d'une question au hasard, et comment en faire un exercice.
+on peut décrire une **sorte de question** :
+comment tirer ses données au hasard, comment en faire un exercice,
+et quelle [compétence](/doc/skills) elle entraîne.
 La plateforme pose alors autant de questions que l'étudiant·e le souhaite,
 toujours différentes.
 
 <Demo.Practice id="demo-entrainement" />
 
-## Décrire une compétence
+## Décrire une question
 
 ```tsx
 // derivatives/_practice.tsx
-import { createQuestionBank, defineSkill, tex } from '@learning/core'
+import { createQuestionBank, defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
 const power = (k: number) => (k === 1 ? 'x' : `x^{${k}}`)
 
-const powerRule = defineSkill('MA1M/power-rule', {
+const powerRule = defineQuestion('MA1M/power-rule', {
+  skill: 'analysis/derivatives',
   step: MultipleChoice,
   generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
   render: (data) => {
@@ -44,22 +46,34 @@ const powerRule = defineSkill('MA1M/power-rule', {
 export const bank = createQuestionBank(powerRule)
 ```
 
-`defineSkill` reçoit l'identifiant de la compétence, puis :
+`defineQuestion` reçoit l'identifiant de la question, puis :
 
-| Partie          | Rôle                                                                       |
-| --------------- | -------------------------------------------------------------------------- |
-| `step`          | L'exercice qui pose la question, ici un choix multiple                     |
-| `generate`      | Tire les données de la question au hasard, avec `random`                   |
-| `render`        | Transforme ces données en attributs de l'exercice : énoncé, choix, réponse |
-| `tags`          | Facultatif : des étiquettes pour regrouper les compétences, comme `['s1']` |
-| `prerequisites` | Facultatif : les compétences qui la précèdent, comme `() => [addition]`    |
+| Partie     | Rôle                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `skill`    | La compétence du [graphe](/doc/skills) qu'elle entraîne, enregistrée avec la réponse |
+| `step`     | L'exercice qui pose la question, ici un choix multiple                               |
+| `generate` | Tire les données de la question au hasard, avec `random`                             |
+| `render`   | Transforme ces données en attributs de l'exercice : énoncé, choix, réponse           |
+
+Plusieurs questions peuvent entraîner la même compétence.
+Quand la compétence dépend des données tirées,
+`skill` est une fonction, écrite après `generate` :
+
+```tsx
+generate: (random) => ({ trapezoid: random.int(0, 2), n: random.int(1, 3) }),
+skill: (data) =>
+  data.trapezoid ? 'numerical/integration/trapezoid' : 'numerical/integration/midpoint',
+```
+
+Si l'exercice trouve lui-même une compétence plus précise, comme `Factor`,
+c'est celle-là qui est enregistrée.
 
 `render` reçoit les données en un seul paramètre, `data`,
 et les décompose sur sa première ligne, `const { a, n } = data` :
 le linter refuse qu'on les décompose dès la liste des paramètres,
 comme il le refuse pour les attributs d'un composant, qui perdraient leur réactivité.
 
-`createQuestionBank` rassemble les compétences en une banque de questions,
+`createQuestionBank` rassemble les questions en une banque,
 et la page affiche un entraînement sans fin avec `Practice` :
 
 ```mdx
@@ -68,8 +82,11 @@ import { bank } from './_practice'
 <bank.Practice id="entrainement" />
 ```
 
-`Practice` peut se limiter à certaines compétences, `skills={['MA1M/power-rule']}`,
-ou à certaines étiquettes, `tags={['s1']}`.
+`Practice` peut se limiter à une compétence et à celles qui la composent,
+`skill="analysis/derivatives"`,
+ou à certaines questions, `questions={['MA1M/power-rule']}`.
+Pour séparer des sortes de questions, comme les calculs à la main et la théorie,
+faites-en deux banques.
 
 ## Demander à l'assistant
 
@@ -78,7 +95,7 @@ Décrivez la forme des questions, les valeurs possibles des données,
 et surtout les erreurs fréquentes :
 elles donnent les mauvais choix d'un choix multiple.
 
-> Ajoute à `derivatives/_practice.tsx` une compétence `MA1M/chain-rule` :
+> Ajoute à `derivatives/_practice.tsx` une question `MA1M/chain-rule` :
 > un choix multiple qui demande la dérivée de (a x + b)^n,
 > avec a et b des entiers de 1 à 9 et n de 2 à 5.
 > Les mauvais choix correspondent à l'oubli du facteur a, à l'oubli de l'exposant n,
@@ -102,7 +119,7 @@ Faites défiler une dizaine de questions pour vérifier qu'elles sont toutes cor
   `render` doit toujours donner la même question pour les mêmes données.
 - Tirez au hasard uniquement avec `random`, jamais avec `Math.random` :
   une question peut alors être reproduite exactement, par exemple pour la tester.
-- L'identifiant d'une compétence est sauvegardé avec les réponses :
+- L'identifiant d'une question est sauvegardé avec les réponses :
   ne le changez jamais, et préfixez-le par le cours, comme `'MA1M/power-rule'`.
 - Avec un choix multiple, indiquez la bonne réponse avec `answer` :
   un test peut alors générer des centaines de questions et vérifier chacune,

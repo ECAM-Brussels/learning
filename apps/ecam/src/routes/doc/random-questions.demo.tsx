@@ -1,9 +1,10 @@
-import { createQuestionBank, defineSkill, tex } from '@learning/core'
+import { createQuestionBank, defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
 const power = (k: number) => (k === 1 ? 'x' : `x^{${k}}`)
 
-const powerRule = defineSkill('doc/power-rule', {
+const powerRule = defineQuestion('doc/power-rule', {
+  skill: 'analysis/derivatives',
   step: MultipleChoice,
   generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
   render: (data) => {
