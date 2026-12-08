@@ -1,0 +1,175 @@
+import { algebra } from './algebra'
+import type { IdsOf, RequiresOf, SkillTree, Track } from './define'
+
+export { tracks, type Track } from './define'
+
+const domains = [algebra] as const
+
+type Domain = (typeof domains)[number]
+export type SkillId = Domain extends infer D ? (D extends unknown ? IdsOf<D> : never) : never
+type Prerequisite = Domain extends infer D ? (D extends unknown ? RequiresOf<D> : never) : never
+type UnknownPrerequisite = Exclude<Prerequisite, SkillId>
+// A prerequisite that names no skill fails here, its id in the error.
+export const prerequisitesExist: [UnknownPrerequisite] extends [never]
+  ? true
+  : UnknownPrerequisite = true
+
+export type Skill = {
+  id: SkillId
+  label: string
+  parent?: SkillId
+  children: readonly SkillId[]
+  requires: readonly SkillId[]
+  /** Its own tracks, or else those it inherits from its parent. */
+  tracks: readonly Track[]
+}
+
+function flatten(tree: SkillTree, parent: Skill | undefined, into: Map<SkillId, Skill>) {
+  for (const [key, definition] of Object.entries(tree)) {
+    const id = key as SkillId
+    if (into.has(id)) throw new Error(`The skill ${id} is defined twice`)
+    const skill: Skill = {
+      id,
+      label: definition.label,
+      parent: parent?.id,
+      children: Object.keys(definition.children ?? {}) as SkillId[],
+      requires: (definition.requires ?? []) as SkillId[],
+      tracks: definition.tracks ?? parent?.tracks ?? [],
+    }
+    into.set(id, skill)
+    flatten(definition.children ?? {}, skill, into)
+  }
+  return into
+}
+
+export const skills: ReadonlyMap<SkillId, Skill> = domains.reduce<Map<SkillId, Skill>>(
+  (all, domain) => flatten(domain, undefined, all),
+  new Map(),
+)
+
+export function isSkillId(value: unknown): value is SkillId {
+  return typeof value === 'string' && skills.has(value as SkillId)
+}
+
+export function getSkill(id: SkillId): Skill {
+  const skill = skills.get(id)
+  if (!skill) throw new Error(`Unknown skill ${id}`)
+  return skill
+}
+
+/** Its parent, then its parent's parent, up to a skill without one. */
+export function ancestors(id: SkillId): SkillId[] {
+  const parent = getSkill(id).parent
+  return parent ? [parent, ...ancestors(parent)] : []
+}
+
+export function descendants(id: SkillId): SkillId[] {
+  return getSkill(id).children.flatMap((child) => [child, ...descendants(child)])
+}
+
+/** Whether `id` is `ancestor` or in its subgraph. */
+export function isWithin(id: SkillId, ancestor: SkillId) {
+  return id === ancestor || ancestors(id).includes(ancestor)
+}
+
+/** The skills shown for a class, a year or a topic: a selection of the shared graph. */
+export type View = ReadonlySet<SkillId>
+
+/**
+ * A view: the skills of some tracks, plus some skills, minus others.
+ * Naming a skill names its whole subgraph.
+ *
+ * @example
+ * export const skills = defineView({ tracks: ['S6M4'], skills: ['algebra/completing-the-square'] })
+ */
+export function defineView(definition: {
+  tracks?: readonly Track[]
+  skills?: readonly SkillId[]
+  remove?: readonly SkillId[]
+}): View {
+  const view = new Set<SkillId>()
+  for (const skill of skills.values()) {
+    if (skill.tracks.some((track) => definition.tracks?.includes(track))) view.add(skill.id)
+  }
+  for (const id of definition.skills ?? []) {
+    for (const skill of [id, ...descendants(id)]) view.add(skill)
+  }
+  for (const id of definition.remove ?? []) {
+    for (const skill of [id, ...descendants(id)]) view.delete(skill)
+  }
+  return view
+}
+
+/** The skills of several views, such as the courses of a year. */
+export function union(...views: View[]): View {
+  return new Set(views.flatMap((view) => [...view]))
+}
+
+export type GraphNode = {
+  id: SkillId
+  label: string
+  /** The expanded skill it is drawn inside. */
+  container?: SkillId
+  expandable: boolean
+  expanded: boolean
+  /** A prerequisite from outside the view, drawn apart. */
+  boundary: boolean
+}
+
+export type GraphEdge = { from: SkillId; to: SkillId }
+
+/**
+ * What a view shows when only the skills in `expanded` show their subgraph:
+ * its top skills, the children of the expanded ones,
+ * prerequisites moved to the nearest skill shown, from prerequisite to skill,
+ * and the prerequisites from outside the view, as boundary nodes.
+ */
+export function visibleGraph(
+  view: View = new Set(skills.keys()),
+  expanded: ReadonlySet<SkillId> = new Set(),
+): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  const nodes = new Map<SkillId, GraphNode>()
+  const childrenInView = (id: SkillId) => getSkill(id).children.filter((child) => view.has(child))
+  const show = (id: SkillId, container?: SkillId) => {
+    const isExpanded = expanded.has(id) && childrenInView(id).length > 0
+    nodes.set(id, {
+      id,
+      label: getSkill(id).label,
+      container,
+      expandable: childrenInView(id).length > 0,
+      expanded: isExpanded,
+      boundary: false,
+    })
+    if (isExpanded) for (const child of childrenInView(id)) show(child, id)
+  }
+  for (const id of view) {
+    const parent = getSkill(id).parent
+    if (!parent || !view.has(parent)) show(id)
+  }
+
+  // Within the view, a skill's ancestors are in the view up to a top skill, which is shown.
+  const shownAs = (id: SkillId): SkillId => {
+    const parent = getSkill(id).parent
+    return nodes.has(id) || !parent ? id : shownAs(parent)
+  }
+
+  const edges = new Map<string, GraphEdge>()
+  for (const id of view) {
+    for (const prerequisite of getSkill(id).requires) {
+      const to = shownAs(id)
+      let from = prerequisite
+      if (view.has(prerequisite)) from = shownAs(prerequisite)
+      else if (!nodes.has(prerequisite)) {
+        nodes.set(prerequisite, {
+          id: prerequisite,
+          label: getSkill(prerequisite).label,
+          expandable: false,
+          expanded: false,
+          boundary: true,
+        })
+      }
+      if (from !== to) edges.set(`${from} ${to}`, { from, to })
+    }
+  }
+  return { nodes: [...nodes.values()], edges: [...edges.values()] }
+}
