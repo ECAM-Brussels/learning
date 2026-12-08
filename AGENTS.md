@@ -206,6 +206,12 @@ unless the function finds a skill within the context's.
 Steps in a feedback don't inherit the context.
 Changing a step's skill is safe: answers already saved keep theirs.
 
+Each skill has a public page at `/skills/<id>`, where `routes/skills/_layout.tsx` shows what the graph says of it.
+To give it content, write an ordinary page at the path of its id, `routes/skills/algebra/factoring/index.mdx`,
+with its exercises in `_` files beside it, without a `defineMeta`: the skill's label is its title.
+A skill without a page falls back on `routes/skills/[...id].tsx`;
+`routes/skills/_pages.test.ts` fails on a page whose path is no skill's id.
+
 A class's or a year's skills are a view (`defineView`, `union`), declared where the course is, never as a tag on the skills:
 only the FWB tracks, the same in every school, are written on the skills.
 

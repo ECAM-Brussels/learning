@@ -84,6 +84,34 @@ export const skills = defineView({
 })
 ```
 
+## La page d'une compétence
+
+Chaque compétence a une page à son adresse,
+comme [`/skills/algebra/factoring`](/skills/algebra/factoring),
+qui montre ce qu'en dit le graphe :
+son nom, ses prérequis, les compétences qui en ont besoin, et celles qui la composent.
+
+Pour y ajouter une explication ou des exercices,
+écrivez une page ordinaire dans `apps/ecam/src/routes/skills`,
+au chemin que donne son identifiant :
+`skills/algebra/factoring/index.mdx` pour `algebra/factoring`,
+ou `skills/algebra/factoring/common-factor.mdx` pour une compétence sans fichiers à côté.
+Ce que montre le graphe s'affiche au-dessus de votre texte,
+et son nom sert de titre :
+la page n'a pas besoin de `defineMeta`.
+Ses exercices vont dans un fichier `_` à côté,
+comme dans un cours ([Un fichier, une page](/doc/structure)),
+par exemple `skills/algebra/factoring/_practice.tsx`.
+
+Les dossiers suivent les identifiants, pas l'emboîtement du graphe :
+`algebra/polynomial-roots` n'est pas rangé sous `factoring`,
+même si la factorisation en a besoin.
+Un test vérifie que chaque page de `skills` correspond à une compétence,
+et signale par exemple une faute de frappe dans un nom de dossier.
+
+Une compétence déjà enseignée dans un chapitre de cours
+peut renvoyer vers ce chapitre plutôt que le recopier.
+
 ## Donner une compétence à un exercice
 
 Un exercice créé avec `createStep` indique sa compétence avec `skill` :

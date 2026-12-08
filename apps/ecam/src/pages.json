@@ -684,5 +684,15 @@
         "exercises": 1
       }
     ]
+  },
+  "/skills/algebra/factoring": {
+    "title": "Factoriser un polynôme",
+    "course": "Compétences",
+    "sequences": [
+      {
+        "id": "factoring-practice",
+        "exercises": 6
+      }
+    ]
   }
 }

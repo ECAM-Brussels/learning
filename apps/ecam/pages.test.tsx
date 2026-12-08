@@ -67,9 +67,9 @@ await mock.module('@solidjs/router', () => ({
   useIsRouting: () => () => false,
 }))
 
-/** `paths.MN1M.exam` and the like, as the address they stand for. */
+/** `paths.MN1M.exam`, `paths.skills(id)` and the like, as the address they stand for. */
 const pathTo = (path: string): unknown =>
-  new Proxy(() => path || '/', {
+  new Proxy((param?: string) => (param === undefined ? path || '/' : pathTo(`${path}/${param}`)), {
     get: (_, key) =>
       key === Symbol.toPrimitive || key === 'toString'
         ? () => path || '/'
