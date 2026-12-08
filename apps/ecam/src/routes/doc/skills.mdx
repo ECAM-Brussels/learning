@@ -40,13 +40,13 @@ export const algebra = defineSkills({
 
 Chaque compétence a :
 
-| Champ      | Rôle                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| la clé     | Son identifiant, enregistré avec les réponses : ne le changez jamais            |
-| `label`    | Ce que lisent les étudiant·es                                                   |
-| `requires` | Facultatif : les compétences à acquérir avant, de n'importe quel domaine        |
-| `tracks`   | Facultatif : les années du programme de la FWB qui la contiennent, comme `'S3'` |
-| `children` | Facultatif : les compétences qui la composent, ou ses cas particuliers          |
+| Champ      | Rôle                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| la clé     | Son identifiant, enregistré avec les réponses : ne le changez jamais             |
+| `label`    | Ce que lisent les étudiant·es                                                    |
+| `requires` | Facultatif : les compétences à acquérir avant, de n'importe quel domaine         |
+| `tracks`   | Facultatif : les années du programme de la FWB qui la contiennent, comme `'3M5'` |
+| `children` | Facultatif : les compétences qui la composent, ou ses cas particuliers           |
 
 Une compétence n'a qu'un seul parent.
 Une compétence dont beaucoup d'autres ont besoin,
@@ -64,9 +64,10 @@ Une faute de frappe dans un identifiant est signalée par `bun run typecheck`.
 
 `tracks` indique les années du programme de la Fédération Wallonie-Bruxelles,
 le même dans toutes les écoles :
-`S1` à `S3`,
-puis l'année et le nombre de périodes de mathématiques,
-comme `S6M4` pour la sixième à quatre périodes.
+l'année et le nombre de périodes de mathématiques par semaine,
+de `1M5` à `4M5`,
+puis `5M4`, `5M6`, `6M4` et `6M6`,
+comme `6M4` pour la sixième à quatre périodes.
 Les enfants d'une compétence héritent de ses années,
 sauf s'ils donnent les leurs.
 
@@ -77,7 +78,7 @@ et nommer une compétence inclut toutes celles qui la composent.
 
 ```ts
 export const skills = defineView({
-  tracks: ['S6M4'],
+  tracks: ['6M4'],
   skills: ['algebra/completing-the-square'],
   remove: ['algebra/factoring/from-roots'],
 })

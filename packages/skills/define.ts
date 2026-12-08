@@ -1,21 +1,8 @@
 /**
  * The tracks of the program of the Fédération Wallonie-Bruxelles, the same in every school:
- * a year of secondary school, then from the fourth year its number of maths periods a week (`S6M4`).
+ * a year of secondary school and its number of maths periods a week (`6M4`).
  */
-export const tracks = [
-  'S1',
-  'S2',
-  'S3',
-  'S4M2',
-  'S4M4',
-  'S4M6',
-  'S5M2',
-  'S5M4',
-  'S5M6',
-  'S6M2',
-  'S6M4',
-  'S6M6',
-] as const
+export const tracks = ['1M5', '2M5', '3M5', '4M5', '5M4', '5M6', '6M4', '6M6'] as const
 
 export type Track = (typeof tracks)[number]
 

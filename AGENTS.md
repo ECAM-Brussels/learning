@@ -190,7 +190,7 @@ These rules hold whatever the task:
 ## Skills
 
 `packages/skills` (`@learning/skills`) holds the graph of skills that every course shares, one file per domain (`algebra.ts`).
-A skill has a French `label`, the skills it `requires`, the FWB `tracks` whose program includes it (`S3`, `S6M4`),
+A skill has a French `label`, the skills it `requires`, the FWB `tracks` whose program includes it (`3M5`, `6M4`),
 and `children`: its subgraph, the skills it is made of or its special cases.
 Its id is its key, saved with every answer, so never change it,
 and it is a key rather than a path built from where the skill sits, so that moving a skill to another parent keeps it.

@@ -85,7 +85,7 @@ export type View = ReadonlySet<SkillId>
  * Naming a skill names its whole subgraph.
  *
  * @example
- * export const skills = defineView({ tracks: ['S6M4'], skills: ['algebra/completing-the-square'] })
+ * export const skills = defineView({ tracks: ['6M4'], skills: ['algebra/completing-the-square'] })
  */
 export function defineView(definition: {
   tracks?: readonly Track[]
