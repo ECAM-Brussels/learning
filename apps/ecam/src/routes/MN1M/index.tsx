@@ -47,13 +47,6 @@ export default () => (
   <>
     <img src={banner} class="h-90 w-full rounded-xl object-cover opacity-90" />
     <Heading level={1}>Méthodes numériques</Heading>
-    <Heading level={2}>Compétences</Heading>
-    <p>
-      Voici ce que vous apprenez dans ce cours{'\u00a0'}: chaque flèche part d'une compétence vers
-      celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles qui la
-      composent, ou cliquez sur son nom pour ouvrir la séance qui l'enseigne.
-    </p>
-    <CourseSkills />
     <Heading level={2}>Informations</Heading>
     <table class="rounded-xl border border-slate-200 text-base shadow-sm">
       <tbody>
@@ -99,6 +92,13 @@ export default () => (
         </TR>
       </tbody>
     </table>
+    <Heading level={2}>Compétences</Heading>
+    <p>
+      Voici ce que vous apprenez dans ce cours{'\u00a0'}: chaque flèche part d'une compétence vers
+      celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles qui la
+      composent, ou cliquez sur son nom pour ouvrir la séance qui l'enseigne.
+    </p>
+    <CourseSkills />
     <Heading level={2}>Ma progression</Heading>
     <MyProgress open={false} />
     <Heading level={2}>Séances d'exercices</Heading>

@@ -186,7 +186,7 @@ async function layout(props: SkillGraphProps) {
   }
 }
 
-/** What leads to a skill and what it leads to, prerequisites of a skill around it included. */
+/** The arrows that lead to a skill and those it leads to, prerequisites of a skill around it included. */
 function pathThrough(
   id: string,
   nodes: readonly Placed[],
@@ -195,14 +195,12 @@ function pathThrough(
   const containers = new Map(nodes.map(({ node }) => [node.id, node.container]))
   const around = (id: string | undefined): string[] =>
     id === undefined ? [] : [id, ...around(containers.get(id))]
-  const reached = new Set([id])
   const lines = new Set<string>()
   const walk = (near: 'from' | 'to', far: 'from' | 'to') => {
     const visited = new Set<string>()
     const visit = (current: string) => {
       if (visited.has(current)) return
       visited.add(current)
-      reached.add(current)
       for (const edge of edges) {
         if (!around(current).includes(edge[near])) continue
         lines.add(edge.id)
@@ -213,16 +211,13 @@ function pathThrough(
   }
   walk('to', 'from')
   walk('from', 'to')
-  const inside = nodes
-    .map(({ node }) => node.id)
-    .filter((n) => around(n).some((a) => reached.has(a)))
-  return { nodes: new Set(inside.flatMap(around)), lines }
+  return lines
 }
 
 /**
  * A graph of skills read from left to right, each prerequisite an arrow towards what it serves:
  * an expanded skill is drawn around its subgraph, and its button collapses it.
- * Each skill links to its page, and pointing at one shows the path through it.
+ * Each skill links to its page, and pointing at one colours the arrows of the path through it.
  */
 export default function SkillGraph(props: SkillGraphProps) {
   const lang = useLang()
@@ -235,17 +230,10 @@ export default function SkillGraph(props: SkillGraphProps) {
   const path = createMemo(
     () => {
       const id = active()
-      if (id === undefined) return undefined
-      const found = pathThrough(id, drawn().nodes, drawn().edges)
-      // A skill without any arrow leaves the others as they are.
-      return found.lines.size > 0 ? found : undefined
+      return id === undefined ? undefined : pathThrough(id, drawn().nodes, drawn().edges)
     },
     { name: 'skill-graph-path' },
   )
-  const faded = (id: string) => {
-    const shown = path()
-    return shown !== undefined && !shown.nodes.has(id)
-  }
   const colorOf = (id: string) =>
     drawn().nodes.find(({ node }) => node.id === id)?.node.color ?? DEFAULT_COLOR
   const hovered = () =>
@@ -281,16 +269,15 @@ export default function SkillGraph(props: SkillGraphProps) {
               stroke={container().node.color ?? DEFAULT_COLOR}
               stroke-opacity="0.35"
               class={motion}
-              opacity={faded(container().node.id) ? 0.35 : 1}
             />
           )}
         </For>
         <For each={drawn().edges} keyed={(edge) => edge.id}>
           {(edge) => {
-            const lit = () => path()?.lines.has(edge().id) ?? false
+            const lit = () => path()?.has(edge().id) ?? false
             const stroke = () => (lit() ? colorOf(edge().to) : LINE)
             return (
-              <g class={motion} opacity={path() && !lit() ? 0.35 : 1}>
+              <g class={motion}>
                 <path
                   d={edge().path}
                   fill="none"
@@ -327,7 +314,6 @@ export default function SkillGraph(props: SkillGraphProps) {
               <g
                 class={motion}
                 style={{ transform: `translate(${p().x}px, ${p().y}px)` }}
-                opacity={faded(node().id) ? 0.35 : 1}
                 onPointerEnter={() => setActive(node().id)}
                 onPointerLeave={() => setActive(undefined)}
                 onFocusIn={() => setActive(node().id)}

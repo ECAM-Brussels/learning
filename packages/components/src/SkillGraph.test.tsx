@@ -41,11 +41,8 @@ describe('SkillGraph', () => {
   })
 
   const chain = ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Skill ${id}`, ...leaf() }))
-  const opacity = (label: string) =>
-    screen.getByRole('link', { name: label }).closest('g')!.getAttribute('opacity')
-
-  test('pointing at a skill fades those that are not on a path through it', async () => {
-    render(() => (
+  test('pointing at a skill colours the arrows of the path through it, and fades nothing', async () => {
+    const { container } = render(() => (
       <Loading>
         <SkillGraph
           nodes={chain.map((node) => ({ ...node, href: `/${node.id}` }))}
@@ -57,12 +54,14 @@ describe('SkillGraph', () => {
         />
       </Loading>
     ))
+    const thick = () => container.querySelectorAll('path[stroke-width="2.5"]').length
     const link = await screen.findByRole('link', { name: 'Skill b' })
+    expect(thick()).toBe(0)
     fireEvent.pointerEnter(link.closest('g')!)
-    await waitFor(() => expect(opacity('Skill d')).toBe('0.35'))
-    for (const label of ['Skill a', 'Skill b', 'Skill c']) expect(opacity(label)).toBe('1')
+    await waitFor(() => expect(thick()).toBe(2))
+    expect(container.querySelectorAll('[opacity]').length).toBe(0)
     fireEvent.pointerLeave(link.closest('g')!)
-    await waitFor(() => expect(opacity('Skill d')).toBe('1'))
+    await waitFor(() => expect(thick()).toBe(0))
   })
 
   test('shows how far the student is, with a count on a group', async () => {
