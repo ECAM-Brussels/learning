@@ -141,6 +141,37 @@ export function union(...views: View[]): View {
   return new Set(views.flatMap((view) => [...view]))
 }
 
+/**
+ * A course's skills, by the session that teaches them.
+ * Naming a skill names its whole subgraph, except the skills another session names.
+ *
+ * @example
+ * export const course = defineCourse({
+ *   '01-python': ['python/numpy'],
+ *   '02-plots': ['python/numpy/linspace', 'python/plotting'],
+ * })
+ */
+export function defineCourse<const S extends string>(taught: Record<S, readonly SkillId[]>) {
+  const sessions = Object.keys(taught) as S[]
+  const view = defineView({ skills: sessions.flatMap((session) => taught[session]) })
+  const sessionOf = (id: SkillId): S | undefined => {
+    for (const skill of [id, ...ancestors(id)]) {
+      const session = sessions.find((session) => taught[session].includes(skill))
+      if (session) return session
+    }
+  }
+  return {
+    sessions,
+    view,
+    sessionOf,
+    /** What a session teaches, without the skills that only group others. */
+    skillsOf: (session: S) =>
+      [...view].filter((id) => getSkill(id).children.length === 0 && sessionOf(id) === session),
+  }
+}
+
+export type Course<S extends string = string> = ReturnType<typeof defineCourse<S>>
+
 export type GraphNode = {
   id: SkillId
   label: Translated

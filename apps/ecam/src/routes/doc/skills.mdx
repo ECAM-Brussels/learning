@@ -98,6 +98,23 @@ export const skills = defineView({
 })
 ```
 
+Pour montrer les compétences d'un cours séance par séance,
+comme [celles de MN1M](/MN1M/skills),
+`defineCourse` associe chaque page aux compétences qu'elle enseigne :
+
+```ts
+export const course = defineCourse({
+  '01-python': ['python/floating-point', 'python/numpy'],
+  '02-plots': ['python/functions', 'python/numpy/linspace', 'python/plotting'],
+})
+```
+
+Ici, la première séance enseigne tout `python/numpy`,
+sauf `linspace`, que nomme la deuxième.
+`CourseSkillMap` en fait une carte dont chaque compétence ouvre sa séance,
+et `SkillsBySession` une liste par séance :
+copiez le dossier `MN1M/skills` pour votre cours.
+
 ## La page d'une compétence
 
 Chaque compétence a une page à son adresse,

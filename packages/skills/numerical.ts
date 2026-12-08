@@ -45,7 +45,10 @@ export const numerical = defineSkills({
       },
     },
   },
-  'numerical/gradient-descent': { label: { fr: 'Descente de gradient', en: 'Gradient descent' } },
+  'numerical/gradient-descent': {
+    label: { fr: 'Descente de gradient', en: 'Gradient descent' },
+    requires: ['analysis/derivatives'],
+  },
   'numerical/integration': {
     label: { fr: 'Intégration numérique', en: 'Numerical integration' },
     children: {

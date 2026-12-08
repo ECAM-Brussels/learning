@@ -87,6 +87,10 @@ export default () => (
     <Heading level={2}>Ma progression</Heading>
     <MyProgress open={false} />
     <Heading level={2}>Séances d'exercices</Heading>
+    <p>
+      La carte des <a href={paths.MN1M.skills}>compétences du cours</a> montre ce que chaque séance
+      enseigne, et dans quel ordre l'apprendre.
+    </p>
     <div class="grid gap-2 lg:grid-cols-2">
       <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
     </div>

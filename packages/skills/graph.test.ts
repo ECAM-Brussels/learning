@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import {
   ancestors,
+  defineCourse,
   defineView,
   descendants,
   domains,
@@ -87,6 +88,25 @@ describe('views', () => {
       defineView({ skills: ['algebra/remarkable-identities'] }),
     )
     expect(view.size).toBe(2)
+  })
+})
+
+describe('courses', () => {
+  const course = defineCourse({
+    first: ['python/numpy'],
+    second: ['python/numpy/linspace', 'python/plotting'],
+  })
+
+  it('finds the session of a skill, the closest one named', () => {
+    expect(course.sessionOf('python/numpy')).toBe('first')
+    expect(course.sessionOf('python/numpy/norm')).toBe('first')
+    expect(course.sessionOf('python/numpy/linspace')).toBe('second')
+    expect(course.sessionOf('python/functions')).toBeUndefined()
+  })
+
+  it('lists what each session teaches', () => {
+    expect(course.skillsOf('first')).toEqual(['python/numpy/elementwise', 'python/numpy/norm'])
+    expect(course.skillsOf('second')).toEqual(['python/numpy/linspace', 'python/plotting'])
   })
 })
 
