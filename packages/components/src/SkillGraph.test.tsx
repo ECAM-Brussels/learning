@@ -86,16 +86,25 @@ describe('SkillGraph', () => {
     expect(screen.getByText('1/3')).toBeTruthy()
   })
 
-  test('many skills are dots, whose labels appear when pointed at', async () => {
-    const many = Array.from({ length: 21 }, (_, i) => ({
-      id: String(i),
-      label: `Skill ${i}`,
-      href: `/${i}`,
-      ...leaf(),
-    }))
+  const many = Array.from({ length: 30 }, (_, i) => ({
+    id: String(i),
+    label: `Skill ${i}`,
+    href: `/${i}`,
+    ...leaf(),
+  }))
+  test('skills keep their labels however many they are', async () => {
     render(() => (
       <Loading>
         <SkillGraph nodes={many} edges={[]} />
+      </Loading>
+    ))
+    expect((await screen.findAllByText(/^Skill \d+$/)).length).toBe(30)
+  })
+
+  test('a compact graph has dots, whose labels appear when pointed at', async () => {
+    render(() => (
+      <Loading>
+        <SkillGraph nodes={many} edges={[]} compact />
       </Loading>
     ))
     const link = await screen.findByRole('link', { name: 'Skill 7' })

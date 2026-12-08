@@ -60,7 +60,7 @@ function draw(
  * A view of the skill graph whose skills expand and collapse, each linking to `href` of its id.
  * Without a view, the whole graph.
  * `mastery`, a student's, marks how far they are on each skill and those to work on next.
- * Its labels are in the page's language; when many skills are shown, they appear on hover.
+ * Its labels are in the page's language; wider than its page, it scrolls.
  *
  * @example
  * <SkillMap view={defineView({ skills: ['algebra/factoring'] })} expanded={['algebra/factoring']} href={(id) => paths.skills(id)()} />

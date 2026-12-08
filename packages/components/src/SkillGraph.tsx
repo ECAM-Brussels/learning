@@ -30,14 +30,13 @@ export type SkillGraphProps = {
   /** From prerequisite to skill. */
   edges: readonly Edge[]
   onToggle?: (id: string) => void
-  /** Draws dots, whose labels appear on hover; by default, when there are too many skills to label. */
+  /** Draws dots, whose labels appear on hover. */
   compact?: boolean
   class?: string
 }
 
 const elk = new ELK()
 
-const MAX_LABELLED = 20
 const DEFAULT_COLOR = '#257de0'
 const INK = '#1e293b'
 const MUTED = '#64748b'
@@ -46,8 +45,6 @@ const LINE = '#b6c2d1'
 const FONT_SIZE = 15
 const cardHeight = 42
 const dotBox = 40
-/** How much a labelled graph shrinks to fit its page before it scrolls instead. */
-const MIN_SCALE = 0.75
 const header = 42
 const padding = 14
 const toggleWidth = (node: SkillGraphNode) => (node.mastery ? 56 : 40)
@@ -94,7 +91,7 @@ function roundedPath(points: Point[]) {
 async function layout(props: SkillGraphProps) {
   // Read before awaiting: afterwards, until the new graph is shown, the props still give the previous one.
   const { nodes, edges } = props
-  const compact = props.compact ?? nodes.length > MAX_LABELLED
+  const compact = props.compact ?? false
   // The boxes are as wide as their labels, measured in the page's font.
   await (document as Partial<Document>).fonts?.ready
   const spacing = {
@@ -246,11 +243,10 @@ export default function SkillGraph(props: SkillGraphProps) {
     <div class={['not-prose', { 'overflow-x-auto': !drawn().compact }, props.class]}>
       <svg
         viewBox={`-4 -4 ${drawn().width + 8} ${drawn().height + 8}`}
-        // Labelled, it scrolls on a narrow screen rather than shrink its text too much.
+        // Labelled, it scrolls when wider than its page rather than shrink its text.
         style={{
           width: `${drawn().width + 8}px`,
-          'max-width': '100%',
-          'min-width': drawn().compact ? undefined : `${(drawn().width + 8) * MIN_SCALE}px`,
+          'max-width': drawn().compact ? '100%' : 'none',
         }}
         class="mx-auto block overflow-visible"
         role="group"
