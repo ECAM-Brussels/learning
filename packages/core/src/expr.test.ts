@@ -940,12 +940,17 @@ describe('expression', () => {
       result: [{ json: 'Pi' }, { json: 'Pi' }],
     }),
     define({
+      desc: 'toJSON: a variable is saved as latex, even when it was saved as MathJSON',
+      promise: () => [expr('x').toJSON(), expr({ json: 'x' }).toJSON()],
+      result: ['x', 'x'],
+    }),
+    define({
       desc: 'toJSON: what is saved gives the same expression back',
       promise: () =>
-        [expr(-3), expr('\\pi'), expr({ json: 'Pi' }), expr('x^2').diff()].map((e) =>
+        [expr(-3), expr('\\pi'), expr({ json: 'Pi' }), expr('x^2').diff(), expr('x')].map((e) =>
           isEqual(expr(JSON.parse(JSON.stringify(e)) as Expression).json, e.json),
         ),
-      result: [true, true, true, true],
+      result: [true, true, true, true, true],
     }),
     define({
       desc: 'toString: json input is stringified',

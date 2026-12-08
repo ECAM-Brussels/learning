@@ -221,10 +221,12 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     return node(json[index])
   }
 
-  // The LaTeX or number as written; MathJSON otherwise, and for a symbol given as MathJSON,
-  // such as 'Pi', which would read back as LaTeX as P times i.
+  // The LaTeX or number as written; MathJSON otherwise, and for a symbol given as MathJSON
+  // that would read back as LaTeX as something else, such as 'Pi', P times i.
+  // A symbol such as 'x' reads back as itself, so it is saved as LaTeX: a field shows it as typed.
   const saved =
-    typeof rawInput === 'number' || (typeof rawInput === 'string' && rawInput !== json)
+    typeof rawInput === 'number' ||
+    (typeof rawInput === 'string' && (rawInput !== json || parseValid(rawInput) === json))
       ? rawInput
       : { json }
 
