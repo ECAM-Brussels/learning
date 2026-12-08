@@ -15,8 +15,11 @@ type Value =
 export type Substitution = Value | Promise<Value>
 
 /** The LaTeX of a value interpolated in `tex`; a value may be a promise, such as that of `expr(…).domain()`. */
-export async function latexOf(promised: Substitution) {
-  const value = await promised
+export async function latexOf(promised: Substitution): Promise<string | number> {
+  // Awaited only if it is a promise: a step's data is reactive,
+  // and Solid can't track a read made after an await.
+  if (promised instanceof Promise) return latexOf(await promised)
+  const value = promised
   if (typeof value === 'number' || typeof value === 'string') return value
   if (!value) return ''
   if (typeof value === 'object' && 'rawInput' in value && typeof value.rawInput === 'string')

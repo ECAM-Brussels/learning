@@ -59,14 +59,37 @@ import { Evaluation } from './_evaluation'
 
 <Demo.Evaluation id="demo-evaluation" f="x^2 + 1" a="3" />
 
-Les types de données possibles sont `'expr'` (une expression mathématique), `'number'`, `'string'`, `'boolean'`,
+Les types de données possibles sont `'expr'` (une expression mathématique),
+`'vector'` (un vecteur, donné par la liste de ses composantes, par exemple `[1, -2]`),
+`'number'`, `'string'`, `'boolean'`,
 `'quantity'` (une grandeur avec son unité, voir [Corriger des exercices de physique](/doc/physics)),
 et `'jsx'` (un morceau de page, comme un énoncé).
 Seules les données sont sauvegardées avec les réponses :
 la fonction doit donc toujours donner la même question pour les mêmes données.
 
-On peut aussi remplacer la correction détaillée de l'exercice de départ,
-en ajoutant `{ feedback: … }` comme quatrième argument.
+Ce quatrième argument, facultatif, remplace des parties de l'exercice de départ,
+comme sa correction détaillée, `feedback`.
+Il donne aussi au nouvel exercice son nom, `name`,
+qui l'identifie dans les réponses sauvegardées :
+
+```tsx
+export const Evaluation = createDerivedStep(
+  Simple,
+  { f: 'expr', a: 'expr' },
+  (data) => ({ … }),
+  {
+    name: 'MA1M/evaluation',
+    feedback: (ctx) => <p>{ctx.correct ? 'Bravo !' : 'Pas tout à fait.'}</p>,
+  },
+)
+```
+
+Sans nom, le nouvel exercice porterait celui de l'exercice de départ,
+et ses réponses se mêleraient à celles de tous les autres exercices construits sur lui,
+par exemple dans les statistiques.
+Préfixez le nom par le cours,
+et ne le changez plus une fois que des étudiant·es ont répondu.
+
 Adaptez un exercice quand il convient déjà, pas parce que c'est possible :
 s'il faut en remplacer plusieurs parties pour l'adapter,
 il est souvent plus clair d'en construire un nouveau.

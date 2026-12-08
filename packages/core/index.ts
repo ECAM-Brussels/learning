@@ -22,6 +22,7 @@ export {
 export { Sequence, preloadSequences } from './src/exercise/sequence'
 export {
   Expression,
+  Vector,
   expr,
   type Dimension,
   type DimensionIssue,

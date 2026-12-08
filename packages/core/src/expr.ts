@@ -1579,6 +1579,23 @@ export function vector(rawInput: VectorLike) {
     return fromJson(components.map((c, i) => [operation, c.json, other[i]!.json]))
   }
 
+  const isZero = (list: typeof components) => list.every((c) => canonical(c.json) === 0)
+
+  /**
+   * The λ such that other = λ · this, or undefined if other is not a multiple of this.
+   * Decided on canonical forms, without SymAPI: exact for numbers, not for every symbolic vector.
+   */
+  const ratio = (rawOther: VectorLike) => {
+    const other = sameDimension(rawOther, 'ratio')
+    const pivot = components.findIndex((c) => canonical(c.json) !== 0)
+    if (pivot === -1) return undefined
+    const lambda = canonical(['Divide', other[pivot]!.json, components[pivot]!.json])
+    const multiple = components.every((c, i) =>
+      isEqual(canonical(['Multiply', lambda, c.json]), canonical(other[i]!.json)),
+    )
+    return multiple ? expression({ json: lambda }) : undefined
+  }
+
   return {
     /**
      * The components, as expressions.
@@ -1622,15 +1639,41 @@ export function vector(rawInput: VectorLike) {
       return fromJson([minor(1, 2), minor(2, 0), minor(0, 1)])
     },
     /**
-     * The dot product with another vector of the same dimension, as an expression.
+     * The dot product with another vector of the same dimension, as an expression,
+     * whose `expanded()` writes it out before computing it, for a worked solution.
+     *
+     * @example
+     * const x = expr([5, -1, 3], 'vector')
+     * tex`\mathbf{x}^T\mathbf{y}=${x.dot([2, 4, -1]).expanded()}=${x.dot([2, 4, -1])}`
+     * await x.dot([2, 4, -1]).expanded() // 5\cdot 2+(-1)\cdot 4+3\cdot (-1)
+     * await x.dot(x).expanded() // 5^2+(-1)^2+3^2
      */
     dot: (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'dot product')
-      return expression({
+      const product = expression({
         json: canonical([
           'Add',
           ...components.map((c, i) => ['Multiply', c.json, other[i]!.json] as const),
         ]),
+      })
+      // Compute Engine folds numbers even in an expression it doesn't evaluate,
+      // so the products are written here.
+      const factor = async (c: (typeof components)[number]) => {
+        const latex = await expression(c).latex()
+        const compound =
+          (typeof c.json === 'number' && c.json < 0) ||
+          (Array.isArray(c.json) && ['Add', 'Subtract', 'Negate'].includes(c.json[0] as string))
+        return compound ? `(${latex})` : latex
+      }
+      const withItself = components.every((c, i) => isEqual(c.json, other[i]!.json))
+      return Object.assign(product, {
+        expanded: async () => {
+          const terms = await mapAsync(range(components.length), async (i) => {
+            const a = await factor(components[i]!)
+            return withItself ? `${a}^2` : `${a}\\cdot ${await factor(other[i]!)}`
+          })
+          return terms.join('+')
+        },
       })
     },
     /**
@@ -1649,6 +1692,21 @@ export function vector(rawInput: VectorLike) {
         )
       const rows = [components, ...others].map((row) => row.map((c) => c.json))
       return expression({ json: canonical(determinant(rows)) })
+    },
+    /**
+     * The determinant of the vector and the others given, written out with them as columns,
+     * to display between bars as | … |: `det` gives its value.
+     *
+     * @example
+     * tex`${u.detMatrix(v, w)} = ${u.det(v, w)}`
+     */
+    detMatrix: (...rawOthers: VectorLike[]) => {
+      const columns = [components, ...rawOthers.map((other) => sameDimension(other, 'determinant'))]
+      const rows = range(components.length).map((i): MathJsonExpression => [
+        'List',
+        ...columns.map((column) => column[i]!.json),
+      ])
+      return expression({ json: ['Determinant', ['Matrix', ['List', ...rows]]] })
     },
     /**
      * Whether each component equals the other vector's, as `isEqual` of expressions,
@@ -1738,6 +1796,15 @@ export function vector(rawInput: VectorLike) {
       return `\\begin{bmatrix}${c.join('\\\\')}\\end{bmatrix}`
     },
     /**
+     * The λ such that other = λ · this, or undefined if other is not a multiple of this,
+     * decided without SymAPI: exact for numbers.
+     */
+    ratio,
+    /**
+     * Whether every component is 0, decided without SymAPI.
+     */
+    isZero: () => isZero(components),
+    /**
      * The norm, as an expression.
      */
     norm: () =>
@@ -1769,6 +1836,20 @@ function determinant(rows: MathJsonExpression[][]): MathJsonExpression {
   })
   return ['Add', ...terms]
 }
+
+const isVectorObject = (value: unknown): value is ReturnType<typeof vector> =>
+  isVector(value) && 'ratio' in value
+
+/** A vector field of a step: given as the list of its components, used as a vector. */
+export const Vector = v.union([
+  v.custom<ReturnType<typeof vector>>(isVectorObject),
+  v.pipe(
+    // Not v.array(MathInput), whose output would replace the components as written in what is saved.
+    v.array(v.custom<MathInput>((component) => v.is(MathInput, component))),
+    v.transform((components) => vector(components)),
+  ),
+])
+export type Vector = ReturnType<typeof vector>
 
 export type Quantity = ReturnType<typeof quantity>
 

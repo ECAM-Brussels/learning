@@ -43,7 +43,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, type QuantityLike } from '../expr'
+import { expr, Expression, Vector, type QuantityLike } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -132,6 +132,7 @@ const CustomSchemas = {
    * A JavaScript number.
    */
   number: v.number(),
+  vector: Vector,
 } as const
 type CustomSchemas = typeof CustomSchemas
 

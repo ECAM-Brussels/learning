@@ -1,0 +1,69 @@
+import { defineMeta } from '@learning/components'
+
+export default defineMeta({
+  title: 'Introduction',
+})
+
+# Introduction
+
+In the past decade, Artificial Intelligence (AI) has become omnipresent in our lives,
+from the voice assistants on our phones to the recommendation systems of online stores.
+When we talk about AI, we usually mean machine learning,
+which is the branch of AI that studies how to make computers _learn from data_.
+
+This approach has proven to be successful in many applications,
+from image recognition to natural language processing.
+The main reasons for this recent success are:
+
+- the availability of large amounts of data,
+- the advances in computing power, and
+- the development of new algorithms, e.g. convolutional neural networks.
+
+In the first part of this course, "Optimisation",
+we have seen that **learning** from data fundamentally comes down to an **optimization** problem.
+In this part "Matrices", we will see that the data and the models that learn from them
+are expressed in the language of **linear algebra**.
+
+Most methods of machine learning work with data that are described by numbers:
+the area, the number of rooms and the age of a house,
+the pixels of an image, or the measurements made on a patient.
+Linear algebra and matrices provide a convenient way to represent and manipulate such data.
+
+Unlike most linear algebra courses, we will aim to introduce the concepts of linear algebra
+in a way that is motivated by machine learning applications.
+
+## Outline
+
+1. [Vectors](/IA1M/matrices/vectors):
+   data points as vectors, basic operations, the dot product, linear combinations,
+   basis and dimension.
+2. [Linear Models](/IA1M/matrices/linear-models)
+   linear forms, linear equations,
+   and the design matrix that holds a whole data set.
+3. [Linear Transformations](/IA1M/matrices/linear-transformations):
+   rotations, reflections, projections and their matrices,
+   matrix multiplication and inversion.
+4. [Linear Systems](/IA1M/matrices/linear-systems):
+   when a system of linear equations has a solution,
+   and how to find it.
+5. [Linear Regression](/IA1M/matrices/linear-regression):
+   fitting a linear model to data
+   by minimizing a loss function.
+6. [Linear Classification](/IA1M/matrices/linear-classification):
+   separating two classes of data points with a line or a plane,
+   and the perceptron.
+
+## Learning Outcomes
+
+By the end of this course, students should be able to:
+
+1. Represent data points using vectors and datasets using matrices.
+2. Explain span, linear independence, basis and dimension.
+3. Interpret a linear model geometrically.
+4. Understand how matrices represent and combine linear transformations.
+5. Perform basic matrix-vector and matrix-matrix multiplication.
+6. Interpret systems of linear equations geometrically.
+7. Explain linear regression using the least-squares principle.
+8. Understand why orthogonality appears in least-squares regression.
+9. Explain how a perceptron performs classification.
+10. Optional: explain why nonlinear activation functions are necessary in neural networks.
