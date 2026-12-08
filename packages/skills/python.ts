@@ -17,6 +17,7 @@ export const python = defineSkills({
   },
   'python/numpy': {
     label: { fr: 'Calcul vectoriel avec NumPy', en: 'Vector computations with NumPy' },
+    requires: ['python/expressions'],
     children: {
       'python/numpy/elementwise': {
         label: { fr: 'Opérations composante par composante', en: 'Elementwise operations' },
