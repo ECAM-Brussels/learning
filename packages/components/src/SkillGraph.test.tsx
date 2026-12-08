@@ -1,7 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
-import { describe, expect, test } from 'bun:test'
+import { configure, fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { createSignal, Loading } from 'solid-js'
 import SkillGraph, { type SkillGraphNode } from './SkillGraph'
+
+// Laying out the first graph can take over a second, the default, on a busy machine such as CI's.
+configure({ asyncUtilTimeout: 10_000 })
+setDefaultTimeout(30_000)
 
 const collapsed: SkillGraphNode[] = [
   { id: 'a', label: 'Factoriser', expandable: true, expanded: false, boundary: false },

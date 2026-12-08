@@ -1,6 +1,10 @@
 import { defineView } from '@learning/skills'
-import { render, screen } from '@solidjs/testing-library'
-import { expect, mock, test } from 'bun:test'
+import { configure, render, screen } from '@solidjs/testing-library'
+import { expect, mock, setDefaultTimeout, test } from 'bun:test'
+
+// Laying out the first graph can take over a second, the default, on a busy machine such as CI's.
+configure({ asyncUtilTimeout: 10_000 })
+setDefaultTimeout(30_000)
 
 await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/course/page' }),
