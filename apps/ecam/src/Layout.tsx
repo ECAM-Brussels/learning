@@ -1,5 +1,5 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faBook, faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import { faBook, faChevronDown, faDiagramProject } from '@fortawesome/free-solid-svg-icons'
 import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
 import { annotations, getUser, hasPermissions, login, logout, TeacherLinks } from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
@@ -9,9 +9,13 @@ import { createMemo, Show, type ParentComponent } from 'solid-js'
 import { mdxComponents } from './mdxComponents'
 import { paths } from './router'
 
-const NavLink: ParentComponent<{ class?: string; href: PathEnd | string }> = (props) => (
+const NavLink: ParentComponent<{ class?: string; href: PathEnd | string; label?: string }> = (
+  props,
+) => (
   <a
     href={props.href}
+    title={props.label}
+    aria-label={props.label}
     class={[
       'block p-4 text-gray-400 hover:bg-sky-50 hover:text-sky-800 data-active:bg-gray-100 data-active:text-gray-600',
       props.class,
@@ -96,6 +100,11 @@ function Navbar() {
               </li>
             </Show>
           </Boundary>
+          <li>
+            <NavLink href={paths.skills} label="Compétences">
+              <Fa icon={faDiagramProject} />
+            </NavLink>
+          </li>
           <li>
             <NavLink href={paths.doc}>
               <Fa icon={faBook} />
