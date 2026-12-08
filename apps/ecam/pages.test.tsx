@@ -94,7 +94,7 @@ const isPage = (file: string) => {
     .split('/')
     .pop()!
     .replace(/\.(mdx|tsx)$/, '')
-  return !name.includes('.') && !name.startsWith('_')
+  return !name.replaceAll('[...', '[').includes('.') && !name.startsWith('_')
 }
 /** The layouts around a page, outermost first. */
 const layoutsOf = (file: string) =>

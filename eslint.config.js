@@ -130,7 +130,8 @@ export default defineConfig(
           patterns: courses
             .filter((other) => other !== course)
             .map((other) => ({
-              regex: `(^|/)${other}(/|$)`,
+              // A package, such as `@learning/skills`, may share a course's name.
+              regex: `^(?!@)(.*/)?${other}(/|$)`,
               message: `A course never imports from another course's folder: move what both need to a package.`,
             })),
         },

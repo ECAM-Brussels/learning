@@ -1,0 +1,137 @@
+import { defineMeta } from '@learning/components'
+import * as Demo from './skills.demo'
+
+export default defineMeta({ title: 'Relier les exercices aux compétences' })
+
+# Relier les exercices aux compétences
+
+Chaque exercice entraîne une **compétence**,
+enregistrée avec chaque réponse.
+Les compétences forment un graphe partagé par tous les cours,
+visible sur la page [des compétences](/skills) :
+une flèche va d'une compétence vers celle qui en a besoin,
+et une compétence peut se déplier pour montrer celles qui la composent.
+
+<Demo.FactoringGraph />
+
+Dépliez « Factoriser à partir des racines » avec son bouton +,
+puis cliquez sur le nom d'une compétence pour ouvrir sa page.
+
+## Le graphe
+
+Le graphe se trouve dans `packages/skills`,
+un fichier par domaine, comme `algebra.ts` :
+
+```ts
+export const algebra = defineSkills({
+  'algebra/completing-the-square': {
+    label: 'Compléter le carré',
+    requires: ['algebra/remarkable-identities'],
+    children: {
+      'algebra/completing-the-square/monic': { label: 'Polynôme unitaire' },
+      'algebra/completing-the-square/general': {
+        label: 'Cas général',
+        requires: ['algebra/completing-the-square/monic'],
+      },
+    },
+  },
+})
+```
+
+Chaque compétence a :
+
+| Champ      | Rôle                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| la clé     | Son identifiant, enregistré avec les réponses : ne le changez jamais            |
+| `label`    | Ce que lisent les étudiant·es                                                   |
+| `requires` | Facultatif : les compétences à acquérir avant, de n'importe quel domaine        |
+| `tracks`   | Facultatif : les années du programme de la FWB qui la contiennent, comme `'S3'` |
+| `children` | Facultatif : les compétences qui la composent, ou ses cas particuliers          |
+
+Une compétence n'a qu'un seul parent.
+Une compétence dont beaucoup d'autres ont besoin,
+comme le calcul avec des fractions,
+est un prérequis de chacune, pas leur enfant.
+Écrivez un prérequis au niveau le plus précis où il est vrai :
+quand une compétence est repliée,
+la flèche est reportée sur elle.
+
+L'identifiant est une clé et non un chemin calculé d'après la place de la compétence :
+déplacer une compétence sous un autre parent garde donc ses réponses.
+Une faute de frappe dans un identifiant est signalée par `bun run typecheck`.
+
+## Les programmes
+
+`tracks` indique les années du programme de la Fédération Wallonie-Bruxelles,
+le même dans toutes les écoles :
+`S1` à `S3`,
+puis l'année et le nombre de périodes de mathématiques,
+comme `S6M4` pour la sixième à quatre périodes.
+Les enfants d'une compétence héritent de ses années,
+sauf s'ils donnent les leurs.
+
+Les cours de l'ECAM ne sont pas écrits sur les compétences :
+un cours choisit les siennes avec `defineView`,
+à partir d'années du programme ou de compétences,
+et nommer une compétence inclut toutes celles qui la composent.
+
+```ts
+export const skills = defineView({
+  tracks: ['S6M4'],
+  skills: ['algebra/completing-the-square'],
+  remove: ['algebra/factoring/from-roots'],
+})
+```
+
+## Donner une compétence à un exercice
+
+Un exercice créé avec `createStep` indique sa compétence avec `skill` :
+
+```tsx
+export const Expand = createStep({
+  skill: 'algebra/expanding',
+  // …
+})
+```
+
+Un exercice général, comme `Factor`,
+peut la déterminer d'après ses données :
+pour `Factor`, c'est la technique qu'appelle le polynôme
+(mise en évidence, produit remarquable, ou racines),
+trouvée d'après ses coefficients.
+La fonction peut interroger le calcul formel ;
+elle s'exécute quand la réponse est enregistrée.
+
+```tsx
+skill: async ({ expr }) =>
+  (await expr.coefficients()).at(-1)?.N() === 1
+    ? 'algebra/completing-the-square/monic'
+    : 'algebra/completing-the-square/general',
+```
+
+Dans une page, une compétence donnée à l'exercice l'emporte sur celle qu'il trouve :
+
+```mdx
+<Factor id="mise-en-evidence" skill="algebra/factoring/common-factor" expr="6x^2 + 4x" />
+```
+
+`SkillContext` donne une compétence à tous les exercices qu'il contient.
+Celle qu'un exercice trouve est gardée si elle est plus précise,
+c'est-à-dire si elle fait partie de celle du contexte :
+
+```mdx
+import { SkillContext } from '@learning/core'
+
+<SkillContext value="algebra/factoring">
+  <Factor id="f1" expr="x^2 - 9" />
+  <Factor id="f2" expr="x^2 - 5x + 6" />
+</SkillContext>
+```
+
+Les questions posées par la remédiation d'un exercice gardent leur propre compétence.
+
+Changer la compétence d'un exercice est sans danger :
+les réponses déjà enregistrées gardent la leur.
+
+Les « compétences » des [questions aléatoires](/doc/random-questions) (`defineSkill`)
+sont pour l'instant distinctes de ce graphe.

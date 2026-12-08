@@ -67,6 +67,11 @@ export function descendants(id: SkillId): SkillId[] {
   return getSkill(id).children.flatMap((child) => [child, ...descendants(child)])
 }
 
+/** The skills that require it directly. */
+export function dependents(id: SkillId): SkillId[] {
+  return [...skills.values()].filter((skill) => skill.requires.includes(id)).map((s) => s.id)
+}
+
 /** Whether `id` is `ancestor` or in its subgraph. */
 export function isWithin(id: SkillId, ancestor: SkillId) {
   return id === ancestor || ancestors(id).includes(ancestor)
