@@ -12,12 +12,15 @@ import { SkillMap } from './SkillMap'
  */
 export function CourseSkillMap<S extends string>(props: {
   course: Course<S>
+  /** The groups open at first. */
+  expanded?: readonly SkillId[]
   href: (session: S) => string
   skillHref: (id: SkillId) => string
 }) {
   return (
     <SkillMap
       view={props.course.view}
+      expanded={props.expanded}
       href={(id) => {
         const session = props.course.sessionOf(id)
         return session ? props.href(session) : props.skillHref(id)

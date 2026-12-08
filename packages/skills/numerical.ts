@@ -1,31 +1,37 @@
 import { defineSkills } from './define'
 
 export const numerical = defineSkills({
-  'numerical/finite-differences': {
-    label: { fr: 'Différences finies', en: 'Finite differences' },
+  'numerical/differentiation': {
+    label: { fr: "Dériver avec l'ordinateur", en: 'Differentiating with a computer' },
     children: {
-      'numerical/finite-differences/secant': {
-        label: { fr: "Pente d'une sécante", en: 'Slope of a secant' },
+      'numerical/finite-differences': {
+        label: { fr: 'Différences finies', en: 'Finite differences' },
+        children: {
+          'numerical/finite-differences/secant': {
+            label: { fr: "Pente d'une sécante", en: 'Slope of a secant' },
+          },
+          'numerical/finite-differences/difference-quotient': {
+            label: { fr: 'Quotient différentiel', en: 'Difference quotient' },
+            requires: ['numerical/finite-differences/secant', 'python/floating-point'],
+          },
+        },
       },
-      'numerical/finite-differences/difference-quotient': {
-        label: { fr: 'Quotient différentiel', en: 'Difference quotient' },
-        requires: ['numerical/finite-differences/secant'],
-      },
-    },
-  },
-  'numerical/automatic-differentiation': {
-    label: { fr: 'Dérivation automatique', en: 'Automatic differentiation' },
-    children: {
-      'numerical/automatic-differentiation/dual-numbers': {
-        label: { fr: 'Calculer avec les nombres duaux', en: 'Computing with dual numbers' },
-      },
-      'numerical/automatic-differentiation/tangent': {
-        label: { fr: "Tangente à partir d'un nombre dual", en: 'Tangent from a dual number' },
-        requires: ['numerical/automatic-differentiation/dual-numbers'],
-      },
-      'numerical/automatic-differentiation/second-derivative': {
-        label: { fr: 'Dérivée seconde automatique', en: 'Automatic second derivative' },
-        requires: ['numerical/automatic-differentiation/dual-numbers'],
+      'numerical/automatic-differentiation': {
+        label: { fr: 'Dérivation automatique', en: 'Automatic differentiation' },
+        requires: ['analysis/derivatives'],
+        children: {
+          'numerical/automatic-differentiation/dual-numbers': {
+            label: { fr: 'Calculer avec les nombres duaux', en: 'Computing with dual numbers' },
+          },
+          'numerical/automatic-differentiation/tangent': {
+            label: { fr: "Tangente à partir d'un nombre dual", en: 'Tangent from a dual number' },
+            requires: ['numerical/automatic-differentiation/dual-numbers'],
+          },
+          'numerical/automatic-differentiation/second-derivative': {
+            label: { fr: 'Dérivée seconde automatique', en: 'Automatic second derivative' },
+            requires: ['numerical/automatic-differentiation/dual-numbers'],
+          },
+        },
       },
     },
   },
@@ -47,7 +53,7 @@ export const numerical = defineSkills({
   },
   'numerical/gradient-descent': {
     label: { fr: 'Descente de gradient', en: 'Gradient descent' },
-    requires: ['analysis/derivatives'],
+    requires: ['numerical/automatic-differentiation/dual-numbers'],
   },
   'numerical/taylor': {
     label: { fr: 'Polynômes de Maclaurin', en: 'Maclaurin polynomials' },
@@ -55,6 +61,7 @@ export const numerical = defineSkills({
   },
   'numerical/integration': {
     label: { fr: 'Intégration numérique', en: 'Numerical integration' },
+    requires: ['analysis/integrals'],
     children: {
       'numerical/integration/partition': {
         label: { fr: "Partition d'un intervalle", en: 'Partition of an interval' },
