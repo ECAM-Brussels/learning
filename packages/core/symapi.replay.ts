@@ -21,6 +21,18 @@ const origin = 'http://symapi.test'
 const key = (path: string, body: unknown) => `${path} ${stringify(body)}`
 const requests: { path: string; body: unknown }[] = []
 
+let inFlight = 0
+
+/**
+ * Resolves once no request to SymAPI is pending, and none started meanwhile:
+ * a test that waits for it makes the same requests whether SymAPI answers fast, from the contract,
+ * or slowly, while recording, rather than ending before the last ones.
+ */
+export async function symapiIdle() {
+  do await new Promise((resolve) => setTimeout(resolve, 10))
+  while (inFlight > 0)
+}
+
 /** Requests made to SymAPI since the last call. */
 export function takeSymapiRequests() {
   return requests.splice(0)
@@ -52,6 +64,15 @@ export function replaySymapi() {
     if (typeof init?.body !== 'string') throw new Error(`SymAPI requests send JSON text: ${path}`)
     const body: unknown = JSON.parse(init.body)
     requests.push({ path, body })
+    inFlight++
+    try {
+      return await answer(path, body, init)
+    } finally {
+      inFlight--
+    }
+  }) as typeof fetch
+
+  const answer = async (path: string, body: unknown, init: RequestInit) => {
     let exchange = exchanges.get(key(path, body))
     if (!exchange) {
       if (!recording) {
@@ -70,7 +91,7 @@ export function replaySymapi() {
       exchanges.set(key(path, body), exchange)
     }
     return Response.json(exchange.response, { status: exchange.status })
-  }) as typeof fetch
+  }
 
   if (recording) {
     afterAll(() => {

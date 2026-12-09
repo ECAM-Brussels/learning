@@ -929,7 +929,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             <Loading>
               <Show when={canSubmit() && !resetting()}>
                 <For each={issueMessages(validation().issues)}>
-                  {(message) => <p class="my-2 text-sm text-amber-800">{message}</p>}
+                  {(message) => (
+                    <p class="my-2 text-sm text-amber-800" data-check-message>
+                      {message}
+                    </p>
+                  )}
                 </For>
               </Show>
               <Show when={canSubmit() && !resetting() && isValid()}>

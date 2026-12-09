@@ -276,6 +276,8 @@ record the contracts again with `bun run test:record` at the root,
 where SymAPI is running (the dev container).
 Record a package with its whole suite, never a single file: its contract is replaced by the requests of that run.
 Another package whose tests ask SymAPI gets a `test:record` script and a line in the root one.
+A remediation is tested by answering its steps as a student, with `converse` (`packages/core/src/exercise/conversation.tsx`),
+which waits for SymAPI between answers so that recording and replaying make the same requests.
 
 ## Chemistry and physics
 
