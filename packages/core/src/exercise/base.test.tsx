@@ -777,3 +777,21 @@ describe('union data schemas', () => {
     expect(await screen.findByTestId('question')).toHaveTextContent('rect 3x4')
   })
 })
+
+describe('permissions', () => {
+  const Guess = createStep({
+    schema: { data: {}, inputs: { answer: 'string' } },
+    prompt: (ctx) => <p>{ctx.inputs.answer}</p>,
+    grade: (ctx) => ctx.inputs.answer === '1',
+  })
+
+  test('are asked only once they matter: resetting a step needs it submitted', async () => {
+    const { converse } = await import('./conversation')
+    hasPermissions.mockClear()
+    const student = converse(() => <Guess id="permissions" />)
+    await student.waitingCount()
+    expect(hasPermissions).not.toHaveBeenCalled()
+    await student.answer('2')
+    expect(hasPermissions).toHaveBeenCalledWith(['exercise:deleteOwn'])
+  })
+})

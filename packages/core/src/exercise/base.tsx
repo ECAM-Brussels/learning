@@ -788,19 +788,37 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
   )
 
-  const canReset = createMemo(async () => {
-    if (canSubmit()) return false
-    if (options().readOnly) return false
-    if (stepContext().position !== 0) return false
-    if (!step.submitted) return false
-    return options().allowResets && (await hasPermissions(['exercise:deleteOwn']))
+  /**
+   * The permissions, apart from what decides whether they matter, and asked only once it does (lazy):
+   * an async memo reading a memo that waits on the options' makes Solid's dev build take it for
+   * a read after its await, and error.
+   */
+  const canDeleteOwn = createMemo(async () => hasPermissions(['exercise:deleteOwn']), {
+    name: 'step-can-delete-own',
+    lazy: true,
   })
-  const watchStats = createMemo(async () => {
-    const watch = exerciseContext().watchStats
-    if (!watch || stepContext().position !== 0) return null
-    if (!(await hasPermissions(['exercise:read']))) return null
-    return watch
+  const canReadStats = createMemo(async () => hasPermissions(['exercise:read']), {
+    name: 'step-can-read-stats',
+    lazy: true,
   })
+  const canReset = createMemo(
+    () =>
+      !canSubmit() &&
+      !options().readOnly &&
+      stepContext().position === 0 &&
+      step.submitted &&
+      options().allowResets &&
+      canDeleteOwn(),
+    { name: 'step-can-reset' },
+  )
+  const watchStats = createMemo(
+    () => {
+      const watch = exerciseContext().watchStats
+      if (!watch || stepContext().position !== 0) return null
+      return canReadStats() ? watch : null
+    },
+    { name: 'step-watch-stats' },
+  )
   const [resetting, setResetting] = createOptimistic(false)
   /**
    * Handle resetting the whole exercise

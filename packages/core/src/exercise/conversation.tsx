@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
-import { flush } from 'solid-js'
+import { flush, Loading } from 'solid-js'
 import { symapiIdle } from '../../symapi.replay'
 import { stepOf } from './base'
 
@@ -35,7 +35,8 @@ const asValues = (values: string[] | [Record<string, string>]): Values =>
  */
 export function converse(ui: () => JSX.Element, options: { timeout?: number } = {}) {
   const timeout = options.timeout ?? 4000
-  render(ui)
+  // Inside a Loading boundary, as on a page: one around steps that wait for data.
+  render(() => <Loading>{ui()}</Loading>)
   const page = () => document.body.textContent
 
   /** The text nodes of the page, with their text, as they were when the last answer was submitted. */
