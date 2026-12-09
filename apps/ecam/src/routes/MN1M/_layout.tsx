@@ -23,7 +23,7 @@ export default function Layout(props: { children: JSX.Element }) {
           sur cet appareil.
         </p>
       </Show>
-      <Meta href={paths.MN1M} title="MN1M: Méthodes numériques">
+      <Meta href={paths.MN1M} title="MN1M: Méthodes numériques" teachers="ngy@ecam.be">
         <ExerciseOptions allowResubmissions>{props.children}</ExerciseOptions>
       </Meta>
     </Page>

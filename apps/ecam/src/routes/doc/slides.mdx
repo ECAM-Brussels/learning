@@ -44,7 +44,7 @@ si cette limite existe.
 :::::
 ```
 
-:::::deck[title="Les dérivées" subtitle="Analyse 1" annotators="ngy@ecam.be"]
+:::::deck[title="Les dérivées" subtitle="Analyse 1" teachers="ngy@ecam.be"]
 
 # Définition
 
@@ -120,29 +120,29 @@ cinq deux-points autour de la présentation, quatre pour `columns`, trois pour l
 
 ## Écrire sur une présentation
 
-Les personnes listées dans `annotators` peuvent écrire sur les slides,
+Les enseignant·es listé·es dans `teachers` peuvent écrire sur les slides,
 au stylet, à la souris ou au doigt :
 les étudiant·es voient leurs traits en direct,
 et les retrouvent ensuite sur la page.
 
 ```md
-:::::deck[title="Les dérivées" annotators="prenom.nom@ecam.be, assistant@ecam.be"]
+:::::deck[title="Les dérivées" teachers="prenom.nom@ecam.be, assistant@ecam.be"]
 ```
 
-Une présentation qui n'a pas de slide de titre peut ne contenir que `annotators` :
-`:::::deck[annotators="prenom.nom@ecam.be"]`.
+Une présentation qui n'a pas de slide de titre peut ne contenir que `teachers` :
+`:::::deck[teachers="prenom.nom@ecam.be"]`.
 
 Pour ne pas répéter la liste dans chaque présentation,
 donnez-la une fois pour tout le cours, à `Meta` dans son `_layout.tsx` :
 
 ```tsx
-<Meta href={paths.MA1M} title="Mathématiques de base" annotators="prenom.nom@ecam.be">
+<Meta href={paths.MA1M} title="Mathématiques de base" teachers="prenom.nom@ecam.be">
 ```
 
 ou pour toute une page, dans son `defineMeta` :
 
 ```mdx
-export default defineMeta({ title: 'Les dérivées', annotators: 'prenom.nom@ecam.be' })
+export default defineMeta({ title: 'Les dérivées', teachers: 'prenom.nom@ecam.be' })
 ```
 
 Toute présentation qui ne donne pas sa propre liste prend alors celle de la page,
@@ -182,7 +182,7 @@ La version PDF montre les traits de la séance choisie dans le menu,
 ou, si on n'en a pas choisi, de celle rejointe à l'arrivée.
 
 Seul le serveur décide qui peut écrire :
-il lit la liste `annotators` dans le fichier de la page,
+il lit la liste `teachers` dans le fichier de la page,
 ou dans le `_layout.tsx` du cours.
 Elle doit donc être écrite telle quelle entre guillemets,
 et non calculée.

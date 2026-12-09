@@ -111,8 +111,9 @@ A `:::::deck` block is a reveal.js presentation, made into slides by `packages/m
 its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
 Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
 and its fence needs more colons than any directive inside it.
-`annotators="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
-a deck without it takes the `annotators` of the page's `defineMeta`, or else of the nearest `_layout.tsx`'s `<Meta>`.
+`teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
+a deck without it takes the `teachers` of the page's `defineMeta`, or else of the nearest `_layout.tsx`'s `<Meta>`,
+the course's teachers, who also regrade its exercises ("Grading reports").
 The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
 so they must stay literal strings,
 and each drawable deck on a page needs its own `id="…"`.
@@ -120,7 +121,7 @@ and each drawable deck on a page needs its own `id="…"`.
 ## New courses
 
 To create a course, follow the `new-course` skill (`.claude/skills/new-course/SKILL.md`):
-ask the teacher its code, language, name, annotators, banner, chapters and a few preferences before creating anything.
+ask the teacher its code, language, name, teachers, banner, chapters and a few preferences before creating anything.
 
 ## Course preferences
 
@@ -201,6 +202,18 @@ These rules hold whatever the task:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+
+## Grading reports
+
+Under every submitted step, `Step` shows a signed-in student "Signaler une erreur de correction"
+and the course's teachers (`teachersOf` the page, or admins) a "Re-corriger" panel (`packages/core/src/exercise/grading.tsx`).
+A report keeps a copy of the answer, since resets and resubmissions delete rows.
+A regrade runs the step's current `grade` in the teacher's browser on every saved answer (`gradeSaved` in `base.tsx`)
+and saves only `correct`, recording each change in `regrades`:
+an exercise written in the page is graded against its data in the source, so that a fix to its data applies,
+any other step against the saved data, skipping answers that don't parse with its schema.
+In a generated sequence it covers every position, so a bank's questions must stay told apart by their saved data (`kind`).
+Nothing a step saves changes, so this works on `main`.
 
 ## Skills
 

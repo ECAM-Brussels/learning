@@ -7,6 +7,8 @@ export * from './src/exercise/bank'
 export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from './src/exercise/base'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { Exam } from './src/exercise/exam'
+export { formatAnswer } from './src/exercise/grading'
+export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export * from './src/exercise/options'
 export { MyPageProgress, MyProgress } from './src/exercise/progress'
 export {

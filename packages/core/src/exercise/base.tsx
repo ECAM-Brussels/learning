@@ -50,6 +50,7 @@ import { createIsVisible } from '../visibility'
 import { exerciseAnchor, SkillContext, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
+import { GradingTools, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { ExerciseStats } from './stats'
 
@@ -617,6 +618,25 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   )
 
   /**
+   * Grade a saved answer, of any student, as this step now would, for a regrade.
+   * The question is the saved one, except for an exercise written in the page,
+   * whose data comes from the source, as when the student sees it, so that a fix to it applies.
+   */
+  const gradeSaved: GradeSaved = async (saved) => {
+    const ctx = stepContext()
+    const savedQuestion = typeof props.data === 'function' || ctx.generated || ctx.position > 0
+    const parsed = v.safeParse(schema(), {
+      state: saved.state,
+      data: { ...exerciseData(), ...(savedQuestion ? (saved.data as object) : {}) },
+    })
+    if (!parsed.success) return null
+    const result = props.grade({ data: parsed.output.data, inputs: parsed.output.state })
+    return Array.isArray(result)
+      ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
+      : await result
+  }
+
+  /**
    * Save on load
    */
   const [form, setForm] = createSignal<HTMLFormElement | null>(null)
@@ -834,6 +854,18 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             Recommencer l'exercice
           </button>
         </Show>
+        <GradingTools
+          step={stepContext()}
+          scope={{
+            ...sequenceContext(),
+            position: stepContext().position,
+            // In a generated sequence, each student meets a question at a position of their own.
+            sequencePosition: stepContext().generated ? null : stepContext().sequencePosition,
+          }}
+          submitted={step.submitted}
+          showFeedback={options().showFeedback}
+          grade={gradeSaved}
+        />
         <Show when={watchStats()}>
           {(watch) => (
             <ExerciseStats

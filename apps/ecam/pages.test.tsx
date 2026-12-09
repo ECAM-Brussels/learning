@@ -50,6 +50,17 @@ await mock.module(`${core}/exercise/progress.remote`, () => ({
   getCourseProgress: async () => ({ pages: [], students: [] }),
 }))
 await mock.module(`${core}/annotations.remote`, () => ({ annotations: {} }))
+await mock.module(`${core}/exercise/grading.remote`, () => ({
+  canRegrade: async () => false,
+  getMyReport: async () => null,
+  getStepReports: async () => [],
+  listReports: async () => [],
+  countOpenReports: async () => 0,
+  fetchAnswers: async () => [],
+  reportGrading: async () => {},
+  applyRegrade: async () => ({ changed: 0, skipped: 0, closed: 0 }),
+  rejectReport: async () => {},
+}))
 await mock.module('@solidjs/router', () => ({
   query: <A extends unknown[], R>(fn: (...args: A) => R, name: string) =>
     Object.assign(fn, { key: name, keyFor: (...args: unknown[]) => name + JSON.stringify(args) }),

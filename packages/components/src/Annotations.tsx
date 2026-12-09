@@ -226,7 +226,7 @@ type PrintedPage = { element: HTMLElement; slide: string }
 
 /**
  * Strokes drawn on a deck by the people its page allows, saved by session and shown live to everyone.
- * Rendered by `Deck` when it has `annotators` and the app provides an `AnnotationsContext`.
+ * Rendered by `Deck` when it has `teachers` and the app provides an `AnnotationsContext`.
  */
 export function Annotations(props: LayerProps) {
   const backend = useContext(AnnotationsContext)

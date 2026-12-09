@@ -49,7 +49,7 @@ type ExerciseKey = v.InferInput<typeof ExerciseKey>
 const changes = new EventTarget()
 const changeKey = (ctx: ExerciseKey) =>
   JSON.stringify([ctx.url, ctx.sequenceId, ctx.sequencePosition])
-const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Event(changeKey(ctx)))
+export const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Event(changeKey(ctx)))
 
 /**
  * Yields once per batch of changes to an exercise, until `signal` aborts.

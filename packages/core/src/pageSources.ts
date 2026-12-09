@@ -1,11 +1,11 @@
-import { deckAnnotators, metaAnnotators } from '@learning/mdx/brackets'
+import { deckTeachers, metaTeachers } from '@learning/mdx/brackets'
 
 type Loader = () => Promise<string>
-type PageAnnotators = ReturnType<typeof deckAnnotators> & { inherited?: string[] }
+type PageTeachers = ReturnType<typeof deckTeachers> & { inherited?: string[] }
 
 let pages = new Map<string, { load: Loader; dir: string }>()
 let layouts = new Map<string, Loader>()
-const cache = new Map<string, Promise<PageAnnotators | undefined>>()
+const cache = new Map<string, Promise<PageTeachers | undefined>>()
 
 const normalize = (url: string) => (url.length > 1 ? url.replace(/\/+$/, '') : url)
 const dirOf = (file: string) => file.slice(0, Math.max(file.lastIndexOf('/'), 0))
@@ -33,24 +33,25 @@ export function registerPageSources(
   }
 }
 
-async function read(url: string): Promise<PageAnnotators | undefined> {
+async function read(url: string): Promise<PageTeachers | undefined> {
   const page = pages.get(url)
   if (!page) return undefined
   const source = await page.load()
-  let inherited = metaAnnotators(source)
+  let inherited = metaTeachers(source)
   for (let dir = page.dir; inherited === undefined; dir = dirOf(dir)) {
     const layout = layouts.get(dir)
-    if (layout) inherited = metaAnnotators(await layout())
+    if (layout) inherited = metaTeachers(await layout())
     if (dir === '') break
   }
-  return { ...deckAnnotators(source), inherited }
+  return { ...deckTeachers(source), inherited }
 }
 
 /**
- * The lowercase emails of who may draw on a deck, `[]` when nobody may:
- * the deck's own `annotators`, or else those of the page's metadata, or of the nearest layout's.
+ * The lowercase emails of a page's teachers, `[]` when it has none:
+ * those of the page's metadata, or of the nearest layout's.
+ * With `deck`, those who may draw on that deck: its own `teachers`, or else the page's.
  */
-export async function annotatorsOf(url: string, deck: string): Promise<string[]> {
+export async function teachersOf(url: string, deck?: string): Promise<string[]> {
   const key = normalize(url)
   // In development, pages change under the server: read them again every time.
   // import.meta.env exists only under Vite, not when Bun runs the tests.
@@ -62,10 +63,11 @@ export async function annotatorsOf(url: string, deck: string): Promise<string[]>
     if (!dev) cache.set(key, page)
   }
   const found = await page
+  if (deck === undefined) return found?.inherited ?? []
   if (!found?.decks.has(deck)) return []
-  const annotators = found.decks.get(deck) ?? found.inherited ?? []
-  if (annotators.length > 0 && found.duplicates.has(deck)) {
+  const teachers = found.decks.get(deck) ?? found.inherited ?? []
+  if (teachers.length > 0 && found.duplicates.has(deck)) {
     throw new Error(`Two decks on ${url} draw with id="${deck}": give each its own id="…"`)
   }
-  return annotators
+  return teachers
 }

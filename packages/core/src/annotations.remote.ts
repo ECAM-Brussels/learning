@@ -11,7 +11,7 @@ import { live } from '@solidjs/web/server-functions'
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
-import { annotatorsOf } from './pageSources'
+import { teachersOf } from './pageSources'
 import { getRole } from './permissions'
 
 const DeckKey = v.object({ url: v.pipe(v.string(), v.maxLength(500)), deck: v.string() })
@@ -83,12 +83,12 @@ async function canDrawOn(key: DeckKey) {
   const user = currentUser()
   if (!user) return false
   if ((await getRole()) === 'admin') return true
-  // A page whose annotators can't be read must still show its strokes to everyone signed in.
-  const annotators = await annotatorsOf(key.url, key.deck).catch((error: unknown): string[] => {
+  // A page whose teachers can't be read must still show its strokes to everyone signed in.
+  const teachers = await teachersOf(key.url, key.deck).catch((error: unknown): string[] => {
     console.error(error)
     return []
   })
-  return annotators.includes(user.email.toLowerCase())
+  return teachers.includes(user.email.toLowerCase())
 }
 
 const sessionDecks = new Map<string, DeckKey>()

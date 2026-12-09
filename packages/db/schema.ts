@@ -91,3 +91,60 @@ export const strokes = snakeCase.table(
   },
   (table) => [index('strokes_session').on(table.sessionId)],
 )
+
+/** A regrade of every saved answer to a step, by one of its course's teachers, after its grading was fixed. */
+export const regrades = snakeCase.table(
+  'regrades',
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    url: text().notNull(),
+    sequenceId: text().notNull(),
+    /** Null in a generated sequence, where the same question is asked at different positions. */
+    sequencePosition: integer(),
+    position: integer().notNull(),
+    teacherEmail: text()
+      .notNull()
+      .references(() => user.email),
+    /** Each grade changed, `{ userEmail, sequencePosition, from, to }`: enough to undo it. */
+    changes: jsonb().notNull(),
+    created: timestamp().defaultNow().notNull(),
+  },
+  (table) => [index('regrades_step').on(table.url, table.sequenceId)],
+)
+
+/** A student's claim that an answer was graded wrongly, with the answer as it was graded. */
+export const gradingReports = snakeCase.table(
+  'grading_reports',
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    userEmail: text()
+      .notNull()
+      .references(() => user.email),
+    url: text().notNull(),
+    sequenceId: text().notNull(),
+    sequencePosition: integer().notNull(),
+    position: integer().notNull(),
+    // A copy rather than a reference: resetting or resubmitting an exercise deletes its rows.
+    data: jsonb().notNull(),
+    state: jsonb().notNull(),
+    correct: boolean(),
+    comment: text().notNull().default(''),
+    status: text({ enum: ['open', 'regraded', 'rejected'] })
+      .notNull()
+      .default('open'),
+    /** The teacher's answer to a rejected report. */
+    reply: text(),
+    /** The grade the regrade that closed the report gave. */
+    regradedTo: boolean(),
+    regradeId: uuid().references(() => regrades.id),
+    resolvedBy: text().references(() => user.email),
+    resolved: timestamp(),
+    created: timestamp().defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('grading_reports_open_unique')
+      .on(table.userEmail, table.url, table.sequenceId, table.sequencePosition, table.position)
+      .where(sql`${table.status} = 'open'`),
+    index('grading_reports_step').on(table.url, table.sequenceId, table.status),
+  ],
+)

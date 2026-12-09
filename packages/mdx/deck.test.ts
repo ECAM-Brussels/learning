@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { evaluate } from 'satteri'
-import { deckAnnotators, metaAnnotators } from './brackets.ts'
+import { deckTeachers, metaTeachers } from './brackets.ts'
 import config from './config'
 
 type Tree = { type: string; [prop: string]: unknown }
@@ -93,13 +93,11 @@ describe('the deck directive', () => {
 
   test('passes who may draw on it to the deck, without a title slide unless given one', () => {
     const tree = compile(
-      ':::::deck[annotators="a@ecam.be, b@ecam.be" id="td"]\n\n## Un\n\n:::::',
+      ':::::deck[teachers="a@ecam.be, b@ecam.be" id="td"]\n\n## Un\n\n:::::',
     ).tree
-    expect(tree).toMatchObject({ type: 'Deck', annotators: 'a@ecam.be, b@ecam.be', id: 'td' })
+    expect(tree).toMatchObject({ type: 'Deck', teachers: 'a@ecam.be, b@ecam.be', id: 'td' })
     expect(children(tree)).toEqual([{ type: 'Deck.Slide', title: fragment('Un') }])
-    const titled = compile(
-      ':::::deck[title="Rappels" annotators="a@ecam.be"]\n\n## Un\n\n:::::',
-    ).tree
+    const titled = compile(':::::deck[title="Rappels" teachers="a@ecam.be"]\n\n## Un\n\n:::::').tree
     expect(children(titled)[0]).toEqual({ type: 'Deck.Title', title: 'Rappels' })
   })
 
@@ -346,23 +344,23 @@ describe('directives', () => {
   })
 })
 
-describe('deckAnnotators', () => {
-  test("reads each deck's annotators from MDX and TSX, by id", () => {
+describe('deckTeachers', () => {
+  test("reads each deck's teachers from MDX and TSX, by id", () => {
     const source = [
-      ':::::deck[title="Cours" annotators="Prof@ecam.be, assistant@ecam.be"]',
+      ':::::deck[title="Cours" teachers="Prof@ecam.be, assistant@ecam.be"]',
       '',
       ':::::',
       '',
-      '::::::deck[id="td" annotators="td@ecam.be"]',
+      '::::::deck[id="td" teachers="td@ecam.be"]',
       '',
       '::::::',
       '',
       ':::::deck[id="plain" title="Sans dessin"]',
       '',
-      '<Deck id="tsx" class={["a", "b"]} annotators="x@ecam.be y@ecam.be">',
+      '<Deck id="tsx" class={["a", "b"]} teachers="x@ecam.be y@ecam.be">',
       '<Deck.Standout>Questions ?</Deck.Standout>',
     ].join('\n')
-    const { decks, duplicates } = deckAnnotators(source)
+    const { decks, duplicates } = deckTeachers(source)
     expect(Object.fromEntries(decks)).toEqual({
       '': ['prof@ecam.be', 'assistant@ecam.be'],
       td: ['td@ecam.be'],
@@ -373,30 +371,30 @@ describe('deckAnnotators', () => {
   })
 
   test('notes ids given to more than one deck', () => {
-    const source = ':::::deck\n:::::\n:::::deck[annotators="b@ecam.be"]'
-    expect(deckAnnotators(source)).toEqual({
+    const source = ':::::deck\n:::::\n:::::deck[teachers="b@ecam.be"]'
+    expect(deckTeachers(source)).toEqual({
       decks: new Map([['', ['b@ecam.be']]]),
       duplicates: new Set(['']),
     })
   })
 
   test('leaves out decks shown as code', () => {
-    const source = '````md\n:::::deck[annotators="a@ecam.be"]\n```\n````\n:::::deck[title="Vrai"]'
-    expect(Object.fromEntries(deckAnnotators(source).decks)).toEqual({ '': undefined })
+    const source = '````md\n:::::deck[teachers="a@ecam.be"]\n```\n````\n:::::deck[title="Vrai"]'
+    expect(Object.fromEntries(deckTeachers(source).decks)).toEqual({ '': undefined })
   })
 })
 
-describe('metaAnnotators', () => {
+describe('metaTeachers', () => {
   test("reads a layout's Meta and a page's defineMeta", () => {
-    const layout = '<Meta href={paths.MA1M} title="Maths" annotators="Prof@ecam.be td@ecam.be">'
-    expect(metaAnnotators(layout)).toEqual(['prof@ecam.be', 'td@ecam.be'])
+    const layout = '<Meta href={paths.MA1M} title="Maths" teachers="Prof@ecam.be td@ecam.be">'
+    expect(metaTeachers(layout)).toEqual(['prof@ecam.be', 'td@ecam.be'])
     const page =
-      "export default defineMeta({\n  title: 'Les limites',\n  annotators: 'a@ecam.be',\n})"
-    expect(metaAnnotators(page)).toEqual(['a@ecam.be'])
+      "export default defineMeta({\n  title: 'Les limites',\n  teachers: 'a@ecam.be',\n})"
+    expect(metaTeachers(page)).toEqual(['a@ecam.be'])
   })
 
   test('gives undefined when neither lists any', () => {
-    expect(metaAnnotators('<Meta title="Maths">')).toBeUndefined()
-    expect(metaAnnotators("defineMeta({ title: 'Les limites' })")).toBeUndefined()
+    expect(metaTeachers('<Meta title="Maths">')).toBeUndefined()
+    expect(metaTeachers("defineMeta({ title: 'Les limites' })")).toBeUndefined()
   })
 })

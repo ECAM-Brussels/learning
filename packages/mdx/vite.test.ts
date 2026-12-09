@@ -3,14 +3,14 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-import { deckAnnotators } from './brackets'
+import { deckTeachers } from './brackets'
 import { mdx } from './vite'
 
 const root = await mkdtemp(join(tmpdir(), 'mdx-vite-'))
 afterAll(() => rm(root, { recursive: true, force: true }))
 
-test('gives the source of a page imported with ?raw, as the server reads annotators from it', async () => {
-  const page = ':::::deck[title="Dérivées" annotators="prof@ecam.be"]\n\n# Slide\n\n:::::\n'
+test('gives the source of a page imported with ?raw, as the server reads teachers from it', async () => {
+  const page = ':::::deck[title="Dérivées" teachers="prof@ecam.be"]\n\n# Slide\n\n:::::\n'
   await writeFile(join(root, 'page.mdx'), page)
   await writeFile(
     join(root, 'sources.ts'),
@@ -32,7 +32,7 @@ test('gives the source of a page imported with ?raw, as the server reads annotat
     }
     const source = await sources['./page.mdx']!()
     expect(source).toBe(page)
-    expect(deckAnnotators(source).decks.get('')).toEqual(['prof@ecam.be'])
+    expect(deckTeachers(source).decks.get('')).toEqual(['prof@ecam.be'])
   } finally {
     await server.close()
   }

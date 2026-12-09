@@ -3,7 +3,7 @@ import { getRequestEvent, respond } from '@solidjs/web'
 import { roleOf } from './roles'
 
 const permissions = {
-  exercise: ['readOwn', 'read', 'answerOwn', 'delete', 'deleteOwn'],
+  exercise: ['readOwn', 'read', 'answerOwn', 'delete', 'deleteOwn', 'reportOwn'],
   draft: ['read'],
 } as const satisfies Record<string, readonly string[]>
 
@@ -13,11 +13,11 @@ const roles = {
     draft: [],
   },
   student: {
-    exercise: ['readOwn', 'answerOwn', 'deleteOwn'],
+    exercise: ['readOwn', 'answerOwn', 'deleteOwn', 'reportOwn'],
     draft: [],
   },
   teacher: {
-    exercise: ['readOwn', 'read', 'answerOwn', 'deleteOwn'],
+    exercise: ['readOwn', 'read', 'answerOwn', 'deleteOwn', 'reportOwn'],
     draft: ['read'],
   },
   admin: permissions,

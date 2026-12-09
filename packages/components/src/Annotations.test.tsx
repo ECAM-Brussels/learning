@@ -71,7 +71,7 @@ async function renderDeck(backend: AnnotationBackend) {
   let deck: RevealApi | undefined
   const result = render(() => (
     <AnnotationsContext value={backend}>
-      <Deck annotators="prof@ecam.be" onReady={(d) => (deck = d)}>
+      <Deck teachers="prof@ecam.be" onReady={(d) => (deck = d)}>
         <Deck.Slide title="Un">Premier</Deck.Slide>
         <Deck.Slide title="Deux">Second</Deck.Slide>
       </Deck>
@@ -160,7 +160,7 @@ describe('Annotations', () => {
     let ready = false
     render(() => (
       <AnnotationsContext value={backend}>
-        <Deck annotators="prof@ecam.be" onReady={() => (ready = true)}>
+        <Deck teachers="prof@ecam.be" onReady={() => (ready = true)}>
           <Deck.Slide title="Un">Premier</Deck.Slide>
         </Deck>
       </AnnotationsContext>
@@ -176,7 +176,7 @@ describe('Annotations', () => {
     await waitFor(() => expect(backend.watchSession).toHaveBeenCalledWith(session.id))
   })
 
-  test("lets a deck that lists no annotators take its course's", async () => {
+  test("lets a deck that lists no teachers take its course's", async () => {
     const { backend } = fakeBackend({ canDraw: false, sessions: [] })
     let ready = 0
     render(() => (
@@ -184,7 +184,7 @@ describe('Annotations', () => {
         <Deck id="alone" onReady={() => ready++}>
           <Deck.Slide title="Un">Premier</Deck.Slide>
         </Deck>
-        <Meta title="Cours" annotators="prof@ecam.be">
+        <Meta title="Cours" teachers="prof@ecam.be">
           <Meta title="Page">
             <Deck id="inherits" onReady={() => ready++}>
               <Deck.Slide title="Un">Premier</Deck.Slide>
@@ -545,7 +545,7 @@ describe('Annotations', () => {
     })
     render(() => (
       <AnnotationsContext value={backend}>
-        <Deck annotators="prof@ecam.be">
+        <Deck teachers="prof@ecam.be">
           <Deck.Slide title="Un">Premier</Deck.Slide>
           <Deck.Stack>
             <Deck.Slide title="Deux">Second</Deck.Slide>

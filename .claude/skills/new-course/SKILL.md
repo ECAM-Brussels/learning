@@ -23,8 +23,8 @@ Ask for whatever the request leaves out, all at once
 3. **The course's name**, such as `Analyse 2`.
    The breadcrumbs show it after the code, `MA2M: Analyse 2`;
    the card on the site's home page shows the name alone.
-4. **Who may draw on its slides** during class:
-   the email addresses of the teachers and assistants, or nobody for now.
+4. **Its teachers**, who may draw on its slides during class and regrade its exercises:
+   their email addresses, or nobody for now.
 5. **The banner** of its card on the site's home page:
    an image the teacher supplies (put it in the course folder), or an SVG that Claude draws on the course's subject.
 6. **Its chapters**: whether to create a page for each planned chapter or session now, and if so their titles,
@@ -53,8 +53,8 @@ With `CODE`, the code, and `Name`, the name:
 1. **`routes/CODE/_layout.tsx`**: copy `routes/SA4T/_layout.tsx` (English) or `routes/MN1M/_layout.tsx` (French),
    and change on `Meta`:
    - `href={paths.CODE}` and `title="CODE: Name"`;
-   - `annotators="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
-     or no attribute when nobody draws yet;
+   - `teachers="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
+     or no attribute when there is nobody yet;
    - for English, keep `lang="en"` on both `Page` and `Meta`, and the English login notice; for French, neither.
 
    Keep the notice that asks students to log in.
@@ -102,7 +102,7 @@ In a few plain sentences, in their language:
 - the address of the course and the files created, and which one to edit to write each page;
 - whether students can correct and resubmit their answers, and why (`allowResubmissions`),
   and that this and the other options of `doc/exercises` ("Les options") can be changed in `_layout.tsx`;
-- who may draw on the slides, and that the list is `annotators` in `_layout.tsx`,
+- who may draw on the slides and regrade the exercises, and that the list is `teachers` in `_layout.tsx`,
   which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
 - the preferences saved in `routes/CODE/AGENTS.md`, if any, which they may read and edit,
   and that Claude will ask whether a new preference is for one page or the whole course;

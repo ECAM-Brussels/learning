@@ -22,5 +22,31 @@ await mock.module('./progress.remote', () => ({
   getStudentProgress: async () => null,
   getCourseProgress,
 }))
+export const grading = {
+  canRegrade: mock(async (_url: string) => false),
+  getMyReport: Object.assign(
+    mock(async (_key: unknown): Promise<unknown> => null),
+    {
+      keyFor: () => 'getMyReport',
+    },
+  ),
+  getStepReports: Object.assign(
+    mock(async (_scope: unknown): Promise<unknown[]> => []),
+    {
+      keyFor: () => 'getStepReports',
+    },
+  ),
+  fetchAnswers: mock(async (_scope: unknown): Promise<unknown[]> => []),
+  reportGrading: mock(async (_key: unknown, _comment: string) => {}),
+  applyRegrade: mock(async (_scope: unknown, _changes: unknown[], _graded: unknown[]) => ({
+    changed: 0,
+    skipped: 0,
+    closed: 0,
+  })),
+  rejectReport: mock(async (_id: string, _reply: string) => {}),
+  listReports: async () => [],
+  countOpenReports: async () => 0,
+}
+await mock.module('./grading.remote', () => grading)
 await mock.module('../permissions', () => ({ hasPermissions, getRole: async () => 'guest' }))
 await mock.module('../annotations.remote', () => ({ annotations: {} }))

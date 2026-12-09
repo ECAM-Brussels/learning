@@ -18,7 +18,7 @@ import {
 import { Annotations } from './Annotations'
 import './Deck.css'
 import { Fa } from './Fa'
-import { useAnnotators, useLang, useMeta } from './Meta'
+import { useLang, useMeta, useTeachers } from './Meta'
 import { TOCContext } from './Page'
 
 type RevealPlugin = NonNullable<RevealConfig['plugins']>[number]
@@ -75,7 +75,7 @@ type DeckProps = {
    * Those of the page's or course's `Meta` if omitted.
    * The server reads them from the page's source, so write them as a plain string.
    */
-  annotators?: string
+  teachers?: string
   /** Tells apart the decks of a page that can be drawn on, whose strokes are saved by id. */
   id?: string
   children?: JSX.Element
@@ -224,8 +224,8 @@ function DeckRoot(props: DeckProps) {
   const toggleFullscreen = () =>
     fullscreen() ? document.exitFullscreen() : el()!.requestFullscreen()
   const lang = useLang()
-  const inherited = useAnnotators()
-  const annotators = () => props.annotators ?? inherited()
+  const inherited = useTeachers()
+  const teachers = () => props.teachers ?? inherited()
 
   const openPdf = () => {
     const query = new URLSearchParams({ print: props.id ?? '' })
@@ -278,7 +278,7 @@ function DeckRoot(props: DeckProps) {
           {/* Headings in slides are not the page's: MDX gives them the page's heading components. */}
           <TOCContext value={null}>{props.children}</TOCContext>
         </div>
-        <Show when={annotators() !== undefined}>
+        <Show when={teachers() !== undefined}>
           <Annotations
             deckId={props.id ?? ''}
             deck={deck}

@@ -1,7 +1,15 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faBook, faChevronDown, faDiagramProject } from '@fortawesome/free-solid-svg-icons'
 import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
-import { annotations, getUser, hasPermissions, login, logout, TeacherLinks } from '@learning/core'
+import {
+  annotations,
+  countOpenReports,
+  getUser,
+  hasPermissions,
+  login,
+  logout,
+  TeacherLinks,
+} from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
 import { useIsRouting, type PathEnd } from '@solidjs/router'
 import { Portal } from '@solidjs/web'
@@ -30,6 +38,9 @@ function UserMenu(props: { name: string }) {
   const canSeeStudents = createMemo(() => hasPermissions(['exercise:read']), {
     name: 'can-see-students',
   })
+  const openReports = createMemo(() => (canSeeStudents() ? countOpenReports() : 0), {
+    name: 'open-reports',
+  })
   const item = 'block w-full cursor-pointer px-4 py-2 text-left hover:bg-sky-50 hover:text-sky-800'
   return (
     <>
@@ -54,6 +65,14 @@ function UserMenu(props: { name: string }) {
           <Show when={canSeeStudents()}>
             <a href={paths.students} class={item} onClick={() => menu.hidePopover()}>
               Étudiants
+            </a>
+            <a href={paths.reports} class={item} onClick={() => menu.hidePopover()}>
+              Signalements
+              <Show when={openReports() > 0}>
+                <span class="ml-2 rounded-full bg-amber-100 px-2 text-sm font-bold text-amber-800">
+                  {openReports()}
+                </span>
+              </Show>
             </a>
           </Show>
         </Boundary>

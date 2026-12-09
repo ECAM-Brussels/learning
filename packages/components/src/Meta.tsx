@@ -35,7 +35,7 @@ type Meta = {
    * inherited by the levels inside.
    * The server reads them from the source of the page or layout, so write them as a plain string.
    */
-  annotators?: string
+  teachers?: string
   /**
    * The coach of the remediations, one of `coaches`, inherited by the levels inside:
    * each page draws its own from its address if no level names one.
@@ -95,7 +95,7 @@ const MetaContext = createContext<{
   title: () => string
   prefix: () => string | undefined
   lang: () => Lang
-  annotators: () => string | undefined
+  teachers: () => string | undefined
   coach: () => CoachName | undefined
   toc: () => boolean
   canSeeUnreleased: () => Meta['canSeeUnreleased']
@@ -116,7 +116,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
   const title = () => props.title ?? parent?.title() ?? ''
   const prefix = () => props.prefix ?? parent?.prefix()
   const lang = () => props.lang ?? parent?.lang() ?? 'fr'
-  const annotators = () => props.annotators ?? parent?.annotators()
+  const teachers = () => props.teachers ?? parent?.teachers()
   const coach = () => props.coach ?? parent?.coach()
   const toc = () => props.toc ?? parent?.toc() ?? true
   const canSeeUnreleased = () => props.canSeeUnreleased ?? parent?.canSeeUnreleased()
@@ -176,7 +176,7 @@ export function Meta(props: Meta & { children: JSX.Element }) {
         title,
         prefix,
         lang,
-        annotators,
+        teachers,
         coach,
         toc,
         canSeeUnreleased,
@@ -232,10 +232,10 @@ export function useLang(): () => Lang {
   return () => context?.lang() ?? 'fr'
 }
 
-/** The `annotators` of the innermost level that gives some. */
-export function useAnnotators(): () => string | undefined {
+/** The `teachers` of the innermost level that gives some. */
+export function useTeachers(): () => string | undefined {
   const context = useContext(MetaContext)
-  return () => context?.annotators()
+  return () => context?.teachers()
 }
 
 /** The `coach` of the innermost level that names one. */

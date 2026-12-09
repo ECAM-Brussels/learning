@@ -30,15 +30,14 @@ const admin = { email: 'admin@example.com', name: 'Admin' }
 registerPageSources(
   {
     'deck.mdx': async () =>
-      ':::::deck[title="Dérivées" annotators="Prof@ecam.be, assistant@ecam.be"]\n\n# Slide\n\n:::::\n',
+      ':::::deck[title="Dérivées" teachers="Prof@ecam.be, assistant@ecam.be"]\n\n# Slide\n\n:::::\n',
     // What a page gave when Vite compiled it despite `?raw`: its component, not its source.
     'broken.mdx': async () => (() => null) as unknown as string,
-    'course/_layout.tsx': async () =>
-      '<Meta href={paths.C} title="Cours" annotators="prof@ecam.be">',
+    'course/_layout.tsx': async () => '<Meta href={paths.C} title="Cours" teachers="prof@ecam.be">',
     'course/plain.mdx': async () => ':::::deck[title="Hérité"]\n\n# Slide\n\n:::::\n',
-    'course/own.mdx': async () => ':::::deck[annotators="assistant@ecam.be"]\n\n:::::\n',
+    'course/own.mdx': async () => ':::::deck[teachers="assistant@ecam.be"]\n\n:::::\n',
     'course/page.mdx': async () =>
-      "export default defineMeta({ title: 'Page', annotators: 'other@ecam.be' })\n\n:::::deck\n:::::\n",
+      "export default defineMeta({ title: 'Page', teachers: 'other@ecam.be' })\n\n:::::deck\n:::::\n",
     'course/twice.mdx': async () => ':::::deck\n:::::\n\n:::::deck\n:::::\n',
     'course/sub/deep.mdx': async () => ':::::deck\n:::::\n',
     'course/nodeck.mdx': async () => '# Pas de présentation\n',
@@ -95,7 +94,7 @@ beforeEach(async () => {
 afterAll(() => database.close())
 
 describe('who may draw', () => {
-  test('the annotators of the page, case aside, and admins, may open a session', async () => {
+  test('the teachers of the page, case aside, and admins, may open a session', async () => {
     for (const someone of [presenter, assistant, admin]) {
       as(someone)
       expect(await outcome(remote.createSession(deck, `Séance de ${someone.name}`))).toBe('ok')
@@ -126,7 +125,7 @@ describe('who may draw', () => {
     expect(await outcome(remote.createSession({ url: '/elsewhere', deck: '' }, 'Groupe'))).toBe(403)
   })
 
-  test("a deck that lists no annotators takes the page's, or else the nearest layout's", async () => {
+  test("a deck that lists no teachers takes the page's, or else the nearest layout's", async () => {
     const may = async (who: typeof user, url: string) => {
       as(who)
       return outcome(remote.createSession({ url, deck: '' }, 'Groupe'))
@@ -176,7 +175,7 @@ describe('who may draw', () => {
     controller.abort()
   })
 
-  test("a page whose annotators can't be read still shows its sessions, and lets no one but admins draw", async () => {
+  test("a page whose teachers can't be read still shows its sessions, and lets no one but admins draw", async () => {
     const broken = { url: '/broken', deck: '' }
     const error = console.error
     console.error = () => {}
