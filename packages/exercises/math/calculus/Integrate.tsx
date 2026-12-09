@@ -56,7 +56,7 @@ export const Antiderivative = createStep({
     return (
       <Switch>
         <Match when={isAntiderivative() && !hasSymbol()}>
-          <p>Est-ce l'unique solution ?</p>
+          <p>Est-ce l'unique solution{'\u202f'}?</p>
         </Match>
         <Match when={!ctx.correct}>
           <Derivative f={ctx.inputs.attempt}>

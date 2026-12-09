@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { Show } from 'solid-js'
+import * as v from 'valibot'
 
 await import('./test.mocks')
-const { testConversation, answers, shows, asks, ends } = await import('./script')
+const { testConversation, conversation, answers, shows, asks, refuses, ends } =
+  await import('./script')
 const { createStep } = await import('./base')
 const { converse } = await import('./conversation')
 
@@ -45,6 +48,30 @@ const Pair = createStep({
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
 })
 
+const Whole = createStep({
+  schema: {
+    data: {},
+    inputs: {
+      answer: v.pipe(
+        v.string(),
+        v.check((s) => !s.includes('/'), 'Pas de fraction'),
+      ),
+    },
+  },
+  prompt: (ctx) => (
+    <p>
+      Un entier{'\u00a0'}: {ctx.inputs.answer}
+    </p>
+  ),
+  grade: (ctx) => ctx.inputs.answer === '2',
+})
+
+/** The line of this file holding this text, as a failure quotes it. */
+const lineOf = (text: string) =>
+  readFileSync(import.meta.path, 'utf8')
+    .split('\n')
+    .findIndex((line) => line.includes(text)) + 1
+
 describe('testConversation', () => {
   testConversation('tells which step asks, and what the page says', () => <Double n={3} />, [
     asks(Double, 'Le double de 3'),
@@ -83,7 +110,7 @@ describe('testConversation', () => {
     localStorage.clear()
     const student = converse(() => <Double id="before" n={3} />, { timeout: 300 })
     await student.answer('5')
-    expect(student.sees('Le double de 3')).rejects.toThrow('since the last answer')
+    await expect(student.sees('Le double de 3')).rejects.toThrow('since the last answer')
   })
 
   test('names fields only as the exercise does', () => {
@@ -93,5 +120,63 @@ describe('testConversation', () => {
     answers(Pair, { a: '1' })
     // @ts-expect-error -- Pair has two fields: they must be named.
     answers(Pair, '1')
+  })
+
+  testConversation('refuses an answer its checks refuse, and says why', () => <Whole />, [
+    refuses(Whole, '1/2', { because: 'Pas de fraction' }),
+    answers(Whole, '2'),
+    ends(),
+  ])
+})
+
+describe('a failing conversation', () => {
+  test('names the turn as written, and its line', async () => {
+    const run = conversation('fails on its second turn', () => <Double n={3} />, [
+      answers(Double, '5'),
+      asks(Double), // the turn that fails
+    ])
+    await expect(run()).rejects.toThrow(
+      `Turn 2, line ${lineOf('the turn that fails')}: asks(Double): another exercise asks instead: La moitié de 6`,
+    )
+  })
+
+  test('names a turn written in a string as a string', async () => {
+    const run = conversation('the same title', () => <Double n={3} />, [
+      asks(Double, 'answers(1)'), // first of the same title
+    ])
+    await expect(run()).rejects.toThrow(
+      `Turn 1, line ${lineOf('first of the same title')}: asks(Double, 'answers(1)'): the question says instead`,
+    )
+  })
+
+  test('tells apart scripts of the same title', async () => {
+    const run = conversation('the same title', () => <Double n={3} />, [
+      answers(Double, '5'),
+      ends(), // second of the same title
+    ])
+    await expect(run()).rejects.toThrow(
+      `Turn 2, line ${lineOf('second of the same title')}: ends(): 1 question(s) still wait for an answer`,
+    )
+  })
+
+  test('names only the turn when the file shows other turns', async () => {
+    const turns = [answers(Double, '5'), ends()]
+    await expect(conversation('built elsewhere', () => <Double n={3} />, turns)()).rejects.toThrow(
+      /^Turn 2: 1 question/,
+    )
+  })
+
+  test('says which fields the exercise has', async () => {
+    const run = conversation('a field it lacks', () => <Pair />, [
+      answers(Pair, { a: '1', c: '2' } as never),
+    ])
+    await expect(run()).rejects.toThrow('The step waiting has no field c, but a, b')
+  })
+
+  test("says what refused an answer that can't be refused", async () => {
+    const run = conversation('nothing to refuse', () => <Whole />, [
+      refuses(Whole, '2', { because: 'Pas de fraction' }),
+    ])
+    await expect(run()).rejects.toThrow('Turn 1')
   })
 })

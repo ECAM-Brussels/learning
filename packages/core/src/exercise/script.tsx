@@ -4,31 +4,13 @@ import { readFileSync } from 'node:fs'
 import { StepContext } from './context'
 import { converse, squeeze } from './conversation'
 
-if (!('IntersectionObserver' in globalThis)) {
-  Object.assign(globalThis, {
-    IntersectionObserver: class {
-      observe() {
-        // No step is ever seen: none is saved before it is answered.
-      }
-      unobserve() {
-        // Nothing to stop observing.
-      }
-      disconnect() {
-        // Nothing to stop observing.
-      }
-      takeRecords() {
-        return []
-      }
-    },
-  })
-}
-
 type Student = ReturnType<typeof converse>
 
 /** One turn of a conversation: what the student does, or what the page must do then. */
 type Turn = { run: (student: Student) => Promise<void> }
 
 const words = ['answers', 'shows', 'asks', 'refuses', 'ends']
+const scripts = ['testConversation', 'conversation']
 
 /** The file of the test calling this module, from the first frame of the stack outside it. */
 function callerFile(): string | undefined {
@@ -41,59 +23,123 @@ function callerFile(): string | undefined {
   )
 }
 
-/**
- * Turn `index` of the test with this title, as written in its file, and its line.
- * Stack traces can't give it: they count the lines of the code Solid's compiler wrote.
- * The test's title locates its turns, and its nth script word is its nth turn.
- */
-function turnAsWritten(file: string | undefined, title: string, index: number): string {
-  let source: string
-  try {
-    source = readFileSync(file!, 'utf8')
-  } catch {
-    return `Turn ${index + 1}`
-  }
-  const start = source.indexOf(title)
-  const next = source.indexOf('testConversation(', start)
-  const block = source.slice(start, next === -1 ? undefined : next)
-  const found = Array.from(block.matchAll(new RegExp(`\\b(${words.join('|')})\\(`, 'g')))[index]
-  if (start === -1 || found?.index === undefined) return `Turn ${index + 1}`
-  let depth = 0
-  let end = found.index
-  for (; end < block.length; end++) {
-    if (block[end] === '(') depth++
-    if (block[end] === ')' && --depth === 0) break
-  }
-  const line = source.slice(0, start + found.index).split('\n').length
-  const written = block
-    .slice(found.index, end + 1)
-    .replace(/\s+/g, ' ')
-    .replace(/\( /g, '(')
-    .replace(/,? \)$/, ')')
-  return `Turn ${index + 1}, line ${line}: ${written}`
+type Call = {
+  name: string
+  start: number
+  /** Where its parentheses close. */
+  end: number
+  /** The brackets open around it, `([` inside a call's list. */
+  within: string
+  /** Its first argument, when it is a string written as such. */
+  first?: string
 }
 
 /**
- * A test that reads as the conversation it checks, one line per turn,
- * for teachers to read without knowing the code.
- * The exercise is written as on a page, without its `id`: the test gives it one.
- *
- * @example
- * testConversation('a root, its factor, then the quotient', () => <Factor expr="x^2 - 5x + 6" />, [
- *   answers('(x+2)(x+3)'),
- *   shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
- *   asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
- *   answers('2'),
- *   asks(FactorFromRoot),
- *   ends(),
- * ])
- *
- * Text is compared as its LaTeX, without spaces or braces.
- * SymAPI's answers come from the package's contract: record it with `bun run test:record`.
+ * The calls written in a source, skipping strings and comments,
+ * so that `shows('answers(…)')` is one call.
+ * Text in JSX isn't told apart from code: an apostrophe there would be read as a string.
  */
-export function testConversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
-  const file = callerFile()
-  test(title, async () => {
+function callsIn(source: string): Call[] {
+  const found: Call[] = []
+  const open: { bracket: string; call?: Call }[] = []
+  const name = /[A-Za-z_$][\w$]*/y
+  const string = /(['"])((?:\\.|(?!\1)[^\\])*)\1/y
+  let i = 0
+  while (i < source.length) {
+    const c = source[i]!
+    if (source.startsWith('//', i)) {
+      const end = source.indexOf('\n', i)
+      i = end === -1 ? source.length : end
+    } else if (source.startsWith('/*', i)) {
+      const end = source.indexOf('*/', i)
+      i = end === -1 ? source.length : end + 2
+    } else if (c === "'" || c === '"') {
+      string.lastIndex = i
+      i = string.exec(source) ? string.lastIndex : source.length
+    } else if (c === '`') {
+      // Expressions in a template are skipped with it: tests don't nest templates there.
+      for (i++; i < source.length && source[i] !== '`'; i++) {
+        if (source[i] === '\\') i++
+        else if (source.startsWith('${', i)) {
+          for (let depth = 0; i < source.length; i++) {
+            if (source[i] === '{') depth++
+            if (source[i] === '}' && --depth === 0) break
+          }
+        }
+      }
+      i++
+    } else if (/[A-Za-z_$]/.test(c) && !/[\w$]/.test(source[i - 1] ?? '')) {
+      name.lastIndex = i
+      const word = name.exec(source)![0]
+      i += word.length
+      if (source[i] === '(') {
+        string.lastIndex = i + 1 + /^\s*/.exec(source.slice(i + 1, i + 200))![0].length
+        const first = string.exec(source)?.[2]
+        const call = { name: word, start: i - word.length, end: -1, within: '', first }
+        call.within = open.map((o) => o.bracket).join('')
+        found.push(call)
+        open.push({ bracket: '(', call })
+        i++
+      }
+    } else {
+      if ('([{'.includes(c)) open.push({ bracket: c })
+      if (')]}'.includes(c)) {
+        const closed = open.pop()
+        if (closed?.call) closed.call.end = i
+      }
+      i++
+    }
+  }
+  return found
+}
+
+/** How many scripts of each title each file has run, to tell apart scripts of the same title. */
+const runs = new Map<string, number>()
+
+/**
+ * The turns of a script, as written in its file with their lines, to name the turn that fails:
+ * stack traces can't, since they count the lines of the code Solid's compiler wrote.
+ * The script is the nth call with its title, its turns the script words directly in its list.
+ */
+function turnsAsWritten(file: string, title: string, nth: number): string[] | undefined {
+  let source: string
+  try {
+    source = readFileSync(file, 'utf8')
+  } catch {
+    return undefined
+  }
+  const calls = callsIn(source)
+  const script = calls.filter((c) => scripts.includes(c.name) && c.first === title)[nth]
+  if (!script) return undefined
+  return calls
+    .filter(
+      (c) =>
+        words.includes(c.name) &&
+        c.start > script.start &&
+        c.end < script.end &&
+        c.within === `${script.within}([`,
+    )
+    .map((c) => {
+      const line = source.slice(0, c.start).split('\n').length
+      const written = source
+        .slice(c.start, c.end + 1)
+        .replace(/\s+/g, ' ')
+        .replace(/\( /g, '(')
+        .replace(/,? \)$/, ')')
+      return `line ${line}: ${written}`
+    })
+}
+
+/**
+ * Runs a conversation as `testConversation` does, without declaring a test:
+ * the helper's own tests check that way how a script fails.
+ */
+export function conversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
+  const file = callerFile() ?? ''
+  const key = `${file}\n${title}`
+  const nth = runs.get(key) ?? 0
+  runs.set(key, nth + 1)
+  return async () => {
     localStorage.clear()
     const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     const student = converse(() => (
@@ -106,10 +152,36 @@ export function testConversation(title: string, exercise: () => JSX.Element, tur
         await turn.run(student)
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error)
-        throw new Error(`${turnAsWritten(file, title, i)}: ${reason}`, { cause: error })
+        const written = turnsAsWritten(file, title, nth)
+        // Quoted only when the file shows as many turns: rather none than another one.
+        const at = written?.length === turns.length ? `, ${written[i]}` : ''
+        throw new Error(`Turn ${i + 1}${at}: ${reason}`, { cause: error })
       }
     }
-  })
+  }
+}
+
+/**
+ * A test that reads as the conversation it checks, one line per turn,
+ * for teachers to read without knowing the code.
+ * The exercise is written as on a page, without its `id`: the test gives it one.
+ *
+ * @example
+ * testConversation('a root, its factor, then the quotient', () => <Factor expr="x^2 - 5x + 6" />, [
+ *   answers(Factor, '(x+2)(x+3)'),
+ *   shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
+ *   asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
+ *   answers(Root, '2'),
+ *   answers(FactorFromRoot, 'x-2'),
+ *   ends(),
+ * ])
+ *
+ * A failure names the turn as written and its line.
+ * Text is compared as its LaTeX, without spaces or braces.
+ * SymAPI's answers come from the package's contract: record it with `bun run test:record`.
+ */
+export function testConversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
+  test(title, conversation(title, exercise, turns))
 }
 
 /** An exercise made by `createStep`, which carries its schema. */
