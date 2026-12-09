@@ -140,6 +140,17 @@ const labels = {
 
 const round = (x: number, digits = 1) => Math.round(x * 10 ** digits) / 10 ** digits
 const slideKey = (indices: SlidePosition) => `${indices.h}.${indices.v}`
+/**
+ * Where the deck is, to send to the server.
+ * reveal.js leaves `f` undefined on a slide without fragments, though its types say otherwise,
+ * and server functions refuse to send an undefined value.
+ */
+const positionOf = (deck: RevealApi | null): SlidePosition => {
+  if (!deck) return { h: 0, v: 0 }
+  const indices: SlidePosition = deck.getIndices()
+  const { h, v, f } = indices
+  return f === undefined ? { h, v } : { h, v, f }
+}
 // reveal.js gives no fragment index on a slide without fragments, and -1 before the first.
 const sameSlide = (a: SlidePosition, b: SlidePosition) =>
   a.h === b.h && a.v === b.v && (a.f ?? -1) === (b.f ?? -1)
@@ -431,7 +442,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       const resize = () => layout(root)
       resize()
       const onSlide = () => {
-        const indices = deck.getIndices()
+        const indices = positionOf(deck)
         setSlide(slideKey(indices))
         const id = untrack(sessionId)
         // One move can fire several events, a slide's and its fragments', all at the followed place.
@@ -764,7 +775,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const startSession = action(async function* (
     name?: string,
   ): AsyncGenerator<unknown, void, string> {
-    const slide = props.deck()?.getIndices()
+    const slide = positionOf(props.deck())
     const id: string = yield backend.createSession(
       key(),
       name || t().defaultName(formatDate(new Date(), lang())),
@@ -985,7 +996,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
                       class="w-full cursor-pointer rounded border px-2 py-1 hover:bg-gray-50"
                       onClick={() =>
                         report(
-                          backend.setLive(id(), !isPresenter(), props.deck()?.getIndices(), device),
+                          backend.setLive(id(), !isPresenter(), positionOf(props.deck()), device),
                         )
                       }
                     >
