@@ -76,7 +76,7 @@ export function DerivativeSequence() {
           }
           tests={(expect) => ({
             ...Object.fromEntries(
-              [1, 2, 3].map((n) => [
+              [ex.a, (ex.a + ex.b) / 2, ex.b].map((n) => [
                 `${ex.name}(${n}) = f'(${n})`,
                 expect.with(`${ex.name}(${n})`).result().toEqualThatOf(dedent /*python */ `
                   import numpy as np
