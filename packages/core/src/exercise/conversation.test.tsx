@@ -1,8 +1,10 @@
-import { describe } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { Show } from 'solid-js'
 
+await import('./test.mocks')
 const { testConversation, answers, shows, asks, ends } = await import('./script')
 const { createStep } = await import('./base')
+const { converse } = await import('./conversation')
 
 const Half = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
@@ -33,10 +35,19 @@ const Double = createStep({
   ),
 })
 
+const Pair = createStep({
+  schema: { data: {}, inputs: { a: 'string', b: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      {ctx.inputs.a} et {ctx.inputs.b}
+    </p>
+  ),
+  grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
+})
+
 describe('testConversation', () => {
-  testConversation('tells which step asks, and what the page says', Double, { n: 3 }, [
-    asks(Double),
-    shows('Le double de 3'),
+  testConversation('tells which step asks, and what the page says', () => <Double n={3} />, [
+    asks(Double, 'Le double de 3'),
     answers('5'),
     asks(Half),
     shows('La moitié de 6'),
@@ -46,14 +57,34 @@ describe('testConversation', () => {
     ends(),
   ])
 
-  testConversation('compares text without its spaces, as formulas vary in them', Double, { n: 3 }, [
-    shows('Le    double de 3'),
+  testConversation(
+    'compares text without its spaces, as formulas vary in them',
+    () => <Double n={3} />,
+    [asks(Double, 'Le    double de 3')],
+  )
+
+  testConversation('shows only what appeared since the last answer', () => <Double n={3} />, [
+    answers('5'),
+    shows('La moitié de 6'),
+    answers('3'),
+    shows('Le double de 3'),
+  ])
+
+  testConversation('names fields by their input', () => <Pair />, [
+    answers({ b: '2', a: '1' }),
+    ends(),
   ])
 
   testConversation(
     'answers a step that allows resubmissions again after a wrong answer',
-    Half,
-    { n: 8, options: { allowResubmissions: true } },
+    () => <Half n={8} options={{ allowResubmissions: true }} />,
     [answers('3'), asks(Half), answers('4'), ends()],
   )
+
+  test('text shown before the last answer no longer counts', async () => {
+    localStorage.clear()
+    const student = converse(() => <Double id="before" n={3} />, { timeout: 300 })
+    await student.answer('5')
+    expect(student.sees('Le double de 3')).rejects.toThrow('since the last answer')
+  })
 })

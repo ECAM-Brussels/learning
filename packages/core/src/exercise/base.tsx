@@ -867,6 +867,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         <Boundary>
           <Field
             class="rounded border border-gray-200"
+            name={name}
             value={savedForm(saved()[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {

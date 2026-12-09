@@ -8,7 +8,12 @@ import { stepOf } from './base'
  * Text compared as written, spaces and braces left out:
  * formulas show as their LaTeX, which varies in them, `x^{2} - 81` as `x^2-81`.
  */
-const squeeze = (text: string | null) => (text ?? '').replace(/[\s{}]+/g, '')
+export const squeeze = (text: string | null) => (text ?? '').replace(/[\s{}]+/g, '')
+
+/** An answer's values: one per field, in order, or by the names of the step's inputs. */
+type Values = string[] | Record<string, string>
+const asValues = (values: string[] | [Record<string, string>]): Values =>
+  typeof values[0] === 'object' ? values[0] : (values as string[])
 
 /**
  * Drives a step and its remediation in a test, as a student would:
@@ -32,6 +37,24 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
   const timeout = options.timeout ?? 4000
   render(ui)
   const page = () => document.body.textContent
+
+  /** The text nodes of the page, with their text, as they were when the last answer was submitted. */
+  let before = new Map<Text, string>()
+  const textNodes = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const nodes: Text[] = []
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+    return nodes
+  }
+  const markAnswered = () => {
+    before = new Map(textNodes().map((node) => [node, node.data]))
+  }
+  /** What the page shows that it didn't when the last answer was submitted: everything before any. */
+  const fresh = () =>
+    textNodes()
+      .filter((node) => before.get(node) !== node.data)
+      .map((node) => node.data)
+      .join('')
 
   const fields = (form: HTMLFormElement): HTMLInputElement[] =>
     Array.from(form.querySelectorAll('input')).filter((input) => !input.readOnly && !input.disabled)
@@ -57,16 +80,29 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
     return open().at(-1)!
   }
 
-  /** Types the values in the step's fields, in order, applied at once to its state. */
-  const type = (form: HTMLFormElement, values: string[]) => {
+  /**
+   * Types the values in the step's fields, in order, or by the names of its inputs,
+   * applied at once to its state.
+   */
+  const type = (form: HTMLFormElement, values: Values) => {
     const inputs = fields(form)
-    if (inputs.length !== values.length) {
-      throw new Error(`The step waiting has ${inputs.length} fields, not ${values.length}`)
+    const named = !Array.isArray(values)
+    const entries = named ? Object.entries(values) : values.map((value, i) => [i, value] as const)
+    if (inputs.length !== entries.length) {
+      const names = inputs.map((input) => input.name).join(', ')
+      throw new Error(
+        `The step waiting has ${inputs.length} fields (${names}), not ${entries.length}`,
+      )
     }
-    inputs.forEach((input, i) => {
-      input.value = values[i]!
+    for (const [key, value] of entries) {
+      const input = named ? inputs.find((field) => field.name === key) : inputs[key as number]
+      if (!input) {
+        const names = inputs.map((field) => field.name).join(', ')
+        throw new Error(`The step waiting has no field ${key}, but ${names}`)
+      }
+      input.value = value
       fireEvent.input(input)
-    })
+    }
     // Solid applies writes after the event: a click before would submit what was there.
     flush()
   }
@@ -86,21 +122,23 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
      * It resolves when the answer is graded and saved, the step waiting or not after it,
      * as one that allows resubmissions does after a wrong answer.
      */
-    async answer(...values: string[]) {
+    async answer(...values: string[] | [Record<string, string>]) {
       const form = await last()
-      type(form, values)
+      const typed = asValues(values)
+      const said = Object.values(typed).join(', ')
+      type(form, typed)
       await symapiIdle()
       let submit: HTMLButtonElement | undefined
       await until(() => {
         submit = button(form)
-        if (!submit || submit.disabled)
-          throw new Error(`Can't submit ${values.join(', ')}: ${page()}`)
+        if (!submit || submit.disabled) throw new Error(`Can't submit ${said}: ${page()}`)
       })
-      const before = graded(form)
+      const count = graded(form)
+      markAnswered()
       fireEvent.click(submit!)
       await until(() => {
-        if (form.isConnected && graded(form) === before) {
-          throw new Error(`${values.join(', ')} is still being graded: ${page()}`)
+        if (form.isConnected && graded(form) === count) {
+          throw new Error(`${said} is still being graded: ${page()}`)
         }
       })
       await symapiIdle()
@@ -109,9 +147,9 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
      * The messages a step's checks show under its fields, after typing these values, without submitting:
      * empty when the values can be submitted.
      */
-    async refusal(...values: string[]) {
+    async refusal(...values: string[] | [Record<string, string>]) {
       const form = await last()
-      type(form, values)
+      type(form, asValues(values))
       await symapiIdle()
       let text = ''
       await until(() => {
@@ -124,14 +162,15 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
       return text
     },
     /**
-     * Waits for the conversation to show this text, as feedback loads after the answer is graded,
-     * spaces and braces left out on both sides; it fails with what the page shows instead.
+     * Waits for the page to show this text since the last answer was submitted,
+     * as feedback loads after it is graded: text shown before can't satisfy it.
+     * Spaces and braces are left out on both sides; it fails with what the page showed since instead.
      */
     async sees(text: string) {
       await symapiIdle()
       await until(() => {
-        if (!squeeze(page()).includes(squeeze(text))) {
-          throw new Error(`Never showed ${text}, but: ${page()}`)
+        if (!squeeze(fresh()).includes(squeeze(text))) {
+          throw new Error(`Never showed ${text} since the last answer, but: ${fresh()}`)
         }
       })
     },

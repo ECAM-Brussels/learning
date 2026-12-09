@@ -17,6 +17,8 @@ export function QuantityField(props: {
   onInput?: (event: { currentTarget: { value: string } }) => void
   readonly?: boolean
   class?: string
+  /** The input's name, as a form's fields have. */
+  name?: string
 }) {
   let field!: HTMLSpanElement
   let mathfield!: MathfieldElement
@@ -43,6 +45,7 @@ export function QuantityField(props: {
       <math-field
         ref={mathfield}
         class={props.class}
+        name={props.name}
         read-only
         // mathlive's locked boxes still take typed characters (0.109): only a disabled field is
         // safe from edits. It would grey the answer out, which stays legible instead.

@@ -1,2 +1,3 @@
 [test]
-preload = ["../core/test.setup.ts"]
+# The mocks load before any exercise, so that test files import them as usual.
+preload = ["../core/test.setup.ts", "../core/src/exercise/test.mocks.tsx"]

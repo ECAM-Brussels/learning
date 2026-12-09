@@ -110,11 +110,14 @@ Say so and ask before making such a change elsewhere.
 
 - A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
-- A remediation: write the conversation as a script with `testConversation` (`packages/core/src/exercise/script.tsx`),
+- A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.
-  Teachers who don't code read these tests: keep them to the script's words
-  (`answers`, `shows`, `asks`, `refuses`, `ends`) and the step's props, with no code of your own.
+  Teachers who don't code read these tests: write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
+  then only the script's words (`answers`, `shows`, `asks`, `refuses`, `ends`).
+  Name the fields when there are several (`answers({ a: 'x', b: '3' })`),
+  and give `asks` the question's text when it matters which question it is.
+  A package whose tests use it preloads `packages/core/src/exercise/test.mocks.tsx` in its `bunfig.toml`, as `packages/exercises` does.
 - A question bank: check every question over a few hundred seeds,
   like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).

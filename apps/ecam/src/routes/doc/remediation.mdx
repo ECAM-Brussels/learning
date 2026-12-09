@@ -164,31 +164,42 @@ Les remédiations des exercices partagés sont vérifiées par des tests
 qui se lisent comme la conversation qu'ils parcourent, une ligne par tour :
 
 ```tsx
-testConversation('une racine, son facteur, puis le quotient', Factor, { expr: 'x^2 - 5x + 6' }, [
-  answers('(x+2)(x+3)'),
-  shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
-  asks(Root),
-  answers('2'),
-  asks(FactorFromRoot),
-  answers('x-2'),
-  asks(Quotient),
-  refuses('\\frac{x^2-5x+6}{x-2}', 'Il faut un polynôme'),
-  answers('x-3'),
-  asks(Factor),
-  answers('(x-2)(x-3)'),
-  ends(),
-])
+testConversation(
+  'une racine, son facteur, puis le quotient',
+  () => <Factor expr="x^2 - 5x + 6" />,
+  [
+    answers('(x+2)(x+3)'),
+    shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
+    asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
+    answers('2'),
+    asks(FactorFromRoot),
+    answers('x-2'),
+    asks(Quotient),
+    refuses('\\frac{x^2-5x+6}{x-2}', { because: 'Il faut un polynôme' }),
+    answers('x-3'),
+    asks(Factor),
+    answers('(x-2)(x-3)'),
+    ends(),
+  ],
+)
 ```
 
-| Ligne               | Ce qu'elle vérifie                                              |
-| ------------------- | --------------------------------------------------------------- |
-| `answers('…')`      | L'étudiant·e répond, une valeur par champ                       |
-| `shows('…')`        | La page affiche ce texte                                        |
-| `asks(Root)`        | La question suivante est cet exercice                           |
-| `refuses('…', '…')` | Cette réponse ne peut pas être soumise, et la page dit pourquoi |
-| `ends()`            | Il ne reste aucune question                                     |
+L'exercice s'écrit comme dans une page, sans `id`, après `() =>`.
+Chaque ligne suivante est un tour de la conversation :
+
+| Ligne                            | Ce qu'elle vérifie                                                     |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `answers('…')`                   | L'étudiant·e répond, une valeur par champ, dans l'ordre                |
+| `answers({ a: 'x', b: '3' })`    | L'étudiant·e répond, champ par champ, en les nommant                   |
+| `shows('…')`                     | La page affiche ce texte depuis la dernière réponse                    |
+| `asks(Root)`                     | La question suivante est cet exercice                                  |
+| `asks(Root, '…')`                | La question suivante est cet exercice, et son énoncé contient ce texte |
+| `refuses('…', { because: '…' })` | Cette réponse ne peut pas être soumise, et la page dit pourquoi        |
+| `ends()`                         | Il ne reste aucune question                                            |
 
 Les formules sont comparées telles qu'elles s'écrivent en LaTeX, sans tenir compte des espaces ni des accolades.
+Quand un test échoue, il cite le tour, sa ligne et ce que la page affichait à la place :
+`Turn 2, line 7: asks(CommonFactor): another exercise asks instead: Détermine une racine de x^2 - 5x + 6`.
 Pour faire vérifier une remédiation, décrivez la conversation attendue à l'assistant :
 il écrit le test, que vous pouvez relire.
 
