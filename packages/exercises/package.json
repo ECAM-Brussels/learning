@@ -33,6 +33,7 @@
   "private": true,
   "scripts": {
     "test": "bun test --conditions=browser",
+    "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser",
     "test:watch": "bun test --conditions=browser --watch"
   },
   "devDependencies": {

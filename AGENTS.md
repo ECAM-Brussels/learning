@@ -268,12 +268,14 @@ only the FWB tracks, the same in every school, are written on the skills.
 ## SymAPI
 
 `expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
-Tests don't need SymAPI running: they answer its requests from `apps/symapi/tests/contract.json`,
+Tests don't need SymAPI running: they answer its requests from a contract of their package,
+`apps/symapi/tests/contracts/core.json` for `packages/core`, `exercises.json` for `packages/exercises`,
 and SymAPI's own tests check that it still gives every response recorded there.
 After changing what `expr` asks, or adding a test that asks something new,
-record the contract again with `bun run test:record` in `packages/core`,
+record the contracts again with `bun run test:record` at the root,
 where SymAPI is running (the dev container).
-Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
+Record a package with its whole suite, never a single file: its contract is replaced by the requests of that run.
+Another package whose tests ask SymAPI gets a `test:record` script and a line in the root one.
 
 ## Chemistry and physics
 

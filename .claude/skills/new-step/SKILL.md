@@ -114,8 +114,8 @@ Say so and ask before making such a change elsewhere.
   like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
-- If a test makes `expr` ask SymAPI something new, record the contract again:
-  `bun run test:record` in `packages/core`, in the dev container, with the whole suite.
+- If a test makes `expr` ask SymAPI something new, record the contracts again:
+  `bun run test:record` at the root, in the dev container.
 
 ## 7. Finish
 

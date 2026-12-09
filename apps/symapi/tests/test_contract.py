@@ -3,8 +3,13 @@ from pathlib import Path
 
 import pytest
 
-# Recorded from the tests of packages/core, which answer SymAPI requests from this file.
-contract = json.loads((Path(__file__).parent / "contract.json").read_text())
+# Recorded from the tests of each package, contracts/core.json from packages/core,
+# which answer SymAPI requests from them.
+contract = [
+    exchange
+    for file in sorted((Path(__file__).parent / "contracts").glob("*.json"))
+    for exchange in json.loads(file.read_text())
+]
 
 
 def describe(exchange) -> str:
@@ -13,7 +18,7 @@ def describe(exchange) -> str:
 
 
 def test_the_contract_is_recorded():
-    assert contract, "run `bun run test:record` in packages/core with SymAPI running"
+    assert contract, "run `bun run test:record` at the root with SymAPI running"
 
 
 @pytest.mark.parametrize("exchange", contract, ids=describe)

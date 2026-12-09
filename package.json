@@ -59,6 +59,7 @@
     "lint:check": "turbo run lint:check && eslint . && git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --check --ignore-unknown --no-error-on-unmatched-pattern",
     "prepare": "lefthook install",
     "test": "bun --env-file=.env ./node_modules/turbo/bin/turbo run test",
+    "test:record": "cd packages/core && bun run test:record && cd ../exercises && bun run test:record",
     "test:watch": "bun --env-file=.env ./node_modules/turbo/bin/turbo run test:watch",
     "typecheck": "bun scripts/typecheck.mjs --noEmit -p tsconfig.typecheck.json"
   },
