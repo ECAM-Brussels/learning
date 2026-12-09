@@ -18,7 +18,7 @@ jobs:
       - name: Install JS deps
         run: bun install
 
-      # SymAPI's answers are replayed from apps/symapi/tests/contract.json.
+      # SymAPI's answers are replayed from apps/symapi/tests/contracts.
       - name: Run tests
         run: bun run test --filter='!@learning/symapi'
 

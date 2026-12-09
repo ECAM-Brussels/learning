@@ -28,24 +28,31 @@ Dans un exercice, les données et les réponses déclarées comme expressions le
 
 Ces opérations renvoient une nouvelle expression, qu'on peut transformer à son tour :
 
-| Opération                | Résultat                                                       |
-| ------------------------ | -------------------------------------------------------------- |
-| `f.expand()`             | La forme développée                                            |
-| `f.factor()`             | La forme factorisée                                            |
-| `f.simplify()`           | La forme simplifiée                                            |
-| `f.diff()`               | La dérivée par rapport à $x$ ; `f.diff('t')` par rapport à $t$ |
-| `f.diff('x', 2)`         | La valeur de la dérivée en $x = 2$                             |
-| `f.integrate('x')`       | Une primitive                                                  |
-| `f.integrate('x', 0, 1)` | L'intégrale de $0$ à $1$                                       |
-| `f.subs({ x: 2 })`       | L'expression où $x$ est remplacé par $2$                       |
-| `f.taylor('x', 0, 3)`    | Le développement de Taylor d'ordre $3$ en $0$                  |
-| `f.abs()`                | La valeur absolue                                              |
-| `f.limit('x', 0)`        | La limite en $0$ ; `f.limit('x', 0, 'right')` à droite         |
-| `f.numerator()`          | Le numérateur, tel qu'il est écrit (aussi `denominator`)       |
-| `f.lhs()`, `f.rhs()`     | Le membre de gauche, de droite, d'une équation                 |
-| `f.N()`                  | Une valeur numérique approchée                                 |
+| Opération                | Résultat                                                               |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `f.expand()`             | La forme développée                                                    |
+| `f.factor()`             | La forme factorisée                                                    |
+| `f.simplify()`           | La forme simplifiée                                                    |
+| `f.diff()`               | La dérivée par rapport à sa variable ; `f.diff('t')` par rapport à $t$ |
+| `f.diff('x', 2)`         | La valeur de la dérivée en $x = 2$                                     |
+| `f.integrate('x')`       | Une primitive                                                          |
+| `f.integrate('x', 0, 1)` | L'intégrale de $0$ à $1$                                               |
+| `f.subs({ x: 2 })`       | L'expression où $x$ est remplacé par $2$                               |
+| `f.taylor('x', 0, 3)`    | Le développement de Taylor d'ordre $3$ en $0$                          |
+| `f.abs()`                | La valeur absolue                                                      |
+| `f.limit('x', 0)`        | La limite en $0$ ; `f.limit('x', 0, 'right')` à droite                 |
+| `f.numerator()`          | Le numérateur, tel qu'il est écrit (aussi `denominator`)               |
+| `f.lhs()`, `f.rhs()`     | Le membre de gauche, de droite, d'une équation                         |
+| `f.N()`                  | Une valeur numérique approchée                                         |
 
 Par exemple, `expr('x^3').diff().subs({ x: 2 })` calcule la dérivée de $x^3$ en $2$, c'est-à-dire $12$.
+
+Sans variable nommée, `diff`, `degree`, `coefficients`, `domain`, `solve` et `checkRoot` prennent le seul symbole de l'expression :
+`expr('t^2').diff()` vaut $2t$.
+Avec plusieurs symboles, comme $ax^2$, il faut la nommer, `diff('x')` :
+sinon l'opération s'arrête sur une erreur plutôt que de deviner.
+Les questions sur l'écriture d'une réponse, `isSolvedFor` et `isVertexForm`, demandent toujours la variable :
+c'est celle de la question, et non celle que l'étudiant·e a écrite.
 
 ## Poser une question sur une expression
 
@@ -90,7 +97,7 @@ Ces questions regardent l'écriture de la réponse :
 | `f.isRoundingOf('\\pi', 2)`  | $f$ est l'arrondi de $\pi$ au centième, écrit avec au plus $2$ décimales    |
 | `f.hasSignificantFigures(3)` | Le nombre est écrit avec $3$ chiffres significatifs                         |
 | `f.isSolvedFor('x')`         | L'équation est résolue, écrite `x = …`                                      |
-| `f.isVertexForm()`           | Le trinôme est sous forme canonique, avec $x$ une seule fois                |
+| `f.isVertexForm('x')`        | Le trinôme est sous forme canonique, avec $x$ une seule fois                |
 
 Par exemple, pour « donnez la valeur exacte de {tex`\cos\frac{\pi}{4}`} »,
 `grade: (ctx) => [ctx.inputs.attempt.isEqual('\\frac{\\sqrt{2}}{2}'), ctx.inputs.attempt.isExact()]`

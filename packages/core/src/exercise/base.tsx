@@ -30,6 +30,7 @@ import {
   onSettled,
   refresh,
   Show,
+  snapshot,
   Switch,
   untrack,
   useContext,
@@ -378,6 +379,11 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    */
   skill?: SkillId | ((data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<SkillId | undefined>)
   /**
+   * Which step made by `createStep` this is, which it sets itself:
+   * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
+   */
+  kind?: string
+  /**
    * Classes added to the exercise's frame.
    */
   class?: string
@@ -447,7 +453,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * @example
    * feedback: (ctx) => (
    *   <Show when={!ctx.correct}>
-   *     <p>Commencez par factoriser le numérateur.</p>
+   *     <Coach>Commence par factoriser le numérateur.</Coach>
    *     <Factor expr={ctx.data.numerator}>
    *       <ctx.Self />
    *     </Factor>
@@ -460,6 +466,10 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
     correct: boolean
     /**
      * The same question again, with the same data: place it at the end of a remediation.
+     * Its props replace the step's, `data` included:
+     * `<ctx.Self data={{ expr: factor }}>` asks the same question about other data,
+     * as `Factor` does to have a factor of the answer factored first,
+     * and its children follow once that is answered, such as `<ctx.Self />` to come back.
      */
     Self: Component<Partial<StepBaseProps<NoInfer<D>, I>>>
     /**
@@ -632,8 +642,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   )
   const isGenerated = () =>
     typeof props.data === 'function' || (stepContext().generated && stepContext().position === 0)
-  const [step, setStep] = createOptimisticStore(() => {
-    return v.parse(schema(), {
+  const parseStored = () =>
+    v.parse(schema(), {
       state: {},
       ...(fetched() ?? {}),
       data: {
@@ -642,7 +652,20 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         ...(isGenerated() ? fetched()?.data : {}),
       },
     })
-  }, {} as never)
+  const [step, setStep] = createOptimisticStore(parseStored, {} as never)
+  /**
+   * The step as saved, parsed apart from the store: its data and answer are what `prompt`, `grade` and `feedback` receive,
+   * plain objects rather than the store's proxies,
+   * which can't be read after an `await` while the step is refetched, and left formulas empty.
+   */
+  const stored = createMemo(parseStored, {
+    name: 'step-stored',
+    // Each refetch, after any step of the page is saved, parses new objects:
+    // the same content keeps the previous ones, so that what `feedback` computes from them doesn't run again.
+    equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  })
+  const data = () => stored().data
+  const saved = () => stored().state
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -659,7 +682,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    */
   const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
-      ...props.initialState?.(step.data),
+      // From the store, which only changes what changed: a new object at each refetch
+      // would reset the draft, and lose what the student is typing.
+      ...props.initialState?.(snapshot(step.data)),
       ...(JSON.parse(JSON.stringify(step.state)) as typeof step.state),
     }),
     {} as never,
@@ -680,6 +705,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       !options().readOnly && (!step.submitted || (!step.correct && options().allowResubmissions)),
   )
   const [status, setStatus] = createOptimistic<'ready' | 'grading' | 'submitting'>('ready')
+  /** How many answers were graded and saved here, marked on the form for tests (`converse`). */
+  const [graded, setGraded] = createSignal(0, { name: 'step-graded' })
   /**
    * Handle submissions
    *
@@ -691,6 +718,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const submit = throttle(
     action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
+      // Read before the first await, where the store can't be read, and from the store rather than `data()`:
+      // a step saved as soon as it is seen may still be loading, which `data()` would wait for.
+      const before = snapshot(step)
+      const stepData = before.data
       const parsed = await safeParseAnswer(newAnswer(), newState)
       // The checks' messages already tell the student why.
       if (!parsed.success) return
@@ -700,14 +731,14 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       if (submitted) {
         setStatus('grading')
         affects(step, 'submitted')
-        const result = props.grade({ data: step.data, inputs: state })
+        const result = props.grade({ data: stepData, inputs: state })
         correct = Array.isArray(result)
           ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
           : await result
         setStatus('submitting')
       }
-      const skill = await findSkill(step.data)
-      const payload = { ...step, state, submitted, correct, skill }
+      const skill = await findSkill(stepData)
+      const payload = { ...before, state, submitted, correct, skill }
       yield exerciseContext().saveStep(
         stepContext(),
         JSON.parse(JSON.stringify(payload)) as typeof payload,
@@ -717,6 +748,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         exerciseContext().fetchSequence.keyFor(sequenceContext()),
         exerciseContext().getProgress.keyFor(sequenceContext()),
       ])
+      setGraded((n) => n + 1)
     }),
     1000,
   )
@@ -835,7 +867,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         <Boundary>
           <Field
             class="rounded border border-gray-200"
-            value={savedForm(step.state[name])}
+            name={name}
+            value={savedForm(saved()[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
                 s[name] = e.currentTarget.value as (typeof s)[typeof name]
@@ -850,7 +883,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const promptState = {
     get saved() {
-      return step.state
+      return saved()
     },
     get current() {
       return state
@@ -870,7 +903,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const Self = (attrs: Partial<StepProps<S>>) => (
     <ExerciseOptions depth={options().depth}>
-      <Step {...props} data={step.data} {...attrs} />
+      <Step {...props} data={data()} {...attrs} />
     </ExerciseOptions>
   )
 
@@ -881,7 +914,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     >
       {(next) => {
         const NextComponent = dynamic(() => next())
-        return <NextComponent data={step.data} inputs={step.state} />
+        return <NextComponent data={data()} inputs={saved()} />
       }}
     </Show>
   )
@@ -900,6 +933,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       ref={anchor}
       id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
       class={['not-prose my-4 scroll-mt-4', props.class]}
+      data-step={props.kind}
     >
       <StepBoundary fallback="Chargement de l'exercice...">
         <Form
@@ -913,6 +947,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             },
           ]}
           readOnly={!canSubmit()}
+          data-graded={graded()}
           ref={setForm}
           onSubmit={(e) => {
             e.preventDefault()
@@ -920,12 +955,16 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           }}
         >
           <div class="grow">
-            <Prompt data={step.data} inputs={fields()} state={promptState} />
+            <Prompt data={data()} inputs={fields()} state={promptState} />
             {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
             <Loading>
               <Show when={canSubmit() && !resetting()}>
                 <For each={issueMessages(validation().issues)}>
-                  {(message) => <p class="my-2 text-sm text-amber-800">{message}</p>}
+                  {(message) => (
+                    <p class="my-2 text-sm text-amber-800" data-check-message>
+                      {message}
+                    </p>
+                  )}
                 </For>
               </Show>
               <Show when={canSubmit() && !resetting() && isValid()}>
@@ -951,8 +990,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       <Show when={step.submitted && options().showFeedback}>
         <StepBoundary fallback="Chargement du feedback..." offset={1}>
           <Feedback
-            data={step.data}
-            inputs={step.state}
+            data={data()}
+            inputs={saved()}
             correct={step.correct ?? false}
             Self={Self}
             next={<Next>{props.children}</Next>}
@@ -1032,7 +1071,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
  * // In a page:
  * <Derivative id="derivee-1" f="x^3 - 2x" />
  */
+/** The steps made by `createStep`, by the `kind` they mark the page with. */
+const kinds = new Map<string, unknown>()
+
+/** The step made by `createStep` that rendered an element, such as `Root`, for tests: `undefined` for another. */
+export function stepOf(element: Element): unknown {
+  const kind = element.closest('[data-step]')?.getAttribute('data-step')
+  return kind ? kinds.get(kind) : undefined
+}
+
 export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'>) {
+  const kind = `step-${kinds.size + 1}`
   const StepComponent: Component<
     {
       /**
@@ -1060,6 +1109,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
     return (
       <Step
         {...step}
+        kind={kind}
         id={props.id}
         class={props.class ?? step.class}
         skill={props.skill ?? step.skill}
@@ -1082,7 +1132,9 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       />
     )
   }
-  return Object.assign(StepComponent, { config: step })
+  const component = Object.assign(StepComponent, { config: step })
+  kinds.set(kind, component)
+  return component
 }
 
 /**
