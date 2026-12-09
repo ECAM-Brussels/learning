@@ -379,6 +379,11 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    */
   skill?: SkillId | ((data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<SkillId | undefined>)
   /**
+   * Which step made by `createStep` this is, which it sets itself:
+   * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
+   */
+  kind?: string
+  /**
    * Classes added to the exercise's frame.
    */
   class?: string
@@ -700,6 +705,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       !options().readOnly && (!step.submitted || (!step.correct && options().allowResubmissions)),
   )
   const [status, setStatus] = createOptimistic<'ready' | 'grading' | 'submitting'>('ready')
+  /** How many answers were graded and saved here, marked on the form for tests (`converse`). */
+  const [graded, setGraded] = createSignal(0, { name: 'step-graded' })
   /**
    * Handle submissions
    *
@@ -741,6 +748,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         exerciseContext().fetchSequence.keyFor(sequenceContext()),
         exerciseContext().getProgress.keyFor(sequenceContext()),
       ])
+      setGraded((n) => n + 1)
     }),
     1000,
   )
@@ -924,6 +932,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       ref={anchor}
       id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
       class={['not-prose my-4 scroll-mt-4', props.class]}
+      data-step={props.kind}
     >
       <StepBoundary fallback="Chargement de l'exercice...">
         <Form
@@ -937,6 +946,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             },
           ]}
           readOnly={!canSubmit()}
+          data-graded={graded()}
           ref={setForm}
           onSubmit={(e) => {
             e.preventDefault()
@@ -1060,7 +1070,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
  * // In a page:
  * <Derivative id="derivee-1" f="x^3 - 2x" />
  */
+/** The steps made by `createStep`, by the `kind` they mark the page with. */
+const kinds = new Map<string, unknown>()
+
+/** The step made by `createStep` that rendered an element, such as `Root`, for tests: `undefined` for another. */
+export function stepOf(element: Element): unknown {
+  const kind = element.closest('[data-step]')?.getAttribute('data-step')
+  return kind ? kinds.get(kind) : undefined
+}
+
 export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'>) {
+  const kind = `step-${kinds.size + 1}`
   const StepComponent: Component<
     {
       /**
@@ -1088,6 +1108,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
     return (
       <Step
         {...step}
+        kind={kind}
         id={props.id}
         class={props.class ?? step.class}
         skill={props.skill ?? step.skill}
@@ -1110,7 +1131,9 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       />
     )
   }
-  return Object.assign(StepComponent, { config: step })
+  const component = Object.assign(StepComponent, { config: step })
+  kinds.set(kind, component)
+  return component
 }
 
 /**

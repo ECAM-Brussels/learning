@@ -1,29 +1,43 @@
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
+import { flush } from 'solid-js'
 import { symapiIdle } from '../../symapi.replay'
+import { stepOf } from './base'
+
+/**
+ * Text compared as written, spaces and braces left out:
+ * formulas show as their LaTeX, which varies in them, `x^{2} - 81` as `x^2-81`.
+ */
+const squeeze = (text: string | null) => (text ?? '').replace(/[\s{}]+/g, '')
 
 /**
  * Drives a step and its remediation in a test, as a student would:
- * answer the step waiting for an answer, then check which step comes next.
- * Load `test.mocks` first, for the fields and the server functions.
- * SymAPI's answers come from the package's contract (`bun run test:record`).
+ * answer the step waiting for an answer, then check which step comes next and what the page says.
+ * Load `test.mocks` first, for the fields and the server functions,
+ * whose mock shows a formula as its LaTeX.
+ * SymAPI's answers come from the package's contract (`bun run test:record`):
+ * every method first waits for SymAPI to answer what it was asked,
+ * so that recording and replaying make the same requests.
  *
- * It only ever hands back text, never elements, and its errors show the page's text, not its DOM:
+ * It hands back steps and text, never elements, and its errors show the page's text, not its DOM:
  * a failing matcher on a happy-dom element, or a dump of a large DOM, can exhaust memory.
  *
  * @example
  * const student = converse(() => <Factor id="factor" expr="x^2 - 5x + 6" />)
  * await student.answer('(x + 2)(x + 3)')
- * expect(await student.waiting()).toContain('Détermine une racine')
+ * expect(await student.waiting()).toBe(Root)
+ * await student.sees('Détermine une racine de x^2 - 5x + 6')
  */
 export function converse(ui: () => JSX.Element, options: { timeout?: number } = {}) {
-  const timeout = options.timeout ?? 5000
+  const timeout = options.timeout ?? 4000
   render(ui)
+  const page = () => document.body.textContent
 
   const fields = (form: HTMLFormElement): HTMLInputElement[] =>
     Array.from(form.querySelectorAll('input')).filter((input) => !input.readOnly && !input.disabled)
-  const submit = (form: HTMLFormElement): HTMLButtonElement | undefined =>
+  const button = (form: HTMLFormElement): HTMLButtonElement | undefined =>
     Array.from(form.querySelectorAll('button')).find((b) => b.textContent === 'Soumettre')
+  const graded = (form: HTMLFormElement) => Number(form.getAttribute('data-graded'))
 
   /**
    * The forms of the steps still waiting for an answer, in the order of the page:
@@ -33,61 +47,63 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
   const open = (): HTMLFormElement[] =>
     Array.from(document.querySelectorAll('form')).filter((form) => fields(form).length > 0)
 
+  const until = (check: () => void) => waitFor(check, { timeout, onTimeout: (error) => error })
+
   const last = async (): Promise<HTMLFormElement> => {
-    await waitFor(
-      () => {
-        if (!open().length)
-          throw new Error(`No step is waiting for an answer: ${document.body.textContent}`)
-      },
-      { timeout, onTimeout: (error) => error },
-    )
+    await symapiIdle()
+    await until(() => {
+      if (!open().length) throw new Error(`No step is waiting for an answer: ${page()}`)
+    })
     return open().at(-1)!
   }
 
-  // Solid applies what is typed to the step's state, and starts its checks, after the event:
-  // a click in the same tick would submit what was there before.
-  const typed = () => new Promise((resolve) => setTimeout(resolve, 20))
+  /** Types the values in the step's fields, in order, applied at once to its state. */
+  const type = (form: HTMLFormElement, values: string[]) => {
+    const inputs = fields(form)
+    if (inputs.length !== values.length) {
+      throw new Error(`The step waiting has ${inputs.length} fields, not ${values.length}`)
+    }
+    inputs.forEach((input, i) => {
+      input.value = values[i]!
+      fireEvent.input(input)
+    })
+    // Solid applies writes after the event: a click before would submit what was there.
+    flush()
+  }
 
   return {
-    /** The text of the step waiting for an answer: the last one with fields to fill. */
+    /** The step waiting for an answer, the last one with fields to fill, such as `Root`: compare it with `toBe`. */
     async waiting() {
-      await symapiIdle()
+      return stepOf(await last())
+    },
+    /** The text of the step waiting for an answer, to check its question. */
+    async prompt() {
       return (await last()).textContent
     },
     /**
      * Fills the fields of the step waiting for an answer, in order, and submits it,
      * once its checks hold: the submit button is enabled.
-     * It resolves when the answer is graded, the step no longer waiting:
-     * a step that allows resubmissions keeps waiting, and is not for this helper.
+     * It resolves when the answer is graded and saved, the step waiting or not after it,
+     * as one that allows resubmissions does after a wrong answer.
      */
     async answer(...values: string[]) {
       const form = await last()
-      const inputs = fields(form)
-      if (inputs.length !== values.length) {
-        throw new Error(`The step waiting has ${inputs.length} fields, not ${values.length}`)
-      }
-      inputs.forEach((input, i) => {
-        input.value = values[i]!
-        fireEvent.input(input)
+      type(form, values)
+      await symapiIdle()
+      let submit: HTMLButtonElement | undefined
+      await until(() => {
+        submit = button(form)
+        if (!submit || submit.disabled)
+          throw new Error(`Can't submit ${values.join(', ')}: ${page()}`)
       })
-      await typed()
+      const before = graded(form)
+      fireEvent.click(submit!)
+      await until(() => {
+        if (form.isConnected && graded(form) === before) {
+          throw new Error(`${values.join(', ')} is still being graded: ${page()}`)
+        }
+      })
       await symapiIdle()
-      let button: HTMLButtonElement | undefined
-      await waitFor(
-        () => {
-          button = submit(form)
-          if (!button || button.disabled) throw new Error(`Can't submit ${values.join(', ')}`)
-        },
-        { timeout, onTimeout: (error) => error },
-      )
-      fireEvent.click(button!)
-      await symapiIdle()
-      await waitFor(
-        () => {
-          if (open().includes(form)) throw new Error(`${values.join(', ')} is still being graded`)
-        },
-        { timeout, onTimeout: (error) => error },
-      )
     },
     /**
      * The messages a step's checks show under its fields, after typing these values, without submitting:
@@ -95,42 +111,34 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
      */
     async refusal(...values: string[]) {
       const form = await last()
-      fields(form).forEach((input, i) => {
-        input.value = values[i] ?? ''
-        fireEvent.input(input)
-      })
-      await typed()
+      type(form, values)
+      await symapiIdle()
       let text = ''
-      await waitFor(
-        () => {
-          const enabled = submit(form)?.disabled === false
-          text = Array.from(form.querySelectorAll('[data-check-message]'))
-            .map((p) => p.textContent)
-            .join('\n')
-          if (!enabled && !text) throw new Error('The checks are still running')
-        },
-        { timeout, onTimeout: (error) => error },
-      )
+      await until(() => {
+        const enabled = button(form)?.disabled === false
+        text = Array.from(form.querySelectorAll('[data-check-message]'))
+          .map((p) => p.textContent)
+          .join('\n')
+        if (!enabled && !text) throw new Error('The checks are still running')
+      })
       return text
     },
     /**
-     * Waits for the conversation to show this text, as feedback loads after the answer is graded:
-     * it fails with what the page shows instead.
+     * Waits for the conversation to show this text, as feedback loads after the answer is graded,
+     * spaces and braces left out on both sides; it fails with what the page shows instead.
      */
     async sees(text: string) {
       await symapiIdle()
-      await waitFor(
-        () => {
-          const shown = document.body.textContent
-          if (!shown.includes(text)) throw new Error(`Never showed ${text}, but: ${shown}`)
-        },
-        { timeout, onTimeout: (error) => error },
-      )
-      return true
+      await until(() => {
+        if (!squeeze(page()).includes(squeeze(text))) {
+          throw new Error(`Never showed ${text}, but: ${page()}`)
+        }
+      })
     },
     /** How many steps are waiting for an answer: 0 once the conversation is over. */
-    waitingCount: () => open().length,
-    /** The text of the whole conversation so far, to check what a remediation says. */
-    text: () => document.body.textContent,
+    async waitingCount() {
+      await symapiIdle()
+      return open().length
+    },
   }
 }
