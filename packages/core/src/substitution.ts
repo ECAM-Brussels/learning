@@ -16,8 +16,8 @@ export type Substitution = Value | Promise<Value>
 
 /** The LaTeX of a value interpolated in `tex`; a value may be a promise, such as that of `expr(…).domain()`. */
 export async function latexOf(promised: Substitution) {
-  // A value that isn't a promise is read at once: in a memo, a step's data is a store,
-  // and Solid refuses to read it after an `await`, which left the formula empty.
+  // A value that isn't a promise is read at once: one from a store can't be read after an `await`.
+  // Steps hand out plain data, but a page may still interpolate a store's value.
   const value = promised instanceof Promise ? await promised : promised
   if (typeof value === 'number' || typeof value === 'string') return value
   if (!value) return ''

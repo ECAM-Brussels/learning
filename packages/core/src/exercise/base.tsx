@@ -30,6 +30,7 @@ import {
   onSettled,
   refresh,
   Show,
+  snapshot,
   Switch,
   untrack,
   useContext,
@@ -636,8 +637,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   )
   const isGenerated = () =>
     typeof props.data === 'function' || (stepContext().generated && stepContext().position === 0)
-  const [step, setStep] = createOptimisticStore(() => {
-    return v.parse(schema(), {
+  const parseStored = () =>
+    v.parse(schema(), {
       state: {},
       ...(fetched() ?? {}),
       data: {
@@ -646,7 +647,20 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         ...(isGenerated() ? fetched()?.data : {}),
       },
     })
-  }, {} as never)
+  const [step, setStep] = createOptimisticStore(parseStored, {} as never)
+  /**
+   * The step as saved, parsed apart from the store: its data and answer are what `prompt`, `grade` and `feedback` receive,
+   * plain objects rather than the store's proxies,
+   * which can't be read after an `await` while the step is refetched, and left formulas empty.
+   */
+  const stored = createMemo(parseStored, {
+    name: 'step-stored',
+    // Each refetch, after any step of the page is saved, parses new objects:
+    // the same content keeps the previous ones, so that what `feedback` computes from them doesn't run again.
+    equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  })
+  const data = () => stored().data
+  const saved = () => stored().state
 
   createEffect(
     () => [all(), stepContext().sequencePosition, props.onChange] as const,
@@ -663,7 +677,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    */
   const [state, setState] = createStore<Partial<InferShape<S['inputs']>>>(
     () => ({
-      ...props.initialState?.(step.data),
+      // From the store, which only changes what changed: a new object at each refetch
+      // would reset the draft, and lose what the student is typing.
+      ...props.initialState?.(snapshot(step.data)),
       ...(JSON.parse(JSON.stringify(step.state)) as typeof step.state),
     }),
     {} as never,
@@ -695,6 +711,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const submit = throttle(
     action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
+      // Read before the first await, where the store can't be read, and from the store rather than `data()`:
+      // a step saved as soon as it is seen may still be loading, which `data()` would wait for.
+      const before = snapshot(step)
+      const stepData = before.data
       const parsed = await safeParseAnswer(newAnswer(), newState)
       // The checks' messages already tell the student why.
       if (!parsed.success) return
@@ -704,14 +724,14 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       if (submitted) {
         setStatus('grading')
         affects(step, 'submitted')
-        const result = props.grade({ data: step.data, inputs: state })
+        const result = props.grade({ data: stepData, inputs: state })
         correct = Array.isArray(result)
           ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
           : await result
         setStatus('submitting')
       }
-      const skill = await findSkill(step.data)
-      const payload = { ...step, state, submitted, correct, skill }
+      const skill = await findSkill(stepData)
+      const payload = { ...before, state, submitted, correct, skill }
       yield exerciseContext().saveStep(
         stepContext(),
         JSON.parse(JSON.stringify(payload)) as typeof payload,
@@ -839,7 +859,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         <Boundary>
           <Field
             class="rounded border border-gray-200"
-            value={savedForm(step.state[name])}
+            value={savedForm(saved()[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
               setState((s) => {
                 s[name] = e.currentTarget.value as (typeof s)[typeof name]
@@ -854,7 +874,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const promptState = {
     get saved() {
-      return step.state
+      return saved()
     },
     get current() {
       return state
@@ -874,7 +894,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const Self = (attrs: Partial<StepProps<S>>) => (
     <ExerciseOptions depth={options().depth}>
-      <Step {...props} data={step.data} {...attrs} />
+      <Step {...props} data={data()} {...attrs} />
     </ExerciseOptions>
   )
 
@@ -885,7 +905,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     >
       {(next) => {
         const NextComponent = dynamic(() => next())
-        return <NextComponent data={step.data} inputs={step.state} />
+        return <NextComponent data={data()} inputs={saved()} />
       }}
     </Show>
   )
@@ -924,7 +944,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           }}
         >
           <div class="grow">
-            <Prompt data={step.data} inputs={fields()} state={promptState} />
+            <Prompt data={data()} inputs={fields()} state={promptState} />
             {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
             <Loading>
               <Show when={canSubmit() && !resetting()}>
@@ -959,8 +979,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       <Show when={step.submitted && options().showFeedback}>
         <StepBoundary fallback="Chargement du feedback..." offset={1}>
           <Feedback
-            data={step.data}
-            inputs={step.state}
+            data={data()}
+            inputs={saved()}
             correct={step.correct ?? false}
             Self={Self}
             next={<Next>{props.children}</Next>}

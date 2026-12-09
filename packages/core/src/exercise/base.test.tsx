@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { snapshot } from 'solid-js'
 import * as v from 'valibot'
 import type { StoredStep } from './base'
 
@@ -170,6 +171,35 @@ describe('Step', () => {
     await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
     expect(screen.getByTestId('quantity-field')).toHaveValue(quantity)
     expect(screen.getByTestId('math-field')).toHaveValue('x^2')
+  })
+
+  test('gives prompt and feedback plain data, not store proxies, which a helper can read after an await', async () => {
+    // A store proxy can't be read after an `await` while the step is refetched: on the dev server,
+    // formulas of a remediation came out empty. Solid's snapshot returns a plain object itself.
+    const plain: boolean[] = []
+    render(() => (
+      <Step
+        id="plain-data"
+        schema={{ data: { e: 'expr' }, inputs: { answer: 'expr' } }}
+        data={{ e: 'x^2' }}
+        prompt={(p) => {
+          plain.push(snapshot(p.data.e) === p.data.e)
+          return p.inputs.answer
+        }}
+        grade={() => false}
+        feedback={(ctx) => {
+          plain.push(
+            snapshot(ctx.data.e) === ctx.data.e,
+            snapshot(ctx.inputs.answer) === ctx.inputs.answer,
+          )
+          return <p data-testid="feedback">done</p>
+        }}
+      />
+    ))
+    fireEvent.input(await screen.findByTestId('math-field'), { target: { value: 'x' } })
+    submit()
+    await screen.findByTestId('feedback')
+    expect(plain).toEqual([true, true, true])
   })
 
   describe('async checks on an input', () => {
