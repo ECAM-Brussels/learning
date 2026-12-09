@@ -91,6 +91,8 @@ Say so and ask before making such a change elsewhere.
 - Formulas with braces go through `` tex`…` ``.
 - In `feedback`, `<ctx.Self />` asks the same question again;
   other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).
+  Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
+  (`Factor`'s nested factoring), and its children follow once that is answered.
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:

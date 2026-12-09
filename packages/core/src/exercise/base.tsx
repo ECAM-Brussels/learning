@@ -447,7 +447,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * @example
    * feedback: (ctx) => (
    *   <Show when={!ctx.correct}>
-   *     <p>Commencez par factoriser le numérateur.</p>
+   *     <Coach>Commence par factoriser le numérateur.</Coach>
    *     <Factor expr={ctx.data.numerator}>
    *       <ctx.Self />
    *     </Factor>
@@ -460,6 +460,10 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
     correct: boolean
     /**
      * The same question again, with the same data: place it at the end of a remediation.
+     * Its props replace the step's, `data` included:
+     * `<ctx.Self data={{ expr: factor }}>` asks the same question about other data,
+     * as `Factor` does to have a factor of the answer factored first,
+     * and its children follow once that is answered, such as `<ctx.Self />` to come back.
      */
     Self: Component<Partial<StepBaseProps<NoInfer<D>, I>>>
     /**

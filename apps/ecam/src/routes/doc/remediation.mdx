@@ -48,6 +48,20 @@ Une conversation se construit avec trois pièces, présentes dans tout exercice�
 Le contenu d'un exercice permet d'enchaîner sur la suite une fois qu'il est réussi.
 `<ctx.Self />`, placé à la fin, ramène à la question de départ.
 
+`<ctx.Self>` accepte les mêmes attributs que l'exercice, qui remplacent les siens,
+`data` compris :
+il pose alors la même question sur d'autres données.
+`Factor` s'en sert quand la réponse contient un facteur qui peut encore être factorisé :
+il fait factoriser ce facteur, puis repose la question de départ :
+
+```tsx
+<ctx.Self data={{ expr: factor, variable: ctx.data.variable }}>
+  <ctx.Self />
+</ctx.Self>
+```
+
+Le contenu placé entre ses balises suit, comme pour tout exercice, une fois la nouvelle question réussie.
+
 ## Le code de l'exemple
 
 ```tsx
