@@ -110,10 +110,11 @@ Say so and ask before making such a change elsewhere.
 
 - A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
-- A remediation: drive it as a student with `converse` (`packages/core/src/exercise/conversation.tsx`),
-  answering each step and checking which comes next and what it says,
-  like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
-  rather than in a browser.
+- A remediation: write the conversation as a script with `testConversation` (`packages/core/src/exercise/script.tsx`),
+  one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
+  rather than checking it in a browser.
+  Teachers who don't code read these tests: keep them to the script's words
+  (`answers`, `shows`, `asks`, `refuses`, `ends`) and the step's props, with no code of your own.
 - A question bank: check every question over a few hundred seeds,
   like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
