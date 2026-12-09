@@ -112,12 +112,43 @@ export function testConversation(title: string, exercise: () => JSX.Element, tur
   })
 }
 
+/** An exercise made by `createStep`, which carries its schema. */
+type Exercise = { config: { schema: { inputs: object } } }
+
+/** Whether a union of keys has a single member. */
+type IsSingle<K extends PropertyKey> = [K] extends [never]
+  ? false
+  : { [P in K]: [Exclude<K, P>] extends [never] ? true : false }[K]
+
 /**
- * The student answers the question asked, one value per field, in order,
- * or by the names of its fields, `answers({ a: 'x', b: '3' })`.
+ * The values of an answer to this exercise, by the names of its fields, each required:
+ * the compiler refuses a name the exercise doesn't have.
+ * An exercise with a single field also takes its value alone.
  */
-export const answers = (...values: string[] | [Record<string, string>]): Turn => ({
-  run: (student) => student.answer(...values),
+type AnswerTo<C extends Exercise> =
+  | { [K in keyof C['config']['schema']['inputs']]: string }
+  | (IsSingle<keyof C['config']['schema']['inputs']> extends true ? string : never)
+
+/** Fails unless this exercise is the one waiting for an answer. */
+async function expectWaiting(student: Student, exercise: Exercise) {
+  if ((await student.waiting()) !== exercise) {
+    throw new Error(`another exercise asks instead: ${await student.prompt()}`)
+  }
+}
+
+const valuesOf = (answer: string | Record<string, string>) =>
+  typeof answer === 'string' ? [answer] : ([answer] as [Record<string, string>])
+
+/**
+ * The student answers this exercise, which must be the one waiting,
+ * naming its fields, `answers(RemarkableIdentity, { a: 'x', b: '3' })`,
+ * or giving the value alone when it has a single one, `answers(Root, '2')`.
+ */
+export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): Turn => ({
+  run: async (student) => {
+    await expectWaiting(student, exercise)
+    await student.answer(...valuesOf(answer))
+  },
 })
 
 /** The page shows this text since the student's last answer: text shown before doesn't count. */
@@ -125,12 +156,14 @@ export const shows = (text: string): Turn => ({
   run: (student) => student.sees(text),
 })
 
-/** The next question is this exercise, such as `Root`, and says this text if given. */
-export const asks = (exercise: unknown, text?: string): Turn => ({
+/**
+ * The next question is this exercise, such as `Root`, and says this text if given.
+ * An answer already checks which exercise it answers: this is for a question's text,
+ * or a question the script leaves unanswered.
+ */
+export const asks = (exercise: Exercise, text?: string): Turn => ({
   run: async (student) => {
-    if ((await student.waiting()) !== exercise) {
-      throw new Error(`another exercise asks instead: ${await student.prompt()}`)
-    }
+    await expectWaiting(student, exercise)
     if (text !== undefined) {
       const prompt = await student.prompt()
       if (!squeeze(prompt).includes(squeeze(text))) {
@@ -140,16 +173,15 @@ export const asks = (exercise: unknown, text?: string): Turn => ({
   },
 })
 
-/** Typing this answer, the student can't submit it, and the page says why. */
-export const refuses = (
-  answer: string | Record<string, string>,
+/** Typing this answer to this exercise, the student can't submit it, and the page says why. */
+export const refuses = <C extends Exercise>(
+  exercise: C,
+  answer: AnswerTo<C>,
   { because }: { because: string },
 ): Turn => ({
   run: async (student) => {
-    const message = await (typeof answer === 'string'
-      ? student.refusal(answer)
-      : student.refusal(answer))
-    expect(message).toContain(because)
+    await expectWaiting(student, exercise)
+    expect(await student.refusal(...valuesOf(answer))).toContain(because)
   },
 })
 

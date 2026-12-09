@@ -115,8 +115,9 @@ Say so and ask before making such a change elsewhere.
   rather than checking it in a browser.
   Teachers who don't code read these tests: write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
   then only the script's words (`answers`, `shows`, `asks`, `refuses`, `ends`).
-  Name the fields when there are several (`answers({ a: 'x', b: '3' })`),
-  and give `asks` the question's text when it matters which question it is.
+  Each answer names the exercise it answers, which is checked, and its fields, by name when there are several:
+  `answers(Root, '2')`, `answers(RemarkableIdentity, { a: 'x', b: '3' })`, type-checked against the step's inputs.
+  Use `asks` only for a question's text (`asks(Root, '…')`) or a question the script leaves unanswered.
   A package whose tests use it preloads `packages/core/src/exercise/test.mocks.tsx` in its `bunfig.toml`, as `packages/exercises` does.
 - A question bank: check every question over a few hundred seeds,
   like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`

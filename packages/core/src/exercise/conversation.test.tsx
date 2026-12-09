@@ -48,12 +48,10 @@ const Pair = createStep({
 describe('testConversation', () => {
   testConversation('tells which step asks, and what the page says', () => <Double n={3} />, [
     asks(Double, 'Le double de 3'),
-    answers('5'),
-    asks(Half),
+    answers(Double, '5'),
     shows('La moitié de 6'),
-    answers('3'),
-    asks(Double),
-    answers('6'),
+    answers(Half, '3'),
+    answers(Double, { answer: '6' }),
     ends(),
   ])
 
@@ -64,21 +62,21 @@ describe('testConversation', () => {
   )
 
   testConversation('shows only what appeared since the last answer', () => <Double n={3} />, [
-    answers('5'),
+    answers(Double, '5'),
     shows('La moitié de 6'),
-    answers('3'),
+    answers(Half, '3'),
     shows('Le double de 3'),
   ])
 
   testConversation('names fields by their input', () => <Pair />, [
-    answers({ b: '2', a: '1' }),
+    answers(Pair, { b: '2', a: '1' }),
     ends(),
   ])
 
   testConversation(
     'answers a step that allows resubmissions again after a wrong answer',
     () => <Half n={8} options={{ allowResubmissions: true }} />,
-    [answers('3'), asks(Half), answers('4'), ends()],
+    [answers(Half, '3'), answers(Half, '4'), ends()],
   )
 
   test('text shown before the last answer no longer counts', async () => {
@@ -86,5 +84,14 @@ describe('testConversation', () => {
     const student = converse(() => <Double id="before" n={3} />, { timeout: 300 })
     await student.answer('5')
     expect(student.sees('Le double de 3')).rejects.toThrow('since the last answer')
+  })
+
+  test('names fields only as the exercise does', () => {
+    // @ts-expect-error -- Pair has no field c.
+    answers(Pair, { a: '1', c: '2' })
+    // @ts-expect-error -- Pair's b is missing.
+    answers(Pair, { a: '1' })
+    // @ts-expect-error -- Pair has two fields: they must be named.
+    answers(Pair, '1')
   })
 })

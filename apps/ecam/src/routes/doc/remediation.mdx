@@ -168,17 +168,14 @@ testConversation(
   'une racine, son facteur, puis le quotient',
   () => <Factor expr="x^2 - 5x + 6" />,
   [
-    answers('(x+2)(x+3)'),
+    answers(Factor, '(x+2)(x+3)'),
     shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
     asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
-    answers('2'),
-    asks(FactorFromRoot),
-    answers('x-2'),
-    asks(Quotient),
-    refuses('\\frac{x^2-5x+6}{x-2}', { because: 'Il faut un polynôme' }),
-    answers('x-3'),
-    asks(Factor),
-    answers('(x-2)(x-3)'),
+    answers(Root, '2'),
+    answers(FactorFromRoot, 'x-2'),
+    refuses(Quotient, '\\frac{x^2-5x+6}{x-2}', { because: 'Il faut un polynôme' }),
+    answers(Quotient, 'x-3'),
+    answers(Factor, '(x-2)(x-3)'),
     ends(),
   ],
 )
@@ -187,16 +184,19 @@ testConversation(
 L'exercice s'écrit comme dans une page, sans `id`, après `() =>`.
 Chaque ligne suivante est un tour de la conversation :
 
-| Ligne                            | Ce qu'elle vérifie                                                     |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `answers('…')`                   | L'étudiant·e répond, une valeur par champ, dans l'ordre                |
-| `answers({ a: 'x', b: '3' })`    | L'étudiant·e répond, champ par champ, en les nommant                   |
-| `shows('…')`                     | La page affiche ce texte depuis la dernière réponse                    |
-| `asks(Root)`                     | La question suivante est cet exercice                                  |
-| `asks(Root, '…')`                | La question suivante est cet exercice, et son énoncé contient ce texte |
-| `refuses('…', { because: '…' })` | Cette réponse ne peut pas être soumise, et la page dit pourquoi        |
-| `ends()`                         | Il ne reste aucune question                                            |
+| Ligne                                             | Ce qu'elle vérifie                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                |
+| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant    |
+| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                    |
+| `asks(Root)`                                      | La question suivante est cet exercice                                  |
+| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte |
+| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi        |
+| `ends()`                                          | Il ne reste aucune question                                            |
 
+Chaque réponse vérifie d'abord que c'est bien cet exercice qui pose la question,
+et l'éditeur signale un champ que l'exercice n'a pas, ou qui manque.
+`asks` sert donc à vérifier l'énoncé d'une question, ou une question à laquelle le test ne répond pas.
 Les formules sont comparées telles qu'elles s'écrivent en LaTeX, sans tenir compte des espaces ni des accolades.
 Quand un test échoue, il cite le tour, sa ligne et ce que la page affichait à la place :
 `Turn 2, line 7: asks(CommonFactor): another exercise asks instead: Détermine une racine de x^2 - 5x + 6`.
