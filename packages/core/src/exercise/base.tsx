@@ -22,6 +22,9 @@ import {
   createSignal,
   createStore,
   Errored,
+  For,
+  isPending,
+  Loading,
   Match,
   omit,
   onSettled,
@@ -56,6 +59,26 @@ import { ExerciseStats } from './stats'
 
 type MaybeAsync<T> = T | Promise<T>
 
+/**
+ * A mathematical expression, given as LaTeX:
+ * in `grade` and `feedback`, it is an expression of `expr`, with `isEqual`, `diff`…
+ */
+const exprSchema = v.union([
+  v.pipe(
+    v.string(),
+    v.check((latex) => {
+      try {
+        expr(latex)
+        return true
+      } catch {
+        return false
+      }
+    }),
+    v.transform((latex) => expr(latex)),
+  ),
+  Expression,
+])
+
 const CustomSchemas = {
   /**
    * `true` or `false`.
@@ -65,21 +88,20 @@ const CustomSchemas = {
    * A mathematical expression, given as LaTeX:
    * in `grade` and `feedback`, it is an expression of `expr`, with `isEqual`, `diff`…
    */
-  expr: v.union([
-    v.pipe(
-      v.string(),
-      v.check((latex) => {
-        try {
-          expr(latex)
-          return true
-        } catch {
-          return false
-        }
-      }),
-      v.transform((latex) => expr(latex)),
+  expr: exprSchema,
+  /**
+   * A polynomial in its symbols, given as LaTeX, read as an `expr`:
+   * an answer that isn't one, such as a fraction left to simplify, can't be submitted,
+   * and the student is told why as they type (the CAS checks it).
+   * In `data`, where nothing asks the CAS, it is read as an `expr`.
+   */
+  polynomial: v.pipeAsync(
+    exprSchema,
+    v.checkAsync(
+      (polynomial) => polynomial.isPolynomial(),
+      'Il faut un polynôme, écrit sans fraction à simplifier.',
     ),
-    Expression,
-  ]),
+  ),
   /**
    * A physical quantity, a magnitude with a unit,
    * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
@@ -137,7 +159,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example
@@ -152,13 +174,21 @@ export const schemas = CustomSchemas
 type ResolveSchema<T> =
   T extends v.BaseSchema<any, any, any>
     ? T
-    : T extends keyof CustomSchemas
-      ? CustomSchemas[T] extends v.BaseSchema<any, any, any>
-        ? CustomSchemas[T]
+    : // An input's async checks don't change its types: it is typed as the sync schema it is once read.
+      T extends v.BaseSchemaAsync<infer I, infer O, infer Issue>
+      ? v.BaseSchema<I, O, Issue>
+      : T extends keyof CustomSchemas
+        ? CustomSchemas[T] extends v.BaseSchema<any, any, any>
+          ? CustomSchemas[T]
+          : CustomSchemas[T] extends v.BaseSchemaAsync<infer I, infer O, infer Issue>
+            ? v.BaseSchema<I, O, Issue>
+            : never
         : never
-      : never
 
-type RawShape = Record<string, v.BaseSchema<any, any, any> | keyof CustomSchemas>
+type RawShape = Record<
+  string,
+  v.BaseSchema<any, any, any> | v.BaseSchemaAsync<any, any, any> | keyof CustomSchemas
+>
 type ObjectLikeSchema = v.GenericSchema<Record<string, unknown>, Record<string, unknown>>
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -213,19 +243,81 @@ function isSchema(value: unknown): value is v.GenericSchema {
   )
 }
 
-function RawObjectSchema<T extends RawShape>(rawSchema: T) {
-  const transformed = Object.fromEntries(
+type AnySchema = v.GenericSchema | v.GenericSchemaAsync
+
+const isAsync = (schema: unknown) => (schema as { async?: boolean }).async === true
+
+function resolveEntries(rawSchema: RawShape) {
+  return Object.fromEntries(
     Object.entries(rawSchema).map(([key, value]) => [
       key,
       typeof value === 'string' && Object.keys(CustomSchemas).includes(value)
         ? CustomSchemas[value]
         : value,
     ]),
-  ) as { [K in keyof T]: ResolveSchema<T[K]> }
-  return v.object(transformed)
+  ) as Record<string, AnySchema>
+}
+
+/**
+ * An input's schema without its async checks, such as `isPolynomial` asked to the CAS,
+ * to read a saved answer: the checks validated it when it was submitted,
+ * and one added since must not make it unreadable.
+ * An async input is a pipe of a sync schema, sync actions and async checks.
+ */
+function withoutAsyncChecks(schema: AnySchema): v.GenericSchema {
+  if (!isAsync(schema)) return schema as v.GenericSchema
+  const pipe = (schema as { pipe?: readonly AnySchema[] }).pipe
+  const [base, ...actions] = pipe ?? []
+  const kept = actions.filter(
+    (a) => !(isAsync(a) && (a as { kind?: string }).kind === 'validation'),
+  )
+  if (!base || isAsync(base) || kept.some(isAsync)) {
+    throw new Error('An async input must pipe a sync schema into async checks (v.checkAsync)')
+  }
+  return v.pipe(base as v.GenericSchema, ...(kept as never[]))
+}
+
+/** The schema whose shape is that of `rawSchema`, async checks left out (`withoutAsyncChecks`). */
+function RawObjectSchema<T extends RawShape>(rawSchema: T) {
+  const entries = mapValues(resolveEntries(rawSchema), withoutAsyncChecks)
+  return v.object(entries as { [K in keyof T]: ResolveSchema<T[K]> })
+}
+
+/**
+ * The schema of a new answer, async checks included,
+ * whose messages are shown to the student until they hold (`issueMessages`).
+ */
+function NewAnswerSchema(inputs: RawShape) {
+  const entries = resolveEntries(inputs)
+  return Object.values(entries).some(isAsync)
+    ? v.partialAsync(v.objectAsync(entries))
+    : v.partial(v.object(entries as Record<string, v.GenericSchema>))
+}
+
+/** Parses at once when no check is async, so that a step without any validates as it is typed. */
+function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unknown) {
+  return isAsync(schema)
+    ? v.safeParseAsync(schema, input)
+    : v.safeParse(schema as v.GenericSchema, input)
+}
+
+/** The messages of the checks a step adds to its inputs: those of a field left empty or malformed aren't shown. */
+export function issueMessages(issues: readonly v.BaseIssue<unknown>[] | undefined) {
+  return [...new Set((issues ?? []).filter((i) => i.kind === 'validation').map((i) => i.message))]
+}
+
+/** The field an input is entered in, from its schema or the one its pipe starts with. */
+function fieldKind(schema: RawShape[string]): 'expr' | 'quantity' | 'text' {
+  if (typeof schema === 'string') return fieldKind(CustomSchemas[schema])
+  if (schema === CustomSchemas.expr) return 'expr'
+  if (schema === CustomSchemas.quantity) return 'quantity'
+  const base =
+    typeof schema === 'object' ? (schema as { pipe?: readonly unknown[] }).pipe?.[0] : undefined
+  return base ? fieldKind(base as RawShape[string]) : 'text'
 }
 
 function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
+  if (isAsync(shape)) throw new Error('Async checks are for inputs, not data')
   if (isSchema(shape)) return shape
   if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema))
   return RawObjectSchema(shape as RawShape)
@@ -572,7 +664,16 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     }),
     {} as never,
   )
-  const isValid = createMemo(() => v.safeParse(schema().entries.state, state).success)
+  const newAnswer = () => NewAnswerSchema(props.schema.inputs)
+  const validation = createMemo(
+    () => {
+      // A copy, read before parsing: async checks run after an await, where the store isn't tracked.
+      const draft: unknown = JSON.parse(JSON.stringify(state))
+      return safeParseAnswer(newAnswer(), draft)
+    },
+    { name: 'step-validation' },
+  )
+  const isValid = () => validation().success
 
   const canSubmit = createMemo(
     () =>
@@ -590,7 +691,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const submit = throttle(
     action(async function* (newState: Partial<InferShape<S['inputs']>>) {
       if (!canSubmit()) return
-      const state = v.parse(schema().entries.state, newState)
+      const parsed = await safeParseAnswer(newAnswer(), newState)
+      // The checks' messages already tell the student why.
+      if (!parsed.success) return
+      const state = parsed.output as typeof step.state
       const submitted = Object.keys(state).length > 0
       let correct: boolean | undefined = undefined
       if (submitted) {
@@ -625,12 +729,13 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const gradeSaved: GradeSaved = async (saved) => {
     const ctx = stepContext()
     const savedQuestion = typeof props.data === 'function' || ctx.generated || ctx.position > 0
-    const parsed = v.safeParse(schema(), {
-      state: saved.state,
-      data: { ...exerciseData(), ...(savedQuestion ? (saved.data as object) : {}) },
+    const data = v.safeParse(schema().entries.data, {
+      ...exerciseData(),
+      ...(savedQuestion ? (saved.data as object) : {}),
     })
-    if (!parsed.success) return null
-    const result = props.grade({ data: parsed.output.data, inputs: parsed.output.state })
+    const state = await safeParseAnswer(newAnswer(), saved.state)
+    if (!data.success || !state.success) return null
+    const result = props.grade({ data: data.output, inputs: state.output as typeof step.state })
     return Array.isArray(result)
       ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
       : await result
@@ -720,7 +825,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const fields = createMemo(() =>
     mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
       const Field = dynamic(() =>
-        schema === 'expr' ? MathField : schema === 'quantity' ? QuantityField : 'input',
+        fieldKind(schema) === 'expr'
+          ? MathField
+          : fieldKind(schema) === 'quantity'
+            ? QuantityField
+            : 'input',
       )
       return (
         <Boundary>
@@ -812,19 +921,29 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         >
           <div class="grow">
             <Prompt data={step.data} inputs={fields()} state={promptState} />
-            <Show when={canSubmit() && !resetting() && isValid()}>
-              <div class="flex items-center gap-4">
-                <button
-                  class="my-4 block cursor-pointer rounded-lg bg-green-800 px-3 py-2 font-bold text-green-100 hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-                  disabled={status() !== 'ready'}
-                >
-                  <Switch fallback="Soumettre">
-                    <Match when={status() === 'grading'}>Correction en cours...</Match>
-                    <Match when={status() === 'submitting'}>Soumission en cours...</Match>
-                  </Switch>
-                </button>
-              </div>
-            </Show>
+            {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
+            <Loading>
+              <Show when={canSubmit() && !resetting()}>
+                <For each={issueMessages(validation().issues)}>
+                  {(message) => <p class="my-2 text-sm text-amber-800">{message}</p>}
+                </For>
+              </Show>
+              <Show when={canSubmit() && !resetting() && isValid()}>
+                <div class="flex items-center gap-4">
+                  <button
+                    class="my-4 block cursor-pointer rounded-lg bg-green-800 px-3 py-2 font-bold text-green-100 hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                    disabled={
+                      status() !== 'ready' || (isAsync(newAnswer()) && isPending(validation))
+                    }
+                  >
+                    <Switch fallback="Soumettre">
+                      <Match when={status() === 'grading'}>Correction en cours...</Match>
+                      <Match when={status() === 'submitting'}>Soumission en cours...</Match>
+                    </Switch>
+                  </button>
+                </div>
+              </Show>
+            </Loading>
           </div>
           <Show when={options().video}>{(src) => <Youtube src={src()} zoom={0.8} />}</Show>
         </Form>

@@ -32,7 +32,11 @@ une erreur le remplace.
 | Exercice               | Importé depuis                                           | Attributs                                         |
 | ---------------------- | -------------------------------------------------------- | ------------------------------------------------- |
 | `Expand`               | `@learning/exercises/math/algebra/Expand`                | `expr`                                            |
-| `Factor`               | `@learning/exercises/math/algebra/Factor`                | `expr`                                            |
+| `Factor`               | `@learning/exercises/math/algebra/Factor`                | `expr`, `variable`                                |
+| `CommonFactor`         | `@learning/exercises/math/algebra/CommonFactor`          | `expr`                                            |
+| `Quotient`             | `@learning/exercises/math/algebra/Quotient`              | `expr`, `factor`                                  |
+| `RemarkableIdentity`   | `@learning/exercises/math/algebra/RemarkableIdentity`    | `expr`, `identity`                                |
+| `FactorFromRoot`       | `@learning/exercises/math/algebra/FactorFromRoot`        | `root`, `variable`                                |
 | `CompleteSquare`       | `@learning/exercises/math/algebra/CompleteSquare`        | `expr`                                            |
 | `Derivative`           | `@learning/exercises/math/calculus/Derivative`           | `f`                                               |
 | `DerivativeAtPoint`    | `@learning/exercises/math/calculus/DerivativeAtPoint`    | `f`, `x`                                          |
@@ -61,7 +65,18 @@ une erreur le remplace.
 
 Plusieurs exercices guident l'étudiant·e qui se trompe.
 Par exemple, après une mauvaise factorisation,
-`Factor` demande d'abord une racine du polynôme, puis le facteur qui lui correspond.
+`Factor` guide selon l'erreur et selon le polynôme :
+il fait factoriser d'abord un facteur qui peut encore l'être,
+puis demande le facteur commun, les termes $a$ et $b$ d'un produit remarquable,
+ou une racine et le facteur qui lui correspond,
+et enfin le quotient du polynôme par ce facteur.
+Le polynôme peut contenir d'autres symboles que sa variable, comme des paramètres :
+`variable` nomme alors celle dont il cherche les racines,
+`<Factor expr="x^2 - (a + 1)x + a" variable="x" />` ;
+sans elle, c'est son seul symbole, ou celui de plus haut degré.
+`RemarkableIdentity` montre d'où vient l'identité par un découpage de carrés,
+en lettres après une erreur,
+et avec les $a$ et $b$ de l'étudiant·e quand sa réponse est juste.
 
 ## Les séquences
 

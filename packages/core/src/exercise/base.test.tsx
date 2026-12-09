@@ -172,6 +172,54 @@ describe('Step', () => {
     expect(screen.getByTestId('math-field')).toHaveValue('x^2')
   })
 
+  describe('async checks on an input', () => {
+    const withoutSlash = v.pipeAsync(
+      schemas.expr,
+      v.checkAsync(
+        async (e) => !JSON.stringify(e.toJSON()).includes('/'),
+        'Écris-le sans fraction.',
+      ),
+    )
+    const CheckedStep = (props: { checked: boolean }) => (
+      <Step
+        id="async-check"
+        schema={{ data: {}, inputs: { attempt: props.checked ? withoutSlash : 'expr' } }}
+        data={{}}
+        prompt={(p) => (
+          <>
+            {p.inputs.attempt}
+            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+          </>
+        )}
+        grade={() => false}
+      />
+    )
+
+    test('show their message instead of the submit button until they hold, in a math field', async () => {
+      render(() => <CheckedStep checked />)
+      fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      expect(await screen.findByText('Écris-le sans fraction.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
+      fireEvent.input(screen.getByTestId('math-field'), { target: { value: 'x + 1' } })
+      await screen.findByRole('button', { name: 'Soumettre' })
+      expect(screen.queryByText('Écris-le sans fraction.')).not.toBeInTheDocument()
+      submit()
+      await waitFor(() => expect(stored('async-check')?.[0]?.state).toEqual({ attempt: 'x + 1' }))
+    })
+
+    test('leave a saved answer readable, though it fails a check added since', async () => {
+      localStorage.removeItem(storageKey('async-check'))
+      const { unmount } = render(() => <CheckedStep checked={false} />)
+      fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      submit()
+      await waitFor(() => expect(stored('async-check')?.[0]?.submitted).toBe(true))
+      unmount()
+      render(() => <CheckedStep checked />)
+      await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
+      expect(screen.getByTestId('math-field')).toHaveValue('1/2')
+    })
+  })
+
   test('renders the prompt with static data and an input per schema field', async () => {
     render(() => <SumStep id="render" />)
     expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')

@@ -821,6 +821,17 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     isPartialFractionDecomposition: () =>
       symapi.expr.isPartialFractionDecomposition({ expr: json }),
     /**
+     * Whether the expression, as written, is a polynomial in the variables given, or in all its symbols:
+     * `\\frac{x^2 - 1}{x - 1}` is not, though it simplifies to one.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('ax^2 + b').isPolynomial() // true
+     * await expr('\\frac{x}{a}').isPolynomial('x') // true
+     * await expr('\\frac{x}{a}').isPolynomial() // false
+     */
+    isPolynomial: (...variables: string[]) => symapi.expr.isPolynomial({ expr: json, variables }),
+    /**
      * Whether a polynomial of degree 2 in `x`, or the variable given, is written in vertex form,
      * `a(x - h)^2 + k`: with `x` only once.
      * SymAPI decides, hence the promise.
@@ -973,6 +984,20 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     roots: (complex = false) => symapi.expr.roots({ expr: json, complex }),
     /**
+     * The polynomial whose square is the expression, in all its symbols, with a positive sign,
+     * or `null` if there is none.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('x^2 - 6x + 9').squareRoot() // x - 3
+     * await expr('a^2 x^2').squareRoot() // ax
+     * await expr('x^2 + 1').squareRoot() // null
+     */
+    squareRoot: async () => {
+      const root = await symapi.expr.squareRoot({ expr: json })
+      return root === null ? null : expression({ json: root })
+    },
+    /**
      * The simplified form, as a new expression.
      *
      * @example
@@ -1027,6 +1052,17 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     subtract: (other: MathInput) => node(['Subtract', json, jsonOf(other)]),
     /**
+     * The greatest common divisor of the terms of the expanded expression, with a positive sign:
+     * what can be taken out of every term, symbols included.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('6x^2 + 4x').termsGcd() // 2x
+     * await expr('ax^2 + ax').termsGcd() // ax
+     * await expr('x^2 - 5x + 6').termsGcd() // 1
+     */
+    termsGcd: async () => expression({ json: await symapi.expr.termsGcd({ expr: json }) }),
+    /**
      * The Taylor polynomial of order `n` around `a`, in the variable `x`, as a new expression.
      * Compare it with `isEqual`: it isn't displayed as a polynomial.
      *
@@ -1043,6 +1079,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * What is saved of the expression: its LaTeX when it was given as LaTeX.
      */
     toJSON: () => saved,
+    /**
+     * The symbols that are neither constants nor functions, such as `x` and `a` in `ax^2 + \\pi`.
+     *
+     * @example
+     * expr('ax^2 + \\pi').unknowns() // ['a', 'x']
+     */
+    unknowns: () => [...ce.expr(json, { form: 'raw' }).unknowns],
     /**
      * A quantity: the expression as a magnitude in `unit`, as `expr(…, unit)` does.
      *

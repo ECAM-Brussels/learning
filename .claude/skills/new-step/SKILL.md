@@ -93,6 +93,16 @@ Say so and ask before making such a change elsewhere.
   other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
+- Let the schema do the work before writing a function:
+  what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
+  (`Root`'s data), rather than recomputed in `prompt`, `grade` and `feedback`;
+  a type or check several steps need becomes a word of `schemas` (`'polynomial'`),
+  and an answer of the wrong form is refused by its input's schema ("Exercise steps" in `AGENTS.md`).
+- Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
+  never hand-written arithmetic on coefficients, and never assume the variable is `x`,
+  nor that the expression has no other symbol (parameters).
+- Text in a remediation that leads into another step is a `<Coach>`.
+- A figure that doesn't move is plain SVG, not JSXGraph ("Visualizations" in `AGENTS.md`).
 
 ## 6. Test it
 

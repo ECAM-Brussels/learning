@@ -126,6 +126,7 @@ describe('visibleGraph', () => {
       'algebra/expanding',
       'algebra/remarkable-identities',
       'algebra/polynomial-roots',
+      'algebra/polynomial-division',
     ])
     expect(edges).toContainEqual({
       from: 'algebra/remarkable-identities',

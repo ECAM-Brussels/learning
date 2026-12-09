@@ -800,6 +800,23 @@
     "body": {
       "expr1": [
         "Add",
+        -3,
+        "x"
+      ],
+      "expr2": [
+        "Subtract",
+        "x",
+        3
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "Add",
         "x",
         "x"
       ],
@@ -1634,6 +1651,23 @@
     "body": {
       "expr1": [
         "Multiply",
+        "a",
+        "x"
+      ],
+      "expr2": [
+        "InvisibleOperator",
+        "a",
+        "x"
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "Multiply",
         "x",
         "x"
       ],
@@ -1641,6 +1675,23 @@
         "Power",
         "x",
         2
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "Multiply",
+        2,
+        "x"
+      ],
+      "expr2": [
+        "InvisibleOperator",
+        2,
+        "x"
       ]
     },
     "status": 200,
@@ -2716,6 +2767,80 @@
     "response": false
   },
   {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "InvisibleOperator",
+          "a",
+          [
+            "Power",
+            "x",
+            2
+          ]
+        ],
+        "b"
+      ],
+      "variables": []
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "Divide",
+        "x",
+        "a"
+      ],
+      "variables": [
+        "x"
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "Divide",
+        "x",
+        "a"
+      ],
+      "variables": []
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "Divide",
+        [
+          "Subtract",
+          [
+            "Power",
+            "x",
+            2
+          ],
+          1
+        ],
+        [
+          "Subtract",
+          "x",
+          1
+        ]
+      ],
+      "variables": []
+    },
+    "status": 200,
+    "response": false
+  },
+  {
     "path": "/expr/isTrue",
     "body": {
       "expr": [
@@ -3764,6 +3889,74 @@
     "response": true
   },
   {
+    "path": "/expr/squareRoot",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "Power",
+          "x",
+          2
+        ],
+        1
+      ]
+    },
+    "status": 200,
+    "response": null
+  },
+  {
+    "path": "/expr/squareRoot",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "Subtract",
+          [
+            "Power",
+            "x",
+            2
+          ],
+          [
+            "InvisibleOperator",
+            6,
+            "x"
+          ]
+        ],
+        9
+      ]
+    },
+    "status": 200,
+    "response": [
+      "Add",
+      -3,
+      "x"
+    ]
+  },
+  {
+    "path": "/expr/squareRoot",
+    "body": {
+      "expr": [
+        "InvisibleOperator",
+        [
+          "Power",
+          "a",
+          2
+        ],
+        [
+          "Power",
+          "x",
+          2
+        ]
+      ]
+    },
+    "status": 200,
+    "response": [
+      "Multiply",
+      "a",
+      "x"
+    ]
+  },
+  {
     "path": "/expr/subset",
     "body": {
       "expr1": [
@@ -3814,5 +4007,85 @@
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/termsGcd",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "InvisibleOperator",
+          "a",
+          [
+            "Power",
+            "x",
+            2
+          ]
+        ],
+        [
+          "InvisibleOperator",
+          "a",
+          "x"
+        ]
+      ]
+    },
+    "status": 200,
+    "response": [
+      "Multiply",
+      "a",
+      "x"
+    ]
+  },
+  {
+    "path": "/expr/termsGcd",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "InvisibleOperator",
+          6,
+          [
+            "Power",
+            "x",
+            2
+          ]
+        ],
+        [
+          "InvisibleOperator",
+          4,
+          "x"
+        ]
+      ]
+    },
+    "status": 200,
+    "response": [
+      "Multiply",
+      2,
+      "x"
+    ]
+  },
+  {
+    "path": "/expr/termsGcd",
+    "body": {
+      "expr": [
+        "Add",
+        [
+          "Subtract",
+          [
+            "Power",
+            "x",
+            2
+          ],
+          [
+            "InvisibleOperator",
+            5,
+            "x"
+          ]
+        ],
+        6
+      ]
+    },
+    "status": 200,
+    "response": 1
   }
 ]

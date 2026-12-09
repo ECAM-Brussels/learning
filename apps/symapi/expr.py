@@ -1,6 +1,7 @@
 import pydantic
 import fastapi
 import sympy
+from functools import reduce
 from typing import cast, Literal, Optional
 from mathjson import Expression, MathJSON, to_mathjson
 
@@ -79,6 +80,47 @@ def coefficients(input: WithVariable) -> list[MathJSON]:
     if not expr.is_polynomial(x):
         raise ValueError(f"{expr} is not a polynomial in {x}")
     return [to_mathjson(c) for c in reversed(sympy.Poly(expr.doit(), x).all_coeffs())]
+
+
+@router.post("/termsGcd")
+def terms_gcd(input: OneExpression) -> MathJSON:
+    """
+    The greatest common divisor of the terms of the expanded expression, with a positive sign:
+    what can be taken out of every term, symbols included, such as 2x for 6x^2 + 4x.
+    """
+    terms = sympy.Add.make_args(sympy.expand(input.expr.expr))
+    divisor = reduce(sympy.gcd, terms)
+    return to_mathjson(-divisor if divisor.could_extract_minus_sign() else divisor)
+
+
+@router.post("/squareRoot")
+def square_root(input: OneExpression) -> Optional[MathJSON]:
+    """
+    The polynomial whose square is the expression, with a positive leading coefficient,
+    such as x - 3 for x^2 - 6x + 9, in every symbol it contains; None if there is none.
+    """
+    try:
+        constant, factors = sympy.sqf_list(sympy.expand(input.expr.expr))
+    except sympy.PolynomialError:
+        return None
+    if constant.is_negative or any(k % 2 for _, k in factors):
+        return None
+    root = sympy.sqrt(constant) * sympy.Mul(*[f ** (k // 2) for f, k in factors])
+    return to_mathjson(-root if root.could_extract_minus_sign() else root)
+
+
+class PolynomialInput(OneExpression):
+    variables: list[str] = []
+
+
+@router.post("/isPolynomial")
+def is_polynomial(input: PolynomialInput) -> bool:
+    """
+    Whether the expression, as written, is a polynomial in the variables given, or in all its symbols:
+    (x^2 - 1)/(x - 1) is not, though it simplifies to one.
+    """
+    variables = [sympy.Symbol(x, real=True) for x in input.variables]
+    return bool(input.expr.expr.is_polynomial(*variables))
 
 
 @router.post("/domain")

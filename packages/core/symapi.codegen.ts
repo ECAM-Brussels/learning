@@ -6,7 +6,8 @@
  * it at runtime: it takes Compute Engine's type. Any other such schema becomes a recursive alias.
  */
 const file = new URL('./src/symapi.d.ts', import.meta.url)
-let source = await Bun.file(file).text()
+// openapi-typescript writes double quotes, which prettier only turns into single ones afterwards.
+let source = (await Bun.file(file).text()).replace(/"([^"\n]*)"/g, "'$1'")
 const aliases: string[] = []
 source = source.replace(
   /'([\w-]+)':\s*\n?\s*([^\n]*components\['schemas'\]\['\1'\][^\n]*)/g,

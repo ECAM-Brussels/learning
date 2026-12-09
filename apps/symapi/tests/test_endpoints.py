@@ -385,6 +385,91 @@ class TestCoefficients:
         )
 
 
+class TestTermsGcd:
+    @pytest.mark.parametrize(
+        "expr, divisor",
+        [
+            (["Add", ["Multiply", 6, x2], ["Multiply", 4, "x"]], ["Multiply", 2, "x"]),
+            (["Subtract", ["Multiply", 2, x2], 8], 2),
+            (
+                [
+                    "Add",
+                    ["Multiply", -6, ["Power", "t", 3]],
+                    ["Multiply", 9, ["Power", "t", 2]],
+                ],
+                ["Multiply", 3, ["Power", "t", 2]],
+            ),
+            (
+                ["Add", ["Multiply", "a", x2], ["Multiply", "a", "x"]],
+                ["Multiply", "a", "x"],
+            ),
+            (
+                [
+                    "Add",
+                    ["Multiply", 4, "x", ["Power", "y", 2]],
+                    ["Multiply", 6, x2, "y"],
+                ],
+                ["Multiply", 2, "x", "y"],
+            ),
+            (["Add", x2, ["Multiply", -5, "x"], 6], 1),
+        ],
+    )
+    def test_terms_gcd(self, post, expr, divisor):
+        assert ok(
+            post(
+                "/expr/equal",
+                expr1=ok(post("/expr/termsGcd", expr=expr)),
+                expr2=divisor,
+            )
+        )
+
+
+class TestSquareRoot:
+    @pytest.mark.parametrize(
+        "expr, root",
+        [
+            (["Add", x2, ["Multiply", -6, "x"], 9], ["Subtract", "x", 3]),
+            (
+                ["Add", ["Multiply", 4, ["Power", "t", 2]], ["Multiply", 12, "t"], 9],
+                ["Add", ["Multiply", 2, "t"], 3],
+            ),
+            (["Multiply", 2, x2], ["Multiply", ["Sqrt", 2], "x"]),
+            (["Multiply", ["Power", "a", 2], x2], ["Multiply", "a", "x"]),
+            (9, 3),
+        ],
+    )
+    def test_square_root(self, post, expr, root):
+        assert ok(
+            post(
+                "/expr/equal", expr1=ok(post("/expr/squareRoot", expr=expr)), expr2=root
+            )
+        )
+
+    @pytest.mark.parametrize(
+        "expr", [["Power", "x", 3], -9, ["Add", x2, 1], ["Sin", "x"]]
+    )
+    def test_none_for_what_is_no_square(self, post, expr):
+        assert ok(post("/expr/squareRoot", expr=expr)) is None
+
+
+class TestIsPolynomial:
+    @pytest.mark.parametrize(
+        "expr, variables, expected",
+        [
+            (["Add", ["Multiply", "a", x2], "b"], [], True),
+            (["Add", ["Multiply", "a", x2], "b"], ["x"], True),
+            (["Divide", 1, "x"], [], False),
+            (["Divide", "x", "a"], ["x"], True),
+            (["Divide", "x", "a"], [], False),
+            (["Divide", ["Subtract", x2, 1], ["Subtract", "x", 1]], [], False),
+        ],
+    )
+    def test_is_polynomial(self, post, expr, variables, expected):
+        assert (
+            ok(post("/expr/isPolynomial", expr=expr, variables=variables)) is expected
+        )
+
+
 class TestDomain:
     @pytest.mark.parametrize(
         "expr, domain",

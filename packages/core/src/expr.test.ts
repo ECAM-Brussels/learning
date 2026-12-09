@@ -55,6 +55,42 @@ describe('expression', () => {
       result: ['x', 'y'],
     }),
     define({
+      desc: 'isPolynomial: in all its symbols, as written',
+      promise: () =>
+        Promise.all([
+          expr('ax^2 + b').isPolynomial(),
+          expr('\\frac{x^2 - 1}{x - 1}').isPolynomial(),
+          expr('\\frac{x}{a}').isPolynomial(),
+          expr('\\frac{x}{a}').isPolynomial('x'),
+        ]),
+      result: [true, false, false, true],
+    }),
+    define({
+      desc: 'squareRoot: of a perfect square, with parameters',
+      promise: async () =>
+        Promise.all([
+          (await expr('x^2 - 6x + 9').squareRoot())?.isEqual('x - 3'),
+          (await expr('a^2 x^2').squareRoot())?.isEqual('ax'),
+          expr('x^2 + 1').squareRoot(),
+        ]),
+      result: [true, true, null],
+    }),
+    define({
+      desc: 'termsGcd: what every term has in common, symbols included',
+      promise: async () =>
+        Promise.all([
+          (await expr('6x^2 + 4x').termsGcd()).isEqual('2x'),
+          (await expr('ax^2 + ax').termsGcd()).isEqual('ax'),
+          (await expr('x^2 - 5x + 6').termsGcd()).isEqual(1),
+        ]),
+      result: [true, true, true],
+    }),
+    define({
+      desc: 'unknowns: symbols other than constants',
+      promise: () => expr('ax^2 + \\pi').unknowns(),
+      result: ['a', 'x'],
+    }),
+    define({
       desc: 'checkRoot: 0 is not a root of 1/x',
       promise: () => expr('\\frac{1}{x}').checkRoot(0),
       result: false,
