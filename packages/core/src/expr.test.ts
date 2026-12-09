@@ -161,8 +161,8 @@ describe('expression', () => {
       result: 3,
     }),
     define({
-      desc: 'degree: in x by default',
-      promise: () => expr('x^2 y^3').degree(),
+      desc: 'degree: in the variable given',
+      promise: () => expr('x^2 y^3').degree('x'),
       result: 2,
     }),
     define({
@@ -2005,7 +2005,11 @@ describe('grading the form of an answer', () => {
         ['(x - 1)^3', false],
       ] as const
     ).map(([latex, result]) =>
-      define({ desc: `isVertexForm: ${latex}`, promise: () => expr(latex).isVertexForm(), result }),
+      define({
+        desc: `isVertexForm: ${latex}`,
+        promise: () => expr(latex).isVertexForm('x'),
+        result,
+      }),
     ),
     define({
       desc: 'lhs and rhs: the sides of an equation',
@@ -2321,5 +2325,23 @@ describe('quantity from LaTeX', () => {
     ['no unit', '9.81', /Not a quantity/],
   ])('throws on %s', (_, latex, error) => {
     expect(() => expr(latex, 'quantity')).toThrow(error)
+  })
+})
+
+describe('the variable of an operation', () => {
+  test('is the only unknown when none is given', () => {
+    expect(expr('t^3').diff().json).toEqual(['Derivative', ['Power', 't', 3], 't'])
+    expect((expr('e^{2t}').diff().json as unknown as unknown[])[2]).toBe('t')
+  })
+
+  test('is any for a constant', () => {
+    expect(expr('5').diff().json).toEqual(['Derivative', 5, 'x'])
+  })
+
+  test('must be named when there are several unknowns, rather than guessed', () => {
+    expect(() => expr('ax^2').diff()).toThrow(/Name the variable .* a, x/)
+    expect(() => expr('ax^2').checkRoot(1)).toThrow(/Name the variable/)
+    expect(() => expr('x^2 y^3').degree()).toThrow(/Name the variable/)
+    expect((expr('ax^2').diff('x').json as unknown as unknown[])[2]).toBe('x')
   })
 })
