@@ -248,7 +248,8 @@ describe('Annotations', () => {
       unknown,
       string,
     ]
-    expect(position).toMatchObject({ h: 1, v: 0 })
+    // Strictly: the client refuses to send `f: undefined`, which reveal.js gives on a slide without fragments.
+    expect(position).toStrictEqual({ h: 1, v: 0 })
     expect(device).toBeString()
 
     events.push({ type: 'slide', slide: { h: 0, v: 0 }, device: crypto.randomUUID() })
@@ -302,7 +303,11 @@ describe('Annotations', () => {
       { url: '/slides', deck: '' },
       expect.stringMatching(/^Séance du /),
     )
-    expect((backend.setLive.mock.calls[0] as unknown[]).slice(0, 2)).toEqual([session.id, true])
+    expect((backend.setLive.mock.calls[0] as unknown[]).slice(0, 3)).toStrictEqual([
+      session.id,
+      true,
+      { h: 0, v: 0 },
+    ])
     deckState.push({
       canDraw: true,
       email: 'prof@ecam.be',
