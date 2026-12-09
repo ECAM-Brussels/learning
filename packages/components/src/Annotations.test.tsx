@@ -230,6 +230,40 @@ describe('Annotations', () => {
     expect(deck.getIndices().h).toBe(1)
   })
 
+  test("follows the presenter's other device without sending its moves back", async () => {
+    const { backend, events } = fakeBackend({
+      canDraw: true,
+      email: 'prof@ecam.be',
+      sessions: [{ ...session, presenter: 'prof@ecam.be' }],
+    })
+    const { deck } = await renderDeck(backend)
+    await waitFor(() => expect(backend.watchSession).toHaveBeenCalled())
+    events.push({ type: 'snapshot', strokes: [], presenter: 'prof@ecam.be', slide: null })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    deck.slide(1, 0)
+    await waitFor(() => expect(backend.setSlide).toHaveBeenCalledTimes(1))
+    const [, position, device] = backend.setSlide.mock.calls[0] as unknown as [
+      string,
+      unknown,
+      string,
+    ]
+    expect(position).toMatchObject({ h: 1, v: 0 })
+    expect(device).toBeString()
+
+    events.push({ type: 'slide', slide: { h: 0, v: 0 }, device: crypto.randomUUID() })
+    await waitFor(() => expect(deck.getIndices().h).toBe(0))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(backend.setSlide).toHaveBeenCalledTimes(1)
+
+    // Its own move, coming back late, must not pull it back from where it went since.
+    deck.slide(1, 0)
+    await waitFor(() => expect(backend.setSlide).toHaveBeenCalledTimes(2))
+    events.push({ type: 'slide', slide: { h: 0, v: 0 }, device })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(deck.getIndices().h).toBe(1)
+  })
+
   test('offers no tool until a session is picked, nor starts one on its own', async () => {
     const { backend } = fakeBackend({
       canDraw: true,

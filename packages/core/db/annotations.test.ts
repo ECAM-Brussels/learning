@@ -285,6 +285,23 @@ describe('presenting live', () => {
     expect((await snapshot(id)).slide).toEqual({ h: 3, v: 0, f: 1 })
   })
 
+  test("tells the presenter's devices which one moved", async () => {
+    const id = await remote.createSession(deck, 'A')
+    const device = crypto.randomUUID()
+    const controller = new AbortController()
+    signal = controller.signal
+    const events = remote.watchSession(id)[Symbol.asyncIterator]()
+    await events.next()
+    signal = undefined
+    await remote.setLive(id, true, { h: 1, v: 0 }, device)
+    expect((await events.next()).value).toMatchObject({ type: 'presenter' })
+    expect((await events.next()).value).toEqual({ type: 'slide', slide: { h: 1, v: 0 }, device })
+    await remote.setSlide(id, { h: 2, v: 0 }, device)
+    expect((await events.next()).value).toEqual({ type: 'slide', slide: { h: 2, v: 0 }, device })
+    controller.abort()
+    expect(await outcome(remote.setSlide(id, { h: 3, v: 0 }, 'tablet'))).not.toBe('ok')
+  })
+
   test('stopping keeps the strokes, and leaves no presenter', async () => {
     const id = await remote.createSession(deck, 'A')
     await remote.setLive(id, true)
