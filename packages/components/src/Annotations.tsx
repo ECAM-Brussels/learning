@@ -68,7 +68,8 @@ export type SessionEvent =
   | { type: 'add' | 'progress'; stroke: Stroke }
   | { type: 'remove'; ids: string[] }
   | { type: 'restore'; strokes: Stroke[] }
-  | { type: 'slide'; slide: SlidePosition }
+  /** `device` is the tab that moved, so that it ignores its own move. */
+  | { type: 'slide'; slide: SlidePosition; device?: string }
   | { type: 'presenter'; presenter: string | null }
 
 export type DeckKey = { url: string; deck: string }
@@ -78,8 +79,8 @@ export type AnnotationBackend = {
   watchDeck: (key: DeckKey) => AsyncIterable<DeckAnnotations>
   watchSession: (id: string) => AsyncIterable<SessionEvent>
   createSession: (key: DeckKey, name: string) => Promise<string>
-  setLive: (id: string, live: boolean, slide?: SlidePosition) => Promise<void>
-  setSlide: (id: string, slide: SlidePosition) => Promise<void>
+  setLive: (id: string, live: boolean, slide?: SlidePosition, device?: string) => Promise<void>
+  setSlide: (id: string, slide: SlidePosition, device?: string) => Promise<void>
   drawing: (id: string, stroke: Stroke) => Promise<void>
   addStroke: (id: string, stroke: Stroke) => Promise<void>
   removeStrokes: (id: string, ids: string[]) => Promise<void>
@@ -139,6 +140,9 @@ const labels = {
 
 const round = (x: number, digits = 1) => Math.round(x * 10 ** digits) / 10 ** digits
 const slideKey = (indices: SlidePosition) => `${indices.h}.${indices.v}`
+// reveal.js gives no fragment index on a slide without fragments, and -1 before the first.
+const sameSlide = (a: SlidePosition, b: SlidePosition) =>
+  a.h === b.h && a.v === b.v && (a.f ?? -1) === (b.f ?? -1)
 const formatDate = (date: string | Date, lang: string) =>
   new Date(date).toLocaleString(lang === 'fr' ? 'fr-BE' : 'en-GB', {
     dateStyle: 'medium',
@@ -249,6 +253,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const lang = useLang()
   const t = () => labels[lang()]
   const key = createMemo(() => ({ url: location.pathname, deck: props.deckId }))
+  // Tells this tab apart from the presenter's other devices, such as a tablet beside the projected laptop.
+  const device = crypto.randomUUID()
   const state = createMemo(() => backend.watchDeck(key()), { name: 'annotatedDeck' })
 
   /**
@@ -333,7 +339,9 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       while (nextSlide) {
         const [session, position] = nextSlide
         nextSlide = null
-        await backend.setSlide(session, position).catch((error: unknown) => console.error(error))
+        await backend
+          .setSlide(session, position, device)
+          .catch((error: unknown) => console.error(error))
       }
       slideInFlight = false
     })()
@@ -386,7 +394,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
           for (const stroke of event.strokes) s.strokes[stroke.id] = stroke
           break
         case 'slide':
-          s.slide = event.slide
+          if (event.device !== device) s.slide = event.slide
           break
         case 'presenter':
           s.presenter = event.presenter
@@ -397,6 +405,8 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
 
   const isPresenter = createMemo(() => view.presenter !== null && view.presenter === state().email)
   const [follow, setFollow] = createSignal(true)
+  /** Where the deck last moved to follow another device: a presenter's tab doesn't send it back. */
+  let followed: SlidePosition | null = null
 
   const [slide, setSlide] = createSignal('0.0')
   const [box, setBox] = createSignal({ left: 0, top: 0, width: 0, height: 0 })
@@ -424,7 +434,10 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
         const indices = deck.getIndices()
         setSlide(slideKey(indices))
         const id = untrack(sessionId)
-        if (id && untrack(isPresenter)) sendSlide(id, indices)
+        // One move can fire several events, a slide's and its fragments', all at the followed place.
+        const echo = followed !== null && sameSlide(indices, followed)
+        if (!echo) followed = null
+        if (id && untrack(isPresenter) && !echo) sendSlide(id, indices)
       }
       const events = ['slidechanged', 'fragmentshown', 'fragmenthidden']
       events.forEach((event) => deck.on(event, onSlide))
@@ -441,13 +454,14 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
 
   createEffect(
     () => {
-      const following = !printing && follow() && view.presenter !== null && !isPresenter()
+      // The presenter's devices follow each other too, whichever one moves.
+      const following = !printing && follow() && view.presenter !== null
       return [props.deck(), following && view.slide ? { ...view.slide } : null] as const
     },
     ([deck, target]) => {
       if (!target || !deck) return
-      const now = deck.getIndices()
-      if (now.h !== target.h || now.v !== target.v || now.f !== target.f) {
+      if (!sameSlide(deck.getIndices(), target)) {
+        followed = target
         deck.slide(target.h, target.v, target.f ?? -1)
       }
     },
@@ -755,7 +769,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       key(),
       name || t().defaultName(formatDate(new Date(), lang())),
     )
-    yield backend.setLive(id, true, slide)
+    yield backend.setLive(id, true, slide, device)
     setChosen(id)
   })
 
@@ -970,7 +984,9 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
                       type="button"
                       class="w-full cursor-pointer rounded border px-2 py-1 hover:bg-gray-50"
                       onClick={() =>
-                        report(backend.setLive(id(), !isPresenter(), props.deck()?.getIndices()))
+                        report(
+                          backend.setLive(id(), !isPresenter(), props.deck()?.getIndices(), device),
+                        )
                       }
                     >
                       {isPresenter() ? t().stop : t().present}

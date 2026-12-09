@@ -18,6 +18,7 @@ const DeckKey = v.object({ url: v.pipe(v.string(), v.maxLength(500)), deck: v.st
 type DeckKey = v.InferOutput<typeof DeckKey>
 
 const SessionId = v.pipe(v.string(), v.uuid())
+const Device = v.optional(v.pipe(v.string(), v.uuid()))
 
 const StrokeSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -198,10 +199,16 @@ export async function createSession(rawKey: DeckKey, rawName: string) {
 }
 
 /** Starts presenting a session live, which ends any other live session of the deck, or stops. */
-export async function setLive(rawId: string, isLive: boolean, rawSlide?: unknown) {
+export async function setLive(
+  rawId: string,
+  isLive: boolean,
+  rawSlide?: unknown,
+  rawDevice?: string,
+) {
   'use server'
   const id = v.parse(SessionId, rawId)
   const slide = rawSlide === undefined ? undefined : v.parse(Slide, rawSlide)
+  const device = v.parse(Device, rawDevice)
   const { email, deck } = await ensureAnnotator(id)
   const ended = await db.transaction(async (tx) => {
     // Locks the deck's sessions: without it, two transactions that both find none live would both go live.
@@ -238,14 +245,15 @@ export async function setLive(rawId: string, isLive: boolean, rawSlide?: unknown
     if (other.id !== id) publish(sessionTopic(other.id), { type: 'presenter', presenter: null })
   }
   publish(sessionTopic(id), { type: 'presenter', presenter: isLive ? email : null })
-  if (slide) publish(sessionTopic(id), { type: 'slide', slide })
+  if (slide) publish(sessionTopic(id), { type: 'slide', slide, device })
   publish(deckTopic(deck))
 }
 
-export async function setSlide(rawId: string, rawSlide: unknown) {
+export async function setSlide(rawId: string, rawSlide: unknown, rawDevice?: string) {
   'use server'
   const id = v.parse(SessionId, rawId)
   const slide = v.parse(Slide, rawSlide)
+  const device = v.parse(Device, rawDevice)
   const { email } = await ensureAnnotator(id)
   const [updated] = await db
     .update(tables.annotationSessions)
@@ -254,7 +262,7 @@ export async function setSlide(rawId: string, rawSlide: unknown) {
       and(eq(tables.annotationSessions.id, id), eq(tables.annotationSessions.presenter, email)),
     )
     .returning({ id: tables.annotationSessions.id })
-  if (updated) publish(sessionTopic(id), { type: 'slide', slide })
+  if (updated) publish(sessionTopic(id), { type: 'slide', slide, device })
 }
 
 /** Shows a stroke being drawn, without saving it. */
