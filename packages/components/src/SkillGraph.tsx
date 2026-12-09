@@ -44,8 +44,10 @@ const LINE = '#b6c2d1'
 
 const FONT_SIZE = 15
 const cardHeight = 42
+/** Past this width, a label wraps: the cards grow downwards rather than widen the graph. */
+const MAX_TEXT_WIDTH = 150
+const LINE_HEIGHT = 19
 const dotBox = 40
-const header = 42
 const padding = 14
 const toggleWidth = (node: SkillGraphNode) => (node.mastery ? 56 : 40)
 
@@ -62,8 +64,28 @@ function textWidth(text: string) {
   return canvas.measureText(text).width
 }
 
+/** The label's lines, words never split. */
+function wrap(label: string) {
+  const lines: string[] = []
+  for (const word of label.split(' ')) {
+    const last = lines.at(-1)
+    if (last !== undefined && textWidth(`${last} ${word}`) <= MAX_TEXT_WIDTH)
+      lines[lines.length - 1] = `${last} ${word}`
+    else lines.push(word)
+  }
+  return lines
+}
+
 const cardWidth = (node: SkillGraphNode) =>
-  Math.ceil(30 + textWidth(node.label) + (node.expandable ? toggleWidth(node) + 14 : 16))
+  Math.ceil(
+    30 +
+      Math.max(...wrap(node.label).map(textWidth)) +
+      (node.expandable ? toggleWidth(node) + 14 : 16),
+  )
+
+/** A card's height, or that of the header of an expanded skill. */
+const labelHeight = (node: SkillGraphNode) =>
+  cardHeight + (wrap(node.label).length - 1) * LINE_HEIGHT
 
 const count = ({ mastery, size }: SkillGraphNode) =>
   mastery ? `${mastery.mastered}/${mastery.total}` : size
@@ -98,10 +120,10 @@ async function layout(props: SkillGraphProps) {
     'elk.layered.spacing.nodeNodeBetweenLayers': compact ? '28' : '44',
     'elk.spacing.nodeNode': compact ? '4' : '14',
   }
+  /** The cards' widths: their own at first, then the widest of their column, so that columns line up. */
+  let widths = new Map(nodes.map((node) => [node.id, cardWidth(node)]))
   const childrenOf = (container?: string): ElkNode[] => {
     const siblings = nodes.filter((node) => node.container === container)
-    // Cards of one width line up in columns.
-    const width = Math.max(...siblings.filter((node) => !node.expanded).map(cardWidth), 0)
     return siblings.map((node) =>
       node.expanded
         ? {
@@ -110,39 +132,66 @@ async function layout(props: SkillGraphProps) {
             layoutOptions: {
               ...spacing,
               'elk.alignment': 'LEFT',
-              'elk.padding': `[top=${header},left=${padding},bottom=${padding},right=${padding}]`,
+              'elk.padding': `[top=${labelHeight(node)},left=${padding},bottom=${padding},right=${padding}]`,
               'elk.nodeSize.constraints': 'MINIMUM_SIZE',
               'elk.nodeSize.minimum': `(${cardWidth(node)}, 0)`,
             },
           }
         : {
             id: node.id,
-            width: compact ? dotBox : width,
-            height: compact ? dotBox : cardHeight,
+            width: compact ? dotBox : widths.get(node.id)!,
+            height: compact ? dotBox : labelHeight(node),
             layoutOptions: { 'elk.alignment': 'LEFT' },
           },
     )
   }
-  const graph: ElkNode = await elk.layout({
-    id: 'root',
-    layoutOptions: {
-      'elk.algorithm': 'layered',
-      // What is learned first is on the left.
-      'elk.direction': 'RIGHT',
-      'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.padding': '[top=0,left=0,bottom=0,right=0]',
-      ...spacing,
-      'elk.edgeRouting': 'ORTHOGONAL',
-      // Only the root accepts it: ELK fails when a container sets it too.
-      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-    },
-    children: childrenOf(undefined),
-    edges: edges.map(({ from, to }): ElkExtendedEdge => ({
-      id: `${from} ${to}`,
-      sources: [from],
-      targets: [to],
-    })),
-  })
+  const run = (): Promise<ElkNode> =>
+    elk.layout({
+      id: 'root',
+      layoutOptions: {
+        'elk.algorithm': 'layered',
+        // What is learned first is on the left.
+        'elk.direction': 'RIGHT',
+        'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
+        'elk.padding': '[top=0,left=0,bottom=0,right=0]',
+        ...spacing,
+        'elk.edgeRouting': 'ORTHOGONAL',
+        // Only the root accepts it: ELK fails when a container sets it too.
+        'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      },
+      children: childrenOf(undefined),
+      edges: edges.map(({ from, to }): ElkExtendedEdge => ({
+        id: `${from} ${to}`,
+        sources: [from],
+        targets: [to],
+      })),
+    })
+  let graph = await run()
+  if (!compact) {
+    // Widening cards changes neither their layers nor their order, only where the columns fall.
+    const columns = new Map<string, number>()
+    const column = (child: ElkNode, container: string) => `${container} ${child.x}`
+    const visit = (children: ElkNode[] | undefined, container: string) => {
+      for (const child of children ?? []) {
+        if (child.children?.length) visit(child.children, child.id)
+        else {
+          const key = column(child, container)
+          columns.set(key, Math.max(columns.get(key) ?? 0, child.width ?? 0))
+        }
+      }
+    }
+    visit(graph.children, 'root')
+    const widened = new Map(widths)
+    const widen = (children: ElkNode[] | undefined, container: string) => {
+      for (const child of children ?? []) {
+        if (child.children?.length) widen(child.children, child.id)
+        else widened.set(child.id, columns.get(column(child, container))!)
+      }
+    }
+    widen(graph.children, 'root')
+    widths = widened
+    graph = await run()
+  }
 
   // ELK places each node relative to its container, and each edge relative to the node it names as its container.
   const byId = new Map(nodes.map((node) => [node.id, node]))
@@ -337,7 +386,7 @@ export default function SkillGraph(props: SkillGraphProps) {
                           fallback={
                             <circle
                               cx="17"
-                              cy={cardHeight / 2}
+                              cy={labelHeight(node()) / 2}
                               r="4.5"
                               fill={node().boundary ? 'white' : color()}
                               stroke={color()}
@@ -346,19 +395,23 @@ export default function SkillGraph(props: SkillGraphProps) {
                           }
                         >
                           {(mastery) => (
-                            <g transform={`translate(17, ${cardHeight / 2})`}>
+                            <g transform={`translate(17, ${labelHeight(node()) / 2})`}>
                               <MasteryMark state={mastery().state} color={color()} />
                             </g>
                           )}
                         </Show>
                         <text
-                          x="30"
-                          y={cardHeight / 2 + 5}
                           font-size={String(FONT_SIZE)}
                           font-weight={node().expanded ? 'bold' : undefined}
                           fill={node().boundary ? MUTED : INK}
                         >
-                          {node().label}
+                          <For each={wrap(node().label)}>
+                            {(line, i) => (
+                              <tspan x="30" y={cardHeight / 2 + 5 + i() * LINE_HEIGHT}>
+                                {line}
+                              </tspan>
+                            )}
+                          </For>
                         </text>
                       </>
                     }
@@ -411,7 +464,7 @@ export default function SkillGraph(props: SkillGraphProps) {
                     aria-label={`${toggleLabel(node().expanded)} ${node().label}`}
                     class="group cursor-pointer outline-none"
                     style={{
-                      transform: `translate(${p().width - toggleWidth(node()) - 8}px, 9px)`,
+                      transform: `translate(${p().width - toggleWidth(node()) - 8}px, ${labelHeight(node()) / 2 - 12}px)`,
                     }}
                     onClick={() => props.onToggle?.(node().id)}
                     onKeyDown={(e) => {
