@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { snapshot } from 'solid-js'
 import * as v from 'valibot'
 import type { StoredStep } from './base'
 
@@ -170,6 +171,83 @@ describe('Step', () => {
     await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
     expect(screen.getByTestId('quantity-field')).toHaveValue(quantity)
     expect(screen.getByTestId('math-field')).toHaveValue('x^2')
+  })
+
+  test('gives prompt and feedback plain data, not store proxies, which a helper can read after an await', async () => {
+    // A store proxy can't be read after an `await` while the step is refetched: on the dev server,
+    // formulas of a remediation came out empty. Solid's snapshot returns a plain object itself.
+    const plain: boolean[] = []
+    render(() => (
+      <Step
+        id="plain-data"
+        schema={{ data: { e: 'expr' }, inputs: { answer: 'expr' } }}
+        data={{ e: 'x^2' }}
+        prompt={(p) => {
+          plain.push(snapshot(p.data.e) === p.data.e)
+          return p.inputs.answer
+        }}
+        grade={() => false}
+        feedback={(ctx) => {
+          plain.push(
+            snapshot(ctx.data.e) === ctx.data.e,
+            snapshot(ctx.inputs.answer) === ctx.inputs.answer,
+          )
+          return <p data-testid="feedback">done</p>
+        }}
+      />
+    ))
+    fireEvent.input(await screen.findByTestId('math-field'), { target: { value: 'x' } })
+    submit()
+    await screen.findByTestId('feedback')
+    expect(plain).toEqual([true, true, true])
+  })
+
+  describe('async checks on an input', () => {
+    const withoutSlash = v.pipeAsync(
+      schemas.expr,
+      v.checkAsync(
+        async (e) => !JSON.stringify(e.toJSON()).includes('/'),
+        'Écris-le sans fraction.',
+      ),
+    )
+    const CheckedStep = (props: { checked: boolean }) => (
+      <Step
+        id="async-check"
+        schema={{ data: {}, inputs: { attempt: props.checked ? withoutSlash : 'expr' } }}
+        data={{}}
+        prompt={(p) => (
+          <>
+            {p.inputs.attempt}
+            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+          </>
+        )}
+        grade={() => false}
+      />
+    )
+
+    test('show their message instead of the submit button until they hold, in a math field', async () => {
+      render(() => <CheckedStep checked />)
+      fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      expect(await screen.findByText('Écris-le sans fraction.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
+      fireEvent.input(screen.getByTestId('math-field'), { target: { value: 'x + 1' } })
+      await screen.findByRole('button', { name: 'Soumettre' })
+      expect(screen.queryByText('Écris-le sans fraction.')).not.toBeInTheDocument()
+      submit()
+      await waitFor(() => expect(stored('async-check')?.[0]?.state).toEqual({ attempt: 'x + 1' }))
+    })
+
+    test('leave a saved answer readable, though it fails a check added since', async () => {
+      localStorage.removeItem(storageKey('async-check'))
+      const { unmount } = render(() => <CheckedStep checked={false} />)
+      fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      submit()
+      await waitFor(() => expect(stored('async-check')?.[0]?.submitted).toBe(true))
+      unmount()
+      render(() => <CheckedStep checked />)
+      await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('saved'))
+      expect(screen.getByTestId('math-field')).toHaveValue('1/2')
+    })
   })
 
   test('renders the prompt with static data and an input per schema field', async () => {

@@ -215,6 +215,22 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
   const written =
     typeof rawInput === 'string' || typeof rawInput === 'number' ? String(rawInput) : undefined
 
+  /**
+   * The variable an operation is about: the one given, or else the expression's only unknown.
+   * A constant has none, and any variable gives the same result.
+   * With several unknowns, guessing would silently compute something else: it must be named.
+   */
+  const variable = (given?: string) => {
+    if (given !== undefined) return given
+    const unknowns = ce.expr(json, { form: 'raw' }).unknowns
+    if (unknowns.length > 1) {
+      throw new Error(
+        `Name the variable of ${stringify(json)}: it has the unknowns ${unknowns.join(', ')}`,
+      )
+    }
+    return unknowns[0] ?? 'x'
+  }
+
   const side = (index: 1 | 2) => {
     if (!isMathJsonFunction(json, 2, [...relations]))
       throw new Error(`Only equations and inequalities have sides: ${stringify(json)}`)
@@ -300,19 +316,20 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     },
     /**
      * Whether `root` is a root:
-     * whether the expression is 0 when `x`, or the variable given, is replaced by it.
+     * whether the expression is 0 when its variable is replaced by it,
+     * the one given or else its only unknown.
      * SymAPI decides, hence the promise.
      *
      * @example
      * await expr('x^2 - 4').checkRoot(2) // true
      * await expr('t^2 - 4').checkRoot(3, 't') // false
      */
-    checkRoot: (root: MathInput, x = 'x') =>
+    checkRoot: (root: MathInput, x?: string) =>
       node(json)
-        .subs({ [x]: root })
+        .subs({ [variable(x)]: root })
         .isEqual(0),
     /**
-     * The coefficients of a polynomial in `x`, or the variable given, as expressions,
+     * The coefficients of a polynomial in the variable given, or else its only unknown, as expressions,
      * that of degree 0 first: the coefficient of `x^n` is at index `n`.
      * It rejects an expression that is not a polynomial in that variable.
      * SymAPI decides, hence the promise.
@@ -322,8 +339,10 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * // The discriminant:
      * b.multiply(b).subtract(a.multiply(c).multiply(4))
      */
-    coefficients: async (x = 'x') =>
-      (await symapi.expr.coefficients({ expr: json, x })).map((c) => expression({ json: c })),
+    coefficients: async (x?: string) =>
+      (await symapi.expr.coefficients({ expr: json, x: variable(x) })).map((c) =>
+        expression({ json: c }),
+      ),
     /**
      * The real roots shared with `other`, as LaTeX strings.
      * SymAPI decides, hence the promise.
@@ -357,14 +376,15 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
       return _count(json)
     },
     /**
-     * The degree of a polynomial in `x`, or the variable given, and `-Infinity` for 0.
+     * The degree of a polynomial in the variable given, or else its only unknown, and `-Infinity` for 0.
      * It rejects an expression that is not a polynomial in that variable.
      *
      * @example
      * await expr('3x^4 - x').degree() // 4
      * await expr('x^2 y').degree('y') // 1
      */
-    degree: (x = 'x') => symapi.expr.degree({ expr: json, x }).then((d) => d ?? -Infinity),
+    degree: (x?: string) =>
+      symapi.expr.degree({ expr: json, x: variable(x) }).then((d) => d ?? -Infinity),
     /**
      * The change of the expression between two values of a variable, simplified:
      * `f(b) - f(a)`, as when computing an integral from an antiderivative.
@@ -386,7 +406,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     denominator: () => node(fractionParts(json)[1]),
     /**
-     * The derivative with respect to `x`, or the variable given, as a new expression;
+     * The derivative with respect to the variable given, or else the only unknown, as a new expression;
      * with `at`, its value at that point.
      * It is computed when displayed or compared, or with `apply`.
      *
@@ -395,13 +415,14 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('t^2').diff('t') // 2t
      * expr('x^3').diff('x', 2) // 12
      */
-    diff: (x = 'x', at?: MathInput) => {
-      const derivative: MathJsonExpression = ['Derivative', json, x]
+    diff: (x?: string, at?: MathInput) => {
+      const name = variable(x)
+      const derivative: MathJsonExpression = ['Derivative', json, name]
       if (at === undefined) return node(derivative)
-      return node(['Subs', derivative, x, jsonOf(at)])
+      return node(['Subs', derivative, name, jsonOf(at)])
     },
     /**
-     * The real numbers where the expression is defined, in `x` or the variable given, as a set:
+     * The real numbers where the expression is defined, in the variable given or else its only unknown, as a set:
      * compare it with the set's `isEqual`.
      * SymAPI decides, hence the promise.
      *
@@ -410,7 +431,8 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * await domain.isEqual('\\mathbb{R} \\setminus \\{1\\}') // true
      * await domain.isEqual(']-\\infty, 1[ \\cup ]1, +\\infty[') // true
      */
-    domain: async (x = 'x') => set({ json: await symapi.expr.domain({ expr: json, x }) }),
+    domain: async (x?: string) =>
+      set({ json: await symapi.expr.domain({ expr: json, x: variable(x) }) }),
     /**
      * The expression's LaTeX, encrypted,
      * for an answer that must not be readable in the page's source:
@@ -766,17 +788,18 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     isSimplified: () => isSimplified(json),
     /**
-     * Whether an equation is solved for `x`, or the variable given:
+     * Whether an equation is solved for the variable given:
      * written `x = …`, or `… = x`, with no `x` on the other side.
      * Combine it with `isEquivalent` to grade the solution.
+     * The variable is the question's: one read from the answer would accept `y = 3`.
      *
      * @example
-     * expr('x = 3').isSolvedFor() // true
-     * expr('2x = 6').isSolvedFor() // false
+     * expr('x = 3').isSolvedFor('x') // true
+     * expr('2x = 6').isSolvedFor('x') // false
      * // The correction of "résolvez":
-     * grade: (ctx) => [ctx.inputs.attempt.isSolvedFor(), ctx.inputs.attempt.isEquivalent(ctx.data.equation)]
+     * grade: (ctx) => [ctx.inputs.attempt.isSolvedFor('x'), ctx.inputs.attempt.isEquivalent(ctx.data.equation)]
      */
-    isSolvedFor: (x = 'x') => {
+    isSolvedFor: (x: string) => {
       if (!isMathJsonFunction(json, 2, ['Equal'])) return false
       const [, a, b] = json
       const free = (side: MathJsonExpression) => node(side).count(x) === 0
@@ -821,15 +844,26 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
     isPartialFractionDecomposition: () =>
       symapi.expr.isPartialFractionDecomposition({ expr: json }),
     /**
-     * Whether a polynomial of degree 2 in `x`, or the variable given, is written in vertex form,
+     * Whether the expression, as written, is a polynomial in the variables given, or in all its symbols:
+     * `\\frac{x^2 - 1}{x - 1}` is not, though it simplifies to one.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('ax^2 + b').isPolynomial() // true
+     * await expr('\\frac{x}{a}').isPolynomial('x') // true
+     * await expr('\\frac{x}{a}').isPolynomial() // false
+     */
+    isPolynomial: (...variables: string[]) => symapi.expr.isPolynomial({ expr: json, variables }),
+    /**
+     * Whether a polynomial of degree 2 in the variable given is written in vertex form,
      * `a(x - h)^2 + k`: with `x` only once.
      * SymAPI decides, hence the promise.
      *
      * @example
-     * await expr('2(x - 1)^2 + 3').isVertexForm() // true
-     * await expr('2x^2 - 4x + 5').isVertexForm() // false
+     * await expr('2(x - 1)^2 + 3').isVertexForm('x') // true
+     * await expr('2x^2 - 4x + 5').isVertexForm('x') // false
      */
-    isVertexForm: async (x = 'x') => {
+    isVertexForm: async (x: string) => {
       if (node(json).count(x) !== 1) return false
       return (await symapi.expr.degree({ expr: json, x }).catch(() => null)) === 2
     },
@@ -973,6 +1007,20 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     roots: (complex = false) => symapi.expr.roots({ expr: json, complex }),
     /**
+     * The polynomial whose square is the expression, in all its symbols, with a positive sign,
+     * or `null` if there is none.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('x^2 - 6x + 9').squareRoot() // x - 3
+     * await expr('a^2 x^2').squareRoot() // ax
+     * await expr('x^2 + 1').squareRoot() // null
+     */
+    squareRoot: async () => {
+      const root = await symapi.expr.squareRoot({ expr: json })
+      return root === null ? null : expression({ json: root })
+    },
+    /**
      * The simplified form, as a new expression.
      *
      * @example
@@ -1017,8 +1065,8 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * @example
      * await expr('x^2 = 4').solve().isEqual('\\{-2, 2\\}') // true
      */
-    solve: (x: MathInput = 'x', complex = false) =>
-      set(['Solve', json, jsonOf(x), complex ? 'ComplexNumbers' : 'RealNumbers']),
+    solve: (x?: MathInput, complex = false) =>
+      set(['Solve', json, jsonOf(x ?? variable()), complex ? 'ComplexNumbers' : 'RealNumbers']),
     /**
      * The difference with `other`, as a new expression.
      *
@@ -1026,6 +1074,17 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('x^2').subtract('1') // x^2 - 1
      */
     subtract: (other: MathInput) => node(['Subtract', json, jsonOf(other)]),
+    /**
+     * The greatest common divisor of the terms of the expanded expression, with a positive sign:
+     * what can be taken out of every term, symbols included.
+     * SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('6x^2 + 4x').termsGcd() // 2x
+     * await expr('ax^2 + ax').termsGcd() // ax
+     * await expr('x^2 - 5x + 6').termsGcd() // 1
+     */
+    termsGcd: async () => expression({ json: await symapi.expr.termsGcd({ expr: json }) }),
     /**
      * The Taylor polynomial of order `n` around `a`, in the variable `x`, as a new expression.
      * Compare it with `isEqual`: it isn't displayed as a polynomial.
@@ -1043,6 +1102,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * What is saved of the expression: its LaTeX when it was given as LaTeX.
      */
     toJSON: () => saved,
+    /**
+     * The symbols that are neither constants nor functions, such as `x` and `a` in `ax^2 + \\pi`.
+     *
+     * @example
+     * expr('ax^2 + \\pi').unknowns() // ['a', 'x']
+     */
+    unknowns: () => [...ce.expr(json, { form: 'raw' }).unknowns],
     /**
      * A quantity: the expression as a magnitude in `unit`, as `expr(…, unit)` does.
      *

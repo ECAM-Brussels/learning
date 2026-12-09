@@ -88,34 +88,40 @@ Essayez-le en répondant faux :
 
 <Factor id="conception-factor" expr="x^2 - 5x + 6" />
 
-Après une mauvaise réponse, la conversation suit ce chemin :
+Après une mauvaise réponse, la conversation dépend de l'erreur et du polynôme :
 
 1. Factoriser le polynôme : réponse fausse.
-   1. Trouver une racine du polynôme.
-   2. Trouver le facteur associé à cette racine.
-      Si la réponse est fausse, une explication suit, puis la même question.
-   3. Factoriser à nouveau le polynôme.
+   - Si la réponse contient un facteur qui peut encore être factorisé,
+     factoriser ce facteur, avec la même aide, puis le polynôme à nouveau.
+   - Sinon, si la réponse n'est pas égale au polynôme, montrer ce qu'elle vaut une fois développée,
+     puis suivre la technique qu'appelle le polynôme :
+     1. Trouver le facteur commun, ou les termes {tex`a`} et {tex`b`} d'un produit remarquable,
+        ou une racine du polynôme puis le facteur associé à cette racine.
+        Après une réponse fausse, une explication suit, puis la même question.
+     2. Après un facteur commun ou une racine, trouver le polynôme qui reste, le quotient par ce facteur.
+     3. Factoriser à nouveau le polynôme.
 
-Voici l'essentiel de son code, la partie `feedback` :
+Voici la branche des racines, dans sa partie `feedback` :
 
 ```tsx
-feedback: (ctx) => (
-  <Show when={!ctx.correct}>
-    <Root expr={ctx.data.expr}>
-      {(rootCtx) => (
-        <FactorFromRoot root={rootCtx.inputs.root}>
+<Root expr={ctx.data.expr}>
+  {(rootCtx) => (
+    <FactorFromRoot root={rootCtx.inputs.root}>
+      {(factorCtx) => (
+        <Quotient expr={ctx.data.expr} factor={factorCtx.inputs.factor}>
           <ctx.Self />
-        </FactorFromRoot>
+        </Quotient>
       )}
-    </Root>
-  </Show>
-)
+    </FactorFromRoot>
+  )}
+</Root>
 ```
 
-Il se lit presque comme la liste ci-dessus :
-si la réponse est fausse, demander une racine ;
+Elle se lit presque comme la liste ci-dessus :
+demander une racine ;
 une fois la racine trouvée, demander le facteur qui lui correspond ;
-une fois le facteur trouvé, reposer la question de départ.
+une fois le facteur trouvé, demander le quotient ;
+une fois le quotient trouvé, reposer la question de départ.
 Une ligne mérite l'attention :
 `root={rootCtx.inputs.root}` donne à l'étape suivante **la racine que l'étudiant·e a trouvée**.
 La conversation porte ainsi les réponses de l'étudiant·e d'une question à l'autre.
@@ -171,21 +177,24 @@ Comparez le chemin de `Factor` et son code :
 
 ```
 Factoriser
-└─ si c'est faux : trouver une racine
-   └─ une fois trouvée : trouver le facteur associé
-      └─ une fois trouvé : factoriser à nouveau
+└─ si c'est faux : trouver une racine
+   └─ une fois trouvée : trouver le facteur associé
+      └─ une fois trouvé : trouver le quotient
+         └─ une fois trouvé : factoriser à nouveau
 ```
 
 ```tsx
-<Show when={!ctx.correct}>
-  <Root expr={ctx.data.expr}>
-    {(rootCtx) => (
-      <FactorFromRoot root={rootCtx.inputs.root}>
-        <ctx.Self />
-      </FactorFromRoot>
-    )}
-  </Root>
-</Show>
+<Root expr={ctx.data.expr}>
+  {(rootCtx) => (
+    <FactorFromRoot root={rootCtx.inputs.root}>
+      {(factorCtx) => (
+        <Quotient expr={ctx.data.expr} factor={factorCtx.inputs.factor}>
+          <ctx.Self />
+        </Quotient>
+      )}
+    </FactorFromRoot>
+  )}
+</Root>
 ```
 
 Chaque niveau d'indentation du code est un niveau de la conversation.
@@ -334,7 +343,7 @@ et le serveur vérifie de son côté qu'il donne toujours ces réponses.
 
 ## Les deux idées ensemble
 
-La seconde étape de `Factor`, `FactorFromRoot`, demande le facteur associé à une racine.
+Une étape de la remédiation de `Factor`, `FactorFromRoot`, demande le facteur associé à une racine.
 Si l'étudiant·e se trompe, sa correction **calcule à partir de sa réponse** :
 elle remplace {tex`x`} par la racine dans le facteur proposé,
 et montre que le résultat n'est pas nul.
@@ -357,8 +366,9 @@ Une étape répond donc à _cette_ erreur, et non à une erreur prévue d'avance
 Le graphe dit quelle question poser ensuite,
 et le calcul formel adapte chaque explication à la réponse donnée.
 
-Le code complet de `Factor` et de ses deux étapes de remédiation tient en moins de 80 lignes
-(`packages/exercises/math/algebra/Factor.tsx`).
+Le code complet de `Factor` tient en 200 lignes,
+et chacune de ses étapes de remédiation, en moins de 100
+(`packages/exercises/math/algebra`).
 
 ## Un choix central : du code typé, en fichiers texte
 

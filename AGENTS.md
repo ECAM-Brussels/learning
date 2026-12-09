@@ -74,7 +74,12 @@ update these pages and their live examples (`*.demo.tsx`) in the same change.
 
 ## Visualizations with JSXGraph
 
-Build figures with the declarative components in `packages/components/src/Board.tsx`,
+First ask whether plain SVG is enough:
+a figure the student doesn't move and that plots no function,
+such as the squares of a remarkable identity (`packages/exercises/math/algebra/IdentityFigure.tsx`),
+is SVG in JSX, its LaTeX labels in a `foreignObject`.
+JSXGraph is for what moves, is dragged, or plots curves and constructions.
+Build those with the declarative components in `packages/components/src/Board.tsx`,
 or `Board.Custom` for a one-off construction,
 following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`).
 Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
@@ -202,6 +207,16 @@ These rules hold whatever the task:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+- An answer that can't be graded because it hasn't the form the question asks for,
+  such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
+  `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,
+  whose message the student sees until it holds; the check may ask the CAS.
+  A form that is what the exercise evaluates, such as `Factor`'s `isFactored`, stays in `grade`,
+  so that a wrong answer is saved and remediated.
+  Such checks see the answer only, and validate new answers, not saved ones.
+  A check several steps need becomes a word of `schemas`, as `'polynomial'` is.
+- What follows from a step's data, such as a variable left out, is filled in once by its schema (`v.rawTransform`),
+  as `Root`'s data does, not recomputed wherever it is used.
 
 ## Grading reports
 
@@ -253,12 +268,17 @@ only the FWB tracks, the same in every school, are written on the skills.
 ## SymAPI
 
 `expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
-Tests don't need SymAPI running: they answer its requests from `apps/symapi/tests/contract.json`,
+Tests don't need SymAPI running: they answer its requests from a contract of their package,
+`apps/symapi/tests/contracts/core.json` for `packages/core`, `exercises.json` for `packages/exercises`,
 and SymAPI's own tests check that it still gives every response recorded there.
 After changing what `expr` asks, or adding a test that asks something new,
-record the contract again with `bun run test:record` in `packages/core`,
+record the contracts again with `bun run test:record` at the root,
 where SymAPI is running (the dev container).
-Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
+Record a package with its whole suite, never a single file: its contract is replaced by the requests of that run.
+Another package whose tests ask SymAPI gets a `test:record` script and a line in the root one.
+A remediation is tested as a script of the conversation, with `testConversation` from `@learning/core/testing`,
+one line per turn (`answers`, `shows`, `asks`, `refuses`, `ends`), so that teachers who don't code can read it;
+it waits for SymAPI between turns so that recording and replaying make the same requests.
 
 ## Chemistry and physics
 

@@ -91,19 +91,40 @@ Say so and ask before making such a change elsewhere.
 - Formulas with braces go through `` tex`…` ``.
 - In `feedback`, `<ctx.Self />` asks the same question again;
   other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).
+  Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
+  (`Factor`'s nested factoring), and its children follow once that is answered.
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
+- Let the schema do the work before writing a function:
+  what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
+  (`Root`'s data), rather than recomputed in `prompt`, `grade` and `feedback`;
+  a type or check several steps need becomes a word of `schemas` (`'polynomial'`),
+  and an answer of the wrong form is refused by its input's schema ("Exercise steps" in `AGENTS.md`).
+- Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
+  never hand-written arithmetic on coefficients, and never assume the variable is `x`,
+  nor that the expression has no other symbol (parameters).
+- Text in a remediation that leads into another step is a `<Coach>`.
+- A figure that doesn't move is plain SVG, not JSXGraph ("Visualizations" in `AGENTS.md`).
 
 ## 6. Test it
 
 - A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
+- A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
+  one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
+  rather than checking it in a browser.
+  Teachers who don't code read these tests: write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
+  then only the script's words (`answers`, `shows`, `asks`, `refuses`, `ends`).
+  Each answer names the exercise it answers, which is checked, and its fields, by name when there are several:
+  `answers(Root, '2')`, `answers(RemarkableIdentity, { a: 'x', b: '3' })`, type-checked against the step's inputs.
+  Use `asks` only for a question's text (`asks(Root, '…')`) or a question the script leaves unanswered.
+  A package whose tests use it preloads `packages/core/src/exercise/test.mocks.tsx` in its `bunfig.toml`, as `packages/exercises` does.
 - A question bank: check every question over a few hundred seeds,
   like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
-- If a test makes `expr` ask SymAPI something new, record the contract again:
-  `bun run test:record` in `packages/core`, in the dev container, with the whole suite.
+- If a test makes `expr` ask SymAPI something new, record the contracts again:
+  `bun run test:record` at the root, in the dev container.
 
 ## 7. Finish
 

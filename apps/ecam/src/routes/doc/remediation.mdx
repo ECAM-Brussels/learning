@@ -25,9 +25,9 @@ Selon vos réponses, la conversation peut prendre ce chemin :
 
 1. Calculer la limite : réponse fausse.
    1. Factoriser le numérateur : réponse fausse.
-      1. Trouver une racine du numérateur.
-      2. Trouver le facteur associé à cette racine : réponse fausse, explication, nouvelle tentative.
-      3. Factoriser à nouveau le numérateur : réponse juste.
+      1. Trouver $a$ et $b$ tels que le numérateur s'écrive $a^2 - b^2$ :
+         réponse fausse, explication, nouvelle tentative.
+      2. Factoriser à nouveau le numérateur : réponse juste.
    2. Calculer à nouveau la limite : réponse juste.
 
 Seule la première étape appartient à l'exercice de la limite.
@@ -47,6 +47,20 @@ Une conversation se construit avec trois pièces, présentes dans tout exercice�
 `feedback` peut contenir n'importe quoi, et en particulier d'autres exercices.
 Le contenu d'un exercice permet d'enchaîner sur la suite une fois qu'il est réussi.
 `<ctx.Self />`, placé à la fin, ramène à la question de départ.
+
+`<ctx.Self>` accepte les mêmes attributs que l'exercice, qui remplacent les siens,
+`data` compris :
+il pose alors la même question sur d'autres données.
+`Factor` s'en sert quand la réponse contient un facteur qui peut encore être factorisé :
+il fait factoriser ce facteur, puis repose la question de départ :
+
+```tsx
+<ctx.Self data={{ expr: factor, variable: ctx.data.variable }}>
+  <ctx.Self />
+</ctx.Self>
+```
+
+Le contenu placé entre ses balises suit, comme pour tout exercice, une fois la nouvelle question réussie.
 
 ## Le code de l'exemple
 
@@ -143,6 +157,51 @@ import { Show } from 'solid-js'
 
 Pour une remédiation qui servira souvent, préférez un nouveau type d'exercice :
 elle sera écrite une seule fois, et l'éditeur y détectera mieux les erreurs.
+
+## Vérifier une remédiation
+
+Les remédiations des exercices partagés sont vérifiées par des tests
+qui se lisent comme la conversation qu'ils parcourent, une ligne par tour :
+
+```tsx
+testConversation(
+  'une racine, son facteur, puis le quotient',
+  () => <Factor expr="x^2 - 5x + 6" />,
+  [
+    answers(Factor, '(x+2)(x+3)'),
+    shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
+    asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
+    answers(Root, '2'),
+    answers(FactorFromRoot, 'x-2'),
+    refuses(Quotient, '\\frac{x^2-5x+6}{x-2}', { because: 'Il faut un polynôme' }),
+    answers(Quotient, 'x-3'),
+    answers(Factor, '(x-2)(x-3)'),
+    ends(),
+  ],
+)
+```
+
+L'exercice s'écrit comme dans une page, sans `id`, après `() =>`.
+Chaque ligne suivante est un tour de la conversation :
+
+| Ligne                                             | Ce qu'elle vérifie                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                |
+| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant    |
+| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                    |
+| `asks(Root)`                                      | La question suivante est cet exercice                                  |
+| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte |
+| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi        |
+| `ends()`                                          | Il ne reste aucune question                                            |
+
+Chaque réponse vérifie d'abord que c'est bien cet exercice qui pose la question,
+et l'éditeur signale un champ que l'exercice n'a pas, ou qui manque.
+`asks` sert donc à vérifier l'énoncé d'une question, ou une question à laquelle le test ne répond pas.
+Les formules sont comparées telles qu'elles s'écrivent en LaTeX, sans tenir compte des espaces ni des accolades.
+Quand un test échoue, il cite le tour, sa ligne et ce que la page affichait à la place :
+`Turn 2, line 7: asks(CommonFactor): another exercise asks instead: Détermine une racine de x^2 - 5x + 6`.
+Pour faire vérifier une remédiation, décrivez la conversation attendue à l'assistant :
+il écrit le test, que vous pouvez relire.
 
 ## Demander à l'assistant
 

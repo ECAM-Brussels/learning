@@ -3,6 +3,10 @@
   "exports": {
     "./math/algebra/Expand": "./math/algebra/Expand.tsx",
     "./math/algebra/Factor": "./math/algebra/Factor.tsx",
+    "./math/algebra/CommonFactor": "./math/algebra/CommonFactor.tsx",
+    "./math/algebra/FactorFromRoot": "./math/algebra/FactorFromRoot.tsx",
+    "./math/algebra/Quotient": "./math/algebra/Quotient.tsx",
+    "./math/algebra/RemarkableIdentity": "./math/algebra/RemarkableIdentity.tsx",
     "./math/algebra/CompleteSquare": "./math/algebra/CompleteSquare.tsx",
     "./math/calculus/Derivative": "./math/calculus/Derivative.tsx",
     "./math/calculus/DerivativeAtPoint": "./math/calculus/DerivativeAtPoint.tsx",
@@ -29,6 +33,7 @@
   "private": true,
   "scripts": {
     "test": "bun test --conditions=browser",
+    "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser --timeout 30000",
     "test:watch": "bun test --conditions=browser --watch"
   },
   "devDependencies": {

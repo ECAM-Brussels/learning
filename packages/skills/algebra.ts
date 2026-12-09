@@ -9,6 +9,11 @@ export const algebra = defineSkills({
     label: { fr: 'Produits remarquables', en: 'Remarkable identities' },
   },
 
+  'algebra/polynomial-division': {
+    label: { fr: 'Diviser un polynôme', en: 'Dividing a polynomial' },
+    requires: ['algebra/expanding'],
+  },
+
   'algebra/polynomial-roots': {
     label: { fr: "Trouver une racine d'un polynôme", en: 'Finding a root of a polynomial' },
   },
@@ -30,7 +35,7 @@ export const algebra = defineSkills({
       },
       'algebra/factoring/from-roots': {
         label: { fr: 'Factoriser à partir des racines', en: 'Factoring from the roots' },
-        requires: ['algebra/polynomial-roots'],
+        requires: ['algebra/polynomial-roots', 'algebra/polynomial-division'],
         children: {
           'algebra/factoring/factor-of-root': {
             label: { fr: 'Facteur associé à une racine', en: 'The factor of a root' },

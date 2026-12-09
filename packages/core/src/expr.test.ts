@@ -55,6 +55,42 @@ describe('expression', () => {
       result: ['x', 'y'],
     }),
     define({
+      desc: 'isPolynomial: in all its symbols, as written',
+      promise: () =>
+        Promise.all([
+          expr('ax^2 + b').isPolynomial(),
+          expr('\\frac{x^2 - 1}{x - 1}').isPolynomial(),
+          expr('\\frac{x}{a}').isPolynomial(),
+          expr('\\frac{x}{a}').isPolynomial('x'),
+        ]),
+      result: [true, false, false, true],
+    }),
+    define({
+      desc: 'squareRoot: of a perfect square, with parameters',
+      promise: async () =>
+        Promise.all([
+          (await expr('x^2 - 6x + 9').squareRoot())?.isEqual('x - 3'),
+          (await expr('a^2 x^2').squareRoot())?.isEqual('ax'),
+          expr('x^2 + 1').squareRoot(),
+        ]),
+      result: [true, true, null],
+    }),
+    define({
+      desc: 'termsGcd: what every term has in common, symbols included',
+      promise: async () =>
+        Promise.all([
+          (await expr('6x^2 + 4x').termsGcd()).isEqual('2x'),
+          (await expr('ax^2 + ax').termsGcd()).isEqual('ax'),
+          (await expr('x^2 - 5x + 6').termsGcd()).isEqual(1),
+        ]),
+      result: [true, true, true],
+    }),
+    define({
+      desc: 'unknowns: symbols other than constants',
+      promise: () => expr('ax^2 + \\pi').unknowns(),
+      result: ['a', 'x'],
+    }),
+    define({
       desc: 'checkRoot: 0 is not a root of 1/x',
       promise: () => expr('\\frac{1}{x}').checkRoot(0),
       result: false,
@@ -125,8 +161,8 @@ describe('expression', () => {
       result: 3,
     }),
     define({
-      desc: 'degree: in x by default',
-      promise: () => expr('x^2 y^3').degree(),
+      desc: 'degree: in the variable given',
+      promise: () => expr('x^2 y^3').degree('x'),
       result: 2,
     }),
     define({
@@ -1969,7 +2005,11 @@ describe('grading the form of an answer', () => {
         ['(x - 1)^3', false],
       ] as const
     ).map(([latex, result]) =>
-      define({ desc: `isVertexForm: ${latex}`, promise: () => expr(latex).isVertexForm(), result }),
+      define({
+        desc: `isVertexForm: ${latex}`,
+        promise: () => expr(latex).isVertexForm('x'),
+        result,
+      }),
     ),
     define({
       desc: 'lhs and rhs: the sides of an equation',
@@ -2285,5 +2325,23 @@ describe('quantity from LaTeX', () => {
     ['no unit', '9.81', /Not a quantity/],
   ])('throws on %s', (_, latex, error) => {
     expect(() => expr(latex, 'quantity')).toThrow(error)
+  })
+})
+
+describe('the variable of an operation', () => {
+  test('is the only unknown when none is given', () => {
+    expect(expr('t^3').diff().json).toEqual(['Derivative', ['Power', 't', 3], 't'])
+    expect((expr('e^{2t}').diff().json as unknown as unknown[])[2]).toBe('t')
+  })
+
+  test('is any for a constant', () => {
+    expect(expr('5').diff().json).toEqual(['Derivative', 5, 'x'])
+  })
+
+  test('must be named when there are several unknowns, rather than guessed', () => {
+    expect(() => expr('ax^2').diff()).toThrow(/Name the variable .* a, x/)
+    expect(() => expr('ax^2').checkRoot(1)).toThrow(/Name the variable/)
+    expect(() => expr('x^2 y^3').degree()).toThrow(/Name the variable/)
+    expect((expr('ax^2').diff('x').json as unknown as unknown[])[2]).toBe('x')
   })
 })

@@ -59,7 +59,8 @@ import { Evaluation } from './_evaluation'
 
 <Demo.Evaluation id="demo-evaluation" f="x^2 + 1" a="3" />
 
-Les types de données possibles sont `'expr'` (une expression mathématique), `'number'`, `'string'`, `'boolean'`,
+Les types de données possibles sont `'expr'` (une expression mathématique),
+`'polynomial'` (un polynôme, voir plus bas), `'number'`, `'string'`, `'boolean'`,
 `'quantity'` (une grandeur avec son unité, voir [Corriger des exercices de physique](/doc/physics)),
 et `'jsx'` (un morceau de page, comme un énoncé).
 Seules les données sont sauvegardées avec les réponses :
@@ -125,6 +126,42 @@ export const Slope = createStep({
 La balise `Attempt` centre la ligne de réponse et y ajoute une coche verte ou une croix rouge après la correction.
 Un champ de type `'expr'` est un éditeur de formules ;
 un champ de type `'string'` est un champ de texte ordinaire.
+
+### Refuser une réponse qui n'a pas la bonne forme
+
+Une réponse qui ne peut pas être corrigée,
+parce qu'elle n'a pas la forme que la question demande,
+se refuse dans `schema`, et non dans `grade` :
+elle ne peut alors pas être soumise,
+et un message dit à l'étudiant·e pourquoi pendant qu'il ou elle écrit.
+Pour un polynôme, le type `'polynomial'` le fait déjà :
+`inputs: { quotient: 'polynomial' }` refuse une fraction à simplifier,
+comme le font `Quotient`, `Factor` et `CommonFactor`.
+Pour une autre condition, on l'ajoute à un type, et elle peut interroger le calcul formel :
+
+```tsx
+import { createStep, schemas } from '@learning/core'
+import * as v from 'valibot'
+
+schema: {
+  data: { expr: 'expr' },
+  inputs: {
+    root: v.pipeAsync(
+      schemas.expr,
+      v.checkAsync((r) => r.in('\\mathbb{Q}'), 'Donne un nombre rationnel.'),
+    ),
+  },
+},
+```
+
+Dans les données, que l'enseignant·e écrit, `'polynomial'` se lit comme `'expr'`, sans interroger le calcul formel.
+
+Une forme qui fait partie de ce qu'on évalue reste dans `grade` :
+`Factor` doit pouvoir corriger une réponse qui n'est pas factorisée,
+pour guider l'étudiant·e ensuite.
+La condition porte sur la réponse seule, sans les données de la question,
+et ne s'applique qu'aux nouvelles réponses :
+une réponse déjà enregistrée reste lisible si une condition est ajoutée plus tard.
 
 Dans la correction, `<ctx.Self />` repose la même question :
 l'étudiant·e qui s'est trompé·e peut réessayer après l'explication.

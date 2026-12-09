@@ -75,6 +75,69 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/expr/termsGcd': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Terms Gcd
+     * @description The greatest common divisor of the terms of the expanded expression, with a positive sign:
+     *     what can be taken out of every term, symbols included, such as 2x for 6x^2 + 4x.
+     */
+    post: operations['terms_gcd_expr_termsGcd_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/squareRoot': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Square Root
+     * @description The polynomial whose square is the expression, with a positive leading coefficient,
+     *     such as x - 3 for x^2 - 6x + 9, in every symbol it contains; None if there is none.
+     */
+    post: operations['square_root_expr_squareRoot_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/isPolynomial': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Is Polynomial
+     * @description Whether the expression, as written, is a polynomial in the variables given, or in all its symbols:
+     *     (x^2 - 1)/(x - 1) is not, though it simplifies to one.
+     */
+    post: operations['is_polynomial_expr_isPolynomial_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/expr/domain': {
     parameters: {
       query?: never
@@ -358,6 +421,15 @@ export interface components {
     OneExpression: {
       expr: components['schemas']['Expression']
     }
+    /** PolynomialInput */
+    PolynomialInput: {
+      expr: components['schemas']['Expression']
+      /**
+       * Variables
+       * @default []
+       */
+      variables: string[]
+    }
     /** RootsInput */
     RootsInput: {
       expr: components['schemas']['Expression']
@@ -518,6 +590,105 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MathJSON-Output'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  terms_gcd_expr_termsGcd_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OneExpression']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  square_root_expr_squareRoot_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OneExpression']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  is_polynomial_expr_isPolynomial_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PolynomialInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': boolean
         }
       }
       /** @description Validation Error */
