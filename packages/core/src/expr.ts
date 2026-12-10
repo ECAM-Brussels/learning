@@ -80,10 +80,14 @@ function writtenFactors(json: MathJsonExpression): MathJsonExpression[] {
   return [json]
 }
 
+/**
+ * Whether LaTeX was read as unfinished: with an error, or brackets left empty,
+ * which MathLive writes as soon as a bracket is typed (`\left(\right)`, an empty `Delimiter`).
+ */
 function hasErrorNode(json: MathJsonExpression): boolean {
   if (!isMathJsonFunction(json)) return false
   const [head, ...args] = json as [string, ...MathJsonExpression[]]
-  return head === 'Error' || args.some(hasErrorNode)
+  return head === 'Error' || (head === 'Delimiter' && args.length === 0) || args.some(hasErrorNode)
 }
 
 function parseValid(latex: string) {

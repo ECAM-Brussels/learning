@@ -237,6 +237,34 @@ describe('Step', () => {
       await waitFor(() => expect(stored('async-check')?.[0]?.state).toEqual({ attempt: 'x + 1' }))
     })
 
+    test('refuse the answer with a message, rather than failing the step, when they throw', async () => {
+      const failing = v.pipeAsync(
+        schemas.expr,
+        v.checkAsync(async (e) => {
+          if (e.unknowns().includes('y')) throw new Error('Internal Server Error')
+          return true
+        }, 'never shown'),
+      )
+      const error = console.error
+      console.error = () => {}
+      render(() => (
+        <Step
+          id="async-check-throws"
+          schema={{ data: {}, inputs: { attempt: failing } }}
+          data={{}}
+          prompt={(p) => <>{p.inputs.attempt}</>}
+          grade={() => false}
+        />
+      ))
+      fireEvent.input(await screen.findByTestId('math-field'), { target: { value: 'y' } })
+      const message = await screen.findByText(/n'a pas pu être vérifiée/)
+      console.error = error
+      expect(message.textContent).toContain('complète-la ou réessaie')
+      expect(screen.queryByRole('button', { name: 'Soumettre' }) === null).toBe(true)
+      fireEvent.input(screen.getByTestId('math-field'), { target: { value: 'x' } })
+      await screen.findByRole('button', { name: 'Soumettre' })
+    })
+
     test('leave a saved answer readable, though it fails a check added since', async () => {
       localStorage.removeItem(storageKey('async-check'))
       const { unmount } = render(() => <CheckedStep checked={false} />)
