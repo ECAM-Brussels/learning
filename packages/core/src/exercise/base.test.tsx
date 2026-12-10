@@ -123,6 +123,13 @@ describe('schemas', () => {
     expect(v.safeParse(schemas.quantity, '90').success).toBe(false)
   })
 
+  test('vector reads a list of components', () => {
+    const point = v.parse(schemas.vector, ['1', '-2'])
+    expect(point.dimension).toBe(2)
+    expect(point.norm().N()).toBeCloseTo(Math.sqrt(5))
+    expect(JSON.stringify(point)).toBe('["1","-2"]')
+  })
+
   test('exact refuses a decimal, and takes an exact value', () => {
     expect(v.safeParse(schemas.exact, '3.61').issues?.[0]?.message).toBe(
       "Donne la valeur exacte, sans l'arrondir.",

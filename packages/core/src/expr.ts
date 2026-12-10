@@ -1194,6 +1194,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      */
     subtract: (other: MathInput) => node(['Subtract', json, jsonOf(other)]),
     /**
+     * The sum with `other`, as a new expression.
+     *
+     * @example
+     * expr('x^2').add('1') // x^2 + 1
+     */
+    add: (other: MathInput) => node(['Add', json, jsonOf(other)]),
+    /**
      * The terms of the expanded expression, of highest degree first.
      * SymAPI expands it, hence the promise.
      *
@@ -1742,6 +1749,9 @@ async function setLatex(json: MathJsonExpression): Promise<string> {
 const isVector = (value: unknown): value is { components: ReturnType<typeof expression>[] } =>
   typeof value === 'object' && value !== null && 'components' in value && 'cross' in value
 
+/** How the page writes mathematics, which `tex` passes to a value's `latex`. */
+export type Notation = { lang?: string }
+
 /** A vector, or the list of its components. */
 const VectorValue = v.union([
   v.pipe(
@@ -1917,6 +1927,22 @@ export function vector(rawInput: VectorLike) {
       return node(['Arccos', cos])
     },
     /**
+     * The vector written as the coordinates of a point, for `tex`, as the page writes them:
+     * `(1 ; -2)` in French, `(1, -2)` in English.
+     *
+     * @example
+     * tex`A${expr(['1', '-2'], 'vector').coordinates()}` // A(1 ; -2) on a French page
+     */
+    coordinates: () => ({
+      latex: async (notation?: Notation) => {
+        const c = await mapAsync(components, (component) =>
+          Promise.resolve(expression(component).latex()),
+        )
+        const separator = notation?.lang === 'en' ? ',\\,' : '\\,;\\,'
+        return `\\left(${c.join(separator)}\\right)`
+      },
+    }),
+    /**
      * The unit vector in the same direction.
      */
     normalize: () => {
@@ -1952,11 +1978,22 @@ export function vector(rawInput: VectorLike) {
         json: canonical(['Sqrt', ['Add', ...components.map((c) => ['Power', c.json, 2] as const)]]),
       }),
     /**
+     * The vector of the absolute values of its components:
+     * the lengths of its projections on the axes, those of the sides of its right triangle in the plane.
+     *
+     * @example
+     * expr(['-3', '4'], 'vector').abs() // (3, 4)
+     */
+    // Simplified by Compute Engine, which knows the sign of numbers and radicals: |-3| is 3.
+    abs: () => vector(components.map((c) => ({ json: ce.expr(['Abs', c.json]).simplify().json }))),
+    /**
      * The vector with each component simplified.
      */
     simplify: () => vector(components.map((c) => ({ json: ['Simplify', c.json] }))),
   }
 }
+
+export type Vector = ReturnType<typeof vector>
 
 /**
  * The vector from point `a` to point `b`, each given by its coordinates.

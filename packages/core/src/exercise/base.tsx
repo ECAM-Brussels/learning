@@ -46,7 +46,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, type QuantityLike } from '../expr'
+import { expr, Expression, vector, type QuantityLike, type Vector } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -113,6 +113,22 @@ const CustomSchemas = {
     v.check((value) => value.isExact(), "Donne la valeur exacte, sans l'arrondir."),
   ),
   /**
+   * A vector, or the coordinates of a point, given as the list of its components in LaTeX, `['1', '-2']`:
+   * a vector of `expr`, with `components`, `norm`, `coordinates`…
+   */
+  vector: v.union([
+    v.pipe(
+      v.array(exprSchema),
+      v.minLength(1, 'Give at least one component'),
+      v.transform((components) => vector(components)),
+    ),
+    // A vector already read, as a step's data passed on to another step.
+    v.custom<Vector>(
+      (value) =>
+        typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+    ),
+  ]),
+  /**
    * A physical quantity, a magnitude with a unit,
    * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
    * in `grade` and `feedback`, it is a quantity of `expr`, with `isEqual`, `convert`, `isInUnit`…
@@ -169,7 +185,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'vector'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example

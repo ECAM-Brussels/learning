@@ -14,7 +14,9 @@ function Tex(props: {
   const parsed = createMemo(async () => {
     // Read before the await, after which nothing is tracked.
     const french = lang() === 'fr'
-    const values = await mapAsync(props.values, latexOf)
+    const values = await mapAsync(props.values, (value) =>
+      latexOf(value, { lang: french ? 'fr' : 'en' }),
+    )
     return french ? values.map((latex) => withDecimalComma(String(latex))) : values
   })
   const latex = createMemo(() => {
@@ -42,7 +44,8 @@ function Tex(props: {
  * a number or text as it is,
  * and an expression of `expr` as its LaTeX, computed if needed,
  * so that a solution is written nowhere but computed.
- * Their decimals are written as the page's language does (`Meta`'s `lang`): with a comma in French.
+ * Their decimals are written as the page's language does (`Meta`'s `lang`): with a comma in French,
+ * as are coordinates (`vector.coordinates()`): `(1 ; 2)` in French.
  * The formula is inline, or displayed on its own line when the template has several lines;
  * `tex.display` and `tex.inline` choose explicitly.
  * In MDX, write LaTeX that contains braces with `tex` rather than `$…$`,

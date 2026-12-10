@@ -1076,6 +1076,11 @@ describe('expression', () => {
       result: 'y^2',
     }),
     define({
+      desc: 'add: 3 + 4 = 7',
+      promise: () => expr('3').add('4').N(),
+      result: 7,
+    }),
+    define({
       desc: 'subtract: x^2 - x^2 = 0',
       promise: () => expr('x^2').subtract('x^2').isEqual(0),
       result: true,
@@ -1783,6 +1788,11 @@ describe('vector', () => {
       desc: 'norm: with symbolic components',
       promise: () => expr(['x', 'y'], 'vector').norm().latex(),
       result: '\\sqrt{x^2+y^2}',
+    }),
+    define({
+      desc: 'abs: the absolute value of each component, simplified',
+      promise: () => expr(['-3', '\\sqrt{2}', 'a'], 'vector').abs().latex(),
+      result: '\\begin{bmatrix}3\\\\\\sqrt{2}\\\\\\vert a\\vert\\end{bmatrix}',
     }),
     define({
       desc: 'norm: |(1, 2, 2)| = 3',

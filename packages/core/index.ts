@@ -32,6 +32,7 @@ export {
   type NumericTolerance,
   type Quantity,
   type QuantityIssue,
+  type Vector,
 } from './src/expr'
 export { isMathJsonFunction } from './src/mathjson'
 export { registerPages, type PageEntry } from './src/pages'
