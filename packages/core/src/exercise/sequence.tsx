@@ -4,6 +4,8 @@ import { dynamic, type JSX } from '@solidjs/web'
 import { range } from 'es-toolkit'
 import { createMemo, onSettled, refresh, Show, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
+import { getUser } from '../auth'
+import { remoteOrLocal } from '../flight'
 import { hasPermissions } from '../permissions'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
@@ -116,20 +118,16 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   )
   const sequence = createMemo(() => ({ url: useLocation().pathname, sequenceId: props.id }))
   const progress = createMemo(
-    async () => {
+    () => {
       const seq = sequence()
-      const remoteProgress = getRemoteProgress(seq)
-      const localProgress = local.getProgress(seq)
-      return (await remoteProgress) ?? (await localProgress)
+      return remoteOrLocal(getRemoteProgress(seq), local.getProgress(seq))
     },
     { name: 'progress' },
   )
   const savedSteps = createMemo(
-    async () => {
+    () => {
       const seq = sequence()
-      const remoteSequence = fetchRemoteSequence(seq)
-      const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? (await localSequence)
+      return remoteOrLocal(fetchRemoteSequence(seq), local.fetchSequence(seq))
     },
     { name: 'saved-steps' },
   )
@@ -241,5 +239,11 @@ export function preloadSequences(url: string, sequenceIds: readonly string[]) {
     void local.fetchSequence(seq)
     void getRemoteProgress(seq)
     void local.getProgress(seq)
+  }
+  // What every step asks once it appears, which would otherwise wait for the answers before asking.
+  if (sequenceIds.length > 0) {
+    void getUser()
+    void hasPermissions(['exercise:read'])
+    void hasPermissions(['exercise:deleteOwn'])
   }
 }

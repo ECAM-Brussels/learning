@@ -30,3 +30,8 @@ test('writes an expression again when it changes, not when a store replaces it w
   })
   await waitFor(() => expect(calls).toBe(2))
 })
+
+test('writes a formula at once when nothing in it has to be computed', () => {
+  const { container } = render(() => <p>{tex`y = a${2}x^2`}</p>)
+  expect(container.textContent).toContain('y')
+})

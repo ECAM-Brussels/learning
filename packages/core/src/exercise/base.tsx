@@ -42,6 +42,7 @@ import {
   type Reaction,
 } from '../chem'
 import { expr, Expression, type QuantityLike } from '../expr'
+import { remoteOrLocal, startedWith } from '../flight'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -403,10 +404,16 @@ type StepProps<S extends StepSchema> = StepBaseProps<
 > & { schema: S }
 
 export function useExerciseContext() {
-  return createMemo(async () => {
-    const user = await getUser()
-    return user ? remote : local
-  }, {})
+  return createMemo(
+    () => {
+      const user = getUser()
+      return startedWith(
+        user.then((user) => (user ? remote : local)),
+        user,
+      )
+    },
+    { name: 'exercise-context' },
+  )
 }
 
 /**
@@ -498,11 +505,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const schema = () =>
     StoredStep(props.schema.data as S['data'], props.schema.inputs as S['inputs'])
   const all = createMemo(
-    async () => {
+    () => {
       const seq = sequenceContext()
-      const remoteSequence = fetchRemoteSequence(seq)
-      const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? (await localSequence)
+      return remoteOrLocal(fetchRemoteSequence(seq), local.fetchSequence(seq))
     },
     { name: 'all' },
   )
@@ -611,19 +616,30 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
   )
 
-  const canReset = createMemo(async () => {
-    if (canSubmit()) return false
-    if (options().readOnly) return false
-    if (stepContext().position !== 0) return false
-    if (!step.submitted) return false
-    return options().allowResets && (await hasPermissions(['exercise:deleteOwn']))
-  })
-  const watchStats = createMemo(async () => {
-    const watch = exerciseContext().watchStats
-    if (!watch || stepContext().position !== 0) return null
-    if (!(await hasPermissions(['exercise:read']))) return null
-    return watch
-  })
+  // Both return the router's own promise, which it marks as preloaded with the page.
+  const canReset = createMemo(
+    () => {
+      if (canSubmit()) return false
+      if (options().readOnly) return false
+      if (stepContext().position !== 0) return false
+      if (!step.submitted) return false
+      if (!options().allowResets) return false
+      return hasPermissions(['exercise:deleteOwn'])
+    },
+    { name: 'canReset' },
+  )
+  const watchStats = createMemo(
+    () => {
+      const watch = exerciseContext().watchStats
+      if (!watch || stepContext().position !== 0) return null
+      const allowed = hasPermissions(['exercise:read'])
+      return startedWith(
+        allowed.then((allowed) => (allowed ? watch : null)),
+        allowed,
+      )
+    },
+    { name: 'watchStats' },
+  )
   const [resetting, setResetting] = createOptimistic(false)
   /**
    * Handle resetting the whole exercise

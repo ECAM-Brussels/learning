@@ -1,5 +1,4 @@
 import { Latex } from '@learning/components'
-import { mapAsync } from 'es-toolkit'
 import { createMemo, Errored, Loading, untrack } from 'solid-js'
 import { latexOf, type Substitution } from './substitution'
 
@@ -26,7 +25,11 @@ function Tex(props: {
   const parsed = createMemo(
     () => {
       void keys()
-      return untrack(() => mapAsync(props.values, latexOf))
+      const latex = untrack(() => props.values.map(latexOf))
+      // Written at once when nothing has to be computed: a formula without values doesn't wait.
+      return latex.some((part) => part instanceof Promise)
+        ? Promise.all(latex.map((part) => Promise.resolve(part)))
+        : latex
     },
     { name: 'parsed' },
   )

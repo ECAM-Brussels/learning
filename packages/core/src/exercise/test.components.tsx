@@ -36,7 +36,7 @@ await mock.module('@learning/components', async () => {
     ),
     Youtube: (props: { src: string }) => <div data-testid="video" data-src={props.src} />,
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
-    Latex: (props: { tex: string }) => <span>{props.tex}</span>,
+    Latex: (props: { value: string }) => <span>{props.value}</span>,
     Python: () => null,
   }
 })
