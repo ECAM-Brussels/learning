@@ -19,7 +19,8 @@ import {
 /** Grades a saved answer as the step now does, or gives null when the answer is to another question. */
 export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<boolean | null>
 
-const linkClass = 'cursor-pointer rounded-xl px-4 py-2 text-sm text-gray-500 hover:bg-gray-50'
+const linkClass =
+  'cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700'
 const buttonClass =
   'cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm font-bold text-sky-50 hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
 const gradeLabel = (correct: boolean | null | undefined) =>
@@ -75,13 +76,13 @@ function Report(props: { step: StepKey }) {
   return (
     <Switch>
       <Match when={report()?.status === 'open'}>
-        <span class="px-4 py-2 text-sm text-gray-500">
+        <span class="px-3 py-1 text-xs text-slate-500">
           Correction signalée, en attente d'un enseignant
         </span>
       </Match>
       <Match when>
         <Show when={outcome()}>
-          {(text) => <span class="px-4 py-2 text-sm text-gray-600">{text()}</span>}
+          {(text) => <span class="px-3 py-1 text-xs text-slate-600">{text()}</span>}
         </Show>
         <ReportForm step={props.step} />
       </Match>

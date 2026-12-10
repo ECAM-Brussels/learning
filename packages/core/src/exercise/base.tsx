@@ -920,7 +920,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       return (
         <Boundary>
           <Field
-            class="rounded border border-gray-200"
+            class="rounded-md border border-slate-300 bg-white"
             name={name}
             value={savedForm(saved()[name])}
             onInput={(e: { currentTarget: { value: string } }) => {
@@ -992,7 +992,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       <StepBoundary fallback="Chargement de l'exercice...">
         <Form
           class={[
-            'my-4 rounded-xl bg-gray-50 p-4 shadow hover:bg-sky-50',
+            'my-4 rounded-2xl p-5 ring-1 transition-shadow',
+            // The step awaiting an answer stands out from those answered above it.
+            canSubmit()
+              ? 'bg-white shadow-md ring-sky-200'
+              : 'bg-slate-50 shadow-sm ring-slate-200',
             {
               'ml-6': options().depth === 1,
               'ml-12': options().depth === 2,
@@ -1014,16 +1018,19 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
               <Show when={canSubmit() && !resetting()}>
                 <For each={issueMessages(validation().issues)}>
                   {(message) => (
-                    <p class="my-2 text-sm text-amber-800" data-check-message>
+                    <p
+                      class="mx-auto my-3 w-fit rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200"
+                      data-check-message
+                    >
                       {message}
                     </p>
                   )}
                 </For>
               </Show>
               <Show when={canSubmit() && !resetting() && isValid()}>
-                <div class="flex items-center gap-4">
+                <div class="mt-4 flex justify-center">
                   <button
-                    class="my-4 block cursor-pointer rounded-lg bg-green-800 px-3 py-2 font-bold text-green-100 hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                    class="cursor-pointer rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                     disabled={
                       status() !== 'ready' || (isAsync(newAnswer()) && isPending(validation))
                     }
@@ -1042,10 +1049,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         </Form>
       </StepBoundary>
       {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
-      <div class="flex flex-wrap">
+      <div class="-mt-2 flex flex-wrap gap-1 px-2">
         <Show when={canReset()}>
           <button
-            class="cursor-pointer rounded-xl px-4 py-2 text-sm text-gray-500 hover:bg-gray-50"
+            class="cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
             onClick={reset}
           >
             Recommencer l'exercice
