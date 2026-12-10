@@ -56,6 +56,7 @@ import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
+import { PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
 
 type MaybeAsync<T> = T | Promise<T>
@@ -513,6 +514,8 @@ type StepProps<S extends StepSchema> = StepBaseProps<
 > & { schema: S }
 
 export function useExerciseContext() {
+  const preview = useContext(PreviewContext)
+  if (preview) return () => preview.context
   return createMemo(async () => {
     const user = await getUser()
     return user ? remote : local
@@ -558,7 +561,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
    */
   const inherited = useContext(StepContext)
   const slot = untrack(() => inherited?.().claim?.())
-  const recorder = useContext(PageRecorder)
+  const preview = useContext(PreviewContext)
+  // A preview's steps save nothing, so they aren't exercises of the page.
+  const recorder = preview ? null : useContext(PageRecorder)
   untrack(() => {
     if (!inherited && props.id) recorder?.sequence({ id: props.id, exercises: 1 })
   })
@@ -631,6 +636,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const all = createMemo(
     async () => {
       const seq = sequenceContext()
+      if (preview) return preview.context.fetchSequence(seq)
       const remoteSequence = fetchRemoteSequence(seq)
       const localSequence = local.fetchSequence(seq)
       return (await remoteSequence) ?? (await localSequence)
@@ -723,8 +729,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       const before = snapshot(step)
       const stepData = before.data
       const parsed = await safeParseAnswer(newAnswer(), newState)
-      // The checks' messages already tell the student why.
-      if (!parsed.success) return
+      if (!parsed.success) {
+        // The checks' messages already tell the student why, but not the author of a preview.
+        if (preview) console.error('A preview answer is refused', newState, parsed.issues)
+        return
+      }
       const state = parsed.output as typeof step.state
       const submitted = Object.keys(state).length > 0
       let correct: boolean | undefined = undefined
@@ -783,7 +792,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     ([isVisible, submitted, fetched]) => {
       if (isVisible && fetched === null && !submitted) {
         // The submission reads the step and its options as they are now, once.
-        untrack(() => submit({}))
+        untrack(() => submit(preview?.answer(stepContext().position) ?? {}))
       }
     },
   )
@@ -1030,18 +1039,20 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             Recommencer l'exercice
           </button>
         </Show>
-        <GradingTools
-          step={stepContext()}
-          scope={{
-            ...sequenceContext(),
-            position: stepContext().position,
-            // In a generated sequence, each student meets a question at a position of their own.
-            sequencePosition: stepContext().generated ? null : stepContext().sequencePosition,
-          }}
-          submitted={step.submitted}
-          showFeedback={options().showFeedback}
-          grade={gradeSaved}
-        />
+        <Show when={!preview}>
+          <GradingTools
+            step={stepContext()}
+            scope={{
+              ...sequenceContext(),
+              position: stepContext().position,
+              // In a generated sequence, each student meets a question at a position of their own.
+              sequencePosition: stepContext().generated ? null : stepContext().sequencePosition,
+            }}
+            submitted={step.submitted}
+            showFeedback={options().showFeedback}
+            grade={gradeSaved}
+          />
+        </Show>
         <Show when={watchStats()}>
           {(watch) => (
             <ExerciseStats

@@ -1,0 +1,198 @@
+import { Preview, tex } from '@learning/core'
+import { CommonFactor } from '@learning/exercises/math/algebra/CommonFactor'
+import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
+import { Expand } from '@learning/exercises/math/algebra/Expand'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { FactorFromRoot } from '@learning/exercises/math/algebra/FactorFromRoot'
+import { Quotient } from '@learning/exercises/math/algebra/Quotient'
+import { RemarkableIdentity } from '@learning/exercises/math/algebra/RemarkableIdentity'
+import { Root } from '@learning/exercises/math/algebra/Root'
+import { Derivative } from '@learning/exercises/math/calculus/Derivative'
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
+import { Simple } from '@learning/exercises/math/Simple'
+
+export const ExpandWrong = () => (
+  <Preview answers={[{ attempt: 'x^2 + 4' }]}>
+    <Expand id="gallery-expand-wrong" expr="(x + 2)^2" />
+  </Preview>
+)
+
+export const ExpandRight = () => (
+  <Preview answers={[{ attempt: '(x + 2)(x + 2)' }, { attempt: 'x^2 + 4x + 4' }]}>
+    <Expand id="gallery-expand-right" expr="(x + 2)^2" />
+  </Preview>
+)
+
+export const FactorRoots = () => (
+  <Preview answers={[{ attempt: '(x + 2)(x + 3)' }, { root: '1' }]}>
+    <Factor id="gallery-factor-roots" expr="x^2 - 5x + 6" />
+  </Preview>
+)
+
+export const FactorRootsDone = () => (
+  <Preview
+    answers={[
+      { attempt: '(x + 2)(x + 3)' },
+      { root: '2' },
+      { factor: 'x - 2' },
+      { quotient: 'x - 3' },
+      { attempt: '(x - 2)(x - 3)' },
+    ]}
+  >
+    <Factor id="gallery-factor-roots-done" expr="x^2 - 5x + 6" />
+  </Preview>
+)
+
+export const FactorCommon = () => (
+  <Preview answers={[{ attempt: '2x(3x + 4)' }]}>
+    <Factor id="gallery-factor-common" expr="6x^2 + 4x" />
+  </Preview>
+)
+
+export const FactorSquares = () => (
+  <Preview answers={[{ attempt: '(x - 9)(x + 1)' }]}>
+    <Factor id="gallery-factor-squares" expr="x^2 - 9" />
+  </Preview>
+)
+
+export const FactorReducible = () => (
+  <Preview answers={[{ attempt: 'x(x^2 - 1)' }]}>
+    <Factor id="gallery-factor-reducible" expr="x^3 - x" />
+  </Preview>
+)
+
+export const CommonFactorWrong = () => (
+  <Preview answers={[{ factor: 'x' }]}>
+    <CommonFactor id="gallery-common-factor-wrong" expr="6x^2 + 4x" />
+  </Preview>
+)
+
+export const QuotientWrong = () => (
+  <Preview answers={[{ quotient: 'x + 3' }]}>
+    <Quotient id="gallery-quotient-wrong" expr="x^2 - 5x + 6" factor="x - 2" />
+  </Preview>
+)
+
+export const IdentityWrong = () => (
+  <Preview answers={[{ a: 'x', b: '9' }]}>
+    <RemarkableIdentity id="gallery-identity-wrong" expr="x^2 - 9" identity="a^2 - b^2" />
+  </Preview>
+)
+
+export const IdentityRight = () => (
+  <Preview answers={[{ a: 'x', b: '-3' }]}>
+    <RemarkableIdentity
+      id="gallery-identity-right"
+      expr="x^2 - 6x + 9"
+      identity="a^2 + 2ab + b^2"
+    />
+  </Preview>
+)
+
+export const RootDivisors = () => (
+  <Preview answers={[{ root: '1' }]}>
+    <Root id="gallery-root-divisors" expr="x^2 - 5x + 6" />
+  </Preview>
+)
+
+export const RootFractions = () => (
+  <Preview answers={[{ root: '2' }]}>
+    <Root id="gallery-root-fractions" expr="2x^2 - 3x + 1" />
+  </Preview>
+)
+
+export const RootZero = () => (
+  <Preview answers={[{ root: '1' }]}>
+    <Root id="gallery-root-zero" expr="x^2 - 3x" />
+  </Preview>
+)
+
+export const FactorFromRootNotZero = () => (
+  <Preview answers={[{ factor: 'x + 2' }]}>
+    <FactorFromRoot id="gallery-factor-from-root-not-zero" root="2" variable="x" />
+  </Preview>
+)
+
+export const FactorFromRootDegree = () => (
+  <Preview answers={[{ factor: 'x^2 - 4' }]}>
+    <FactorFromRoot id="gallery-factor-from-root-degree" root="2" variable="x" />
+  </Preview>
+)
+
+export const CompleteSquareWrong = () => (
+  <Preview answers={[{ attempt: '2x^2 - 4x + 5' }]}>
+    <CompleteSquare id="gallery-complete-square-wrong" expr="2(x - 1)^2 + 3" />
+  </Preview>
+)
+
+export const CompleteSquareRight = () => (
+  <Preview answers={[{ attempt: '2(x - 1)^2 + 3' }]}>
+    <CompleteSquare id="gallery-complete-square-right" expr="2(x - 1)^2 + 3" />
+  </Preview>
+)
+
+const integralPrompt = () => (
+  <p>
+    Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`}
+    {'\u202f'}?
+  </p>
+)
+
+export const SimpleEmpty = () => (
+  <Preview>
+    <Simple
+      id="gallery-simple-empty"
+      prompt={integralPrompt()}
+      label="\int_0^1 x^2 \, \mathrm{d}x ="
+      grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
+    />
+  </Preview>
+)
+
+export const SimpleWrong = () => (
+  <Preview answers={[{ attempt: '\\frac{1}{2}' }]}>
+    <Simple
+      id="gallery-simple-wrong"
+      prompt={integralPrompt()}
+      label="\int_0^1 x^2 \, \mathrm{d}x ="
+      grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
+    />
+  </Preview>
+)
+
+export const DerivativeWrong = () => (
+  <Preview answers={[{ attempt: '3x^2' }]}>
+    <Derivative id="gallery-derivative-wrong" f="x^3 - 2x" />
+  </Preview>
+)
+
+export const DerivativeRight = () => (
+  <Preview answers={[{ attempt: '3x^2 - 2' }]}>
+    <Derivative id="gallery-derivative-right" f="x^3 - 2x" />
+  </Preview>
+)
+
+export const DerivativeAtPointGuided = () => (
+  <Preview answers={[{ attempt: '8' }, { attempt: '3x^2' }]}>
+    <DerivativeAtPoint id="gallery-derivative-at-point-guided" f="x^3" x="2" />
+  </Preview>
+)
+
+export const AntiderivativeConstant = () => (
+  <Preview answers={[{ attempt: 'x^3 + x^2' }]}>
+    <Antiderivative id="gallery-antiderivative-constant" expr="3x^2 + 2x" />
+  </Preview>
+)
+
+export const AntiderivativeWrong = () => (
+  <Preview answers={[{ attempt: 'x^3' }]}>
+    <Antiderivative id="gallery-antiderivative-wrong" expr="3x^2 + 2x" />
+  </Preview>
+)
+
+export const IntegrateGuided = () => (
+  <Preview answers={[{ attempt: '10' }]}>
+    <Integrate id="gallery-integrate-guided" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)
