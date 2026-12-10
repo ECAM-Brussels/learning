@@ -37,6 +37,7 @@ import {
   unitText,
 } from './physics'
 import symapi from './symapi'
+import { calculationSteps, writtenLatex } from './written'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -206,7 +207,11 @@ function expression(input: MathInput) {
 /** An expression from MathJSON already sanitized, as operations make, without parsing it again. */
 const node = (json: MathJsonExpression) => build({ rawInput: json, json })
 
-function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
+/** An expression displayed as it is written, its arithmetic left undone (`writtenLatex`). */
+const writtenNode = (json: MathJsonExpression) =>
+  build({ rawInput: json, json }, () => writtenLatex(json, ce))
+
+function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: () => string) {
   const compare = (comparison: 'gt' | 'geq' | 'lt' | 'leq') => (other: MathInput) =>
     undecided(symapi.expr.compare({ expr1: json, expr2: jsonOf(other), comparison }))
 
@@ -902,7 +907,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * // In a page, `tex` does this for you:
      * {tex`(x^3)' = ${expr('x^3').diff()}`}
      */
-    latex: () => evaluateLocally()?.latex ?? symapi.expr.latex({ expr: json }),
+    latex: () => display?.() ?? evaluateLocally()?.latex ?? symapi.expr.latex({ expr: json }),
     /**
      * Whether the expression is less than or equal to `other`, for every value of its symbols:
      * `true`, `false`, or `undefined` when SymAPI can't decide.
@@ -1060,7 +1065,19 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     simplify: () => node(['Simplify', json]),
     /**
+     * The lines of a calculation, from the expression as written to its value, as new expressions:
+     * each line carries out the innermost operations of the previous one, those on numbers only,
+     * and is displayed as it is written, so that a student can follow every step.
+     * A fraction in lowest terms is a number; symbols and what has no exact value are left as they are.
+     *
+     * @example
+     * expr('2x + 3').subs({ x: -1 }).steps() // [2 \cdot (-1) + 3, -2 + 3, 1]
+     * expr('\\frac{4}{2} + 1').steps() // [\frac{4}{2} + 1, 2 + 1, 3]
+     */
+    steps: () => calculationSteps(json, ce).map(writtenNode),
+    /**
      * The expression with symbols replaced, each by LaTeX, a number or an expression.
+     * It is displayed as written, with the signs and parentheses the values need: `2 \\cdot (-1) + 3`.
      * Into a derivative or an integral still pending, the substitution waits for it:
      * the derivative of `x^2` at 3 is 6.
      *
@@ -1087,7 +1104,9 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
             : ['Subs', json, ['Tuple', ...keys], ['Tuple', ...values]],
         )
       }
-      return node(sanitize(ce.expr(json, { form: 'raw' }).subs(substitutions).json))
+      const substituted = sanitize(ce.expr(json, { form: 'raw' }).subs(substitutions).json)
+      // A value still to be computed, such as a simplification, is displayed once it is.
+      return hasInstructionOp(substituted) ? node(substituted) : writtenNode(substituted)
     },
     /**
      * The solutions of the equation in `x`, or the variable given, as a set:

@@ -928,6 +928,58 @@ describe('expression', () => {
       result: true,
     }),
     define({
+      desc: 'steps: each line carries out the innermost operations, displayed as written',
+      promise: () =>
+        [
+          expr('2x + 3').subs({ x: -1 }),
+          expr('2x + 1').subs({ x: '\\frac{1}{2}' }),
+          expr('-x + 1').subs({ x: -1 }),
+          expr('x^2 - 5x + 6').subs({ x: 1 }),
+          expr('\\frac{4}{2} + 1'),
+          expr('2(x - 1) + 3').subs({ x: '-\\frac{1}{2}' }),
+        ].map((e) => e.steps().map((line) => line.latex())),
+      result: [
+        ['2 \\cdot \\left(-1\\right) + 3', '-2 + 3', '1'],
+        ['2 \\cdot \\frac{1}{2} + 1', '1 + 1', '2'],
+        ['-\\left(-1\\right) + 1', '1 + 1', '2'],
+        ['1^2 - 5 \\cdot 1 + 6', '1 - 5 + 6', '-4 + 6', '2'],
+        ['\\frac{4}{2} + 1', '2 + 1', '3'],
+        [
+          '2\\left(-\\frac{1}{2} - 1\\right) + 3',
+          '2 \\cdot \\left(-\\frac{3}{2}\\right) + 3',
+          '-3 + 3',
+          '0',
+        ],
+      ],
+    }),
+    define({
+      desc: 'steps: symbols and inexact values are left as they are',
+      promise: () =>
+        [expr('x + \\sqrt{2}').subs({ x: 1 }), expr('2x + 1').subs({ x: 'a' })].map((e) =>
+          e.steps().map((line) => line.latex()),
+        ),
+      result: [['1 + \\sqrt{2}'], ['2a + 1']],
+    }),
+    define({
+      desc: 'subs: a value still to be computed is displayed computed',
+      promise: () =>
+        expr('x - b')
+          .subs({ b: expr('-3').multiply(-1).simplify() })
+          .latex(),
+      result: 'x - 3',
+    }),
+    define({
+      desc: 'subs: displays a product and a negative value unambiguously',
+      promise: () =>
+        [
+          expr('3x').subs({ x: 2 }),
+          expr('3 - x').subs({ x: -3 }),
+          expr('x^2').subs({ x: -2 }),
+          expr('2x').subs({ x: 'a' }),
+        ].map((e) => e.latex()),
+      result: ['3 \\cdot 2', '3 - \\left(-3\\right)', '\\left(-2\\right)^2', '2a'],
+    }),
+    define({
       desc: 'subs: does not substitute the variable of a derivative',
       promise: () => expr('x^2').diff().subs({ x: 3 }).isEqual(6),
       result: true,

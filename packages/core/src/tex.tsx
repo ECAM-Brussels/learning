@@ -59,6 +59,17 @@ export const tex = Object.assign(
     inline: (strings: TemplateStringsArray, ...values: Substitution[]) => {
       return <Tex strings={strings} values={values} displayMode={false} />
     },
+    /**
+     * The lines of a calculation on their own lines, aligned on their equals signs,
+     * with `after` written after the last one:
+     * `` {tex.steps(factor.subs({ x: 2 }).steps(), '\\neq 0')} `` displays
+     * `2 \cdot 2 + 1`, `= 4 + 1`, `= 5 \neq 0`.
+     */
+    steps: (lines: Substitution[], after = '') => {
+      const separators = lines.slice(1).map((_, i) => (i === 0 ? ' &= ' : ' \\\\ &= '))
+      const strings = ['\\begin{aligned} ', ...separators, ` ${after} \\end{aligned}`]
+      return <Tex strings={Object.assign(strings, { raw: strings })} values={lines} displayMode />
+    },
     /** The LaTeX as text, backslashes kept, to build it before displaying it. */
     raw: String.raw,
   },

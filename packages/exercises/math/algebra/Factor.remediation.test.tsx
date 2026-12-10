@@ -39,7 +39,9 @@ describe("Factor's remediation", () => {
 
   testConversation('a difference of squares', () => <Factor expr="x^2 - 9" />, [
     answers(Factor, '(x-9)(x+1)'),
-    shows('x^2 - 9 est une différence de deux carrés, et a^2 - b^2 = (a - b)(a + b)'),
+    shows(
+      'x^2 - 9 est une différence de deux carrés, et a^2 - b^2 = \\left(a - b\\right)\\left(a + b\\right)',
+    ),
     shows('x^2 - 9 = a^2 - b^2'),
     answers(RemarkableIdentity, { a: 'x', b: '9' }),
     shows('a^2 - b^2 = x^2 - 81'),
@@ -50,7 +52,7 @@ describe("Factor's remediation", () => {
 
   testConversation('a perfect square', () => <Factor expr="x^2 - 6x + 9" />, [
     answers(Factor, '(x-3)(x+3)'),
-    shows('x^2 - 6x + 9 est un carré parfait, et a^2 + 2ab + b^2 = (a + b)^2'),
+    shows('x^2 - 6x + 9 est un carré parfait, et a^2 + 2ab + b^2 = \\left(a + b\\right)^2'),
     answers(RemarkableIdentity, { a: 'x', b: '-3' }),
     shows("Avec ces a et b, utilise l'identité"),
     answers(Factor, '(x-3)^2'),

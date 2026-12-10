@@ -1647,6 +1647,14 @@
     "response": "6"
   },
   {
+    "path": "/expr/latex",
+    "body": {
+      "expr": ["Subtract", "x", ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]]]
+    },
+    "status": 200,
+    "response": "x - 3"
+  },
+  {
     "path": "/expr/match",
     "body": {
       "expr1": ["Add", ["Power", "x", 2], 9],

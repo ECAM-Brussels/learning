@@ -133,7 +133,7 @@ export const Coach: ParentComponent<{ coach?: CoachName; class?: string }> = (pr
   const name = () => props.coach ?? pageCoach() ?? coachOfPage(location.pathname)
   return (
     <div class={['my-3 flex items-end justify-end gap-2', props.class]}>
-      <div class="max-w-[80%] rounded-2xl rounded-br-sm bg-emerald-50 px-4 py-2 text-slate-800 shadow-sm ring-1 ring-emerald-100 [&>p]:my-1">
+      <div class="max-w-[80%] rounded-2xl rounded-br-sm bg-emerald-50 px-4 py-2 text-slate-800 shadow-sm ring-1 ring-emerald-100 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&>p]:my-1">
         {props.children}
       </div>
       <CoachFace coach={name()} />
