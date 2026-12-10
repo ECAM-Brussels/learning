@@ -76,8 +76,8 @@ function Report(props: { step: StepKey }) {
     if (r?.status === 'rejected') return `Signalement refusé${r.reply ? ` : ${r.reply}` : '.'}`
     if (r?.status === 'regraded') {
       return r.regradedTo === r.correct
-        ? 'Re-corrigé par un enseignant : la correction ne change pas.'
-        : `Re-corrigé par un enseignant : la réponse est maintenant ${gradeLabel(r.regradedTo)}.`
+        ? 'Recorrigé par un enseignant : la correction ne change pas.'
+        : `Recorrigé par un enseignant : la réponse est maintenant ${gradeLabel(r.regradedTo)}.`
     }
     return null
   }
@@ -152,11 +152,11 @@ function Regrade(props: { scope: RegradeScope; grade: GradeSaved }) {
   return (
     <Modal
       trigger={
-        open() > 0 ? `Re-corriger (${open()} signalement${open() > 1 ? 's' : ''})` : 'Re-corriger'
+        open() > 0 ? `Recorriger (${open()} signalement${open() > 1 ? 's' : ''})` : 'Recorriger'
       }
       // Open reports are news for the teacher: always shown.
       triggerClass={open() > 0 ? `${linkClass} font-bold text-amber-700` : toolClass}
-      title="Re-corriger l'exercice"
+      title="Recorriger l'exercice"
       fallback="Chargement..."
       width="max-w-4xl"
     >
@@ -180,7 +180,7 @@ function Regrade(props: { scope: RegradeScope; grade: GradeSaved }) {
 function ReportItem(props: { report: GradingReport; scope: RegradeScope; grade: GradeSaved }) {
   const profile = useContext(TeacherLinks)?.student
   const [tested, setTested] = createSignal<string>()
-  const statuses = { open: 'ouvert', regraded: 're-corrigé', rejected: 'refusé' }
+  const statuses = { open: 'ouvert', regraded: 'recorrigé', rejected: 'refusé' }
   return (
     <li class="rounded-lg border border-gray-200 p-3 text-sm">
       <div class="flex flex-wrap items-baseline gap-x-3">
@@ -336,7 +336,7 @@ function RegradeAll(props: { scope: RegradeScope; grade: GradeSaved }) {
 
   return (
     <section class="flex flex-col gap-3 text-sm">
-      <h3 class="font-bold">Re-corriger toutes les réponses</h3>
+      <h3 class="font-bold">Recorriger toutes les réponses</h3>
       <p class="text-gray-600">
         Une fois la correction de l'exercice corrigée et déployée, la correction actuelle est
         appliquée dans ce navigateur à toutes les réponses soumises

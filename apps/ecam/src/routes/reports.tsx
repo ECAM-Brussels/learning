@@ -10,7 +10,7 @@ export const route = {
   search: v.object({ all: v.optional(v.string()) }),
 } satisfies RouteDefinition
 
-const statuses = { open: 'Ouvert', regraded: 'Re-corrigé', rejected: 'Refusé' }
+const statuses = { open: 'Ouvert', regraded: 'Recorrigé', rejected: 'Refusé' }
 
 export default function Reports() {
   const [params] = useSearchParams(paths.reports)
@@ -26,8 +26,8 @@ export default function Reports() {
         <h1 class="mb-2 text-3xl font-bold text-sky-900">Signalements</h1>
         <p class="mb-6 text-gray-600">
           Les réponses que des étudiants pensent mal corrigées, dans les cours dont vous êtes
-          enseignant. Chaque exercice se re-corrige depuis sa page, avec le bouton «{' '}
-          Re-corriger{' '}» sous l'exercice.
+          enseignant. Chaque exercice se recorrige depuis sa page, avec le bouton «{' '}
+          Recorriger{' '}» sous l'exercice.
         </p>
         <nav class="mb-6 flex gap-2" aria-label="Signalements">
           <a href={paths.reports} class={chip(!params.all)}>
