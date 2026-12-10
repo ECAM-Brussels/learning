@@ -297,10 +297,27 @@ function NewAnswerSchema(inputs: RawShape) {
 }
 
 /** Parses at once when no check is async, so that a step without any validates as it is typed. */
+/**
+ * The answer parsed with the step's schema.
+ * A check that fails to run, such as one whose request to SymAPI fails, refuses the answer with a message,
+ * rather than taking the step down while the student types.
+ */
 function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unknown) {
-  return isAsync(schema)
-    ? v.safeParseAsync(schema, input)
-    : v.safeParse(schema as v.GenericSchema, input)
+  if (!isAsync(schema)) return v.safeParse(schema as v.GenericSchema, input)
+  return v
+    .safeParseAsync(schema, input)
+    .catch((error: unknown): v.SafeParseResult<typeof schema> => {
+      console.error(error)
+      const issue = {
+        kind: 'validation',
+        type: 'check',
+        input,
+        expected: null,
+        received: 'unknown',
+        message: "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie.",
+      } as const
+      return { success: false, typed: false, output: input, issues: [issue] }
+    })
 }
 
 /** The messages of the checks a step adds to its inputs: those of a field left empty or malformed aren't shown. */

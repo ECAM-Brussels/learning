@@ -2050,6 +2050,12 @@ describe('Expression schema', () => {
     expect(v.is(Expression, expr('x^2'))).toBe(true)
   })
 
+  test('refuses LaTeX left unfinished, such as an empty bracket MathLive writes as one is typed', () => {
+    expect(() => expr('\\left(x-2\\right)\\left(\\right)')).toThrow()
+    expect(() => expr('(x-2)(')).toThrow()
+    expect(expr('\\left(x-2\\right)\\left(x+2\\right)').toString()).toBeTruthy()
+  })
+
   test('takes neither a quantity nor a vector for an expression', () => {
     expect(v.is(Expression, expr('3', 'm'))).toBe(false)
     expect(v.is(Expression, expr(['1', '2'], 'vector'))).toBe(false)
