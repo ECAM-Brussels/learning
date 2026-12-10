@@ -127,30 +127,10 @@ export const Factor = createStep({
       { name: 'factor-reducible' },
     )
     const variable = () => variableOf(ctx.data.expr, ctx.data.variable)
+    const letters = () => identityLetters(ctx.data.expr.unknowns())
     const technique = createMemo(() => techniqueFor(ctx.data.expr, variable()), {
       name: 'factor-technique',
     })
-    const backToFactoring = () => (
-      <>
-        <Coach>
-          Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
-          {tex`${ctx.data.expr}`}.
-        </Coach>
-        <ctx.Self />
-      </>
-    )
-    const withIdentity = () => {
-      const [a, b] = identityLetters(ctx.data.expr.unknowns())
-      return (
-        <>
-          <Coach>
-            Avec ces {tex`${a}`} et {tex`${b}`}, utilise l'identité pour factoriser{' '}
-            {tex`${ctx.data.expr}`}.
-          </Coach>
-          <ctx.Self />
-        </>
-      )
-    }
     return (
       <Show when={!ctx.correct}>
         <Show when={!equal()}>
@@ -181,7 +161,11 @@ export const Factor = createStep({
             <CommonFactor expr={ctx.data.expr}>
               {(common) => (
                 <Quotient expr={ctx.data.expr} factor={common.inputs.factor}>
-                  {backToFactoring()}
+                  <Coach>
+                    Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
+                    {tex`${ctx.data.expr}`}.
+                  </Coach>
+                  <ctx.Self />
                 </Quotient>
               )}
             </CommonFactor>
@@ -193,7 +177,11 @@ export const Factor = createStep({
               .
             </Coach>
             <RemarkableIdentity expr={ctx.data.expr} identity="a^2 - b^2">
-              {withIdentity()}
+              <Coach>
+                Avec ces {tex`${letters()[0]}`} et {tex`${letters()[1]}`}, utilise l'identité pour
+                factoriser {tex`${ctx.data.expr}`}.
+              </Coach>
+              <ctx.Self />
             </RemarkableIdentity>
           </Match>
           <Match when={technique() === 'algebra/factoring/perfect-square'}>
@@ -203,7 +191,11 @@ export const Factor = createStep({
               .
             </Coach>
             <RemarkableIdentity expr={ctx.data.expr} identity="a^2 + 2ab + b^2">
-              {withIdentity()}
+              <Coach>
+                Avec ces {tex`${letters()[0]}`} et {tex`${letters()[1]}`}, utilise l'identité pour
+                factoriser {tex`${ctx.data.expr}`}.
+              </Coach>
+              <ctx.Self />
             </RemarkableIdentity>
           </Match>
           <Match when={technique() === 'algebra/factoring/from-roots' && variable()}>
@@ -218,7 +210,11 @@ export const Factor = createStep({
                     <FactorFromRoot root={root.inputs.root} variable={x()}>
                       {(factor) => (
                         <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
-                          {backToFactoring()}
+                          <Coach>
+                            Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
+                            {tex`${ctx.data.expr}`}.
+                          </Coach>
+                          <ctx.Self />
                         </Quotient>
                       )}
                     </FactorFromRoot>

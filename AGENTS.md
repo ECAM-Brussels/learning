@@ -193,6 +193,8 @@ These rules hold whatever the task:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
   and a feedback is one flat `Switch` of cases rather than nested branches.
+  Write a feedback's JSX in place, never through functions that return JSX;
+  a fragment several steps share becomes a component at module level.
 - Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), skill and inputs.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
   Until then, on `main` and branches merged into it, never change what an existing step saves,
