@@ -1014,22 +1014,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           <Show when={options().video}>{(src) => <Youtube src={src()} zoom={0.8} />}</Show>
         </Form>
       </StepBoundary>
-      <Show when={step.submitted && options().showFeedback}>
-        <StepBoundary fallback="Chargement du feedback..." offset={1}>
-          <Feedback
-            data={data()}
-            inputs={saved()}
-            correct={step.correct ?? false}
-            Self={Self}
-            next={<Next>{props.children}</Next>}
-          />
-          <ExerciseOptions depth={options().depth}>
-            <Show when={step.correct}>
-              <Next>{props.children}</Next>
-            </Show>
-          </ExerciseOptions>
-        </StepBoundary>
-      </Show>
+      {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
       <div class="flex flex-wrap">
         <Show when={canReset()}>
           <button
@@ -1064,6 +1049,22 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           )}
         </Show>
       </div>
+      <Show when={step.submitted && options().showFeedback}>
+        <StepBoundary fallback="Chargement du feedback..." offset={1}>
+          <Feedback
+            data={data()}
+            inputs={saved()}
+            correct={step.correct ?? false}
+            Self={Self}
+            next={<Next>{props.children}</Next>}
+          />
+          <ExerciseOptions depth={options().depth}>
+            <Show when={step.correct}>
+              <Next>{props.children}</Next>
+            </Show>
+          </ExerciseOptions>
+        </StepBoundary>
+      </Show>
     </div>
   )
 }

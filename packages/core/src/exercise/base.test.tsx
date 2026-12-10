@@ -312,6 +312,20 @@ describe('Step', () => {
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
   })
 
+  test("puts the step's tools under it, before its feedback and the steps there", async () => {
+    render(() => <SumStep id="tools-before-feedback" />)
+    await screen.findByRole('textbox')
+    answer('4')
+    submit()
+
+    const feedback = await screen.findByTestId('feedback')
+    const reset = await screen.findByRole('button', { name: "Recommencer l'exercice" })
+    const before = Boolean(
+      reset.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(before).toBe(true)
+  })
+
   test('requires every result to be true when grade returns an array', async () => {
     render(() => <SumStep id="array" grade={() => [true, Promise.resolve(false)]} />)
     await screen.findByRole('textbox')
