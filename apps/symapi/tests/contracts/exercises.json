@@ -176,11 +176,52 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Add", "x", 3],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 6, "x"]], 9]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Add", ["InvisibleOperator", 3, "x"], 4],
       "expr2": ["Add", ["InvisibleOperator", 6, ["Power", "x", 2]], ["InvisibleOperator", 4, "x"]]
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Add", ["Power", "a", 2], ["InvisibleOperator", 2, "a", "b"], ["Power", "b", 2]],
+      "expr2": ["Power", ["Delimiter", ["Add", "a", "b"]], 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Add", ["Power", "a", 2], ["InvisibleOperator", 2, "a", "b"], ["Power", "b", 2]],
+      "expr2": ["Subtract", ["Power", "a", 2], ["Power", "b", 2]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "Add",
+        ["Power", "x", 2],
+        ["InvisibleOperator", 2, "x", ["Negate", 3]],
+        ["Power", ["Negate", 3], 2]
+      ],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 6, "x"]], 9]
+    },
+    "status": 200,
+    "response": true
   },
   {
     "path": "/expr/equal",
@@ -310,6 +351,19 @@
     },
     "status": 200,
     "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 3]],
+        ["Delimiter", ["Add", "x", 3]]
+      ],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 6, "x"]], 9]
+    },
+    "status": 200,
+    "response": false
   },
   {
     "path": "/expr/equal",
@@ -473,6 +527,24 @@
     "body": {
       "expr1": ["Multiply", 2, "x"],
       "expr2": 1
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", ["Delimiter", ["Subtract", "x", 3]], 2],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 6, "x"]], 9]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Subtract", "x", 3],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 6, "x"]], 9]
     },
     "status": 200,
     "response": false
@@ -761,6 +833,18 @@
     "body": {
       "expr": [
         "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 3]],
+        ["Delimiter", ["Add", "x", 3]]
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isFactored",
+    "body": {
+      "expr": [
+        "InvisibleOperator",
         ["Delimiter", ["Subtract", "x", 9]],
         ["Delimiter", ["Add", "x", 1]]
       ]
@@ -777,6 +861,22 @@
         "x",
         ["Delimiter", ["Add", ["InvisibleOperator", 3, "x"], 4]]
       ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isFactored",
+    "body": {
+      "expr": ["Power", ["Delimiter", ["Subtract", "x", 3]], 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isFactored",
+    "body": {
+      "expr": ["Subtract", "x", 3]
     },
     "status": 200,
     "response": true
@@ -928,6 +1028,19 @@
     "body": {
       "expr": [
         "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 3]],
+        ["Delimiter", ["Add", "x", 3]]
+      ],
+      "variables": []
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "InvisibleOperator",
         ["Delimiter", ["Subtract", "x", 9]],
         ["Delimiter", ["Add", "x", 1]]
       ],
@@ -981,6 +1094,15 @@
     "path": "/expr/isPolynomial",
     "body": {
       "expr": ["InvisibleOperator", 3, "x"],
+      "variables": []
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": ["Power", ["Delimiter", ["Subtract", "x", 3]], 2],
       "variables": []
     },
     "status": 200,
@@ -1098,6 +1220,17 @@
     "body": {
       "expr": [
         "Expand",
+        ["InvisibleOperator", ["Delimiter", ["Subtract", "x", 3]], ["Delimiter", ["Add", "x", 3]]]
+      ]
+    },
+    "status": 200,
+    "response": "x^{2} - 9"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
+      "expr": [
+        "Expand",
         ["InvisibleOperator", ["Delimiter", ["Subtract", "x", 9]], ["Delimiter", ["Add", "x", 1]]]
       ]
     },
@@ -1126,6 +1259,30 @@
   {
     "path": "/expr/latex",
     "body": {
+      "expr": [
+        "InvisibleOperator",
+        ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]],
+        ["Delimiter", ["Subtract", "x", ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]]]]
+      ]
+    },
+    "status": 200,
+    "response": "3 \\left(x - 3\\right)"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
+      "expr": [
+        "Power",
+        ["Delimiter", ["Subtract", "x", ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]]]],
+        2
+      ]
+    },
+    "status": 200,
+    "response": "\\left(x - 3\\right)^{2}"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
       "expr": ["Simplify", "x"]
     },
     "status": 200,
@@ -1142,10 +1299,34 @@
   {
     "path": "/expr/latex",
     "body": {
+      "expr": ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]]
+    },
+    "status": 200,
+    "response": "3"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
+      "expr": ["Simplify", ["Negate", 3]]
+    },
+    "status": 200,
+    "response": "-3"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
       "expr": ["Simplify", ["Power", "b", 2]]
     },
     "status": 200,
     "response": "b^{2}"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
+      "expr": ["Simplify", ["Power", ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]], 2]]
+    },
+    "status": 200,
+    "response": "9"
   },
   {
     "path": "/expr/latex",
@@ -1162,6 +1343,14 @@
     },
     "status": 200,
     "response": "3"
+  },
+  {
+    "path": "/expr/latex",
+    "body": {
+      "expr": ["Subtract", "x", ["Simplify", ["Multiply", ["Negate", 3], ["Negate", 1]]]]
+    },
+    "status": 200,
+    "response": "x - 3"
   },
   {
     "path": "/expr/match",

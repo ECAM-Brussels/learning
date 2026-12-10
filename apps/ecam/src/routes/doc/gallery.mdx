@@ -43,14 +43,16 @@ import { Factor } from '@learning/exercises/math/algebra/Factor'
 comme `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
 Après une réponse fausse,
 l'exercice guide l'étudiant·e selon son erreur et selon le polynôme.
-Une réponse qui n'est pas égale au polynôme est développée,
+Une réponse qui n'est pas égale au polynôme est développée.
+Avant chaque nouvelle question, un texte dit pourquoi elle est posée :
+ici, le lien entre une racine et un facteur,
 puis l'exercice demande une racine,
 avec où la chercher après une racine fausse :
 
 <Demo.FactorRoots />
 
 Après la racine, le facteur qui lui correspond, puis le quotient,
-l'exercice repose la question :
+l'exercice invite à s'en servir et repose la question :
 
 <Demo.FactorRootsDone />
 
@@ -59,7 +61,8 @@ Quand les termes ont un facteur commun, il le demande d'abord :
 <Demo.FactorCommon />
 
 Pour une différence de carrés ou un carré parfait,
-il demande les $a$ et $b$ du produit remarquable :
+il rappelle l'identité,
+puis demande les $a$ et $b$ du produit remarquable :
 
 <Demo.FactorSquares />
 

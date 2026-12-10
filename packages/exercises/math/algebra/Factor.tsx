@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import { CommonFactor } from './CommonFactor'
 import { FactorFromRoot } from './FactorFromRoot'
 import { Quotient } from './Quotient'
-import { identityFor, RemarkableIdentity } from './RemarkableIdentity'
+import { identityFor, identityLetters, RemarkableIdentity } from './RemarkableIdentity'
 import { Root } from './Root'
 
 /** The variable in which to look for roots: the one given, or else the polynomial's only unknown. */
@@ -130,6 +130,27 @@ export const Factor = createStep({
     const technique = createMemo(() => techniqueFor(ctx.data.expr, variable()), {
       name: 'factor-technique',
     })
+    const backToFactoring = () => (
+      <>
+        <Coach>
+          Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
+          {tex`${ctx.data.expr}`}.
+        </Coach>
+        <ctx.Self />
+      </>
+    )
+    const withIdentity = () => {
+      const [a, b] = identityLetters(ctx.data.expr.unknowns())
+      return (
+        <>
+          <Coach>
+            Avec ces {tex`${a}`} et {tex`${b}`}, utilise l'identité pour factoriser{' '}
+            {tex`${ctx.data.expr}`}.
+          </Coach>
+          <ctx.Self />
+        </>
+      )
+    }
     return (
       <Show when={!ctx.correct}>
         <Show when={!equal()}>
@@ -153,45 +174,57 @@ export const Factor = createStep({
             )}
           </Match>
           <Match when={technique() === 'algebra/factoring/common-factor'}>
+            <Coach>
+              Les termes de {tex`${ctx.data.expr}`} ont un facteur commun{'\u00a0'}: le mettre en
+              évidence est la première étape.
+            </Coach>
             <CommonFactor expr={ctx.data.expr}>
               {(common) => (
                 <Quotient expr={ctx.data.expr} factor={common.inputs.factor}>
-                  <ctx.Self />
+                  {backToFactoring()}
                 </Quotient>
               )}
             </CommonFactor>
           </Match>
           <Match when={technique() === 'algebra/factoring/difference-of-squares'}>
+            <Coach>
+              {tex`${ctx.data.expr}`} est une différence de deux carrés, et{' '}
+              {tex`${identityFor(expr('a^2 - b^2'), ctx.data.expr)} = ${identityFor(expr('(a - b)(a + b)'), ctx.data.expr)}`}
+              .
+            </Coach>
             <RemarkableIdentity expr={ctx.data.expr} identity="a^2 - b^2">
-              <Coach>
-                Or{' '}
-                {tex`${identityFor(expr('a^2 - b^2'), ctx.data.expr)} = ${identityFor(expr('(a - b)(a + b)'), ctx.data.expr)}.`}
-              </Coach>
-              <ctx.Self />
+              {withIdentity()}
             </RemarkableIdentity>
           </Match>
           <Match when={technique() === 'algebra/factoring/perfect-square'}>
+            <Coach>
+              {tex`${ctx.data.expr}`} est un carré parfait, et{' '}
+              {tex`${identityFor(expr('a^2 + 2ab + b^2'), ctx.data.expr)} = ${identityFor(expr('(a + b)^2'), ctx.data.expr)}`}
+              .
+            </Coach>
             <RemarkableIdentity expr={ctx.data.expr} identity="a^2 + 2ab + b^2">
-              <Coach>
-                Or{' '}
-                {tex`${identityFor(expr('a^2 + 2ab + b^2'), ctx.data.expr)} = ${identityFor(expr('(a + b)^2'), ctx.data.expr)}.`}
-              </Coach>
-              <ctx.Self />
+              {withIdentity()}
             </RemarkableIdentity>
           </Match>
           <Match when={technique() === 'algebra/factoring/from-roots' && variable()}>
             {(x) => (
-              <Root expr={ctx.data.expr} variable={x()}>
-                {(root) => (
-                  <FactorFromRoot root={root.inputs.root} variable={x()}>
-                    {(factor) => (
-                      <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
-                        <ctx.Self />
-                      </Quotient>
-                    )}
-                  </FactorFromRoot>
-                )}
-              </Root>
+              <>
+                <Coach>
+                  Si {tex`r`} est une racine de {tex`${ctx.data.expr}`}, alors {tex`${x()} - r`} en
+                  est un facteur. Cherchons-en une.
+                </Coach>
+                <Root expr={ctx.data.expr} variable={x()}>
+                  {(root) => (
+                    <FactorFromRoot root={root.inputs.root} variable={x()}>
+                      {(factor) => (
+                        <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
+                          {backToFactoring()}
+                        </Quotient>
+                      )}
+                    </FactorFromRoot>
+                  )}
+                </Root>
+              </>
             )}
           </Match>
         </Switch>

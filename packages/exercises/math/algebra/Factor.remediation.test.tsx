@@ -14,6 +14,7 @@ describe("Factor's remediation", () => {
     [
       answers(Factor, '(x+2)(x+3)'),
       shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
+      shows('Si r est une racine de x^2 - 5x + 6, alors x - r en est un facteur'),
       asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
       answers(Root, '1'),
       shows('essaie ses diviseurs'),
@@ -21,6 +22,7 @@ describe("Factor's remediation", () => {
       answers(FactorFromRoot, 'x-2'),
       refuses(Quotient, '\\frac{x^2-5x+6}{x-2}', { because: 'Il faut un polynôme' }),
       answers(Quotient, 'x-3'),
+      shows('Tu as un facteur et le quotient'),
       answers(Factor, '(x-2)(x-3)'),
       ends(),
     ],
@@ -28,18 +30,31 @@ describe("Factor's remediation", () => {
 
   testConversation('a common factor, then the quotient', () => <Factor expr="6x^2 + 4x" />, [
     answers(Factor, '2x(3x+4)'),
+    shows('Les termes de 6x^2 + 4x ont un facteur commun'),
     answers(CommonFactor, '2x'),
     answers(Quotient, '3x+2'),
+    shows('utilise-les pour factoriser 6x^2 + 4x'),
     asks(Factor),
   ])
 
   testConversation('a difference of squares', () => <Factor expr="x^2 - 9" />, [
     answers(Factor, '(x-9)(x+1)'),
+    shows('x^2 - 9 est une différence de deux carrés, et a^2 - b^2 = (a - b)(a + b)'),
     shows('x^2 - 9 = a^2 - b^2'),
     answers(RemarkableIdentity, { a: 'x', b: '9' }),
     shows('a^2 - b^2 = x^2 - 81'),
     answers(RemarkableIdentity, { a: 'x', b: '3' }),
+    shows("Avec ces a et b, utilise l'identité pour factoriser x^2 - 9"),
     asks(Factor),
+  ])
+
+  testConversation('a perfect square', () => <Factor expr="x^2 - 6x + 9" />, [
+    answers(Factor, '(x-3)(x+3)'),
+    shows('x^2 - 6x + 9 est un carré parfait, et a^2 + 2ab + b^2 = (a + b)^2'),
+    answers(RemarkableIdentity, { a: 'x', b: '-3' }),
+    shows("Avec ces a et b, utilise l'identité"),
+    answers(Factor, '(x-3)^2'),
+    ends(),
   ])
 
   testConversation(
