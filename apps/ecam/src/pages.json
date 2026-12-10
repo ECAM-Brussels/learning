@@ -86,6 +86,26 @@
       }
     ]
   },
+  "/MA1M/exo-methodo/direct": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "hooke-direct",
+        "exercises": 1
+      }
+    ]
+  },
+  "/MA1M/exo-methodo": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": [
+      {
+        "id": "hooke-1",
+        "exercises": 1
+      }
+    ]
+  },
   "/MA1M/exo-simple": {
     "title": "Mathématiques de base",
     "course": "Mathématiques de base",

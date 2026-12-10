@@ -53,6 +53,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/MA1M/exo-methodo/direct";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/exo-methodo/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/MA1M/exo-simple/";
       page: true;
       $component: FileRouteLazyRef;
@@ -502,6 +514,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/exo-methodo/";
+          id: "/exo-methodo/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/test-feedback/";
           id: "/test-feedback/";
           page: true;
@@ -520,6 +540,14 @@ declare module "virtual:file-routes" {
         {
           path: "/discover-parabola/";
           id: "/discover-parabola/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/exo-methodo/direct";
+          id: "/exo-methodo/direct";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

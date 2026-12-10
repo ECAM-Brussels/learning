@@ -1,0 +1,62 @@
+import { Sequence } from '@learning/core'
+import { random, randomInt, range } from 'es-toolkit'
+import { HookeLines } from './_lines'
+import { HookeMean } from './_mean'
+import { HookePoints } from './_points'
+import { HookeSlopes } from './_slopes'
+import { HookeStiffness } from './_stiffness'
+
+# Méthodologie : la loi de Hooke
+
+Un ressort s'allonge d'autant plus qu'on y suspend une masse importante.
+D'après la loi de Hooke,
+son allongement $x$ est proportionnel à la force qui le tire,
+ici le poids $mg$ de la masse suspendue :
+$mg = kx$, où $k$ est la constante de raideur du ressort.
+
+Pour estimer $k$,
+on suspend différentes masses au ressort et on mesure chaque fois son allongement.
+Aucune mesure n'est parfaite :
+chaque masse est connue à $\Delta m$ près
+et chaque allongement à $\Delta x$ près.
+Sur un graphique,
+une mesure est donc un point entouré d'un rectangle d'incertitude,
+qui contient toutes les valeurs compatibles avec la mesure.
+
+<Sequence id="hooke-1">
+  <HookePoints
+    data={() => {
+      const k = randomInt(25, 41)
+      return {
+        dx: 0.5,
+        measures: range(1, 4).map((i) => {
+          const m = 50 * i
+          return {
+            m,
+            dm: Math.round(m / 100) * 5,
+            x: Math.round((m * 9.81) / k + random(-3, 3)) / 10,
+          }
+        }),
+      }
+    }}
+  >
+    {(points) => (
+      <HookeLines measures={points.data.measures} dx={points.data.dx}>
+        {(lines) => (
+          <HookeSlopes
+            measures={lines.data.measures}
+            dx={lines.data.dx}
+            upper={lines.inputs.upper ?? []}
+            lower={lines.inputs.lower ?? []}
+          >
+            {(slopes) => (
+              <HookeMean upper={slopes.inputs.upper} lower={slopes.inputs.lower}>
+                {(mean) => <HookeStiffness a={mean.inputs.a} delta={mean.inputs.delta} />}
+              </HookeMean>
+            )}
+          </HookeSlopes>
+        )}
+      </HookeLines>
+    )}
+  </HookePoints>
+</Sequence>

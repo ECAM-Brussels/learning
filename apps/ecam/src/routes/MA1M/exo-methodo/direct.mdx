@@ -1,0 +1,31 @@
+import { Sequence } from '@learning/core'
+import { random, randomInt, range } from 'es-toolkit'
+import { HookeDirect } from './_direct'
+
+# Méthodologie : la loi de Hooke, directement
+
+D'après la loi de Hooke,
+l'allongement $x$ d'un ressort est proportionnel à la force qui le tire,
+ici le poids $mg$ de la masse suspendue :
+$mg = kx$, où $k$ est la constante de raideur du ressort.
+À partir de tes mesures,
+estime $k$ et son incertitude.
+
+<Sequence id="hooke-direct">
+  <HookeDirect
+    data={() => {
+      const k = randomInt(25, 41)
+      return {
+        dx: 0.5,
+        measures: range(1, 4).map((i) => {
+          const m = 50 * i
+          return {
+            m,
+            dm: Math.round(m / 100) * 5,
+            x: Math.round((m * 9.81) / k + random(-3, 3)) / 10,
+          }
+        }),
+      }
+    }}
+  />
+</Sequence>
