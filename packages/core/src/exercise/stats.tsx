@@ -11,6 +11,7 @@ import {
 } from '@learning/components'
 import { createMemo, Show, useContext } from 'solid-js'
 import { TeacherLinks, type ExerciseContext, type ExerciseStats as Stats } from './context'
+import { linkClass, toolClass } from './grading'
 
 type SequenceProgress = Awaited<ReturnType<NonNullable<ExerciseContext['getStats']>>>
 
@@ -37,6 +38,7 @@ export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
     <Modal
       trigger="Montrer les statistiques de cet exercice"
       title="Statistiques de l'exercice"
+      triggerClass={toolClass}
       fallback="Chargement des statistiques..."
     >
       <StatsContent watch={props.watch} />
@@ -49,6 +51,7 @@ export function SequenceStats(props: { fetch: () => Promise<SequenceProgress> })
     <Modal
       trigger="Montrer la progression des étudiants"
       title="Progression des étudiants"
+      triggerClass={linkClass}
       fallback="Chargement des statistiques..."
       width="max-w-4xl"
     >
