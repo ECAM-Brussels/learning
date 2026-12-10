@@ -6,7 +6,6 @@ import {
   MathField,
   PageRecorder,
   QuantityField,
-  Youtube,
 } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
 import { revalidate, useLocation } from '@solidjs/router'
@@ -58,6 +57,7 @@ import { GradingTools, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
+import { StepVideo } from './video'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -977,7 +977,6 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           class={[
             'my-4 rounded-xl bg-gray-50 p-4 shadow hover:bg-sky-50',
             {
-              flex: options().video !== undefined,
               'ml-6': options().depth === 1,
               'ml-12': options().depth === 2,
               'ml-18': options().depth === 3,
@@ -1020,26 +1019,12 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
                 </div>
               </Show>
             </Loading>
+            {/* Only on the step awaiting an answer, not on those answered above it. */}
+            <Show when={canSubmit() && options().video}>{(src) => <StepVideo src={src()} />}</Show>
           </div>
-          <Show when={options().video}>{(src) => <Youtube src={src()} zoom={0.8} />}</Show>
         </Form>
       </StepBoundary>
-      <Show when={step.submitted && options().showFeedback}>
-        <StepBoundary fallback="Chargement du feedback..." offset={1}>
-          <Feedback
-            data={data()}
-            inputs={saved()}
-            correct={step.correct ?? false}
-            Self={Self}
-            next={<Next>{props.children}</Next>}
-          />
-          <ExerciseOptions depth={options().depth}>
-            <Show when={step.correct}>
-              <Next>{props.children}</Next>
-            </Show>
-          </ExerciseOptions>
-        </StepBoundary>
-      </Show>
+      {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
       <div class="flex flex-wrap">
         <Show when={canReset()}>
           <button
@@ -1074,6 +1059,22 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
           )}
         </Show>
       </div>
+      <Show when={step.submitted && options().showFeedback}>
+        <StepBoundary fallback="Chargement du feedback..." offset={1}>
+          <Feedback
+            data={data()}
+            inputs={saved()}
+            correct={step.correct ?? false}
+            Self={Self}
+            next={<Next>{props.children}</Next>}
+          />
+          <ExerciseOptions depth={options().depth}>
+            <Show when={step.correct}>
+              <Next>{props.children}</Next>
+            </Show>
+          </ExerciseOptions>
+        </StepBoundary>
+      </Show>
     </div>
   )
 }

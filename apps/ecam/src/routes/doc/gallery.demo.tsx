@@ -62,9 +62,15 @@ export const FactorReducible = () => (
   </Preview>
 )
 
-export const CommonFactorWrong = () => (
-  <Preview answers={[{ factor: 'x' }]}>
-    <CommonFactor id="gallery-common-factor-wrong" expr="6x^2 + 4x" />
+export const CommonFactorTooSmall = () => (
+  <Preview answers={[{ factor: '2' }]}>
+    <CommonFactor id="gallery-common-factor-too-small" expr="6x^2 + 4x" />
+  </Preview>
+)
+
+export const CommonFactorNotCommon = () => (
+  <Preview answers={[{ factor: '2x^2' }]}>
+    <CommonFactor id="gallery-common-factor-not-common" expr="6x^2 + 4x" />
   </Preview>
 )
 
@@ -109,7 +115,7 @@ export const RootZero = () => (
 )
 
 export const FactorFromRootNotZero = () => (
-  <Preview answers={[{ factor: 'x + 2' }]}>
+  <Preview answers={[{ factor: '2x + 1' }]}>
     <FactorFromRoot id="gallery-factor-from-root-not-zero" root="2" variable="x" />
   </Preview>
 )

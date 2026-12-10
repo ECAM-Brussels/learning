@@ -76,6 +76,14 @@ describe('expression', () => {
       result: [true, true, null],
     }),
     define({
+      desc: 'terms: of the expanded expression, highest degree first',
+      promise: async () => {
+        const [product, number] = await Promise.all([expr('2x(3x + 2)').terms(), expr(5).terms()])
+        return Promise.all([...product.map((t, i) => t.isEqual(['6x^2', '4x'][i]!)), number.length])
+      },
+      result: [true, true, 1],
+    }),
+    define({
       desc: 'termsGcd: what every term has in common, symbols included',
       promise: async () =>
         Promise.all([
@@ -221,6 +229,11 @@ describe('expression', () => {
       result: true,
     }),
     define({
+      desc: 'divide: (6x^2 + 4x) / 2x = 3x + 2',
+      promise: () => expr('6x^2 + 4x').divide('2x').isEqual('3x + 2'),
+      result: true,
+    }),
+    define({
       desc: 'encrypt: decrypts back to the latex',
       promise: () => expr('x + 1').encrypt().then(decrypt),
       result: 'x+1',
@@ -229,6 +242,18 @@ describe('expression', () => {
       desc: 'evaluate: 2 + 3 = 5',
       promise: () => expr('2 + 3').evaluate().json,
       result: 5,
+    }),
+    define({
+      desc: 'factors: as written, without parentheses, signs and exponents',
+      promise: () =>
+        [expr('2(x^2 - 4)'), expr('-(x - 1)^2 (x + 2)'), expr('x + 1')].map((e) =>
+          e.factors().map((f) => f.toString()),
+        ),
+      result: [
+        ['2', '["Subtract",["Power","x",2],4]'],
+        ['["Subtract","x",1]', '["Add","x",2]'],
+        ['["Add","x",1]'],
+      ],
     }),
     define({
       desc: 'expand: (x + 1)^2 = x^2 + 2x + 1',
@@ -757,19 +782,32 @@ describe('expression', () => {
       result: 2.56,
     }),
     define({
-      desc: 'pattern: x^2 + 2x + 1 = (a + b)^2',
-      promise: () => expr('x^2 + 2x + 1').matches('(a + b)^2'),
-      result: true,
+      desc: 'match: the values of the identity, with rational coefficients',
+      promise: async () => {
+        const [difference, square, product] = await Promise.all([
+          expr('4x^2 - 9').match('a^2 - b^2'),
+          expr('x^2 - 6x + 9').match('a^2 + 2ab + b^2'),
+          expr('x^2 - 4').match('(a + b) (a - b)'),
+        ])
+        return Promise.all([
+          difference?.a?.isEqual('2x'),
+          difference?.b?.isEqual(3),
+          square?.a?.isEqual('x'),
+          square?.b?.isEqual(-3),
+          product?.b?.isEqual(2),
+        ])
+      },
+      result: [true, true, true, true, true],
     }),
     define({
-      desc: 'pattern: x^2 - 4 != (a + b)^2',
-      promise: () => expr('x^2 - 4').matches('(a + b)^2'),
-      result: false,
-    }),
-    define({
-      desc: 'pattern: x^2 - 4 = (a + b) (a - b)',
-      promise: () => expr('x^2 - 4').matches('(a + b) (a - b)'),
-      result: true,
+      desc: 'match: null without rational values',
+      promise: () =>
+        Promise.all([
+          expr('x^2 + 9').match('a^2 - b^2'),
+          expr('x^2 - 2').match('a^2 - b^2'),
+          expr('x^2 - 4').match('(a + b)^2'),
+        ]),
+      result: [null, null, null],
     }),
     define({
       desc: 'python: compiles locally',
@@ -888,6 +926,113 @@ describe('expression', () => {
       desc: 'solve: x^3 = 1 has one real solution',
       promise: () => expr('x^3 - 1').solve().isEqual('\\{1\\}'),
       result: true,
+    }),
+    define({
+      desc: 'steps: each line carries out the innermost operations, displayed as written',
+      promise: () =>
+        [
+          expr('2x + 3').subs({ x: -1 }),
+          expr('2x + 1').subs({ x: '\\frac{1}{2}' }),
+          expr('-x + 1').subs({ x: -1 }),
+          expr('x^2 - 5x + 6').subs({ x: 1 }),
+          expr('\\frac{4}{2} + 1'),
+          expr('2(x - 1) + 3').subs({ x: '-\\frac{1}{2}' }),
+        ].map((e) => e.steps().map((line) => line.latex())),
+      result: [
+        ['2 \\cdot \\left(-1\\right) + 3', '-2 + 3', '1'],
+        ['2 \\cdot \\frac{1}{2} + 1', '1 + 1', '2'],
+        ['-\\left(-1\\right) + 1', '1 + 1', '2'],
+        ['1^2 - 5 \\cdot 1 + 6', '1 - 5 + 6', '-4 + 6', '2'],
+        ['\\frac{4}{2} + 1', '2 + 1', '3'],
+        [
+          '2\\left(-\\frac{1}{2} - 1\\right) + 3',
+          '2 \\cdot \\left(-\\frac{3}{2}\\right) + 3',
+          '-3 + 3',
+          '0',
+        ],
+      ],
+    }),
+    define({
+      desc: 'steps: of an expansion, distributed, multiplied, then collected',
+      promise: () =>
+        ['(x - 2)(x + 3)', '2x(3x + 2)', '(x + 1)^2', '(x - 1)(x + 1)(x + 2)'].map((product) =>
+          expr(product)
+            .expand()
+            .steps()
+            .map((line) => line.latex()),
+        ),
+      result: [
+        [
+          '\\left(x - 2\\right)\\left(x + 3\\right)',
+          'x \\cdot x + x \\cdot 3 - 2 \\cdot x - 2 \\cdot 3',
+          'x^2 + 3x - 2x - 6',
+          'x^2 + x - 6',
+        ],
+        ['2x\\left(3x + 2\\right)', '2x \\cdot 3x + 2x \\cdot 2', '6x^2 + 4x'],
+        [
+          '\\left(x + 1\\right)^2',
+          '\\left(x + 1\\right)\\left(x + 1\\right)',
+          'x \\cdot x + x \\cdot 1 + 1 \\cdot x + 1 \\cdot 1',
+          'x^2 + x + x + 1',
+          'x^2 + 2x + 1',
+        ],
+        [
+          '\\left(x - 1\\right)\\left(x + 1\\right)\\left(x + 2\\right)',
+          '\\left(x \\cdot x + x \\cdot 1 - 1 \\cdot x - 1 \\cdot 1\\right)\\left(x + 2\\right)',
+          '\\left(x^2 + x - x - 1\\right)\\left(x + 2\\right)',
+          '\\left(x^2 - 1\\right)\\left(x + 2\\right)',
+          'x^2 \\cdot x + x^2 \\cdot 2 - 1 \\cdot x - 1 \\cdot 2',
+          'x^3 + 2x^2 - x - 2',
+        ],
+      ],
+    }),
+    define({
+      desc: 'steps: of another operation still to be computed, only its result',
+      promise: () => expr('\\frac{6}{8}').simplify().steps().length,
+      result: 1,
+    }),
+    define({
+      desc: 'asFactor: brackets a sum only, as written',
+      promise: () => [expr('x - 2'), expr('2x'), expr('-3')].map((e) => e.asFactor().latex()),
+      result: ['\\left(x - 2\\right)', '2x', '-3'],
+    }),
+    define({
+      desc: 'steps: inexact values are left as they are, and terms with symbols collected last',
+      promise: () =>
+        [
+          expr('x + \\sqrt{2}').subs({ x: 1 }),
+          expr('2x + 1').subs({ x: 'a' }),
+          expr('x^2 - (a + 1)x + a').subs({ x: 2 }),
+        ].map((e) => e.steps().map((line) => line.latex())),
+      result: [
+        ['1 + \\sqrt{2}'],
+        ['2a + 1'],
+        [
+          '2^2 - \\left(a + 1\\right) \\cdot 2 + a',
+          '4 - \\left(a + 1\\right) \\cdot 2 + a',
+          '4 - 2a - 2 + a',
+          '-a + 2',
+        ],
+      ],
+    }),
+    define({
+      desc: 'subs: a value still to be computed is displayed computed',
+      promise: () =>
+        expr('x - b')
+          .subs({ b: expr('-3').multiply(-1).simplify() })
+          .latex(),
+      result: 'x - 3',
+    }),
+    define({
+      desc: 'subs: displays a product and a negative value unambiguously',
+      promise: () =>
+        [
+          expr('3x').subs({ x: 2 }),
+          expr('3 - x').subs({ x: -3 }),
+          expr('x^2').subs({ x: -2 }),
+          expr('2x').subs({ x: 'a' }),
+        ].map((e) => e.latex()),
+      result: ['3 \\cdot 2', '3 - \\left(-3\\right)', '\\left(-2\\right)^2', '2a'],
     }),
     define({
       desc: 'subs: does not substitute the variable of a derivative',
@@ -1068,6 +1213,28 @@ describe('expression', () => {
 
   test.each(['\\frac{1}', 'x+', '(x', '\\foo{x}'])('throws on unparsable LaTeX %p', (latex) => {
     expect(() => expr(latex)).toThrow(/Invalid LaTeX/)
+  })
+})
+
+describe('in and variable, decided in the browser', () => {
+  test('in decides whether a number is in ℤ, ℕ, ℚ or ℝ', async () => {
+    expect(
+      await Promise.all([
+        expr(-6).in('\\mathbb{Z}'),
+        expr('\\frac{1}{2}').in('\\mathbb{Z}'),
+        expr('\\frac{1}{2}').in('\\mathbb{Q}'),
+        expr(-2).in('\\mathbb{N}'),
+        expr(3).in('\\mathbb{N}'),
+        expr('\\sqrt{2}').in('\\mathbb{R}'),
+      ]),
+    ).toEqual([true, false, true, false, true, true])
+  })
+
+  test('variable is the one given, or else the only unknown', () => {
+    expect(expr('x^2 - 1').variable()).toBe('x')
+    expect(expr('x^2 - a').variable()).toBeUndefined()
+    expect(expr('x^2 - a').variable('x')).toBe('x')
+    expect(expr('3').variable()).toBeUndefined()
   })
 })
 
@@ -1687,8 +1854,20 @@ describe('requests to SymAPI', () => {
     })),
     {
       desc: 'in asks inSet with the set second',
-      promise: () => expr(2).in('\\mathbb{N}'),
-      requests: [{ path: '/expr/inSet', body: { expr1: 2, expr2: expr('\\mathbb{N}').json } }],
+      promise: () => expr('a').in('\\mathbb{N}'),
+      requests: [{ path: '/expr/inSet', body: { expr1: 'a', expr2: expr('\\mathbb{N}').json } }],
+    },
+    {
+      desc: 'in decides a number without asking SymAPI',
+      promise: () =>
+        Promise.all([
+          expr(-6).in('\\mathbb{Z}'),
+          expr('\\frac{1}{2}').in('\\mathbb{Z}'),
+          expr('\\frac{1}{2}').in('\\mathbb{Q}'),
+          expr(-2).in('\\mathbb{N}'),
+          expr('\\sqrt{2}').in('\\mathbb{R}'),
+        ]),
+      requests: [],
     },
     {
       desc: 'isEquivalent asks equivalent',
@@ -1708,8 +1887,8 @@ describe('requests to SymAPI', () => {
       }),
     ),
     {
-      desc: 'matches asks match with the pattern second',
-      promise: () => x2.matches('a^2'),
+      desc: 'match asks match with the pattern second',
+      promise: () => x2.match('a^2'),
       requests: [{ path: '/expr/match', body: { expr1: x2.json, expr2: expr('a^2').json } }],
     },
     {

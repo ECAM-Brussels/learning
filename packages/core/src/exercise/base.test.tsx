@@ -312,6 +312,20 @@ describe('Step', () => {
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
   })
 
+  test("puts the step's tools under it, before its feedback and the steps there", async () => {
+    render(() => <SumStep id="tools-before-feedback" />)
+    await screen.findByRole('textbox')
+    answer('4')
+    submit()
+
+    const feedback = await screen.findByTestId('feedback')
+    const reset = await screen.findByRole('button', { name: "Recommencer l'exercice" })
+    const before = Boolean(
+      reset.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(before).toBe(true)
+  })
+
   test('requires every result to be true when grade returns an array', async () => {
     render(() => <SumStep id="array" grade={() => [true, Promise.resolve(false)]} />)
     await screen.findByRole('textbox')
@@ -432,9 +446,18 @@ describe('Step', () => {
     expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
   })
 
-  test('renders a video when the video option is set', async () => {
+  test('folds the video behind a button, and shows it only until the step is answered', async () => {
     render(() => <SumStep id="video" options={{ video: 'https://example.com/v' }} />)
-    expect(await screen.findByTestId('video')).toHaveAttribute('data-src', 'https://example.com/v')
+    const open = await screen.findByRole('button', { name: 'Voir la vidéo explicative' })
+    expect(screen.queryByTestId('video') === null).toBe(true)
+    fireEvent.click(open)
+    expect((await screen.findByTestId('video')).getAttribute('data-src')).toBe(
+      'https://example.com/v?autoplay=1',
+    )
+    answer('5')
+    submit()
+    await screen.findByTestId('feedback')
+    expect(screen.queryByTestId('video') === null).toBe(true)
   })
 
   test('children can be a function of data and inputs', async () => {

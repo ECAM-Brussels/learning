@@ -317,21 +317,81 @@ class TestIsTrue:
         assert ok(post("/expr/isTrue", expr=expr)) is expected
 
 
+difference = ["Subtract", ["Power", "a", 2], ["Power", "b", 2]]
+perfect_square = [
+    "Add",
+    ["Power", "a", 2],
+    ["Multiply", 2, "a", "b"],
+    ["Power", "b", 2],
+]
+
+
 class TestMatch:
     @pytest.mark.parametrize(
         "expr, pattern, expected",
         [
-            (expanded_square, ["Power", ["Add", "a", "b"], 2], True),
-            (["Subtract", x2, 4], ["Power", ["Add", "a", "b"], 2], False),
+            (["Subtract", x2, 9], difference, {"a": "x", "b": 3}),
+            (
+                ["Subtract", ["Multiply", 4, x2], 9],
+                difference,
+                {"a": ["Multiply", 2, "x"], "b": 3},
+            ),
+            (["Subtract", 9, x2], difference, {"a": 3, "b": "x"}),
+            (["Subtract", ["Power", "x", 4], 1], difference, {"a": x2, "b": 1}),
+            (["Subtract", x2, ["Power", "a", 2]], difference, {"a": "x", "b": "a"}),
+            (["Add", x2, 9], difference, None),
+            (["Subtract", x2, 2], difference, None),
+            (["Add", x2, "x"], difference, None),
             (
                 ["Subtract", x2, 4],
                 ["Multiply", ["Add", "a", "b"], ["Subtract", "a", "b"]],
-                True,
+                {"a": "x", "b": 2},
+            ),
+            (expanded_square, perfect_square, {"a": "x", "b": 1}),
+            (
+                ["Add", x2, ["Multiply", -6, "x"], 9],
+                perfect_square,
+                {"a": "x", "b": -3},
+            ),
+            (["Add", x2, ["Multiply", 6, "x"], 8], perfect_square, None),
+            (["Subtract", x2, 4], ["Power", ["Add", "a", "b"], 2], None),
+            (
+                ["Add", ["Subtract", x2, ["InvisibleOperator", 6, "x"]], 9],
+                [
+                    "Add",
+                    ["Power", "a", 2],
+                    ["InvisibleOperator", 2, "a", "b"],
+                    ["Power", "b", 2],
+                ],
+                {"a": "x", "b": -3},
             ),
         ],
     )
     def test_match(self, post, expr, pattern, expected):
-        assert ok(post("/expr/match", expr1=expr, expr2=pattern)) is expected
+        assert ok(post("/expr/match", expr1=expr, expr2=pattern)) == expected
+
+    def test_refuses_a_symbol_not_alone_in_a_term(self, post):
+        pattern = ["Add", ["Multiply", "a", x2], "c"]
+        assert "a, x must appear alone" in error(
+            post("/expr/match", expr1=x2, expr2=pattern)
+        )
+
+
+class TestTerms:
+    def test_expands_and_puts_the_highest_degree_first(self, post):
+        product = ["Multiply", ["Multiply", 2, "x"], ["Add", 2, ["Multiply", 3, "x"]]]
+        assert ok(post("/expr/terms", expr=product)) == [
+            ["Multiply", 6, x2],
+            ["Multiply", 4, "x"],
+        ]
+
+    def test_flattens_an_unevaluated_sum(self, post):
+        # MathJSON from LaTeX nests x^2 - 6x + 9 as (x^2 - 6x) + 9.
+        nested = ["Add", ["Subtract", x2, ["InvisibleOperator", 6, "x"]], 9]
+        assert ok(post("/expr/terms", expr=nested)) == [x2, ["Multiply", -6, "x"], 9]
+
+    def test_a_number_is_a_single_term(self, post):
+        assert ok(post("/expr/terms", expr=5)) == [5]
 
 
 class TestLatex:
@@ -412,6 +472,8 @@ class TestTermsGcd:
                 ["Multiply", 2, "x", "y"],
             ),
             (["Add", x2, ["Multiply", -5, "x"], 6], 1),
+            # x^2 - 1 + x + 1, nested as LaTeX gives it, is x^2 + x.
+            (["Add", ["Add", ["Subtract", x2, 1], "x"], 1], "x"),
         ],
     )
     def test_terms_gcd(self, post, expr, divisor):

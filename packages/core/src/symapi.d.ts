@@ -311,6 +311,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/expr/terms': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Terms
+     * @description The terms of the expanded expression, of highest degree first: 6x^2 and 4x for 2x(3x + 2).
+     */
+    post: operations['terms_expr_terms_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/expr/match': {
     parameters: {
       query?: never
@@ -320,7 +340,15 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Match */
+    /**
+     * Match
+     * @description Values with rational coefficients for the symbols of the pattern (expr2)
+     *     that make it equal to the expression (expr1), compared once expanded; None if there are none:
+     *     a = 2x and b = 3 for 4x^2 - 9 and a^2 - b^2, but none for x^2 + 9 or x^2 - 2.
+     *     Each symbol of the pattern must appear alone in a term of the expanded pattern,
+     *     as in the remarkable identities (a^2 - b^2, a^2 + 2ab + b^2, a^3 + b^3):
+     *     its values are taken among the roots of the expression's terms.
+     */
     post: operations['match_expr_match_post']
     delete?: never
     options?: never
@@ -1032,6 +1060,39 @@ export interface operations {
       }
     }
   }
+  terms_expr_terms_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OneExpression']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   match_expr_match_post: {
     parameters: {
       query?: never
@@ -1051,7 +1112,9 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': boolean
+          'application/json': {
+            [key: string]: components['schemas']['MathJSON-Output']
+          } | null
         }
       }
       /** @description Validation Error */

@@ -2,6 +2,7 @@ import pydantic
 import fastapi
 import sympy
 from functools import reduce
+from itertools import product
 from typing import cast, Literal, Optional
 from mathjson import Expression, MathJSON, to_mathjson
 
@@ -37,6 +38,46 @@ def flatten(expr: sympy.Expr, op=sympy.Mul) -> sympy.Expr:
         else:
             terms.append(term)
     return op(*terms, evaluate=False)
+
+
+def degree_of(term: sympy.Expr) -> int:
+    """The total degree of a monomial in its symbols."""
+    return sum(int(e) for b, e in term.as_powers_dict().items() if b.is_Symbol)
+
+
+def terms_of(expr: sympy.Expr) -> list[sympy.Expr]:
+    """
+    The terms of the expanded expression, of highest degree first.
+    The sums MathJSON gives are unevaluated, and `expand` alone keeps them nested:
+    `doit` flattens x^2 - 6x + 9 into three terms rather than x^2 - 6x and 9.
+    """
+    terms = sympy.Add.make_args(sympy.expand(expr.doit()))
+    return sorted(terms, key=lambda t: -degree_of(t))
+
+
+def rational_root(term: sympy.Expr, k: int) -> Optional[sympy.Expr]:
+    """
+    The k-th root of a monomial with a rational coefficient, as a monomial with one, if it has one:
+    2x for 4x^2, but none for 2x^2, -x^2 or 4x^3 when k is 2.
+    """
+    coefficient, monomial = term.as_coeff_Mul()
+    if not coefficient.is_Rational:
+        return None
+    if coefficient < 0 and k % 2 == 0:
+        return None
+    root: sympy.Expr = sympy.Integer(-1 if coefficient < 0 else 1)
+    for n in (abs(coefficient.p), coefficient.q):
+        r, exact = sympy.integer_nthroot(n, k)
+        if not exact:
+            return None
+        root *= r if n == abs(coefficient.p) else sympy.Rational(1, r)
+    for base, exponent in monomial.as_powers_dict().items():
+        if base == 1:
+            continue
+        if not base.is_Symbol or not exponent.is_Integer or exponent % k:
+            return None
+        root *= base ** (exponent // k)
+    return root
 
 
 @router.post("/commonRoots")
@@ -88,8 +129,7 @@ def terms_gcd(input: OneExpression) -> MathJSON:
     The greatest common divisor of the terms of the expanded expression, with a positive sign:
     what can be taken out of every term, symbols included, such as 2x for 6x^2 + 4x.
     """
-    terms = sympy.Add.make_args(sympy.expand(input.expr.expr))
-    divisor = reduce(sympy.gcd, terms)
+    divisor = reduce(sympy.gcd, terms_of(input.expr.expr))
     return to_mathjson(-divisor if divisor.could_extract_minus_sign() else divisor)
 
 
@@ -239,15 +279,53 @@ def is_true(input: OneExpression) -> bool:
     return sympy.simplify(input.expr.expr) == True
 
 
+@router.post("/terms")
+def terms(input: OneExpression) -> list[MathJSON]:
+    """The terms of the expanded expression, of highest degree first: 6x^2 and 4x for 2x(3x + 2)."""
+    return [to_mathjson(t) for t in terms_of(input.expr.expr)]
+
+
 @router.post("/match")
-def match(input: TwoExpressions) -> bool:
-    expr, pattern = sympy.expand(input.expr1.expr), input.expr2.expr
-    subs = {
-        s: sympy.Wild(s.name, properties=[lambda e: e.is_polynomial()])
-        for s in pattern.free_symbols
-    }
-    pattern = sympy.expand(pattern.subs(subs))
-    return expr.match(pattern) is not None
+def match(input: TwoExpressions) -> Optional[dict[str, MathJSON]]:
+    """
+    Values with rational coefficients for the symbols of the pattern (expr2)
+    that make it equal to the expression (expr1), compared once expanded; None if there are none:
+    a = 2x and b = 3 for 4x^2 - 9 and a^2 - b^2, but none for x^2 + 9 or x^2 - 2.
+    Each symbol of the pattern must appear alone in a term of the expanded pattern,
+    as in the remarkable identities (a^2 - b^2, a^2 + 2ab + b^2, a^3 + b^3):
+    its values are taken among the roots of the expression's terms.
+    """
+    expr = sympy.expand(input.expr1.expr.doit())
+    symbols = sorted(input.expr2.expr.free_symbols, key=lambda s: s.name)
+    wild = {s: sympy.Dummy(s.name) for s in symbols}
+    pattern = sympy.expand(input.expr2.expr.doit().xreplace(wild))
+    powers: dict[sympy.Dummy, tuple[sympy.Expr, int]] = {}
+    for term in sympy.Add.make_args(pattern):
+        coefficient, rest = term.as_coeff_Mul()
+        base, exponent = rest.as_base_exp()
+        if base in wild.values() and exponent.is_Integer and exponent > 0:
+            powers.setdefault(base, (coefficient, int(exponent)))
+    if missing := [s.name for s in symbols if wild[s] not in powers]:
+        raise ValueError(
+            f"{', '.join(missing)} must appear alone in a term of the pattern, as in a^2 - b^2"
+        )
+    candidates: list[list[sympy.Expr]] = []
+    for s in symbols:
+        coefficient, k = powers[wild[s]]
+        values: list[sympy.Expr] = []
+        for term in terms_of(expr):
+            root = rational_root(term / coefficient, k)
+            if root is None:
+                continue
+            for value in (root, -root) if k % 2 == 0 else (root,):
+                if value not in values:
+                    values.append(value)
+        candidates.append(values)
+    for values in product(*candidates):
+        binding = {wild[s]: v for s, v in zip(symbols, values)}
+        if sympy.expand(pattern.xreplace(binding) - expr) == 0:
+            return {s.name: to_mathjson(v) for s, v in zip(symbols, values)}
+    return None
 
 
 @router.post("/latex")

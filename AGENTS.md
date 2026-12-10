@@ -189,6 +189,12 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- A step reads as what it asks and how it guides, for a human:
+  a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
+  belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
+  and a feedback is one flat `Switch` of cases rather than nested branches.
+  Write a feedback's JSX in place, never through functions that return JSX;
+  a fragment several steps share becomes a component at module level.
 - Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), skill and inputs.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
   Until then, on `main` and branches merged into it, never change what an existing step saves,
@@ -244,8 +250,7 @@ Its colour is in `packages/components/src/SkillMap.tsx`.
 `graph.test.ts` checks that there is no cycle of prerequisites.
 
 Each step names the skill it practises with `skill`: an id, or a function of its data that finds it,
-such as `Factor`'s, which asks SymAPI for the coefficients.
-Keep such a function's logic testable without SymAPI, as `factoringSkill` is.
+such as `Factor`'s, which asks SymAPI which technique the polynomial calls for.
 A `skill` given to an exercise on a page wins, then a `SkillContext` around it, then the step's function,
 unless the function finds a skill within the context's.
 Steps in a feedback don't inherit the context.

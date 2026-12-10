@@ -1,6 +1,6 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, tex, type Expression } from '@learning/core'
-import { createMemo, Show } from 'solid-js'
+import { createMemo, Match, Show, Switch } from 'solid-js'
 import { IdentityFigure, type IdentityKind } from './IdentityFigure'
 
 const pairs = [
@@ -66,10 +66,51 @@ async function figureFor(
 }
 
 /**
+ * What is wrong with a student's `a` and `b`, found by comparing them with a pair that works (`match`):
+ * one of `a^2` and `b^2` that isn't the polynomial's, the two swapped where order matters,
+ * or, both squares right, the sign of `2ab`; `null` when nothing that precise can be said.
+ * Every question is asked before the first `await`, so that a memo tracks the answer.
+ */
+async function diagnosis(
+  identity: Expression<'output'>,
+  polynomial: Expression<'output'>,
+  a: Expression<'output'>,
+  b: Expression<'output'>,
+) {
+  const expected = await polynomial.match(identity)
+  if (!expected?.a || !expected.b) {
+    console.error(
+      `RemarkableIdentity: ${polynomial.toString()} has no a and b for ${identity.toString()}`,
+    )
+    return null
+  }
+  const square = (e: Expression<'output'>) => e.multiply(e).expand()
+  const [aRight, bRight, aSwapped, bSwapped, symmetric] = await Promise.all([
+    square(a).isEqual(square(expected.a)),
+    square(b).isEqual(square(expected.b)),
+    square(a).isEqual(square(expected.b)),
+    square(b).isEqual(square(expected.a)),
+    identity.subs({ a: 'b', b: 'a' }).isEqual(identity),
+  ])
+  // In a symmetric identity, such as a perfect square, a and b may be given in either order.
+  if ((aRight && bRight) || (symmetric && aSwapped && bSwapped)) {
+    const middle = (x: Expression<'output'>, y: Expression<'output'>) =>
+      expr('2ab').subs({ a: x, b: y }).expand()
+    return { wrong: 'sign', got: middle(a, b), wanted: middle(expected.a, expected.b) } as const
+  }
+  if (aRight) return { wrong: 'b', got: square(b), wanted: square(expected.b) } as const
+  if (bRight) return { wrong: 'a', got: square(a), wanted: square(expected.a) } as const
+  if (aSwapped && bSwapped) return { wrong: 'swapped', wanted: square(expected.a) } as const
+  return null
+}
+
+/**
  * Asks for `a` and `b` such that a polynomial is a remarkable identity, written in `a` and `b`.
  * Any `a` and `b` that give the polynomial are right: for `x^2 - 6x + 9` as `a^2 + 2ab + b^2`, `x` and `-3`.
  * When the polynomial has a symbol `a` or `b`, other letters stand for them (`identityLetters`).
- * After a wrong answer, the identity is computed with the student's `a` and `b`,
+ * After a wrong answer, the identity is computed with the student's `a` and `b`, step by step (`steps`),
+ * then what is wrong with them is said (`diagnosis`): which square isn't the polynomial's,
+ * the two swapped, or the sign of `2ab`;
  * and a figure shows where it comes from, in letters;
  * after a right one, the figure is drawn with the student's `a` and `b`.
  * `Factor` uses it in its remediation.
@@ -112,33 +153,81 @@ export const RemarkableIdentity = createStep({
       },
       { name: 'identity-figure-for' },
     )
-    const drawing = () => (
-      <Show when={figure()}>
-        {(f) => (
-          <>
-            <p>D'où vient cette identité{'\u00a0'}:</p>
-            <IdentityFigure kind={f().kind} a={f().a} b={f().b} />
-          </>
-        )}
-      </Show>
+    const letters = () => identityLetters(ctx.data.expr.unknowns())
+    const wrong = createMemo(
+      () =>
+        ctx.correct
+          ? null
+          : diagnosis(ctx.data.identity, ctx.data.expr, ctx.inputs.a, ctx.inputs.b),
+      { name: 'identity-diagnosis' },
     )
     return (
-      <Show
-        when={!ctx.correct}
-        fallback={
-          <Show when={figure()}>
-            <Coach>{drawing()}</Coach>
-          </Show>
-        }
-      >
-        <Coach>
-          <p>Avec ces valeurs, on obtient</p>
-          {tex.display`${identityFor(ctx.data.identity, ctx.data.expr)} = ${ctx.data.identity.subs({ a: ctx.inputs.a, b: ctx.inputs.b }).expand()}`}
-          <p>et non {tex`${ctx.data.expr}`}.</p>
-          {drawing()}
-        </Coach>
-        <ctx.Self />
-      </Show>
+      <Switch>
+        <Match when={!ctx.correct}>
+          <Coach>
+            <p>Avec ces valeurs, on obtient</p>
+            {tex.steps([
+              identityFor(ctx.data.identity, ctx.data.expr),
+              ...ctx.data.identity.subs({ a: ctx.inputs.a, b: ctx.inputs.b }).expand().steps(),
+            ])}
+            <p>et non {tex`${ctx.data.expr}`}.</p>
+            <Switch>
+              <Match when={wrong()?.wrong === 'b' && wrong()}>
+                {(w) => (
+                  <p>
+                    Ton {tex`${letters()[0]}`} convient, mais {tex`${letters()[1]}^2 = ${w().got}`},
+                    et il faut {tex`${letters()[1]}^2 = ${w().wanted}`}.
+                  </p>
+                )}
+              </Match>
+              <Match when={wrong()?.wrong === 'a' && wrong()}>
+                {(w) => (
+                  <p>
+                    Ton {tex`${letters()[1]}`} convient, mais {tex`${letters()[0]}^2 = ${w().got}`},
+                    et il faut {tex`${letters()[0]}^2 = ${w().wanted}`}.
+                  </p>
+                )}
+              </Match>
+              <Match when={wrong()?.wrong === 'swapped' && wrong()}>
+                {(w) => (
+                  <p>
+                    Tes {tex`${letters()[0]}`} et {tex`${letters()[1]}`} sont échangés{'\u00a0'}:{' '}
+                    {tex`${letters()[0]}^2`} doit valoir {tex`${w().wanted}`}.
+                  </p>
+                )}
+              </Match>
+              <Match when={wrong()?.wrong === 'sign' && wrong()}>
+                {(w) => (
+                  <p>
+                    {tex`${letters()[0]}^2`} et {tex`${letters()[1]}^2`} conviennent, mais{' '}
+                    {tex`2${letters()[0]}${letters()[1]} = ${w().got}`}, et il faut{' '}
+                    {tex`${w().wanted}`}
+                    {'\u00a0'}: change le signe de {tex`${letters()[0]}`} ou de{' '}
+                    {tex`${letters()[1]}`}.
+                  </p>
+                )}
+              </Match>
+            </Switch>
+            <Show when={figure()}>
+              {(f) => (
+                <>
+                  <p>D'où vient cette identité{'\u00a0'}:</p>
+                  <IdentityFigure kind={f().kind} a={f().a} b={f().b} />
+                </>
+              )}
+            </Show>
+          </Coach>
+          <ctx.Self />
+        </Match>
+        <Match when={figure()}>
+          {(f) => (
+            <Coach>
+              <p>D'où vient cette identité{'\u00a0'}:</p>
+              <IdentityFigure kind={f().kind} a={f().a} b={f().b} />
+            </Coach>
+          )}
+        </Match>
+      </Switch>
     )
   },
 })
