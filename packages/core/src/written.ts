@@ -136,19 +136,167 @@ function step(json: Json, ce: ComputeEngine): Json {
   return [op, ...args.map((a) => step(a, ce))] as Json
 }
 
+/** A line of a calculation: its MathJSON, and its LaTeX as the student should read it. */
+export type Line = { json: Json; latex: string }
+
 /**
  * The lines of a calculation, from the expression as written to its value,
  * each with its innermost operations carried out:
  * `2 \cdot (-1) + 3`, `-2 + 3`, `1`.
- * Symbols are left as they are, and what can't be computed exactly stays as it is.
+ * What can't be computed exactly stays as it is, and with symbols left, the terms are expanded and collected last.
  */
-export function calculationSteps(json: Json, ce: ComputeEngine): Json[] {
-  const lines = [json]
+export function calculationSteps(json: Json, ce: ComputeEngine): Line[] {
+  const lines = [{ json, latex: writtenLatex(json, ce) }]
   // A line that reads as the previous one, such as an exact √2 left as it is, ends the calculation.
   for (let i = 0; i < 20; i++) {
-    const next = step(lines.at(-1)!, ce)
-    if (writtenLatex(next, ce) === writtenLatex(lines.at(-1)!, ce)) break
-    lines.push(next)
+    const next = step(lines.at(-1)!.json, ce)
+    const latex = writtenLatex(next, ce)
+    if (latex === lines.at(-1)!.latex) break
+    lines.push({ json: next, latex })
+  }
+  // With symbols left, the terms are expanded and collected last: 4 - 2(a + 1) + a, 4 - 2a - 2 + a, 2 - a.
+  for (const line of expansionSteps(lines.at(-1)!.json, ce).slice(1)) {
+    if (line.latex !== lines.at(-1)!.latex) lines.push(line)
+  }
+  return lines
+}
+
+/** A term of a sum, its sign apart: `-2x` is `{ negative: true, abs: 2x }`. */
+type Term = { negative: boolean; abs: Json }
+
+/** The expression without its leading minus sign: `2x` for `-2x`, `x` for `-x`. */
+function absolute(json: Json): Json {
+  const e = bare(json)
+  if (typeof e === 'number') return -e
+  if (!isMathJsonFunction(e)) return e
+  const [op, first, ...rest] = e as [string, Json, ...Json[]]
+  if (op === 'Negate') return first
+  if (op === 'Rational' || op === 'Divide') return [op, absolute(first), ...rest] as Json
+  if (products.includes(op)) {
+    const positive = absolute(first)
+    if (positive === 1) return rest.length === 1 ? rest[0]! : ([op, ...rest] as Json)
+    return [op, positive, ...rest] as Json
+  }
+  return e
+}
+
+/** The terms of a sum as it is written, with their signs: `x^2 - 3x + 2` is `x^2`, `-3x` and `2`. */
+function termsOf(json: Json): Term[] {
+  const e = bare(json)
+  const flip = (terms: Term[]) => terms.map((t) => ({ ...t, negative: !t.negative }))
+  if (isMathJsonFunction(e) && e[0] === 'Add') return e.slice(1).flatMap((a) => termsOf(a))
+  if (isMathJsonFunction(e, 2, ['Subtract'])) return [...termsOf(e[1]), ...flip(termsOf(e[2]))]
+  if (isMathJsonFunction(e, 1, ['Negate']) && sums.includes(head(bare(e[1])) ?? ''))
+    return flip(termsOf(e[1]))
+  return [{ negative: negative(e), abs: negative(e) ? absolute(e) : e }]
+}
+
+/** A sum written with its signs between its terms, `x^2 + x - 6`, each written by `write`. */
+function signed<T extends { negative: boolean }>(terms: T[], write: (term: T) => string) {
+  return terms
+    .map((t, i) => `${i === 0 ? (t.negative ? '-' : '') : t.negative ? ' - ' : ' + '}${write(t)}`)
+    .join('')
+}
+
+const sumOf = (terms: Term[]): Json =>
+  terms.length === 1 && !terms[0]!.negative
+    ? terms[0]!.abs
+    : (['Add', ...terms.map((t) => (t.negative ? ['Negate', t.abs] : t.abs))] as Json)
+
+const isSum = (json: Json) => sums.includes(head(bare(json)) ?? '')
+
+/** Each factor of a product, a power of a sum written as copies of it. */
+function flatFactors(json: Json): Json[] {
+  const e = bare(json)
+  if (isMathJsonFunction(e, 2, ['Power'])) {
+    const [base, n] = [bare(e[1]), bare(e[2])]
+    if (isSum(base) && typeof n === 'number' && Number.isInteger(n) && n >= 2)
+      return Array.from({ length: n }, () => base)
+  }
+  if (isMathJsonFunction(e) && products.includes(e[0]))
+    return e.slice(1).flatMap((f) => flatFactors(f))
+  if (isMathJsonFunction(e, 1, ['Negate'])) return [-1, ...flatFactors(e[1])]
+  return [e]
+}
+
+/**
+ * The factors an expansion distributes, in order: the sums, and the monomials between them, each in one piece.
+ * `(x + 1)^2` is `(x + 1)` twice, `2x(3x + 2)` is `2x` and `3x + 2`, `-(x - 1)` is `-1` and `x - 1`.
+ */
+function factorsToExpand(json: Json): Json[] {
+  const factors: Json[] = []
+  let monomial: Json[] = []
+  const flush = () => {
+    if (monomial.length)
+      factors.push(monomial.length === 1 ? monomial[0]! : (['Multiply', ...monomial] as Json))
+    monomial = []
+  }
+  for (const f of flatFactors(json)) {
+    if (isSum(f)) {
+      flush()
+      factors.push(f)
+    } else monomial.push(f)
+  }
+  flush()
+  return factors
+}
+
+/**
+ * The lines of an expansion: the product as written, a power written as a product,
+ * then for each factor in turn, its terms distributed over the sum so far, the products carried out,
+ * and like terms collected:
+ * `(x - 2)(x + 3)`, `x \cdot x + x \cdot 3 - 2 \cdot x - 2 \cdot 3`, `x^2 + 3x - 2x - 6`, `x^2 + x - 6`.
+ * A sum has each of its terms expanded, then its like terms collected.
+ * A line that reads as the previous one is left out.
+ */
+export function expansionSteps(json: Json, ce: ComputeEngine): Line[] {
+  const lines: Line[] = [{ json, latex: writtenLatex(json, ce) }]
+  const push = (line: Line) => {
+    if (line.latex !== lines.at(-1)!.latex) lines.push(line)
+  }
+  const factors = factorsToExpand(json)
+  const sumLatex = (terms: Term[]) => signed(terms, (t) => writtenLatex(t.abs, ce))
+  const signedJson = (t: Term): Json => (t.negative ? ['Negate', t.abs] : t.abs)
+  if (factors.length < 2) {
+    // A sum has each of its terms expanded, then its like terms collected.
+    const terms = termsOf(json).flatMap((t) =>
+      termsOf(ce.expr(['Expand', signedJson(t)]).evaluate().json),
+    )
+    push({ json: sumOf(terms), latex: sumLatex(terms) })
+    const collected = termsOf(ce.expr(sumOf(terms)).evaluate().json)
+    push({ json: sumOf(collected), latex: sumLatex(collected) })
+    return lines
+  }
+  const product = ['Multiply', ...factors] as Json
+  push({ json: product, latex: writtenLatex(product, ce) })
+  const factor = (e: Json) =>
+    isSum(e) ? `\\left(${writtenLatex(e, ce)}\\right)` : writtenLatex(e, ce)
+  let sum = termsOf(factors[0]!)
+  for (const [i, next] of factors.slice(1).entries()) {
+    // The factors not yet distributed follow each line, which stays equal to the product.
+    const rest = factors.slice(i + 2)
+    const line = (terms: Json, latex: string): Line =>
+      rest.length
+        ? {
+            json: ['Multiply', terms, ...rest] as Json,
+            latex: `\\left(${latex}\\right)${rest.map(factor).join('')}`,
+          }
+        : { json: terms, latex }
+    const pairs = sum.flatMap((t) =>
+      termsOf(next).map((u) => ({ negative: t.negative !== u.negative, a: t.abs, b: u.abs })),
+    )
+    const product = (p: (typeof pairs)[number]): Json =>
+      p.negative ? ['Negate', ['Multiply', p.a, p.b]] : ['Multiply', p.a, p.b]
+    push(
+      line(
+        ['Add', ...pairs.map(product)] as Json,
+        signed(pairs, (p) => `${factor(p.a)} \\cdot ${factor(p.b)}`),
+      ),
+    )
+    const products = pairs.flatMap((p) => termsOf(ce.expr(product(p)).evaluate().json))
+    push(line(sumOf(products), sumLatex(products)))
+    sum = termsOf(ce.expr(sumOf(products)).evaluate().json)
+    push(line(sumOf(sum), sumLatex(sum)))
   }
   return lines
 }

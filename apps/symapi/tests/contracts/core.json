@@ -1278,11 +1278,11 @@
   {
     "path": "/expr/inSet",
     "body": {
-      "expr1": "ImaginaryUnit",
-      "expr2": "RealNumbers"
+      "expr1": "a",
+      "expr2": "NonNegativeIntegers"
     },
     "status": 200,
-    "response": false
+    "response": null
   },
   {
     "path": "/expr/inSet",
@@ -1315,28 +1315,10 @@
     "path": "/expr/inSet",
     "body": {
       "expr1": ["Divide", 1, 2],
-      "expr2": "Integers"
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/inSet",
-    "body": {
-      "expr1": ["Divide", 1, 2],
       "expr2": ["Interval", 0, 1]
     },
     "status": 200,
     "response": true
-  },
-  {
-    "path": "/expr/inSet",
-    "body": {
-      "expr1": ["Negate", 2],
-      "expr2": "NonNegativeIntegers"
-    },
-    "status": 200,
-    "response": false
   },
   {
     "path": "/expr/inSet",
@@ -1366,15 +1348,6 @@
     },
     "status": 200,
     "response": false
-  },
-  {
-    "path": "/expr/inSet",
-    "body": {
-      "expr1": 2,
-      "expr2": "NonNegativeIntegers"
-    },
-    "status": 200,
-    "response": true
   },
   {
     "path": "/expr/inSet",

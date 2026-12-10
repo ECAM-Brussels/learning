@@ -953,12 +953,67 @@ describe('expression', () => {
       ],
     }),
     define({
-      desc: 'steps: symbols and inexact values are left as they are',
+      desc: 'steps: of an expansion, distributed, multiplied, then collected',
       promise: () =>
-        [expr('x + \\sqrt{2}').subs({ x: 1 }), expr('2x + 1').subs({ x: 'a' })].map((e) =>
-          e.steps().map((line) => line.latex()),
+        ['(x - 2)(x + 3)', '2x(3x + 2)', '(x + 1)^2', '(x - 1)(x + 1)(x + 2)'].map((product) =>
+          expr(product)
+            .expand()
+            .steps()
+            .map((line) => line.latex()),
         ),
-      result: [['1 + \\sqrt{2}'], ['2a + 1']],
+      result: [
+        [
+          '\\left(x - 2\\right)\\left(x + 3\\right)',
+          'x \\cdot x + x \\cdot 3 - 2 \\cdot x - 2 \\cdot 3',
+          'x^2 + 3x - 2x - 6',
+          'x^2 + x - 6',
+        ],
+        ['2x\\left(3x + 2\\right)', '2x \\cdot 3x + 2x \\cdot 2', '6x^2 + 4x'],
+        [
+          '\\left(x + 1\\right)^2',
+          '\\left(x + 1\\right)\\left(x + 1\\right)',
+          'x \\cdot x + x \\cdot 1 + 1 \\cdot x + 1 \\cdot 1',
+          'x^2 + x + x + 1',
+          'x^2 + 2x + 1',
+        ],
+        [
+          '\\left(x - 1\\right)\\left(x + 1\\right)\\left(x + 2\\right)',
+          '\\left(x \\cdot x + x \\cdot 1 - 1 \\cdot x - 1 \\cdot 1\\right)\\left(x + 2\\right)',
+          '\\left(x^2 + x - x - 1\\right)\\left(x + 2\\right)',
+          '\\left(x^2 - 1\\right)\\left(x + 2\\right)',
+          'x^2 \\cdot x + x^2 \\cdot 2 - 1 \\cdot x - 1 \\cdot 2',
+          'x^3 + 2x^2 - x - 2',
+        ],
+      ],
+    }),
+    define({
+      desc: 'steps: of another operation still to be computed, only its result',
+      promise: () => expr('\\frac{6}{8}').simplify().steps().length,
+      result: 1,
+    }),
+    define({
+      desc: 'asFactor: brackets a sum only, as written',
+      promise: () => [expr('x - 2'), expr('2x'), expr('-3')].map((e) => e.asFactor().latex()),
+      result: ['\\left(x - 2\\right)', '2x', '-3'],
+    }),
+    define({
+      desc: 'steps: inexact values are left as they are, and terms with symbols collected last',
+      promise: () =>
+        [
+          expr('x + \\sqrt{2}').subs({ x: 1 }),
+          expr('2x + 1').subs({ x: 'a' }),
+          expr('x^2 - (a + 1)x + a').subs({ x: 2 }),
+        ].map((e) => e.steps().map((line) => line.latex())),
+      result: [
+        ['1 + \\sqrt{2}'],
+        ['2a + 1'],
+        [
+          '2^2 - \\left(a + 1\\right) \\cdot 2 + a',
+          '4 - \\left(a + 1\\right) \\cdot 2 + a',
+          '4 - 2a - 2 + a',
+          '-a + 2',
+        ],
+      ],
     }),
     define({
       desc: 'subs: a value still to be computed is displayed computed',
@@ -1158,6 +1213,28 @@ describe('expression', () => {
 
   test.each(['\\frac{1}', 'x+', '(x', '\\foo{x}'])('throws on unparsable LaTeX %p', (latex) => {
     expect(() => expr(latex)).toThrow(/Invalid LaTeX/)
+  })
+})
+
+describe('in and variable, decided in the browser', () => {
+  test('in decides whether a number is in ℤ, ℕ, ℚ or ℝ', async () => {
+    expect(
+      await Promise.all([
+        expr(-6).in('\\mathbb{Z}'),
+        expr('\\frac{1}{2}').in('\\mathbb{Z}'),
+        expr('\\frac{1}{2}').in('\\mathbb{Q}'),
+        expr(-2).in('\\mathbb{N}'),
+        expr(3).in('\\mathbb{N}'),
+        expr('\\sqrt{2}').in('\\mathbb{R}'),
+      ]),
+    ).toEqual([true, false, true, false, true, true])
+  })
+
+  test('variable is the one given, or else the only unknown', () => {
+    expect(expr('x^2 - 1').variable()).toBe('x')
+    expect(expr('x^2 - a').variable()).toBeUndefined()
+    expect(expr('x^2 - a').variable('x')).toBe('x')
+    expect(expr('3').variable()).toBeUndefined()
   })
 })
 
@@ -1777,8 +1854,20 @@ describe('requests to SymAPI', () => {
     })),
     {
       desc: 'in asks inSet with the set second',
-      promise: () => expr(2).in('\\mathbb{N}'),
-      requests: [{ path: '/expr/inSet', body: { expr1: 2, expr2: expr('\\mathbb{N}').json } }],
+      promise: () => expr('a').in('\\mathbb{N}'),
+      requests: [{ path: '/expr/inSet', body: { expr1: 'a', expr2: expr('\\mathbb{N}').json } }],
+    },
+    {
+      desc: 'in decides a number without asking SymAPI',
+      promise: () =>
+        Promise.all([
+          expr(-6).in('\\mathbb{Z}'),
+          expr('\\frac{1}{2}').in('\\mathbb{Z}'),
+          expr('\\frac{1}{2}').in('\\mathbb{Q}'),
+          expr(-2).in('\\mathbb{N}'),
+          expr('\\sqrt{2}').in('\\mathbb{R}'),
+        ]),
+      requests: [],
     },
     {
       desc: 'isEquivalent asks equivalent',

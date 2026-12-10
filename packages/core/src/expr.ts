@@ -37,7 +37,7 @@ import {
   unitText,
 } from './physics'
 import symapi from './symapi'
-import { calculationSteps, writtenLatex } from './written'
+import { calculationSteps, expansionSteps, type Line, writtenLatex } from './written'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -51,6 +51,24 @@ function sanitize<T extends CEExpressionInput>(json: T): T {
   if (typeof json === 'number' || typeof json === 'string') return json
   if (Array.isArray(json)) return json.map(sanitize) as unknown as T
   return json
+}
+
+/**
+ * Whether a number belongs to ℤ, ℕ, ℚ or ℝ, as Compute Engine decides it in the browser;
+ * `undefined` for anything else, which SymAPI decides.
+ * Compute Engine takes a decimal such as 2.5 for an irrational: it only answers `true` for ℚ.
+ */
+function numberIn(json: MathJsonExpression, set: MathJsonExpression): boolean | undefined {
+  const value = ce.expr(json).evaluate()
+  if (!isNumber(value)) return undefined
+  if (set === 'Integers') return value.isInteger
+  if (set === 'NonNegativeIntegers')
+    return value.isInteger === false || value.isNonNegative === false
+      ? false
+      : value.isInteger && value.isNonNegative
+  if (set === 'RealNumbers') return value.isReal
+  if (set === 'RationalNumbers') return value.isRational ? true : undefined
+  return undefined
 }
 
 /** The factors of a product as written in MathJSON, parentheses, signs and exponents left out. */
@@ -211,6 +229,9 @@ const node = (json: MathJsonExpression) => build({ rawInput: json, json })
 const writtenNode = (json: MathJsonExpression) =>
   build({ rawInput: json, json }, () => writtenLatex(json, ce))
 
+/** A line of a calculation, displayed as `steps` writes it. */
+const lineNode = ({ json, latex }: Line) => build({ rawInput: json, json }, () => latex)
+
 function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: () => string) {
   const compare = (comparison: 'gt' | 'geq' | 'lt' | 'leq') => (other: MathInput) =>
     undecided(symapi.expr.compare({ expr1: json, expr2: jsonOf(other), comparison }))
@@ -281,6 +302,19 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * `x + 1` is `['Add', 'x', 1]`.
      */
     json,
+    /**
+     * The expression as it is written, bracketed if it is a sum, to write it as a factor of a product:
+     * `\\left(x - 2\\right)` for `x - 2`, but `2x` for `2x`.
+     *
+     * @example
+     * {tex`${polynomial} = ${factor.asFactor()} \\cdot (x - 3)`}
+     */
+    asFactor: () => {
+      const inner = written ?? writtenLatex(json, ce)
+      const sum = isMathJsonFunction(json) && ['Add', 'Subtract'].includes(json[0])
+      // Not the typed LaTeX, which `tex` would write as it is, without the brackets.
+      return build({ rawInput: json, json }, () => (sum ? `\\left(${inner}\\right)` : inner))
+    },
     /**
      * The absolute value, as a new expression:
      * for a complex number, its modulus.
@@ -552,11 +586,16 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
     /**
      * Whether the expression belongs to a set, written in LaTeX:
      * `true`, `false`, or `undefined` when SymAPI can't decide.
+     * A number in ℤ, ℕ, ℚ or ℝ is decided in the browser, without asking SymAPI.
      *
      * @example
      * await expr('3').in('\\mathbb{Z}') // true
      */
-    in: (set: MathInput) => undecided(symapi.expr.inSet({ expr1: json, expr2: jsonOf(set) })),
+    in: async (set: MathInput) => {
+      const local = numberIn(json, jsonOf(set))
+      if (local !== undefined) return local
+      return undecided(symapi.expr.inSet({ expr1: json, expr2: jsonOf(set) }))
+    },
     /**
      * An antiderivative with respect to `x`, or the variable given, as a new expression;
      * with bounds, the definite integral.
@@ -1065,16 +1104,26 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      */
     simplify: () => node(['Simplify', json]),
     /**
-     * The lines of a calculation, from the expression as written to its value, as new expressions:
-     * each line carries out the innermost operations of the previous one, those on numbers only,
-     * and is displayed as it is written, so that a student can follow every step.
-     * A fraction in lowest terms is a number; symbols and what has no exact value are left as they are.
+     * The lines of a calculation, from the expression as written to its value, as new expressions,
+     * each displayed as it is written, so that a student can follow every step:
+     * - by default, each line carries out the innermost operations of the previous one, those on numbers only;
+     *   a fraction in lowest terms is a number, and symbols and what has no exact value are left as they are;
+     * - after `expand`, the product as written, then for each factor in turn,
+     *   its terms distributed, the products carried out, and like terms collected;
+     * - after another operation still to be computed, such as `simplify`, only its result.
      *
      * @example
+     * expr('(x - 2)(x + 3)').expand().steps()
+     * // [(x - 2)(x + 3), x \cdot x + x \cdot 3 - 2 \cdot x - 2 \cdot 3, x^2 + 3x - 2x - 6, x^2 + x - 6]
      * expr('2x + 3').subs({ x: -1 }).steps() // [2 \cdot (-1) + 3, -2 + 3, 1]
      * expr('\\frac{4}{2} + 1').steps() // [\frac{4}{2} + 1, 2 + 1, 3]
      */
-    steps: () => calculationSteps(json, ce).map(writtenNode),
+    steps: () => {
+      if (isMathJsonFunction(json, 1, ['Expand'])) return expansionSteps(json[1], ce).map(lineNode)
+      // Another operation still to be computed shows only its result, computed as usual.
+      if (hasInstructionOp(json)) return [node(json)]
+      return calculationSteps(json, ce).map(lineNode)
+    },
     /**
      * The expression with symbols replaced, each by LaTeX, a number or an expression.
      * It is displayed as written, with the signs and parentheses the values need: `2 \\cdot (-1) + 3`.
@@ -1169,6 +1218,19 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * expr('ax^2 + \\pi').unknowns() // ['a', 'x']
      */
     unknowns: () => [...ce.expr(json, { form: 'raw' }).unknowns],
+    /**
+     * The variable of the expression: the one given, or else its only unknown;
+     * `undefined` when it has several, which only its author can choose between, or none.
+     *
+     * @example
+     * expr('x^2 - 1').variable() // 'x'
+     * expr('x^2 - a').variable() // undefined
+     * expr('x^2 - a').variable('x') // 'x'
+     */
+    variable: (given?: string) => {
+      const unknowns = ce.expr(json, { form: 'raw' }).unknowns
+      return given ?? (unknowns.length === 1 ? unknowns[0] : undefined)
+    },
     /**
      * A quantity: the expression as a magnitude in `unit`, as `expr(…, unit)` does.
      *
