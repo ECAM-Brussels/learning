@@ -53,7 +53,7 @@ import { createIsVisible } from '../visibility'
 import { exerciseAnchor, SkillContext, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
-import { GradingTools, type GradeSaved } from './grading'
+import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
@@ -989,99 +989,101 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       class={['not-prose my-4 scroll-mt-4', props.class]}
       data-step={props.kind}
     >
-      <StepBoundary fallback="Chargement de l'exercice...">
-        <Form
-          class={[
-            'my-4 rounded-2xl p-5 ring-1 transition-shadow',
-            // The step awaiting an answer stands out from those answered above it.
-            canSubmit()
-              ? 'bg-white shadow-md ring-sky-200'
-              : 'bg-slate-50 shadow-sm ring-slate-200',
-            {
-              'ml-6': options().depth === 1,
-              'ml-12': options().depth === 2,
-              'ml-18': options().depth === 3,
-            },
-          ]}
-          readOnly={!canSubmit()}
-          data-graded={graded()}
-          ref={setForm}
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit(state)
-          }}
-        >
-          <div class="grow">
-            <Prompt data={data()} inputs={fields()} state={promptState} />
-            {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
-            <Loading>
-              <Show when={canSubmit() && !resetting()}>
-                <For each={issueMessages(validation().issues)}>
-                  {(message) => (
-                    <p
-                      class="mx-auto my-3 w-fit rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200"
-                      data-check-message
-                    >
-                      {message}
-                    </p>
-                  )}
-                </For>
-              </Show>
-              <Show when={canSubmit() && !resetting() && isValid()}>
-                <div class="mt-4 flex justify-center">
-                  <button
-                    class="cursor-pointer rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
-                    disabled={
-                      status() !== 'ready' || (isAsync(newAnswer()) && isPending(validation))
-                    }
-                  >
-                    <Switch fallback="Soumettre">
-                      <Match when={status() === 'grading'}>Correction en cours...</Match>
-                      <Match when={status() === 'submitting'}>Soumission en cours...</Match>
-                    </Switch>
-                  </button>
-                </div>
-              </Show>
-            </Loading>
-            {/* Only on the step awaiting an answer, not on those answered above it. */}
-            <Show when={canSubmit() && options().video}>{(src) => <StepVideo src={src()} />}</Show>
-          </div>
-        </Form>
-      </StepBoundary>
-      {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
-      <div class="-mt-2 flex flex-wrap gap-1 px-2">
-        <Show when={canReset()}>
-          <button
-            class="cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
-            onClick={reset}
-          >
-            Recommencer l'exercice
-          </button>
-        </Show>
-        <Show when={!preview}>
-          <GradingTools
-            step={stepContext()}
-            scope={{
-              ...sequenceContext(),
-              position: stepContext().position,
-              // In a generated sequence, each student meets a question at a position of their own.
-              sequencePosition: stepContext().generated ? null : stepContext().sequencePosition,
+      {/* Hovering the step or its tools shows its tools (`toolClass`), not those of the steps in its feedback. */}
+      <div class="group/step">
+        <StepBoundary fallback="Chargement de l'exercice...">
+          <Form
+            class={[
+              'my-4 rounded-2xl p-5 ring-1 transition-shadow',
+              // The step awaiting an answer stands out from those answered above it.
+              canSubmit()
+                ? 'bg-white shadow-md ring-sky-200'
+                : 'bg-slate-50 shadow-sm ring-slate-200',
+              {
+                'ml-6': options().depth === 1,
+                'ml-12': options().depth === 2,
+                'ml-18': options().depth === 3,
+              },
+            ]}
+            readOnly={!canSubmit()}
+            data-graded={graded()}
+            ref={setForm}
+            onSubmit={(e) => {
+              e.preventDefault()
+              submit(state)
             }}
-            submitted={step.submitted}
-            showFeedback={options().showFeedback}
-            grade={gradeSaved}
-          />
-        </Show>
-        <Show when={watchStats()}>
-          {(watch) => (
-            <ExerciseStats
-              watch={() => {
-                const { position, ...ctx } = stepContext()
-                return watch()(ctx)
+          >
+            <div class="grow">
+              <Prompt data={data()} inputs={fields()} state={promptState} />
+              {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
+              <Loading>
+                <Show when={canSubmit() && !resetting()}>
+                  <For each={issueMessages(validation().issues)}>
+                    {(message) => (
+                      <p
+                        class="mx-auto my-3 w-fit rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200"
+                        data-check-message
+                      >
+                        {message}
+                      </p>
+                    )}
+                  </For>
+                </Show>
+                <Show when={canSubmit() && !resetting() && isValid()}>
+                  <div class="mt-4 flex justify-center">
+                    <button
+                      class="cursor-pointer rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
+                      disabled={
+                        status() !== 'ready' || (isAsync(newAnswer()) && isPending(validation))
+                      }
+                    >
+                      <Switch fallback="Soumettre">
+                        <Match when={status() === 'grading'}>Correction en cours...</Match>
+                        <Match when={status() === 'submitting'}>Soumission en cours...</Match>
+                      </Switch>
+                    </button>
+                  </div>
+                </Show>
+              </Loading>
+              {/* Only on the step awaiting an answer, not on those answered above it. */}
+              <Show when={canSubmit() && options().video}>
+                {(src) => <StepVideo src={src()} />}
+              </Show>
+            </div>
+          </Form>
+        </StepBoundary>
+        {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
+        <div class="-mt-2 flex flex-wrap gap-1 px-2">
+          <Show when={canReset()}>
+            <button class={toolClass} onClick={reset}>
+              Recommencer l'exercice
+            </button>
+          </Show>
+          <Show when={!preview}>
+            <GradingTools
+              step={stepContext()}
+              scope={{
+                ...sequenceContext(),
+                position: stepContext().position,
+                // In a generated sequence, each student meets a question at a position of their own.
+                sequencePosition: stepContext().generated ? null : stepContext().sequencePosition,
               }}
+              submitted={step.submitted}
+              showFeedback={options().showFeedback}
+              grade={gradeSaved}
             />
-          )}
-        </Show>
+          </Show>
+          <Show when={watchStats()}>
+            {(watch) => (
+              <ExerciseStats
+                watch={() => {
+                  const { position, ...ctx } = stepContext()
+                  return watch()(ctx)
+                }}
+              />
+            )}
+          </Show>
+        </div>
       </div>
       <Show when={step.submitted && options().showFeedback}>
         <StepBoundary fallback="Chargement du feedback..." offset={1}>

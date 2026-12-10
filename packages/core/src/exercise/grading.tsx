@@ -19,8 +19,16 @@ import {
 /** Grades a saved answer as the step now does, or gives null when the answer is to another question. */
 export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<boolean | null>
 
-const linkClass =
+/** A quiet text button. */
+export const linkClass =
   'cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700'
+/**
+ * A tool under a step, such as « Recommencer l'exercice »: with a mouse, hidden until it is over the step
+ * or the tool has the keyboard focus, so as not to distract from the exercise;
+ * always shown on a touch screen, which can't hover.
+ */
+export const toolClass = `${linkClass} transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/step:opacity-100 focus-visible:opacity-100`
+
 const buttonClass =
   'cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm font-bold text-sky-50 hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
 const gradeLabel = (correct: boolean | null | undefined) =>
@@ -93,7 +101,11 @@ function Report(props: { step: StepKey }) {
 function ReportForm(props: { step: StepKey }) {
   const [sending, setSending] = createSignal(false)
   return (
-    <Modal trigger="Signaler une erreur de correction" title="Signaler une erreur de correction">
+    <Modal
+      trigger="Signaler une erreur de correction"
+      title="Signaler une erreur de correction"
+      triggerClass={toolClass}
+    >
       <form
         class="flex flex-col gap-3"
         onSubmit={async (e) => {
@@ -142,7 +154,8 @@ function Regrade(props: { scope: RegradeScope; grade: GradeSaved }) {
       trigger={
         open() > 0 ? `Re-corriger (${open()} signalement${open() > 1 ? 's' : ''})` : 'Re-corriger'
       }
-      triggerClass={open() > 0 ? `${linkClass} font-bold text-amber-700` : linkClass}
+      // Open reports are news for the teacher: always shown.
+      triggerClass={open() > 0 ? `${linkClass} font-bold text-amber-700` : toolClass}
       title="Re-corriger l'exercice"
       fallback="Chargement..."
       width="max-w-4xl"
