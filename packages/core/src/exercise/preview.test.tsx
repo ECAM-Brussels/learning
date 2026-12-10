@@ -1,11 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
-import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterAll, afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { Show, useContext } from 'solid-js'
 import * as v from 'valibot'
 import type { PreviewStore } from './preview'
 
 await import('./test.mocks')
 
+// Test files share globals: the next ones get back the observer they expect.
+const hadObserver = 'IntersectionObserver' in globalThis
+const originalObserver = globalThis.IntersectionObserver
+afterAll(() => {
+  if (hadObserver) globalThis.IntersectionObserver = originalObserver
+  else delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+})
 globalThis.IntersectionObserver = class {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
