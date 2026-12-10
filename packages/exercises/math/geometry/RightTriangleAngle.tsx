@@ -3,12 +3,12 @@ import { createStep, describeRounding, expr, schemas, tex, type Expression } fro
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import {
+  completeTriangle,
   known,
-  missingSide,
-  names,
   RightTriangleFigure,
-  sideEntries,
+  triangleEntries,
   type Side,
+  type SideNames,
   type Sides,
 } from './RightTriangle'
 
@@ -16,6 +16,8 @@ type Angle = 'A' | 'B'
 type Data = Sides & {
   angle: Angle
   missing: Side
+  vertices: string
+  sides: SideNames
   unit: 'degrees' | 'radians'
   decimals: number
   exact: boolean
@@ -24,6 +26,10 @@ type Data = Sides & {
 const opposite = { A: 'a', B: 'b' } as const
 const adjacent = { A: 'b', B: 'a' } as const
 const other = { A: 'B', B: 'A' } as const
+
+/** The name of the vertex of an angle: `A` is the first of `vertices`, `B` the second. */
+const vertexOf = (data: { vertices: string }, angle: Angle) =>
+  data.vertices[angle === 'A' ? 0 : 1] ?? angle
 
 /** Each ratio of an angle, with its inverse function and how a sentence names it. */
 const ratios = {
@@ -78,8 +84,8 @@ const suspectsOf = (data: Data) => ({
 
 export const RightTriangleAngleData = v.pipe(
   v.object({
-    ...sideEntries,
-    /** The acute angle to find, `A` or `B`. */
+    ...triangleEntries,
+    /** The acute angle to find, at the first vertex (`A`) or the second (`B`), whatever their names. */
     angle: v.picklist(['A', 'B']),
     /** The unit of the answer, degrees by default. */
     unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
@@ -89,18 +95,19 @@ export const RightTriangleAngleData = v.pipe(
     exact: v.optional(v.boolean(), false),
   }),
   v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const missing = missingSide(value)
-    if (missing === undefined) {
+    const triangle = completeTriangle(value)
+    if (triangle === undefined) {
       addIssue({ message: 'Give exactly two of the sides a, b and c of RightTriangleAngle' })
       return NEVER
     }
-    return { ...value, missing }
+    return triangle
   }),
 )
 
 /**
  * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
- * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`.
+ * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`,
+ * its figure to scale, its vertices named otherwise with `vertices`, and turned with `rotation`.
  * The student chooses the ratio: the tangent, the sine or the cosine, from the sides given.
  * The answer is in degrees, or radians with `unit="radians"`,
  * rounded to `decimals` decimals (1 by default), an exact value also being right;
@@ -115,6 +122,7 @@ export const RightTriangleAngleData = v.pipe(
  * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
  * <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
  * <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+ * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="B" vertices="KLM" rotation={200} />
  */
 export const RightTriangleAngle = createStep({
   skill: 'geometry/trigonometry/angle',
@@ -125,26 +133,34 @@ export const RightTriangleAngle = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Le triangle {tex`ABC`} est rectangle en {tex`C`}. Calcule
+        Le triangle {tex`${ctx.data.vertices}`} est rectangle en {tex`${ctx.data.vertices[2]}`}.
+        Calcule
         <Show
           when={ctx.data.exact}
           fallback={
             <>
               {' '}
-              la mesure de l'angle {tex`\widehat{${ctx.data.angle}}`},{' '}
+              la mesure de l'angle {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`},{' '}
               {ctx.data.unit === 'degrees' ? 'en degrés' : 'en radians'}, arrondie{' '}
               {describeRounding(ctx.data.decimals)}.
             </>
           }
         >
           {' '}
-          la valeur exacte de l'angle {tex`\widehat{${ctx.data.angle}}`},{' '}
+          la valeur exacte de l'angle {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`},{' '}
           {ctx.data.unit === 'degrees' ? 'en degrés' : 'en radians'}.
         </Show>
       </p>
-      <RightTriangleFigure a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} ask={ctx.data.angle} />
+      <RightTriangleFigure
+        a={ctx.data.a}
+        b={ctx.data.b}
+        c={ctx.data.c}
+        ask={ctx.data.angle}
+        vertices={ctx.data.vertices}
+        rotation={ctx.data.rotation}
+      />
       <Attempt>
-        {tex`\widehat{${ctx.data.angle}} =`} {ctx.inputs.angle}
+        {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}} =`} {ctx.inputs.angle}
         {ctx.data.unit === 'degrees' ? tex`^\circ` : tex`\,\text{rad}`}
       </Attempt>
     </>
@@ -176,7 +192,7 @@ export const RightTriangleAngle = createStep({
       return found.code
     }
     const given = () => ratioOf(ctx.data)
-    const hat = () => `\\widehat{${ctx.data.angle}}`
+    const hat = () => `\\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`
     const answerRatio = () =>
       expr(`${given().fn}(x)`)
         .subs({ x: inRadians(ctx.data, ctx.inputs.angle) })
@@ -188,7 +204,7 @@ export const RightTriangleAngle = createStep({
             fallback={
               <p>
                 Avec ta réponse, {tex`${given().fn} ${hat()} \approx ${answerRatio()}`}, alors que{' '}
-                {tex`\frac{${names[given().num]}}{${names[given().den]}} = ${ratio(ctx.data)} \approx ${ratio(ctx.data).N(2)}`}
+                {tex`\frac{${ctx.data.sides[given().num]}}{${ctx.data.sides[given().den]}} = ${ratio(ctx.data)} \approx ${ratio(ctx.data).N(2)}`}
                 .
               </p>
             }
@@ -215,8 +231,9 @@ export const RightTriangleAngle = createStep({
             </Match>
             <Match when={mistake() === 'complement'}>
               <p>
-                Ta réponse est la mesure de l'angle {tex`\widehat{${other[ctx.data.angle]}}`}. Quel
-                côté est opposé à {tex`${hat()}`}
+                Ta réponse est la mesure de l'angle{' '}
+                {tex`\widehat{${vertexOf(ctx.data, other[ctx.data.angle])}}`}. Quel côté est opposé
+                à {tex`${hat()}`}
                 {'\u202f'}?
               </p>
             </Match>

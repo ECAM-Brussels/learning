@@ -35,4 +35,17 @@ describe("Pythagoras's feedback", () => {
     answers(Pythagoras, '\\sqrt{13}'),
     ends(),
   ])
+
+  testConversation(
+    'other names, the figure turned',
+    () => <Pythagoras a="8" c="17" vertices="PQR" rotation={135} />,
+    [
+      answers(Pythagoras, '9'),
+      shows('Ta réponse vaut PQ - QR'),
+      answers(Pythagoras, '\\sqrt{353}'),
+      shows("Avec ta réponse, l'hypoténuse PQ ne serait pas le plus long côté du triangle"),
+      answers(Pythagoras, '15'),
+      ends(),
+    ],
+  )
 })

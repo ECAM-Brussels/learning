@@ -46,4 +46,19 @@ describe("RightTriangleAngle's feedback", () => {
       ends(),
     ],
   )
+
+  testConversation(
+    'other names, the figure turned',
+    () => <RightTriangleAngle a="5" b="12" angle="B" vertices="KLM" rotation={200} />,
+    [
+      answers(RightTriangleAngle, '22.6'),
+      shows(
+        "Ta réponse est la mesure de l'angle \\widehat{K}. Quel côté est opposé à \\widehat{L}",
+      ),
+      answers(RightTriangleAngle, '60'),
+      shows('\\frac{KM}{LM}'),
+      answers(RightTriangleAngle, '67.4'),
+      ends(),
+    ],
+  )
 })

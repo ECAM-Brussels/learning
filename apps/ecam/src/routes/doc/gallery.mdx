@@ -256,14 +256,20 @@ import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 
 <Pythagoras id="hypotenuse" a="3" b="4" />
 <Pythagoras id="cathete" a="5" c="13" />
+<Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
 ```
 
 Le triangle $ABC$ est rectangle en $C$ :
 `a` est le côté $BC$, `b` le côté $AC$ et `c` l'hypoténuse $AB$.
 On en donne deux, nombres ou expressions,
 et l'exercice demande la valeur exacte du troisième,
-sous une figure qui marque l'angle droit et les longueurs connues ;
+sous une figure à l'échelle qui marque l'angle droit et les longueurs connues ;
 une valeur décimale est refusée.
+Pour que l'élève reconnaisse l'hypoténuse où qu'elle soit,
+`vertices` nomme autrement les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
+et `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre ;
+l'énoncé et la correction emploient alors ces noms.
+`a` reste le côté opposé au premier sommet, `b` au deuxième, et `c` l'hypoténuse.
 Après une réponse fausse,
 il calcule le carré de la réponse, étape par étape,
 et le compare à celui que donnent les deux autres côtés :
@@ -279,7 +285,8 @@ le carré du côté donné pour le côté,
 
 <Demo.PythagorasSquare />
 
-et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés :
+et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés,
+ici dans un triangle $PQR$ tourné :
 
 <Demo.PythagorasLonger />
 
@@ -341,11 +348,14 @@ import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTrian
 <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
 <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
 <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+<RightTriangleAngle id="angle-tourne" a="5" b="12" angle="B" vertices="KLM" rotation={200} />
 ```
 
 Le triangle et ses côtés sont ceux de `Pythagoras` :
 on en donne deux,
-et `angle` désigne l'angle aigu à calculer, `A` ou `B`.
+et `angle` désigne l'angle aigu à calculer, `A` ou `B` :
+le premier ou le deuxième sommet, quels que soient leurs noms,
+`vertices` et `rotation` nommant et tournant le triangle comme pour `Pythagoras`.
 L'élève choisit le rapport, sinus, cosinus ou tangente.
 La réponse est en degrés,
 ou en radians avec `unit="radians"`,
@@ -353,7 +363,7 @@ arrondie à `decimals` décimales (une par défaut),
 une valeur exacte étant aussi acceptée ;
 avec `exact`, seule une valeur exacte est juste.
 Après une réponse fausse,
-il reconnaît l'autre angle aigu,
+il reconnaît l'autre angle aigu, ici dans un triangle $KLM$ tourné,
 
 <Demo.AngleComplement />
 

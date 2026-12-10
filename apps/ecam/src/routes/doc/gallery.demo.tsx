@@ -226,14 +226,21 @@ export const PythagorasSquare = () => (
 )
 
 export const PythagorasLonger = () => (
-  <Preview answers={[{ length: '\\sqrt{194}' }]}>
-    <Pythagoras id="gallery-pythagoras-longer" a="5" c="13" />
+  <Preview answers={[{ length: '\\sqrt{353}' }]}>
+    <Pythagoras id="gallery-pythagoras-longer" a="8" c="17" vertices="PQR" rotation={135} />
   </Preview>
 )
 
 export const AngleComplement = () => (
-  <Preview answers={[{ angle: '36.9' }]}>
-    <RightTriangleAngle id="gallery-angle-complement" a="4" b="3" angle="A" />
+  <Preview answers={[{ angle: '22.6' }]}>
+    <RightTriangleAngle
+      id="gallery-angle-complement"
+      a="5"
+      b="12"
+      angle="B"
+      vertices="KLM"
+      rotation={200}
+    />
   </Preview>
 )
 
