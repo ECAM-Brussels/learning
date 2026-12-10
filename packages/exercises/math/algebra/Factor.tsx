@@ -1,5 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, tex, type Expression } from '@learning/core'
+import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import type { SkillId } from '@learning/skills'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
@@ -8,6 +8,23 @@ import { FactorFromRoot } from './FactorFromRoot'
 import { Quotient } from './Quotient'
 import { identityFor, identityLetters, RemarkableIdentity } from './RemarkableIdentity'
 import { Root } from './Root'
+
+/**
+ * The data of `Factor`, its variable filled in once:
+ * the one given, or else the polynomial's only unknown, left out when it has several or none.
+ */
+export const FactorData = v.pipe(
+  v.object({
+    /** The polynomial to factor, in LaTeX, such as `'x^2 - 5x + 6'`. */
+    expr: schemas.expr,
+    /**
+     * The variable in which to look for roots after a wrong answer, such as `'x'` in `x^2 - (a + 1)x + a`:
+     * by default its only unknown.
+     */
+    variable: v.optional(v.string()),
+  }),
+  v.transform((value) => ({ ...value, variable: value.expr.variable(value.variable) })),
+)
 
 /**
  * The technique a polynomial calls for:
@@ -80,17 +97,9 @@ function reducibleFactor(attempt: Expression<'output'>, polynomial: Expression<'
  * <Factor id="parametre" expr="x^2 - (a + 1)x + a" variable="x" />
  */
 export const Factor = createStep({
-  skill: ({ expr, variable }) => techniqueFor(expr, expr.variable(variable)),
+  skill: ({ expr, variable }) => techniqueFor(expr, variable),
   schema: {
-    data: {
-      /** The polynomial to factor, in LaTeX, such as `'x^2 - 5x + 6'`. */
-      expr: 'expr',
-      /**
-       * The variable in which to look for roots after a wrong answer, such as `'x'` in `x^2 - (a + 1)x + a`:
-       * by default its only unknown, or the one of highest degree.
-       */
-      variable: v.optional(v.string()),
-    },
+    data: FactorData,
     inputs: { attempt: 'polynomial' },
   },
   options: {
@@ -120,9 +129,8 @@ export const Factor = createStep({
       },
       { name: 'factor-reducible' },
     )
-    const variable = () => ctx.data.expr.variable(ctx.data.variable)
     const letters = () => identityLetters(ctx.data.expr.unknowns())
-    const technique = createMemo(() => techniqueFor(ctx.data.expr, variable()), {
+    const technique = createMemo(() => techniqueFor(ctx.data.expr, ctx.data.variable), {
       name: 'factor-technique',
     })
     return (
@@ -195,7 +203,7 @@ export const Factor = createStep({
               <ctx.Self />
             </RemarkableIdentity>
           </Match>
-          <Match when={technique() === 'algebra/factoring/from-roots' && variable()}>
+          <Match when={technique() === 'algebra/factoring/from-roots' && ctx.data.variable}>
             {(x) => (
               <>
                 <Coach>
