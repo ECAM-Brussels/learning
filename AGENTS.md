@@ -165,7 +165,7 @@ a helper to a `_topic.ts` file in the course folder, or to a package if several 
 - A topic file past about 500 lines is split into smaller topics.
   `apps/ecam/src/routes/SA4T` is laid out this way.
 - Moving a step to another file or package keeps its saved answers (its props don't change);
-  anything that changes what it saves waits for `next` ("Exercise steps" below).
+  anything that saved answers would no longer parse or would read differently waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
 
 ## Exercise steps
@@ -195,12 +195,16 @@ These rules hold whatever the task:
   and a feedback is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
   a fragment several steps share becomes a component at module level.
-- Students' answers are saved with each step's data (its props, except those wrapped in `omitFromJSON`), skill and inputs.
+- Students' answers are saved with each step's data as its schema reads it (its props, except those wrapped in `omitFromJSON`), skill and inputs,
+  and every saved row is read through the step's current schema again.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
-  Until then, on `main` and branches merged into it, never change what an existing step saves,
+  Until then, on `main` and branches merged into it, what an existing step saved must still parse with its schema and mean the same.
+  A transform that only fills in what follows from the saved data is safe, as `Factor`'s and `Root`'s `variable`:
+  an old row reads as a new one.
+  Renaming, removing or reinterpreting a field, making one required, or reshaping a step's props,
   even to follow these rules
-  (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`, changes it):
-  make such changes on `next`.
+  (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`),
+  waits for `next`.
 - A skill's id in `packages/skills` and a question's id in a bank (`defineQuestion`) are saved with answers: never change them, and namespace new ones.
 - What is saved must reproduce the question:
   `createDerivedStep`'s data function and a bank question's `render` are pure,
@@ -221,8 +225,8 @@ These rules hold whatever the task:
   so that a wrong answer is saved and remediated.
   Such checks see the answer only, and validate new answers, not saved ones.
   A check several steps need becomes a word of `schemas`, as `'polynomial'` is.
-- What follows from a step's data, such as a variable left out, is filled in once by its schema (`v.rawTransform`),
-  as `Root`'s data does, not recomputed wherever it is used.
+- What follows from a step's data, such as a variable left out, is filled in once by its schema (`v.transform`, or `v.rawTransform` to refuse data without it),
+  as `Factor`'s and `Root`'s data do, not recomputed wherever it is used.
 
 ## Grading reports
 

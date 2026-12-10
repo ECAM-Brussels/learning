@@ -2,7 +2,8 @@ import { describe, expect, it } from 'bun:test'
 
 await import('../../../core/src/exercise/test.mocks')
 const { expr } = await import('@learning/core')
-const { techniqueFor } = await import('./Factor')
+const { FactorData, techniqueFor } = await import('./Factor')
+const v = await import('valibot')
 
 describe('techniqueFor', () => {
   it.each([
@@ -16,5 +17,20 @@ describe('techniqueFor', () => {
     ['6x^2', 'x', 'algebra/factoring/from-roots'],
   ] as const)('%p in %p calls for %p', async (polynomial, variable, technique) => {
     expect(await techniqueFor(expr(polynomial), variable)).toBe(technique)
+  })
+})
+
+describe('FactorData', () => {
+  const read = (data: object) => JSON.parse(JSON.stringify(v.parse(FactorData, data))) as object
+
+  it('fills in the variable: the one given, or else the only unknown', () => {
+    expect(read({ expr: 'x^2 - 5x + 6' })).toMatchObject({ variable: 'x' })
+    expect(read({ expr: 'x^2 - (a + 1)x + a', variable: 'x' })).toMatchObject({ variable: 'x' })
+    expect(read({ expr: 'x^2 - (a + 1)x + a' })).not.toHaveProperty('variable')
+  })
+
+  it('reads an answer saved without the variable as one saved with it', () => {
+    const old = { expr: 'x^2 - 5x + 6' }
+    expect(read(old)).toEqual(read(read(old)))
   })
 })

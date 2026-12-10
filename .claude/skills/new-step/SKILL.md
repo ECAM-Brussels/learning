@@ -79,7 +79,10 @@ Declare it at module level with `export const`, then use it from the MDX page as
 ## 4. Changing an existing step
 
 If students may already have answered it,
-anything that changes what it saves (its props, inputs, or turning a component into a derived step)
+what it saved must still parse with its schema and mean the same.
+A transform that only fills in what follows from the saved data is safe, as `Factor`'s `variable`.
+Renaming, removing or reinterpreting a field or input, making one required,
+or turning a component into a derived step
 goes on the `next` branch, never on `main` or a branch merged into it.
 Say so and ask before making such a change elsewhere.
 
