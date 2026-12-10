@@ -52,6 +52,15 @@ function sanitize<T extends CEExpressionInput>(json: T): T {
   return json
 }
 
+/** The factors of a product as written in MathJSON, parentheses, signs and exponents left out. */
+function writtenFactors(json: MathJsonExpression): MathJsonExpression[] {
+  if (!isMathJsonFunction(json)) return [json]
+  const [head, ...args] = json as [string, ...MathJsonExpression[]]
+  if (head === 'Multiply' || head === 'InvisibleOperator') return args.flatMap(writtenFactors)
+  if (head === 'Delimiter' || head === 'Negate' || head === 'Power') return writtenFactors(args[0]!)
+  return [json]
+}
+
 function hasErrorNode(json: MathJsonExpression): boolean {
   if (!isMathJsonFunction(json)) return false
   const [head, ...args] = json as [string, ...MathJsonExpression[]]
@@ -459,6 +468,15 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * For a number, `N` is simpler.
      */
     evaluate: () => ce.expr(floorMod(json)).evaluate(),
+    /**
+     * The factors of a product as it is written, without their parentheses, signs and exponents:
+     * an expression that isn't a product is its own only factor.
+     *
+     * @example
+     * expr('2(x^2 - 4)').factors() // [2, x^2 - 4]
+     * expr('-(x - 1)^2 (x + 2)').factors() // [x - 1, x + 2]
+     */
+    factors: () => writtenFactors(json).map(node),
     /**
      * Whether the expression is greater than or equal to `other`, for every value of its symbols:
      * `true`, `false`, or `undefined` when SymAPI can't decide.
@@ -928,17 +946,24 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      */
     lt: compare('lt'),
     /**
-     * Whether the expression has the form of a pattern, once both are expanded,
-     * each symbol of the pattern standing for any polynomial, `x` included:
-     * `x^3` matches `a x^2`, with `a = x`.
-     * Use it to recognise a form loosely, and `isEqual` to grade.
+     * The values of the pattern's symbols that make it equal to the expression, both expanded,
+     * or `null` if there are none: polynomials with rational coefficients,
+     * so `x^2 + 9` and `x^2 - 2` are no difference of squares.
+     * Each symbol must appear alone in a term of the expanded pattern, as in the remarkable identities;
+     * a pattern such as `a x^2 + b x + c` is refused.
+     * The values are found among the roots of the expanded expression's terms,
+     * so `(x + 1)^2 - 4`, whose expansion is `x^2 + 2x - 3`, matches no `a^2 - b^2`.
      * SymAPI decides, hence the promise.
      *
      * @example
-     * await expr('2x^2 + 3x + 1').matches('a x^2 + b x + c') // true
-     * await expr('(x + 1)^2').matches('(x + a)^2') // true
+     * await expr('4x^2 - 9').match('a^2 - b^2') // { a: 2x, b: 3 }
+     * await expr('x^2 - 6x + 9').match('a^2 + 2ab + b^2') // { a: x, b: -3 }
+     * await expr('x^2 + 9').match('a^2 - b^2') // null
      */
-    matches: (other: MathInput) => symapi.expr.match({ expr1: json, expr2: jsonOf(other) }),
+    match: async (pattern: MathInput) => {
+      const values = await symapi.expr.match({ expr1: json, expr2: jsonOf(pattern) })
+      return values && mapValues(values, (value) => node(value))
+    },
     /**
      * The remainder of the division by `other`, of the sign of `other` as Python's `%`, as a new expression.
      * It is displayed as written: compare it, or get its value with `N`.
@@ -1081,6 +1106,15 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
      * expr('x^2').subtract('1') // x^2 - 1
      */
     subtract: (other: MathInput) => node(['Subtract', json, jsonOf(other)]),
+    /**
+     * The terms of the expanded expression, of highest degree first.
+     * SymAPI expands it, hence the promise.
+     *
+     * @example
+     * await expr('2x(3x + 2)').terms() // [6x^2, 4x]
+     * await expr('5').terms() // [5]
+     */
+    terms: async () => (await symapi.expr.terms({ expr: json })).map((term) => node(term)),
     /**
      * The greatest common divisor of the terms of the expanded expression, with a positive sign:
      * what can be taken out of every term, symbols included.

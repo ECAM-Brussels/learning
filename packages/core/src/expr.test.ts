@@ -76,6 +76,14 @@ describe('expression', () => {
       result: [true, true, null],
     }),
     define({
+      desc: 'terms: of the expanded expression, highest degree first',
+      promise: async () => {
+        const [product, number] = await Promise.all([expr('2x(3x + 2)').terms(), expr(5).terms()])
+        return Promise.all([...product.map((t, i) => t.isEqual(['6x^2', '4x'][i]!)), number.length])
+      },
+      result: [true, true, 1],
+    }),
+    define({
       desc: 'termsGcd: what every term has in common, symbols included',
       promise: async () =>
         Promise.all([
@@ -234,6 +242,18 @@ describe('expression', () => {
       desc: 'evaluate: 2 + 3 = 5',
       promise: () => expr('2 + 3').evaluate().json,
       result: 5,
+    }),
+    define({
+      desc: 'factors: as written, without parentheses, signs and exponents',
+      promise: () =>
+        [expr('2(x^2 - 4)'), expr('-(x - 1)^2 (x + 2)'), expr('x + 1')].map((e) =>
+          e.factors().map((f) => f.toString()),
+        ),
+      result: [
+        ['2', '["Subtract",["Power","x",2],4]'],
+        ['["Subtract","x",1]', '["Add","x",2]'],
+        ['["Add","x",1]'],
+      ],
     }),
     define({
       desc: 'expand: (x + 1)^2 = x^2 + 2x + 1',
@@ -762,19 +782,32 @@ describe('expression', () => {
       result: 2.56,
     }),
     define({
-      desc: 'pattern: x^2 + 2x + 1 = (a + b)^2',
-      promise: () => expr('x^2 + 2x + 1').matches('(a + b)^2'),
-      result: true,
+      desc: 'match: the values of the identity, with rational coefficients',
+      promise: async () => {
+        const [difference, square, product] = await Promise.all([
+          expr('4x^2 - 9').match('a^2 - b^2'),
+          expr('x^2 - 6x + 9').match('a^2 + 2ab + b^2'),
+          expr('x^2 - 4').match('(a + b) (a - b)'),
+        ])
+        return Promise.all([
+          difference?.a?.isEqual('2x'),
+          difference?.b?.isEqual(3),
+          square?.a?.isEqual('x'),
+          square?.b?.isEqual(-3),
+          product?.b?.isEqual(2),
+        ])
+      },
+      result: [true, true, true, true, true],
     }),
     define({
-      desc: 'pattern: x^2 - 4 != (a + b)^2',
-      promise: () => expr('x^2 - 4').matches('(a + b)^2'),
-      result: false,
-    }),
-    define({
-      desc: 'pattern: x^2 - 4 = (a + b) (a - b)',
-      promise: () => expr('x^2 - 4').matches('(a + b) (a - b)'),
-      result: true,
+      desc: 'match: null without rational values',
+      promise: () =>
+        Promise.all([
+          expr('x^2 + 9').match('a^2 - b^2'),
+          expr('x^2 - 2').match('a^2 - b^2'),
+          expr('x^2 - 4').match('(a + b)^2'),
+        ]),
+      result: [null, null, null],
     }),
     define({
       desc: 'python: compiles locally',
@@ -1713,8 +1746,8 @@ describe('requests to SymAPI', () => {
       }),
     ),
     {
-      desc: 'matches asks match with the pattern second',
-      promise: () => x2.matches('a^2'),
+      desc: 'match asks match with the pattern second',
+      promise: () => x2.match('a^2'),
       requests: [{ path: '/expr/match', body: { expr1: x2.json, expr2: expr('a^2').json } }],
     },
     {
