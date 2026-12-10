@@ -446,9 +446,18 @@ describe('Step', () => {
     expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
   })
 
-  test('renders a video when the video option is set', async () => {
+  test('folds the video behind a button, and shows it only until the step is answered', async () => {
     render(() => <SumStep id="video" options={{ video: 'https://example.com/v' }} />)
-    expect(await screen.findByTestId('video')).toHaveAttribute('data-src', 'https://example.com/v')
+    const open = await screen.findByRole('button', { name: 'Voir la vidéo explicative' })
+    expect(screen.queryByTestId('video') === null).toBe(true)
+    fireEvent.click(open)
+    expect((await screen.findByTestId('video')).getAttribute('data-src')).toBe(
+      'https://example.com/v?autoplay=1',
+    )
+    answer('5')
+    submit()
+    await screen.findByTestId('feedback')
+    expect(screen.queryByTestId('video') === null).toBe(true)
   })
 
   test('children can be a function of data and inputs', async () => {

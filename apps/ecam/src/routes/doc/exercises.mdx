@@ -170,13 +170,13 @@ L'attribut `options` règle le comportement d'un exercice ou d'une séquence :
 <Sequence id="factorisation" options={{ allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }}>
 ```
 
-| Option               | Effet                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `allowResubmissions` | L'étudiant·e peut corriger sa réponse et la soumettre à nouveau (non par défaut)      |
-| `allowResets`        | Le bouton « Recommencer l'exercice » est affiché (oui par défaut)                     |
-| `showFeedback`       | La correction est affichée, éventuellement à partir d'une date : `'2026-12-15 08:00'` |
-| `readOnly`           | Plus aucune réponse n'est acceptée, éventuellement à partir d'une date                |
-| `video`              | Une vidéo YouTube affichée à côté de l'exercice                                       |
+| Option               | Effet                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `allowResubmissions` | L'étudiant·e peut corriger sa réponse et la soumettre à nouveau (non par défaut)         |
+| `allowResets`        | Le bouton « Recommencer l'exercice » est affiché (oui par défaut)                        |
+| `showFeedback`       | La correction est affichée, éventuellement à partir d'une date : `'2026-12-15 08:00'`    |
+| `readOnly`           | Plus aucune réponse n'est acceptée, éventuellement à partir d'une date                   |
+| `video`              | Une vidéo YouTube, qu'un bouton sous la question affiche tant qu'elle n'est pas répondue |
 
 Pour régler tous les exercices d'un cours,
 utilisez la balise `ExerciseOptions` dans son [`_layout.tsx`](/doc/structure).

@@ -68,7 +68,8 @@ export const Options = v.object({
    */
   softDelete: v.optional(v.boolean(), false),
   /**
-   * A YouTube video shown beside the exercise, such as an explanation, by its address.
+   * A YouTube video, such as an explanation, by its address:
+   * a button under the question shows it, until the step is answered.
    */
   video: v.optional(v.union([v.string(), v.null()])),
 })

@@ -66,7 +66,7 @@ function reducibleFactor(attempt: Expression<'output'>, polynomial: Expression<'
  * The polynomial may have other symbols than its variable, such as parameters:
  * the variable is `variable`, or else its only unknown;
  * without one, there is no root to ask for, and the question is only asked again.
- * A video on factoring is shown beside it.
+ * A video on factoring is offered under it, until it is answered.
  * Its skill is the technique the polynomial calls for (`techniqueFor`).
  *
  * @example
