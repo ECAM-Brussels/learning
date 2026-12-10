@@ -115,7 +115,7 @@ export const RootZero = () => (
 )
 
 export const FactorFromRootNotZero = () => (
-  <Preview answers={[{ factor: 'x + 2' }]}>
+  <Preview answers={[{ factor: '2x + 1' }]}>
     <FactorFromRoot id="gallery-factor-from-root-not-zero" root="2" variable="x" />
   </Preview>
 )
