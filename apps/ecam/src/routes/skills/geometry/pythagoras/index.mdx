@@ -1,0 +1,31 @@
+import { tex } from '@learning/core'
+import { Practice } from './_practice'
+
+Dans un triangle rectangle,
+le carré de l'hypoténuse,
+le côté opposé à l'angle droit et le plus long des trois,
+est égal à la somme des carrés des deux autres côtés.
+Pour un triangle {tex`ABC`} rectangle en {tex`C`} :
+
+{tex.display`AB^2 = BC^2 + AC^2`}
+
+## Calculer un côté
+
+Pour l'hypoténuse, additionnez les carrés des deux autres côtés,
+puis prenez la racine carrée :
+si {tex`BC = 3`} et {tex`AC = 4`},
+alors {tex`AB^2 = 9 + 16 = 25`} et {tex`AB = 5`}.
+
+Pour un autre côté, soustrayez du carré de l'hypoténuse le carré du côté connu :
+si {tex`AB = 13`} et {tex`BC = 5`},
+alors {tex`AC^2 = 169 - 25 = 144`} et {tex`AC = 12`}.
+
+## Exercices
+
+Donnez la valeur exacte de chaque longueur,
+avec une racine carrée s'il le faut.
+Après une erreur,
+l'exercice calcule le carré de votre réponse
+et le compare à celui que donnent les deux autres côtés.
+
+<Practice />

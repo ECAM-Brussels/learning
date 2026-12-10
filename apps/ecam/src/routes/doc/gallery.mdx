@@ -249,6 +249,81 @@ puis repose la question :
 
 <Demo.IntegrateGuided />
 
+## Le théorème de Pythagore : `Pythagoras`
+
+```mdx
+import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
+
+<Pythagoras id="hypotenuse" a="3" b="4" />
+<Pythagoras id="cathete" a="5" c="13" />
+```
+
+Le triangle $ABC$ est rectangle en $C$ :
+`a` est le côté $BC$, `b` le côté $AC$ et `c` l'hypoténuse $AB$.
+On en donne deux, nombres ou expressions,
+et l'exercice demande la valeur exacte du troisième,
+sous une figure qui marque l'angle droit et les longueurs connues ;
+une valeur décimale est refusée.
+Après une réponse fausse,
+il calcule le carré de la réponse, étape par étape,
+et le compare à celui que donnent les deux autres côtés :
+
+<Demo.PythagorasOther />
+
+Il reconnaît aussi les erreurs fréquentes :
+les longueurs additionnées plutôt que leurs carrés,
+
+<Demo.PythagorasLengths />
+
+le carré du côté donné pour le côté,
+
+<Demo.PythagorasSquare />
+
+et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés :
+
+<Demo.PythagorasLonger />
+
+## Un angle d'un triangle rectangle : `RightTriangleAngle`
+
+```mdx
+import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
+
+<RightTriangleAngle id="angle" a="4" b="3" angle="A" />
+<RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
+<RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+```
+
+Le triangle et ses côtés sont ceux de `Pythagoras` :
+on en donne deux,
+et `angle` désigne l'angle aigu à calculer, `A` ou `B`.
+L'élève choisit le rapport, sinus, cosinus ou tangente.
+La réponse est en degrés,
+ou en radians avec `unit="radians"`,
+arrondie à `decimals` décimales (une par défaut),
+une valeur exacte étant aussi acceptée ;
+avec `exact`, seule une valeur exacte est juste.
+Après une réponse fausse,
+il reconnaît l'autre angle aigu,
+
+<Demo.AngleComplement />
+
+la calculatrice dans l'autre unité,
+
+<Demo.AngleUnit />
+
+le rapport donné à la place de l'angle,
+
+<Demo.AngleRatio />
+
+un arrondi incorrect,
+et une valeur approchée quand la valeur exacte est demandée :
+
+<Demo.AngleApproximate />
+
+Sinon, il compare le rapport de l'angle donné à celui des côtés :
+
+<Demo.AngleOther />
+
 ## Montrer un exercice après quelques réponses
 
 Les exercices de cette page sont placés dans un `Preview`,

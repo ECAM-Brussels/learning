@@ -10,6 +10,8 @@ import { Root } from '@learning/exercises/math/algebra/Root'
 import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
 import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
+import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
+import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
 import { Simple } from '@learning/exercises/math/Simple'
 
 export const ExpandWrong = () => (
@@ -200,5 +202,59 @@ export const AntiderivativeWrong = () => (
 export const IntegrateGuided = () => (
   <Preview answers={[{ attempt: '10' }]}>
     <Integrate id="gallery-integrate-guided" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)
+
+export const PythagorasOther = () => (
+  <Preview answers={[{ length: '6' }]}>
+    <Pythagoras id="gallery-pythagoras-other" a="3" b="4" />
+  </Preview>
+)
+
+export const PythagorasLengths = () => (
+  <Preview answers={[{ length: '7' }]}>
+    <Pythagoras id="gallery-pythagoras-lengths" a="3" b="4" />
+  </Preview>
+)
+
+export const PythagorasSquare = () => (
+  <Preview answers={[{ length: '25' }]}>
+    <Pythagoras id="gallery-pythagoras-square" a="3" b="4" />
+  </Preview>
+)
+
+export const PythagorasLonger = () => (
+  <Preview answers={[{ length: '\\sqrt{194}' }]}>
+    <Pythagoras id="gallery-pythagoras-longer" a="5" c="13" />
+  </Preview>
+)
+
+export const AngleComplement = () => (
+  <Preview answers={[{ angle: '36.9' }]}>
+    <RightTriangleAngle id="gallery-angle-complement" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const AngleUnit = () => (
+  <Preview answers={[{ angle: '0.9' }]}>
+    <RightTriangleAngle id="gallery-angle-unit" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const AngleRatio = () => (
+  <Preview answers={[{ angle: '1.33' }]}>
+    <RightTriangleAngle id="gallery-angle-ratio" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const AngleApproximate = () => (
+  <Preview answers={[{ angle: '30.0' }]}>
+    <RightTriangleAngle id="gallery-angle-approximate" a="1" c="2" angle="A" exact />
+  </Preview>
+)
+
+export const AngleOther = () => (
+  <Preview answers={[{ angle: '40' }]}>
+    <RightTriangleAngle id="gallery-angle-other" a="4" b="3" angle="A" />
   </Preview>
 )

@@ -329,6 +329,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/skills/geometry/pythagoras/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills/geometry/trigonometry/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/skills/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
@@ -733,6 +745,22 @@ declare module "virtual:file-routes" {
         {
           path: "/algebra/factoring/";
           id: "/algebra/factoring/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/geometry/pythagoras/";
+          id: "/geometry/pythagoras/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/geometry/trigonometry/";
+          id: "/geometry/trigonometry/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

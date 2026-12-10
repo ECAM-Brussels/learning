@@ -29,40 +29,42 @@ une erreur le remplace.
 
 ## Les exercices prêts à l'emploi
 
-| Exercice               | Importé depuis                                           | Attributs                                         |
-| ---------------------- | -------------------------------------------------------- | ------------------------------------------------- |
-| `Expand`               | `@learning/exercises/math/algebra/Expand`                | `expr`                                            |
-| `Factor`               | `@learning/exercises/math/algebra/Factor`                | `expr`, `variable`                                |
-| `CommonFactor`         | `@learning/exercises/math/algebra/CommonFactor`          | `expr`                                            |
-| `Quotient`             | `@learning/exercises/math/algebra/Quotient`              | `expr`, `factor`                                  |
-| `RemarkableIdentity`   | `@learning/exercises/math/algebra/RemarkableIdentity`    | `expr`, `identity`                                |
-| `FactorFromRoot`       | `@learning/exercises/math/algebra/FactorFromRoot`        | `root`, `variable`                                |
-| `Root`                 | `@learning/exercises/math/algebra/Root`                  | `expr`, `variable`                                |
-| `CompleteSquare`       | `@learning/exercises/math/algebra/CompleteSquare`        | `expr`                                            |
-| `Derivative`           | `@learning/exercises/math/calculus/Derivative`           | `f`                                               |
-| `DerivativeAtPoint`    | `@learning/exercises/math/calculus/DerivativeAtPoint`    | `f`, `x`                                          |
-| `Antiderivative`       | `@learning/exercises/math/calculus/Integrate`            | `expr`                                            |
-| `Integrate`            | `@learning/exercises/math/calculus/Integrate`            | `expr`, `low`, `high`                             |
-| `DifferentialQuotient` | `@learning/exercises/numerical/DifferentialQuotient`     | `f`, `x`, `h`, `type`                             |
-| `Calculator`           | `@learning/exercises/numerical/Calculator`               | `prompt`, `answer`, `inexact`, `rounded`          |
-| `Representable`        | `@learning/exercises/numerical/Representable`            | `x`                                               |
-| `NumericalIntegral`    | `@learning/exercises/numerical/NumericalIntegral`        | `prompt`, `f`, `a`, `b`, `n`, `method`, `average` |
-| `DualMultiplication`   | `@learning/exercises/numerical/DualNumbers`              | `z1`, `z2`                                        |
-| `FunctionExtension`    | `@learning/exercises/numerical/DualNumbers`              | `expr`, `a`, `b`                                  |
-| `DiffAtPoint`          | `@learning/exercises/numerical/AutomaticDifferentiation` | `expr`, `a`, `check`                              |
-| `SecondDerivative`     | `@learning/exercises/numerical/AutomaticDifferentiation` | `f`                                               |
-| `NewtonRaphson`        | `@learning/exercises/numerical/NewtonRaphson`            | `expr`, `x0`, `n`, `loop`, `prompt`               |
-| `Optimisation`         | `@learning/exercises/numerical/Optimisation`             | `f`, `error`, `method`                            |
-| `Maclaurin`            | `@learning/exercises/numerical/Maclaurin`                | `f`, `N`, `I`                                     |
-| `MultipleChoice`       | `@learning/exercises/MultipleChoice`                     | voir ci-dessous                                   |
-| `Simple`               | `@learning/exercises/math/Simple`                        | voir ci-dessous                                   |
-| `PythonCode`           | `@learning/exercises/python/Code`                        | voir [Exercices Python](/doc/python)              |
-| `Print`                | `@learning/exercises/python/Print`                       | `message`, `initialCode`                          |
-| `Variables`            | `@learning/exercises/python/Variables`                   | `vars`, `calculate`, `answer`                     |
-| `LinearCombination`    | `@learning/exercises/python/Numpy`                       | `c`, `v`                                          |
-| `VectorProduct`        | `@learning/exercises/python/Numpy`                       | `type`, `v`                                       |
-| `Vectorization`        | `@learning/exercises/python/Numpy`                       | `x`, `fn`, `latex`                                |
-| `Norm`                 | `@learning/exercises/python/Numpy`                       | `x`                                               |
+| Exercice               | Importé depuis                                           | Attributs                                           |
+| ---------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| `Expand`               | `@learning/exercises/math/algebra/Expand`                | `expr`                                              |
+| `Factor`               | `@learning/exercises/math/algebra/Factor`                | `expr`, `variable`                                  |
+| `CommonFactor`         | `@learning/exercises/math/algebra/CommonFactor`          | `expr`                                              |
+| `Quotient`             | `@learning/exercises/math/algebra/Quotient`              | `expr`, `factor`                                    |
+| `RemarkableIdentity`   | `@learning/exercises/math/algebra/RemarkableIdentity`    | `expr`, `identity`                                  |
+| `FactorFromRoot`       | `@learning/exercises/math/algebra/FactorFromRoot`        | `root`, `variable`                                  |
+| `Root`                 | `@learning/exercises/math/algebra/Root`                  | `expr`, `variable`                                  |
+| `CompleteSquare`       | `@learning/exercises/math/algebra/CompleteSquare`        | `expr`                                              |
+| `Pythagoras`           | `@learning/exercises/math/geometry/Pythagoras`           | `a`, `b`, `c` (deux des trois)                      |
+| `RightTriangleAngle`   | `@learning/exercises/math/geometry/RightTriangleAngle`   | `a`, `b`, `c`, `angle`, `unit`, `decimals`, `exact` |
+| `Derivative`           | `@learning/exercises/math/calculus/Derivative`           | `f`                                                 |
+| `DerivativeAtPoint`    | `@learning/exercises/math/calculus/DerivativeAtPoint`    | `f`, `x`                                            |
+| `Antiderivative`       | `@learning/exercises/math/calculus/Integrate`            | `expr`                                              |
+| `Integrate`            | `@learning/exercises/math/calculus/Integrate`            | `expr`, `low`, `high`                               |
+| `DifferentialQuotient` | `@learning/exercises/numerical/DifferentialQuotient`     | `f`, `x`, `h`, `type`                               |
+| `Calculator`           | `@learning/exercises/numerical/Calculator`               | `prompt`, `answer`, `inexact`, `rounded`            |
+| `Representable`        | `@learning/exercises/numerical/Representable`            | `x`                                                 |
+| `NumericalIntegral`    | `@learning/exercises/numerical/NumericalIntegral`        | `prompt`, `f`, `a`, `b`, `n`, `method`, `average`   |
+| `DualMultiplication`   | `@learning/exercises/numerical/DualNumbers`              | `z1`, `z2`                                          |
+| `FunctionExtension`    | `@learning/exercises/numerical/DualNumbers`              | `expr`, `a`, `b`                                    |
+| `DiffAtPoint`          | `@learning/exercises/numerical/AutomaticDifferentiation` | `expr`, `a`, `check`                                |
+| `SecondDerivative`     | `@learning/exercises/numerical/AutomaticDifferentiation` | `f`                                                 |
+| `NewtonRaphson`        | `@learning/exercises/numerical/NewtonRaphson`            | `expr`, `x0`, `n`, `loop`, `prompt`                 |
+| `Optimisation`         | `@learning/exercises/numerical/Optimisation`             | `f`, `error`, `method`                              |
+| `Maclaurin`            | `@learning/exercises/numerical/Maclaurin`                | `f`, `N`, `I`                                       |
+| `MultipleChoice`       | `@learning/exercises/MultipleChoice`                     | voir ci-dessous                                     |
+| `Simple`               | `@learning/exercises/math/Simple`                        | voir ci-dessous                                     |
+| `PythonCode`           | `@learning/exercises/python/Code`                        | voir [Exercices Python](/doc/python)                |
+| `Print`                | `@learning/exercises/python/Print`                       | `message`, `initialCode`                            |
+| `Variables`            | `@learning/exercises/python/Variables`                   | `vars`, `calculate`, `answer`                       |
+| `LinearCombination`    | `@learning/exercises/python/Numpy`                       | `c`, `v`                                            |
+| `VectorProduct`        | `@learning/exercises/python/Numpy`                       | `type`, `v`                                         |
+| `Vectorization`        | `@learning/exercises/python/Numpy`                       | `x`, `fn`, `latex`                                  |
+| `Norm`                 | `@learning/exercises/python/Numpy`                       | `x`                                                 |
 
 La [galerie des exercices](/doc/gallery) montre les exercices de mathématiques en action,
 chacun après quelques réponses, bonnes ou fausses.

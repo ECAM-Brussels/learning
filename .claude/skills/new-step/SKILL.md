@@ -106,6 +106,14 @@ Say so and ask before making such a change elsewhere.
 - Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
   never hand-written arithmetic on coefficients, and never assume the variable is `x`,
   nor that the expression has no other symbol (parameters).
+  Look in `expr` before writing a helper: converting angles (`toDegrees`, `toRadians`),
+  checking a rounding (`isRoundingOf`), and telling a wrong number's mistake (`diagnose`),
+  whose `suspects` are the values the exercise's own frequent mistakes give,
+  with the `tolerance` of the answer's rounding.
+  A computation another step could need goes there, tested, rather than in the step.
+- Write numbers as the page does: `tex` writes the decimals of its values with the page's notation
+  (a comma in French, from `Meta`'s `lang`), so pass a number or an expression, never a hand-formatted string;
+  a statement's rounding reads `describeRounding(decimals)`.
 - Feedback starts from the student's answer and shows what is wrong with it,
   rather than restating the definition or the method:
   show what the answer gives (`Quotient` expands the product, `CommonFactor` writes the factoring)
