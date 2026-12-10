@@ -21,13 +21,16 @@ export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<b
 
 /** A quiet text button. */
 export const linkClass =
-  'cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700'
+  'cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-700'
 /**
- * A tool under a step, such as « Recommencer l'exercice »: with a mouse, hidden until it is over the step
+ * What sits under a step, a tool or a note: with a mouse, hidden until it is over the step
  * or the tool has the keyboard focus, so as not to distract from the exercise;
  * always shown on a touch screen, which can't hover.
  */
-export const toolClass = `${linkClass} transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/step:opacity-100 focus-visible:opacity-100`
+const revealClass =
+  'transition pointer-fine:opacity-0 pointer-fine:group-hover/step:opacity-100 focus-visible:opacity-100'
+/** A tool under a step, such as « Recommencer l'exercice », shown as `revealClass` says. */
+export const toolClass = `${linkClass} ${revealClass}`
 
 const buttonClass =
   'cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm font-bold text-sky-50 hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
@@ -84,13 +87,15 @@ function Report(props: { step: StepKey }) {
   return (
     <Switch>
       <Match when={report()?.status === 'open'}>
-        <span class="px-3 py-1 text-xs text-slate-500">
+        <span class={`px-3 py-1 text-xs text-slate-500 ${revealClass}`}>
           Correction signalée, en attente d'un enseignant
         </span>
       </Match>
       <Match when>
         <Show when={outcome()}>
-          {(text) => <span class="px-3 py-1 text-xs text-slate-600">{text()}</span>}
+          {(text) => (
+            <span class={`px-3 py-1 text-xs text-slate-600 ${revealClass}`}>{text()}</span>
+          )}
         </Show>
         <ReportForm step={props.step} />
       </Match>
