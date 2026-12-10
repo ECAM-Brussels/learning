@@ -14,6 +14,7 @@ describe("Factor's remediation", () => {
     [
       answers(Factor, '(x+2)(x+3)'),
       shows("Ta réponse n'est pas égale à x^2 - 5x + 6"),
+      shows('\\left(x+2\\right)\\left(x+3\\right)&=x\\cdot x+x\\cdot3+2\\cdot x+2\\cdot3'),
       shows('Si r est une racine de x^2 - 5x + 6, alors x - r en est un facteur'),
       asks(Root, 'Détermine une racine de x^2 - 5x + 6'),
       answers(Root, '1'),
@@ -44,7 +45,8 @@ describe("Factor's remediation", () => {
     ),
     shows('x^2 - 9 = a^2 - b^2'),
     answers(RemarkableIdentity, { a: 'x', b: '9' }),
-    shows('a^2 - b^2 = x^2 - 81'),
+    shows('a^2-b^2&=x^2-9^2\\\\&=x^2-81'),
+    shows('Ton a convient, mais b^2 = 81, et il faut b^2 = 9.'),
     answers(RemarkableIdentity, { a: 'x', b: '3' }),
     shows("Avec ces a et b, utilise l'identité pour factoriser x^2 - 9"),
     asks(Factor),
@@ -53,6 +55,10 @@ describe("Factor's remediation", () => {
   testConversation('a perfect square', () => <Factor expr="x^2 - 6x + 9" />, [
     answers(Factor, '(x-3)(x+3)'),
     shows('x^2 - 6x + 9 est un carré parfait, et a^2 + 2ab + b^2 = \\left(a + b\\right)^2'),
+    answers(RemarkableIdentity, { a: 'x', b: '3' }),
+    shows('a^2 et b^2 conviennent, mais 2ab = 6x, et il faut -6x'),
+    answers(RemarkableIdentity, { a: '3', b: 'x' }),
+    shows('a^2 et b^2 conviennent'),
     answers(RemarkableIdentity, { a: 'x', b: '-3' }),
     shows("Avec ces a et b, utilise l'identité"),
     answers(Factor, '(x-3)^2'),
@@ -66,6 +72,21 @@ describe("Factor's remediation", () => {
       answers(Factor, 'x(x^2-1)'),
       shows('le facteur x^2-1 peut encore être factorisé'),
       asks(Factor, "l'expression suivante : x^2-1"),
+    ],
+  )
+})
+
+describe("RemarkableIdentity's diagnosis", () => {
+  testConversation(
+    'a wrong square, and a and b swapped',
+    () => <RemarkableIdentity expr="4x^2 - 9" identity="a^2 - b^2" />,
+    [
+      answers(RemarkableIdentity, { a: 'x', b: '3' }),
+      shows('Ton b convient, mais a^2 = x^2, et il faut a^2 = 4x^2.'),
+      answers(RemarkableIdentity, { a: '3', b: '2x' }),
+      shows('Tes a et b sont échangés'),
+      answers(RemarkableIdentity, { a: '2x', b: '3' }),
+      ends(),
     ],
   )
 })

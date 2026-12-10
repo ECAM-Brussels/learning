@@ -43,7 +43,7 @@ import { Factor } from '@learning/exercises/math/algebra/Factor'
 comme `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
 Après une réponse fausse,
 l'exercice guide l'étudiant·e selon son erreur et selon le polynôme.
-Une réponse qui n'est pas égale au polynôme est développée.
+Une réponse qui n'est pas égale au polynôme est développée étape par étape.
 Avant chaque nouvelle question, un texte dit pourquoi elle est posée :
 ici, le lien entre une racine et un facteur,
 puis l'exercice demande une racine,
@@ -100,8 +100,11 @@ import { Quotient } from '@learning/exercises/math/algebra/Quotient'
 <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
 ```
 
+Il demande de compléter la factorisation,
+le champ entre parenthèses.
 Une fraction qui ne se simplifie qu'en polynôme est refusée pendant qu'elle est tapée.
-Après une réponse fausse, il développe le produit pour le comparer au polynôme :
+Après une réponse fausse,
+il développe le produit étape par étape pour le comparer au polynôme :
 
 <Demo.QuotientWrong />
 
@@ -114,7 +117,9 @@ import { RemarkableIdentity } from '@learning/exercises/math/algebra/RemarkableI
 ```
 
 Après une réponse fausse,
-il calcule l'identité avec les $a$ et $b$ de l'étudiant·e,
+il calcule l'identité avec les $a$ et $b$ de l'étudiant·e, étape par étape,
+dit lequel ne convient pas
+(un carré qui n'est pas celui du polynôme, $a$ et $b$ échangés, ou le signe de $2ab$),
 et une figure montre d'où elle vient, en lettres :
 
 <Demo.IdentityWrong />
@@ -133,7 +138,7 @@ import { Root } from '@learning/exercises/math/algebra/Root'
 
 `variable` nomme la variable quand l'expression contient d'autres symboles.
 Après une réponse fausse,
-il montre la valeur de l'expression en ce point,
+il calcule la valeur de l'expression en ce point, étape par étape,
 et où chercher une racine d'un polynôme à coefficients entiers :
 parmi les diviseurs du terme constant,
 

@@ -3,11 +3,11 @@ import { createStep, tex } from '@learning/core'
 import { Show } from 'solid-js'
 
 /**
- * Asks for the quotient of a polynomial by one of its factors.
+ * Asks to complete the factoring of a polynomial by one of its factors: the other factor, the quotient.
  * Any polynomial `Q` in the symbols of the expression such that `factor · Q` equals it is right,
  * factored or not.
  * A fraction that only simplifies to a polynomial can't be submitted: the CAS checks it as it is typed.
- * After a wrong answer, the product is expanded, to compare with the polynomial.
+ * After a wrong answer, the product is expanded step by step (`steps`), to compare with the polynomial.
  * `Factor` uses it in its remediation, after a common factor or the factor of a root.
  *
  * @example
@@ -26,11 +26,10 @@ export const Quotient = createStep({
   },
   prompt: (ctx) => (
     <>
-      <p>
-        Trouve le polynôme {tex`Q`} tel que{' '}:
-      </p>
+      <p>Complète la factorisation{'\u00a0'}:</p>
       <Attempt>
-        {tex`${ctx.data.expr} = \left(${ctx.data.factor}\right) \cdot`} {ctx.inputs.quotient}
+        {tex`${ctx.data.expr} = ${ctx.data.factor.asFactor()} \cdot \Big(`} {ctx.inputs.quotient}{' '}
+        {tex`\Big)`}
       </Attempt>
     </>
   ),
@@ -38,12 +37,9 @@ export const Quotient = createStep({
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
       <Coach>
-        <p>En développant le produit, on obtient</p>
-        {tex.display`\left(${ctx.data.factor}\right) \cdot \left(${ctx.inputs.quotient}\right) = ${ctx.inputs.quotient.multiply(ctx.data.factor).expand()}`}
-        <p>
-          et non {tex`${ctx.data.expr}`}. Pour trouver {tex`Q`}, divise {tex`${ctx.data.expr}`} par{' '}
-          {tex`${ctx.data.factor}`}.
-        </p>
+        <p>En développant ce produit, on obtient</p>
+        {tex.steps(ctx.data.factor.multiply(ctx.inputs.quotient).expand().steps())}
+        <p>et non {tex`${ctx.data.expr}`}.</p>
       </Coach>
       <ctx.Self />
     </Show>

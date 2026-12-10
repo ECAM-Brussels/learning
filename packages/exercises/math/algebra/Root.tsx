@@ -1,23 +1,7 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { createStep, schemas, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-
-/**
- * Where to look for a root of a polynomial with integer coefficients, by the rational root theorem:
- * `zero` when its constant term is 0, so that 0 is a root;
- * `divisors` of the constant term when its leading coefficient is ±1;
- * `fractions` `p/q` otherwise, `p` dividing the constant term and `q` the leading coefficient;
- * `null` when its coefficients aren't all integers, which gives no such lead.
- *
- * @example
- * rootHint({ integers: true, constantIsZero: false, monic: true }) // 'divisors'
- */
-export function rootHint(facts: { integers: boolean; constantIsZero: boolean; monic: boolean }) {
-  if (!facts.integers) return null
-  if (facts.constantIsZero) return 'zero'
-  return facts.monic ? 'divisors' : 'fractions'
-}
 
 /**
  * The data of `Root`, its variable filled in:
@@ -31,11 +15,10 @@ const RootData = v.pipe(
     variable: v.optional(v.string()),
   }),
   v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const unknowns = value.expr.unknowns()
-    const variable = value.variable ?? (unknowns.length === 1 ? unknowns[0] : undefined)
+    const variable = value.expr.variable(value.variable)
     if (variable === undefined) {
       addIssue({
-        message: `Name the variable of ${value.expr.toString()}: it has the unknowns ${unknowns.join(', ')}`,
+        message: `Name the variable of ${value.expr.toString()}: it has the unknowns ${value.expr.unknowns().join(', ')}`,
       })
       return NEVER
     }
@@ -43,7 +26,14 @@ const RootData = v.pipe(
   }),
 )
 
-/** The coefficients of a polynomial and what they tell of where its roots are, from the CAS. */
+/**
+ * The constant term and leading coefficient of a polynomial, and where to look for its roots,
+ * by the rational root theorem:
+ * `zero` when its constant term is 0, so that 0 is a root;
+ * `divisors` of the constant term when its leading coefficient is ±1;
+ * `fractions` `p/q` otherwise, `p` dividing the constant term and `q` the leading coefficient;
+ * `null` when its coefficients aren't all integers, which gives no such lead.
+ */
 async function rootFacts(polynomial: Expression<'output'>, variable: string) {
   const coefficients = await polynomial.coefficients(variable)
   const constant = coefficients[0]!
@@ -53,14 +43,15 @@ async function rootFacts(polynomial: Expression<'output'>, variable: string) {
     constant.isEqual(0),
     leading.abs().isEqual(1),
   ])
-  return { constant, leading, hint: rootHint({ integers, constantIsZero, monic }) }
+  const hint = !integers ? null : constantIsZero ? 'zero' : monic ? 'divisors' : 'fractions'
+  return { constant, leading, hint }
 }
 
 /**
  * Asks for a root of an expression in one variable: any value that makes it 0 is right.
  * The variable is the one given, or the expression's only unknown.
- * After a wrong answer, the expression's value there is shown,
- * with where to look for a root of a polynomial with integer coefficients (`rootHint`),
+ * After a wrong answer, the expression's value there is calculated step by step (`steps`),
+ * with where to look for a root of a polynomial with integer coefficients (`rootFacts`),
  * and the question is asked again.
  * `Factor` uses it in its remediation, and passes the root found to the next step.
  *
@@ -87,7 +78,7 @@ export const Root = createStep({
     const variable = () => root.data.variable
     const facts = createMemo(
       async () => {
-        const polynomial = expr(root.data.expr)
+        const polynomial = root.data.expr
         const x = variable()
         try {
           return await rootFacts(polynomial, x)
@@ -102,34 +93,30 @@ export const Root = createStep({
       <Show when={!root.correct}>
         <Coach>
           <p>
-            En {tex`${variable()} = ${root.inputs.root}`}, l'expression vaut{' '}
-            {tex`${root.data.expr.subs({ [variable()]: root.inputs.root }).simplify()}`}, et non{' '}
-            {tex`0`}.
+            En remplaçant {tex`${variable()}`} par {tex`${root.inputs.root}`} dans{' '}
+            {tex`${root.data.expr}`}, on obtient
           </p>
-          <Show when={facts()}>
-            {(f) => (
-              <Switch>
-                <Match when={f().hint === 'zero'}>
-                  <p>
-                    Son terme constant est nul{' '}: que vaut-elle en {tex`${variable()} = 0`}
-                    {' '}?
-                  </p>
-                </Match>
-                <Match when={f().hint === 'divisors'}>
-                  <p>
-                    Ses racines entières divisent son terme constant, {tex`${f().constant}`}
-                    {' '}: essaie ses diviseurs, positifs et négatifs.
-                  </p>
-                </Match>
-                <Match when={f().hint === 'fractions'}>
-                  <p>
-                    Ses racines rationnelles s'écrivent {tex`\frac{p}{q}`}, où {tex`p`} divise{' '}
-                    {tex`${f().constant}`} et {tex`q`} divise {tex`${f().leading}`}.
-                  </p>
-                </Match>
-              </Switch>
-            )}
-          </Show>
+          {tex.steps(root.data.expr.subs({ [variable()]: root.inputs.root }).steps(), '\\neq 0')}
+          <Switch>
+            <Match when={facts()?.hint === 'zero'}>
+              <p>
+                Son terme constant est nul{'\u00a0'}: que vaut-elle en {tex`${variable()} = 0`}
+                {'\u202f'}?
+              </p>
+            </Match>
+            <Match when={facts()?.hint === 'divisors'}>
+              <p>
+                Ses racines entières divisent son terme constant, {tex`${facts()!.constant}`}
+                {'\u00a0'}: essaie ses diviseurs, positifs et négatifs.
+              </p>
+            </Match>
+            <Match when={facts()?.hint === 'fractions'}>
+              <p>
+                Ses racines rationnelles s'écrivent {tex`\frac{p}{q}`}, où {tex`p`} divise{' '}
+                {tex`${facts()!.constant}`} et {tex`q`} divise {tex`${facts()!.leading}`}.
+              </p>
+            </Match>
+          </Switch>
         </Coach>
         <root.Self />
       </Show>

@@ -9,12 +9,6 @@ import { Quotient } from './Quotient'
 import { identityFor, identityLetters, RemarkableIdentity } from './RemarkableIdentity'
 import { Root } from './Root'
 
-/** The variable in which to look for roots: the one given, or else the polynomial's only unknown. */
-const variableOf = (polynomial: Expression<'output'>, variable: string | undefined) => {
-  const unknowns = polynomial.unknowns()
-  return variable ?? (unknowns.length === 1 ? unknowns[0] : undefined)
-}
-
 /**
  * The technique a polynomial calls for:
  * taking out a common factor comes first, then the remarkable identities, otherwise its roots,
@@ -86,7 +80,7 @@ function reducibleFactor(attempt: Expression<'output'>, polynomial: Expression<'
  * <Factor id="parametre" expr="x^2 - (a + 1)x + a" variable="x" />
  */
 export const Factor = createStep({
-  skill: ({ expr, variable }) => techniqueFor(expr, variableOf(expr, variable)),
+  skill: ({ expr, variable }) => techniqueFor(expr, expr.variable(variable)),
   schema: {
     data: {
       /** The polynomial to factor, in LaTeX, such as `'x^2 - 5x + 6'`. */
@@ -126,7 +120,7 @@ export const Factor = createStep({
       },
       { name: 'factor-reducible' },
     )
-    const variable = () => variableOf(ctx.data.expr, ctx.data.variable)
+    const variable = () => ctx.data.expr.variable(ctx.data.variable)
     const letters = () => identityLetters(ctx.data.expr.unknowns())
     const technique = createMemo(() => techniqueFor(ctx.data.expr, variable()), {
       name: 'factor-technique',
@@ -135,8 +129,11 @@ export const Factor = createStep({
       <Show when={!ctx.correct}>
         <Show when={!equal()}>
           <Coach>
-            Ta réponse n'est pas égale à {tex`${ctx.data.expr}`}
-            {'\u00a0'}: en la développant, on obtient {tex`${ctx.inputs.attempt.expand()}`}.
+            <p>
+              Ta réponse n'est pas égale à {tex`${ctx.data.expr}`}
+              {'\u00a0'}: en la développant, on obtient
+            </p>
+            {tex.steps(ctx.inputs.attempt.expand().steps())}
           </Coach>
         </Show>
         <Switch fallback={<ctx.Self />}>

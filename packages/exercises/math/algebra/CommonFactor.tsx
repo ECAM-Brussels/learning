@@ -1,13 +1,7 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, schemas, tex, type Expression } from '@learning/core'
+import { createStep, schemas, tex } from '@learning/core'
 import { createMemo, Show } from 'solid-js'
 import * as v from 'valibot'
-
-/** The factor as the student typed it, bracketed if it is a sum, to write it before a product. */
-const asFactor = (factor: Expression<'output'>) => {
-  const sum = Array.isArray(factor.json) && ['Add', 'Subtract'].includes(String(factor.json[0]))
-  return sum ? `\\left(${factor.toString()}\\right)` : factor.toString()
-}
 
 /**
  * Asks for the greatest common factor of a polynomial's terms, or its opposite,
@@ -69,7 +63,7 @@ export const CommonFactor = createStep({
     return (
       <Show when={!ctx.correct}>
         <Coach>
-          {tex.display`${ctx.data.expr} = ${asFactor(ctx.inputs.factor)} \cdot \underbrace{\left(${quotient()}\right)}`}
+          {tex.display`${ctx.data.expr} = ${ctx.inputs.factor.asFactor()} \cdot \underbrace{\left(${quotient()}\right)}`}
           <Show
             when={tooSmall()}
             fallback={
