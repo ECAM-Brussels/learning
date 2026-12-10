@@ -1028,6 +1028,21 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      */
     multiply: (other: MathInput) => node(['Multiply', json, jsonOf(other)]),
     /**
+     * The angle in degrees, as a new expression, the expression being one in radians, exactly:
+     * `\\frac{\\pi}{6}` gives 30, and `\\arctan(\\frac{4}{3})` stays exact.
+     *
+     * @example
+     * expr('\\frac{\\pi}{6}').toDegrees() // 30
+     */
+    toDegrees: () => node(['Multiply', json, ['Divide', 180, 'Pi']]),
+    /**
+     * The angle in radians, as a new expression, the expression being one in degrees, exactly.
+     *
+     * @example
+     * expr('30').toRadians() // \\frac{\\pi}{6}
+     */
+    toRadians: () => node(['Multiply', json, ['Divide', 'Pi', 180]]),
+    /**
      * The value as a JavaScript number, computed in the browser:
      * `NaN` for an expression that is not a real number, such as one with a symbol.
      * With `precision`, rounded to that many decimals.

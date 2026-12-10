@@ -80,6 +80,11 @@ export function fractionParts(json: MathJsonExpression): [MathJsonExpression, Ma
   return [json, 1]
 }
 
+/** LaTeX with its decimal points written as French decimal commas, `3{,}14`, which LaTeX doesn't space as a comma. */
+export function withDecimalComma(latex: string) {
+  return latex.replace(/(\d)\.(?=\d)/g, '$1{,}')
+}
+
 /** A decimal number, `3,14`, `3{,}14` or `3.14`, written with a point. */
 const decimalPoint = (latex: string) =>
   latex

@@ -231,7 +231,8 @@ const FACTORS = [2, 1 / 2, 4, 1 / 4, Math.PI, 1 / Math.PI, 2 * Math.PI, 1 / (2 *
  * Which usual mistake turns the expected number into the written one, if any:
  * `undefined` when they agree within the tolerance,
  * an absolute one, or a percentage of the expected number, 1 % by default.
- * The suspects are checked first, then the sign, powers of ten, factors, squares and angles.
+ * The suspects are checked first, then the sign, powers of ten, factors, squares and angles;
+ * an absolute tolerance holds for the suspects too, which are written with the same precision.
  */
 export function diagnoseNumber<const Suspect extends string = never>(
   written: number,
@@ -250,8 +251,11 @@ export function diagnoseNumber<const Suspect extends string = never>(
   const near = (value: number, target: number) =>
     Math.abs(value - target) <= Math.max(relative * Math.abs(target), 1e-12)
 
+  // A wrong number is written with the precision of a right one: an absolute tolerance holds for suspects too.
+  const nearSuspect = (value: number) =>
+    typeof tolerance === 'number' ? Math.abs(written - value) <= absolute : near(written, value)
   for (const [name, value] of Object.entries(options.suspects ?? {}) as [Suspect, number][])
-    if (near(written, value)) return { code: 'suspect', name }
+    if (nearSuspect(value)) return { code: 'suspect', name }
   if (expected === 0) return { code: 'unknown' }
   if (near(written, -expected)) return { code: 'sign' }
   const ratio = written / expected
@@ -287,6 +291,17 @@ export function describeDimensionIssue(issue: DimensionIssue): string {
     case 'unsupported':
       return "L'expression contient une opération dont on ne connaît pas la dimension."
   }
+}
+
+/**
+ * To how many decimals a number is rounded, in French, as a statement says it:
+ * « à l'unité », « au dixième », « au centième », « à 3 décimales ».
+ */
+export function describeRounding(decimals: number): string {
+  if (decimals === 0) return "à l'unité"
+  if (decimals === 1) return 'au dixième'
+  if (decimals === 2) return 'au centième'
+  return `à ${decimals} décimales`
 }
 
 /**

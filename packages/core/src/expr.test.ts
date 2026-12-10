@@ -5,6 +5,7 @@ import * as v from 'valibot'
 import { takeSymapiRequests } from '../symapi.replay'
 import { decrypt } from './crypto'
 import { Expression, expr, quantity, vector } from './expr'
+import { withDecimalComma } from './form'
 
 type Test<T = unknown> = {
   desc: string
@@ -1213,6 +1214,21 @@ describe('expression', () => {
 
   test.each(['\\frac{1}', 'x+', '(x', '\\foo{x}'])('throws on unparsable LaTeX %p', (latex) => {
     expect(() => expr(latex)).toThrow(/Invalid LaTeX/)
+  })
+})
+
+describe('angles', () => {
+  test('toDegrees and toRadians convert exactly', () => {
+    expect(expr('\\frac{\\pi}{6}').toDegrees().N()).toBeCloseTo(30, 12)
+    expect(expr('30').toRadians().N()).toBeCloseTo(Math.PI / 6, 12)
+    expect(expr('\\arctan(\\frac{4}{3})').toDegrees().N()).toBeCloseTo(53.130102354, 8)
+  })
+})
+
+describe('withDecimalComma', () => {
+  test('writes decimal points as French commas, and nothing else', () => {
+    expect(withDecimalComma('0.84 + 3.1\\cdot 2')).toBe('0{,}84 + 3{,}1\\cdot 2')
+    expect(withDecimalComma('\\left.f\\right|_{x=2}. 3')).toBe('\\left.f\\right|_{x=2}. 3')
   })
 })
 

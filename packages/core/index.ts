@@ -40,6 +40,7 @@ export * from './src/permissions'
 export {
   describeDimensionIssue,
   describeNumericIssue,
+  describeRounding,
   diagnoseNumber,
   type DimensionVector,
 } from './src/physics'
