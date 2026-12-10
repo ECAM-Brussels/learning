@@ -10,7 +10,7 @@
     "./math/algebra/CompleteSquare": "./math/algebra/CompleteSquare.tsx",
     "./math/algebra/Root": "./math/algebra/Root.tsx",
     "./math/calculus/Derivative": "./math/calculus/Derivative.tsx",
-    "./math/geometry/GridPythagoras": "./math/geometry/GridPythagoras.tsx",
+    "./math/geometry/CoordinatePythagoras": "./math/geometry/CoordinatePythagoras.tsx",
     "./math/geometry/Pythagoras": "./math/geometry/Pythagoras.tsx",
     "./math/geometry/RightTriangleAngle": "./math/geometry/RightTriangleAngle.tsx",
     "./math/geometry/VectorNorm": "./math/geometry/VectorNorm.tsx",

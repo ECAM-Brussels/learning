@@ -10,7 +10,7 @@ import { Root } from '@learning/exercises/math/algebra/Root'
 import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
 import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
-import { GridPythagoras } from '@learning/exercises/math/geometry/GridPythagoras'
+import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
@@ -268,20 +268,49 @@ export const AngleOther = () => (
   </Preview>
 )
 
-export const GridPythagorasWrong = () => (
+export const CoordinatePythagorasFigure = () => (
+  <Preview answers={[{ length: '\\sqrt{17}' }]}>
+    <CoordinatePythagoras
+      id="gallery-coordinate-figure"
+      A={['-1', '2']}
+      B={['2', '6']}
+      figure={false}
+    />
+  </Preview>
+)
+
+export const CoordinatePythagorasLegs = () => (
   <Preview answers={[{ length: '7' }]}>
-    <GridPythagoras id="gallery-grid-pythagoras" x="-2" y="5" />
+    <CoordinatePythagoras id="gallery-coordinate-legs" A={['-1', '2']} B={['2', '6']} triangle />
+  </Preview>
+)
+
+export const CoordinatePythagorasPythagoras = () => (
+  <Preview answers={[{ length: '\\sqrt{40}' }]}>
+    <CoordinatePythagoras
+      id="gallery-coordinate-pythagoras"
+      A={['-1', '2']}
+      B={['2', '6']}
+      triangle
+      legs
+    />
+  </Preview>
+)
+
+export const VectorNormPoints = () => (
+  <Preview answers={[{ norm: '\\sqrt{65}' }]}>
+    <VectorNorm id="gallery-vector-norm-points" A={['-1', '2']} B={['2', '6']} />
   </Preview>
 )
 
 export const VectorNormFigure = () => (
   <Preview answers={[{ norm: '3' }]}>
-    <VectorNorm id="gallery-vector-norm-figure" x="-2" y="5" figure={false} />
+    <VectorNorm id="gallery-vector-norm-figure" components={['-2', '5']} figure={false} />
   </Preview>
 )
 
 export const VectorNormPythagoras = () => (
   <Preview answers={[{ norm: '7' }]}>
-    <VectorNorm id="gallery-vector-norm-pythagoras" x="-2" y="5" triangle legs />
+    <VectorNorm id="gallery-vector-norm-pythagoras" components={['-2', '5']} triangle legs />
   </Preview>
 )

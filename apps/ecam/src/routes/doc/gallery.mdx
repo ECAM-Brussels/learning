@@ -290,53 +290,79 @@ ici dans un triangle $PQR$ tourné :
 
 <Demo.PythagorasLonger />
 
-## Pythagore sur un quadrillage : `GridPythagoras`
+## La distance entre deux points : `CoordinatePythagoras`
 
 ```mdx
-import { GridPythagoras } from '@learning/exercises/math/geometry/GridPythagoras'
+import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
 
-<GridPythagoras id="longueur" x="3" y="4" legs />
-<GridPythagoras id="longueur-quadrillage" x="-2" y="5" />
+<CoordinatePythagoras id="distance" A={['-1', '2']} B={['2', '6']} triangle legs />
+<CoordinatePythagoras id="distance-repere" A={['1', '-2']} B={['4', '2']} />
+<CoordinatePythagoras id="distance-coordonnees" A={['-3', '1']} B={['2', '-1']} figure={false} />
 ```
 
-La flèche va de $A$ à $B$,
-`x` carreaux à droite et `y` carreaux vers le haut,
-et le triangle $ABC$, rectangle en $C$, suit le quadrillage.
-Avec `legs`, les côtés de l'angle droit portent leur longueur ;
-sans, l'élève compte les carreaux.
-L'exercice parle et corrige comme `Pythagoras`,
-dont il reprend la correction :
-il prépare la norme d'un vecteur avant d'en dire le mot.
+On donne les coordonnées de $A$ et de $B$, en LaTeX,
+et l'exercice demande la valeur exacte de la longueur $AB$,
+avec les mots de Pythagore :
+c'est l'hypoténuse du triangle $ABC$ dont les autres côtés sont parallèles aux axes,
+rectangle en $C$, qui a l'abscisse de $B$ et l'ordonnée de $A$.
+Il exerce la compétence « distance entre deux points »,
+et prépare la norme d'un vecteur avant d'en dire le mot.
+L'échafaudage fait partie des données,
+et la réponse sauvegardée dit donc ce que l'élève voyait :
+les points dans un repère (par défaut) ou leurs seules coordonnées (`figure={false}`),
+avec `triangle` le triangle rectangle,
+avec `legs` la longueur des côtés de l'angle droit.
 
-<Demo.GridPythagorasWrong />
+Après une longueur négative ou son carré, il le dit et repose la question.
+Après une autre réponse fausse,
+il dit d'où elle vient quand c'est une erreur fréquente
+(les coordonnées additionnées, un signe perdu, la distance à l'origine,
+les côtés additionnés plutôt que leurs carrés),
+puis repose la question avec un échafaudage de plus :
+les points dans le repère,
+
+<Demo.CoordinatePythagorasFigure />
+
+puis le triangle, puis la longueur de chaque côté de l'angle droit (`AxisLength`),
+
+<Demo.CoordinatePythagorasLegs />
+
+et avec tout l'échafaudage, la longueur $AB$ par `Pythagoras`, avant de reposer la question :
+
+<Demo.CoordinatePythagorasPythagoras />
 
 ## La norme d'un vecteur : `VectorNorm`
 
 ```mdx
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
-<VectorNorm id="norme" x="-2" y="5" triangle legs />
-<VectorNorm id="norme-quadrillage" x="4" y="-1" />
-<VectorNorm id="norme-coordonnees" x="6" y="2" figure={false} />
+<VectorNorm id="norme" components={['-2', '5']} triangle legs />
+<VectorNorm id="norme-ab" A={['-1', '2']} B={['2', '6']} />
+<VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
 ```
 
-L'échafaudage fait partie des données,
-et la réponse sauvegardée dit donc ce que l'élève voyait :
-le vecteur sur un quadrillage (par défaut),
+Le vecteur est donné par ses composantes (`components`),
+ou comme le vecteur {tex`\overrightarrow{AB}`}, avec les coordonnées de `A` et de `B`.
+Son échafaudage est celui de `CoordinatePythagoras` :
+le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) ou non (`figure={false}`),
 avec `triangle` le triangle rectangle dont il est l'hypoténuse,
-avec `legs` la longueur des côtés de l'angle droit,
-ou ses seules coordonnées avec `figure={false}`.
+avec `legs` la longueur des côtés de l'angle droit.
 Après une norme négative ou son carré, il le dit et repose la question.
 Après une autre réponse fausse,
-il repose la question avec un échafaudage de plus :
+il dit d'où elle vient quand c'est une erreur fréquente
+(les coordonnées de $A$ et de $B$ additionnées, la norme de l'un d'eux),
+
+<Demo.VectorNormPoints />
+
+puis repose la question avec un échafaudage de plus :
 le vecteur dessiné,
 
 <Demo.VectorNormFigure />
 
 puis son triangle, puis la longueur de ses côtés,
 et avec tout l'échafaudage,
-il fait calculer la longueur de la flèche avec les mots de Pythagore (`GridPythagoras`),
-puis repose la question de la norme :
+il fait calculer la longueur de la flèche avec les mots de Pythagore (`CoordinatePythagoras`),
+avant de reposer la question de la norme :
 
 <Demo.VectorNormPythagoras />
 
