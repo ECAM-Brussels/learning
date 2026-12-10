@@ -76,9 +76,18 @@ import { CommonFactor } from '@learning/exercises/math/algebra/CommonFactor'
 <CommonFactor id="facteur-commun" expr="6x^2 + 4x" />
 ```
 
-Après une réponse fausse, il rappelle comment trouver le plus grand facteur commun :
+Après une réponse fausse, il montre la factorisation qu'elle donne,
+la parenthèse soulignée.
+Si la réponse est un facteur commun mais pas le plus grand,
+il demande si les termes entre parenthèses en ont encore un :
 
-<Demo.CommonFactorWrong />
+<Demo.CommonFactorTooSmall />
+
+Si elle n'est pas un facteur de tous les termes,
+la parenthèse contient une fraction,
+et il demande si la réponse est un facteur de chacun des termes :
+
+<Demo.CommonFactorNotCommon />
 
 ## Le quotient : `Quotient`
 

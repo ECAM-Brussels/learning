@@ -618,6 +618,19 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": [
+        "Divide",
+        ["Add", ["InvisibleOperator", 6, ["Power", "x", 2]], ["InvisibleOperator", 4, "x"]],
+        ["InvisibleOperator", 2, "x"]
+      ],
+      "expr2": ["Add", ["InvisibleOperator", 3, "x"], 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Divide", 1, 0],
       "expr2": 0
     },

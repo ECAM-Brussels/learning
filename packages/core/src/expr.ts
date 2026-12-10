@@ -422,6 +422,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>) {
       return node(['Subs', derivative, name, jsonOf(at)])
     },
     /**
+     * The quotient by `other`, as a new expression.
+     *
+     * @example
+     * expr('6x^2 + 4x').divide('2x').expand() // 3x + 2
+     */
+    divide: (other: MathInput) => node(['Divide', json, jsonOf(other)]),
+    /**
      * The real numbers where the expression is defined, in the variable given or else its only unknown, as a set:
      * compare it with the set's `isEqual`.
      * SymAPI decides, hence the promise.

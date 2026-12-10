@@ -221,6 +221,11 @@ describe('expression', () => {
       result: true,
     }),
     define({
+      desc: 'divide: (6x^2 + 4x) / 2x = 3x + 2',
+      promise: () => expr('6x^2 + 4x').divide('2x').isEqual('3x + 2'),
+      result: true,
+    }),
+    define({
       desc: 'encrypt: decrypts back to the latex',
       promise: () => expr('x + 1').encrypt().then(decrypt),
       result: 'x+1',

@@ -103,6 +103,13 @@ Say so and ask before making such a change elsewhere.
 - Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
   never hand-written arithmetic on coefficients, and never assume the variable is `x`,
   nor that the expression has no other symbol (parameters).
+- Feedback starts from the student's answer and shows what is wrong with it,
+  rather than restating the definition or the method:
+  show what the answer gives (`Quotient` expands the product, `CommonFactor` writes the factoring)
+  and point at the part to look at, preferably with a short question the student can answer by looking.
+  The method itself belongs on the skill's page (`/skills/<id>`), not in a feedback.
+- Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
+  it reads the same in black and white and for colour-blind students.
 - Text in a remediation that leads into another step is a `<Coach>`.
 - A figure that doesn't move is plain SVG, not JSXGraph ("Visualizations" in `AGENTS.md`).
 
