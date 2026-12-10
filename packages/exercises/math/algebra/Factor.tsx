@@ -199,22 +199,35 @@ export const Factor = createStep({
             {(x) => (
               <>
                 <Coach>
-                  Si {tex`r`} est une racine de {tex`${ctx.data.expr}`}, alors {tex`${x()} - r`} en
-                  est un facteur. Cherchons-en une.
+                  Il y a un lien fort entre la factorisation de {tex`${ctx.data.expr}`} et ses
+                  racines{'\u00a0'}: cherchons-en une.
                 </Coach>
                 <Root expr={ctx.data.expr} variable={x()}>
                   {(root) => (
-                    <FactorFromRoot root={root.inputs.root} variable={x()}>
-                      {(factor) => (
-                        <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
-                          <Coach>
-                            Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
-                            {tex`${ctx.data.expr}`}.
-                          </Coach>
-                          <ctx.Self />
-                        </Quotient>
-                      )}
-                    </FactorFromRoot>
+                    <>
+                      <Coach>
+                        {tex`${root.inputs.root}`} annule bien {tex`${ctx.data.expr}`}
+                        {'\u00a0'}: cette racine donne un premier facteur.
+                      </Coach>
+                      <FactorFromRoot root={root.inputs.root} variable={x()}>
+                        {(factor) => (
+                          <>
+                            <Coach>
+                              Il reste l'autre facteur{'\u00a0'}: celui qui, multiplié par{' '}
+                              {tex`${factor.inputs.factor.asFactor()}`}, redonne{' '}
+                              {tex`${ctx.data.expr}`}.
+                            </Coach>
+                            <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
+                              <Coach>
+                                Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour
+                                factoriser {tex`${ctx.data.expr}`}.
+                              </Coach>
+                              <ctx.Self />
+                            </Quotient>
+                          </>
+                        )}
+                      </FactorFromRoot>
+                    </>
                   )}
                 </Root>
               </>
