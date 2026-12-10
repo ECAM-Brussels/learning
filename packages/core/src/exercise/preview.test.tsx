@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
-import { Show } from 'solid-js'
+import { Show, useContext } from 'solid-js'
 import * as v from 'valibot'
+import type { PreviewStore } from './preview'
 
 await import('./test.mocks')
 
@@ -21,7 +22,7 @@ globalThis.IntersectionObserver = class {
 } as unknown as typeof IntersectionObserver
 
 const { createStep } = await import('./base')
-const { Preview } = await import('./preview')
+const { Preview, PreviewContext } = await import('./preview')
 
 /** "2 + 3 = ?", asked again after a wrong answer. */
 const Sum = createStep({
@@ -96,5 +97,26 @@ describe('Preview', () => {
     } finally {
       error.mockRestore()
     }
+  })
+
+  test('counts the progress of its answers, and starts again on a reset', async () => {
+    let store: PreviewStore | null = null
+    const Probe = () => {
+      store = useContext(PreviewContext)
+      return null
+    }
+    render(() => (
+      <Preview answers={[{ answer: '4' }, { answer: '5' }]}>
+        <Probe />
+        <Sum id="preview-reset" a={2} b={3} />
+      </Preview>
+    ))
+    await waitFor(() => expect(feedbacks()).toEqual(['Faux', 'Bravo']), { timeout: 3000 })
+    const sequence = { url: '/', sequenceId: 'preview-reset' }
+    expect(await store!.context.getProgress(sequence)).toEqual({ 0: false })
+    fireEvent.click(screen.getByRole('button', { name: "Recommencer l'exercice" }))
+    await waitFor(() => expect(feedbacks()).toEqual([]))
+    expect(await store!.context.getProgress(sequence)).toEqual({ 0: null })
+    expect(screen.getAllByTestId('question')).toHaveLength(1)
   })
 })
