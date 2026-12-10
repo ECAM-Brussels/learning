@@ -1,0 +1,254 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import * as Demo from './gallery.demo'
+
+export default defineMeta({ title: 'Galerie des exercices' })
+
+# Galerie des exercices
+
+Cette page montre les exercices de mathématiques prêts à l'emploi,
+chacun après quelques réponses,
+pour voir sans les essayer ce qu'ils corrigent et comment ils guident l'étudiant·e.
+Ces réponses ne sont pas sauvegardées :
+vous pouvez continuer à répondre,
+et tout recommence quand vous rechargez la page.
+[Ajouter des exercices](/doc/exercises) explique comment les placer dans une page.
+
+## Développer : `Expand`
+
+```mdx
+import { Expand } from '@learning/exercises/math/algebra/Expand'
+
+<Expand id="developpement" expr="(x + 2)^2" />
+```
+
+Une réponse fausse repose la question :
+
+<Demo.ExpandWrong />
+
+Une réponse égale à l'expression mais pas développée l'est aussi,
+et l'ordre des termes de la bonne réponse n'importe pas :
+
+<Demo.ExpandRight />
+
+## Factoriser : `Factor`
+
+```mdx
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+
+<Factor id="factorisation" expr="x^2 - 5x + 6" />
+```
+
+`variable` nomme la variable du polynôme quand il contient d'autres symboles,
+comme `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
+Après une réponse fausse,
+l'exercice guide l'étudiant·e selon son erreur et selon le polynôme.
+Une réponse qui n'est pas égale au polynôme est développée,
+puis l'exercice demande une racine,
+avec où la chercher après une racine fausse :
+
+<Demo.FactorRoots />
+
+Après la racine, le facteur qui lui correspond, puis le quotient,
+l'exercice repose la question :
+
+<Demo.FactorRootsDone />
+
+Quand les termes ont un facteur commun, il le demande d'abord :
+
+<Demo.FactorCommon />
+
+Pour une différence de carrés ou un carré parfait,
+il demande les $a$ et $b$ du produit remarquable :
+
+<Demo.FactorSquares />
+
+Une réponse égale au polynôme dont un facteur peut encore être factorisé
+fait d'abord factoriser ce facteur :
+
+<Demo.FactorReducible />
+
+## Le facteur commun : `CommonFactor`
+
+```mdx
+import { CommonFactor } from '@learning/exercises/math/algebra/CommonFactor'
+
+<CommonFactor id="facteur-commun" expr="6x^2 + 4x" />
+```
+
+Après une réponse fausse, il rappelle comment trouver le plus grand facteur commun :
+
+<Demo.CommonFactorWrong />
+
+## Le quotient : `Quotient`
+
+```mdx
+import { Quotient } from '@learning/exercises/math/algebra/Quotient'
+
+<Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
+```
+
+Une fraction qui ne se simplifie qu'en polynôme est refusée pendant qu'elle est tapée.
+Après une réponse fausse, il développe le produit pour le comparer au polynôme :
+
+<Demo.QuotientWrong />
+
+## Les produits remarquables : `RemarkableIdentity`
+
+```mdx
+import { RemarkableIdentity } from '@learning/exercises/math/algebra/RemarkableIdentity'
+
+<RemarkableIdentity id="identite" expr="x^2 - 9" identity="a^2 - b^2" />
+```
+
+Après une réponse fausse,
+il calcule l'identité avec les $a$ et $b$ de l'étudiant·e,
+et une figure montre d'où elle vient, en lettres :
+
+<Demo.IdentityWrong />
+
+Après une bonne réponse, la figure reprend les $a$ et $b$ de l'étudiant·e :
+
+<Demo.IdentityRight />
+
+## Une racine : `Root`
+
+```mdx
+import { Root } from '@learning/exercises/math/algebra/Root'
+
+<Root id="racine" expr="x^2 - 5x + 6" />
+```
+
+`variable` nomme la variable quand l'expression contient d'autres symboles.
+Après une réponse fausse,
+il montre la valeur de l'expression en ce point,
+et où chercher une racine d'un polynôme à coefficients entiers :
+parmi les diviseurs du terme constant,
+
+<Demo.RootDivisors />
+
+parmi les fractions {tex`\frac{p}{q}`} quand le coefficient dominant n'est pas $\pm 1$,
+
+<Demo.RootFractions />
+
+ou en $0$ quand le terme constant est nul :
+
+<Demo.RootZero />
+
+## Le facteur d'une racine : `FactorFromRoot`
+
+```mdx
+import { FactorFromRoot } from '@learning/exercises/math/algebra/FactorFromRoot'
+
+<FactorFromRoot id="facteur" root="2" variable="x" />
+```
+
+Après un facteur qui ne s'annule pas en la racine, il montre sa valeur :
+
+<Demo.FactorFromRootNotZero />
+
+Après un facteur d'un autre degré, il rappelle qu'il doit être du premier degré :
+
+<Demo.FactorFromRootDegree />
+
+## Compléter le carré : `CompleteSquare`
+
+```mdx
+import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
+
+<CompleteSquare id="carre" expr="2(x - 1)^2 + 3" />
+```
+
+Le polynôme est montré développé,
+et la réponse doit lui être égale en ne contenant $x$ qu'une fois.
+Il ne guide pas après une réponse fausse :
+
+<Demo.CompleteSquareWrong />
+
+<Demo.CompleteSquareRight />
+
+## Une question libre : `Simple`
+
+`Simple` pose une question dont la réponse est une expression,
+corrigée par une fonction `grade`,
+comme l'explique [Ajouter des exercices](/doc/exercises) :
+
+<Demo.SimpleEmpty />
+
+<Demo.SimpleWrong />
+
+## Dériver : `Derivative`
+
+```mdx
+import { Derivative } from '@learning/exercises/math/calculus/Derivative'
+
+<Derivative id="derivee" f="x^3 - 2x" />
+```
+
+<Demo.DerivativeWrong />
+
+<Demo.DerivativeRight />
+
+## La dérivée en un point : `DerivativeAtPoint`
+
+```mdx
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+
+<DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
+```
+
+Après une réponse fausse, il demande la dérivée, puis sa valeur au point :
+
+<Demo.DerivativeAtPointGuided />
+
+## Les primitives : `Antiderivative`
+
+```mdx
+import { Antiderivative } from '@learning/exercises/math/calculus/Integrate'
+
+<Antiderivative id="primitive" expr="3x^2 + 2x" />
+```
+
+Une primitive sans constante demande si c'est l'unique solution :
+
+<Demo.AntiderivativeConstant />
+
+Une réponse fausse fait dériver la réponse, puis repose la question :
+
+<Demo.AntiderivativeWrong />
+
+## L'intégrale définie : `Integrate`
+
+```mdx
+import { Integrate } from '@learning/exercises/math/calculus/Integrate'
+
+<Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+```
+
+Après une réponse fausse, il fait chercher les primitives, avec leur propre aide,
+puis repose la question :
+
+<Demo.IntegrateGuided />
+
+## Montrer un exercice après quelques réponses
+
+Les exercices de cette page sont placés dans un `Preview`,
+qui leur donne des réponses sans rien sauvegarder,
+par exemple pour montrer une remédiation dans une présentation :
+
+```mdx
+import { Preview } from '@learning/core'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+
+<Preview answers={[{ attempt: '(x + 2)(x + 3)' }, { root: '1' }]}>
+  <Factor id="factorisation-apercu" expr="x^2 - 5x + 6" />
+</Preview>
+```
+
+`answers` donne les réponses dans l'ordre où l'étudiant·e rencontre les questions :
+d'abord celle de l'exercice, puis celles de sa remédiation.
+Chaque réponse nomme les champs de sa question, comme `attempt` ou `root`,
+et chaque question la corrige comme celle d'un·e étudiant·e.
+Après la dernière, l'exercice attend la réponse du lecteur ou de la lectrice,
+qui reste en mémoire jusqu'à ce que la page soit rechargée.
+Ces exercices ne comptent pas dans la progression des étudiant·es.

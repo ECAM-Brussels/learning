@@ -10,6 +10,7 @@ export { Exam } from './src/exercise/exam'
 export { formatAnswer } from './src/exercise/grading'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export * from './src/exercise/options'
+export { Preview, type PreviewAnswer } from './src/exercise/preview'
 export { MyPageProgress, MyProgress } from './src/exercise/progress'
 export {
   getCourseProgress,
