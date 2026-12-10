@@ -616,12 +616,14 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     }
     recorder.step({ sequenceId, position: slot ?? 0, skill })
   })
-  const rawOptions = createMemo(async () => {
+  // Async only when the options are a function of the data: options are refreshed every second,
+  // and each refresh would otherwise start, and abandon, a flight in every step.
+  const rawOptions = createMemo(() => {
     const inherited = optionsCtx()
-    const data = exerciseData()
     const opts = props.options
     if (typeof opts !== 'function') return { ...inherited, ...opts }
-    return { ...inherited, ...(await opts(data)) }
+    const data = exerciseData()
+    return Promise.resolve(opts(data)).then((computed) => ({ ...inherited, ...computed }))
   })
   const options = createMemo(() => v.parse(Options, rawOptions()))
   onSettled(() => {
@@ -670,7 +672,15 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     // the same content keeps the previous ones, so that what `feedback` computes from them doesn't run again.
     equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
-  const data = () => stored().data
+  /**
+   * Data written in the source, parsed without waiting for the saved answer, which only generated data comes from:
+   * the prompt, and what it asks the CAS, then start while the answer is fetched.
+   */
+  const sourceData = createMemo<ReturnType<typeof stored>['data']>(
+    () => v.parse(schema().entries.data, exerciseData()),
+    { name: 'step-source-data', equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+  )
+  const data = () => (isGenerated() ? stored().data : sourceData())
   const saved = () => stored().state
 
   createEffect(
