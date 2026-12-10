@@ -283,6 +283,56 @@ et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont
 
 <Demo.PythagorasLonger />
 
+## Pythagore sur un quadrillage : `GridPythagoras`
+
+```mdx
+import { GridPythagoras } from '@learning/exercises/math/geometry/GridPythagoras'
+
+<GridPythagoras id="longueur" x="3" y="4" legs />
+<GridPythagoras id="longueur-quadrillage" x="-2" y="5" />
+```
+
+La flèche va de $A$ à $B$,
+`x` carreaux à droite et `y` carreaux vers le haut,
+et le triangle $ABC$, rectangle en $C$, suit le quadrillage.
+Avec `legs`, les côtés de l'angle droit portent leur longueur ;
+sans, l'élève compte les carreaux.
+L'exercice parle et corrige comme `Pythagoras`,
+dont il reprend la correction :
+il prépare la norme d'un vecteur avant d'en dire le mot.
+
+<Demo.GridPythagorasWrong />
+
+## La norme d'un vecteur : `VectorNorm`
+
+```mdx
+import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
+
+<VectorNorm id="norme" x="-2" y="5" triangle legs />
+<VectorNorm id="norme-quadrillage" x="4" y="-1" />
+<VectorNorm id="norme-coordonnees" x="6" y="2" figure={false} />
+```
+
+L'échafaudage fait partie des données,
+et la réponse sauvegardée dit donc ce que l'élève voyait :
+le vecteur sur un quadrillage (par défaut),
+avec `triangle` le triangle rectangle dont il est l'hypoténuse,
+avec `legs` la longueur des côtés de l'angle droit,
+ou ses seules coordonnées avec `figure={false}`.
+Après une norme négative ou son carré, il le dit et repose la question.
+Après une autre réponse fausse,
+il repose la question avec un échafaudage de plus :
+le vecteur dessiné,
+
+<Demo.VectorNormFigure />
+
+puis son triangle, puis la longueur de ses côtés,
+et avec tout l'échafaudage,
+il fait calculer la longueur de la flèche avec les mots de Pythagore (`GridPythagoras`),
+puis repose la question de la norme :
+
+<Demo.VectorNormPythagoras />
+
 ## Un angle d'un triangle rectangle : `RightTriangleAngle`
 
 ```mdx

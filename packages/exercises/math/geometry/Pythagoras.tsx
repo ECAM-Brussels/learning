@@ -1,5 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex } from '@learning/core'
+import { createStep, expr, tex } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import {
@@ -76,13 +76,7 @@ export const Pythagoras = createStep({
   schema: {
     data: PythagorasData,
     inputs: {
-      length: v.pipe(
-        schemas.expr,
-        v.check(
-          (length) => length.isExact(),
-          "Donne la valeur exacte, avec une racine carrée s'il le faut, plutôt qu'une valeur approchée.",
-        ),
-      ),
+      length: 'exact',
     },
   },
   prompt: (ctx) => (

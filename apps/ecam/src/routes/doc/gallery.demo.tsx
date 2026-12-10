@@ -10,8 +10,10 @@ import { Root } from '@learning/exercises/math/algebra/Root'
 import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
 import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
+import { GridPythagoras } from '@learning/exercises/math/geometry/GridPythagoras'
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
+import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 import { Simple } from '@learning/exercises/math/Simple'
 
 export const ExpandWrong = () => (
@@ -256,5 +258,23 @@ export const AngleApproximate = () => (
 export const AngleOther = () => (
   <Preview answers={[{ angle: '40' }]}>
     <RightTriangleAngle id="gallery-angle-other" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const GridPythagorasWrong = () => (
+  <Preview answers={[{ length: '7' }]}>
+    <GridPythagoras id="gallery-grid-pythagoras" x="-2" y="5" />
+  </Preview>
+)
+
+export const VectorNormFigure = () => (
+  <Preview answers={[{ norm: '3' }]}>
+    <VectorNorm id="gallery-vector-norm-figure" x="-2" y="5" figure={false} />
+  </Preview>
+)
+
+export const VectorNormPythagoras = () => (
+  <Preview answers={[{ norm: '7' }]}>
+    <VectorNorm id="gallery-vector-norm-pythagoras" x="-2" y="5" triangle legs />
   </Preview>
 )

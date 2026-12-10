@@ -892,6 +892,24 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Sqrt", 29],
+      "expr2": ["Sqrt", ["Add", ["Power", ["Abs", 5], 2], ["Power", ["Abs", ["Negate", 2]], 2]]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Sqrt", 29],
+      "expr2": ["Sqrt", ["Add", ["Power", ["Negate", 2], 2], ["Power", 5, 2]]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Sqrt", 7],
       "expr2": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
     },
@@ -1152,6 +1170,15 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": 3,
+      "expr2": ["Sqrt", ["Add", ["Power", ["Negate", 2], 2], ["Power", 5, 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": 30,
       "expr2": ["Multiply", ["Arcsin", ["Divide", 1, 2]], ["Divide", 180, "Pi"]]
     },
@@ -1166,6 +1193,15 @@
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 5,
+      "expr2": ["Sqrt", ["Add", ["Power", ["Abs", ["Negate", 4]], 2], ["Power", ["Abs", 3], 2]]]
+    },
+    "status": 200,
+    "response": true
   },
   {
     "path": "/expr/equal",
@@ -1190,6 +1226,33 @@
     "body": {
       "expr1": 6,
       "expr2": 0
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 7,
+      "expr2": ["Sqrt", ["Add", ["Power", ["Abs", ["Negate", 4]], 2], ["Power", ["Abs", 3], 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 7,
+      "expr2": ["Sqrt", ["Add", ["Power", ["Abs", 5], 2], ["Power", ["Abs", ["Negate", 2]], 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 7,
+      "expr2": ["Sqrt", ["Add", ["Power", ["Negate", 2], 2], ["Power", 5, 2]]]
     },
     "status": 200,
     "response": false

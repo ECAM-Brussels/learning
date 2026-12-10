@@ -105,6 +105,14 @@ const CustomSchemas = {
     ),
   ),
   /**
+   * An exact value, read as an `expr`: a decimal such as `3.61` can't be submitted,
+   * and the student is told to give the exact value, as for « donnez la valeur exacte ».
+   */
+  exact: v.pipe(
+    exprSchema,
+    v.check((value) => value.isExact(), "Donne la valeur exacte, sans l'arrondir."),
+  ),
+  /**
    * A physical quantity, a magnitude with a unit,
    * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
    * in `grade` and `feedback`, it is a quantity of `expr`, with `isEqual`, `convert`, `isInUnit`…
@@ -161,7 +169,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example

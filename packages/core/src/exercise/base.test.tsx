@@ -123,6 +123,13 @@ describe('schemas', () => {
     expect(v.safeParse(schemas.quantity, '90').success).toBe(false)
   })
 
+  test('exact refuses a decimal, and takes an exact value', () => {
+    expect(v.safeParse(schemas.exact, '3.61').issues?.[0]?.message).toBe(
+      "Donne la valeur exacte, sans l'arrondir.",
+    )
+    expect(v.safeParse(schemas.exact, '\\sqrt{13}').success).toBe(true)
+  })
+
   test('jsx accepts strings as-is', () => {
     expect(v.parse(schemas.jsx, 'hello')).toBe('hello')
   })

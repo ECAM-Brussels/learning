@@ -31,8 +31,8 @@ export function known(sides: Sides) {
   return values
 }
 
-/** A label centred on a point, in KaTeX: SVG text can't hold LaTeX. */
-function Label(props: { x: number; y: number; children: string | Expression<'output'> }) {
+/** A label centred on a point of a figure, in KaTeX: SVG text can't hold LaTeX. */
+export function Label(props: { x: number; y: number; children: string | Expression<'output'> }) {
   return (
     <foreignObject overflow="visible" x={props.x - 40} y={props.y - 12} width={80} height={24}>
       <div class="flex h-full items-center justify-center text-sm leading-none whitespace-nowrap">
