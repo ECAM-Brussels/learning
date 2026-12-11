@@ -1,5 +1,6 @@
 import {
   Boundary,
+  ClientOnly,
   ErrorFallback,
   FeedbackContext,
   Form,
@@ -55,6 +56,7 @@ import local from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
+import { ExercisePlaceholder } from './placeholder'
 import { PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
 import { StepVideo } from './video'
@@ -581,10 +583,13 @@ export function useExerciseContext() {
 export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
+  // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
   return (
-    <Errored fallback={(err) => <ErrorFallback error={err()} />}>
-      <StepBody {...props} />
-    </Errored>
+    <ClientOnly fallback={<ExercisePlaceholder />}>
+      <Errored fallback={(err) => <ErrorFallback error={err()} />}>
+        <StepBody {...props} />
+      </Errored>
+    </ClientOnly>
   )
 }
 

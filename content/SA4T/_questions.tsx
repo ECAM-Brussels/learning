@@ -12,9 +12,11 @@ export function Questions(props: { subproblems?: JSX.Element }) {
         <strong>Subproblems</strong>: which smaller problems of the same kind do we solve, and how
         many are there?
         <Show when={props.subproblems}>
-          <div class="mt-2 rounded border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
-            {props.subproblems}
-          </div>
+          {(subproblems) => (
+            <div class="mt-2 rounded border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
+              {subproblems()}
+            </div>
+          )}
         </Show>
       </li>
       <li>

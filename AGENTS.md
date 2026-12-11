@@ -339,3 +339,24 @@ never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys
 Don't write comments that restate what the code already says,
 such as comments on self-explanatory lines or doc comments that repeat a name or signature.
 Only comment what the code can't say itself: a non-obvious reason, constraint or pitfall.
+
+## Server rendering
+
+The server renders every page, and the browser then hydrates it:
+it claims the server's elements by keys that both sides number in the order they create components.
+Whatever the browser creates differently from the server is left detached, with dead handlers,
+and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML_NESTING`).
+
+- Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
+  as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`.
+- A prop that may hold JSX, such as a title with a formula, is read once:
+  each read creates its JSX anew, in whichever component reads it.
+  Read it with `Show`'s callback (`<Show when={props.title}>{(title) => <h2>{title()}</h2>}</Show>`),
+  or `children(() => props.title)` when several places need it.
+- Never create JSX at module level, in a constant: make it a function that the component calls.
+- Render the same elements on both sides: hide what isn't shown (`hidden`) rather than leave it out on one side,
+  and never put a block (a `div`, a `p`) inside a `p`, which the browser's parser moves out.
+- An element that `onSettled` hands to a library (reveal.js, JSXGraph) is kept in a plain variable as well as a signal:
+  while the page hydrates, the ref's write to a signal isn't visible yet there.
+- Test a promise with its `then` method, not `instanceof Promise`:
+  while the page hydrates, Solid replaces the global `Promise` to trace async memos.

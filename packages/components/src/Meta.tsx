@@ -125,7 +125,8 @@ export function Meta(props: Meta & { children: JSX.Element }) {
       const own = props.authorized?.() ?? true
       const early = props.release !== undefined && new Date() < new Date(props.release)
       const allowed = early ? (canSeeUnreleased()?.() ?? false) : true
-      if (own instanceof Promise || allowed instanceof Promise) {
+      // Not `instanceof Promise`: while a page hydrates, Solid replaces the global `Promise` to trace async memos.
+      if (isPromise(own) || isPromise(allowed)) {
         return Promise.all([own, allowed]).then(([own, allowed]) => own && allowed)
       }
       return own && allowed
@@ -242,4 +243,8 @@ export function useTeachers(): () => string | undefined {
 export function useCoach(): () => CoachName | undefined {
   const context = useContext(MetaContext)
   return () => context?.coach()
+}
+
+function isPromise(value: unknown): value is Promise<unknown> {
+  return typeof (value as { then?: unknown } | null | undefined)?.then === 'function'
 }

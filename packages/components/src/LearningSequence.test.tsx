@@ -3,7 +3,11 @@ import { describe, expect, test } from 'bun:test'
 import { createSignal, flush } from 'solid-js'
 import { CheckPoint, LearningSequence, Steps } from './LearningSequence'
 
-const shown = (...texts: string[]) => texts.filter((text) => screen.queryByText(text) !== null)
+const shown = (...texts: string[]) =>
+  texts.filter((text) => {
+    const element = screen.queryByText(text)
+    return element !== null && element.closest('[hidden]') === null
+  })
 const continueButton = () => screen.getByRole('button', { name: 'Continuer à lire ↓' })
 
 describe('LearningSequence', () => {

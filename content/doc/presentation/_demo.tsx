@@ -97,7 +97,8 @@ export const PythonPlotLive = () => (
 
 type PathStep = { text: JSX.Element; correct?: boolean; children?: PathStep[] }
 
-const limitPath: PathStep[] = [
+// A function, so that its JSX is created by the component that shows it, as the server and the browser both do.
+const limitPath = (): PathStep[] => [
   {
     text: 'Calculer la limite',
     correct: false,
@@ -157,7 +158,7 @@ function PathList(props: { steps: PathStep[] }) {
 /** The path of a conversation with the limit exercise, one answer at a time. */
 export const LimitPath = () => (
   <div class="text-[44px] [&_ul]:my-2">
-    <PathList steps={limitPath} />
+    <PathList steps={limitPath()} />
   </div>
 )
 

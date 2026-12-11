@@ -79,6 +79,7 @@ export default defineConfig({
   plugins: [
     mdx(),
     solidPlugin({
+      ssr: true,
       diagnostics: true,
       env: './env.ts',
       extensions: ['.mdx'],

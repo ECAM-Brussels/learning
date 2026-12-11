@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/require-await -- The async interface of context.remote, over localStorage. */
 import { query } from '@solidjs/router'
+import { isServer } from '@solidjs/web'
 import type { StoredStep } from './base'
 import type { ExerciseContext, StepContext } from './context'
 
@@ -7,7 +8,9 @@ const getStorageId = (ctx: Omit<StepContext, 'position'>) =>
   `${ctx.url}:${ctx.sequenceId}:${ctx.sequencePosition}`
 
 export default {
+  // A guest's answers are in their browser: the server renders the steps without them.
   fetchSequence: query(async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => {
+    if (isServer) return {}
     const prefix = `${ctx.url}:${ctx.sequenceId}:`
     return Object.keys(localStorage)
       .filter((key) => key.startsWith(prefix))
@@ -26,6 +29,7 @@ export default {
       )
   }, 'fetchSequence-local'),
   getProgress: query(async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => {
+    if (isServer) return {}
     const prefix = `${ctx.url}:${ctx.sequenceId}:`
     return Object.fromEntries(
       Object.keys(localStorage)

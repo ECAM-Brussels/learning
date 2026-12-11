@@ -1,4 +1,4 @@
-import { dynamic, type JSX } from '@solidjs/web'
+import { type JSX } from '@solidjs/web'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { createMemo, Loading } from 'solid-js'
@@ -29,11 +29,12 @@ export function Latex(props: {
       },
     })
   })
-  const Tag = dynamic(() => (props.displayMode ? 'div' : 'span'))
+  // A span even in display mode, where KaTeX's own span is a block:
+  // a displayed formula may sit in a paragraph, where the HTML parser would move a div out.
   return (
     <Loading>
       {/* eslint-disable-next-line solid/no-innerhtml -- the HTML is KaTeX's rendering of the page's own LaTeX. */}
-      <Tag class={props.class} innerHTML={html()} />
+      <span class={props.class} innerHTML={html()} />
     </Loading>
   )
 }
