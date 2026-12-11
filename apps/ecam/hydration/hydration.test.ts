@@ -261,12 +261,14 @@ class Chrome {
           if (text && !text.includes(symapiDown)) problems.push(text)
         })
         await this.send('Page.navigate', { url }, sessionId)
-        const deadline = Date.now() + 60_000
+        // The dev server compiles a page's exercises on their first visit, slowly on a shared runner.
+        const deadline = Date.now() + 180_000
         while (Date.now() < deadline) {
           await Bun.sleep(250)
           if (loaded && (await evaluate(`!document.querySelector('[aria-busy="true"]')`))) break
         }
-        if (Date.now() >= deadline) problems.push('its exercises did not appear within a minute')
+        if (Date.now() >= deadline)
+          problems.push('its exercises did not appear within three minutes')
         // Errors of what renders last, such as an exercise's first effects.
         await Bun.sleep(1000)
         stop()
