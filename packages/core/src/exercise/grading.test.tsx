@@ -113,14 +113,14 @@ describe('reporting a grading', () => {
 
 describe('regrading', () => {
   const regrade = async () => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Re-corriger' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Recorriger' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Corriger à nouveau (aperçu)' }))
   }
 
   test("is offered only to the course's teachers", async () => {
     render(() => <Sum />)
     await screen.findByRole('textbox')
-    expect(screen.queryByRole('button', { name: 'Re-corriger' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Recorriger' })).toBeNull()
   })
 
   test('grades every answer with the current grading, and saves the changes the teacher keeps', async () => {
@@ -173,7 +173,7 @@ describe('regrading', () => {
       },
     ])
     render(() => <Sum />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Re-corriger (1 signalement)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Recorriger (1 signalement)' }))
     expect(await screen.findByText('answer = 5')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Tester la correction actuelle' }))
     expect(await screen.findByText('La correction actuelle la juge correcte.')).toBeTruthy()

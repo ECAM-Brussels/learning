@@ -231,7 +231,7 @@ These rules hold whatever the task:
 ## Grading reports
 
 Under every submitted step, `Step` shows a signed-in student "Signaler une erreur de correction"
-and the course's teachers (`teachersOf` the page, or admins) a "Re-corriger" panel (`packages/core/src/exercise/grading.tsx`).
+and the course's teachers (`teachersOf` the page, or admins) a "Recorriger" panel (`packages/core/src/exercise/grading.tsx`).
 A report keeps a copy of the answer, since resets and resubmissions delete rows.
 A regrade runs the step's current `grade` in the teacher's browser on every saved answer (`gradeSaved` in `base.tsx`)
 and saves only `correct`, recording each change in `regrades`:
