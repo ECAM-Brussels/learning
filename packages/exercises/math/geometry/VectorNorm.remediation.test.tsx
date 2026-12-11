@@ -1,4 +1,4 @@
-import { answers, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { CoordinatePythagoras } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
@@ -35,7 +35,7 @@ describe("VectorNorm's feedback", () => {
       answers(VectorNorm, '\\sqrt{65}'),
       shows('Ta réponse vient de la somme des coordonnées de A et de B'),
       answers(VectorNorm, '\\sqrt{40}'),
-      shows('Ta réponse est la norme de \\overrightarrow{OB}'),
+      shows("Ta réponse est la distance de l'origine à B"),
       answers(VectorNorm, '5'),
       ends(),
     ],
@@ -52,5 +52,11 @@ describe("VectorNorm's feedback", () => {
       answers(VectorNorm, '5'),
       ends(),
     ],
+  )
+
+  testConversation(
+    'letters as components, which are not drawn: straight to the length of its arrow, without a figure',
+    () => <VectorNorm components={['a', 'b']} />,
+    [answers(VectorNorm, '1'), shows('à B\\left(a\\,;\\,b\\right)'), asks(CoordinatePythagoras)],
   )
 })

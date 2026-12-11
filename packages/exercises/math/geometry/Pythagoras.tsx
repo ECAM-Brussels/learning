@@ -1,5 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, tex } from '@learning/core'
+import { createStep, expr, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import {
@@ -11,6 +11,22 @@ import {
   type Side,
   type Sides,
 } from './RightTriangle'
+
+/** After a negative length, `name` being what was asked, such as `AB`: its square is right, but a length is positive. */
+export const NegativeLength = (props: { name: string; length?: string }) => (
+  <>
+    {tex`${props.name}^2`} vaut bien le carré de ta réponse, mais {props.length ?? 'une longueur'}{' '}
+    est positive.
+  </>
+)
+
+/** After the square of the length asked, `name`, given for the length. */
+export const SquaredLength = (props: { name: string; answer: Expression<'output'> }) => (
+  <>
+    Tu as trouvé {tex`${props.name}^2 = ${props.answer}`}. Que vaut alors {tex`${props.name}`}
+    {'\u202f'}?
+  </>
+)
 
 /** The square of each side, from the other two. */
 const squareOf = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
@@ -132,14 +148,12 @@ export const Pythagoras = createStep({
           >
             <Match when={mistake() === 'sign'}>
               <p>
-                {tex`${name()}^2`} vaut bien le carré de ta réponse, mais une longueur est positive.
+                <NegativeLength name={name()} />
               </p>
             </Match>
             <Match when={mistake() === 'square'}>
               <p>
-                Tu as trouvé {tex`${name()}^2 = ${ctx.inputs.length}`}. Que vaut alors{' '}
-                {tex`${name()}`}
-                {' '}?
+                <SquaredLength name={name()} answer={ctx.inputs.length} />
               </p>
             </Match>
             <Match when={mistake() === 'operation'}>

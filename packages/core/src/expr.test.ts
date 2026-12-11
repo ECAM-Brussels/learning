@@ -1795,6 +1795,11 @@ describe('vector', () => {
       result: '\\begin{bmatrix}3\\\\\\sqrt{2}\\\\\\vert a\\vert\\end{bmatrix}',
     }),
     define({
+      desc: 'absWhereKnown: positive where the sign is known, as it is otherwise',
+      promise: () => expr(['-3', '\\sqrt{2} - 2', 'c - a'], 'vector').absWhereKnown().latex(),
+      result: '\\begin{bmatrix}3\\\\2-\\sqrt{2}\\\\c-a\\end{bmatrix}',
+    }),
+    define({
       desc: 'norm: |(1, 2, 2)| = 3',
       promise: () => expr([1, 2, 2], 'vector').norm().N(),
       result: 3,

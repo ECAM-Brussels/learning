@@ -125,6 +125,8 @@ Un vecteur s'additionne (`add`, `subtract`)
 et se multiplie par un nombre (`scale`).
 Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme (`norm`),
 la valeur absolue de chaque composante (`abs`, les côtés de son triangle rectangle),
+ou seulement là où le signe est connu (`absWhereKnown`),
+pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
 `coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :

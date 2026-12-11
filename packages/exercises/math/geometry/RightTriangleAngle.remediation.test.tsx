@@ -49,7 +49,7 @@ describe("RightTriangleAngle's feedback", () => {
 
   testConversation(
     'other names, the figure turned',
-    () => <RightTriangleAngle a="5" b="12" angle="B" vertices="KLM" rotation={200} />,
+    () => <RightTriangleAngle a="5" b="12" angle="L" vertices="KLM" rotation={200} />,
     [
       answers(RightTriangleAngle, '22.6'),
       shows(

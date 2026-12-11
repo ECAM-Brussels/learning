@@ -1987,6 +1987,25 @@ export function vector(rawInput: VectorLike) {
     // Simplified by Compute Engine, which knows the sign of numbers and radicals: |-3| is 3.
     abs: () => vector(components.map((c) => ({ json: ce.expr(['Abs', c.json]).simplify().json }))),
     /**
+     * Each component made positive where its sign is known, and left as it is otherwise:
+     * for lengths that are only squared, as the sides of a right angle in Pythagoras,
+     * where `c - a` reads more simply than `|c - a|` and has the same square.
+     *
+     * @example
+     * expr(['-3', 'c - a'], 'vector').absWhereKnown() // (3, c - a)
+     */
+    absWhereKnown: () =>
+      vector(
+        components.map((c) => {
+          const abs = ce.expr(['Abs', c.json]).simplify()
+          if (abs.operator !== 'Abs') return { json: abs.json }
+          // Compute Engine can't tell that √2 - 2 is negative, but without a letter its value can.
+          const value = ce.expr(c.json)
+          if (value.unknowns.length === 0 && value.N().re < 0) return { json: value.neg().json }
+          return c
+        }),
+      ),
+    /**
      * The vector with each component simplified.
      */
     simplify: () => vector(components.map((c) => ({ json: ['Simplify', c.json] }))),

@@ -81,6 +81,19 @@ const exprSchema = v.union([
   Expression,
 ])
 
+const vectorSchema = v.union([
+  v.pipe(
+    v.array(exprSchema),
+    v.minLength(1, 'Give at least one component'),
+    v.transform((components) => vector(components)),
+  ),
+  // A vector already read, as a step's data passed on to another step.
+  v.custom<Vector>(
+    (value) =>
+      typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+  ),
+])
+
 const CustomSchemas = {
   /**
    * `true` or `false`.
@@ -116,18 +129,15 @@ const CustomSchemas = {
    * A vector, or the coordinates of a point, given as the list of its components in LaTeX, `['1', '-2']`:
    * a vector of `expr`, with `components`, `norm`, `coordinates`…
    */
-  vector: v.union([
-    v.pipe(
-      v.array(exprSchema),
-      v.minLength(1, 'Give at least one component'),
-      v.transform((components) => vector(components)),
-    ),
-    // A vector already read, as a step's data passed on to another step.
-    v.custom<Vector>(
-      (value) =>
-        typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
-    ),
-  ]),
+  vector: vectorSchema,
+  /**
+   * The coordinates of a point of the plane, `['1', '-2']`, read as a vector of `expr`, as `'vector'` is:
+   * two coordinates, or it is refused.
+   */
+  point: v.pipe(
+    vectorSchema,
+    v.check((p) => p.dimension === 2, 'A point of the plane has two coordinates'),
+  ),
   /**
    * A physical quantity, a magnitude with a unit,
    * given as LaTeX such as `'9.81\,\mathrm{m/s^2}'` or as `['9.81', 'm/s^2']`:
@@ -185,7 +195,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'vector'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'vector'`, `'point'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example

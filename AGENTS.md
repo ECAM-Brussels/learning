@@ -74,10 +74,15 @@ update these pages and their live examples (`*.demo.tsx`) in the same change.
 
 ## Visualizations with JSXGraph
 
-First ask whether plain SVG is enough:
+First ask whether a fixed figure is enough:
 a figure the student doesn't move and that plots no function,
-such as the squares of a remarkable identity (`packages/exercises/math/algebra/IdentityFigure.tsx`),
-is SVG in JSX, its LaTeX labels in a `foreignObject`.
+such as a right triangle or the squares of a remarkable identity,
+is a `Figure` (`packages/components/src/Figure.tsx`), plain SVG built from its parts
+(`Grid`, `Axes`, `Polygon`, `Arrow`, `RightAngle`, `Length`…), its labels LaTeX or JSX.
+An exercise composes these parts and keeps only what is its own, such as drawing a triangle to scale
+(`RightTriangleFigure`); it never draws SVG itself:
+a piece several figures could use (an arrow, a mark, a way to place labels) becomes a part of `Figure`, or a prop of one,
+named for what it means in a lesson rather than after JSXGraph.
 JSXGraph is for what moves, is dragged, or plots curves and constructions.
 Build those with the declarative components in `packages/components/src/Board.tsx`,
 or `Board.Custom` for a one-off construction,
@@ -155,7 +160,7 @@ Data several topics use lives with the topic that introduces it, and the others 
 The page imports what it shows by name, `import { Sudoku, SudokuFigure } from './_sudoku'`, then `<Sudoku />`.
 
 What several pages or courses use goes up a level:
-an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Diagrams.tsx`),
+an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Figure.tsx`, `Diagrams.tsx`),
 a helper to a `_topic.ts` file in the course folder, or to a package if several courses use it.
 
 - Every file in `routes` is a page unless its name starts with `_` (besides `_layout`) or has an extra dot:

@@ -237,7 +237,7 @@ export const AngleComplement = () => (
       id="gallery-angle-complement"
       a="5"
       b="12"
-      angle="B"
+      angle="L"
       vertices="KLM"
       rotation={200}
     />

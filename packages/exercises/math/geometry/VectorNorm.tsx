@@ -1,14 +1,19 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, tex } from '@learning/core'
+import { createStep, expr, schemas, tex } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { AxesFigure } from './AxesFigure'
 import {
+  AddedCoordinates,
+  AxesFigure,
   CoordinatePythagoras,
-  point,
+  distanceSuspects,
+  drawable,
+  FromOrigin,
   scaffoldingEntries,
   scaffoldingIssue,
+  withFigure,
 } from './CoordinatePythagoras'
+import { NegativeLength, SquaredLength } from './Pythagoras'
 
 /**
  * The data of `VectorNorm`: the vector, by its `components` or as the vector from `A` to `B`, and the scaffolding,
@@ -17,17 +22,18 @@ import {
 export const VectorNormData = v.pipe(
   v.object({
     /** The components of the vector, such as `['3', '4']`. */
-    components: v.optional(point),
+    components: v.optional(schemas.point),
     /** The coordinates of `A`, for the vector from `A` to `B`. */
-    A: v.optional(point),
+    A: v.optional(schemas.point),
     /** The coordinates of `B`. */
-    B: v.optional(point),
+    B: v.optional(schemas.point),
     ...scaffoldingEntries,
   }),
   v.check(
     (data) => (data.components ? !data.A && !data.B : !!data.A && !!data.B),
     'Give the components of the vector, or the points A and B',
   ),
+  v.transform((data) => withFigure(data, [data.components, data.A, data.B])),
   v.rawCheck(({ dataset, addIssue }) => {
     const { components, A, B } = dataset.typed ? dataset.value : {}
     const message = dataset.typed && scaffoldingIssue(dataset.value, [components, A, B])
@@ -50,7 +56,7 @@ export const VectorNormData = v.pipe(
  * Asks for the exact norm of a vector of the plane,
  * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
  * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
- * the vector drawn in a coordinate system (by default, or `figure={false}`),
+ * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
  * After a negative norm or its square, it says so and asks again.
  * After another wrong answer, it says what it comes from when it is a frequent mistake
@@ -64,6 +70,7 @@ export const VectorNormData = v.pipe(
  * <VectorNorm id="norme" components={['-2', '5']} triangle />
  * <VectorNorm id="norme-ab" A={['1', '-2']} B={['4', '2']} />
  * <VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
+ * With letters as components or coordinates, nothing is drawn, and the remediation skips the figure.
  */
 export const VectorNorm = createStep({
   skill: 'geometry/vectors/norm',
@@ -88,7 +95,10 @@ export const VectorNorm = createStep({
         </Match>
         <Match when={ctx.data.components}>
           {(components) => (
-            <p>Calcule la valeur exacte de la norme du vecteur {tex`\vec v = ${components()}`}.</p>
+            <p>
+              Calcule la valeur exacte de la norme du vecteur{' '}
+              {tex`\vec v${components().coordinates()}`}.
+            </p>
           )}
         </Match>
       </Switch>
@@ -114,13 +124,7 @@ export const VectorNorm = createStep({
         ctx.correct
           ? undefined
           : ctx.inputs.norm.diagnose(ctx.data.norm, {
-              suspects: ctx.data.A
-                ? {
-                    sum: ctx.data.from.add(ctx.data.to).norm(),
-                    originB: ctx.data.to.norm(),
-                    originA: ctx.data.from.norm(),
-                  }
-                : undefined,
+              suspects: ctx.data.A ? distanceSuspects(ctx.data.from, ctx.data.to) : undefined,
             }),
       { name: 'vector-norm-diagnosis' },
     )
@@ -131,32 +135,29 @@ export const VectorNorm = createStep({
       return found?.code
     }
     const norm = () => `\\|${ctx.data.name}\\|`
-    const origin = () => (mistake() === 'originA' ? 'A' : 'B')
+    /** Whether the vector can be drawn: otherwise, the remediation skips the figure, the triangle and its sides. */
+    const drawn = () => drawable(ctx.data.from) && drawable(ctx.data.to)
     return (
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={mistake() === 'sign'}>
             <Coach>
-              {tex`${norm()}^2`} vaut bien le carré de ta réponse, mais une norme, une longueur, est
-              positive.
+              <NegativeLength name={norm()} length="une norme, une longueur," />
             </Coach>
           </Match>
           <Match when={mistake() === 'square'}>
             <Coach>
-              Tu as trouvé {tex`${norm()}^2 = ${ctx.inputs.norm}`}. Que vaut alors {tex`${norm()}`}
-              {' '}?
+              <SquaredLength name={norm()} answer={ctx.inputs.norm} />
             </Coach>
           </Match>
           <Match when={mistake() === 'sum'}>
             <Coach>
-              Ta réponse vient de la somme des coordonnées de {tex`A`} et de {tex`B`}, et non de
-              leur différence.
+              <AddedCoordinates />
             </Coach>
           </Match>
           <Match when={mistake() === 'originA' || mistake() === 'originB'}>
             <Coach>
-              Ta réponse est la norme de {tex`\overrightarrow{O${origin()}}`}, de l'origine à{' '}
-              {tex`${origin()}`}, et non celle de {tex`\overrightarrow{AB}`}.
+              <FromOrigin point={mistake() === 'originA' ? 'A' : 'B'} />
             </Coach>
           </Match>
         </Switch>
@@ -177,7 +178,13 @@ export const VectorNorm = createStep({
                   La norme de {tex`\overrightarrow{AB}`} est la longueur {tex`AB`}.
                 </Show>
               </Coach>
-              <CoordinatePythagoras A={ctx.data.from} B={ctx.data.to} triangle legs>
+              <CoordinatePythagoras
+                A={ctx.data.from}
+                B={ctx.data.to}
+                figure={drawn()}
+                triangle={drawn()}
+                legs={drawn()}
+              >
                 <Coach>
                   Cette longueur est la norme de {tex`${ctx.data.name}`}
                   {' '}: utilise-la pour répondre.
@@ -190,18 +197,18 @@ export const VectorNorm = createStep({
           <Match when={mistake() === 'sign' || mistake() === 'square'}>
             <ctx.Self />
           </Match>
-          <Match when={!ctx.data.figure}>
+          <Match when={!ctx.data.figure && drawn()}>
             <Coach>Représentons {tex`${ctx.data.name}`} dans un repère.</Coach>
             <ctx.Self data={{ ...ctx.data, figure: true }} />
           </Match>
-          <Match when={!ctx.data.triangle}>
+          <Match when={!ctx.data.triangle && drawn()}>
             <Coach>
               Traçons le triangle rectangle dont la flèche de {tex`${ctx.data.name}`} est
               l'hypoténuse, ses autres côtés parallèles aux axes.
             </Coach>
             <ctx.Self data={{ ...ctx.data, triangle: true }} />
           </Match>
-          <Match when={!ctx.data.legs}>
+          <Match when={!ctx.data.legs && drawn()}>
             <Coach>Mesurons les côtés de l'angle droit, le long des axes.</Coach>
             <ctx.Self data={{ ...ctx.data, legs: true }} />
           </Match>

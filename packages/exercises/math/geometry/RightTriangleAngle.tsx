@@ -1,5 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
+import { createStep, describeRounding, expr, schemas, tex } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import {
@@ -8,28 +8,12 @@ import {
   RightTriangleFigure,
   triangleEntries,
   type Side,
-  type SideNames,
-  type Sides,
 } from './RightTriangle'
 
 type Angle = 'A' | 'B'
-type Data = Sides & {
-  angle: Angle
-  missing: Side
-  vertices: string
-  sides: SideNames
-  unit: 'degrees' | 'radians'
-  decimals: number
-  exact: boolean
-}
 
 const opposite = { A: 'a', B: 'b' } as const
 const adjacent = { A: 'b', B: 'a' } as const
-const other = { A: 'B', B: 'A' } as const
-
-/** The name of the vertex of an angle: `A` is the first of `vertices`, `B` the second. */
-const vertexOf = (data: { vertices: string }, angle: Angle) =>
-  data.vertices[angle === 'A' ? 0 : 1] ?? angle
 
 /** Each ratio of an angle, with its inverse function and how a sentence names it. */
 const ratios = {
@@ -39,54 +23,25 @@ const ratios = {
 } as const
 
 /**
- * The ratio the two known sides give for the angle:
+ * The ratio the two known sides give for the angle at `at`, the side `missing` being unknown:
  * the tangent without the hypotenuse, the sine without the adjacent side, the cosine without the opposite one.
  */
-function ratioOf(data: Data) {
-  if (data.missing === 'c')
-    return { ...ratios.tan, num: opposite[data.angle], den: adjacent[data.angle] }
-  if (data.missing === adjacent[data.angle])
-    return { ...ratios.sin, num: opposite[data.angle], den: 'c' as const }
-  return { ...ratios.cos, num: adjacent[data.angle], den: 'c' as const }
+function ratioOf(missing: Side, at: Angle) {
+  if (missing === 'c') return { ...ratios.tan, num: opposite[at], den: adjacent[at] }
+  if (missing === adjacent[at]) return { ...ratios.sin, num: opposite[at], den: 'c' as const }
+  return { ...ratios.cos, num: adjacent[at], den: 'c' as const }
 }
-
-const ratio = (data: Data) => {
-  const { num, den } = ratioOf(data)
-  return expr(`\\frac{${num}}{${den}}`).subs(known(data))
-}
-
-/** The angle in radians, exact. */
-const radians = (data: Data) => {
-  const { inverse, num, den } = ratioOf(data)
-  return expr(`${inverse}\\left(\\frac{${num}}{${den}}\\right)`).subs(known(data))
-}
-
-/** An angle in radians, in the unit of the question. */
-const inUnit = (data: Data, angle: Expression<'output'>) =>
-  data.unit === 'degrees' ? angle.toDegrees() : angle
-
-/** An angle in the unit of the question, in radians. */
-const inRadians = (data: Data, angle: Expression<'output'>) =>
-  data.unit === 'degrees' ? angle.toRadians() : angle
-
-/** The angle asked, exact, in the unit of the question. */
-const angleOf = (data: Data) => inUnit(data, radians(data))
 
 /**
- * The angles that frequent mistakes give, for `diagnose`:
- * the angle in the other unit (the calculator's mode), the other acute angle, and the ratio rather than the angle.
+ * The data of `RightTriangleAngle`: two sides, the angle and the unit,
+ * then, filled in once, the ratio the known sides give, the angle exact, in radians and in the unit asked,
+ * and the vertex of the other acute angle.
  */
-const suspectsOf = (data: Data) => ({
-  unit: data.unit === 'degrees' ? radians(data) : radians(data).toDegrees(),
-  complement: inUnit(data, expr('\\frac{\\pi}{2}').subtract(radians(data))),
-  ratio: ratio(data),
-})
-
 export const RightTriangleAngleData = v.pipe(
   v.object({
     ...triangleEntries,
-    /** The acute angle to find, at the first vertex (`A`) or the second (`B`), whatever their names. */
-    angle: v.picklist(['A', 'B']),
+    /** The acute angle to find, by the name of its vertex: the first or second of `vertices`, `A` or `B` by default. */
+    angle: v.pipe(v.string(), v.regex(/^[A-Z]$/, 'Name the angle by its vertex, such as A')),
     /** The unit of the answer, degrees by default. */
     unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
     /** How many decimals a rounded answer has, 1 by default. */
@@ -100,7 +55,25 @@ export const RightTriangleAngleData = v.pipe(
       addIssue({ message: 'Give exactly two of the sides a, b and c of RightTriangleAngle' })
       return NEVER
     }
-    return triangle
+    const position = value.vertices.indexOf(value.angle)
+    if (position !== 0 && position !== 1) {
+      addIssue({
+        message: `The angle is at ${value.vertices[0]} or ${value.vertices[1]}, an acute angle`,
+      })
+      return NEVER
+    }
+    const at: Angle = position === 0 ? 'A' : 'B'
+    const ratio = ratioOf(triangle.missing, at)
+    const fraction = `\\frac{${ratio.num}}{${ratio.den}}`
+    const radians = expr(`${ratio.inverse}\\left(${fraction}\\right)`).subs(known(triangle))
+    return {
+      ...triangle,
+      at,
+      other: value.vertices[1 - position]!,
+      ratio: { ...ratio, value: expr(fraction).subs(known(triangle)) },
+      radians,
+      answer: value.unit === 'degrees' ? radians.toDegrees() : radians,
+    }
   }),
 )
 
@@ -112,7 +85,7 @@ export const RightTriangleAngleData = v.pipe(
  * The answer is in degrees, or radians with `unit="radians"`,
  * rounded to `decimals` decimals (1 by default), an exact value also being right;
  * with `exact`, only an exact value is right, such as `30` or `\arctan(\frac{4}{3})`.
- * After a wrong answer, it says what the answer comes from when it is a frequent mistake (`expr.diagnose` with `suspectsOf`):
+ * After a wrong answer, it says what the answer comes from when it is a frequent mistake (`expr.diagnose`):
  * a decimal where the exact value is asked, a bad rounding, the calculator in the other unit,
  * the other angle, or the ratio rather than the angle;
  * otherwise, it compares the ratio of the student's angle with that of the sides.
@@ -122,7 +95,7 @@ export const RightTriangleAngleData = v.pipe(
  * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
  * <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
  * <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
- * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="B" vertices="KLM" rotation={200} />
+ * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
  */
 export const RightTriangleAngle = createStep({
   skill: 'geometry/trigonometry/angle',
@@ -140,14 +113,14 @@ export const RightTriangleAngle = createStep({
           fallback={
             <>
               {' '}
-              la mesure de l'angle {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`},{' '}
+              la mesure de l'angle {tex`\widehat{${ctx.data.angle}}`},{' '}
               {ctx.data.unit === 'degrees' ? 'en degrés' : 'en radians'}, arrondie{' '}
               {describeRounding(ctx.data.decimals)}.
             </>
           }
         >
           {' '}
-          la valeur exacte de l'angle {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`},{' '}
+          la valeur exacte de l'angle {tex`\widehat{${ctx.data.angle}}`},{' '}
           {ctx.data.unit === 'degrees' ? 'en degrés' : 'en radians'}.
         </Show>
       </p>
@@ -155,18 +128,18 @@ export const RightTriangleAngle = createStep({
         a={ctx.data.a}
         b={ctx.data.b}
         c={ctx.data.c}
-        ask={ctx.data.angle}
+        ask={ctx.data.at}
         vertices={ctx.data.vertices}
         rotation={ctx.data.rotation}
       />
       <Attempt>
-        {tex`\widehat{${vertexOf(ctx.data, ctx.data.angle)}} =`} {ctx.inputs.angle}
+        {tex`\widehat{${ctx.data.angle}} =`} {ctx.inputs.angle}
         {ctx.data.unit === 'degrees' ? tex`^\circ` : tex`\,\text{rad}`}
       </Attempt>
     </>
   ),
   grade: (ctx) => {
-    const angle = angleOf(ctx.data)
+    const angle = ctx.data.answer
     if (ctx.data.exact) return [ctx.inputs.angle.isExact(), ctx.inputs.angle.isEqual(angle)]
     return ctx.inputs.angle.isExact()
       ? ctx.inputs.angle.isEqual(angle)
@@ -178,9 +151,16 @@ export const RightTriangleAngle = createStep({
       () =>
         ctx.correct
           ? undefined
-          : ctx.inputs.angle.diagnose(angleOf(ctx.data), {
+          : ctx.inputs.angle.diagnose(ctx.data.answer, {
               tolerance: 10 ** -ctx.data.decimals,
-              suspects: suspectsOf(ctx.data),
+              // The calculator in the other unit, the other acute angle, and the ratio rather than the angle.
+              suspects: {
+                unit: ctx.data.unit === 'degrees' ? ctx.data.radians : ctx.data.radians.toDegrees(),
+                complement: expr(ctx.data.unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(
+                  ctx.data.answer,
+                ),
+                ratio: ctx.data.ratio.value,
+              },
             }),
       { name: 'right-triangle-angle-diagnosis' },
     )
@@ -191,11 +171,11 @@ export const RightTriangleAngle = createStep({
       if (found.code === 'angle-unit') return 'unit'
       return found.code
     }
-    const given = () => ratioOf(ctx.data)
-    const hat = () => `\\widehat{${vertexOf(ctx.data, ctx.data.angle)}}`
+    const given = () => ctx.data.ratio
+    const hat = () => `\\widehat{${ctx.data.angle}}`
     const answerRatio = () =>
       expr(`${given().fn}(x)`)
-        .subs({ x: inRadians(ctx.data, ctx.inputs.angle) })
+        .subs({ x: ctx.data.unit === 'degrees' ? ctx.inputs.angle.toRadians() : ctx.inputs.angle })
         .N(2)
     return (
       <Show when={!ctx.correct}>
@@ -204,7 +184,7 @@ export const RightTriangleAngle = createStep({
             fallback={
               <p>
                 Avec ta réponse, {tex`${given().fn} ${hat()} \approx ${answerRatio()}`}, alors que{' '}
-                {tex`\frac{${ctx.data.sides[given().num]}}{${ctx.data.sides[given().den]}} = ${ratio(ctx.data)} \approx ${ratio(ctx.data).N(2)}`}
+                {tex`\frac{${ctx.data.sides[given().num]}}{${ctx.data.sides[given().den]}} = ${given().value} \approx ${given().value.N(2)}`}
                 .
               </p>
             }
@@ -231,9 +211,8 @@ export const RightTriangleAngle = createStep({
             </Match>
             <Match when={mistake() === 'complement'}>
               <p>
-                Ta réponse est la mesure de l'angle{' '}
-                {tex`\widehat{${vertexOf(ctx.data, other[ctx.data.angle])}}`}. Quel côté est opposé
-                à {tex`${hat()}`}
+                Ta réponse est la mesure de l'angle {tex`\widehat{${ctx.data.other}}`}. Quel côté
+                est opposé à {tex`${hat()}`}
                 {'\u202f'}?
               </p>
             </Match>

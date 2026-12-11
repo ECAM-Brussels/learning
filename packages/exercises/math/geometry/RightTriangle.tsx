@@ -1,5 +1,6 @@
+import { Figure, type FigureLabel, type FigurePoint } from '@learning/components'
 import { schemas, tex, type Expression } from '@learning/core'
-import { createMemo, For, Show } from 'solid-js'
+import { createMemo, Show } from 'solid-js'
 import * as v from 'valibot'
 
 export type Side = 'a' | 'b' | 'c'
@@ -72,29 +73,6 @@ export function known(sides: Sides) {
   return values
 }
 
-/** A label centred on a point of a figure, in KaTeX: SVG text can't hold LaTeX. */
-export function Label(props: { x: number; y: number; children: string | Expression<'output'> }) {
-  return (
-    <foreignObject overflow="visible" x={props.x - 40} y={props.y - 12} width={80} height={24}>
-      <div class="flex h-full items-center justify-center text-sm leading-none whitespace-nowrap">
-        {tex`${props.children}`}
-      </div>
-    </foreignObject>
-  )
-}
-
-type Point = { x: number; y: number }
-
-const sum = (p: Point, q: Point, k = 1) => ({ x: p.x + k * q.x, y: p.y + k * q.y })
-const unit = (p: Point, q: Point) => {
-  const length = Math.hypot(q.x - p.x, q.y - p.y)
-  return { x: (q.x - p.x) / length, y: (q.y - p.y) / length }
-}
-
-/** About how many characters a label shows, its LaTeX commands and braces left out. */
-const visibleLength = (label: string | Expression<'output'> | undefined) =>
-  (label ?? '').toString().replace(/\\[a-z]+|[{}^_]/gi, '').length
-
 /** A length, as a number when the side is a known positive number. */
 const numeric = (side: Expression<'output'> | undefined) => {
   const n = side?.N()
@@ -123,134 +101,49 @@ function legsOf(sides: Sides) {
  * The triangle right-angled at its third vertex, to scale, turned by `rotation` degrees,
  * its known sides labelled with their lengths, and what is asked marked with `?`:
  * a side, or the angle at the first (`A`) or second (`B`) vertex.
- * The labels stay upright, outside the triangle.
  */
 export function RightTriangleFigure(
   props: Sides & { ask: Side | 'A' | 'B'; vertices: string; rotation: number },
 ) {
-  const length = (side: Side) => props[side] ?? (props.ask === side ? '?' : undefined)
-  const figure = createMemo(
+  const length = (side: Side): FigureLabel | undefined => {
+    const value = props[side]
+    if (value) return tex`${value}`
+    return props.ask === side ? '?' : undefined
+  }
+  const triangle = createMemo(
     () => {
       const { a, b } = legsOf(props)
-      const k = 200 / Math.hypot(a, b)
       const t = (props.rotation * Math.PI) / 180
-      // Turned counterclockwise, then flipped, as y grows downwards in SVG.
-      const place = (x: number, y: number) => ({
-        x: k * (x * Math.cos(t) - y * Math.sin(t)),
-        y: -k * (x * Math.sin(t) + y * Math.cos(t)),
-      })
-      const C = place(0, 0)
-      const B = place(a, 0)
-      const A = place(0, b)
-      const centre = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 }
-      /** A label's position, `distance` away from a point, away from the triangle's centre. */
-      const outside = (p: Point, distance: number) => {
-        const u = unit(centre, p)
-        // A label is wider than it is high: further away when it lies beside the point.
-        return sum(p, u, distance + 14 * Math.abs(u.x))
-      }
-      /**
-       * Where a side's label goes: beside its middle, away from the opposite vertex,
-       * far enough that a label of that width doesn't cross the side.
-       */
-      const beside = (
-        p: Point,
-        q: Point,
-        opposite: Point,
-        label: string | Expression<'output'> | undefined,
-      ) => {
-        const middle = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
-        const along = unit(p, q)
-        let normal = { x: -along.y, y: along.x }
-        if (normal.x * (opposite.x - middle.x) + normal.y * (opposite.y - middle.y) > 0)
-          normal = { x: -normal.x, y: -normal.y }
-        const halfWidth = Math.max(6, 4.5 * visibleLength(label))
-        return sum(middle, normal, 6 + halfWidth * Math.abs(normal.x) + 9 * Math.abs(normal.y))
-      }
-      const toA = unit(C, A)
-      const toB = unit(C, B)
-      const corner = [sum(C, toB, 12), sum(sum(C, toB, 12), toA, 12), sum(C, toA, 12)]
-      /** The arc of the angle at a vertex, and where its `?` goes. */
-      const arc = (vertex: Point, other: Point) => {
-        const u1 = unit(vertex, C)
-        const u2 = unit(vertex, other)
-        const [p, q] = [sum(vertex, u1, 26), sum(vertex, u2, 26)]
-        const clockwise = u1.x * u2.y - u1.y * u2.x > 0 ? 1 : 0
-        const bisector = unit({ x: 0, y: 0 }, sum(u1, u2))
-        return {
-          path: `M${p.x} ${p.y} A26 26 0 0 ${clockwise} ${q.x} ${q.y}`,
-          mark: sum(vertex, bisector, 42),
-        }
-      }
-      const xs = [A.x, B.x, C.x]
-      const ys = [A.y, B.y, C.y]
-      const margin = 44
-      const box = {
-        x: Math.min(...xs) - margin,
-        y: Math.min(...ys) - margin,
-        width: Math.max(...xs) - Math.min(...xs) + 2 * margin,
-        height: Math.max(...ys) - Math.min(...ys) + 2 * margin,
-      }
-      return {
-        A,
-        B,
-        C,
-        box,
-        corner: corner.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '),
-        vertexLabels: [outside(A, 12), outside(B, 12), outside(C, 12)],
-        sideLabels: {
-          a: beside(B, C, A, length('a')),
-          b: beside(A, C, B, length('b')),
-          c: beside(A, B, C, length('c')),
-        },
-        arcs: { A: arc(A, B), B: arc(B, A) },
-      }
+      const turned = (x: number, y: number): FigurePoint => [
+        x * Math.cos(t) - y * Math.sin(t),
+        x * Math.sin(t) + y * Math.cos(t),
+      ]
+      // The hypotenuse 200 pixels long, whatever the sides.
+      return { A: turned(0, b), B: turned(a, 0), C: turned(0, 0), unit: 200 / Math.hypot(a, b) }
     },
     { name: 'right-triangle-figure' },
   )
   return (
-    <svg
-      viewBox={`${figure().box.x} ${figure().box.y} ${figure().box.width} ${figure().box.height}`}
-      class="mx-auto my-2"
-      style={{ width: `${figure().box.width.toString()}px`, 'max-width': '100%' }}
-      role="img"
-      aria-label={`Triangle ${props.vertices} rectangle en ${props.vertices[2] ?? ''}`}
+    <Figure
+      fit={[triangle().A, triangle().B, triangle().C]}
+      unit={triangle().unit}
+      padding={44}
+      label={`Triangle ${props.vertices} rectangle en ${props.vertices[2] ?? ''}`}
     >
-      <path
-        d={`M${figure().A.x} ${figure().A.y} L${figure().B.x} ${figure().B.y} L${figure().C.x} ${figure().C.y} Z`}
+      <Figure.Polygon
+        points={[triangle().A, triangle().B, triangle().C]}
         fill="#eff6ff"
-        stroke="currentColor"
-        stroke-width="1.5"
+        names={[0, 1, 2].map((i) => props.vertices[i])}
+        sides={[length('c'), length('a'), length('b')]}
       />
-      <path d={figure().corner} fill="none" stroke="currentColor" />
-      <Show when={props.ask === 'A' || props.ask === 'B' ? figure().arcs[props.ask] : undefined}>
-        {(arc) => (
-          <>
-            <path d={arc().path} fill="none" stroke="currentColor" />
-            <Label x={arc().mark.x} y={arc().mark.y}>
-              ?
-            </Label>
-          </>
-        )}
+      <Figure.RightAngle at={triangle().C} towards={[triangle().A, triangle().B]} />
+      <Show when={props.ask === 'A' || props.ask === 'B'}>
+        <Figure.Angle
+          at={props.ask === 'A' ? triangle().A : triangle().B}
+          between={[triangle().C, props.ask === 'A' ? triangle().B : triangle().A]}
+          label="?"
+        />
       </Show>
-      <For each={[0, 1, 2]}>
-        {(i) => (
-          <Label x={figure().vertexLabels[i]?.x ?? 0} y={figure().vertexLabels[i]?.y ?? 0}>
-            {props.vertices[i] ?? ''}
-          </Label>
-        )}
-      </For>
-      <For each={['a', 'b', 'c'] as const}>
-        {(side) => (
-          <Show when={length(side)}>
-            {(label) => (
-              <Label x={figure().sideLabels[side].x} y={figure().sideLabels[side].y}>
-                {label()}
-              </Label>
-            )}
-          </Show>
-        )}
-      </For>
-    </svg>
+    </Figure>
   )
 }

@@ -137,6 +137,61 @@ Les figures sont une partie de la plateforme qui évolue :
 demandez à l'assistant de programmation de construire une figure à partir de votre description,
 il connaît les balises disponibles.
 
+## Une figure fixe
+
+Une figure qui ne bouge pas, et qui ne trace pas de fonction,
+comme un triangle, des points dans un repère ou des aires,
+se dessine avec `Figure`,
+plus légère que JSXGraph et nette à l'impression.
+On y donne les points à montrer (`fit`),
+puis ses éléments, dans ses unités, l'axe des ordonnées vers le haut :
+
+```tsx
+<Figure
+  fit={[
+    [0, 0],
+    [4, 3],
+  ]}
+  margin={1}
+  wholeUnits
+  unit={32}
+  label="Un vecteur dans un repère"
+>
+  <Figure.Grid />
+  <Figure.Axes />
+  <Figure.Polygon
+    points={[
+      [0, 0],
+      [4, 0],
+      [4, 3],
+    ]}
+    open
+    dashed
+    sides={['4', '3']}
+  />
+  <Figure.RightAngle
+    at={[4, 0]}
+    towards={[
+      [0, 0],
+      [4, 3],
+    ]}
+    size={8}
+  />
+  <Figure.Arrow from={[0, 0]} to={[4, 3]} label="\vec v" labelAwayFrom={[4, 0]} />
+</Figure>
+```
+
+<Demo.VectorOnAxes />
+
+`margin` ajoute des unités autour des points,
+`wholeUnits` arrondit le cadre aux unités entières pour la grille,
+et `unit` donne la taille d'une unité en pixels, réduite si la figure dépasse `size`.
+Ses éléments sont `Grid`, `Axes`, `Point` (avec son nom), `Segment`, `Arrow`,
+`Polygon` (avec le nom de ses sommets, `names`, et la longueur de ses côtés, `sides`),
+`RightAngle`, `Angle`, `Rectangle`, `Length` (une longueur écrite le long d'un côté) et `Label`.
+Une étiquette est du LaTeX, ou n'importe quel JSX, comme $\vec v$ ;
+elle se place d'elle-même hors de la figure, sans chevaucher ce qu'elle désigne.
+
 ## Graphes et arbres
 
 Pour un graphe ou un arbre, comme en algorithmique,

@@ -100,8 +100,10 @@ Say so and ask before making such a change elsewhere.
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
   what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
-  (`Root`'s data), rather than recomputed in `prompt`, `grade` and `feedback`;
-  a type or check several steps need becomes a word of `schemas` (`'polynomial'`),
+  (`Root`'s data, `RightTriangleAngle`'s ratio and angle), rather than recomputed in `prompt`, `grade` and `feedback`,
+  and never through a row of one-line helpers that each hand a piece of the data to `expr`;
+  a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
+  even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,
   and an answer of the wrong form is refused by its input's schema ("Exercise steps" in `AGENTS.md`).
 - Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
   never hand-written arithmetic on coefficients, and never assume the variable is `x`,
@@ -127,7 +129,17 @@ Say so and ask before making such a change elsewhere.
   A step that plainly follows from the previous one, such as `Quotient` after a factor, needs none.
   Before the question asked again, it says how to use what was found, without writing the answer out,
   which the student would only copy.
-- A figure that doesn't move is plain SVG, not JSXGraph ("Visualizations" in `AGENTS.md`).
+- A feedback or a scaffolding uses no notation or word the prompt hasn't introduced:
+  name a side `AC`, as the prompt does, not `[AC]`;
+  name a difference by what it is (« la différence des abscisses ») rather than with symbols like `x_B - x_A`;
+  name a point the student never saw (`C`) by its coordinates before using it;
+  and write `c - a`, not `|c - a|`, where only its square counts (`absWhereKnown` in `expr`),
+  keeping the absolute value for a length that stands alone and whose sign is unknown.
+- A figure that doesn't move is a `Figure` from `@learning/components`, composed of its parts, never SVG written in the step, nor JSXGraph ("Visualizations" in `AGENTS.md`).
+- Data that a figure can't show, such as letters as coordinates, is still a valid exercise:
+  leave the figure out, and skip the remediation's steps that need it,
+  rather than refusing the data in the schema;
+  a scaffolding prop that draws, such as `figure`, defaults to whether the data can be drawn.
 
 ## 6. Test it
 

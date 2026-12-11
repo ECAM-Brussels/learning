@@ -312,6 +312,9 @@ et la réponse sauvegardée dit donc ce que l'élève voyait :
 les points dans un repère (par défaut) ou leurs seules coordonnées (`figure={false}`),
 avec `triangle` le triangle rectangle,
 avec `legs` la longueur des côtés de l'angle droit.
+Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
+il n'y a alors ni figure ni triangle,
+et la remédiation passe directement à `Pythagoras`.
 
 Après une longueur négative ou son carré, il le dit et repose la question.
 Après une autre réponse fausse,
@@ -346,11 +349,12 @@ ou comme le vecteur {tex`\overrightarrow{AB}`}, avec les coordonnées de `A` et 
 Son échafaudage est celui de `CoordinatePythagoras` :
 le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) ou non (`figure={false}`),
 avec `triangle` le triangle rectangle dont il est l'hypoténuse,
-avec `legs` la longueur des côtés de l'angle droit.
+avec `legs` la longueur des côtés de l'angle droit,
+et des composantes ou coordonnées en lettres ne se dessinent pas.
 Après une norme négative ou son carré, il le dit et repose la question.
 Après une autre réponse fausse,
 il dit d'où elle vient quand c'est une erreur fréquente
-(les coordonnées de $A$ et de $B$ additionnées, la norme de l'un d'eux),
+(les coordonnées de $A$ et de $B$ additionnées, la distance de l'origine à l'un d'eux),
 
 <Demo.VectorNormPoints />
 
@@ -374,13 +378,13 @@ import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTrian
 <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
 <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
 <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
-<RightTriangleAngle id="angle-tourne" a="5" b="12" angle="B" vertices="KLM" rotation={200} />
+<RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
 ```
 
 Le triangle et ses côtés sont ceux de `Pythagoras` :
 on en donne deux,
-et `angle` désigne l'angle aigu à calculer, `A` ou `B` :
-le premier ou le deuxième sommet, quels que soient leurs noms,
+et `angle` nomme le sommet de l'angle aigu à calculer, `A` ou `B`,
+ou le premier ou le deuxième de `vertices` quand ils sont nommés autrement,
 `vertices` et `rotation` nommant et tournant le triangle comme pour `Pythagoras`.
 L'élève choisit le rapport, sinus, cosinus ou tangente.
 La réponse est en degrés,
