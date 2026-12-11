@@ -13,9 +13,16 @@ export function mdx(): Plugin {
   const transform = plugin.transform as Extract<Plugin['transform'], (...args: never[]) => unknown>
   return {
     ...plugin,
-    transform(code, id, options) {
+    async transform(code, id, options) {
       if (/[?&]raw(?:&|$)/.test(id)) return null
-      return transform.call(this, code, id, options)
+      const result = (await transform.call(this, code, id, options)) as
+        { code: string; map: null } | null | undefined
+      // solid-refresh re-renders a component whose source changed, and registers only those with a capitalised name.
+      // A page with a layout (`export default defineMeta(…)`) uses its text only as `<_createMdxContent />`,
+      // which it neither registers nor counts as a dependency: editing the text would show nothing until a reload.
+      // satteri gives no source map, so renaming moves no position.
+      if (!result) return result
+      return { ...result, code: result.code.replaceAll(/\b_createMdxContent\b/g, 'MDXBody') }
     },
   }
 }

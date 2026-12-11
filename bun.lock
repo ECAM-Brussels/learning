@@ -223,6 +223,7 @@
         "vite-plugin-satteri": "^0.2.15",
       },
       "devDependencies": {
+        "@solidjs/compiler": "catalog:",
         "@types/bun": "latest",
         "vite": "^8.0.2",
       },

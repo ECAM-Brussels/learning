@@ -43,70 +43,72 @@ export const route = {
   },
 } satisfies RouteDefinition
 
-export default () => (
-  <Meta toc={false}>
-    <img src={banner} class="h-90 w-full rounded-xl object-cover opacity-90" />
-    <Heading level={1}>Méthodes numériques</Heading>
-    <Heading level={2}>Informations</Heading>
-    <table class="rounded-xl border border-slate-200 text-base shadow-sm">
-      <tbody>
-        <TR>
-          <TH>Activité</TH>
-          <TD>Méthodes numériques</TD>
-        </TR>
-        <TR>
-          <TH>UE associée</TH>
-          <TD>Informatique, algorithmique et méthodes numériques (3 crédits)</TD>
-        </TR>
-        <TR>
-          <TH>Enseignants</TH>
-          <TD>
-            <ul class="columns-2">
-              <li>Nicolas Burny</li>
-              <li>Ruben Hillewaere</li>
-              <li>Khôi Nguyễn</li>
-              <li>Jacek Jonas-Szatanski</li>
-            </ul>
-          </TD>
-        </TR>
-        <TR>
-          <TH>Charge de travail</TH>
-          <TD>
-            <ul>
-              <li>Q1{'\u00a0'}: 6 séances d'exercices</li>
-              <li>Q2{'\u00a0'}: 6 séances d'exercices</li>
-            </ul>
-          </TD>
-        </TR>
-        <TR>
-          <TH>Évaluation</TH>
-          <TD>
-            <ul>
-              <li>
-                Janvier{'\u00a0'}: examen écrit (50%) –{' '}
-                <a href={paths.MN1M.exam}>préparation à l'examen</a>
-              </li>
-              <li>Juin{'\u00a0'}: examen écrit (50%)</li>
-            </ul>
-          </TD>
-        </TR>
-      </tbody>
-    </table>
-    <Heading level={2}>Compétences</Heading>
-    <p>
-      Voici ce que vous apprenez dans ce cours{'\u00a0'}: chaque flèche part d'une compétence vers
-      celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles qui la
-      composent, ou cliquez sur son nom pour ouvrir la séance qui l'enseigne.
-    </p>
-    <CourseSkills />
-    <Heading level={2}>Ma progression</Heading>
-    <MyProgress open={false} />
-    <Heading level={2}>Séances d'exercices</Heading>
-    <div class="grid gap-2 lg:grid-cols-2">
-      <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
-    </div>
-  </Meta>
-)
+export default function Home() {
+  return (
+    <Meta toc={false}>
+      <img src={banner} class="h-90 w-full rounded-xl object-cover opacity-90" />
+      <Heading level={1}>Méthodes numériques</Heading>
+      <Heading level={2}>Informations</Heading>
+      <table class="rounded-xl border border-slate-200 text-base shadow-sm">
+        <tbody>
+          <TR>
+            <TH>Activité</TH>
+            <TD>Méthodes numériques</TD>
+          </TR>
+          <TR>
+            <TH>UE associée</TH>
+            <TD>Informatique, algorithmique et méthodes numériques (3 crédits)</TD>
+          </TR>
+          <TR>
+            <TH>Enseignants</TH>
+            <TD>
+              <ul class="columns-2">
+                <li>Nicolas Burny</li>
+                <li>Ruben Hillewaere</li>
+                <li>Khôi Nguyễn</li>
+                <li>Jacek Jonas-Szatanski</li>
+              </ul>
+            </TD>
+          </TR>
+          <TR>
+            <TH>Charge de travail</TH>
+            <TD>
+              <ul>
+                <li>Q1{'\u00a0'}: 6 séances d'exercices</li>
+                <li>Q2{'\u00a0'}: 6 séances d'exercices</li>
+              </ul>
+            </TD>
+          </TR>
+          <TR>
+            <TH>Évaluation</TH>
+            <TD>
+              <ul>
+                <li>
+                  Janvier{'\u00a0'}: examen écrit (50%) –{' '}
+                  <a href={paths.MN1M.exam}>préparation à l'examen</a>
+                </li>
+                <li>Juin{'\u00a0'}: examen écrit (50%)</li>
+              </ul>
+            </TD>
+          </TR>
+        </tbody>
+      </table>
+      <Heading level={2}>Compétences</Heading>
+      <p>
+        Voici ce que vous apprenez dans ce cours{'\u00a0'}: chaque flèche part d'une compétence vers
+        celle qui en a besoin. Dépliez une compétence avec son bouton pour voir celles qui la
+        composent, ou cliquez sur son nom pour ouvrir la séance qui l'enseigne.
+      </p>
+      <CourseSkills />
+      <Heading level={2}>Ma progression</Heading>
+      <MyProgress open={false} />
+      <Heading level={2}>Séances d'exercices</Heading>
+      <div class="grid gap-2 lg:grid-cols-2">
+        <For each={sessions}>{(session) => <SessionCard session={session} />}</For>
+      </div>
+    </Meta>
+  )
+}
 
 function TD(props: JSX.IntrinsicElements['td']) {
   return <td {...props} class="px-4" />

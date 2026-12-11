@@ -8,6 +8,7 @@
     "test:watch": "bun test --watch --coverage"
   },
   "devDependencies": {
+    "@solidjs/compiler": "catalog:",
     "@types/bun": "latest",
     "vite": "^8.0.2"
   },

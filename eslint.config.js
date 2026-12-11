@@ -103,6 +103,16 @@ export default defineConfig(
       // `.map` in JSX here builds arrays that components take as arrays (`Pagination`, `Sequence`),
       // which `<For>` would replace with a single accessor.
       'solid/prefer-for': 'off',
+      // solid-refresh hot-reloads only components with a name: an anonymous page shows no edit until a reload.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ExportDefaultDeclaration > :matches(ArrowFunctionExpression, FunctionDeclaration[id=null])',
+          message:
+            'Name the component, `export default function Page() {…}`, so that it hot-reloads.',
+        },
+      ],
     },
   },
 
