@@ -1,6 +1,6 @@
 ---
 name: new-course
-description: Create a new course on the learning platform, a folder under `apps/ecam/src/routes` with its layout, home page and card on the site's home page. Use whenever a request asks for a new course, class or module, in English or French ("crée un cours", "nouveau cours", "ajoute le cours MA2M").
+description: Create a new course on the learning platform, a folder under `content` with its layout, home page and card on the site's home page. Use whenever a request asks for a new course, class or module, in English or French ("crée un cours", "nouveau cours", "ajoute le cours MA2M").
 ---
 
 # Creating a course
@@ -8,7 +8,7 @@ description: Create a new course on the learning platform, a folder under `apps/
 The teacher may know nothing about programming.
 Ask before creating anything, in the teacher's language,
 and explain each question in a few plain words.
-`apps/ecam/src/routes/doc/structure.mdx` ("Créer un cours") is what the teacher reads about the same task:
+`content/doc/structure.mdx` ("Créer un cours") is what the teacher reads about the same task:
 this skill follows it.
 
 ## 1. Ask
@@ -18,7 +18,7 @@ Ask for whatever the request leaves out, all at once
 
 1. **The course code**, such as `MA2M`: it names the folder and the address (`/MA2M`).
    Use it exactly as the school writes it, letters and digits without spaces.
-   Check that `apps/ecam/src/routes/<code>` does not exist yet.
+   Check that `content/<code>` does not exist yet.
 2. **The language** the course is taught in: French or English.
 3. **The course's name**, such as `Analyse 2`.
    The breadcrumbs show it after the code, `MA2M: Analyse 2`;
@@ -50,7 +50,7 @@ Step 4 tells the teacher what was chosen and how to change it.
 
 With `CODE`, the code, and `Name`, the name:
 
-1. **`routes/CODE/_layout.tsx`**: copy `routes/SA4T/_layout.tsx` (English) or `routes/MN1M/_layout.tsx` (French),
+1. **`content/CODE/_layout.tsx`**: copy `content/SA4T/_layout.tsx` (English) or `content/MN1M/_layout.tsx` (French),
    and change on `Meta`:
    - `href={paths.CODE}` and `title="CODE: Name"`;
    - `teachers="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
@@ -61,8 +61,8 @@ With `CODE`, the code, and `Name`, the name:
    Keep `<ExerciseOptions allowResubmissions>` around `props.children` for a programming course;
    for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
 
-2. **`routes/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
-   Each chapter is `routes/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,
+2. **`content/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
+   Each chapter is `content/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,
    numbered so that files sort in order (`01-limits.mdx`), named in English, lowercase, with hyphens,
    holding only its title for now:
 
@@ -75,14 +75,16 @@ With `CODE`, the code, and `Name`, the name:
    ```
 
    Link them as a list, `- [Les limites](/CODE/01-limits)`,
-   or as cards like `routes/SA4T/index.mdx` if the teacher wants an image for each.
+   or as cards like `content/SA4T/index.mdx` if the teacher wants an image for each:
+   a chapter's image is `card.svg` (or `.png`, `.jpg`) in its folder, `01-limits/card.svg`,
+   so a chapter with a card is a folder from the start.
 
-3. **The banner**: the teacher's image, or an SVG drawn in the style of `routes/SA4T/banner.svg`,
-   saved as `routes/CODE/banner.svg` (or `.png`, `.jpg`).
-4. **The card** on `routes/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
+3. **The banner**: the teacher's image, or an SVG drawn in the style of `content/SA4T/banner.svg`,
+   saved as `content/CODE/banner.svg` (or `.png`, `.jpg`).
+4. **The card** on `content/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
 
 5. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
-   in `routes/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in the root `AGENTS.md`.
+   in `content/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in the root `AGENTS.md`.
    Write only what was answered, with no empty heading;
    if every question was skipped, create no file.
 
@@ -104,6 +106,6 @@ In a few plain sentences, in their language:
   and that this and the other options of `doc/exercises` ("Les options") can be changed in `_layout.tsx`;
 - who may draw on the slides and regrade the exercises, and that the list is `teachers` in `_layout.tsx`,
   which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
-- the preferences saved in `routes/CODE/AGENTS.md`, if any, which they may read and edit,
+- the preferences saved in `content/CODE/AGENTS.md`, if any, which they may read and edit,
   and that Claude will ask whether a new preference is for one page or the whole course;
 - that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").

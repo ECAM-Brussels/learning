@@ -1,0 +1,24 @@
+{
+  "name": "@learning/content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov .",
+    "test:watch": "bun test --conditions=browser --watch ."
+  },
+  "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "catalog:",
+    "@learning/components": "workspace:*",
+    "@learning/core": "workspace:*",
+    "@learning/ecam": "workspace:*",
+    "@learning/exercises": "workspace:*",
+    "@learning/mdx": "workspace:*",
+    "@learning/skills": "workspace:*",
+    "@solidjs/router": "catalog:",
+    "@solidjs/web": "catalog:",
+    "es-toolkit": "catalog:",
+    "solid-js": "catalog:",
+    "valibot": "catalog:"
+  }
+}

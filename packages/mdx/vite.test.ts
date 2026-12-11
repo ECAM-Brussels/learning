@@ -1,3 +1,4 @@
+import { transformAsync, transformRefreshAsync } from '@solidjs/compiler'
 import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -41,6 +42,29 @@ test('gives the source of a page imported with ?raw, as the server reads teacher
 test('still compiles a page imported without ?raw', async () => {
   const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
   expect((await transform('# Slide\n', '/routes/page.mdx')).code).toContain('MDXContent')
+})
+
+test.each([
+  [
+    'with a layout',
+    "import { defineMeta } from '@learning/components'\n\nexport default defineMeta({ title: 'Page' })\n\n",
+  ],
+  ['without one', ''],
+])('hot-reloads the text of a page %s', async (_, header) => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const { code } = await transform(`${header}# Title\n\nSome text\n`, '/routes/page.mdx')
+  const solid = await transformAsync(code, { filename: 'page.mdx.jsx', generate: 'dom', dev: true })
+  const refreshed = await transformRefreshAsync(solid.code, {
+    filename: 'page.mdx.jsx',
+    bundler: 'vite',
+  })
+  // A component holding the text is registered, so that its signature changes with the text.
+  const registered = [
+    ...refreshed.code.matchAll(/\$\$component\(\w+, "(\w+)", (function [\s\S]*?)\n\}, \{/g),
+  ]
+  expect(
+    registered.filter(([, , body]) => body!.includes('Some text')).map(([, name]) => name),
+  ).toEqual(['MDXBody'])
 })
 
 test('runs a fence with a framework, mounting App or its root, and only highlights the others', async () => {

@@ -1,0 +1,186 @@
+import { defineMeta } from '@learning/components'
+import { MyProgress } from '@learning/core'
+
+export default defineMeta({ title: "L'organisation des cours" })
+
+# L'organisation des cours
+
+## Un fichier, une page
+
+Tous les cours se trouvent dans le dossier `content`, à la racine du dépôt,
+avec cette documentation (`content/doc`) et les pages des compétences (`content/skills`).
+Chaque fichier de ce dossier est une page du site,
+et son adresse est le chemin du fichier dans `content` :
+
+| Fichier                         | Adresse de la page |
+| ------------------------------- | ------------------ |
+| `content/index.mdx`             | `/`                |
+| `content/MA1M/index.mdx`        | `/MA1M`            |
+| `content/MA1M/limits.mdx`       | `/MA1M/limits`     |
+| `content/MA1M/series/index.mdx` | `/MA1M/series`     |
+| `content/doc/setup.mdx`         | `/doc/setup`       |
+
+Un fichier `index` est la page d'accueil de son dossier.
+Choisissez des noms de fichiers en anglais, en minuscules et sans espaces, comme `partial-derivatives.mdx`.
+
+On rencontre deux sortes de fichiers :
+
+- les fichiers **`.mdx`** contiennent le texte des pages,
+  écrit comme un document, avec quelques balises pour les exercices ;
+- les fichiers **`.tsx`** contiennent du code,
+  par exemple les exercices d'un chapitre ou la mise en page d'un cours.
+
+Une page seule est un fichier, comme `limits.mdx`.
+Dès qu'elle a des exercices, des figures ou des données à ranger à part,
+elle devient un dossier : `limits/index.mdx` pour le texte, à la même adresse `/MA1M/limits`,
+et à côté, des fichiers qui commencent par `_`, un par sujet de la page,
+comme `limits/_squeeze-theorem.tsx` avec les figures et les exercices de ce théorème.
+Un fichier dont le nom commence par `_`, sauf `_layout.tsx`, n'est **pas** une page :
+il sert à ranger ce que les pages de son dossier importent.
+Un fichier dont le nom contient un point de plus, comme `limits.content.mdx`, n'en est pas une non plus.
+
+## Le cadre d'un cours : `_layout.tsx`
+
+Le fichier `_layout.tsx` d'un dossier entoure toutes ses pages.
+Il donne le nom du cours, affiché dans le fil d'Ariane en haut de chaque page,
+et peut régler les exercices de tout le cours.
+Voici celui d'un cours minimal :
+
+```tsx
+import { BreadCrumbs, Meta, Page } from '@learning/components'
+import { ExerciseOptions } from '@learning/core'
+import type { JSX } from '@solidjs/web/jsx-runtime'
+import { paths } from '@learning/ecam/router'
+
+export default function Layout(props: { children: JSX.Element }) {
+  return (
+    <Page>
+      <BreadCrumbs />
+      <Meta href={paths.MA1M} title="Mathématiques de base">
+        <ExerciseOptions allowResubmissions>{props.children}</ExerciseOptions>
+      </Meta>
+    </Page>
+  )
+}
+```
+
+Vous n'aurez à le modifier que pour changer le nom du cours, les [options des exercices](/doc/exercises),
+ou ses enseignant·es, avec `teachers="…"` sur `Meta`,
+qui peuvent [écrire sur ses présentations](/doc/slides)
+et [recorriger ses exercices](/doc/exercises#les-erreurs-de-correction).
+
+## Créer une page
+
+1. Créez le fichier, par exemple `content/MA1M/limits.mdx`.
+2. Donnez-lui un titre, affiché dans le fil d'Ariane et l'onglet du navigateur :
+
+   ```mdx
+   import { defineMeta } from '@learning/components'
+
+   export default defineMeta({ title: 'Les limites' })
+
+   # Les limites
+
+   Le texte de la page commence ici.
+   ```
+
+3. Ouvrez `http://localhost:3000/MA1M/limits` :
+   la page existe déjà.
+4. Ajoutez un lien depuis la page d'accueil du cours, par exemple `[Les limites](/MA1M/limits)`.
+
+Pour publier la page à une date donnée,
+ajoutez-lui `release` :
+avant cette date, seuls les enseignant·es la voient,
+et ses exercices ne comptent pas encore dans la progression des étudiant·es.
+
+```mdx
+export default defineMeta({ title: 'Les limites', release: '2027-02-15 08:00' })
+```
+
+Pour masquer la table des matières d'une page,
+ajoutez-lui `toc: false` ; la page occupe alors toute la largeur :
+
+```mdx
+export default defineMeta({ title: 'Les limites', toc: false })
+```
+
+La page d'accueil d'un cours n'a pas besoin de titre, `defineMeta({ toc: false })` suffit :
+sans `title`, elle prend celui du cours et n'ajoute rien au fil d'Ariane.
+Toute autre page a besoin d'un titre : `bun run lint` signale celles qui n'en ont pas.
+
+Pour la masquer dans tout un cours, ajoutez `toc={false}` au `Meta` de son `_layout.tsx` ;
+une page peut alors la rétablir avec `toc: true`.
+
+## La liste des exercices
+
+La plateforme tient la liste des exercices de chaque page dans `apps/ecam/src/pages.json` :
+elle s'en sert pour charger leurs réponses avec la page,
+et pour compter la progression des étudiant·es sur tous les exercices publiés,
+même ceux qu'ils n'ont pas encore ouverts.
+Ce fichier est écrit par les tests, qui affichent chaque page :
+après avoir ajouté, retiré ou renommé un exercice,
+lancez `bun run test` dans `apps/ecam`,
+et joignez le `pages.json` modifié à vos changements.
+Sur GitHub, les tests échouent tant que ce fichier n'est pas à jour.
+
+Une série générée, avec `next` comme un entraînement, compte pour un seul exercice,
+réussi si sa dernière réponse l'est.
+Les exercices d'un `Exam` ne comptent qu'à partir de son début.
+
+Pour montrer à l'étudiant·e sa progression dans le cours,
+sur sa page d'accueil par exemple,
+importez `MyProgress` de `@learning/core` et écrivez `<MyProgress />` :
+il prend le cours de l'adresse de la page,
+ou celui que vous donnez, comme `<MyProgress course="/MN1M" />`.
+Ajoutez `open={false}` pour n'afficher d'abord que la ligne du cours.
+Voici votre progression dans cette documentation :
+
+<MyProgress />
+
+`<MyPageProgress url={paths.MN1M['03-diff']()} />` montre la barre d'une seule page,
+comme sur les cartes des séances de MN1M.
+
+Un·e enseignant·e y voit ses propres résultats, utiles pour tester les exercices,
+et `MyProgress` lui donne un lien vers les résultats de chaque étudiant·e du cours :
+un tableau avec une colonne par page, qu'on peut trier, filtrer et exporter vers Excel.
+La plateforme ne sait pas qui suit quel cours :
+le tableau montre quiconque a ouvert un de ses exercices,
+et ne calcule donc aucune moyenne de la classe.
+
+Les étudiant·es retrouvent tous leurs cours sur leur profil.
+Les enseignant·es et les administrateur·rices voient aussi le profil de chaque étudiant·e,
+depuis la page [Étudiants](/students), à laquelle mènent leur profil et leur menu :
+ils y choisissent un cours pour voir le tableau de sa classe,
+ou cherchent un·e étudiant·e par son nom ou son adresse,
+et voient ses dernières pages, ce qu'il lui reste à revoir et sa progression dans chaque cours.
+Dans les statistiques d'un exercice ou d'une séquence,
+le nom de chaque étudiant·e mène aussi à son profil.
+
+## Créer un cours
+
+1. Créez un dossier, par exemple `content/PH1M`.
+2. Copiez-y le `_layout.tsx` d'un autre cours,
+   remplacez `paths.MA1M` par `paths.PH1M`,
+   et donnez au cours un titre qui commence par son code, comme `title="PH1M: Physique"`.
+   Pour un cours donné en anglais, ajoutez `lang="en"` à `Page` et à `Meta` :
+   la table des matières et les messages de la plateforme s'affichent alors en anglais,
+   comme dans `content/SA4T/_layout.tsx`.
+   Écrivez-le tel quel, `lang="en"` et non `lang={…}` :
+   la vérification de la typographie française le lit dans le fichier pour ignorer ce cours.
+3. Créez sa page d'accueil, `content/PH1M/index.mdx`.
+4. Ajoutez une carte vers le cours sur la page d'accueil du site, `content/index.mdx`,
+   en copiant celles qui s'y trouvent déjà.
+
+## Les images
+
+Placez l'image à côté de la page,
+importez-la en haut du fichier et affichez-la avec la balise `img` :
+
+```mdx
+import schema from './schema.png'
+
+<img src={schema} alt="Schéma du circuit" class="mx-auto w-1/2" />
+```
+
+L'attribut `class` règle la taille et la position :
+`mx-auto` centre l'image et `w-1/2` lui donne la moitié de la largeur de la page.

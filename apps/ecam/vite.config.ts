@@ -1,9 +1,79 @@
 import { mdx } from '@learning/mdx/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
-import { routePathFromFile } from 'filesystem-routing'
+import { normalizePath, PageFileSystemRouter, routePathFromFile } from 'filesystem-routing'
 import { fileRoutes } from 'filesystem-routing/vite'
-import { defineConfig } from 'vite'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { defineConfig, type Plugin } from 'vite'
+import { pageFolders } from './pageFolders.js'
+
+const extensions = ['mdx', 'tsx', 'ts']
+
+/**
+ * A file's address, from its path in its folder without the extension, or none:
+ * a file with an extra dot in its name, or starting with _ besides _layout, is imported by a page, not one.
+ * The dots of a catch-all, `[...id]`, don't count.
+ */
+function toPath(file: string) {
+  if (file.replaceAll('[...', '[').includes('.') || /\/_(?!layout$)[^/]*$/.test(file))
+    return undefined
+  return routePathFromFile(file).replace(/\/_layout$/, '')
+}
+
+/** The files in a folder and its subfolders, but not in `node_modules`, whose links lead out of it. */
+function* filesIn(folder: string): Generator<string> {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const path = normalizePath(join(folder, entry.name))
+    if (entry.isDirectory() && entry.name !== 'node_modules') yield* filesIn(path)
+    else if (entry.isFile()) yield path
+  }
+}
+
+/** Routes from every folder of `pageFolders`, as if they were one. */
+class PageFolders extends PageFileSystemRouter {
+  folders = pageFolders.map(normalizePath)
+
+  constructor() {
+    super({ dir: pageFolders[0]!, extensions })
+  }
+
+  override glob() {
+    return `{${this.folders.join(',')}}/**/*.{${extensions.join(',')}}`
+  }
+
+  override isRoute(src: string) {
+    return !src.includes('/node_modules/') && super.isRoute(src)
+  }
+
+  override toPath(src: string) {
+    const folder = this.folders.find((folder) => src.startsWith(`${folder}/`))
+    return folder && toPath(src.slice(folder.length).replace(/\.\w+$/, ''))
+  }
+
+  override async buildRoutes() {
+    const files = new Map<string, string>()
+    for (const folder of this.folders) {
+      for (const src of filesIn(folder)) {
+        const path = this.isRoute(src) ? this.toPath(src) : undefined
+        if (path === undefined) continue
+        const other = files.get(path)
+        if (other) throw new Error(`${src} and ${other} are both the page ${path}`)
+        files.set(path, src)
+      }
+    }
+    for (const src of files.values()) await this.addRoute(src)
+    return this.routes
+  }
+}
+
+/** Vite watches its root, `apps/ecam`, so that a page added to `content` is seen. */
+const watchPageFolders = (): Plugin => ({
+  name: 'watch-page-folders',
+  configureServer(server) {
+    server.watcher.add(pageFolders)
+  },
+})
 
 export default defineConfig({
   plugins: [
@@ -20,6 +90,8 @@ export default defineConfig({
           include: [
             'src/**/*.ts',
             'src/**/*.tsx',
+            '../../content/**/*.ts',
+            '../../content/**/*.tsx',
             '../../packages/**/*.ts',
             '../../packages/**/*.tsx',
           ],
@@ -27,17 +99,8 @@ export default defineConfig({
         },
       },
     }),
-    fileRoutes({
-      types: true,
-      extensions: ['mdx', 'tsx', 'ts'],
-      // A file with an extra dot in its name, or starting with _ besides _layout, is imported by a page, not one.
-      // The dots of a catch-all, `[...id]`, don't count.
-      toPath: (file) => {
-        if (file.replaceAll('[...', '[').includes('.') || /\/_(?!layout$)[^/]*$/.test(file))
-          return undefined
-        return routePathFromFile(file).replace(/\/_layout$/, '')
-      },
-    }),
+    fileRoutes({ types: true, router: new PageFolders() }),
+    watchPageFolders(),
     tailwindcss(),
   ],
   server: {

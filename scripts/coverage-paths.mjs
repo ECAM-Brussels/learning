@@ -6,7 +6,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-for (const report of globSync('{apps,packages}/*/coverage/**/lcov.info', { cwd: root })) {
+for (const report of globSync('{apps/*,content,packages/*}/coverage/**/lcov.info', { cwd: root })) {
   const dir = resolve(root, report.slice(0, report.indexOf('/coverage/')))
   const lines = readFileSync(resolve(root, report), 'utf8').split('\n')
   const rewritten = lines.map((line) => {

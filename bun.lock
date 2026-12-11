@@ -66,6 +66,24 @@
     "apps/symapi": {
       "name": "@learning/symapi",
     },
+    "content": {
+      "name": "@learning/content",
+      "version": "0.0.0",
+      "dependencies": {
+        "@fortawesome/free-solid-svg-icons": "catalog:",
+        "@learning/components": "workspace:*",
+        "@learning/core": "workspace:*",
+        "@learning/ecam": "workspace:*",
+        "@learning/exercises": "workspace:*",
+        "@learning/mdx": "workspace:*",
+        "@learning/skills": "workspace:*",
+        "@solidjs/router": "catalog:",
+        "@solidjs/web": "catalog:",
+        "es-toolkit": "catalog:",
+        "solid-js": "catalog:",
+        "valibot": "catalog:",
+      },
+    },
     "packages/auth": {
       "name": "@learning/auth",
       "dependencies": {
@@ -205,6 +223,7 @@
         "vite-plugin-satteri": "^0.2.15",
       },
       "devDependencies": {
+        "@solidjs/compiler": "catalog:",
         "@types/bun": "latest",
         "vite": "^8.0.2",
       },
@@ -501,6 +520,8 @@
     "@learning/auth": ["@learning/auth@workspace:packages/auth"],
 
     "@learning/components": ["@learning/components@workspace:packages/components"],
+
+    "@learning/content": ["@learning/content@workspace:content"],
 
     "@learning/core": ["@learning/core@workspace:packages/core"],
 

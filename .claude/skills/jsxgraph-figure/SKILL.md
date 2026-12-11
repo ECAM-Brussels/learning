@@ -29,8 +29,8 @@ draw it with `GraphDiagram` or `TreeDiagram` from `packages/components/src/Diagr
 A figure goes with the topic it illustrates, in one of the page's `_` files, beside the exercises that use it
 ("Where code goes" in `AGENTS.md`).
 
-Teachers' view of these components: `apps/ecam/src/routes/doc/figures.mdx`.
-Update it, and `figures.demo.tsx`, when a component is added or its props change.
+Teachers' view of these components: `content/doc/figures/index.mdx`.
+Update it, and its `_demo.tsx`, when a component is added or its props change.
 
 ## Defaults
 

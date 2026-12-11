@@ -2,13 +2,17 @@ import { transformAsync } from '@solidjs/compiler'
 import { Glob, plugin } from 'bun'
 import { join } from 'node:path'
 import '../../packages/core/test.setup'
+import { pageFolders } from './pageFolders.js'
 
 let compiled: Promise<Record<string, string>> | undefined
 
 /** Every page's MDX, compiled at once in a process of its own (see `mdx.compile.ts`). */
 async function compileMdx() {
-  const routes = join(import.meta.dir, 'src/routes')
-  const files = [...new Glob('**/*.mdx').scanSync(routes)].map((file) => join(routes, file))
+  const files = pageFolders.flatMap((folder) =>
+    [...new Glob('**/*.mdx').scanSync(folder)]
+      .filter((file) => !file.startsWith('node_modules/'))
+      .map((file) => join(folder, file)),
+  )
   const process = Bun.spawn(['bun', join(import.meta.dir, 'mdx.compile.ts'), ...files], {
     stderr: 'inherit',
   })

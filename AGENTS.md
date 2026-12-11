@@ -24,10 +24,24 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 ## Running
 
 - `bun run dev`, in the dev container where SymAPI runs,
-  serves the site on port 3000 and runs every test suite in watch mode.
+  serves the site on port 3000; it runs no tests.
+  `bun run test:watch` runs every suite in watch mode, for whoever wants it in a terminal of their own:
+  while you edit, run the suites you need yourself rather than start it.
 - `bun run test` runs every suite once;
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
+
+## Pages
+
+The site's pages come from two folders, each file at the address of its path in its folder:
+`content`, at the root, holds what teachers write (the courses, the home page, `doc` and the skills' pages),
+and `apps/ecam/src/routes` the app's own pages (`profile`, `reports`, `students`, and the skills' index, layout and fallback).
+`apps/ecam/pageFolders.js` lists them for the router (`PageFolders` in `vite.config.ts`), the tests and ESLint;
+the router fails on an address both give, and a layout in one folder wraps the pages of the other below it.
+Put a new course or documentation page in `content`, never in `src/routes`.
+A page imports `paths` and `pageEntry` from `@learning/ecam/router`.
+`content` is a package of the workspace (`@learning/content`):
+a page may import only what its `package.json` lists, and `bun run test` there runs the courses' tests.
 
 ## The list of exercises
 
@@ -67,10 +81,10 @@ so `bun run test` in `packages/core` runs `./src`, then `./db` apart, as `bun ru
 
 ## Teacher documentation
 
-`apps/ecam/src/routes/doc` documents the platform for teachers, in French, with English page names.
+`content/doc` documents the platform for teachers, in French, with English page names.
 Whenever a change affects what teachers write, see or run
 (exercises and their props, components, MDX syntax, scripts, setup),
-update these pages and their live examples (`*.demo.tsx`) in the same change.
+update these pages and their live examples (each page's `_demo.tsx`) in the same change.
 
 ## Visualizations with JSXGraph
 
@@ -118,7 +132,7 @@ Give every page a `title`, with `defineMeta` in MDX or `<Meta>` in TSX (`eslint/
 only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
 
 A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
-its syntax is documented in `apps/ecam/src/routes/doc/slides.mdx`.
+its syntax is documented in `content/doc/slides.mdx`.
 Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
 and its fence needs more colons than any directive inside it.
 `teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
@@ -158,17 +172,19 @@ so that changing a topic means opening one file.
 Data several topics use lives with the topic that introduces it, and the others import it from there
 (`_graphs.tsx` in `SA4T/04-graph-exploration`).
 The page imports what it shows by name, `import { Sudoku, SudokuFigure } from './_sudoku'`, then `<Sudoku />`.
+A course folder holds its banner, layout, home page and chapters:
+the image of a chapter's card on the home page is in the chapter's folder (`MN1M/01-python/card.jpg`).
 
 What several pages or courses use goes up a level:
 an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Figure.tsx`, `Diagrams.tsx`),
 a helper to a `_topic.ts` file in the course folder, or to a package if several courses use it.
 
-- Every file in `routes` is a page unless its name starts with `_` (besides `_layout`) or has an extra dot:
+- Every file in `content` or `apps/ecam/src/routes` is a page unless its name starts with `_` (besides `_layout`) or has an extra dot:
   never add a plain `.ts` or `.tsx` helper there.
   Older pages still use the extra dot (`limits.exercises.tsx` beside `limits.mdx`); new ones use the folder.
 - A course never imports from another course's folder: what both need belongs in a package.
 - A topic file past about 500 lines is split into smaller topics.
-  `apps/ecam/src/routes/SA4T` is laid out this way.
+  `content/SA4T` is laid out this way.
 - Moving a step to another file or package keeps its saved answers (its props don't change);
   anything that saved answers would no longer parse or would read differently waits for `next` ("Exercise steps" below).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
@@ -270,11 +286,11 @@ a more precise one found by its step wins.
 Skills are concepts, not questions: several questions may share one,
 and a skill gets children only where students can master one without the other.
 
-Each skill has a public page at `/skills/<id>`, where `routes/skills/_layout.tsx` shows what the graph says of it.
-To give it content, write an ordinary page at the path of its id, `routes/skills/algebra/factoring/index.mdx`,
+Each skill has a public page at `/skills/<id>`, where `apps/ecam/src/routes/skills/_layout.tsx` shows what the graph says of it.
+To give it content, write an ordinary page at the path of its id, `content/skills/algebra/factoring/index.mdx`,
 with its exercises in `_` files beside it, without a `defineMeta`: the skill's label is its title.
-A skill without a page falls back on `routes/skills/[...id].tsx`;
-`routes/skills/_pages.test.ts` fails on a page whose path is no skill's id.
+A skill without a page falls back on `apps/ecam/src/routes/skills/[...id].tsx`;
+`apps/ecam/src/routes/skills/_pages.test.ts` fails on a page whose path is no skill's id.
 
 A class's or a year's skills are a view (`defineView`, `union`), declared where the course is, never as a tag on the skills:
 only the FWB tracks, the same in every school, are written on the skills.
@@ -301,7 +317,7 @@ and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong n
 A formula or reaction written in the code is checked by the compiler, element by element:
 keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
 Their feedback in French comes from the `describe…Issue` functions;
-both are documented for teachers in `doc/chemistry.mdx` and `doc/physics.mdx`.
+both are documented for teachers in `content/doc/chemistry` and `content/doc/physics`.
 
 ## French typography
 

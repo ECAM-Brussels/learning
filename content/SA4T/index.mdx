@@ -1,0 +1,48 @@
+import { Card, defineMeta } from '@learning/components'
+import { paths } from '@learning/ecam/router'
+import { CourseSkills } from './_skills'
+import divideAndConquer from './01-divide-and-conquer/card.svg'
+import dynamicProgramming from './02-dynamic-programming/card.svg'
+import graphExploration from './04-graph-exploration/card.svg'
+import greedyAlgorithms from './03-greedy-algorithms/card.svg'
+import pagerank from './06-pagerank/card.svg'
+import weightedGraphs from './05-weighted-graphs/card.svg'
+
+export default defineMeta({ toc: false })
+
+# Algorithms
+
+## Skills
+
+This is what you learn in this course:
+each arrow goes from a skill to one that needs it.
+Expand a skill with its button to see the skills it is made of,
+or click its name to open the session that teaches it.
+
+<CourseSkills />
+
+## Sessions
+
+<div class="mt-8 gap-8 lg:grid lg:grid-cols-2">
+  <Card image={divideAndConquer} href={paths.SA4T['01-divide-and-conquer']}>
+    Session 1: Divide and conquer
+  </Card>
+  <Card image={dynamicProgramming} href={paths.SA4T['02-dynamic-programming']}>
+    Session 2: Dynamic programming
+  </Card>
+  <Card image={greedyAlgorithms} href={paths.SA4T['03-greedy-algorithms']}>
+    Session 3: Greedy algorithms
+  </Card>
+  <Card image={graphExploration} href={paths.SA4T['04-graph-exploration']}>
+    Session 4: Graph exploration
+  </Card>
+  <Card image={weightedGraphs} href={paths.SA4T['05-weighted-graphs']}>
+    Session 5: Weighted graphs
+  </Card>
+  <Card image={pagerank} href={paths.SA4T['06-pagerank']}>
+    Session 6: PageRank
+  </Card>
+</div>
+
+Preparing for the exam?
+See [the exam preparation](/SA4T/exam).
