@@ -61,6 +61,10 @@ export default function Python(props: {
     { name: 'python-last-output' },
   )
   const image = () => last()?.format === 'image' && last()?.result
+  const explanation = createMemo(
+    () => (props.explain ? explainError(last()?.error ?? '') : undefined),
+    { name: 'python-error-explanation' },
+  )
   return (
     <Loading>
       <Show when={last()?.controls}>
@@ -93,28 +97,41 @@ export default function Python(props: {
           <Match when={output().status === 'executing'}>Exécution du code...</Match>
         </Switch>
       </pre>
+      {/* With the coach's explanation, Python's message is folded: a student who wants it opens it. */}
       <Show when={last()?.error !== undefined}>
-        <RunOutput type="Erreur" class="bg-red-50 text-xs">
-          {last()?.error}
-        </RunOutput>
-      </Show>
-      <Show when={props.explain && explainError(last()?.error ?? '')}>
-        {(explanation) => (
-          <Coach class="text-sm">
-            <Show when={explanation().line}>
-              {(line) => (
-                <strong>
-                  Ligne {line()}
-                  {'\u00a0'}:{' '}
-                </strong>
-              )}
-            </Show>
-            {/* Code is written between backticks: every other part. */}
-            {explanation()
-              .text.split('`')
-              .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
-          </Coach>
-        )}
+        <Show
+          when={explanation()}
+          fallback={
+            <RunOutput type="Erreur" class="bg-red-50 text-xs">
+              {last()?.error}
+            </RunOutput>
+          }
+        >
+          {(explanation) => (
+            <>
+              <Coach class="text-sm">
+                <Show when={explanation().line}>
+                  {(line) => (
+                    <strong>
+                      Ligne {line()}
+                      {'\u00a0'}:{' '}
+                    </strong>
+                  )}
+                </Show>
+                {/* Code is written between backticks: every other part. */}
+                {explanation()
+                  .text.split('`')
+                  .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
+              </Coach>
+              <details class="not-prose text-xs">
+                <summary class="cursor-pointer text-slate-500">Message d'erreur de Python</summary>
+                <RunOutput type="Erreur" class="bg-red-50 text-xs">
+                  {last()?.error}
+                </RunOutput>
+              </details>
+            </>
+          )}
+        </Show>
       </Show>
       <Show when={last()?.stdout !== undefined && last()?.stdout !== ''}>
         <RunOutput type="Console">{last()?.stdout}</RunOutput>

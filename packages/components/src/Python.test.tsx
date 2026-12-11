@@ -43,6 +43,10 @@ describe('Python', () => {
     const help = screen.getByText(/Python ne connaît pas/)
     expect(help).toHaveTextContent(/^Ligne 2 : Python ne connaît pas y : donne-lui/)
     expect(help.querySelector('code')).toHaveTextContent('y')
+    const folded = screen.getByText(/NameError/).closest('details')
+    expect(folded).not.toBeNull()
+    expect(folded?.open).toBe(false)
+    expect(folded?.querySelector('summary')).toHaveTextContent("Message d'erreur de Python")
   })
 
   test('shows only the error unless asked to explain it', async () => {
@@ -54,6 +58,7 @@ describe('Python', () => {
     repl.release()
     await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
     expect(screen.queryByText(/divise par zéro/)).toBeNull()
+    expect(screen.getByText(/ZeroDivisionError/).closest('details')).toBeNull()
   })
 
   test('renders LaTeX results with KaTeX', async () => {
