@@ -53,6 +53,7 @@
         "valibot": "catalog:",
       },
       "devDependencies": {
+        "@learning/db": "workspace:*",
         "@solidjs/compiler": "catalog:",
         "@solidjs/diagnostics": "catalog:",
         "@solidjs/testing-library": "catalog:",

@@ -17,6 +17,8 @@ export async function createTestDatabase() {
 
   return {
     db,
+    /** The database itself, e.g. to serve it to a process of its own. */
+    client,
     /** Empties every table, e.g. before each test. */
     async clear() {
       const { rows } = await client.query<{ name: string }>(

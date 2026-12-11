@@ -31,6 +31,23 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: javascript
 
+  # Every page rendered by the server, then hydrated in the runner's Chrome (apps/ecam/hydration).
+  hydration:
+    name: Hydration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install JS deps
+        run: bun install
+
+      - name: Render and hydrate every page
+        run: bun run test:hydration
+        working-directory: apps/ecam
+
   symapi:
     name: SymAPI
     runs-on: ubuntu-latest

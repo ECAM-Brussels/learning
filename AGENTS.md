@@ -346,6 +346,11 @@ The server renders every page, and the browser then hydrates it:
 it claims the server's elements by keys that both sides number in the order they create components.
 Whatever the browser creates differently from the server is left detached, with dead handlers,
 and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML_NESTING`).
+`bun run test:hydration` in `apps/ecam` renders every page, as a guest and as an admin, and hydrates it in Chrome,
+failing on such a report or any error;
+CI runs it as a job of its own, apart from `bun run test`.
+It needs Chrome or Chromium, takes a few minutes and about 6 GB,
+and `HYDRATION_ONLY=<part of an address>` checks only some pages.
 
 - Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
   as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`.

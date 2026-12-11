@@ -13,10 +13,12 @@
     "serve": "vite preview",
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:pages",
     "test:pages": "bun test --conditions=browser ./pages.test.tsx",
+    "test:hydration": "cd hydration && bun test",
     "test:watch": "bun test --conditions=browser --watch ./src"
   },
   "license": "MIT",
   "devDependencies": {
+    "@learning/db": "workspace:*",
     "@solidjs/compiler": "catalog:",
     "@solidjs/diagnostics": "catalog:",
     "@solidjs/testing-library": "catalog:",
