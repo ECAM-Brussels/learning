@@ -15,13 +15,8 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
-const {
-  Coplanar,
-  DependentOrIndependentTwoVectors,
-  Multiple,
-  Parallel,
-  DependentOrIndependentThreeVectors,
-} = await import('./vectors.exercises')
+const { Coplanar, DependenceTwoVectors, Multiple, Parallel, DependenceThreeVectors } =
+  await import('./vectors.exercises')
 
 const stored = (id: string) =>
   (
@@ -31,9 +26,9 @@ const stored = (id: string) =>
 const choose = (label: string) => fireEvent.click(screen.getAllByLabelText(label).at(-1)!)
 const submit = () => fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
 
-describe('DependentOrIndependentTwoVectors', () => {
+describe('DependenceTwoVectors', () => {
   test('saves the vectors and grades independent vectors', async () => {
-    render(() => <DependentOrIndependentTwoVectors id="independent" x={[2, -1]} y={[4, 1]} />)
+    render(() => <DependenceTwoVectors id="independent" x={[2, -1]} y={[4, 1]} />)
     await waitFor(() => screen.getByLabelText('Linearly independent'))
     choose('Linearly independent')
     submit()
@@ -44,7 +39,7 @@ describe('DependentOrIndependentTwoVectors', () => {
   })
 
   test('asks whether dependent vectors are parallel after a wrong answer', async () => {
-    render(() => <DependentOrIndependentTwoVectors id="dependent" x={[1, 2]} y={[3, 6]} />)
+    render(() => <DependenceTwoVectors id="dependent" x={[1, 2]} y={[3, 6]} />)
     await waitFor(() => screen.getByLabelText('Linearly independent'))
     choose('Linearly independent')
     submit()
@@ -53,9 +48,9 @@ describe('DependentOrIndependentTwoVectors', () => {
   })
 })
 
-describe('DependentOrIndependentTwoVectors, asked again', () => {
+describe('DependenceTwoVectors, asked again', () => {
   test('independent vectors answered wrongly get the hint and the same question again', async () => {
-    render(() => <DependentOrIndependentTwoVectors id="self" x={[2, -1]} y={[4, 1]} />)
+    render(() => <DependenceTwoVectors id="self" x={[2, -1]} y={[4, 1]} />)
     await waitFor(() => screen.getByLabelText('Linearly dependent'))
     choose('Linearly dependent')
     submit()
@@ -103,9 +98,9 @@ describe('Multiple', () => {
 // Dependent, though no two of them are parallel: x3 = -2 x1 + x2.
 const three = { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4] }
 
-describe('DependentOrIndependentThreeVectors', () => {
+describe('DependenceThreeVectors', () => {
   test('explains a right answer with the triple product', async () => {
-    render(() => <DependentOrIndependentThreeVectors id="three-right" {...three} />)
+    render(() => <DependenceThreeVectors id="three-right" {...three} />)
     await waitFor(() => screen.getByLabelText('Linearly dependent'))
     choose('Linearly dependent')
     submit()
@@ -114,7 +109,7 @@ describe('DependentOrIndependentThreeVectors', () => {
   })
 
   test('asks whether the vectors are coplanar after a wrong answer', async () => {
-    render(() => <DependentOrIndependentThreeVectors id="three-wrong" {...three} />)
+    render(() => <DependenceThreeVectors id="three-wrong" {...three} />)
     await waitFor(() => screen.getByLabelText('Linearly independent'))
     choose('Linearly independent')
     submit()
@@ -123,7 +118,7 @@ describe('DependentOrIndependentThreeVectors', () => {
   })
 
   test('asked again, explains a wrong answer instead of starting over', async () => {
-    render(() => <DependentOrIndependentThreeVectors id="three-again" {...three} again />)
+    render(() => <DependenceThreeVectors id="three-again" {...three} again />)
     await waitFor(() => screen.getByText(/Now, are the vectors/))
     choose('Linearly independent')
     submit()
@@ -154,7 +149,7 @@ describe('Coplanar', () => {
   test('shows its children after a right answer, as in the three vectors question', async () => {
     render(() => (
       <Coplanar id="coplanar-next" {...three}>
-        <DependentOrIndependentThreeVectors {...three} again />
+        <DependenceThreeVectors {...three} again />
       </Coplanar>
     ))
     await waitFor(() => screen.getByLabelText('Coplanar'))

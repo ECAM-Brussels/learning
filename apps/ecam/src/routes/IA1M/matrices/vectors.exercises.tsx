@@ -1,5 +1,5 @@
 import { Attempt, Board } from '@learning/components'
-import { createDerivedStep, createStep, Sequence, tex, Vector } from '@learning/core'
+import { createDerivedStep, createStep, tex, Vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { dynamic } from '@solidjs/web'
 import { Match, Show, Switch } from 'solid-js'
@@ -15,20 +15,9 @@ const COLORS = { x: '#0369a1', y: '#b45309' }
 const extent = ({ x, y }: { x: Vector; y: Vector }) =>
   Math.max(3, ...[...x.N(), ...y.N()].map(Math.abs)) + 1
 
-/** Asks, for each pair of vectors, whether they are linearly dependent. */
-export function Dependence(props: { id: string; pairs: Pair[] }) {
-  return (
-    <Sequence id={props.id}>
-      {props.pairs.map((pair) => (
-        <DependentOrIndependentTwoVectors x={pair.x} y={pair.y} />
-      ))}
-    </Sequence>
-  )
-}
-
 const pair = { x: 'vector', y: 'vector' } as const
 
-export const DependentOrIndependentTwoVectors = createDerivedStep(
+export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
   v.pipe(
     v.object({ x: Vector, y: Vector }),
@@ -333,20 +322,6 @@ function Draw3D(props: Placing) {
   )
 }
 
-/** Asks, for each triple of vectors of ℝ³, whether they are linearly dependent. */
-export function DependenceThreeVectors(props: {
-  id: string
-  triples: { x1: number[]; x2: number[]; x3: number[] }[]
-}) {
-  return (
-    <Sequence id={props.id}>
-      {props.triples.map((triple) => (
-        <DependentOrIndependentThreeVectors x1={triple.x1} x2={triple.x2} x3={triple.x3} />
-      ))}
-    </Sequence>
-  )
-}
-
 const triple = { x1: Vector, x2: Vector, x3: Vector }
 
 // The triple product is the determinant with the vectors as columns:
@@ -361,7 +336,7 @@ const withDeterminant = <T extends { x1: Vector; x2: Vector; x3: Vector }>(data:
  * coplanar, then if needed for their determinant, before asking again; asked again, a wrong
  * answer is explained, so the exercise always ends.
  */
-export const DependentOrIndependentThreeVectors = createDerivedStep(
+export const DependenceThreeVectors = createDerivedStep(
   MultipleChoice,
   v.pipe(
     v.object({ ...triple, again: v.optional(v.boolean(), false) }),
@@ -387,12 +362,7 @@ export const DependentOrIndependentThreeVectors = createDerivedStep(
         when={ctx.correct || ctx.data.again}
         fallback={
           <Coplanar x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-            <DependentOrIndependentThreeVectors
-              x1={ctx.data.x1}
-              x2={ctx.data.x2}
-              x3={ctx.data.x3}
-              again
-            />
+            <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
           </Coplanar>
         }
       >

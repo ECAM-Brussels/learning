@@ -70,3 +70,12 @@ We can use this linear form to write a linear equation:
 When you generate a figure, make sure the labels of the objects
 don't overlap with other information on the figure,
 such as the axis or other vectors or arrowheads etc.
+
+# Exercises
+
+## Sequences in the page
+
+Write each `<Sequence>` directly in the MDX page (e.g. `vectors.mdx`),
+with one step per line and its data as props:
+never a wrapper component in `*.exercises.tsx`
+that builds a Sequence from a list of data.
