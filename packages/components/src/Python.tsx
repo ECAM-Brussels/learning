@@ -1,4 +1,5 @@
 import { controlKey, python, type PythonControl, type WidgetValues } from '@learning/repl'
+import { explainError } from '@learning/repl/python/explain'
 import type { JSX } from '@solidjs/web'
 import 'client-only'
 import {
@@ -12,6 +13,7 @@ import {
   Show,
   Switch,
 } from 'solid-js'
+import { Coach } from './Coach'
 import { Latex } from './Latex'
 import { RunOutput } from './RunOutput'
 
@@ -26,6 +28,8 @@ export default function Python(props: {
   stdin?: string[]
   /** Code run after `value`, which the page doesn't show. */
   hidden?: string | undefined
+  /** Has the page's coach explain an error in French, under it, and say what to try. */
+  explain?: boolean | undefined
   onChange?: (output: Output) => void
 }): JSX.Element {
   // What the controls of `interact` show, at once, and what the run uses:
@@ -93,6 +97,24 @@ export default function Python(props: {
         <RunOutput type="Erreur" class="bg-red-50 text-xs">
           {last()?.error}
         </RunOutput>
+      </Show>
+      <Show when={props.explain && explainError(last()?.error ?? '')}>
+        {(explanation) => (
+          <Coach class="text-sm">
+            <Show when={explanation().line}>
+              {(line) => (
+                <strong>
+                  Ligne {line()}
+                  {'\u00a0'}:{' '}
+                </strong>
+              )}
+            </Show>
+            {/* Code is written between backticks: every other part. */}
+            {explanation()
+              .text.split('`')
+              .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
+          </Coach>
+        )}
       </Show>
       <Show when={last()?.stdout !== undefined && last()?.stdout !== ''}>
         <RunOutput type="Console">{last()?.stdout}</RunOutput>

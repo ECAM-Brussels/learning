@@ -36,14 +36,15 @@ Chaque test a une description, affichée à l'étudiant·e avec une coche ou une
 et une vérification écrite avec `expect`.
 La réponse est juste quand tous les tests passent.
 
-| Attribut      | Rôle                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| `prompt`      | L'énoncé                                                                                   |
-| `tests`       | Les tests, écrits avec `expect`                                                            |
-| `initialCode` | Le code affiché au départ ; `\n` passe à la ligne                                          |
-| `math`        | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                    |
-| `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs |
-| `layout`      | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable |
+| Attribut        | Rôle                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `prompt`        | L'énoncé                                                                                   |
+| `tests`         | Les tests, écrits avec `expect`                                                            |
+| `initialCode`   | Le code affiché au départ ; `\n` passe à la ligne                                          |
+| `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                    |
+| `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs |
+| `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable |
+| `explainErrors` | `false` n'affiche que le message d'erreur de Python, sans l'explication du coach           |
 
 ## Les vérifications
 
@@ -205,6 +206,26 @@ Ruff lit le code sans l'exécuter :
 il ne vérifie pas les types,
 et une erreur de type n'apparaît qu'à l'exécution.
 Le code en lecture seule n'est pas souligné.
+
+### Les explications des erreurs
+
+Quand le code s'arrête sur une erreur,
+le coach de la page l'explique en français sous le message de Python,
+qui est en anglais :
+il dit à quelle ligne l'erreur se produit,
+ce qu'elle veut dire
+et quoi essayer,
+sans écrire la correction.
+Il connaît les erreurs les plus fréquentes :
+parenthèse ou guillemet non fermé, `:` ou décalage oublié,
+nom inconnu, texte et nombre mélangés, `None` renvoyé par une fonction sans `return`,
+position hors de la liste, division par zéro, virgule décimale, récursion sans fin…
+Pour une autre erreur, seul le message de Python s'affiche.
+
+<Demo.Average />
+
+`explainErrors={false}` n'affiche que le message de Python,
+par exemple dans un exercice qui apprend justement à le lire.
 
 ## Les graphiques
 

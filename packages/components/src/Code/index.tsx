@@ -47,6 +47,8 @@ type Props = Omit<EditorProps, 'lang'> & {
   mode?: 'automatic' | 'manual'
   /** Python: code run after the student's, which the page doesn't show, such as a call to `interact`. */
   hidden?: string
+  /** Python: the page's coach explains an error in French, under it, and says what to try. */
+  explainErrors?: boolean
   /**
    * `'side'` puts what the code shows to the right of the editor, as in a playground,
    * on screens wide enough; by default it goes below.
@@ -168,6 +170,7 @@ export const Code: Component<Props> = (rawProps) => {
                   math={props.math}
                   stdin={asksInput() ? stdin() : undefined}
                   hidden={props.hidden}
+                  explain={props.explainErrors}
                   onChange={(output) => {
                     setStatus(output.status === 'done' ? 'done' : 'running')
                   }}

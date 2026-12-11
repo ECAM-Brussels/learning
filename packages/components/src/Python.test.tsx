@@ -2,6 +2,10 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { repl } from './fakeRepl'
 
+await mock.module('@solidjs/router', () => ({
+  useLocation: () => ({ pathname: '/course/page' }),
+}))
+
 const { default: Python } = await import('./Python')
 
 beforeEach(() => repl.reset())
@@ -27,6 +31,29 @@ describe('Python', () => {
     expect(screen.getByText('ZeroDivisionError')).toHaveClass('bg-red-50')
     expect(screen.queryByText('Résultat:')).toBeNull()
     expect(screen.queryByText('Console:')).toBeNull()
+  })
+
+  test('has the coach explain an error in French when asked, with its line', async () => {
+    const error =
+      'Traceback (most recent call last):\n  File "<exec>", line 2, in <module>\n    print(y)\nNameError: name \'y\' is not defined'
+    repl.outputs['x = 1\nprint(y)'] = { error }
+    render(() => <Python value={'x = 1\nprint(y)'} explain />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    const help = screen.getByText(/Python ne connaît pas/)
+    expect(help).toHaveTextContent(/^Ligne 2 : Python ne connaît pas y : donne-lui/)
+    expect(help.querySelector('code')).toHaveTextContent('y')
+  })
+
+  test('shows only the error unless asked to explain it', async () => {
+    repl.outputs['1/0'] = {
+      error:
+        'Traceback (most recent call last):\n  File "<exec>", line 1, in <module>\n    1/0\nZeroDivisionError: division by zero',
+    }
+    render(() => <Python value="1/0" />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    expect(screen.queryByText(/divise par zéro/)).toBeNull()
   })
 
   test('renders LaTeX results with KaTeX', async () => {
