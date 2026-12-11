@@ -106,6 +106,9 @@ describe('explainError', () => {
       '`sqrt` vient du module `math`\u00a0: ajoute `import math` en haut du programme et écris `math.sqrt`, ou ajoute `from math import sqrt`.',
     )
     expect((await explain('randint(1, 6)'))?.text).toContain('`import random`')
+    expect((await explain('x = atan2(1, 2)'))?.text).toContain('`math.atan2`')
+    expect((await explain('print(e)'))?.text).toContain('`from math import e`')
+    expect((await explain('uniform(0, 1)'))?.text).toContain('`random.uniform`')
     expect((await explain('mathematiques = 1\nmaths'))?.text).toStartWith('Python ne connaît pas')
   })
 
