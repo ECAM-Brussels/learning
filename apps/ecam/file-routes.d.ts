@@ -209,7 +209,7 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/chemistry";
+      path: "/doc/chemistry/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -227,13 +227,13 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/exercises";
+      path: "/doc/exercises/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/figures";
+      path: "/doc/figures/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -275,49 +275,49 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/javascript";
+      path: "/doc/javascript/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/new-exercise";
+      path: "/doc/new-exercise/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/physics";
+      path: "/doc/physics/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/presentation";
+      path: "/doc/presentation/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/python";
+      path: "/doc/python/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/random-questions";
+      path: "/doc/random-questions/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/reactivity";
+      path: "/doc/reactivity/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/remediation";
+      path: "/doc/remediation/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -329,7 +329,7 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/skills";
+      path: "/doc/skills/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -427,32 +427,8 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/python";
-          id: "/python";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/skills";
-          id: "/skills";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/slides";
           id: "/slides";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/figures";
-          id: "/figures";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -500,8 +476,16 @@ declare module "virtual:file-routes" {
           ];
         },
         {
-          path: "/physics";
-          id: "/physics";
+          path: "/python/";
+          id: "/python/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/skills/";
+          id: "/skills/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -516,24 +500,24 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/figures/";
+          id: "/figures/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/physics/";
+          id: "/physics/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/symbolic";
           id: "/symbolic";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/chemistry";
-          id: "/chemistry";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/exercises";
-          id: "/exercises";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -548,24 +532,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/javascript";
-          id: "/javascript";
+          path: "/chemistry/";
+          id: "/chemistry/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/reactivity";
-          id: "/reactivity";
+          path: "/exercises/";
+          id: "/exercises/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/remediation";
-          id: "/remediation";
+          path: "/javascript/";
+          id: "/javascript/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/reactivity/";
+          id: "/reactivity/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -580,24 +572,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/new-exercise";
-          id: "/new-exercise";
+          path: "/remediation/";
+          id: "/remediation/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/presentation";
-          id: "/presentation";
+          path: "/new-exercise/";
+          id: "/new-exercise/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
           children?: undefined;
         },
         {
-          path: "/random-questions";
-          id: "/random-questions";
+          path: "/presentation/";
+          id: "/presentation/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/random-questions/";
+          id: "/random-questions/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

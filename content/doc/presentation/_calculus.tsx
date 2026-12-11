@@ -1,9 +1,9 @@
 import { Board, Latex } from '@learning/components'
 import { createMemo, createSignal } from 'solid-js'
 
-import { accent, dark, decimal, muted } from './presentation.demo'
+import { accent, dark, decimal, muted } from './_demo'
 
-import { Choice, Controls, PlayButton } from './presentation.demo'
+import { Choice, Controls, PlayButton } from './_demo'
 
 const riemannF = (x: number) => 1.5 + Math.sin(x)
 // ∫₀⁶ (1.5 + sin x) dx = 9 + 1 − cos 6

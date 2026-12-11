@@ -7,8 +7,8 @@ import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, For, Loading } from 'solid-js'
-import { bank } from './random-questions.demo'
-import { Limit } from './remediation.demo'
+import { bank } from '../random-questions/_demo'
+import { Limit } from '../remediation/_demo'
 
 export const accent = '#eb811b'
 export const dark = '#23373b'
@@ -287,5 +287,5 @@ export function Choice<T extends string>(props: {
   )
 }
 
-export * from './presentation.calculus.demo'
-export * from './presentation.waves.demo'
+export * from './_calculus'
+export * from './_waves'

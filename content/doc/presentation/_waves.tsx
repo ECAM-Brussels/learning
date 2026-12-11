@@ -1,9 +1,9 @@
 import { Board, Latex } from '@learning/components'
 import { createEffect, createMemo, createSignal, For, untrack } from 'solid-js'
 
-import { accent, dark, muted } from './presentation.demo'
+import { accent, dark, muted } from './_demo'
 
-import { Controls, PlayButton } from './presentation.demo'
+import { Controls, PlayButton } from './_demo'
 
 export function Fourier() {
   const max = 12

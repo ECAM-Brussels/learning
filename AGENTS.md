@@ -84,7 +84,7 @@ so `bun run test` in `packages/core` runs `./src`, then `./db` apart, as `bun ru
 `content/doc` documents the platform for teachers, in French, with English page names.
 Whenever a change affects what teachers write, see or run
 (exercises and their props, components, MDX syntax, scripts, setup),
-update these pages and their live examples (`*.demo.tsx`) in the same change.
+update these pages and their live examples (each page's `_demo.tsx`) in the same change.
 
 ## Visualizations with JSXGraph
 
@@ -317,7 +317,7 @@ and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong n
 A formula or reaction written in the code is checked by the compiler, element by element:
 keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
 Their feedback in French comes from the `describe…Issue` functions;
-both are documented for teachers in `doc/chemistry.mdx` and `doc/physics.mdx`.
+both are documented for teachers in `content/doc/chemistry` and `content/doc/physics`.
 
 ## French typography
 
