@@ -53,6 +53,6 @@ test('each domain has a card, with its number of skills', async () => {
   for (const { id, label, view } of domains) {
     const card = container.querySelector(`a[href="/skills/${id}"]`)
     expect(card?.textContent).toContain(label.en)
-    expect(card?.textContent).toContain(`${view.size} skills`)
+    expect(card?.textContent).toContain(`${view.size} skill${view.size > 1 ? 's' : ''}`)
   }
 })

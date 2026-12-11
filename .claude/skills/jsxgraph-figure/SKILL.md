@@ -1,13 +1,14 @@
 ---
 name: jsxgraph-figure
-description: Create or change an interactive figure, plot or geometric construction with JSXGraph (a static figure is plain SVG instead) on the learning platform, or a component in `packages/components/src/Board.tsx`. Use whenever a request asks for a figure, graph, plot, curve, slider, construction or visualization ("figure", "graphe", "courbe", "curseur"), in a page, an exercise or a deck.
+description: Create or change an interactive figure, plot or geometric construction with JSXGraph (a static figure is a `Figure` instead) on the learning platform, or a component in `packages/components/src/Board.tsx`. Use whenever a request asks for a figure, graph, plot, curve, slider, construction or visualization ("figure", "graphe", "courbe", "curseur"), in a page, an exercise or a deck.
 ---
 
 # Building a JSXGraph figure
 
-First ask whether plain SVG is enough:
-a figure nothing moves in and that plots no curve is SVG in JSX,
-with LaTeX labels in a `foreignObject` (`packages/exercises/math/algebra/IdentityFigure.tsx`).
+First ask whether a fixed figure is enough:
+a figure nothing moves in and that plots no curve is a `Figure` (`packages/components/src/Figure.tsx`),
+composed of its parts, as `packages/exercises/math/algebra/IdentityFigure.tsx` does
+("Visualizations" in `AGENTS.md`).
 
 ## Use the declarative components
 

@@ -85,6 +85,16 @@ describe('diagnose', () => {
     expect(diagnoseNumber(10.2, 10, { tolerance: 0.1 })).toEqual({ code: 'unknown' })
   })
 
+  test('matches suspects within an absolute tolerance, as written with the same precision', () => {
+    // An angle rounded to the tenth: 0.9 is the radians, 0.927, rounded likewise.
+    const suspects = { radians: Math.atan(4 / 3) }
+    expect(diagnoseNumber(0.9, 53.13, { tolerance: 0.1, suspects })).toEqual({
+      code: 'suspect',
+      name: 'radians',
+    })
+    expect(diagnoseNumber(0.9, 53.13, { tolerance: '0.1%', suspects })).toEqual({ code: 'unknown' })
+  })
+
   test('checks the suspects first', () => {
     const issue = diagnoseNumber(20, 10, { suspects: { 'g-equals-20': 20 } })
     expect(issue).toEqual({ code: 'suspect', name: 'g-equals-20' })

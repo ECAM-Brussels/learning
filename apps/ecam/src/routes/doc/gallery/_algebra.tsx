@@ -1,4 +1,4 @@
-import { Preview, tex } from '@learning/core'
+import { Preview } from '@learning/core'
 import { CommonFactor } from '@learning/exercises/math/algebra/CommonFactor'
 import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
 import { Expand } from '@learning/exercises/math/algebra/Expand'
@@ -7,10 +7,6 @@ import { FactorFromRoot } from '@learning/exercises/math/algebra/FactorFromRoot'
 import { Quotient } from '@learning/exercises/math/algebra/Quotient'
 import { RemarkableIdentity } from '@learning/exercises/math/algebra/RemarkableIdentity'
 import { Root } from '@learning/exercises/math/algebra/Root'
-import { Derivative } from '@learning/exercises/math/calculus/Derivative'
-import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
-import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
-import { Simple } from '@learning/exercises/math/Simple'
 
 export const ExpandWrong = () => (
   <Preview answers={[{ attempt: 'x^2 + 4' }]}>
@@ -135,70 +131,5 @@ export const CompleteSquareWrong = () => (
 export const CompleteSquareRight = () => (
   <Preview answers={[{ attempt: '2(x - 1)^2 + 3' }]}>
     <CompleteSquare id="gallery-complete-square-right" expr="2(x - 1)^2 + 3" />
-  </Preview>
-)
-
-const integralPrompt = () => (
-  <p>
-    Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`}
-    {'\u202f'}?
-  </p>
-)
-
-export const SimpleEmpty = () => (
-  <Preview>
-    <Simple
-      id="gallery-simple-empty"
-      prompt={integralPrompt()}
-      label="\int_0^1 x^2 \, \mathrm{d}x ="
-      grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
-    />
-  </Preview>
-)
-
-export const SimpleWrong = () => (
-  <Preview answers={[{ attempt: '\\frac{1}{2}' }]}>
-    <Simple
-      id="gallery-simple-wrong"
-      prompt={integralPrompt()}
-      label="\int_0^1 x^2 \, \mathrm{d}x ="
-      grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
-    />
-  </Preview>
-)
-
-export const DerivativeWrong = () => (
-  <Preview answers={[{ attempt: '3x^2' }]}>
-    <Derivative id="gallery-derivative-wrong" f="x^3 - 2x" />
-  </Preview>
-)
-
-export const DerivativeRight = () => (
-  <Preview answers={[{ attempt: '3x^2 - 2' }]}>
-    <Derivative id="gallery-derivative-right" f="x^3 - 2x" />
-  </Preview>
-)
-
-export const DerivativeAtPointGuided = () => (
-  <Preview answers={[{ attempt: '8' }, { attempt: '3x^2' }]}>
-    <DerivativeAtPoint id="gallery-derivative-at-point-guided" f="x^3" x="2" />
-  </Preview>
-)
-
-export const AntiderivativeConstant = () => (
-  <Preview answers={[{ attempt: 'x^3 + x^2' }]}>
-    <Antiderivative id="gallery-antiderivative-constant" expr="3x^2 + 2x" />
-  </Preview>
-)
-
-export const AntiderivativeWrong = () => (
-  <Preview answers={[{ attempt: 'x^3' }]}>
-    <Antiderivative id="gallery-antiderivative-wrong" expr="3x^2 + 2x" />
-  </Preview>
-)
-
-export const IntegrateGuided = () => (
-  <Preview answers={[{ attempt: '10' }]}>
-    <Integrate id="gallery-integrate-guided" expr="3x^2 + 2x" low="0" high="2" />
   </Preview>
 )

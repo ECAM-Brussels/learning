@@ -1,18 +1,14 @@
 import { defineMeta } from '@learning/components'
 import { tex } from '@learning/core'
-import * as Demo from './gallery.demo'
+import * as Demo from './_algebra'
 
-export default defineMeta({ title: 'Galerie des exercices' })
+export default defineMeta({ title: 'Algèbre' })
 
-# Galerie des exercices
+# Algèbre
 
-Cette page montre les exercices de mathématiques prêts à l'emploi,
-chacun après quelques réponses,
-pour voir sans les essayer ce qu'ils corrigent et comment ils guident l'étudiant·e.
-Ces réponses ne sont pas sauvegardées :
-vous pouvez continuer à répondre,
-et tout recommence quand vous rechargez la page.
-[Ajouter des exercices](/doc/exercises) explique comment les placer dans une page.
+Les exercices d'algèbre prêts à l'emploi (développer, factoriser, trouver une racine, compléter le carré),
+chacun après quelques réponses.
+Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegardées.
 
 ## Développer : `Expand`
 
@@ -186,88 +182,6 @@ Il ne guide pas après une réponse fausse :
 
 <Demo.CompleteSquareRight />
 
-## Une question libre : `Simple`
+---
 
-`Simple` pose une question dont la réponse est une expression,
-corrigée par une fonction `grade`,
-comme l'explique [Ajouter des exercices](/doc/exercises) :
-
-<Demo.SimpleEmpty />
-
-<Demo.SimpleWrong />
-
-## Dériver : `Derivative`
-
-```mdx
-import { Derivative } from '@learning/exercises/math/calculus/Derivative'
-
-<Derivative id="derivee" f="x^3 - 2x" />
-```
-
-<Demo.DerivativeWrong />
-
-<Demo.DerivativeRight />
-
-## La dérivée en un point : `DerivativeAtPoint`
-
-```mdx
-import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
-
-<DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
-```
-
-Après une réponse fausse, il demande la dérivée, puis sa valeur au point :
-
-<Demo.DerivativeAtPointGuided />
-
-## Les primitives : `Antiderivative`
-
-```mdx
-import { Antiderivative } from '@learning/exercises/math/calculus/Integrate'
-
-<Antiderivative id="primitive" expr="3x^2 + 2x" />
-```
-
-Une primitive sans constante demande si c'est l'unique solution :
-
-<Demo.AntiderivativeConstant />
-
-Une réponse fausse fait dériver la réponse, puis repose la question :
-
-<Demo.AntiderivativeWrong />
-
-## L'intégrale définie : `Integrate`
-
-```mdx
-import { Integrate } from '@learning/exercises/math/calculus/Integrate'
-
-<Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
-```
-
-Après une réponse fausse, il fait chercher les primitives, avec leur propre aide,
-puis repose la question :
-
-<Demo.IntegrateGuided />
-
-## Montrer un exercice après quelques réponses
-
-Les exercices de cette page sont placés dans un `Preview`,
-qui leur donne des réponses sans rien sauvegarder,
-par exemple pour montrer une remédiation dans une présentation :
-
-```mdx
-import { Preview } from '@learning/core'
-import { Factor } from '@learning/exercises/math/algebra/Factor'
-
-<Preview answers={[{ attempt: '(x + 2)(x + 3)' }, { root: '1' }]}>
-  <Factor id="factorisation-apercu" expr="x^2 - 5x + 6" />
-</Preview>
-```
-
-`answers` donne les réponses dans l'ordre où l'étudiant·e rencontre les questions :
-d'abord celle de l'exercice, puis celles de sa remédiation.
-Chaque réponse nomme les champs de sa question, comme `attempt` ou `root`,
-et chaque question la corrige comme celle d'un·e étudiant·e.
-Après la dernière, l'exercice attend la réponse du lecteur ou de la lectrice,
-qui reste en mémoire jusqu'à ce que la page soit rechargée.
-Ces exercices ne comptent pas dans la progression des étudiant·es.
+[Toute la galerie](/doc/gallery) · [Analyse](/doc/gallery/calculus) →

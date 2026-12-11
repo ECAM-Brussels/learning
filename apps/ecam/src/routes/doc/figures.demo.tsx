@@ -1,4 +1,4 @@
-import { Board, GraphDiagram, TreeDiagram } from '@learning/components'
+import { Board, Figure, GraphDiagram, TreeDiagram } from '@learning/components'
 import { createMemo, createSignal } from 'solid-js'
 
 export const Sine = () => (
@@ -89,4 +89,39 @@ export const Expression = () => (
       ],
     }}
   />
+)
+
+export const VectorOnAxes = () => (
+  <Figure
+    fit={[
+      [0, 0],
+      [4, 3],
+    ]}
+    margin={1}
+    wholeUnits
+    unit={32}
+    label="Un vecteur dans un repère"
+  >
+    <Figure.Grid />
+    <Figure.Axes />
+    <Figure.Polygon
+      points={[
+        [0, 0],
+        [4, 0],
+        [4, 3],
+      ]}
+      open
+      dashed
+      sides={['4', '3']}
+    />
+    <Figure.RightAngle
+      at={[4, 0]}
+      towards={[
+        [0, 0],
+        [4, 3],
+      ]}
+      size={8}
+    />
+    <Figure.Arrow from={[0, 0]} to={[4, 3]} label="\vec v" labelAwayFrom={[4, 0]} />
+  </Figure>
 )

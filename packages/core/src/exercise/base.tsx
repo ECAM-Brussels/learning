@@ -46,7 +46,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, type QuantityLike } from '../expr'
+import { expr, Expression, vector, type QuantityLike, type Vector } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -81,6 +81,19 @@ const exprSchema = v.union([
   Expression,
 ])
 
+const vectorSchema = v.union([
+  v.pipe(
+    v.array(exprSchema),
+    v.minLength(1, 'Give at least one component'),
+    v.transform((components) => vector(components)),
+  ),
+  // A vector already read, as a step's data passed on to another step.
+  v.custom<Vector>(
+    (value) =>
+      typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+  ),
+])
+
 const CustomSchemas = {
   /**
    * `true` or `false`.
@@ -103,6 +116,27 @@ const CustomSchemas = {
       (polynomial) => polynomial.isPolynomial(),
       'Il faut un polynôme, écrit sans fraction à simplifier.',
     ),
+  ),
+  /**
+   * An exact value, read as an `expr`: a decimal such as `3.61` can't be submitted,
+   * and the student is told to give the exact value, as for « donnez la valeur exacte ».
+   */
+  exact: v.pipe(
+    exprSchema,
+    v.check((value) => value.isExact(), "Donne la valeur exacte, sans l'arrondir."),
+  ),
+  /**
+   * A vector, or the coordinates of a point, given as the list of its components in LaTeX, `['1', '-2']`:
+   * a vector of `expr`, with `components`, `norm`, `coordinates`…
+   */
+  vector: vectorSchema,
+  /**
+   * The coordinates of a point of the plane, `['1', '-2']`, read as a vector of `expr`, as `'vector'` is:
+   * two coordinates, or it is refused.
+   */
+  point: v.pipe(
+    vectorSchema,
+    v.check((p) => p.dimension === 2, 'A point of the plane has two coordinates'),
   ),
   /**
    * A physical quantity, a magnitude with a unit,
@@ -161,7 +195,7 @@ const CustomSchemas = {
 type CustomSchemas = typeof CustomSchemas
 
 /**
- * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
+ * The schemas a step's `schema` can name with a word: `'expr'`, `'polynomial'`, `'exact'`, `'vector'`, `'point'`, `'quantity'`, `'formula'`, `'reaction'`, `'number'`, `'string'`, `'boolean'` and `'jsx'`.
  * They can be combined with valibot's, as in `v.optional(schemas.jsx)`.
  *
  * @example

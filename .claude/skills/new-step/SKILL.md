@@ -100,12 +100,22 @@ Say so and ask before making such a change elsewhere.
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
   what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
-  (`Root`'s data), rather than recomputed in `prompt`, `grade` and `feedback`;
-  a type or check several steps need becomes a word of `schemas` (`'polynomial'`),
+  (`Root`'s data, `RightTriangleAngle`'s ratio and angle), rather than recomputed in `prompt`, `grade` and `feedback`,
+  and never through a row of one-line helpers that each hand a piece of the data to `expr`;
+  a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
+  even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,
   and an answer of the wrong form is refused by its input's schema ("Exercise steps" in `AGENTS.md`).
 - Mathematics goes through the CAS (`expr`, and SymAPI for what Compute Engine can't decide):
   never hand-written arithmetic on coefficients, and never assume the variable is `x`,
   nor that the expression has no other symbol (parameters).
+  Look in `expr` before writing a helper: converting angles (`toDegrees`, `toRadians`),
+  checking a rounding (`isRoundingOf`), and telling a wrong number's mistake (`diagnose`),
+  whose `suspects` are the values the exercise's own frequent mistakes give,
+  with the `tolerance` of the answer's rounding.
+  A computation another step could need goes there, tested, rather than in the step.
+- Write numbers as the page does: `tex` writes the decimals of its values with the page's notation
+  (a comma in French, from `Meta`'s `lang`), so pass a number or an expression, never a hand-formatted string;
+  a statement's rounding reads `describeRounding(decimals)`.
 - Feedback starts from the student's answer and shows what is wrong with it,
   rather than restating the definition or the method:
   show what the answer gives (`Quotient` expands the product, `CommonFactor` writes the factoring)
@@ -119,7 +129,17 @@ Say so and ask before making such a change elsewhere.
   A step that plainly follows from the previous one, such as `Quotient` after a factor, needs none.
   Before the question asked again, it says how to use what was found, without writing the answer out,
   which the student would only copy.
-- A figure that doesn't move is plain SVG, not JSXGraph ("Visualizations" in `AGENTS.md`).
+- A feedback or a scaffolding uses no notation or word the prompt hasn't introduced:
+  name a side `AC`, as the prompt does, not `[AC]`;
+  name a difference by what it is (« la différence des abscisses ») rather than with symbols like `x_B - x_A`;
+  name a point the student never saw (`C`) by its coordinates before using it;
+  and write `c - a`, not `|c - a|`, where only its square counts (`absWhereKnown` in `expr`),
+  keeping the absolute value for a length that stands alone and whose sign is unknown.
+- A figure that doesn't move is a `Figure` from `@learning/components`, composed of its parts, never SVG written in the step, nor JSXGraph ("Visualizations" in `AGENTS.md`).
+- Data that a figure can't show, such as letters as coordinates, is still a valid exercise:
+  leave the figure out, and skip the remediation's steps that need it,
+  rather than refusing the data in the schema;
+  a scaffolding prop that draws, such as `figure`, defaults to whether the data can be drawn.
 
 ## 6. Test it
 
@@ -146,14 +166,17 @@ Say so and ask before making such a change elsewhere.
 - `bun run typecheck` (it covers MDX) and `bun run lint`.
 - If the change affects what teachers write or see (a new package step, new props),
   update `apps/ecam/src/routes/doc` and its `*.demo.tsx` in the same change.
-- Keep the gallery (`apps/ecam/src/routes/doc/gallery.mdx`, examples in `gallery.demo.tsx`) in step with
+- Keep the gallery (`apps/ecam/src/routes/doc/gallery`) in step with
   the maths steps of `packages/exercises`:
+  it has a page for each folder of `packages/exercises/math` (`geometry.mdx`, examples in `_geometry.tsx`),
+  listed on its home page (`index.mdx`) with their steps, and linked to the previous and next one at their foot;
+  a step of a new folder gets a new page, added to that list and to those links;
   a new step gets a section, with its import and tag, and examples after a wrong answer and, when it says something then, a right one;
   a changed remediation or feedback updates its examples and the prose that describes them;
   a removed step loses its section.
   Each example is the step inside a `Preview` from `@learning/core`,
   whose `answers` are submitted to each question in turn, as in the step's `testConversation` script:
   reuse the script's answers, so the gallery shows what the tests check.
-  Also update the table of ready-made exercises in `exercises.mdx`.
+  Also update the table of ready-made exercises in `exercises.mdx`, its name linked to its page of the gallery.
 - Ask the teacher to try it on the dev server, answering right, then wrong:
   a new step is not done until someone has seen its feedback.

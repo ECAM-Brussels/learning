@@ -1,3 +1,4 @@
+import { Figure, type FigurePoint } from '@learning/components'
 import { expr, tex, type Expression } from '@learning/core'
 import { createMemo, For, Match, Show, Switch } from 'solid-js'
 
@@ -18,107 +19,94 @@ const C = A - B
 /** Room around a figure for the lengths along its sides. */
 const M = 36
 
-const colors = { a: '#bfdbfe', b: '#fed7aa', ab: '#bbf7d0', removed: 'none' }
+const colors = { a: '#bfdbfe', b: '#fed7aa', ab: '#bbf7d0' }
 
+/** A piece of a figure, from its bottom left corner, `y` upwards. */
 type Piece = {
-  x: number
-  y: number
-  w: number
-  h: number
-  color: string
+  at: FigurePoint
+  width: number
+  height: number
+  fill?: string
   label?: Side
-  dash?: boolean
+  dashed?: boolean
 }
-type Length = { x: number; y: number; label: Side }
+/** A length along a side, written away from the centre of its figure. */
+type Length = { from: FigurePoint; to: FigurePoint; awayFrom: FigurePoint; label: Side }
 
 const of = (template: string, a: Side, b: Side) => expr(template).subs({ a, b })
 
-/** The pieces, the lengths along their sides and the size of each figure; y grows downwards. */
+/** The pieces, the lengths along their sides and the size of each figure. */
 type Layout = {
   width: number
   height: number
   pieces: Piece[]
   lengths: Length[]
-  arrow?: { from: number; to: number; y: number }
+  arrow?: { from: FigurePoint; to: FigurePoint }
 }
 
 function layout(kind: IdentityKind, a: Side, b: Side): Layout {
   const area = (template: string) => of(template, a, b).simplify()
   if (kind === 'sum-square') {
-    const top = B
+    const centre: FigurePoint = [(A + B) / 2, (A + B) / 2]
     return {
       width: A + B,
       height: A + B,
       pieces: [
-        { x: 0, y: top, w: A, h: A, color: colors.a, label: area('a^2') },
-        { x: A, y: top, w: B, h: A, color: colors.ab, label: area('ab') },
-        { x: 0, y: 0, w: A, h: B, color: colors.ab, label: area('ab') },
-        { x: A, y: 0, w: B, h: B, color: colors.b, label: area('b^2') },
+        { at: [0, 0], width: A, height: A, fill: colors.a, label: area('a^2') },
+        { at: [A, 0], width: B, height: A, fill: colors.ab, label: area('ab') },
+        { at: [0, A], width: A, height: B, fill: colors.ab, label: area('ab') },
+        { at: [A, A], width: B, height: B, fill: colors.b, label: area('b^2') },
       ],
       lengths: [
-        { x: A / 2, y: A + B + M / 2, label: a },
-        { x: A + B / 2, y: A + B + M / 2, label: b },
-        { x: -M / 2, y: top + A / 2, label: a },
-        { x: -M / 2, y: B / 2, label: b },
+        { from: [0, 0], to: [A, 0], awayFrom: centre, label: a },
+        { from: [A, 0], to: [A + B, 0], awayFrom: centre, label: b },
+        { from: [0, 0], to: [0, A], awayFrom: centre, label: a },
+        { from: [0, A], to: [0, A + B], awayFrom: centre, label: b },
       ],
     }
   }
   if (kind === 'difference-square') {
+    const centre: FigurePoint = [A / 2, A / 2]
     return {
       width: A,
       height: A,
       pieces: [
-        { x: 0, y: B, w: C, h: C, color: colors.a, label: of('(a - b)^2', a, b) },
-        { x: C, y: B, w: B, h: C, color: colors.ab, label: of('b(a - b)', a, b) },
-        { x: 0, y: 0, w: C, h: B, color: colors.ab, label: of('b(a - b)', a, b) },
-        { x: C, y: 0, w: B, h: B, color: colors.b, label: area('b^2') },
+        { at: [0, 0], width: C, height: C, fill: colors.a, label: of('(a - b)^2', a, b) },
+        { at: [C, 0], width: B, height: C, fill: colors.ab, label: of('b(a - b)', a, b) },
+        { at: [0, C], width: C, height: B, fill: colors.ab, label: of('b(a - b)', a, b) },
+        { at: [C, C], width: B, height: B, fill: colors.b, label: area('b^2') },
       ],
       lengths: [
-        { x: C / 2, y: A + M / 2, label: of('a - b', a, b) },
-        { x: C + B / 2, y: A + M / 2, label: b },
-        { x: -M / 2, y: B + C / 2, label: of('a - b', a, b) },
-        { x: -M / 2, y: B / 2, label: b },
+        { from: [0, 0], to: [C, 0], awayFrom: centre, label: of('a - b', a, b) },
+        { from: [C, 0], to: [A, 0], awayFrom: centre, label: b },
+        { from: [0, 0], to: [0, C], awayFrom: centre, label: of('a - b', a, b) },
+        { from: [0, C], to: [0, A], awayFrom: centre, label: b },
       ],
     }
   }
   // The square of side a without the square of side b, cut in two and laid end to end.
   const x = A + 2 * M + 24
+  const square: FigurePoint = [A / 2, A / 2]
+  const rectangle: FigurePoint = [x + (A + B) / 2, C / 2]
   return {
     width: x + A + B,
     height: A,
     pieces: [
-      { x: 0, y: 0, w: C, h: A, color: colors.a },
-      { x: C, y: B, w: B, h: C, color: colors.ab },
-      { x: C, y: 0, w: B, h: B, color: colors.removed, label: area('b^2'), dash: true },
-      { x, y: B, w: A, h: C, color: colors.a },
-      { x: x + A, y: B, w: B, h: C, color: colors.ab },
+      { at: [0, 0], width: C, height: A, fill: colors.a },
+      { at: [C, 0], width: B, height: C, fill: colors.ab },
+      { at: [C, C], width: B, height: B, label: area('b^2'), dashed: true },
+      { at: [x, 0], width: A, height: C, fill: colors.a },
+      { at: [x + A, 0], width: B, height: C, fill: colors.ab },
     ],
     lengths: [
-      { x: A / 2, y: A + M / 2, label: a },
-      { x: -M / 2, y: A / 2, label: a },
-      { x: C + B / 2, y: -M / 2, label: b },
-      { x: x + (A + B) / 2, y: A + M / 2, label: of('a + b', a, b) },
-      { x: x - M / 2, y: B + C / 2, label: of('a - b', a, b) },
+      { from: [0, 0], to: [A, 0], awayFrom: square, label: a },
+      { from: [0, 0], to: [0, A], awayFrom: square, label: a },
+      { from: [C, A], to: [A, A], awayFrom: square, label: b },
+      { from: [x, 0], to: [x + A + B, 0], awayFrom: rectangle, label: of('a + b', a, b) },
+      { from: [x, 0], to: [x, C], awayFrom: rectangle, label: of('a - b', a, b) },
     ],
-    arrow: { from: A + 16, to: x - M - 8, y: A / 2 },
+    arrow: { from: [A + 16, A / 2], to: [x - M - 8, A / 2] },
   }
-}
-
-/** A label centred on a point, in KaTeX: SVG text can't hold LaTeX. */
-function Label(props: { x: number; y: number; w: number; h: number; children: Side }) {
-  return (
-    <foreignObject
-      overflow="visible"
-      x={props.x - props.w / 2}
-      y={props.y - props.h / 2}
-      width={props.w}
-      height={props.h}
-    >
-      <div class="flex h-full items-center justify-center text-sm leading-none whitespace-nowrap">
-        {tex`${props.children}`}
-      </div>
-    </foreignObject>
-  )
 }
 
 /**
@@ -134,73 +122,38 @@ export function IdentityFigure(props: { kind: IdentityKind; a: Side; b: Side }) 
   const figure = createMemo(() => layout(props.kind, props.a, props.b), { name: 'identity-figure' })
   return (
     <figure class="my-4">
-      <svg
-        viewBox={`${-M} ${-M} ${figure().width + 2 * M} ${figure().height + 2 * M}`}
-        class="mx-auto block w-full"
-        style={{ 'max-width': `${figure().width + 2 * M}px` }}
-        role="img"
+      <Figure
+        fit={[
+          [0, 0],
+          [figure().width, figure().height],
+        ]}
+        unit={1}
+        padding={M}
+        label="Une identité remarquable, en aires"
       >
-        <defs>
-          <marker
-            id="identity-arrow"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="6"
-            markerHeight="6"
-            orient="auto"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280" />
-          </marker>
-        </defs>
         <For each={figure().pieces}>
           {(piece) => (
-            <>
-              <rect
-                x={piece.x}
-                y={piece.y}
-                width={piece.w}
-                height={piece.h}
-                fill={piece.color}
-                stroke="#374151"
-                stroke-dasharray={piece.dash ? '4 3' : undefined}
-              />
-              <Show when={piece.label}>
-                {(label) => (
-                  <Label
-                    x={piece.x + piece.w / 2}
-                    y={piece.y + piece.h / 2}
-                    w={piece.w}
-                    h={piece.h}
-                  >
-                    {label()}
-                  </Label>
-                )}
-              </Show>
-            </>
+            <Figure.Rectangle
+              at={piece.at}
+              width={piece.width}
+              height={piece.height}
+              fill={piece.fill}
+              dashed={piece.dashed}
+              label={piece.label && tex`${piece.label}`}
+            />
           )}
         </For>
         <For each={figure().lengths}>
           {(length) => (
-            <Label x={length.x} y={length.y} w={2 * A} h={M}>
-              {length.label}
-            </Label>
+            <Figure.Length from={length.from} to={length.to} awayFrom={length.awayFrom}>
+              {tex`${length.label}`}
+            </Figure.Length>
           )}
         </For>
         <Show when={figure().arrow}>
-          {(arrow) => (
-            <line
-              x1={arrow().from}
-              x2={arrow().to}
-              y1={arrow().y}
-              y2={arrow().y}
-              stroke="#6b7280"
-              stroke-width="2"
-              marker-end="url(#identity-arrow)"
-            />
-          )}
+          {(arrow) => <Figure.Arrow from={arrow().from} to={arrow().to} class="text-gray-500" />}
         </Show>
-      </svg>
+      </Figure>
       <figcaption class="mt-2 text-center text-sm">
         <Switch>
           <Match when={props.kind === 'difference'}>

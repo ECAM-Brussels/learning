@@ -5,6 +5,7 @@ import * as v from 'valibot'
 import { takeSymapiRequests } from '../symapi.replay'
 import { decrypt } from './crypto'
 import { Expression, expr, quantity, vector } from './expr'
+import { withDecimalComma } from './form'
 
 type Test<T = unknown> = {
   desc: string
@@ -1075,6 +1076,11 @@ describe('expression', () => {
       result: 'y^2',
     }),
     define({
+      desc: 'add: 3 + 4 = 7',
+      promise: () => expr('3').add('4').N(),
+      result: 7,
+    }),
+    define({
       desc: 'subtract: x^2 - x^2 = 0',
       promise: () => expr('x^2').subtract('x^2').isEqual(0),
       result: true,
@@ -1213,6 +1219,21 @@ describe('expression', () => {
 
   test.each(['\\frac{1}', 'x+', '(x', '\\foo{x}'])('throws on unparsable LaTeX %p', (latex) => {
     expect(() => expr(latex)).toThrow(/Invalid LaTeX/)
+  })
+})
+
+describe('angles', () => {
+  test('toDegrees and toRadians convert exactly', () => {
+    expect(expr('\\frac{\\pi}{6}').toDegrees().N()).toBeCloseTo(30, 12)
+    expect(expr('30').toRadians().N()).toBeCloseTo(Math.PI / 6, 12)
+    expect(expr('\\arctan(\\frac{4}{3})').toDegrees().N()).toBeCloseTo(53.130102354, 8)
+  })
+})
+
+describe('withDecimalComma', () => {
+  test('writes decimal points as French commas, and nothing else', () => {
+    expect(withDecimalComma('0.84 + 3.1\\cdot 2')).toBe('0{,}84 + 3{,}1\\cdot 2')
+    expect(withDecimalComma('\\left.f\\right|_{x=2}. 3')).toBe('\\left.f\\right|_{x=2}. 3')
   })
 })
 
@@ -1767,6 +1788,16 @@ describe('vector', () => {
       desc: 'norm: with symbolic components',
       promise: () => expr(['x', 'y'], 'vector').norm().latex(),
       result: '\\sqrt{x^2+y^2}',
+    }),
+    define({
+      desc: 'abs: the absolute value of each component, simplified',
+      promise: () => expr(['-3', '\\sqrt{2}', 'a'], 'vector').abs().latex(),
+      result: '\\begin{bmatrix}3\\\\\\sqrt{2}\\\\\\vert a\\vert\\end{bmatrix}',
+    }),
+    define({
+      desc: 'absWhereKnown: positive where the sign is known, as it is otherwise',
+      promise: () => expr(['-3', '\\sqrt{2} - 2', 'c - a'], 'vector').absWhereKnown().latex(),
+      result: '\\begin{bmatrix}3\\\\2-\\sqrt{2}\\\\c-a\\end{bmatrix}',
     }),
     define({
       desc: 'norm: |(1, 2, 2)| = 3',

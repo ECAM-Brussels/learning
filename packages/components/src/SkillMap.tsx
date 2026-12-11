@@ -22,6 +22,7 @@ const SkillGraph = clientOnly(() => import('./SkillGraph'), { lazy: true })
 const colors: Record<DomainId, string> = {
   algebra: '#257de0',
   analysis: '#f47230',
+  geometry: '#7c5cd6',
   numerical: '#00b894',
   python: '#f2a600',
   algorithms: '#ee7fac',

@@ -15,6 +15,12 @@ describe('latexOf, what tex writes of a value', () => {
     expect(await latexOf(expr(['1', '2'], 'vector'))).toBe('\\begin{bmatrix}1\\\\2\\end{bmatrix}')
   })
 
+  test('coordinates, as the page writes them', async () => {
+    const point = expr(['1', '-2'], 'vector').coordinates()
+    expect(await latexOf(point, { lang: 'fr' })).toBe('\\left(1\\,;\\,-2\\right)')
+    expect(await latexOf(point, { lang: 'en' })).toBe('\\left(1,\\,-2\\right)')
+  })
+
   test('an expression, as written', async () => {
     expect(await latexOf(expr('\\frac{1}{2}'))).toBe('\\frac{1}{2}')
   })

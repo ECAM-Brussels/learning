@@ -15,11 +15,13 @@ await mock.module('@learning/components', async () => {
   const { PageRecorder, useLang } = await import('../../../components/src/Meta')
   const progress = await import('../../../components/src/Progress')
   const { GraphDiagram, TreeDiagram } = await import('../../../components/src/Diagrams')
+  const { Figure } = await import('../../../components/src/Figure')
   return {
     ...progress,
     Attempt,
     Coach,
     Boundary,
+    Figure,
     GraphDiagram,
     TreeDiagram,
     ErrorFallback,

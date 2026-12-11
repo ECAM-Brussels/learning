@@ -1,6 +1,7 @@
-import { Latex } from '@learning/components'
+import { Latex, useLang } from '@learning/components'
 import { mapAsync } from 'es-toolkit'
 import { createMemo, Errored, Loading } from 'solid-js'
+import { withDecimalComma } from './form'
 import { latexOf, type Substitution } from './substitution'
 
 function Tex(props: {
@@ -8,7 +9,16 @@ function Tex(props: {
   values: Substitution[]
   displayMode?: boolean
 }) {
-  const parsed = createMemo(() => mapAsync(props.values, latexOf))
+  const lang = useLang()
+  // The values follow the page's notation: a French page writes decimals with a comma.
+  const parsed = createMemo(async () => {
+    // Read before the await, after which nothing is tracked.
+    const french = lang() === 'fr'
+    const values = await mapAsync(props.values, (value) =>
+      latexOf(value, { lang: french ? 'fr' : 'en' }),
+    )
+    return french ? values.map((latex) => withDecimalComma(String(latex))) : values
+  })
   const latex = createMemo(() => {
     return String.raw(props.strings, ...parsed())
   })
@@ -34,6 +44,8 @@ function Tex(props: {
  * a number or text as it is,
  * and an expression of `expr` as its LaTeX, computed if needed,
  * so that a solution is written nowhere but computed.
+ * Their decimals are written as the page's language does (`Meta`'s `lang`): with a comma in French,
+ * as are coordinates (`vector.coordinates()`): `(1 ; 2)` in French.
  * The formula is inline, or displayed on its own line when the template has several lines;
  * `tex.display` and `tex.inline` choose explicitly.
  * In MDX, write LaTeX that contains braces with `tex` rather than `$…$`,

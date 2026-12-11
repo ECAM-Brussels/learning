@@ -1,0 +1,33 @@
+import { tex } from '@learning/core'
+import { Practice } from './_practice'
+
+Dans un triangle {tex`ABC`} rectangle en {tex`C`},
+chaque angle aigu est déterminé par le rapport de deux côtés.
+Pour l'angle {tex`\widehat{A}`},
+le côté opposé est {tex`BC`},
+le côté adjacent est {tex`AC`}
+et l'hypoténuse est {tex`AB`} :
+
+{tex.display`\sin \widehat{A} = \frac{BC}{AB}, \qquad \cos \widehat{A} = \frac{AC}{AB}, \qquad \tan \widehat{A} = \frac{BC}{AC}`}
+
+## Calculer un angle
+
+Choisissez le rapport qui relie les deux côtés connus,
+puis la fonction réciproque donne l'angle :
+si {tex`BC = 4`} et {tex`AC = 3`},
+alors {tex`\tan \widehat{A} = \frac{4}{3}`}
+et {tex`\widehat{A} = \arctan \frac{4}{3} \approx 53{,}1^\circ`}.
+
+Vérifiez que votre calculatrice est réglée dans l'unité demandée,
+degrés ou radians.
+
+## Exercices
+
+Après une erreur,
+l'exercice reconnaît les erreurs fréquentes :
+la calculatrice dans l'autre unité,
+l'autre angle aigu,
+le rapport donné à la place de l'angle,
+ou un arrondi incorrect.
+
+<Practice />

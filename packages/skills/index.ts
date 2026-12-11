@@ -2,13 +2,14 @@ import { algebra } from './algebra'
 import { algorithms } from './algorithms'
 import { analysis } from './analysis'
 import type { IdsOf, RequiresOf, SkillTree, Track, Translated } from './define'
+import { geometry } from './geometry'
 import { numerical } from './numerical'
 import { python } from './python'
 
 export { tracks, type Track, type Translated } from './define'
 export * from './mastery'
 
-const trees = [algebra, analysis, numerical, python, algorithms] as const
+const trees = [algebra, analysis, geometry, numerical, python, algorithms] as const
 
 type Domain = (typeof trees)[number]
 export type SkillId = Domain extends infer D ? (D extends unknown ? IdsOf<D> : never) : never
@@ -120,6 +121,7 @@ const domain = <const Id extends string>(id: Id, label: Translated, tree: SkillT
 export const domains = [
   domain('algebra', { fr: 'Algèbre', en: 'Algebra' }, algebra),
   domain('analysis', { fr: 'Analyse', en: 'Analysis' }, analysis),
+  domain('geometry', { fr: 'Géométrie', en: 'Geometry' }, geometry),
   domain('numerical', { fr: 'Méthodes numériques', en: 'Numerical methods' }, numerical),
   domain('python', { fr: 'Python', en: 'Python' }, python),
   domain('algorithms', { fr: 'Algorithmique', en: 'Algorithms' }, algorithms),

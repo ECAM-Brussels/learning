@@ -1,0 +1,67 @@
+import { defineMeta } from '@learning/components'
+import * as Demo from './_calculus'
+
+export default defineMeta({ title: 'Analyse' })
+
+# Analyse
+
+Les exercices d'analyse prêts à l'emploi (dériver, intégrer),
+chacun après quelques réponses.
+Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegardées.
+
+## Dériver : `Derivative`
+
+```mdx
+import { Derivative } from '@learning/exercises/math/calculus/Derivative'
+
+<Derivative id="derivee" f="x^3 - 2x" />
+```
+
+<Demo.DerivativeWrong />
+
+<Demo.DerivativeRight />
+
+## La dérivée en un point : `DerivativeAtPoint`
+
+```mdx
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+
+<DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
+```
+
+Après une réponse fausse, il demande la dérivée, puis sa valeur au point :
+
+<Demo.DerivativeAtPointGuided />
+
+## Les primitives : `Antiderivative`
+
+```mdx
+import { Antiderivative } from '@learning/exercises/math/calculus/Integrate'
+
+<Antiderivative id="primitive" expr="3x^2 + 2x" />
+```
+
+Une primitive sans constante demande si c'est l'unique solution :
+
+<Demo.AntiderivativeConstant />
+
+Une réponse fausse fait dériver la réponse, puis repose la question :
+
+<Demo.AntiderivativeWrong />
+
+## L'intégrale définie : `Integrate`
+
+```mdx
+import { Integrate } from '@learning/exercises/math/calculus/Integrate'
+
+<Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+```
+
+Après une réponse fausse, il fait chercher les primitives, avec leur propre aide,
+puis repose la question :
+
+<Demo.IntegrateGuided />
+
+---
+
+← [Algèbre](/doc/gallery/algebra) · [Toute la galerie](/doc/gallery) · [Géométrie](/doc/gallery/geometry) →

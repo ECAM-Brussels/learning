@@ -60,7 +60,10 @@ import { Evaluation } from './_evaluation'
 <Demo.Evaluation id="demo-evaluation" f="x^2 + 1" a="3" />
 
 Les types de données possibles sont `'expr'` (une expression mathématique),
-`'polynomial'` (un polynôme, voir plus bas), `'number'`, `'string'`, `'boolean'`,
+`'polynomial'` (un polynôme, voir plus bas), `'exact'` (une valeur exacte, qui refuse un nombre décimal),
+`'vector'` (un vecteur ou les coordonnées d'un point, en liste de composantes : `['1', '-2']`),
+`'point'` (les coordonnées d'un point du plan, comme `'vector'` mais à deux composantes),
+`'number'`, `'string'`, `'boolean'`,
 `'quantity'` (une grandeur avec son unité, voir [Corriger des exercices de physique](/doc/physics)),
 et `'jsx'` (un morceau de page, comme un énoncé).
 Seules les données sont sauvegardées avec les réponses :

@@ -44,6 +44,7 @@ Ces opérations renvoient une nouvelle expression, qu'on peut transformer à son
 | `f.numerator()`          | Le numérateur, tel qu'il est écrit (aussi `denominator`)               |
 | `f.lhs()`, `f.rhs()`     | Le membre de gauche, de droite, d'une équation                         |
 | `f.N()`                  | Une valeur numérique approchée                                         |
+| `f.toDegrees()`          | L'angle en degrés, exact, `f` étant en radians (aussi `toRadians`)     |
 
 Par exemple, `expr('x^3').diff().subs({ x: 2 })` calcule la dérivée de $x^3$ en $2$, c'est-à-dire $12$.
 
@@ -123,8 +124,13 @@ et `vector.fromPoints(A, B)` le vecteur {tex`\overrightarrow{AB}`} à partir des
 Un vecteur s'additionne (`add`, `subtract`)
 et se multiplie par un nombre (`scale`).
 Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme (`norm`),
+la valeur absolue de chaque composante (`abs`, les côtés de son triangle rectangle),
+ou seulement là où le signe est connu (`absWhereKnown`),
+pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
+`coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
+{tex`A${expr(['1', '-2'], 'vector').coordinates()}`}.
 
 ## Grandeurs physiques
 
@@ -164,6 +170,13 @@ Le résultat $\frac 1 3$ n'est écrit nulle part : il a été calculé.
 De même,
 
 {tex.display`(x - 2)(x - 3) = ${expr('(x - 2)(x - 3)').expand()}`}
+
+Les nombres insérés suivent la notation de la page,
+d'après la langue de son `Meta` :
+une virgule décimale en français, un point en anglais.
+Ainsi ``{tex`\pi \approx ${expr('\\pi').N(2)}`}`` affiche {tex`\pi \approx ${expr('\\pi').N(2)}`}.
+Seules les valeurs insérées sont concernées :
+un nombre écrit dans le modèle lui-même s'écrit {tex`3{,}14`} en français.
 
 ## Pourquoi pas une calculatrice ?
 

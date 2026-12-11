@@ -1213,5 +1213,42 @@
         "exercises": 6
       }
     ]
+  },
+  "/skills/geometry/pythagoras": {
+    "title": "Théorème de Pythagore",
+    "course": "Compétences",
+    "sequences": [
+      {
+        "id": "pythagoras-practice",
+        "exercises": 6,
+        "skills": [
+          "geometry/pythagoras",
+          "geometry/pythagoras",
+          "geometry/pythagoras",
+          "geometry/pythagoras",
+          "geometry/pythagoras",
+          "geometry/pythagoras"
+        ]
+      }
+    ]
+  },
+  "/skills/geometry/trigonometry": {
+    "title": "Trigonométrie dans le triangle rectangle",
+    "course": "Compétences",
+    "sequences": [
+      {
+        "id": "trigonometry-angle-practice",
+        "exercises": 7,
+        "skills": [
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle",
+          "geometry/trigonometry/angle"
+        ]
+      }
+    ]
   }
 }
