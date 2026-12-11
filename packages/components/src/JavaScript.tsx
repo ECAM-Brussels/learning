@@ -5,6 +5,7 @@ import {
   type JavaScriptOutput,
 } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
+import 'client-only'
 import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
 import { RunOutput } from './RunOutput'
 

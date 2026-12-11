@@ -75,8 +75,28 @@ const watchPageFolders = (): Plugin => ({
   },
 })
 
+/**
+ * On the server, `clientOnly` renders its fallback and never calls its loader:
+ * its `import()` is left out of the server's bundle,
+ * which would otherwise hold what only the browser runs, and fail on a module marked `client-only`.
+ */
+const clientOnlyLoaders = (): Plugin => ({
+  name: 'client-only-loaders',
+  enforce: 'pre',
+  applyToEnvironment: (environment) => environment.config.consumer === 'server',
+  transform: {
+    filter: { code: 'clientOnly(' },
+    handler: (code) =>
+      code.replace(
+        /(clientOnly\(\s*\(\)\s*=>\s*)import\(\s*(['"])[^'"]+\2\s*\)/g,
+        '$1new Promise(() => {})',
+      ),
+  },
+})
+
 export default defineConfig({
   plugins: [
+    clientOnlyLoaders(),
     mdx(),
     solidPlugin({
       ssr: true,

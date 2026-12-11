@@ -1,3 +1,4 @@
+import 'client-only'
 import 'mathlive'
 import type { MathfieldElement } from 'mathlive'
 import { createEffect } from 'solid-js'

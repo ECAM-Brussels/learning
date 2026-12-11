@@ -2,6 +2,7 @@ import { getAuth } from '@learning/auth'
 import { getRole, registerPages, registerPageSources } from '@learning/core'
 import type { RequestEvent } from '@solidjs/web'
 import { routePathFromFile } from 'filesystem-routing'
+import 'server-only'
 import pages from './pages.json'
 
 // Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.

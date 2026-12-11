@@ -348,12 +348,20 @@ Whatever the browser creates differently from the server is left detached, with 
 and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML_NESTING`).
 `bun run test:hydration` in `apps/ecam` renders every page, as a guest and as an admin, and hydrates it in Chrome,
 failing on such a report or any error;
-CI runs it as a job of its own, apart from `bun run test`.
+CI runs it as a job of its own, apart from `bun run test`, after building the site, which checks the markers below.
 It needs Chrome or Chromium, takes a few minutes and about 6 GB,
 and `HYDRATION_ONLY=<part of an address>` checks only some pages.
 
 - Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
-  as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`.
+  as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`,
+  `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
+  The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
+  and fails on a module marked `client-only` that it still reaches.
+- A module that holds the database, the secrets or the server's requests
+  (`@learning/db`, `@learning/auth`'s `auth.ts`, `roles.ts`, the middleware) starts with `import 'server-only'`:
+  the browser's build fails on it, naming the module that imported it.
+  Use it only inside `'use server'` functions: the browser's build then leaves out its import.
+  Outside Vite, in the tests and scripts, both markers are an empty module (`paths` in `tsconfig.json`).
 - A prop that may hold JSX, such as a title with a formula, is read once:
   each read creates its JSX anew, in whichever component reads it.
   Read it with `Show`'s callback (`<Show when={props.title}>{(title) => <h2>{title()}</h2>}</Show>`),

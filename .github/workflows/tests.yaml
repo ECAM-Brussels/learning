@@ -31,7 +31,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: javascript
 
-  # Every page rendered by the server, then hydrated in the runner's Chrome (apps/ecam/hydration).
+  # The site's build, then every page rendered by the server and hydrated in the runner's Chrome (apps/ecam/hydration).
   hydration:
     name: Hydration
     runs-on: ubuntu-latest
@@ -43,6 +43,11 @@ jobs:
 
       - name: Install JS deps
         run: bun install
+
+      # Fails on a module marked `server-only` or `client-only` that reaches the other side.
+      - name: Build the site
+        run: bun --bun run build
+        working-directory: apps/ecam
 
       - name: Render and hydrate every page
         run: bun run test:hydration

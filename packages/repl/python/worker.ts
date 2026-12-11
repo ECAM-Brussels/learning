@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import 'client-only'
 import { loadPyodide, version } from 'pyodide'
 import type { Options } from '.'
 import type { Input } from '../types'

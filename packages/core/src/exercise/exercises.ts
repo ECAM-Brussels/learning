@@ -1,5 +1,6 @@
 import { db, tables } from '@learning/db'
 import { and, eq, sql } from 'drizzle-orm'
+import 'server-only'
 
 /**
  * One row per exercise a student opened, summing up its steps:

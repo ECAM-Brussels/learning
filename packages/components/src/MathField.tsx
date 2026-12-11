@@ -1,4 +1,5 @@
 import type { JSX } from '@solidjs/web'
+import 'client-only'
 import 'mathlive'
 import type { MathfieldElement, MathfieldElementAttributes } from 'mathlive'
 import { createEffect } from 'solid-js'
