@@ -8,7 +8,7 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 ## Before writing
 
 - Prefer what already exists:
-  methods of `expr` (`x.add(y)`, `x.dot(y)`, `x.det(y, z)`, `x.ratio(y)`, `x.dot(y).expanded()`, …),
+  methods of `expr` (`x.add(y)`, `x.dot(y)`, `x.det(y, z)`, `x.ratio(y)`, `x.isDependent(y)`, `x.dot(y).expanded()`, …),
   the steps `Simple` and `MultipleChoice` (`packages/exercises`),
   es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
   Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
@@ -54,14 +54,18 @@ the MDX page uses each as one line, `<Exercise.Preparation />`.
 ### Local computation
 
 Compute a value where it is used, in `prompt`, `grade` or `feedback`,
-never in a helper at the top of the file:
+with `expr`'s methods (`x1.det(x2, x3)`, `x.isDependent(y)`),
+never in a helper at the top of the file
+nor in a `v.transform` added to the data only for the feedback:
 a reader then sees the whole calculation in one place.
+Computing the same value in two places, `answer` and `feedback`, is fine.
 
 - Inside `feedback`, define small functions such as `const value = () => …`
   and call them in the JSX, so that they read `ctx.data` when it is displayed.
-- Use a `v.transform` in the data schema only for a value
-  that several of `prompt`, `grade` and `feedback` need,
-  and that takes more than a line
+- When a value takes more than a line and no method of `expr` gives it,
+  propose such a method to the teacher (it is shared code) before working around it.
+- Use a `v.transform` in the data schema only for values
+  that depend on each other and that several of `prompt`, `grade` and `feedback` need
   (example: `Multiple` in `matrices/vectors.exercises.tsx`).
 - To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
   `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.

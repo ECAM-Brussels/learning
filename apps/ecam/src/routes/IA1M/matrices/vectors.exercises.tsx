@@ -316,15 +316,6 @@ function Draw3D(props: Placing) {
   )
 }
 
-const triple = { x1: Vector, x2: Vector, x3: Vector }
-
-// The triple product is the determinant with the vectors as columns:
-// it is 0 exactly when they are coplanar, that is linearly dependent.
-const withDeterminant = <T extends { x1: Vector; x2: Vector; x3: Vector }>(data: T) => {
-  const det = data.x1.det(data.x2, data.x3)
-  return { ...data, det, matrix: data.x1.detMatrix(data.x2, data.x3), dependent: det.N() === 0 }
-}
-
 /**
  * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
  * coplanar, then if needed for their determinant, before asking again; asked again, a wrong
@@ -332,10 +323,7 @@ const withDeterminant = <T extends { x1: Vector; x2: Vector; x3: Vector }>(data:
  */
 export const DependenceThreeVectors = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({ ...triple, again: v.optional(v.boolean(), false) }),
-    v.transform(withDeterminant),
-  ),
+  { x1: 'vector', x2: 'vector', x3: 'vector', again: v.optional(v.boolean(), false) },
   (data) => ({
     prompt: (
       <>
@@ -347,34 +335,40 @@ export const DependenceThreeVectors = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: data.dependent ? 'dependent' : 'independent',
+    answer: data.x1.isDependent(data.x2, data.x3) ? 'dependent' : 'independent',
   }),
   {
     name: 'IA1M/vectors/dependence-three-vectors',
-    feedback: (ctx) => (
-      <Show
-        when={ctx.correct || ctx.data.again}
-        fallback={
-          <Coplanar x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-            <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
-          </Coplanar>
-        }
-      >
-        <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
-        <div class="flex justify-center">
-          {tex`\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=${ctx.data.matrix}=${ctx.data.det}`}
-        </div>
-        <p>
-          so the vectors are {ctx.data.dependent ? 'coplanar' : 'not coplanar'}: they are linearly{' '}
-          {ctx.data.dependent ? 'dependent' : 'independent'}.
-        </p>
-        <Show when={ctx.correct}>
+    feedback: (ctx) => {
+      const dependent = () => ctx.data.x1.isDependent(ctx.data.x2, ctx.data.x3)
+      return (
+        <Show
+          when={ctx.correct || ctx.data.again}
+          fallback={
+            <Coplanar x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
+              <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
+            </Coplanar>
+          }
+        >
+          <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
           <div class="flex justify-center">
-            <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} />
+            {tex`
+            \mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
+            =${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}
+            =${ctx.data.x1.det(ctx.data.x2, ctx.data.x3)}`}
           </div>
+          <p>
+            so the vectors are {dependent() ? 'coplanar' : 'not coplanar'}: they are linearly{' '}
+            {dependent() ? 'dependent' : 'independent'}.
+          </p>
+          <Show when={ctx.correct}>
+            <div class="flex justify-center">
+              <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} />
+            </div>
+          </Show>
         </Show>
-      </Show>
-    ),
+      )
+    },
   },
 )
 
@@ -384,7 +378,7 @@ export const DependenceThreeVectors = createDerivedStep(
  */
 export const Coplanar = createDerivedStep(
   MultipleChoice,
-  v.pipe(v.object(triple), v.transform(withDeterminant)),
+  { x1: 'vector', x2: 'vector', x3: 'vector' },
   (data) => ({
     prompt: (
       <>
@@ -396,7 +390,7 @@ export const Coplanar = createDerivedStep(
       </>
     ),
     choices: { coplanar: 'Coplanar', notCoplanar: 'Not coplanar' },
-    answer: data.dependent ? 'coplanar' : 'notCoplanar',
+    answer: data.x1.isDependent(data.x2, data.x3) ? 'coplanar' : 'notCoplanar',
   }),
   {
     name: 'IA1M/vectors/coplanar',
@@ -429,19 +423,19 @@ export const Determinant = createStep({
   name: 'IA1M/vectors/determinant',
   options: { allowResubmissions: true },
   schema: {
-    data: v.pipe(v.object(triple), v.transform(withDeterminant)),
+    data: { x1: 'vector', x2: 'vector', x3: 'vector' },
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
     <>
       <p>Compute the determinant</p>
       <Attempt>
-        {tex`${ctx.data.matrix}=`}
+        {tex`${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=`}
         {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.det),
+  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.x1.det(ctx.data.x2, ctx.data.x3)),
   feedback: (ctx) => (
     <Show
       when={ctx.correct}
@@ -458,7 +452,7 @@ export const Determinant = createStep({
         </>
       }
     >
-      <p>Indeed: the determinant is {tex`${ctx.data.det}`}.</p>
+      <p>Indeed: the determinant is {tex`${ctx.data.x1.det(ctx.data.x2, ctx.data.x3)}`}.</p>
     </Show>
   ),
 })
