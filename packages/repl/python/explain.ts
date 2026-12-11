@@ -386,13 +386,22 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
  */
 export function explainError(error: string): ErrorExplanation | undefined {
   if (!error.startsWith('Traceback')) return undefined
-  const lines = error.trimEnd().split('\n')
-  const last = lines.at(-1) ?? ''
-  const frames = [...error.matchAll(/^ {2}File "<exec>", line (\d+)/gm)]
-  const line = frames.at(-1)?.[1]
+  const last = error.trimEnd().split('\n').at(-1) ?? ''
+  const line = errorLine(error)
   for (const [pattern, explain] of RULES) {
     const match = pattern.exec(last)
-    if (match) return { ...(line ? { line: Number(line) } : {}), text: explain(match) }
+    if (match) return { ...(line ? { line } : {}), text: explain(match) }
   }
   return undefined
+}
+
+/**
+ * The line of the student's code a Python error, as `formatError` writes it, happened on:
+ * the innermost frame of the code, which is in a function rather than at its call.
+ * Undefined for a message that isn't a traceback, or an error in code the page hides.
+ */
+export function errorLine(error: string): number | undefined {
+  const frames = [...error.matchAll(/^ {2}File "<exec>", line (\d+)/gm)]
+  const line = frames.at(-1)?.[1]
+  return line ? Number(line) : undefined
 }

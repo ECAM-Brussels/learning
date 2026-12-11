@@ -8,6 +8,7 @@ import {
   createSignal,
   Loading,
   merge,
+  onCleanup,
   Show,
   useContext,
   type Component,
@@ -28,6 +29,8 @@ export type EditorProps = {
   children: string
   highlight?: number[]
   onChange?: (value: string) => void
+  /** Called with the line the cursor is on, counted from 1, whenever it moves to another. */
+  onCursorLine?: (line: number) => void
   readOnly?: boolean
   /** The framework the JSX is written for: the editor loads its types. */
   framework?: JavaScriptFramework | undefined
@@ -55,6 +58,9 @@ type Props = Omit<EditorProps, 'lang'> & {
    */
   layout?: 'below' | 'side'
 }
+
+/** Milliseconds without a keystroke after which the errors of the line being typed show. */
+const TYPING_PAUSE = 1500
 
 /** How the code asks for a line of input, which shows the field to type the lines in. */
 const INPUT: Record<CodeLang, RegExp> = {
@@ -93,6 +99,18 @@ export const Code: Component<Props> = (rawProps) => {
 
   const [status, setStatus] = createSignal<'running' | 'done'>('done')
 
+  // While the student types, the line they are on is unfinished rather than wrong:
+  // its errors wait until they pause or move to another line.
+  const [cursorLine, setCursorLine] = createSignal(1, { name: 'cursor-line' })
+  const [typing, setTyping] = createSignal(false, { name: 'typing' })
+  let pause: ReturnType<typeof setTimeout> | undefined
+  const typed = () => {
+    setTyping(true)
+    clearTimeout(pause)
+    pause = setTimeout(() => setTyping(false), TYPING_PAUSE)
+  }
+  onCleanup(() => clearTimeout(pause))
+
   return (
     <Loading fallback={<p>Chargement de l'éditeur...</p>}>
       <div
@@ -127,8 +145,10 @@ export const Code: Component<Props> = (rawProps) => {
               highlight={props.highlight}
               onChange={(newValue) => {
                 setValue(newValue)
+                typed()
                 props.onChange?.(newValue)
               }}
+              onCursorLine={setCursorLine}
               readOnly={props.readOnly ?? formState().readOnly}
             />
           </div>
@@ -171,6 +191,7 @@ export const Code: Component<Props> = (rawProps) => {
                   stdin={asksInput() ? stdin() : undefined}
                   hidden={props.hidden}
                   explain={props.explainErrors}
+                  holdLine={props.mode === 'automatic' && typing() ? cursorLine() : undefined}
                   onChange={(output) => {
                     setStatus(output.status === 'done' ? 'done' : 'running')
                   }}

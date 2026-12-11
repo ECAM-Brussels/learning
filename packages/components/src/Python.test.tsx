@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { createSignal } from 'solid-js'
 import { repl } from './fakeRepl'
 
 await mock.module('@solidjs/router', () => ({
@@ -47,6 +48,45 @@ describe('Python', () => {
     expect(folded).not.toBeNull()
     expect(folded?.open).toBe(false)
     expect(folded?.querySelector('summary')).toHaveTextContent("Message d'erreur de Python")
+  })
+
+  const traceback = (line: number, message: string) =>
+    `Traceback (most recent call last):\n  File "<exec>", line ${line}\n    …\n${message}`
+
+  test('holds back the errors of the line being typed, showing what the code last gave', async () => {
+    repl.outputs['x = 1\nprint(x)'] = { stdout: '1' }
+    repl.outputs['x = 1\nprint(x'] = { error: traceback(2, "SyntaxError: '(' was never closed") }
+    const [code, setCode] = createSignal('x = 1\nprint(x)')
+    const [typed, setTyped] = createSignal<number | undefined>(2)
+    render(() => <Python value={code()} holdLine={typed()} explain />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Console:')).toBeInTheDocument())
+
+    setCode('x = 1\nprint(x')
+    await waitFor(() => expect(repl.runs).toHaveLength(2))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByText('Erreur:')).toBeNull()
+    expect(screen.queryByText(/jamais fermé/)).toBeNull()
+    expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('1')
+    expect(screen.queryByText(/avant l'erreur/)).toBeNull()
+
+    setTyped(undefined)
+    await waitFor(() => expect(screen.getByText(/jamais fermé/)).toBeInTheDocument())
+    expect(screen.getByText(/avant l'erreur/)).toBeInTheDocument()
+    expect(screen.getByText('Console:').closest('.opacity-40')).not.toBeNull()
+  })
+
+  test('shows at once the errors of other lines, and what the failing run printed', async () => {
+    repl.outputs['print(1)\nprint(y)\nz'] = {
+      stdout: '1',
+      error: traceback(2, "NameError: name 'y' is not defined"),
+    }
+    render(() => <Python value={'print(1)\nprint(y)\nz'} holdLine={3} />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('1')
+    expect(screen.getByText('Console:').closest('.opacity-40')).toBeNull()
+    expect(screen.queryByText(/avant l'erreur/)).toBeNull()
   })
 
   test('shows only the error unless asked to explain it', async () => {
