@@ -52,7 +52,7 @@
     "db:start": "bun --env-file=.env --filter=@learning/db run db:start",
     "db:generate": "bun install && cd packages/db && bun run db:generate",
     "db:migrate": "bun install && bun --env-file=.env --filter=@learning/db run db:migrate",
-    "dev": "bun install && bun --env-file=.env ./node_modules/turbo/bin/turbo run dev test:watch",
+    "dev": "bun install && bun --env-file=.env ./node_modules/turbo/bin/turbo run dev test:watch --concurrency=20",
     "docker": "docker compose --profile prod up --build",
     "docker:dev": "docker compose --profile dev up --build",
     "lint": "turbo run lint && eslint . --fix && git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --write --ignore-unknown --no-error-on-unmatched-pattern",
