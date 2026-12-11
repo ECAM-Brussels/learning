@@ -42,7 +42,7 @@ export const DependenceTwoVectors = createDerivedStep(
     answer: data.dependent ? 'dependent' : 'independent',
   }),
   {
-    name: 'IA1M/vectors/dependence',
+    name: 'IA1M/vectors/dependence-two-vectors',
     feedback: (ctx) => (
       <Switch>
         <Match when={ctx.data.dependent && ctx.correct}>
@@ -357,7 +357,7 @@ export const DependenceThreeVectors = createDerivedStep(
     answer: data.dependent ? 'dependent' : 'independent',
   }),
   {
-    name: 'IA1M/vectors/dependence-3d',
+    name: 'IA1M/vectors/dependence-three-vectors',
     feedback: (ctx) => (
       <Show
         when={ctx.correct || ctx.data.again}
