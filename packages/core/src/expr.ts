@@ -1799,6 +1799,28 @@ export function vector(rawInput: VectorLike) {
      */
     ratio,
     /**
+     * Whether the vector and the others given are linearly dependent, decided without SymAPI:
+     * exact for numbers. It takes one other vector, or as many as make a square determinant;
+     * more vectors than the dimension are always dependent.
+     *
+     * @example
+     * expr([1, 2], 'vector').isDependent([3, 6]) // true
+     * expr([1, 0, 2], 'vector').isDependent([2, 1, 0], [0, 1, -4]) // true
+     */
+    isDependent: (...rawOthers: VectorLike[]) => {
+      const others = rawOthers.map((other) => sameDimension(other, 'dependence'))
+      if (others.length >= components.length) return true
+      if (others.length === 1)
+        return isZero(components) || isZero(others[0]!) || ratio(rawOthers[0]!) !== undefined
+      if (others.length === components.length - 1) {
+        const rows = [components, ...others].map((row) => row.map((c) => c.json))
+        return canonical(determinant(rows)) === 0
+      }
+      throw new Error(
+        `isDependent takes 1 or ${components.length - 1} more vectors of dimension ${components.length}`,
+      )
+    },
+    /**
      * Whether every component is 0, decided without SymAPI.
      */
     isZero: () => isZero(components),

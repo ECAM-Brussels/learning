@@ -1551,6 +1551,36 @@ describe('vector', () => {
       result: undefined,
     }),
     define({
+      desc: 'isDependent: (1, 2) and (3, 6)',
+      promise: () => expr([1, 2], 'vector').isDependent([3, 6]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: (2, -1) and (4, 1) are independent',
+      promise: () => expr([2, -1], 'vector').isDependent([4, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'isDependent: with the zero vector',
+      promise: () => expr([0, 0, 0], 'vector').isDependent([1, 2, 3]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: x3 = 2 x1 - x2 in ℝ³',
+      promise: () => expr([1, 0, 2], 'vector').isDependent([2, 1, 0], [0, 1, -4]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: a basis of ℝ³ is independent',
+      promise: () => expr([1, 1, 0], 'vector').isDependent([0, 1, 1], [1, 0, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'isDependent: three vectors of ℝ² are dependent',
+      promise: () => expr([1, 0], 'vector').isDependent([0, 1], [1, 1]),
+      result: true,
+    }),
+    define({
       desc: 'N: the components as numbers',
       promise: () => expr(['\\frac{1}{2}', 3], 'vector').N(),
       result: [0.5, 3],

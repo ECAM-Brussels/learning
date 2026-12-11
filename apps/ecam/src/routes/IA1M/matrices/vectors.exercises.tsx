@@ -17,15 +17,7 @@ const extent = ({ x, y }: { x: Vector; y: Vector }) =>
 
 export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({ x: Vector, y: Vector }),
-    v.transform((data) => ({
-      ...data,
-      // isParallel would read better, but it is async (it may ask SymAPI),
-      // and the right answer must be known as soon as the step is built.
-      dependent: data.x.isZero() || data.y.isZero() || data.x.ratio(data.y) !== undefined,
-    })),
-  ),
+  { x: 'vector', y: 'vector' },
   (data) => ({
     prompt: (
       <>
@@ -37,16 +29,16 @@ export const DependenceTwoVectors = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: data.dependent ? 'dependent' : 'independent',
+    answer: data.x.isDependent(data.y) ? 'dependent' : 'independent',
   }),
   {
     name: 'IA1M/vectors/dependence-two-vectors',
     feedback: (ctx) => (
       <Switch>
-        <Match when={ctx.data.dependent && ctx.correct}>
+        <Match when={ctx.data.x.isDependent(ctx.data.y) && ctx.correct}>
           <Multiple x={ctx.data.x} y={ctx.data.y} />
         </Match>
-        <Match when={ctx.data.dependent}>
+        <Match when={ctx.data.x.isDependent(ctx.data.y)}>
           <Parallel x={ctx.data.x} y={ctx.data.y} />
         </Match>
         <Match when={ctx.correct}>

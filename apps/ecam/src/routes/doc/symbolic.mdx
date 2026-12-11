@@ -118,6 +118,8 @@ et se multiplie par un nombre (`scale`).
 Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme (`norm`),
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
+`isDependent` dit, sans attendre SymAPI, si le vecteur et d'autres sont linéairement dépendants :
+`x.isDependent(y)` pour deux vecteurs, `x.isDependent(y, z)` pour trois vecteurs de {tex`\mathbb{R}^3`}.
 
 Pour une correction détaillée,
 `x.dot(y).expanded()` écrit le produit scalaire avant de le calculer,
