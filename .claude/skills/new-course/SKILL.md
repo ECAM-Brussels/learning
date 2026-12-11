@@ -75,7 +75,9 @@ With `CODE`, the code, and `Name`, the name:
    ```
 
    Link them as a list, `- [Les limites](/CODE/01-limits)`,
-   or as cards like `content/SA4T/index.mdx` if the teacher wants an image for each.
+   or as cards like `content/SA4T/index.mdx` if the teacher wants an image for each:
+   a chapter's image is `card.svg` (or `.png`, `.jpg`) in its folder, `01-limits/card.svg`,
+   so a chapter with a card is a folder from the start.
 
 3. **The banner**: the teacher's image, or an SVG drawn in the style of `content/SA4T/banner.svg`,
    saved as `content/CODE/banner.svg` (or `.png`, `.jpg`).

@@ -172,6 +172,8 @@ so that changing a topic means opening one file.
 Data several topics use lives with the topic that introduces it, and the others import it from there
 (`_graphs.tsx` in `SA4T/04-graph-exploration`).
 The page imports what it shows by name, `import { Sudoku, SudokuFigure } from './_sudoku'`, then `<Sudoku />`.
+A course folder holds its banner, layout, home page and chapters:
+the image of a chapter's card on the home page is in the chapter's folder (`MN1M/01-python/card.jpg`).
 
 What several pages or courses use goes up a level:
 an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Figure.tsx`, `Diagrams.tsx`),
