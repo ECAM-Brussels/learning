@@ -96,6 +96,19 @@ describe('explainError', () => {
     })
   })
 
+  test('gives the import a module needs, or a function that comes from one', async () => {
+    expect((await explain('math.sqrt(2)'))?.text).toBe(
+      '`math` n’est pas encore importé\u00a0: ajoute `import math` en haut du programme.',
+    )
+    expect((await explain('np.sqrt(2)'))?.text).toContain('`import numpy as np`')
+    expect((await explain('plt.plot([1, 2])'))?.text).toContain('`import matplotlib.pyplot as plt`')
+    expect((await explain('sqrt(2)'))?.text).toBe(
+      '`sqrt` vient du module `math`\u00a0: ajoute `import math` en haut du programme et écris `math.sqrt`, ou ajoute `from math import sqrt`.',
+    )
+    expect((await explain('randint(1, 6)'))?.text).toContain('`import random`')
+    expect((await explain('mathematiques = 1\nmaths'))?.text).toStartWith('Python ne connaît pas')
+  })
+
   test('says which name Python suggests', async () => {
     expect((await explain('prnt(1)'))?.text).toEndWith('Voulais-tu écrire `print` ?')
   })

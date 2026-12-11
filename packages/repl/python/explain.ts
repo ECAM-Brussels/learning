@@ -45,6 +45,26 @@ const suggestion = (message: string) => {
 
 const CLOSING: Record<string, string> = { '(': ')', '[': ']', '{': '}' }
 
+/** The import that defines a module's usual name in a lesson. */
+const IMPORTS: Record<string, string> = {
+  math: 'import math',
+  random: 'import random',
+  statistics: 'import statistics',
+  time: 'import time',
+  numpy: 'import numpy as np',
+  np: 'import numpy as np',
+  plt: 'import matplotlib.pyplot as plt',
+  matplotlib: 'import matplotlib.pyplot as plt',
+  sympy: 'import sympy as sp',
+  sp: 'import sympy as sp',
+  pd: 'import pandas as pd',
+  pandas: 'import pandas as pd',
+}
+
+/** Functions and constants students write without the module that has them. */
+const FROM_MATH = ['sqrt', 'pi', 'cos', 'sin', 'tan', 'exp', 'log', 'floor', 'ceil', 'factorial']
+const FROM_RANDOM = ['randint', 'choice', 'shuffle']
+
 /**
  * The explanations, tried in order on the error's last line, `Type: message`:
  * the first whose pattern matches gives the text.
@@ -146,6 +166,18 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
       'Ce bloc mélange espaces et tabulations pour décaler ses lignes : décale-les toutes de la même façon, avec 4 espaces.',
   ],
   // Names
+  [
+    new RegExp(`^NameError: name '(${Object.keys(IMPORTS).join('|')})' is not defined`),
+    ([, name = '']) =>
+      `\`${name}\` n’est pas encore importé\u00a0: ajoute \`${IMPORTS[name]}\` en haut du programme.`,
+  ],
+  [
+    new RegExp(`^NameError: name '(${[...FROM_MATH, ...FROM_RANDOM].join('|')})' is not defined`),
+    ([, name = '']) => {
+      const module = FROM_RANDOM.includes(name) ? 'random' : 'math'
+      return `\`${name}\` vient du module \`${module}\`\u00a0: ajoute \`import ${module}\` en haut du programme et écris \`${module}.${name}\`, ou ajoute \`from ${module} import ${name}\`.`
+    },
+  ],
   [
     /^NameError: name '(.+?)' is not defined/,
     (match) =>
