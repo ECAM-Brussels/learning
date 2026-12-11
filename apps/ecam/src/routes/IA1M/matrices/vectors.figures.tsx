@@ -1,4 +1,5 @@
 import { Board } from '@learning/components'
+import type { Vector } from '@learning/core'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, Show } from 'solid-js'
 
@@ -444,45 +445,37 @@ export function IndependentVectors3D() {
 }
 
 /** Two vectors x and y from the origin, in ℝ² or ℝ³, fixed. */
-export function TwoVectors(props: { x: number[]; y: number[] }) {
+export function TwoVectors(props: { x: Vector; y: Vector }) {
+  const x = () => props.x.N()
+  const y = () => props.y.N()
   // The same on every axis, so that the angle between the arrows is not distorted.
-  const range = () => Math.max(3, ...[...props.x, ...props.y].map(Math.abs)) + 1
+  const range = () => Math.max(3, ...[...x(), ...y()].map(Math.abs)) + 1
   return (
     <Show
-      when={props.x.length === 2}
+      when={x().length === 2}
       fallback={
         <Board boundingBox={[-8, 8, 8, -8]} class="h-96 w-96">
           <View3D range={range()} walls={false}>
-            <Arrow3D to={props.x as Vec3} color={X1_COLOR} />
-            <Arrow3D to={props.y as Vec3} color={X2_COLOR} />
-            <VectorName3D
-              position={props.x as Vec3}
-              tex="\mathbf{x}"
-              color={X1_COLOR}
-              autoPosition
-            />
-            <VectorName3D
-              position={props.y as Vec3}
-              tex="\mathbf{y}"
-              color={X2_COLOR}
-              autoPosition
-            />
+            <Arrow3D to={x() as Vec3} color={X1_COLOR} />
+            <Arrow3D to={y() as Vec3} color={X2_COLOR} />
+            <VectorName3D position={x() as Vec3} tex="\mathbf{x}" color={X1_COLOR} autoPosition />
+            <VectorName3D position={y() as Vec3} tex="\mathbf{y}" color={X2_COLOR} autoPosition />
           </View3D>
         </Board>
       }
     >
       <Board axis grid boundingBox={[-range(), range(), range(), -range()]} class="h-80 w-80">
-        <Board.Arrow from={[0, 0]} to={props.x as Vec2} color={X1_COLOR} strokeWidth={3} fixed />
-        <Board.Arrow from={[0, 0]} to={props.y as Vec2} color={X2_COLOR} strokeWidth={3} fixed />
+        <Board.Arrow from={[0, 0]} to={x() as Vec2} color={X1_COLOR} strokeWidth={3} fixed />
+        <Board.Arrow from={[0, 0]} to={y() as Vec2} color={X2_COLOR} strokeWidth={3} fixed />
         <Board.Point
-          position={props.x as Vec2}
+          position={x() as Vec2}
           name="\mathbf{x}"
           size={0}
           fixed
           label={{ strokeColor: X1_COLOR, fontSize: LABEL_FONT_SIZE }}
         />
         <Board.Point
-          position={props.y as Vec2}
+          position={y() as Vec2}
           name="\mathbf{y}"
           size={0}
           fixed
@@ -498,13 +491,13 @@ export function TwoVectors(props: { x: number[]; y: number[] }) {
  * the three are linearly dependent exactly when the third lies in it.
  */
 export function ThreeVectors3D(props: {
-  x1: number[]
-  x2: number[]
-  x3: number[]
+  x1: Vector
+  x2: Vector
+  x3: Vector
   /** The two vectors that span the plane, by index (0 for x1); chosen from the vectors if not given. */
   plane?: [number, number]
 }) {
-  const vectors = () => [props.x1, props.x2, props.x3] as [Vec3, Vec3, Vec3]
+  const vectors = () => [props.x1.N(), props.x2.N(), props.x3.N()] as [Vec3, Vec3, Vec3]
   const names = ['\\mathbf{x_1}', '\\mathbf{x_2}', '\\mathbf{x_3}']
   // Not always x1 and x2, which would suggest that dependence is a property of x3 alone.
   // Chosen from the components, so that it varies between questions but not between visits.

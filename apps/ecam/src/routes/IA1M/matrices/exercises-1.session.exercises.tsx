@@ -278,12 +278,7 @@ export const InSpan = createDerivedStep(
             </Show>
           </p>
           <div class="flex justify-center">
-            <ThreeVectors3D
-              x1={ctx.data.x1.N()}
-              x2={ctx.data.x2.N()}
-              x3={ctx.data.x3.N()}
-              plane={[0, 1]}
-            />
+            <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} plane={[0, 1]} />
           </div>
         </>
       )

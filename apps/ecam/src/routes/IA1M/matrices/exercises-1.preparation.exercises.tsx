@@ -374,7 +374,7 @@ export const SimilaritySign = createDerivedStep(
       prompt: (
         <>
           <div class="flex justify-center">
-            <TwoVectors x={x.N()} y={y.N()} />
+            <TwoVectors x={x} y={y} />
           </div>
           <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
         </>
@@ -576,7 +576,7 @@ export const DependenceFigure2D = createDerivedStep(
     prompt: (
       <>
         <div class="flex justify-center">
-          <TwoVectors x={x.N()} y={y.N()} />
+          <TwoVectors x={x} y={y} />
         </div>
         <p>
           Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
@@ -637,7 +637,7 @@ export const DependenceFigure3D = createDerivedStep(
     prompt: (
       <>
         <div class="flex justify-center">
-          <ThreeVectors3D x1={x1.N()} x2={x2.N()} x3={x3.N()} />
+          <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
         </div>
         <p>
           Turn the figure to see whether the three vectors{' '}

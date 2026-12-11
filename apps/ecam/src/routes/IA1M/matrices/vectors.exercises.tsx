@@ -15,8 +15,6 @@ const COLORS = { x: '#0369a1', y: '#b45309' }
 const extent = ({ x, y }: { x: Vector; y: Vector }) =>
   Math.max(3, ...[...x.N(), ...y.N()].map(Math.abs)) + 1
 
-const pair = { x: 'vector', y: 'vector' } as const
-
 export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
   v.pipe(
@@ -63,7 +61,7 @@ export const DependenceTwoVectors = createDerivedStep(
             because these vectors are not parallel:
           </p>
           <div class="flex justify-center">
-            <TwoVectors x={ctx.data.x.N()} y={ctx.data.y.N()} />
+            <TwoVectors x={ctx.data.x} y={ctx.data.y} />
           </div>
           <ctx.Self />
         </Match>
@@ -79,7 +77,7 @@ export const DependenceTwoVectors = createDerivedStep(
  */
 export const Parallel = createDerivedStep(
   MultipleChoice,
-  { ...pair, afterDrawing: v.optional(v.boolean(), false) },
+  { x: 'vector', y: 'vector', afterDrawing: v.optional(v.boolean(), false) },
   (data) => ({
     prompt: (
       <p>
@@ -176,7 +174,10 @@ const unit = (dimension: number, i: number) =>
 /** The student places x and y, and may retry until both are right. */
 export const Draw = createStep({
   name: 'IA1M/vectors/draw',
-  schema: { data: pair, inputs: { x: v.array(v.number()), y: v.array(v.number()) } },
+  schema: {
+    data: { x: 'vector', y: 'vector' },
+    inputs: { x: v.array(v.number()), y: v.array(v.number()) },
+  },
   options: { allowResubmissions: true },
   initialState: (data) => {
     const n = data.x.dimension
@@ -377,7 +378,7 @@ export const DependenceThreeVectors = createDerivedStep(
         </p>
         <Show when={ctx.correct}>
           <div class="flex justify-center">
-            <ThreeVectors3D x1={ctx.data.x1.N()} x2={ctx.data.x2.N()} x3={ctx.data.x3.N()} />
+            <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} />
           </div>
         </Show>
       </Show>
