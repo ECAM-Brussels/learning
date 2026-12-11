@@ -199,6 +199,30 @@ declare module "virtual:file-routes" {
     {
       path: "/doc/gallery";
       page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/doc/gallery/_layout"), Extract<"default", keyof typeof import("./src/routes/doc/gallery/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/gallery/algebra";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/gallery/calculus";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/gallery/geometry";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/gallery/";
+      page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
@@ -438,9 +462,42 @@ declare module "virtual:file-routes" {
           path: "/gallery";
           id: "/gallery";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/doc/gallery/_layout"), Extract<"default", keyof typeof import("./src/routes/doc/gallery/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/algebra";
+              id: "/algebra";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/calculus";
+              id: "/calculus";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/geometry";
+              id: "/geometry";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
           path: "/physics";

@@ -1,0 +1,40 @@
+import { Preview } from '@learning/core'
+import { Derivative } from '@learning/exercises/math/calculus/Derivative'
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
+
+export const DerivativeWrong = () => (
+  <Preview answers={[{ attempt: '3x^2' }]}>
+    <Derivative id="gallery-derivative-wrong" f="x^3 - 2x" />
+  </Preview>
+)
+
+export const DerivativeRight = () => (
+  <Preview answers={[{ attempt: '3x^2 - 2' }]}>
+    <Derivative id="gallery-derivative-right" f="x^3 - 2x" />
+  </Preview>
+)
+
+export const DerivativeAtPointGuided = () => (
+  <Preview answers={[{ attempt: '8' }, { attempt: '3x^2' }]}>
+    <DerivativeAtPoint id="gallery-derivative-at-point-guided" f="x^3" x="2" />
+  </Preview>
+)
+
+export const AntiderivativeConstant = () => (
+  <Preview answers={[{ attempt: 'x^3 + x^2' }]}>
+    <Antiderivative id="gallery-antiderivative-constant" expr="3x^2 + 2x" />
+  </Preview>
+)
+
+export const AntiderivativeWrong = () => (
+  <Preview answers={[{ attempt: 'x^3' }]}>
+    <Antiderivative id="gallery-antiderivative-wrong" expr="3x^2 + 2x" />
+  </Preview>
+)
+
+export const IntegrateGuided = () => (
+  <Preview answers={[{ attempt: '10' }]}>
+    <Integrate id="gallery-integrate-guided" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)

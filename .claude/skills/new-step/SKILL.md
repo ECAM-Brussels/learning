@@ -166,14 +166,17 @@ Say so and ask before making such a change elsewhere.
 - `bun run typecheck` (it covers MDX) and `bun run lint`.
 - If the change affects what teachers write or see (a new package step, new props),
   update `apps/ecam/src/routes/doc` and its `*.demo.tsx` in the same change.
-- Keep the gallery (`apps/ecam/src/routes/doc/gallery.mdx`, examples in `gallery.demo.tsx`) in step with
+- Keep the gallery (`apps/ecam/src/routes/doc/gallery`) in step with
   the maths steps of `packages/exercises`:
+  it has a page for each folder of `packages/exercises/math` (`geometry.mdx`, examples in `_geometry.tsx`),
+  listed on its home page (`index.mdx`) with their steps, and linked to the previous and next one at their foot;
+  a step of a new folder gets a new page, added to that list and to those links;
   a new step gets a section, with its import and tag, and examples after a wrong answer and, when it says something then, a right one;
   a changed remediation or feedback updates its examples and the prose that describes them;
   a removed step loses its section.
   Each example is the step inside a `Preview` from `@learning/core`,
   whose `answers` are submitted to each question in turn, as in the step's `testConversation` script:
   reuse the script's answers, so the gallery shows what the tests check.
-  Also update the table of ready-made exercises in `exercises.mdx`.
+  Also update the table of ready-made exercises in `exercises.mdx`, its name linked to its page of the gallery.
 - Ask the teacher to try it on the dev server, answering right, then wrong:
   a new step is not done until someone has seen its feedback.

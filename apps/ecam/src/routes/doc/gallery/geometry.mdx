@@ -1,0 +1,180 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import * as Demo from './_geometry'
+
+export default defineMeta({ title: 'Géométrie' })
+
+# Géométrie
+
+Les exercices de géométrie prêts à l'emploi (Pythagore, distances, normes, angles d'un triangle rectangle),
+chacun après quelques réponses.
+Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegardées.
+
+## Le théorème de Pythagore : `Pythagoras`
+
+```mdx
+import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
+
+<Pythagoras id="hypotenuse" a="3" b="4" />
+<Pythagoras id="cathete" a="5" c="13" />
+<Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
+```
+
+Le triangle $ABC$ est rectangle en $C$ :
+`a` est le côté $BC$, `b` le côté $AC$ et `c` l'hypoténuse $AB$.
+On en donne deux, nombres ou expressions,
+et l'exercice demande la valeur exacte du troisième,
+sous une figure à l'échelle qui marque l'angle droit et les longueurs connues ;
+une valeur décimale est refusée.
+Pour que l'élève reconnaisse l'hypoténuse où qu'elle soit,
+`vertices` nomme autrement les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
+et `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre ;
+l'énoncé et la correction emploient alors ces noms.
+`a` reste le côté opposé au premier sommet, `b` au deuxième, et `c` l'hypoténuse.
+Après une réponse fausse,
+il calcule le carré de la réponse, étape par étape,
+et le compare à celui que donnent les deux autres côtés :
+
+<Demo.PythagorasOther />
+
+Il reconnaît aussi les erreurs fréquentes :
+les longueurs additionnées plutôt que leurs carrés,
+
+<Demo.PythagorasLengths />
+
+le carré du côté donné pour le côté,
+
+<Demo.PythagorasSquare />
+
+et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés,
+ici dans un triangle $PQR$ tourné :
+
+<Demo.PythagorasLonger />
+
+## La distance entre deux points : `CoordinatePythagoras`
+
+```mdx
+import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
+
+<CoordinatePythagoras id="distance" A={['-1', '2']} B={['2', '6']} triangle legs />
+<CoordinatePythagoras id="distance-repere" A={['1', '-2']} B={['4', '2']} />
+<CoordinatePythagoras id="distance-coordonnees" A={['-3', '1']} B={['2', '-1']} figure={false} />
+```
+
+On donne les coordonnées de $A$ et de $B$, en LaTeX,
+et l'exercice demande la valeur exacte de la longueur $AB$,
+avec les mots de Pythagore :
+c'est l'hypoténuse du triangle $ABC$ dont les autres côtés sont parallèles aux axes,
+rectangle en $C$, qui a l'abscisse de $B$ et l'ordonnée de $A$.
+Il exerce la compétence « distance entre deux points »,
+et prépare la norme d'un vecteur avant d'en dire le mot.
+L'échafaudage fait partie des données,
+et la réponse sauvegardée dit donc ce que l'élève voyait :
+les points dans un repère (par défaut) ou leurs seules coordonnées (`figure={false}`),
+avec `triangle` le triangle rectangle,
+avec `legs` la longueur des côtés de l'angle droit.
+Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
+il n'y a alors ni figure ni triangle,
+et la remédiation passe directement à `Pythagoras`.
+
+Après une longueur négative ou son carré, il le dit et repose la question.
+Après une autre réponse fausse,
+il dit d'où elle vient quand c'est une erreur fréquente
+(les coordonnées additionnées, un signe perdu, la distance à l'origine,
+les côtés additionnés plutôt que leurs carrés),
+puis repose la question avec un échafaudage de plus :
+les points dans le repère,
+
+<Demo.CoordinatePythagorasFigure />
+
+puis le triangle, puis la longueur de chaque côté de l'angle droit (`AxisLength`),
+
+<Demo.CoordinatePythagorasLegs />
+
+et avec tout l'échafaudage, la longueur $AB$ par `Pythagoras`, avant de reposer la question :
+
+<Demo.CoordinatePythagorasPythagoras />
+
+## La norme d'un vecteur : `VectorNorm`
+
+```mdx
+import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
+
+<VectorNorm id="norme" components={['-2', '5']} triangle legs />
+<VectorNorm id="norme-ab" A={['-1', '2']} B={['2', '6']} />
+<VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
+```
+
+Le vecteur est donné par ses composantes (`components`),
+ou comme le vecteur {tex`\overrightarrow{AB}`}, avec les coordonnées de `A` et de `B`.
+Son échafaudage est celui de `CoordinatePythagoras` :
+le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) ou non (`figure={false}`),
+avec `triangle` le triangle rectangle dont il est l'hypoténuse,
+avec `legs` la longueur des côtés de l'angle droit,
+et des composantes ou coordonnées en lettres ne se dessinent pas.
+Après une norme négative ou son carré, il le dit et repose la question.
+Après une autre réponse fausse,
+il dit d'où elle vient quand c'est une erreur fréquente
+(les coordonnées de $A$ et de $B$ additionnées, la distance de l'origine à l'un d'eux),
+
+<Demo.VectorNormPoints />
+
+puis repose la question avec un échafaudage de plus :
+le vecteur dessiné,
+
+<Demo.VectorNormFigure />
+
+puis son triangle, puis la longueur de ses côtés,
+et avec tout l'échafaudage,
+il fait calculer la longueur de la flèche avec les mots de Pythagore (`CoordinatePythagoras`),
+avant de reposer la question de la norme :
+
+<Demo.VectorNormPythagoras />
+
+## Un angle d'un triangle rectangle : `RightTriangleAngle`
+
+```mdx
+import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
+
+<RightTriangleAngle id="angle" a="4" b="3" angle="A" />
+<RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
+<RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+<RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
+```
+
+Le triangle et ses côtés sont ceux de `Pythagoras` :
+on en donne deux,
+et `angle` nomme le sommet de l'angle aigu à calculer, `A` ou `B`,
+ou le premier ou le deuxième de `vertices` quand ils sont nommés autrement,
+`vertices` et `rotation` nommant et tournant le triangle comme pour `Pythagoras`.
+L'élève choisit le rapport, sinus, cosinus ou tangente.
+La réponse est en degrés,
+ou en radians avec `unit="radians"`,
+arrondie à `decimals` décimales (une par défaut),
+une valeur exacte étant aussi acceptée ;
+avec `exact`, seule une valeur exacte est juste.
+Après une réponse fausse,
+il reconnaît l'autre angle aigu, ici dans un triangle $KLM$ tourné,
+
+<Demo.AngleComplement />
+
+la calculatrice dans l'autre unité,
+
+<Demo.AngleUnit />
+
+le rapport donné à la place de l'angle,
+
+<Demo.AngleRatio />
+
+un arrondi incorrect,
+et une valeur approchée quand la valeur exacte est demandée :
+
+<Demo.AngleApproximate />
+
+Sinon, il compare le rapport de l'angle donné à celui des côtés :
+
+<Demo.AngleOther />
+
+---
+
+← [Analyse](/doc/gallery/calculus) · [Toute la galerie](/doc/gallery)
