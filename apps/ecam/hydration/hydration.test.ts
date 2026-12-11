@@ -172,11 +172,12 @@ class Chrome {
         ...(Bun.env.CI ? ['--no-sandbox'] : []),
         'about:blank',
       ],
-      { stdout: 'ignore', stderr: 'ignore' },
+      { stdout: 'ignore', stderr: Bun.file(join(profile, 'stderr.log')) },
     )
     // Chrome writes the port it chose in its profile.
     let port: string | undefined
-    for (let i = 0; i < 100 && !port; i++) {
+    // A runner's first start can take a while.
+    for (let i = 0; i < 300 && !port; i++) {
       await Bun.sleep(100)
       try {
         port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]
@@ -184,7 +185,14 @@ class Chrome {
         // Not written yet.
       }
     }
-    if (!port) throw new Error('Chrome did not start')
+    if (!port) {
+      process.kill()
+      throw new Error(
+        `Chrome did not start:\n${await Bun.file(join(profile, 'stderr.log'))
+          .text()
+          .catch(() => '')}`,
+      )
+    }
     const { webSocketDebuggerUrl } = (await (
       await fetch(`http://127.0.0.1:${port}/json/version`)
     ).json()) as { webSocketDebuggerUrl: string }
