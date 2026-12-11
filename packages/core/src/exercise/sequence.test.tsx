@@ -273,6 +273,8 @@ describe('Sequence with static children: behaviour', () => {
     ))
     await waitFor(() => expect(sums()).toHaveLength(3))
     answerIn(sums()[0]!, '2')
+    // A student's answers are events of their own: written in the tick an action started, one would wait for it.
+    await new Promise((resolve) => setTimeout(resolve))
     answerIn(sums()[1]!, '0')
     await waitFor(() => {
       expect(pageButton(1)).toHaveClass('bg-green-100')

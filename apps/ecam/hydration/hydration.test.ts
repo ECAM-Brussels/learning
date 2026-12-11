@@ -294,13 +294,27 @@ function describe(message: Message): string | undefined {
     return `uncaught: ${details.exception?.description ?? details.text}`
   }
   if (message.method !== 'Runtime.consoleAPICalled') return undefined
-  const { type, args } = message.params as { type: string; args: RemoteObject[] }
+  const { type, args, stackTrace } = message.params as {
+    type: string
+    args: RemoteObject[]
+    stackTrace?: { callFrames: { url: string }[] }
+  }
   const text = args.map(show).join(' ')
+  if (fromRouter(text, stackTrace?.callFrames ?? [])) return undefined
   if (type === 'error' || (type === 'warning' && hydrationProblem.test(text))) {
     return `${type}: ${text.split('\n')[0]}`
   }
   return undefined
 }
+
+/**
+ * The router's params and search params (`createMemoObject` in @solidjs/router 2.0.1)
+ * create a property's memo under the router the first time a page reads it, which Solid reports:
+ * nothing a page can change.
+ */
+const fromRouter = (text: string, frames: { url: string }[]) =>
+  text.startsWith('[RUN_WITH_ANCESTOR_OWNER]') &&
+  frames.some((frame) => frame.url.includes('/@solidjs/router/'))
 
 type RemoteObject = {
   subtype?: string

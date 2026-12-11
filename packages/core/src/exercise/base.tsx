@@ -22,6 +22,7 @@ import {
   createSignal,
   createStore,
   Errored,
+  flush,
   For,
   isPending,
   Loading,
@@ -1049,6 +1050,8 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             ref={setForm}
             onSubmit={(e) => {
               e.preventDefault()
+              // A field may write its value and submit in one handler, as on Enter: the draft shows that write once flushed.
+              flush()
               submit(state)
             }}
           >
