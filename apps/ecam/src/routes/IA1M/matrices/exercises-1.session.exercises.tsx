@@ -240,10 +240,7 @@ export const Coefficients = createStep({
  */
 export const InSpan = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({ x1: Vector, x2: Vector, x3: Vector }),
-    v.transform((data) => ({ ...data, det: data.x1.det(data.x2, data.x3).N() })),
-  ),
+  { x1: 'vector', x2: 'vector', x3: 'vector' },
   (data) => ({
     prompt: (
       <>
@@ -255,7 +252,7 @@ export const InSpan = createDerivedStep(
       </>
     ),
     choices: { yes: 'Yes', no: 'No' },
-    answer: data.det === 0 ? 'yes' : 'no',
+    answer: data.x1.isDependent(data.x2, data.x3) ? 'yes' : 'no',
   }),
   {
     name: 'IA1M/vectors/in-span',
@@ -264,7 +261,7 @@ export const InSpan = createDerivedStep(
         <>
           <p>
             <Show
-              when={ctx.data.det === 0}
+              when={ctx.data.x1.isDependent(ctx.data.x2, ctx.data.x3)}
               fallback={
                 <>
                   Their triple product is not 0: the three vectors are not coplanar, so{' '}
@@ -308,54 +305,55 @@ export const InSpan = createDerivedStep(
 /** Whether vectors form a basis of ℝ² or ℝ³: as many as the dimension, and independent. */
 export const Basis = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({ vectors: v.array(Vector) }),
-    v.transform((data) => {
-      const [a, b, c] = data.vectors
-      const n = a!.dimension
-      const count = data.vectors.length
-      const independent =
-        count === 2
-          ? !a!.isZero() && !b!.isZero() && a!.ratio(b!) === undefined
-          : a!.det(b!, c!).N() !== 0
-      return { ...data, n, count, independent, basis: count === n && independent }
-    }),
-  ),
-  (data) => ({
-    prompt: (
-      <>
-        <div class="flex justify-center gap-8">
-          <For each={data.vectors}>{(x, i) => tex`\mathbf{x_${i() + 1}}=${x}`}</For>
-        </div>
-        <p>Do these vectors form a basis of {tex`\mathbb{R}^${data.n}`}?</p>
-      </>
-    ),
-    choices: { yes: 'Yes', no: 'No' },
-    answer: data.basis ? 'yes' : 'no',
-  }),
+  { vectors: v.array(Vector) },
+  (data) => {
+    const [first, ...others] = data.vectors
+    const n = first!.dimension
+    return {
+      prompt: (
+        <>
+          <div class="flex justify-center gap-8">
+            <For each={data.vectors}>{(x, i) => tex`\mathbf{x_${i() + 1}}=${x}`}</For>
+          </div>
+          <p>Do these vectors form a basis of {tex`\mathbb{R}^${n}`}?</p>
+        </>
+      ),
+      choices: { yes: 'Yes', no: 'No' },
+      // Checked in this order: isDependent can't judge a single vector on its own.
+      answer: data.vectors.length === n && !first!.isDependent(...others) ? 'yes' : 'no',
+    }
+  },
   {
     name: 'IA1M/vectors/basis',
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Indeed!' : 'Not quite.'}</p>
-        <p>
-          <Switch>
-            <Match when={ctx.data.count !== ctx.data.n}>
-              A basis of {tex`\mathbb{R}^${ctx.data.n}`} has exactly {ctx.data.n} vectors, the
-              dimension of the space: {ctx.data.count} vectors can't be one.
-            </Match>
-            <Match when={!ctx.data.independent}>
-              These vectors are linearly dependent: they don't span {tex`\mathbb{R}^${ctx.data.n}`},
-              so they don't form a basis.
-            </Match>
-            <Match when={ctx.data.basis}>
-              These are {ctx.data.n} linearly independent vectors of {tex`\mathbb{R}^${ctx.data.n}`}
-              : they span {tex`\mathbb{R}^${ctx.data.n}`}, so they form a basis.
-            </Match>
-          </Switch>
-        </p>
-      </>
-    ),
+    feedback: (ctx) => {
+      const n = () => ctx.data.vectors[0]!.dimension
+      const count = () => ctx.data.vectors.length
+      const independent = () => {
+        const [first, ...others] = ctx.data.vectors
+        return !first!.isDependent(...others)
+      }
+      return (
+        <>
+          <p>{ctx.correct ? 'Indeed!' : 'Not quite.'}</p>
+          <p>
+            <Switch>
+              <Match when={count() !== n()}>
+                A basis of {tex`\mathbb{R}^${n()}`} has exactly {n()} vectors, the dimension of the
+                space: {count()} vectors can't be one.
+              </Match>
+              <Match when={!independent()}>
+                These vectors are linearly dependent: they don't span {tex`\mathbb{R}^${n()}`}, so
+                they don't form a basis.
+              </Match>
+              <Match when={count() === n() && independent()}>
+                These are {n()} linearly independent vectors of {tex`\mathbb{R}^${n()}`}: they span{' '}
+                {tex`\mathbb{R}^${n()}`}, so they form a basis.
+              </Match>
+            </Switch>
+          </p>
+        </>
+      )
+    },
   },
 )
 
