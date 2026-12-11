@@ -14,9 +14,10 @@ import pageTitle from './eslint/page-title.js'
 import texBraces from './eslint/tex-braces.js'
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url))
-const routes = 'apps/ecam/src/routes'
-const courses = readdirSync(new URL(routes, import.meta.url), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+// Teachers' courses and documentation (`content`) and the app's own pages: see `apps/ecam/pageFolders.js`.
+const pages = '{content,apps/ecam/src/routes}'
+const courses = readdirSync(new URL('content', import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && entry.name !== 'node_modules')
   .map((entry) => entry.name)
 
 export default defineConfig(
@@ -56,7 +57,7 @@ export default defineConfig(
   {
     // One program for the whole repository, as `bun run typecheck` does: `projectService` builds
     // one per package and runs out of memory.
-    files: ['{apps/ecam,packages}/**/*.{ts,tsx}'],
+    files: ['{apps/ecam,content,packages}/**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       parserOptions: {
@@ -93,7 +94,7 @@ export default defineConfig(
   },
 
   {
-    files: ['{apps/ecam,packages}/**/*.{jsx,tsx}'],
+    files: ['{apps/ecam,content,packages}/**/*.{jsx,tsx}'],
     ...solid,
     rules: {
       ...solid.rules,
@@ -123,7 +124,7 @@ export default defineConfig(
   },
 
   ...courses.map((course) => ({
-    files: [`${routes}/${course}/**/*.{ts,tsx,mdx}`],
+    files: [`content/${course}/**/*.{ts,tsx,mdx}`],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -141,33 +142,33 @@ export default defineConfig(
   })),
 
   {
-    files: [`${routes}/**/*.{ts,tsx}`],
+    files: [`${pages}/**/*.{ts,tsx}`],
     rules: {
       'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
     },
   },
 
   {
-    files: ['{apps/ecam,packages}/**/*.{jsx,tsx}'],
+    files: ['{apps/ecam,content,packages}/**/*.{jsx,tsx}'],
     plugins: { jsx: { rules: { 'no-break-space': jsxNoBreakSpace } } },
     rules: { 'jsx/no-break-space': 'error' },
   },
 
   {
     // Pages in a course whose layout sets `lang="en"` on `<Meta>` are skipped by the rule itself.
-    files: [`${routes}/**/*.{jsx,tsx,mdx}`],
+    files: [`${pages}/**/*.{jsx,tsx,mdx}`],
     plugins: { local: { rules: { 'french-typography': frenchTypography } } },
     rules: { 'local/french-typography': 'error' },
   },
 
   {
-    files: ['apps/ecam/src/**/*.{ts,tsx,mdx}'],
+    files: ['{apps/ecam/src,content}/**/*.{ts,tsx,mdx}'],
     plugins: { links: { rules: { 'page-links': pageLinks } } },
     rules: { 'links/page-links': 'error' },
   },
 
   {
-    files: [`${routes}/**/*.{tsx,mdx}`],
+    files: [`${pages}/**/*.{tsx,mdx}`],
     plugins: { pages: { rules: { title: pageTitle } } },
     rules: { 'pages/title': 'error' },
   },

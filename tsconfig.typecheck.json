@@ -7,6 +7,6 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsc/typecheck.tsbuildinfo"
   },
-  "include": ["apps/ecam", "packages"],
+  "include": ["apps/ecam", "content", "packages"],
   "exclude": ["**/node_modules", "**/dist", "**/coverage", "packages/db/db-data"]
 }

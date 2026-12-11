@@ -1,13 +1,13 @@
 ---
 name: tidy-course
-description: Review a course folder under `apps/ecam/src/routes` for code that belongs elsewhere (shared exercises, figures, helpers, long files, deprecated APIs), report it, then move only what the teacher approves.
+description: Review a course folder under `content` for code that belongs elsewhere (shared exercises, figures, helpers, long files, deprecated APIs), report it, then move only what the teacher approves.
 argument-hint: <course code or folder, e.g. MN1M>
 disable-model-invocation: true
 ---
 
 # Tidying a course folder
 
-The folder is `apps/ecam/src/routes/$ARGUMENTS`; ask which one if none is given.
+The folder is `content/$ARGUMENTS`; ask which one if none is given.
 The rules are "Where code goes" and "Exercise steps" in `AGENTS.md`: read them first if they are not in context.
 
 ## 1. Read, change nothing
@@ -56,4 +56,4 @@ Never move, split or delete anything before the teacher answers.
 - `bun run typecheck`, `bun run lint`, then the tests of the packages touched;
   open the pages changed on the dev server.
 - If a move changes what teachers write (a new package step, a renamed file they import),
-  update `apps/ecam/src/routes/doc` in the same change.
+  update `content/doc` in the same change.

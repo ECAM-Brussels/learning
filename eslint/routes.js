@@ -1,8 +1,19 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pageFolders } from '../apps/ecam/pageFolders.js'
 
-const routes = fileURLToPath(new URL('../apps/ecam/src/routes', import.meta.url))
+/** The files in a folder and its subfolders, but not in `node_modules`, whose links lead out of it. */
+function* filesIn(folder) {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name !== 'node_modules')
+      yield* filesIn(join(folder, entry.name))
+    else if (entry.isFile()) yield entry
+  }
+}
+
+/** The folder of pages a file is in, or undefined. */
+const folderOf = (file) => pageFolders.find((folder) => file.startsWith(folder + sep))
 
 /** Whether the router makes a page of this file: `_` files, besides `_layout`, and names with an extra dot are not. */
 const isPage = (name) => /^[^._][^.]*\.(mdx|tsx)$/.test(name) || /^index\.(mdx|tsx)$/.test(name)
@@ -22,18 +33,20 @@ function skillIds() {
 }
 
 /**
- * Every page's address, without a trailing slash, as the router builds it from `apps/ecam/src/routes`,
+ * Every page's address, without a trailing slash, as the router builds it from `pageFolders`,
  * and those of the skills.
  */
 export function pageAddresses() {
   const addresses = new Set()
-  for (const entry of readdirSync(routes, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !isPage(entry.name)) continue
-    const folder = entry.parentPath.slice(routes.length).split('/').filter(Boolean)
-    if (folder.some((part) => part.startsWith('_'))) continue
-    const name = entry.name.replace(/\.(mdx|tsx)$/, '')
-    const parts = name === 'index' ? folder : [...folder, name]
-    addresses.add('/' + parts.join('/'))
+  for (const root of pageFolders) {
+    for (const entry of filesIn(root)) {
+      if (!isPage(entry.name)) continue
+      const folder = entry.parentPath.slice(root.length).split('/').filter(Boolean)
+      if (folder.some((part) => part.startsWith('_'))) continue
+      const name = entry.name.replace(/\.(mdx|tsx)$/, '')
+      const parts = name === 'index' ? folder : [...folder, name]
+      addresses.add('/' + parts.join('/'))
+    }
   }
   for (const id of skillIds()) addresses.add(`/skills/${id}`)
   return addresses
@@ -45,8 +58,10 @@ export function pageAddresses() {
  * the site's that of `Layout.tsx`, and a skill's page its label.
  */
 export function needsTitle(file) {
-  const parts = relative(routes, file).split(sep)
-  if (parts[0] === '..' || parts[0] === 'skills') return false
+  const root = folderOf(file)
+  if (!root) return false
+  const parts = relative(root, file).split(sep)
+  if (parts[0] === 'skills') return false
   if (!isPage(basename(file)) || parts.some((part) => part.startsWith('_'))) return false
   const isHome = /^index\./.test(basename(file))
   return !(isHome && (parts.length === 1 || existsSync(join(dirname(file), '_layout.tsx'))))
@@ -88,11 +103,13 @@ export function closestAddress(address, addresses) {
 const metaLang = /<Meta\b(?:[^>]|=>)*?\blang=["'](\w+)["']/
 const folderLangs = new Map()
 
-/** The language of a file under `apps/ecam/src/routes`: the `lang` of the nearest layout that sets one, or French. */
+/** The language of a page's file: the `lang` of the nearest layout that sets one, or French. */
 export function pageLang(file) {
   const folders = []
   let lang = 'fr'
-  for (let folder = dirname(file); folder.startsWith(routes); folder = dirname(folder)) {
+  const root = folderOf(file)
+  if (!root) return lang
+  for (let folder = dirname(file); folder.startsWith(root); folder = dirname(folder)) {
     if (folderLangs.has(folder)) {
       lang = folderLangs.get(folder)
       break

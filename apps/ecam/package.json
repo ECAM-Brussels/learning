@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "description": "",
   "type": "module",
+  "exports": {
+    "./router": "./src/router.ts"
+  },
   "scripts": {
     "start": "bunx --bun vite",
     "dev": "bunx --bun vite",

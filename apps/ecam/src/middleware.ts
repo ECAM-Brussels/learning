@@ -5,10 +5,23 @@ import { routePathFromFile } from 'filesystem-routing'
 import pages from './pages.json'
 
 // Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.
+// Both folders of pages are given as one, each file at its path in its folder, so that a layout wraps the pages of either.
+const sources = import.meta.glob<string>(
+  ['../../../content/**/*.{mdx,tsx}', './routes/**/*.{mdx,tsx}'],
+  {
+    query: '?raw',
+    import: 'default',
+  },
+)
 registerPageSources(
-  import.meta.glob<string>('./routes/**/*.{mdx,tsx}', { query: '?raw', import: 'default' }),
+  Object.fromEntries(
+    Object.entries(sources).map(([file, load]) => [
+      file.replace(/^(\.\.\/)+content|^\.\/routes/, ''),
+      load,
+    ]),
+  ),
   (file) => {
-    const route = file.replace(/^\.\/routes/, '').replace(/\.(mdx|tsx)$/, '')
+    const route = file.replace(/\.(mdx|tsx)$/, '')
     const name = route.split('/').pop()!
     if (name.includes('.') || name.startsWith('_')) return undefined
     return routePathFromFile(route)

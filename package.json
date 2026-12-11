@@ -65,7 +65,7 @@
   },
   "workspaces": [
     "apps/*",
-    "content/*",
+    "content",
     "packages/*"
   ]
 }

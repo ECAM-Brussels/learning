@@ -27,7 +27,7 @@ Ask the teacher for whatever the request leaves out.
    The data function maps the new step's props to the base step's;
    only the new props are saved, so it must be pure.
    The fourth argument replaces parts of the base, such as `feedback` or `children`.
-   Example: `apps/ecam/src/routes/doc/new-exercise.demo.tsx`.
+   Example: `content/doc/new-exercise.demo.tsx`.
    Derive because it fits, not because it can be done:
    if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
    It's a judgment call: when the teacher prefers `createStep`, use it, without arguing for derivation.
@@ -39,7 +39,7 @@ Ask the teacher for whatever the request leaves out.
 3. **Randomised questions**: `defineQuestion(id, { skill, step, generate, render })`
    for each kind of question, then `createQuestionBank(...questions)`.
    `skill` is an id of `packages/skills`, or a function of the parameters written after `generate`.
-   Example: `apps/ecam/src/routes/MN1M/exam/_integration.tsx`.
+   Example: `content/MN1M/exam/_integration.tsx`.
    `generate` draws only from the `random` it receives; `render` is pure;
    with `MultipleChoice`, return `answer` rather than `grade`.
 4. **Python**: a `PythonCode` step, or one derived from it,
@@ -52,7 +52,7 @@ Ask the teacher for whatever the request leaves out.
    `function(name).toPass(checker, calls)` when several answers are right (any shortest path, any valid order),
    `code.toCall`/`toUse`/`toImport` read the syntax rather than the text,
    and `withInput(…)` feeds `input()`.
-   The full list, for teachers, is `apps/ecam/src/routes/doc/python.mdx`.
+   The full list, for teachers, is `content/doc/python.mdx`.
    Never the deprecated `{ desc, test, check }` array, `Matplotlib` or `PythonFunction`.
    A check several exercises need goes into `packages/repl/python/expect.ts`,
    with its Python side in `checks.py`.
@@ -93,7 +93,7 @@ Say so and ask before making such a change elsewhere.
   and as the characters themselves in strings; not inside `tex` or code.
 - Formulas with braces go through `` tex`…` ``.
 - In `feedback`, `<ctx.Self />` asks the same question again;
-  other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).
+  other steps inside it build the remediation (`content/doc/remediation.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
@@ -155,7 +155,7 @@ Say so and ask before making such a change elsewhere.
   Use `asks` only for a question's text (`asks(Root, '…')`) or a question the script leaves unanswered.
   A package whose tests use it preloads `packages/core/src/exercise/test.mocks.tsx` in its `bunfig.toml`, as `packages/exercises` does.
 - A question bank: check every question over a few hundred seeds,
-  like `apps/ecam/src/routes/MN1M/exam/_bank.test.tsx`
+  like `content/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
 - If a test makes `expr` ask SymAPI something new, record the contracts again:
@@ -165,8 +165,8 @@ Say so and ask before making such a change elsewhere.
 
 - `bun run typecheck` (it covers MDX) and `bun run lint`.
 - If the change affects what teachers write or see (a new package step, new props),
-  update `apps/ecam/src/routes/doc` and its `*.demo.tsx` in the same change.
-- Keep the gallery (`apps/ecam/src/routes/doc/gallery`) in step with
+  update `content/doc` and its `*.demo.tsx` in the same change.
+- Keep the gallery (`content/doc/gallery`) in step with
   the maths steps of `packages/exercises`:
   it has a page for each folder of `packages/exercises/math` (`geometry.mdx`, examples in `_geometry.tsx`),
   listed on its home page (`index.mdx`) with their steps, and linked to the previous and next one at their foot;

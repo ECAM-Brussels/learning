@@ -1,0 +1,197 @@
+import { defineMeta } from '@learning/components'
+import { tex } from '@learning/core'
+import * as Demo from './physics.demo'
+
+export default defineMeta({ title: 'Corriger des exercices de physique' })
+
+# Corriger des exercices de physique
+
+Les grandeurs et leurs unités sont présentées dans [Manipuler des expressions mathématiques](/doc/symbolic) :
+`expr('90', 'km/h')`, `convert`, `isEqual` avec une tolérance, les chiffres significatifs.
+Cette page ajoute ce qui permet de dire **pourquoi** une réponse est fausse :
+l'analyse dimensionnelle d'une formule,
+les erreurs classiques sur un résultat numérique,
+et les constantes physiques.
+
+## Une formule qui n'a pas de sens
+
+Donnez à `dimension` l'unité de chaque grandeur de l'énoncé,
+ou `1` pour une grandeur sans unité :
+elle calcule la dimension de l'expression,
+et relève ce qui n'a pas de sens physiquement,
+quelles que soient les valeurs.
+
+```ts
+import { expr } from '@learning/core'
+
+const symbols = { g: 'm/s^2', h: 'm', m: 'kg', t: 's' }
+
+expr('\\sqrt{2gh}').dimension(symbols).dimension?.text // 'm/s'
+expr('\\frac{1}{2}mv^2').hasDimension('J', { m: 'kg', v: 'm/s' }) // true
+expr('gt + h').dimension(symbols).issues // [{ code: 'sum', … }]
+```
+
+`dimension(symbols)` renvoie la dimension, `undefined` s'il y a un problème,
+et la liste des problèmes :
+
+| Code             | Ce qui n'a pas de sens                                                                |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `sum`            | Additionner ou soustraire des grandeurs d'unités différentes : {tex`gt + h`}          |
+| `function`       | Le sinus, l'exponentielle ou le logarithme d'une grandeur qui a une unité             |
+| `exponent`       | Un exposant qui a une unité, ou qui n'est pas un nombre sur une grandeur qui en a une |
+| `sides`          | Les deux membres d'une équation qui ne se mesurent pas dans la même unité             |
+| `unknown-symbol` | Une grandeur qui ne figure pas dans l'énoncé                                          |
+| `unsupported`    | Une opération dont la dimension n'est pas connue, comme une dérivée                   |
+
+`describeDimensionIssue(issue)` en fait une phrase pour l'étudiant·e.
+La dimension trouvée donne son unité en texte (`text`, comme `kg·m/s²`), en LaTeX (`latex()`),
+et `measuresSameAs('J')` la compare à une unité.
+{tex`\Delta x`} a la dimension de {tex`x`}.
+
+C'est souvent la remarque la plus utile après une réponse fausse :
+elle ne donne pas la réponse,
+mais montre que celle de l'étudiant·e ne peut pas être juste.
+
+:::example[Essayez]
+
+<Demo.FallSpeed id="demo-chute" />
+:::
+
+Essayez {tex`gh`}, {tex`2gh + h`}, {tex`\sqrt{gh}`}, puis {tex`\sqrt{2gh}`}.
+
+Une limite de Compute Engine :
+il ne lit pas le newton dans une unité composée,
+comme `N/m` ;
+écrivez `kg/s^2` à la place.
+
+## Une réponse avec son unité
+
+Quand la réponse a une unité,
+donnez toujours à l'exercice une entrée `'quantity'`,
+plutôt qu'une entrée `'expr'` à laquelle le code ajoute l'unité :
+l'étudiant·e remplit deux cases, la valeur et l'unité,
+et `ctx.inputs.attempt` est une grandeur, avec `isEqual`, `diagnose`, `isInUnit`…
+
+```tsx
+export const TrainDistance = createStep({
+  schema: { data: {}, inputs: { attempt: 'quantity' } },
+  prompt: (ctx) => (
+    <>
+      <p>Un train roule à 90 km/h pendant 20 minutes. Quelle distance parcourt-il ?</p>
+      <Attempt>
+        {tex`d =`} {ctx.inputs.attempt}
+      </Attempt>
+    </>
+  ),
+  grade: async (ctx) =>
+    (await ctx.inputs.attempt.isEqual(['30', 'km'], { tolerance: '1%' })) ?? false,
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <Show when={ctx.inputs.attempt.diagnose(['30', 'km'])}>
+        {(found) => <p>{describeNumericIssue(found())}</p>}
+      </Show>
+      <ctx.Self />
+    </Show>
+  ),
+})
+```
+
+:::example[Essayez]
+
+<Demo.TrainDistance id="demo-distance-train" />
+:::
+
+Essayez $3$ km, $30$ km/h, $25$ km, puis $30\,000$ m.
+Toute unité qui mesure une distance est acceptée :
+pour exiger les kilomètres, ajoutez `ctx.inputs.attempt.isInUnit('km')` à `grade`.
+
+L'étudiant·e tape l'unité comme elle s'écrit, `km/h` ou {tex`\frac{m}{s^2}`} :
+la plateforme la lit comme une unité, pas comme un produit de variables.
+Les limites de Compute Engine valent aussi ici :
+le newton dans une unité composée, une puissance négative seule comme {tex`s^{-1}`},
+le préfixe micro ne sont pas reconnus.
+Une grandeur peut aussi être une donnée de l'exercice, `{ v: 'quantity' }`,
+écrite `v="90\,\mathrm{km/h}"` ou `v={['90', 'km/h']}`.
+
+## Un résultat numérique faux
+
+La plupart des résultats faux viennent d'une poignée d'erreurs.
+`q.diagnose(attendue)` dit laquelle,
+en comparant les grandeurs dans l'unité attendue :
+
+```ts
+expr('1200', 'm').diagnose(['1.2', 'm']) // { code: 'power-of-ten', exponent: 3 }
+expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+```
+
+| Code                  | Erreur                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `dimension`           | Une grandeur d'une autre nature : une vitesse au lieu d'une distance                 |
+| `suspect`             | L'erreur prévue par l'exercice, voir plus bas                                        |
+| `sign`                | Le signe                                                                             |
+| `power-of-ten`        | Une puissance de dix : une unité ou un préfixe non converti                          |
+| `factor`              | Un facteur $2$, $4$, $\pi$ ou $2\pi$, ou leur inverse : un {tex`\frac{1}{2}`} oublié |
+| `power`               | Le carré, ou la racine carrée, de la valeur attendue                                 |
+| `angle-unit`          | Des degrés au lieu de radians, ou l'inverse                                          |
+| `unit`                | La bonne valeur, dans une autre unité que `unit`                                     |
+| `significant-figures` | La bonne valeur, avec un autre nombre de chiffres significatifs que `figures`        |
+| `unknown`             | Aucune de ces erreurs                                                                |
+
+`diagnose` renvoie `undefined` quand la réponse est juste,
+à $1\,\%$ près par défaut :
+passez la même tolérance qu'à `isEqual`, avec `tolerance`.
+Les expressions sans unité ont la même méthode : `expr('-4.9').diagnose('4.9')`.
+`describeNumericIssue(issue)` en fait une phrase.
+
+### Les erreurs propres à l'exercice
+
+Chaque exercice a ses erreurs typiques :
+oublier un frottement,
+lire 1 h 30 comme 1,3 h.
+`suspects` donne la réponse que chacune produit,
+et `describeNumericIssue` le message à afficher :
+le compilateur vérifie que chaque suspect a son message.
+
+```ts
+const issue = ctx.inputs.attempt.diagnose(['22.22', 'm/s'], {
+  unit: 'm/s',
+  suspects: { 'km/h': ['80', 'm/s'], '1.3 h': ['25.64', 'm/s'] },
+})
+describeNumericIssue(issue, {
+  'km/h': 'Votre résultat est en km/h : convertissez-le en m/s.',
+  '1.3 h': '1 h 30 ne fait pas 1,3 h, mais 1,5 h.',
+})
+```
+
+:::example[Essayez]
+
+<Demo.AverageSpeed id="demo-vitesse-moyenne-grandeur" />
+:::
+
+L'énoncé demande des m/s :
+`grade` vérifie aussi `ctx.inputs.attempt.isInUnit('m/s')`,
+et `diagnose` reçoit `unit: 'm/s'`, pour signaler une vitesse juste dans une autre unité.
+Essayez $80$ m/s, $25.64$ m/s, $22222$ m/s, $44.4$ m/s, $80$ km/h, puis $22.2$ m/s.
+
+## Les constantes physiques
+
+`constant('c')` donne une constante comme une grandeur, avec sa valeur exacte ou celle du CODATA 2018 :
+
+| Nom         | Constante                                 |
+| ----------- | ----------------------------------------- |
+| `c`         | Vitesse de la lumière dans le vide        |
+| `h`, `hbar` | Constante de Planck, et réduite           |
+| `e`         | Charge élémentaire                        |
+| `k_B`       | Constante de Boltzmann                    |
+| `R`         | Constante des gaz parfaits                |
+| `G`         | Constante gravitationnelle                |
+| `epsilon_0` | Permittivité du vide                      |
+| `mu_0`      | Perméabilité du vide                      |
+| `m_e`       | Masse de l'électron                       |
+| `m_p`       | Masse du proton                           |
+| `g`         | Accélération de la pesanteur, $9.81$ m/s² |
+
+Le nom est vérifié par le compilateur : `constant('pi')` ne compile pas.
+La constante d'Avogadro manque, car Compute Engine n'a pas d'unité pour les mol⁻¹.
+
+Le code complet des exemples de cette page est dans `content/doc/physics.demo.tsx`.

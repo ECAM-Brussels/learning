@@ -61,15 +61,16 @@ A pre-commit hook (lefthook) runs ESLint, Prettier, Black and the type checker o
 
 ## Repository
 
-| Folder                         | Contents                                                                         |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| `apps/ecam`                    | The site and its courses (SolidJS, Vite, MDX)                                    |
-| `apps/symapi`                  | SymAPI, a FastAPI service that answers what the browser can't decide, with SymPy |
-| `packages/core`                | The exercise engine: steps, sequences, question banks, symbolic expressions      |
-| `packages/exercises`           | Reusable exercises, by subject (algebra, calculus, numerical methods, Python)    |
-| `packages/components`          | Interface components, including declarative JSXGraph figures                     |
-| `packages/mdx`                 | The MDX pipeline, including slide decks                                          |
-| `packages/repl`                | Python in the browser, with Pyodide                                              |
-| `packages/db`, `packages/auth` | Database schema (Drizzle) and authentication (Better Auth)                       |
+| Folder                         | Contents                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `content`                      | Courses, teachers' documentation and skill pages: each file is a page at its path |
+| `apps/ecam`                    | The site (SolidJS, Vite, MDX) and its own pages, in `src/routes`                  |
+| `apps/symapi`                  | SymAPI, a FastAPI service that answers what the browser can't decide, with SymPy  |
+| `packages/core`                | The exercise engine: steps, sequences, question banks, symbolic expressions       |
+| `packages/exercises`           | Reusable exercises, by subject (algebra, calculus, numerical methods, Python)     |
+| `packages/components`          | Interface components, including declarative JSXGraph figures                      |
+| `packages/mdx`                 | The MDX pipeline, including slide decks                                           |
+| `packages/repl`                | Python in the browser, with Pyodide                                               |
+| `packages/db`, `packages/auth` | Database schema (Drizzle) and authentication (Better Auth)                        |
 
 Coding agents should read [AGENTS.md](AGENTS.md) first.

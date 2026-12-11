@@ -8,6 +8,7 @@ import { routePathFromFile } from 'filesystem-routing'
 import { dirname, join, relative } from 'node:path'
 import type { Component } from 'solid-js'
 import * as v from 'valibot'
+import { pageFolders } from './pageFolders.js'
 
 /**
  * Renders every page to list its exercises in `src/pages.json`, the list the router preloads
@@ -97,8 +98,15 @@ const { MDXProvider } = await import('@learning/mdx')
 const { mdxComponents } = await import('./src/mdxComponents')
 
 const { happyDOM } = window as unknown as { happyDOM: { setURL: (url: string) => void } }
-const routes = join(import.meta.dir, 'src/routes')
-const files = [...new Glob('**/*.{mdx,tsx}').scanSync(routes)].sort()
+/** Each page's file, at its path in its folder as the router reads it. */
+const sources = new Map(
+  pageFolders.flatMap((folder) =>
+    [...new Glob('**/*.{mdx,tsx}').scanSync(folder)]
+      .filter((file) => !file.startsWith('node_modules/'))
+      .map((file) => [file, join(folder, file)] as const),
+  ),
+)
+const files = [...sources.keys()].sort()
 /** Renders only the pages whose file contains it, to debug them; nothing is written then. */
 const only = process.env.PAGES_ONLY
 const isPage = (file: string) => {
@@ -151,9 +159,9 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
     },
   }
   const load = async (path: string) =>
-    ((await import(join(routes, path))) as { default: Component<{ children?: JSX.Element }> })
+    ((await import(sources.get(path)!)) as { default: Component<{ children?: JSX.Element }> })
       .default
-  const module = (await import(join(routes, file))) as {
+  const module = (await import(sources.get(file)!)) as {
     default: Component
     route?: { search?: v.GenericSchema }
   }
