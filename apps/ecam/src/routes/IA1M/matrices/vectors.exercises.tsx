@@ -23,7 +23,8 @@ export const DependenceTwoVectors = createDerivedStep(
     v.object({ x: Vector, y: Vector }),
     v.transform((data) => ({
       ...data,
-      // Not isParallel, which asks SymAPI: answer must be known at once.
+      // isParallel would read better, but it is async (it may ask SymAPI),
+      // and the right answer must be known as soon as the step is built.
       dependent: data.x.isZero() || data.y.isZero() || data.x.ratio(data.y) !== undefined,
     })),
   ),
