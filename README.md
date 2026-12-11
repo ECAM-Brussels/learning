@@ -25,7 +25,8 @@ To work without the container, install [Bun](https://bun.com/), [uv](https://doc
 then follow steps 3 and 4.
 
 `bun dev` installs the dependencies, starts PostgreSQL in Docker and applies the database's migrations,
-then runs the site on <http://localhost:3000>, SymAPI on port 8088, and every test suite in watch mode.
+then runs the site on <http://localhost:3000> and SymAPI on port 8088.
+`bun run test:watch`, in another terminal, runs every test suite in watch mode.
 The site's `/doc` pages explain how to write courses and exercises.
 
 ## Environment
@@ -46,8 +47,9 @@ The site's `/doc` pages explain how to write courses and exercises.
 
 | Command                          | What it does                                                                            |
 | -------------------------------- | --------------------------------------------------------------------------------------- |
-| `bun dev`                        | Development servers and tests in watch mode                                             |
+| `bun dev`                        | Development servers                                                                     |
 | `bun run test`                   | Every test suite once                                                                   |
+| `bun run test:watch`             | Every test suite in watch mode                                                          |
 | `bun run typecheck`              | Type-checks the whole repository, MDX included                                          |
 | `bun run lint`                   | Fixes and formats the code (`lint:check` only checks)                                   |
 | `bun run codegen`                | Regenerates SymAPI's TypeScript types from a running SymAPI                             |

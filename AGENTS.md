@@ -24,7 +24,9 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 ## Running
 
 - `bun run dev`, in the dev container where SymAPI runs,
-  serves the site on port 3000 and runs every test suite in watch mode.
+  serves the site on port 3000; it runs no tests.
+  `bun run test:watch` runs every suite in watch mode, for whoever wants it in a terminal of their own:
+  while you edit, run the suites you need yourself rather than start it.
 - `bun run test` runs every suite once;
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
