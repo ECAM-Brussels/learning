@@ -12,7 +12,9 @@
       },
       "runOptions": {
         "runOn": "folderOpen"
-      }
+      },
+      // Otherwise VS Code asks which errors to look for in its output whenever it starts.
+      "problemMatcher": []
     },
     {
       "label": "Create a database migration",

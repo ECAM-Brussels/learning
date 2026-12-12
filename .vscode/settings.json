@@ -9,7 +9,39 @@
   // Teachers browse `content`: its links to the packages and its test coverage are of no use to them.
   "files.exclude": { "content/node_modules": true, "content/coverage": true },
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact", "mdx"],
+  // Prose only: in code, identifiers and LaTeX would flag most lines.
+  "cSpell.enabledFileTypes": { "*": false, "markdown": true, "mdx": true },
+  // The editor reports what `bun run typecheck` does, with the repository's TypeScript rather than VS Code's.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // Generated output: watching it slows the editor, and it fills search results.
+  "files.watcherExclude": {
+    "**/coverage/**": true,
+    "**/dist/**": true,
+    "**/.turbo/**": true,
+    "**/__pycache__/**": true,
+    "**/db-data/**": true
+  },
+  "search.exclude": { "**/coverage": true, "**/dist": true, "**/db-data": true, "lcov.info": true },
   "[python]": {
     "editor.defaultFormatter": "ms-python.black-formatter"
-  }
+  },
+  // The black that uv.lock pins, as lefthook and CI run, rather than the extension's own.
+  "black-formatter.importStrategy": "fromEnvironment",
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/apps/symapi",
+  // Coverage keeps the debugger from stopping at breakpoints.
+  "python.testing.pytestArgs": ["--no-cov"],
+  // The development database, with .env.example's credentials.
+  "sqltools.connections": [
+    {
+      "name": "Development",
+      "driver": "PostgreSQL",
+      "server": "localhost",
+      "port": 5432,
+      "database": "learning",
+      "username": "learning",
+      "password": "learning"
+    }
+  ]
 }
