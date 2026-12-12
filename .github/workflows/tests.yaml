@@ -106,6 +106,8 @@ jobs:
           target: ${{ matrix.target }}
           push: ${{ inputs.push-images == true }}
           tags: ghcr.io/ecam-brussels/learning-${{ matrix.name }}:${{ github.sha }}
+          # Without its attestation, an image is a single version of its package, which cleanup-images.yaml counts.
+          provenance: false
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
