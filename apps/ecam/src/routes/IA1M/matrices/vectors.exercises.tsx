@@ -358,6 +358,8 @@ export const DependenceThreeVectors = createDerivedStep(
   }),
   {
     name: 'IA1M/vectors/dependence-three-vectors',
+    // Determinant allows resubmissions, which this question, asked again, would otherwise inherit.
+    options: { allowResubmissions: false },
     feedback: (ctx) => {
       const dependent = () => ctx.data.x1.isDependent(ctx.data.x2, ctx.data.x3)
       return (

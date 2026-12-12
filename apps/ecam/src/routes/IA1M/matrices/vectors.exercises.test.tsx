@@ -15,6 +15,7 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
+const { ExerciseOptions } = await import('@learning/core')
 const {
   CoplanarVectors,
   DependenceTwoVectors,
@@ -150,6 +151,21 @@ describe('DependenceThreeVectors', () => {
     submit()
     await waitFor(() => screen.getByText(/so the vectors are/))
     expect(screen.queryByLabelText('Not coplanar')).toBeNull()
+  })
+})
+
+describe('DependenceThreeVectors, after the determinant', () => {
+  test('allows one attempt, though Determinant allows several', async () => {
+    render(() => (
+      <ExerciseOptions allowResubmissions>
+        <DependenceThreeVectors id="three-once" {...three} again />
+      </ExerciseOptions>
+    ))
+    await waitFor(() => screen.getByText(/Now, are the vectors/))
+    choose('Linearly independent')
+    submit()
+    await waitFor(() => screen.getByText(/so the vectors are/))
+    expect(screen.queryByRole('button', { name: 'Soumettre' })).toBeNull()
   })
 })
 
