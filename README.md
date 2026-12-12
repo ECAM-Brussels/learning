@@ -64,6 +64,7 @@ To go back to an earlier version, run on the server, in the repository:
 `IMAGE_TAG=<commit> docker compose --profile prod up -d --no-build --wait`
 (after `docker login ghcr.io` if the images are private),
 as long as no migration since then has changed what that version reads.
+GHCR keeps the images of the last 20 deployments (`.github/workflows/cleanup-images.yaml`).
 
 Git hooks (lefthook) run ESLint, Prettier and Black on staged files before each commit,
 and the type checker before each push.
