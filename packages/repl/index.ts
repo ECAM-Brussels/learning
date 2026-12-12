@@ -1,12 +1,13 @@
 export {
   createJavaScript,
   javascript,
+  type Api as JavaScriptApi,
   type Options as JavaScriptOptions,
   type JavaScriptOutput,
 } from './javascript'
 export type { Framework as JavaScriptFramework, Lang as JavaScriptLang } from './javascript/compile'
 export type { Construct as JavaScriptConstruct } from './javascript/expect'
-export type { Action as JavaScriptAction, PageElement } from './javascript/frame'
+export type { ApiCall, Action as JavaScriptAction, PageElement } from './javascript/frame'
 export {
   controlKey,
   createPython,

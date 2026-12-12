@@ -1,4 +1,4 @@
-import type { JavaScriptFramework } from '@learning/repl'
+import type { JavaScriptApi, JavaScriptFramework } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { clientOnly, dynamic } from '@solidjs/web'
 import { dedent } from 'es-toolkit/string'
@@ -33,9 +33,13 @@ export type EditorProps = {
   framework?: JavaScriptFramework | undefined
   /** Python: adds NumPy and dual numbers, and shows LaTeX results and Matplotlib figures. */
   math?: boolean | undefined
+  /** The folder of the editor's file, such as its exercise's id. */
+  path?: string | undefined
+  /** JavaScript: the source of the module that exports the server's `createApi`, which types `./api`. */
+  api?: string | undefined
 }
 
-type Props = Omit<EditorProps, 'lang'> & {
+type Props = Omit<EditorProps, 'lang' | 'api'> & {
   backend?: 'monaco' | 'codemirror'
 } & {
   lang: CodeLang
@@ -44,6 +48,8 @@ type Props = Omit<EditorProps, 'lang'> & {
   html?: string
   /** JavaScript: the component a framework's run puts on the page, `App` by default. */
   root?: string
+  /** JavaScript: the server the code imports as `api` from `./api`. */
+  server?: JavaScriptApi | undefined
   mode?: 'automatic' | 'manual'
   /** Python: code run after the student's, which the page doesn't show, such as a call to `interact`. */
   hidden?: string
@@ -122,6 +128,8 @@ export const Code: Component<Props> = (rawProps) => {
               lang={props.lang}
               framework={props.framework}
               math={props.math}
+              path={props.path}
+              api={props.server?.source}
               highlight={props.highlight}
               onChange={(newValue) => {
                 setValue(newValue)
@@ -154,6 +162,7 @@ export const Code: Component<Props> = (rawProps) => {
                     lang={props.lang === 'python' ? 'javascript' : props.lang}
                     framework={props.framework}
                     root={props.root}
+                    api={props.server}
                     stdin={asksInput() ? stdin() : undefined}
                     html={props.html}
                     onChange={(output) => {

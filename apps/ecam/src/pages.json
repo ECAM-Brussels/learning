@@ -1093,6 +1093,10 @@
       {
         "id": "demo-js-compteur",
         "exercises": 1
+      },
+      {
+        "id": "demo-js-courses",
+        "exercises": 1
       }
     ]
   },

@@ -48,6 +48,7 @@ import { JavaScriptCode } from '@learning/exercises/javascript/Code'
 | `html`        | Le HTML de la page du code au départ, comme `'<canvas id="dessin"></canvas>'`         |
 | `framework`   | `'solid'` ou `'react'` : l'étudiant·e écrit un composant, affiché sous l'éditeur      |
 | `root`        | Le composant affiché, `App` par défaut                                                |
+| `api`         | Un serveur que le code importe, pour charger des données (voir plus bas)              |
 | `mode`        | `'manual'` n'exécute le code que lorsque l'étudiant·e clique                          |
 | `layout`      | `'side'` place la page et la console à droite de l'éditeur, comme dans un bac à sable |
 
@@ -69,7 +70,8 @@ au-dessus de la console.
   et le code attend la fin des `setTimeout` qu'il a lancés.
 - `import` charge un paquet npm depuis esm.sh,
   comme `import confetti from 'canvas-confetti'` ;
-  un fichier local ou un module de Node, comme `node:fs`, ne peut pas être importé.
+  un fichier local ou un module de Node, comme `node:fs`, ne peut pas être importé,
+  sauf `./api`, le serveur d'un exercice (voir « Des données d'un serveur »).
 - En TypeScript, les types sont retirés avant l'exécution, sans être vérifiés :
   une erreur de type est soulignée dans l'éditeur, mais n'empêche pas le code de tourner.
 
@@ -278,6 +280,250 @@ par exemple `Après 2 clics sur button : button contient '1', au lieu de '2'`.
 La première exécution d'un composant Solid charge son compilateur,
 ce qui prend quelques secondes ;
 les suivantes sont immédiates.
+
+## Des données d'un serveur
+
+Pour apprendre à charger des données comme dans une vraie application,
+un exercice peut donner au code un serveur, avec l'attribut `api`.
+L'étudiant·e l'importe avec `import { api } from './api'`,
+et appelle ses méthodes comme des fonctions du serveur, avec `await` :
+`await api.listerArticles('frais')`.
+Chaque appel répond après un moment, ou échoue, comme une vraie requête,
+ce qui permet d'enseigner l'affichage pendant le chargement,
+les transitions qui gardent la page à l'écran,
+les mises à jour optimistes,
+et l'art de ne pas demander deux fois la même chose.
+
+### Le serveur
+
+Le serveur est un fichier à part, à côté de la page, qui n'importe rien,
+et qui exporte une fonction `createApi` renvoyant un objet de méthodes :
+
+```ts
+// _courses-api.ts
+export type Rayon = 'epicerie' | 'frais'
+export type Article = { id: number; titre: string; rayon: Rayon }
+
+export const createApi = () => {
+  const articles: Article[] = [
+    { id: 1, titre: 'Pâtes', rayon: 'epicerie' },
+    { id: 4, titre: 'Yaourts', rayon: 'frais' },
+  ]
+  return {
+    /** Les articles d'un rayon. */
+    listerArticles: (rayon: Rayon): Article[] =>
+      articles.filter((article) => article.rayon === rayon),
+    /** Ajoute un article à la liste, et le renvoie avec son identifiant. */
+    ajouterArticle: (article: Omit<Article, 'id'>): Article => {
+      const saved = { id: articles.length + 1, ...article }
+      articles.push(saved)
+      return saved
+    },
+  }
+}
+```
+
+L'exercice reçoit la fonction, et le texte du fichier, avec `?raw` :
+
+```tsx
+import { createApi } from './_courses-api'
+import source from './_courses-api.ts?raw'
+
+<JavaScriptCode id="courses" framework="solid" api={{ create: createApi, source }} … />
+```
+
+- Le texte du fichier sert à l'éditeur :
+  il connaît les méthodes de `api`, leurs arguments et ce qu'elles renvoient,
+  les complète,
+  et souligne un appel faux, comme `api.listerArticles('cave')`.
+  Les commentaires `/** … */` des méthodes s'affichent au survol.
+  Chaque exercice a son propre `./api`, même à plusieurs sur une page.
+- `createApi` s'exécute à partir de son texte, dans la page du code :
+  elle ne peut rien utiliser qui soit défini en dehors d'elle.
+- Chaque exécution appelle `createApi` à nouveau,
+  et repart donc des mêmes données.
+- Le code reçoit des copies des arguments et des réponses :
+  modifier un tableau reçu ne change pas les données du serveur.
+- Quand l'étudiant·e exécute son code, chaque appel répond après 600 millisecondes,
+  pour que le chargement se voie ;
+  `api={{ create: createApi, source, delay: 1000 }}` change ce délai.
+  La console montre chaque appel et sa réponse,
+  comme `api.listerArticles('frais') → [{id: 4, titre: 'Yaourts', rayon: 'frais'}]`.
+
+`fetch` vers une API publique fonctionne toujours, en plus du serveur de l'exercice.
+
+### Les vérifications
+
+Pendant les vérifications d'un composant, le serveur garde chaque appel en attente
+jusqu'à ce que la vérification y réponde :
+elle peut ainsi regarder la page pendant le chargement, puis après la réponse.
+Pour un code sans composant, le serveur répond aussitôt.
+
+| Action                                     | Effet                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| `expect.respond()`                         | Répond aux appels en attente, puis laisse la page se mettre à jour            |
+| `expect.respond('ajouterArticle')`         | Répond seulement aux appels en attente de `ajouterArticle`                    |
+| `expect.fail('ajouterArticle')`            | Refuse ces appels : leur promesse échoue avec une `Error`                     |
+| `expect.fail('ajouterArticle', 'Rupture')` | Les refuse avec le message `Rupture`                                          |
+| `expect.watch()`                           | Commence à enregistrer chaque état de la page, pour `always`, `never`, `ever` |
+
+Un code qui appelle de nouveau le serveur après une réponse, pour recharger la liste par exemple,
+attend un nouveau `respond()`.
+
+Après `watch()`, ou sinon depuis le début,
+`always`, `never` et `ever` vérifient chaque état de la page, et pas seulement le dernier :
+
+| Vérification                                      | Vrai si…                                  |
+| ------------------------------------------------- | ----------------------------------------- |
+| `expect.dom('li').always.toExist()`               | La liste reste à l'écran à chaque instant |
+| `expect.dom('.chargement').never.toExist()`       | Le chargement n'apparaît à aucun moment   |
+| `expect.dom('ul[aria-busy=true]').ever.toExist()` | Un indicateur apparaît à un moment        |
+
+`calls` vérifie les appels au serveur,
+ceux d'une méthode, avec ces arguments si on les donne :
+
+| Vérification                                                            | Vrai si…                                                               |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `expect.respond().calls('listerArticles', ['epicerie']).toHaveCount(1)` | La liste de l'épicerie n'est demandée qu'une fois                      |
+| `expect.calls().toStartTogether()`                                      | Chaque appel part avant la première réponse, et non l'un après l'autre |
+
+Un élément caché, par `hidden` ou `display: none`, ne compte pas pour `toExist`, `toHaveCount` et `toHaveText` :
+React cache ainsi la page qu'un chargement remplace, sans l'enlever.
+`toHaveAttribute` lit aussi les éléments cachés.
+
+### Un exercice complet
+
+L'étudiant·e écrit une liste de courses en Solid 2.
+Les mêmes vérifications corrigent une réponse en React :
+elles ne regardent que la page et les appels au serveur.
+
+```tsx
+tests={(expect) => {
+  const ajout = expect.respond().type('input', 'Farine').click('button[type=submit]')
+  return {
+    'Un message pendant le premier chargement': expect.dom('.chargement').toExist(),
+    'Les articles une fois reçus': expect.respond().dom('li').toHaveCount(3),
+    'Une seule requête pour la liste et le nombre': expect
+      .respond()
+      .calls('listerArticles', ['epicerie'])
+      .toHaveCount(1),
+    'Changer de rayon ne réaffiche pas le chargement': expect
+      .respond().watch().click('#frais').respond()
+      .dom('.chargement').never.toExist(),
+    'L’ancienne liste reste en attendant la nouvelle': expect
+      .respond().watch().click('#frais').respond()
+      .dom('li').always.toExist(),
+    'La liste indique qu’elle se met à jour': expect
+      .respond().click('#frais')
+      .dom('ul[aria-busy=true]').toExist(),
+    'L’article apparaît avant la réponse du serveur': ajout.dom('li').toHaveText('Farine'),
+    'L’article reste une fois enregistré': ajout
+      .respond('ajouterArticle').respond()
+      .dom('li').toHaveCount(4),
+    'L’ajout est annulé si le serveur refuse': ajout
+      .fail('ajouterArticle')
+      .dom('li').toHaveCount(3),
+  }
+}}
+```
+
+<Demo.Shop />
+
+Une réponse juste, en Solid 2,
+où le nombre et la liste lisent le même magasin,
+et où `createOptimisticStore` annule l'ajout si `action` échoue :
+
+```tsx framework="solid" side
+import {
+  action,
+  createOptimisticStore,
+  createSignal,
+  Errored,
+  For,
+  isPending,
+  Loading,
+  refresh,
+  Show,
+} from 'solid-js'
+
+// Pour essayer ce bloc sans serveur : un serveur lent, en mémoire.
+type Article = { id: number; titre: string; rayon: string }
+const attendre = () => new Promise((resolve) => setTimeout(resolve, 600))
+const articles: Article[] = [
+  { id: 1, titre: 'Pâtes', rayon: 'epicerie' },
+  { id: 4, titre: 'Yaourts', rayon: 'frais' },
+]
+const api = {
+  listerArticles: async (rayon: string) => (
+    await attendre(),
+    articles.filter((a) => a.rayon === rayon)
+  ),
+  ajouterArticle: async (article: { titre: string; rayon: string }) => {
+    await attendre()
+    if (article.titre === '') throw new Error('Titre vide')
+    articles.push({ id: articles.length + 1, ...article })
+  },
+}
+
+function App() {
+  const [rayon, setRayon] = createSignal('epicerie')
+  const [liste, setListe] = createOptimisticStore<Article[]>(
+    async () => api.listerArticles(rayon()),
+    [],
+  )
+  const [erreur, setErreur] = createSignal('')
+  const ajouter = action(async function* (titre: string) {
+    setListe((liste) => {
+      liste.push({ id: 0, titre, rayon: rayon() })
+    })
+    yield api.ajouterArticle({ titre, rayon: rayon() })
+    refresh(liste)
+  })
+  function envoyer(event: SubmitEvent) {
+    event.preventDefault()
+    const titre = String(new FormData(event.currentTarget as HTMLFormElement).get('titre'))
+    setErreur('')
+    ajouter(titre).catch(() => setErreur("L'ajout a échoué"))
+  }
+  return (
+    <Errored fallback={<p role="alert">Impossible de charger la liste</p>}>
+      <nav>
+        <button id="epicerie" onClick={() => setRayon('epicerie')}>
+          Épicerie
+        </button>
+        <button id="frais" onClick={() => setRayon('frais')}>
+          Frais
+        </button>
+      </nav>
+      <Loading fallback={<p class="chargement">Chargement…</p>}>
+        <h2>{liste.length} articles</h2>
+        <ul aria-busy={isPending(() => liste.length) ? 'true' : undefined}>
+          <For each={liste}>{(article) => <li>{article.titre}</li>}</For>
+        </ul>
+      </Loading>
+      <form onSubmit={envoyer}>
+        <input name="titre" />
+        <button type="submit">Ajouter</button>
+      </form>
+      <Show when={erreur()}>
+        <p role="alert">{erreur()}</p>
+      </Show>
+    </Errored>
+  )
+}
+```
+
+Ce que les vérifications attrapent, d'un cadre à l'autre :
+
+- En React, changer de rayon sans `startTransition` réaffiche le chargement ;
+  en Solid 2, le changement garde la page de lui-même,
+  sauf si `<Loading on={rayon()}>` demande le contraire.
+- Une promesse créée pendant le rendu, `use(api.listerArticles(rayon))` en React,
+  ou un magasin par composant, en Solid, demande plusieurs fois la même liste.
+- Un ajout écrit dans un état ordinaire, plutôt qu'avec `useOptimistic` ou `createOptimisticStore`,
+  n'apparaît pas avant la réponse, ou ne s'annule pas après un refus.
+- En Solid 2, `aria-busy={true}` donne l'attribut vide `aria-busy=""`, et non `"true"` :
+  écrivez la valeur en texte.
 
 ## Un extrait à exécuter
 
