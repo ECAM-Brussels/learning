@@ -26,7 +26,7 @@ FROM oven/bun:1.4.5 AS prod-deps
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY --parents apps/*/package.json content/package.json packages/*/package.json ./
-RUN bun install --frozen-lockfile --production --filter '@learning/ecam'
+RUN bun install --frozen-lockfile --production --omit=peer --filter '@learning/ecam'
 
 
 FROM prod-deps AS prod
