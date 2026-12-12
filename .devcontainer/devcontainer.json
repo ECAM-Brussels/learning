@@ -3,13 +3,17 @@
   "image": "mcr.microsoft.com/devcontainers/base:resolute",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {},
-    "ghcr.io/devcontainers-extra/features/bun:1": {},
+    // Keep with packageManager in package.json.
+    "ghcr.io/devcontainers-extra/features/bun:1": { "version": "1.4.5" },
     "ghcr.io/devcontainer-community/devcontainer-features/astral.sh-uv:1": {}
   },
   "containerEnv": {
     "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venvs/symapi"
   },
-  "postCreateCommand": "uv python install \"$(cat apps/symapi/.python-version)\" && cd apps/symapi && uv sync --frozen --dev",
+  // The tests, the dev server and its Postgres share it: an uncapped test run can otherwise take the host's memory.
+  "runArgs": ["--memory=10g"],
+  "forwardPorts": [3000, 8088],
+  "postCreateCommand": ".devcontainer/post-create.sh",
   "remoteEnv": {
     "PATH": "/home/vscode/.venvs/symapi/bin:${containerEnv:PATH}"
   },

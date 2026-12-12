@@ -1,2 +1,12 @@
 **/node_modules
 **/db-data
+.git
+.env
+.env.*
+**/.turbo
+**/coverage
+lcov.info
+apps/ecam/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
