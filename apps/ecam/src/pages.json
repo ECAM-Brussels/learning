@@ -1177,6 +1177,10 @@
       {
         "id": "demo-bonjour",
         "exercises": 1
+      },
+      {
+        "id": "demo-moyenne",
+        "exercises": 1
       }
     ]
   },

@@ -184,6 +184,12 @@ export default function Code(props: EditorProps) {
       ...(container.closest('.reveal') ? { fontSize: 32 } : {}),
     })
     editor.onDidChangeModelContent(() => setValue(editor!.getValue()))
+    let cursorLine = 0
+    editor.onDidChangeCursorPosition(({ position }) => {
+      if (position.lineNumber === cursorLine) return
+      cursorLine = position.lineNumber
+      props.onCursorLine?.(cursorLine)
+    })
     editor.updateOptions({ scrollBeyondLastLine: false })
     editor.onDidContentSizeChange(({ contentHeight }) => {
       container.style.height = `${contentHeight + 18}px`

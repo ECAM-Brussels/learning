@@ -1,4 +1,5 @@
 import { controlKey, python, type PythonControl, type WidgetValues } from '@learning/repl'
+import { errorLine, explainError } from '@learning/repl/python/explain'
 import type { JSX } from '@solidjs/web'
 import 'client-only'
 import {
@@ -12,6 +13,7 @@ import {
   Show,
   Switch,
 } from 'solid-js'
+import { Coach } from './Coach'
 import { Latex } from './Latex'
 import { RunOutput } from './RunOutput'
 
@@ -26,6 +28,13 @@ export default function Python(props: {
   stdin?: string[]
   /** Code run after `value`, which the page doesn't show. */
   hidden?: string | undefined
+  /** Has the page's coach explain an error in French, under it, and say what to try. */
+  explain?: boolean | undefined
+  /**
+   * The line the student is typing, whose errors wait: an unfinished line isn't a mistake.
+   * Meanwhile the console shows what the code gave when it last ran.
+   */
+  holdLine?: number | undefined
   onChange?: (output: Output) => void
 }): JSX.Element {
   // What the controls of `interact` show, at once, and what the run uses:
@@ -56,7 +65,23 @@ export default function Python(props: {
     (previous) => (output().status === 'done' ? (output() as Done) : previous),
     { name: 'python-last-output' },
   )
-  const image = () => last()?.format === 'image' && last()?.result
+  const working = createMemo<Done | undefined>(
+    (previous) => (last() && last()?.error === undefined ? last() : previous),
+    { name: 'python-last-working-output' },
+  )
+  const error = () => {
+    const error = last()?.error
+    const waits = props.holdLine !== undefined && errorLine(error ?? '') === props.holdLine
+    return waits ? undefined : error
+  }
+  const held = () => last()?.error !== undefined && error() === undefined
+  // Code that fails before printing anything leaves what it gave when it last ran, dimmed.
+  const stale = () => error() !== undefined && !last()?.stdout && !last()?.result
+  const shown = () => (held() || stale() ? working() : last())
+  const image = () => shown()?.format === 'image' && shown()?.result
+  const explanation = createMemo(() => (props.explain ? explainError(error() ?? '') : undefined), {
+    name: 'python-error-explanation',
+  })
   return (
     <Loading>
       <Show when={last()?.controls}>
@@ -79,7 +104,11 @@ export default function Python(props: {
       {/* Above the console, as JavaScript's page: the figure the code draws. */}
       <Show when={image()}>
         {(src) => (
-          <img class="not-prose mx-auto my-2" src={src()} alt="Figure tracée par le code" />
+          <img
+            class={['not-prose mx-auto my-2', stale() && 'opacity-40']}
+            src={src()}
+            alt="Figure tracée par le code"
+          />
         )}
       </Show>
       <pre class="not-prose my-2 text-xs">
@@ -89,25 +118,65 @@ export default function Python(props: {
           <Match when={output().status === 'executing'}>Exécution du code...</Match>
         </Switch>
       </pre>
-      <Show when={last()?.error !== undefined}>
-        <RunOutput type="Erreur" class="bg-red-50 text-xs">
-          {last()?.error}
-        </RunOutput>
+      {/* With the coach's explanation, Python's message is folded: a student who wants it opens it. */}
+      <Show when={error() !== undefined}>
+        <Show
+          when={explanation()}
+          fallback={
+            <RunOutput type="Erreur" class="bg-red-50 text-xs">
+              {error()}
+            </RunOutput>
+          }
+        >
+          {(explanation) => (
+            <>
+              <Coach class="text-sm">
+                <Show when={explanation().line}>
+                  {(line) => (
+                    <strong>
+                      Ligne {line()}
+                      {'\u00a0'}:{' '}
+                    </strong>
+                  )}
+                </Show>
+                {/* Code is written between backticks: every other part. */}
+                {explanation()
+                  .text.split('`')
+                  .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
+              </Coach>
+              <details class="not-prose text-xs">
+                <summary class="cursor-pointer text-slate-500">Message d'erreur de Python</summary>
+                <RunOutput type="Erreur" class="bg-red-50 text-xs">
+                  {error()}
+                </RunOutput>
+              </details>
+            </>
+          )}
+        </Show>
       </Show>
-      <Show when={last()?.stdout !== undefined && last()?.stdout !== ''}>
-        <RunOutput type="Console">{last()?.stdout}</RunOutput>
+      <Show when={stale() && (shown()?.stdout || shown()?.result)}>
+        <p class="not-prose my-1 text-xs text-slate-600">
+          Ce que le code donnait avant l'erreur{'\u00a0'}:
+        </p>
       </Show>
-      <Show
-        when={last()?.result !== '' && last()?.result !== undefined && last()?.format !== 'image'}
-      >
-        <RunOutput type="Résultat">
-          <Switch fallback={last()?.result}>
-            <Match when={last()?.format == 'latex'}>
-              <Latex value={last()?.result ?? ''} />
-            </Match>
-          </Switch>
-        </RunOutput>
-      </Show>
+      <div class={stale() ? 'opacity-40' : undefined}>
+        <Show when={shown()?.stdout !== undefined && shown()?.stdout !== ''}>
+          <RunOutput type="Console">{shown()?.stdout}</RunOutput>
+        </Show>
+        <Show
+          when={
+            shown()?.result !== '' && shown()?.result !== undefined && shown()?.format !== 'image'
+          }
+        >
+          <RunOutput type="Résultat">
+            <Switch fallback={shown()?.result}>
+              <Match when={shown()?.format == 'latex'}>
+                <Latex value={shown()?.result ?? ''} />
+              </Match>
+            </Switch>
+          </RunOutput>
+        </Show>
+      </div>
     </Loading>
   )
 }

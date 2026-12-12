@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { createSignal } from 'solid-js'
 import { repl } from './fakeRepl'
+
+await mock.module('@solidjs/router', () => ({
+  useLocation: () => ({ pathname: '/course/page' }),
+}))
 
 const { default: Python } = await import('./Python')
 
@@ -27,6 +32,73 @@ describe('Python', () => {
     expect(screen.getByText('ZeroDivisionError')).toHaveClass('bg-red-50')
     expect(screen.queryByText('Résultat:')).toBeNull()
     expect(screen.queryByText('Console:')).toBeNull()
+  })
+
+  test('has the coach explain an error in French when asked, with its line', async () => {
+    const error =
+      'Traceback (most recent call last):\n  File "<exec>", line 2, in <module>\n    print(y)\nNameError: name \'y\' is not defined'
+    repl.outputs['x = 1\nprint(y)'] = { error }
+    render(() => <Python value={'x = 1\nprint(y)'} explain />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    const help = screen.getByText(/Python ne connaît pas/)
+    expect(help).toHaveTextContent(/^Ligne 2 : Python ne connaît pas y : donne-lui/)
+    expect(help.querySelector('code')).toHaveTextContent('y')
+    const folded = screen.getByText(/NameError/).closest('details')
+    expect(folded).not.toBeNull()
+    expect(folded?.open).toBe(false)
+    expect(folded?.querySelector('summary')).toHaveTextContent("Message d'erreur de Python")
+  })
+
+  const traceback = (line: number, message: string) =>
+    `Traceback (most recent call last):\n  File "<exec>", line ${line}\n    …\n${message}`
+
+  test('holds back the errors of the line being typed, showing what the code last gave', async () => {
+    repl.outputs['x = 1\nprint(x)'] = { stdout: '1' }
+    repl.outputs['x = 1\nprint(x'] = { error: traceback(2, "SyntaxError: '(' was never closed") }
+    const [code, setCode] = createSignal('x = 1\nprint(x)')
+    const [typed, setTyped] = createSignal<number | undefined>(2)
+    render(() => <Python value={code()} holdLine={typed()} explain />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Console:')).toBeInTheDocument())
+
+    setCode('x = 1\nprint(x')
+    await waitFor(() => expect(repl.runs).toHaveLength(2))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByText('Erreur:')).toBeNull()
+    expect(screen.queryByText(/jamais fermé/)).toBeNull()
+    expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('1')
+    expect(screen.queryByText(/avant l'erreur/)).toBeNull()
+
+    setTyped(undefined)
+    await waitFor(() => expect(screen.getByText(/jamais fermé/)).toBeInTheDocument())
+    expect(screen.getByText(/avant l'erreur/)).toBeInTheDocument()
+    expect(screen.getByText('Console:').closest('.opacity-40')).not.toBeNull()
+  })
+
+  test('shows at once the errors of other lines, and what the failing run printed', async () => {
+    repl.outputs['print(1)\nprint(y)\nz'] = {
+      stdout: '1',
+      error: traceback(2, "NameError: name 'y' is not defined"),
+    }
+    render(() => <Python value={'print(1)\nprint(y)\nz'} holdLine={3} />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    expect(screen.getByText('Console:').nextElementSibling).toHaveTextContent('1')
+    expect(screen.getByText('Console:').closest('.opacity-40')).toBeNull()
+    expect(screen.queryByText(/avant l'erreur/)).toBeNull()
+  })
+
+  test('shows only the error unless asked to explain it', async () => {
+    repl.outputs['1/0'] = {
+      error:
+        'Traceback (most recent call last):\n  File "<exec>", line 1, in <module>\n    1/0\nZeroDivisionError: division by zero',
+    }
+    render(() => <Python value="1/0" />)
+    repl.release()
+    await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
+    expect(screen.queryByText(/divise par zéro/)).toBeNull()
+    expect(screen.getByText(/ZeroDivisionError/).closest('details')).toBeNull()
   })
 
   test('renders LaTeX results with KaTeX', async () => {

@@ -33,9 +33,15 @@ export default function CodeMirror(props: EditorProps) {
 
   onSettled(() => {
     if (container) {
+      let cursorLine = 0
       const onChange = EditorView.updateListener.of((update) => {
         if (update.docChanged) {
           setValue(update.state.doc.toString())
+        }
+        const line = update.state.doc.lineAt(update.state.selection.main.head).number
+        if (line !== cursorLine) {
+          cursorLine = line
+          props.onCursorLine?.(line)
         }
       })
       editor = new EditorView({

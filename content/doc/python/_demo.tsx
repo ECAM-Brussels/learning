@@ -19,6 +19,22 @@ export const Square = () => (
   />
 )
 
+export const Average = () => (
+  <PythonCode
+    id="demo-moyenne"
+    prompt={
+      <p>
+        Corrigez le programme, qui doit afficher la moyenne des <code>notes</code>.
+      </p>
+    }
+    initialCode={dedent /* python */ `
+      notes = [12, 15, 9]
+      print(sum(notes) / len(note))
+    `}
+    tests={(expect) => ({ 'La moyenne est affichée': expect.toShow(12) })}
+  />
+)
+
 export const Greeting = () => (
   <PythonCode
     id="demo-bonjour"
