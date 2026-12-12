@@ -15,6 +15,11 @@ const COLORS = { x: '#0369a1', y: '#b45309' }
 const extent = ({ x, y }: { x: Vector; y: Vector }) =>
   Math.max(3, ...[...x.N(), ...y.N()].map(Math.abs)) + 1
 
+/**
+ * Asks whether two vectors are linearly dependent. A dependent pair answered rightly asks for
+ * the ratio; answered wrongly, whether the vectors are parallel first. A pair with the zero
+ * vector is explained instead, since no ratio may exist.
+ */
 export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
   { x: 'vector', y: 'vector' },
@@ -35,11 +40,24 @@ export const DependenceTwoVectors = createDerivedStep(
     name: 'IA1M/vectors/dependence-two-vectors',
     feedback: (ctx) => (
       <Switch>
+        <Match when={ctx.data.x.isZero() || ctx.data.y.isZero()}>
+          <p>
+            {ctx.correct ? 'Indeed! ' : 'Not quite. '}
+            One of the vectors is the zero vector, which is a multiple of any vector: a set that
+            contains the zero vector is always linearly dependent.
+          </p>
+        </Match>
         <Match when={ctx.data.x.isDependent(ctx.data.y) && ctx.correct}>
-          <Multiple x={ctx.data.x} y={ctx.data.y} />
+          <FindRatio x={ctx.data.x} y={ctx.data.y} />
         </Match>
         <Match when={ctx.data.x.isDependent(ctx.data.y)}>
-          <Parallel x={ctx.data.x} y={ctx.data.y} />
+          <ParallelVectors x={ctx.data.x} y={ctx.data.y}>
+            <p>
+              Remember that two parallel vectors are always linearly dependent: one of them is a
+              multiple of the other.
+            </p>
+            <FindRatio x={ctx.data.x} y={ctx.data.y} />
+          </ParallelVectors>
         </Match>
         <Match when={ctx.correct}>
           <p>
@@ -63,62 +81,69 @@ export const DependenceTwoVectors = createDerivedStep(
 )
 
 /**
- * For dependent vectors. The first time the student answers "not parallel", they draw the vectors
- * and are asked again; answering it a second time shows why they are parallel, so the
- * exercise always ends.
+ * Asks whether two vectors are parallel. The first wrong answer makes the student draw them,
+ * then asks again; a second wrong answer is explained, so the exercise always ends.
+ * Its children follow a right answer, or the explanation.
  */
-export const Parallel = createDerivedStep(
+export const ParallelVectors = createDerivedStep(
   MultipleChoice,
   { x: 'vector', y: 'vector', afterDrawing: v.optional(v.boolean(), false) },
   (data) => ({
     prompt: (
-      <p>
-        {data.afterDrawing ? 'Look at your drawing: are ' : 'Are '}
-        {tex`\mathbf{x}`} and {tex`\mathbf{y}`} parallel?
-      </p>
+      <>
+        <p>{data.afterDrawing ? 'Look at your drawing: are the vectors' : 'Are the vectors'}</p>
+        <div class="flex justify-center">
+          {tex`\mathbf{x}=${data.x},\qquad\mathbf{y}=${data.y}`}
+        </div>
+        <p>parallel?</p>
+      </>
     ),
     choices: { parallel: 'Parallel', notParallel: 'Not parallel' },
-    answer: 'parallel',
+    answer: data.x.isDependent(data.y) ? 'parallel' : 'notParallel',
   }),
   {
-    name: 'IA1M/vectors/parallel',
+    name: 'IA1M/vectors/parallel-vectors',
     // Drawing allows resubmissions, which this question would otherwise inherit.
     options: { allowResubmissions: false },
-    feedback: (ctx) => (
-      <Show
-        when={ctx.correct || ctx.data.afterDrawing}
-        fallback={<Draw x={ctx.data.x} y={ctx.data.y} />}
-      >
-        <Show when={!ctx.correct}>
-          <p>
-            Both arrows lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
-            {tex`\mathbf{y}`} are parallel.
-          </p>
-        </Show>
-        <p>
-          Remember that two parallel vectors are always linearly dependent: one of them is a
-          multiple of the other.
-        </p>
-        <Multiple x={ctx.data.x} y={ctx.data.y} />
-      </Show>
-    ),
+    feedback: (ctx) => {
+      const parallel = () => ctx.data.x.isDependent(ctx.data.y)
+      return (
+        <Switch>
+          <Match when={!ctx.correct && !ctx.data.afterDrawing}>
+            <DrawTwoVectors x={ctx.data.x} y={ctx.data.y}>
+              <ParallelVectors x={ctx.data.x} y={ctx.data.y} afterDrawing>
+                {ctx.next}
+              </ParallelVectors>
+            </DrawTwoVectors>
+          </Match>
+          <Match when={parallel()}>
+            <p>
+              {ctx.correct ? 'Right! ' : 'Not quite. '}
+              Both arrows lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
+              {tex`\mathbf{y}`} are parallel: one of them is a multiple of the other.
+            </p>
+            <Show when={!ctx.correct}>{ctx.next}</Show>
+          </Match>
+          <Match when={!parallel()}>
+            <p>
+              {ctx.correct ? 'Right! ' : 'Not quite. '}
+              The arrows don't lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
+              {tex`\mathbf{y}`} are not parallel: neither is a multiple of the other.
+            </p>
+            <Show when={!ctx.correct}>{ctx.next}</Show>
+          </Match>
+        </Switch>
+      )
+    },
   },
 )
 
-/** For dependent vectors: the α such that y = αx, or x = αy when x is zero. */
-export const Multiple = createStep({
-  name: 'IA1M/vectors/multiple',
+/** For parallel vectors, x not zero: the α such that y = αx, which the student may retry. */
+export const FindRatio = createStep({
+  name: 'IA1M/vectors/find-ratio',
   options: { allowResubmissions: true },
   schema: {
-    data: v.pipe(
-      v.object({ x: Vector, y: Vector }),
-      v.transform((data) => {
-        // y = αx, unless x is zero: then no α may exist, and x = αy is asked instead.
-        const [left, right] = data.x.isZero() ? (['x', 'y'] as const) : (['y', 'x'] as const)
-        // alpha is undefined when both vectors are zero: every α is then right.
-        return { ...data, left, right, alpha: data[right].ratio(data[left]) }
-      }),
-    ),
+    data: { x: 'vector', y: 'vector' },
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
@@ -127,10 +152,8 @@ export const Multiple = createStep({
       <div class="flex justify-center">
         {tex`\mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y}`}
       </div>
-      <p>write one vector as a multiple of the other:</p>
       <p>
-        find {tex`\alpha`} such that{' '}
-        {tex`\mathbf{${ctx.data.left}}=\alpha\mathbf{${ctx.data.right}}`}:
+        find {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}:
       </p>
       <Attempt>
         {tex`\alpha =`}
@@ -138,24 +161,20 @@ export const Multiple = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.data.alpha === undefined || ctx.inputs.attempt.isEqual(ctx.data.alpha),
+  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.x.ratio(ctx.data.y)!),
   feedback: (ctx) => (
     <Show
-      when={!ctx.correct}
+      when={ctx.correct}
       fallback={
         <p>
-          Indeed:{' '}
-          {tex`
-            \mathbf{${ctx.data.left}} = ${ctx.data.alpha}\mathbf{${ctx.data.right}}
-            `}
-          .
+          Not quite! Check this: is {tex`\mathbf{y}`} equal to {tex`${ctx.inputs.attempt}`} times{' '}
+          {tex`\mathbf{x}`}? Try again!
         </p>
       }
     >
-      <p>
-        Not quite! Check this: is {tex`\mathbf{${ctx.data.left}}`} equal to{' '}
-        {tex`${ctx.inputs.attempt}`} times {tex`\mathbf{${ctx.data.right}}`}? Try again!
-      </p>
+      <p>Indeed:</p>
+      {tex`
+      \mathbf{y}=${ctx.data.x.ratio(ctx.data.y)}\mathbf{x}`}
     </Show>
   ),
 })
@@ -163,9 +182,9 @@ export const Multiple = createStep({
 const unit = (dimension: number, i: number) =>
   Array.from({ length: dimension }, (_, j) => (i === j ? 1 : 0))
 
-/** The student places x and y, and may retry until both are right. */
-export const Draw = createStep({
-  name: 'IA1M/vectors/draw',
+/** The student places x and y, and may retry until both are right. Its children follow. */
+export const DrawTwoVectors = createStep({
+  name: 'IA1M/vectors/draw-two-vectors',
   schema: {
     data: { x: 'vector', y: 'vector' },
     inputs: { x: v.array(v.number()), y: v.array(v.number()) },
@@ -203,7 +222,7 @@ export const Draw = createStep({
       when={ctx.correct}
       fallback={<p>Not quite: compare the coordinates of your arrows with the vectors.</p>}
     >
-      <Parallel x={ctx.data.x} y={ctx.data.y} afterDrawing />
+      <p>Well done!</p>
     </Show>
   ),
 })
@@ -345,9 +364,9 @@ export const DependenceThreeVectors = createDerivedStep(
         <Show
           when={ctx.correct || ctx.data.again}
           fallback={
-            <Coplanar x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
+            <CoplanarVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
               <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
-            </Coplanar>
+            </CoplanarVectors>
           }
         >
           <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
@@ -376,7 +395,7 @@ export const DependenceThreeVectors = createDerivedStep(
  * Asks whether three vectors of ℝ³ are coplanar; a wrong answer asks for their determinant.
  * Its children follow a right answer, or the determinant.
  */
-export const Coplanar = createDerivedStep(
+export const CoplanarVectors = createDerivedStep(
   MultipleChoice,
   { x1: 'vector', x2: 'vector', x3: 'vector' },
   (data) => ({
@@ -393,7 +412,7 @@ export const Coplanar = createDerivedStep(
     answer: data.x1.isDependent(data.x2, data.x3) ? 'coplanar' : 'notCoplanar',
   }),
   {
-    name: 'IA1M/vectors/coplanar',
+    name: 'IA1M/vectors/coplanar-vectors',
     feedback: (ctx) => (
       <Show
         when={ctx.correct}

@@ -15,8 +15,13 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
-const { Coplanar, DependenceTwoVectors, Multiple, Parallel, DependenceThreeVectors } =
-  await import('./vectors.exercises')
+const {
+  CoplanarVectors,
+  DependenceTwoVectors,
+  FindRatio,
+  ParallelVectors,
+  DependenceThreeVectors,
+} = await import('./vectors.exercises')
 
 const stored = (id: string) =>
   (
@@ -48,6 +53,18 @@ describe('DependenceTwoVectors', () => {
   })
 })
 
+describe('DependenceTwoVectors, with the zero vector', () => {
+  test('explains the zero vector instead of asking for a ratio', async () => {
+    render(() => <DependenceTwoVectors id="zero" x={[0, 0]} y={[1, 2]} />)
+    await waitFor(() => screen.getByLabelText('Linearly dependent'))
+    choose('Linearly dependent')
+    submit()
+    await waitFor(() => expect(stored('zero')).toMatchObject({ correct: true }))
+    await waitFor(() => screen.getByText(/always linearly dependent/))
+    expect(screen.queryByText(/find/)).toBeNull()
+  })
+})
+
 describe('DependenceTwoVectors, asked again', () => {
   test('independent vectors answered wrongly get the hint and the same question again', async () => {
     render(() => <DependenceTwoVectors id="self" x={[2, -1]} y={[4, 1]} />)
@@ -62,9 +79,18 @@ describe('DependenceTwoVectors, asked again', () => {
   })
 })
 
-describe('Parallel', () => {
-  test('makes the student draw the vectors after "not parallel"', async () => {
-    render(() => <Parallel id="parallel" x={[1, 2]} y={[3, 6]} />)
+describe('ParallelVectors', () => {
+  test('grades vectors that are not parallel', async () => {
+    render(() => <ParallelVectors id="not-parallel" x={[2, -1]} y={[4, 1]} />)
+    await waitFor(() => screen.getByLabelText('Not parallel'))
+    choose('Not parallel')
+    submit()
+    await waitFor(() => expect(stored('not-parallel')).toMatchObject({ correct: true }))
+    await waitFor(() => screen.getByText(/don't lie on the same line/))
+  })
+
+  test('makes the student draw the vectors after a wrong answer', async () => {
+    render(() => <ParallelVectors id="parallel" x={[1, 2]} y={[3, 6]} />)
     await waitFor(() => screen.getByLabelText('Not parallel'))
     choose('Not parallel')
     submit()
@@ -72,26 +98,26 @@ describe('Parallel', () => {
     await waitFor(() => screen.getByText(/drag the heads of the arrows/))
   })
 
-  test('ends after the drawing even when the answer is still wrong', async () => {
-    render(() => <Parallel id="after" x={[1, 2]} y={[3, 6]} afterDrawing />)
+  test('after the drawing, explains a wrong answer and goes on with its children', async () => {
+    render(() => (
+      <ParallelVectors id="after" x={[1, 2]} y={[3, 6]} afterDrawing>
+        <p>What follows</p>
+      </ParallelVectors>
+    ))
     await waitFor(() => screen.getByText(/Look at your drawing/))
     choose('Not parallel')
     submit()
     await waitFor(() => screen.getByText(/same line through the origin/))
     expect(screen.queryByText(/drag the heads/)).toBeNull()
+    screen.getByText('What follows')
   })
 })
 
-describe('Multiple', () => {
+describe('FindRatio', () => {
   test('asks for y = αx', async () => {
-    render(() => <Multiple id="multiple" x={[1, 2]} y={[3, 6]} />)
+    render(() => <FindRatio id="ratio" x={[1, 2]} y={[3, 6]} />)
     await waitFor(() => screen.getByText('\\mathbf{y}=\\alpha\\mathbf{x}'))
     await waitFor(() => screen.getByText(/mathbf\{x\}=.*bmatrix\}1\\\\2/))
-  })
-
-  test('asks for x = αy when x is zero, since no α gives y = αx', async () => {
-    render(() => <Multiple id="zero" x={[0, 0]} y={[1, 2]} />)
-    await waitFor(() => screen.getByText('\\mathbf{x}=\\alpha\\mathbf{y}'))
   })
 })
 
@@ -127,9 +153,9 @@ describe('DependenceThreeVectors', () => {
   })
 })
 
-describe('Coplanar', () => {
+describe('CoplanarVectors', () => {
   test('stands alone: shows the vectors, and ends after a right answer', async () => {
-    render(() => <Coplanar id="coplanar-alone" {...three} />)
+    render(() => <CoplanarVectors id="coplanar-alone" {...three} />)
     await waitFor(() => screen.getByText(/mathbf\{x_1\}=.*bmatrix\}1\\\\0\\\\2/))
     choose('Coplanar')
     submit()
@@ -138,7 +164,7 @@ describe('Coplanar', () => {
   })
 
   test('asks for the determinant after a wrong answer', async () => {
-    render(() => <Coplanar id="coplanar-wrong" {...three} />)
+    render(() => <CoplanarVectors id="coplanar-wrong" {...three} />)
     await waitFor(() => screen.getByLabelText('Not coplanar'))
     choose('Not coplanar')
     submit()
@@ -148,9 +174,9 @@ describe('Coplanar', () => {
 
   test('shows its children after a right answer, as in the three vectors question', async () => {
     render(() => (
-      <Coplanar id="coplanar-next" {...three}>
+      <CoplanarVectors id="coplanar-next" {...three}>
         <DependenceThreeVectors {...three} again />
-      </Coplanar>
+      </CoplanarVectors>
     ))
     await waitFor(() => screen.getByLabelText('Coplanar'))
     choose('Coplanar')
