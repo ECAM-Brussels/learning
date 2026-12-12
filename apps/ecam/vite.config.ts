@@ -94,6 +94,23 @@ const clientOnlyLoaders = (): Plugin => ({
   },
 })
 
+/**
+ * Vite bundles a worker apart, without the app's plugins, which resolve the markers of a module's side:
+ * a worker runs in the browser, so `client-only` is an empty module there, and `server-only` fails the build.
+ */
+const workerBoundaryMarkers = (): Plugin => ({
+  name: 'worker-boundary-markers',
+  enforce: 'pre',
+  resolveId(id, importer) {
+    if (id === 'client-only') return '\0client-only'
+    if (id === 'server-only') {
+      this.error(`${importer ?? 'A worker'} imports server-only, but a worker runs in the browser`)
+    }
+    return null
+  },
+  load: (id) => (id === '\0client-only' ? 'export {}' : null),
+})
+
 export default defineConfig({
   plugins: [
     clientOnlyLoaders(),
@@ -124,6 +141,9 @@ export default defineConfig({
     watchPageFolders(),
     tailwindcss(),
   ],
+  worker: {
+    plugins: () => [workerBoundaryMarkers()],
+  },
   server: {
     port: 3000,
   },
