@@ -8,13 +8,15 @@ RUN ln -s bun /usr/local/bin/bunx
 
 # Outside the home folder, which the dev container's volumes and its user's UID change may replace.
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
+    # `python`, `python3` and `python3.13` on everyone's PATH, where VS Code looks before SymAPI's venv exists.
+    UV_PYTHON_BIN_DIR=/usr/local/bin \
     PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
     # uv's cache is a volume, another filesystem than the venv's: it copies rather than tries to link and warns.
     UV_LINK_MODE=copy
 
 # The `symapi` context is apps/symapi (compose.yaml, devcontainer-image.yaml).
 COPY --from=symapi .python-version /tmp/.python-version
-RUN uv python install "$(cat /tmp/.python-version)" && chmod -R a+rX /opt/uv-python
+RUN uv python install --default "$(cat /tmp/.python-version)" && chmod -R a+rX /opt/uv-python
 
 # Chromium for `bun run test:hydration`: Ubuntu's package is a snap, which doesn't run in a container.
 RUN bun x playwright@1.66.0 install --with-deps chromium \

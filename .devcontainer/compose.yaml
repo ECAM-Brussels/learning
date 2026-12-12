@@ -54,7 +54,8 @@ services:
       timeout: 3s
       retries: 20
     volumes:
-      - postgres-data:/var/lib/postgresql
+      # Named after the major version, whose data the next one can't read: an upgrade starts afresh.
+      - postgres-18-data:/var/lib/postgresql
     # The site, SymAPI and the database, for the host's browser and tools, on the host's loopback only.
     # They're published here because the dev container shares this service's network.
     ports:
@@ -68,4 +69,4 @@ volumes:
   claude:
   gh:
   history:
-  postgres-data:
+  postgres-18-data:
