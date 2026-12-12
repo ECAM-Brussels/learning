@@ -1,5 +1,6 @@
 import { controlKey, python, type PythonControl, type WidgetValues } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
+import 'client-only'
 import {
   createEffect,
   createMemo,

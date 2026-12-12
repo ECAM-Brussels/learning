@@ -1,4 +1,5 @@
 import type { JavaScriptFramework } from '@learning/repl'
+import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import type { CodeLang, EditorProps } from './index'

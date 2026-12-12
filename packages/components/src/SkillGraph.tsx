@@ -1,4 +1,5 @@
 import type { MasteryState } from '@learning/skills'
+import 'client-only'
 import ELK, { type ElkExtendedEdge, type ElkNode } from 'elkjs/lib/elk.bundled.js'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { MasteryMark } from './MasteryMark'

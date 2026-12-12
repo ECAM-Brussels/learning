@@ -1,4 +1,4 @@
-import { Boundary, PageRecorder, Pagination, Scope } from '@learning/components'
+import { Boundary, ClientOnly, PageRecorder, Pagination, Scope } from '@learning/components'
 import { useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { range } from 'es-toolkit'
@@ -13,6 +13,7 @@ import {
   getStats as getRemoteStats,
 } from './context.remote'
 import { Options, OptionsContext } from './options'
+import { ExercisePlaceholder } from './placeholder'
 import { SequenceStats } from './stats'
 
 type Prettify<T> = {
@@ -92,7 +93,16 @@ type Props<T extends object> = Prettify<
  *   }}
  * />
  */
+/** Rendered in the browser only, as its steps are (see `Step`). */
 export function Sequence<T extends object>(props: Props<T> & { id: string }) {
+  return (
+    <ClientOnly fallback={<ExercisePlaceholder />}>
+      <SequenceBody {...props} />
+    </ClientOnly>
+  )
+}
+
+function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
   const optionsContext = useContext(OptionsContext)
   const rawOptions = createMemo(() => ({ ...optionsContext(), ...props.options }))
   const options = createMemo(() => v.parse(Options, rawOptions()))

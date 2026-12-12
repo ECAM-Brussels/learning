@@ -21,7 +21,8 @@ export type Substitution = Value | Promise<Value>
 export async function latexOf(promised: Substitution, notation?: Notation) {
   // A value that isn't a promise is read at once: one from a store can't be read after an `await`.
   // Steps hand out plain data, but a page may still interpolate a store's value.
-  const value = promised instanceof Promise ? await promised : promised
+  // Not `instanceof Promise`: while a page hydrates, Solid replaces the global `Promise` to trace async memos.
+  const value = isPromise(promised) ? await promised : promised
   if (typeof value === 'number' || typeof value === 'string') return value
   if (!value) return ''
   if (typeof value === 'object' && 'rawInput' in value && typeof value.rawInput === 'string')
@@ -31,4 +32,8 @@ export async function latexOf(promised: Substitution, notation?: Notation) {
     return value.latex(notation)
   if (typeof value === 'object' && 'json' in value) return expr({ json: value.json }).latex()
   throw new Error(`tex can't write ${JSON.stringify(value)}`)
+}
+
+function isPromise(value: Substitution): value is Promise<Value> {
+  return typeof (value as { then?: unknown } | null | undefined)?.then === 'function'
 }

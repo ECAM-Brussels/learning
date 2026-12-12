@@ -1,5 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { createInsertSchema, createSelectSchema } from 'drizzle-orm/valibot'
+import 'server-only'
 import * as v from 'valibot'
 import { type env as serverEnv } from 'virtual:solid-env/server'
 import { relations } from './relations'

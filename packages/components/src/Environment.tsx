@@ -25,9 +25,7 @@ export function Environment(props: {
     <div class="mx-8 my-4 rounded-lg border border-gray-200 shadow-sm print:break-inside-avoid">
       <h3 class={['not-prose rounded-t-lg px-4 py-1 font-semibold', config[props.type].class]}>
         {config[props.type].label[lang()]}
-        <Show when={props.title}>
-          <span class="font-light"> ({props.title})</span>
-        </Show>
+        <Show when={props.title}>{(title) => <span class="font-light"> ({title()})</span>}</Show>
       </h3>
       <div class="my-4 px-4 py-2">{props.children}</div>
     </div>

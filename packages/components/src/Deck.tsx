@@ -4,6 +4,7 @@ import { dynamic, Portal, type JSX } from '@solidjs/web'
 import { noop } from 'es-toolkit'
 import RevealJS, { type FragmentAnimation, type RevealApi, type RevealConfig } from 'reveal.js'
 import {
+  children,
   createContext,
   createEffect,
   createMemo,
@@ -165,6 +166,8 @@ function DeckRoot(props: DeckProps) {
   const [deck, setDeck] = createSignal<RevealApi | null>(null)
   const [synced, setSynced] = createSignal(0)
   const [el, setEl] = createSignal<HTMLDivElement>()
+  // While a server-rendered page hydrates, the ref's write to `el` isn't visible yet when the deck starts.
+  let root!: HTMLDivElement
 
   let disposed = false
   let pending = false
@@ -186,8 +189,8 @@ function DeckRoot(props: DeckProps) {
     (deck()?.isFocused() ?? false) && !isTyping(event)
 
   onSettled(() => {
-    if (printing) markSlides(el()!)
-    const instance = new RevealJS(el()!, {
+    if (printing) markSlides(root)
+    const instance = new RevealJS(root, {
       ...defaults,
       keyboardCondition,
       ...snapshot(props.config),
@@ -260,7 +263,10 @@ function DeckRoot(props: DeckProps) {
       }}
     >
       <div
-        ref={setEl}
+        ref={(element) => {
+          root = element
+          setEl(element)
+        }}
         class={[
           'reveal bg-(--m-light) font-sans font-light text-(--m-dark) focus:outline-none',
           '[&_.progress]:h-1 [&_.progress]:bg-transparent [&_.progress]:text-(--m-accent)',
@@ -419,11 +425,14 @@ function Section(props: Omit<SlideProps, 'title'>) {
  */
 function Slide(props: SlideProps) {
   const section = omit(props, 'title', 'class', 'children')
+  // Read once: each read of a title in JSX, such as one with a formula, renders it anew,
+  // and where the server and the browser render it must match for the page to hydrate.
+  const title = children(() => props.title)
   return (
-    <Section data-state={props.title ? 'titled' : undefined} {...section}>
-      <Show when={props.title}>
+    <Section data-state={title() ? 'titled' : undefined} {...section}>
+      <Show when={title()}>
         <h2 class="bg-(--m-dark) px-15 py-7.5 text-[60px] leading-tight text-(--m-light)">
-          {props.title}
+          {title()}
         </h2>
       </Show>
       <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-15">
@@ -456,10 +465,11 @@ function Title(
 ) {
   const meta = useMeta()
   const section = omit(props, 'title', 'subtitle', 'author', 'institute', 'date', 'children')
-  const subtitle = () => props.subtitle ?? meta?.subtitle
-  const author = () => props.author ?? meta?.author
-  const institute = () => props.institute ?? meta?.institute
-  const date = () => props.date ?? meta?.date
+  // Read once, as a slide's title is (see `Slide`).
+  const subtitle = children(() => props.subtitle ?? meta?.subtitle)
+  const author = children(() => props.author ?? meta?.author)
+  const institute = children(() => props.institute ?? meta?.institute)
+  const date = children(() => props.date ?? meta?.date)
   return (
     <Section {...section}>
       <div class="flex flex-1 flex-col justify-center gap-4.5 px-36">

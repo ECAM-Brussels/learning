@@ -25,7 +25,13 @@
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
+    "noPropertyAccessFromIndexSignature": false,
+
+    // Markers of a module's side, `import 'server-only'` or `import 'client-only'`.
+    "paths": {
+      "server-only": ["./scripts/boundary-marker.ts"],
+      "client-only": ["./scripts/boundary-marker.ts"]
+    }
   },
   "mdx": {
     "checkMdx": true,

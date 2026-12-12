@@ -14,9 +14,9 @@ describe('Latex', () => {
     expect(span.querySelector('.katex-display')).toBeNull()
   })
 
-  test('renders display math in a div', () => {
+  test('renders display math as a block in a span, which a paragraph may hold', () => {
     const { container } = render(() => <Latex value="x^2" displayMode />)
-    expect(container.firstElementChild!.tagName).toBe('DIV')
+    expect(container.firstElementChild!.tagName).toBe('SPAN')
     expect(container.querySelector('.katex-display')).not.toBeNull()
   })
 

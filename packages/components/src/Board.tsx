@@ -290,6 +290,8 @@ export const Board = Object.assign(
     const defaults = useContext(BoardDefaultsContext)
     const [board, setBoard] = createSignal<JXG.Board | null>(null)
     const [el, setEl] = createSignal<HTMLDivElement>()
+    // While a server-rendered page hydrates, the ref's write to `el` isn't visible yet when the board starts.
+    let container!: HTMLDivElement
     const attrs = merge(
       {
         showCopyright: false,
@@ -297,7 +299,7 @@ export const Board = Object.assign(
       omit(props, 'children', 'class', 'onFrame'),
     )
     onSettled(() => {
-      const board = initBoard(untrack(el)!, { ...snapshot(attrs) }, snapshot(defaults()))
+      const board = initBoard(container, { ...snapshot(attrs) }, snapshot(defaults()))
       // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
       // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
       for (const method of ['update', 'fullUpdate'] as const) {
@@ -336,7 +338,10 @@ export const Board = Object.assign(
             'mx-auto my-4 rounded-xl border border-slate-200 bg-white shadow',
             props.class ?? 'h-175 w-175',
           ]}
-          ref={setEl}
+          ref={(element) => {
+            container = element
+            setEl(element)
+          }}
         />
         <BoardContext value={board}>
           <Show when={board()}>{props.children}</Show>

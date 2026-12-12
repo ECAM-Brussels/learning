@@ -57,8 +57,9 @@ export function Steps(props: { children: JSX.Element[] }) {
         </button>
       </h3>
       <div class="p-4">
+        {/* Every step is rendered, the others hidden: the server sends them all, so the page hydrates. */}
         <Repeat count={resolved.toArray().length}>
-          {(i) => <Show when={i === step()}>{resolved.toArray()[i]}</Show>}
+          {(i) => <div hidden={i !== step()}>{resolved.toArray()[i]}</div>}
         </Repeat>
       </div>
       <h3 class="flex justify-center gap-4 rounded-b-xl bg-gray-100 px-4 py-1 text-sm font-bold text-gray-600">

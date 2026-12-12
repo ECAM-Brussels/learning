@@ -1,6 +1,7 @@
 import { db, schema } from '@learning/db'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { betterAuth } from 'better-auth/minimal'
+import 'server-only'
 import { type env as serverEnv } from 'virtual:solid-env/server'
 
 const env = process.env as unknown as typeof serverEnv

@@ -1,3 +1,4 @@
+import 'client-only'
 import { codeToHtml } from 'shiki'
 import { createMemo, isPending, merge, omit } from 'solid-js'
 
