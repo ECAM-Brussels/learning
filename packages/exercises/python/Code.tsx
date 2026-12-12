@@ -122,6 +122,12 @@ export const PythonCode = createStep({
       layout: omitFromJSON(v.optional(v.union([v.literal('below'), v.literal('side')]))),
       /** Adds NumPy and dual numbers, and shows Matplotlib figures and LaTeX results. */
       math: v.optional(v.boolean(), false),
+      /**
+       * Whether the page's coach explains an error of the code, in French, under it, and says what to try,
+       * as « Ligne 3 : Python ne connaît pas `y` … »; `false` shows only Python's message.
+       * Not saved: it changes only what the student sees.
+       */
+      explainErrors: omitFromJSON(v.optional(v.boolean(), true)),
       /** The code in the editor at first, to complete: `\n` starts a new line. */
       initialCode: v.optional(v.string(), ''),
     },
@@ -150,6 +156,7 @@ export const PythonCode = createStep({
           run={ctx.state.saved?.code ?? true}
           mode={ctx.data.mode}
           layout={ctx.data.layout}
+          explainErrors={ctx.data.explainErrors}
         />
       </>
     )
