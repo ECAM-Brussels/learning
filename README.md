@@ -27,6 +27,11 @@ and publishes the site, SymAPI and the database on the host's `localhost`, ports
 a program already using one of them on the host keeps the container from starting.
 On macOS and Windows, where files shared with a container are slow,
 **Dev Containers: Clone Repository in Container Volume** instead of step 2 keeps the repository inside Docker.
+On Windows, a repository cloned inside WSL (in its terminal, under `~` rather than `/mnt/c`)
+and opened from there (`code .` in that folder) is as fast,
+and its files stay at hand in the Explorer, under `\\wsl$`.
+A repository on a Windows drive (`C:\…`) makes installs, the dev server and the tests several times slower,
+and the dev server may miss saved files.
 
 To work without the container, install [Bun](https://bun.com/), [uv](https://docs.astral.sh/uv/) and Docker,
 then follow steps 3 and 4.
