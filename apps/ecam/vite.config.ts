@@ -150,4 +150,9 @@ export default defineConfig({
   build: {
     target: 'esnext',
   },
+  ssr: {
+    // The server's image installs only what the server bundle leaves out, without optional peers (Dockerfile):
+    // bundled, better-auth's Drizzle adapter doesn't need drizzle-orm installed beside it.
+    noExternal: ['better-auth', /^@better-auth\//],
+  },
 })

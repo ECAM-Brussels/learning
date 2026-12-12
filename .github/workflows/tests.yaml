@@ -1,10 +1,19 @@
 name: Tests
 on:
+  # Not on pull_request as well: the checks of a pushed branch already show on its pull request.
   push:
     # On main, the deployment runs them first (deploy.yaml).
     branches-ignore: [main]
-  pull_request:
   workflow_call:
+    inputs:
+      push-images:
+        description: Push the Docker images to GHCR, tagged with the commit, for the deployment to pull.
+        type: boolean
+        default: false
+concurrency:
+  # A literal name: in a called workflow, github.workflow is the caller's.
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   javascript:
     name: JavaScript
@@ -16,7 +25,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install JS deps
-        run: bun install
+        run: bun install --frozen-lockfile
 
       # SymAPI's answers are replayed from apps/symapi/tests/contracts.
       - name: Run tests
@@ -42,7 +51,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install JS deps
-        run: bun install
+        run: bun install --frozen-lockfile
 
       # Fails on a module marked `server-only` or `client-only` that reaches the other side.
       - name: Build the site
@@ -52,6 +61,54 @@ jobs:
       - name: Render and hydrate every page
         run: bun run test:hydration
         working-directory: apps/ecam
+
+  # The images the deployment builds: a filtered install in Docker can resolve modules differently from the runner's.
+  docker:
+    name: Docker (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: site
+            context: .
+            file: apps/ecam/Dockerfile
+            target: prod
+          - name: migrations
+            context: .
+            file: packages/db/Dockerfile
+          - name: symapi
+            context: apps/symapi
+            file: apps/symapi/Dockerfile
+            target: prod
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        if: inputs.push-images
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The names docker-compose.yaml gives the images.
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: ${{ inputs.push-images == true }}
+          tags: ghcr.io/ecam-brussels/learning-${{ matrix.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
   symapi:
     name: SymAPI

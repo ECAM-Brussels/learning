@@ -21,7 +21,17 @@ COPY apps/ecam/ apps/ecam/
 RUN bun run --filter '@learning/ecam' build
 
 
-FROM deps AS prod
+# Without devDependencies: the server bundle imports only some packages at run time.
+FROM oven/bun:1.4.5 AS prod-deps
+WORKDIR /app
+COPY package.json bun.lock ./
+COPY --parents apps/*/package.json content/package.json packages/*/package.json ./
+RUN bun install --frozen-lockfile --production --omit=peer --filter '@learning/ecam'
+
+
+FROM prod-deps AS prod
+# Otherwise Bun serves in development mode, with its error pages.
+ENV NODE_ENV=production
 COPY --from=build /app/apps/ecam/server.ts ./apps/ecam/server.ts
 COPY --from=build /app/apps/ecam/dist ./apps/ecam/dist
 COPY --from=build /app/packages ./packages

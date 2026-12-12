@@ -57,9 +57,16 @@ The site's `/doc` pages explain how to write courses and exercises.
 | `bun run db:generate`            | Writes the migration for a change of the database's schema                              |
 | `bun run docker`                 | Builds and runs the production stack with Docker Compose (`docker:dev` for development) |
 
-A push to `main` deploys the site once the tests have passed (`.github/workflows/deploy.yaml`).
+A push to `main` deploys the site once the tests, the linter and the type checker have passed (`.github/workflows/deploy.yaml`):
+CI builds the Docker images, pushes them to GHCR tagged with the commit,
+and the server pulls them and replaces its containers once they pass their health checks.
+To go back to an earlier version, run on the server, in the repository:
+`IMAGE_TAG=<commit> docker compose --profile prod up -d --no-build --wait`
+(after `docker login ghcr.io` if the images are private),
+as long as no migration since then has changed what that version reads.
 
-A pre-commit hook (lefthook) runs ESLint, Prettier, Black and the type checker on staged files.
+Git hooks (lefthook) run ESLint, Prettier and Black on staged files before each commit,
+and the type checker before each push.
 
 ## Repository
 

@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:18
     env_file:
       - .env
     healthcheck:
@@ -10,7 +10,9 @@ services:
       retries: 20
     volumes:
       - ./db-data/:/var/lib/postgresql
+  # The deployment pulls the images that CI built for its commit (IMAGE_TAG); `bun run docker` builds them as `local`.
   seed:
+    image: ghcr.io/ecam-brussels/learning-migrations:${IMAGE_TAG:-local}
     build:
       dockerfile: packages/db/Dockerfile
     env_file:
@@ -18,7 +20,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ['bun', 'run', '--filter', '@learning/db', 'db:migrate']
     restart: 'no'
   symapi-dev:
     profiles: [dev]
@@ -31,12 +32,19 @@ services:
     restart: unless-stopped
   symapi:
     profiles: [prod]
+    image: ghcr.io/ecam-brussels/learning-symapi:${IMAGE_TAG:-local}
     build:
       context: apps/symapi
       dockerfile: Dockerfile
       target: prod
     env_file:
       - .env
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8000/openapi.json']
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     restart: unless-stopped
   learning-dev:
     profiles: [dev]
@@ -54,6 +62,7 @@ services:
     restart: unless-stopped
   learning:
     profiles: [prod]
+    image: ghcr.io/ecam-brussels/learning-site:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: apps/ecam/Dockerfile
@@ -65,4 +74,10 @@ services:
         condition: service_completed_successfully
     ports:
       - '${APP_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD', 'bun', '-e', "process.exit((await fetch('http://localhost:3000/')).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     restart: unless-stopped

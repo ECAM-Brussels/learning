@@ -4,7 +4,7 @@
 import { Glob, type Subprocess } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { routePathFromFile } from 'filesystem-routing'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pageFolders } from '../pageFolders.js'
@@ -168,8 +168,8 @@ class Chrome {
         `--user-data-dir=${profile}`,
         '--no-first-run',
         '--no-default-browser-check',
-        // GitHub's runners don't let Chrome create its sandbox.
-        ...(Bun.env.CI ? ['--no-sandbox'] : []),
+        // Neither GitHub's runners nor a container, such as the dev container, let Chrome create its sandbox.
+        ...(Bun.env.CI || existsSync('/.dockerenv') ? ['--no-sandbox'] : []),
         'about:blank',
       ],
       { stdout: 'ignore', stderr: Bun.file(join(profile, 'stderr.log')) },
