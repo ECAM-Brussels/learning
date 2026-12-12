@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { collectTypes } from './types'
+import ts from 'typescript'
+import { apiFiles, collectTypes, editorFolder } from './types'
 
 /** npm as jsDelivr serves it, for a few made-up packages: `name@range/path`. */
 const npm: Record<string, string> = {
@@ -49,5 +50,67 @@ describe('collectTypes', () => {
     expect(requested.some((key) => key.includes('not-a-module'))).toBe(false)
     // Only `./sub` is tried before `./sub/index.d.ts`.
     expect(requested.filter((key) => !(key in npm))).toEqual(['lib@2.0.0/types/sub.d.ts'])
+  })
+})
+
+describe('apiFiles', () => {
+  /** The errors TypeScript finds in a student's file, beside the files of its folder. */
+  function errors(files: [string, string][], student: string) {
+    const sources = new Map([...files, ['/code/shop/1.ts', student]])
+    const options: ts.CompilerOptions = {
+      strict: true,
+      noEmit: true,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      target: ts.ScriptTarget.ESNext,
+      lib: ['lib.esnext.d.ts'],
+    }
+    const host = ts.createCompilerHost(options)
+    const { getSourceFile, fileExists, readFile } = host
+    host.getSourceFile = (name, version) => {
+      const text = sources.get(name)
+      return text === undefined
+        ? getSourceFile.call(host, name, version)
+        : ts.createSourceFile(name, text, version)
+    }
+    host.fileExists = (name) => sources.has(name) || fileExists.call(host, name)
+    host.readFile = (name) => sources.get(name) ?? readFile.call(host, name)
+    host.directoryExists = (name) =>
+      [...sources.keys()].some((path) => path.startsWith(`${name}/`)) ||
+      ts.sys.directoryExists(name)
+    const program = ts.createProgram(['/code/shop/1.ts'], options, host)
+    return ts
+      .getPreEmitDiagnostics(program, program.getSourceFile('/code/shop/1.ts'))
+      .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
+  }
+
+  const source = [
+    "export type Rayon = 'epicerie' | 'frais'",
+    'export const createApi = () => ({',
+    "  listerArticles: (rayon: Rayon) => [{ id: 1, titre: 'Riz', rayon }],",
+    '  compter: async () => 3,',
+    '})',
+  ].join('\n')
+
+  test("types each method of the server as a promise of what it returns, in the exercise's folder", () => {
+    const folder = editorFolder('courses async/1')
+    expect(folder).toBe('/code/courses_async_1')
+    const files = apiFiles('/code/shop', source)
+    expect(
+      errors(
+        files,
+        [
+          "import { api } from './api'",
+          "const articles: { titre: string }[] = await api.listerArticles('frais')",
+          'const total: number = await api.compter()',
+        ].join('\n'),
+      ),
+    ).toEqual([])
+    const wrong = errors(files, "import { api } from './api'\nawait api.listerArticles('cave')")
+    expect(wrong).toHaveLength(1)
+    expect(wrong[0]).toContain('"cave"')
+    expect(
+      errors(files, "import { api } from './api'\nconst n: number = api.compter()"),
+    ).toHaveLength(1)
   })
 })

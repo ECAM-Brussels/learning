@@ -25,6 +25,8 @@ export const GUARD = '__learning_guard'
 export const MODULES = '__learning_modules'
 export const ROOT = '__learning_root'
 export const FAIL = '__learning_fail'
+/** The module `./api` becomes, which the frame gives as the exercise's server. */
+export const API_MODULE = 'learning:api'
 const RESULT = '__learning_result'
 
 /** Where a bare module name, such as `lodash`, is loaded from. */
@@ -258,10 +260,12 @@ function mount(
 }
 
 /**
- * The address of an imported module: a bare name from esm.sh, an address as is, nothing relative.
+ * The address of an imported module: a bare name from esm.sh, an address as is,
+ * the exercise's server for `./api`, and nothing else relative.
  * A framework's run loads development builds, which explain mistakes in the console.
  */
 function resolve(specifier: string, development = false): string | undefined {
+  if (specifier === './api') return API_MODULE
   if (/^https?:\/\//.test(specifier)) return specifier
   if (/^[./]|^node:|^[a-z]+:/i.test(specifier)) return undefined
   return `${CDN}${specifier}${development ? '?dev' : ''}`

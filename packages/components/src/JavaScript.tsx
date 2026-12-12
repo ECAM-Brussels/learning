@@ -1,5 +1,6 @@
 import {
   javascript,
+  type JavaScriptApi,
   type JavaScriptFramework,
   type JavaScriptLang,
   type JavaScriptOutput,
@@ -24,6 +25,8 @@ export default function JavaScript(props: {
   stdin?: string[]
   /** The HTML the code's page starts with. */
   html?: string
+  /** The server the code imports as `api` from `./api`. */
+  api?: JavaScriptApi | undefined
   onChange?: (output: JavaScriptOutput) => void
 }): JSX.Element {
   // Made here rather than by `ref`: the run needs it as soon as it starts.
@@ -38,6 +41,7 @@ export default function JavaScript(props: {
         ...(props.root ? { root: props.root } : {}),
         ...(props.stdin ? { stdin: props.stdin } : {}),
         ...(props.html ? { html: props.html } : {}),
+        ...(props.api ? { api: props.api } : {}),
       }),
     { name: 'javascript-run' },
   )

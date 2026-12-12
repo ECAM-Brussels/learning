@@ -164,3 +164,28 @@ export async function collectTypes(
   }
   return files
 }
+
+/** The folder of an editor's file, from a name such as an exercise's id: only letters, digits, `-` and `_`. */
+export const editorFolder = (name: string) => `/code/${name.replace(/[^\w-]/g, '_')}`
+
+/**
+ * The files that type `import { api } from './api'` in the editors of a folder:
+ * the server's source, which exports `createApi`, and `api`, whose methods answer with promises of what its methods return.
+ */
+export function apiFiles(folder: string, source: string): [path: string, text: string][] {
+  const client = [
+    "import type { createApi } from './server'",
+    '',
+    'type Client<T> = {',
+    '  [K in keyof T]: T[K] extends (...args: infer A) => infer R ? (...args: A) => Promise<Awaited<R>> : never',
+    '}',
+    '',
+    "/** The exercise's server: each call answers after a moment, as a server would, or fails. */",
+    'export declare const api: Client<ReturnType<typeof createApi>>',
+    '',
+  ].join('\n')
+  return [
+    [`${folder}/server.ts`, source],
+    [`${folder}/api.d.ts`, client],
+  ]
+}

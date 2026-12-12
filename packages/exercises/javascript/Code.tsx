@@ -1,8 +1,8 @@
 import { CheckMark, Code } from '@learning/components'
-import { createStep, omitFromJSON } from '@learning/core'
-import { javascript, type Check, type CheckResult } from '@learning/repl'
+import { createStep, omitFromJSON, StepContext } from '@learning/core'
+import { javascript, type Check, type CheckResult, type JavaScriptApi } from '@learning/repl'
 import { mapAsync } from 'es-toolkit'
-import { createMemo, createProjection, For, Show } from 'solid-js'
+import { createMemo, createProjection, For, Show, useContext } from 'solid-js'
 import * as v from 'valibot'
 
 type Expect = ReturnType<typeof javascript.expect>
@@ -12,6 +12,7 @@ type Data = {
   html?: string | undefined
   framework?: 'solid' | 'react' | undefined
   root?: string | undefined
+  api?: JavaScriptApi | undefined
 }
 
 /** The editor's language: a framework's code has JSX. */
@@ -30,6 +31,7 @@ const run = (data: Data, code: string) =>
           ...(data.html ? { html: data.html } : {}),
           ...(data.framework ? { framework: data.framework } : {}),
           ...(data.root ? { root: data.root } : {}),
+          ...(data.api ? { api: data.api } : {}),
         }),
       ),
     ),
@@ -73,6 +75,18 @@ const run = (data: Data, code: string) =>
  *     'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),
  *   })}
  * />
+ * // A component that loads its data from a server, `import { api } from './api'`:
+ * import { createApi } from './_courses-api'
+ * import source from './_courses-api.ts?raw'
+ * <JavaScriptCode
+ *   id="courses"
+ *   framework="solid"
+ *   api={{ create: createApi, source }}
+ *   tests={(expect) => ({
+ *     'Un message pendant le chargement': expect.dom('.chargement').toExist(),
+ *     'La liste une fois reçue': expect.respond().dom('li').toHaveCount(3),
+ *   })}
+ * />
  */
 export const JavaScriptCode = createStep({
   schema: {
@@ -103,6 +117,25 @@ export const JavaScriptCode = createStep({
       /** The component put on the page, `App` by default. */
       root: v.optional(v.string()),
       /**
+       * A server the student's code imports as `api` from `./api`, its methods called asynchronously:
+       * `create` returns an object of methods, and runs from its source in the code's page, so it uses nothing outside its body;
+       * `source`, the text of its module (`import source from './_api.ts?raw'`), types `api` in the editor,
+       * the module exporting `create` as `createApi`, and importing nothing.
+       * When the student runs the code, each call is answered after `delay` milliseconds, 600 by default;
+       * the checks of a component answer its calls themselves, with `respond()` and `fail()`.
+       * Not saved, as `tests`.
+       */
+      api: omitFromJSON(
+        v.optional(
+          v.custom<JavaScriptApi>(
+            (value) =>
+              typeof value === 'object' &&
+              value !== null &&
+              typeof (value as { create?: unknown }).create === 'function',
+          ),
+        ),
+      ),
+      /**
        * `'automatic'` runs the code as the student types, by default;
        * `'manual'` runs it only on ▶.
        */
@@ -119,22 +152,36 @@ export const JavaScriptCode = createStep({
   },
   grade: async (ctx) => (await run(ctx.data, ctx.inputs.code)).every((test) => test.passed),
   initialState: (data) => ({ code: data.initialCode }),
-  prompt: (ctx) => (
-    <>
-      {ctx.data.prompt}
-      <Code
-        lang={langOf(ctx.data)}
-        framework={ctx.data.framework}
-        root={ctx.data.root}
-        children={ctx.state.current.code ?? ctx.data.initialCode}
-        onChange={ctx.state.set.bind(null, 'code')}
-        html={ctx.data.html}
-        run={ctx.state.saved?.code ?? true}
-        mode={ctx.data.mode}
-        layout={ctx.data.layout}
-      />
-    </>
-  ),
+  prompt: (ctx) => {
+    const step = useContext(StepContext)
+    /** The editor's folder: the exercise's id, and its place in a sequence, where `./api` is its server. */
+    const folder = () => {
+      const context = step?.()
+      if (!context) return undefined
+      const { sequenceId, sequencePosition, position } = context
+      return sequencePosition || position
+        ? `${sequenceId}-${sequencePosition}-${position}`
+        : sequenceId
+    }
+    return (
+      <>
+        {ctx.data.prompt}
+        <Code
+          lang={langOf(ctx.data)}
+          framework={ctx.data.framework}
+          root={ctx.data.root}
+          path={folder()}
+          server={ctx.data.api}
+          children={ctx.state.current.code ?? ctx.data.initialCode}
+          onChange={ctx.state.set.bind(null, 'code')}
+          html={ctx.data.html}
+          run={ctx.state.saved?.code ?? true}
+          mode={ctx.data.mode}
+          layout={ctx.data.layout}
+        />
+      </>
+    )
+  },
   feedback: (ctx) => {
     const tests = createProjection(() => run(ctx.data, ctx.inputs.code), [])
     const passed = createMemo(() => tests.filter((t) => t.passed).length)

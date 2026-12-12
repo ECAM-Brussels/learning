@@ -230,6 +230,7 @@ describe('run', () => {
         text: 'Bonjour',
         html: '<h1 id="titre" class="grand">Bonjour</h1>',
         attributes: { id: 'titre', class: 'grand' },
+        visible: true,
       },
     ])
   })
@@ -406,6 +407,17 @@ describe('expect', () => {
     expect(await message(check.dom('li').toHaveText(/banane/))).toBe(
       "li contient 'pomme', au lieu de /banane/",
     )
-    expect(await message(check.dom('h1').toExist())).toBe('aucun élément ne correspond à h1')
+    expect(await message(check.dom('h1').toExist())).toBe(
+      'aucun élément affiché ne correspond à h1',
+    )
+  })
+
+  test('leaves hidden elements out, except to read their attributes', async () => {
+    const check = javascript.expect(
+      'document.body.innerHTML = \'<div style="display: none"><p>caché</p></div><p hidden>aussi</p><p>vu</p>\'',
+    )
+    expect(await passes(check.dom('p').toHaveCount(1))).toBe(true)
+    expect(await passes(check.dom('p').toHaveText('caché'))).toBe(false)
+    expect(await passes(check.dom('p').toHaveAttribute('hidden'))).toBe(true)
   })
 })

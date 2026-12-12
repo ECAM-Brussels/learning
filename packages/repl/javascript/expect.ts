@@ -1,4 +1,4 @@
-import type { Options } from '.'
+import type { Api, Options } from '.'
 import {
   candidates,
   close,
@@ -12,7 +12,7 @@ import {
 } from '../python/expect'
 import type { FinalOutput } from '../types'
 import type { Framework, Lang } from './compile'
-import { createRuntime, type Action, type Done, type PageElement } from './frame'
+import { createRuntime, type Action, type ApiCall, type Done, type PageElement } from './frame'
 
 type Run = FinalOutput<Done>
 type State = {
@@ -23,10 +23,12 @@ type State = {
   framework?: Framework
   root?: string
   actions?: Action[]
+  api?: Api
 }
 
 /** What the actions did, for a message: `2 clics sur button et la saisie de « Alice » dans input`. */
-function describeActions(actions: Action[]): string {
+function describeActions(all: Action[]): string {
+  const actions = all.filter((action) => action.type !== 'watch')
   const groups: { action: Action; count: number }[] = []
   for (const action of actions) {
     const last = groups.at(-1)
@@ -39,11 +41,20 @@ function describeActions(actions: Action[]): string {
       last.count++
     } else groups.push({ action, count: 1 })
   }
-  const parts = groups.map(({ action, count }) =>
-    action.type === 'type'
-      ? `la saisie de « ${action.text} » dans ${action.selector}`
-      : `${count === 1 ? 'un clic' : `${count} clics`} sur ${action.selector}`,
-  )
+  const parts = groups.map(({ action, count }) => {
+    switch (action.type) {
+      case 'type':
+        return `la saisie de « ${action.text} » dans ${action.selector}`
+      case 'click':
+        return `${count === 1 ? 'un clic' : `${count} clics`} sur ${action.selector}`
+      case 'respond':
+        return `la réponse du serveur${action.method ? ` à ${action.method}` : ''}`
+      case 'fail':
+        return `le refus du serveur${action.method ? ` de ${action.method}` : ''}`
+      case 'watch':
+        return ''
+    }
+  })
   return parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)!}`
 }
 
@@ -162,6 +173,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       ...(state.framework ? { framework: state.framework } : {}),
       ...(state.root ? { root: state.root } : {}),
       ...(state.actions ? { actions: state.actions } : {}),
+      ...(state.api ? { api: state.api } : {}),
       ...extra,
     })
     const run = (source = code, extra?: Partial<Options>) => output(source, options(extra))
@@ -404,89 +416,245 @@ export function createExpect(output: (code: string, options?: Options) => Promis
     /** Checks of the elements the code leaves in its page, those matching `selector`. */
     const verdict = decide
     const dom = (selector: string) => {
-      const elements = async (): Promise<{ found: PageElement[]; error?: string }> => {
-        const out = await run(code, { query: selector })
-        return { found: out.elements ?? [], ...(out.error ? { error: out.error } : {}) }
-      }
-      const none = `aucun élément ne correspond à ${selector}`
+      const none = `aucun élément affiché ne correspond à ${selector}`
+      /** The elements shown: those hidden, as React hides what a fallback replaces, don't count. */
+      const shown = (found: PageElement[]) => found.filter((element) => element.visible)
       const actions = state.actions ?? []
       /** The message of a failed check, after what the actions did, or the error that kept the check from running. */
       const decide = (passed: boolean, message: string, error?: string) =>
         verdict(
           passed,
           error ??
-            (actions.length > 0 ? `Après ${describeActions(actions)} : ${message}` : message),
+            (actions.some((action) => action.type !== 'watch')
+              ? `Après ${describeActions(actions)} : ${message}`
+              : message),
         )
+
+      /**
+       * What a check of elements asks: whether a state of the page passes it,
+       * why one doesn't, and what it looks for, for `ever` and `never`.
+       */
+      type Matcher = {
+        test: (found: PageElement[]) => boolean
+        message: (found: PageElement[]) => string
+        sought: string
+      }
+      const matchers = {
+        toExist: (): Matcher => ({
+          test: (found) => shown(found).length > 0,
+          message: () => none,
+          sought: `un élément qui correspond à ${selector}`,
+        }),
+        toHaveCount: (count: number): Matcher => ({
+          test: (found) => shown(found).length === count,
+          message: (found) => {
+            const { length } = shown(found)
+            return `${length} élément${length === 1 ? '' : 's'} correspond${length === 1 ? '' : 'ent'} à ${selector}, au lieu de ${count}`
+          },
+          sought: `${count} élément${count === 1 ? '' : 's'} qui correspond${count === 1 ? '' : 'ent'} à ${selector}`,
+        }),
+        toHaveText: (expected: string | RegExp): Matcher => {
+          const wanted = typeof expected === 'string' ? short(expected) : String(expected)
+          return {
+            test: (found) =>
+              shown(found).some((element) => {
+                const text = element.text.trim()
+                return typeof expected === 'string' ? text === expected.trim() : expected.test(text)
+              }),
+            message: (found) => {
+              const [first] = shown(found)
+              return first === undefined
+                ? none
+                : `${selector} contient ${short(first.text.trim())}, au lieu de ${wanted}`
+            },
+            sought: `${selector} avec le texte ${wanted}`,
+          }
+        },
+        toHaveAttribute: (name: string, value?: string): Matcher => ({
+          test: (found) =>
+            found.some(
+              (element) =>
+                name in element.attributes &&
+                (value === undefined || element.attributes[name] === value),
+            ),
+          message: (found) =>
+            found.length === 0
+              ? none
+              : value === undefined
+                ? `${selector} n'a pas d'attribut ${name}`
+                : `${selector} n'a pas ${name}=${short(value)}`,
+          sought:
+            value === undefined
+              ? `${selector} avec l'attribut ${name}`
+              : `${selector} avec ${name}=${short(value)}`,
+        }),
+      }
+      type Matchers = typeof matchers
+
+      /** The checks, each turning its matcher into a check of the states `judge` reads. */
+      function checks(
+        history: boolean,
+        judge: (matcher: Matcher, states: PageElement[][]) => { passed: boolean; message: string },
+      ): { [K in keyof Matchers]: (...args: Parameters<Matchers[K]>) => Check } {
+        const check =
+          <A extends unknown[]>(make: (...args: A) => Matcher) =>
+          (...args: A): Check =>
+          async () => {
+            const out = await run(code, { query: selector, ...(history ? { history: true } : {}) })
+            const states = history ? (out.history ?? []) : [out.elements ?? []]
+            const { passed, message } = judge(make(...args), states)
+            return decide(passed, message, out.error)
+          }
+        return {
+          toExist: check(matchers.toExist),
+          toHaveCount: check(matchers.toHaveCount),
+          toHaveText: check(matchers.toHaveText),
+          toHaveAttribute: check(matchers.toHaveAttribute),
+        }
+      }
+
+      const now = checks(false, (matcher, [found = []]) => ({
+        passed: matcher.test(found),
+        message: matcher.message(found),
+      }))
       return {
         /**
-         * An element matches the selector.
+         * An element matches the selector, and is shown: hidden elements (`hidden`, `display: none`) don't count,
+         * here and in `toHaveCount` and `toHaveText`.
          *
          * @example
          * 'Un titre est ajouté': expect.dom('h1').toExist()
          */
-        toExist: (): Check => async () => {
-          const { found, error } = await elements()
-          return decide(found.length > 0, none, error)
-        },
+        toExist: now.toExist,
         /**
-         * As many elements as `count` match the selector.
+         * As many elements as `count` match the selector and are shown.
          *
          * @example
          * 'La liste a 3 éléments': expect.dom('ul > li').toHaveCount(3)
          */
-        toHaveCount:
-          (count: number): Check =>
-          async () => {
-            const { found, error } = await elements()
-            const message = `${found.length} élément${found.length === 1 ? '' : 's'} correspond${found.length === 1 ? '' : 'ent'} à ${selector}, au lieu de ${count}`
-            return decide(found.length === count, message, error)
-          },
+        toHaveCount: now.toHaveCount,
         /**
-         * An element matching the selector has this text, spaces around it aside, or matches the regular expression.
+         * An element matching the selector and shown has this text, spaces around it aside, or matches the regular expression.
          *
          * @example
          * 'Le titre dit Bonjour': expect.dom('h1').toHaveText('Bonjour')
          * 'Le total est affiché': expect.dom('#total').toHaveText(/\d+ €/)
          */
-        toHaveText:
-          (expected: string | RegExp): Check =>
-          async () => {
-            const { found, error } = await elements()
-            const texts = found.map((element) => element.text.trim())
-            const passed = texts.some((text) =>
-              typeof expected === 'string' ? text === expected.trim() : expected.test(text),
-            )
-            const wanted = typeof expected === 'string' ? short(expected) : String(expected)
-            const message =
-              texts[0] === undefined
-                ? none
-                : `${selector} contient ${short(texts[0])}, au lieu de ${wanted}`
-            return decide(passed, message, error)
-          },
+        toHaveText: now.toHaveText,
         /**
-         * An element matching the selector has the attribute, with this value if given.
+         * An element matching the selector has the attribute, with this value if given, whether it is shown or not.
          *
          * @example
          * "L'image a un texte alternatif": expect.dom('img').toHaveAttribute('alt')
          * 'Le lien mène à la page': expect.dom('a').toHaveAttribute('href', 'https://example.org')
          */
-        toHaveAttribute:
-          (name: string, value?: string): Check =>
+        toHaveAttribute: now.toHaveAttribute,
+        /**
+         * The check that follows holds in every state of the page, from `watch()`, or else from the start, to the end:
+         * for what must stay on screen while data loads.
+         *
+         * @example
+         * "L'ancienne liste reste affichée": expect.respond().watch().click('#suivant').respond().dom('li').always.toExist()
+         */
+        always: checks(true, (matcher, states) => {
+          const failed = states.find((found) => !matcher.test(found))
+          return {
+            passed: failed === undefined,
+            message: `à un moment, ${matcher.message(failed ?? [])}`,
+          }
+        }),
+        /**
+         * The check that follows holds in no state of the page, from `watch()`, or else from the start, to the end:
+         * for a fallback that must not come back.
+         *
+         * @example
+         * 'Le chargement ne revient pas': expect.respond().watch().click('#suivant').respond().dom('.chargement').never.toExist()
+         */
+        never: checks(true, (matcher, states) => ({
+          passed: !states.some(matcher.test),
+          message: `on voit à un moment ${matcher.sought}`,
+        })),
+        /**
+         * The check that follows holds in some state of the page, from `watch()`, or else from the start, to the end:
+         * for what shows only for a while, such as a pending indicator.
+         *
+         * @example
+         * 'Un indicateur pendant la mise à jour': expect.respond().watch().click('#suivant').respond().dom('[aria-busy=true]').ever.toExist()
+         */
+        ever: checks(true, (matcher, states) => ({
+          passed: states.some(matcher.test),
+          message: `on ne voit à aucun moment ${matcher.sought}`,
+        })),
+      }
+    }
+
+    /** The calls the code made to the server, to one method if given, with these arguments if given. */
+    const calls = (method?: string, args?: readonly unknown[]) => {
+      const what =
+        method === undefined
+          ? 'le serveur'
+          : `api.${method}(${args === undefined ? '…' : args.map(short).join(', ')})`
+      const matching = async () => {
+        const out = await run()
+        const found = (out.calls ?? []).filter(
+          (call) =>
+            (method === undefined || call.method === method) &&
+            (args === undefined || equal(call.args, args)),
+        )
+        return { found, error: out.error }
+      }
+      const shownCall = (call: ApiCall) => `api.${call.method}(${call.args.map(short).join(', ')})`
+      const actions = state.actions ?? []
+      const after = (message: string) =>
+        actions.some((action) => action.type !== 'watch')
+          ? `Après ${describeActions(actions)} : ${message}`
+          : message
+      return {
+        /**
+         * The code makes as many calls as `count`:
+         * a list and a total that read the same data should ask the server once.
+         *
+         * @example
+         * 'Une seule requête pour la liste et le total': expect.respond().calls('listerArticles', ['epicerie']).toHaveCount(1)
+         */
+        toHaveCount:
+          (count: number): Check =>
           async () => {
-            const { found, error } = await elements()
-            const passed = found.some(
-              (element) =>
-                name in element.attributes &&
-                (value === undefined || element.attributes[name] === value),
+            const { found, error } = await matching()
+            if (error) return decide(false, error)
+            const times = found.length === 1 ? 'une fois' : `${found.length} fois`
+            return decide(
+              found.length === count,
+              after(
+                found.length === 0
+                  ? `${what} n'est pas appelé`
+                  : `${what} est appelé ${times}, au lieu de ${count === 1 ? 'une fois' : `${count} fois`}`,
+              ),
             )
-            const message =
-              found.length === 0
-                ? none
-                : value === undefined
-                  ? `${selector} n'a pas d'attribut ${name}`
-                  : `${selector} n'a pas ${name}=${short(value)}`
-            return decide(passed, message, error)
           },
+        /**
+         * Every call is made before the server answers any of them, rather than one after the other:
+         * independent data is asked for together, `Promise.all` rather than one `await` after another.
+         * A component's checks hold calls: answer them with `respond()` to let a cascade show.
+         *
+         * @example
+         * 'Les deux listes sont demandées ensemble': expect.respond().respond().calls().toStartTogether()
+         */
+        toStartTogether: (): Check => async () => {
+          const { found, error } = await matching()
+          if (error) return decide(false, error)
+          const first = found
+            .filter((call) => call.answered !== undefined)
+            .sort((a, b) => a.answered! - b.answered!)[0]
+          const late = first && found.find((call) => call.sent > first.answered!)
+          return decide(
+            late === undefined,
+            late &&
+              after(
+                `${shownCall(late)} n'est appelé qu'après la réponse à ${shownCall(first)} : appelez-les ensemble`,
+              ),
+          )
+        },
       }
     }
 
@@ -506,6 +674,58 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * 'Le titre dit Bonjour': expect.dom('h1').toHaveText('Bonjour')
        */
       dom,
+      /**
+       * Checks of the calls the code makes to the exercise's server (`api`):
+       * those of one method if given, with these arguments if given, compared as values.
+       *
+       * @example
+       * 'Une seule requête par rayon': expect.respond().calls('listerArticles', ['epicerie']).toHaveCount(1)
+       */
+      calls,
+      /**
+       * Answers the calls to the server waiting so far, those of one method if given, then lets the page settle:
+       * the checks that follow see the page after the answer.
+       * A component's checks hold its calls until they answer them, to see the page while it waits;
+       * other code's calls are answered at once.
+       *
+       * @example
+       * 'La liste une fois reçue': expect.respond().dom('li').toHaveCount(3)
+       */
+      respond: (method?: string) =>
+        expect(code, {
+          ...state,
+          actions: [
+            ...(state.actions ?? []),
+            method === undefined ? { type: 'respond' } : { type: 'respond', method },
+          ],
+        }),
+      /**
+       * Refuses the calls to the server waiting so far, those of one method if given:
+       * each rejects with an `Error` of this message, as a server's error would.
+       *
+       * @example
+       * "L'ajout est annulé si le serveur refuse": expect.respond().click('#ajouter').fail('ajouterArticle').dom('li').toHaveCount(3)
+       */
+      fail: (method?: string, message?: string) =>
+        expect(code, {
+          ...state,
+          actions: [
+            ...(state.actions ?? []),
+            {
+              type: 'fail',
+              ...(method === undefined ? {} : { method }),
+              ...(message === undefined ? {} : { message }),
+            },
+          ],
+        }),
+      /**
+       * Starts recording every state of the page: `dom(…).always`, `never` and `ever` read the states from here on.
+       *
+       * @example
+       * 'Le chargement ne revient pas': expect.respond().watch().click('#suivant').respond().dom('.chargement').never.toExist()
+       */
+      watch: () =>
+        expect(code, { ...state, actions: [...(state.actions ?? []), { type: 'watch' }] }),
       /**
        * Checks of the error the code raises, as text, such as `TypeError: … à la ligne 3 : …`: see also `toRaise`.
        *

@@ -29,6 +29,27 @@ export type Options = {
   html?: string
   /** Where to show the code's page; it stays hidden if not given, or while it is empty. */
   preview?: HTMLElement
+  /** The exercise's server, which the code imports as `api` from `./api`. */
+  api?: Api
+  /** Every state of the `query`'s elements is reported, from a `watch` action or else from the start. */
+  history?: boolean
+}
+
+/**
+ * A server for the student's code, as `import { api } from './api'`: each method of the object `create` returns
+ * is called through `api`, asynchronously, with copies of the arguments and of the result.
+ * Each run calls `create` again, so that it starts from the same data.
+ * `create` runs from its source in the code's page: it must use nothing from outside its body.
+ * When the student runs the code, each call is answered after `delay` milliseconds;
+ * a component's checks hold calls until they answer them (`respond`) or refuse them (`fail`),
+ * and the other checks answer them at once.
+ */
+export type Api = {
+  create: () => object
+  /** The source of the module that exports `create` as `createApi`: the editor types `api` from it. */
+  source?: string | undefined
+  /** Milliseconds the server takes to answer each call when the student runs the code, 600 by default. */
+  delay?: number | undefined
 }
 
 export type JavaScriptOutput = Output<Done>

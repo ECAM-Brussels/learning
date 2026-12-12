@@ -21,20 +21,69 @@ export type Request = {
   preview?: boolean
   /** What a check does in the page once the code has run, in order, before it reads the elements. */
   actions?: Action[]
+  /** The exercise's server, which the code imports as `api` from `./api`. */
+  api?: ApiRequest
+  /**
+   * Every state of the `query`'s elements is reported, from the `watch` action or else from the start,
+   * not only the last one.
+   */
+  history?: boolean
 }
 
-/** A click on the first element a selector matches, or text typed in it, replacing its value. */
-export type Action =
-  { type: 'click'; selector: string } | { type: 'type'; selector: string; text: string }
+/** The exercise's server, as the frame runs it. */
+export type ApiRequest = {
+  /** The source of a function without parameters that returns the server: an object of methods. */
+  source: string
+  /** Milliseconds before each call is answered, when calls aren't held. */
+  delay: number
+  /** Calls wait for a check's `respond` or `fail` action, rather than `delay`. */
+  hold: boolean
+}
 
-/** An element the code left in the page, as a check reads it. */
-export type PageElement = { text: string; html: string; attributes: Record<string, string> }
+/**
+ * A click on the first element a selector matches, or text typed in it, replacing its value;
+ * the answer or refusal of the calls to the server held so far, those of one method if given;
+ * or the start of the page's recording, for checks of every state.
+ */
+export type Action =
+  | { type: 'click'; selector: string }
+  | { type: 'type'; selector: string; text: string }
+  | { type: 'respond'; method?: string }
+  | { type: 'fail'; method?: string; message?: string }
+  | { type: 'watch' }
+
+/**
+ * An element the code left in the page, as a check reads it.
+ * `visible` is false when it or a parent isn't displayed, as React hides what a fallback replaces.
+ */
+export type PageElement = {
+  text: string
+  html: string
+  attributes: Record<string, string>
+  visible: boolean
+}
+
+/**
+ * A call the code made to the server, with its arguments.
+ * `sent` and `answered` number the calls' events in the order they happened.
+ */
+export type ApiCall = {
+  method: string
+  args: unknown[]
+  sent: number
+  answered?: number
+  failed?: boolean
+}
 
 export type Done = {
   /** The result, for a check: a copy that `postMessage` can send, with what it can't as text. */
   value?: unknown
   /** The elements matching the request's `query`. */
   elements?: PageElement[]
+  /** With `history`, each state of those elements, in order. */
+  history?: PageElement[][]
+  /** The calls the code made to the server, in the order it made them. */
+  calls?: ApiCall[]
 }
 
 /** What the frame tells the page. */
@@ -88,6 +137,12 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   ]
   /** Marks a value that `postMessage` can't send, kept as its text. */
   const TEXT = '__learning_text'
+  /** The module `./api` becomes: `API_MODULE` in `compile.ts`. */
+  const API_MODULE = 'learning:api'
+  /** How long the page must stay unchanged after an action to be settled, while calls are held. */
+  const QUIET = 350
+  /** The longest a settling page is waited for. */
+  const MAX_SETTLE = 3000
 
   const lineOf = (stack: unknown) => {
     const text = typeof stack === 'string' ? stack : ''
@@ -367,6 +422,130 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       return results
     }
 
+    /** The calls to the server, and those waiting for a `respond` or `fail` action. */
+    const apiCalls: ApiCall[] = []
+    const held: { call: ApiCall; answer: () => void; refuse: (message?: string) => void }[] = []
+    let events = 0
+
+    /**
+     * The `api` object of the code: each method calls the server's, with copies of its arguments,
+     * and gives a copy of its result, so that the code can't reach the server's data.
+     */
+    async function createApi(server: ApiRequest) {
+      const create = (await new AsyncFunction(`return (${server.source})`)()) as () => Record<
+        string,
+        unknown
+      >
+      const methods = create()
+      const api: Record<string, (...args: unknown[]) => Promise<unknown>> = {}
+      for (const [name, method] of Object.entries(methods)) {
+        if (typeof method !== 'function') continue
+        api[name] = (...args: unknown[]) =>
+          new Promise((resolve, reject) => {
+            const call: ApiCall = { method: name, args: clone(args) as unknown[], sent: ++events }
+            apiCalls.push(call)
+            const shown = `api.${name}(${args.map((arg) => format(arg, true)).join(', ')})`
+            const log = (text: string) => {
+              if (!request.preview) return
+              print(`${shown} → ${text.length > 80 ? `${text.slice(0, 79)}…` : text}`)
+            }
+            const copied = structuredClone(args)
+            const answer = () => {
+              call.answered = ++events
+              Promise.resolve()
+                .then(() => (method as (...args: unknown[]) => unknown)(...copied))
+                .then(
+                  (value) => {
+                    log(format(value, true))
+                    resolve(structuredClone(value))
+                  },
+                  (error: unknown) => {
+                    log(errorText(error))
+                    reject(error instanceof Error ? error : new Error(String(error)))
+                  },
+                )
+            }
+            const refuse = (message = 'Le serveur a refusé la requête') => {
+              call.answered = ++events
+              call.failed = true
+              log(`Error: ${message}`)
+              reject(new Error(message))
+            }
+            if (server.hold) held.push({ call, answer, refuse })
+            else scope.setTimeout(answer, server.delay)
+          })
+      }
+      return api
+    }
+
+    /** Answers or refuses the held calls, those of one method if given, in the order they were made. */
+    function release(action: Extract<Action, { type: 'respond' | 'fail' }>) {
+      const released = held.filter(
+        ({ call }) => action.method === undefined || call.method === action.method,
+      )
+      for (const item of released) held.splice(held.indexOf(item), 1)
+      for (const item of released) {
+        if (action.type === 'respond') item.answer()
+        else item.refuse(action.message)
+      }
+    }
+
+    const isVisible = (element: Element) => {
+      const view = element.ownerDocument.defaultView
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        if (node.hasAttribute('hidden') || view?.getComputedStyle(node).display === 'none')
+          return false
+      }
+      return true
+    }
+    const describeElement = (element: Element): PageElement => ({
+      visible: isVisible(element),
+      text: element.textContent,
+      html: element.outerHTML,
+      attributes: Object.fromEntries(
+        Array.from(element.attributes, (attribute) => [attribute.name, attribute.value]),
+      ),
+    })
+    const query = () =>
+      request.query && global.document
+        ? Array.from(global.document.querySelectorAll(request.query), describeElement)
+        : []
+
+    // Each change of the page: settling waits for them to stop, and a check of every state records them.
+    let history: PageElement[][] | undefined
+    const record = () => {
+      if (!history) return
+      let state: PageElement[]
+      try {
+        state = query()
+      } catch {
+        // An invalid selector: the last query reports it.
+        return
+      }
+      const key = (elements: PageElement[]) =>
+        elements.map((element) => `${element.visible}${element.html}`).join('\n')
+      const last = history.at(-1)
+      if (!last || key(last) !== key(state)) history.push(state)
+    }
+    let changed = 0
+    const View = global.document?.defaultView
+    const observer =
+      View && (request.api?.hold || request.history)
+        ? new View.MutationObserver(() => {
+            changed = Date.now()
+            record()
+          })
+        : undefined
+    observer?.observe(global.document!.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    })
+    if (request.history && !request.actions?.some((action) => action.type === 'watch')) {
+      history = []
+    }
+
     /** Where the root component goes: after the page's own HTML. */
     const root = () => {
       const element = global.document!.createElement('div')
@@ -374,10 +553,22 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       return element
     }
     // A macrotask: frameworks apply updates in microtasks, React's scheduler in a message.
-    const settle = () => new Promise<void>((resolve) => global.setTimeout(resolve, 0))
+    const tick = (milliseconds = 0) =>
+      new Promise<void>((resolve) => global.setTimeout(resolve, milliseconds))
+    /**
+     * Waits for the page to settle: a macrotask, or, while calls are held,
+     * until the page stays unchanged for `QUIET` milliseconds,
+     * as React waits up to 300 ms before it replaces a fallback.
+     */
+    const settle = async () => {
+      if (!request.api?.hold) return tick()
+      const start = Date.now()
+      changed = start
+      while (Date.now() - changed < QUIET && Date.now() - start < MAX_SETTLE) await tick(25)
+    }
 
     /** Clicks or types as a user does: React only sees a value set through the element's own setter. */
-    function act(action: Action) {
+    function act(action: Extract<Action, { type: 'click' | 'type' }>) {
       const element = global.document?.querySelector(action.selector)
       if (!element) throw new Error(`aucun élément ne correspond à « ${action.selector} »`)
       const view = element.ownerDocument.defaultView
@@ -404,11 +595,16 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       if (request.imports.length > 0) {
         post({ id, status: 'importing' })
         modules = await Promise.all(
-          request.imports.map((url) =>
-            load(url).catch((error: unknown) => {
+          request.imports.map(async (url) => {
+            if (url === API_MODULE) {
+              if (!request.api)
+                throw new Error("cet exercice n'a pas de serveur à importer de ./api")
+              return { api: await createApi(request.api) }
+            }
+            return load(url).catch((error: unknown) => {
               throw new Error(`le module ${url} ne peut pas être chargé (${errorText(error)})`)
-            }),
-          ),
+            })
+          }),
         )
       }
       const fn = new AsyncFunction(...PARAMETERS, `${request.code}\n//# sourceURL=${FILE}`)
@@ -449,7 +645,12 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       if (request.test) output.value = clone(value)
       if (request.actions || request.query) await settle()
       for (const action of request.actions ?? []) {
-        act(action)
+        if (action.type === 'watch') {
+          history = [query()]
+          continue
+        }
+        if (action.type === 'respond' || action.type === 'fail') release(action)
+        else act(action)
         await settle()
         // Set by handlers during the action, which TypeScript can't see.
         const failed = failure as { error: unknown } | undefined
@@ -469,24 +670,24 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
         fail = undefined
         for (const timeout of timeouts) global.clearTimeout(timeout)
         for (const interval of intervals) global.clearInterval(interval)
+        // React waits for every async action before it ends any, the page's own included:
+        // a call held forever would keep the next run's optimistic updates on screen, where runs share React, as in tests.
+        for (const item of held.splice(0)) item.refuse()
       }
+      observer?.disconnect()
       output.stdout = stdout
       if (request.query && global.document) {
         try {
-          output.elements = Array.from(
-            global.document.querySelectorAll(request.query),
-            (element) => ({
-              text: element.textContent,
-              html: element.outerHTML,
-              attributes: Object.fromEntries(
-                Array.from(element.attributes, (attribute) => [attribute.name, attribute.value]),
-              ),
-            }),
-          )
+          output.elements = query()
+          if (history) {
+            record()
+            output.history = history
+          }
         } catch (error) {
           output.error ??= errorText(error)
         }
       }
+      if (request.api && request.test) output.calls = apiCalls
       post(output)
       if (live) {
         // One message for all a render prints.

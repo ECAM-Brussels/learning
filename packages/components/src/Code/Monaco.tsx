@@ -4,7 +4,13 @@ import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import type { CodeLang, EditorProps } from './index'
 import { registerPython } from './python'
 import { lintPython } from './pythonLint'
-import { collectTypes, FRAMEWORK_PACKAGES, JSX_IMPORT_SOURCE } from './types'
+import {
+  apiFiles,
+  collectTypes,
+  editorFolder,
+  FRAMEWORK_PACKAGES,
+  JSX_IMPORT_SOURCE,
+} from './types'
 
 self.MonacoEnvironment = {
   getWorker: async function (workerId, label) {
@@ -156,12 +162,22 @@ export default function Code(props: EditorProps) {
   function mount() {
     if (editor || !container) return
     const [language, extension] = LANGUAGES[props.lang]
-    // Each editor a file of its own, at its own path.
+    // Each editor a file of its own, at its own path, in its exercise's folder if it has one:
+    // `./api` there is the exercise's server.
+    const number = ++models
+    const folder =
+      props.path || props.api ? editorFolder(props.path ?? `editor-${number}`) : '/code'
     const model = monaco.editor.createModel(
       value(),
       language,
-      monaco.Uri.parse(`file:///code/${++models}.${extension}`),
+      monaco.Uri.parse(`file://${folder}/${number}.${extension}`),
     )
+    if (props.api) {
+      // Monaco replaces a file it already has at the same path.
+      for (const [path, text] of apiFiles(folder, props.api)) {
+        for (const defaults of DEFAULTS) defaults.addExtraLib(text, `file://${path}`)
+      }
+    }
     if (props.framework) useFramework(props.framework)
     if (props.lang === 'python') registerPython(monaco)
     // An example to read, rather than code to write, isn't underlined.

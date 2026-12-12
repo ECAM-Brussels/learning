@@ -38,11 +38,23 @@ export function createRequest(
     ...(options.query ? { query: options.query } : {}),
     ...(options.preview ? { preview: true } : {}),
     ...(options.actions ? { actions: options.actions } : {}),
+    ...(options.history ? { history: true } : {}),
+    ...(options.api
+      ? {
+          api: {
+            source: options.api.create.toString(),
+            // Run by the student, the server takes its time, so that loading states show;
+            // a component's checks answer its calls themselves.
+            delay: options.preview ? (options.api.delay ?? 600) : 0,
+            hold: Boolean(options.test && options.framework),
+          },
+        }
+      : {}),
   }
 }
 
 /**
- * Runs each code in a new iframe, `sandbox="allow-scripts"`:
+ * Runs each code in a new iframe, `sandbox="allow-scripts allow-forms"`:
  * the code can't reach the page, its cookies or its storage, and each run starts from a blank page.
  * With `preview`, the iframe is shown there once the code puts something in its page, and stays until the next run;
  * otherwise it is hidden, and removed once the run is over.
@@ -94,7 +106,8 @@ export function createFrameTransport(
       const { timeout } = request
 
       const iframe = document.createElement('iframe')
-      iframe.sandbox.add('allow-scripts')
+      // Forms submit, so that their `submit` event fires: the frame's origin stays opaque all the same.
+      iframe.sandbox.add('allow-scripts', 'allow-forms')
       iframe.title = 'Page du code'
       iframe.srcdoc = page(options.html ?? '')
       const { preview } = options
