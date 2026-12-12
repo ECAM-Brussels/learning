@@ -1,8 +1,12 @@
 name: Lint
 on:
-  push:
-    branches: [main]
   pull_request:
+  # On main, the deployment runs it first (deploy.yaml).
+  workflow_call:
+concurrency:
+  # A literal name: in a called workflow, github.workflow is the caller's.
+  group: lint-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -21,7 +25,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install JS deps
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Lint
         run: bun lint:check

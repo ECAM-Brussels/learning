@@ -57,7 +57,7 @@ The site's `/doc` pages explain how to write courses and exercises.
 | `bun run db:generate`            | Writes the migration for a change of the database's schema                              |
 | `bun run docker`                 | Builds and runs the production stack with Docker Compose (`docker:dev` for development) |
 
-A push to `main` deploys the site once the tests have passed (`.github/workflows/deploy.yaml`).
+A push to `main` deploys the site once the tests, the linter and the type checker have passed (`.github/workflows/deploy.yaml`).
 
 A pre-commit hook (lefthook) runs ESLint, Prettier, Black and the type checker on staged files.
 

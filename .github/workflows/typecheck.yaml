@@ -1,8 +1,12 @@
 name: Typecheck
 on:
-  push:
-    branches: [main]
   pull_request:
+  # On main, the deployment runs it first (deploy.yaml).
+  workflow_call:
+concurrency:
+  # A literal name: in a called workflow, github.workflow is the caller's.
+  group: typecheck-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   typecheck:
     runs-on: ubuntu-latest
@@ -13,7 +17,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install JS deps
-        run: bun install
+        run: bun install --frozen-lockfile
 
       # Turns `tsc` errors into inline annotations on the commit / pull request diff
       - name: Register tsc problem matcher

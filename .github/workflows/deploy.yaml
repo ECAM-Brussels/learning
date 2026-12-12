@@ -11,8 +11,14 @@ jobs:
     uses: ./.github/workflows/tests.yaml
     secrets: inherit
 
+  lint:
+    uses: ./.github/workflows/lint.yaml
+
+  typecheck:
+    uses: ./.github/workflows/typecheck.yaml
+
   deploy:
-    needs: tests
+    needs: [tests, lint, typecheck]
     runs-on: ubuntu-latest
     steps:
       - name: Deploy
