@@ -1,0 +1,71 @@
+services:
+  dev:
+    build:
+      context: .
+      additional_contexts:
+        symapi: ../apps/symapi
+      # Built by devcontainer-image.yaml: a rebuild pulls the layers that haven't changed.
+      cache_from:
+        - ghcr.io/ecam-brussels/learning-devcontainer:latest
+    command: sleep infinity
+    init: true
+    # The tests and the dev server share it: an uncapped test run could otherwise take the host's memory.
+    # Without swap beyond it, a runaway test is killed rather than sends the host into swap.
+    mem_limit: 10g
+    memswap_limit: 10g
+    # Chrome, in the hydration test, crashes on large pages with Docker's 64 MB of shared memory.
+    shm_size: 1g
+    environment:
+      UV_PROJECT_ENVIRONMENT: /home/vscode/.venvs/symapi
+      CLAUDE_CONFIG_DIR: /home/vscode/.claude
+      HISTFILE: /commandhistory/.bash_history
+      # Vite and SymAPI listen on every interface, not only the loopback, for the ports published below.
+      DEV_HOST: 0.0.0.0
+      # The postgres service's, which wins over .env's: `bun --env-file` keeps what the environment already sets.
+      DATABASE_URL: postgres://learning:learning@localhost:5432/learning
+    volumes:
+      - ..:/workspaces/learning:cached
+      # Kept across rebuilds: the package caches, Claude Code's and GitHub CLI's sign-ins, the shell's history.
+      - bun-cache:/home/vscode/.bun/install/cache
+      - uv-cache:/home/vscode/.cache/uv
+      - claude:/home/vscode/.claude
+      - gh:/home/vscode/.config/gh
+      - history:/commandhistory
+    # Shares Postgres's network, so that .env's localhost addresses work unchanged.
+    network_mode: service:postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    # Fixed rather than read from .env, so that the container starts before .env exists, as in a fresh clone.
+    environment:
+      POSTGRES_USER: learning
+      POSTGRES_PASSWORD: learning
+      POSTGRES_DB: learning
+    # Development data is disposable: skipping what protects it from a crash makes migrations and tests faster.
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    shm_size: 256m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U learning -d learning']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    # The site, SymAPI and the database, for the host's browser and tools, on the host's loopback only.
+    # They're published here because the dev container shares this service's network.
+    ports:
+      - 127.0.0.1:3000:3000
+      - 127.0.0.1:8088:8088
+      - 127.0.0.1:5432:5432
+
+volumes:
+  bun-cache:
+  uv-cache:
+  claude:
+  gh:
+  history:
+  postgres-data:

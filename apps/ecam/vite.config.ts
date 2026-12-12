@@ -146,6 +146,8 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    // The dev container sets it to 0.0.0.0, so that its published port reaches Vite.
+    host: process.env.DEV_HOST,
   },
   build: {
     target: 'esnext',

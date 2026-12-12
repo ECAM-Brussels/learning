@@ -21,10 +21,17 @@ The simplest way is the dev container, which has everything installed:
 3. Copy `.env.example` to `.env` and fill in the blanks (see [Environment](#environment)).
 4. In the container's terminal, run `bun dev`.
 
+The container runs PostgreSQL beside it, as a service of `.devcontainer/compose.yaml`,
+with the user, password and database `learning`, whatever `.env` says (the container sets `DATABASE_URL`),
+and publishes the site, SymAPI and the database on the host's `localhost`, ports 3000, 8088 and 5432:
+a program already using one of them on the host keeps the container from starting.
+On macOS and Windows, where files shared with a container are slow,
+**Dev Containers: Clone Repository in Container Volume** instead of step 2 keeps the repository inside Docker.
+
 To work without the container, install [Bun](https://bun.com/), [uv](https://docs.astral.sh/uv/) and Docker,
 then follow steps 3 and 4.
 
-`bun dev` installs the dependencies, starts PostgreSQL in Docker and applies the database's migrations,
+`bun dev` installs the dependencies, starts PostgreSQL in Docker unless it is already running, applies the database's migrations,
 then runs the site on <http://localhost:3000> and SymAPI on port 8088.
 `bun run test:watch`, in another terminal, runs every test suite in watch mode.
 The site's `/doc` pages explain how to write courses and exercises.

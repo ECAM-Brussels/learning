@@ -6,7 +6,8 @@
       "cache": false
     },
     "db:start": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:migrate": {
       "cache": false,

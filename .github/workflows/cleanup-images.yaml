@@ -1,5 +1,6 @@
 # The deployment pushes the three images of each commit to GHCR (tests.yaml):
 # keep the latest ones, to go back to an earlier version (README), and delete the others.
+# The dev container's image (devcontainer-image.yaml) leaves an untagged version behind at each build.
 name: Clean up images
 on:
   schedule:
@@ -14,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [site, migrations, symapi]
+        image: [site, migrations, symapi, devcontainer]
     steps:
       - uses: actions/delete-package-versions@v5
         with:
