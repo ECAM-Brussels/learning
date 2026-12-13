@@ -59,4 +59,4 @@ jobs:
 
       # The workflows and dependabot.yml, with the settings of .github/zizmor.yml.
       - name: zizmor
-        run: uvx zizmor@1.33.1 --offline --format github .github
+        run: uvx --no-build zizmor@1.33.1 --offline --format github .github

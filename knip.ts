@@ -5,12 +5,28 @@ import type { KnipConfig } from 'knip'
 // Without negated globs, which knip applies to every entry of the workspace.
 const pages = ['**/[!_]*.{md,mdx,ts,tsx}', '**/_layout.tsx']
 
+function withoutCodeBlocks(text: string) {
+  let fence: string | undefined
+  return text
+    .split('\n')
+    .filter((line) => {
+      const opening = /^(`{3,}|~{3,})/.exec(line)?.[1]
+      if (fence === undefined) {
+        fence = opening
+        return opening === undefined
+      }
+      if (opening?.startsWith(fence)) fence = undefined
+      return false
+    })
+    .join('\n')
+}
+
 /**
  * What knip needs of an MDX page: its imports, outside code blocks, and the members of a namespace it uses,
  * as `<Demo.Square />` does.
  */
 function mdx(text: string) {
-  const source = text.replace(/^(`{3,}|~{3,}).*?^\1/gms, '')
+  const source = withoutCodeBlocks(text)
   const imports = [...source.matchAll(/^import\s[^;]+?from\s+['"][^'"]+['"]/gms)].map(
     ([line]) => line,
   )
