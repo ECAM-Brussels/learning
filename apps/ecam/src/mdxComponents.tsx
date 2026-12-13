@@ -1,43 +1,20 @@
-import {
-  Boundary,
-  Code,
-  Deck,
-  Definition,
-  Example,
-  Exercise,
-  Highlight,
-  Info,
-  Latex,
-  Question,
-  Remark,
-  Steps,
-} from '@learning/components'
+import { Boundary, Code, Deck, Environment, Highlight, Latex, Steps } from '@learning/components'
 import type { Components } from '@learning/mdx'
-import { Match, Switch } from 'solid-js'
+import { environments } from '@learning/mdx/syntax'
+import { Show } from 'solid-js'
+
+const environmentOf = (type?: string) => environments.find((name) => name === type)
 
 /** What MDX pages are rendered with: directives' environments and the components they use without importing. */
 export const mdxComponents: Components = {
   div: (attrs) => (
-    <Switch fallback={<div>{attrs.children}</div>}>
-      <Match when={attrs['data-type'] === 'definition'}>
-        <Definition {...attrs} title={attrs['data-label']} />
-      </Match>
-      <Match when={attrs['data-type'] === 'example'}>
-        <Example {...attrs} title={attrs['data-label']} />
-      </Match>
-      <Match when={attrs['data-type'] === 'exercise'}>
-        <Exercise {...attrs} title={attrs['data-label']} />
-      </Match>
-      <Match when={attrs['data-type'] === 'info'}>
-        <Info {...attrs} title={attrs['data-label']} />
-      </Match>
-      <Match when={attrs['data-type'] === 'question'}>
-        <Question {...attrs} title={attrs['data-label']} />
-      </Match>
-      <Match when={attrs['data-type'] === 'remark'}>
-        <Remark {...attrs} title={attrs['data-label']} />
-      </Match>
-    </Switch>
+    <Show when={environmentOf(attrs['data-type'])} fallback={<div>{attrs.children}</div>}>
+      {(type) => (
+        <Environment type={type()} title={attrs['data-label']}>
+          {attrs.children}
+        </Environment>
+      )}
+    </Show>
   ),
   table: (attrs) => <table class="mx-auto max-w-4/5" {...attrs} />,
   tr: (attrs) => <tr class="px-2 even:bg-slate-50" {...attrs} />,

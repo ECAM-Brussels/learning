@@ -3,6 +3,7 @@
 // without remark-math, braces in $\frac{a}{b}$ would be parsed as JSX expressions.
 
 import { closestAddress, internalAddress, pageAddresses } from './eslint/routes.js'
+import { syntaxIssues } from './packages/mdx/syntax.js'
 
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
 
@@ -10,6 +11,7 @@ const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDire
  * Replaces directive nodes (:::exercise ... :::) with their children.
  * eslint-mdx does not descend into directives, so JSX and expressions inside them
  * would be invisible to ESLint and their imports reported as unused.
+ * What the site's pipeline would ignore or refuse is found first, for `checkSyntax` to report.
  */
 function unwrapDirectives() {
   const unwrap = (node) => {
@@ -19,8 +21,21 @@ function unwrapDirectives() {
       return directiveTypes.has(child.type) ? child.children : [child]
     })
   }
+  const transform = (tree) => {
+    tree.data = { ...tree.data, syntaxIssues: syntaxIssues(tree) }
+    unwrap(tree)
+  }
   const data = this.data()
-  ;(data.fromMarkdownExtensions ??= []).push({ transforms: [unwrap] })
+  ;(data.fromMarkdownExtensions ??= []).push({ transforms: [transform] })
+}
+
+/** Reports code blocks' options and directives that the site's pipeline (`packages/mdx/config.ts`) would ignore or refuse. */
+function checkSyntax() {
+  return (tree, file) => {
+    for (const { message, node, rule } of tree.data?.syntaxIssues ?? []) {
+      file.message(message, node, `mdx-syntax:${rule}`)
+    }
+  }
 }
 
 /** Reports a Markdown link to an address of the site that is not one of its pages. */
@@ -54,5 +69,6 @@ export default {
     'remark-directive',
     unwrapDirectives,
     checkPageLinks,
+    checkSyntax,
   ],
 }
