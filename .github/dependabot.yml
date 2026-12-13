@@ -15,3 +15,17 @@ updates:
     groups:
       symapi:
         patterns: ['*']
+
+  # The features of devcontainer.json, pinned in devcontainer-lock.json.
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: monthly
+    ignore:
+      # Follows packageManager in package.json.
+      - dependency-name: oven/bun

@@ -1,24 +1,32 @@
 {
   "name": "learning",
-  "image": "mcr.microsoft.com/devcontainers/base:resolute",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/learning",
+  "shutdownAction": "stopCompose",
   "features": {
+    // For `bun run docker`, which builds and runs the production images.
     "ghcr.io/devcontainers/features/docker-in-docker:4": {},
-    // Keep with packageManager in package.json.
-    "ghcr.io/devcontainers-extra/features/bun:1": { "version": "1.4.5" },
-    "ghcr.io/devcontainer-community/devcontainer-features/astral.sh-uv:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "containerEnv": {
-    "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venvs/symapi"
-  },
-  // The tests, the dev server and its Postgres share it: an uncapped test run can otherwise take the host's memory.
-  "runArgs": ["--memory=10g"],
-  "forwardPorts": [3000, 8088],
-  "postCreateCommand": ".devcontainer/post-create.sh",
+  // The tests, the dev server and the hydration test's Chrome together.
+  "hostRequirements": { "cpus": 4, "memory": "12gb" },
+  "remoteUser": "vscode",
+  "updateContentCommand": ".devcontainer/update-content.sh",
   "remoteEnv": {
     "PATH": "/home/vscode/.venvs/symapi/bin:${containerEnv:PATH}"
   },
+  // compose.yaml publishes these on the host itself: forwarding them as well would take other ports.
+  "portsAttributes": {
+    "3000": { "label": "Site", "onAutoForward": "ignore" },
+    "8088": { "label": "SymAPI", "onAutoForward": "ignore" },
+    "5432": { "label": "Postgres", "onAutoForward": "ignore" }
+  },
+  // Vite, Chrome and the tests open ports of their own.
+  "otherPortsAttributes": { "onAutoForward": "silent" },
   "customizations": {
     "vscode": {
+      // Keep with .vscode/extensions.json, whose settings.json holds the editor's settings.
       "extensions": [
         "anthropic.claude-code",
         "bierner.comment-tagged-templates",
@@ -26,16 +34,19 @@
         "darkriszty.markdown-table-prettify",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
+        "github.vscode-github-actions",
         "hipstersmoothie-public.mdx-tsc-vscode",
-        "ms-python.python",
         "ms-python.black-formatter",
-        "unifiedjs.vscode-mdx"
+        "ms-python.python",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "streetsidesoftware.code-spell-checker",
+        "streetsidesoftware.code-spell-checker-french",
+        "tamasfe.even-better-toml",
+        "unifiedjs.vscode-mdx",
+        "yoavbls.pretty-ts-errors"
       ],
       "settings": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true,
-        "prettier.configPath": "prettier.config.js",
-        "prettier.prettierPath": "./node_modules/prettier",
         "python.defaultInterpreterPath": "/home/vscode/.venvs/symapi/bin/python"
       }
     }

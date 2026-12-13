@@ -1,0 +1,2 @@
+# LF everywhere, a Windows checkout included: the dev container runs its shell scripts with bash, which a CRLF breaks.
+* text=auto eol=lf

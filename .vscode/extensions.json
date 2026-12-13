@@ -2,11 +2,19 @@
   "recommendations": [
     "bierner.comment-tagged-templates",
     "bradlc.vscode-tailwindcss",
-    "esbenp.prettier-vscode",
-    "ms-python.black-formatter",
-    "unifiedjs.vscode-mdx",
-    "hipstersmoothie-public.mdx-tsc-vscode",
     "darkriszty.markdown-table-prettify",
-    "dbaeumer.vscode-eslint"
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "github.vscode-github-actions",
+    "hipstersmoothie-public.mdx-tsc-vscode",
+    "ms-python.black-formatter",
+    "ms-python.python",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "streetsidesoftware.code-spell-checker",
+    "streetsidesoftware.code-spell-checker-french",
+    "tamasfe.even-better-toml",
+    "unifiedjs.vscode-mdx",
+    "yoavbls.pretty-ts-errors"
   ]
 }
