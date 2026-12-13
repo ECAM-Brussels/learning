@@ -1,34 +1,6 @@
 // Kept apart from deck.ts, which needs satteri: the server reads decks' teachers with these.
 import { readFrontmatter } from './frontmatter.js'
-
-const titleFields = ['title', 'subtitle', 'author', 'institute', 'date']
-/** Fields of a deck's brackets that configure the deck rather than its title slide. */
-const deckFields = ['teachers', 'id']
-
-/**
- * The `key="value"` fields in a deck's brackets:
- * those of its title slide, and the deck's own (`teachers`, `id`).
- */
-export function deckBrackets(source: string) {
-  const pair = /\s*([a-z]+)="([^"]*)"\s*/y
-  const title: Record<string, string> = {}
-  const deck: { teachers?: string; id?: string } = {}
-  while (pair.lastIndex < source.length) {
-    const start = pair.lastIndex
-    const match = pair.exec(source)
-    const [, field, value] = match ?? []
-    if (field && titleFields.includes(field)) title[field] = value!
-    else if (field && deckFields.includes(field)) deck[field as keyof typeof deck] = value!
-    else {
-      throw new Error(
-        `Unexpected \`${source.slice(start).trim()}\` in the deck's brackets: ` +
-          `write its title slide as ${titleFields.map((name) => `${name}="…"`).join(', ')}, ` +
-          `and who may draw on it as teachers="…"`,
-      )
-    }
-  }
-  return { title, deck }
-}
+import { deckBrackets } from './syntax.js'
 
 /** Splits a list of emails, such as a deck's `teachers`, written with commas or spaces. */
 export const emails = (list: string) =>

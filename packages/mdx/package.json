@@ -28,6 +28,7 @@
     "./brackets": "./brackets.ts",
     "./vite": "./vite.ts",
     "./frontmatter": "./frontmatter.js",
+    "./syntax": "./syntax.js",
     "./coaches": "./coaches.js"
   }
 }

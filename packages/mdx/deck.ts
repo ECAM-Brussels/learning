@@ -1,5 +1,5 @@
 import { defineMdastPlugin } from 'satteri'
-import { deckBrackets } from './brackets.ts'
+import { deckBrackets } from './syntax.js'
 
 type Node = {
   type: string
