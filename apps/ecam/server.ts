@@ -14,6 +14,7 @@ const MIME: Partial<Record<string, string>> = {
   '.json': 'application/json',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
 }
 
 export default {
