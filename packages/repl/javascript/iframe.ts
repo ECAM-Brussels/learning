@@ -115,7 +115,8 @@ export function createFrameTransport(
       const { preview } = options
 
       const listener = (event: MessageEvent<Message>) => {
-        if (event.source !== iframe.contentWindow) return
+        // The sandbox gives the frame an opaque origin, which its messages carry as "null".
+        if (event.source !== iframe.contentWindow || event.origin !== 'null') return
         const message = event.data
         if (message.status === 'ready') {
           event.ports[0]?.postMessage(request)
