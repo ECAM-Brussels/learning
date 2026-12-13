@@ -40,7 +40,7 @@
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.5",
     "better-auth": "1.7.1",
-    "drizzle-orm": "^1.0.0-rc.4",
+    "drizzle-orm": "^1.0.0-rc.6",
     "es-toolkit": "^1.47.1",
     "filesystem-routing": "latest",
     "@testing-library/jest-dom": "^7.0.0",
