@@ -1056,7 +1056,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       // literal (symbols, complex numbers, ComplexInfinity, ...), so read
       // the real/imaginary parts explicitly and return NaN instead.
       const n = N(node(json).evaluate())
-      const result = isNumber(n) && n.im === 0 ? n.re : NaN
+      const result = isNumber(n) && n.im === 0 ? n.re : Number.NaN
       return precision === undefined ? result : round(result, precision)
     },
     /**

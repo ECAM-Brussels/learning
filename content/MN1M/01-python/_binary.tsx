@@ -20,7 +20,7 @@ export function Integer(rawProps: {
     if (!rep.startsWith('0')) bits[power + 1] = 0
     for (const char of rep) {
       if (char === '.') continue
-      bits[power--] = parseInt(char, props.base)
+      bits[power--] = Number.parseInt(char, props.base)
     }
     return bits
   })

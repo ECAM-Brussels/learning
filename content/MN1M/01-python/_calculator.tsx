@@ -45,8 +45,8 @@ export function Input(props: { number: number; onChange?: (n: number) => void })
       class="rounded border border-gray-500 p-2"
       value={props.number}
       onInput={(e) => {
-        const newNumber = parseFloat(e.target.value)
-        if (!isNaN(newNumber)) {
+        const newNumber = Number.parseFloat(e.target.value)
+        if (!Number.isNaN(newNumber)) {
           props.onChange?.(newNumber)
         }
       }}

@@ -33,7 +33,7 @@ export function wrongDistances(
 ) {
   const { dist } = dijkstra(graph, start)
   return Object.keys(graph).filter(
-    (vertex) => Number(answers[vertex]?.trim() || NaN) !== dist[vertex],
+    (vertex) => Number(answers[vertex]?.trim() || Number.NaN) !== dist[vertex],
   )
 }
 

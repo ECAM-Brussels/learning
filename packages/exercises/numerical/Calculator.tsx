@@ -13,7 +13,7 @@ import { PythonCode } from '../python/Code'
  * When `e < 0`, this equals `m * 5^-e / 10^-e`, which has a finite decimal expansion.
  */
 export function getRep(number: string | number) {
-  const x = typeof number === 'number' ? number : parseFloat(number)
+  const x = typeof number === 'number' ? number : Number.parseFloat(number)
   if (!Number.isFinite(x)) return Number.isNaN(x) ? 'NaN' : x > 0 ? 'Infinity' : '-Infinity'
   const view = new DataView(new ArrayBuffer(8))
   view.setFloat64(0, x)

@@ -708,7 +708,7 @@ export const Board = Object.assign(
           parent={[
             (x: number) => props.fn(x),
             ...(props.domain
-              ? [() => props.domain?.[0] ?? NaN, () => props.domain?.[1] ?? NaN]
+              ? [() => props.domain?.[0] ?? Number.NaN, () => props.domain?.[1] ?? Number.NaN]
               : []),
           ]}
           attrs={attrs}

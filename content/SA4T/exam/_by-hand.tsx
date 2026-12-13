@@ -14,7 +14,7 @@ function toNumber(token: string) {
   const [numerator, denominator] = token.split('/')
   const value =
     denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator)
-  return Number.isFinite(value) ? value : NaN
+  return Number.isFinite(value) ? value : Number.NaN
 }
 
 /**
