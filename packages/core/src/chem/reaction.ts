@@ -52,15 +52,14 @@ function splitTerms(side: string): string[] {
 }
 
 function parseTerm(text: string): ParsedTerm {
-  const match = /^(\d+(?:\/\d+)?(?![\d.,]))?\s*(.*)$/.exec(text.trim())!
-  const [, coefficientText, species = ''] = match
-  if (/^\d*[.,]\d/.test(text.trim()))
-    throw new ReactionSyntaxError({ code: 'coefficient', term: text.trim() })
+  const term = text.trim()
+  const [prefix, coefficientText] = /^(\d+(?:\/\d+)?(?![\d.,]))?\s*/.exec(term)!
+  const species = term.slice(prefix.length)
+  if (/^\d*[.,]\d/.test(term)) throw new ReactionSyntaxError({ code: 'coefficient', term })
   const fraction = coefficientText ? Fraction.parse(coefficientText)! : new Fraction(1)
-  if (fraction.isZero()) throw new ReactionSyntaxError({ code: 'coefficient', term: text.trim() })
+  if (fraction.isZero()) throw new ReactionSyntaxError({ code: 'coefficient', term })
   const parsed = parseFormula(species)
-  if (!parsed.success)
-    throw new ReactionSyntaxError({ code: 'formula', term: text.trim(), issue: parsed.issue })
+  if (!parsed.success) throw new ReactionSyntaxError({ code: 'formula', term, issue: parsed.issue })
   return { coefficient: fraction.toNumber(), fraction, species, formula: parsed.formula }
 }
 
