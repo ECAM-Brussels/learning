@@ -79,9 +79,12 @@ export default function Python(props: {
   const stale = () => error() !== undefined && !last()?.stdout && !last()?.result
   const shown = () => (held() || stale() ? working() : last())
   const image = () => shown()?.format === 'image' && shown()?.result
-  const explanation = createMemo(() => (props.explain ? explainError(error() ?? '') : undefined), {
-    name: 'python-error-explanation',
-  })
+  const explanation = createMemo(
+    () => (props.explain ? explainError(error() ?? '', props.value) : undefined),
+    {
+      name: 'python-error-explanation',
+    },
+  )
   return (
     <Loading>
       <Show when={last()?.controls}>

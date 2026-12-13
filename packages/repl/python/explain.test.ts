@@ -31,7 +31,8 @@ const errorOf = (code: string) =>
     })
   })
 
-const explain = async (code: string) => explainError(await errorOf(dedent(code)))
+const explain = async (code: string) => explainError(await errorOf(dedent(code)), dedent(code))
+const textOf = async (code: string) => (await explain(code))?.text
 
 describe('explainError', () => {
   test('explains the mistakes students make most, from what Python says of them', async () => {
@@ -118,6 +119,36 @@ describe('explainError', () => {
 
   test('says where a None comes from', async () => {
     expect((await explain('l = [3, 1].sort()\nl[0]'))?.text).toContain('`.sort()`')
+  })
+
+  test('names the one cause the line shows, rather than every possible one', async () => {
+    expect(await textOf('def f(x)\n    pass')).toContain('commence par `def` se termine')
+    expect(await textOf('if x > 2 print(x)')).toStartWith(
+      'Il manque `:` à la fin de la ligne du `if`',
+    )
+    expect(await textOf('print(1))')).toContain('est de trop')
+    expect(await textOf('print 1)')).toContain('ajoute le `(`')
+    expect(await textOf('x = 3 × 2')).toContain('écris `*` à sa place')
+    expect(await textOf('print(“a”)')).toContain('écris `"` à sa place')
+    expect(await textOf('y = 2.5x')).toContain('`2.5 * x`')
+    expect(await textOf('1er = 3')).toStartWith('Un nom de variable ne commence pas par un chiffre')
+    expect(await textOf('x = [1 2]')).toContain('virgule entre `1` et `2`')
+    expect(await textOf('f(2 x)')).toContain('Il manque `*` entre `2` et `x`')
+    expect(await textOf('x = 1 +')).toContain('se termine par `+`')
+    expect(await textOf('a b = 3')).toContain('écris `a_b`')
+    expect(await textOf('x + 1 = 3')).toStartWith('À gauche d’un `=`')
+    expect(await textOf('if x = 3:\n    pass')).toStartWith('Pour comparer')
+    expect(await textOf("print('abc)")).toContain("le même guillemet, `'`")
+    expect(await textOf('x = 2(3 + 1)')).toContain('Il manque `*` devant la parenthèse')
+    expect(await textOf('max = 3\nmax(1, 2)')).toContain('cache la fonction `max`')
+    expect(await textOf('print(Bonjour)')).toContain('`"Bonjour"`')
+    expect(await textOf('print(y)')).toContain('`y = …`')
+    expect(await textOf('prnt(1)')).toBe(
+      'Python ne connaît pas `prnt`. Voulais-tu écrire `print`\u202f?',
+    )
+    expect(await textOf('import math\nmath.log(0)')).toStartWith('Le logarithme')
+    expect(await textOf('def f():\n    pass\nf() + 1')).toContain('faute de `return`')
+    expect(await textOf('def f():\n    pass\nf() + 1')).not.toContain('.append')
   })
 
   test('tells decimals with a comma from other text', async () => {
