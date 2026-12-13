@@ -1,0 +1,75 @@
+import type { KnipConfig } from 'knip'
+
+// Every file of a page folder is a page, but those starting with `_` (besides `_layout`)
+// or with an extra dot, which pages import (AGENTS.md, "Where code goes").
+// Without negated globs, which knip applies to every entry of the workspace.
+const pages = ['**/[!_]*.{md,mdx,ts,tsx}', '**/_layout.tsx']
+
+function withoutCodeBlocks(text: string) {
+  let fence: string | undefined
+  return text
+    .split('\n')
+    .filter((line) => {
+      const opening = /^(`{3,}|~{3,})/.exec(line)?.[1]
+      if (fence === undefined) {
+        fence = opening
+        return opening === undefined
+      }
+      if (opening?.startsWith(fence)) fence = undefined
+      return false
+    })
+    .join('\n')
+}
+
+/**
+ * What knip needs of an MDX page: its imports, outside code blocks, and the members of a namespace it uses,
+ * as `<Demo.Square />` does.
+ */
+function mdx(text: string) {
+  const source = withoutCodeBlocks(text)
+  const imports = [...source.matchAll(/^import\s[^;]+?from\s+['"][^'"]+['"]/gms)].map(
+    ([line]) => line,
+  )
+  const namespaces = imports.flatMap((line) => /\*\s+as\s+(\w+)/.exec(line)?.[1] ?? [])
+  const members = namespaces.flatMap((name) =>
+    [...source.matchAll(new RegExp(`\\b${name}\\.\\w+`, 'g'))].map(([use]) => use),
+  )
+  return [...imports, ...members].join(';\n')
+}
+
+export default {
+  compilers: { mdx },
+  ignoreBinaries: ['uv'],
+  rules: {
+    // A component that `clientOnly` loads is its module's default export, and its tests import it by name.
+    duplicates: 'off',
+  },
+  workspaces: {
+    '.': {
+      entry: ['.remarkrc.js', 'eslint/*.js', 'scripts/*.{ts,mjs}'],
+      // Named as strings, in `.remarkrc.js`'s plugins and `tsconfig.json`'s `mdx.plugins`.
+      ignoreDependencies: ['remark-directive', 'remark-gfm', 'remark-math'],
+    },
+    content: {
+      entry: pages,
+      // Compiled MDX imports it, as its `providerImportSource` (packages/mdx/config.ts).
+      ignoreDependencies: ['@learning/mdx'],
+    },
+    'apps/ecam': {
+      entry: [
+        ...pages.map((glob) => `src/routes/${glob}`),
+        'server.ts',
+        'hydration/server.ts',
+        'mdx.compile.ts',
+      ],
+      ignoreDependencies: [
+        // The server's image installs only the app's dependencies, for what its bundle leaves out (Dockerfile).
+        'es-toolkit',
+        // Named in vite.config.ts: optimizeDeps, ssr.noExternal, and the Solid plugin's `diagnostics`.
+        '@learning/repl',
+        'better-auth',
+        '@solidjs/diagnostics',
+      ],
+    },
+  },
+} satisfies KnipConfig

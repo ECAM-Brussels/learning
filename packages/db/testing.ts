@@ -34,5 +34,3 @@ export async function createTestDatabase() {
     close: () => client.close(),
   }
 }
-
-export type TestDatabase = Awaited<ReturnType<typeof createTestDatabase>>

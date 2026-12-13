@@ -8,10 +8,10 @@ pre-commit:
     prettier:
       run: bunx prettier --write --ignore-unknown --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
-    black:
+    ruff:
       root: apps/symapi/
       glob: '*.py'
-      run: uv run python -m black {staged_files}
+      run: uv run ruff format {staged_files} && uv run ruff check --fix {staged_files}
       stage_fixed: true
 
 # On push rather than on each commit: it checks the whole repository, which takes a while.

@@ -1,9 +1,11 @@
-import pydantic
-import fastapi
-import sympy
 from functools import reduce
 from itertools import product
-from typing import cast, Literal, Optional
+from typing import Literal, cast
+
+import fastapi
+import pydantic
+import sympy
+
 from mathjson import Expression, MathJSON, to_mathjson
 
 router = fastapi.APIRouter(prefix="/expr")
@@ -55,7 +57,7 @@ def terms_of(expr: sympy.Expr) -> list[sympy.Expr]:
     return sorted(terms, key=lambda t: -degree_of(t))
 
 
-def rational_root(term: sympy.Expr, k: int) -> Optional[sympy.Expr]:
+def rational_root(term: sympy.Expr, k: int) -> sympy.Expr | None:
     """
     The k-th root of a monomial with a rational coefficient, as a monomial with one, if it has one:
     2x for 4x^2, but none for 2x^2, -x^2 or 4x^3 when k is 2.
@@ -87,7 +89,7 @@ def common_roots(input: TwoExpressions) -> list[str]:
 
 
 @router.post("/compare")
-def compare(input: ComparisonInput) -> Optional[bool]:
+def compare(input: ComparisonInput) -> bool | None:
     diff = sympy.simplify(input.expr1.expr - input.expr2.expr)
     if input.comparison == "gt":
         return sympy.ask(sympy.Q.positive(diff))
@@ -106,7 +108,7 @@ class WithVariable(OneExpression):
 
 
 @router.post("/degree")
-def degree(input: WithVariable) -> Optional[int]:
+def degree(input: WithVariable) -> int | None:
     expr, x = input.expr.expr, sympy.Symbol(input.x, real=True)
     if not expr.is_polynomial(x):
         raise ValueError(f"{expr} is not a polynomial in {x}")
@@ -134,7 +136,7 @@ def terms_gcd(input: OneExpression) -> MathJSON:
 
 
 @router.post("/squareRoot")
-def square_root(input: OneExpression) -> Optional[MathJSON]:
+def square_root(input: OneExpression) -> MathJSON | None:
     """
     The polynomial whose square is the expression, with a positive leading coefficient,
     such as x - 3 for x^2 - 6x + 9, in every symbol it contains; None if there is none.
@@ -219,7 +221,7 @@ def equivalent(input: TwoExpressions) -> bool:
 
 
 @router.post("/inSet")
-def in_set(input: TwoExpressions) -> Optional[bool]:
+def in_set(input: TwoExpressions) -> bool | None:
     expr, set_expr = input.expr1.expr, input.expr2.expr
     if not isinstance(set_expr, sympy.Set):
         raise ValueError(f"{set_expr} is not a set")
@@ -237,10 +239,7 @@ def is_expanded(input: OneExpression) -> bool:
     if expr.func != sympy.Add:
         expr = sympy.Add(0, expr, evaluate=False)
     expr = flatten(expr, sympy.Add)
-    for term in args(expr):
-        if sympy.expand(term).func == sympy.Add:
-            return False
-    return True
+    return all(sympy.expand(term).func != sympy.Add for term in args(expr))
 
 
 @router.post("/isFactored")
@@ -250,9 +249,11 @@ def is_factored(input: OneExpression) -> bool:
         expr = sympy.Mul(1, expr, evaluate=False)
     expr = flatten(expr)
     for term in args(expr):
-        if sympy.factor(term).func == sympy.Mul:
-            if not (args(sympy.factor(term))[0] ** (-1)).is_integer:
-                return False
+        if (
+            sympy.factor(term).func == sympy.Mul
+            and not (args(sympy.factor(term))[0] ** (-1)).is_integer
+        ):
+            return False
         if term.func != sympy.Pow and sympy.factor(term).func == sympy.Pow:
             return False
     return True
@@ -286,7 +287,7 @@ def terms(input: OneExpression) -> list[MathJSON]:
 
 
 @router.post("/match")
-def match(input: TwoExpressions) -> Optional[dict[str, MathJSON]]:
+def match(input: TwoExpressions) -> dict[str, MathJSON] | None:
     """
     Values with rational coefficients for the symbols of the pattern (expr2)
     that make it equal to the expression (expr1), compared once expanded; None if there are none:
@@ -321,10 +322,12 @@ def match(input: TwoExpressions) -> Optional[dict[str, MathJSON]]:
                 if value not in values:
                     values.append(value)
         candidates.append(values)
-    for values in product(*candidates):
-        binding = {wild[s]: v for s, v in zip(symbols, values)}
+    for choice in product(*candidates):
+        binding = {wild[s]: v for s, v in zip(symbols, choice, strict=True)}
         if sympy.expand(pattern.xreplace(binding) - expr) == 0:
-            return {s.name: to_mathjson(v) for s, v in zip(symbols, values)}
+            return {
+                s.name: to_mathjson(v) for s, v in zip(symbols, choice, strict=True)
+            }
     return None
 
 
@@ -335,7 +338,7 @@ def latex(input: OneExpression) -> str:
 
 class Applied(pydantic.BaseModel):
     latex: str
-    json_: Optional[MathJSON] = pydantic.Field(alias="json", serialization_alias="json")
+    json_: MathJSON | None = pydantic.Field(alias="json", serialization_alias="json")
 
 
 @router.post("/apply")
@@ -353,7 +356,7 @@ def apply(input: OneExpression) -> Applied:
 
 
 class RootsInput(OneExpression):
-    complex: Optional[bool] = False
+    complex: bool | None = False
 
 
 @router.post("/roots")

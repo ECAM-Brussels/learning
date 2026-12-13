@@ -1,17 +1,33 @@
 version: 2
+# A release waits a week, in case it is withdrawn as compromised.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
+
+  # Every workspace and the root's catalog, which scripts/check-catalog.mjs keeps them on.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      javascript:
+        update-types: [minor, patch]
 
   - package-ecosystem: uv
     directory: /apps/symapi
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       symapi:
         patterns: ['*']
@@ -21,11 +37,15 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     ignore:
       # Follows packageManager in package.json.
       - dependency-name: oven/bun

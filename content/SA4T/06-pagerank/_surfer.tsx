@@ -2,7 +2,7 @@ import { GraphDiagram } from '@learning/components'
 import { tex } from '@learning/core'
 
 /** The web of the slides: page 3, linked to by every other page, ranks first, with a PageRank of 3/8. */
-export const WEB = {
+const WEB = {
   1: ['2', '3'],
   2: ['3'],
   3: ['1', '4'],

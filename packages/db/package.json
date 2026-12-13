@@ -5,7 +5,7 @@
   "private": true,
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
-    "@types/bun": "latest",
+    "@types/bun": "catalog:",
     "@types/pg": "^8.20.0",
     "drizzle-kit": "^1.0.0-rc.4"
   },
@@ -15,7 +15,7 @@
   "dependencies": {
     "drizzle-orm": "catalog:",
     "pg": "^8.22.0",
-    "valibot": "^1.4.2"
+    "valibot": "catalog:"
   },
   "scripts": {
     "db:start": "bun start.ts",

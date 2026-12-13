@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import stringify from 'safe-stable-stringify'
 
-export type Exchange = { path: string; body: unknown; status: number; response: unknown }
+type Exchange = { path: string; body: unknown; status: number; response: unknown }
 
 /**
  * The package whose tests run, such as `core` or `exercises`: each records its own contract,
@@ -12,10 +12,7 @@ export type Exchange = { path: string; body: unknown; status: number; response: 
 const suite = basename(process.cwd())
 
 /** Shared with SymAPI's tests, which check that it still gives every recorded response. */
-export const contractFile = resolve(
-  import.meta.dir,
-  `../../apps/symapi/tests/contracts/${suite}.json`,
-)
+const contractFile = resolve(import.meta.dir, `../../apps/symapi/tests/contracts/${suite}.json`)
 
 const origin = 'http://symapi.test'
 const key = (path: string, body: unknown) => `${path} ${stringify(body)}`

@@ -6,7 +6,7 @@ import { dedent } from 'es-toolkit/string'
 import { ByHandTable, WEIGHTED, type WeightedGraph } from './_graphs'
 
 /** Prim from A adds C, B, D, F, G, E, without a tie; its tree, of weight 15, differs from Dijkstra's. */
-export const NETWORK: WeightedGraph = {
+const NETWORK: WeightedGraph = {
   A: { B: 5, C: 1 },
   B: { A: 5, C: 3, D: 2, E: 8 },
   C: { A: 1, B: 3, D: 6, F: 7 },

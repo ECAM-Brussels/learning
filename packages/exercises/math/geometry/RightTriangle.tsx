@@ -13,7 +13,7 @@ export type Sides = { a?: Expression<'output'>; b?: Expression<'output'>; c?: Ex
  * @example
  * sideNames('ABC') // { a: 'BC', b: 'AC', c: 'AB' }
  */
-export function sideNames(vertices: string) {
+function sideNames(vertices: string) {
   const [A, B, C] = vertices
   return { a: `${B}${C}`, b: `${A}${C}`, c: `${A}${B}` }
 }
@@ -61,7 +61,7 @@ export function completeTriangle<T extends TriangleEntries>(value: T) {
 }
 
 /** The side left out, when exactly one is. */
-export function missingSide(sides: Sides): Side | undefined {
+function missingSide(sides: Sides): Side | undefined {
   const missing = (['a', 'b', 'c'] as const).filter((side) => sides[side] === undefined)
   return missing.length === 1 ? missing[0] : undefined
 }

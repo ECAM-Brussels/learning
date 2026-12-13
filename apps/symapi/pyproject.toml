@@ -7,15 +7,18 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.128.0",
     "fastapi-cli>=0.0.20",
+    "pydantic>=2.12.5",
     "sympy>=1.14.0",
 ]
 
 [dependency-groups]
 dev = [
-    "black>=26.3.1",
+    "deptry>=0.25.1",
     "httpx>=0.28.1",
+    "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
     "watchfiles>=1.1.1",
 ]
 
@@ -27,3 +30,25 @@ addopts = "--cov --cov-report=term-missing"
 [tool.coverage.run]
 source = ["."]
 omit = ["tests/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    # The formatter wraps code; what it leaves long is a string or a comment.
+    "E501",
+    # Sympy's relations refuse `if x:`; `x == True` asks whether one evaluated to true.
+    "E712",
+]
+
+[tool.mypy]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# Sympy ships no types.
+module = ["sympy", "sympy.*"]
+ignore_missing_imports = true
+
+[tool.deptry.per_rule_ignores]
+# Provides the `fastapi run` and `fastapi dev` commands.
+DEP002 = ["fastapi-cli"]

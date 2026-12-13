@@ -23,7 +23,6 @@
     "@learning/components": "workspace:*",
     "@learning/core": "workspace:*",
     "@learning/db": "workspace:*",
-    "@learning/exercises": "workspace:*",
     "@learning/mdx": "workspace:*",
     "@learning/repl": "workspace:*",
     "@learning/skills": "workspace:*",
@@ -35,10 +34,9 @@
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.2",
     "better-auth": "catalog:",
-    "satteri": "^0.9.5",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.7.2",
-    "vite": "^8.0.2"
+    "vite": "catalog:"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "catalog:",

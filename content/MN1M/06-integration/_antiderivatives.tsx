@@ -2,7 +2,7 @@ import { createDerivedStep, Sequence, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
 import * as v from 'valibot'
 
-export const Antiderivative = createDerivedStep(
+const Antiderivative = createDerivedStep(
   PythonCode,
   {
     f: 'expr',

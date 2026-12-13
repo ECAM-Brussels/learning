@@ -21,12 +21,12 @@ export type CompileOptions = {
 export type Compiled = { code: string; imports: string[] } | { error: string }
 
 /** The names the compiled code expects from the frame, as parameters of the function it becomes. */
-export const GUARD = '__learning_guard'
-export const MODULES = '__learning_modules'
-export const ROOT = '__learning_root'
-export const FAIL = '__learning_fail'
+const GUARD = '__learning_guard'
+const MODULES = '__learning_modules'
+const ROOT = '__learning_root'
+const FAIL = '__learning_fail'
 /** The module `./api` becomes, which the frame gives as the exercise's server. */
-export const API_MODULE = 'learning:api'
+const API_MODULE = 'learning:api'
 const RESULT = '__learning_result'
 
 /** Where a bare module name, such as `lodash`, is loaded from. */

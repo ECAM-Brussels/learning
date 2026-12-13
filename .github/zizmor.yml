@@ -1,0 +1,4 @@
+rules:
+  # Suggests `$/…` for this repository's own workflows, which actionlint doesn't read yet.
+  self-repository:
+    disable: true

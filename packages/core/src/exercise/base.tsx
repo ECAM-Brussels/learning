@@ -358,7 +358,7 @@ function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unkn
 }
 
 /** The messages of the checks a step adds to its inputs: those of a field left empty or malformed aren't shown. */
-export function issueMessages(issues: readonly v.BaseIssue<unknown>[] | undefined) {
+function issueMessages(issues: readonly v.BaseIssue<unknown>[] | undefined) {
   return [...new Set((issues ?? []).filter((i) => i.kind === 'validation').map((i) => i.message))]
 }
 
@@ -567,7 +567,7 @@ type StepProps<S extends StepSchema> = StepBaseProps<
   RawObjectSchema<NoInfer<S>['inputs']>
 > & { schema: S }
 
-export function useExerciseContext() {
+function useExerciseContext() {
   const preview = useContext(PreviewContext)
   if (preview) return () => preview.context
   return createMemo(async () => {
