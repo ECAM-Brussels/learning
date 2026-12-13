@@ -12,4 +12,5 @@ FROM oven/bun:1.4.5-alpine
 WORKDIR /app
 COPY --from=build /app/dist/migrate.js ./
 COPY packages/db/drizzle/ drizzle/
+USER bun
 CMD ["bun", "migrate.js"]

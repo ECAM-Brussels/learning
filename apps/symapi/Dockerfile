@@ -18,7 +18,8 @@ FROM python:3.13-alpine AS prod
 EXPOSE 8000
 WORKDIR /app
 COPY --from=build /app/.venv .venv
-COPY . .
+COPY *.py ./
+USER nobody
 ENV PATH=/app/.venv/bin:$PATH WORKERS=4
 # exec: FastAPI, rather than the shell, receives the signal that stops the container.
 CMD ["sh", "-c", "exec fastapi run main.py --workers ${WORKERS}"]

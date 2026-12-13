@@ -36,5 +36,6 @@ COPY --from=build /app/apps/ecam/server.ts ./apps/ecam/server.ts
 COPY --from=build /app/apps/ecam/dist ./apps/ecam/dist
 COPY --from=build /app/packages ./packages
 WORKDIR /app/apps/ecam
+USER bun
 
 CMD ["bun", "run", "server.ts"]
