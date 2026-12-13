@@ -6,11 +6,13 @@ import { createRuntime, type Done, type Message, type Request } from './frame'
 
 const runtime = createRuntime.toString().replace(/<\/script/gi, '<\\/script')
 
+// The frame names the page's origin, so that its messages reach only this page, and it heeds only this page's:
+// the page can't name the frame's in return, opaque in the sandbox, and checks each message's `source` instead.
 const page = (html: string) =>
   `<!doctype html><html><head><meta charset="utf-8">` +
   `<style>body{margin:8px;font-family:system-ui,sans-serif}</style>` +
   // Written as text, `import()` is left alone by bundlers, and loads modules from the frame.
-  `<script>(${runtime})(window, new Function('url', 'return import(url)')).listen()</script>` +
+  `<script>(${runtime})(window, new Function('url', 'return import(url)')).listen(${JSON.stringify(location.origin)})</script>` +
   `</head><body>${html}</body></html>`
 
 const hidden =

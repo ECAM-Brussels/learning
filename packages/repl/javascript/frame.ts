@@ -109,7 +109,7 @@ export type Global = Pick<
 
 /**
  * Runs compiled code with what a page's code expects: `console`, `prompt`, `alert` and timers.
- * The page puts this function's source in each iframe, `(createRuntime)(window, load).listen()`:
+ * The page puts this function's source in each iframe, `(createRuntime)(window, load).listen(origin)`:
  * it must use nothing from outside its body, which a test checks by running it alone.
  * A run is over once its code has returned and the timeouts it set have fired,
  * or at its first error, or when its time is up.
@@ -711,17 +711,18 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   }
 
   /** In an iframe: runs what the page sends, and tells it when the frame is ready and how tall it is. */
-  function listen() {
+  function listen(parentOrigin: string) {
     const window = global as Global & Window
     const post = (message: Message) => {
       try {
-        window.parent.postMessage(message, '*')
+        window.parent.postMessage(message, parentOrigin)
       } catch {
-        window.parent.postMessage({ ...message, value: undefined }, '*')
+        window.parent.postMessage({ ...message, value: undefined }, parentOrigin)
       }
     }
     window.addEventListener('message', (event: MessageEvent<Request>) => {
-      if (event.source === window.parent) void run(event.data, post)
+      if (event.source === window.parent && event.origin === parentOrigin)
+        void run(event.data, post)
     })
     window.addEventListener('unhandledrejection', (event) => {
       fail?.(event.reason)
