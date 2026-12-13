@@ -1,11 +1,14 @@
 import { PGlite } from '@electric-sql/pglite'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { pushSchema } from 'drizzle-kit/api-postgres'
 import { readMigrationFiles } from 'drizzle-orm/migrator'
 import { drizzle } from 'drizzle-orm/pglite'
 import { migrate } from 'drizzle-orm/pglite/migrator'
 import { schema } from './relations'
 import { migrationsFolder } from './testing'
+
+// Each test starts a database and diffs it with drizzle-kit, which takes 3 to 6 seconds in CI.
+setDefaultTimeout(30_000)
 
 const [baseline, stepSkill] = readMigrationFiles({ migrationsFolder })
 
