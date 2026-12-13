@@ -23,7 +23,7 @@
   "dependencies": {
     "acorn": "^8.19.0",
     "es-toolkit": "catalog:",
-    "pyodide": "^0.29.3",
+    "pyodide": "^314.0.8",
     "sucrase": "^3.35.1"
   },
   "scripts": {

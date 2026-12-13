@@ -1,6 +1,15 @@
 import { render, screen } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
-import { Definition, Environment, Example, Exercise, Info, Question, Remark } from './Environment'
+import {
+  Definition,
+  Environment,
+  Example,
+  Exercise,
+  Info,
+  Proposition,
+  Question,
+  Remark,
+} from './Environment'
 
 describe('Environment', () => {
   test.each([
@@ -10,6 +19,7 @@ describe('Environment', () => {
     ['Remark', Remark, 'Remarque', 'bg-amber-100'],
     ['Question', Question, 'Question', 'bg-blue-100'],
     ['Info', Info, 'Info', 'bg-gray-100'],
+    ['Proposition', Proposition, 'Proposition', 'bg-violet-100'],
   ] as const)('%s is labelled and coloured', (_, Box, label, colour) => {
     render(() => <Box>Contenu</Box>)
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(new RegExp(`^${label}$`))

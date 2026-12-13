@@ -4,6 +4,44 @@
  */
 export type ErrorExplanation = { line?: number; text: string }
 
+/**
+ * What an explanation reads to name a single cause rather than list possible ones:
+ * the line the error happened on, as the traceback shows it, without its indentation,
+ * the part a syntax error marks with `^` and where it starts, and the whole code when the page gives it.
+ */
+type Source = { line: string; marked: string; column: number; code: string }
+
+function readSource(error: string, code: string): Source {
+  const traceback = error.trimEnd().split('\n')
+  const frame = traceback.findLastIndex((line) => line.startsWith('  File "<exec>"'))
+  const line = frame >= 0 && traceback[frame + 1]?.startsWith('    ') ? traceback[frame + 1] : ''
+  const carets = /^ {4}( *)(\^+)\s*$/.exec(traceback[frame + 2] ?? '')
+  const column = carets ? (carets[1]?.length ?? 0) : -1
+  const text = line?.slice(4) ?? ''
+  return {
+    line: text,
+    column,
+    marked: carets ? text.slice(column, column + (carets[2]?.length ?? 0)) : '',
+    code,
+  }
+}
+
+/** The words that open a block, and end their line with `:`. */
+const HEADER = /^(if|elif|else|for|while|def|class|try|except|finally|with)\b/
+
+/** The innermost bracket open before a column of a line, skipping strings. */
+function enclosing(line: string, column: number) {
+  const open: string[] = []
+  let quote = ''
+  for (const char of line.slice(0, column)) {
+    if (quote) quote = char === quote ? '' : quote
+    else if (char === '"' || char === "'") quote = char
+    else if ('([{'.includes(char)) open.push(char)
+    else if (')]}'.includes(char)) open.pop()
+  }
+  return open.at(-1)
+}
+
 const TYPES: Record<string, string> = {
   int: 'un nombre entier (`int`)',
   float: 'un nombre décimal (`float`)',
@@ -27,16 +65,23 @@ const type = (name: string) => TYPES[name] ?? `une valeur de type \`${name}\``
 const ofType = (name: string) =>
   type(name).startsWith('u') ? `d’${type(name)}` : `de ${type(name)}`
 
-const NONE =
-  ' Une valeur vaut `None` : c’est souvent le résultat d’une fonction sans `return`,' +
-  ' ou d’une méthode comme `.append(…)` ou `.sort()`, qui modifie la liste et ne renvoie rien.'
+/** A method that changes a list in place and gives `None`, whose result the code keeps. */
+const IN_PLACE = /=[^=\n#]*\.(append|sort|reverse|extend|insert|remove|clear)\(/
+
+/** Where a `None` comes from: an in-place method's result kept in a variable, or else a function without `return`. */
+const none = (code: string) => {
+  const method = IN_PLACE.exec(code)?.[1]
+  return method
+    ? ` Une valeur vaut \`None\` : \`.${method}(${['sort', 'reverse', 'clear'].includes(method) ? '' : '…'})\` modifie la liste et ne renvoie rien, donc n’en garde pas le résultat dans une variable.`
+    : ' Une valeur vaut `None` : c’est le résultat d’une fonction qui ne renvoie rien, faute de `return`.'
+}
 
 const INPUT =
   ' Si la valeur vient de `input()`, c’est toujours un texte : convertis-la avec `int(…)` ou `float(…)`.'
 
 /** What a type gets as a hint: why a value may have it without the student knowing. */
-const hint = (...types: string[]) =>
-  (types.includes('NoneType') ? NONE : '') + (types.includes('str') ? INPUT : '')
+const hint = (code: string, ...types: string[]) =>
+  (types.includes('NoneType') ? none(code) : '') + (types.includes('str') ? INPUT : '')
 
 const suggestion = (message: string) => {
   const name = /Did you mean: '(.+?)'\?$/.exec(message)?.[1]
@@ -44,6 +89,39 @@ const suggestion = (message: string) => {
 }
 
 const CLOSING: Record<string, string> = { '(': ')', '[': ']', '{': '}' }
+const OPENING: Record<string, string> = { ')': '(', ']': '[', '}': '{' }
+
+/** What to type instead of a character that isn't Python's, from a word processor or a math course. */
+const CHARACTERS: Record<string, string> = {
+  '“”«»„': '"',
+  '‘’‚': "'",
+  '×·∙': '*',
+  '÷': '/',
+  '²': '** 2',
+  '³': '** 3',
+  '−–—': '-',
+  '≤': '<=',
+  '≥': '>=',
+  '≠': '!=',
+}
+
+const OPERATORS = '+-*/%<>=!&|^'
+
+/** The single cause a plain `invalid syntax` has on a beginner's line, read from where Python marks it. */
+function invalidSyntax({ line, column, marked }: Source) {
+  const header = HEADER.exec(line)?.[1]
+  if (header && header !== 'else' && !line.includes(':'))
+    return `Il manque \`:\` à la fin de la ligne du \`${header}\`, et ce qui doit se faire va sur la ligne suivante, décalé de 4 espaces.`
+  const before = line.slice(0, column).trimEnd()
+  const last = before.at(-1) ?? ''
+  if (column >= line.trimEnd().length && OPERATORS.includes(last))
+    return `La ligne se termine par \`${/[^\w\s()[\]{}'"]+$/.exec(before)?.[0] ?? last}\` : il manque la valeur qui suit.`
+  if (OPERATORS.includes(last) && OPERATORS.includes(marked.charAt(0)))
+    return `Deux opérateurs se suivent, \`${last}\` et \`${marked.charAt(0)}\` : retire celui de trop.`
+  if (/^[A-Za-z_]\w*(\s+[A-Za-z_]\w*)+\s*=(?!=)/.test(line) && column < line.indexOf('='))
+    return `Un nom de variable ne contient pas d’espace : écris \`${line.slice(0, line.indexOf('=')).trim().replace(/\s+/g, '_')}\`.`
+  return 'Python ne comprend pas cette ligne, à l’endroit marqué par `^`.'
+}
 
 /** The import that defines a module's usual name in a lesson. */
 const IMPORTS: Record<string, string> = {
@@ -79,7 +157,7 @@ const FROM_RANDOM =
  * The explanations, tried in order on the error's last line, `Type: message`:
  * the first whose pattern matches gives the text.
  */
-const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
+const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
   // Syntax
   [
     /^SyntaxError: '(.)' was never closed/,
@@ -88,8 +166,10 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^SyntaxError: unmatched '(.)'/,
-    ([, close]) =>
-      `Ce \`${close}\` ferme quelque chose qui n’a pas été ouvert : il y en a un de trop, ou il manque celui qui l’ouvre.`,
+    ([, close = ')'], { line, column }) =>
+      line.slice(0, column).includes(OPENING[close] ?? '(')
+        ? `Ce \`${close}\` est de trop : la ligne en ferme plus qu’elle n’en ouvre.`
+        : `Ce \`${close}\` ferme quelque chose qui n’a pas été ouvert : ajoute le \`${OPENING[close] ?? '('}\` qui l’ouvre.`,
   ],
   [
     /^SyntaxError: closing parenthesis '(.)' does not match opening parenthesis '(.)'/,
@@ -98,26 +178,30 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^SyntaxError: expected ':'/,
-    () =>
-      'Il manque `:` à la fin de la ligne : une ligne qui commence par `if`, `elif`, `else`, `for`, `while` ou `def` se termine par deux-points.',
+    (_, { line }) => {
+      const word = HEADER.exec(line)?.[1]
+      return word
+        ? `Il manque \`:\` à la fin de la ligne : une ligne qui commence par \`${word}\` se termine par deux-points.`
+        : 'Il manque `:` à la fin de la ligne.'
+    },
   ],
   [
     /^SyntaxError: unterminated (triple-quoted )?string literal/,
-    () =>
-      'Un texte commence par un guillemet qui n’est jamais refermé : termine-le par le même guillemet, `"` ou `\'`.',
+    (_, { marked }) => {
+      const quote = marked.startsWith("'") ? "'" : '"'
+      return `Ce texte commence par \`${quote}\`, qui n’est jamais refermé : termine-le par le même guillemet, \`${quote}\`.`
+    },
   ],
   [
     /^SyntaxError: Missing parentheses in call to '(.+?)'/,
     ([, name]) => `\`${name}\` s’écrit avec des parenthèses : \`${name}(…)\`.`,
   ],
   [
-    /^SyntaxError: .*Maybe you meant '==' .*instead of '='/,
-    () => 'Pour comparer deux valeurs, écris `==` : un seul `=` donne une valeur à une variable.',
-  ],
-  [
-    /^SyntaxError: cannot assign to/,
-    () =>
-      'À gauche d’un `=`, il faut le nom de la variable qui reçoit la valeur : pour comparer, écris `==`.',
+    /^SyntaxError: (?:cannot assign to|.*Maybe you meant '==' .*instead of '=')/,
+    (_, { line, column }) =>
+      /^(if|elif|while)\b/.test(line) || enclosing(line, column)
+        ? 'Pour comparer deux valeurs, écris `==` : un seul `=` donne une valeur à une variable.'
+        : 'À gauche d’un `=`, il faut seulement le nom de la variable qui reçoit la valeur, comme dans `x = 3`.',
   ],
   [
     /^SyntaxError: '(return|yield)' outside function/,
@@ -131,24 +215,42 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^SyntaxError: invalid character '(.)'/,
-    ([, char]) =>
-      `Le caractère \`${char}\` n’existe pas en Python : les guillemets s’écrivent \`"\` ou \`'\`, la multiplication \`*\`, la puissance \`**\`.`,
+    ([, char = '']) => {
+      const replacement = Object.entries(CHARACTERS).find(([chars]) => chars.includes(char))?.[1]
+      return replacement
+        ? `Le caractère \`${char}\` n’existe pas en Python : écris \`${replacement}\` à sa place.`
+        : `Le caractère \`${char}\` n’existe pas en Python : retire-le, ou remplace-le par un caractère du clavier.`
+    },
   ],
   [
     /^SyntaxError: invalid decimal literal/,
-    () =>
-      'Un nombre est collé à un nom, comme dans `2x` : écris la multiplication, `2 * x`. Un nom de variable ne commence pas par un chiffre.',
+    (_, { line, column }) => {
+      // Python marks the decimals of `2.5x`: the number starts before.
+      const start = column - (/[\d.]*$/.exec(line.slice(0, column))?.[0].length ?? 0)
+      const [token = '', number, name] = /^(\d*\.?\d+)([A-Za-z_]\w*)/.exec(line.slice(start)) ?? []
+      if (/^\s*=(?!=)/.test(line.slice(start + token.length)))
+        return `Un nom de variable ne commence pas par un chiffre : renomme \`${token}\`, par exemple en mettant le chiffre à la fin.`
+      return number
+        ? `\`${token}\` colle un nombre à un nom : écris la multiplication, \`${number} * ${name}\`.`
+        : 'Un nombre est collé à un nom : écris la multiplication avec `*`, comme dans `2 * x`.'
+    },
   ],
   [
     /^SyntaxError: invalid syntax\. Perhaps you forgot a comma\?/,
-    () =>
-      'Il manque sans doute une virgule entre deux éléments, ou un opérateur entre deux valeurs.',
+    (_, { line, column, marked }) => {
+      const [, left = '', right = ''] = /^(\S+)\s.*?(\S+)$/.exec(marked) ?? []
+      const bracket = enclosing(line, column)
+      const call = /(\w+)\($/.exec(line.slice(0, line.lastIndexOf('(', column) + 1))?.[1]
+      if (bracket === '(' && !call)
+        return `Il manque un opérateur entre \`${left}\` et \`${right}\`.`
+      if (bracket === '(' && call !== 'print' && /^\d/.test(left) && /^[A-Za-z_(]/.test(right))
+        return `Il manque \`*\` entre \`${left}\` et \`${right}\` : la multiplication s’écrit toujours.`
+      return `Il manque une virgule entre \`${left}\` et \`${right}\` : ${
+        bracket === '(' ? `les valeurs données à \`${call}\`` : 'les éléments'
+      } se séparent par des virgules.`
+    },
   ],
-  [
-    /^SyntaxError: invalid syntax/,
-    () =>
-      'Python ne comprend pas cette ligne, à l’endroit marqué par `^`. Regarde aussi la ligne d’avant : il manque souvent une parenthèse, un `:` ou un opérateur.',
-  ],
+  [/^SyntaxError: invalid syntax/, (_, source) => invalidSyntax(source)],
   // Indentation
   [
     /^IndentationError: expected an indented block after '(\w+)' statement on line (\d+)/,
@@ -190,9 +292,14 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^NameError: name '(.+?)' is not defined/,
-    (match) =>
-      `Python ne connaît pas \`${match[1]}\` : donne-lui une valeur avant de l’utiliser, ou vérifie l’orthographe de son nom, majuscules comprises. Si c’est un texte, mets-le entre guillemets.` +
-      suggestion(match.input),
+    (match) => {
+      const name = match[1] ?? ''
+      if (suggestion(match.input))
+        return `Python ne connaît pas \`${name}\`.` + suggestion(match.input)
+      return /^[A-ZÀ-Ý]/.test(name)
+        ? `Python ne connaît pas \`${name}\` : si c’est un texte, mets-le entre guillemets, \`"${name}"\`.`
+        : `Python ne connaît pas \`${name}\` : donne-lui une valeur, \`${name} = …\`, plus haut que cette ligne.`
+    },
   ],
   [
     /^UnboundLocalError: cannot access local variable '(.+?)'/,
@@ -207,27 +314,29 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^TypeError: can only concatenate list \(not "(.+?)"\) to list/,
-    ([, other = '']) =>
+    ([, other = ''], source) =>
       `\`+\` met deux listes bout à bout, pas une liste et ${type(other)} : pour ajouter un élément, écris \`liste.append(x)\`.` +
-      hint(other),
+      hint(source.code, other),
   ],
   [
     /^TypeError: unsupported operand type\(s\) for (.+?): '(.+?)' and '(.+?)'/,
-    ([, op, a = '', b = '']) =>
-      `\`${op}\` ne s’applique pas à ${type(a)} et ${type(b)}.` + hint(a, b),
+    ([, op, a = '', b = ''], source) =>
+      `\`${op}\` ne s’applique pas à ${type(a)} et ${type(b)}.` + hint(source.code, a, b),
   ],
   [
     /^TypeError: bad operand type for unary (.+?): '(.+?)'/,
-    ([, op, a = '']) => `\`${op}\` ne s’applique pas à ${type(a)}.` + hint(a),
+    ([, op, a = ''], source) => `\`${op}\` ne s’applique pas à ${type(a)}.` + hint(source.code, a),
   ],
   [
     /^TypeError: '(.+?)' not supported between instances of '(.+?)' and '(.+?)'/,
-    ([, op, a = '', b = '']) => `\`${op}\` ne compare pas ${type(a)} et ${type(b)}.` + hint(a, b),
+    ([, op, a = '', b = ''], source) =>
+      `\`${op}\` ne compare pas ${type(a)} et ${type(b)}.` + hint(source.code, a, b),
   ],
   [
     /^TypeError: object of type '(.+?)' has no len\(\)/,
-    ([, a = '']) =>
-      `\`len\` donne la longueur d’une liste ou d’un texte, pas ${ofType(a)}.` + hint(a),
+    ([, a = ''], source) =>
+      `\`len\` donne la longueur d’une liste ou d’un texte, pas ${ofType(a)}.` +
+      hint(source.code, a),
   ],
   [
     /^TypeError: (\w+)\(\) missing (\d+) required positional arguments?: (.+)/,
@@ -245,20 +354,29 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^TypeError: '(.+?)' object is not callable/,
-    ([, a = '']) =>
-      `Des parenthèses après ${type(a)} l’appellent comme une fonction. Il manque peut-être \`*\` pour multiplier, comme dans \`2(x + 1)\`, ou une variable a pris le nom d’une fonction, comme \`max = …\`.`,
+    ([, a = ''], { line }) => {
+      const product = /(\d|\))\s*\(/.exec(line)
+      if (product)
+        return `Il manque \`*\` devant la parenthèse : la multiplication s’écrit toujours, \`2 * (x + 1)\`.`
+      const builtin = BUILTINS.find((name) => new RegExp(`(?<![\\w.])${name}\\s*\\(`).test(line))
+      if (builtin)
+        return `Une variable s’appelle \`${builtin}\` plus haut, \`${builtin} = …\`, et cache la fonction \`${builtin}\` : donne-lui un autre nom.`
+      return a === 'int' || a === 'float'
+        ? `Des parenthèses après ${type(a)} l’appellent comme une fonction : pour multiplier, écris \`*\` devant la parenthèse.`
+        : `Des parenthèses après ${type(a)} l’appellent comme une fonction : retire-les.`
+    },
   ],
   [
     /^TypeError: '(.+?)' object is not subscriptable/,
-    ([, a = '']) =>
+    ([, a = ''], source) =>
       `Les crochets \`[…]\` lisent un élément d’une liste, d’un texte ou d’un dictionnaire, pas ${ofType(a)}.` +
-      hint(a),
+      hint(source.code, a),
   ],
   [
     /^TypeError: '(.+?)' object is not iterable/,
-    ([, a = '']) =>
+    ([, a = ''], source) =>
       `\`for\` parcourt une liste, un texte ou un \`range(…)\`, pas ${type(a)}. Pour répéter \`n\` fois, écris \`for i in range(n):\`.` +
-      hint(a),
+      hint(source.code, a),
   ],
   [
     /^TypeError: '(.+?)' object does not support item assignment/,
@@ -269,14 +387,15 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^TypeError: (?:list|string|tuple) indices must be integers(?: or slices)?, not (.+)/,
-    ([, a = '']) =>
+    ([, a = ''], source) =>
       `La position d’un élément est un nombre entier, pas ${type(a)}.` +
       (a === 'float' ? ' `/` donne toujours un nombre décimal : `//` divise en entiers.' : '') +
-      hint(a),
+      hint(source.code, a),
   ],
   [
     /^TypeError: .*not '(.+?)'$/,
-    ([, a = '']) => `Une fonction reçoit ${type(a)}, qu’elle n’accepte pas.` + hint(a),
+    ([, a = ''], source) =>
+      `Une fonction reçoit ${type(a)}, qu’elle n’accepte pas.` + hint(source.code, a),
   ],
   // Values
   [
@@ -313,7 +432,8 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
         : `\`float(…)\` ne convertit que l’écriture d’un nombre, et \`'${text}'\` n’en est pas une.`,
   ],
   [
-    /^ValueError: math domain error/,
+    // Python 3.14 names the domain for most functions, and keeps "math domain error" for the others.
+    /^ValueError: (?:math domain error|expected (?:a nonnegative input|a positive input|a number in range|argument value))/,
     () =>
       'Une fonction de `math` reçoit une valeur où elle n’est pas définie : la racine d’un nombre négatif, ou le logarithme d’un nombre négatif ou nul.',
   ],
@@ -343,10 +463,10 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
   [
     /^AttributeError: '(.+?)' object has no attribute '(.+?)'/,
-    (match) =>
+    (match, source) =>
       `${capitalize(type(match[1] ?? ''))} n’a pas de \`.${match[2]}\`.` +
       suggestion(match.input) +
-      hint(match[1] ?? ''),
+      hint(source.code, match[1] ?? ''),
   ],
   [
     /^ModuleNotFoundError: No module named '(.+?)'/,
@@ -373,24 +493,30 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   ],
 ]
 
+/** Functions a student may hide by naming a variable after them. */
+const BUILTINS =
+  'abs dict float input int len list max min print range round set str sum tuple'.split(' ')
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
  * Explains a Python error, as `formatError` writes it, for a student who doesn't read English:
  * what went wrong, and what to try, from the error's last line, and the line of the code it happened on.
+ * It reads the line of the error, and the code when given, to name one cause, as a beginner knows few others.
  * Gives nothing for an error it doesn't know, or for a message that isn't a Python traceback.
  *
  * @example
  * explainError('Traceback (most recent call last):\n  File "<exec>", line 1, in <module>\n    print(y)\nNameError: name \'y\' is not defined')
  * // { line: 1, text: 'Python ne connaît pas `y`…' }
  */
-export function explainError(error: string): ErrorExplanation | undefined {
+export function explainError(error: string, code = ''): ErrorExplanation | undefined {
   if (!error.startsWith('Traceback')) return undefined
   const last = error.trimEnd().split('\n').at(-1) ?? ''
   const line = errorLine(error)
+  const source = readSource(error, code)
   for (const [pattern, explain] of RULES) {
     const match = pattern.exec(last)
-    if (match) return { ...(line ? { line } : {}), text: explain(match) }
+    if (match) return { ...(line ? { line } : {}), text: explain(match, source) }
   }
   return undefined
 }

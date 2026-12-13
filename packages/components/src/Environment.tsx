@@ -1,3 +1,4 @@
+import type { EnvironmentType } from '@learning/mdx/syntax'
 import type { JSX } from '@solidjs/web'
 import { Show, type ComponentProps } from 'solid-js'
 import { useLang, type Lang } from './Meta'
@@ -9,7 +10,12 @@ const config = {
   exercise: { label: { fr: 'Exercice', en: 'Exercise' }, class: 'bg-green-100 text-green-900' },
   question: { label: { fr: 'Question', en: 'Question' }, class: 'bg-blue-100 text-blue-900' },
   info: { label: { fr: 'Info', en: 'Info' }, class: 'bg-gray-100 text-gray-900' },
-} as const satisfies Record<string, { label: Record<Lang, string>; class: string }>
+  proposition: {
+    label: { fr: 'Proposition', en: 'Proposition' },
+    class: 'bg-violet-100 text-violet-900',
+  },
+  // Every box a directive may name (`packages/mdx/syntax.js`, which ESLint checks pages against).
+} as const satisfies Record<EnvironmentType, { label: Record<Lang, string>; class: string }>
 
 /**
  * A box headed by its kind, such as « Exemple » or « Définition », and its title if given.
@@ -18,7 +24,7 @@ const config = {
 export function Environment(props: {
   children?: JSX.Element
   title?: JSX.Element
-  type: keyof typeof config
+  type: EnvironmentType
 }) {
   const lang = useLang()
   return (
@@ -32,7 +38,7 @@ export function Environment(props: {
   )
 }
 
-function makeEnvironment(type: keyof typeof config) {
+function makeEnvironment(type: EnvironmentType) {
   return (props: Omit<ComponentProps<typeof Environment>, 'type'>) => (
     <Environment type={type} {...props} />
   )
@@ -55,3 +61,5 @@ export const Remark = makeEnvironment('remark')
 export const Question = makeEnvironment('question')
 /** Information, such as a tip, in a box. In MDX: `:::info[Un titre]`, the text, then `:::`. */
 export const Info = makeEnvironment('info')
+/** A proposition, in a box. In MDX: `:::proposition[Un titre]`, the statement, then `:::`. */
+export const Proposition = makeEnvironment('proposition')

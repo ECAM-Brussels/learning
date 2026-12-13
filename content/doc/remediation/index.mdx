@@ -1,7 +1,8 @@
-import { defineMeta } from '@learning/components'
-import * as Demo from './_demo'
+---
+title: Guider l'étudiant·e pas à pas
+---
 
-export default defineMeta({ title: "Guider l'étudiant·e pas à pas" })
+import * as Demo from './_demo'
 
 # Guider l'étudiant·e pas à pas
 
@@ -122,10 +123,13 @@ D'une page à l'autre, les étudiant·es rencontrent ainsi des coachs différent
 
 <Demo.CoachGallery />
 
-Pour choisir le coach d'une page, donnez son nom à `coach` dans `defineMeta` :
+Pour choisir le coach d'une page, donnez son nom à `coach` dans son en-tête :
 
 ```mdx
-export default defineMeta({ title: 'Les limites', coach: 'amina' })
+---
+title: Les limites
+coach: amina
+---
 ```
 
 Dans le `<Meta>` d'un `_layout.tsx`, `coach` vaut pour toutes les pages du cours ou du chapitre.

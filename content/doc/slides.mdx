@@ -1,11 +1,10 @@
-import { defineMeta } from '@learning/components'
-import { tex } from '@learning/core'
+---
+title: Créer une présentation
+author: Prénom Nom
+date: Novembre 2026
+---
 
-export default defineMeta({
-  title: 'Créer une présentation',
-  author: 'Prénom Nom',
-  date: 'Novembre 2026',
-})
+import { tex } from '@learning/core'
 
 # Créer une présentation
 
@@ -99,7 +98,7 @@ celles qui n'ont pas d'`id` sont imprimées ensemble.
 | `<Deck.Standout>`            | Un slide sombre pour une phrase marquante                       |
 
 Le slide de titre reprend `title`, `subtitle`, `author`, `institute` et `date` entre les crochets du bloc ;
-ce qui n'y figure pas vient du `defineMeta` de la page.
+ce qui n'y figure pas vient de l'en-tête de la page.
 Le texte en **gras** prend la couleur d'accent de la présentation.
 
 Un `<Deck.Standout>` placé à la fin d'une partie, juste avant le `#` suivant ou à la fin de la présentation,
@@ -139,10 +138,13 @@ donnez-la une fois pour tout le cours, à `Meta` dans son `_layout.tsx` :
 <Meta href={paths.MA1M} title="Mathématiques de base" teachers="prenom.nom@ecam.be">
 ```
 
-ou pour toute une page, dans son `defineMeta` :
+ou pour toute une page, dans son en-tête :
 
 ```mdx
-export default defineMeta({ title: 'Les dérivées', teachers: 'prenom.nom@ecam.be' })
+---
+title: Les dérivées
+teachers: prenom.nom@ecam.be
+---
 ```
 
 Toute présentation qui ne donne pas sa propre liste prend alors celle de la page,

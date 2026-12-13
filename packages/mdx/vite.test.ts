@@ -1,5 +1,5 @@
 import { transformAsync, transformRefreshAsync } from '@solidjs/compiler'
-import { afterAll, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -45,10 +45,7 @@ test('still compiles a page imported without ?raw', async () => {
 })
 
 test.each([
-  [
-    'with a layout',
-    "import { defineMeta } from '@learning/components'\n\nexport default defineMeta({ title: 'Page' })\n\n",
-  ],
+  ['with a frontmatter', '---\ntitle: Page\n---\n\n'],
   ['without one', ''],
 ])('hot-reloads the text of a page %s', async (_, header) => {
   const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
@@ -65,6 +62,39 @@ test.each([
   expect(
     registered.filter(([, , body]) => body!.includes('Some text')).map(([, name]) => name),
   ).toEqual(['MDXBody'])
+})
+
+describe('frontmatter', () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+
+  test("becomes the page's defineMeta", async () => {
+    const page =
+      "---\ntitle: 'Séance 3: Dérivées'\nrelease: 2026-10-16 07:00\ntoc: false\n---\n\n# Title\n"
+    const { code } = await transform(page, '/routes/page.mdx')
+    expect(code).toContain('import { defineMeta as _defineMeta } from "@learning/components"')
+    expect(code).toContain('const MDXLayout = _defineMeta({')
+    expect(code).toContain('"title": "Séance 3: Dérivées"')
+    expect(code).toContain('"release": "2026-10-16 07:00"')
+  })
+
+  test('leaves alone an `export default` shown as code', async () => {
+    const page = '---\ntitle: Page\n---\n\n```tsx\nexport default function Layout() {}\n```\n'
+    expect((await transform(page, '/routes/page.mdx')).code).toContain('_defineMeta(')
+  })
+
+  test('refuses an invalid one, naming the key', async () => {
+    await expect(
+      transform('---\ntitle: Page\ncoach: bob\n---\n\n# Title\n', '/routes/page.mdx'),
+    ).rejects.toThrow('`coach` is one of')
+    await expect(transform('---\ntitel: Page\n---\n', '/routes/page.mdx')).rejects.toThrow(
+      'Unknown key `titel`',
+    )
+  })
+
+  test('refuses a page that also exports a layout', async () => {
+    const page = '---\ntitle: Page\n---\n\nexport default function Layout() {}\n\n# Title\n'
+    await expect(transform(page, '/routes/page.mdx')).rejects.toThrow('multiple layouts')
+  })
 })
 
 test('runs a fence with a framework, mounting App or its root, and only highlights the others', async () => {
