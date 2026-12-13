@@ -47,5 +47,12 @@ function checkPageLinks() {
 }
 
 export default {
-  plugins: ['remark-gfm', 'remark-math', 'remark-directive', unwrapDirectives, checkPageLinks],
+  plugins: [
+    'remark-frontmatter',
+    'remark-gfm',
+    'remark-math',
+    'remark-directive',
+    unwrapDirectives,
+    checkPageLinks,
+  ],
 }

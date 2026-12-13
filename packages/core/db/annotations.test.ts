@@ -37,7 +37,7 @@ registerPageSources(
     'course/plain.mdx': async () => ':::::deck[title="Hérité"]\n\n# Slide\n\n:::::\n',
     'course/own.mdx': async () => ':::::deck[teachers="assistant@ecam.be"]\n\n:::::\n',
     'course/page.mdx': async () =>
-      "export default defineMeta({ title: 'Page', teachers: 'other@ecam.be' })\n\n:::::deck\n:::::\n",
+      '---\ntitle: Page\nteachers: other@ecam.be\n---\n\n:::::deck\n:::::\n',
     'course/twice.mdx': async () => ':::::deck\n:::::\n\n:::::deck\n:::::\n',
     'course/sub/deep.mdx': async () => ':::::deck\n:::::\n',
     'course/nodeck.mdx': async () => '# Pas de présentation\n',

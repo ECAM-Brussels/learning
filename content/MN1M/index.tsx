@@ -23,7 +23,7 @@ type Pages = typeof paths.MN1M
 /** A page of the course: `keyof Pages` also holds what every path offers, such as its search types. */
 type Page = { [K in keyof Pages]: Pages[K] extends PathEnd ? K : never }[keyof Pages]
 
-/** The sessions' cards; each page gives its own title and release date (`defineMeta`). */
+/** The sessions' cards; each page gives its own title and release date in its frontmatter. */
 const sessions = [
   { link: '01-python', img: session1 },
   { link: '02-plots', img: session2 },

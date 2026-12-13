@@ -216,7 +216,7 @@ function label(node: Node & { data?: { hProperties?: Record<string, unknown> } }
  * A `:::::deck` block is a presentation.
  * It opens on a title slide when its brackets give one, as `:::::deck[title="…" author="…"]`,
  * rather than in braces, which trip the MDX language server:
- * what the title slide is not given comes from the page's `defineMeta`.
+ * what the title slide is not given comes from the page's frontmatter.
  * `teachers="…"` lists who may draw on the deck, those of the page's or course's `Meta` if omitted,
  * and `id="…"` tells apart the decks of a page that do.
  * Runs after the other plugins, so that it moves what they have already turned into components.
@@ -231,7 +231,7 @@ export const deck = defineMdastPlugin({
     }
     const source = label(deck)
     const fields = source === undefined ? undefined : deckBrackets(source)
-    // Empty brackets still open on a title slide, made from the page's `defineMeta`.
+    // Empty brackets still open on a title slide, made from the page's frontmatter.
     const hasTitle =
       fields !== undefined &&
       (Object.keys(fields.title).length > 0 || Object.keys(fields.deck).length === 0)

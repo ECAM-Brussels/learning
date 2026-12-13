@@ -1,7 +1,8 @@
-import { defineMeta } from '@learning/components'
-import { MyProgress } from '@learning/core'
+---
+title: L'organisation des cours
+---
 
-export default defineMeta({ title: "L'organisation des cours" })
+import { MyProgress } from '@learning/core'
 
 # L'organisation des cours
 
@@ -72,12 +73,13 @@ et [recorriger ses exercices](/doc/exercises#les-erreurs-de-correction).
 ## Créer une page
 
 1. Créez le fichier, par exemple `content/MA1M/limits.mdx`.
-2. Donnez-lui un titre, affiché dans le fil d'Ariane et l'onglet du navigateur :
+2. Donnez-lui un titre, affiché dans le fil d'Ariane et l'onglet du navigateur,
+   dans l'en-tête de la page, entre deux lignes `---` tout en haut du fichier :
 
    ```mdx
-   import { defineMeta } from '@learning/components'
-
-   export default defineMeta({ title: 'Les limites' })
+   ---
+   title: Les limites
+   ---
 
    # Les limites
 
@@ -88,23 +90,36 @@ et [recorriger ses exercices](/doc/exercises#les-erreurs-de-correction).
    la page existe déjà.
 4. Ajoutez un lien depuis la page d'accueil du cours, par exemple `[Les limites](/MA1M/limits)`.
 
+L'en-tête est écrit en YAML, une ligne `clé: valeur` par information.
+Mettez entre guillemets une valeur qui contient elle-même un deux-points,
+`title: "Séance 3: Les limites"`,
+sinon YAML croit y lire une autre clé.
+`bun run lint` et votre éditeur signalent une clé inconnue ou une valeur invalide,
+et la page refuse de se compiler tant que l'en-tête n'est pas corrigé.
+
 Pour publier la page à une date donnée,
 ajoutez-lui `release` :
 avant cette date, seuls les enseignant·es la voient,
 et ses exercices ne comptent pas encore dans la progression des étudiant·es.
 
 ```mdx
-export default defineMeta({ title: 'Les limites', release: '2027-02-15 08:00' })
+---
+title: Les limites
+release: 2027-02-15 08:00
+---
 ```
 
 Pour masquer la table des matières d'une page,
 ajoutez-lui `toc: false` ; la page occupe alors toute la largeur :
 
 ```mdx
-export default defineMeta({ title: 'Les limites', toc: false })
+---
+title: Les limites
+toc: false
+---
 ```
 
-La page d'accueil d'un cours n'a pas besoin de titre, `defineMeta({ toc: false })` suffit :
+La page d'accueil d'un cours n'a pas besoin de titre, un en-tête avec `toc: false` suffit :
 sans `title`, elle prend celui du cours et n'ajoute rien au fil d'Ariane.
 Toute autre page a besoin d'un titre : `bun run lint` signale celles qui n'en ont pas.
 
