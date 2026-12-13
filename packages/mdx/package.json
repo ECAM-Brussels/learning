@@ -16,10 +16,10 @@
   },
   "dependencies": {
     "@solidjs/web": "catalog:",
-    "satteri": "^0.9.5",
+    "satteri": "^0.11.7",
     "solid-js": "catalog:",
     "valibot": "catalog:",
-    "vite-plugin-satteri": "^0.2.15",
+    "vite-plugin-satteri": "^0.3.13",
     "yaml": "^2.9.1"
   },
   "exports": {

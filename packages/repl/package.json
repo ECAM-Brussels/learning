@@ -8,7 +8,7 @@
     "@happy-dom/global-registrator": "catalog:",
     "@solidjs/babel-plugin": "2.0.4",
     "@solidjs/web": "catalog:",
-    "@tsrx/core": "^0.13.0",
+    "@tsrx/core": "^0.13.1",
     "@types/bun": "catalog:",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
