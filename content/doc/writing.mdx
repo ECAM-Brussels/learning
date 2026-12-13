@@ -1,7 +1,9 @@
-import { defineMeta, Youtube } from '@learning/components'
-import { tex } from '@learning/core'
+---
+title: Rédiger une page
+---
 
-export default defineMeta({ title: 'Rédiger une page' })
+import { Youtube } from '@learning/components'
+import { tex } from '@learning/core'
 
 # Rédiger une page
 
@@ -105,7 +107,7 @@ Une fonction est continue en $a$ si sa limite en $a$ vaut $f(a)$.
 Une fonction est continue en $a$ si sa limite en $a$ vaut $f(a)$.
 :::
 
-Les types disponibles sont `definition`, `example`, `exercise`, `info`, `question` et `remark`.
+Les types disponibles sont `definition`, `example`, `exercise`, `info`, `proposition`, `question` et `remark`.
 
 :::example
 Un exemple.
@@ -117,6 +119,20 @@ Une question à se poser avant de continuer ?
 
 :::remark
 Une remarque.
+:::
+
+:::proposition
+Une proposition.
+:::
+
+:::info[Une syntaxe vérifiée]
+`bun run lint` signale un encadré dont le type n'existe pas,
+comme `:::exercice`,
+qui s'afficherait sans cadre,
+ainsi qu'une option mal écrite d'un bloc de code.
+Il signale aussi un deux-points suivi directement d'une lettre ou d'un chiffre, comme dans `a:b` :
+Markdown le lit comme une directive et la page n'afficherait pas `:b`.
+Écrivez alors `a\:b`.
 :::
 
 Si un encadré se termine par une liste, laissez une ligne vide avant les trois deux-points de fin.
@@ -167,6 +183,9 @@ comme dans un bac à sable en ligne,
 quand l'écran est assez large :
 écrivez `python run side`.
 Elle vaut de même pour les [blocs JavaScript](/doc/javascript).
+`highlight="2,4-6"` met en évidence les lignes 2 et 4 à 6,
+et `manual` n'exécute le code que lorsque l'étudiant·e clique :
+écrivez par exemple `python run highlight="2" manual`.
 
 Les lignes qui suivent `#| hidden` s'exécutent après le code de l'étudiant·e,
 mais ne sont pas affichées :

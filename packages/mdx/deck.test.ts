@@ -385,16 +385,15 @@ describe('deckTeachers', () => {
 })
 
 describe('metaTeachers', () => {
-  test("reads a layout's Meta and a page's defineMeta", () => {
+  test("reads a layout's Meta and a page's frontmatter", () => {
     const layout = '<Meta href={paths.MA1M} title="Maths" teachers="Prof@ecam.be td@ecam.be">'
     expect(metaTeachers(layout)).toEqual(['prof@ecam.be', 'td@ecam.be'])
-    const page =
-      "export default defineMeta({\n  title: 'Les limites',\n  teachers: 'a@ecam.be',\n})"
+    const page = '---\ntitle: Les limites\nteachers: a@ecam.be\n---\n\n# Limites\n'
     expect(metaTeachers(page)).toEqual(['a@ecam.be'])
   })
 
   test('gives undefined when neither lists any', () => {
     expect(metaTeachers('<Meta title="Maths">')).toBeUndefined()
-    expect(metaTeachers("defineMeta({ title: 'Les limites' })")).toBeUndefined()
+    expect(metaTeachers('---\ntitle: Les limites\n---\n')).toBeUndefined()
   })
 })

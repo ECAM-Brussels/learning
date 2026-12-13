@@ -48,7 +48,7 @@ export default {
     '.': {
       entry: ['.remarkrc.js', 'eslint/*.js', 'scripts/*.{ts,mjs}'],
       // Named as strings, in `.remarkrc.js`'s plugins and `tsconfig.json`'s `mdx.plugins`.
-      ignoreDependencies: ['remark-directive', 'remark-gfm', 'remark-math'],
+      ignoreDependencies: ['remark-directive', 'remark-frontmatter', 'remark-gfm', 'remark-math'],
     },
     content: {
       entry: pages,

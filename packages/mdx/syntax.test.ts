@@ -1,0 +1,201 @@
+import { describe, expect, test } from 'bun:test'
+import { mdxToMdast } from 'satteri'
+import config from './config'
+import { readFence, syntaxIssues } from './syntax.js'
+
+/** The issues of a page, parsed by the site's own parser, with the line of each. */
+const issues = (source: string) =>
+  syntaxIssues(mdxToMdast(source, { features: config.features }) as never).map(
+    ({ message, node }) => ({
+      message,
+      line: (node as { position?: { start: { line: number } } }).position?.start.line,
+    }),
+  )
+const messages = (source: string) => issues(source).map((issue) => issue.message)
+
+describe('readFence', () => {
+  test('reads a Python block that runs', () => {
+    const fence = readFence(
+      'python',
+      'run math highlight="1,3-4" manual side',
+      'a\nb\nc\nd\n#| hidden\ne',
+    )
+    expect(fence).toEqual({
+      runs: true,
+      props: {
+        lang: 'python',
+        children: 'a\nb\nc\nd',
+        hidden: 'e',
+        run: true,
+        math: true,
+        highlight: [1, 3, 4],
+        mode: 'manual',
+        layout: 'side',
+      },
+      issues: [],
+    })
+  })
+
+  test("reads a framework's component", () => {
+    expect(readFence('tsx', 'framework="react" root="Compteur" side', 'x')).toEqual({
+      runs: true,
+      props: {
+        lang: 'tsx',
+        children: 'x',
+        run: true,
+        framework: 'react',
+        root: 'Compteur',
+        highlight: [],
+        mode: 'automatic',
+        layout: 'side',
+      },
+      issues: [],
+    })
+  })
+
+  test('highlights code that does not run', () => {
+    expect(readFence('python', null, 'x')).toEqual({ runs: false, props: {}, issues: [] })
+    expect(readFence(undefined, undefined, 'x').issues).toEqual([])
+  })
+
+  test.each([
+    ['python', 'rnu', '`rnu` is not an option of a code block in `python`'],
+    ['python', 'run run', '`run` is given twice'],
+    ['python', 'run math="yes"', '`math` is a word, without a value'],
+    ['python', 'run highlight', '`highlight` takes a value'],
+    ['python', 'run highlight="3"', '`highlight` lists lines between 1 and 2'],
+    ['python', 'run highlight="2-1"', '`highlight` lists lines between 1 and 2'],
+    ['python', 'run highlight="a"', '`highlight` lists lines between 1 and 2'],
+    ['python', 'math', '`math` only applies to a block that runs, with `run`'],
+    ['python', 'run highlight=1', "Can't read `=1`"],
+    ['py', 'run', 'Write `python run`'],
+    ['tsx', 'run', 'A JavaScript block runs with `framework="solid"`'],
+    ['tsx', 'framework="vue"', '`framework` is "solid" or "react"'],
+    ['tsx', 'side', '`side` only applies to a block that runs, with `framework="…"`'],
+    ['bash', 'run', 'a code block in `bash`, which takes none'],
+  ])('%s %s', (lang, meta, message) => {
+    expect(readFence(lang, meta, 'a\nb').issues.join('\n')).toContain(message)
+  })
+
+  test('refuses `#| hidden` in a block that does not run', () => {
+    expect(readFence('python', '', 'a\n#| hidden\nb').issues).toEqual([
+      '`#| hidden` only hides lines of a block that runs, `python run`: here it is shown',
+    ])
+  })
+})
+
+describe('syntaxIssues', () => {
+  test('accepts what the site knows', () => {
+    const page = [
+      ':::example[Un titre]',
+      '```python run highlight="1"',
+      'print(1)',
+      '```',
+      ':::',
+      '',
+      ':::steps',
+      '',
+      '1. a',
+      '2. b',
+      '',
+      ':::',
+      '',
+      ':::::deck[title="Cours" id="a"]',
+      '',
+      '## Slide',
+      '',
+      '::::columns',
+      ':::column',
+      'A',
+      ':::',
+      ':::column',
+      'B',
+      ':::',
+      '::::',
+      '',
+      ':::notes',
+      'Notes',
+      ':::',
+      '',
+      ':::::',
+      '',
+      ':::::deck[id="b"]',
+      '',
+      ':::::',
+      '',
+      'Un lien vers http://localhost\\:3000 et a\\:b.',
+    ].join('\n')
+    expect(issues(page)).toEqual([])
+  })
+
+  test('reports a code block where it is', () => {
+    const [issue, ...others] = issues('Texte\n\n```python rnu\nx\n```')
+    expect(others).toEqual([])
+    expect(issue?.message).toContain('`rnu` is not an option')
+    expect(issue?.line).toBe(3)
+  })
+
+  test('reports a box the site does not know', () => {
+    expect(messages(':::exercice\nA\n:::')).toEqual([
+      expect.stringContaining('`:::exercice` is not a box the site knows') as unknown as string,
+    ])
+  })
+
+  test('reports a colon read as a directive', () => {
+    expect(messages('Le ratio a:b.')).toEqual([
+      expect.stringContaining('`:b` is read as a directive') as unknown as string,
+    ])
+    expect(messages('::leaf')).toEqual([
+      expect.stringContaining('`::leaf` is read as a directive') as unknown as string,
+    ])
+  })
+
+  test('reports steps without a numbered list', () => {
+    expect(messages(':::steps\n- a\n- b\n:::')).toEqual([
+      '`:::steps` starts with a numbered list, `1. …`, whose items it shows one by one',
+    ])
+  })
+
+  test('reports titles and attributes that show nothing', () => {
+    expect(messages(':::steps[Titre]\n\n1. a\n\n:::')).toEqual([
+      '`:::steps` shows no title: remove its brackets',
+    ])
+    expect(messages(':::example{.wide}\nA\n:::')).toEqual([
+      '`:::example` takes no attributes in braces',
+    ])
+  })
+
+  test("reports a deck's directives out of a deck", () => {
+    expect(messages(':::notes\nA\n:::')).toEqual([
+      expect.stringContaining(
+        "`:::notes` only means something in a deck's slide",
+      ) as unknown as string,
+    ])
+    expect(messages(':::::deck\n\n:::column\nA\n:::\n\n:::::')).toEqual([
+      '`:::column` only means something directly in a `::::columns`',
+    ])
+    expect(messages(':::::deck\n\n:::example\n:::notes\nA\n:::\n:::\n\n:::::')).toEqual([
+      expect.stringContaining(
+        "`:::notes` only means something in a deck's slide",
+      ) as unknown as string,
+    ])
+  })
+
+  test("reports what the pipeline refuses in a deck's brackets", () => {
+    expect(messages(':::::deck[titel="A"]\n\n:::::')).toEqual([
+      expect.stringContaining('Unexpected `titel="A"`') as unknown as string,
+    ])
+    expect(messages(':::::deck{title="A"}\n\n:::::')).toEqual([
+      'Write a deck\'s title slide in brackets, as `:::::deck[title="…"]`, not in braces',
+    ])
+  })
+
+  test('reports decks that share an id', () => {
+    expect(messages(':::::deck\n\n:::::\n\n:::::deck\n\n:::::')).toEqual([
+      expect.stringContaining('its own `id="…"`') as unknown as string,
+    ])
+    expect(messages(':::::deck[id="a"]\n\n:::::\n\n:::::deck[id="a"]\n\n:::::')).toEqual([
+      'Another deck of this page has the id "a"',
+    ])
+  })
+})
