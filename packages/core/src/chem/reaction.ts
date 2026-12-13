@@ -263,8 +263,10 @@ function build(rawInput: string): AnyReaction {
 
   const sameSpecies = (other: AnyReaction) =>
     (['reactants', 'products'] as const).every((side) => {
-      const mine = (side === 'reactants' ? reactants : products).map(key).sort()
-      const theirs = other[side].map(key).sort()
+      const mine = (side === 'reactants' ? reactants : products)
+        .map(key)
+        .sort((a, b) => a.localeCompare(b))
+      const theirs = other[side].map(key).sort((a, b) => a.localeCompare(b))
       return mine.length === theirs.length && mine.every((k, i) => k === theirs[i])
     })
 
@@ -418,7 +420,10 @@ function rational(value: number): [bigint, bigint] {
 }
 
 const sameElements = (a: Composition, b: Composition) => {
-  const [x, y] = [Object.keys(a).sort(), Object.keys(b).sort()]
+  const [x, y] = [
+    Object.keys(a).sort((a, b) => a.localeCompare(b)),
+    Object.keys(b).sort((a, b) => a.localeCompare(b)),
+  ]
   return x.length === y.length && x.every((k, i) => k === y[i])
 }
 

@@ -32,7 +32,7 @@ function* filesIn(folder: string): Generator<string> {
 
 /** Routes from every folder of `pageFolders`, as if they were one. */
 class PageFolders extends PageFileSystemRouter {
-  folders = pageFolders.map(normalizePath)
+  folders = pageFolders.map((folder) => normalizePath(folder))
 
   constructor() {
     super({ dir: pageFolders[0]!, extensions })

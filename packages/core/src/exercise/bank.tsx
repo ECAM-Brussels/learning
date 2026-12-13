@@ -164,7 +164,9 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
         const random = createRandom(question.id)
         return Array.from({ length: ATTEMPTS }, () => skillOf(question, question.generate(random)))
       })
-    return [...new Set(found)].filter((id) => !filter.skill || isWithin(id, filter.skill)).sort()
+    return [...new Set(found)]
+      .filter((id) => !filter.skill || isWithin(id, filter.skill))
+      .sort((a, b) => a.localeCompare(b))
   }
 
   // The id is saved with the parameters, so that a saved question is restored with its own step.
