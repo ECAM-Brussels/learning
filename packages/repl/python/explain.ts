@@ -313,7 +313,8 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
         : `\`float(…)\` ne convertit que l’écriture d’un nombre, et \`'${text}'\` n’en est pas une.`,
   ],
   [
-    /^ValueError: math domain error/,
+    // Python 3.14 names the domain for most functions, and keeps "math domain error" for the others.
+    /^ValueError: (?:math domain error|expected (?:a nonnegative input|a positive input|a number in range|argument value))/,
     () =>
       'Une fonction de `math` reçoit une valeur où elle n’est pas définie : la racine d’un nombre négatif, ou le logarithme d’un nombre négatif ou nul.',
   ],
