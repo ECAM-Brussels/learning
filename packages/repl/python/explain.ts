@@ -432,16 +432,10 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
         : `\`float(…)\` ne convertit que l’écriture d’un nombre, et \`'${text}'\` n’en est pas une.`,
   ],
   [
-    /^ValueError: math domain error/,
-    (_, { line }) => {
-      if (/\bsqrt\(/.test(line))
-        return '`sqrt` reçoit un nombre négatif : la racine carrée n’est définie que pour les nombres positifs ou nuls.'
-      if (/\blog\w*\(/.test(line))
-        return 'Le logarithme reçoit un nombre négatif ou nul : il n’est défini que pour les nombres strictement positifs.'
-      if (/\ba(?:cos|sin)\(/.test(line))
-        return '`acos` et `asin` ne sont définis qu’entre `-1` et `1`, et la valeur reçue en sort.'
-      return 'Une fonction de `math` reçoit une valeur où elle n’est pas définie.'
-    },
+    // Python 3.14 names the domain for most functions, and keeps "math domain error" for the others.
+    /^ValueError: (?:math domain error|expected (?:a nonnegative input|a positive input|a number in range|argument value))/,
+    () =>
+      'Une fonction de `math` reçoit une valeur où elle n’est pas définie : la racine d’un nombre négatif, ou le logarithme d’un nombre négatif ou nul.',
   ],
   [
     /^ValueError: too many values to unpack \(expected (\d+)(?:, got (\d+))?\)/,
