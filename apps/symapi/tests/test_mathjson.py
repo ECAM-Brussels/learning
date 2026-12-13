@@ -3,7 +3,7 @@ import pytest
 import sympy
 from sympy import E, I, Integer, Rational, S, pi
 
-from mathjson import Expression, Num, parse_expr, to_mathjson
+from mathjson import Expression, MathJSON, Num, parse_expr, to_mathjson
 
 x, y = sympy.symbols("x y", real=True)
 
@@ -193,14 +193,14 @@ class TestInstructions:
         )
 
     def test_simplify(self):
-        trig = ["Add", ["Power", ["Sin", "x"], 2], ["Power", ["Cos", "x"], 2]]
+        trig: MathJSON = ["Add", ["Power", ["Sin", "x"], 2], ["Power", ["Cos", "x"], 2]]
         assert parse_expr(["Simplify", trig]) == 1
 
     def test_subs(self):
         assert parse_expr(["Subs", ["Power", "x", 2], "x", 3]).doit() == 9
 
     def test_subs_into_a_derivative_keeps_the_variable_bound(self):
-        derivative = ["Derivative", ["Power", "x", 2], "x"]
+        derivative: MathJSON = ["Derivative", ["Power", "x", 2], "x"]
         assert parse_expr(["Subs", derivative, "x", 3]) == 6
 
     def test_several_subs_are_simultaneous(self):

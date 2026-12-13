@@ -24,10 +24,10 @@
   },
   "search.exclude": { "**/coverage": true, "**/dist": true, "**/db-data": true, "lcov.info": true },
   "[python]": {
-    "editor.defaultFormatter": "ms-python.black-formatter"
+    "editor.defaultFormatter": "charliermarsh.ruff"
   },
-  // The black that uv.lock pins, as lefthook and CI run, rather than the extension's own.
-  "black-formatter.importStrategy": "fromEnvironment",
+  // The ruff that uv.lock pins, as lefthook and CI run, rather than the extension's own.
+  "ruff.importStrategy": "fromEnvironment",
   "python.testing.pytestEnabled": true,
   "python.testing.cwd": "${workspaceFolder}/apps/symapi",
   // Coverage keeps the debugger from stopping at breakpoints.

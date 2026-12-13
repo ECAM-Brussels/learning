@@ -36,7 +36,7 @@
         "esbenp.prettier-vscode",
         "github.vscode-github-actions",
         "hipstersmoothie-public.mdx-tsc-vscode",
-        "ms-python.black-formatter",
+        "charliermarsh.ruff",
         "ms-python.python",
         "mtxr.sqltools",
         "mtxr.sqltools-driver-pg",

@@ -1,6 +1,7 @@
+from typing import cast
+
 import pydantic
 import sympy
-from typing import cast
 
 
 class Num(pydantic.BaseModel):
@@ -72,7 +73,9 @@ def parse_expr(expr: MathJSON) -> sympy.Expr:
                 return args[0]
             case "Subs":
                 if isinstance(args[1], sympy.Tuple):
-                    return args[0].subs(dict(zip(args[1], args[2])), simultaneous=True)
+                    return args[0].subs(
+                        dict(zip(args[1], args[2], strict=True)), simultaneous=True
+                    )
                 return args[0].subs(args[1], args[2])
             case "Equal":
                 return cast(sympy.Expr, sympy.Eq(*args, evaluate=False))
@@ -180,8 +183,8 @@ def parse_expr(expr: MathJSON) -> sympy.Expr:
     if isinstance(expr, Num):
         try:
             return sympy.Rational(expr.num)
-        except:
-            raise ValueError(f"Invalid MathJSON number: {expr.num!r}")
+        except Exception:
+            raise ValueError(f"Invalid MathJSON number: {expr.num!r}") from None
     raise ValueError("Not a valid expression")
 
 
@@ -217,7 +220,7 @@ class Expression(pydantic.RootModel):
         return self._expr
 
 
-FUNCTIONS: dict[type, str] = {
+FUNCTIONS: dict[type[sympy.Basic], str] = {
     sympy.Abs: "Abs",
     sympy.arg: "Argument",
     sympy.conjugate: "Conjugate",
