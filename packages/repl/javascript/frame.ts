@@ -720,10 +720,9 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
         window.parent.postMessage({ ...message, value: undefined }, parentOrigin)
       }
     }
-    window.addEventListener('message', (event: MessageEvent<Request>) => {
-      if (event.source === window.parent && event.origin === parentOrigin)
-        void run(event.data, post)
-    })
+    // The page sends its requests through this channel, whose port only it receives.
+    const requests = new MessageChannel()
+    requests.port1.onmessage = (event: MessageEvent<Request>) => void run(event.data, post)
     window.addEventListener('unhandledrejection', (event) => {
       fail?.(event.reason)
     })
@@ -740,7 +739,9 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
       })
     }
     const ready = () => {
-      post({ status: 'ready' })
+      window.parent.postMessage({ status: 'ready' } satisfies Message, parentOrigin, [
+        requests.port2,
+      ])
       new ResizeObserver(size).observe(document.body)
       new MutationObserver(size).observe(document.body, { childList: true })
     }

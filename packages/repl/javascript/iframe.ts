@@ -6,8 +6,8 @@ import { createRuntime, type Done, type Message, type Request } from './frame'
 
 const runtime = createRuntime.toString().replace(/<\/script/gi, '<\\/script')
 
-// The frame names the page's origin, so that its messages reach only this page, and it heeds only this page's:
-// the page can't name the frame's in return, opaque in the sandbox, and checks each message's `source` instead.
+// The frame names the page's origin, so that its messages reach only this page,
+// and hands it the port it takes requests from: the page can't name the frame's origin, opaque in the sandbox.
 const page = (html: string) =>
   `<!doctype html><html><head><meta charset="utf-8">` +
   `<style>body{margin:8px;font-family:system-ui,sans-serif}</style>` +
@@ -118,7 +118,7 @@ export function createFrameTransport(
         if (event.source !== iframe.contentWindow) return
         const message = event.data
         if (message.status === 'ready') {
-          iframe.contentWindow?.postMessage(request, '*')
+          event.ports[0]?.postMessage(request)
         } else if (message.status === 'size') {
           iframe.hidden = message.empty
           iframe.style.height = `${Math.min(message.height, MAX_HEIGHT)}px`
