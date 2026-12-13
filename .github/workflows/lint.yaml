@@ -7,11 +7,16 @@ concurrency:
   # A literal name: in a called workflow, github.workflow is the caller's.
   group: lint-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+# Jobs that need more ask for it.
+permissions:
+  contents: read
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 'Set up Python'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -29,3 +34,29 @@ jobs:
 
       - name: Lint
         run: bun lint:check
+
+      # Warns without failing: a name or a term may be missing from cspell.json's words.
+      - name: Spellcheck
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          echo "::add-matcher::.github/matchers/cspell.json"
+          bun run spellcheck
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+      # The workflows and dependabot.yml, with the settings of .github/zizmor.yml.
+      - name: zizmor
+        run: uvx zizmor@1.33.1 --offline --format github .github

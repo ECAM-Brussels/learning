@@ -139,7 +139,7 @@ type Sides<S extends string> = S extends `${infer L} -> ${infer R}`
         : never
 
 /** A term without its coefficient, such as `2`, `3/2` or `2 `: the species itself. */
-export type StripCoefficient<S extends string> = S extends `${Digit | '/' | ' '}${infer Rest}`
+type StripCoefficient<S extends string> = S extends `${Digit | '/' | ' '}${infer Rest}`
   ? StripCoefficient<Rest>
   : S
 

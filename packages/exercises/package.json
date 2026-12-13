@@ -42,22 +42,18 @@
     "test:watch": "bun test --conditions=browser --watch"
   },
   "devDependencies": {
-    "@happy-dom/global-registrator": "catalog:",
-    "@solidjs/compiler": "catalog:",
     "@solidjs/testing-library": "catalog:",
-    "@testing-library/jest-dom": "catalog:",
-    "@types/bun": "latest"
+    "@types/bun": "catalog:"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
     "@learning/components": "workspace:*",
-    "@learning/skills": "workspace:*",
     "@learning/core": "workspace:*",
     "@learning/repl": "workspace:*",
+    "@learning/skills": "workspace:*",
     "@solidjs/web": "catalog:",
-    "@valibot/to-json-schema": "^1.6.0",
     "es-toolkit": "catalog:",
     "solid-js": "catalog:",
     "valibot": "catalog:"

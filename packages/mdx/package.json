@@ -1,6 +1,5 @@
 {
   "name": "@learning/mdx",
-  "module": "index.ts",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,8 +8,8 @@
   },
   "devDependencies": {
     "@solidjs/compiler": "catalog:",
-    "@types/bun": "latest",
-    "vite": "^8.0.2"
+    "@types/bun": "catalog:",
+    "vite": "catalog:"
   },
   "peerDependencies": {
     "typescript": "^5"

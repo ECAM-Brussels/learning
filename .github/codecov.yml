@@ -1,0 +1,14 @@
+# Coverage shows on pull requests without failing them, until its targets prove sensible.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    # The lines a pull request adds or changes.
+    patch:
+      default:
+        target: 80%
+        informational: true
+comment:
+  layout: 'condensed_header, diff, flags, files'
+  require_changes: true

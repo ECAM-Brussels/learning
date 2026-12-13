@@ -6,10 +6,12 @@ on:
 concurrency:
   group: production
   cancel-in-progress: false
+permissions: {}
 jobs:
   tests:
     uses: ./.github/workflows/tests.yaml
-    secrets: inherit
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
       contents: read
       packages: write
@@ -18,9 +20,13 @@ jobs:
 
   lint:
     uses: ./.github/workflows/lint.yaml
+    permissions:
+      contents: read
 
   typecheck:
     uses: ./.github/workflows/typecheck.yaml
+    permissions:
+      contents: read
 
   deploy:
     needs: [tests, lint, typecheck]

@@ -4,11 +4,9 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@happy-dom/global-registrator": "catalog:",
-    "@solidjs/compiler": "catalog:",
     "@solidjs/testing-library": "catalog:",
     "@testing-library/jest-dom": "catalog:",
-    "@types/bun": "latest",
+    "@types/bun": "catalog:",
     "openapi-typescript": "^7.10.1"
   },
   "peerDependencies": {
@@ -31,7 +29,6 @@
     "@learning/mdx": "workspace:*",
     "@learning/skills": "workspace:*",
     "@solidjs/router": "catalog:",
-    "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "es-toolkit": "catalog:",
     "safe-stable-stringify": "^2.5.0",

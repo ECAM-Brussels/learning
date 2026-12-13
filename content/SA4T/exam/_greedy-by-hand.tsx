@@ -59,7 +59,7 @@ export const huffmanByHand = defineQuestion('algorithms/exam/huffman', {
   ),
 })
 
-export function heapPush(heap: number[], value: number) {
+function heapPush(heap: number[], value: number) {
   heap.push(value)
   let i = heap.length - 1
   while (i > 0 && heap[(i - 1) >> 1]! > heap[i]!) {
@@ -69,7 +69,7 @@ export function heapPush(heap: number[], value: number) {
   }
 }
 
-export function heapPop(heap: number[]) {
+function heapPop(heap: number[]) {
   const last = heap.pop()!
   if (heap.length === 0) return
   heap[0] = last

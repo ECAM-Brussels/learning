@@ -5,7 +5,7 @@ type Babel = {
 }
 
 /** The options of Solid's compiler: what `@solidjs/vite-plugin` gives it, plus lines kept in place. */
-export const solidOptions = { moduleName: '@solidjs/web', generate: 'dom', dev: true }
+const solidOptions = { moduleName: '@solidjs/web', generate: 'dom', dev: true }
 
 /** Solid's compiler made from Babel and Solid's plugin, as they are loaded. */
 export function createSolidCompiler(babel: Babel, plugin: unknown): SolidCompiler {

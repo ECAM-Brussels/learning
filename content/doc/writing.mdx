@@ -49,6 +49,14 @@ Dans du JSX, une adresse du site s'écrit avec `paths`, importé du routeur, com
 le compilateur la vérifie aussi, et la signale si la page change de nom.
 :::
 
+:::info[L'orthographe]
+`bun run spellcheck` relit les pages Markdown et MDX en français et en anglais,
+hors code et formules ;
+la CI signale ses fautes en avertissement, sans bloquer.
+VS Code les souligne déjà avec l'extension Code Spell Checker, que le dépôt recommande.
+Un nom propre ou un terme technique qu'il ne connaît pas s'ajoute à `words` dans `cspell.json`.
+:::
+
 ## Les formules
 
 Une formule s'écrit en LaTeX, entre dollars dans le texte : `$x^2 + 1$` donne $x^2 + 1$.

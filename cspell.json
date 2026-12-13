@@ -1,5 +1,58 @@
 {
   "version": "0.2",
-  "language": "en",
-  "overrides": [{ "filename": "content/**", "language": "en,fr" }]
+  "import": ["@cspell/dict-en-gb/cspell-ext.json", "@cspell/dict-fr-fr/cspell-ext.json"],
+  "language": "en,en-GB",
+  "overrides": [
+    {
+      "filename": "content/**",
+      "language": "en,en-GB,fr"
+    }
+  ],
+  "ignoreRegExpList": [
+    "/^\\s*(`{3,}|~{3,})[\\s\\S]*?^\\s*\\1/gm",
+    "/`[^`\\n]*`/g",
+    "/\\$\\$[\\s\\S]*?\\$\\$/g",
+    "/\\$[^$\\n]*\\$/g",
+    "/\\{tex(\\.display)?`[^`]*`\\}/g",
+    "/^import .*$/gm",
+    "/\\b(id|href|src|name)=\"[^\"]*\"/g",
+    "/<\\/?[\\w.]+/g",
+    "/\\b[\\w-]+(\\.[\\w-]+)*\\.(be|org|com|io|net|fr)\\b/g"
+  ],
+  "words": [
+    "Arccosinus",
+    "Arcsinus",
+    "Arctangente",
+    "CODATA",
+    "cyclométriques",
+    "ECAM",
+    "Empirement",
+    "functools",
+    "GeoGebra",
+    "graphez",
+    "heapq",
+    "Hillewaere",
+    "huffman",
+    "ipywidgets",
+    "ième",
+    "Jacek",
+    "Joly",
+    "Khoi",
+    "Khôi",
+    "Matplotlib",
+    "mhchem",
+    "Nguyễn",
+    "numpy",
+    "pagerank",
+    "Pyodide",
+    "raphson",
+    "riemann",
+    "réaffiche",
+    "simpson",
+    "subproblems",
+    "Szatanski",
+    "Vanandruel",
+    "Warshall",
+    "Youtube"
+  ]
 }

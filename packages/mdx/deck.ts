@@ -149,7 +149,7 @@ function pauses(nodes: Node[]): Node[] {
  * A `<Deck.Standout>` that ends a section, such as "Questions?", leaves its stack to stand on its own,
  * whereas one between the slides of a section stays in it.
  */
-export function toSlides(children: Node[]): Node[] {
+function toSlides(children: Node[]): Node[] {
   const slides: Node[] = []
   let section: Node[] | undefined
   let current: { name: string; title?: Node[]; children: Node[] } | undefined

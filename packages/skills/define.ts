@@ -9,7 +9,7 @@ export type Track = (typeof tracks)[number]
 /** A text in each language of the site's pages (`lang` of `Meta`). */
 export type Translated = Readonly<Record<'fr' | 'en', string>>
 
-export type SkillDefinition = {
+type SkillDefinition = {
   /** What students and teachers read. */
   label: Translated
   /**
