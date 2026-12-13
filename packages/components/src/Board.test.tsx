@@ -66,10 +66,10 @@ describe('Board', () => {
   })
 
   test('applies the default and given classes', async () => {
-    const { container } = render(() => <Board class="h-10 w-10" />)
+    const { container } = render(() => <Board class="size-10" />)
     const div = container.querySelector('div.rounded-xl')!
-    expect(div.classList.contains('h-10')).toBe(true)
-    expect(div.classList.contains('h-175')).toBe(false)
+    expect(div.classList.contains('size-10')).toBe(true)
+    expect(div.classList.contains('size-175')).toBe(false)
   })
 
   test('an element outside a board shows an error', async () => {

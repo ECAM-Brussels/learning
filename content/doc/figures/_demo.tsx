@@ -15,7 +15,7 @@ export function Parabola() {
     return (x: number) => k * x * x
   })
   return (
-    <Board axis boundingBox={[-5, 5, 5, -5]} class="h-125 w-125">
+    <Board axis boundingBox={[-5, 5, 5, -5]} class="size-125">
       <Board.Slider
         from={[-4, 4]}
         to={[0, 4]}
@@ -42,13 +42,13 @@ export function Breathing() {
       <Board
         axis
         boundingBox={[-5, 5, 5, -5]}
-        class="h-125 w-125"
+        class="size-125"
         onFrame={playing() ? (dt) => setT(t() + dt) : undefined}
       >
         <Board.Plot fn={f()} />
       </Board>
       <button
-        class="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+        class="rounded-sm bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
         onClick={() => setPlaying(!playing())}
       >
         {playing() ? 'Pause' : 'Animer'}

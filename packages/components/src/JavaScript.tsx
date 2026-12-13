@@ -9,6 +9,7 @@ import type { JSX } from '@solidjs/web'
 import 'client-only'
 import { createEffect, createMemo, Loading, Match, Show, Switch } from 'solid-js'
 import { RunOutput } from './RunOutput'
+import { tw } from './classes'
 
 /**
  * Runs JavaScript or TypeScript, and shows the page it builds, if it puts anything in it,
@@ -32,7 +33,7 @@ export default function JavaScript(props: {
 }): JSX.Element {
   // Made here rather than by `ref`: the run needs it as soon as it starts.
   const preview = document.createElement('div')
-  preview.className = 'not-prose my-2'
+  preview.className = tw`not-prose my-2 *:block *:w-full *:rounded-xs *:border *:border-gray-200 *:bg-white`
   const output = createMemo(
     () =>
       javascript.run(props.value, {

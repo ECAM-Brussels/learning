@@ -13,7 +13,7 @@ function Hint(props: {
   complexity: JSX.Element
 }) {
   return (
-    <details class="my-4 rounded border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
+    <details class="my-4 rounded-sm border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
       <summary class="cursor-pointer font-semibold">Hint: the five questions</summary>
       <ol class="mt-2 list-decimal space-y-2 pl-6">
         <li>

@@ -118,7 +118,7 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
         // eslint-disable-next-line solid/components-return-once -- A table cell's render function, run for each row, not a component.
         if (rank === undefined) return null
         return (
-          <span class={['block rounded px-1 py-0.5 font-bold', results[rank]!.class]}>
+          <span class={['block rounded-sm px-1 py-0.5 font-bold', results[rank]!.class]}>
             {results[rank]!.symbol}
           </span>
         )

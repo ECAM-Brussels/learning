@@ -1,5 +1,5 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { Boundary, Fa, Meta } from '@learning/components'
+import { Boundary, Fa, Meta, tw } from '@learning/components'
 import { getStudents, hasPermissions, type Student } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
@@ -52,10 +52,10 @@ export default function Students() {
 
 function Courses(props: { current?: string }) {
   const chip = (active: boolean) => [
-    'rounded-full border px-3 py-1 text-sm',
+    tw`rounded-full border px-3 py-1 text-sm`,
     active
-      ? 'border-sky-800 bg-sky-800 text-white'
-      : 'border-gray-300 text-gray-600 hover:border-sky-800 hover:text-sky-800',
+      ? tw`border-sky-800 bg-sky-800 text-white`
+      : tw`border-gray-300 text-gray-600 hover:border-sky-800 hover:text-sky-800`,
   ]
   return (
     <nav class="mb-6 flex flex-wrap gap-2" aria-label="Cours">
@@ -116,7 +116,7 @@ function Directory() {
               <li>
                 <a
                   href={paths.students(student.id)}
-                  class="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-sky-50"
+                  class="group flex items-center gap-3 rounded-lg p-2 hover:bg-sky-50"
                 >
                   <span class="min-w-0 flex-1">
                     <span class="block truncate font-bold text-sky-800">{student.name}</span>

@@ -335,8 +335,8 @@ export const Board = Object.assign(
       <Boundary>
         <div
           class={[
-            'mx-auto my-4 rounded-xl border border-slate-200 bg-white shadow',
-            props.class ?? 'h-175 w-175',
+            'mx-auto my-4 rounded-xl border border-slate-200 bg-white shadow-sm',
+            props.class ?? 'size-175',
           ]}
           ref={(element) => {
             container = element

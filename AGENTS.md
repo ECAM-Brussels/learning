@@ -342,6 +342,22 @@ and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
 
+## Tailwind classes
+
+The site uses Tailwind 4, whose theme is `apps/ecam/src/style.css`:
+write its class names (`rounded-sm`, `shadow-sm`, `size-8`, `bg-sky-100/50`), not those of Tailwind 3 (`rounded`, `shadow`, `h-8 w-8`, `bg-opacity-50`).
+ESLint (`eslint-plugin-better-tailwindcss`), Prettier and the editor check and sort classes only where they know to look:
+a `class` attribute (its strings, arrays and objects), a prop whose name ends in `Class`, `cn(…)`,
+and ``tw`…` ``, which marks a list of classes kept anywhere else, in a variable or in data
+(`tw` and `cn` from `@learning/components`, `packages/components/src/classes.ts`).
+So never leave a class list in a plain string, and never build a class name from pieces (`` `bg-${color}-100` ``),
+which Tailwind can't find: map each case to the whole class, `{ ok: tw`bg-green-100`, ko: tw`bg-red-100` }`.
+A component that adds a `class` prop to classes of its own joins them with `cn`,
+so that the caller's class replaces the one it conflicts with:
+in a plain list, the order of the stylesheet decides, not the order of the list.
+A class of your own, such as an animation, is declared in the theme (`@theme`, `@utility`), not as plain CSS.
+`bun run lint` fixes what it can; an unknown or conflicting class is an error to fix by hand.
+
 ## Comments
 
 Don't write comments that restate what the code already says,

@@ -21,6 +21,7 @@ import './Deck.css'
 import { Fa } from './Fa'
 import { useLang, useMeta, useTeachers } from './Meta'
 import { TOCContext } from './Page'
+import { cn } from './classes'
 
 type RevealPlugin = NonNullable<RevealConfig['plugins']>[number]
 type RevealEvent = Event & Record<string, unknown>
@@ -253,7 +254,7 @@ function DeckRoot(props: DeckProps) {
       class={
         printing
           ? 'not-prose'
-          : ['not-prose mx-auto my-4 shadow', props.class ?? 'aspect-video w-full']
+          : ['not-prose mx-auto my-4 shadow-sm', props.class ?? 'aspect-video w-full']
       }
       style={{
         '--m-dark': '#23373b',
@@ -319,7 +320,7 @@ function DeckRoot(props: DeckProps) {
       <Show when={printing}>
         <button
           type="button"
-          class="fixed top-4 right-4 z-50 cursor-pointer rounded-lg bg-(--m-dark) px-4 py-2 text-2xl text-(--m-light) shadow print:hidden"
+          class="fixed top-4 right-4 z-50 cursor-pointer rounded-lg bg-(--m-dark) px-4 py-2 text-2xl text-(--m-light) shadow-sm print:hidden"
           onClick={() => window.print()}
         >
           <Fa icon={faPrint} /> {labels[lang()].print}
@@ -400,7 +401,7 @@ function Section(props: Omit<SlideProps, 'title'>) {
   return (
     <section ref={setEl} class="h-full" {...data()}>
       <div
-        class={[
+        class={cn(
           'flex h-full flex-col text-left text-[48px] leading-snug',
           // Like Beamer's \alert; in MDX, bold text and headings are the page's, which a deck can't swap.
           '[&_strong]:font-normal [&_strong]:text-(--m-accent)',
@@ -410,7 +411,7 @@ function Section(props: Omit<SlideProps, 'title'>) {
           // Browsers draw them at a fixed size, which a 1920-pixel slide shrinks out of sight.
           '[&_input:is([type=radio],[type=checkbox])]:size-[0.75em] [&_input:is([type=radio],[type=checkbox])]:align-middle',
           props.class,
-        ]}
+        )}
       >
         {props.children}
       </div>
@@ -438,10 +439,10 @@ function Slide(props: SlideProps) {
       <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-15">
         {/* Centred by its margins: centring with justify-center would cut off the top of what overflows. */}
         <div
-          class={[
+          class={cn(
             'my-auto space-y-9 [&_li]:my-4.5 [&_ol]:list-decimal [&_ol]:pl-15 [&_ul]:list-disc [&_ul]:pl-15',
             props.class,
-          ]}
+          )}
         >
           {props.children}
         </div>
@@ -557,7 +558,7 @@ function Fragment(props: {
 }) {
   const Element = dynamic(() => props.as ?? 'span')
   return (
-    <Element class={['fragment', props.animation, props.class]} data-fragment-index={props.index}>
+    <Element class={cn('fragment', props.animation, props.class)} data-fragment-index={props.index}>
       {props.children}
     </Element>
   )
@@ -565,7 +566,9 @@ function Fragment(props: {
 
 /** Its children side by side, in columns of equal width. */
 function Columns(props: { class?: string; children?: JSX.Element }) {
-  return <div class={['grid auto-cols-fr grid-flow-col gap-12', props.class]}>{props.children}</div>
+  return (
+    <div class={cn('grid auto-cols-fr grid-flow-col gap-12', props.class)}>{props.children}</div>
+  )
 }
 
 /** Speaker notes, shown in the speaker view (press S) when the deck has the notes plugin. */

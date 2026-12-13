@@ -90,7 +90,7 @@ export function Integer(rawProps: {
               </td>
               <For each={entries()}>
                 {([i]) => (
-                  <td class="border border-gray-200 bg-blue-100 px-2 py-2 text-center">
+                  <td class="border border-gray-200 bg-blue-100 p-2 text-center">
                     <input
                       class="font-mono font-bold text-blue-950"
                       type="number"

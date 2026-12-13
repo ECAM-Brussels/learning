@@ -1,6 +1,7 @@
 import {
   Boundary,
   ClientOnly,
+  cn,
   ErrorFallback,
   FeedbackContext,
   Form,
@@ -1026,7 +1027,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     <div
       ref={anchor}
       id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
-      class={['not-prose my-4 scroll-mt-4', props.class]}
+      class={cn('not-prose my-4 scroll-mt-4', props.class)}
       data-step={props.kind}
     >
       {/* Hovering the step or its tools shows its tools (`toolClass`), not those of the steps in its feedback. */}

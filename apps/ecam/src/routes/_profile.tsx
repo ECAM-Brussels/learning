@@ -37,7 +37,7 @@ const initials = (name: string) => {
 
 export function Identity(props: { name: string; email: string; role?: string }) {
   return (
-    <header class="mb-8 flex items-center gap-5 bg-linear-to-r from-sky-50 to-white px-8 py-8">
+    <header class="mb-8 flex items-center gap-5 bg-linear-to-r from-sky-50 to-white p-8">
       <div
         class="flex size-16 shrink-0 items-center justify-center rounded-full bg-sky-800 text-2xl font-bold text-white"
         aria-hidden="true"
@@ -228,7 +228,7 @@ function ReviewLine(props: { page: PageProgress; exercises: Exercise[] }) {
             <a
               href={`${props.page.url}#${exerciseAnchor(exercise.sequenceId)}`}
               class={[
-                'rounded px-2 py-0.5 text-xs hover:underline',
+                'rounded-sm px-2 py-0.5 text-xs hover:underline',
                 statusColors[exercise.status].badge,
               ]}
               title={label(exercise.status)}

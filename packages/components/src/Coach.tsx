@@ -3,6 +3,7 @@ import { useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import type { ParentComponent } from 'solid-js'
 import { useCoach } from './Meta'
+import { cn } from './classes'
 
 type HairStyle = 'short' | 'long' | 'bob' | 'bun' | 'curly' | 'afro' | 'shaved'
 
@@ -134,7 +135,7 @@ export const Coach: ParentComponent<{ coach?: CoachName; class?: string }> = (pr
   const location = useLocation()
   const name = () => props.coach ?? pageCoach() ?? coachOfPage(location.pathname)
   return (
-    <div class={['my-3 flex items-end justify-end gap-2', props.class]}>
+    <div class={cn('my-3 flex items-end justify-end gap-2', props.class)}>
       <div class="max-w-[80%] rounded-2xl rounded-br-sm bg-emerald-50 px-4 py-2 text-slate-800 shadow-sm ring-1 ring-emerald-100 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&>p]:my-1">
         {props.children}
       </div>
@@ -220,7 +221,7 @@ export function CoachFace(props: { coach: CoachName; class?: string }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 64 64"
-      class={['size-11 shrink-0 rounded-full shadow-sm ring-2 ring-white', props.class]}
+      class={cn('size-11 shrink-0 rounded-full shadow-sm ring-2 ring-white', props.class)}
     >
       <defs>
         <clipPath id="coach-avatar">

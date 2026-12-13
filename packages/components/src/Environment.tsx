@@ -2,17 +2,18 @@ import type { EnvironmentType } from '@learning/mdx/syntax'
 import type { JSX } from '@solidjs/web'
 import { Show, type ComponentProps } from 'solid-js'
 import { useLang, type Lang } from './Meta'
+import { tw } from './classes'
 
 const config = {
-  definition: { label: { fr: 'Définition', en: 'Definition' }, class: 'bg-sky-100 text-sky-900' },
-  example: { label: { fr: 'Exemple', en: 'Example' }, class: 'bg-sky-100 text-sky-900' },
-  remark: { label: { fr: 'Remarque', en: 'Remark' }, class: 'bg-amber-100 text-amber-900' },
-  exercise: { label: { fr: 'Exercice', en: 'Exercise' }, class: 'bg-green-100 text-green-900' },
-  question: { label: { fr: 'Question', en: 'Question' }, class: 'bg-blue-100 text-blue-900' },
-  info: { label: { fr: 'Info', en: 'Info' }, class: 'bg-gray-100 text-gray-900' },
+  definition: { label: { fr: 'Définition', en: 'Definition' }, class: tw`bg-sky-100 text-sky-900` },
+  example: { label: { fr: 'Exemple', en: 'Example' }, class: tw`bg-sky-100 text-sky-900` },
+  remark: { label: { fr: 'Remarque', en: 'Remark' }, class: tw`bg-amber-100 text-amber-900` },
+  exercise: { label: { fr: 'Exercice', en: 'Exercise' }, class: tw`bg-green-100 text-green-900` },
+  question: { label: { fr: 'Question', en: 'Question' }, class: tw`bg-blue-100 text-blue-900` },
+  info: { label: { fr: 'Info', en: 'Info' }, class: tw`bg-gray-100 text-gray-900` },
   proposition: {
     label: { fr: 'Proposition', en: 'Proposition' },
-    class: 'bg-violet-100 text-violet-900',
+    class: tw`bg-violet-100 text-violet-900`,
   },
   // Every box a directive may name (`packages/mdx/syntax.js`, which ESLint checks pages against).
 } as const satisfies Record<EnvironmentType, { label: Record<Lang, string>; class: string }>

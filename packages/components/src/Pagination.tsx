@@ -22,7 +22,7 @@ export function Pagination(rawProps: {
     <div class="mx-8 my-4 rounded-xl border border-gray-200 p-4 py-8 shadow-sm">
       <div class="flex justify-center">
         <button
-          class="cursor-pointer px-3 py-1 text-gray-400 shadow"
+          class="cursor-pointer px-3 py-1 text-gray-400 shadow-sm"
           onClick={() => setCurrent((prev) => Math.max(prev - 1, 1))}
         >
           ‹
@@ -31,7 +31,7 @@ export function Pagination(rawProps: {
           {(i) => (
             <button
               class={[
-                'cursor-pointer border-gray-50 px-3 py-1 shadow',
+                'cursor-pointer border-gray-50 px-3 py-1 shadow-sm',
                 {
                   'border border-sky-700 font-bold text-sky-700': current() === i + 1,
                   'text-gray-400': current() !== i + 1,
@@ -47,7 +47,7 @@ export function Pagination(rawProps: {
           )}
         </For>
         <button
-          class="cursor-pointer px-3 py-1 text-gray-400 shadow"
+          class="cursor-pointer px-3 py-1 text-gray-400 shadow-sm"
           onClick={() => setCurrent((prev) => Math.min(prev + 1, props.children.length))}
         >
           ›

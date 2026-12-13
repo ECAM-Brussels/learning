@@ -61,7 +61,7 @@ export function CourseSkillMap<S extends string>(props: {
             )}
           </For>
           <li class="flex items-center gap-2">
-            <span class="h-4 w-6 rounded border-2 border-slate-500" />
+            <span class="h-4 w-6 rounded-sm border-2 border-slate-500" />
             {legend[lang()].next}
           </li>
         </ul>

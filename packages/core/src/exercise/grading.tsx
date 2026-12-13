@@ -1,4 +1,4 @@
-import { Boundary, Modal } from '@learning/components'
+import { Boundary, cn, Modal, tw } from '@learning/components'
 import { revalidate } from '@solidjs/router'
 import { createMemo, createSignal, For, Match, Show, Switch, useContext } from 'solid-js'
 import { getUser } from '../auth'
@@ -20,20 +20,17 @@ import {
 export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<boolean | null>
 
 /** A quiet text button. */
-export const linkClass =
-  'cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-700'
+export const linkClass = tw`cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-700`
 /**
  * What sits under a step, a tool or a note: with a mouse, hidden until it is over the step
  * or the tool has the keyboard focus, so as not to distract from the exercise;
  * always shown on a touch screen, which can't hover.
  */
-const revealClass =
-  'transition pointer-fine:opacity-0 pointer-fine:group-hover/step:opacity-100 focus-visible:opacity-100'
+const revealClass = tw`transition focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/step:opacity-100`
 /** A tool under a step, such as « Recommencer l'exercice », shown as `revealClass` says. */
-export const toolClass = `${linkClass} ${revealClass}`
+export const toolClass = [linkClass, revealClass]
 
-const buttonClass =
-  'cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm font-bold text-sky-50 hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+const buttonClass = tw`cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm font-bold text-sky-50 hover:bg-sky-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500`
 const gradeLabel = (correct: boolean | null | undefined) =>
   correct === true ? 'correcte' : correct === false ? 'incorrecte' : 'sans note'
 
@@ -137,7 +134,7 @@ function ReportForm(props: { step: StepKey }) {
           Pourquoi votre réponse est-elle juste (ou fausse){' '}?
           <textarea
             name="comment"
-            class="min-h-24 rounded border border-gray-300 p-2"
+            class="min-h-24 rounded-sm border border-gray-300 p-2"
             maxlength={2000}
           />
         </label>
@@ -160,7 +157,7 @@ function Regrade(props: { scope: RegradeScope; grade: GradeSaved }) {
         open() > 0 ? `Recorriger (${open()} signalement${open() > 1 ? 's' : ''})` : 'Recorriger'
       }
       // Open reports are news for the teacher: always shown.
-      triggerClass={open() > 0 ? `${linkClass} font-bold text-amber-700` : toolClass}
+      triggerClass={open() > 0 ? cn(linkClass, 'font-bold text-amber-700') : toolClass}
       title="Recorriger l'exercice"
       fallback="Chargement..."
       width="max-w-4xl"
@@ -250,7 +247,7 @@ function ReportItem(props: { report: GradingReport; scope: RegradeScope; grade: 
         >
           <input
             name="reply"
-            class="grow rounded border border-gray-300 px-2 py-1"
+            class="grow rounded-sm border border-gray-300 px-2 py-1"
             placeholder="Pourquoi la correction est juste"
           />
           <button type="submit" class={linkClass}>

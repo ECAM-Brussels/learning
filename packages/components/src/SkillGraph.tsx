@@ -4,6 +4,7 @@ import ELK, { type ElkExtendedEdge, type ElkNode } from 'elkjs/lib/elk.bundled.j
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { MasteryMark } from './MasteryMark'
 import { useLang } from './Meta'
+import { cn, tw } from './classes'
 
 export type SkillGraphNode = {
   id: string
@@ -287,10 +288,10 @@ export default function SkillGraph(props: SkillGraphProps) {
     drawn().compact
       ? drawn().nodes.find(({ node }) => node.id === active() && !node.expanded)
       : undefined
-  const motion = 'motion-safe:transition-all motion-safe:duration-300'
+  const motion = tw`motion-safe:transition-all motion-safe:duration-300`
 
   return (
-    <div class={['not-prose', { 'overflow-x-auto': !drawn().compact }, props.class]}>
+    <div class={cn('not-prose', !drawn().compact && 'overflow-x-auto', props.class)}>
       <svg
         viewBox={`-4 -4 ${drawn().width + 8} ${drawn().height + 8}`}
         // Labelled, it scrolls when wider than its page rather than shrink its text.

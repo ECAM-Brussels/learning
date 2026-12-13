@@ -82,7 +82,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     <div class="relative container mx-auto w-screen pb-1 xl:flex">
       <main
         class={[
-          'prose prose-code:before:content-none prose-code:after:content-none grow overflow-auto scroll-smooth rounded-b-xl bg-white p-8 pb-200 shadow-sm',
+          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-8 pb-200 shadow-sm prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
         ]}
       >
@@ -115,7 +115,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
           </button>
           <Show when={!hidden()}>
             <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
-              <h1 class="mt-2 mb-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+              <h1 class="my-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                 {label().contents}
               </h1>
               <For each={toc()}>
@@ -124,7 +124,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
                     replace
                     href={`#${i()}`}
                     class={[
-                      'font-lg block border-l-4 py-2',
+                      'block border-l-4 py-2',
                       {
                         'pl-2': entry.level === 1,
                         'pl-4': entry.level === 2,

@@ -1,6 +1,6 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faBook, faChevronDown, faDiagramProject } from '@fortawesome/free-solid-svg-icons'
-import { AnnotationsContext, Boundary, Fa, Meta } from '@learning/components'
+import { AnnotationsContext, Boundary, cn, Fa, Meta, tw } from '@learning/components'
 import {
   annotations,
   countOpenReports,
@@ -24,10 +24,10 @@ const NavLink: ParentComponent<{ class?: string; href: PathEnd | string; label?:
     href={props.href}
     title={props.label}
     aria-label={props.label}
-    class={[
+    class={cn(
       'block px-2 py-4 text-gray-400 hover:bg-sky-50 hover:text-sky-800 data-active:bg-gray-100 data-active:text-gray-600 sm:px-4',
       props.class,
-    ]}
+    )}
   >
     {props.children}
   </a>
@@ -41,7 +41,7 @@ function UserMenu(props: { name: string }) {
   const openReports = createMemo(() => (canSeeStudents() ? countOpenReports() : 0), {
     name: 'open-reports',
   })
-  const item = 'block w-full cursor-pointer px-4 py-2 text-left hover:bg-sky-50 hover:text-sky-800'
+  const item = tw`block w-full cursor-pointer px-4 py-2 text-left hover:bg-sky-50 hover:text-sky-800`
   return (
     <>
       <button
@@ -149,11 +149,11 @@ export const Layout: ParentComponent = (props) => {
       <Navbar />
       <Show when={routing()}>
         <div class="h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
-          <div class="loading-progress h-full w-1/3 rounded-full bg-sky-300" />
+          <div class="h-full w-1/3 animate-loading-progress rounded-full bg-sky-300" />
         </div>
         <Portal>
           <div class="fixed inset-0 z-50 flex items-center justify-center bg-white/60">
-            <div class="h-16 w-16 animate-spin rounded-full border-4 border-sky-300 border-t-transparent" />
+            <div class="size-16 animate-spin rounded-full border-4 border-sky-300 border-t-transparent" />
           </div>
         </Portal>
       </Show>

@@ -1,4 +1,11 @@
-import { Boundary, CourseProgress, ProgressBar, ProgressCount, useLang } from '@learning/components'
+import {
+  Boundary,
+  cn,
+  CourseProgress,
+  ProgressBar,
+  ProgressCount,
+  useLang,
+} from '@learning/components'
 import { useLocation } from '@solidjs/router'
 import { createMemo, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
@@ -86,7 +93,7 @@ export function MyPageProgress(props: { url: string; class?: string }) {
     <Boundary>
       <Show when={page()}>
         {(page) => (
-          <div class={['flex items-center gap-3', props.class]}>
+          <div class={cn('flex items-center gap-3', props.class)}>
             <ProgressBar exercises={page().exercises} />
             <ProgressCount exercises={page().exercises} />
           </div>

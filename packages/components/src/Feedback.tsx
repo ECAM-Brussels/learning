@@ -14,7 +14,7 @@ export const Feedback: ParentComponent<{
       <details
         open
         class={[
-          'm-4 rounded border border-l-4 border-gray-50 p-4 py-2 text-slate-600 shadow',
+          'm-4 rounded-sm border border-l-4 border-gray-50 p-4 py-2 text-slate-600 shadow-sm',
           {
             'border-l-green-900': correct() === true,
             'border-l-red-900': correct() === false,

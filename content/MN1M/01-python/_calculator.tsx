@@ -42,7 +42,7 @@ export const MathLibrary = () => (
 export function Input(props: { number: number; onChange?: (n: number) => void }) {
   return (
     <input
-      class="rounded border border-gray-500 p-2"
+      class="rounded-sm border border-gray-500 p-2"
       value={props.number}
       onInput={(e) => {
         const newNumber = Number.parseFloat(e.target.value)

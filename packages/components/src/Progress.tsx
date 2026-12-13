@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { createMemo, For } from 'solid-js'
 import { Fa } from './Fa'
 import { useLang, type Lang } from './Meta'
+import { cn, tw } from './classes'
 
 export type ExerciseStatus = 'correct' | 'incorrect' | 'started' | 'todo'
 
@@ -31,10 +32,10 @@ const labels = {
 
 /** Each status's colours: `bar` in progress bars, `badge` on an exercise's own label. */
 export const statusColors = {
-  correct: { bar: 'bg-green-600', badge: 'bg-green-100 text-green-800' },
-  incorrect: { bar: 'bg-red-600', badge: 'bg-red-100 text-red-800' },
-  started: { bar: 'bg-amber-400', badge: 'bg-amber-100 text-amber-800' },
-  todo: { bar: 'bg-gray-300', badge: 'bg-gray-100 text-gray-600' },
+  correct: { bar: tw`bg-green-600`, badge: tw`bg-green-100 text-green-800` },
+  incorrect: { bar: tw`bg-red-600`, badge: tw`bg-red-100 text-red-800` },
+  started: { bar: tw`bg-amber-400`, badge: tw`bg-amber-100 text-amber-800` },
+  todo: { bar: tw`bg-gray-300`, badge: tw`bg-gray-100 text-gray-600` },
 } as const satisfies Record<ExerciseStatus, { bar: string; badge: string }>
 
 /** A status's name in the page's language. */
@@ -76,11 +77,11 @@ export function StatusBar(props: {
     `${label(segment.status)}${separator[lang()]}${segment.count}`
   return (
     <div
-      class={[
+      class={cn(
         'flex w-full overflow-hidden rounded-full bg-gray-100',
         props.large ? 'h-6' : 'h-3',
         props.class,
-      ]}
+      )}
       role="img"
       aria-label={segments().map(describe).join(', ')}
     >
@@ -121,7 +122,7 @@ export function ProgressCount(props: { exercises: readonly { status: ExerciseSta
   )
 }
 
-const row = 'grid grid-cols-[1fr_2fr_3rem] items-center gap-4'
+const row = tw`grid grid-cols-[1fr_2fr_3rem] items-center gap-4`
 
 /** A label, then its exercises' bar and count, aligned with the rows around it. */
 export function ProgressRow(props: {
@@ -130,7 +131,7 @@ export function ProgressRow(props: {
   class?: string
 }) {
   return (
-    <div class={[row, props.class]}>
+    <div class={cn(row, props.class)}>
       {props.label}
       <ProgressBar exercises={props.exercises} />
       <ProgressCount exercises={props.exercises} />
@@ -187,10 +188,10 @@ export function ProgressLegend(props: {
   const label = (status: ExerciseStatus) => (props.label ?? statusLabel)(status)
   return (
     <ul
-      class={[
+      class={cn(
         'not-prose flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-gray-500',
         props.class,
-      ]}
+      )}
     >
       <For each={exerciseStatuses}>
         {(status) => (

@@ -7,7 +7,7 @@ import { createEffect, createProjection, createSignal, For } from 'solid-js'
 export function SlopeFigure(props: { at: number }) {
   const f = (x: number) => x ** 2 - 4.5
   return (
-    <Board class="h-96 w-96">
+    <Board class="size-96">
       <Board.Axis from={[0, 0]} to={[1, 0]} ticks={{ visible: false }} />
       <Board.Plot fn={f} fixed />
       <Board.Point position={[props.at, 0]} fixed name="x_n" />

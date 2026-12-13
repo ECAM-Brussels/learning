@@ -109,7 +109,7 @@ export function TangentTrace() {
       <Board
         axis
         boundingBox={[-3.5, 6.5, 3.5, -4]}
-        class="h-160 w-160"
+        class="size-160"
         onFrame={playing() ? step : undefined}
       >
         <Board.Plot fn={cubic} strokeColor={dark} strokeWidth={3}>
