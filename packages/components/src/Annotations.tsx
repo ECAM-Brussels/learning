@@ -807,7 +807,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       onMouseDown={keepFocus}
       onClick={() => buttonProps.onClick()}
       class={[
-        'flex h-8 w-8 cursor-pointer items-center justify-center rounded',
+        'flex size-8 cursor-pointer items-center justify-center rounded-sm',
         'disabled:cursor-default disabled:opacity-30',
         buttonProps.active ? 'bg-(--m-dark) text-(--m-light)' : 'hover:bg-black/10',
       ]}
@@ -825,7 +825,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
             <svg
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
               data-annotations
-              class="pointer-events-none absolute inset-0 z-20 h-full w-full"
+              class="pointer-events-none absolute inset-0 z-20 size-full"
             >
               <For each={strokes().filter((stroke) => stroke.slide === page.slide)}>
                 {(stroke) => <StrokeView stroke={stroke} />}
@@ -867,7 +867,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       </svg>
       <div
         data-annotations-toolbar
-        class="absolute top-2 right-2 z-30 flex items-center gap-1 rounded-lg bg-white/90 p-1 text-base text-(--m-dark) shadow"
+        class="absolute top-2 right-2 z-30 flex items-center gap-1 rounded-lg bg-white/90 p-1 text-base text-(--m-dark) shadow-sm"
       >
         <Show when={state().canDraw}>
           <ToolButton
@@ -898,7 +898,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
             <For each={colors}>
               {(c) => (
                 <ToolButton label={t().color} active={color() === c} onClick={() => setColor(c)}>
-                  <span class="h-4 w-4 rounded-full" style={{ background: c }} />
+                  <span class="size-4 rounded-full" style={{ background: c }} />
                 </ToolButton>
               )}
             </For>
@@ -932,10 +932,10 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
             onMouseDown={keepFocus}
             onClick={() => setMenu((open) => !open)}
             aria-expanded={menu() ? 'true' : 'false'}
-            class="flex h-8 cursor-pointer items-center gap-2 rounded px-2 text-sm hover:bg-black/10"
+            class="flex h-8 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm hover:bg-black/10"
           >
             <Show when={session()?.presenter}>
-              <span class="h-2 w-2 rounded-full bg-red-600" aria-label={t().live} />
+              <span class="size-2 rounded-full bg-red-600" aria-label={t().live} />
             </Show>
             <span class="max-w-48 truncate">{session()?.name ?? t().sessions}</span>
             <Fa icon={faChevronDown} class="text-xs" />
@@ -993,7 +993,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
                   {(id) => (
                     <button
                       type="button"
-                      class="w-full cursor-pointer rounded border px-2 py-1 hover:bg-gray-50"
+                      class="w-full cursor-pointer rounded-sm border px-2 py-1 hover:bg-gray-50"
                       onClick={() =>
                         report(
                           backend.setLive(id(), !isPresenter(), positionOf(props.deck()), device),
@@ -1014,14 +1014,14 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
                   }}
                 >
                   <input
-                    class="min-w-0 flex-1 rounded border px-2 py-1"
+                    class="min-w-0 flex-1 rounded-sm border px-2 py-1"
                     placeholder={t().newSession}
                     value={name()}
                     onInput={(event) => setName(event.currentTarget.value)}
                   />
                   <button
                     type="submit"
-                    class="cursor-pointer rounded bg-(--m-dark) px-2 py-1 text-white"
+                    class="cursor-pointer rounded-sm bg-(--m-dark) px-2 py-1 text-white"
                   >
                     {t().create}
                   </button>

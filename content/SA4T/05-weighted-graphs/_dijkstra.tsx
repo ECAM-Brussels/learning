@@ -78,7 +78,7 @@ export const DijkstraByHand = createStep({
                   {(vertex) => (
                     <td class="border border-slate-300 p-1">
                       <input
-                        class="w-14 rounded border border-gray-200 text-center"
+                        class="w-14 rounded-sm border border-gray-200 text-center"
                         inputmode="numeric"
                         aria-label={`Distance to ${vertex}`}
                         disabled={ctx.state.readOnly}

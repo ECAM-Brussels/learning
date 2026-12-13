@@ -26,7 +26,7 @@ export function StepVideo(props: { src: string }) {
       <Show when={open()}>
         <Youtube
           src={autoplay()}
-          class="mt-2 aspect-video h-auto w-full max-w-2xl rounded-lg shadow"
+          class="mt-2 aspect-video h-auto w-full max-w-2xl rounded-lg shadow-sm"
         />
       </Show>
     </div>

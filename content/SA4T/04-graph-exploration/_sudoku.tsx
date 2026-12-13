@@ -37,7 +37,7 @@ export function SudokuFigure() {
         {(cell) => (
           <div
             class={[
-              'flex h-11 w-11 items-center justify-center border-slate-300',
+              'flex size-11 items-center justify-center border-slate-300',
               cell.c % 3 === 2 && cell.c < 8 ? 'border-r-2 border-r-slate-700' : 'border-r',
               cell.r % 3 === 2 && cell.r < 8 ? 'border-b-2 border-b-slate-700' : 'border-b',
             ]}

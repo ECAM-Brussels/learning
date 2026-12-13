@@ -4,7 +4,7 @@ export function Counter() {
   const [count, setCount] = createSignal(0)
   return (
     <button
-      class="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+      class="rounded-sm bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
       onClick={() => setCount(count() + 1)}
     >
       Cliqué {count()} fois
@@ -19,7 +19,7 @@ export function Square() {
     <div>
       <input
         type="number"
-        class="w-20 rounded border px-2"
+        class="w-20 rounded-sm border px-2"
         value={n()}
         onInput={(e) => setN(Number(e.currentTarget.value))}
       />

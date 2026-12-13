@@ -31,7 +31,7 @@ export function RiemannSum(props: {
           <label>
             Approximation de l'aire utilisant{' '}
             <input
-              class="w-24 rounded border border-gray-400 px-4 py-1"
+              class="w-24 rounded-sm border border-gray-400 px-4 py-1"
               type="number"
               value={n()}
               onInput={(e) => setN(Number(e.currentTarget.value))}
@@ -81,7 +81,7 @@ export function Partition() {
           value={n()}
           onInput={(e) => setN(Number(e.currentTarget.value))}
           min={1}
-          class="w-24 rounded border border-gray-400 px-4 py-1"
+          class="w-24 rounded-sm border border-gray-400 px-4 py-1"
         />{' '}
         intervalles de longueur {tex`\mathrm{d}x = \frac{b - a}{${n()}}`}
       </h3>

@@ -13,7 +13,7 @@ export function Questions(props: { subproblems?: JSX.Element }) {
         many are there?
         <Show when={props.subproblems}>
           {(subproblems) => (
-            <div class="mt-2 rounded border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
+            <div class="mt-2 rounded-sm border-l-4 border-orange-400 bg-orange-50 px-4 py-2">
               {subproblems()}
             </div>
           )}

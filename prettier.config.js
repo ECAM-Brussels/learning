@@ -7,6 +7,9 @@ const config = {
   printWidth: 100,
   semi: false,
   singleQuote: true,
+  // Sorts classes as the site's Tailwind theme defines them, in attributes and in these calls.
+  tailwindStylesheet: './apps/ecam/src/style.css',
+  tailwindFunctions: ['tw', 'cn'],
 }
 
 export default config

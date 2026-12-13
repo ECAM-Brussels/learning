@@ -1,4 +1,4 @@
-import { Boundary, Meta } from '@learning/components'
+import { Boundary, Meta, tw } from '@learning/components'
 import { exerciseAnchor, formatAnswer, listReports, type GradingReport } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show } from 'solid-js'
@@ -15,10 +15,10 @@ const statuses = { open: 'Ouvert', regraded: 'Recorrigé', rejected: 'Refusé' }
 export default function Reports() {
   const [params] = useSearchParams(paths.reports)
   const chip = (active: boolean) => [
-    'rounded-full border px-3 py-1 text-sm',
+    tw`rounded-full border px-3 py-1 text-sm`,
     active
-      ? 'border-sky-800 bg-sky-800 text-white'
-      : 'border-gray-300 text-gray-600 hover:border-sky-800 hover:text-sky-800',
+      ? tw`border-sky-800 bg-sky-800 text-white`
+      : tw`border-gray-300 text-gray-600 hover:border-sky-800 hover:text-sky-800`,
   ]
   return (
     <Meta href={paths.reports} title="Signalements">

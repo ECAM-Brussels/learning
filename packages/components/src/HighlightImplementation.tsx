@@ -1,6 +1,7 @@
 import 'client-only'
 import { codeToHtml } from 'shiki'
 import { createMemo, isPending, merge, omit } from 'solid-js'
+import { cn } from './classes'
 
 type Options = Parameters<typeof codeToHtml>[1]
 
@@ -10,11 +11,11 @@ export default function Highlight(props: { code: string; class?: string } & Part
   const pending = () => isPending(() => html())
   return (
     <pre
-      class={[
+      class={cn(
         'not-prose m-4 rounded-md border border-gray-100 p-4 shadow-sm transition-opacity print:break-inside-avoid',
-        { 'opacity-50': pending() },
+        pending() && 'opacity-50',
         props.class,
-      ]}
+      )}
       aria-busy={pending() ? 'true' : 'false'}
       // eslint-disable-next-line solid/no-innerhtml -- the HTML is Shiki's highlighting of the page's own code.
       innerHTML={html()}

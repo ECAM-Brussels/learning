@@ -1,5 +1,6 @@
 import js from '@eslint/js'
 import prettier from 'eslint-config-prettier/flat'
+import tailwind from 'eslint-plugin-better-tailwindcss'
 import * as mdx from 'eslint-plugin-mdx'
 import solid from 'eslint-plugin-solid/configs/v2-strict'
 import { defineConfig, includeIgnoreFile } from 'eslint/config'
@@ -198,6 +199,41 @@ export default defineConfig(
       // Markdown links to a page that doesn't exist, among others (`.remarkrc.js`).
       'mdx/remark': 'error',
       'no-unused-vars': 'error',
+    },
+  },
+
+  {
+    // Tailwind classes in `class`, `classList`, `cn(…)` and ``tw`…` `` (`packages/components/src/classes.ts`),
+    // checked against the site's theme.
+    files: ['{apps/ecam,content,packages}/**/*.{ts,tsx,mdx}'],
+    extends: [tailwind.configs['recommended-error']],
+    settings: {
+      'better-tailwindcss': {
+        // Tailwind is a dependency of the app only.
+        cwd: fileURLToPath(new URL('apps/ecam', import.meta.url)),
+        entryPoint: 'src/style.css',
+        selectors: {
+          extends: [
+            { kind: 'tag', name: '^tw$' },
+            // Solid's `class` takes objects too, `{ 'font-bold': active() }`.
+            { kind: 'attribute', name: '^class$', match: [{ type: 'objectKeys' }] },
+            // A component's other class props, such as `Modal`'s `triggerClass`.
+            { kind: 'attribute', name: '^[a-z]\\w*Class$', match: [{ type: 'strings' }] },
+          ],
+        },
+      },
+    },
+    rules: {
+      // Prettier sorts and wraps class lists (`prettier-plugin-tailwindcss`).
+      'better-tailwindcss/enforce-consistent-class-order': 'off',
+      'better-tailwindcss/enforce-consistent-line-wrapping': 'off',
+      'better-tailwindcss/enforce-consistent-important-position': 'error',
+      'better-tailwindcss/enforce-consistent-variable-syntax': 'error',
+      'better-tailwindcss/no-unknown-classes': [
+        'error',
+        // `not-prose` is the typography plugin's marker, the others are reveal.js's.
+        { ignore: ['^not-prose$', '^(reveal|slides|fragment|notes)$'] },
+      ],
     },
   },
 

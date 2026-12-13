@@ -3,6 +3,7 @@ import {
   ProgressCount,
   ProgressLegend,
   Table,
+  tw,
   type TableColumn,
 } from '@learning/components'
 import { getCourseProgress, type ClassProgress } from '@learning/core'
@@ -33,7 +34,7 @@ export function CourseTable(props: { course: string }) {
         </a>
       ),
       filter: 'text',
-      class: 'whitespace-nowrap',
+      class: tw`whitespace-nowrap`,
     },
     ...progress().pages.map((page, i): TableColumn<Row> => ({
       id: page.url,
@@ -51,7 +52,7 @@ export function CourseTable(props: { course: string }) {
           <ProgressCount exercises={row.pages[i]?.exercises ?? []} />
         </span>
       ),
-      class: 'min-w-36 text-xs',
+      class: tw`min-w-36 text-xs`,
     })),
     {
       id: 'total',
@@ -59,14 +60,14 @@ export function CourseTable(props: { course: string }) {
       value: (row) => correct(row.pages.flatMap((page) => page.exercises)),
       format: (value) => `${String(value)}/${total()}`,
       align: 'right',
-      class: 'whitespace-nowrap',
+      class: tw`whitespace-nowrap`,
     },
     {
       id: 'last-active',
       header: 'Dernière activité',
       value: (row) => row.student.lastActive?.getTime(),
       format: (value) => (typeof value === 'number' ? dateFormat.format(value) : ''),
-      class: 'whitespace-nowrap text-gray-500',
+      class: tw`whitespace-nowrap text-gray-500`,
     },
   ])
   /** How many exercises a page has, `i`, or the whole course. */

@@ -65,11 +65,11 @@ describe('Modal', () => {
 
   test('takes the width and trigger classes it is given', () => {
     render(() => (
-      <Modal trigger="Ouvrir" title="Titre" width="max-w-4xl" triggerClass="link">
+      <Modal trigger="Ouvrir" title="Titre" width="max-w-4xl" triggerClass="underline">
         <p>Contenu</p>
       </Modal>
     ))
-    expect(screen.getByRole('button', { name: 'Ouvrir' }).className).toBe('link')
+    expect(screen.getByRole('button', { name: 'Ouvrir' }).className).toBe('underline')
     const dialog = screen.getByRole('dialog', { hidden: true })
     expect(dialog.className).toContain('max-w-4xl')
     expect(dialog.className).not.toContain('max-w-2xl')

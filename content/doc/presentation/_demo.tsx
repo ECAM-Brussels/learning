@@ -135,7 +135,7 @@ function PathList(props: { steps: PathStep[] }) {
             <Deck.Fragment as="li">
               <span
                 class={[
-                  'mr-4 inline-block w-12 rounded text-center',
+                  'mr-4 inline-block w-12 rounded-sm text-center',
                   step.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800',
                 ]}
               >
@@ -199,7 +199,7 @@ export function Playground() {
         <label class="block">
           <span class="text-slate-500">Une expression {tex`f`}</span>
           <MathField
-            class="mt-2 block w-full rounded border border-slate-300 px-3 text-[48px]"
+            class="mt-2 block w-full rounded-sm border border-slate-300 px-3 text-[48px]"
             value={f()}
             onInput={(e) => setF(e.currentTarget.value)}
           />
@@ -207,7 +207,7 @@ export function Playground() {
         <label class="block">
           <span class="text-slate-500">Une autre expression {tex`g`}</span>
           <MathField
-            class="mt-2 block w-full rounded border border-slate-300 px-3 text-[48px]"
+            class="mt-2 block w-full rounded-sm border border-slate-300 px-3 text-[48px]"
             value={g()}
             onInput={(e) => setG(e.currentTarget.value)}
           />
@@ -254,7 +254,7 @@ export function PlayButton(props: { playing: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
-      class="flex cursor-pointer items-center gap-2 rounded bg-(--m-accent) px-4 py-1 text-white"
+      class="flex cursor-pointer items-center gap-2 rounded-sm bg-(--m-accent) px-4 py-1 text-white"
       onClick={() => props.onClick()}
     >
       <Fa icon={props.playing ? faPause : faPlay} />
@@ -269,7 +269,7 @@ export function Choice<T extends string>(props: {
   onChange: (value: T) => void
 }) {
   return (
-    <div class="flex overflow-hidden rounded border border-slate-300">
+    <div class="flex overflow-hidden rounded-sm border border-slate-300">
       <For each={Object.entries(props.options) as [T, string][]}>
         {([value, label]) => (
           <button

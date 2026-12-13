@@ -212,14 +212,14 @@ export function SlopeField() {
       <Controls>
         <button
           type="button"
-          class="cursor-pointer rounded bg-(--m-dark) px-4 py-1 text-white"
+          class="cursor-pointer rounded-sm bg-(--m-dark) px-4 py-1 text-white"
           onClick={() => setKept([...kept(), solution()])}
         >
           Garder cette solution
         </button>
         <button
           type="button"
-          class="cursor-pointer rounded border border-slate-300 bg-white px-4 py-1"
+          class="cursor-pointer rounded-sm border border-slate-300 bg-white px-4 py-1"
           onClick={() => setKept([])}
         >
           Effacer
@@ -246,7 +246,7 @@ export function Wave() {
     <div>
       <Board
         boundingBox={[-8, 8, 8, -8]}
-        class="h-170 w-170"
+        class="size-170"
         onFrame={playing() ? (dt) => setT(t() + dt * 2) : undefined}
       >
         <Board.View3D

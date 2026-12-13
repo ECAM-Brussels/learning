@@ -1,6 +1,7 @@
 import { createMemo, isPending, Loading, useContext, type ParentComponent } from 'solid-js'
 import { CheckMark } from './CheckMark'
 import { FeedbackContext } from './FeedbackContext'
+import { cn } from './classes'
 
 /**
  * The line where a student answers in a step's prompt: its fields, then a check mark once graded.
@@ -23,7 +24,7 @@ export const Attempt: ParentComponent<{
   const value = createMemo(() => props.correct ?? context.correct)
   const grading = createMemo(() => value() === undefined && isPending(value))
   return (
-    <div class={['flex items-center justify-center gap-2', props.class]}>
+    <div class={cn('flex items-center justify-center gap-2', props.class)}>
       {props.children}{' '}
       <Loading>
         <CheckMark value={value()} />

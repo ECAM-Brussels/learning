@@ -16,7 +16,7 @@ export function Modal(props: {
   /** Shown while the content is loading. */
   fallback?: JSX.Element
   /** Classes of the button, replacing its default look. */
-  triggerClass?: string
+  triggerClass?: JSX.ClassValue
   /** Width class of the dialog, replacing `max-w-2xl`. */
   width?: string
 }) {

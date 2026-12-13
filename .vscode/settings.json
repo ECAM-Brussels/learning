@@ -8,6 +8,10 @@
   },
   // Teachers browse `content`: its links to the packages and its test coverage are of no use to them.
   "files.exclude": { "content/node_modules": true, "content/coverage": true },
+  // Tailwind's completions, hovers and warnings where ESLint checks classes too (eslint.config.js).
+  "tailwindCSS.experimental.configFile": "apps/ecam/src/style.css",
+  "tailwindCSS.classFunctions": ["tw", "cn"],
+  "tailwindCSS.classAttributes": ["class", "classList", ".*Class"],
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact", "mdx"],
   // Prose only: in code, identifiers and LaTeX would flag most lines.
   "cSpell.enabledFileTypes": { "*": false, "markdown": true, "mdx": true },

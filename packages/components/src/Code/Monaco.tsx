@@ -2,6 +2,7 @@ import type { JavaScriptFramework } from '@learning/repl'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
+import { tw } from '../classes'
 import type { CodeLang, EditorProps } from './index'
 import { registerPython } from './python'
 import { lintPython } from './pythonLint'
@@ -146,7 +147,7 @@ export default function Code(props: EditorProps) {
           range: new monaco.Range(line, 1, line, 1),
           options: {
             isWholeLine: true,
-            className: 'bg-sky-100 bg-opacity-50',
+            className: tw`bg-sky-100/50`,
           },
         }
       }),
@@ -239,5 +240,5 @@ export default function Code(props: EditorProps) {
       unmount()
     }
   })
-  return <div ref={container} id="container" class={props.class ?? 'my-0 shadow'} />
+  return <div ref={container} id="container" class={props.class ?? 'my-0 shadow-sm'} />
 }

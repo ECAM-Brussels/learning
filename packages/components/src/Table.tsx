@@ -2,6 +2,7 @@ import { faFileExcel } from '@fortawesome/free-solid-svg-icons'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { Fa } from './Fa'
+import { cn, tw } from './classes'
 
 export type TableValue = string | number | boolean | null | undefined
 
@@ -49,7 +50,8 @@ function compare(a: TableValue, b: TableValue, sign = 1) {
 
 const defaultFormat = (value: TableValue) => (isEmpty(value) ? '' : String(value))
 
-const alignment = { left: 'text-left', center: 'text-center', right: 'text-right' } as const
+const alignment = { left: tw`text-left`, center: tw`text-center`, right: tw`text-right` }
+const align = <T,>(column: TableColumn<T>) => alignment[column.align ?? 'left']
 
 const columnLabel = <T,>(column: TableColumn<T>) =>
   column.label ?? (typeof column.header === 'string' ? column.header : column.id)
@@ -152,7 +154,7 @@ export function Table<T>(props: {
 
   return (
     <Show when={props.rows.length > 0} fallback={props.empty}>
-      <div class={['overflow-x-auto', props.class]}>
+      <div class={cn('overflow-x-auto', props.class)}>
         <table class="w-full text-left text-sm">
           <thead class="text-gray-500">
             <tr>
@@ -162,7 +164,7 @@ export function Table<T>(props: {
                     sort()?.id === column().id ? sort()!.direction : undefined
                   return (
                     <th
-                      class={['px-1 py-1', alignment[column().align ?? 'left'], column().class]}
+                      class={['p-1', align(column()), column().class]}
                       aria-sort={direction() ?? 'none'}
                     >
                       <Show when={column().sortable !== false} fallback={column().header}>
@@ -187,7 +189,7 @@ export function Table<T>(props: {
                       <Show when={column().filter === 'text'}>
                         <input
                           type="search"
-                          class="w-full min-w-16 rounded border border-gray-200 px-1 py-0.5 font-normal"
+                          class="w-full min-w-16 rounded-sm border border-gray-200 px-1 py-0.5 font-normal"
                           placeholder="Filtrer"
                           aria-label={`Filtrer par ${label(column())}`}
                           value={filters()[column().id] ?? ''}
@@ -196,7 +198,7 @@ export function Table<T>(props: {
                       </Show>
                       <Show when={column().filter === 'select'}>
                         <select
-                          class="w-full rounded border border-gray-200 px-0.5 py-0.5 font-normal"
+                          class="w-full rounded-sm border border-gray-200 p-0.5 font-normal"
                           aria-label={`Filtrer par ${label(column())}`}
                           value={filters()[column().id] ?? ''}
                           onChange={(e) => setFilter(column().id, e.currentTarget.value)}
@@ -233,9 +235,7 @@ export function Table<T>(props: {
                 <tr class="border-t border-gray-100">
                   <For each={props.columns} keyed={(column) => column.id}>
                     {(column) => (
-                      <td
-                        class={['px-1 py-1', alignment[column().align ?? 'left'], column().class]}
-                      >
+                      <td class={['p-1', align(column()), column().class]}>
                         {column().cell
                           ? column().cell!(row())
                           : format(column(), column().value(row()))}
@@ -257,7 +257,7 @@ export function Table<T>(props: {
         <Show when={props.exportName}>
           <button
             type="button"
-            class="ml-auto flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-gray-100 hover:text-gray-800"
+            class="ml-auto flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 hover:bg-gray-100 hover:text-gray-800"
             onClick={() => void download()}
           >
             <Fa icon={faFileExcel} />

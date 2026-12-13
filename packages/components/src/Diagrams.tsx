@@ -1,4 +1,5 @@
 import { For, Show } from 'solid-js'
+import { cn } from './classes'
 
 /** The colours a vertex or a node can take, besides the default light grey. */
 export type DiagramColor = 'blue' | 'orange' | 'gray'
@@ -102,7 +103,7 @@ export function GraphDiagram(props: GraphDiagramProps) {
   return (
     <svg
       viewBox={`${box().x} ${box().y} ${box().width} ${box().height}`}
-      class={['mx-auto', props.class]}
+      class={cn('mx-auto', props.class)}
       style={props.class ? undefined : { height: `${box().height / 13}rem` }}
     >
       <For each={edges()}>
@@ -293,7 +294,7 @@ export function TreeDiagram(props: TreeDiagramProps) {
   return (
     <svg
       viewBox={`0 0 ${120 + width() * dx()} ${height()}`}
-      class={['mx-auto', props.class]}
+      class={cn('mx-auto', props.class)}
       style={props.class ? undefined : { height: `${height() / 16}rem`, 'max-width': '100%' }}
     >
       <For each={placed().placed}>

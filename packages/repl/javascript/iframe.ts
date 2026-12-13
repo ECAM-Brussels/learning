@@ -143,7 +143,6 @@ export function createFrameTransport(
       if (preview) {
         previews.get(preview)?.()
         previews.set(preview, () => window.removeEventListener('message', listener))
-        iframe.className = 'block w-full rounded-xs border border-gray-200 bg-white'
         iframe.hidden = true
         preview.replaceChildren(iframe)
       } else {

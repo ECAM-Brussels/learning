@@ -1,4 +1,5 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-common-types'
+import { cn } from './classes'
 
 type FaProps = {
   class?: string
@@ -12,7 +13,7 @@ export function Fa(props: FaProps) {
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 ${i()[0]} ${i()[1]}`}
       fill="currentColor"
-      class={`inline ${props.class}`}
+      class={cn('inline', props.class)}
       height="1em"
     >
       <path d={i()[4] as string} />
