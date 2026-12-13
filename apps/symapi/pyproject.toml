@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "antlr4-python3-runtime==4.11",
+    "antlr4-python3-runtime==4.13.2",
     "fastapi[standard]>=0.128.0",
     "sympy>=1.14.0",
 ]
