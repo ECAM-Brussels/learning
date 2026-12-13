@@ -30,7 +30,7 @@ export const WebRanks = () => (
 
 /** Why one click multiplies by T: each step on the left, its reason on the right, on one line each. */
 export const OneClickProof = () => (
-  <table class="mx-auto">
+  <table class="mx-auto" role="presentation">
     <tbody>
       <tr>
         <td class="py-2 pr-12 whitespace-nowrap">{tex`\displaystyle (\vec p_{k+1})_i = P(X_{k+1} = i)`}</td>

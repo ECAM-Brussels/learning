@@ -58,13 +58,15 @@ export function Integer(rawProps: {
           disabled={props.mode === 'base'}
         />
         <Show when={isApprox()}>
-          <label>Précision</label>
-          <input
-            class="rounded-xl border border-gray-200 px-2 text-right"
-            type="number"
-            value={precision()}
-            onInput={(e) => setPrecision(Number(e.target.value))}
-          />
+          <label class="contents">
+            Précision
+            <input
+              class="rounded-xl border border-gray-200 px-2 text-right"
+              type="number"
+              value={precision()}
+              onInput={(e) => setPrecision(Number(e.target.value))}
+            />
+          </label>
         </Show>
       </div>
       <div class="my-4">
