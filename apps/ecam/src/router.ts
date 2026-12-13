@@ -1,6 +1,6 @@
 /// <reference path="../file-routes.d.ts" />
 
-import { hasPermissions, preloadSequences, type PageEntry } from '@learning/core'
+import { hasPermissions, normalizeUrl, preloadSequences, type PageEntry } from '@learning/core'
 import { createRouter, intentPreload, type RouteDefinition } from '@solidjs/router'
 import { fileRoutes } from '@solidjs/router/fs'
 import { pageRoutes } from 'virtual:file-routes'
@@ -8,9 +8,7 @@ import pages from './pages.json'
 
 /** A page's title, release date and exercises, as `pages.test.tsx` lists them. */
 export const pageEntry = (pathname: string): PageEntry | undefined =>
-  (pages as Record<string, PageEntry>)[
-    pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  ]
+  (pages as Record<string, PageEntry>)[normalizeUrl(pathname)]
 
 /**
  * Loads the answers to a page's exercises with its route, from the list `pages.test.tsx` makes of them.

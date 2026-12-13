@@ -48,7 +48,7 @@ export default {
         .split('\n')
         .slice(1)
         .some((line) => line.slice(0, column).trim() !== '')
-      const fixable = !/`|\$\{|\\$/.test(latex) && !quoted
+      const fixable = !/`|\$\{/.test(latex) && !latex.endsWith('\\') && !quoted
       context.report({
         node,
         messageId: 'braces',

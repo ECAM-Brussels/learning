@@ -10,7 +10,7 @@ const file = new URL('./src/symapi.d.ts', import.meta.url)
 let source = (await Bun.file(file).text()).replace(/"([^"\n]*)"/g, "'$1'")
 const aliases: string[] = []
 source = source.replace(
-  /'([\w-]+)':\s*\n?\s*([^\n]*components\['schemas'\]\['\1'\][^\n]*)/g,
+  /'([\w-]+)':\s*([^\n]*components\['schemas'\]\['\1'\][^\n]*)/g,
   (_, name: string, type: string) => {
     if (name.startsWith('MathJSON'))
       return `'${name}': import('@cortex-js/compute-engine').MathJsonExpression`
