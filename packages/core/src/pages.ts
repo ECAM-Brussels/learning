@@ -21,7 +21,12 @@ export function registerPages(manifest: Record<string, PageEntry>) {
   pages = manifest
 }
 
-export const normalizeUrl = (url: string) => (url.length > 1 ? url.replace(/\/+$/, '') : url)
+/** The address without its final slashes, but for the root's. */
+export function normalizeUrl(url: string) {
+  let end = url.length
+  while (end > 1 && url[end - 1] === '/') end--
+  return url.slice(0, end)
+}
 
 const isOpen = (release: string | undefined, now: Date) =>
   release === undefined || new Date(release) <= now

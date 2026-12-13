@@ -179,6 +179,6 @@ export const Functions = () => (
 )
 
 function approx(a: string | number, b: number, error = 1e-6) {
-  const parse = (x: string | number) => (typeof x === 'string' ? parseFloat(x) : x)
+  const parse = (x: string | number) => (typeof x === 'string' ? Number.parseFloat(x) : x)
   return Math.abs(parse(a) - parse(b)) < error
 }

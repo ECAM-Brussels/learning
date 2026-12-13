@@ -26,7 +26,7 @@ function skillIds() {
     .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
     .flatMap((name) => [
       ...readFileSync(join(skills, name), 'utf8').matchAll(
-        /^\s*(?:'([\w-]+(?:\/[\w-]+)+)': \{|domain\('([\w-]+)')/gm,
+        /^[ \t]*(?:'([\w-]+(?:\/[\w-]+)+)': \{|domain\('([\w-]+)')/gm,
       ),
     ])
     .map((match) => match[1] ?? match[2])
@@ -70,7 +70,7 @@ export function needsTitle(file) {
 /** The address of a link to a page of the site, without its search, hash or trailing slash, or null. */
 export function internalAddress(url) {
   if (!url.startsWith('/') || url.startsWith('//')) return null
-  const path = url.replace(/[?#].*$/, '')
+  const path = url.split(/[?#]/, 1)[0]
   return path.length > 1 ? path.replace(/\/$/, '') : path
 }
 

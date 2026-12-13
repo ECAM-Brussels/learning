@@ -14,7 +14,7 @@ function toNumber(token: string) {
   const [numerator, denominator] = token.split('/')
   const value =
     denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator)
-  return Number.isFinite(value) ? value : NaN
+  return Number.isFinite(value) ? value : Number.NaN
 }
 
 /**
@@ -26,7 +26,11 @@ export function matches(attempt: string | undefined, answer: string, mode: Mode)
   const given = tokens(attempt)
   const expected = tokens(answer)
   if (given.length !== expected.length) return false
-  if (mode === 'set') return [...given].sort().join() === [...expected].sort().join()
+  if (mode === 'set')
+    return (
+      [...given].sort((a, b) => a.localeCompare(b)).join() ===
+      [...expected].sort((a, b) => a.localeCompare(b)).join()
+    )
   if (mode === 'numbers')
     return given.every((token, i) => Math.abs(toNumber(token) - toNumber(expected[i]!)) < 2e-3)
   return given.join() === expected.join()

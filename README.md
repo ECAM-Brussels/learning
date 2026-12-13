@@ -2,6 +2,7 @@
 
 [![codecov](https://codecov.io/gh/ECAM-Brussels/learning/graph/badge.svg?token=V6LLJII67E)](https://codecov.io/gh/ECAM-Brussels/learning)
 [![Tests and deployment](https://github.com/ECAM-Brussels/learning/actions/workflows/deploy.yaml/badge.svg)](https://github.com/ECAM-Brussels/learning/actions/workflows/deploy.yaml)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=ECAM-Brussels_learning&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ECAM-Brussels_learning)
 
 _Learning_ is an open-source platform for interactive mathematics and science courses.
 Its exercise engine grades answers symbolically,

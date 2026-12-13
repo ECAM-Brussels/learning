@@ -20,7 +20,7 @@ export function Integer(rawProps: {
     if (!rep.startsWith('0')) bits[power + 1] = 0
     for (const char of rep) {
       if (char === '.') continue
-      bits[power--] = parseInt(char, props.base)
+      bits[power--] = Number.parseInt(char, props.base)
     }
     return bits
   })
@@ -58,13 +58,15 @@ export function Integer(rawProps: {
           disabled={props.mode === 'base'}
         />
         <Show when={isApprox()}>
-          <label>Précision</label>
-          <input
-            class="rounded-xl border border-gray-200 px-2 text-right"
-            type="number"
-            value={precision()}
-            onInput={(e) => setPrecision(Number(e.target.value))}
-          />
+          <label class="contents">
+            Précision
+            <input
+              class="rounded-xl border border-gray-200 px-2 text-right"
+              type="number"
+              value={precision()}
+              onInput={(e) => setPrecision(Number(e.target.value))}
+            />
+          </label>
         </Show>
       </div>
       <div class="my-4">

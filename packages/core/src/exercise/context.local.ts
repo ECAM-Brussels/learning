@@ -15,7 +15,7 @@ export default {
     return Object.keys(localStorage)
       .filter((key) => key.startsWith(prefix))
       .flatMap((key) => {
-        const sequencePosition = parseInt(key.slice(prefix.length))
+        const sequencePosition = Number.parseInt(key.slice(prefix.length))
         const steps = JSON.parse(localStorage.getItem(key) ?? '[]') as StoredStep[]
         return steps.map((step, position) => [sequencePosition, position, step] as const)
       })
@@ -37,7 +37,7 @@ export default {
         .map((k): [number, boolean | null | undefined] => {
           const exercise = JSON.parse(localStorage.getItem(k) ?? '[]') as StoredStep[]
           const filledIn = exercise.filter((part) => part.submitted)
-          const index = parseInt(k.split(':').at(-1)!)
+          const index = Number.parseInt(k.split(':').at(-1)!)
           let correct: boolean | null | undefined
           if (filledIn.length === 0) correct = null
           else if (exercise.some((part) => part.correct === false)) correct = false

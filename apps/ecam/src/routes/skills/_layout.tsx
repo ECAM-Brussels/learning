@@ -1,4 +1,5 @@
 import { BreadCrumbs, Heading, Meta, Page, SkillMap } from '@learning/components'
+import { normalizeUrl } from '@learning/core'
 import {
   ancestors,
   defineView,
@@ -21,9 +22,7 @@ export default function Layout(props: { children: JSX.Element }) {
   const location = useLocation()
   const skill = createMemo(
     () => {
-      const id = decodeURIComponent(location.pathname)
-        .replace(/^\/skills\/?/, '')
-        .replace(/\/+$/, '')
+      const id = normalizeUrl(decodeURIComponent(location.pathname)).replace(/^\/skills\/?/, '')
       return isSkillId(id) ? id : undefined
     },
     { name: 'skill-at-location' },

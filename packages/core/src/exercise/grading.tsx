@@ -142,7 +142,7 @@ function ReportForm(props: { step: StepKey }) {
           />
         </label>
         <div>
-          <button class={buttonClass} disabled={sending()}>
+          <button type="submit" class={buttonClass} disabled={sending()}>
             {sending() ? 'Envoi...' : 'Envoyer'}
           </button>
         </div>
@@ -253,7 +253,9 @@ function ReportItem(props: { report: GradingReport; scope: RegradeScope; grade: 
             class="grow rounded border border-gray-300 px-2 py-1"
             placeholder="Pourquoi la correction est juste"
           />
-          <button class={linkClass}>Refuser le signalement</button>
+          <button type="submit" class={linkClass}>
+            Refuser le signalement
+          </button>
         </form>
       </Show>
     </li>

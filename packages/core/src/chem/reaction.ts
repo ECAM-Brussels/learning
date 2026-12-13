@@ -31,11 +31,11 @@ export type Term<S extends string = string> = {
 
 type ParsedTerm = Term & { fraction: Fraction }
 
-const ARROWS = /\s*(<=>|⇌|<->|->|→|=)\s*/g
+const ARROWS = /<=>|⇌|<->|->|→|=/g
 
 /** Splits a side at its `+`, telling them from charges: in `Na++Cl-`, the second one only. */
 function splitTerms(side: string): string[] {
-  if (/\s\+\s/.test(side)) return side.split(/\s+\+\s+/)
+  if (/\s\+\s/.test(side)) return side.split(/\s\+\s/)
   const terms: string[] = []
   let start = 0
   for (let i = 0; i < side.length; i++) {
@@ -52,7 +52,7 @@ function splitTerms(side: string): string[] {
 }
 
 function parseTerm(text: string): ParsedTerm {
-  const match = /^\s*(\d+(?:\/\d+)?(?![\d.,]))?\s*(.*?)\s*$/.exec(text)!
+  const match = /^(\d+(?:\/\d+)?(?![\d.,]))?\s*(.*)$/.exec(text.trim())!
   const [, coefficientText, species = ''] = match
   if (/^\d*[.,]\d/.test(text.trim()))
     throw new ReactionSyntaxError({ code: 'coefficient', term: text.trim() })
@@ -68,7 +68,7 @@ function parse(input: string) {
   const arrows = [...input.matchAll(ARROWS)]
   if (arrows.length !== 1) throw new ReactionSyntaxError({ code: 'arrow' })
   const arrow = arrows[0]!
-  const reversible = ['<=>', '⇌', '<->'].includes(arrow[1]!)
+  const reversible = ['<=>', '⇌', '<->'].includes(arrow[0])
   const sides = [input.slice(0, arrow.index), input.slice(arrow.index + arrow[0].length)]
   const [reactants, products] = sides.map((text, i) => {
     const side: Side = i === 0 ? 'reactants' : 'products'
@@ -263,8 +263,10 @@ function build(rawInput: string): AnyReaction {
 
   const sameSpecies = (other: AnyReaction) =>
     (['reactants', 'products'] as const).every((side) => {
-      const mine = (side === 'reactants' ? reactants : products).map(key).sort()
-      const theirs = other[side].map(key).sort()
+      const mine = (side === 'reactants' ? reactants : products)
+        .map(key)
+        .sort((a, b) => a.localeCompare(b))
+      const theirs = other[side].map(key).sort((a, b) => a.localeCompare(b))
       return mine.length === theirs.length && mine.every((k, i) => k === theirs[i])
     })
 
@@ -418,7 +420,10 @@ function rational(value: number): [bigint, bigint] {
 }
 
 const sameElements = (a: Composition, b: Composition) => {
-  const [x, y] = [Object.keys(a).sort(), Object.keys(b).sort()]
+  const [x, y] = [
+    Object.keys(a).sort((a, b) => a.localeCompare(b)),
+    Object.keys(b).sort((a, b) => a.localeCompare(b)),
+  ]
   return x.length === y.length && x.every((k, i) => k === y[i])
 }
 

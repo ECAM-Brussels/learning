@@ -174,7 +174,7 @@ function solve(x0: number, y0: number) {
     }
   }
   return (x: number) => {
-    if (x < xs[0]! || x > xs.at(-1)!) return NaN
+    if (x < xs[0]! || x > xs.at(-1)!) return Number.NaN
     const i = Math.min(Math.floor((x - xs[0]!) / h), xs.length - 2)
     const t = (x - xs[i]!) / h
     return ys[i]! + t * (ys[i + 1]! - ys[i]!)

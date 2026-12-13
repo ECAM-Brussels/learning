@@ -77,7 +77,9 @@ function UserMenu(props: { name: string }) {
           </Show>
         </Boundary>
         <form action={logout} method="post">
-          <button class={item}>Se déconnecter</button>
+          <button type="submit" class={item}>
+            Se déconnecter
+          </button>
         </form>
       </div>
     </>

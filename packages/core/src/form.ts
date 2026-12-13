@@ -35,7 +35,8 @@ function integerFactor(json: MathJsonExpression): number {
   if (head === 'Negate') return integerFactor(args[0]!)
   if (head === 'Multiply' || head === 'InvisibleOperator')
     return args.filter(isInteger).reduce<number>((product, n) => product * Math.abs(n), 1)
-  if (head === 'Add' || head === 'Subtract') return args.map(integerFactor).reduce(gcd)
+  if (head === 'Add' || head === 'Subtract')
+    return args.map((arg) => integerFactor(arg)).reduce((a, b) => gcd(a, b), 0)
   return 1
 }
 
@@ -94,7 +95,7 @@ const decimalPoint = (latex: string) =>
 
 /** Whether LaTeX has a decimal number, a repeating decimal such as `0.\overline{3}` aside. */
 export function hasDecimal(latex: string) {
-  return /\d\.\d/.test(decimalPoint(latex).replace(/\d*\.\d*\\overline\{\d+\}/g, ''))
+  return /\d\.\d/.test(decimalPoint(latex).replace(/(?<!\d)\d*\.\d*\\overline\{\d+\}/g, ''))
 }
 
 /** Whether MathJSON has a number that is not an integer. */
@@ -111,7 +112,7 @@ export function hasDecimalNumber(json: MathJsonExpression): boolean {
  * and whether it had a power of 10; `undefined` for anything else.
  */
 function writtenDigits(latex: string) {
-  const match = /^(\d*\.?\d*)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/.exec(
+  const match = /^(\d*(?:\.\d*)?)((?:\\times|\\cdot|\*)10\^(?:\{[-+]?\d+\}|\d))?$/.exec(
     decimalPoint(latex).replace(/^[-+]/, ''),
   )
   if (!match || !/\d/.test(match[1]!)) return undefined
@@ -136,7 +137,7 @@ export function significantFigures(latex: string) {
   const { digits } = written
   const significant = digits.replace('.', '').replace(/^0+/, '')
   if (significant === '') return Math.max(1, digits.split('.')[1]?.length ?? 0)
-  return digits.includes('.') ? significant.length : significant.replace(/0+$/, '').length
+  return digits.includes('.') ? significant.length : significant.replace(/(?<!0)0+$/, '').length
 }
 
 /** Splits LaTeX at a separator outside braces, parentheses and brackets. */

@@ -388,7 +388,7 @@ function diagnose(written: AnyFormula, expected: AnyFormula): FormulaIssue[] {
   }
   const raw = expected.rawInput
   if (written.rawInput.toLowerCase() === raw.toLowerCase()) return [{ code: 'case', expected: raw }]
-  const withCaret = written.rawInput.replace(/(\d+[+-])$/, '^$1')
+  const withCaret = written.rawInput.replace(/(?<!\d)(\d+[+-])$/, '^$1')
   if (withCaret !== written.rawInput) {
     const reread = parseFormula(withCaret)
     if (reread.success && reread.formula.isEqual(expected))

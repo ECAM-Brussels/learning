@@ -1,4 +1,5 @@
 import { deckTeachers, metaTeachers } from '@learning/mdx/brackets'
+import { normalizeUrl as normalize } from './pages'
 
 type Loader = () => Promise<string>
 type PageTeachers = ReturnType<typeof deckTeachers> & { inherited?: string[] }
@@ -7,7 +8,6 @@ let pages = new Map<string, { load: Loader; dir: string }>()
 let layouts = new Map<string, Loader>()
 const cache = new Map<string, Promise<PageTeachers | undefined>>()
 
-const normalize = (url: string) => (url.length > 1 ? url.replace(/\/+$/, '') : url)
 const dirOf = (file: string) => file.slice(0, Math.max(file.lastIndexOf('/'), 0))
 
 /**

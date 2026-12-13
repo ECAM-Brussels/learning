@@ -21,8 +21,9 @@ export const MaclaurinAnimation = () => {
     <>
       <hgroup class="text-center">
         <h3>
-          Approximation de {tex`\sin x`} d'ordre{' '}
+          Approximation de {tex`\sin x`}{' '}
           <label>
+            d'ordre{' '}
             <input
               class="min-w-4 rounded-lg border border-gray-400 px-4 py-1"
               type="number"

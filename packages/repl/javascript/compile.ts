@@ -274,7 +274,7 @@ function resolve(specifier: string, development = false): string | undefined {
 /** A syntax error, with the line it is on and a caret under the place. */
 function syntaxError(error: unknown, source: string): string {
   const { message, loc } = error as { message?: string; loc?: { line: number; column: number } }
-  const text = (message ?? String(error)).replace(/\s*\(\d+:\d+\)$/, '')
+  const text = (message ?? String(error)).replace(/\(\d+:\d+\)$/, '').trimEnd()
   if (!loc) return `SyntaxError: ${text}`
   const line = source.split('\n')[loc.line - 1] ?? ''
   const indent = line.length - line.trimStart().length

@@ -103,8 +103,10 @@ const coachNames = Object.keys(coaches) as CoachName[]
  * the same on every visit, on the server as in the browser, and different from one page to the next.
  */
 function coachOfPage(pathname: string): CoachName {
+  let end = pathname.length
+  while (end > 0 && pathname[end - 1] === '/') end--
   let hash = 0
-  for (const char of pathname.replace(/\/+$/, '')) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  for (const char of pathname.slice(0, end)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return coachNames[hash % coachNames.length] ?? 'amina'
 }
 

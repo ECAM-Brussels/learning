@@ -35,7 +35,9 @@ describe('the skill graph', () => {
       for (const prerequisite of skills.get(id)!.requires) visit(prerequisite, [...path, id])
       done.add(id)
     }
-    for (const id of skills.keys()) visit(id, [])
+    expect(() => {
+      for (const id of skills.keys()) visit(id, [])
+    }).not.toThrow()
   })
 
   it('shows every skill in one domain', () => {

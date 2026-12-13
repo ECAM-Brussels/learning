@@ -35,7 +35,7 @@ export {
   type Vector,
 } from './src/expr'
 export { isMathJsonFunction } from './src/mathjson'
-export { registerPages, type PageEntry } from './src/pages'
+export { normalizeUrl, registerPages, type PageEntry } from './src/pages'
 export { registerPageSources } from './src/pageSources'
 export * from './src/permissions'
 export {

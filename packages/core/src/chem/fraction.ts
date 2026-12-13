@@ -38,5 +38,5 @@ export class Fraction {
   toString = () => (this.d === 1n ? `${this.n}` : `${this.n}/${this.d}`)
 }
 
-export const gcdOf = (values: bigint[]) => values.reduce(gcd, 0n)
+export const gcdOf = (values: bigint[]) => values.reduce((a, b) => gcd(a, b), 0n)
 export const lcmOf = (values: bigint[]) => values.reduce((a, b) => (a * b) / (gcd(a, b) || 1n), 1n)

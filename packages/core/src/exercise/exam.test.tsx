@@ -64,7 +64,7 @@ describe('Exam', () => {
         <Question id="exam-signed-out" />
       </Exam>
     ))
-    await screen.findByText('Connectez-vous pour passer ce test.')
+    expect(await screen.findByText('Connectez-vous pour passer ce test.')).toBeInTheDocument()
   })
 
   test('lets students answer during the test, without the correction', async () => {

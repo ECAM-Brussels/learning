@@ -6,7 +6,7 @@ import type { Check } from '../python/expect'
 import type { Output, Transport } from '../types'
 import { compile } from './compile'
 import { equal } from './expect'
-import { createRuntime, type Done } from './frame'
+import { createRuntime, type Done, type Message } from './frame'
 import { createRequest } from './iframe'
 
 const timeoutError = (milliseconds: number) => `Arrêté après ${milliseconds} ms`
@@ -96,6 +96,47 @@ describe('compile', () => {
 })
 
 describe('createRuntime', () => {
+  test('hands the page a port for its requests, and answers only to its origin', async () => {
+    const page = new Window()
+    const sent: { message: Message; origin: string; ports: MessagePort[] }[] = []
+    let finish = (_: Message) => {}
+    const done = new Promise<Message>((resolve) => (finish = resolve))
+    const frame = {
+      setTimeout,
+      clearTimeout,
+      setInterval,
+      clearInterval,
+      document: page.document as unknown as Document,
+      addEventListener: () => {},
+      parent: {
+        postMessage: (message: Message, origin: string, ports: MessagePort[] = []) => {
+          sent.push({ message, origin, ports })
+          if (message.status === 'done') finish(message)
+        },
+      },
+    }
+    // The frame watches its size with these, which Bun lacks.
+    const observer = class {
+      observe() {}
+    }
+    const { ResizeObserver, MutationObserver } = globalThis
+    Object.assign(globalThis, { ResizeObserver: observer, MutationObserver: observer })
+    try {
+      createRuntime(frame, load).listen('https://learning.test')
+      const ready = sent[0]!
+      expect(ready.message).toEqual({ status: 'ready' })
+      const compiled = compile('6 * 7')
+      if ('error' in compiled) throw new Error(compiled.error)
+      ready.ports[0]!.postMessage(createRequest({ id: 'x', code: '' }, compiled, timeoutError))
+      expect(await done).toMatchObject({ id: 'x', result: '42' })
+      expect(sent.every(({ origin }) => origin === 'https://learning.test')).toBe(true)
+      ready.ports[0]!.close()
+    } finally {
+      Object.assign(globalThis, { ResizeObserver, MutationObserver })
+      await page.happyDOM.close()
+    }
+  })
+
   test('uses nothing from outside its body, since the page puts its source in the iframe', async () => {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates the source alone, as the iframe does
     const source = new Function(`return ${createRuntime.toString()}`) as () => typeof createRuntime

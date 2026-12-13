@@ -288,7 +288,7 @@ export const Figure = Object.assign(
       const p = () => figure.px(props.at)
       const away = () =>
         props.nameAwayFrom?.length
-          ? centroid(props.nameAwayFrom.map(figure.px))
+          ? centroid(props.nameAwayFrom.map((point) => figure.px(point)))
           : plus(p(), { x: -1, y: 1 })
       return (
         <>
@@ -366,7 +366,7 @@ export const Figure = Object.assign(
       open?: boolean
     }) => {
       const figure = useFigure()
-      const pixels = () => props.points.map(figure.px)
+      const pixels = () => props.points.map((point) => figure.px(point))
       const centre = () => centroid(pixels())
       const pixel = (i: number) => pixels()[i % pixels().length]!
       return (
