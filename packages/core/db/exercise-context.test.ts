@@ -152,7 +152,7 @@ describe('saveStep', () => {
 
   test('refuses to save without a logged-in user', async () => {
     as(null)
-    expect(remote.saveStep(at(0), step({}), options())).rejects.toThrow()
+    await expect(remote.saveStep(at(0), step({}), options())).rejects.toThrow()
     expect(await rows()).toEqual([])
   })
 })
@@ -238,7 +238,7 @@ describe('reset', () => {
   test('fails, changing nothing, when the exercise was never opened', async () => {
     await remote.saveStep(at(1), step({ attempt: 'z' }, true), options())
     const { position: _, ...exercise } = at(0)
-    expect(remote.reset(exercise, options())).rejects.toThrow('Initial step not found')
+    await expect(remote.reset(exercise, options())).rejects.toThrow('Initial step not found')
     expect(await rows()).toHaveLength(1)
   })
 
@@ -261,8 +261,10 @@ describe('statistics', () => {
   }
 
   test('students may not read them', async () => {
-    expect(remote.getStats(sequence)).rejects.toBeDefined()
-    expect(remote.watchStats({ ...sequence, sequencePosition: 0 }).next()).rejects.toBeDefined()
+    await expect(remote.getStats(sequence)).rejects.toBeDefined()
+    await expect(
+      remote.watchStats({ ...sequence, sequencePosition: 0 }).next(),
+    ).rejects.toBeDefined()
   })
 
   test("getStats lists each student's results by exercise, by name", async () => {
