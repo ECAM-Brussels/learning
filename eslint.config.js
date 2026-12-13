@@ -10,6 +10,7 @@ import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
 import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
+import pageMeta from './eslint/page-meta.js'
 import pageTitle from './eslint/page-title.js'
 import texBraces from './eslint/tex-braces.js'
 
@@ -179,8 +180,13 @@ export default defineConfig(
 
   {
     files: [`${pages}/**/*.{tsx,mdx}`],
-    plugins: { pages: { rules: { title: pageTitle } } },
+    plugins: { pages: { rules: { title: pageTitle, meta: pageMeta } } },
     rules: { 'pages/title': 'error' },
+  },
+
+  {
+    files: [`${pages}/**/*.mdx`],
+    rules: { 'pages/meta': 'error' },
   },
 
   {

@@ -1,3 +1,4 @@
+import { coachNames } from '@learning/mdx/coaches'
 import { useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import type { ParentComponent } from 'solid-js'
@@ -92,11 +93,10 @@ export const coaches = {
     hairStyle: 'short',
     sweater: '#475569',
   },
-} satisfies Record<string, Face>
+} satisfies Record<CoachName, Face>
 
-export type CoachName = keyof typeof coaches
-
-const coachNames = Object.keys(coaches) as CoachName[]
+/** Named in `coachNames`, which a page's frontmatter is checked against. */
+export type CoachName = (typeof coachNames)[number]
 
 /**
  * The coach of a page, drawn from its address:
@@ -116,7 +116,7 @@ function coachOfPage(pathname: string): CoachName {
  * the coach's messages on one side, the student's answers in the exercises in between.
  *
  * Each page has its own coach, drawn from its address among `coaches`,
- * unless `coach` names one: in this message, in the page's `defineMeta`, or in a `_layout`'s `<Meta>`.
+ * unless `coach` names one: in this message, in the page's frontmatter, or in a `_layout`'s `<Meta>`.
  *
  * @example
  * feedback: (ctx) => (

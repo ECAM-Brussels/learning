@@ -1,4 +1,5 @@
 // Kept apart from deck.ts, which needs satteri: the server reads decks' teachers with these.
+import { readFrontmatter } from './frontmatter.js'
 
 const titleFields = ['title', 'subtitle', 'author', 'institute', 'date']
 /** Fields of a deck's brackets that configure the deck rather than its title slide. */
@@ -73,7 +74,7 @@ export function deckTeachers(source: string) {
 
 /**
  * The teachers a page or a layout gives every deck below it that lists none:
- * `defineMeta({ teachers: '…' })` in MDX, `<Meta teachers="…">` in TSX.
+ * `teachers: …` in an MDX page's frontmatter, `<Meta teachers="…">` in TSX.
  */
 export function metaTeachers(source: string): string[] | undefined {
   const code = withoutCode(source)
@@ -81,9 +82,6 @@ export function metaTeachers(source: string): string[] | undefined {
     .map((attribute) => attribute('teachers'))
     .find((teachers) => teachers !== undefined)
   if (meta !== undefined) return emails(meta)
-  for (const [, fields] of code.matchAll(/defineMeta\(\{((?:[^{}]|\{[^{}]*\})*)\}\)/g)) {
-    const teachers = /\bteachers:\s*(['"`])([^'"`]*)\1/.exec(fields!)?.[2]
-    if (teachers !== undefined) return emails(teachers)
-  }
-  return undefined
+  const teachers = readFrontmatter(source)?.meta?.teachers
+  return teachers === undefined ? undefined : emails(teachers)
 }

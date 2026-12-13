@@ -461,7 +461,7 @@ describe('Deck.Title', () => {
     expect(container.querySelectorAll('.slides p')).toHaveLength(0)
   })
 
-  test("takes what it is not given from the page's defineMeta", async () => {
+  test("takes what it is not given from the page's defineMeta, its frontmatter", async () => {
     const Page = defineMeta({
       title: 'Dérivées',
       subtitle: 'Analyse 1',

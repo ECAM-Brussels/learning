@@ -1,3 +1,4 @@
+import { readFrontmatter } from '../packages/mdx/frontmatter.js'
 import { needsTitle } from './routes.js'
 
 const isTitle = (property) =>
@@ -18,7 +19,7 @@ export default {
     docs: { description: 'Require a title on every page that no layout gives one' },
     messages: {
       missing:
-        "Give this page a title, with `defineMeta({ title: '…' })` in MDX or `<Meta title=\"…\">` in TSX: without one, it is missing from the breadcrumbs and shows its course's title in the browser tab.",
+        'Give this page a title, with `title: …` in an MDX page\'s frontmatter or `<Meta title="…">` in TSX: without one, it is missing from the breadcrumbs and shows its course\'s title in the browser tab.',
     },
   },
   create(context) {
@@ -29,12 +30,10 @@ export default {
       if (properties.some(isTitle)) titled = true
       else untitled ??= node
     }
+    const frontmatter = readFrontmatter(context.sourceCode.text)
+    // `pages/meta` reports an invalid one.
+    if (frontmatter?.meta?.title !== undefined || frontmatter?.issues.length) titled = true
     return {
-      CallExpression(node) {
-        if (node.callee.type !== 'Identifier' || node.callee.name !== 'defineMeta') return
-        const [meta] = node.arguments
-        check(node, meta?.type === 'ObjectExpression' ? meta.properties : [])
-      },
       JSXOpeningElement(node) {
         if (node.name.type === 'JSXIdentifier' && node.name.name === 'Meta') {
           check(node, node.attributes)

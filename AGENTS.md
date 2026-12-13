@@ -128,15 +128,20 @@ In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam
 a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
 Markdown links may keep their address, `[the guide](/doc/setup)`,
 but `.remarkrc.js` reports one that leads to no page.
-Give every page a `title`, with `defineMeta` in MDX or `<Meta>` in TSX (`eslint/page-title.js` reports one without):
+Give every page a `title`, in the YAML frontmatter of an MDX page or with `<Meta>` in TSX (`eslint/page-title.js` reports one without):
 only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
+An MDX page's metadata is its frontmatter, never `defineMeta`:
+`pageMeta` in `packages/mdx/frontmatter.js` lists what it takes, `eslint/page-meta.js` and the build check it,
+and the build gives it to `defineMeta` as the page's layout (`packages/mdx/vite.ts`).
+A new field of `Meta` that a page could give as text goes in `pageMeta`, from which `Meta` takes its type.
+Quote a value that holds a colon, `title: "Séance 3: Dérivées"`.
 
 A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
 its syntax is documented in `content/doc/slides.mdx`.
 Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
 and its fence needs more colons than any directive inside it.
 `teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
-a deck without it takes the `teachers` of the page's `defineMeta`, or else of the nearest `_layout.tsx`'s `<Meta>`,
+a deck without it takes the `teachers` of the page's frontmatter, or else of the nearest `_layout.tsx`'s `<Meta>`,
 the course's teachers, who also regrade its exercises ("Grading reports").
 The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
 so they must stay literal strings,
@@ -288,7 +293,7 @@ and a skill gets children only where students can master one without the other.
 
 Each skill has a public page at `/skills/<id>`, where `apps/ecam/src/routes/skills/_layout.tsx` shows what the graph says of it.
 To give it content, write an ordinary page at the path of its id, `content/skills/algebra/factoring/index.mdx`,
-with its exercises in `_` files beside it, without a `defineMeta`: the skill's label is its title.
+with its exercises in `_` files beside it, without a frontmatter: the skill's label is its title.
 A skill without a page falls back on `apps/ecam/src/routes/skills/[...id].tsx`;
 `apps/ecam/src/routes/skills/_pages.test.ts` fails on a page whose path is no skill's id.
 

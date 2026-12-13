@@ -67,9 +67,9 @@ With `CODE`, the code, and `Name`, the name:
    holding only its title for now:
 
    ```mdx
-   import { defineMeta } from '@learning/components'
-
-   export default defineMeta({ title: 'Les limites' })
+   ---
+   title: Les limites
+   ---
 
    # Les limites
    ```

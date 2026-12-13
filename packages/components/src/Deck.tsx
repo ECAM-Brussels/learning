@@ -452,7 +452,7 @@ function Slide(props: SlideProps) {
 
 /**
  * The title slide: title, subtitle, an accent rule, then who, where and when.
- * What it is not given comes from the page's `defineMeta`.
+ * What it is not given comes from the page's frontmatter (`defineMeta`).
  */
 function Title(
   props: Omit<SlideProps, 'title'> & {

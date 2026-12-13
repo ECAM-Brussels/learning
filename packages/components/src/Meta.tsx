@@ -1,3 +1,4 @@
+import type { PageMeta } from '@learning/mdx/frontmatter'
 import type { SkillId } from '@learning/skills'
 import { Title } from '@solidjs/meta'
 import { useLocation, type PathEnd } from '@solidjs/router'
@@ -12,37 +13,14 @@ import {
   untrack,
   useContext,
 } from 'solid-js'
-import type { CoachName } from './Coach'
 
-export type Lang = 'fr' | 'en'
+export type Lang = NonNullable<PageMeta['lang']>
 
 type Crumb = { href: PathEnd | string; title?: string; toc: boolean }
 
-type Meta = {
-  /**
-   * The page's title, shown in the browser tab and the breadcrumbs, and on a presentation's title slide.
-   * A level without one, such as a course's home page, adds no breadcrumb and takes the title of the level around it.
-   */
-  title?: string
+type Meta = Omit<PageMeta, 'release'> & {
   /** The current page if omitted. */
   href?: PathEnd | string
-  /** Put before the title in the browser tab; inherited by the levels inside. */
-  prefix?: string
-  /** Inherited by the levels inside; French if no level sets it. */
-  lang?: Lang
-  /**
-   * Who may draw on the decks inside that list none themselves, emails separated by commas or spaces;
-   * inherited by the levels inside.
-   * The server reads them from the source of the page or layout, so write them as a plain string.
-   */
-  teachers?: string
-  /**
-   * The coach of the remediations, one of `coaches`, inherited by the levels inside:
-   * each page draws its own from its address if no level names one.
-   */
-  coach?: CoachName
-  /** Whether `Page` shows the table of contents; inherited by the levels inside, shown if no level sets it. */
-  toc?: boolean
   /** Whether the reader may see the page, such as a test before its date: everyone if omitted. */
   authorized?: () => boolean | Promise<boolean>
   /**
@@ -53,11 +31,6 @@ type Meta = {
   release?: Date | string
   /** Whether the reader may see pages before their `release`; inherited by the levels inside. */
   canSeeUnreleased?: () => boolean | Promise<boolean>
-  /** Shown with the title on a presentation's title slide, like the next three. */
-  subtitle?: string
-  author?: string
-  institute?: string
-  date?: string
 }
 
 /** A sequence of exercises, or an exercise outside any sequence, as a page renders it. */
@@ -96,7 +69,7 @@ const MetaContext = createContext<{
   prefix: () => string | undefined
   lang: () => Lang
   teachers: () => string | undefined
-  coach: () => CoachName | undefined
+  coach: () => PageMeta['coach']
   toc: () => boolean
   canSeeUnreleased: () => Meta['canSeeUnreleased']
   meta: Meta
@@ -195,17 +168,8 @@ export function Meta(props: Meta & { children: JSX.Element }) {
 }
 
 /**
- * The page's metadata, exported by default at the top of an MDX page:
+ * The layout an MDX page's frontmatter becomes (`packages/mdx/vite.ts`):
  * its title, and what a presentation's title slide shows, such as `author` and `date`.
- *
- * @example
- * import { defineMeta } from '@learning/components'
- *
- * export default defineMeta({
- *   title: 'Les dérivées',
- *   author: 'Prénom Nom',
- *   date: 'Novembre 2026',
- * })
  */
 export function defineMeta(meta: Meta) {
   return (props: { children: JSX.Element }) => {
@@ -240,7 +204,7 @@ export function useTeachers(): () => string | undefined {
 }
 
 /** The `coach` of the innermost level that names one. */
-export function useCoach(): () => CoachName | undefined {
+export function useCoach(): () => PageMeta['coach'] {
   const context = useContext(MetaContext)
   return () => context?.coach()
 }
