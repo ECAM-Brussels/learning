@@ -2,7 +2,7 @@ FROM oven/bun:1.4.5 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY --parents apps/*/package.json packages/*/package.json ./
-RUN bun install --frozen-lockfile --filter '@learning/db'
+RUN bun install --frozen-lockfile --ignore-scripts --filter '@learning/db'
 COPY packages/db/ packages/db/
 # pg-native: pg's optional native client, which isn't installed.
 RUN bun build packages/db/migrate.ts --target=bun --external=pg-native --outfile=dist/migrate.js

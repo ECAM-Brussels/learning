@@ -25,7 +25,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Install JS deps
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # SymAPI's answers are replayed from apps/symapi/tests/contracts.
       - name: Run tests
@@ -51,7 +51,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Install JS deps
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # Fails on a module marked `server-only` or `client-only` that reaches the other side.
       - name: Build the site
@@ -130,10 +130,10 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
 
       - name: Install Python deps
-        run: uv sync --locked
+        run: uv sync --locked --no-build
 
       - name: Run tests
-        run: uv run pytest --cov-report=xml
+        run: uv run --locked --no-build pytest --cov-report=xml
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5

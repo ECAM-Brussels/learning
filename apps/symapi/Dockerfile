@@ -2,9 +2,9 @@ FROM ghcr.io/astral-sh/uv:alpine3.22 AS dev
 EXPOSE 8000
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --locked
+RUN uv sync --locked --no-build
 COPY . .
-CMD ["uv", "run", "fastapi", "dev", "main.py", "--host", "0.0.0.0"]
+CMD ["uv", "run", "--locked", "--no-build", "fastapi", "dev", "main.py", "--host", "0.0.0.0"]
 
 # The virtualenv, built on the Python of the image that runs it (3.13, as in .python-version),
 # so that neither uv nor its cache reaches that image.
@@ -12,7 +12,7 @@ FROM ghcr.io/astral-sh/uv:python3.13-alpine AS build
 ENV UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev --no-build
 
 FROM python:3.13-alpine AS prod
 EXPOSE 8000
