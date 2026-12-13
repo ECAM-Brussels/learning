@@ -36,7 +36,7 @@ function integerFactor(json: MathJsonExpression): number {
   if (head === 'Multiply' || head === 'InvisibleOperator')
     return args.filter(isInteger).reduce<number>((product, n) => product * Math.abs(n), 1)
   if (head === 'Add' || head === 'Subtract')
-    return args.map((arg) => integerFactor(arg)).reduce((a, b) => gcd(a, b))
+    return args.map((arg) => integerFactor(arg)).reduce((a, b) => gcd(a, b), 0)
   return 1
 }
 
