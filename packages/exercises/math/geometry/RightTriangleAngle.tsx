@@ -188,7 +188,7 @@ async function roundedRatio(data: Data, answer: Expression<'output'>, error: num
  * After the ratio rather than the angle, a near miss, « Presque ! » with a hint, and the question again.
  * After any other answer, the student picks the sides seen from the angle (`SidesOfAngle`),
  * then the equality they give (`AngleRelation`), then the question again.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it,
+ * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it,
  * named as they computed it (the opposite and adjacent sides mixed up, the wrong ratio), then reads a tip.
  *
  * @example

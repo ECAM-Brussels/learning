@@ -21,7 +21,7 @@ function parseCoordinate(latex: string) {
  * `onInput` gives each coordinate, rounded to a whole unit, `undefined` while its box holds no number.
  * It shows `value`, without resetting a box that already holds it, as `3.0` for `3`.
  */
-export function CoordinatesField(props: {
+export default function CoordinatesField(props: {
   name: string
   value?: [number, number]
   onInput?: (coordinates: [number | undefined, number | undefined]) => void
@@ -65,5 +65,3 @@ export function CoordinatesField(props: {
     </span>
   )
 }
-
-export default CoordinatesField

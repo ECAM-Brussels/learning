@@ -3,7 +3,7 @@ import type { FeedbackProps } from '@learning/core'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, Match, Show, Switch, type Component } from 'solid-js'
-import { equal, findMistakes, Reflect, type Mistake, type Value } from './WhichMistake'
+import { equal, findMistakes, ReflectOnMistake, type Mistake, type Value } from './WhichMistake'
 
 /**
  * A mistake of form, named at once before the question is asked again, after « Presque ! »:
@@ -35,7 +35,7 @@ export type ScaffoldMistake = Mistake & { family?: 'scaffold' }
 
 export type Remediable = FormMistake | NearMistake | ScaffoldMistake
 
-/** What the remediation of an answer is, and the mistakes it comes from, for `Reflect`. */
+/** What the remediation of an answer is, and the mistakes it comes from, for `ReflectOnMistake`. */
 type Diagnosis = {
   family: 'form' | 'near' | 'scaffold'
   /** The mistake of form or the near miss. */
@@ -78,7 +78,7 @@ export type RemediationSpec<Data, Inputs> = {
  * a mistake of form is named (« Presque ! Il faut l'arrondir au dixième. ») and the question asked again;
  * a near miss gets a hint, then one free try, and a second near miss in a row goes to the scaffold;
  * anything else goes through the scaffold, the right solution built step by step,
- * then the question again, and once right, which mistake the first answer came from (`Reflect`) and its tip.
+ * then the question again, and once right, which mistake the first answer came from (`ReflectOnMistake`) and its tip.
  * The step only says what its mistakes are and how to build the solution: the families' wording and order are kept here.
  * A step that needs nothing of the kind writes its `feedback` itself.
  *
@@ -110,13 +110,13 @@ export function remediation<Data, Inputs>(
     }
     const Again: ScaffoldProps<Data, Inputs>['Again'] = (attrs) => (
       <ctx.Self {...attrs} note="scaffold">
-        <Reflect
+        <ReflectOnMistake
           name={spec.name(ctx.data)}
           answer={spec.answer(ctx)}
           mistakes={diagnosis() ?? { found: [], offered: {} }}
         >
           {ctx.next}
-        </Reflect>
+        </ReflectOnMistake>
       </ctx.Self>
     )
     const Scaffold = dynamic(() => spec.scaffold)

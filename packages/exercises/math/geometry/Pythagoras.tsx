@@ -344,7 +344,7 @@ function BackToTheorem(props: {
  * After any other answer, back to the theorem: the student writes it (`PythagorasEquation`),
  * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
  * then the question again.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it,
+ * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it,
  * then reads a tip that has them see the triangle rather than the formula.
  *
  * @example

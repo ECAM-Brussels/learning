@@ -100,7 +100,7 @@ function Named(props: { name: string; value: Value }) {
  * or only that it gives another answer when it gives several, then what gives the student's answer,
  * and goes on with its children, as after a right one.
  * After either, the coach gives the tip of the mistake the answer came from.
- * `Reflect` asks it only when a mistake was found.
+ * `ReflectOnMistake` asks it only when a mistake was found.
  *
  * @example
  * <WhichMistake name="AB" answer={ctx.inputs.length} mistakes={mistakes().offered} found={mistakes().found} />
@@ -166,9 +166,9 @@ export const WhichMistake = createDerivedStep(
 /**
  * What follows the right answer of a remediation, `children`,
  * after the student says which mistake their first answer came from (`WhichMistake`) when one was found:
- * put it in the children of the question asked again, `<ctx.Self><Reflect …>{ctx.next}</Reflect></ctx.Self>`.
+ * put it in the children of the question asked again, `<ctx.Self><ReflectOnMistake …>{ctx.next}</ReflectOnMistake></ctx.Self>`.
  */
-export function Reflect(props: {
+export function ReflectOnMistake(props: {
   name: string
   answer: Value
   mistakes: { found: string[]; offered: Record<string, Mistake> }

@@ -60,7 +60,7 @@ function componentMistakes(
  * After the coordinates subtracted the wrong way, « Presque ! » with a hint, and the question again;
  * after any other answer, the question comes back with the arrow drawn, the coach asking to follow it from `A` to `B`,
  * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it, then reads a tip.
+ * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it, then reads a tip.
  * Also a step of `VectorNorm`'s remediation.
  *
  * @example

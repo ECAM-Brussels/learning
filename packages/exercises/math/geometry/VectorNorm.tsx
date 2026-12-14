@@ -98,7 +98,7 @@ function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
  * when the vector, given by its components, isn't drawn,
  * then builds the right triangle whose hypotenuse is the arrow (`RightTriangleScaffold`), then the question again.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it, then reads a tip.
+ * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it, then reads a tip.
  *
  * @example
  * <VectorNorm id="norme" components={['-2', '5']} triangle />

@@ -203,7 +203,7 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
  * the difference of the coordinate that changes, the larger minus the smaller.
  * After the coordinates subtracted the wrong way, « Presque ! » with a hint, and the question again;
  * after any other answer, or a second near miss, the coach says where both points are on the axis,
- * then the question again, and, once right, which mistake the first answer came from (`Reflect`), with a tip.
+ * then the question again, and, once right, which mistake the first answer came from (`ReflectOnMistake`), with a tip.
  * A step of `CoordinatePythagoras`'s remediation.
  *
  * @example
@@ -581,7 +581,7 @@ export function distanceMistakes(
  * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
  * then finds the length of each side of the right angle with that vertex (`AxisLength`), unless labelled,
  * then `AB` by `Pythagoras`, then the question again.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it,
+ * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it,
  * named as they computed it (« J'ai calculé (−3)² = −9 »), then reads a tip to see the triangle instead.
  *
  * @example

@@ -130,7 +130,7 @@ Say so and ask before making such a change elsewhere.
   (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does:
   it only lists its mistakes, each in its family (`'form'` with a `remark`, `'near'` with a `hint`, `'scaffold'` by default),
   and builds the solution in `scaffold`, ending with `<props.Again />`;
-  the helper keeps the order, the wording (« Presque ! »), the second near miss, `Reflect` and the tip.
+  the helper keeps the order, the wording (« Presque ! »), the second near miss, `ReflectOnMistake` and the tip.
   Change the policy there, for every step at once, never by writing it again in a step.
   A step that needs none of it writes its `feedback` itself.
   - Scaffold the right solution first, then have the student name the mistake.
@@ -142,13 +142,13 @@ Say so and ask before making such a change elsewhere.
     - A near miss (the square root forgotten or negative, a subtraction the wrong way, the ratio for the angle):
       « Presque ! » with a hint that points at the slip without naming it
       (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
-      then one free try, without `Reflect`: the hint has already told.
+      then one free try, without `ReflectOnMistake`: the hint has already told.
       A second near miss in a row goes to the scaffold rather than to the same hint.
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
       Skip only what the data already show (a triangle drawn, its sides labelled).
-      Once the question is answered right, `Reflect` asks which frequent mistake the first answer came from,
+      Once the question is answered right, `ReflectOnMistake` asks which frequent mistake the first answer came from,
       « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it.
       A wrong pick is corrected in one line, which also says what gives the answer;
       after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
