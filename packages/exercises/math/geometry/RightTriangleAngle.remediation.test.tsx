@@ -52,6 +52,35 @@ describe("RightTriangleAngle's feedback", () => {
   )
 
   testConversation(
+    'rounded with a zero, then badly twice: named, then explained',
+    () => <RightTriangleAngle a="4" b="3" angle="A" />,
+    [
+      answers(RightTriangleAngle, '53.0'),
+      shows("Presque ! Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
+      answers(RightTriangleAngle, '53.2'),
+      shows("Presque ! Il faut l'arrondir au dixième"),
+      answers(RightTriangleAngle, '53.2'),
+      shows(
+        "Presque ! Arrondir au dixième, c'est garder un chiffre après la virgule, en regardant le suivant : 53{,}13\\ldots devient 53{,}1",
+      ),
+      answers(RightTriangleAngle, '53.1'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the calculator in radians twice: more concrete the second time',
+    () => <RightTriangleAngle a="4" b="3" angle="A" />,
+    [
+      answers(RightTriangleAngle, '0.9'),
+      answers(RightTriangleAngle, '0.9'),
+      shows('Presque ! Ta calculatrice est toujours en radians : passe-la en mode DEG'),
+      answers(RightTriangleAngle, '53.1'),
+      ends(),
+    ],
+  )
+
+  testConversation(
     'no mistake found: the sides, then the equality, the sides again after a wrong one',
     () => <RightTriangleAngle a="4" b="3" angle="A" />,
     [

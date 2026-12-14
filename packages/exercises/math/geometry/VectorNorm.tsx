@@ -68,21 +68,21 @@ function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string
       said: "J'ai additionné les composantes au lieu de leurs carrés",
       doing: 'en additionnant les composantes',
       gives: [a!.abs().add(b!.abs()), a!.add(b!)],
-      tip: "Conseil\u00a0: dessine le triangle rectangle dont la flèche est l'hypoténuse\u00a0: Pythagore additionne les carrés de ses côtés, pas ses côtés.",
+      tip: "dessine le triangle rectangle dont la flèche est l'hypoténuse. Pythagore additionne les carrés de ses côtés, pas ses côtés.",
     },
     ...(distance.square && {
       square: {
         ...distance.square,
-        tip: "Conseil\u00a0: les composantes sont les côtés de l'angle droit du triangle dont la flèche est l'hypoténuse\u00a0: lis leur longueur sur la figure, elle est toujours positive.",
+        tip: "les composantes sont les côtés de l'angle droit du triangle dont la flèche est l'hypoténuse. Lis leur longueur sur la figure, elle est toujours positive.",
       },
     }),
     root: {
       ...distance.root!,
-      tip: "Conseil\u00a0: Pythagore donne l'aire du carré construit sur la flèche\u00a0: sa longueur en est la racine carrée.",
+      tip: "Pythagore donne l'aire du carré construit sur la flèche. Sa longueur en est la racine carrée.",
     },
     negative: {
       ...distance.negative!,
-      tip: 'Conseil\u00a0: une norme est une longueur, toujours positive.',
+      tip: 'une norme est une longueur, toujours positive.',
     },
   }
 }

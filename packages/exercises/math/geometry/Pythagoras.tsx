@@ -18,6 +18,7 @@ import {
   type SideNames,
   type Sides,
 } from './RightTriangle'
+import { OppositeSide } from './TrigonometricRatios'
 
 /** The square of each side, from the other two. */
 const squareOf = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
@@ -65,7 +66,7 @@ function mistakesOf(data: Triangle): Record<string, Remediable> {
         : "J'ai additionné les longueurs au lieu de leurs carrés",
       doing: leg ? 'en soustrayant les longueurs' : 'en additionnant les longueurs',
       gives: [expr(lengthsOf[data.missing]).subs(known(data))],
-      tip: "Conseil\u00a0: le théorème de Pythagore parle des aires des carrés construits sur les côtés\u00a0: ce sont elles qui s'additionnent, pas les longueurs.",
+      tip: "le théorème de Pythagore parle des aires des carrés construits sur les côtés. Ce sont elles qui s'additionnent, pas les longueurs.",
     },
     operation: {
       said: leg
@@ -73,7 +74,7 @@ function mistakesOf(data: Triangle): Record<string, Remediable> {
         : "J'ai soustrait les carrés au lieu de les additionner",
       doing: leg ? 'en additionnant les carrés' : 'en soustrayant les carrés',
       gives: [expr(otherOperation[data.missing]).subs(known(data)).sqrt()],
-      tip: "Conseil\u00a0: repère d'abord l'hypoténuse, le côté opposé à l'angle droit\u00a0: son carré est la somme des carrés des deux autres.",
+      tip: "repère d'abord l'hypoténuse, le côté opposé à l'angle droit. Son carré est la somme des carrés des deux autres.",
     },
     root: {
       said: "J'ai oublié la racine carrée",
@@ -81,7 +82,7 @@ function mistakesOf(data: Triangle): Record<string, Remediable> {
       gives: [squareValue(data)],
       family: 'near',
       hint: () => <SquareHint name={data.sides[data.missing]} />,
-      tip: "Conseil\u00a0: le théorème donne l'aire du carré construit sur le côté\u00a0: sa longueur en est la racine carrée.",
+      tip: "le théorème donne l'aire du carré construit sur le côté. Sa longueur en est la racine carrée.",
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
@@ -89,7 +90,7 @@ function mistakesOf(data: Triangle): Record<string, Remediable> {
       gives: [lengthOf(data).negate()],
       family: 'near',
       hint: () => <NegativeHint />,
-      tip: 'Conseil\u00a0: une longueur est toujours positive.',
+      tip: 'une longueur est toujours positive.',
     },
   }
 }
@@ -239,25 +240,18 @@ export const PythagorasEquation = createStep({
         <Switch>
           <Match when={mistake() === 'hypotenuse'}>
             <Coach>Presque{'\u202f'}! Regarde bien la figure.</Coach>
-            <MultipleChoice
-              prompt={<p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>}
-              choices={{ a: tex`${sides().a}`, b: tex`${sides().b}`, c: tex`${sides().c}` }}
-              answer="c"
-              feedback={(choice) => (
-                <Show when={!choice.correct}>
-                  <Coach>
-                    Non{'\u00a0'}: {tex`${sides()[choice.inputs.selection[0] as Side]}`} est un côté
-                    de l'angle droit.
-                  </Coach>
-                  {choice.next}
-                </Show>
-              )}
+            <OppositeSide
+              a={ctx.data.a}
+              b={ctx.data.b}
+              c={ctx.data.c}
+              names={ctx.data.names}
+              rotation={ctx.data.rotation}
             >
               <Coach>
                 {tex`${sides().c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
               </Coach>
               <ctx.Self />
-            </MultipleChoice>
+            </OppositeSide>
           </Match>
           <Match when={mistake() === 'other'}>
             <Coach>

@@ -65,7 +65,7 @@ export const AngleSides = () => (
 )
 
 export const AngleUnit = () => (
-  <Preview answers={[{ angle: '0.9' }]}>
+  <Preview answers={[{ angle: '0.9' }, { angle: '0.9' }]}>
     <RightTriangleAngle id="gallery-angle-unit" a="4" b="3" angle="A" />
   </Preview>
 )

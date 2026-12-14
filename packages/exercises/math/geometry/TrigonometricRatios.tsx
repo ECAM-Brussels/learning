@@ -7,6 +7,7 @@ import { MultipleChoice } from '../../MultipleChoice'
 import {
   completeTriangle,
   known,
+  namedTriangleEntries,
   RightTriangleFigure,
   sidesJoining,
   vertexTriangleEntries,
@@ -18,11 +19,11 @@ type Angle = 'A' | 'B'
 const opposite = { A: 'a', B: 'b' } as const
 const adjacent = { A: 'b', B: 'a' } as const
 
-/** Each ratio of an angle, with its inverse function and how a sentence names it. */
+/** Each ratio of an angle, with its inverse function and how a sentence names it, « sa tangente », « la tangente ». */
 export const ratios = {
-  tan: { fn: '\\tan', inverse: '\\arctan', its: 'sa tangente' },
-  sin: { fn: '\\sin', inverse: '\\arcsin', its: 'son sinus' },
-  cos: { fn: '\\cos', inverse: '\\arccos', its: 'son cosinus' },
+  tan: { fn: '\\tan', inverse: '\\arctan', its: 'sa tangente', the: 'la tangente' },
+  sin: { fn: '\\sin', inverse: '\\arcsin', its: 'son sinus', the: 'le sinus' },
+  cos: { fn: '\\cos', inverse: '\\arccos', its: 'son cosinus', the: 'le cosinus' },
 } as const
 
 /**
@@ -76,38 +77,55 @@ export function sameAngle(data: AngleTriangle) {
 
 const hat = (vertex: string) => `\\widehat{${vertex}}`
 
+/** The names of the sides and the position of the vertex asked, 2 for the right angle, of `OppositeSide`'s data. */
+function oppositeOf(data: { vertices?: string; names?: string; vertex?: string }) {
+  if (data.vertices === undefined) {
+    const [a = 'a', b = 'b', c = 'c'] = data.names ?? 'abc'
+    return { sides: { a, b, c }, position: 2 }
+  }
+  return {
+    sides: sidesJoining(data.vertices),
+    position: data.vertices.indexOf(data.vertex ?? data.vertices[2]!),
+  }
+}
+
 /**
  * Asks which side of a right triangle is opposite one of its vertices, `vertex`:
  * an acute angle, whose opposite side its sine and tangent use,
  * or the right angle, at the third vertex, opposite the hypotenuse.
- * After a wrong pick, it names the side, the one that doesn't pass through the vertex, then goes on with its children.
- * A step of `RightTriangleAngle`'s remediation.
+ * With sides named by letters (`names`) rather than vertices, it asks for the side opposite the right angle.
+ * After a wrong pick, it names the side, the one that doesn't pass through the vertex,
+ * or says that the side picked is one of the right angle, then goes on with its children.
+ * A step of the remediation of `RightTriangleAngle`, and of `Pythagoras` for the hypotenuse.
  *
  * @example
  * <OppositeSide a="4" b="3" vertices="ABC" vertex="A" />
+ * <OppositeSide a="3" b="4" names="pqr" />
  */
 export const OppositeSide = createDerivedStep(
   MultipleChoice,
-  v.pipe(
-    v.object({
-      ...vertexTriangleEntries,
-      /** The vertex, one of `vertices`. */
-      vertex: v.pipe(v.string(), v.regex(/^[A-Z]$/, 'Name the vertex by its letter, such as A')),
-    }),
-    v.check(({ vertices, vertex }) => vertices.includes(vertex), 'The vertex is one of vertices'),
-  ),
+  v.union([
+    v.pipe(
+      v.object({
+        ...vertexTriangleEntries,
+        /** The vertex, one of `vertices`. */
+        vertex: v.pipe(v.string(), v.regex(/^[A-Z]$/, 'Name the vertex by its letter, such as A')),
+      }),
+      v.check(({ vertices, vertex }) => vertices.includes(vertex), 'The vertex is one of vertices'),
+    ),
+    v.object({ ...namedTriangleEntries, vertex: v.optional(v.undefined()) }),
+  ]),
   (data) => {
-    const sides = sidesJoining(data.vertices)
-    const position = data.vertices.indexOf(data.vertex)
+    const { sides, position } = oppositeOf(data)
     return {
       prompt: (
         <>
           <p>
             Quel côté est opposé à{' '}
             <Show when={position !== 2} fallback="l'angle droit">
-              l'angle {tex`${hat(data.vertex)}`}
+              l'angle {tex`${hat(data.vertex ?? '')}`}
             </Show>
-            {' '}?
+            {'\u202f'}?
           </p>
           <RightTriangleFigure
             a={data.a}
@@ -126,16 +144,30 @@ export const OppositeSide = createDerivedStep(
     }
   },
   {
-    skill: 'geometry/trigonometry/ratios',
+    skill: (data) =>
+      data.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios',
     feedback: (ctx) => {
-      const sides = () => sidesJoining(ctx.data.vertices)
-      const side = () =>
-        sides()[(['a', 'b', 'c'] as const)[ctx.data.vertices.indexOf(ctx.data.vertex)]!]
+      const opposite = () => oppositeOf(ctx.data)
+      const picked = () => opposite().sides[(ctx.inputs.selection[0] ?? 'a') as Side]
       return (
         <Show when={!ctx.correct}>
           <Coach>
-            Non{' '}: c'est {tex`${side()}`}, le seul côté qui ne passe pas par{' '}
-            {tex`${ctx.data.vertex}`}.
+            <Show
+              when={ctx.data.vertices}
+              fallback={
+                <>
+                  Non{'\u00a0'}: {tex`${picked()}`} est un côté de l'angle droit.
+                </>
+              }
+            >
+              {(vertices) => (
+                <>
+                  Non{'\u00a0'}: c'est{' '}
+                  {tex`${opposite().sides[(['a', 'b', 'c'] as const)[opposite().position]!]}`}, le
+                  seul côté qui ne passe pas par {tex`${ctx.data.vertex ?? vertices()[2]}`}.
+                </>
+              )}
+            </Show>
           </Coach>
           {ctx.next}
         </Show>
@@ -170,7 +202,7 @@ export function SidesOfAngle(props: {
         c={t().c}
         rotation={t().rotation}
         vertices={t().vertices}
-        vertex={t().vertices[2]!}
+        vertex={t().vertices.charAt(2)}
       >
         <Coach>
           Le côté qui reste, {tex`${t().sides[adjacent[t().at]]}`}, est donc adjacent à{' '}

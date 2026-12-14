@@ -3,6 +3,7 @@ import { describe } from 'bun:test'
 import { MultipleChoice } from '../../MultipleChoice'
 import { WhichMistake } from '../../WhichMistake'
 import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
+import { OppositeSide } from './TrigonometricRatios'
 
 describe("Pythagoras's feedback", () => {
   testConversation('a near miss, with a hint, then tried again', () => <Pythagoras a="3" b="4" />, [
@@ -64,7 +65,7 @@ describe("Pythagoras's feedback", () => {
       answers(PythagorasEquation, 'a^2+c^2=b^2'),
       shows('Presque ! Regarde bien la figure'),
       shows("Quel côté est opposé à l'angle droit"),
-      answers(MultipleChoice, 'a'),
+      answers(OppositeSide, 'a'),
       shows("Non : a est un côté de l'angle droit"),
       shows("c est l'hypoténuse"),
       answers(PythagorasEquation, '3^2+4^2=c^2'),

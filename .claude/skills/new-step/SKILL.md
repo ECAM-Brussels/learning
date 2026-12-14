@@ -129,6 +129,7 @@ Say so and ask before making such a change elsewhere.
   A step that follows it writes `feedback: remediation({ answer, right, name, mistakes, scaffold })`
   (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does:
   it only lists its mistakes, each in its family (`'form'` with a `remark`, `'near'` with a `hint`, `'scaffold'` by default),
+  a mistake of form with `again`, more concrete, for when it comes back at once,
   and builds the solution in `scaffold`, ending with `<props.Again />`;
   the helper keeps the order, the wording (« Presque ! »), the second near miss, `ReflectOnMistake` and the tip.
   Change the policy there, for every step at once, never by writing it again in a step.
@@ -163,8 +164,10 @@ Say so and ask before making such a change elsewhere.
     and « J'ai additionné des coordonnées au lieu de les soustraire »,
     `RightTriangleAngle` « J'ai confondu le côté opposé et le côté adjacent ».
     Only four are offered: order them from the most frequent.
-    Then the tip, one sentence, a concrete action rather than a moral, has them see the figure:
-    « Conseil : dessine le triangle et lis chaque côté sur la figure : une longueur est toujours positive. »
+    Then the tip, short, a concrete action rather than a moral, has them see the figure,
+    written without « Conseil : », which the coach adds, so starting in lowercase:
+    `tip: "dessine le triangle et lis chaque côté sur la figure. Une longueur est toujours positive."`
+    In `said`, `doing` and `tip`, math goes between dollars, `"J'ai calculé $(-3)^2 = -9$"`, shown in LaTeX.
   - The scaffold asks for what the answer should come from (the theorem, the formula, the equation)
     and diagnoses that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).

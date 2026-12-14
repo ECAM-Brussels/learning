@@ -1,7 +1,7 @@
 import { Coach } from '@learning/components'
 import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { Match, Show, Switch } from 'solid-js'
+import { For, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
 
@@ -9,7 +9,8 @@ import { MultipleChoice } from './MultipleChoice'
 export type Mistake = {
   /**
    * What the student did, in the first person, as they saw it, even in a formula:
-   * « J'ai oublié la racine carrée », « J'ai calculé (−3)² = −9 ».
+   * « J'ai oublié la racine carrée », « J'ai calculé $(-3)^2 = -9$ ».
+   * Math goes between dollars, as in `said`, `doing` and `tip`, shown in LaTeX (`Prose`).
    */
   said: string
   /** The same, as the correction names it: « en oubliant la racine carrée ». */
@@ -22,7 +23,8 @@ export type Mistake = {
   gives: (Expression<'output'> | Vector)[]
   /**
    * A short piece of advice, shown once the student has said where their answer came from,
-   * to see the exercise rather than its formula: « Conseil : dessine le triangle… ».
+   * to see the exercise rather than its formula, after « Conseil : », which the coach adds:
+   * « dessine le triangle et lis chaque côté sur la figure. »
    */
   tip?: string
 }
@@ -75,6 +77,15 @@ export async function findMistakes(
   const others = keys.filter((_, i) => !gives[i])
   const offered = [...found, ...others].slice(0, count)
   return { found, offered: Object.fromEntries(offered.map((key) => [key, wrong[key]!])) }
+}
+
+/** Text with math between dollars, `la distance de l'origine à $B$`, the math shown in LaTeX. */
+export function Prose(props: { text: string }) {
+  return (
+    <For each={props.text.split(/\$([^$]*)\$/)}>
+      {(part, i) => (i() % 2 === 1 ? tex`${part}` : part)}
+    </For>
+  )
 }
 
 /** A value as the student wrote it, named: `AB = 7`, or `\overrightarrow{AB}(1 ; 2)` for a vector. */
@@ -131,7 +142,9 @@ export const WhichMistake = createDerivedStep(
         réponse{'\u202f'}?
       </p>
     ),
-    choices: new Map(Object.entries(data.mistakes).map(([key, mistake]) => [key, mistake.said])),
+    choices: new Map(
+      Object.entries(data.mistakes).map(([key, mistake]) => [key, <Prose text={mistake.said} />]),
+    ),
     grade: (selection) => [...selection].length === 1 && data.found.includes([...selection][0]!),
     single: true,
     shuffle: true,
@@ -145,17 +158,23 @@ export const WhichMistake = createDerivedStep(
           <Show when={!ctx.correct && picked()}>
             {(mistake) => (
               <Coach>
-                Non{'\u00a0'}: {mistake().doing}, tu aurais trouvé{' '}
+                Non{'\u00a0'}: <Prose text={mistake().doing} />, tu aurais trouvé{' '}
                 <Switch fallback="une autre réponse">
                   <Match when={mistake().gives.length === 1 && mistake().gives[0]}>
                     {(value) => <Named name={ctx.data.name} value={value()} />}
                   </Match>
                 </Switch>
-                . Ta réponse s'obtient {source()?.doing}.
+                . Ta réponse s'obtient <Prose text={source()?.doing ?? ''} />.
               </Coach>
             )}
           </Show>
-          <Show when={source()?.tip}>{(tip) => <Coach>{tip()}</Coach>}</Show>
+          <Show when={source()?.tip}>
+            {(tip) => (
+              <Coach>
+                Conseil{'\u00a0'}: <Prose text={tip()} />
+              </Coach>
+            )}
+          </Show>
           <Show when={!ctx.correct}>{ctx.next}</Show>
         </>
       )

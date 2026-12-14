@@ -15,6 +15,8 @@ export type FormMistake = {
   family: 'form'
   /** What the coach says after « Presque ! », such as « Il faut l'arrondir au dixième. » */
   remark: () => JSX.Element
+  /** What the coach says instead when the same mistake comes back at once: more concrete, as the remark didn't help. */
+  again?: () => JSX.Element
   gives?: Value[]
   matches?: (answer: Value) => boolean | Promise<boolean>
 }
@@ -75,7 +77,8 @@ export type RemediationSpec<Data, Inputs> = {
 
 /**
  * The feedback of a step that remediates by families of mistakes, as the geometry exercises do:
- * a mistake of form is named (« Presque ! Il faut l'arrondir au dixième. ») and the question asked again;
+ * a mistake of form is named (« Presque ! Il faut l'arrondir au dixième. ») and the question asked again,
+ * more concretely (`again`) when it comes back at once;
  * a near miss gets a hint, then one free try, and a second near miss in a row goes to the scaffold;
  * anything else goes through the scaffold, the right solution built step by step,
  * then the question again, and once right, which mistake the first answer came from (`ReflectOnMistake`) and its tip.
@@ -108,6 +111,9 @@ export function remediation<Data, Inputs>(
       const key = diagnosis()?.key
       return key === undefined ? undefined : spec.mistakes(ctx.data)[key]
     }
+    // What the answer is remembered as, for the next: a mistake of form by its key, to tell when it comes back.
+    const note = () => (family() === 'form' ? `form:${diagnosis()?.key}` : family())
+    const repeated = () => ctx.attempts.at(-1)?.note === note()
     const Again: ScaffoldProps<Data, Inputs>['Again'] = (attrs) => (
       <ctx.Self {...attrs} note="scaffold">
         <ReflectOnMistake
@@ -133,10 +139,11 @@ export function remediation<Data, Inputs>(
                   Presque{' '}!{' '}
                   {(() => {
                     const m = found()
-                    return 'remark' in m ? m.remark() : 'hint' in m ? m.hint() : undefined
+                    if ('remark' in m) return repeated() && m.again ? m.again() : m.remark()
+                    return 'hint' in m ? m.hint() : undefined
                   })()}
                 </Coach>
-                <ctx.Self note={family()} />
+                <ctx.Self note={note()} />
               </>
             )}
           </Match>

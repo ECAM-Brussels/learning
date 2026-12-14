@@ -185,7 +185,7 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
       said: `J'ai additionné les ${coordinate}`,
       doing: `en additionnant les ${coordinate}`,
       gives: [data.to.add(data.from).abs()],
-      tip: "Conseil\u00a0: sur la figure, compte les carreaux entre les deux points\u00a0: c'est la différence de leurs coordonnées.",
+      tip: "sur la figure, compte les carreaux entre les deux points. C'est la différence de leurs coordonnées.",
     },
     negative: {
       said: "J'ai soustrait dans le mauvais ordre",
@@ -193,7 +193,7 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
       gives: [data.length.negate()],
       family: 'near',
       hint: () => <NegativeHint />,
-      tip: 'Conseil\u00a0: une longueur est toujours positive\u00a0: soustrais la plus petite coordonnée de la plus grande.',
+      tip: 'une longueur est toujours positive. Soustrais la plus petite coordonnée de la plus grande.',
     },
   }
 }
@@ -490,13 +490,10 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
   return expr(latex).subs({ x_A, y_A, x_B, y_B })
 }
 
-/** A number as a student writes it, with a true minus sign: `−3`. */
-const written = (n: number) => String(n).replace('-', '\u2212')
-
 /**
  * The frequent mistakes in the distance from `A` to `B`, from the most frequent, and the lengths each gives,
  * for `CoordinatePythagoras` and the norm of a vector:
- * named as the student computed them, « J'ai calculé (−3)² = −9 »,
+ * named as the student computed them, « J'ai calculé $(-3)^2 = -9$ »,
  * each with a tip that has them see the triangle instead.
  */
 export function distanceMistakes(
@@ -517,10 +514,10 @@ export function distanceMistakes(
     dx !== undefined && dy !== undefined && negative !== undefined && signed(dx) + signed(dy) > 0
       ? {
           square: {
-            said: `J'ai calculé (${written(negative)})² = ${written(-negative * negative)}`,
-            doing: `en calculant (${written(negative)})² = ${written(-negative * negative)}`,
+            said: `J'ai calculé $(${negative})^2 = ${-negative * negative}$`,
+            doing: `en calculant $(${negative})^2 = ${-negative * negative}$`,
             gives: [expr(signed(dx) + signed(dy)).sqrt()],
-            tip: "Conseil\u00a0: les différences de coordonnées sont les côtés de l'angle droit\u00a0: lis leur longueur sur la figure, elle est toujours positive.",
+            tip: "les différences de coordonnées sont les côtés de l'angle droit. Lis leur longueur sur la figure, elle est toujours positive.",
           },
         }
       : {}
@@ -529,14 +526,14 @@ export function distanceMistakes(
       said: "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
       doing: 'en additionnant les différences de coordonnées sans les élever au carré',
       gives: [AC.abs().add(BC.abs())],
-      tip: "Conseil\u00a0: dessine le triangle rectangle d'hypoténuse AB\u00a0: Pythagore additionne les carrés de ses côtés, pas ses côtés.",
+      tip: "dessine le triangle rectangle d'hypoténuse $AB$. Pythagore additionne les carrés de ses côtés, pas ses côtés.",
     },
     ...square,
     sum: {
       said: "J'ai additionné des coordonnées au lieu de les soustraire",
       doing: 'en additionnant des coordonnées au lieu de les soustraire',
       gives: [A.add(B).norm(), length('x_B + x_A', 'y_B - y_A'), length('x_B - x_A', 'y_B + y_A')],
-      tip: "Conseil\u00a0: un côté du triangle va d'un point à l'autre\u00a0: sa longueur est le nombre de carreaux entre eux, la différence de leurs coordonnées.",
+      tip: "un côté du triangle va d'un point à l'autre. Sa longueur est le nombre de carreaux entre eux, la différence de leurs coordonnées.",
     },
     root: {
       said: "J'ai oublié la racine carrée",
@@ -544,19 +541,19 @@ export function distanceMistakes(
       gives: [expr('x^2').subs({ x: AB })],
       family: 'near',
       hint: () => <SquareHint name={name} />,
-      tip: "Conseil\u00a0: Pythagore donne l'aire du carré construit sur AB\u00a0: sa longueur en est la racine carrée.",
+      tip: "Pythagore donne l'aire du carré construit sur $AB$. Sa longueur en est la racine carrée.",
     },
     originB: {
-      said: "J'ai calculé la distance de l'origine à B",
-      doing: "en calculant la distance de l'origine à B",
+      said: "J'ai calculé la distance de l'origine à $B$",
+      doing: "en calculant la distance de l'origine à $B$",
       gives: [B.norm()],
-      tip: "Conseil\u00a0: place A et B sur la figure\u00a0: AB est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
+      tip: "place $A$ et $B$ sur la figure. $AB$ est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
     },
     originA: {
-      said: "J'ai calculé la distance de l'origine à A",
-      doing: "en calculant la distance de l'origine à A",
+      said: "J'ai calculé la distance de l'origine à $A$",
+      doing: "en calculant la distance de l'origine à $A$",
       gives: [A.norm()],
-      tip: "Conseil\u00a0: place A et B sur la figure\u00a0: AB est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
+      tip: "place $A$ et $B$ sur la figure. $AB$ est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
@@ -564,7 +561,7 @@ export function distanceMistakes(
       gives: [AB.negate()],
       family: 'near',
       hint: () => <NegativeHint quantity={quantity} />,
-      tip: 'Conseil\u00a0: une longueur est toujours positive.',
+      tip: 'une longueur est toujours positive.',
     },
   }
 }

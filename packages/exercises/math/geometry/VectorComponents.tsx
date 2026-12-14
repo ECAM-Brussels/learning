@@ -28,8 +28,8 @@ function componentMistakes(
 ): Record<string, Remediable> {
   return {
     reversed: {
-      said: "J'ai soustrait les coordonnées de B de celles de A",
-      doing: 'en soustrayant les coordonnées de B de celles de A',
+      said: "J'ai soustrait les coordonnées de $B$ de celles de $A$",
+      doing: 'en soustrayant les coordonnées de $B$ de celles de $A$',
       gives: [data.A.subtract(data.B)],
       family: 'near',
       hint: () => (
@@ -37,19 +37,19 @@ function componentMistakes(
           Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
         </>
       ),
-      tip: "Conseil\u00a0: la flèche part de A et arrive en B\u00a0: ses composantes sont l'arrivée moins le départ.",
+      tip: "la flèche part de $A$ et arrive en $B$. Ses composantes sont l'arrivée moins le départ.",
     },
     sum: {
-      said: "J'ai additionné les coordonnées de A et de B",
-      doing: 'en additionnant les coordonnées de A et de B',
+      said: "J'ai additionné les coordonnées de $A$ et de $B$",
+      doing: 'en additionnant les coordonnées de $A$ et de $B$',
       gives: [data.A.add(data.B)],
-      tip: 'Conseil\u00a0: suis la flèche de A à B sur le quadrillage\u00a0: ses composantes sont les carreaux parcourus le long de chaque axe.',
+      tip: 'suis la flèche de $A$ à $B$ sur le quadrillage. Ses composantes sont les carreaux parcourus le long de chaque axe.',
     },
     copied: {
-      said: "J'ai recopié les coordonnées de B",
-      doing: 'en recopiant les coordonnées de B',
+      said: "J'ai recopié les coordonnées de $B$",
+      doing: 'en recopiant les coordonnées de $B$',
       gives: [data.B],
-      tip: "Conseil\u00a0: un vecteur n'est pas un point, mais un déplacement, de A jusqu'à B.",
+      tip: "un vecteur n'est pas un point, mais un déplacement, de $A$ jusqu'à $B$.",
     },
   }
 }

@@ -42,7 +42,7 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
       asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
-      asks(WhichMistake, "J'ai calculé (−3)² = −9"),
+      asks(WhichMistake, "J'ai calculé (-3)^2 = -9"),
       answers(WhichMistake, 'square'),
       shows("Conseil : les différences de coordonnées sont les côtés de l'angle droit"),
       ends(),

@@ -47,9 +47,6 @@ export const RightTriangleAngleData = v.pipe(
 
 type Data = v.InferOutput<typeof RightTriangleAngleData>
 
-/** Each ratio as a sentence names it after « J'ai donné ». */
-const theRatio = { '\\tan': 'la tangente', '\\sin': 'le sinus', '\\cos': 'le cosinus' } as const
-
 /**
  * The frequent mistakes of `RightTriangleAngle`, from the most frequent, and the angles each gives,
  * rounded as the answer is, to be shown.
@@ -75,7 +72,7 @@ function mistakesOf(data: Data): Record<string, Remediable> {
   const hat = `\\widehat{${data.angle}}`
   const error = 10 ** -data.decimals
   const asAngle = (answer: Value) => answer as Expression<'output'>
-  // An answer rounded to fewer decimals than asked, to each number of them.
+  // An answer rounded to fewer decimals than asked, to each number of them, even written with zeros, 53,0 for 53.
   const roundedTo = Object.fromEntries(
     Array.from({ length: data.exact ? 0 : data.decimals }, (_, k): [string, FormMistake] => [
       `rounded-${k}`,
@@ -87,7 +84,9 @@ function mistakesOf(data: Data): Record<string, Remediable> {
             {describeRounding(data.decimals)}.
           </>
         ),
-        matches: (answer) => asAngle(answer).isRoundingOf(data.answer, k),
+        matches: async (answer) =>
+          Math.abs(asAngle(answer).N() - data.answer.N(k)) < 1e-9 ||
+          (await asAngle(answer).isRoundingOf(data.answer, k)),
       },
     ]),
   )
@@ -101,6 +100,24 @@ function mistakesOf(data: Data): Record<string, Remediable> {
           fallback={<>Il faut l'arrondir {describeRounding(data.decimals)}.</>}
         >
           Ta réponse est une valeur approchée de {tex`${hat}`}, mais il faut sa valeur exacte.
+        </Show>
+      ),
+      again: () => (
+        <Show
+          when={!data.exact}
+          fallback={
+            <>
+              Écris {tex`${hat}`} sans l'arrondir{'\u00a0'}: avec {tex`${data.ratio.inverse}`}, ou
+              comme un angle remarquable.
+            </>
+          }
+        >
+          Arrondir {describeRounding(data.decimals)}, c'est{' '}
+          {data.decimals === 0
+            ? "prendre l'entier le plus proche"
+            : `garder ${data.decimals === 1 ? 'un chiffre' : `${data.decimals} chiffres`} après la virgule, en regardant le suivant`}
+          {'\u00a0'}: {tex`${expr(data.answer.N(data.decimals + 2))}\ldots`} devient{' '}
+          {tex`${expr(data.answer.N(data.decimals))}`}.
         </Show>
       ),
       matches: (answer) => asAngle(answer).isEqual(data.answer, error),
@@ -125,25 +142,32 @@ function mistakesOf(data: Data): Record<string, Remediable> {
           {'\u00a0'}: vérifie le mode de ta calculatrice.
         </>
       ),
+      again: () => (
+        <>
+          Ta calculatrice est toujours en {other}
+          {'\u00a0'}: passe-la en mode {data.unit === 'degrees' ? 'DEG' : 'RAD'}, puis calcule à
+          nouveau.
+        </>
+      ),
       gives: [rounded(data.unit === 'degrees' ? data.radians : data.radians.toDegrees())],
     },
     swapped: {
       said: "J'ai confondu le côté opposé et le côté adjacent",
       doing: 'en confondant le côté opposé et le côté adjacent',
       gives: [right.subtract(data.answer), ...angle(inverse, den, num)].map(rounded),
-      tip: "Conseil\u00a0: avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.",
+      tip: "avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.",
     },
     wrongRatio: {
-      said: "J'ai pris le mauvais rapport\u00a0: sin, cos ou tan",
+      said: "J'ai pris le mauvais rapport\u00a0: $\\sin$, $\\cos$ ou $\\tan$",
       doing: 'en prenant le mauvais rapport',
       gives: others
         .flatMap((ratio) => [...angle(ratio.inverse, num, den), ...angle(ratio.inverse, den, num)])
         .map(rounded),
-      tip: "Conseil\u00a0: nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse\u00a0: ce sont eux qui choisissent sin, cos ou tan.",
+      tip: "nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\\sin$, $\\cos$ ou $\\tan$.",
     },
     ratio: {
-      said: `J'ai donné ${theRatio[fn]} au lieu de l'angle`,
-      doing: `en donnant ${theRatio[fn]} au lieu de l'angle`,
+      said: `J'ai donné ${data.ratio.the} au lieu de l'angle`,
+      doing: `en donnant ${data.ratio.the} au lieu de l'angle`,
       gives: [rounded(data.ratio.value)],
       family: 'near',
       hint: () => (
@@ -152,7 +176,7 @@ function mistakesOf(data: Data): Record<string, Remediable> {
           {'\u202f'}?
         </>
       ),
-      tip: "Conseil\u00a0: sin, cos et tan donnent un rapport de côtés\u00a0; arcsin, arccos et arctan donnent l'angle.",
+      tip: "$\\sin$, $\\cos$ et $\\tan$ donnent un rapport de côtés\u202f; $\\arcsin$, $\\arccos$ et $\\arctan$ donnent l'angle.",
     },
   }
 }
