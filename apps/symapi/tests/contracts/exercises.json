@@ -974,15 +974,6 @@
   {
     "path": "/expr/equal",
     "body": {
-      "expr1": ["Sqrt", 353],
-      "expr2": ["Sqrt", ["Subtract", ["Power", 17, 2], ["Power", 8, 2]]]
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
       "expr1": ["Sqrt", 40],
       "expr2": 5
     },
@@ -994,15 +985,6 @@
     "body": {
       "expr1": ["Sqrt", 65],
       "expr2": 5
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
-      "expr1": ["Sqrt", 7],
-      "expr2": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
     },
     "status": 200,
     "response": false
@@ -1250,6 +1232,15 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": 144,
+      "expr2": ["Subtract", ["Power", 13, 2], ["Power", 5, 2]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": 15,
       "expr2": ["Sqrt", ["Subtract", ["Power", 17, 2], ["Power", 8, 2]]]
     },
@@ -1291,6 +1282,15 @@
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 225,
+      "expr2": ["Subtract", ["Power", 17, 2], ["Power", 8, 2]]
+    },
+    "status": 200,
+    "response": true
   },
   {
     "path": "/expr/equal",
@@ -1367,6 +1367,15 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": 49,
+      "expr2": ["Add", ["Power", 3, 2], ["Power", 4, 2]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": 5,
       "expr2": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
     },
@@ -1390,15 +1399,6 @@
     },
     "status": 200,
     "response": true
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
-      "expr1": 6,
-      "expr2": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-    },
-    "status": 200,
-    "response": false
   },
   {
     "path": "/expr/equal",
@@ -1453,6 +1453,87 @@
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", ["Power", 3, 2], ["Power", "c", 2]], ["Power", 4, 2]],
+      "expr2": ["Equal", ["Power", "c", 2], ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", ["Power", 3, 2], ["Power", "c", 2]], ["Power", 4, 2]],
+      "expr2": ["Equal", ["Power", 3, 2], ["Add", ["Power", 4, 2], ["Power", "c", 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", ["Power", 3, 2], ["Power", "c", 2]], ["Power", 4, 2]],
+      "expr2": ["Equal", ["Power", 4, 2], ["Add", ["Power", 3, 2], ["Power", "c", 2]]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", ["Power", 3, 2], ["Power", 4, 2]], ["Power", "c", 2]],
+      "expr2": ["Equal", ["Power", "c", 2], ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", 3, 4], "c"],
+      "expr2": ["Equal", "c", ["Add", 3, 4]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", 3, 4], "c"],
+      "expr2": ["Equal", ["Power", "c", 2], ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", 3, 4], "c"],
+      "expr2": ["Equal", ["Power", 3, 2], ["Add", ["Power", 4, 2], ["Power", "c", 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Add", 3, 4], "c"],
+      "expr2": ["Equal", ["Power", 4, 2], ["Add", ["Power", 3, 2], ["Power", "c", 2]]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equivalent",
+    "body": {
+      "expr1": ["Equal", ["Power", "q", 2], ["Subtract", ["Power", 13, 2], ["Power", 5, 2]]],
+      "expr2": ["Equal", ["Power", 13, 2], ["Add", ["Power", 5, 2], ["Power", "q", 2]]]
+    },
+    "status": 200,
+    "response": true
   },
   {
     "path": "/expr/inSet",

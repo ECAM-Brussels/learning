@@ -4,27 +4,33 @@ import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
-export const PythagorasOther = () => (
-  <Preview answers={[{ length: '6' }]}>
-    <Pythagoras id="gallery-pythagoras-other" a="3" b="4" />
+export const PythagorasNegative = () => (
+  <Preview answers={[{ length: '-5' }]}>
+    <Pythagoras id="gallery-pythagoras-negative" a="3" b="4" />
   </Preview>
 )
 
-export const PythagorasLengths = () => (
-  <Preview answers={[{ length: '7' }]}>
-    <Pythagoras id="gallery-pythagoras-lengths" a="3" b="4" />
-  </Preview>
-)
-
-export const PythagorasSquare = () => (
+export const PythagorasSquared = () => (
   <Preview answers={[{ length: '25' }]}>
-    <Pythagoras id="gallery-pythagoras-square" a="3" b="4" />
+    <Pythagoras id="gallery-pythagoras-squared" a="3" b="4" />
   </Preview>
 )
 
-export const PythagorasLonger = () => (
+export const PythagorasHypotenuse = () => (
+  <Preview answers={[{ length: '\\sqrt{7}' }, { equation: 'a^2 + c^2 = b^2' }]}>
+    <Pythagoras id="gallery-pythagoras-hypotenuse" a="3" b="4" />
+  </Preview>
+)
+
+export const PythagorasNamed = () => (
+  <Preview answers={[{ length: '8' }, { equation: 'q^2 = r^2 - p^2' }]}>
+    <Pythagoras id="gallery-pythagoras-named" a="5" c="13" names="pqr" />
+  </Preview>
+)
+
+export const PythagorasVertices = () => (
   <Preview answers={[{ length: '\\sqrt{353}' }]}>
-    <Pythagoras id="gallery-pythagoras-longer" a="8" c="17" vertices="PQR" rotation={135} />
+    <Pythagoras id="gallery-pythagoras-vertices" a="8" c="17" vertices="PQR" rotation={135} />
   </Preview>
 )
 

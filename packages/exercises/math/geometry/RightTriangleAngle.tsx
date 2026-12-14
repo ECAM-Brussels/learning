@@ -6,7 +6,7 @@ import {
   completeTriangle,
   known,
   RightTriangleFigure,
-  triangleEntries,
+  vertexTriangleEntries,
   type Side,
 } from './RightTriangle'
 
@@ -39,7 +39,9 @@ function ratioOf(missing: Side, at: Angle) {
  */
 export const RightTriangleAngleData = v.pipe(
   v.object({
-    ...triangleEntries,
+    ...vertexTriangleEntries,
+    /** The names of the vertices, three capital letters, the right angle at the third: `ABC` by default. */
+    vertices: v.optional(vertexTriangleEntries.vertices, 'ABC'),
     /** The acute angle to find, by the name of its vertex: the first or second of `vertices`, `A` or `B` by default. */
     angle: v.pipe(v.string(), v.regex(/^[A-Z]$/, 'Name the angle by its vertex, such as A')),
     /** The unit of the answer, degrees by default. */
@@ -129,6 +131,7 @@ export const RightTriangleAngle = createStep({
         b={ctx.data.b}
         c={ctx.data.c}
         ask={ctx.data.at}
+        sides={ctx.data.sides}
         vertices={ctx.data.vertices}
         rotation={ctx.data.rotation}
       />

@@ -17,40 +17,54 @@ Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegard
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 
 <Pythagoras id="hypotenuse" a="3" b="4" />
-<Pythagoras id="cathete" a="5" c="13" />
+<Pythagoras id="cathete" a="5" c="13" names="pqr" />
 <Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
 ```
 
-Le triangle $ABC$ est rectangle en $C$ :
-`a` est le côté $BC$, `b` le côté $AC$ et `c` l'hypoténuse $AB$.
+`a` et `b` sont les côtés de l'angle droit, `c` l'hypoténuse.
 On en donne deux, nombres ou expressions,
 et l'exercice demande la valeur exacte du troisième,
-sous une figure à l'échelle qui marque l'angle droit et les longueurs connues ;
+sous une figure à l'échelle qui marque l'angle droit et nomme les côtés ;
 une valeur décimale est refusée.
-Pour que l'élève reconnaisse l'hypoténuse où qu'elle soit,
-`vertices` nomme autrement les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
-et `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre ;
-l'énoncé et la correction emploient alors ces noms.
-`a` reste le côté opposé au premier sommet, `b` au deuxième, et `c` l'hypoténuse.
-Après une réponse fausse,
-il calcule le carré de la réponse, étape par étape,
-et le compare à celui que donnent les deux autres côtés :
+Les côtés s'appellent $a$, $b$ et $c$,
+ou les trois lettres minuscules de `names`, dans cet ordre (`pqr` : l'hypoténuse est $r$),
+pour que l'hypoténuse ne soit pas toujours $c$ ;
+`e` et `i` sont exclues, l'élève les écrirait comme des nombres.
+Avec `vertices` plutôt que `names`, on nomme les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
+et les côtés par les sommets qu'ils relient : $QR$, $PR$ et l'hypoténuse $PQ$.
+On ne peut pas donner les deux.
+`rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre,
+pour que l'élève reconnaisse l'hypoténuse où qu'elle soit.
 
-<Demo.PythagorasOther />
+Après une longueur négative,
+il demande si une longueur peut être négative :
 
-Il reconnaît aussi les erreurs fréquentes :
-les longueurs additionnées plutôt que leurs carrés,
+<Demo.PythagorasNegative />
 
-<Demo.PythagorasLengths />
+et après le carré du côté donné pour le côté,
+si la réponse est le côté ou son carré :
 
-le carré du côté donné pour le côté,
+<Demo.PythagorasSquared />
 
-<Demo.PythagorasSquare />
+Après toute autre réponse fausse,
+l'élève écrit le théorème de Pythagore dans ce triangle,
+les longueurs connues remplacées ou non.
+S'il isole un côté de l'angle droit plutôt que l'hypoténuse,
+il demande quel côté est opposé à l'angle droit, puis le théorème à nouveau :
 
-et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés,
-ici dans un triangle $PQR$ tourné :
+<Demo.PythagorasHypotenuse />
 
-<Demo.PythagorasLonger />
+S'il écrit les longueurs plutôt que leurs carrés, il le lui dit,
+et sinon il énonce le théorème, avant de le redemander.
+Avec le théorème juste, l'élève calcule le carré du côté cherché, puis le côté :
+
+<Demo.PythagorasNamed />
+
+Quand les sommets sont nommés,
+l'élève ne peut pas écrire $PQ$ comme un seul symbole :
+il choisit donc l'égalité parmi quatre, avant de calculer le carré du côté :
+
+<Demo.PythagorasVertices />
 
 ## La distance entre deux points : `CoordinatePythagoras`
 
@@ -143,7 +157,8 @@ import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTrian
 <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
 ```
 
-Le triangle et ses côtés sont ceux de `Pythagoras` :
+Le triangle $ABC$ est rectangle en $C$,
+ses côtés `a`, `b` et `c` étant $BC$, $AC$ et l'hypoténuse $AB$ ;
 on en donne deux,
 et `angle` nomme le sommet de l'angle aigu à calculer, `A` ou `B`,
 ou le premier ou le deuxième de `vertices` quand ils sont nommés autrement,

@@ -1,14 +1,18 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, tex, type Expression } from '@learning/core'
+import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { MultipleChoice } from '../../MultipleChoice'
 import {
   completeTriangle,
   known,
+  namedTriangleEntries,
   RightTriangleFigure,
-  triangleEntries,
+  sameTriangle,
+  triangleSchema,
   withNames,
   type Side,
+  type SideNames,
   type Sides,
 } from './RightTriangle'
 
@@ -31,18 +35,48 @@ export const SquaredLength = (props: { name: string; answer: Expression<'output'
 /** The square of each side, from the other two. */
 const squareOf = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
 
-/** The square of each side, the squares added for a leg or subtracted for the hypotenuse. */
-const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\right|' } as const
+/** The theorem, and the relations that frequent mistakes write instead, in `a`, `b` and `c`. */
+const relations = {
+  right: 'c^2 = a^2 + b^2',
+  hypotenuseA: 'a^2 = b^2 + c^2',
+  hypotenuseB: 'b^2 = a^2 + c^2',
+  lengths: 'c = a + b',
+} as const
 
-/** What adding or subtracting the lengths themselves, rather than their squares, gives. */
-const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
+type Triangle = Sides & { missing: Side; sides: SideNames }
+
+/** The known sides by their names, such as `{ p: 3, q: 4 }`, to substitute in what the student writes. */
+const byName = (data: Triangle) => {
+  const values: Record<string, Expression<'output'>> = {}
+  for (const [side, value] of Object.entries(known(data))) values[data.sides[side as Side]] = value
+  return values
+}
+
+/** A relation in `a`, `b` and `c`, written with the names of the sides, the known ones replaced by their lengths. */
+const relation = (data: Triangle, latex: string) =>
+  expr(withNames(latex, data.sides)).subs(byName(data))
+
+/** The length of the missing side, exact. */
+const lengthOf = (data: Triangle) => expr(`\\sqrt{${squareOf[data.missing]}}`).subs(known(data))
+
+/** The square of the missing side. */
+const squareValue = (data: Triangle) => expr(squareOf[data.missing]).subs(known(data))
+
+/** Whether an expression is an equation, `… = …`. */
+const isEquation = (equation: Expression<'output'>) => {
+  try {
+    return equation.func() === 'Equal'
+  } catch {
+    return false
+  }
+}
 
 /**
- * The data of `Pythagoras`: two of the three sides, the names of the vertices and how the figure is turned,
+ * The data of `Pythagoras`: two of the three sides, their names or those of the vertices, and how the figure is turned,
  * then, filled in once, the side left out, to find, and the names of the sides.
  */
 export const PythagorasData = v.pipe(
-  v.object(triangleEntries),
+  triangleSchema,
   v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
     const triangle = completeTriangle(value)
     if (triangle === undefined) {
@@ -53,38 +87,168 @@ export const PythagorasData = v.pipe(
   }),
 )
 
-/** The length of the missing side, exact. */
-const lengthOf = (data: Sides & { missing: Side }) =>
-  expr(`\\sqrt{${squareOf[data.missing]}}`).subs(known(data))
-
 /**
- * The lengths that frequent mistakes give, for `diagnose`:
- * the other operation on the squares, which makes the hypotenuse shorter than a leg or a leg longer than it,
- * and the lengths themselves added or subtracted rather than their squares.
- * A negative length and the square of the length are told by `diagnose` itself.
+ * Asks for the square of the missing side of a right triangle, given as for `Pythagoras`,
+ * once the student has written the theorem: `c^2 = a^2 + b^2` with the lengths.
+ * After a wrong answer, it shows the calculation, then what follows the step:
+ * the remediation goes on with the side itself.
+ * A step of `Pythagoras`'s remediation.
+ *
+ * @example
+ * <PythagorasSquare a="3" b="4" names="pqr" />
  */
-const suspectsOf = (data: Sides & { missing: Side }) => ({
-  operation: expr(`\\sqrt{${otherOperation[data.missing]}}`).subs(known(data)),
-  lengths: expr(lengthsOf[data.missing]).subs(known(data)),
+export const PythagorasSquare = createStep({
+  skill: 'geometry/pythagoras',
+  schema: {
+    data: PythagorasData,
+    inputs: { square: 'exact' },
+  },
+  prompt: (ctx) => (
+    <>
+      <p>
+        Que vaut {tex`${ctx.data.sides[ctx.data.missing]}^2`}
+        {'\u202f'}?
+      </p>
+      <Attempt>
+        {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} {ctx.inputs.square}
+      </Attempt>
+    </>
+  ),
+  grade: (ctx) => ctx.inputs.square.isEqual(squareValue(ctx.data)),
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <Coach>
+        {tex.steps([
+          `${ctx.data.sides[ctx.data.missing]}^2`,
+          withNames(squareOf[ctx.data.missing], ctx.data.sides),
+          ...squareValue(ctx.data).steps(),
+        ])}
+      </Coach>
+      {ctx.next}
+    </Show>
+  ),
 })
 
 /**
- * Asks for the exact length of the missing side of a right triangle ABC, right-angled at C,
- * given the other two: `a = BC` and `b = AC`, the legs, and `c = AB`, the hypotenuse.
- * The figure is to scale; `vertices` names the vertices otherwise, the right angle at the third,
- * and `rotation` turns the figure, so that the hypotenuse is found wherever it lies.
+ * The data of `PythagorasEquation`: a right triangle whose sides are named by letters,
+ * since a student can't type a side named by two vertices, `AB`, as one symbol.
+ */
+export const PythagorasEquationData = v.pipe(
+  v.object(namedTriangleEntries),
+  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+    const triangle = completeTriangle(value)
+    if (triangle === undefined) {
+      addIssue({ message: 'Give exactly two of the sides a, b and c of PythagorasEquation' })
+      return NEVER
+    }
+    return triangle
+  }),
+)
+
+/**
+ * Asks for the theorem of Pythagoras in a right triangle whose sides are named by letters (`names`),
+ * as an equation in their names: `c^2 = a^2 + b^2`, rearranged or with the known lengths, `3^2 + 4^2 = c^2`.
+ * After a wrong equation: the hypotenuse is not alone, then it asks which side is opposite the right angle;
+ * the sides rather than their squares, then it says so; otherwise, it states the theorem.
+ * Then the equation is asked again.
+ * A step of `Pythagoras`'s remediation.
+ *
+ * @example
+ * <PythagorasEquation a="3" b="4" names="pqr" />
+ */
+export const PythagorasEquation = createStep({
+  skill: 'geometry/pythagoras',
+  schema: {
+    data: PythagorasEquationData,
+    inputs: {
+      equation: v.pipe(schemas.expr, v.check(isEquation, 'Écris une égalité, avec le signe =.')),
+    },
+  },
+  prompt: (ctx) => (
+    <>
+      <p>Écris le théorème de Pythagore dans ce triangle.</p>
+      <Attempt>{ctx.inputs.equation}</Attempt>
+    </>
+  ),
+  grade: (ctx) => [
+    ctx.inputs.equation.unknowns().includes(ctx.data.sides[ctx.data.missing]),
+    ctx.inputs.equation.subs(byName(ctx.data)).isEquivalent(relation(ctx.data, relations.right)),
+  ],
+  feedback: (ctx) => {
+    const mistake = createMemo(
+      async () => {
+        if (ctx.correct) return undefined
+        const data = ctx.data
+        const equation = ctx.inputs.equation.subs(byName(data))
+        const is = (latex: string) => equation.isEquivalent(relation(data, latex))
+        if ((await is(relations.hypotenuseA)) || (await is(relations.hypotenuseB))) {
+          return 'hypotenuse'
+        }
+        return (await is(relations.lengths)) ? 'lengths' : 'other'
+      },
+      { name: 'pythagoras-equation-diagnosis' },
+    )
+    const sides = () => ctx.data.sides
+    return (
+      <Show when={!ctx.correct}>
+        <Switch>
+          <Match when={mistake() === 'hypotenuse'}>
+            <Coach>Quel côté est opposé à l'angle droit{'\u202f'}?</Coach>
+            <MultipleChoice
+              prompt={null}
+              choices={{ a: tex`${sides().a}`, b: tex`${sides().b}`, c: tex`${sides().c}` }}
+              answer="c"
+              feedback={(choice) => (
+                <Show when={!choice.correct}>
+                  <Coach>
+                    Non{'\u00a0'}: {tex`${sides()[choice.inputs.selection[0] as Side]}`} est un côté
+                    de l'angle droit.
+                  </Coach>
+                  {choice.next}
+                </Show>
+              )}
+            >
+              <Coach>
+                {tex`${sides().c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
+              </Coach>
+              <ctx.Self />
+            </MultipleChoice>
+          </Match>
+          <Match when={mistake() === 'lengths'}>
+            <Coach>
+              Le théorème de Pythagore relie les carrés des côtés, et non leurs longueurs.
+            </Coach>
+            <ctx.Self />
+          </Match>
+          <Match when={mistake() === 'other'}>
+            <Coach>
+              Dans un triangle rectangle, le carré de l'hypoténuse, le côté opposé à l'angle droit,
+              est la somme des carrés des deux autres côtés.
+            </Coach>
+            <ctx.Self />
+          </Match>
+        </Switch>
+      </Show>
+    )
+  },
+})
+
+/**
+ * Asks for the exact length of the missing side of a right triangle, given the other two:
+ * `a` and `b`, the sides of the right angle, and `c`, the hypotenuse.
+ * The sides are named `a`, `b` and `c`, or by the letters of `names` in this order, the hypotenuse third,
+ * or, with `vertices` instead, by the vertices they join, the right angle at the third: `BC`, `AC` and `AB` for `ABC`.
+ * The figure is to scale, and `rotation` turns it, so that the hypotenuse is found wherever it lies.
  * The lengths may be numbers or expressions; a decimal answer is refused, as an exact value is asked.
- * After a wrong answer, the square of the student's length is calculated step by step,
- * beside the one the other sides give,
- * with what the answer comes from when it is a frequent mistake (`expr.diagnose` with `suspectsOf`):
- * a negative length, the square of the length, the other operation on the squares,
- * which makes the hypotenuse not the longest side,
- * or the lengths added or subtracted rather than their squares.
- * Then the question is asked again.
+ * After a negative length or the square of the length (`expr.diagnose`), it asks a question
+ * whose choices lead the student to the mistake, then the question again.
+ * After any other answer, the student writes the theorem (`PythagorasEquation`),
+ * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
+ * then the question again.
  *
  * @example
  * <Pythagoras id="hypotenuse" a="3" b="4" />
- * <Pythagoras id="cathete" a="5" c="13" />
+ * <Pythagoras id="cathete" a="5" c="13" names="xyz" />
  * <Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
  */
 export const Pythagoras = createStep({
@@ -98,7 +262,13 @@ export const Pythagoras = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Le triangle {tex`${ctx.data.vertices}`} est rectangle en {tex`${ctx.data.vertices[2]}`}.
+        <Show when={ctx.data.vertices} fallback="Le triangle est rectangle.">
+          {(vertices) => (
+            <>
+              Le triangle {tex`${vertices()}`} est rectangle en {tex`${vertices()[2]}`}.
+            </>
+          )}
+        </Show>{' '}
         Calcule la valeur exacte de {tex`${ctx.data.sides[ctx.data.missing]}`}.
       </p>
       <RightTriangleFigure
@@ -106,6 +276,7 @@ export const Pythagoras = createStep({
         b={ctx.data.b}
         c={ctx.data.c}
         ask={ctx.data.missing}
+        sides={ctx.data.sides}
         vertices={ctx.data.vertices}
         rotation={ctx.data.rotation}
       />
@@ -117,60 +288,110 @@ export const Pythagoras = createStep({
   grade: (ctx) => ctx.inputs.length.isEqual(lengthOf(ctx.data)),
   feedback: (ctx) => {
     const name = () => ctx.data.sides[ctx.data.missing]
-    const issue = createMemo(
-      () =>
-        ctx.correct
-          ? undefined
-          : ctx.inputs.length.diagnose(lengthOf(ctx.data), { suspects: suspectsOf(ctx.data) }),
+    const mistake = createMemo(
+      () => {
+        if (ctx.correct) return undefined
+        const found = ctx.inputs.length.diagnose(lengthOf(ctx.data))
+        if (found?.code === 'sign') return 'sign'
+        if (found?.code === 'power' && found.exponent === 2) return 'square'
+        return 'other'
+      },
       { name: 'pythagoras-diagnosis' },
     )
-    const mistake = () => {
-      const found = issue()
-      if (found?.code === 'suspect') return found.name
-      if (found?.code === 'power' && found.exponent === 2) return 'square'
-      return found?.code
-    }
+    const relation = (latex: string) => withNames(latex, ctx.data.sides)
     return (
       <Show when={!ctx.correct}>
-        <Coach>
-          <Switch
-            fallback={
-              <>
-                <p>Avec ta réponse,</p>
-                {tex.steps([`${name()}^2`, ...expr('x^2').subs({ x: ctx.inputs.length }).steps()])}
-                <p>alors que les deux autres côtés donnent</p>
-                {tex.steps([
-                  withNames(squareOf[ctx.data.missing], ctx.data.sides),
-                  ...expr(squareOf[ctx.data.missing]).subs(known(ctx.data)).steps(),
-                ])}
-              </>
-            }
-          >
-            <Match when={mistake() === 'sign'}>
-              <p>
-                <NegativeLength name={name()} />
-              </p>
-            </Match>
-            <Match when={mistake() === 'square'}>
-              <p>
-                <SquaredLength name={name()} answer={ctx.inputs.length} />
-              </p>
-            </Match>
-            <Match when={mistake() === 'operation'}>
-              <p>
-                Avec ta réponse, l'hypoténuse {tex`${ctx.data.sides.c}`} ne serait pas le plus long
-                côté du triangle. Quel est le plus long côté d'un triangle rectangle{'\u202f'}?
-              </p>
-            </Match>
-            <Match when={mistake() === 'lengths'}>
-              <p>
-                Ta réponse vaut {tex`${withNames(lengthsOf[ctx.data.missing], ctx.data.sides)}`}
-                {' '}: le théorème de Pythagore relie les carrés des côtés, et non leurs longueurs.
-              </p>
-            </Match>
-          </Switch>
-        </Coach>
-        <ctx.Self />
+        <Switch>
+          <Match when={mistake() === 'sign'}>
+            <Coach>Une longueur peut-elle être négative{'\u202f'}?</Coach>
+            <MultipleChoice
+              prompt={null}
+              choices={{ yes: 'Oui', no: 'Non' }}
+              answer="no"
+              feedback={(choice) => (
+                <Show when={!choice.correct}>
+                  <Coach>Non{'\u00a0'}: une longueur est toujours positive.</Coach>
+                  {choice.next}
+                </Show>
+              )}
+            >
+              <ctx.Self />
+            </MultipleChoice>
+          </Match>
+          <Match when={mistake() === 'square'}>
+            <Coach>
+              {tex`${ctx.inputs.length}`}, est-ce {tex`${name()}`} ou {tex`${name()}^2`}
+              {'\u202f'}?
+            </Coach>
+            <MultipleChoice
+              prompt={null}
+              choices={{ length: tex`${name()}`, square: tex`${name()}^2` }}
+              answer="square"
+              feedback={(choice) => (
+                <Show when={!choice.correct}>
+                  <Coach>
+                    C'est {tex`${name()}^2`}
+                    {'\u00a0'}:{' '}
+                    {tex`${name()}^2 = ${relation(squareOf[ctx.data.missing])} = ${ctx.inputs.length}`}
+                    .
+                  </Coach>
+                  {choice.next}
+                </Show>
+              )}
+            >
+              <Coach>
+                Que vaut alors {tex`${name()}`}
+                {'\u202f'}?
+              </Coach>
+              <ctx.Self />
+            </MultipleChoice>
+          </Match>
+          <Match when={mistake() === 'other'}>
+            <Show
+              when={ctx.data.vertices === undefined && ctx.data.names}
+              fallback={
+                <>
+                  <Coach>
+                    Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?
+                  </Coach>
+                  <MultipleChoice
+                    prompt={null}
+                    choices={{
+                      right: tex`${relation(relations.right)}`,
+                      hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
+                      hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
+                      lengths: tex`${relation(relations.lengths)}`,
+                    }}
+                    answer="right"
+                    shuffle
+                    feedback={(choice) => (
+                      <Show when={!choice.correct}>
+                        <Coach>
+                          C'est {tex`${relation(relations.right)}`}
+                          {'\u00a0'}: le carré de l'hypoténuse {tex`${ctx.data.sides.c}`}, opposée à
+                          l'angle droit, est la somme des carrés des deux autres côtés.
+                        </Coach>
+                        {choice.next}
+                      </Show>
+                    )}
+                  >
+                    <PythagorasSquare {...sameTriangle(ctx.data)}>
+                      <ctx.Self />
+                    </PythagorasSquare>
+                  </MultipleChoice>
+                </>
+              }
+            >
+              {(names) => (
+                <PythagorasEquation a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} names={names()}>
+                  <PythagorasSquare {...sameTriangle(ctx.data)}>
+                    <ctx.Self />
+                  </PythagorasSquare>
+                </PythagorasEquation>
+              )}
+            </Show>
+          </Match>
+        </Switch>
       </Show>
     )
   },

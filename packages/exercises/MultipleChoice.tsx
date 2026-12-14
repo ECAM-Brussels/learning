@@ -86,6 +86,8 @@ const _MultipleChoice = createStep({
                   <input
                     type={single() ? 'radio' : 'checkbox'}
                     name={single() ? group() : undefined}
+                    data-field="selection"
+                    data-choice={name}
                     class="mr-2"
                     disabled={ctx.state.readOnly}
                     checked={ctx.state.current.selection?.includes(name)}
