@@ -1,7 +1,7 @@
 import { Coach } from '@learning/components'
 import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { createContext, Match, Show, Switch, useContext } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
 
@@ -27,11 +27,13 @@ export type Mistake = {
   tip?: string
 }
 
-type Value = Expression<'output'> | Vector
+/** What an answer is: a number or an expression, or a vector. */
+export type Value = Expression<'output'> | Vector
 const isVector = (value: Value): value is Vector => 'components' in value
 // A rounded value stays as it is: simplified, 0.9 would become a fraction.
 const shown = (value: Expression<'output'>) => (value.isExact() ? value.simplify() : value)
-const equal = async (a: Value, b: Value, error: number) =>
+/** Whether two answers are the same, numbers within `error`. */
+export const equal = async (a: Value, b: Value, error: number) =>
   isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b, error)
 
 /**
@@ -184,22 +186,4 @@ export function Reflect(props: {
       </WhichMistake>
     </Show>
   )
-}
-
-const Hinted = createContext<string | null>(null)
-
-/**
- * Whether the step named `step` is asked again after a hint (`AfterHint`):
- * another near miss then goes to the scaffold rather than to a second hint.
- */
-export const useHinted = (step: string) => useContext(Hinted) === step
-
-/** The question asked again after a hint about a near miss, `children`, in the remediation of `step`. */
-export function AfterHint(props: { step: string; children: JSX.Element }) {
-  return <Hinted value={props.step}>{props.children}</Hinted>
-}
-
-/** A scaffold, `children`: the question asked again at its end may have a hint again. */
-export function Scaffold(props: { children: JSX.Element }) {
-  return <Hinted value={null}>{props.children}</Hinted>
 }

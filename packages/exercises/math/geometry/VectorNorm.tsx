@@ -1,15 +1,8 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, schemas, tex } from '@learning/core'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import {
-  AfterHint,
-  findMistakes,
-  Reflect,
-  Scaffold,
-  useHinted,
-  type Mistake,
-} from '../../WhichMistake'
+import { remediation, type Remediable } from '../../remediation'
 import {
   AxesFigure,
   distanceMistakes,
@@ -19,7 +12,6 @@ import {
   scaffoldingIssue,
   withFigure,
 } from './CoordinatePythagoras'
-import { LengthHint } from './Pythagoras'
 import { VectorArrow } from './VectorComponents'
 
 /**
@@ -64,8 +56,11 @@ export const VectorNormData = v.pipe(
  * those of the distance from `A` to `B`, or, given its components,
  * a side of the arrow's triangle wrong, the components added, or the square root.
  */
-function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string, Mistake> {
-  const distance = distanceMistakes(data.from, data.to)
+function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string, Remediable> {
+  const distance = distanceMistakes(data.from, data.to, {
+    name: `\\|${data.name}\\|`,
+    quantity: 'Une norme',
+  })
   if (!data.components) return distance
   const [a, b] = data.components.components
   return {
@@ -157,78 +152,53 @@ export const VectorNorm = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.norm.isEqual(ctx.data.norm),
-  feedback: (ctx) => {
-    const mistakes = createMemo(
-      () =>
-        ctx.correct
-          ? { found: [], offered: {} }
-          : findMistakes(ctx.inputs.norm, ctx.data.norm, normMistakes(ctx.data)),
-      { name: 'vector-norm-mistakes' },
-    )
-    const hinted = useHinted('VectorNorm')
-    const near = () =>
-      !hinted &&
-      mistakes().found.length > 0 &&
-      mistakes().found.every((key) => key === 'root' || key === 'negative')
-    const naming = () =>
-      ctx.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
-    return (
-      <Show when={!ctx.correct}>
-        <Scaffold>
-          <Switch
-            fallback={
-              <RightTriangleScaffold
-                A={ctx.data.from}
-                B={ctx.data.to}
-                triangle={ctx.data.triangle}
-                legs={ctx.data.legs}
-                lead={<>Pas tout à fait. {naming()}</>}
-              >
-                <Coach>C'est la norme de {tex`${ctx.data.name}`}.</Coach>
-                <ctx.Self>
-                  <Reflect
-                    name={`\\|${ctx.data.name}\\|`}
-                    answer={ctx.inputs.norm}
-                    mistakes={mistakes()}
-                  >
-                    {ctx.next}
-                  </Reflect>
-                </ctx.Self>
-              </RightTriangleScaffold>
-            }
-          >
-            <Match when={near()}>
-              <LengthHint
-                slip={mistakes().found[0]}
-                name={`\\|${ctx.data.name}\\|`}
-                quantity="Une norme"
-              />
-              <AfterHint step="VectorNorm">
-                <ctx.Self />
-              </AfterHint>
-            </Match>
-            <Match when={ctx.data.components && !ctx.data.figure && drawable(ctx.data.components)}>
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.norm,
+    right: (data) => data.norm,
+    name: (data) => `\\|${data.name}\\|`,
+    mistakes: (data) => normMistakes(data),
+    scaffold: (props) => {
+      const naming = () =>
+        props.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
+      return (
+        <Show
+          when={
+            props.data.components && !props.data.figure && drawable(props.data.components)
+              ? props.data.components
+              : undefined
+          }
+          fallback={
+            <RightTriangleScaffold
+              A={props.data.from}
+              B={props.data.to}
+              triangle={props.data.triangle}
+              legs={props.data.legs}
+              lead={<>Pas tout à fait. {naming()}</>}
+            >
+              <Coach>C'est la norme de {tex`${props.data.name}`}.</Coach>
+              <props.Again />
+            </RightTriangleScaffold>
+          }
+        >
+          {(components) => (
+            <>
               <Coach>Pas tout à fait. Représentons {tex`\vec v`} dans un repère.</Coach>
-              <VectorArrow components={ctx.data.components!}>
+              <VectorArrow components={components()}>
                 <RightTriangleScaffold
-                  A={ctx.data.from}
-                  B={ctx.data.to}
+                  A={props.data.from}
+                  B={props.data.to}
                   triangle={false}
                   legs={false}
                   lead={naming()}
                 >
                   <Coach>C'est la norme de {tex`\vec v`}.</Coach>
-                  <ctx.Self>
-                    <Reflect name="\|\vec v\|" answer={ctx.inputs.norm} mistakes={mistakes()}>
-                      {ctx.next}
-                    </Reflect>
-                  </ctx.Self>
+                  <props.Again />
                 </RightTriangleScaffold>
               </VectorArrow>
-            </Match>
-          </Switch>
-        </Scaffold>
-      </Show>
-    )
-  },
+            </>
+          )}
+        </Show>
+      )
+    },
+  }),
 })

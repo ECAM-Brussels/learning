@@ -1,17 +1,16 @@
 import { Attempt, Board, Coach, Figure, PointInput, type FigurePoint } from '@learning/components'
 import { createStep, expr, schemas, tex, type Vector } from '@learning/core'
 import { type JSX } from '@solidjs/web'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import {
-  AfterHint,
-  findMistakes,
-  Reflect,
-  Scaffold,
-  useHinted,
-  type Mistake,
-} from '../../WhichMistake'
-import { LengthHint, Pythagoras } from './Pythagoras'
+  remediation,
+  type NearMistake,
+  type Remediable,
+  type ScaffoldMistake,
+} from '../../remediation'
+import type { Mistake } from '../../WhichMistake'
+import { NegativeHint, Pythagoras, SquareHint } from './Pythagoras'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)
@@ -179,7 +178,7 @@ export const AxisLengthData = v.pipe(
 )
 
 /** The frequent mistakes of `AxisLength`, and the length each gives. */
-function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string, Mistake> {
+function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string, Remediable> {
   const coordinate = axes[data.axis].coordinate
   return {
     sum: {
@@ -192,6 +191,8 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
       said: "J'ai soustrait dans le mauvais ordre",
       doing: 'en soustrayant dans le mauvais ordre',
       gives: [data.length.negate()],
+      family: 'near',
+      hint: () => <NegativeHint />,
       tip: 'Conseil\u00a0: une longueur est toujours positive\u00a0: soustrais la plus petite coordonnée de la plus grande.',
     },
   }
@@ -227,43 +228,21 @@ export const AxisLength = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(ctx.data.length),
-  feedback: (ctx) => {
-    const mistakes = createMemo(
-      () =>
-        ctx.correct
-          ? { found: [], offered: {} }
-          : findMistakes(ctx.inputs.length, ctx.data.length, axisMistakes(ctx.data)),
-      { name: 'axis-length-mistakes' },
-    )
-    const names = () => axes[ctx.data.axis]
-    const hinted = useHinted('AxisLength')
-    const near = () => !hinted && mistakes().found.includes('negative')
-    return (
-      <Show when={!ctx.correct}>
-        <Show
-          when={near()}
-          fallback={
-            <Scaffold>
-              <Coach>
-                Pas tout à fait. Sur {names().axis}, {tex`${ctx.data.names[0]}`} est en{' '}
-                {tex`${ctx.data.from}`} et {tex`${ctx.data.names[1]}`} en {tex`${ctx.data.to}`}.
-              </Coach>
-              <ctx.Self>
-                <Reflect name={ctx.data.names} answer={ctx.inputs.length} mistakes={mistakes()}>
-                  {ctx.next}
-                </Reflect>
-              </ctx.Self>
-            </Scaffold>
-          }
-        >
-          <LengthHint slip="negative" name={ctx.data.names} />
-          <AfterHint step="AxisLength">
-            <ctx.Self />
-          </AfterHint>
-        </Show>
-      </Show>
-    )
-  },
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.length,
+    right: (data) => data.length,
+    name: (data) => data.names,
+    mistakes: (data) => axisMistakes(data),
+    scaffold: (props) => (
+      <>
+        <Coach>
+          Pas tout à fait. Sur {axes[props.data.axis].axis}, {tex`${props.data.names[0]}`} est en{' '}
+          {tex`${props.data.from}`} et {tex`${props.data.names[1]}`} en {tex`${props.data.to}`}.
+        </Coach>
+        <props.Again />
+      </>
+    ),
+  }),
 })
 
 /** The data of `RightAngleVertex`: two points with numbers as coordinates, not on a parallel to an axis. */
@@ -520,7 +499,11 @@ const written = (n: number) => String(n).replace('-', '\u2212')
  * named as the student computed them, « J'ai calculé (−3)² = −9 »,
  * each with a tip that has them see the triangle instead.
  */
-export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> {
+export function distanceMistakes(
+  A: Vector,
+  B: Vector,
+  { name = 'AB', quantity }: { name?: string; quantity?: string } = {},
+): Record<string, NearMistake | ScaffoldMistake> {
   const difference = B.subtract(A)
   const AB = difference.norm()
   const [AC, BC] = xy(difference.absWhereKnown())
@@ -559,6 +542,8 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
       gives: [expr('x^2').subs({ x: AB })],
+      family: 'near',
+      hint: () => <SquareHint name={name} />,
       tip: "Conseil\u00a0: Pythagore donne l'aire du carré construit sur AB\u00a0: sa longueur en est la racine carrée.",
     },
     originB: {
@@ -577,6 +562,8 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
       gives: [AB.negate()],
+      family: 'near',
+      hint: () => <NegativeHint quantity={quantity} />,
       tip: 'Conseil\u00a0: une longueur est toujours positive.',
     },
   }
@@ -629,47 +616,21 @@ export const CoordinatePythagoras = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(ctx.data.AB),
-  feedback: (ctx) => {
-    const mistakes = createMemo(
-      () =>
-        ctx.correct
-          ? { found: [], offered: {} }
-          : findMistakes(ctx.inputs.length, ctx.data.AB, distanceMistakes(ctx.data.A, ctx.data.B)),
-      { name: 'coordinate-pythagoras-mistakes' },
-    )
-    const hinted = useHinted('CoordinatePythagoras')
-    const near = () =>
-      !hinted &&
-      mistakes().found.length > 0 &&
-      mistakes().found.every((key) => key === 'root' || key === 'negative')
-    return (
-      <Show when={!ctx.correct}>
-        <Show
-          when={near()}
-          fallback={
-            <Scaffold>
-              <RightTriangleScaffold
-                A={ctx.data.A}
-                B={ctx.data.B}
-                triangle={ctx.data.triangle}
-                legs={ctx.data.legs}
-              >
-                <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
-                <ctx.Self>
-                  <Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>
-                    {ctx.next}
-                  </Reflect>
-                </ctx.Self>
-              </RightTriangleScaffold>
-            </Scaffold>
-          }
-        >
-          <LengthHint slip={mistakes().found[0]} name="AB" />
-          <AfterHint step="CoordinatePythagoras">
-            <ctx.Self />
-          </AfterHint>
-        </Show>
-      </Show>
-    )
-  },
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.length,
+    right: (data) => data.AB,
+    name: () => 'AB',
+    mistakes: (data) => distanceMistakes(data.A, data.B),
+    scaffold: (props) => (
+      <RightTriangleScaffold
+        A={props.data.A}
+        B={props.data.B}
+        triangle={props.data.triangle}
+        legs={props.data.legs}
+      >
+        <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
+        <props.Again />
+      </RightTriangleScaffold>
+    ),
+  }),
 })

@@ -1,15 +1,9 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Show } from 'solid-js'
 import * as v from 'valibot'
-import {
-  AfterHint,
-  findMistakes,
-  Reflect,
-  Scaffold,
-  useHinted,
-  type Mistake,
-} from '../../WhichMistake'
+import { remediation, type FormMistake, type Remediable } from '../../remediation'
+import type { Value } from '../../WhichMistake'
 import { known, RightTriangleFigure } from './RightTriangle'
 import {
   AngleRelation,
@@ -60,7 +54,7 @@ const theRatio = { '\\tan': 'la tangente', '\\sin': 'le sinus', '\\cos': 'le cos
  * The frequent mistakes of `RightTriangleAngle`, from the most frequent, and the angles each gives,
  * rounded as the answer is, to be shown.
  */
-function mistakesOf(data: Data): Record<string, Mistake> {
+function mistakesOf(data: Data): Record<string, Remediable> {
   const inUnit = (radians: Expression<'output'>) =>
     data.unit === 'degrees' ? radians.toDegrees() : radians
   const rounded = (value: Expression<'output'>) => {
@@ -78,7 +72,61 @@ function mistakesOf(data: Data): Record<string, Mistake> {
   const others = Object.values(ratios).filter((ratio) => ratio.fn !== fn)
   const right = expr(data.unit === 'degrees' ? '90' : '\\frac{\\pi}{2}')
   const other = data.unit === 'degrees' ? 'radians' : 'degrés'
+  const hat = `\\widehat{${data.angle}}`
+  const error = 10 ** -data.decimals
+  const asAngle = (answer: Value) => answer as Expression<'output'>
+  // An answer rounded to fewer decimals than asked, to each number of them.
+  const roundedTo = Object.fromEntries(
+    Array.from({ length: data.exact ? 0 : data.decimals }, (_, k): [string, FormMistake] => [
+      `rounded-${k}`,
+      {
+        family: 'form',
+        remark: () => (
+          <>
+            Tu as arrondi {describeRounding(k)}, mais il faut arrondir{' '}
+            {describeRounding(data.decimals)}.
+          </>
+        ),
+        matches: (answer) => asAngle(answer).isRoundingOf(data.answer, k),
+      },
+    ]),
+  )
   return {
+    // Within the rounding, the angle is right, but rounded badly or not exact.
+    approximate: {
+      family: 'form',
+      remark: () => (
+        <Show
+          when={data.exact}
+          fallback={<>Il faut l'arrondir {describeRounding(data.decimals)}.</>}
+        >
+          Ta réponse est une valeur approchée de {tex`${hat}`}, mais il faut sa valeur exacte.
+        </Show>
+      ),
+      matches: (answer) => asAngle(answer).isEqual(data.answer, error),
+    },
+    ...roundedTo,
+    early: {
+      family: 'form',
+      remark: () => (
+        <>
+          Tu as arrondi {data.ratio.its} avant de calculer l'angle{'\u00a0'}: garde sa valeur
+          exacte, et n'arrondis que l'angle.
+        </>
+      ),
+      matches: async (answer) => (await roundedRatio(data, asAngle(answer), error)) !== undefined,
+    },
+    // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
+    unit: {
+      family: 'form',
+      remark: () => (
+        <>
+          Ta réponse est en {other}
+          {'\u00a0'}: vérifie le mode de ta calculatrice.
+        </>
+      ),
+      gives: [rounded(data.unit === 'degrees' ? data.radians : data.radians.toDegrees())],
+    },
     swapped: {
       said: "J'ai confondu le côté opposé et le côté adjacent",
       doing: 'en confondant le côté opposé et le côté adjacent',
@@ -97,13 +145,14 @@ function mistakesOf(data: Data): Record<string, Mistake> {
       said: `J'ai donné ${theRatio[fn]} au lieu de l'angle`,
       doing: `en donnant ${theRatio[fn]} au lieu de l'angle`,
       gives: [rounded(data.ratio.value)],
+      family: 'near',
+      hint: () => (
+        <>
+          Ta réponse est-elle l'angle {tex`${hat}`}, ou {data.ratio.its}
+          {'\u202f'}?
+        </>
+      ),
       tip: "Conseil\u00a0: sin, cos et tan donnent un rapport de côtés\u00a0; arcsin, arccos et arctan donnent l'angle.",
-    },
-    unit: {
-      said: `Ma calculatrice était en ${other}`,
-      doing: `avec ta calculatrice en ${other}`,
-      gives: [rounded(data.unit === 'degrees' ? data.radians : data.radians.toDegrees())],
-      tip: 'Conseil\u00a0: avant de calculer un angle, vérifie le mode de ta calculatrice.',
     },
   }
 }
@@ -197,105 +246,26 @@ export const RightTriangleAngle = createStep({
       ? ctx.inputs.angle.isEqual(angle)
       : ctx.inputs.angle.isRoundingOf(angle, ctx.data.decimals)
   },
-  feedback: (ctx) => {
-    const hat = () => `\\widehat{${ctx.data.angle}}`
-    const diagnosis = createMemo(
-      async () => {
-        const none = {
-          form: undefined as 'near' | 'far' | 'early' | 'unit' | undefined,
-          decimals: 0,
-          found: [] as string[],
-          offered: {} as Record<string, Mistake>,
-        }
-        // Read before the first await, after which the step's props are no longer tracked.
-        const { correct, data } = ctx
-        const input = ctx.inputs.angle
-        if (correct) return none
-        const { answer, decimals, exact } = data
-        const error = 10 ** -decimals
-        // Within the rounding, the angle is right, but rounded badly or not exact.
-        if (await input.isEqual(answer, error)) return { ...none, form: 'near' }
-        if (!exact)
-          for (let k = 0; k < decimals; k++)
-            if (await input.isRoundingOf(answer, k)) return { ...none, form: 'far', decimals: k }
-        if ((await roundedRatio(data, input, error)) !== undefined)
-          return { ...none, form: 'early' }
-        const mistakes = await findMistakes(input, answer, mistakesOf(data), {
-          error,
-        })
-        return { ...none, ...mistakes, form: mistakes.found.includes('unit') ? 'unit' : undefined }
-      },
-      { name: 'right-triangle-angle-mistakes' },
-    )
-    const hinted = useHinted('RightTriangleAngle')
-    const found = () => diagnosis().found
-    return (
-      <Show when={!ctx.correct}>
-        <Switch
-          fallback={
-            <Scaffold>
-              <Coach>Pas tout à fait. Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
-              <SidesOfAngle triangle={ctx.data}>
-                <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
-                <AngleRelation {...sameAngle(ctx.data)}>
-                  <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
-                  <ctx.Self>
-                    <Reflect name={hat()} answer={ctx.inputs.angle} mistakes={diagnosis()}>
-                      {ctx.next}
-                    </Reflect>
-                  </ctx.Self>
-                </AngleRelation>
-              </SidesOfAngle>
-            </Scaffold>
-          }
-        >
-          <Match when={diagnosis().form === 'near'}>
-            <Coach>
-              Presque{'\u202f'}!{' '}
-              <Show
-                when={ctx.data.exact}
-                fallback={<>Il faut l'arrondir {describeRounding(ctx.data.decimals)}.</>}
-              >
-                Ta réponse est une valeur approchée de {tex`${hat()}`}, mais il faut sa valeur
-                exacte.
-              </Show>
-            </Coach>
-            <ctx.Self />
-          </Match>
-          <Match when={diagnosis().form === 'far'}>
-            <Coach>
-              Presque{'\u202f'}! Tu as arrondi {describeRounding(diagnosis().decimals)}, mais il
-              faut arrondir {describeRounding(ctx.data.decimals)}.
-            </Coach>
-            <ctx.Self />
-          </Match>
-          <Match when={diagnosis().form === 'early'}>
-            <Coach>
-              Presque{'\u202f'}! Tu as arrondi {ctx.data.ratio.its} avant de calculer l'angle
-              {'\u00a0'}: garde sa valeur exacte, et n'arrondis que l'angle.
-            </Coach>
-            <ctx.Self />
-          </Match>
-          <Match when={diagnosis().form === 'unit'}>
-            <Coach>
-              Presque{'\u202f'}! Ta réponse est en{' '}
-              {ctx.data.unit === 'degrees' ? 'radians' : 'degrés'}
-              {'\u00a0'}: vérifie le mode de ta calculatrice.
-            </Coach>
-            <ctx.Self />
-          </Match>
-          <Match when={!hinted && found().includes('ratio')}>
-            <Coach>
-              Presque{'\u202f'}! Ta réponse est-elle l'angle {tex`${hat()}`}, ou{' '}
-              {ctx.data.ratio.its}
-              {'\u202f'}?
-            </Coach>
-            <AfterHint step="RightTriangleAngle">
-              <ctx.Self />
-            </AfterHint>
-          </Match>
-        </Switch>
-      </Show>
-    )
-  },
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.angle,
+    right: (data) => data.answer,
+    name: (data) => `\\widehat{${data.angle}}`,
+    error: (data) => 10 ** -data.decimals,
+    mistakes: (data) => mistakesOf(data),
+    scaffold: (props) => {
+      const hat = () => `\\widehat{${props.data.angle}}`
+      return (
+        <>
+          <Coach>Pas tout à fait. Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
+          <SidesOfAngle triangle={props.data}>
+            <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
+            <AngleRelation {...sameAngle(props.data)}>
+              <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
+              <props.Again />
+            </AngleRelation>
+          </SidesOfAngle>
+        </>
+      )
+    },
+  }),
 })

@@ -63,6 +63,20 @@ il fait factoriser ce facteur, puis repose la question de départ :
 
 Le contenu placé entre ses balises suit, comme pour tout exercice, une fois la nouvelle question réussie.
 
+La conversation se souvient des réponses précédentes à la même question :
+`ctx.attempts` les donne, de la première à la dernière,
+chacune avec ce que l'étudiant·e a répondu (`inputs`), si c'était juste (`correct`),
+et le mot que la correction lui a donné en reposant la question, `<ctx.Self note="indice" />`.
+Une correction peut ainsi réagir autrement la deuxième fois.
+
+Les exercices de géométrie écrivent leur correction avec `remediation` (`@learning/exercises/remediation`) :
+l'exercice donne seulement ses erreurs fréquentes, chacune dans sa famille
+(une erreur de forme, `'form'`, avec sa remarque ; une réponse presque juste, `'near'`, avec son indice ; les autres, par défaut),
+et la construction de la bonne solution, qui finit par `<props.Again />`.
+`remediation` s'occupe du reste, de la même façon pour tous :
+l'ordre, « Presque ! », la deuxième réponse presque juste, la question finale et le conseil (voir « Conseils » ci-dessous).
+Un exercice simple n'en a pas besoin et écrit son `feedback` lui-même.
+
 ## Le code de l'exemple
 
 ```tsx
@@ -239,7 +253,7 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   qui arrondit n'y voit rien de faux, et ne le devinerait pas ;
   si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
   « Presque ! » et un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
-  puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction (`AfterHint`, `useHinted`) ;
+  puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction ;
   sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
   puis répond à nouveau.
   `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.

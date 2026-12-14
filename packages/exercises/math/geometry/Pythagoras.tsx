@@ -4,14 +4,7 @@ import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
-import {
-  AfterHint,
-  findMistakes,
-  Reflect,
-  Scaffold,
-  useHinted,
-  type Mistake,
-} from '../../WhichMistake'
+import { remediation, type Remediable } from '../../remediation'
 import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,
@@ -62,11 +55,8 @@ const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\r
 /** Each side from the lengths themselves, rather than their squares. */
 const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 
-/** The near misses, after which the student tries again at once, rather than going back to the theorem. */
-const slips = ['root', 'negative']
-
 /** The frequent mistakes of `Pythagoras`, from the most frequent, and the length each gives. */
-function mistakesOf(data: Triangle): Record<string, Mistake> {
+function mistakesOf(data: Triangle): Record<string, Remediable> {
   const leg = data.missing !== 'c'
   return {
     lengths: {
@@ -89,37 +79,37 @@ function mistakesOf(data: Triangle): Record<string, Mistake> {
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
       gives: [squareValue(data)],
+      family: 'near',
+      hint: () => <SquareHint name={data.sides[data.missing]} />,
       tip: "Conseil\u00a0: le théorème donne l'aire du carré construit sur le côté\u00a0: sa longueur en est la racine carrée.",
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
       gives: [lengthOf(data).negate()],
+      family: 'near',
+      hint: () => <NegativeHint />,
       tip: 'Conseil\u00a0: une longueur est toujours positive.',
     },
   }
 }
 
-/**
- * The hint after a near miss on a length named `name`, without naming the slip:
- * its square given (`root`), or a negative length, as « Une longueur » or « Une norme » (`quantity`).
- */
-export function LengthHint(props: { slip: string | undefined; name: string; quantity?: string }) {
+/** The hint after a square given for a length named `name`, in LaTeX. */
+export function SquareHint(props: { name: string }) {
   return (
-    <Coach>
-      Presque{'\u202f'}!{' '}
-      <Show
-        when={props.slip === 'root'}
-        fallback={
-          <>
-            {props.quantity ?? 'Une longueur'} peut-elle être négative{'\u202f'}?
-          </>
-        }
-      >
-        Ta réponse est-elle {tex`${props.name}`}, ou {tex`${props.name}^2`}
-        {'\u202f'}?
-      </Show>
-    </Coach>
+    <>
+      Ta réponse est-elle {tex`${props.name}`}, ou {tex`${props.name}^2`}
+      {'\u202f'}?
+    </>
+  )
+}
+
+/** The hint after a negative length, or another `quantity`, such as « Une norme ». */
+export function NegativeHint(props: { quantity?: string }) {
+  return (
+    <>
+      {props.quantity ?? 'Une longueur'} peut-elle être négative{'\u202f'}?
+    </>
   )
 }
 
@@ -397,42 +387,21 @@ export const Pythagoras = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(lengthOf(ctx.data)),
-  feedback: (ctx) => {
-    const name = () => ctx.data.sides[ctx.data.missing]
-    const mistakes = createMemo(
-      () =>
-        ctx.correct
-          ? { found: [], offered: {} }
-          : findMistakes(ctx.inputs.length, lengthOf(ctx.data), mistakesOf(ctx.data)),
-      { name: 'pythagoras-mistakes' },
-    )
-    const hinted = useHinted('Pythagoras')
-    const near = () =>
-      !hinted && mistakes().found.length > 0 && mistakes().found.every((key) => slips.includes(key))
-    return (
-      <Show when={!ctx.correct}>
-        <Show
-          when={near()}
-          fallback={
-            <Scaffold>
-              <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
-              <BackToTheorem triangle={ctx.data}>
-                <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
-                <ctx.Self>
-                  <Reflect name={name()} answer={ctx.inputs.length} mistakes={mistakes()}>
-                    {ctx.next}
-                  </Reflect>
-                </ctx.Self>
-              </BackToTheorem>
-            </Scaffold>
-          }
-        >
-          <LengthHint slip={mistakes().found[0]} name={name()} />
-          <AfterHint step="Pythagoras">
-            <ctx.Self />
-          </AfterHint>
-        </Show>
-      </Show>
-    )
-  },
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.length,
+    right: (data) => lengthOf(data),
+    name: (data) => data.sides[data.missing],
+    mistakes: (data) => mistakesOf(data),
+    scaffold: (props) => (
+      <>
+        <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
+        <BackToTheorem triangle={props.data}>
+          <Coach>
+            Il ne reste plus qu'à trouver {tex`${props.data.sides[props.data.missing]}`}.
+          </Coach>
+          <props.Again />
+        </BackToTheorem>
+      </>
+    ),
+  }),
 })

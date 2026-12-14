@@ -354,6 +354,41 @@ describe('Step', () => {
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
   })
 
+  test('remembers the earlier answers to the same question, with the note each was given', async () => {
+    render(() => (
+      <SumStep
+        id="attempts"
+        feedback={(p) => (
+          <>
+            <p data-testid="memory">
+              {p.attempts.map((a) => `${a.inputs.answer}:${a.correct}:${a.note ?? ''}`).join(',')}
+            </p>
+            {!p.correct && <p.Self note={`after-${p.inputs.answer}`} />}
+          </>
+        )}
+      />
+    ))
+    const field = (i: number) => screen.getAllByRole<HTMLInputElement>('textbox')[i]!
+    const type = (i: number, value: string) => {
+      field(i).value = value
+      fireEvent.input(field(i))
+      fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+    }
+    await screen.findByRole('textbox')
+    type(0, '4')
+    await waitFor(() => expect(screen.getAllByRole('textbox')).toHaveLength(2))
+    type(1, '6')
+    await waitFor(() => expect(screen.getAllByRole('textbox')).toHaveLength(3))
+    type(2, '5')
+    await waitFor(() =>
+      expect(screen.getAllByTestId('memory').map((m) => m.textContent)).toEqual([
+        '',
+        '4:false:after-4',
+        '4:false:after-4,6:false:after-6',
+      ]),
+    )
+  })
+
   test("puts the step's tools under it, before its feedback and the steps there", async () => {
     render(() => <SumStep id="tools-before-feedback" />)
     await screen.findByRole('textbox')

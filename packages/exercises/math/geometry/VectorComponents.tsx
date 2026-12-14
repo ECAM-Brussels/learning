@@ -1,15 +1,8 @@
 import { Attempt, Board, Coach, PointInput } from '@learning/components'
 import { createStep, expr, schemas, tex } from '@learning/core'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import {
-  AfterHint,
-  findMistakes,
-  Reflect,
-  Scaffold,
-  useHinted,
-  type Mistake,
-} from '../../WhichMistake'
+import { remediation, type Remediable } from '../../remediation'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */
@@ -32,12 +25,18 @@ export const VectorFromPointsData = v.pipe(
 /** The frequent mistakes in the components of `AB`, from the most frequent, and the vector each gives. */
 function componentMistakes(
   data: v.InferOutput<typeof VectorFromPointsData>,
-): Record<string, Mistake> {
+): Record<string, Remediable> {
   return {
     reversed: {
       said: "J'ai soustrait les coordonnées de B de celles de A",
       doing: 'en soustrayant les coordonnées de B de celles de A',
       gives: [data.A.subtract(data.B)],
+      family: 'near',
+      hint: () => (
+        <>
+          Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
+        </>
+      ),
       tip: "Conseil\u00a0: la flèche part de A et arrive en B\u00a0: ses composantes sont l'arrivée moins le départ.",
     },
     sum: {
@@ -98,63 +97,34 @@ export const VectorFromPoints = createStep({
     ctx.inputs.x.isEqual(ctx.data.AB.components[0]!),
     ctx.inputs.y.isEqual(ctx.data.AB.components[1]!),
   ],
-  feedback: (ctx) => {
-    const mistakes = createMemo(
-      () =>
-        ctx.correct
-          ? { found: [], offered: {} }
-          : findMistakes(
-              expr([ctx.inputs.x, ctx.inputs.y], 'vector'),
-              ctx.data.AB,
-              componentMistakes(ctx.data),
-            ),
-      { name: 'vector-from-points-mistakes' },
-    )
-    const drawn = () => drawable(ctx.data.A) && drawable(ctx.data.B)
-    const hinted = useHinted('VectorFromPoints')
-    return (
-      <Show when={!ctx.correct}>
-        <Show
-          when={!hinted && mistakes().found.includes('reversed')}
-          fallback={
-            <Scaffold>
-              <Coach>
-                <Show
-                  when={drawn()}
-                  fallback={
-                    <>
-                      Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les
-                      coordonnées de {tex`B`} moins celles de {tex`A`}.
-                    </>
-                  }
-                >
-                  Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
-                  {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
-                </Show>
-              </Coach>
-              <ctx.Self data={{ ...ctx.data, figure: drawn() }}>
-                <Reflect
-                  name="\overrightarrow{AB}"
-                  answer={expr([ctx.inputs.x, ctx.inputs.y], 'vector')}
-                  mistakes={mistakes()}
-                >
-                  {ctx.next}
-                </Reflect>
-              </ctx.Self>
-            </Scaffold>
-          }
-        >
+  feedback: remediation({
+    answer: (ctx) => expr([ctx.inputs.x, ctx.inputs.y], 'vector'),
+    right: (data) => data.AB,
+    name: () => '\\overrightarrow{AB}',
+    mistakes: (data) => componentMistakes(data),
+    scaffold: (props) => {
+      const drawn = () => drawable(props.data.A) && drawable(props.data.B)
+      return (
+        <>
           <Coach>
-            Presque{'\u202f'}! Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on
-            {'\u202f'}?
+            <Show
+              when={drawn()}
+              fallback={
+                <>
+                  Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les
+                  coordonnées de {tex`B`} moins celles de {tex`A`}.
+                </>
+              }
+            >
+              Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
+              {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
+            </Show>
           </Coach>
-          <AfterHint step="VectorFromPoints">
-            <ctx.Self />
-          </AfterHint>
-        </Show>
-      </Show>
-    )
-  },
+          <props.Again data={{ ...props.data, figure: drawn() }} />
+        </>
+      )
+    },
+  }),
 })
 
 /** The data of `VectorArrow`: the components of a vector, numbers. */

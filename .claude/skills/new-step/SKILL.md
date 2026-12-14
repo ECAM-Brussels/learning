@@ -96,6 +96,9 @@ Say so and ask before making such a change elsewhere.
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
+- A feedback remembers the earlier answers to the same question in the conversation, `ctx.attempts`,
+  the first first, each with its `inputs`, `correct`, and the `note` the feedback gave it when asking again,
+  `<ctx.Self note="near" />`: write « the second time… » from it, never with a context of your own.
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
@@ -122,8 +125,14 @@ Say so and ask before making such a change elsewhere.
   The method itself belongs on the skill's page (`/skills/<id>`), not in a feedback.
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
-- A remediation, as the teachers agreed in reviewing geometry
-  (`Pythagoras.tsx` and `CoordinatePythagoras.tsx` in `packages/exercises/math/geometry` follow it):
+- A remediation, as the teachers agreed in reviewing geometry.
+  A step that follows it writes `feedback: remediation({ answer, right, name, mistakes, scaffold })`
+  (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does:
+  it only lists its mistakes, each in its family (`'form'` with a `remark`, `'near'` with a `hint`, `'scaffold'` by default),
+  and builds the solution in `scaffold`, ending with `<props.Again />`;
+  the helper keeps the order, the wording (« Presque ! »), the second near miss, `Reflect` and the tip.
+  Change the policy there, for every step at once, never by writing it again in a step.
+  A step that needs none of it writes its `feedback` itself.
   - Scaffold the right solution first, then have the student name the mistake.
     Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
     So the remediation sorts the answer three ways:
@@ -134,22 +143,20 @@ Say so and ask before making such a change elsewhere.
       « Presque ! » with a hint that points at the slip without naming it
       (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
       then one free try, without `Reflect`: the hint has already told.
-      The question asked again is wrapped in `AfterHint step="…"`, and the step skips the hint when `useHinted` says so,
-      so that a second near miss goes to the scaffold rather than to the same hint; wrap the scaffold in `Scaffold`.
+      A second near miss in a row goes to the scaffold rather than to the same hint.
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
       Skip only what the data already show (a triangle drawn, its sides labelled).
       Once the question is answered right, `Reflect` asks which frequent mistake the first answer came from,
-      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it:
-      `<ctx.Self><Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>{ctx.next}</Reflect></ctx.Self>`.
+      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it.
       A wrong pick is corrected in one line, which also says what gives the answer;
       after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
       List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
       how the correction names it (« en oubliant la racine carrée »), the answers it gives and its tip;
-      `findMistakes` finds those the answer comes from, all of them right,
-      and never offers one that gives the right answer, which its correction would tell.
-      A rounded answer is compared within the rounding: `findMistakes(answer, right, mistakes, { error: 0.1 })`.
+      those the answer comes from are all right,
+      and one that gives the right answer is never offered, which its correction would tell.
+      A rounded answer is compared within the rounding, the helper's `error`.
   - Name a mistake as the student made it, then advise to see it in the exercise's domain.
     The scaffold has taught the geometry; the student who got it wrong worked on a formula,
     so the mistakes offered are what they computed: `CoordinatePythagoras` offers « J'ai calculé (−3)² = −9 »
