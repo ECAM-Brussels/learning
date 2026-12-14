@@ -124,26 +124,33 @@ Say so and ask before making such a change elsewhere.
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry
   (`Pythagoras.tsx` and `CoordinatePythagoras.tsx` in `packages/exercises/math/geometry` follow it):
-  - The student is active as much as possible: the diagnosis chooses the next step, it never tells the mistake.
-  - When the answer comes from a frequent mistake, the student says which, with `WhichMistake`
-    (« D'où vient ta réponse ? »), rather than answering a question too easy to make them think
-    (« Une longueur peut-elle être négative ? »): the choices narrow it down, the student recalls what they did.
-    List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
-    how the correction names it (« en oubliant la racine carrée ») and the answers it gives;
-    `findMistakes` finds those the answer comes from, all of them right,
-    and never offers one that gives the right answer, which its correction would tell.
-    A rounded answer is compared within the rounding: `findMistakes(answer, right, mistakes, { error: 0.1 })`.
-    After a slip, the student corrects the answer; after a misunderstanding, the remediation builds the idea
-    (the sides of the right angle added in `CoordinatePythagoras`: `Pythagoras`).
-  - Read a mistake in the exercise's domain, not in its formula: in geometry, a wrong calculation is a wrong side,
-    and the next step asks for that side, not the calculation.
+  - Scaffold the right solution first, then have the student name the mistake.
+    Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
+    So the remediation sorts the answer three ways:
+    - Only its form is wrong (a rounding, an approximation where the exact value is asked, the calculator in the other unit):
+      the coach says so in a few words, then asks again. No scaffold fixes a calculator's mode.
+    - A near miss (the square root forgotten or negative, a subtraction the wrong way, the ratio for the angle):
+      « Presque ! » and one free try, without naming the slip, so that the student notices it.
+    - Anything else: the student builds the right solution step by step, each step with its own remediation,
+      then answers the question again. One path, the whole solution, whatever the diagnosis:
+      `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
+      Skip only what the data already show (a triangle drawn, its sides labelled).
+      Once the question is answered right, `Reflect` asks which frequent mistake the first answer came from,
+      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it:
+      `<ctx.Self><Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>{ctx.next}</Reflect></ctx.Self>`.
+      A wrong pick is corrected in one line, which also says what gives the answer, and the exercise ends.
+      List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
+      how the correction names it (« en oubliant la racine carrée ») and the answers it gives;
+      `findMistakes` finds those the answer comes from, all of them right,
+      and never offers one that gives the right answer, which its correction would tell.
+      A rounded answer is compared within the rounding: `findMistakes(answer, right, mistakes, { error: 0.1 })`.
+  - Name a mistake in the exercise's domain, not in its formula: in geometry, a wrong calculation is a wrong side.
     `CoordinatePythagoras` offers « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »,
     which the coordinates added and a negative difference squared as negative all give (one mistake, several answers),
-    rather than « J'ai calculé (−3)² = −9 », then asks the sides (`AxisLength`) and the question again.
-    Likewise `RightTriangleAngle` takes the other acute angle and a wrong ratio as one mistake, « Je me suis trompé·e de côtés »,
-    then has the student pick the sides seen from the angle (`SidesOfAngle`) and the ratio (`AngleRelation`).
-  - Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
-    and diagnose that, rather than tell what is wrong with the answer:
+    rather than « J'ai calculé (−3)² = −9 »;
+    `RightTriangleAngle` takes the other acute angle and a wrong ratio as one mistake, « Je me suis trompé·e de côtés ».
+  - The scaffold asks for what the answer should come from (the theorem, the formula, the equation)
+    and diagnoses that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
   - Accept whatever shows the understanding asked:
     the theorem in the names of the sides or with the known lengths put in (`3^2 + 4^2 = c^2`), rearranged or not.
@@ -152,10 +159,12 @@ Say so and ask before making such a change elsewhere.
     never a `Coach` that asks something before another step; a `MultipleChoice` refuses an empty prompt.
   - A `<Coach>` comes before every step a remediation shows, the question asked again included, even for one word.
     It is friendly about the answer (« Presque ! » after a slip, « Pas tout à fait. » otherwise)
-    and says why the next step comes (« Repartons du théorème de Pythagore. »),
-    never the step's question, which its prompt says, nor the answer, which the student would only copy.
+    and says in a few plain words what comes next (« Construisons le triangle. », « Puis l'autre côté. »),
+    never the step's question, which its prompt says, nor the answer, which the student would only copy,
+    nor the method: how to find a side belongs in the remediation of the step that asks for it, after a wrong side
+    (« Sur l'axe des ordonnées, A est en 2 et C en 6. »), not before every student tries it.
     What `next` shows follows a wrong answer as well as a right one: its message must read right after both
-    (« Corrige alors ta réponse. », not « Exactement : … »).
+    (« Puis l'autre côté. », not « Exactement : … »).
   - A `MultipleChoice` in a remediation corrects a wrong pick in one line, then goes on with `next`
     (`feedback={(choice) => <Show when={!choice.correct}><Coach>…</Coach>{choice.next}</Show>}`): never a dead end.
     Not `allowResubmissions`: options are inherited, so every step after it would take new answers too.

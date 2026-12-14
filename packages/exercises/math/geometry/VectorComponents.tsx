@@ -2,7 +2,7 @@ import { Attempt, Board, Coach, PointInput } from '@learning/components'
 import { createStep, expr, schemas, tex } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */
@@ -45,21 +45,13 @@ function componentMistakes(
   }
 }
 
-/** What the components of `AB` mean, for the coach of `VectorFromPoints`. */
-const ComponentsMeaning = () => (
-  <>
-    Les composantes de {tex`\overrightarrow{AB}`} disent comment aller de {tex`A`} à {tex`B`}
-    {'\u00a0'}: de combien se déplacer le long de l'axe des abscisses, puis de l'axe des ordonnées.
-  </>
-)
-
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
- * After the coordinates subtracted the wrong way, added, or those of `B` copied,
- * the student says which mistake it was (`WhichMistake`);
- * the order of the subtraction is corrected at once,
- * otherwise the coach says what the components mean, and the question comes back with the arrow drawn.
+ * After the coordinates subtracted the wrong way, « Presque ! » and the question again;
+ * after any other answer, the question comes back with the arrow drawn, the coach asking to follow it from `A` to `B`,
+ * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
  * Also a step of `VectorNorm`'s remediation.
  *
  * @example
@@ -108,41 +100,34 @@ export const VectorFromPoints = createStep({
             ),
       { name: 'vector-from-points-mistakes' },
     )
-    const found = () => mistakes().found
     const drawn = () => drawable(ctx.data.A) && drawable(ctx.data.B)
     return (
       <Show when={!ctx.correct}>
-        <Show
-          when={found().length > 0}
-          fallback={
-            <>
-              <Coach>
-                Pas tout à fait. <ComponentsMeaning />
-              </Coach>
-              <ctx.Self data={{ ...ctx.data, figure: drawn() }} />
-            </>
-          }
-        >
-          <Coach>
-            {found().includes('reversed') ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}
-          </Coach>
-          <WhichMistake name="\overrightarrow{AB}" mistakes={mistakes().offered} found={found()}>
-            <Show
-              when={found().includes('reversed')}
-              fallback={
-                <>
-                  <Coach>
-                    <ComponentsMeaning />
-                  </Coach>
-                  <ctx.Self data={{ ...ctx.data, figure: drawn() }} />
-                </>
-              }
-            >
-              <Coach>Corrige alors ta réponse.</Coach>
-              <ctx.Self />
-            </Show>
-          </WhichMistake>
-        </Show>
+        <Coach>
+          <Switch
+            fallback={
+              <>
+                Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées
+                de {tex`B`} moins celles de {tex`A`}.
+              </>
+            }
+          >
+            <Match when={mistakes().found.includes('reversed')}>Presque{'\u202f'}!</Match>
+            <Match when={drawn()}>
+              Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
+              {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
+            </Match>
+          </Switch>
+        </Coach>
+        <ctx.Self data={{ ...ctx.data, figure: drawn() }}>
+          <Reflect
+            name="\overrightarrow{AB}"
+            answer={expr([ctx.inputs.x, ctx.inputs.y], 'vector')}
+            mistakes={mistakes()}
+          >
+            {ctx.next}
+          </Reflect>
+        </ctx.Self>
       </Show>
     )
   },

@@ -1,5 +1,6 @@
 import { Coach } from '@learning/components'
 import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
+import type { JSX } from '@solidjs/web/jsx-runtime'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
@@ -66,26 +67,40 @@ export async function findMistakes(
   return { found, offered: Object.fromEntries(offered.map((key) => [key, wrong[key]!])) }
 }
 
+/** A value as the student wrote it, named: `AB = 7`, or `\overrightarrow{AB}(1 ; 2)` for a vector. */
+function Named(props: { name: string; value: Value }) {
+  return (
+    <Show
+      when={isVector(props.value) && props.value}
+      fallback={tex`${props.name} = ${shown(props.value as Expression<'output'>)}`}
+    >
+      {(vector) => tex`${props.name}${vector().coordinates()}`}
+    </Show>
+  )
+}
+
 /**
- * Asks the student which frequent mistake their answer comes from, « D'où vient ta réponse ? »,
+ * Asks the student which frequent mistake their first answer, `answer`, came from,
+ * once they have found the right one through the remediation:
+ * « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »,
  * the choices being what they would say they did, shuffled:
- * they think about what they did rather than being told.
+ * knowing how to solve it, they compare rather than guess.
  * Every mistake of `found` is right, as several can give the same answer.
  * After a wrong pick, it says what that mistake would have given, `name = …`, or `name(x ; y)` for a vector,
- * or only that it gives another answer when it gives several,
- * then goes on with its children, as after a right one: their coach must read right after both.
+ * or only that it gives another answer when it gives several, then what gives the student's answer,
+ * and goes on with its children, as after a right one.
+ * `Reflect` asks it only when a mistake was found.
  *
  * @example
- * <WhichMistake name="AB" mistakes={mistakes().offered} found={mistakes().found}>
- *   <Coach>Corrige alors ta réponse.</Coach>
- *   <ctx.Self />
- * </WhichMistake>
+ * <WhichMistake name="AB" answer={ctx.inputs.length} mistakes={mistakes().offered} found={mistakes().found} />
  */
 export const WhichMistake = createDerivedStep(
   MultipleChoice,
   {
     /** What the answer is, in LaTeX, such as `AB`. */
     name: v.string(),
+    /** The student's first answer. */
+    answer: v.union([schemas.vector, schemas.expr]),
     mistakes: v.record(
       v.string(),
       v.object({
@@ -98,7 +113,12 @@ export const WhichMistake = createDerivedStep(
     found: v.pipe(v.array(v.string()), v.minLength(1, 'WhichMistake needs a mistake found')),
   },
   (data) => ({
-    prompt: <p>D'où vient ta réponse{' '}?</p>,
+    prompt: (
+      <p>
+        Tu avais d'abord trouvé <Named name={data.name} value={data.answer} />. D'où venait cette
+        réponse{'\u202f'}?
+      </p>
+    ),
     choices: new Map(Object.entries(data.mistakes).map(([key, mistake]) => [key, mistake.said])),
     grade: (selection) => [...selection].length === 1 && data.found.includes([...selection][0]!),
     single: true,
@@ -107,6 +127,7 @@ export const WhichMistake = createDerivedStep(
   {
     feedback: (ctx) => {
       const picked = () => ctx.data.mistakes[ctx.inputs.selection[0] ?? '']
+      const source = () => ctx.data.mistakes[ctx.data.found[0]!]
       return (
         <Show when={!ctx.correct}>
           <Show when={picked()}>
@@ -125,7 +146,7 @@ export const WhichMistake = createDerivedStep(
                     )}
                   </Match>
                 </Switch>
-                .
+                . Ta réponse s'obtient {source()?.doing}.
               </Coach>
             )}
           </Show>
@@ -135,3 +156,28 @@ export const WhichMistake = createDerivedStep(
     },
   },
 )
+
+/**
+ * What follows the right answer of a remediation, `children`,
+ * after the student says which mistake their first answer came from (`WhichMistake`) when one was found:
+ * put it in the children of the question asked again, `<ctx.Self><Reflect …>{ctx.next}</Reflect></ctx.Self>`.
+ */
+export function Reflect(props: {
+  name: string
+  answer: Value
+  mistakes: { found: string[]; offered: Record<string, Mistake> }
+  children?: JSX.Element
+}) {
+  return (
+    <Show when={props.mistakes.found.length > 0} fallback={props.children}>
+      <WhichMistake
+        name={props.name}
+        answer={props.answer}
+        mistakes={props.mistakes.offered}
+        found={props.mistakes.found}
+      >
+        {props.children}
+      </WhichMistake>
+    </Show>
+  )
+}

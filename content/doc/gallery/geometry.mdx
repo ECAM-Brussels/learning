@@ -11,6 +11,22 @@ Les exercices de géométrie prêts à l'emploi (Pythagore, distances, normes, a
 chacun après quelques réponses.
 Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegardées.
 
+Leurs remédiations suivent le même schéma.
+Une réponse dont seule la forme est fausse
+(un arrondi, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité)
+reçoit une remarque directe, puis la question à nouveau.
+Une réponse presque juste
+(la racine carrée oubliée ou négative, une soustraction à l'envers, le rapport au lieu de l'angle)
+reçoit « Presque ! », et l'élève réessaie.
+Après toute autre réponse,
+l'élève construit la solution pas à pas, chaque étape ayant sa propre remédiation,
+puis répond à nouveau.
+Une fois juste, quand une erreur fréquente donne sa première réponse,
+il ou elle dit d'où elle venait (« Tu avais d'abord trouvé … D'où venait cette réponse ? ») :
+sachant maintenant résoudre, l'élève compare plutôt que de deviner.
+Toutes les erreurs qui donnent cette réponse sont justes,
+et une erreur qui donnerait la bonne réponse n'est jamais proposée.
+
 ## Le théorème de Pythagore : `Pythagoras`
 
 ```mdx
@@ -36,24 +52,18 @@ On ne peut pas donner les deux.
 `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre,
 pour que l'élève reconnaisse l'hypoténuse où qu'elle soit.
 
-Quand la réponse vient d'une erreur fréquente
-(la racine carrée oubliée ou négative, les carrés soustraits au lieu d'additionnés ou l'inverse,
-les longueurs plutôt que leurs carrés),
-il demande à l'élève d'où elle vient, parmi quatre erreurs :
-l'élève réfléchit à ce qu'il ou elle a fait, plutôt que de se l'entendre dire.
-Toutes les erreurs qui donnent sa réponse sont justes ;
-une erreur qui donnerait la bonne réponse n'est jamais proposée.
+Après la racine carrée oubliée ou négative, l'élève réessaie :
 
-<Demo.PythagorasMistake />
+<Demo.PythagorasNear />
 
-Après un mauvais choix, il dit ce que cette erreur aurait donné, et la conversation continue :
+Une fois juste, il ou elle dit d'où venait sa première réponse, parmi quatre erreurs fréquentes :
+la racine carrée oubliée ou négative,
+les carrés soustraits au lieu d'additionnés ou l'inverse,
+les longueurs plutôt que leurs carrés.
 
-<Demo.PythagorasWrongPick />
+<Demo.PythagorasReflect />
 
-Après une étourderie (la racine carrée), l'élève corrige sa réponse ;
-après une erreur sur le théorème, on y revient.
-
-Après une erreur sur le théorème, ou une réponse qu'aucune erreur fréquente ne donne,
+Après toute autre réponse,
 l'élève écrit le théorème de Pythagore dans ce triangle,
 les longueurs connues remplacées ou non.
 S'il isole un côté de l'angle droit plutôt que l'hypoténuse,
@@ -107,21 +117,8 @@ Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
 il n'y a alors ni figure ni triangle,
 et la remédiation passe directement à `Pythagoras`.
 
-Quand la réponse vient d'une erreur fréquente,
-il demande à l'élève d'où elle vient, comme `Pythagoras`,
-en nommant l'erreur dans le triangle plutôt que dans la formule :
-un côté de l'angle droit faux, qu'il vienne de coordonnées additionnées
-ou du carré d'une différence négative pris négatif,
-les côtés additionnés plutôt que leurs carrés,
-la distance de l'origine à un point,
-la racine carrée oubliée ou négative.
-
-<Demo.CoordinatePythagorasMistake />
-
-Après un côté faux, l'élève calcule les côtés de l'angle droit (`AxisLength`), puis la longueur à nouveau ;
-après les côtés additionnés, une erreur sur le théorème, la remédiation passe à `Pythagoras` ;
-sinon, l'élève corrige sa réponse.
-Après une réponse qu'aucune erreur fréquente ne donne,
+Après la racine carrée oubliée ou négative, l'élève réessaie.
+Après toute autre réponse,
 l'élève construit ce que l'échafaudage ne montre pas encore.
 Il ou elle place d'abord le sommet de l'angle droit, en glissant le point ou en tapant ses coordonnées (`RightAngleVertex`) :
 les deux sommets possibles sont justes,
@@ -130,13 +127,23 @@ et après un autre point, le coach nomme le côté qui n'est parallèle à aucun
 <Demo.CoordinatePythagorasDraw />
 
 Ensuite, avec le sommet choisi, ou celui du triangle déjà tracé,
-la longueur de chaque côté de l'angle droit (`AxisLength`, qui demande lui aussi d'où vient une erreur fréquente),
+la longueur de chaque côté de l'angle droit (`AxisLength`, dont le coach dit, après une réponse fausse, où sont les deux points sur l'axe),
 
 <Demo.CoordinatePythagorasLegs />
 
 et avec tout l'échafaudage, la longueur $AB$ par `Pythagoras`, avant de reposer la question :
 
 <Demo.CoordinatePythagorasPythagoras />
+
+Une fois juste, l'élève dit d'où venait sa première réponse,
+l'erreur étant nommée dans le triangle plutôt que dans la formule :
+un côté de l'angle droit faux, qu'il vienne de coordonnées additionnées
+ou du carré d'une différence négative pris négatif,
+les côtés additionnés plutôt que leurs carrés,
+la distance de l'origine à un point,
+la racine carrée oubliée ou négative.
+
+<Demo.CoordinatePythagorasReflect />
 
 ## La norme d'un vecteur : `VectorNorm`
 
@@ -155,26 +162,25 @@ le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) 
 avec `triangle` le triangle rectangle dont il est l'hypoténuse,
 avec `legs` la longueur des côtés de l'angle droit,
 et des composantes ou coordonnées en lettres ne se dessinent pas.
-Quand la réponse vient d'une erreur fréquente,
-il demande à l'élève d'où elle vient, comme `CoordinatePythagoras` :
-un côté du triangle de la flèche faux, puis ses côtés (`AxisLength`) et la norme à nouveau ;
-les composantes additionnées plutôt que leurs carrés,
-puis la longueur de la flèche par `CoordinatePythagoras` ;
-la norme de $A$ ou de $B$, un point pris pour le vecteur,
-puis les composantes de {tex`\overrightarrow{AB}`} (`VectorFromPoints`), avant la norme à nouveau ;
-la racine carrée oubliée ou négative, puis l'élève corrige sa réponse :
+Sa remédiation est celle de `CoordinatePythagoras`,
+la flèche étant l'hypoténuse du triangle rectangle que l'élève construit :
 
 <Demo.VectorNormPoints />
 
-Après une réponse qu'aucune erreur fréquente ne donne,
-l'élève trace d'abord la flèche d'un vecteur donné par ses composantes et non dessiné,
-en plaçant son extrémité (`VectorArrow`) :
+Donné par ses composantes, le vecteur est tracé depuis l'origine,
+et le coach appelle $A$ l'origine et $B$ l'extrémité de la flèche :
+
+<Demo.VectorNormPythagoras />
+
+S'il n'est pas dessiné,
+l'élève trace d'abord sa flèche en plaçant son extrémité (`VectorArrow`) :
 
 <Demo.VectorNormArrow />
 
-puis calcule la longueur de la flèche par `CoordinatePythagoras`, avant de reposer la question de la norme :
-
-<Demo.VectorNormPythagoras />
+Une fois juste, l'élève dit d'où venait sa première réponse,
+parmi les erreurs de `CoordinatePythagoras`,
+les composantes additionnées,
+ou la norme de $A$ ou de $B$, un point pris pour le vecteur.
 
 ## Les composantes d'un vecteur : `VectorFromPoints`
 
@@ -188,12 +194,12 @@ import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorCompon
 L'élève calcule les composantes de {tex`\overrightarrow{AB}`},
 la flèche de $A$ à $B$ étant dessinée dans un repère avec `figure`.
 Il exerce la compétence « composantes d'un vecteur ».
-Quand la réponse vient d'une erreur fréquente
-(les coordonnées soustraites dans le mauvais ordre, additionnées, celles de $B$ recopiées),
-il demande à l'élève d'où elle vient.
-Après la soustraction dans le mauvais ordre, l'élève corrige sa réponse ;
-sinon, le coach dit ce que sont les composantes, comment aller de $A$ à $B$,
-et repose la question avec la flèche dessinée :
+Après la soustraction dans le mauvais ordre, l'élève réessaie ;
+après toute autre réponse, la question revient avec la flèche dessinée,
+le coach demandant de la suivre de $A$ à $B$,
+ou, avec des coordonnées en lettres, disant que les composantes sont celles de $B$ moins celles de $A$.
+Une fois juste, l'élève dit d'où venait sa première réponse
+(les coordonnées soustraites dans le mauvais ordre, additionnées, celles de $B$ recopiées) :
 
 <Demo.VectorFromPointsMistake />
 
@@ -222,30 +228,26 @@ une valeur exacte étant aussi acceptée ;
 avec `exact`, seule une valeur exacte est juste.
 Après une réponse proche de l'angle,
 il demande de l'arrondir comme il faut,
-ou d'en donner la valeur exacte quand elle est demandée :
+ou d'en donner la valeur exacte quand elle est demandée ;
+après l'angle dans l'autre unité, de vérifier le mode de la calculatrice :
 
 <Demo.AngleApproximate />
 
-Après une réponse qu'une erreur fréquente donne,
-l'élève dit d'où elle vient (« D'où vient ta réponse ? »).
-Le rapport donné à la place de l'angle,
-ou la calculatrice dans l'autre unité,
-sont des étourderies : il corrige sa réponse.
-
 <Demo.AngleUnit />
 
-L'autre angle aigu, ou un autre rapport des mêmes côtés,
-viennent des côtés pris pour d'autres :
-l'élève choisit le côté opposé à l'angle, puis l'hypoténuse,
-puis l'égalité qu'ils donnent (`AngleRelation`, ci-dessous),
-et calcule l'angle à nouveau ; ici dans un triangle $KLM$ tourné :
+Après le rapport donné à la place de l'angle, l'élève réessaie,
+puis dit d'où venait sa première réponse :
 
-<Demo.AngleSides />
+<Demo.AngleReflect />
 
 Après toute autre réponse,
-il choisit l'égalité, puis calcule l'angle à nouveau :
+l'élève choisit le côté opposé à l'angle, puis l'hypoténuse (`OppositeSide`),
+puis l'égalité qu'ils donnent (`AngleRelation`, ci-dessous),
+et calcule l'angle à nouveau ; ici dans un triangle $KLM$ tourné.
+Une fois juste, il ou elle dit d'où venait sa première réponse :
+l'autre angle aigu, ou un autre rapport des mêmes côtés, viennent des côtés pris pour d'autres.
 
-<Demo.AngleOther />
+<Demo.AngleSides />
 
 ## Le rapport d'un angle : `AngleRelation`
 

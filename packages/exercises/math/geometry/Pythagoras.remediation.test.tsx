@@ -5,20 +5,21 @@ import { WhichMistake } from '../../WhichMistake'
 import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
 
 describe("Pythagoras's feedback", () => {
-  testConversation('a negative length, then the square', () => <Pythagoras a="3" b="4" />, [
-    answers(Pythagoras, '-5'),
-    shows('Presque !'),
-    shows("D'où vient ta réponse"),
-    answers(WhichMistake, 'root'),
-    shows('Non : en oubliant la racine carrée, tu aurais trouvé c = 25'),
-    shows('Corrige alors ta réponse'),
-    answers(Pythagoras, '25'),
-    shows('Presque !'),
-    answers(WhichMistake, 'root'),
-    shows('Corrige alors ta réponse'),
-    answers(Pythagoras, '5'),
-    ends(),
-  ])
+  testConversation(
+    'a near miss, tried again, then which mistake it was',
+    () => <Pythagoras a="3" b="4" />,
+    [
+      answers(Pythagoras, '-5'),
+      shows('Presque !'),
+      answers(Pythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé c = -5. D'où venait cette réponse"),
+      answers(WhichMistake, 'root'),
+      shows(
+        "Non : en oubliant la racine carrée, tu aurais trouvé c = 25. Ta réponse s'obtient en gardant la racine carrée négative",
+      ),
+      ends(),
+    ],
+  )
 
   testConversation(
     'back to the theorem after an answer no mistake gives',
@@ -38,9 +39,7 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="3" b="4" />,
     [
       answers(Pythagoras, '7'),
-      shows('Pas tout à fait.'),
-      answers(WhichMistake, 'lengths'),
-      shows('Repartons du théorème de Pythagore'),
+      shows('Pas tout à fait. Repartons du théorème de Pythagore'),
       asks(PythagorasEquation, 'Écris le théorème de Pythagore dans ce triangle'),
       refuses(PythagorasEquation, 'a^2+b^2', { because: 'Écris une égalité' }),
       answers(PythagorasEquation, 'a+b=c'),
@@ -60,6 +59,8 @@ describe("Pythagoras's feedback", () => {
       shows('c^2&=a^2+b^2\\\\&=3^2+4^2\\\\&=9+16\\\\&=25'),
       shows("Il ne reste plus qu'à trouver c"),
       answers(Pythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé c = 7"),
+      answers(WhichMistake, 'lengths'),
       ends(),
     ],
   )
@@ -69,10 +70,10 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="5" c="13" names="pqr" />,
     [
       answers(Pythagoras, '\\sqrt{194}'),
-      answers(WhichMistake, 'operation'),
       answers(PythagorasEquation, 'q^2=r^2-p^2'),
       answers(PythagorasSquare, '144'),
       answers(Pythagoras, '12'),
+      answers(WhichMistake, 'operation'),
       ends(),
     ],
   )
@@ -88,12 +89,12 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="8" c="17" vertices="PQR" rotation={135} />,
     [
       answers(Pythagoras, '9'),
-      answers(WhichMistake, 'lengths'),
       shows('Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle'),
       answers(MultipleChoice, 'hypotenuseA'),
       shows("C'est PQ^2 = QR^2 + PR^2 : le carré de l'hypoténuse PQ"),
       answers(PythagorasSquare, '225'),
       answers(Pythagoras, '15'),
+      answers(WhichMistake, 'lengths'),
       ends(),
     ],
   )

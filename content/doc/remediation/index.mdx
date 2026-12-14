@@ -231,24 +231,28 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   une remédiation est faite de petites questions, plus faciles que celle qui a échoué.
 - Réutilisez les exercices existants comme étapes :
   ils apportent leur propre remédiation.
-- Rendez l'étudiant·e actif ou active autant que possible :
-  le diagnostic choisit l'étape suivante, il ne dit pas l'erreur.
-- Quand la réponse vient d'une erreur fréquente,
-  demandez d'où elle vient avec `WhichMistake` (« D'où vient ta réponse ? »),
-  plutôt qu'une question trop facile pour faire réfléchir (« Une longueur peut-elle être négative ? ») :
-  les choix guident, mais l'étudiant·e se rappelle ce qu'il ou elle a fait.
-  Après une étourderie, il ou elle corrige sa réponse ;
-  après une incompréhension, la remédiation reconstruit l'idée.
-- Lisez une erreur dans le domaine de l'exercice, pas dans sa formule :
-  en géométrie, une erreur de calcul est un côté faux,
-  et l'étape suivante demande ce côté, pas le calcul.
-  `CoordinatePythagoras` propose ainsi « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »
-  plutôt que « J'ai calculé (−3)² = −9 », puis fait calculer les côtés.
-  De même, dans `RightTriangleAngle`, l'autre angle aigu et un mauvais rapport
-  sont une seule erreur, « Je me suis trompé·e de côtés » :
-  l'élève désigne alors les côtés vus de l'angle, puis choisit le rapport.
-- Sinon, demandez ce dont la réponse devrait venir (le théorème, la formule, l'équation),
-  et diagnostiquez-le plutôt que d'expliquer ce qui ne va pas.
+- Faites d'abord construire la bonne solution, puis nommer l'erreur :
+  nommer son erreur sert peu à qui ne sait pas encore résoudre, qui devinerait.
+  Triez donc la réponse en trois :
+  si seule sa forme est fausse (un arrondi, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité),
+  le coach le dit en quelques mots, puis repose la question ;
+  si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
+  « Presque ! » et l'étudiant·e réessaie, sans que l'erreur soit nommée ;
+  sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
+  puis répond à nouveau.
+  `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.
+- Une fois la bonne réponse trouvée,
+  demandez d'où venait la première avec `Reflect` (« Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »),
+  quand une erreur fréquente la donne :
+  sachant maintenant résoudre, l'étudiant·e compare plutôt que de deviner.
+- Nommez une erreur dans le domaine de l'exercice, pas dans sa formule :
+  en géométrie, une erreur de calcul est un côté faux.
+  `CoordinatePythagoras` propose ainsi « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »
+  plutôt que « J'ai calculé (−3)² = −9 » ;
+  dans `RightTriangleAngle`, l'autre angle aigu et un mauvais rapport
+  sont une seule erreur, « Je me suis trompé·e de côtés ».
+- La construction demande ce dont la réponse devrait venir (le théorème, la formule, l'équation),
+  et le diagnostique plutôt que d'expliquer ce qui ne va pas.
   `Pythagoras` demande ainsi le théorème, puis le carré du côté, puis le côté.
 - Acceptez ce qui montre la compréhension demandée :
   le théorème écrit avec les noms des côtés ou avec les longueurs connues, dans n'importe quel ordre.
@@ -259,7 +263,10 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
 - Avant chaque étape de la remédiation, et avant `<ctx.Self />`, un message du coach, ne serait-ce qu'un mot :
   sans lui, le passage d'une question à l'autre est abrupt.
   Il réagit avec bienveillance à la réponse (« Presque ! » après une étourderie, « Pas tout à fait. » sinon)
-  et dit pourquoi l'étape est posée (« Repartons du théorème de Pythagore. »).
+  et dit en quelques mots simples ce qui suit (« Construisons le triangle. », « Puis l'autre côté. »).
+  Il n'explique pas la méthode :
+  comment trouver un côté vient dans la remédiation de l'étape qui le demande, après un côté faux,
+  pas avant que chacun l'essaie.
   Il ne répète pas la question, que l'étape pose déjà,
   et ne donne pas la réponse, que l'étudiant·e n'aurait qu'à recopier.
 - Après un mauvais choix dans une remédiation, une ligne du coach corrige, puis la conversation continue :

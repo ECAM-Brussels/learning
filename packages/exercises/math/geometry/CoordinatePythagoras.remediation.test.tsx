@@ -18,17 +18,11 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(RightAngleVertex, '2 ; 0'),
       shows("Pas tout à fait : le côté AC n'est parallèle à aucun axe"),
       answers(RightAngleVertex, '-1 ; 6'),
-      shows("Le côté AC est parallèle à l'axe des ordonnées : seule l'ordonnée change"),
-      answers(AxisLength, '8'),
-      shows("D'où vient ta réponse"),
-      answers(WhichMistake, 'sum'),
-      shows('Corrige alors ta réponse'),
-      answers(AxisLength, '3'),
-      shows("Pas tout à fait. Sur l'axe des ordonnées, A est en 2 et C en 6 : combien d'unités"),
+      shows('Calcule maintenant ses côtés'),
       answers(AxisLength, '4'),
-      shows("Le côté CB est parallèle à l'axe des abscisses"),
+      shows("Puis l'autre côté de l'angle droit"),
       answers(AxisLength, '3'),
-      shows("Ce sont les côtés de l'angle droit du triangle ABC"),
+      shows("Reste l'hypoténuse AB"),
       asks(Pythagoras, 'Calcule la valeur exacte de AB'),
       answers(Pythagoras, '5'),
       shows("C'est la longueur AB demandée"),
@@ -38,74 +32,65 @@ describe("CoordinatePythagoras's feedback", () => {
   )
 
   testConversation(
-    'the triangle drawn: straight to the sides along the axes',
-    () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle />,
+    'the triangle drawn: straight to its sides, then which mistake it was',
+    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} triangle />,
     [
-      answers(CoordinatePythagoras, '6'),
-      shows("Le côté AC est parallèle à l'axe des abscisses : seule l'abscisse change"),
+      answers(CoordinatePythagoras, '\\sqrt{7}'),
+      shows("Pas tout à fait. Calculons les côtés de l'angle droit."),
       answers(AxisLength, '3'),
       answers(AxisLength, '4'),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
+      answers(WhichMistake, 'side'),
       ends(),
     ],
   )
 
   testConversation(
-    'ordinates added, a side wrong, after a wrong pick: the sides, then the question',
+    'ordinates added, then a wrong pick at the end',
     () => <CoordinatePythagoras A={['1', '-2']} B={['4', '2']} />,
     [
       answers(CoordinatePythagoras, '3'),
-      shows('Pas tout à fait.'),
-      answers(WhichMistake, 'root'),
-      shows('Non : en oubliant la racine carrée, tu aurais trouvé AB = 25'),
-      shows("Mesurons les côtés de l'angle droit du triangle ABC, avec C\\left(4\\,;\\,-2\\right)"),
+      answers(RightAngleVertex, '4 ; -2'),
       answers(AxisLength, '3'),
       answers(AxisLength, '4'),
-      shows('Avec ces côtés, calcule à nouveau AB'),
+      answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
+      answers(WhichMistake, 'root'),
+      shows(
+        "Non : en oubliant la racine carrée, tu aurais trouvé AB = 25. Ta réponse s'obtient en te trompant dans la longueur d'un côté de l'angle droit",
+      ),
       ends(),
     ],
   )
 
   testConversation(
-    'a negative length, then its square',
+    'near misses, tried again, then which mistake each was',
     () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle />,
     [
       answers(CoordinatePythagoras, '-5'),
       shows('Presque !'),
-      answers(WhichMistake, 'negative'),
       answers(CoordinatePythagoras, '25'),
+      shows('Presque !'),
+      answers(CoordinatePythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé AB = 25"),
       answers(WhichMistake, 'root'),
-      answers(CoordinatePythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé AB = -5"),
+      answers(WhichMistake, 'negative'),
       ends(),
     ],
   )
 
   testConversation(
-    'a difference squared as a negative number: a side wrong, so the sides',
-    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} triangle />,
-    [
-      answers(CoordinatePythagoras, '\\sqrt{7}'),
-      shows('Pas tout à fait.'),
-      answers(WhichMistake, 'side'),
-      shows("Mesurons les côtés de l'angle droit. Le côté AC est parallèle à l'axe des abscisses"),
-      answers(AxisLength, '3'),
-      answers(AxisLength, '4'),
-      answers(CoordinatePythagoras, '5'),
-      ends(),
-    ],
-  )
-
-  testConversation(
-    'the sides of the right angle added: Pythagoras',
-    () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle />,
+    'the sides labelled: straight to the hypotenuse',
+    () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle legs />,
     [
       answers(CoordinatePythagoras, '7'),
-      answers(WhichMistake, 'lengths'),
-      shows('Le triangle ABC est rectangle en C, et AB est son hypoténuse'),
+      shows("Reste l'hypoténuse AB"),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
+      answers(WhichMistake, 'lengths'),
       ends(),
     ],
   )
@@ -115,11 +100,26 @@ describe("CoordinatePythagoras's feedback", () => {
     () => <CoordinatePythagoras A={['a', 'b']} B={['c', 'd']} />,
     [
       answers(CoordinatePythagoras, '1'),
-      shows("Soit C\\left(c\\,;\\,b\\right), qui a l'abscisse de B et l'ordonnée de A"),
+      shows('Pas tout à fait. Le triangle ABC, avec C\\left(c\\,;\\,b\\right), est rectangle en C'),
       asks(Pythagoras, 'c-a'),
       answers(Pythagoras, '\\sqrt{(c-a)^2 + (d-b)^2}'),
       shows("C'est la longueur AB demandée"),
       answers(CoordinatePythagoras, '\\sqrt{(a-c)^2 + (b-d)^2}'),
+      ends(),
+    ],
+  )
+})
+
+describe("AxisLength's feedback", () => {
+  testConversation(
+    'the ordinates added: where both points are, then which mistake it was',
+    () => <AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />,
+    [
+      answers(AxisLength, '8'),
+      shows("Pas tout à fait. Sur l'axe des ordonnées, A est en 2 et C en 6."),
+      answers(AxisLength, '4'),
+      asks(WhichMistake, "Tu avais d'abord trouvé AC = 8"),
+      answers(WhichMistake, 'sum'),
       ends(),
     ],
   )

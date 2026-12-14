@@ -4,7 +4,7 @@ import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
-import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
 import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,
@@ -55,7 +55,7 @@ const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\r
 /** Each side from the lengths themselves, rather than their squares. */
 const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 
-/** The mistakes a student is told to fix at once, rather than sent back to the theorem. */
+/** The near misses, after which the student tries again at once, rather than going back to the theorem. */
 const slips = ['root', 'negative']
 
 /** The frequent mistakes of `Pythagoras`, from the most frequent, and the length each gives. */
@@ -315,13 +315,11 @@ function BackToTheorem(props: {
  * or, with `vertices` instead, by the vertices they join, the right angle at the third: `BC`, `AC` and `AB` for `ABC`.
  * The figure is to scale, and `rotation` turns it, so that the hypotenuse is found wherever it lies.
  * The lengths may be numbers or expressions; a decimal answer is refused, as an exact value is asked.
- * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
- * the square root forgotten or negative, then the question again;
- * the squares subtracted rather than added (or the reverse), or the lengths rather than their squares,
- * then back to the theorem.
+ * After a near miss, the square root forgotten or negative, « Presque ! » and the question again.
  * After any other answer, back to the theorem: the student writes it (`PythagorasEquation`),
  * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
  * then the question again.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
  *
  * @example
  * <Pythagoras id="hypotenuse" a="3" b="4" />
@@ -372,40 +370,32 @@ export const Pythagoras = createStep({
           : findMistakes(ctx.inputs.length, lengthOf(ctx.data), mistakesOf(ctx.data)),
       { name: 'pythagoras-mistakes' },
     )
-    const found = () => mistakes().found
-    const slip = () => found().every((key) => slips.includes(key))
+    const near = () =>
+      mistakes().found.length > 0 && mistakes().found.every((key) => slips.includes(key))
     return (
       <Show when={!ctx.correct}>
         <Show
-          when={found().length > 0}
+          when={near()}
           fallback={
             <>
               <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
               <BackToTheorem triangle={ctx.data}>
                 <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
-                <ctx.Self />
+                <ctx.Self>
+                  <Reflect name={name()} answer={ctx.inputs.length} mistakes={mistakes()}>
+                    {ctx.next}
+                  </Reflect>
+                </ctx.Self>
               </BackToTheorem>
             </>
           }
         >
-          <Coach>{slip() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
-          <WhichMistake name={name()} mistakes={mistakes().offered} found={found()}>
-            <Show
-              when={slip()}
-              fallback={
-                <>
-                  <Coach>Repartons du théorème de Pythagore.</Coach>
-                  <BackToTheorem triangle={ctx.data}>
-                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
-                    <ctx.Self />
-                  </BackToTheorem>
-                </>
-              }
-            >
-              <Coach>Corrige alors ta réponse.</Coach>
-              <ctx.Self />
-            </Show>
-          </WhichMistake>
+          <Coach>Presque{'\u202f'}!</Coach>
+          <ctx.Self>
+            <Reflect name={name()} answer={ctx.inputs.length} mistakes={mistakes()}>
+              {ctx.next}
+            </Reflect>
+          </ctx.Self>
         </Show>
       </Show>
     )

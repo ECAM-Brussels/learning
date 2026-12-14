@@ -6,50 +6,44 @@ import { AngleRelation } from '@learning/exercises/math/geometry/TrigonometricRa
 import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
-export const PythagorasMistake = () => (
-  <Preview answers={[{ length: '25' }]}>
-    <Pythagoras id="gallery-pythagoras-mistake" a="3" b="4" />
+export const PythagorasNear = () => (
+  <Preview answers={[{ length: '-5' }]}>
+    <Pythagoras id="gallery-pythagoras-near" a="3" b="4" />
   </Preview>
 )
 
-export const PythagorasWrongPick = () => (
-  <Preview answers={[{ length: '-5' }, { selection: ['root'] }]}>
-    <Pythagoras id="gallery-pythagoras-wrong-pick" a="3" b="4" />
+export const PythagorasReflect = () => (
+  <Preview answers={[{ length: '25' }, { length: '5' }]}>
+    <Pythagoras id="gallery-pythagoras-reflect" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasHypotenuse = () => (
-  <Preview
-    answers={[
-      { length: '\\sqrt{7}' },
-      { selection: ['operation'] },
-      { equation: 'a^2 + c^2 = b^2' },
-    ]}
-  >
+  <Preview answers={[{ length: '\\sqrt{7}' }, { equation: 'a^2 + c^2 = b^2' }]}>
     <Pythagoras id="gallery-pythagoras-hypotenuse" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasWater = () => (
-  <Preview answers={[{ length: '7' }, { selection: ['lengths'] }, { equation: 'a + b = c' }]}>
+  <Preview answers={[{ length: '7' }, { equation: 'a + b = c' }]}>
     <Pythagoras id="gallery-pythagoras-water" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasNamed = () => (
-  <Preview answers={[{ length: '8' }, { selection: ['lengths'] }, { equation: 'q^2 = r^2 - p^2' }]}>
+  <Preview answers={[{ length: '8' }, { equation: 'q^2 = r^2 - p^2' }]}>
     <Pythagoras id="gallery-pythagoras-named" a="5" c="13" names="pqr" />
   </Preview>
 )
 
 export const PythagorasVertices = () => (
-  <Preview answers={[{ length: '\\sqrt{353}' }, { selection: ['operation'] }]}>
+  <Preview answers={[{ length: '\\sqrt{353}' }]}>
     <Pythagoras id="gallery-pythagoras-vertices" a="8" c="17" vertices="PQR" rotation={135} />
   </Preview>
 )
 
 export const AngleSides = () => (
-  <Preview answers={[{ angle: '22.6' }, { selection: ['sides'] }]}>
+  <Preview answers={[{ angle: '22.6' }]}>
     <RightTriangleAngle
       id="gallery-angle-sides"
       a="5"
@@ -62,7 +56,7 @@ export const AngleSides = () => (
 )
 
 export const AngleUnit = () => (
-  <Preview answers={[{ angle: '0.9' }, { selection: ['unit'] }]}>
+  <Preview answers={[{ angle: '0.9' }]}>
     <RightTriangleAngle id="gallery-angle-unit" a="4" b="3" angle="A" />
   </Preview>
 )
@@ -73,9 +67,9 @@ export const AngleApproximate = () => (
   </Preview>
 )
 
-export const AngleOther = () => (
-  <Preview answers={[{ angle: '40' }]}>
-    <RightTriangleAngle id="gallery-angle-other" a="4" b="3" angle="A" />
+export const AngleReflect = () => (
+  <Preview answers={[{ angle: '1.33' }, { angle: '53.1' }]}>
+    <RightTriangleAngle id="gallery-angle-reflect" a="4" b="3" angle="A" />
   </Preview>
 )
 
@@ -85,9 +79,15 @@ export const AngleRelationMistake = () => (
   </Preview>
 )
 
-export const CoordinatePythagorasMistake = () => (
-  <Preview answers={[{ length: '\\sqrt{65}' }]}>
-    <CoordinatePythagoras id="gallery-coordinate-mistake" A={['-1', '2']} B={['2', '6']} />
+export const CoordinatePythagorasReflect = () => (
+  <Preview answers={[{ length: '7' }, { length: '5' }, { length: '5' }]}>
+    <CoordinatePythagoras
+      id="gallery-coordinate-reflect"
+      A={['-1', '2']}
+      B={['2', '6']}
+      triangle
+      legs
+    />
   </Preview>
 )
 
@@ -116,7 +116,7 @@ export const CoordinatePythagorasPythagoras = () => (
 )
 
 export const VectorNormPoints = () => (
-  <Preview answers={[{ norm: '\\sqrt{65}' }, { selection: ['side'] }]}>
+  <Preview answers={[{ norm: '\\sqrt{65}' }]}>
     <VectorNorm id="gallery-vector-norm-points" A={['-1', '2']} B={['2', '6']} />
   </Preview>
 )
@@ -134,7 +134,12 @@ export const VectorNormPythagoras = () => (
 )
 
 export const VectorFromPointsMistake = () => (
-  <Preview answers={[{ x: '5', y: '0' }, { selection: ['reversed'] }]}>
+  <Preview
+    answers={[
+      { x: '5', y: '0' },
+      { x: '3', y: '4' },
+    ]}
+  >
     <VectorFromPoints id="gallery-vector-from-points" A={['1', '-2']} B={['4', '2']} />
   </Preview>
 )

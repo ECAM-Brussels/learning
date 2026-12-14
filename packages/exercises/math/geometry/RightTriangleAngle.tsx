@@ -2,7 +2,7 @@ import { Attempt, Coach } from '@learning/components'
 import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
 import { known, RightTriangleFigure } from './RightTriangle'
 import {
   AngleRelation,
@@ -45,9 +45,6 @@ export const RightTriangleAngleData = v.pipe(
 )
 
 type Data = v.InferOutput<typeof RightTriangleAngleData>
-
-/** The mistakes the student is told to fix at once, rather than taken back to the sides. */
-const slips = ['ratio', 'unit']
 
 /**
  * The frequent mistakes of `RightTriangleAngle`, from the most frequent, and the angles each gives,
@@ -99,12 +96,13 @@ function mistakesOf(data: Data): Record<string, Mistake> {
  * The answer is in degrees, or radians with `unit="radians"`,
  * rounded to `decimals` decimals (1 by default), an exact value also being right;
  * with `exact`, only an exact value is right, such as `30` or `\arctan(\frac{4}{3})`.
- * After an answer close to the angle, it says to round it, or to give the exact value, then asks again.
- * After one that a frequent mistake gives, the student says which one it was (`WhichMistake`):
- * the ratio rather than the angle, or the calculator in the other unit, then the question again;
- * the sides mistaken, such as the other acute angle or the wrong ratio,
- * then the sides seen from the angle (`SidesOfAngle`), the equality they give (`AngleRelation`) and the question again.
- * After any other answer, the equality, then the question again.
+ * After an answer close to the angle, it says to round it, or to give the exact value, then asks again;
+ * after the angle in the other unit, it says to check the calculator's mode, then asks again,
+ * even when another mistake gives it too, as `\arcsin(\frac{1}{2})` and the ratio `\frac{1}{2}` do in degrees.
+ * After the ratio rather than the angle, a near miss, « Presque ! » and the question again.
+ * After any other answer, the student picks the sides seen from the angle (`SidesOfAngle`),
+ * then the equality they give (`AngleRelation`), then the question again.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
  *
  * @example
  * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
@@ -183,17 +181,23 @@ export const RightTriangleAngle = createStep({
       { name: 'right-triangle-angle-mistakes' },
     )
     const found = () => diagnosis().found
-    const slip = () => found().every((key) => slips.includes(key))
     return (
       <Show when={!ctx.correct}>
         <Switch
           fallback={
             <>
-              <Coach>Pas tout à fait.</Coach>
-              <AngleRelation {...sameAngle(ctx.data)}>
-                <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
-                <ctx.Self />
-              </AngleRelation>
+              <Coach>Pas tout à fait. Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
+              <SidesOfAngle triangle={ctx.data}>
+                <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
+                <AngleRelation {...sameAngle(ctx.data)}>
+                  <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
+                  <ctx.Self>
+                    <Reflect name={hat()} answer={ctx.inputs.angle} mistakes={diagnosis()}>
+                      {ctx.next}
+                    </Reflect>
+                  </ctx.Self>
+                </AngleRelation>
+              </SidesOfAngle>
             </>
           }
         >
@@ -210,28 +214,21 @@ export const RightTriangleAngle = createStep({
             </Coach>
             <ctx.Self />
           </Match>
-          <Match when={found().length > 0}>
-            <Coach>{slip() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
-            <WhichMistake name={hat()} mistakes={diagnosis().offered} found={found()}>
-              <Show
-                when={slip()}
-                fallback={
-                  <>
-                    <Coach>Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
-                    <SidesOfAngle triangle={ctx.data}>
-                      <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
-                      <AngleRelation {...sameAngle(ctx.data)}>
-                        <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
-                        <ctx.Self />
-                      </AngleRelation>
-                    </SidesOfAngle>
-                  </>
-                }
-              >
-                <Coach>Corrige alors ta réponse.</Coach>
-                <ctx.Self />
-              </Show>
-            </WhichMistake>
+          <Match when={found().includes('unit')}>
+            <Coach>
+              Presque{'\u202f'}! Ta réponse est en{' '}
+              {ctx.data.unit === 'degrees' ? 'radians' : 'degrés'}
+              {'\u00a0'}: vérifie le mode de ta calculatrice.
+            </Coach>
+            <ctx.Self />
+          </Match>
+          <Match when={found().includes('ratio')}>
+            <Coach>Presque{'\u202f'}!</Coach>
+            <ctx.Self>
+              <Reflect name={hat()} answer={ctx.inputs.angle} mistakes={diagnosis()}>
+                {ctx.next}
+              </Reflect>
+            </ctx.Self>
           </Match>
         </Switch>
       </Show>

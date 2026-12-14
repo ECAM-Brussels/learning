@@ -1,20 +1,18 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, schemas, tex } from '@learning/core'
-import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
 import {
   AxesFigure,
-  CoordinatePythagoras,
   distanceMistakes,
   drawable,
-  Legs,
+  RightTriangleScaffold,
   scaffoldingEntries,
   scaffoldingIssue,
   withFigure,
 } from './CoordinatePythagoras'
-import { VectorArrow, VectorFromPoints } from './VectorComponents'
+import { VectorArrow } from './VectorComponents'
 
 /**
  * The data of `VectorNorm`: the vector, by its `components` or as the vector from `A` to `B`, and the scaffolding,
@@ -74,58 +72,17 @@ function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string
   }
 }
 
-/** The keys of `normMistakes` that take a point for the vector `AB`: its components, which `VectorFromPoints` asks for. */
-const misreadComponents = ['originA', 'originB']
-
-/**
- * The norm as the length of the arrow, in `VectorNorm`'s remediation: `AB` by `CoordinatePythagoras`,
- * the arrow drawn from the origin when the vector is given by its components, then what follows, its children.
- * `lead` opens the coach's message, such as « Pas tout à fait. ».
- */
-function NormAsLength(props: {
-  data: v.InferOutput<typeof VectorNormData>
-  lead?: string
-  children: JSX.Element
-}) {
-  return (
-    <>
-      <Coach>
-        {props.lead}{' '}
-        <Show
-          when={props.data.A}
-          fallback={
-            <>
-              Tracée depuis l'origine, la flèche de {tex`\vec v`} va de{' '}
-              {tex`A${props.data.from.coordinates()}`} à {tex`B${props.data.to.coordinates()}`}
-              {'\u00a0'}: sa norme est la longueur {tex`AB`}.
-            </>
-          }
-        >
-          La norme de {tex`\overrightarrow{AB}`} est la longueur {tex`AB`}.
-        </Show>
-      </Coach>
-      <CoordinatePythagoras A={props.data.from} B={props.data.to}>
-        <Coach>Cette longueur est la norme de {tex`${props.data.name}`}.</Coach>
-        {props.children}
-      </CoordinatePythagoras>
-    </>
-  )
-}
-
 /**
  * Asks for the exact norm of a vector of the plane,
  * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
  * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
  * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
- * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
- * a side of the arrow's triangle wrong (coordinates added, a difference squared as a negative number),
- * then the sides (`AxisLength`) and the question again;
- * the norm of `A` or `B`, a point taken for the vector, then the components of `AB` (`VectorFromPoints`);
- * the components or sides added rather than their squares, then the length of the arrow (`CoordinatePythagoras`);
- * the square root forgotten or negative, then the question again.
+ * After a near miss, the square root forgotten or negative, « Presque ! » and the question again.
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
- * when the vector, given by its components, isn't drawn, then finds the length of the arrow.
+ * when the vector, given by its components, isn't drawn,
+ * then builds the right triangle whose hypotenuse is the arrow (`RightTriangleScaffold`), then the question again.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
  *
  * @example
  * <VectorNorm id="norme" components={['-2', '5']} triangle />
@@ -187,97 +144,67 @@ export const VectorNorm = createStep({
           : findMistakes(ctx.inputs.norm, ctx.data.norm, normMistakes(ctx.data)),
       { name: 'vector-norm-mistakes' },
     )
-    const found = () => mistakes().found
-    const among = (keys: string[]) => found().some((key) => keys.includes(key))
-    const near = () => found().every((key) => key === 'root' || key === 'negative')
+    const near = () =>
+      mistakes().found.length > 0 &&
+      mistakes().found.every((key) => key === 'root' || key === 'negative')
+    const naming = () =>
+      ctx.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
     return (
       <Show when={!ctx.correct}>
-        <Show
-          when={found().length > 0}
+        <Switch
           fallback={
-            <Show
-              when={ctx.data.components && !ctx.data.figure && drawable(ctx.data.components)}
-              fallback={
-                <NormAsLength data={ctx.data} lead="Pas tout à fait.">
-                  <ctx.Self />
-                </NormAsLength>
-              }
+            <RightTriangleScaffold
+              A={ctx.data.from}
+              B={ctx.data.to}
+              triangle={ctx.data.triangle}
+              legs={ctx.data.legs}
+              lead={<>Pas tout à fait. {naming()}</>}
             >
-              <Coach>Pas tout à fait. Représentons {tex`\vec v`} dans un repère.</Coach>
-              <VectorArrow components={ctx.data.components!}>
-                <NormAsLength data={ctx.data}>
-                  <ctx.Self />
-                </NormAsLength>
-              </VectorArrow>
-            </Show>
+              <Coach>C'est la norme de {tex`${ctx.data.name}`}.</Coach>
+              <ctx.Self>
+                <Reflect
+                  name={`\\|${ctx.data.name}\\|`}
+                  answer={ctx.inputs.norm}
+                  mistakes={mistakes()}
+                >
+                  {ctx.next}
+                </Reflect>
+              </ctx.Self>
+            </RightTriangleScaffold>
           }
         >
-          <Coach>{near() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
-          <WhichMistake
-            name={`\\|${ctx.data.name}\\|`}
-            mistakes={mistakes().offered}
-            found={found()}
-          >
-            <Switch
-              fallback={
-                <>
-                  <Coach>Corrige alors ta réponse.</Coach>
-                  <ctx.Self />
-                </>
-              }
-            >
-              <Match when={ctx.data.A && among(misreadComponents)}>
-                <Coach>Calculons d'abord les composantes de {tex`\overrightarrow{AB}`}.</Coach>
-                <VectorFromPoints A={ctx.data.from} B={ctx.data.to}>
-                  <Coach>
-                    Calcule maintenant la norme de {tex`\overrightarrow{AB}`} à partir de ses
-                    composantes.
-                  </Coach>
-                  <ctx.Self />
-                </VectorFromPoints>
-              </Match>
-              <Match when={found().includes('lengths')}>
-                <NormAsLength data={ctx.data}>
-                  <ctx.Self />
-                </NormAsLength>
-              </Match>
-              <Match
-                when={found().includes('side') && drawable(ctx.data.from) && drawable(ctx.data.to)}
+          <Match when={near()}>
+            <Coach>Presque{'\u202f'}!</Coach>
+            <ctx.Self>
+              <Reflect
+                name={`\\|${ctx.data.name}\\|`}
+                answer={ctx.inputs.norm}
+                mistakes={mistakes()}
               >
-                <Legs
-                  A={ctx.data.from}
-                  B={ctx.data.to}
-                  C={[ctx.data.to.N()[0]!, ctx.data.from.N()[1]!]}
-                  lead={
-                    <>
-                      <Show
-                        when={ctx.data.A}
-                        fallback={
-                          <>
-                            Tracée depuis l'origine, la flèche de {tex`\vec v`} va de{' '}
-                            {tex`A${ctx.data.from.coordinates()}`} à{' '}
-                            {tex`B${ctx.data.to.coordinates()}`}
-                            {'\u00a0'}: c'est
-                          </>
-                        }
-                      >
-                        La flèche de {tex`\overrightarrow{AB}`} est
-                      </Show>{' '}
-                      l'hypoténuse du triangle {tex`ABC`}, avec{' '}
-                      {tex`C\left(${ctx.data.to.components[0]}\,;\,${ctx.data.from.components[1]}\right)`}
-                      . Mesurons les côtés de son angle droit.
-                    </>
-                  }
-                >
-                  <Coach>
-                    Avec ces côtés, calcule à nouveau la norme de {tex`${ctx.data.name}`}.
-                  </Coach>
-                  <ctx.Self />
-                </Legs>
-              </Match>
-            </Switch>
-          </WhichMistake>
-        </Show>
+                {ctx.next}
+              </Reflect>
+            </ctx.Self>
+          </Match>
+          <Match when={ctx.data.components && !ctx.data.figure && drawable(ctx.data.components)}>
+            <Coach>Pas tout à fait. Représentons {tex`\vec v`} dans un repère.</Coach>
+            <VectorArrow components={ctx.data.components!}>
+              <RightTriangleScaffold
+                A={ctx.data.from}
+                B={ctx.data.to}
+                triangle={false}
+                legs={false}
+                lead={naming()}
+              >
+                <Coach>C'est la norme de {tex`\vec v`}.</Coach>
+                <ctx.Self>
+                  <Reflect name="\|\vec v\|" answer={ctx.inputs.norm} mistakes={mistakes()}>
+                    {ctx.next}
+                  </Reflect>
+                </ctx.Self>
+              </RightTriangleScaffold>
+            </VectorArrow>
+          </Match>
+        </Switch>
       </Show>
     )
   },
