@@ -181,7 +181,8 @@ export function conversation(title: string, exercise: () => JSX.Element, turns: 
  * SymAPI's answers come from the package's contract: record it with `bun run test:record`.
  */
 export function testConversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
-  test(title, conversation(title, exercise, turns))
+  // Bun's 5 seconds fit no conversation: each turn renders steps and may wait for SymAPI, slower on CI's runners.
+  test(title, conversation(title, exercise, turns), Math.max(5000, 1000 * turns.length))
 }
 
 /** An exercise made by `createStep`, which carries its schema. */
