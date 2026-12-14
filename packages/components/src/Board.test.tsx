@@ -279,6 +279,24 @@ describe('2D elements', () => {
     expect(value(el())).toBeCloseTo(Math.PI / 2)
   })
 
+  test('Angle is labelled only with a name, not the next Greek letter', async () => {
+    const quarter: Three = [
+      [1, 0],
+      [0, 0],
+      [0, 1],
+    ]
+    const { el } = await renderBoard<JXG.Angle>((ref) => (
+      <Board.Angle points={quarter}>{ref}</Board.Angle>
+    ))
+    expect(el().name).toBe('')
+    const { el: named } = await renderBoard<JXG.Angle>((ref) => (
+      <Board.Angle points={quarter} name="\alpha">
+        {ref}
+      </Board.Angle>
+    ))
+    expect(named().name).toBe('\\alpha')
+  })
+
   // Arc and sector both take the center first.
   const centerFirst: Three = [
     [0, 0],

@@ -1,10 +1,11 @@
-import { type JSX } from '@solidjs/web'
+import { clientOnly, type JSX } from '@solidjs/web'
 import { Board } from './Board'
-import { Latex } from './Latex'
+
+const CoordinatesField = clientOnly(() => import('./CoordinatesField'), { lazy: true })
 
 /**
- * A point to place on a grid, dragged or given by its coordinates in two fields,
- * from the keyboard: `onChange` reports where it goes, snapped to whole units.
+ * A point to place on a grid, dragged or given by its coordinates from the keyboard,
+ * in the two boxes of a math field, `C(x ; y)` (`CoordinatesField`): `onChange` reports where it goes, snapped to whole units.
  * It starts at `value`, or `start` until there is one.
  * The children, a function of the point, draw what follows it, such as the sides of a triangle.
  * A step binds it to its state, `value={ctx.state.current.C}`, `onChange={(C) => ctx.state.set('C', C)}`,
@@ -30,30 +31,6 @@ export function PointInput(props: {
     const [x, y] = props.value ?? props.start
     return [x, y]
   }
-  const fields: HTMLInputElement[] = []
-  const parse = (text: string) => {
-    const n = Number(text.replace(',', '.'))
-    return text.trim() === '' || !Number.isFinite(n) ? undefined : Math.round(n)
-  }
-  // The other coordinate is read from its field: the value it was typed into may not be flushed yet.
-  const typed = (i: 0 | 1) => {
-    const next = [0, 1].map((j) => parse(fields[j]?.value ?? '') ?? position()[j]!)
-    if (parse(fields[i]?.value ?? '') !== undefined) props.onChange(next as [number, number])
-  }
-  const field = (i: 0 | 1) => (
-    <input
-      ref={(el) => (fields[i] = el)}
-      type="text"
-      inputmode="numeric"
-      class="w-12 rounded-sm border border-slate-300 px-1 text-center"
-      aria-label={`${i === 0 ? 'Abscisse' : 'Ordonnée'} de ${props.name}`}
-      data-field={props.name}
-      data-part={i}
-      value={props.value ? String(props.value[i]) : ''}
-      readonly={props.readOnly}
-      onInput={() => typed(i)}
-    />
-  )
   return (
     <div class="my-2">
       <Board
@@ -75,8 +52,16 @@ export function PointInput(props: {
           {(P) => props.children?.(P)}
         </Board.Point>
       </Board>
-      <p class="flex items-center justify-center gap-1">
-        <Latex value={props.name} /> ( {field(0)} ; {field(1)} )
+      <p class="text-center">
+        <CoordinatesField
+          name={props.name}
+          value={props.value}
+          readonly={props.readOnly}
+          onInput={([x, y]) => {
+            if (x !== undefined || y !== undefined)
+              props.onChange([x ?? position()[0], y ?? position()[1]])
+          }}
+        />
       </p>
     </div>
   )
