@@ -80,7 +80,7 @@ export async function findMistakes(
 }
 
 /** Text with math between dollars, `la distance de l'origine à $B$`, the math shown in LaTeX. */
-export function Prose(props: { text: string }) {
+function Prose(props: { text: string }) {
   return (
     <For each={props.text.split(/\$([^$]*)\$/)}>
       {(part, i) => (i() % 2 === 1 ? tex`${part}` : part)}
