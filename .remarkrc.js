@@ -8,6 +8,56 @@ import { syntaxIssues } from './packages/mdx/syntax.js'
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
 
 /**
+ * `<div class="…" />` at the classes of a `:::div[…]`, for ESLint's Tailwind rules to check as they check JSX:
+ * eslint-mdx takes an expression's tree as given, whereas it finds an element's attributes in the source.
+ */
+function classesExpression({ value, start, end }) {
+  const at = {
+    range: [start.offset, end.offset],
+    loc: {
+      start: { line: start.line, column: start.column - 1 },
+      end: { line: end.line, column: end.column - 1 },
+    },
+  }
+  const name = (name) => ({ ...at, type: 'JSXIdentifier', name })
+  const element = {
+    ...at,
+    type: 'JSXElement',
+    openingElement: {
+      ...at,
+      type: 'JSXOpeningElement',
+      name: name('div'),
+      attributes: [
+        {
+          ...at,
+          type: 'JSXAttribute',
+          name: name('class'),
+          // Without quotes, the Tailwind rules read all of it as the classes.
+          value: { ...at, type: 'Literal', value, raw: value },
+        },
+      ],
+      selfClosing: true,
+    },
+    closingElement: null,
+    children: [],
+  }
+  return {
+    type: 'mdxFlowExpression',
+    value: '',
+    position: { start, end },
+    data: {
+      estree: {
+        ...at,
+        type: 'Program',
+        sourceType: 'module',
+        body: [{ ...at, type: 'ExpressionStatement', expression: element }],
+        comments: [],
+      },
+    },
+  }
+}
+
+/**
  * Replaces directive nodes (:::exercise ... :::) with their children.
  * eslint-mdx does not descend into directives, so JSX and expressions inside them
  * would be invisible to ESLint and their imports reported as unused.
@@ -18,7 +68,10 @@ function unwrapDirectives() {
     if (!('children' in node)) return
     node.children = node.children.flatMap((child) => {
       unwrap(child)
-      return directiveTypes.has(child.type) ? child.children : [child]
+      if (!directiveTypes.has(child.type)) return [child]
+      const [label, ...rest] = child.children
+      const classes = child.name === 'div' && label?.data?.classes
+      return classes ? [classesExpression(classes), ...rest] : child.children
     })
   }
   const transform = (tree) => {
@@ -26,7 +79,19 @@ function unwrapDirectives() {
     unwrap(tree)
   }
   const data = this.data()
-  ;(data.fromMarkdownExtensions ??= []).push({ transforms: [transform] })
+  ;(data.fromMarkdownExtensions ??= []).push({
+    exit: {
+      // The source between a container's brackets, for a div's classes: its label has read `lg:grid` as a directive.
+      directiveContainerLabelString(token) {
+        const label = this.stack.at(-1)
+        label.data = {
+          ...label.data,
+          classes: { value: this.sliceSerialize(token), start: token.start, end: token.end },
+        }
+      },
+    },
+    transforms: [transform],
+  })
 }
 
 /** Reports code blocks' options and directives that the site's pipeline (`packages/mdx/config.ts`) would ignore or refuse. */

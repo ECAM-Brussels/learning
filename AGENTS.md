@@ -125,6 +125,7 @@ and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
 The pipeline reads code blocks' options (`python run highlight="2"`), directives and decks' brackets
 with `packages/mdx/syntax.js`, and `.remarkrc.js` reports through ESLint what it would ignore or refuse:
 a new option, directive or box goes there, so that both stay in step.
+Lay out Markdown with `:::div[…]` and Tailwind classes in its brackets, `::::div[gap-8 lg:grid lg:grid-cols-2]`, rather than a `<div>`.
 Leave a blank line before the `:::` that closes a directive after a list,
 otherwise Markdown, and Prettier, take it as part of the last item.
 In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
@@ -352,6 +353,10 @@ and ``tw`…` ``, which marks a list of classes kept anywhere else, in a variabl
 (`tw` and `cn` from `@learning/components`, `packages/components/src/classes.ts`).
 So never leave a class list in a plain string, and never build a class name from pieces (`` `bg-${color}-100` ``),
 which Tailwind can't find: map each case to the whole class, `{ ok: tw`bg-green-100`, ko: tw`bg-red-100` }`.
+In MDX, a `:::div[…]` takes classes in its brackets, which ESLint checks but nothing sorts:
+`.remarkrc.js` hands them to ESLint as a `<div class>` at their place in the source,
+and the pipeline reads them from the source too, since Markdown reads `lg:grid` there as a directive.
+Write `*:` and `**:` there as `[&>*]:` and `[&_*]:`: Prettier escapes a star that starts a class, and Tailwind then misses it.
 A component that adds a `class` prop to classes of its own joins them with `cn`,
 so that the caller's class replaces the one it conflicts with:
 in a plain list, the order of the stylesheet decides, not the order of the list.

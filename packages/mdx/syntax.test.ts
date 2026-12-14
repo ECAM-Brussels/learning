@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { mdxToMdast } from 'satteri'
 import config from './config'
-import { readFence, syntaxIssues } from './syntax.js'
+import { readClasses, readFence, syntaxIssues } from './syntax.js'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
 const issues = (source: string) =>
@@ -163,6 +163,29 @@ describe('syntaxIssues', () => {
     expect(messages(':::example{.wide}\nA\n:::')).toEqual([
       '`:::example` takes no attributes in braces',
     ])
+  })
+
+  test("reads a div's brackets as classes, not as a title or directives", () => {
+    expect(messages(':::div[mx-auto lg:grid md:w-1/2]\nA\n:::')).toEqual([])
+    expect(messages(':::div\nA\n:::')).toEqual([
+      '`:::div` takes Tailwind classes in brackets, as `:::div[mx-auto]`',
+    ])
+    expect(messages(':::div{.mx-auto}\nA\n:::')).toEqual([
+      "Write a `:::div`'s classes in brackets, as `:::div[mx-auto]`, not in braces",
+    ])
+  })
+
+  test("reports stars in a div's brackets, which Prettier escapes out of Tailwind's sight", () => {
+    for (const written of ['*:p-2', '\\*:p-2', 'grid **:mt-2']) {
+      expect(messages(`:::div[${written}]\nA\n:::`)).toEqual([
+        expect.stringContaining('as `[&>*]:` and `[&_*]:`') as unknown as string,
+      ])
+    }
+    expect(messages(':::div[[&>*]:p-2 [&_*]:mt-2]\nA\n:::')).toEqual([])
+  })
+
+  test('reads the classes of a div without Markdown escapes', () => {
+    expect(readClasses(' [&\\_p]:mt-2\n  lg:grid ')).toBe('[&_p]:mt-2 lg:grid')
   })
 
   test("reports a deck's directives out of a deck", () => {

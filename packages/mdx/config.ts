@@ -1,6 +1,6 @@
 import { defineMdastPlugin } from 'satteri'
 import { deck } from './deck.ts'
-import { readFence } from './syntax.js'
+import { divClasses, readFence } from './syntax.js'
 
 function component(
   name: string,
@@ -51,26 +51,33 @@ type TextNode = { value?: string; children?: TextNode[] }
 /** A node's text, including that of links: GFM turns an email, such as an annotator's, into one. */
 const textOf = (node: TextNode): string => node.value ?? node.children?.map(textOf).join('') ?? ''
 
-const directives = defineMdastPlugin({
-  name: 'directives',
-  containerDirective(node, ctx) {
-    const [labelNode, ...children] = node.children
-    const isLabel = Boolean(
-      (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
-    )
-    const label = isLabel ? textOf(labelNode as unknown as TextNode) : undefined
+const directives = ({ source }: { source: string }) =>
+  defineMdastPlugin({
+    name: 'directives',
+    options: { position: true },
+    containerDirective(node, ctx) {
+      const [labelNode, ...children] = node.children
+      const isLabel = Boolean(
+        (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
+      )
+      const label = isLabel ? textOf(labelNode as unknown as TextNode) : undefined
 
-    ctx.setProperty(node, 'children', isLabel ? children : node.children)
-    ctx.setProperty(node, 'data', {
-      hName: 'div',
-      hProperties: {
-        'data-type': node.name,
-        'data-label': label,
-        ...node.attributes,
-      },
-    })
-  },
-})
+      ctx.setProperty(node, 'children', isLabel ? children : node.children)
+      if (node.name === 'div') {
+        const classes = isLabel ? divClasses(source, labelNode as never) : ''
+        ctx.setProperty(node, 'data', { hName: 'div', hProperties: { class: classes } })
+        return
+      }
+      ctx.setProperty(node, 'data', {
+        hName: 'div',
+        hProperties: {
+          'data-type': node.name,
+          'data-label': label,
+          ...node.attributes,
+        },
+      })
+    },
+  })
 
 const code = defineMdastPlugin({
   name: 'code-meta',
