@@ -43,11 +43,11 @@ const byName = (data: Triangle) => {
 const relation = (data: Triangle, latex: string) =>
   expr(withNames(latex, data.sides)).subs(byName(data))
 
-/** The length of the missing side, exact. */
-const lengthOf = (data: Triangle) => expr(`\\sqrt{${squareOf[data.missing]}}`).subs(known(data))
-
 /** The square of the missing side. */
 const squareValue = (data: Triangle) => expr(squareOf[data.missing]).subs(known(data))
+
+/** The length of the missing side, exact. */
+const lengthOf = (data: Triangle) => squareValue(data).sqrt()
 
 /** The square of each side with the other operation: the squares added for a leg, subtracted for the hypotenuse. */
 const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\right|' } as const
@@ -74,7 +74,7 @@ function mistakesOf(data: Triangle): Record<string, Mistake> {
         ? "J'ai additionné les carrés au lieu de les soustraire"
         : "J'ai soustrait les carrés au lieu de les additionner",
       doing: leg ? 'en additionnant les carrés' : 'en soustrayant les carrés',
-      gives: [expr(`\\sqrt{${otherOperation[data.missing]}}`).subs(known(data))],
+      gives: [expr(otherOperation[data.missing]).subs(known(data)).sqrt()],
     },
     root: {
       said: "J'ai oublié la racine carrée",
@@ -84,17 +84,8 @@ function mistakesOf(data: Triangle): Record<string, Mistake> {
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
-      gives: [expr('-x').subs({ x: lengthOf(data) })],
+      gives: [lengthOf(data).negate()],
     },
-  }
-}
-
-/** Whether an expression is an equation, `… = …`. */
-const isEquation = (equation: Expression<'output'>) => {
-  try {
-    return equation.func() === 'Equal'
-  } catch {
-    return false
   }
 }
 
@@ -189,7 +180,10 @@ export const PythagorasEquation = createStep({
   schema: {
     data: PythagorasEquationData,
     inputs: {
-      equation: v.pipe(schemas.expr, v.check(isEquation, 'Écris une égalité, avec le signe =.')),
+      equation: v.pipe(
+        schemas.expr,
+        v.check((equation) => equation.isEquation(), 'Écris une égalité, avec le signe =.'),
+      ),
     },
   },
   prompt: (ctx) => (

@@ -183,7 +183,7 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
     negative: {
       said: "J'ai soustrait dans le mauvais ordre",
       doing: 'en soustrayant dans le mauvais ordre',
-      gives: [expr('-x').subs({ x: data.length })],
+      gives: [data.length.negate()],
     },
   }
 }
@@ -459,7 +459,7 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
   const signed = (d: number) => (d < 0 ? -d * d : d * d)
   const negativeSquare =
     dx !== undefined && dy !== undefined && (dx < 0 || dy < 0) && signed(dx) + signed(dy) > 0
-      ? [expr(`\\sqrt{${signed(dx) + signed(dy)}}`)]
+      ? [expr(signed(dx) + signed(dy)).sqrt()]
       : []
   return {
     side: {
@@ -495,7 +495,7 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
-      gives: [expr('-x').subs({ x: AB })],
+      gives: [AB.negate()],
     },
   }
 }

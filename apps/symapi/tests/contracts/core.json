@@ -906,6 +906,15 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Negate", ["Sqrt", 2]],
+      "expr2": ["Negate", ["Sqrt", 2]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Normal", ["Series", ["Ln", "x"], "x", 1, 2]],
       "expr2": [
         "Subtract",
@@ -1011,6 +1020,15 @@
     "body": {
       "expr1": ["Simplify", ["Subtract", 2, 1]],
       "expr2": 1
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]],
+      "expr2": 5
     },
     "status": 200,
     "response": true
