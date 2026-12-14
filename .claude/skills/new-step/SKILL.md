@@ -132,6 +132,7 @@ Say so and ask before making such a change elsewhere.
     how the correction names it (« en oubliant la racine carrée ») and the answers it gives;
     `findMistakes` finds those the answer comes from, all of them right,
     and never offers one that gives the right answer, which its correction would tell.
+    A rounded answer is compared within the rounding: `findMistakes(answer, right, mistakes, { error: 0.1 })`.
     After a slip, the student corrects the answer; after a misunderstanding, the remediation builds the idea
     (the sides of the right angle added in `CoordinatePythagoras`: `Pythagoras`).
   - Read a mistake in the exercise's domain, not in its formula: in geometry, a wrong calculation is a wrong side,
@@ -139,6 +140,8 @@ Say so and ask before making such a change elsewhere.
     `CoordinatePythagoras` offers « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »,
     which the coordinates added and a negative difference squared as negative all give (one mistake, several answers),
     rather than « J'ai calculé (−3)² = −9 », then asks the sides (`AxisLength`) and the question again.
+    Likewise `RightTriangleAngle` takes the other acute angle and a wrong ratio as one mistake, « Je me suis trompé·e de côtés »,
+    then has the student pick the sides seen from the angle (`SidesOfAngle`) and the ratio (`AngleRelation`).
   - Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
     and diagnose that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).

@@ -20,8 +20,10 @@ export type Mistake = {
 
 type Value = Expression<'output'> | Vector
 const isVector = (value: Value): value is Vector => 'components' in value
-const equal = async (a: Value, b: Value) =>
-  isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b)
+// A rounded value stays as it is: simplified, 0.9 would become a fraction.
+const shown = (value: Expression<'output'>) => (value.isExact() ? value.simplify() : value)
+const equal = async (a: Value, b: Value, error: number) =>
+  isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b, error)
 
 /**
  * The mistakes the student's answer comes from, `found`, by their keys:
@@ -29,6 +31,7 @@ const equal = async (a: Value, b: Value) =>
  * Then those to offer, `count` in all: those found, then the others in their order,
  * leaving out any that gives the right answer, which its correction would tell.
  * List an exercise's mistakes from the most frequent, so that the likeliest are offered.
+ * A rounded answer is compared within `error`, such as `0.1` for an angle rounded to the tenth.
  *
  * @example
  * const mistakes = createMemo(() => findMistakes(ctx.inputs.length, ctx.data.AB, mistakesOf(ctx.data)))
@@ -38,13 +41,13 @@ export async function findMistakes(
   answer: Value,
   right: Value,
   mistakes: Record<string, Mistake>,
-  count = 4,
+  { count = 4, error = 0 }: { count?: number; error?: number } = {},
 ) {
   // Each mistake without the values that are the right answer: a mistake left with none is no mistake here.
   const wrong = Object.fromEntries(
     await Promise.all(
       Object.entries(mistakes).map(async ([key, mistake]) => {
-        const isRight = await Promise.all(mistake.gives.map((value) => equal(right, value)))
+        const isRight = await Promise.all(mistake.gives.map((value) => equal(right, value, error)))
         return [key, { ...mistake, gives: mistake.gives.filter((_, i) => !isRight[i]) }] as const
       }),
     ),
@@ -52,7 +55,9 @@ export async function findMistakes(
   const keys = Object.keys(wrong).filter((key) => wrong[key]!.gives.length > 0)
   const gives = await Promise.all(
     keys.map(async (key) =>
-      (await Promise.all(wrong[key]!.gives.map((value) => equal(answer, value)))).some(Boolean),
+      (await Promise.all(wrong[key]!.gives.map((value) => equal(answer, value, error)))).some(
+        Boolean,
+      ),
     ),
   )
   const found = keys.filter((_, i) => gives[i])
@@ -113,7 +118,7 @@ export const WhichMistake = createDerivedStep(
                     {(value) => (
                       <Show
                         when={isVector(value()) && (value() as Vector)}
-                        fallback={tex`${ctx.data.name} = ${(value() as Expression<'output'>).simplify()}`}
+                        fallback={tex`${ctx.data.name} = ${shown(value() as Expression<'output'>)}`}
                       >
                         {(vector) => tex`${ctx.data.name}${vector().coordinates()}`}
                       </Show>

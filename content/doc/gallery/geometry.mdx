@@ -220,27 +220,49 @@ ou en radians avec `unit="radians"`,
 arrondie à `decimals` décimales (une par défaut),
 une valeur exacte étant aussi acceptée ;
 avec `exact`, seule une valeur exacte est juste.
-Après une réponse fausse,
-il reconnaît l'autre angle aigu, ici dans un triangle $KLM$ tourné,
-
-<Demo.AngleComplement />
-
-la calculatrice dans l'autre unité,
-
-<Demo.AngleUnit />
-
-le rapport donné à la place de l'angle,
-
-<Demo.AngleRatio />
-
-un arrondi incorrect,
-et une valeur approchée quand la valeur exacte est demandée :
+Après une réponse proche de l'angle,
+il demande de l'arrondir comme il faut,
+ou d'en donner la valeur exacte quand elle est demandée :
 
 <Demo.AngleApproximate />
 
-Sinon, il compare le rapport de l'angle donné à celui des côtés :
+Après une réponse qu'une erreur fréquente donne,
+l'élève dit d'où elle vient (« D'où vient ta réponse ? »).
+Le rapport donné à la place de l'angle,
+ou la calculatrice dans l'autre unité,
+sont des étourderies : il corrige sa réponse.
+
+<Demo.AngleUnit />
+
+L'autre angle aigu, ou un autre rapport des mêmes côtés,
+viennent des côtés pris pour d'autres :
+l'élève choisit le côté opposé à l'angle, puis l'hypoténuse,
+puis l'égalité qu'ils donnent (`AngleRelation`, ci-dessous),
+et calcule l'angle à nouveau ; ici dans un triangle $KLM$ tourné :
+
+<Demo.AngleSides />
+
+Après toute autre réponse,
+il choisit l'égalité, puis calcule l'angle à nouveau :
 
 <Demo.AngleOther />
+
+## Le rapport d'un angle : `AngleRelation`
+
+```mdx
+import { AngleRelation } from '@learning/exercises/math/geometry/TrigonometricRatios'
+
+<AngleRelation id="relation" a="4" b="3" angle="A" />
+```
+
+L'élève choisit l'égalité qui relie l'angle aux deux côtés connus,
+parmi le bon rapport, les deux autres rapports des mêmes côtés, et le bon les côtés inversés.
+Il prend les mêmes données que `RightTriangleAngle`, sans l'unité ni l'arrondi.
+Après un mauvais choix,
+il choisit le côté opposé à l'angle, puis l'hypoténuse, opposée à l'angle droit (`OppositeSide`),
+puis l'égalité à nouveau :
+
+<Demo.AngleRelationMistake />
 
 ---
 

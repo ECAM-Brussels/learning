@@ -2,6 +2,7 @@ import { Preview } from '@learning/core'
 import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
+import { AngleRelation } from '@learning/exercises/math/geometry/TrigonometricRatios'
 import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
@@ -47,10 +48,10 @@ export const PythagorasVertices = () => (
   </Preview>
 )
 
-export const AngleComplement = () => (
-  <Preview answers={[{ angle: '22.6' }]}>
+export const AngleSides = () => (
+  <Preview answers={[{ angle: '22.6' }, { selection: ['sides'] }]}>
     <RightTriangleAngle
-      id="gallery-angle-complement"
+      id="gallery-angle-sides"
       a="5"
       b="12"
       angle="L"
@@ -61,14 +62,8 @@ export const AngleComplement = () => (
 )
 
 export const AngleUnit = () => (
-  <Preview answers={[{ angle: '0.9' }]}>
+  <Preview answers={[{ angle: '0.9' }, { selection: ['unit'] }]}>
     <RightTriangleAngle id="gallery-angle-unit" a="4" b="3" angle="A" />
-  </Preview>
-)
-
-export const AngleRatio = () => (
-  <Preview answers={[{ angle: '1.33' }]}>
-    <RightTriangleAngle id="gallery-angle-ratio" a="4" b="3" angle="A" />
   </Preview>
 )
 
@@ -81,6 +76,12 @@ export const AngleApproximate = () => (
 export const AngleOther = () => (
   <Preview answers={[{ angle: '40' }]}>
     <RightTriangleAngle id="gallery-angle-other" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const AngleRelationMistake = () => (
+  <Preview answers={[{ selection: ['swapped'] }]}>
+    <AngleRelation id="gallery-angle-relation" a="4" b="3" angle="A" />
   </Preview>
 )
 

@@ -3353,15 +3353,6 @@
   {
     "path": "/expr/equal",
     "body": {
-      "expr1": 60,
-      "expr2": ["Multiply", ["Arctan", ["Divide", 12, 5]], ["Divide", 180, "Pi"]]
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
       "expr1": 7,
       "expr2": ["Add", ["Abs", 3], ["Abs", 4]]
     },

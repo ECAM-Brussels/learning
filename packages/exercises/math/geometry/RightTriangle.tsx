@@ -13,7 +13,7 @@ export type Sides = { a?: Expression<'output'>; b?: Expression<'output'>; c?: Ex
  * @example
  * sidesJoining('ABC') // { a: 'BC', b: 'AC', c: 'AB' }
  */
-function sidesJoining(vertices: string) {
+export function sidesJoining(vertices: string) {
   const [A, B, C] = vertices
   return { a: `${B}${C}`, b: `${A}${C}`, c: `${A}${B}` }
 }
@@ -146,13 +146,13 @@ export function legsOf(sides: Sides) {
 
 /**
  * The triangle right-angled at its third vertex, to scale, turned by `rotation` degrees,
- * and what is asked: a side, or the angle at the first (`A`) or second (`B`) vertex.
+ * and what is asked, if anything: a side, or the angle at the first (`A`) or second (`B`) vertex.
  * With `vertices`, the vertices are named, the known sides labelled with their lengths and the side asked with `?`;
  * without, each side is labelled with its name, and its length when known.
  */
 export function RightTriangleFigure(
   props: Sides & {
-    ask: Side | 'A' | 'B'
+    ask?: Side | 'A' | 'B'
     sides: SideNames
     vertices: string | undefined
     rotation: number

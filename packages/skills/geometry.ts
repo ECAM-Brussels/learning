@@ -23,11 +23,18 @@ export const geometry = defineSkills({
   'geometry/trigonometry': {
     label: { fr: 'Trigonométrie dans le triangle rectangle', en: 'Right-triangle trigonometry' },
     children: {
+      'geometry/trigonometry/ratios': {
+        label: {
+          fr: "Écrire le rapport trigonométrique d'un angle",
+          en: 'Writing the trigonometric ratio of an angle',
+        },
+      },
       'geometry/trigonometry/angle': {
         label: {
           fr: "Calculer un angle d'un triangle rectangle",
           en: 'Finding an angle of a right triangle',
         },
+        requires: ['geometry/trigonometry/ratios'],
       },
     },
   },

@@ -1,36 +1,17 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, describeRounding, expr, schemas, tex } from '@learning/core'
+import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { known, RightTriangleFigure } from './RightTriangle'
 import {
-  completeTriangle,
-  known,
-  RightTriangleFigure,
-  vertexTriangleEntries,
-  type Side,
-} from './RightTriangle'
-
-type Angle = 'A' | 'B'
-
-const opposite = { A: 'a', B: 'b' } as const
-const adjacent = { A: 'b', B: 'a' } as const
-
-/** Each ratio of an angle, with its inverse function and how a sentence names it. */
-const ratios = {
-  tan: { fn: '\\tan', inverse: '\\arctan', its: 'sa tangente' },
-  sin: { fn: '\\sin', inverse: '\\arcsin', its: 'son sinus' },
-  cos: { fn: '\\cos', inverse: '\\arccos', its: 'son cosinus' },
-} as const
-
-/**
- * The ratio the two known sides give for the angle at `at`, the side `missing` being unknown:
- * the tangent without the hypotenuse, the sine without the adjacent side, the cosine without the opposite one.
- */
-function ratioOf(missing: Side, at: Angle) {
-  if (missing === 'c') return { ...ratios.tan, num: opposite[at], den: adjacent[at] }
-  if (missing === adjacent[at]) return { ...ratios.sin, num: opposite[at], den: 'c' as const }
-  return { ...ratios.cos, num: adjacent[at], den: 'c' as const }
-}
+  AngleRelation,
+  angleTriangleEntries,
+  completeAngle,
+  ratios,
+  sameAngle,
+  SidesOfAngle,
+} from './TrigonometricRatios'
 
 /**
  * The data of `RightTriangleAngle`: two sides, the angle and the unit,
@@ -39,11 +20,7 @@ function ratioOf(missing: Side, at: Angle) {
  */
 export const RightTriangleAngleData = v.pipe(
   v.object({
-    ...vertexTriangleEntries,
-    /** The names of the vertices, three capital letters, the right angle at the third: `ABC` by default. */
-    vertices: v.optional(vertexTriangleEntries.vertices, 'ABC'),
-    /** The acute angle to find, by the name of its vertex: the first or second of `vertices`, `A` or `B` by default. */
-    angle: v.pipe(v.string(), v.regex(/^[A-Z]$/, 'Name the angle by its vertex, such as A')),
+    ...angleTriangleEntries,
     /** The unit of the answer, degrees by default. */
     unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
     /** How many decimals a rounded answer has, 1 by default. */
@@ -52,32 +29,67 @@ export const RightTriangleAngleData = v.pipe(
     exact: v.optional(v.boolean(), false),
   }),
   v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const triangle = completeTriangle(value)
-    if (triangle === undefined) {
-      addIssue({ message: 'Give exactly two of the sides a, b and c of RightTriangleAngle' })
+    const triangle = completeAngle(value)
+    if (typeof triangle === 'string') {
+      addIssue({ message: `${triangle} of RightTriangleAngle` })
       return NEVER
     }
-    const position = value.vertices.indexOf(value.angle)
-    if (position !== 0 && position !== 1) {
-      addIssue({
-        message: `The angle is at ${value.vertices[0]} or ${value.vertices[1]}, an acute angle`,
-      })
-      return NEVER
-    }
-    const at: Angle = position === 0 ? 'A' : 'B'
-    const ratio = ratioOf(triangle.missing, at)
-    const fraction = `\\frac{${ratio.num}}{${ratio.den}}`
-    const radians = expr(`${ratio.inverse}\\left(${fraction}\\right)`).subs(known(triangle))
+    const { inverse, num, den } = triangle.ratio
+    const radians = expr(`${inverse}\\left(\\frac{${num}}{${den}}\\right)`).subs(known(triangle))
     return {
       ...triangle,
-      at,
-      other: value.vertices[1 - position]!,
-      ratio: { ...ratio, value: expr(fraction).subs(known(triangle)) },
       radians,
       answer: value.unit === 'degrees' ? radians.toDegrees() : radians,
     }
   }),
 )
+
+type Data = v.InferOutput<typeof RightTriangleAngleData>
+
+/** The mistakes the student is told to fix at once, rather than taken back to the sides. */
+const slips = ['ratio', 'unit']
+
+/**
+ * The frequent mistakes of `RightTriangleAngle`, from the most frequent, and the angles each gives,
+ * rounded as the answer is, to be shown.
+ */
+function mistakesOf(data: Data): Record<string, Mistake> {
+  const inUnit = (radians: Expression<'output'>) =>
+    data.unit === 'degrees' ? radians.toDegrees() : radians
+  const rounded = (value: Expression<'output'>) => {
+    const n = value.N(data.decimals)
+    return Number.isFinite(n) ? expr(n) : value
+  }
+  // Every ratio of the two known sides, either way up, but a sine or cosine above 1, which is no angle's.
+  const knownSides = (['a', 'b', 'c'] as const).filter((side) => side !== data.missing)
+  const otherSides = Object.values(ratios).flatMap(({ fn, inverse }) =>
+    [knownSides, [...knownSides].reverse()].flatMap(([num, den]) => {
+      const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
+      return fn !== '\\tan' && !(Math.abs(ratio.N()) <= 1)
+        ? []
+        : [inUnit(expr(`${inverse}\\left(x\\right)`).subs({ x: ratio }))]
+    }),
+  )
+  const right = expr(data.unit === 'degrees' ? '90' : '\\frac{\\pi}{2}')
+  const other = data.unit === 'degrees' ? 'radians' : 'degrés'
+  return {
+    sides: {
+      said: 'Je me suis trompé·e de côtés\u00a0: opposé, adjacent ou hypoténuse',
+      doing: 'en te trompant de côtés',
+      gives: [right.subtract(data.answer), ...otherSides].map(rounded),
+    },
+    ratio: {
+      said: "Je me suis arrêté·e au rapport, sans en déduire l'angle",
+      doing: "en t'arrêtant au rapport",
+      gives: [rounded(data.ratio.value)],
+    },
+    unit: {
+      said: `Ma calculatrice était en ${other}`,
+      doing: `avec ta calculatrice en ${other}`,
+      gives: [rounded(data.unit === 'degrees' ? data.radians : data.radians.toDegrees())],
+    },
+  }
+}
 
 /**
  * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
@@ -87,11 +99,12 @@ export const RightTriangleAngleData = v.pipe(
  * The answer is in degrees, or radians with `unit="radians"`,
  * rounded to `decimals` decimals (1 by default), an exact value also being right;
  * with `exact`, only an exact value is right, such as `30` or `\arctan(\frac{4}{3})`.
- * After a wrong answer, it says what the answer comes from when it is a frequent mistake (`expr.diagnose`):
- * a decimal where the exact value is asked, a bad rounding, the calculator in the other unit,
- * the other angle, or the ratio rather than the angle;
- * otherwise, it compares the ratio of the student's angle with that of the sides.
- * Then the question is asked again.
+ * After an answer close to the angle, it says to round it, or to give the exact value, then asks again.
+ * After one that a frequent mistake gives, the student says which one it was (`WhichMistake`):
+ * the ratio rather than the angle, or the calculator in the other unit, then the question again;
+ * the sides mistaken, such as the other acute angle or the wrong ratio,
+ * then the sides seen from the angle (`SidesOfAngle`), the equality they give (`AngleRelation`) and the question again.
+ * After any other answer, the equality, then the question again.
  *
  * @example
  * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
@@ -149,86 +162,78 @@ export const RightTriangleAngle = createStep({
       : ctx.inputs.angle.isRoundingOf(angle, ctx.data.decimals)
   },
   feedback: (ctx) => {
-    // Within the tolerance, `diagnose` finds no mistake: the angle is right, but badly rounded or not exact.
-    const issue = createMemo(
-      () =>
-        ctx.correct
-          ? undefined
-          : ctx.inputs.angle.diagnose(ctx.data.answer, {
-              tolerance: 10 ** -ctx.data.decimals,
-              // The calculator in the other unit, the other acute angle, and the ratio rather than the angle.
-              suspects: {
-                unit: ctx.data.unit === 'degrees' ? ctx.data.radians : ctx.data.radians.toDegrees(),
-                complement: expr(ctx.data.unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(
-                  ctx.data.answer,
-                ),
-                ratio: ctx.data.ratio.value,
-              },
-            }),
-      { name: 'right-triangle-angle-diagnosis' },
-    )
-    const mistake = () => {
-      const found = issue()
-      if (found === undefined) return ctx.data.exact ? 'approximate' : 'rounding'
-      if (found.code === 'suspect') return found.name
-      if (found.code === 'angle-unit') return 'unit'
-      return found.code
-    }
-    const given = () => ctx.data.ratio
     const hat = () => `\\widehat{${ctx.data.angle}}`
-    const answerRatio = () =>
-      expr(`${given().fn}(x)`)
-        .subs({ x: ctx.data.unit === 'degrees' ? ctx.inputs.angle.toRadians() : ctx.inputs.angle })
-        .N(2)
+    const diagnosis = createMemo(
+      async () => {
+        if (ctx.correct) return { near: false, found: [], offered: {} }
+        const error = 10 ** -ctx.data.decimals
+        // Within the rounding, the angle is right, but rounded badly or not exact.
+        if (await ctx.inputs.angle.isEqual(ctx.data.answer, error))
+          return { near: true, found: [], offered: {} }
+        const mistakes = await findMistakes(
+          ctx.inputs.angle,
+          ctx.data.answer,
+          mistakesOf(ctx.data),
+          {
+            error,
+          },
+        )
+        return { near: false, ...mistakes }
+      },
+      { name: 'right-triangle-angle-mistakes' },
+    )
+    const found = () => diagnosis().found
+    const slip = () => found().every((key) => slips.includes(key))
     return (
       <Show when={!ctx.correct}>
-        <Coach>
-          <Switch
-            fallback={
-              <p>
-                Avec ta réponse, {tex`${given().fn} ${hat()} \approx ${answerRatio()}`}, alors que{' '}
-                {tex`\frac{${ctx.data.sides[given().num]}}{${ctx.data.sides[given().den]}} = ${given().value} \approx ${given().value.N(2)}`}
-                .
-              </p>
-            }
-          >
-            <Match when={mistake() === 'approximate'}>
-              <p>
+        <Switch
+          fallback={
+            <>
+              <Coach>Pas tout à fait.</Coach>
+              <AngleRelation {...sameAngle(ctx.data)}>
+                <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
+                <ctx.Self />
+              </AngleRelation>
+            </>
+          }
+        >
+          <Match when={diagnosis().near}>
+            <Coach>
+              Presque{'\u202f'}!{' '}
+              <Show
+                when={ctx.data.exact}
+                fallback={<>Il faut l'arrondir {describeRounding(ctx.data.decimals)}.</>}
+              >
                 Ta réponse est une valeur approchée de {tex`${hat()}`}, mais il faut sa valeur
                 exacte.
-              </p>
-            </Match>
-            <Match when={mistake() === 'rounding'}>
-              <p>
-                Ta réponse est proche, mais il faut l'arrondir {describeRounding(ctx.data.decimals)}
-                .
-              </p>
-            </Match>
-            <Match when={mistake() === 'unit'}>
-              <p>
-                Ta réponse est la mesure de {tex`${hat()}`}{' '}
-                {ctx.data.unit === 'degrees' ? 'en radians' : 'en degrés'}, et il la faut{' '}
-                {ctx.data.unit === 'degrees' ? 'en degrés' : 'en radians'}
-                {'\u00a0'}: dans quel mode est ta calculatrice{'\u202f'}?
-              </p>
-            </Match>
-            <Match when={mistake() === 'complement'}>
-              <p>
-                Ta réponse est la mesure de l'angle {tex`\widehat{${ctx.data.other}}`}. Quel côté
-                est opposé à {tex`${hat()}`}
-                {'\u202f'}?
-              </p>
-            </Match>
-            <Match when={mistake() === 'ratio'}>
-              <p>
-                Ta réponse est {tex`${given().fn} ${hat()}`}, et non {tex`${hat()}`}. Quelle
-                fonction donne un angle à partir de {given().its}
-                {'\u202f'}?
-              </p>
-            </Match>
-          </Switch>
-        </Coach>
-        <ctx.Self />
+              </Show>
+            </Coach>
+            <ctx.Self />
+          </Match>
+          <Match when={found().length > 0}>
+            <Coach>{slip() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
+            <WhichMistake name={hat()} mistakes={diagnosis().offered} found={found()}>
+              <Show
+                when={slip()}
+                fallback={
+                  <>
+                    <Coach>Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
+                    <SidesOfAngle triangle={ctx.data}>
+                      <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
+                      <AngleRelation {...sameAngle(ctx.data)}>
+                        <Coach>Avec cette égalité, calcule à nouveau {tex`${hat()}`}.</Coach>
+                        <ctx.Self />
+                      </AngleRelation>
+                    </SidesOfAngle>
+                  </>
+                }
+              >
+                <Coach>Corrige alors ta réponse.</Coach>
+                <ctx.Self />
+              </Show>
+            </WhichMistake>
+          </Match>
+        </Switch>
       </Show>
     )
   },
