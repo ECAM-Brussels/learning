@@ -55,7 +55,6 @@ describe('PointInput', () => {
   test('typed coordinates move the point', async () => {
     const { C } = await renderInput()
     fireEvent.input(Object.assign(screen.getByLabelText('Abscisse de C'), { value: '3' }))
-    flush()
     fireEvent.input(Object.assign(screen.getByLabelText('Ordonnée de C'), { value: '-1,0' }))
     flush()
     expect(C()).toEqual([3, -1])

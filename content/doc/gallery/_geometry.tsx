@@ -89,14 +89,9 @@ export const CoordinatePythagorasMistake = () => (
   </Preview>
 )
 
-export const CoordinatePythagorasFigure = () => (
-  <Preview answers={[{ length: '6' }]}>
-    <CoordinatePythagoras
-      id="gallery-coordinate-figure"
-      A={['-1', '2']}
-      B={['2', '6']}
-      figure={false}
-    />
+export const CoordinatePythagorasDraw = () => (
+  <Preview answers={[{ length: '6' }, { C: [2, 0] }]}>
+    <CoordinatePythagoras id="gallery-coordinate-draw" A={['-1', '2']} B={['2', '6']} />
   </Preview>
 )
 

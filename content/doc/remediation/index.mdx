@@ -192,6 +192,8 @@ Chaque ligne suivante est un tour de la conversation :
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                |
 | `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant    |
+| `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs) |
+| `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                       |
 | `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                    |
 | `asks(Root)`                                      | La question suivante est cet exercice                                  |
 | `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte |
@@ -258,6 +260,9 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   enchaînez sur l'étape qui découle de ce qui vient d'être trouvé,
   et reposez la question de départ quand c'est elle qui suit,
   pour que l'étudiant·e applique ce qu'il ou elle vient de comprendre.
+- Quand une figure porte l'idée, faites-la construire par l'étudiant·e plutôt que de la montrer :
+  `CoordinatePythagoras` lui fait placer le sommet de l'angle droit (`RightAngleVertex`),
+  puis calcule avec son point à lui ou à elle ; les deux sommets possibles sont justes.
 - Pour montrer le sens d'un résultat sans le démontrer, une figure que l'étudiant·e met en marche,
   comme l'eau des carrés de Pythagore :
   le coach l'invite à s'en servir plutôt qu'il ne l'explique.

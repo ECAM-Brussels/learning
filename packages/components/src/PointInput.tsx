@@ -8,7 +8,7 @@ import { Latex } from './Latex'
  * It starts at `value`, or `start` until there is one.
  * The children, a function of the point, draw what follows it, such as the sides of a triangle.
  * A step binds it to its state, `value={ctx.state.current.C}`, `onChange={(C) => ctx.state.set('C', C)}`,
- * and a conversation test answers its fields in order, `answers(Step, '4', '2')`.
+ * and a conversation test answers its fields as one, `answers(Step, '4 ; 2')`.
  *
  * @example
  * <PointInput name="C" boundingBox={[-2, 7, 5, -1]} start={[1, 3]} value={C()} onChange={setC}>
@@ -25,29 +25,45 @@ export function PointInput(props: {
   readOnly?: boolean
   children?: (point: JXG.Point) => JSX.Element
 }) {
-  const position = () => props.value ?? props.start
-  const typed = (i: 0 | 1, text: string) => {
+  // A copy, read where it is tracked: the value may be a step's store, which Board.Point's effect reads untracked.
+  const position = (): [number, number] => {
+    const [x, y] = props.value ?? props.start
+    return [x, y]
+  }
+  const fields: HTMLInputElement[] = []
+  const parse = (text: string) => {
     const n = Number(text.replace(',', '.'))
-    if (text.trim() === '' || !Number.isFinite(n)) return
-    const next: [number, number] = [...position()]
-    next[i] = Math.round(n)
-    props.onChange(next)
+    return text.trim() === '' || !Number.isFinite(n) ? undefined : Math.round(n)
+  }
+  // The other coordinate is read from its field: the value it was typed into may not be flushed yet.
+  const typed = (i: 0 | 1) => {
+    const next = [0, 1].map((j) => parse(fields[j]?.value ?? '') ?? position()[j]!)
+    if (parse(fields[i]?.value ?? '') !== undefined) props.onChange(next as [number, number])
   }
   const field = (i: 0 | 1) => (
     <input
+      ref={(el) => (fields[i] = el)}
       type="text"
       inputmode="numeric"
       class="w-12 rounded-sm border border-slate-300 px-1 text-center"
       aria-label={`${i === 0 ? 'Abscisse' : 'Ordonnée'} de ${props.name}`}
       data-field={props.name}
+      data-part={i}
       value={props.value ? String(props.value[i]) : ''}
       readonly={props.readOnly}
-      onInput={(event) => typed(i, event.currentTarget.value)}
+      onInput={() => typed(i)}
     />
   )
   return (
     <div class="my-2">
-      <Board axis grid boundingBox={props.boundingBox} class="mx-auto size-100">
+      <Board
+        axis
+        grid
+        keepAspectRatio
+        showNavigation={false}
+        boundingBox={props.boundingBox}
+        class="mx-auto size-100"
+      >
         <Board.Point
           position={position()}
           name={props.name}

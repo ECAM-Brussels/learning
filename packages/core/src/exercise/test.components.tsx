@@ -18,10 +18,14 @@ await mock.module('@learning/components', async () => {
   const classHelpers = await import('../../../components/src/classes')
   const { GraphDiagram, TreeDiagram } = await import('../../../components/src/Diagrams')
   const { Figure } = await import('../../../components/src/Figure')
+  await import('../../../components/src/jsxgraphStubs')
+  const { Board } = await import('../../../components/src/Board')
+  const { PointInput } = await import('../../../components/src/PointInput')
   return {
     ...progress,
     ...classHelpers,
     Attempt,
+    Board,
     Coach,
     Boundary,
     ClientOnly,
@@ -32,6 +36,7 @@ await mock.module('@learning/components', async () => {
     Form,
     FeedbackContext,
     Pagination,
+    PointInput,
     Modal,
     PageRecorder,
     Scope,

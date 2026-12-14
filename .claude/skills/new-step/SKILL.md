@@ -153,6 +153,9 @@ Say so and ask before making such a change elsewhere.
     Not `allowResubmissions`: options are inherited, so every step after it would take new answers too.
   - `<ctx.Self />` is not a reflex: go on with the step that follows from what was found
     (the theorem, then the square, then the side), and ask the question again only when it is that step.
+  - When a figure carries the idea, the student builds it rather than sees it:
+    `CoordinatePythagoras` has them place the right angle's vertex (`RightAngleVertex`, a `PointInput`),
+    accepts both vertices, and goes on with theirs, through a function as `children`.
   - To show what a result means without a proof, give a figure the student sets going
     (`PythagorasWater`: the water of the squares on the legs fills the hypotenuse's).
     Its coach invites the student to use it (« Clique sur « Verser » et regarde où va l'eau. ») rather than explain it.

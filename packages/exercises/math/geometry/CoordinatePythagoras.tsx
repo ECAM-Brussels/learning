@@ -1,4 +1,4 @@
-import { Attempt, Coach, Figure, type FigurePoint } from '@learning/components'
+import { Attempt, Board, Coach, Figure, PointInput, type FigurePoint } from '@learning/components'
 import { createStep, expr, schemas, tex, type Vector } from '@learning/core'
 import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
@@ -280,6 +280,169 @@ export const AxisLength = createStep({
   },
 })
 
+/** The data of `RightAngleVertex`: two points with numbers as coordinates, not on a parallel to an axis. */
+export const RightAngleVertexData = v.pipe(
+  v.object({
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: schemas.point,
+    /** The coordinates of `B`. */
+    B: schemas.point,
+  }),
+  v.check(
+    ({ A, B }) => drawable(A) && drawable(B),
+    'RightAngleVertex draws its points: give numbers as coordinates',
+  ),
+  v.check(
+    ({ A, B }) => A.N().every((a, i) => a !== B.N()[i]),
+    'A and B on a parallel to an axis make no triangle: change a coordinate',
+  ),
+)
+
+/** Whether `C` is the vertex of a right angle of `ABC` whose sides are parallel to the axes. */
+const isRightAngleVertex = (A: number[], B: number[], C: number[]) =>
+  (C[0] === B[0] && C[1] === A[1]) || (C[0] === A[0] && C[1] === B[1])
+
+/** Whether `C` and `P` are on a parallel to an axis. */
+const parallel = (C: number[], P: number[]) => C[0] === P[0] || C[1] === P[1]
+
+/**
+ * Asks the student to place `C` on a grid where `A` and `B` are drawn,
+ * so that `ABC` is a right triangle at `C`, its sides `AC` and `BC` parallel to the axes:
+ * the student builds the triangle that `CoordinatePythagoras` is about.
+ * Both vertices are right; a function as children receives the student's in `inputs.C`.
+ * After another point, the coach names the side that is not parallel to an axis, then the question again.
+ * A step of `CoordinatePythagoras`'s remediation.
+ *
+ * @example
+ * <RightAngleVertex id="c" A={['-1', '2']} B={['2', '6']} />
+ */
+export const RightAngleVertex = createStep({
+  skill: 'geometry/distance',
+  schema: {
+    data: RightAngleVertexData,
+    inputs: { C: v.tuple([v.number(), v.number()]) },
+  },
+  prompt: (ctx) => {
+    const A = () => ctx.data.A.N() as [number, number]
+    const B = () => ctx.data.B.N() as [number, number]
+    const bounds = (i: 0 | 1) => [Math.min(0, A()[i], B()[i]) - 1, Math.max(0, A()[i], B()[i]) + 1]
+    const right = () => {
+      const C = ctx.state.current.C
+      return C !== undefined && isRightAngleVertex(A(), B(), C)
+    }
+    return (
+      <>
+        <p>
+          Place le point {tex`C`} pour que le triangle {tex`ABC`} soit rectangle en {tex`C`}, ses
+          côtés {tex`AC`} et {tex`BC`} parallèles aux axes.
+        </p>
+        <Attempt>
+          <PointInput
+            name="C"
+            boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
+            start={[Math.round((A()[0] + B()[0]) / 2), Math.round((A()[1] + B()[1]) / 2)]}
+            value={ctx.state.current.C}
+            onChange={(C) => ctx.state.set('C', C)}
+            readOnly={ctx.state.readOnly}
+          >
+            {(C) => (
+              <>
+                <Board.Polygon points={[A(), C, B()]} fillOpacity={0.1} />
+                <Board.Point position={A()} name="A" fixed showInfobox={false} />
+                <Board.Point position={B()} name="B" fixed showInfobox={false} />
+                <Show when={right()}>
+                  <Board.Angle
+                    points={
+                      (A()[0] - C.X()) * (B()[1] - C.Y()) - (A()[1] - C.Y()) * (B()[0] - C.X()) > 0
+                        ? [A(), C, B()]
+                        : [B(), C, A()]
+                    }
+                    radius={0.4}
+                  />
+                </Show>
+              </>
+            )}
+          </PointInput>
+        </Attempt>
+      </>
+    )
+  },
+  grade: (ctx) => isRightAngleVertex(ctx.data.A.N(), ctx.data.B.N(), ctx.inputs.C),
+  feedback: (ctx) => {
+    const at = (P: Vector) => ctx.inputs.C.every((c, i) => c === P.N()[i])
+    return (
+      <Show when={!ctx.correct}>
+        <Coach>
+          Pas tout à fait{'\u00a0'}:{' '}
+          <Switch>
+            <Match when={at(ctx.data.A) || at(ctx.data.B)}>
+              {tex`C`} est confondu avec {tex`${at(ctx.data.A) ? 'A' : 'B'}`}, et il n'y a plus de
+              triangle.
+            </Match>
+            <Match
+              when={
+                !parallel(ctx.inputs.C, ctx.data.A.N()) && !parallel(ctx.inputs.C, ctx.data.B.N())
+              }
+            >
+              ni {tex`AC`} ni {tex`BC`} n'est parallèle à un axe.
+            </Match>
+            <Match when={!parallel(ctx.inputs.C, ctx.data.A.N())}>
+              le côté {tex`AC`} n'est parallèle à aucun axe.
+            </Match>
+            <Match when={!parallel(ctx.inputs.C, ctx.data.B.N())}>
+              le côté {tex`BC`} n'est parallèle à aucun axe.
+            </Match>
+          </Switch>
+        </Coach>
+        <ctx.Self />
+      </Show>
+    )
+  },
+})
+
+/** Along which axis `P` and `Q`, on a parallel to one, differ: 0 for the abscissas, 1 for the ordinates. */
+const along = (P: number[], Q: number[]) => (P[0] === Q[0] ? 1 : 0)
+
+/**
+ * The sides of the right angle of `ABC`, in `CoordinatePythagoras`'s remediation,
+ * each a step `AxisLength`, then `AB` by `Pythagoras`, then what follows, its children.
+ * `C` is the vertex of the right angle, the student's when they placed it.
+ */
+function LegsThenPythagoras(props: { A: Vector; B: Vector; C: number[]; children: JSX.Element }) {
+  const C = () => props.C.map(String)
+  const length = (P: Vector) =>
+    String(Math.abs(P.N()[along(P.N(), props.C)]! - props.C[along(P.N(), props.C)]!))
+  const parallelTo = (P: Vector) => {
+    const i = along(P.N(), props.C)
+    return { axis: axes[i].axis, changes: i === 0 ? "l'abscisse" : "l'ordonnée" }
+  }
+  return (
+    <>
+      <Coach>
+        Calculons d'abord les côtés de l'angle droit. Le côté {tex`AC`} est parallèle à{' '}
+        {parallelTo(props.A).axis}
+        {'\u00a0'}: seule {parallelTo(props.A).changes} change de {tex`A`} à {tex`C`}.
+      </Coach>
+      <AxisLength names="AC" P={props.A} Q={C()}>
+        <Coach>
+          Le côté {tex`CB`} est parallèle à {parallelTo(props.B).axis}
+          {'\u00a0'}: seule {parallelTo(props.B).changes} change.
+        </Coach>
+        <AxisLength names="CB" P={C()} Q={props.B}>
+          <Coach>
+            Ce sont les côtés de l'angle droit du triangle {tex`ABC`}, et {tex`AB`} est son
+            hypoténuse.
+          </Coach>
+          <Pythagoras a={length(props.B)} b={length(props.A)} vertices="ABC">
+            <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
+            {props.children}
+          </Pythagoras>
+        </AxisLength>
+      </AxisLength>
+    </>
+  )
+}
+
 /** A formula in the coordinates of `A` and `B`, such as `x_B - x_A`, with their values. */
 function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
   const [x_A, y_A] = xy(data.A)
@@ -378,9 +541,10 @@ function ToPythagoras(props: {
  * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
  * the coordinates, abscissas or ordinates added, the distance from the origin, the square root forgotten or negative,
  * then the question again; the sides of the right angle added rather than their squares, then `Pythagoras`.
- * After any other answer, the question again with more scaffolding:
- * the figure, then the triangle, then the length of each side of the right angle (`AxisLength`),
- * and with all of it, `AB` by `Pythagoras`, then the question again.
+ * After any other answer, the student builds what the scaffolding doesn't show yet:
+ * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
+ * then finds the length of each side of the right angle with that vertex (`AxisLength`), unless labelled,
+ * then `AB` by `Pythagoras`, then the question again.
  *
  * @example
  * <CoordinatePythagoras id="distance" A={['1', '-2']} B={['4', '2']} triangle />
@@ -443,36 +607,23 @@ export const CoordinatePythagoras = createStep({
                 </>
               }
             >
-              <Match when={!ctx.data.figure && drawn()}>
-                <Coach>
-                  Pas tout à fait. Plaçons {tex`A`} et {tex`B`} dans le repère.
-                </Coach>
-                <ctx.Self data={{ ...ctx.data, figure: true }} />
-              </Match>
               <Match when={!ctx.data.triangle && drawn()}>
                 <Coach>
-                  Pas tout à fait. Traçons le triangle rectangle {tex`ABC`} d'hypoténuse {tex`AB`},
-                  ses autres côtés parallèles aux axes{'\u00a0'}: {tex`C`} a l'abscisse de {tex`B`}{' '}
-                  et l'ordonnée de {tex`A`}.
+                  Pas tout à fait. Construisons le triangle rectangle d'hypoténuse {tex`AB`}.
                 </Coach>
-                <ctx.Self data={{ ...ctx.data, triangle: true }} />
+                <RightAngleVertex A={ctx.data.A} B={ctx.data.B}>
+                  {(vertex) => (
+                    <LegsThenPythagoras A={ctx.data.A} B={ctx.data.B} C={vertex.inputs.C}>
+                      <ctx.Self />
+                    </LegsThenPythagoras>
+                  )}
+                </RightAngleVertex>
               </Match>
               <Match when={!ctx.data.legs && drawn()}>
-                <Coach>
-                  Pas tout à fait. Calculons d'abord les côtés de l'angle droit. Le côté {tex`AC`}{' '}
-                  est parallèle à l'axe des abscisses{'\u00a0'}: seule l'abscisse change de {tex`A`}{' '}
-                  à {tex`C`}.
-                </Coach>
-                <AxisLength names="AC" P={ctx.data.A} Q={ctx.data.C}>
-                  <Coach>
-                    Le côté {tex`CB`} est parallèle à l'axe des ordonnées{'\u00a0'}: seule
-                    l'ordonnée change.
-                  </Coach>
-                  <AxisLength names="CB" P={ctx.data.C} Q={ctx.data.B}>
-                    <Coach>Ce sont les côtés de l'angle droit du triangle {tex`ABC`}.</Coach>
-                    <ctx.Self data={{ ...ctx.data, legs: true }} />
-                  </AxisLength>
-                </AxisLength>
+                <Coach>Pas tout à fait.</Coach>
+                <LegsThenPythagoras A={ctx.data.A} B={ctx.data.B} C={ctx.data.C.N()}>
+                  <ctx.Self />
+                </LegsThenPythagoras>
               </Match>
             </Switch>
           }
