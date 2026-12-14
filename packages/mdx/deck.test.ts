@@ -344,6 +344,27 @@ describe('directives', () => {
   })
 })
 
+describe('div', () => {
+  test('takes the classes in its brackets as written, colons and stars included', () => {
+    expect(compile(':::div[mt-8  *:p-2 lg:grid]\nA\n:::').tree).toEqual({
+      type: 'div',
+      class: 'mt-8 *:p-2 lg:grid',
+      children: { type: 'p', children: 'A' },
+    })
+  })
+
+  test('holds boxes, and lays out a slide', () => {
+    expect(compile('::::div[grid]\n:::example[Titre]\nA\n:::\n::::').tree).toMatchObject({
+      type: 'div',
+      class: 'grid',
+      children: { type: 'div', 'data-type': 'example', 'data-label': 'Titre' },
+    })
+    expect(children(slides(':::div[text-center]\nA\n:::')[0]!)).toEqual([
+      { type: 'div', class: 'text-center', children: { type: 'p', children: 'A' } },
+    ])
+  })
+})
+
 describe('deckTeachers', () => {
   test("reads each deck's teachers from MDX and TSX, by id", () => {
     const source = [

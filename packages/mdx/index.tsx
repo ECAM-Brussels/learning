@@ -5,7 +5,7 @@ type LowercaseKey = `${Lowercase<string>}${string}`
 export type Components = Partial<
   {
     a: ParentComponent<{ href?: string }>
-    div: ParentComponent<{ 'data-type'?: string; 'data-label'?: string }>
+    div: ParentComponent<{ 'data-type'?: string; 'data-label'?: string; class?: string }>
     Code: Component<{
       lang: 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
       children: string
