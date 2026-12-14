@@ -150,24 +150,47 @@ le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) 
 avec `triangle` le triangle rectangle dont il est l'hypoténuse,
 avec `legs` la longueur des côtés de l'angle droit,
 et des composantes ou coordonnées en lettres ne se dessinent pas.
-Après une norme négative ou son carré, il le dit et repose la question.
-Après une autre réponse fausse,
-il dit d'où elle vient quand c'est une erreur fréquente
-(les coordonnées de $A$ et de $B$ additionnées, la distance de l'origine à l'un d'eux),
+Quand la réponse vient d'une erreur fréquente,
+il demande à l'élève d'où elle vient, comme `CoordinatePythagoras` :
+la racine carrée oubliée ou négative, le carré d'une composante négative pris négatif,
+puis l'élève corrige sa réponse ;
+les composantes additionnées plutôt que leurs carrés,
+puis la longueur de la flèche par `CoordinatePythagoras` ;
+les coordonnées de $A$ et de $B$ additionnées, ou la norme de l'un d'eux,
+puis les composantes de {tex`\overrightarrow{AB}`} (`VectorFromPoints`), avant la norme à nouveau :
 
 <Demo.VectorNormPoints />
 
-puis repose la question avec un échafaudage de plus :
-le vecteur dessiné,
+Après une réponse qu'aucune erreur fréquente ne donne,
+l'élève trace d'abord la flèche d'un vecteur donné par ses composantes et non dessiné,
+en plaçant son extrémité (`VectorArrow`) :
 
-<Demo.VectorNormFigure />
+<Demo.VectorNormArrow />
 
-puis son triangle, puis la longueur de ses côtés,
-et avec tout l'échafaudage,
-il fait calculer la longueur de la flèche avec les mots de Pythagore (`CoordinatePythagoras`),
-avant de reposer la question de la norme :
+puis calcule la longueur de la flèche par `CoordinatePythagoras`, avant de reposer la question de la norme :
 
 <Demo.VectorNormPythagoras />
+
+## Les composantes d'un vecteur : `VectorFromPoints`
+
+```mdx
+import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
+
+<VectorFromPoints id="composantes" A={['1', '-2']} B={['4', '2']} />
+<VectorFromPoints id="composantes-repere" A={['1', '-2']} B={['4', '2']} figure />
+```
+
+L'élève calcule les composantes de {tex`\overrightarrow{AB}`},
+la flèche de $A$ à $B$ étant dessinée dans un repère avec `figure`.
+Il exerce la compétence « composantes d'un vecteur ».
+Quand la réponse vient d'une erreur fréquente
+(les coordonnées soustraites dans le mauvais ordre, additionnées, celles de $B$ recopiées),
+il demande à l'élève d'où elle vient.
+Après la soustraction dans le mauvais ordre, l'élève corrige sa réponse ;
+sinon, le coach dit ce que sont les composantes, comment aller de $A$ à $B$,
+et repose la question avec la flèche dessinée :
+
+<Demo.VectorFromPointsMistake />
 
 ## Un angle d'un triangle rectangle : `RightTriangleAngle`
 

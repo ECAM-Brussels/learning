@@ -1,27 +1,19 @@
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { WhichMistake } from '../../WhichMistake'
 import { CoordinatePythagoras } from './CoordinatePythagoras'
-import { Pythagoras } from './Pythagoras'
+import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
 
 describe("VectorNorm's feedback", () => {
   testConversation(
-    'by its components, down the scaffolding, to the length of its arrow',
-    () => <VectorNorm components={['-2', '5']} figure={false} />,
+    'components added with their sign: the length of the arrow',
+    () => <VectorNorm components={['-2', '5']} />,
     [
       answers(VectorNorm, '3'),
-      shows('Représentons \\vec v dans un repère'),
-      answers(VectorNorm, '7'),
-      shows("Traçons le triangle rectangle dont la flèche de \\vec v est l'hypoténuse"),
-      answers(VectorNorm, '7'),
-      shows("Mesurons les côtés de l'angle droit"),
-      answers(VectorNorm, '7'),
-      shows("Tracée depuis l'origine"),
-      answers(CoordinatePythagoras, '7'),
-      answers(WhichMistake, 'lengths'),
-      answers(Pythagoras, '\\sqrt{29}'),
-      shows("C'est la longueur AB demandée"),
+      shows('Pas tout à fait.'),
+      answers(WhichMistake, 'signedSum'),
+      shows("Tracée depuis l'origine, la flèche de \\vec v va de A"),
       answers(CoordinatePythagoras, '\\sqrt{29}'),
       shows('Cette longueur est la norme de \\vec v'),
       answers(VectorNorm, '\\sqrt{29}'),
@@ -30,34 +22,78 @@ describe("VectorNorm's feedback", () => {
   )
 
   testConversation(
-    'from A to B, after the coordinates added and the norm of B',
+    'no mistake found, not drawn: the student places the tip of the arrow first',
+    () => <VectorNorm components={['-2', '5']} figure={false} />,
+    [
+      answers(VectorNorm, '6'),
+      shows('Pas tout à fait. Représentons \\vec v dans un repère'),
+      answers(VectorArrow, '5 ; -2'),
+      shows("ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent"),
+      answers(VectorArrow, '-2 ; 4'),
+      shows("l'ordonnée de l'extrémité ne correspond pas à la seconde composante"),
+      answers(VectorArrow, '-2 ; 5'),
+      shows("Tracée depuis l'origine"),
+      answers(CoordinatePythagoras, '\\sqrt{29}'),
+      answers(VectorNorm, '\\sqrt{29}'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'coordinates of A and B added: their components first',
     () => <VectorNorm A={['-1', '2']} B={['2', '6']} />,
     [
       answers(VectorNorm, '\\sqrt{65}'),
-      shows('Ta réponse vient de la somme des coordonnées de A et de B'),
-      answers(VectorNorm, '\\sqrt{40}'),
-      shows("Ta réponse est la distance de l'origine à B"),
+      answers(WhichMistake, 'sum'),
+      shows("Calculons d'abord les composantes de \\overrightarrow{AB}"),
+      answers(VectorFromPoints, { x: '2', y: '6' }),
+      shows('Pas tout à fait.'),
+      answers(WhichMistake, 'sum'),
+      shows('Non : en additionnant les coordonnées de A et de B, tu aurais trouvé'),
+      shows('Les composantes de \\overrightarrow{AB} disent comment aller de A à B'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
+      shows('Calcule maintenant la norme de \\overrightarrow{AB} à partir de ses composantes'),
       answers(VectorNorm, '5'),
       ends(),
     ],
   )
 
   testConversation(
-    'a negative norm, then its square',
-    () => <VectorNorm components={['3', '4']} triangle />,
+    'the square of a negative component taken as negative',
+    () => <VectorNorm components={['-3', '4']} />,
     [
-      answers(VectorNorm, '-5'),
-      shows('une norme, une longueur, est positive'),
-      answers(VectorNorm, '25'),
-      shows('Tu as trouvé \\|\\vec v\\|^2 = 25'),
+      answers(VectorNorm, '\\sqrt{7}'),
+      shows('Presque !'),
+      answers(WhichMistake, 'negativeSquare'),
+      shows('Corrige alors ta réponse'),
       answers(VectorNorm, '5'),
+      ends(),
+    ],
+  )
+})
+
+describe("VectorFromPoints's feedback", () => {
+  testConversation(
+    'subtracted the wrong way',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      shows('Presque !'),
+      answers(WhichMistake, 'reversed'),
+      shows('Corrige alors ta réponse'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
       ends(),
     ],
   )
 
   testConversation(
-    'letters as components, which are not drawn: straight to the length of its arrow, without a figure',
-    () => <VectorNorm components={['a', 'b']} />,
-    [answers(VectorNorm, '1'), shows('à B\\left(a\\,;\\,b\\right)'), asks(CoordinatePythagoras)],
+    'no mistake found: what the components mean, with the arrow drawn',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '3', y: '3' }),
+      shows('Pas tout à fait. Les composantes de \\overrightarrow{AB} disent comment aller'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
+      ends(),
+    ],
   )
 })

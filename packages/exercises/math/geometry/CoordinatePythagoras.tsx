@@ -103,31 +103,6 @@ export function scaffoldingIssue(
   if (data.triangle && !data.figure) return 'A triangle is drawn on a figure: remove figure={false}'
 }
 
-/**
- * The distances that frequent mistakes give for `AB`, for `diagnose`:
- * the coordinates of `A` and `B` added rather than subtracted, and the distance from the origin to either.
- */
-export const distanceSuspects = (A: Vector, B: Vector) => ({
-  sum: A.add(B).norm(),
-  originB: B.norm(),
-  originA: A.norm(),
-})
-
-/** After the coordinates of `A` and `B` added, a `sum` of `distanceSuspects`. */
-export const AddedCoordinates = () => (
-  <>
-    Ta réponse vient de la somme des coordonnées de {tex`A`} et de {tex`B`}, et non de leur
-    différence.
-  </>
-)
-
-/** After the distance from the origin to `point`, an `originA` or `originB` of `distanceSuspects`. */
-export const FromOrigin = (props: { point: string }) => (
-  <>
-    Ta réponse est la distance de l'origine à {tex`${props.point}`}, et non de {tex`A`} à {tex`B`}.
-  </>
-)
-
 /** The two coordinates of a point, as expressions. */
 const xy = (p: Vector) => [p.components[0]!, p.components[1]!] as const
 
@@ -450,22 +425,42 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
   return expr(latex).subs({ x_A, y_A, x_B, y_B })
 }
 
-/** The frequent mistakes of `CoordinatePythagoras`, from the most frequent, and the length each gives. */
-function distanceMistakes(
-  data: v.InferOutput<typeof CoordinatePythagorasData>,
-): Record<string, Mistake> {
+/**
+ * The frequent mistakes in the distance from `A` to `B`, from the most frequent, and the length each gives,
+ * for `CoordinatePythagoras` and the norm of a vector.
+ */
+export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> {
+  const data = { A, B }
+  const difference = B.subtract(A)
+  const AB = difference.norm()
+  const [AC, BC] = xy(difference.absWhereKnown())
   const length = (dx: string, dy: string) => withCoordinates(data, `\\sqrt{(${dx})^2 + (${dy})^2}`)
+  // The square of a negative difference taken as negative: only when a difference is a negative number.
+  const [dx, dy] = difference.N()
+  const signed = (d: number) => (d < 0 ? -d * d : d * d)
+  const square = (d: number) => `(−${-d})² = −${d * d}`
+  const negativeSquare: Record<string, Mistake> =
+    dx !== undefined && dy !== undefined && (dx < 0 || dy < 0) && signed(dx) + signed(dy) > 0
+      ? {
+          negativeSquare: {
+            said: `J'ai calculé ${square(dx < 0 ? dx : dy)}`,
+            doing: `en calculant ${square(dx < 0 ? dx : dy)}`,
+            gives: expr(`\\sqrt{${signed(dx) + signed(dy)}}`),
+          },
+        }
+      : {}
   return {
     sum: {
       said: "J'ai additionné les coordonnées de A et de B au lieu de les soustraire",
       doing: 'en additionnant les coordonnées',
-      gives: data.A.add(data.B).norm(),
+      gives: A.add(B).norm(),
     },
     lengths: {
       said: "J'ai additionné les côtés de l'angle droit au lieu de leurs carrés",
       doing: "en additionnant les côtés de l'angle droit",
-      gives: data.AC.abs().add(data.BC.abs()),
+      gives: AC.abs().add(BC.abs()),
     },
+    ...negativeSquare,
     abscissa: {
       said: "J'ai additionné les abscisses au lieu de les soustraire",
       doing: 'en additionnant les abscisses',
@@ -479,22 +474,22 @@ function distanceMistakes(
     root: {
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
-      gives: expr('x^2').subs({ x: data.AB }),
+      gives: expr('x^2').subs({ x: AB }),
     },
     originB: {
       said: "J'ai calculé la distance de l'origine à B",
       doing: "en calculant la distance de l'origine à B",
-      gives: data.B.norm(),
+      gives: B.norm(),
     },
     originA: {
       said: "J'ai calculé la distance de l'origine à A",
       doing: "en calculant la distance de l'origine à A",
-      gives: data.A.norm(),
+      gives: A.norm(),
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
-      gives: expr('-x').subs({ x: data.AB }),
+      gives: expr('-x').subs({ x: AB }),
     },
   }
 }
@@ -540,6 +535,7 @@ function ToPythagoras(props: {
  * `triangle` the right triangle, `legs` the lengths of its sides.
  * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
  * the coordinates, abscissas or ordinates added, the distance from the origin, the square root forgotten or negative,
+ * the square of a negative number taken as negative,
  * then the question again; the sides of the right angle added rather than their squares, then `Pythagoras`.
  * After any other answer, the student builds what the scaffolding doesn't show yet:
  * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
@@ -585,13 +581,14 @@ export const CoordinatePythagoras = createStep({
       () =>
         ctx.correct
           ? { found: [], offered: {} }
-          : findMistakes(ctx.inputs.length, ctx.data.AB, distanceMistakes(ctx.data)),
+          : findMistakes(ctx.inputs.length, ctx.data.AB, distanceMistakes(ctx.data.A, ctx.data.B)),
       { name: 'coordinate-pythagoras-mistakes' },
     )
     const found = () => mistakes().found
     // Adding the legs misreads Pythagoras: back to it. The other mistakes are fixed at once.
     const slip = () => !found().includes('lengths')
-    const near = () => found().every((key) => key === 'root' || key === 'negative')
+    const near = () =>
+      found().every((key) => key === 'root' || key === 'negative' || key === 'negativeSquare')
     return (
       <Show when={!ctx.correct}>
         <Show

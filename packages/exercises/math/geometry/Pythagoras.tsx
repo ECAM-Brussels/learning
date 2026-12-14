@@ -19,22 +19,6 @@ import {
   type Sides,
 } from './RightTriangle'
 
-/** After a negative length, `name` being what was asked, such as `AB`: its square is right, but a length is positive. */
-export const NegativeLength = (props: { name: string; length?: string }) => (
-  <>
-    {tex`${props.name}^2`} vaut bien le carré de ta réponse, mais {props.length ?? 'une longueur'}{' '}
-    est positive.
-  </>
-)
-
-/** After the square of the length asked, `name`, given for the length. */
-export const SquaredLength = (props: { name: string; answer: Expression<'output'> }) => (
-  <>
-    Tu as trouvé {tex`${props.name}^2 = ${props.answer}`}. Que vaut alors {tex`${props.name}`}
-    {'\u202f'}?
-  </>
-)
-
 /** The square of each side, from the other two. */
 const squareOf = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
 

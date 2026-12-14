@@ -80,6 +80,18 @@ describe("CoordinatePythagoras's feedback", () => {
   )
 
   testConversation(
+    'the square of a negative difference taken as negative',
+    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} />,
+    [
+      answers(CoordinatePythagoras, '\\sqrt{7}'),
+      shows('Presque !'),
+      answers(WhichMistake, 'negativeSquare'),
+      answers(CoordinatePythagoras, '5'),
+      ends(),
+    ],
+  )
+
+  testConversation(
     'the sides of the right angle added: Pythagoras',
     () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle />,
     [

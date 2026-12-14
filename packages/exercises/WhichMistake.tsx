@@ -1,5 +1,5 @@
 import { Coach } from '@learning/components'
-import { createDerivedStep, schemas, tex, type Expression } from '@learning/core'
+import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
@@ -10,9 +10,13 @@ export type Mistake = {
   said: string
   /** The same, as the correction names it: « en oubliant la racine carrée ». */
   doing: string
-  /** The answer it gives. */
-  gives: Expression<'output'>
+  /** The answer it gives: a number, or a vector, such as the components of `AB`. */
+  gives: Expression<'output'> | Vector
 }
+
+const isVector = (value: Expression<'output'> | Vector): value is Vector => 'components' in value
+const equal = async (a: Expression<'output'> | Vector, b: Expression<'output'> | Vector) =>
+  isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b)
 
 /**
  * The mistakes the student's answer comes from, `found`, by their keys:
@@ -26,15 +30,15 @@ export type Mistake = {
  * <WhichMistake name="AB" mistakes={mistakes().offered} found={mistakes().found} />
  */
 export async function findMistakes(
-  answer: Expression<'output'>,
-  right: Expression<'output'>,
+  answer: Expression<'output'> | Vector,
+  right: Expression<'output'> | Vector,
   mistakes: Record<string, Mistake>,
   count = 4,
 ) {
   const keys = Object.keys(mistakes)
   const [gives, givesRight] = await Promise.all([
-    Promise.all(keys.map((key) => answer.isEqual(mistakes[key]!.gives))),
-    Promise.all(keys.map((key) => right.isEqual(mistakes[key]!.gives))),
+    Promise.all(keys.map((key) => equal(answer, mistakes[key]!.gives))),
+    Promise.all(keys.map((key) => equal(right, mistakes[key]!.gives))),
   ])
   const found = keys.filter((_, i) => gives[i])
   const others = keys.filter((key, i) => !gives[i] && !givesRight[i])
@@ -47,7 +51,7 @@ export async function findMistakes(
  * the choices being what they would say they did, shuffled:
  * they think about what they did rather than being told.
  * Every mistake of `found` is right, as several can give the same answer.
- * After a wrong pick, it says what that mistake would have given, `name = …`,
+ * After a wrong pick, it says what that mistake would have given, `name = …`, or `name(x ; y)` for a vector,
  * then goes on with its children, as after a right one: their coach must read right after both.
  *
  * @example
@@ -63,7 +67,11 @@ export const WhichMistake = createDerivedStep(
     name: v.string(),
     mistakes: v.record(
       v.string(),
-      v.object({ said: v.string(), doing: v.string(), gives: schemas.expr }),
+      v.object({
+        said: v.string(),
+        doing: v.string(),
+        gives: v.union([schemas.vector, schemas.expr]),
+      }),
     ),
     /** The keys of the mistakes that give the student's answer. */
     found: v.pipe(v.array(v.string()), v.minLength(1, 'WhichMistake needs a mistake found')),
@@ -84,7 +92,13 @@ export const WhichMistake = createDerivedStep(
             {(mistake) => (
               <Coach>
                 Non{' '}: {mistake().doing}, tu aurais trouvé{' '}
-                {tex`${ctx.data.name} = ${mistake().gives.simplify()}`}.
+                <Show
+                  when={isVector(mistake().gives) && (mistake().gives as Vector)}
+                  fallback={tex`${ctx.data.name} = ${(mistake().gives as Expression<'output'>).simplify()}`}
+                >
+                  {(vector) => tex`${ctx.data.name}${vector().coordinates()}`}
+                </Show>
+                .
               </Coach>
             )}
           </Show>

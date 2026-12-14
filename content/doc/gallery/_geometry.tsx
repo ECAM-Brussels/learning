@@ -2,6 +2,7 @@ import { Preview } from '@learning/core'
 import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
+import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
 export const PythagorasMistake = () => (
@@ -114,19 +115,25 @@ export const CoordinatePythagorasPythagoras = () => (
 )
 
 export const VectorNormPoints = () => (
-  <Preview answers={[{ norm: '\\sqrt{65}' }]}>
+  <Preview answers={[{ norm: '\\sqrt{65}' }, { selection: ['sum'] }]}>
     <VectorNorm id="gallery-vector-norm-points" A={['-1', '2']} B={['2', '6']} />
   </Preview>
 )
 
-export const VectorNormFigure = () => (
-  <Preview answers={[{ norm: '3' }]}>
-    <VectorNorm id="gallery-vector-norm-figure" components={['-2', '5']} figure={false} />
+export const VectorNormArrow = () => (
+  <Preview answers={[{ norm: '6' }, { tip: [5, -2] }]}>
+    <VectorNorm id="gallery-vector-norm-arrow" components={['-2', '5']} figure={false} />
   </Preview>
 )
 
 export const VectorNormPythagoras = () => (
-  <Preview answers={[{ norm: '7' }]}>
-    <VectorNorm id="gallery-vector-norm-pythagoras" components={['-2', '5']} triangle legs />
+  <Preview answers={[{ norm: '6' }]}>
+    <VectorNorm id="gallery-vector-norm-pythagoras" components={['-2', '5']} />
+  </Preview>
+)
+
+export const VectorFromPointsMistake = () => (
+  <Preview answers={[{ x: '5', y: '0' }, { selection: ['reversed'] }]}>
+    <VectorFromPoints id="gallery-vector-from-points" A={['1', '-2']} B={['4', '2']} />
   </Preview>
 )
