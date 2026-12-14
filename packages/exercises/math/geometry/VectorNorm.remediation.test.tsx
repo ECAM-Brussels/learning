@@ -1,62 +1,126 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { CoordinatePythagoras } from './CoordinatePythagoras'
+import { MultipleChoice } from '../../MultipleChoice'
+import { AxisLength, RightAngleVertex } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
+import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
 
 describe("VectorNorm's feedback", () => {
   testConversation(
-    'by its components, down the scaffolding, to the length of its arrow',
-    () => <VectorNorm components={['-2', '5']} figure={false} />,
+    'components added: the triangle of the arrow, then which mistake it was',
+    () => <VectorNorm components={['-2', '5']} />,
     [
       answers(VectorNorm, '3'),
-      shows('Représentons \\vec v dans un repère'),
-      answers(VectorNorm, '7'),
-      shows("Traçons le triangle rectangle dont la flèche de \\vec v est l'hypoténuse"),
-      answers(VectorNorm, '7'),
-      shows("Mesurons les côtés de l'angle droit"),
-      answers(VectorNorm, '7'),
-      shows("Tracée depuis l'origine"),
-      answers(CoordinatePythagoras, '7'),
-      shows("Ta réponse est la somme des côtés de l'angle droit"),
+      shows(
+        "Appelons A l'origine et B l'extrémité de la flèche. Construisons le triangle rectangle d'hypoténuse AB",
+      ),
+      answers(RightAngleVertex, '-2 ; 0'),
+      answers(AxisLength, '2'),
+      answers(AxisLength, '5'),
       answers(Pythagoras, '\\sqrt{29}'),
-      shows("C'est la longueur AB demandée"),
-      answers(CoordinatePythagoras, '\\sqrt{29}'),
-      shows('Cette longueur est la norme de \\vec v'),
+      shows("C'est la norme de \\vec v"),
+      answers(VectorNorm, '\\sqrt{29}'),
+      asks(MultipleChoice, "Tu avais d'abord trouvé \\|\\vec v\\| = 3"),
+      answers(MultipleChoice, "J'ai additionné les composantes au lieu de leurs carrés"),
+      shows('Dessine la flèche et son triangle rectangle'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'not drawn: the student places the tip of the arrow first',
+    () => <VectorNorm components={['-2', '5']} figure={false} />,
+    [
+      answers(VectorNorm, '6'),
+      shows('Représentons \\vec v dans un repère'),
+      answers(VectorArrow, '5 ; -2'),
+      shows("Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent"),
+      answers(VectorArrow, '-2 ; 5'),
+      shows("Appelons A l'origine et B l'extrémité de la flèche"),
+      answers(RightAngleVertex, '0 ; 5'),
+      answers(AxisLength, '5'),
+      answers(AxisLength, '2'),
+      answers(Pythagoras, '\\sqrt{29}'),
       answers(VectorNorm, '\\sqrt{29}'),
       ends(),
     ],
   )
 
   testConversation(
-    'from A to B, after the coordinates added and the norm of B',
-    () => <VectorNorm A={['-1', '2']} B={['2', '6']} />,
+    'A and B given, the norm of B: a wrong pick at the end',
+    () => <VectorNorm A={['-1', '2']} B={['2', '6']} triangle />,
     [
-      answers(VectorNorm, '\\sqrt{65}'),
-      shows('Ta réponse vient de la somme des coordonnées de A et de B'),
       answers(VectorNorm, '\\sqrt{40}'),
-      shows("Ta réponse est la distance de l'origine à B"),
+      shows("Calculons les côtés de l'angle droit."),
+      answers(AxisLength, '3'),
+      answers(AxisLength, '4'),
+      answers(Pythagoras, '5'),
       answers(VectorNorm, '5'),
+      answers(MultipleChoice, "J'ai oublié la racine carrée"),
+      shows("Non, c'était plutôt : « J'ai calculé la distance de l'origine à B »."),
       ends(),
     ],
   )
 
   testConversation(
-    'a negative norm, then its square',
-    () => <VectorNorm components={['3', '4']} triangle />,
+    'a near miss with a hint, tried again',
+    () => <VectorNorm components={['-3', '4']} />,
     [
       answers(VectorNorm, '-5'),
-      shows('une norme, une longueur, est positive'),
-      answers(VectorNorm, '25'),
-      shows('Tu as trouvé \\|\\vec v\\|^2 = 25'),
+      shows('Une norme peut-elle être négative ?'),
       answers(VectorNorm, '5'),
+      ends(),
+    ],
+  )
+})
+
+describe("VectorFromPoints's feedback", () => {
+  testConversation(
+    'subtracted the wrong way: tried again',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      shows('Pour aller de A à B, dans quel sens avance-t-on ?'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
       ends(),
     ],
   )
 
   testConversation(
-    'letters as components, which are not drawn: straight to the length of its arrow, without a figure',
-    () => <VectorNorm components={['a', 'b']} />,
-    [answers(VectorNorm, '1'), shows('à B\\left(a\\,;\\,b\\right)'), asks(CoordinatePythagoras)],
+    'subtracted the wrong way twice: the arrow, then which mistake it was',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      shows('Suis la flèche de A à B'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
+      asks(MultipleChoice, "Tu avais d'abord trouvé \\overrightarrow{AB}"),
+      answers(MultipleChoice, "J'ai soustrait les coordonnées de B de celles de A"),
+      shows('Dis-toi « arrivée moins départ » : les coordonnées de B moins celles de A'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'no mistake found: the arrow drawn, to follow',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '3', y: '3' }),
+      shows('Suis la flèche de A à B'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'letters as coordinates: B minus A',
+    () => <VectorFromPoints A={['a', 'b']} B={['c', 'd']} />,
+    [
+      answers(VectorFromPoints, { x: '1', y: '1' }),
+      shows('sont les coordonnées de B moins celles de A'),
+      answers(VectorFromPoints, { x: 'c-a', y: 'd-b' }),
+      ends(),
+    ],
   )
 })

@@ -279,6 +279,24 @@ describe('2D elements', () => {
     expect(value(el())).toBeCloseTo(Math.PI / 2)
   })
 
+  test('Angle is labelled only with a name, not the next Greek letter', async () => {
+    const quarter: Three = [
+      [1, 0],
+      [0, 0],
+      [0, 1],
+    ]
+    const { el } = await renderBoard<JXG.Angle>((ref) => (
+      <Board.Angle points={quarter}>{ref}</Board.Angle>
+    ))
+    expect(el().name).toBe('')
+    const { el: named } = await renderBoard<JXG.Angle>((ref) => (
+      <Board.Angle points={quarter} name="\alpha">
+        {ref}
+      </Board.Angle>
+    ))
+    expect(named().name).toBe('\\alpha')
+  })
+
   // Arc and sector both take the center first.
   const centerFirst: Three = [
     [0, 0],
@@ -1246,6 +1264,39 @@ describe('elements built on a point', () => {
       Object.values(JXG.boards as Record<string, JXG.Board>).at(-1)!
         .objectsList as JXG.GeometryElement[]
     ).find((el) => el.name === name) as JXG.Point
+
+  test('a polygon with corners given as coordinates is dragged by its point only', async () => {
+    let polygon: JXG.Polygon | undefined
+    render(() => (
+      <Board boundingBox={[-10, 10, 10, -10]}>
+        <Board.Point name="Z" position={[2, 1]}>
+          {(P) => (
+            <Board.Polygon points={[[0, 0], [1, 0], P]}>
+              {(el) => ((polygon = el), null)}
+            </Board.Polygon>
+          )}
+        </Board.Point>
+      </Board>
+    ))
+    await waitFor(() => expect(polygon).toBeDefined())
+    const corners = () => polygon!.vertices.slice(0, 3).map(xy)
+    polygon!.setPositionDirectly(JXG.COORDS_BY_USER, [5, 5], [0, 0])
+    // JSXGraph's types leave out a polygon's sides, which it drags like a polygon, by how far they go.
+    for (const border of (polygon as unknown as { borders: JXG.Polygon[] }).borders)
+      border.setPositionDirectly(JXG.COORDS_BY_USER, [5, 5], [0, 0])
+    polygon!.board.update()
+    expect(corners()).toEqual([
+      [0, 0],
+      [1, 0],
+      [2, 1],
+    ])
+    drag(named('Z'), [3, -2])
+    expect(corners()).toEqual([
+      [0, 0],
+      [1, 0],
+      [3, -2],
+    ])
+  })
 
   test.each<[string, (P: JXG.Point) => JSX.Element]>([
     ['Arrow', (P) => <Board.Arrow from={[0, 0]} to={P} />],

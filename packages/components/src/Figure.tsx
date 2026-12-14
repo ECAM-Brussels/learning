@@ -39,6 +39,43 @@ const centroid = (points: Pixel[]) => ({
 const path = (points: Pixel[], closed = false) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ') + (closed ? ' Z' : '')
 
+/** The area of a polygon, in the figure's units. */
+const areaOf = (points: readonly FigurePoint[]) =>
+  Math.abs(
+    points.reduce((sum, [x, y], i) => {
+      const [nx, ny] = points[(i + 1) % points.length]!
+      return sum + x * ny - nx * y
+    }, 0),
+  ) / 2
+
+/** The part of a convex polygon below the height `h`. */
+function below(points: readonly FigurePoint[], h: number): FigurePoint[] {
+  const kept: FigurePoint[] = []
+  points.forEach((p, i) => {
+    const q = points[(i + 1) % points.length]!
+    if (p[1] <= h) kept.push(p)
+    if (p[1] <= h !== q[1] <= h) {
+      const t = (h - p[1]) / (q[1] - p[1])
+      kept.push([p[0] + t * (q[0] - p[0]), h])
+    }
+  })
+  return kept
+}
+
+/** The part of a convex polygon that `level` of its area of water fills, its surface level. */
+function waterIn(points: readonly FigurePoint[], level: number): FigurePoint[] {
+  if (level <= 0) return []
+  if (level >= 1) return [...points]
+  const target = level * areaOf(points)
+  let [low, high] = [Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))]
+  for (let i = 0; i < 40; i++) {
+    const h = (low + high) / 2
+    if (areaOf(below(points, h)) < target) low = h
+    else high = h
+  }
+  return below(points, (low + high) / 2)
+}
+
 /**
  * Where a label goes: a pixel, and the direction it extends to from there, centred on the pixel without one.
  * Anchored by its near side, a label of any width stays clear of what it labels.
@@ -502,6 +539,20 @@ export const Figure = Object.assign(
         >
           {props.children}
         </LabelAt>
+      )
+    },
+    /**
+     * Water in a convex polygon, a container seen from the side:
+     * it fills `level` of its area, from 0 to 1, from the bottom of the figure up, its surface level
+     * however the polygon is turned. Draw the polygon after it, so that its sides show over the water.
+     */
+    Water: (props: { points: FigurePoint[]; level: number }) => {
+      const figure = useFigure()
+      const water = () => waterIn(props.points, props.level).map((point) => figure.px(point))
+      return (
+        <Show when={water().length}>
+          <path d={path(water(), true)} fill="#7dd3fc" fill-opacity="0.8" />
+        </Show>
       )
     },
     /** A label centred on a point, LaTeX or JSX. */

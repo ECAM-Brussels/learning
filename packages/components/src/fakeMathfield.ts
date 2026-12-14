@@ -29,6 +29,12 @@ export class FakeMathfield extends HTMLElement {
       if (this.isConnected) this.dispatchEvent(new Event('mount'))
     })
   }
+  setPromptValue(id: string, content: string) {
+    this.#value = this.#value.replace(
+      new RegExp(`(\\\\placeholder\\[${id}\\]\\{)[^}]*\\}`),
+      (_, start: string) => `${start}${content}}`,
+    )
+  }
   setPromptState(id: string, _state: unknown, locked: boolean) {
     if (this.isConnected) this.locked[id] = locked
   }

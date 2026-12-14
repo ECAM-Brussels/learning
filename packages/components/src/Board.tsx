@@ -197,9 +197,10 @@ const fixedLabel = { label: { autoPosition: false } }
  */
 const builtInDefaults: BoardOptions = {
   label: { autoPosition: true },
-  // Points JSXGraph creates for coordinates or bounds: a position is not a point.
+  // Points JSXGraph creates for coordinates or bounds: a position is not a point, and doesn't move.
+  // Fixed vertices also keep the polygon and its sides from being dragged, whatever else moves it.
   // Points passed as elements keep their own attributes.
-  polygon: { vertices: { visible: false } },
+  polygon: { vertices: { visible: false, fixed: true } },
   integral: {
     curveLeft: { visible: false },
     curveRight: { visible: false },
@@ -353,6 +354,7 @@ export const Board = Object.assign(
     /**
      * An angle, marked between two sides:
      * `points` are a point on the first side, the vertex, and a point on the second side.
+     * It is labelled only with a `name`.
      *
      * @example
      * <Board.Angle points={[[1, 0], [0, 0], [0, 1]]} name="\\alpha" />
@@ -368,7 +370,8 @@ export const Board = Object.assign(
         children?: (angle: JXG.Angle) => JSX.Element
       } & JXG.AngleAttributes,
     ) => {
-      const attrs = omit(props, 'points', 'children')
+      // Unnamed, JSXGraph would label it with the next Greek letter, `&alpha;`.
+      const attrs = { name: '', ...omit(props, 'points', 'children') }
       return (
         <Element type="angle" parent={props.points} attrs={attrs}>
           {(angle: JXG.Angle) => {

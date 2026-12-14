@@ -12,6 +12,10 @@ export const squeeze = (text: string | null) => (text ?? '').replace(/[\s{}]+/g,
 
 /** An answer's values: one per field, in order, or by the names of the step's inputs. */
 type Values = string[] | Record<string, string>
+type Field =
+  | HTMLInputElement
+  | { name: string; choices: HTMLInputElement[] }
+  | { name: string; parts: HTMLInputElement[] }
 const asValues = (values: string[] | [Record<string, string>]): Values =>
   typeof values[0] === 'object' ? values[0] : (values as string[])
 
@@ -57,8 +61,66 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
       .map((node) => node.data)
       .join('')
 
-  const fields = (form: HTMLFormElement): HTMLInputElement[] =>
-    Array.from(form.querySelectorAll('input')).filter((input) => !input.readOnly && !input.disabled)
+  /**
+   * The fields of a step to fill: its inputs, but its choices (radio buttons, checkboxes) as one field,
+   * named by their `data-field` and answered with the keys of those to tick (`data-choice`), separated by commas,
+   * or with the text of the one to tick,
+   * and the parts of one answer, such as a point's coordinates (`data-part`), as one field answered with them
+   * separated by semicolons, `-1 ; 6`.
+   */
+  const fields = (form: HTMLFormElement): Field[] => {
+    const inputs = Array.from(form.querySelectorAll('input')).filter(
+      (input) => !input.readOnly && !input.disabled,
+    )
+    const choices = inputs.filter((input) => input.type === 'radio' || input.type === 'checkbox')
+    const others: Field[] = []
+    for (const input of inputs.filter((input) => !choices.includes(input))) {
+      const name = input.dataset.field ?? ''
+      if (input.dataset.part === undefined) others.push(input)
+      else {
+        const field = others.find((f) => 'parts' in f && f.name === name)
+        if (field && 'parts' in field) field.parts.push(input)
+        else others.push({ name, parts: [input] })
+      }
+    }
+    return choices.length ? [...others, { name: choices[0]!.dataset.field ?? '', choices }] : others
+  }
+  const fill = (field: Field, value: string) => {
+    if (field instanceof HTMLInputElement) {
+      field.value = value
+      fireEvent.input(field)
+      return
+    }
+    if ('parts' in field) {
+      const values = value.split(';').map((part) => part.trim())
+      if (values.length !== field.parts.length) {
+        throw new Error(
+          `${field.name} takes ${field.parts.length} values separated by ;, not ${value}`,
+        )
+      }
+      field.parts.forEach((part, i) => fill(part, values[i]!))
+      return
+    }
+    // A choice may be named by its text, which can hold commas.
+    const byText = field.choices.find(
+      (choice) => choice.closest('label')?.textContent.trim() === value.trim(),
+    )
+    const ticked = byText
+      ? [byText.dataset.choice ?? '']
+      : value.split(',').map((key) => key.trim())
+    const missing = ticked.filter(
+      (key) => !field.choices.some((choice) => choice.dataset.choice === key),
+    )
+    if (missing.length) {
+      const keys = field.choices.map((choice) => choice.dataset.choice).join(', ')
+      throw new Error(`No choice ${missing.join(', ')} among ${keys}`)
+    }
+    for (const choice of field.choices) {
+      if (choice.checked === ticked.includes(choice.dataset.choice ?? '')) continue
+      choice.checked = !choice.checked
+      fireEvent.change(choice)
+    }
+  }
   const button = (form: HTMLFormElement): HTMLButtonElement | undefined =>
     Array.from(form.querySelectorAll('button')).find((b) => b.textContent === 'Soumettre')
   const graded = (form: HTMLFormElement) => Number(form.getAttribute('data-graded'))
@@ -101,8 +163,7 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
         const names = inputs.map((field) => field.name).join(', ')
         throw new Error(`The step waiting has no field ${key}, but ${names}`)
       }
-      input.value = value
-      fireEvent.input(input)
+      fill(input, value)
     }
     // Solid applies writes after the event: a click before would submit what was there.
     flush()

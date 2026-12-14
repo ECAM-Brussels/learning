@@ -18,10 +18,36 @@ await mock.module('@learning/components', async () => {
   const classHelpers = await import('../../../components/src/classes')
   const { GraphDiagram, TreeDiagram } = await import('../../../components/src/Diagrams')
   const { Figure } = await import('../../../components/src/Figure')
+  await import('../../../components/src/jsxgraphStubs')
+  const { Board } = await import('../../../components/src/Board')
+  // A point's coordinates as two inputs, one answer of a conversation test, `answers(Step, '4 ; 2')`.
+  await mock.module('../../../components/src/CoordinatesField', () => ({
+    default: (props: {
+      name: string
+      value?: [number, number]
+      onInput?: (coordinates: [number | undefined, number | undefined]) => void
+      readonly?: boolean
+    }) => {
+      const inputs: HTMLInputElement[] = []
+      const parse = (text: string) => (text.trim() === '' ? undefined : Math.round(Number(text)))
+      return [0, 1].map((i) => (
+        <input
+          ref={(el) => (inputs[i] = el)}
+          data-field={props.name}
+          data-part={i}
+          value={props.value?.[i] ?? ''}
+          readonly={props.readonly}
+          onInput={() => props.onInput?.([parse(inputs[0]!.value), parse(inputs[1]!.value)])}
+        />
+      ))
+    },
+  }))
+  const { PointInput } = await import('../../../components/src/PointInput')
   return {
     ...progress,
     ...classHelpers,
     Attempt,
+    Board,
     Coach,
     Boundary,
     ClientOnly,
@@ -32,6 +58,7 @@ await mock.module('@learning/components', async () => {
     Form,
     FeedbackContext,
     Pagination,
+    PointInput,
     Modal,
     PageRecorder,
     Scope,

@@ -1,19 +1,18 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex } from '@learning/core'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { gives, remediation, type Mistake } from '../../remediation'
 import {
-  AddedCoordinates,
   AxesFigure,
-  CoordinatePythagoras,
-  distanceSuspects,
+  distanceMistakes,
   drawable,
-  FromOrigin,
+  RightTriangleScaffold,
   scaffoldingEntries,
   scaffoldingIssue,
   withFigure,
 } from './CoordinatePythagoras'
-import { NegativeLength, SquaredLength } from './Pythagoras'
+import { VectorArrow } from './VectorComponents'
 
 /**
  * The data of `VectorNorm`: the vector, by its `components` or as the vector from `A` to `B`, and the scaffolding,
@@ -52,19 +51,55 @@ export const VectorNormData = v.pipe(
   }),
 )
 
+type Data = v.InferOutput<typeof VectorNormData>
+type Inputs = { norm: Expression<'output'> }
+
+/**
+ * The frequent mistakes in the norm, from the most frequent:
+ * those of the distance from `A` to `B`, or, given its components,
+ * a side of the arrow's triangle wrong, the components added, or the square root.
+ */
+function normMistakes(data: Data): Mistake<Data, Inputs>[] {
+  const distance = distanceMistakes<Data, Inputs>(data.from, data.to, ({ norm }) => norm, {
+    name: `\\|${data.name}\\|`,
+    quantity: 'Une norme',
+  })
+  if (!data.components) {
+    return [
+      distance.lengths,
+      distance.square,
+      distance.sum,
+      distance.root,
+      distance.originB,
+      distance.originA,
+      distance.negative,
+    ].filter((mistake) => mistake !== undefined)
+  }
+  const [a, b] = data.components.components
+  return [
+    {
+      when: ({ norm }) => gives(norm, [a!.abs().add(b!.abs()), a!.add(b!)], { except: data.norm }),
+      label: "J'ai additionné les composantes au lieu de leurs carrés",
+      tip: 'Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.',
+    },
+    ...(distance.square ? [distance.square] : []),
+    distance.root,
+    distance.negative,
+  ]
+}
+
 /**
  * Asks for the exact norm of a vector of the plane,
  * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
  * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
  * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
- * After a negative norm or its square, it says so and asks again.
- * After another wrong answer, it says what it comes from when it is a frequent mistake
- * (the coordinates of `A` and `B` added, or the norm of one of them),
- * then asks again with more scaffolding:
- * the figure, then the triangle, then the lengths of its sides,
- * and with all of it, the length of the arrow in Pythagoras's words (`CoordinatePythagoras`),
- * then the norm again.
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
+ * a second near miss goes to the scaffold.
+ * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
+ * when the vector, given by its components, isn't drawn,
+ * then builds the right triangle whose hypotenuse is the arrow (`RightTriangleScaffold`), then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  *
  * @example
  * <VectorNorm id="norme" components={['-2', '5']} triangle />
@@ -118,102 +153,58 @@ export const VectorNorm = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.norm.isEqual(ctx.data.norm),
-  feedback: (ctx) => {
-    const issue = createMemo(
-      () =>
-        ctx.correct
-          ? undefined
-          : ctx.inputs.norm.diagnose(ctx.data.norm, {
-              suspects: ctx.data.A ? distanceSuspects(ctx.data.from, ctx.data.to) : undefined,
-            }),
-      { name: 'vector-norm-diagnosis' },
-    )
-    const mistake = () => {
-      const found = issue()
-      if (found?.code === 'suspect') return found.name
-      if (found?.code === 'power' && found.exponent === 2) return 'square'
-      return found?.code
-    }
-    const norm = () => `\\|${ctx.data.name}\\|`
-    /** Whether the vector can be drawn: otherwise, the remediation skips the figure, the triangle and its sides. */
-    const drawn = () => drawable(ctx.data.from) && drawable(ctx.data.to)
-    return (
-      <Show when={!ctx.correct}>
-        <Switch>
-          <Match when={mistake() === 'sign'}>
-            <Coach>
-              <NegativeLength name={norm()} length="une norme, une longueur," />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'square'}>
-            <Coach>
-              <SquaredLength name={norm()} answer={ctx.inputs.norm} />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'sum'}>
-            <Coach>
-              <AddedCoordinates />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'originA' || mistake() === 'originB'}>
-            <Coach>
-              <FromOrigin point={mistake() === 'originA' ? 'A' : 'B'} />
-            </Coach>
-          </Match>
-        </Switch>
-        <Switch
+  feedback: remediation({
+    answer: (data) => ({ norm: data.norm }),
+    mistakes: ({ data }) => normMistakes(data),
+    ask: (props) => (
+      <p>
+        Tu avais d'abord trouvé {tex`\|${props.data.name}\| = ${props.first.norm}`}. D'où venait
+        cette réponse
+        {'\u202f'}?
+      </p>
+    ),
+    scaffold: (props) => {
+      const naming = () =>
+        props.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
+      return (
+        <Show
+          when={
+            props.data.components && !props.data.figure && drawable(props.data.components)
+              ? props.data.components
+              : undefined
+          }
           fallback={
-            <>
-              <Coach>
-                <Show
-                  when={ctx.data.A}
-                  fallback={
-                    <>
-                      Tracée depuis l'origine, la flèche de {tex`\vec v`} va de{' '}
-                      {tex`A${ctx.data.from.coordinates()}`} à {tex`B${ctx.data.to.coordinates()}`}
-                      {' '}: sa norme est la longueur {tex`AB`}.
-                    </>
-                  }
-                >
-                  La norme de {tex`\overrightarrow{AB}`} est la longueur {tex`AB`}.
-                </Show>
-              </Coach>
-              <CoordinatePythagoras
-                A={ctx.data.from}
-                B={ctx.data.to}
-                figure={drawn()}
-                triangle={drawn()}
-                legs={drawn()}
-              >
-                <Coach>
-                  Cette longueur est la norme de {tex`${ctx.data.name}`}
-                  {' '}: utilise-la pour répondre.
-                </Coach>
-                <ctx.Self />
-              </CoordinatePythagoras>
-            </>
+            <RightTriangleScaffold
+              A={props.data.from}
+              B={props.data.to}
+              triangle={props.data.triangle}
+              legs={props.data.legs}
+              lead={naming()}
+            >
+              <Coach>C'est la norme de {tex`${props.data.name}`}.</Coach>
+              <props.Again />
+            </RightTriangleScaffold>
           }
         >
-          <Match when={mistake() === 'sign' || mistake() === 'square'}>
-            <ctx.Self />
-          </Match>
-          <Match when={!ctx.data.figure && drawn()}>
-            <Coach>Représentons {tex`${ctx.data.name}`} dans un repère.</Coach>
-            <ctx.Self data={{ ...ctx.data, figure: true }} />
-          </Match>
-          <Match when={!ctx.data.triangle && drawn()}>
-            <Coach>
-              Traçons le triangle rectangle dont la flèche de {tex`${ctx.data.name}`} est
-              l'hypoténuse, ses autres côtés parallèles aux axes.
-            </Coach>
-            <ctx.Self data={{ ...ctx.data, triangle: true }} />
-          </Match>
-          <Match when={!ctx.data.legs && drawn()}>
-            <Coach>Mesurons les côtés de l'angle droit, le long des axes.</Coach>
-            <ctx.Self data={{ ...ctx.data, legs: true }} />
-          </Match>
-        </Switch>
-      </Show>
-    )
-  },
+          {(components) => (
+            <>
+              <Coach>Représentons {tex`\vec v`} dans un repère.</Coach>
+              <VectorArrow components={components()}>
+                <RightTriangleScaffold
+                  A={props.data.from}
+                  B={props.data.to}
+                  triangle={false}
+                  legs={false}
+                  lead={naming()}
+                >
+                  <Coach>C'est la norme de {tex`\vec v`}.</Coach>
+                  <props.Again />
+                </RightTriangleScaffold>
+              </VectorArrow>
+            </>
+          )}
+        </Show>
+      )
+    },
+  }),
 })

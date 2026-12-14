@@ -11,46 +11,91 @@ Les exercices de géométrie prêts à l'emploi (Pythagore, distances, normes, a
 chacun après quelques réponses.
 Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegardées.
 
+Leurs remédiations suivent le même schéma.
+Une réponse dont seule la forme est fausse
+(un arrondi trop grossier ou fait trop tôt, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité)
+reçoit une remarque qui nomme l'erreur, puis la question à nouveau.
+Une réponse presque juste
+(la racine carrée oubliée ou négative, une soustraction à l'envers, le rapport au lieu de l'angle)
+reçoit un indice qui la montre sans la nommer, et l'élève réessaie ;
+une deuxième le mène à la construction.
+Après toute autre réponse,
+l'élève construit la solution pas à pas, chaque étape ayant sa propre remédiation,
+puis répond à nouveau.
+Une fois juste, quand une erreur fréquente donne sa première réponse,
+il ou elle dit d'où elle venait (« Tu avais d'abord trouvé … D'où venait cette réponse ? »),
+parmi des erreurs nommées comme on les fait, « J'ai calculé (−3)² = −9 » :
+sachant maintenant résoudre, l'élève compare plutôt que de deviner.
+Un conseil suit, qui l'invite à lire l'exercice sur la figure plutôt que dans sa formule.
+Toutes les erreurs qui donnent cette réponse sont justes,
+et une erreur qui donnerait la bonne réponse n'est jamais proposée.
+
 ## Le théorème de Pythagore : `Pythagoras`
 
 ```mdx
 import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 
 <Pythagoras id="hypotenuse" a="3" b="4" />
-<Pythagoras id="cathete" a="5" c="13" />
+<Pythagoras id="cathete" a="5" c="13" names="pqr" />
 <Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
 ```
 
-Le triangle $ABC$ est rectangle en $C$ :
-`a` est le côté $BC$, `b` le côté $AC$ et `c` l'hypoténuse $AB$.
+`a` et `b` sont les côtés de l'angle droit, `c` l'hypoténuse.
 On en donne deux, nombres ou expressions,
 et l'exercice demande la valeur exacte du troisième,
-sous une figure à l'échelle qui marque l'angle droit et les longueurs connues ;
+sous une figure à l'échelle qui marque l'angle droit et nomme les côtés ;
 une valeur décimale est refusée.
-Pour que l'élève reconnaisse l'hypoténuse où qu'elle soit,
-`vertices` nomme autrement les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
-et `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre ;
-l'énoncé et la correction emploient alors ces noms.
-`a` reste le côté opposé au premier sommet, `b` au deuxième, et `c` l'hypoténuse.
-Après une réponse fausse,
-il calcule le carré de la réponse, étape par étape,
-et le compare à celui que donnent les deux autres côtés :
+Les côtés s'appellent $a$, $b$ et $c$,
+ou les trois lettres minuscules de `names`, dans cet ordre (`pqr` : l'hypoténuse est $r$),
+pour que l'hypoténuse ne soit pas toujours $c$ ;
+`e` et `i` sont exclues, l'élève les écrirait comme des nombres.
+Avec `vertices` plutôt que `names`, on nomme les sommets, l'angle droit au troisième (`PQR` : rectangle en $R$),
+et les côtés par les sommets qu'ils relient : $QR$, $PR$ et l'hypoténuse $PQ$.
+On ne peut pas donner les deux.
+`rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre,
+pour que l'élève reconnaisse l'hypoténuse où qu'elle soit.
 
-<Demo.PythagorasOther />
+Après la racine carrée oubliée ou négative, un indice, et l'élève réessaie :
 
-Il reconnaît aussi les erreurs fréquentes :
-les longueurs additionnées plutôt que leurs carrés,
+<Demo.PythagorasNear />
 
-<Demo.PythagorasLengths />
+Après une deuxième réponse presque juste, comme après toute autre réponse, l'élève repart du théorème (ci-dessous).
+Une fois juste, il ou elle dit d'où venait sa première réponse, parmi quatre erreurs fréquentes :
+la racine carrée oubliée ou négative,
+les carrés soustraits au lieu d'additionnés ou l'inverse,
+les longueurs plutôt que leurs carrés ;
+un conseil suit.
 
-le carré du côté donné pour le côté,
+<Demo.PythagorasReflect />
 
-<Demo.PythagorasSquare />
+Après toute autre réponse,
+l'élève écrit le théorème de Pythagore dans ce triangle,
+les longueurs connues remplacées ou non.
+S'il isole un côté de l'angle droit plutôt que l'hypoténuse,
+il l'invite à regarder la figure, puis, si l'erreur revient,
+demande quel côté est opposé à l'angle droit, puis le théorème à nouveau :
 
-et un côté de l'angle droit plus long que l'hypoténuse, quand les carrés ont été additionnés,
-ici dans un triangle $PQR$ tourné :
+<Demo.PythagorasHypotenuse />
 
-<Demo.PythagorasLonger />
+Après toute autre égalité fausse,
+les longueurs plutôt que leurs carrés par exemple,
+il montre la démonstration avec de l'eau :
+les carrés construits sur les côtés de l'angle droit sont pleins,
+et quand on retourne la figure, leur eau remplit exactement celui de l'hypoténuse.
+Ce n'est pas une preuve, mais le sens du théorème : il parle d'aires.
+L'élève écrit ensuite le théorème à nouveau.
+
+<Demo.PythagorasWater />
+
+Avec le théorème juste, l'élève calcule le carré du côté cherché, puis le côté :
+
+<Demo.PythagorasNamed />
+
+Quand les sommets sont nommés,
+l'élève ne peut pas écrire $PQ$ comme un seul symbole :
+il choisit donc l'égalité parmi quatre, avant de calculer le carré du côté :
+
+<Demo.PythagorasVertices />
 
 ## La distance entre deux points : `CoordinatePythagoras`
 
@@ -78,23 +123,33 @@ Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
 il n'y a alors ni figure ni triangle,
 et la remédiation passe directement à `Pythagoras`.
 
-Après une longueur négative ou son carré, il le dit et repose la question.
-Après une autre réponse fausse,
-il dit d'où elle vient quand c'est une erreur fréquente
-(les coordonnées additionnées, un signe perdu, la distance à l'origine,
-les côtés additionnés plutôt que leurs carrés),
-puis repose la question avec un échafaudage de plus :
-les points dans le repère,
+Après la racine carrée oubliée ou négative, un indice, et l'élève réessaie une fois.
+Après toute autre réponse,
+l'élève construit ce que l'échafaudage ne montre pas encore.
+Il ou elle place d'abord le sommet de l'angle droit, en glissant le point ou en tapant ses coordonnées (`RightAngleVertex`) :
+les deux sommets possibles sont justes,
+et après un autre point, le coach nomme le côté qui n'est parallèle à aucun axe.
 
-<Demo.CoordinatePythagorasFigure />
+<Demo.CoordinatePythagorasDraw />
 
-puis le triangle, puis la longueur de chaque côté de l'angle droit (`AxisLength`),
+Ensuite, avec le sommet choisi, ou celui du triangle déjà tracé,
+la longueur de chaque côté de l'angle droit (`AxisLength`, dont le coach dit, après une réponse fausse, où sont les deux points sur l'axe),
 
 <Demo.CoordinatePythagorasLegs />
 
 et avec tout l'échafaudage, la longueur $AB$ par `Pythagoras`, avant de reposer la question :
 
 <Demo.CoordinatePythagorasPythagoras />
+
+Une fois juste, l'élève dit d'où venait sa première réponse,
+l'erreur étant nommée comme on la fait :
+les différences de coordonnées additionnées plutôt que leurs carrés,
+le carré d'une différence négative pris négatif (« J'ai calculé (−3)² = −9 »),
+des coordonnées additionnées au lieu de soustraites,
+la racine carrée oubliée, la distance de l'origine à un point, la racine négative.
+Le conseil qui suit l'invite à lire le triangle sur la figure.
+
+<Demo.CoordinatePythagorasReflect />
 
 ## La norme d'un vecteur : `VectorNorm`
 
@@ -113,24 +168,46 @@ le vecteur dans un repère (par défaut, depuis l'origine pour des composantes) 
 avec `triangle` le triangle rectangle dont il est l'hypoténuse,
 avec `legs` la longueur des côtés de l'angle droit,
 et des composantes ou coordonnées en lettres ne se dessinent pas.
-Après une norme négative ou son carré, il le dit et repose la question.
-Après une autre réponse fausse,
-il dit d'où elle vient quand c'est une erreur fréquente
-(les coordonnées de $A$ et de $B$ additionnées, la distance de l'origine à l'un d'eux),
+Sa remédiation est celle de `CoordinatePythagoras`,
+la flèche étant l'hypoténuse du triangle rectangle que l'élève construit :
 
 <Demo.VectorNormPoints />
 
-puis repose la question avec un échafaudage de plus :
-le vecteur dessiné,
-
-<Demo.VectorNormFigure />
-
-puis son triangle, puis la longueur de ses côtés,
-et avec tout l'échafaudage,
-il fait calculer la longueur de la flèche avec les mots de Pythagore (`CoordinatePythagoras`),
-avant de reposer la question de la norme :
+Donné par ses composantes, le vecteur est tracé depuis l'origine,
+et le coach appelle $A$ l'origine et $B$ l'extrémité de la flèche :
 
 <Demo.VectorNormPythagoras />
+
+S'il n'est pas dessiné,
+l'élève trace d'abord sa flèche en plaçant son extrémité (`VectorArrow`) :
+
+<Demo.VectorNormArrow />
+
+Une fois juste, l'élève dit d'où venait sa première réponse,
+parmi les erreurs de `CoordinatePythagoras`,
+les composantes additionnées,
+ou la norme de $A$ ou de $B$, un point pris pour le vecteur.
+
+## Les composantes d'un vecteur : `VectorFromPoints`
+
+```mdx
+import { VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
+
+<VectorFromPoints id="composantes" A={['1', '-2']} B={['4', '2']} />
+<VectorFromPoints id="composantes-repere" A={['1', '-2']} B={['4', '2']} figure />
+```
+
+L'élève calcule les composantes de {tex`\overrightarrow{AB}`},
+la flèche de $A$ à $B$ étant dessinée dans un repère avec `figure`.
+Il exerce la compétence « composantes d'un vecteur ».
+Après la soustraction dans le mauvais ordre, l'élève réessaie ;
+après toute autre réponse, la question revient avec la flèche dessinée,
+le coach demandant de la suivre de $A$ à $B$,
+ou, avec des coordonnées en lettres, disant que les composantes sont celles de $B$ moins celles de $A$.
+Une fois juste, l'élève dit d'où venait sa première réponse
+(les coordonnées soustraites dans le mauvais ordre, additionnées, celles de $B$ recopiées) :
+
+<Demo.VectorFromPointsMistake />
 
 ## Un angle d'un triangle rectangle : `RightTriangleAngle`
 
@@ -143,7 +220,8 @@ import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTrian
 <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
 ```
 
-Le triangle et ses côtés sont ceux de `Pythagoras` :
+Le triangle $ABC$ est rectangle en $C$,
+ses côtés `a`, `b` et `c` étant $BC$, $AC$ et l'hypoténuse $AB$ ;
 on en donne deux,
 et `angle` nomme le sommet de l'angle aigu à calculer, `A` ou `B`,
 ou le premier ou le deuxième de `vertices` quand ils sont nommés autrement,
@@ -154,27 +232,51 @@ ou en radians avec `unit="radians"`,
 arrondie à `decimals` décimales (une par défaut),
 une valeur exacte étant aussi acceptée ;
 avec `exact`, seule une valeur exacte est juste.
-Après une réponse fausse,
-il reconnaît l'autre angle aigu, ici dans un triangle $KLM$ tourné,
-
-<Demo.AngleComplement />
-
-la calculatrice dans l'autre unité,
-
-<Demo.AngleUnit />
-
-le rapport donné à la place de l'angle,
-
-<Demo.AngleRatio />
-
-un arrondi incorrect,
-et une valeur approchée quand la valeur exacte est demandée :
+Après une réponse proche de l'angle,
+il demande de l'arrondir comme il faut,
+ou d'en donner la valeur exacte quand elle est demandée ;
+après l'angle dans l'autre unité, de vérifier le mode de la calculatrice.
+Si la même erreur revient aussitôt, il l'explique plus concrètement :
+ce qu'arrondir au dixième veut dire, sur l'angle même, ou de passer la calculatrice en mode DEG :
 
 <Demo.AngleApproximate />
 
-Sinon, il compare le rapport de l'angle donné à celui des côtés :
+<Demo.AngleUnit />
 
-<Demo.AngleOther />
+Arrondi à moins de décimales que demandé, ou calculé à partir du rapport déjà arrondi,
+l'angle reçoit une remarque qui dit lequel :
+
+<Demo.AngleRounded />
+
+Après le rapport donné à la place de l'angle, un indice, et l'élève réessaie :
+
+<Demo.AngleRatio />
+
+Après toute autre réponse,
+l'élève choisit le côté opposé à l'angle, puis l'hypoténuse (`OppositeSide`),
+puis l'égalité qu'ils donnent (`AngleRelation`, ci-dessous),
+et calcule l'angle à nouveau ; ici dans un triangle $KLM$ tourné.
+Une fois juste, il ou elle dit d'où venait sa première réponse :
+le côté opposé et le côté adjacent confondus, ou le mauvais rapport, puis un conseil.
+
+<Demo.AngleSides />
+
+## Le rapport d'un angle : `AngleRelation`
+
+```mdx
+import { AngleRelation } from '@learning/exercises/math/geometry/TrigonometricRatios'
+
+<AngleRelation id="relation" a="4" b="3" angle="A" />
+```
+
+L'élève choisit l'égalité qui relie l'angle aux deux côtés connus,
+parmi le bon rapport, les deux autres rapports des mêmes côtés, et le bon les côtés inversés.
+Il prend les mêmes données que `RightTriangleAngle`, sans l'unité ni l'arrondi.
+Après un mauvais choix,
+il choisit le côté opposé à l'angle, puis l'hypoténuse, opposée à l'angle droit (`OppositeSide`),
+puis l'égalité à nouveau :
+
+<Demo.AngleRelationMistake />
 
 ---
 

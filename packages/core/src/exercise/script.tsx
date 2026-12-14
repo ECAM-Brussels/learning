@@ -181,7 +181,8 @@ export function conversation(title: string, exercise: () => JSX.Element, turns: 
  * SymAPI's answers come from the package's contract: record it with `bun run test:record`.
  */
 export function testConversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
-  test(title, conversation(title, exercise, turns))
+  // Bun's 5 seconds fit no conversation: each turn renders steps and may wait for SymAPI, slower on CI's runners.
+  test(title, conversation(title, exercise, turns), Math.max(5000, 1000 * turns.length))
 }
 
 /** An exercise made by `createStep`, which carries its schema. */
@@ -215,6 +216,9 @@ const valuesOf = (answer: string | Record<string, string>) =>
  * The student answers this exercise, which must be the one waiting,
  * naming its fields, `answers(RemarkableIdentity, { a: 'x', b: '3' })`,
  * or giving the value alone when it has a single one, `answers(Root, '2')`.
+ * A multiple choice takes the keys of the choices to tick, `answers(MultipleChoice, 'b')`, or `'a, c'` for several,
+ * or the text of the one to tick, `answers(MultipleChoice, "J'ai oublié la racine carrée")`,
+ * and a point its coordinates, `answers(RightAngleVertex, '-1 ; 6')`.
  */
 export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): Turn => ({
   run: async (student) => {

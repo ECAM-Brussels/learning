@@ -413,6 +413,43 @@ export type StoredStep<
 
 export type StepSchema = { inputs: RawShape; data: Shape }
 
+/**
+ * An earlier answer to the same question in a conversation, as `feedback` remembers it (`ctx.attempts`):
+ * what the student entered, whether it was right,
+ * and `note`, a word the feedback gave it when asking again, `<ctx.Self note="near" />`, such as how it was remediated.
+ */
+export type Attempt<Inputs = Record<string, unknown>> = {
+  inputs: Inputs
+  correct: boolean
+  note?: string
+}
+
+/**
+ * What `feedback` receives, for a step whose data and answer are `Data` and `Inputs` (as parsed),
+ * so that a helper can write a step's feedback, as `remediation` does in `@learning/exercises`.
+ */
+export type FeedbackProps<Data, Inputs> = {
+  data: Data
+  inputs: Inputs
+  correct: boolean
+  /** The earlier answers to the same question in this conversation, the first first: each `Self` remembers the one before it. */
+  attempts: readonly Attempt<Inputs>[]
+  /**
+   * The same question again, with the same data: place it at the end of a remediation.
+   * Its props replace the step's, `data` included:
+   * `<ctx.Self data={{ expr: factor }}>` asks the same question about other data,
+   * as `Factor` does to have a factor of the answer factored first,
+   * and its children follow once that is answered, such as `<ctx.Self />` to come back.
+   * `note` is remembered with this answer, for the feedback of the next one (`attempts`).
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- The step's own props, which a helper can't name.
+  Self: Component<{ note?: string; children?: JSX.Element; data?: any }>
+  /**
+   * What follows the step once answered correctly, its `children`, to show it elsewhere, such as after a wrong answer.
+   */
+  next: JSX.Element
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type Infer<T, U extends 'input' | 'output' = 'input'> =
   T extends v.BaseSchema<any, any, any>
@@ -516,23 +553,17 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    *   </Show>
    * )
    */
-  feedback?: (props: {
-    data: Infer<NoInfer<D>, 'output'>
-    inputs: v.InferOutput<NoInfer<I>>
-    correct: boolean
-    /**
-     * The same question again, with the same data: place it at the end of a remediation.
-     * Its props replace the step's, `data` included:
-     * `<ctx.Self data={{ expr: factor }}>` asks the same question about other data,
-     * as `Factor` does to have a factor of the answer factored first,
-     * and its children follow once that is answered, such as `<ctx.Self />` to come back.
-     */
-    Self: Component<Partial<StepBaseProps<NoInfer<D>, I>>>
-    /**
-     * What follows the step once answered correctly, its `children`, to show it elsewhere, such as after a wrong answer.
-     */
-    next: JSX.Element
-  }) => JSX.Element
+  feedback?: (
+    props: Omit<FeedbackProps<Infer<NoInfer<D>, 'output'>, v.InferOutput<NoInfer<I>>>, 'Self'> & {
+      /** {@inheritDoc FeedbackProps.Self} */
+      Self: Component<Partial<StepBaseProps<NoInfer<D>, I>> & { note?: string }>
+    },
+  ) => JSX.Element
+  /**
+   * The earlier answers to the same question in this conversation, which `Self` passes on:
+   * never given by hand.
+   */
+  attempts?: readonly Attempt<v.InferOutput<NoInfer<I>>>[]
   /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.
@@ -996,11 +1027,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 
-  const Self = (attrs: Partial<StepProps<S>>) => (
-    <ExerciseOptions depth={options().depth}>
-      <Step {...props} data={data()} {...attrs} />
-    </ExerciseOptions>
-  )
+  const Self = (attrs: Partial<StepProps<S>> & { note?: string }) => {
+    const attempts = [
+      ...(props.attempts ?? []),
+      { inputs: saved(), correct: step.correct ?? false, note: attrs.note },
+    ] as StepProps<S>['attempts']
+    return (
+      <ExerciseOptions depth={options().depth}>
+        <Step {...props} data={data()} {...omit(attrs, 'note')} attempts={attempts} />
+      </ExerciseOptions>
+    )
+  }
 
   const Next = (attrs: { children: typeof props.children }) => (
     <Show
@@ -1134,6 +1171,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             data={data()}
             inputs={saved()}
             correct={step.correct ?? false}
+            attempts={props.attempts ?? []}
             Self={Self}
             next={<Next>{props.children}</Next>}
           />

@@ -11,53 +11,100 @@ export type Sides = { a?: Expression<'output'>; b?: Expression<'output'>; c?: Ex
  * each named by the vertices it joins, as its opposite vertex names it: `c` is the hypotenuse.
  *
  * @example
- * sideNames('ABC') // { a: 'BC', b: 'AC', c: 'AB' }
+ * sidesJoining('ABC') // { a: 'BC', b: 'AC', c: 'AB' }
  */
-function sideNames(vertices: string) {
+export function sidesJoining(vertices: string) {
   const [A, B, C] = vertices
   return { a: `${B}${C}`, b: `${A}${C}`, c: `${A}${B}` }
 }
 
-export type SideNames = ReturnType<typeof sideNames>
+export type SideNames = { a: string; b: string; c: string }
 
 /** A formula in `a`, `b` and `c`, such as `c^2 - b^2`, written with the names of the sides. */
 export const withNames = (latex: string, names: SideNames) =>
   latex.replace(/[abc]/g, (side) => names[side as Side])
 
-/**
- * The data of a right triangle: two of its three sides, the names of its vertices and how it is turned.
- * Its sides are named as their opposite vertex: `a` opposite the first, `b` the second, `c` the right angle.
- */
-export const triangleEntries = {
-  /** The side opposite the first vertex, `BC` by default. */
+/** Two of the three sides of a right triangle, and how its figure is turned. */
+const sideEntries = {
+  /** A side of the right angle, opposite the first vertex. */
   a: v.optional(schemas.expr),
-  /** The side opposite the second vertex, `AC` by default. */
+  /** The other side of the right angle, opposite the second vertex. */
   b: v.optional(schemas.expr),
-  /** The hypotenuse, opposite the right angle, `AB` by default. */
+  /** The hypotenuse, opposite the right angle. */
   c: v.optional(schemas.expr),
-  /** The names of the vertices, three capital letters, the right angle at the third: `ABC` by default. */
-  vertices: v.optional(
-    v.pipe(
-      v.string(),
-      v.regex(/^[A-Z]{3}$/, 'Name the vertices with three capital letters, such as PQR'),
-      v.check((names) => new Set(names).size === 3, 'Name the three vertices differently'),
-    ),
-    'ABC',
-  ),
   /** How many degrees the figure is turned, counterclockwise: 0 by default, the right angle bottom left. */
   rotation: v.optional(v.number(), 0),
 }
 
-type TriangleEntries = v.InferOutput<v.ObjectSchema<typeof triangleEntries, undefined>>
+/** The names of the vertices, three capital letters, the right angle at the third. */
+const verticesSchema = v.pipe(
+  v.string(),
+  v.regex(/^[A-Z]{3}$/, 'Name the vertices with three capital letters, such as PQR'),
+  v.check((names) => new Set(names).size === 3, 'Name the three vertices differently'),
+)
+
+/**
+ * The names of the sides `a`, `b` and `c`, in this order, the hypotenuse third:
+ * three lowercase letters, but not `e` and `i`, which the CAS reads as numbers.
+ */
+const namesSchema = v.pipe(
+  v.string(),
+  v.regex(
+    /^[a-df-hj-z]{3}$/,
+    'Name the sides with three lowercase letters but e and i, such as pqr',
+  ),
+  v.check((names) => new Set(names).size === 3, 'Name the three sides differently'),
+)
+
+/** A right triangle whose sides are named by letters, `abc` by default. */
+export const namedTriangleEntries = {
+  ...sideEntries,
+  /** The names of the sides `a`, `b` and `c`, in this order, `abc` by default: `pqr` asks for `r` without `c`. */
+  names: v.optional(namesSchema, 'abc'),
+  vertices: v.optional(v.undefined()),
+}
+
+/** A right triangle whose vertices are named, the right angle at the third: `BC`, `AC` and `AB` for `ABC`. */
+export const vertexTriangleEntries = {
+  ...sideEntries,
+  /** The names of the vertices, three capital letters, the right angle at the third. */
+  vertices: verticesSchema,
+  names: v.optional(v.undefined()),
+}
+
+/** A right triangle, its sides named either by letters (`names`) or by its vertices (`vertices`), never both. */
+export const triangleSchema = v.union([
+  v.object(namedTriangleEntries),
+  v.object(vertexTriangleEntries),
+])
+
+type Naming = { names: string; vertices?: undefined } | { vertices: string; names?: undefined }
 
 /**
  * What follows from a triangle's data, filled in once by its schema:
  * the side left out, to find, and the names of the sides.
  * Undefined when not exactly two sides are given.
  */
-export function completeTriangle<T extends TriangleEntries>(value: T) {
+export function completeTriangle<T extends Sides & Naming>(value: T) {
   const missing = missingSide(value)
-  return missing && { ...value, missing, sides: sideNames(value.vertices) }
+  const sides: SideNames =
+    value.vertices === undefined
+      ? { a: value.names.charAt(0), b: value.names.charAt(1), c: value.names.charAt(2) }
+      : sidesJoining(value.vertices)
+  return missing && { ...value, missing, sides }
+}
+
+/**
+ * The props that give another step the same triangle, named the same way.
+ *
+ * @example
+ * <PythagorasSquare {...sameTriangle(ctx.data)} />
+ */
+export function sameTriangle(data: Sides & Naming & { rotation: number }) {
+  const { a, b, c, rotation } = data
+  return data.vertices === undefined
+    ? { a, b, c, rotation, names: data.names }
+    : { a, b, c, rotation, vertices: data.vertices }
 }
 
 /** The side left out, when exactly one is. */
@@ -84,7 +131,7 @@ const numeric = (side: Expression<'output'> | undefined) => {
  * so that the figure is to scale, at most three times as long as it is wide, to keep room for its labels.
  * Sides that aren't numbers, or that make no triangle, are drawn 4 by 3.
  */
-function legsOf(sides: Sides) {
+export function legsOf(sides: Sides) {
   const [a, b, c] = [numeric(sides.a), numeric(sides.b), numeric(sides.c)]
   const legs =
     a && b
@@ -99,16 +146,27 @@ function legsOf(sides: Sides) {
 
 /**
  * The triangle right-angled at its third vertex, to scale, turned by `rotation` degrees,
- * its known sides labelled with their lengths, and what is asked marked with `?`:
- * a side, or the angle at the first (`A`) or second (`B`) vertex.
+ * and what is asked, if anything: a side, or the angle at the first (`A`) or second (`B`) vertex.
+ * With `vertices`, the vertices are named, the known sides labelled with their lengths and the side asked with `?`;
+ * without, each side is labelled with its name, and its length when known.
  */
 export function RightTriangleFigure(
-  props: Sides & { ask: Side | 'A' | 'B'; vertices: string; rotation: number },
+  props: Sides & {
+    ask?: Side | 'A' | 'B'
+    sides: SideNames
+    vertices: string | undefined
+    rotation: number
+  },
 ) {
   const length = (side: Side): FigureLabel | undefined => {
     const value = props[side]
-    if (value) return tex`${value}`
-    return props.ask === side ? '?' : undefined
+    const name = props.sides[side]
+    if (props.vertices) {
+      if (value) return tex`${value}`
+      return props.ask === side ? '?' : undefined
+    }
+    if (value) return tex`${name} = ${value}`
+    return tex`${name}`
   }
   const triangle = createMemo(
     () => {
@@ -128,12 +186,16 @@ export function RightTriangleFigure(
       fit={[triangle().A, triangle().B, triangle().C]}
       unit={triangle().unit}
       padding={44}
-      label={`Triangle ${props.vertices} rectangle en ${props.vertices[2] ?? ''}`}
+      label={
+        props.vertices
+          ? `Triangle ${props.vertices} rectangle en ${props.vertices[2] ?? ''}`
+          : `Triangle rectangle de côtés ${props.sides.a}, ${props.sides.b} et ${props.sides.c}`
+      }
     >
       <Figure.Polygon
         points={[triangle().A, triangle().B, triangle().C]}
         fill="#eff6ff"
-        names={[0, 1, 2].map((i) => props.vertices[i])}
+        names={props.vertices ? [0, 1, 2].map((i) => props.vertices?.[i]) : undefined}
         sides={[length('c'), length('a'), length('b')]}
       />
       <Figure.RightAngle at={triangle().C} towards={[triangle().A, triangle().B]} />

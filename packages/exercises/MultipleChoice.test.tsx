@@ -123,3 +123,12 @@ describe('MultipleChoice after a wrong answer', () => {
     await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Beta').disabled).toBe(true))
   })
 })
+
+describe('MultipleChoice without a question', () => {
+  test('refuses it, even after a message of the coach', async () => {
+    render(() => <MultipleChoice id="no-question" prompt={null} choices={choices} answer="a" />)
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('A multiple choice needs its question in prompt'),
+    )
+  })
+})

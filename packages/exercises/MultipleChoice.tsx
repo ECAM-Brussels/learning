@@ -34,26 +34,36 @@ const common = {
   prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),
   choices: omitFromJSON(Options(v.string())),
   shuffle: v.optional(v.boolean(), false),
+  /** Whether one choice is picked, with radio buttons: by default, when `answer` is a single key. */
+  single: v.optional(v.boolean()),
 }
 
 const _MultipleChoice = createStep({
   // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
   options: { softDelete: true },
   schema: {
-    data: [
-      // Each member also lists the other's key as `undefined`, so that both keys are common to the union
-      // and TypeScript can still type a `grade` callback inside `createDerivedStep`.
-      {
-        ...common,
-        answer: v.union([v.string(), v.array(v.string())]),
-        grade: v.optional(v.undefined()),
-      },
-      {
-        ...common,
-        answer: v.optional(v.undefined()),
-        grade: omitFromJSON(v.custom<(sel: SpecialSet<string>) => boolean>(() => true)),
-      },
-    ],
+    // The question is checked after the union, whose own error would hide its message.
+    data: v.pipe(
+      v.union([
+        // Each member also lists the other's key as `undefined`, so that both keys are common to the union
+        // and TypeScript can still type a `grade` callback inside `createDerivedStep`.
+        v.object({
+          ...common,
+          answer: v.union([v.string(), v.array(v.string())]),
+          grade: v.optional(v.undefined()),
+        }),
+        v.object({
+          ...common,
+          answer: v.optional(v.undefined()),
+          grade: omitFromJSON(v.custom<(sel: SpecialSet<string>) => boolean>(() => true)),
+        }),
+      ]),
+      v.check(
+        ({ prompt }) =>
+          prompt !== null && prompt !== undefined && typeof prompt !== 'boolean' && prompt !== '',
+        'A multiple choice needs its question in prompt, even after a message of the coach',
+      ),
+    ),
     inputs: { selection: v.array(v.string()) },
   },
   grade(ctx) {
@@ -63,7 +73,7 @@ const _MultipleChoice = createStep({
   },
   prompt: (ctx) => {
     const step = useContext(StepContext)
-    const single = () => typeof ctx.data.answer === 'string'
+    const single = () => ctx.data.single ?? typeof ctx.data.answer === 'string'
     const group = () => {
       const s = step?.()
       return `multiple-choice:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
@@ -86,6 +96,8 @@ const _MultipleChoice = createStep({
                   <input
                     type={single() ? 'radio' : 'checkbox'}
                     name={single() ? group() : undefined}
+                    data-field="selection"
+                    data-choice={name}
                     class="mr-2"
                     disabled={ctx.state.readOnly}
                     checked={ctx.state.current.selection?.includes(name)}
@@ -117,7 +129,7 @@ type MultipleChoiceProps<K extends string> = Omit<
   ComponentProps<typeof _MultipleChoice>,
   'prompt' | 'choices' | 'answer' | 'grade' | 'shuffle'
 > & {
-  /** The statement. */
+  /** The question, never empty, even after a coach's message. */
   prompt: JSX.Element
   /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
   choices: Options<K>
@@ -146,6 +158,7 @@ type MultipleChoiceComponent = {
  * `choices` names each choice with a key, and `answer` gives the right key:
  * a single key shows radio buttons, a list shows checkboxes, all of which must be ticked.
  * `shuffle` mixes the choices, in the same order on every visit.
+ * `single` shows radio buttons when `grade` decides, as when several choices are right but one is picked.
  * Prefer `answer` over `grade`: tests can check the answer without rendering.
  *
  * @example

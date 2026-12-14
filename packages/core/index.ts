@@ -4,7 +4,15 @@ export * from './src/chem'
 export { CONSTANTS, constant, type ConstantName } from './src/constants'
 export { Encrypted, decrypt, encrypt } from './src/crypto'
 export * from './src/exercise/bank'
-export { Step as Exercise, Step, createDerivedStep, createStep, schemas } from './src/exercise/base'
+export {
+  Step as Exercise,
+  Step,
+  createDerivedStep,
+  createStep,
+  schemas,
+  type Attempt,
+  type FeedbackProps,
+} from './src/exercise/base'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { Exam } from './src/exercise/exam'
 export { formatAnswer } from './src/exercise/grading'

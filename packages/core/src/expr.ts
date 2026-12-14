@@ -744,6 +744,15 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       return false
     },
     /**
+     * Whether the expression is an equation, `… = …`:
+     * ask it before `lhs` and `rhs`, which throw otherwise.
+     *
+     * @example
+     * expr('a^2 + b^2 = c^2').isEquation() // true
+     * expr('a^2 + b^2').isEquation() // false
+     */
+    isEquation: () => isMathJsonFunction(json, 2, ['Equal']),
+    /**
      * Whether two equations have the same solutions,
      * as one is a nonzero multiple of the other:
      * `2x = 4` and `x = 2`.
@@ -1028,6 +1037,13 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      */
     multiply: (other: MathInput) => node(['Multiply', json, jsonOf(other)]),
     /**
+     * The opposite, as a new expression.
+     *
+     * @example
+     * expr('\\sqrt{2}').negate() // -\\sqrt{2}
+     */
+    negate: () => node(['Negate', json]),
+    /**
      * The angle in degrees, as a new expression, the expression being one in radians, exactly:
      * `\\frac{\\pi}{6}` gives 30, and `\\arctan(\\frac{4}{3})` stays exact.
      *
@@ -1103,15 +1119,16 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
     roots: (complex = false) => symapi.expr.roots({ expr: json, complex }),
     /**
      * The polynomial whose square is the expression, in all its symbols, with a positive sign,
-     * or `null` if there is none.
+     * or `null` if there is none: what it is the square of.
      * SymAPI decides, hence the promise.
+     * For the square root of any expression, written `\\sqrt{…}`, see `sqrt`.
      *
      * @example
-     * await expr('x^2 - 6x + 9').squareRoot() // x - 3
-     * await expr('a^2 x^2').squareRoot() // ax
-     * await expr('x^2 + 1').squareRoot() // null
+     * await expr('x^2 - 6x + 9').squareOf() // x - 3
+     * await expr('a^2 x^2').squareOf() // ax
+     * await expr('x^2 + 1').squareOf() // null
      */
-    squareRoot: async () => {
+    squareOf: async () => {
       const root = await symapi.expr.squareRoot({ expr: json })
       return root === null ? null : expression({ json: root })
     },
@@ -1122,6 +1139,14 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * expr('\\frac{x^2 - 1}{x - 1}').simplify() // x + 1
      */
     simplify: () => node(['Simplify', json]),
+    /**
+     * The square root, as a new expression, written `\\sqrt{…}`.
+     * For the polynomial a polynomial is the square of, see `squareOf`.
+     *
+     * @example
+     * await expr('3^2 + 4^2').sqrt().isEqual(5) // true
+     */
+    sqrt: () => node(['Sqrt', json]),
     /**
      * The lines of a calculation, from the expression as written to its value, as new expressions,
      * each displayed as it is written, so that a student can follow every step:

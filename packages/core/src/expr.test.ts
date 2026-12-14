@@ -67,12 +67,12 @@ describe('expression', () => {
       result: [true, false, false, true],
     }),
     define({
-      desc: 'squareRoot: of a perfect square, with parameters',
+      desc: 'squareOf: of a perfect square, with parameters',
       promise: async () =>
         Promise.all([
-          (await expr('x^2 - 6x + 9').squareRoot())?.isEqual('x - 3'),
-          (await expr('a^2 x^2').squareRoot())?.isEqual('ax'),
-          expr('x^2 + 1').squareRoot(),
+          (await expr('x^2 - 6x + 9').squareOf())?.isEqual('x - 3'),
+          (await expr('a^2 x^2').squareOf())?.isEqual('ax'),
+          expr('x^2 + 1').squareOf(),
         ]),
       result: [true, true, null],
     }),
@@ -603,6 +603,26 @@ describe('expression', () => {
       desc: 'isFactored: x^2 - 1 is not factored',
       promise: () => expr('x^2 - 1').isFactored(),
       result: false,
+    }),
+    define({
+      desc: 'isEquation: an equation, not an expression or an inequality',
+      promise: () => [
+        expr('a^2 + b^2 = c^2').isEquation(),
+        expr('a^2 + b^2').isEquation(),
+        expr(5).isEquation(),
+        expr('x < 2').isEquation(),
+      ],
+      result: [true, false, false, false],
+    }),
+    define({
+      desc: 'negate: the opposite',
+      promise: () => expr('\\sqrt{2}').negate().isEqual('-\\sqrt{2}'),
+      result: true,
+    }),
+    define({
+      desc: 'sqrt: the square root',
+      promise: () => expr('3^2 + 4^2').sqrt().isEqual(5),
+      result: true,
     }),
     define({
       desc: 'isSymbol: x + 1 is not a symbol',

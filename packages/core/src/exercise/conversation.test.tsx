@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { Show } from 'solid-js'
+import { For, Show } from 'solid-js'
 import * as v from 'valibot'
 
 await import('./test.mocks')
@@ -66,6 +66,33 @@ const Whole = createStep({
   grade: (ctx) => ctx.inputs.answer === '2',
 })
 
+const Pick = createStep({
+  schema: { data: {}, inputs: { selection: v.array(v.string()) } },
+  prompt: (ctx) => (
+    <For
+      each={[
+        ['a', 'Un, deux'],
+        ['b', 'Trois'],
+      ]}
+    >
+      {([key, text]) => (
+        <label>
+          <input
+            type="radio"
+            name="pick"
+            data-field="selection"
+            data-choice={key}
+            onChange={() => ctx.state.set('selection', [key!])}
+          />
+          {text}
+        </label>
+      )}
+    </For>
+  ),
+  grade: (ctx) => ctx.inputs.selection[0] === 'a',
+  feedback: (ctx) => <p>{ctx.correct ? 'Bien' : 'Non'}</p>,
+})
+
 /** The line of this file holding this text, as a failure quotes it. */
 const lineOf = (text: string) =>
   readFileSync(import.meta.path, 'utf8')
@@ -94,6 +121,12 @@ describe('testConversation', () => {
     answers(Half, '3'),
     shows('Le double de 3'),
   ])
+
+  testConversation(
+    'ticks a choice by its key, or by its text, commas included',
+    () => <Pick options={{ allowResubmissions: true }} />,
+    [answers(Pick, 'b'), shows('Non'), answers(Pick, 'Un, deux'), shows('Bien')],
+  )
 
   testConversation('names fields by their input', () => <Pair />, [
     answers(Pair, { b: '2', a: '1' }),
