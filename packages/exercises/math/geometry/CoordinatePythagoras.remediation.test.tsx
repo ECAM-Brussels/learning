@@ -42,7 +42,9 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
       asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
-      answers(WhichMistake, 'side'),
+      asks(WhichMistake, "J'ai calculé (−3)² = −9"),
+      answers(WhichMistake, 'square'),
+      shows("Conseil : les différences de coordonnées sont les côtés de l'angle droit"),
       ends(),
     ],
   )
@@ -59,25 +61,26 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(CoordinatePythagoras, '5'),
       answers(WhichMistake, 'root'),
       shows(
-        "Non : en oubliant la racine carrée, tu aurais trouvé AB = 25. Ta réponse s'obtient en te trompant dans la longueur d'un côté de l'angle droit",
+        "Non : en oubliant la racine carrée, tu aurais trouvé AB = 25. Ta réponse s'obtient en additionnant des coordonnées au lieu de les soustraire",
       ),
+      shows("Conseil : un côté du triangle va d'un point à l'autre"),
       ends(),
     ],
   )
 
   testConversation(
-    'near misses, tried again, then which mistake each was',
-    () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle />,
+    'a near miss with a hint, then another one: the sides, then which mistake it was',
+    () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle legs />,
     [
       answers(CoordinatePythagoras, '-5'),
-      shows('Presque !'),
+      shows('Presque ! Une longueur peut-elle être négative ?'),
       answers(CoordinatePythagoras, '25'),
-      shows('Presque !'),
+      shows("Reste l'hypoténuse AB"),
+      answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
       asks(WhichMistake, "Tu avais d'abord trouvé AB = 25"),
       answers(WhichMistake, 'root'),
-      asks(WhichMistake, "Tu avais d'abord trouvé AB = -5"),
-      answers(WhichMistake, 'negative'),
+      shows("Conseil : Pythagore donne l'aire du carré construit sur AB"),
       ends(),
     ],
   )
@@ -120,6 +123,18 @@ describe("AxisLength's feedback", () => {
       answers(AxisLength, '4'),
       asks(WhichMistake, "Tu avais d'abord trouvé AC = 8"),
       answers(WhichMistake, 'sum'),
+      shows('Conseil : sur la figure, compte les carreaux entre les deux points'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'subtracted the wrong way: a hint, then tried again',
+    () => <AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />,
+    [
+      answers(AxisLength, '-4'),
+      shows('Presque ! Une longueur peut-elle être négative ?'),
+      answers(AxisLength, '4'),
       ends(),
     ],
   )

@@ -234,23 +234,26 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
 - Faites d'abord construire la bonne solution, puis nommer l'erreur :
   nommer son erreur sert peu à qui ne sait pas encore résoudre, qui devinerait.
   Triez donc la réponse en trois :
-  si seule sa forme est fausse (un arrondi, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité),
-  le coach le dit en quelques mots, puis repose la question ;
+  si seule sa forme est fausse (un arrondi trop grossier ou fait trop tôt, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité),
+  le coach nomme l'erreur en quelques mots, puis repose la question :
+  qui arrondit n'y voit rien de faux, et ne le devinerait pas ;
   si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
-  « Presque ! » et l'étudiant·e réessaie, sans que l'erreur soit nommée ;
+  « Presque ! » et un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
+  puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction (`AfterHint`, `useHinted`) ;
   sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
   puis répond à nouveau.
   `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.
 - Une fois la bonne réponse trouvée,
   demandez d'où venait la première avec `Reflect` (« Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »),
-  quand une erreur fréquente la donne :
+  quand une erreur fréquente la donne, sauf après un indice, qui l'a déjà montrée :
   sachant maintenant résoudre, l'étudiant·e compare plutôt que de deviner.
-- Nommez une erreur dans le domaine de l'exercice, pas dans sa formule :
-  en géométrie, une erreur de calcul est un côté faux.
-  `CoordinatePythagoras` propose ainsi « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »
-  plutôt que « J'ai calculé (−3)² = −9 » ;
-  dans `RightTriangleAngle`, l'autre angle aigu et un mauvais rapport
-  sont une seule erreur, « Je me suis trompé·e de côtés ».
+  Le coach donne ensuite le conseil (`tip`) de l'erreur dont venait la réponse.
+- Nommez une erreur comme l'étudiant·e l'a faite, puis conseillez de la voir autrement :
+  qui s'est trompé·e a calculé avec une formule.
+  `CoordinatePythagoras` propose ainsi « J'ai calculé (−3)² = −9 »,
+  puis « Conseil : les différences de coordonnées sont les côtés de l'angle droit : lis leur longueur sur la figure, elle est toujours positive. »
+  Seules quatre erreurs sont proposées : rangez-les de la plus fréquente à la plus rare.
+  Un conseil tient en une phrase, une action concrète plutôt qu'une morale.
 - La construction demande ce dont la réponse devrait venir (le théorème, la formule, l'équation),
   et le diagnostique plutôt que d'expliquer ce qui ne va pas.
   `Pythagoras` demande ainsi le théorème, puis le carré du côté, puis le côté.

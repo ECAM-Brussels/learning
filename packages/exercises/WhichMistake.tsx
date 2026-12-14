@@ -1,13 +1,16 @@
 import { Coach } from '@learning/components'
 import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { Match, Show, Switch } from 'solid-js'
+import { createContext, Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
 
 /** A frequent mistake of an exercise, as `WhichMistake` offers it. */
 export type Mistake = {
-  /** What the student did, in the first person: « J'ai oublié la racine carrée ». */
+  /**
+   * What the student did, in the first person, as they saw it, even in a formula:
+   * « J'ai oublié la racine carrée », « J'ai calculé (−3)² = −9 ».
+   */
   said: string
   /** The same, as the correction names it: « en oubliant la racine carrée ». */
   doing: string
@@ -17,6 +20,11 @@ export type Mistake = {
    * such as a side of the right angle wrong, by any of the ways to get it wrong.
    */
   gives: (Expression<'output'> | Vector)[]
+  /**
+   * A short piece of advice, shown once the student has said where their answer came from,
+   * to see the exercise rather than its formula: « Conseil : dessine le triangle… ».
+   */
+  tip?: string
 }
 
 type Value = Expression<'output'> | Vector
@@ -89,6 +97,7 @@ function Named(props: { name: string; value: Value }) {
  * After a wrong pick, it says what that mistake would have given, `name = …`, or `name(x ; y)` for a vector,
  * or only that it gives another answer when it gives several, then what gives the student's answer,
  * and goes on with its children, as after a right one.
+ * After either, the coach gives the tip of the mistake the answer came from.
  * `Reflect` asks it only when a mistake was found.
  *
  * @example
@@ -107,6 +116,7 @@ export const WhichMistake = createDerivedStep(
         said: v.string(),
         doing: v.string(),
         gives: v.array(v.union([schemas.vector, schemas.expr])),
+        tip: v.optional(v.string()),
       }),
     ),
     /** The keys of the mistakes that give the student's answer. */
@@ -129,29 +139,23 @@ export const WhichMistake = createDerivedStep(
       const picked = () => ctx.data.mistakes[ctx.inputs.selection[0] ?? '']
       const source = () => ctx.data.mistakes[ctx.data.found[0]!]
       return (
-        <Show when={!ctx.correct}>
-          <Show when={picked()}>
+        <>
+          <Show when={!ctx.correct && picked()}>
             {(mistake) => (
               <Coach>
                 Non{'\u00a0'}: {mistake().doing}, tu aurais trouvé{' '}
                 <Switch fallback="une autre réponse">
                   <Match when={mistake().gives.length === 1 && mistake().gives[0]}>
-                    {(value) => (
-                      <Show
-                        when={isVector(value()) && (value() as Vector)}
-                        fallback={tex`${ctx.data.name} = ${shown(value() as Expression<'output'>)}`}
-                      >
-                        {(vector) => tex`${ctx.data.name}${vector().coordinates()}`}
-                      </Show>
-                    )}
+                    {(value) => <Named name={ctx.data.name} value={value()} />}
                   </Match>
                 </Switch>
                 . Ta réponse s'obtient {source()?.doing}.
               </Coach>
             )}
           </Show>
-          {ctx.next}
-        </Show>
+          <Show when={source()?.tip}>{(tip) => <Coach>{tip()}</Coach>}</Show>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
+        </>
       )
     },
   },
@@ -180,4 +184,22 @@ export function Reflect(props: {
       </WhichMistake>
     </Show>
   )
+}
+
+const Hinted = createContext<string | null>(null)
+
+/**
+ * Whether the step named `step` is asked again after a hint (`AfterHint`):
+ * another near miss then goes to the scaffold rather than to a second hint.
+ */
+export const useHinted = (step: string) => useContext(Hinted) === step
+
+/** The question asked again after a hint about a near miss, `children`, in the remediation of `step`. */
+export function AfterHint(props: { step: string; children: JSX.Element }) {
+  return <Hinted value={props.step}>{props.children}</Hinted>
+}
+
+/** A scaffold, `children`: the question asked again at its end may have a hint again. */
+export function Scaffold(props: { children: JSX.Element }) {
+  return <Hinted value={null}>{props.children}</Hinted>
 }

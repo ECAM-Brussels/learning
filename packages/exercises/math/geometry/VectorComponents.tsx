@@ -2,7 +2,14 @@ import { Attempt, Board, Coach, PointInput } from '@learning/components'
 import { createStep, expr, schemas, tex } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
+import {
+  AfterHint,
+  findMistakes,
+  Reflect,
+  Scaffold,
+  useHinted,
+  type Mistake,
+} from '../../WhichMistake'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */
@@ -31,16 +38,19 @@ function componentMistakes(
       said: "J'ai soustrait les coordonnées de B de celles de A",
       doing: 'en soustrayant les coordonnées de B de celles de A',
       gives: [data.A.subtract(data.B)],
+      tip: "Conseil\u00a0: la flèche part de A et arrive en B\u00a0: ses composantes sont l'arrivée moins le départ.",
     },
     sum: {
       said: "J'ai additionné les coordonnées de A et de B",
       doing: 'en additionnant les coordonnées de A et de B',
       gives: [data.A.add(data.B)],
+      tip: 'Conseil\u00a0: suis la flèche de A à B sur le quadrillage\u00a0: ses composantes sont les carreaux parcourus le long de chaque axe.',
     },
     copied: {
       said: "J'ai recopié les coordonnées de B",
       doing: 'en recopiant les coordonnées de B',
       gives: [data.B],
+      tip: "Conseil\u00a0: un vecteur n'est pas un point, mais un déplacement, de A jusqu'à B.",
     },
   }
 }
@@ -48,10 +58,10 @@ function componentMistakes(
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
- * After the coordinates subtracted the wrong way, « Presque ! » and the question again;
+ * After the coordinates subtracted the wrong way, « Presque ! » with a hint, and the question again;
  * after any other answer, the question comes back with the arrow drawn, the coach asking to follow it from `A` to `B`,
  * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it, then reads a tip.
  * Also a step of `VectorNorm`'s remediation.
  *
  * @example
@@ -101,33 +111,47 @@ export const VectorFromPoints = createStep({
       { name: 'vector-from-points-mistakes' },
     )
     const drawn = () => drawable(ctx.data.A) && drawable(ctx.data.B)
+    const hinted = useHinted('VectorFromPoints')
     return (
       <Show when={!ctx.correct}>
-        <Coach>
-          <Switch
-            fallback={
-              <>
-                Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées
-                de {tex`B`} moins celles de {tex`A`}.
-              </>
-            }
-          >
-            <Match when={mistakes().found.includes('reversed')}>Presque{'\u202f'}!</Match>
-            <Match when={drawn()}>
-              Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
-              {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
-            </Match>
-          </Switch>
-        </Coach>
-        <ctx.Self data={{ ...ctx.data, figure: drawn() }}>
-          <Reflect
-            name="\overrightarrow{AB}"
-            answer={expr([ctx.inputs.x, ctx.inputs.y], 'vector')}
-            mistakes={mistakes()}
-          >
-            {ctx.next}
-          </Reflect>
-        </ctx.Self>
+        <Show
+          when={!hinted && mistakes().found.includes('reversed')}
+          fallback={
+            <Scaffold>
+              <Coach>
+                <Show
+                  when={drawn()}
+                  fallback={
+                    <>
+                      Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les
+                      coordonnées de {tex`B`} moins celles de {tex`A`}.
+                    </>
+                  }
+                >
+                  Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
+                  {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
+                </Show>
+              </Coach>
+              <ctx.Self data={{ ...ctx.data, figure: drawn() }}>
+                <Reflect
+                  name="\overrightarrow{AB}"
+                  answer={expr([ctx.inputs.x, ctx.inputs.y], 'vector')}
+                  mistakes={mistakes()}
+                >
+                  {ctx.next}
+                </Reflect>
+              </ctx.Self>
+            </Scaffold>
+          }
+        >
+          <Coach>
+            Presque{'\u202f'}! Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on
+            {'\u202f'}?
+          </Coach>
+          <AfterHint step="VectorFromPoints">
+            <ctx.Self />
+          </AfterHint>
+        </Show>
       </Show>
     )
   },

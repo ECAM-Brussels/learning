@@ -127,10 +127,15 @@ Say so and ask before making such a change elsewhere.
   - Scaffold the right solution first, then have the student name the mistake.
     Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
     So the remediation sorts the answer three ways:
-    - Only its form is wrong (a rounding, an approximation where the exact value is asked, the calculator in the other unit):
-      the coach says so in a few words, then asks again. No scaffold fixes a calculator's mode.
+    - Only its form is wrong (a rounding, too far or too early, an approximation where the exact value is asked,
+      the calculator in the other unit): the coach names it in a few words, then asks again.
+      Students see nothing wrong in rounding and would not guess it; no scaffold fixes a calculator's mode.
     - A near miss (the square root forgotten or negative, a subtraction the wrong way, the ratio for the angle):
-      « Presque ! » and one free try, without naming the slip, so that the student notices it.
+      « Presque ! » with a hint that points at the slip without naming it
+      (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
+      then one free try, without `Reflect`: the hint has already told.
+      The question asked again is wrapped in `AfterHint step="…"`, and the step skips the hint when `useHinted` says so,
+      so that a second near miss goes to the scaffold rather than to the same hint; wrap the scaffold in `Scaffold`.
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
@@ -138,17 +143,21 @@ Say so and ask before making such a change elsewhere.
       Once the question is answered right, `Reflect` asks which frequent mistake the first answer came from,
       « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it:
       `<ctx.Self><Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>{ctx.next}</Reflect></ctx.Self>`.
-      A wrong pick is corrected in one line, which also says what gives the answer, and the exercise ends.
+      A wrong pick is corrected in one line, which also says what gives the answer;
+      after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
       List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
-      how the correction names it (« en oubliant la racine carrée ») and the answers it gives;
+      how the correction names it (« en oubliant la racine carrée »), the answers it gives and its tip;
       `findMistakes` finds those the answer comes from, all of them right,
       and never offers one that gives the right answer, which its correction would tell.
       A rounded answer is compared within the rounding: `findMistakes(answer, right, mistakes, { error: 0.1 })`.
-  - Name a mistake in the exercise's domain, not in its formula: in geometry, a wrong calculation is a wrong side.
-    `CoordinatePythagoras` offers « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »,
-    which the coordinates added and a negative difference squared as negative all give (one mistake, several answers),
-    rather than « J'ai calculé (−3)² = −9 »;
-    `RightTriangleAngle` takes the other acute angle and a wrong ratio as one mistake, « Je me suis trompé·e de côtés ».
+  - Name a mistake as the student made it, then advise to see it in the exercise's domain.
+    The scaffold has taught the geometry; the student who got it wrong worked on a formula,
+    so the mistakes offered are what they computed: `CoordinatePythagoras` offers « J'ai calculé (−3)² = −9 »
+    and « J'ai additionné des coordonnées au lieu de les soustraire »,
+    `RightTriangleAngle` « J'ai confondu le côté opposé et le côté adjacent ».
+    Only four are offered: order them from the most frequent.
+    Then the tip, one sentence, a concrete action rather than a moral, has them see the figure:
+    « Conseil : dessine le triangle et lis chaque côté sur la figure : une longueur est toujours positive. »
   - The scaffold asks for what the answer should come from (the theorem, the formula, the equation)
     and diagnoses that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).

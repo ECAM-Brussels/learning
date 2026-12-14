@@ -23,6 +23,7 @@ describe("VectorNorm's feedback", () => {
       answers(VectorNorm, '\\sqrt{29}'),
       asks(WhichMistake, "Tu avais d'abord trouvé \\|\\vec v\\| = 3"),
       answers(WhichMistake, 'lengths'),
+      shows("Conseil : dessine le triangle rectangle dont la flèche est l'hypoténuse"),
       ends(),
     ],
   )
@@ -62,13 +63,16 @@ describe("VectorNorm's feedback", () => {
     ],
   )
 
-  testConversation('a near miss, tried again', () => <VectorNorm components={['-3', '4']} />, [
-    answers(VectorNorm, '-5'),
-    shows('Presque !'),
-    answers(VectorNorm, '5'),
-    answers(WhichMistake, 'negative'),
-    ends(),
-  ])
+  testConversation(
+    'a near miss with a hint, tried again',
+    () => <VectorNorm components={['-3', '4']} />,
+    [
+      answers(VectorNorm, '-5'),
+      shows('Presque ! Une norme peut-elle être négative ?'),
+      answers(VectorNorm, '5'),
+      ends(),
+    ],
+  )
 })
 
 describe("VectorFromPoints's feedback", () => {
@@ -77,10 +81,23 @@ describe("VectorFromPoints's feedback", () => {
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
       answers(VectorFromPoints, { x: '-3', y: '-4' }),
-      shows('Presque !'),
+      shows('Presque ! Pour aller de A à B, dans quel sens avance-t-on ?'),
+      answers(VectorFromPoints, { x: '3', y: '4' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'subtracted the wrong way twice: the arrow, then which mistake it was',
+    () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
+    [
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      shows('Pas tout à fait. Suis la flèche de A à B'),
       answers(VectorFromPoints, { x: '3', y: '4' }),
       asks(WhichMistake, "Tu avais d'abord trouvé \\overrightarrow{AB}"),
       answers(WhichMistake, 'reversed'),
+      shows('Conseil : la flèche part de A et arrive en B'),
       ends(),
     ],
   )

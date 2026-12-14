@@ -3,8 +3,15 @@ import { createStep, expr, schemas, tex, type Vector } from '@learning/core'
 import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { findMistakes, Reflect, type Mistake } from '../../WhichMistake'
-import { Pythagoras } from './Pythagoras'
+import {
+  AfterHint,
+  findMistakes,
+  Reflect,
+  Scaffold,
+  useHinted,
+  type Mistake,
+} from '../../WhichMistake'
+import { LengthHint, Pythagoras } from './Pythagoras'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)
@@ -179,11 +186,13 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
       said: `J'ai additionné les ${coordinate}`,
       doing: `en additionnant les ${coordinate}`,
       gives: [data.to.add(data.from).abs()],
+      tip: "Conseil\u00a0: sur la figure, compte les carreaux entre les deux points\u00a0: c'est la différence de leurs coordonnées.",
     },
     negative: {
       said: "J'ai soustrait dans le mauvais ordre",
       doing: 'en soustrayant dans le mauvais ordre',
       gives: [data.length.negate()],
+      tip: 'Conseil\u00a0: une longueur est toujours positive\u00a0: soustrais la plus petite coordonnée de la plus grande.',
     },
   }
 }
@@ -191,9 +200,9 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
  * the difference of the coordinate that changes, the larger minus the smaller.
- * After the coordinates subtracted the wrong way, « Presque ! »;
- * after any other answer, the coach says where both points are on the axis. Then the question again,
- * and, once right, which mistake the first answer came from (`Reflect`), when one gives it.
+ * After the coordinates subtracted the wrong way, « Presque ! » with a hint, and the question again;
+ * after any other answer, or a second near miss, the coach says where both points are on the axis,
+ * then the question again, and, once right, which mistake the first answer came from (`Reflect`), with a tip.
  * A step of `CoordinatePythagoras`'s remediation.
  *
  * @example
@@ -227,26 +236,31 @@ export const AxisLength = createStep({
       { name: 'axis-length-mistakes' },
     )
     const names = () => axes[ctx.data.axis]
+    const hinted = useHinted('AxisLength')
+    const near = () => !hinted && mistakes().found.includes('negative')
     return (
       <Show when={!ctx.correct}>
-        <Coach>
-          <Show
-            when={mistakes().found.includes('negative')}
-            fallback={
-              <>
+        <Show
+          when={near()}
+          fallback={
+            <Scaffold>
+              <Coach>
                 Pas tout à fait. Sur {names().axis}, {tex`${ctx.data.names[0]}`} est en{' '}
                 {tex`${ctx.data.from}`} et {tex`${ctx.data.names[1]}`} en {tex`${ctx.data.to}`}.
-              </>
-            }
-          >
-            Presque{'\u202f'}!
-          </Show>
-        </Coach>
-        <ctx.Self>
-          <Reflect name={ctx.data.names} answer={ctx.inputs.length} mistakes={mistakes()}>
-            {ctx.next}
-          </Reflect>
-        </ctx.Self>
+              </Coach>
+              <ctx.Self>
+                <Reflect name={ctx.data.names} answer={ctx.inputs.length} mistakes={mistakes()}>
+                  {ctx.next}
+                </Reflect>
+              </ctx.Self>
+            </Scaffold>
+          }
+        >
+          <LengthHint slip="negative" name={ctx.data.names} />
+          <AfterHint step="AxisLength">
+            <ctx.Self />
+          </AfterHint>
+        </Show>
       </Show>
     )
   },
@@ -497,11 +511,14 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
   return expr(latex).subs({ x_A, y_A, x_B, y_B })
 }
 
+/** A number as a student writes it, with a true minus sign: `−3`. */
+const written = (n: number) => String(n).replace('-', '\u2212')
+
 /**
  * The frequent mistakes in the distance from `A` to `B`, from the most frequent, and the lengths each gives,
- * for `CoordinatePythagoras` and the norm of a vector.
- * Read in the triangle rather than in the formula: a coordinate difference wrong,
- * whether added or squared as a negative number, is a side of the right angle wrong (`side`).
+ * for `CoordinatePythagoras` and the norm of a vector:
+ * named as the student computed them, « J'ai calculé (−3)² = −9 »,
+ * each with a tip that has them see the triangle instead.
  */
 export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> {
   const difference = B.subtract(A)
@@ -512,45 +529,55 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
   // The square of a negative difference taken as negative: only when a difference is a negative number.
   const [dx, dy] = difference.N()
   const signed = (d: number) => (d < 0 ? -d * d : d * d)
-  const negativeSquare =
-    dx !== undefined && dy !== undefined && (dx < 0 || dy < 0) && signed(dx) + signed(dy) > 0
-      ? [expr(signed(dx) + signed(dy)).sqrt()]
-      : []
+  const negative = [dx, dy].find((d) => d !== undefined && d < 0)
+  const square: Record<string, Mistake> =
+    dx !== undefined && dy !== undefined && negative !== undefined && signed(dx) + signed(dy) > 0
+      ? {
+          square: {
+            said: `J'ai calculé (${written(negative)})² = ${written(-negative * negative)}`,
+            doing: `en calculant (${written(negative)})² = ${written(-negative * negative)}`,
+            gives: [expr(signed(dx) + signed(dy)).sqrt()],
+            tip: "Conseil\u00a0: les différences de coordonnées sont les côtés de l'angle droit\u00a0: lis leur longueur sur la figure, elle est toujours positive.",
+          },
+        }
+      : {}
   return {
-    side: {
-      said: "Je me suis trompé·e dans la longueur d'un côté de l'angle droit",
-      doing: "en te trompant dans la longueur d'un côté de l'angle droit",
-      gives: [
-        A.add(B).norm(),
-        length('x_B + x_A', 'y_B - y_A'),
-        length('x_B - x_A', 'y_B + y_A'),
-        ...negativeSquare,
-      ],
-    },
     lengths: {
-      said: "J'ai additionné les côtés de l'angle droit au lieu de leurs carrés",
-      doing: "en additionnant les côtés de l'angle droit",
+      said: "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
+      doing: 'en additionnant les différences de coordonnées sans les élever au carré',
       gives: [AC.abs().add(BC.abs())],
+      tip: "Conseil\u00a0: dessine le triangle rectangle d'hypoténuse AB\u00a0: Pythagore additionne les carrés de ses côtés, pas ses côtés.",
+    },
+    ...square,
+    sum: {
+      said: "J'ai additionné des coordonnées au lieu de les soustraire",
+      doing: 'en additionnant des coordonnées au lieu de les soustraire',
+      gives: [A.add(B).norm(), length('x_B + x_A', 'y_B - y_A'), length('x_B - x_A', 'y_B + y_A')],
+      tip: "Conseil\u00a0: un côté du triangle va d'un point à l'autre\u00a0: sa longueur est le nombre de carreaux entre eux, la différence de leurs coordonnées.",
     },
     root: {
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
       gives: [expr('x^2').subs({ x: AB })],
+      tip: "Conseil\u00a0: Pythagore donne l'aire du carré construit sur AB\u00a0: sa longueur en est la racine carrée.",
     },
     originB: {
       said: "J'ai calculé la distance de l'origine à B",
       doing: "en calculant la distance de l'origine à B",
       gives: [B.norm()],
+      tip: "Conseil\u00a0: place A et B sur la figure\u00a0: AB est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
     },
     originA: {
       said: "J'ai calculé la distance de l'origine à A",
       doing: "en calculant la distance de l'origine à A",
       gives: [A.norm()],
+      tip: "Conseil\u00a0: place A et B sur la figure\u00a0: AB est l'hypoténuse du triangle rectangle qui les relie, sans l'origine.",
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
       gives: [AB.negate()],
+      tip: 'Conseil\u00a0: une longueur est toujours positive.',
     },
   }
 }
@@ -561,12 +588,14 @@ export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> 
  * right-angled at `C`, which has the abscissa of `B` and the ordinate of `A`.
  * Its scaffolding is part of its data: the points drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle, `legs` the lengths of its sides.
- * After a near miss, the square root forgotten or negative, « Presque ! » and the question again.
+ * After a near miss, the square root forgotten or negative, « Presque ! » with a hint, and the question again;
+ * a second near miss goes to the scaffold.
  * After any other answer, the student builds what the scaffolding doesn't show yet (`RightTriangleScaffold`):
  * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
  * then finds the length of each side of the right angle with that vertex (`AxisLength`), unless labelled,
  * then `AB` by `Pythagoras`, then the question again.
- * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it.
+ * Once right, the student says which mistake the first answer came from (`Reflect`), when one gives it,
+ * named as they computed it (« J'ai calculé (−3)² = −9 »), then reads a tip to see the triangle instead.
  *
  * @example
  * <CoordinatePythagoras id="distance" A={['1', '-2']} B={['4', '2']} triangle />
@@ -608,7 +637,9 @@ export const CoordinatePythagoras = createStep({
           : findMistakes(ctx.inputs.length, ctx.data.AB, distanceMistakes(ctx.data.A, ctx.data.B)),
       { name: 'coordinate-pythagoras-mistakes' },
     )
+    const hinted = useHinted('CoordinatePythagoras')
     const near = () =>
+      !hinted &&
       mistakes().found.length > 0 &&
       mistakes().found.every((key) => key === 'root' || key === 'negative')
     return (
@@ -616,27 +647,27 @@ export const CoordinatePythagoras = createStep({
         <Show
           when={near()}
           fallback={
-            <RightTriangleScaffold
-              A={ctx.data.A}
-              B={ctx.data.B}
-              triangle={ctx.data.triangle}
-              legs={ctx.data.legs}
-            >
-              <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
-              <ctx.Self>
-                <Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>
-                  {ctx.next}
-                </Reflect>
-              </ctx.Self>
-            </RightTriangleScaffold>
+            <Scaffold>
+              <RightTriangleScaffold
+                A={ctx.data.A}
+                B={ctx.data.B}
+                triangle={ctx.data.triangle}
+                legs={ctx.data.legs}
+              >
+                <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
+                <ctx.Self>
+                  <Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>
+                    {ctx.next}
+                  </Reflect>
+                </ctx.Self>
+              </RightTriangleScaffold>
+            </Scaffold>
           }
         >
-          <Coach>Presque{'\u202f'}!</Coach>
-          <ctx.Self>
-            <Reflect name="AB" answer={ctx.inputs.length} mistakes={mistakes()}>
-              {ctx.next}
-            </Reflect>
-          </ctx.Self>
+          <LengthHint slip={mistakes().found[0]} name="AB" />
+          <AfterHint step="CoordinatePythagoras">
+            <ctx.Self />
+          </AfterHint>
         </Show>
       </Show>
     )

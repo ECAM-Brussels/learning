@@ -23,24 +23,30 @@ describe("RightTriangleAngle's feedback", () => {
       shows('Avec cette égalité, calcule à nouveau \\widehat{A}'),
       answers(RightTriangleAngle, '53.1'),
       asks(WhichMistake, "Tu avais d'abord trouvé \\widehat{A} = 36{,}9"),
-      answers(WhichMistake, 'sides'),
+      asks(WhichMistake, "J'ai confondu le côté opposé et le côté adjacent"),
+      answers(WhichMistake, 'swapped'),
+      shows("Conseil : avant de choisir le rapport, marque sur la figure le côté opposé à l'angle"),
       ends(),
     ],
   )
 
   testConversation(
-    'the calculator, the ratio and the rounding: tried again each time',
+    'the calculator, the ratio and the rounding: named, then tried again each time',
     () => <RightTriangleAngle a="4" b="3" angle="A" />,
     [
       answers(RightTriangleAngle, '0.9'),
       shows('Presque ! Ta réponse est en radians : vérifie le mode de ta calculatrice'),
       answers(RightTriangleAngle, '1.33'),
-      shows('Presque !'),
+      shows("Presque ! Ta réponse est-elle l'angle \\widehat{A}, ou sa tangente ?"),
       answers(RightTriangleAngle, '53.2'),
       shows("Presque ! Il faut l'arrondir au dixième"),
+      answers(RightTriangleAngle, '53'),
+      shows("Presque ! Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
+      answers(RightTriangleAngle, '52.4'),
+      shows(
+        "Presque ! Tu as arrondi sa tangente avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle",
+      ),
       answers(RightTriangleAngle, '53.1'),
-      asks(WhichMistake, "Tu avais d'abord trouvé \\widehat{A} = 1{,}33"),
-      answers(WhichMistake, 'ratio'),
       ends(),
     ],
   )
@@ -99,7 +105,7 @@ describe("RightTriangleAngle's feedback", () => {
       shows('Le côté qui reste, LM, est donc adjacent à \\widehat{L}'),
       answers(AngleRelation, 'right'),
       answers(RightTriangleAngle, '67.4'),
-      answers(WhichMistake, 'sides'),
+      answers(WhichMistake, 'swapped'),
       ends(),
     ],
   )

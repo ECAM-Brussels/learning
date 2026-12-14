@@ -13,17 +13,20 @@ Comme dans toute la [galerie](/doc/gallery), ces réponses ne sont pas sauvegard
 
 Leurs remédiations suivent le même schéma.
 Une réponse dont seule la forme est fausse
-(un arrondi, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité)
-reçoit une remarque directe, puis la question à nouveau.
+(un arrondi trop grossier ou fait trop tôt, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité)
+reçoit une remarque qui nomme l'erreur, puis la question à nouveau.
 Une réponse presque juste
 (la racine carrée oubliée ou négative, une soustraction à l'envers, le rapport au lieu de l'angle)
-reçoit « Presque ! », et l'élève réessaie.
+reçoit « Presque ! » et un indice qui la montre sans la nommer, et l'élève réessaie ;
+une deuxième le mène à la construction.
 Après toute autre réponse,
 l'élève construit la solution pas à pas, chaque étape ayant sa propre remédiation,
 puis répond à nouveau.
 Une fois juste, quand une erreur fréquente donne sa première réponse,
-il ou elle dit d'où elle venait (« Tu avais d'abord trouvé … D'où venait cette réponse ? ») :
+il ou elle dit d'où elle venait (« Tu avais d'abord trouvé … D'où venait cette réponse ? »),
+parmi des erreurs nommées comme on les fait, « J'ai calculé (−3)² = −9 » :
 sachant maintenant résoudre, l'élève compare plutôt que de deviner.
+Un conseil suit, qui l'invite à lire l'exercice sur la figure plutôt que dans sa formule.
 Toutes les erreurs qui donnent cette réponse sont justes,
 et une erreur qui donnerait la bonne réponse n'est jamais proposée.
 
@@ -52,14 +55,16 @@ On ne peut pas donner les deux.
 `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre,
 pour que l'élève reconnaisse l'hypoténuse où qu'elle soit.
 
-Après la racine carrée oubliée ou négative, l'élève réessaie :
+Après la racine carrée oubliée ou négative, un indice, et l'élève réessaie :
 
 <Demo.PythagorasNear />
 
+Après une deuxième réponse presque juste, comme après toute autre réponse, l'élève repart du théorème (ci-dessous).
 Une fois juste, il ou elle dit d'où venait sa première réponse, parmi quatre erreurs fréquentes :
 la racine carrée oubliée ou négative,
 les carrés soustraits au lieu d'additionnés ou l'inverse,
-les longueurs plutôt que leurs carrés.
+les longueurs plutôt que leurs carrés ;
+un conseil suit.
 
 <Demo.PythagorasReflect />
 
@@ -117,7 +122,7 @@ Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
 il n'y a alors ni figure ni triangle,
 et la remédiation passe directement à `Pythagoras`.
 
-Après la racine carrée oubliée ou négative, l'élève réessaie.
+Après la racine carrée oubliée ou négative, un indice, et l'élève réessaie une fois.
 Après toute autre réponse,
 l'élève construit ce que l'échafaudage ne montre pas encore.
 Il ou elle place d'abord le sommet de l'angle droit, en glissant le point ou en tapant ses coordonnées (`RightAngleVertex`) :
@@ -136,12 +141,12 @@ et avec tout l'échafaudage, la longueur $AB$ par `Pythagoras`, avant de reposer
 <Demo.CoordinatePythagorasPythagoras />
 
 Une fois juste, l'élève dit d'où venait sa première réponse,
-l'erreur étant nommée dans le triangle plutôt que dans la formule :
-un côté de l'angle droit faux, qu'il vienne de coordonnées additionnées
-ou du carré d'une différence négative pris négatif,
-les côtés additionnés plutôt que leurs carrés,
-la distance de l'origine à un point,
-la racine carrée oubliée ou négative.
+l'erreur étant nommée comme on la fait :
+les différences de coordonnées additionnées plutôt que leurs carrés,
+le carré d'une différence négative pris négatif (« J'ai calculé (−3)² = −9 »),
+des coordonnées additionnées au lieu de soustraites,
+la racine carrée oubliée, la distance de l'origine à un point, la racine négative.
+Le conseil qui suit l'invite à lire le triangle sur la figure.
 
 <Demo.CoordinatePythagorasReflect />
 
@@ -235,17 +240,21 @@ après l'angle dans l'autre unité, de vérifier le mode de la calculatrice :
 
 <Demo.AngleUnit />
 
-Après le rapport donné à la place de l'angle, l'élève réessaie,
-puis dit d'où venait sa première réponse :
+Arrondi à moins de décimales que demandé, ou calculé à partir du rapport déjà arrondi,
+l'angle reçoit une remarque qui dit lequel :
 
-<Demo.AngleReflect />
+<Demo.AngleRounded />
+
+Après le rapport donné à la place de l'angle, un indice, et l'élève réessaie :
+
+<Demo.AngleRatio />
 
 Après toute autre réponse,
 l'élève choisit le côté opposé à l'angle, puis l'hypoténuse (`OppositeSide`),
 puis l'égalité qu'ils donnent (`AngleRelation`, ci-dessous),
 et calcule l'angle à nouveau ; ici dans un triangle $KLM$ tourné.
 Une fois juste, il ou elle dit d'où venait sa première réponse :
-l'autre angle aigu, ou un autre rapport des mêmes côtés, viennent des côtés pris pour d'autres.
+le côté opposé et le côté adjacent confondus, ou le mauvais rapport, puis un conseil.
 
 <Demo.AngleSides />
 

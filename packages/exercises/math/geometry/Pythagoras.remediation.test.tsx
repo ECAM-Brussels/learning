@@ -5,18 +5,34 @@ import { WhichMistake } from '../../WhichMistake'
 import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
 
 describe("Pythagoras's feedback", () => {
+  testConversation('a near miss, with a hint, then tried again', () => <Pythagoras a="3" b="4" />, [
+    answers(Pythagoras, '-5'),
+    shows('Presque ! Une longueur peut-elle être négative ?'),
+    answers(Pythagoras, '5'),
+    ends(),
+  ])
+
+  testConversation('a square for a length, with a hint', () => <Pythagoras a="3" b="4" />, [
+    answers(Pythagoras, '25'),
+    shows('Presque ! Ta réponse est-elle c, ou c^2 ?'),
+  ])
+
   testConversation(
-    'a near miss, tried again, then which mistake it was',
+    'a second near miss, back to the theorem, then which mistake it was and a tip',
     () => <Pythagoras a="3" b="4" />,
     [
       answers(Pythagoras, '-5'),
-      shows('Presque !'),
+      answers(Pythagoras, '-5'),
+      shows('Pas tout à fait. Repartons du théorème de Pythagore'),
+      answers(PythagorasEquation, 'c^2=a^2+b^2'),
+      answers(PythagorasSquare, '25'),
       answers(Pythagoras, '5'),
       asks(WhichMistake, "Tu avais d'abord trouvé c = -5. D'où venait cette réponse"),
       answers(WhichMistake, 'root'),
       shows(
         "Non : en oubliant la racine carrée, tu aurais trouvé c = 25. Ta réponse s'obtient en gardant la racine carrée négative",
       ),
+      shows('Conseil : une longueur est toujours positive.'),
       ends(),
     ],
   )
@@ -61,6 +77,7 @@ describe("Pythagoras's feedback", () => {
       answers(Pythagoras, '5'),
       asks(WhichMistake, "Tu avais d'abord trouvé c = 7"),
       answers(WhichMistake, 'lengths'),
+      shows('Conseil : le théorème de Pythagore parle des aires des carrés'),
       ends(),
     ],
   )

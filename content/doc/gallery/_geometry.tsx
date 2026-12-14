@@ -13,7 +13,16 @@ export const PythagorasNear = () => (
 )
 
 export const PythagorasReflect = () => (
-  <Preview answers={[{ length: '25' }, { length: '5' }]}>
+  <Preview
+    answers={[
+      { length: '-5' },
+      { length: '-5' },
+      { equation: 'c^2 = a^2 + b^2' },
+      { square: '25' },
+      { length: '5' },
+      { selection: ['root'] },
+    ]}
+  >
     <Pythagoras id="gallery-pythagoras-reflect" a="3" b="4" />
   </Preview>
 )
@@ -67,9 +76,15 @@ export const AngleApproximate = () => (
   </Preview>
 )
 
-export const AngleReflect = () => (
-  <Preview answers={[{ angle: '1.33' }, { angle: '53.1' }]}>
-    <RightTriangleAngle id="gallery-angle-reflect" a="4" b="3" angle="A" />
+export const AngleRatio = () => (
+  <Preview answers={[{ angle: '1.33' }]}>
+    <RightTriangleAngle id="gallery-angle-ratio" a="4" b="3" angle="A" />
+  </Preview>
+)
+
+export const AngleRounded = () => (
+  <Preview answers={[{ angle: '53' }, { angle: '52.4' }]}>
+    <RightTriangleAngle id="gallery-angle-rounded" a="4" b="3" angle="A" />
   </Preview>
 )
 
