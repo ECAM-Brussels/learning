@@ -22,6 +22,12 @@ export const PythagorasHypotenuse = () => (
   </Preview>
 )
 
+export const PythagorasWater = () => (
+  <Preview answers={[{ length: '7' }, { equation: 'a + b = c' }]}>
+    <Pythagoras id="gallery-pythagoras-water" a="3" b="4" />
+  </Preview>
+)
+
 export const PythagorasNamed = () => (
   <Preview answers={[{ length: '8' }, { equation: 'q^2 = r^2 - p^2' }]}>
     <Pythagoras id="gallery-pythagoras-named" a="5" c="13" names="pqr" />

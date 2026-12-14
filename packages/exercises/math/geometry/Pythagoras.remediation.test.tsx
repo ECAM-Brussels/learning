@@ -25,7 +25,7 @@ describe("Pythagoras's feedback", () => {
       asks(PythagorasEquation, 'Écris le théorème de Pythagore dans ce triangle'),
       refuses(PythagorasEquation, 'a^2+b^2', { because: 'Écris une égalité' }),
       answers(PythagorasEquation, 'a+b=c'),
-      shows('relie les carrés des côtés, et non leurs longueurs'),
+      shows("Verse l'eau des carrés construits sur les deux côtés de l'angle droit"),
       answers(PythagorasEquation, 'a^2+c^2=b^2'),
       shows("Quel côté est opposé à l'angle droit"),
       answers(MultipleChoice, 'a'),

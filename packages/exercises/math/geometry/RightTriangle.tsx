@@ -131,7 +131,7 @@ const numeric = (side: Expression<'output'> | undefined) => {
  * so that the figure is to scale, at most three times as long as it is wide, to keep room for its labels.
  * Sides that aren't numbers, or that make no triangle, are drawn 4 by 3.
  */
-function legsOf(sides: Sides) {
+export function legsOf(sides: Sides) {
   const [a, b, c] = [numeric(sides.a), numeric(sides.b), numeric(sides.c)]
   const legs =
     a && b

@@ -3,6 +3,7 @@ import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
+import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,
   known,
@@ -149,7 +150,7 @@ export const PythagorasEquationData = v.pipe(
  * Asks for the theorem of Pythagoras in a right triangle whose sides are named by letters (`names`),
  * as an equation in their names: `c^2 = a^2 + b^2`, rearranged or with the known lengths, `3^2 + 4^2 = c^2`.
  * After a wrong equation: the hypotenuse is not alone, then it asks which side is opposite the right angle;
- * the sides rather than their squares, then it says so; otherwise, it states the theorem.
+ * otherwise, it shows the demonstration with water (`PythagorasWater`), the meaning of the theorem.
  * Then the equation is asked again.
  * A step of `Pythagoras`'s remediation.
  *
@@ -181,10 +182,9 @@ export const PythagorasEquation = createStep({
         const data = ctx.data
         const equation = ctx.inputs.equation.subs(byName(data))
         const is = (latex: string) => equation.isEquivalent(relation(data, latex))
-        if ((await is(relations.hypotenuseA)) || (await is(relations.hypotenuseB))) {
-          return 'hypotenuse'
-        }
-        return (await is(relations.lengths)) ? 'lengths' : 'other'
+        return (await is(relations.hypotenuseA)) || (await is(relations.hypotenuseB))
+          ? 'hypotenuse'
+          : 'other'
       },
       { name: 'pythagoras-equation-diagnosis' },
     )
@@ -214,17 +214,12 @@ export const PythagorasEquation = createStep({
               <ctx.Self />
             </MultipleChoice>
           </Match>
-          <Match when={mistake() === 'lengths'}>
-            <Coach>
-              Le théorème de Pythagore relie les carrés des côtés, et non leurs longueurs.
-            </Coach>
-            <ctx.Self />
-          </Match>
           <Match when={mistake() === 'other'}>
             <Coach>
-              Dans un triangle rectangle, le carré de l'hypoténuse, le côté opposé à l'angle droit,
-              est la somme des carrés des deux autres côtés.
+              Verse l'eau des carrés construits sur les deux côtés de l'angle droit, puis écris à
+              nouveau le théorème.
             </Coach>
+            <PythagorasWater a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} sides={ctx.data.sides} />
             <ctx.Self />
           </Match>
         </Switch>

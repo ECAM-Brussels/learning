@@ -139,4 +139,45 @@ describe('Figure', () => {
     const numbers = Array.from(container.querySelectorAll('text')).map((t) => t.textContent)
     expect(numbers).toEqual(['−1', '1', '2', '−1', '1', '0'])
   })
+
+  test('fills a polygon with water from the bottom up, its surface level however it is turned', () => {
+    const water = (points: [number, number][], level: number) => {
+      const { container } = render(() => (
+        <Figure fit={points} unit={10} label="test">
+          <Figure.Water points={points} level={level} />
+        </Figure>
+      ))
+      const d = container.querySelector('path[fill-opacity]')?.getAttribute('d') ?? ''
+      container.remove()
+      return d
+        .split(/[MLZ]/)
+        .filter((pair) => pair.trim())
+        .map((pair) =>
+          pair
+            .trim()
+            .split(' ')
+            .map((n) => Math.round(Number(n) * 10) / 10 || 0),
+        )
+    }
+    const square: [number, number][] = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]
+    expect(water(square, 0.25)).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, -2.5],
+      [0, -2.5],
+    ])
+    const diamond: [number, number][] = [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ]
+    expect(water(diamond, 0.5).map(([, y]) => y)).toEqual([10, 0, 0])
+    expect(water(square, 0)).toEqual([])
+  })
 })

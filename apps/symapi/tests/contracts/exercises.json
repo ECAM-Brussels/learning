@@ -1494,15 +1494,6 @@
     "path": "/expr/equivalent",
     "body": {
       "expr1": ["Equal", ["Add", 3, 4], "c"],
-      "expr2": ["Equal", "c", ["Add", 3, 4]]
-    },
-    "status": 200,
-    "response": true
-  },
-  {
-    "path": "/expr/equivalent",
-    "body": {
-      "expr1": ["Equal", ["Add", 3, 4], "c"],
       "expr2": ["Equal", ["Power", "c", 2], ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
     },
     "status": 200,

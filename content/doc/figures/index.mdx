@@ -189,7 +189,10 @@ puis ses éléments, dans ses unités, l'axe des ordonnées vers le haut :
 et `unit` donne la taille d'une unité en pixels, réduite si la figure dépasse `size`.
 Ses éléments sont `Grid`, `Axes`, `Point` (avec son nom), `Segment`, `Arrow`,
 `Polygon` (avec le nom de ses sommets, `names`, et la longueur de ses côtés, `sides`),
-`RightAngle`, `Angle`, `Rectangle`, `Length` (une longueur écrite le long d'un côté) et `Label`.
+`RightAngle`, `Angle`, `Rectangle`, `Length` (une longueur écrite le long d'un côté), `Label`
+et `Water`, de l'eau qui remplit une fraction (`level`) d'un polygone, sa surface horizontale :
+en faisant varier `level` et en tournant les points, on anime un récipient qui se vide ou se remplit,
+comme dans la démonstration de Pythagore avec de l'eau de l'exercice `Pythagoras`.
 Une étiquette est du LaTeX, ou n'importe quel JSX, comme $\vec v$ ;
 elle se place d'elle-même hors de la figure, sans chevaucher ce qu'elle désigne.
 
