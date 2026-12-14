@@ -50,6 +50,23 @@ describe("CoordinatePythagoras's feedback", () => {
   )
 
   testConversation(
+    'a side wrong in the scaffold: corrected there, with one final question, about AB',
+    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} triangle />,
+    [
+      answers(CoordinatePythagoras, '\\sqrt{7}'),
+      answers(AxisLength, '5'),
+      answers(AxisLength, '3'),
+      asks(AxisLength, ''),
+      answers(AxisLength, '4'),
+      answers(Pythagoras, '5'),
+      answers(CoordinatePythagoras, '5'),
+      asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
+      answers(WhichMistake, 'square'),
+      ends(),
+    ],
+  )
+
+  testConversation(
     'ordinates added, then a wrong pick at the end',
     () => <CoordinatePythagoras A={['1', '-2']} B={['4', '2']} />,
     [

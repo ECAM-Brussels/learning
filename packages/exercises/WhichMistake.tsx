@@ -93,7 +93,11 @@ function Named(props: { name: string; value: Value }) {
   return (
     <Show
       when={isVector(props.value) && props.value}
-      fallback={tex`${props.name} = ${shown(props.value as Expression<'output'>)}`}
+      fallback={
+        props.name === ''
+          ? tex`${props.value}`
+          : tex`${props.name} = ${shown(props.value as Expression<'output'>)}`
+      }
     >
       {(vector) => tex`${props.name}${vector().coordinates()}`}
     </Show>
@@ -188,6 +192,7 @@ export const WhichMistake = createDerivedStep(
  * put it in the children of the question asked again, `<ctx.Self><ReflectOnMistake …>{ctx.next}</ReflectOnMistake></ctx.Self>`.
  */
 export function ReflectOnMistake(props: {
+  /** What is asked, `AB`, or nothing when the answer names itself, such as an equation. */
   name: string
   answer: Value
   mistakes: { found: string[]; offered: Record<string, Mistake> }

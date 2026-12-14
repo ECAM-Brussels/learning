@@ -2,7 +2,15 @@ import { Coach } from '@learning/components'
 import type { FeedbackProps } from '@learning/core'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { createMemo, Match, Show, Switch, type Component } from 'solid-js'
+import {
+  createContext,
+  createMemo,
+  Match,
+  Show,
+  Switch,
+  useContext,
+  type Component,
+} from 'solid-js'
 import { equal, findMistakes, ReflectOnMistake, type Mistake, type Value } from './WhichMistake'
 
 /**
@@ -30,12 +38,21 @@ export type NearMistake = Mistake & {
   family: 'near'
   /** « Une longueur peut-elle être négative ? » */
   hint: () => JSX.Element
+  /** Whether the answer is this mistake's, for answers that `gives` can't list, such as equations. */
+  matches?: (answer: Value) => boolean | Promise<boolean>
 }
 
 /** Any other mistake: the scaffold, then the question again, and once right, which mistake it was. */
-export type ScaffoldMistake = Mistake & { family?: 'scaffold' }
+export type ScaffoldMistake = Mistake & {
+  family?: 'scaffold'
+  /** Whether the answer is this mistake's, for answers that `gives` can't list, such as equations. */
+  matches?: (answer: Value) => boolean | Promise<boolean>
+}
 
 export type Remediable = FormMistake | NearMistake | ScaffoldMistake
+
+/** How deep a step is in other steps' scaffolds: 0 for the exercise itself. */
+const ScaffoldDepth = createContext(0)
 
 /** What the remediation of an answer is, and the mistakes it comes from, for `ReflectOnMistake`. */
 type Diagnosis = {
@@ -48,6 +65,8 @@ type Diagnosis = {
 
 /** What a scaffold receives: the step's feedback, and `Again`, the question asked again at its end. */
 export type ScaffoldProps<Data, Inputs> = FeedbackProps<Data, Inputs> & {
+  /** The keys of the mistakes the answer comes from, none when it comes from none of them. */
+  found: string[]
   /**
    * The question again, which once right asks which mistake the first answer came from, then goes on:
    * `<props.Again />`, or with other data, `<props.Again data={{ ...props.data, figure: true }} />`.
@@ -81,7 +100,8 @@ export type RemediationSpec<Data, Inputs> = {
  * more concretely (`again`) when it comes back at once;
  * a near miss gets a hint, then one free try, and a second near miss in a row goes to the scaffold;
  * anything else goes through the scaffold, the right solution built step by step,
- * then the question again, and once right, which mistake the first answer came from (`ReflectOnMistake`) and its tip.
+ * then the question again, and once right, which mistake the first answer came from (`ReflectOnMistake`) and its tip:
+ * only for the exercise itself, not for a step of another one's scaffold, so that an exercise asks it once.
  * The step only says what its mistakes are and how to build the solution: the families' wording and order are kept here.
  * A step that needs nothing of the kind writes its `feedback` itself.
  *
@@ -98,6 +118,8 @@ export function remediation<Data, Inputs>(
   spec: RemediationSpec<Data, Inputs>,
 ): (ctx: FeedbackProps<Data, Inputs>) => JSX.Element {
   return (ctx) => {
+    // A step of another one's scaffold leaves the final question to the exercise: one per exercise is enough.
+    const depth = useContext(ScaffoldDepth)
     const diagnosis = createMemo(
       () => (ctx.correct ? undefined : diagnose(spec, ctx.data, ctx.inputs)),
       { name: 'remediation-diagnosis' },
@@ -114,23 +136,30 @@ export function remediation<Data, Inputs>(
     // What the answer is remembered as, for the next: a mistake of form by its key, to tell when it comes back.
     const note = () => (family() === 'form' ? `form:${diagnosis()?.key}` : family())
     const repeated = () => ctx.attempts.at(-1)?.note === note()
+    // The question again is its own step's, at its depth, even though its scaffold shows it.
     const Again: ScaffoldProps<Data, Inputs>['Again'] = (attrs) => (
-      <ctx.Self {...attrs} note="scaffold">
-        <ReflectOnMistake
-          name={spec.name(ctx.data)}
-          answer={spec.answer(ctx)}
-          mistakes={diagnosis() ?? { found: [], offered: {} }}
-        >
-          {ctx.next}
-        </ReflectOnMistake>
-      </ctx.Self>
+      <ScaffoldDepth value={depth}>
+        <ctx.Self {...attrs} note="scaffold">
+          <ReflectOnMistake
+            name={spec.name(ctx.data)}
+            answer={spec.answer(ctx)}
+            mistakes={
+              depth === 0 ? (diagnosis() ?? { found: [], offered: {} }) : { found: [], offered: {} }
+            }
+          >
+            {ctx.next}
+          </ReflectOnMistake>
+        </ctx.Self>
+      </ScaffoldDepth>
     )
     const Scaffold = dynamic(() => spec.scaffold)
     return (
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={family() === 'scaffold'}>
-            <Scaffold {...ctx} Again={Again} />
+            <ScaffoldDepth value={depth + 1}>
+              <Scaffold {...ctx} found={diagnosis()?.found ?? []} Again={Again} />
+            </ScaffoldDepth>
           </Match>
           <Match when={mistake()}>
             {(found) => (
@@ -176,7 +205,16 @@ async function diagnose<Data, Inputs>(
       (entry): entry is [string, NearMistake | ScaffoldMistake] => entry[1].family !== 'form',
     ),
   )
-  const { found, offered } = await findMistakes(answer, right, others, { error })
+  const listed = await findMistakes(answer, right, others, { error })
+  const tested = await Promise.all(
+    Object.entries(others).map(async ([key, mistake]) => (await mistake.matches?.(answer)) && key),
+  )
+  const matched = tested.filter((key): key is string => typeof key === 'string')
+  const found = [...new Set([...listed.found, ...matched])]
+  const offered = {
+    ...listed.offered,
+    ...Object.fromEntries(matched.map((key) => [key, others[key]!])),
+  }
   const near = found.length > 0 && found.every((key) => others[key]!.family === 'near')
   return { family: near ? 'near' : 'scaffold', key: near ? found[0] : undefined, found, offered }
 }

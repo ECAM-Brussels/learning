@@ -1,7 +1,7 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import { type JSX } from '@solidjs/web'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
 import { remediation, type Remediable } from '../../remediation'
@@ -192,8 +192,9 @@ export const PythagorasEquationData = v.pipe(
 /**
  * Asks for the theorem of Pythagoras in a right triangle whose sides are named by letters (`names`),
  * as an equation in their names: `c^2 = a^2 + b^2`, rearranged or with the known lengths, `3^2 + 4^2 = c^2`.
- * After a wrong equation: the hypotenuse is not alone, then it asks which side is opposite the right angle;
- * otherwise, it shows the demonstration with water (`PythagorasWater`), the meaning of the theorem.
+ * After the hypotenuse misplaced, a hint to look at the figure, then once more,
+ * which side is opposite the right angle (`OppositeSide`);
+ * after any other wrong equation, the demonstration with water (`PythagorasWater`), the meaning of the theorem.
  * Then the equation is asked again.
  * A step of `Pythagoras`'s remediation.
  *
@@ -221,50 +222,66 @@ export const PythagorasEquation = createStep({
     ctx.inputs.equation.unknowns().includes(ctx.data.sides[ctx.data.missing]),
     ctx.inputs.equation.subs(byName(ctx.data)).isEquivalent(relation(ctx.data, relations.right)),
   ],
-  feedback: (ctx) => {
-    const mistake = createMemo(
-      async () => {
-        if (ctx.correct) return undefined
-        const data = ctx.data
-        const equation = ctx.inputs.equation.subs(byName(data))
-        const is = (latex: string) => equation.isEquivalent(relation(data, latex))
-        return (await is(relations.hypotenuseA)) || (await is(relations.hypotenuseB))
-          ? 'hypotenuse'
-          : 'other'
+  feedback: remediation({
+    answer: (ctx) => ctx.inputs.equation,
+    right: (data) => relation(data, relations.right),
+    name: () => '',
+    mistakes: (data) => ({
+      hypotenuse: {
+        family: 'near',
+        said: "J'ai pris un côté de l'angle droit pour l'hypoténuse",
+        doing: "en prenant un côté de l'angle droit pour l'hypoténuse",
+        gives: [],
+        tip: "repère d'abord l'hypoténuse, le côté opposé à l'angle droit, avant d'écrire le théorème.",
+        hint: () => (
+          <>
+            Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?
+          </>
+        ),
+        matches: async (answer) => {
+          if ('components' in answer) return false
+          const equation = answer.subs(byName(data))
+          return (
+            (await equation.isEquivalent(relation(data, relations.hypotenuseA))) ||
+            (await equation.isEquivalent(relation(data, relations.hypotenuseB)))
+          )
+        },
       },
-      { name: 'pythagoras-equation-diagnosis' },
-    )
-    const sides = () => ctx.data.sides
-    return (
-      <Show when={!ctx.correct}>
-        <Switch>
-          <Match when={mistake() === 'hypotenuse'}>
-            <Coach>Presque{'\u202f'}! Regarde bien la figure.</Coach>
-            <OppositeSide
-              a={ctx.data.a}
-              b={ctx.data.b}
-              c={ctx.data.c}
-              names={ctx.data.names}
-              rotation={ctx.data.rotation}
-            >
-              <Coach>
-                {tex`${sides().c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
-              </Coach>
-              <ctx.Self />
-            </OppositeSide>
-          </Match>
-          <Match when={mistake() === 'other'}>
+    }),
+    scaffold: (props) => (
+      <Show
+        when={props.found.includes('hypotenuse')}
+        fallback={
+          <>
             <Coach>
               Pas tout à fait. Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.
             </Coach>
-            <PythagorasWater a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} sides={ctx.data.sides} />
+            <PythagorasWater
+              a={props.data.a}
+              b={props.data.b}
+              c={props.data.c}
+              sides={props.data.sides}
+            />
             <Coach>Écris maintenant le théorème à nouveau.</Coach>
-            <ctx.Self />
-          </Match>
-        </Switch>
+            <props.Again />
+          </>
+        }
+      >
+        <OppositeSide
+          a={props.data.a}
+          b={props.data.b}
+          c={props.data.c}
+          names={props.data.names}
+          rotation={props.data.rotation}
+        >
+          <Coach>
+            {tex`${props.data.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
+          </Coach>
+          <props.Again />
+        </OppositeSide>
       </Show>
-    )
-  },
+    ),
+  }),
 })
 
 /**

@@ -130,7 +130,8 @@ Say so and ask before making such a change elsewhere.
   (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does:
   it only lists its mistakes, each in its family (`'form'` with a `remark`, `'near'` with a `hint`, `'scaffold'` by default),
   a mistake of form with `again`, more concrete, for when it comes back at once,
-  and builds the solution in `scaffold`, ending with `<props.Again />`;
+  a mistake that no list of values can give, such as an equation, with `matches`,
+  and builds the solution in `scaffold`, ending with `<props.Again />`, choosing its path by `props.found` if need be;
   the helper keeps the order, the wording (« Presque ! »), the second near miss, `ReflectOnMistake` and the tip.
   Change the policy there, for every step at once, never by writing it again in a step.
   A step that needs none of it writes its `feedback` itself.
@@ -153,6 +154,8 @@ Say so and ask before making such a change elsewhere.
       « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it.
       A wrong pick is corrected in one line, which also says what gives the answer;
       after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
+      Only the exercise asks it: a step of another one's scaffold, such as `AxisLength` in `CoordinatePythagoras`'s,
+      is corrected there without it, so that an exercise asks it once, about what it asked.
       List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
       how the correction names it (« en oubliant la racine carrée »), the answers it gives and its tip;
       those the answer comes from are all right,

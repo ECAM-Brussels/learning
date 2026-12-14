@@ -2476,6 +2476,15 @@
     "path": "/expr/equal",
     "body": {
       "expr1": 3,
+      "expr2": ["Abs", ["Add", 1, 4]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 3,
       "expr2": ["Add", ["Abs", ["Negate", 2]], ["Abs", 5]]
     },
     "status": 200,
@@ -2504,6 +2513,15 @@
     "body": {
       "expr1": 3,
       "expr2": ["Negate", ["Sqrt", 29]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 3,
+      "expr2": ["Negate", 3]
     },
     "status": 200,
     "response": false
@@ -2733,6 +2751,15 @@
     "path": "/expr/equal",
     "body": {
       "expr1": 5,
+      "expr2": ["Abs", ["Add", 1, 4]]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 5,
       "expr2": ["Add", ["Abs", ["Negate", 3]], ["Abs", 4]]
     },
     "status": 200,
@@ -2761,6 +2788,15 @@
     "body": {
       "expr1": 5,
       "expr2": ["Multiply", 2, ["Sqrt", 10]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 5,
+      "expr2": ["Negate", 3]
     },
     "status": 200,
     "response": false
@@ -3006,6 +3042,15 @@
     "body": {
       "expr1": 5,
       "expr2": ["Sqrt", 7]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": 5,
+      "expr2": 3
     },
     "status": 200,
     "response": false

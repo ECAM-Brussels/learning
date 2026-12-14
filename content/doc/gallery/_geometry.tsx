@@ -28,7 +28,13 @@ export const PythagorasReflect = () => (
 )
 
 export const PythagorasHypotenuse = () => (
-  <Preview answers={[{ length: '\\sqrt{7}' }, { equation: 'a^2 + c^2 = b^2' }]}>
+  <Preview
+    answers={[
+      { length: '\\sqrt{7}' },
+      { equation: 'a^2 + c^2 = b^2' },
+      { equation: 'a^2 + c^2 = b^2' },
+    ]}
+  >
     <Pythagoras id="gallery-pythagoras-hypotenuse" a="3" b="4" />
   </Preview>
 )
