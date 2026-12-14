@@ -97,6 +97,34 @@ La fonction tracée doit être recréée quand `a` change :
 c'est le rôle de `createMemo`, qui lit `a()` **avant** de construire la fonction.
 Écrire directement `fn={(x) => a() * x * x}` ne redessinerait pas la courbe.
 
+## Un point que l'élève place
+
+`PointInput` est un point à placer dans un repère quadrillé,
+en le glissant ou en tapant ses coordonnées,
+ce qui le rend utilisable au clavier.
+Il s'arrête sur les nombres entiers,
+et ce qui en dépend le suit, comme les côtés d'un triangle :
+
+```tsx
+import { Board, PointInput } from '@learning/components'
+import { createSignal } from 'solid-js'
+
+export function Triangle() {
+  const [C, setC] = createSignal<[number, number]>()
+  return (
+    <PointInput name="C" boundingBox={[-2, 7, 6, -2]} start={[1, 1]} value={C()} onChange={setC}>
+      {(C) => <Board.Polygon points={[[0, 0], [4, 5], C]} />}
+    </PointInput>
+  )
+}
+```
+
+<Demo.Triangle />
+
+Le point part de `start`, et ses champs restent vides tant que l'élève ne l'a pas placé.
+Dans un exercice, `value` et `onChange` sont la réponse de l'étape,
+`ctx.state.current.C` et `(C) => ctx.state.set('C', C)`.
+
 ## Une figure animée
 
 `onFrame` est appelée à chaque image, une soixantaine de fois par seconde,

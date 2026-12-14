@@ -1,4 +1,4 @@
-import { Board, Figure, GraphDiagram, TreeDiagram } from '@learning/components'
+import { Board, Figure, GraphDiagram, PointInput, TreeDiagram } from '@learning/components'
 import { createMemo, createSignal } from 'solid-js'
 
 export const Sine = () => (
@@ -27,6 +27,15 @@ export function Parabola() {
       />
       <Board.Plot fn={f()} />
     </Board>
+  )
+}
+
+export function Triangle() {
+  const [C, setC] = createSignal<[number, number]>()
+  return (
+    <PointInput name="C" boundingBox={[-2, 7, 6, -2]} start={[1, 1]} value={C()} onChange={setC}>
+      {(C) => <Board.Polygon points={[[0, 0], [4, 5], C]} />}
+    </PointInput>
   )
 }
 
