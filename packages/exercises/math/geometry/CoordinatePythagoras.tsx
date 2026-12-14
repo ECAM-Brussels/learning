@@ -401,7 +401,7 @@ export const CoordinatePythagoras = createStep({
                 </Show>{' '}
                 {tex`ABC`} est rectangle en {tex`C`}, et {tex`AB`} est son hypoténuse.
               </Coach>
-              <Pythagoras a={ctx.data.BC} b={ctx.data.AC}>
+              <Pythagoras a={ctx.data.BC} b={ctx.data.AC} vertices="ABC">
                 <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
                 <ctx.Self />
               </Pythagoras>

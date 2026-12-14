@@ -26,6 +26,7 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(CoordinatePythagoras, '\\sqrt{40}'),
       shows("Ta réponse est la distance de l'origine à B"),
       shows('Le triangle ABC est rectangle en C'),
+      asks(Pythagoras, 'Calcule la valeur exacte de AB'),
       answers(Pythagoras, '5'),
       shows("C'est la longueur AB demandée"),
       answers(CoordinatePythagoras, '5'),
