@@ -193,9 +193,8 @@ export const PythagorasEquation = createStep({
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={mistake() === 'hypotenuse'}>
-            <Coach>Quel côté est opposé à l'angle droit{'\u202f'}?</Coach>
             <MultipleChoice
-              prompt={null}
+              prompt={<p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>}
               choices={{ a: tex`${sides().a}`, b: tex`${sides().b}`, c: tex`${sides().c}` }}
               answer="c"
               feedback={(choice) => (
@@ -298,9 +297,8 @@ export const Pythagoras = createStep({
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={mistake() === 'sign'}>
-            <Coach>Une longueur peut-elle être négative{'\u202f'}?</Coach>
             <MultipleChoice
-              prompt={null}
+              prompt={<p>Une longueur peut-elle être négative{'\u202f'}?</p>}
               choices={{ yes: 'Oui', no: 'Non' }}
               answer="no"
               feedback={(choice) => (
@@ -314,12 +312,13 @@ export const Pythagoras = createStep({
             </MultipleChoice>
           </Match>
           <Match when={mistake() === 'square'}>
-            <Coach>
-              {tex`${ctx.inputs.length}`}, est-ce {tex`${name()}`} ou {tex`${name()}^2`}
-              {'\u202f'}?
-            </Coach>
             <MultipleChoice
-              prompt={null}
+              prompt={
+                <p>
+                  {tex`${ctx.inputs.length}`}, est-ce {tex`${name()}`} ou {tex`${name()}^2`}
+                  {'\u202f'}?
+                </p>
+              }
               choices={{ length: tex`${name()}`, square: tex`${name()}^2` }}
               answer="square"
               feedback={(choice) => (
@@ -346,11 +345,13 @@ export const Pythagoras = createStep({
               when={ctx.data.vertices === undefined && ctx.data.names}
               fallback={
                 <>
-                  <Coach>
-                    Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?
-                  </Coach>
                   <MultipleChoice
-                    prompt={null}
+                    prompt={
+                      <p>
+                        Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle
+                        {'\u202f'}?
+                      </p>
+                    }
                     choices={{
                       right: tex`${relation(relations.right)}`,
                       hypotenuseA: tex`${relation(relations.hypotenuseA)}`,

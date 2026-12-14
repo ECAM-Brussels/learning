@@ -40,20 +40,28 @@ const _MultipleChoice = createStep({
   // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
   options: { softDelete: true },
   schema: {
-    data: [
-      // Each member also lists the other's key as `undefined`, so that both keys are common to the union
-      // and TypeScript can still type a `grade` callback inside `createDerivedStep`.
-      {
-        ...common,
-        answer: v.union([v.string(), v.array(v.string())]),
-        grade: v.optional(v.undefined()),
-      },
-      {
-        ...common,
-        answer: v.optional(v.undefined()),
-        grade: omitFromJSON(v.custom<(sel: SpecialSet<string>) => boolean>(() => true)),
-      },
-    ],
+    // The question is checked after the union, whose own error would hide its message.
+    data: v.pipe(
+      v.union([
+        // Each member also lists the other's key as `undefined`, so that both keys are common to the union
+        // and TypeScript can still type a `grade` callback inside `createDerivedStep`.
+        v.object({
+          ...common,
+          answer: v.union([v.string(), v.array(v.string())]),
+          grade: v.optional(v.undefined()),
+        }),
+        v.object({
+          ...common,
+          answer: v.optional(v.undefined()),
+          grade: omitFromJSON(v.custom<(sel: SpecialSet<string>) => boolean>(() => true)),
+        }),
+      ]),
+      v.check(
+        ({ prompt }) =>
+          prompt !== null && prompt !== undefined && typeof prompt !== 'boolean' && prompt !== '',
+        'A multiple choice needs its question in prompt, even after a message of the coach',
+      ),
+    ),
     inputs: { selection: v.array(v.string()) },
   },
   grade(ctx) {
@@ -119,7 +127,7 @@ type MultipleChoiceProps<K extends string> = Omit<
   ComponentProps<typeof _MultipleChoice>,
   'prompt' | 'choices' | 'answer' | 'grade' | 'shuffle'
 > & {
-  /** The statement. */
+  /** The question, never empty, even after a coach's message. */
   prompt: JSX.Element
   /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
   choices: Options<K>
