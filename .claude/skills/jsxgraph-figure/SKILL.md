@@ -55,7 +55,8 @@ never reimplement label placement.
 ## Coordinates are positions, not points
 
 Points JSXGraph creates for coordinates or bounds
-(polygon vertices, an angle's points, an integral's bounds) are hidden.
+(polygon vertices, an angle's points, an integral's bounds) are hidden,
+and a polygon's are fixed, so that a triangle following a dragged point can't itself be dragged.
 For a visible point, pass a `<Board.Point>`.
 
 ## Function props and signals

@@ -197,9 +197,10 @@ const fixedLabel = { label: { autoPosition: false } }
  */
 const builtInDefaults: BoardOptions = {
   label: { autoPosition: true },
-  // Points JSXGraph creates for coordinates or bounds: a position is not a point.
+  // Points JSXGraph creates for coordinates or bounds: a position is not a point, and doesn't move.
+  // Fixed vertices also keep the polygon and its sides from being dragged, whatever else moves it.
   // Points passed as elements keep their own attributes.
-  polygon: { vertices: { visible: false } },
+  polygon: { vertices: { visible: false, fixed: true } },
   integral: {
     curveLeft: { visible: false },
     curveRight: { visible: false },

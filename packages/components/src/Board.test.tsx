@@ -1265,6 +1265,39 @@ describe('elements built on a point', () => {
         .objectsList as JXG.GeometryElement[]
     ).find((el) => el.name === name) as JXG.Point
 
+  test('a polygon with corners given as coordinates is dragged by its point only', async () => {
+    let polygon: JXG.Polygon | undefined
+    render(() => (
+      <Board boundingBox={[-10, 10, 10, -10]}>
+        <Board.Point name="Z" position={[2, 1]}>
+          {(P) => (
+            <Board.Polygon points={[[0, 0], [1, 0], P]}>
+              {(el) => ((polygon = el), null)}
+            </Board.Polygon>
+          )}
+        </Board.Point>
+      </Board>
+    ))
+    await waitFor(() => expect(polygon).toBeDefined())
+    const corners = () => polygon!.vertices.slice(0, 3).map(xy)
+    polygon!.setPositionDirectly(JXG.COORDS_BY_USER, [5, 5], [0, 0])
+    // JSXGraph's types leave out a polygon's sides, which it drags like a polygon, by how far they go.
+    for (const border of (polygon as unknown as { borders: JXG.Polygon[] }).borders)
+      border.setPositionDirectly(JXG.COORDS_BY_USER, [5, 5], [0, 0])
+    polygon!.board.update()
+    expect(corners()).toEqual([
+      [0, 0],
+      [1, 0],
+      [2, 1],
+    ])
+    drag(named('Z'), [3, -2])
+    expect(corners()).toEqual([
+      [0, 0],
+      [1, 0],
+      [3, -2],
+    ])
+  })
+
   test.each<[string, (P: JXG.Point) => JSX.Element]>([
     ['Arrow', (P) => <Board.Arrow from={[0, 0]} to={P} />],
     ['Circle', (P) => <Board.Circle center={P} radius={1} />],
