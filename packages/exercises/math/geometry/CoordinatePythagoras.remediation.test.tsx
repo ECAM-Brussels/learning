@@ -1,6 +1,6 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { WhichMistake } from '../../WhichMistake'
+import { MultipleChoice } from '../../MultipleChoice'
 import { AxisLength, CoordinatePythagoras, RightAngleVertex } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
 
@@ -10,13 +10,13 @@ describe("CoordinatePythagoras's feedback", () => {
     () => <CoordinatePythagoras A={['-1', '2']} B={['2', '6']} figure={false} />,
     [
       answers(CoordinatePythagoras, '6'),
-      shows("Pas tout à fait. Construisons le triangle rectangle d'hypoténuse AB"),
+      shows("Construisons le triangle rectangle d'hypoténuse AB"),
       answers(RightAngleVertex, '2 ; 6'),
-      shows('Pas tout à fait : C est confondu avec B'),
+      shows('C est confondu avec B'),
       answers(RightAngleVertex, '0 ; 0'),
-      shows("Pas tout à fait : ni AC ni BC n'est parallèle à un axe"),
+      shows("Ni AC ni BC n'est parallèle à un axe"),
       answers(RightAngleVertex, '2 ; 0'),
-      shows("Pas tout à fait : le côté AC n'est parallèle à aucun axe"),
+      shows("Le côté AC n'est parallèle à aucun axe"),
       answers(RightAngleVertex, '-1 ; 6'),
       shows('Calcule maintenant ses côtés'),
       answers(AxisLength, '4'),
@@ -36,15 +36,15 @@ describe("CoordinatePythagoras's feedback", () => {
     () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} triangle />,
     [
       answers(CoordinatePythagoras, '\\sqrt{7}'),
-      shows("Pas tout à fait. Calculons les côtés de l'angle droit."),
+      shows("Calculons les côtés de l'angle droit."),
       answers(AxisLength, '3'),
       answers(AxisLength, '4'),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
-      asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
-      asks(WhichMistake, "J'ai calculé (-3)^2 = -9"),
-      answers(WhichMistake, 'square'),
-      shows("Conseil : les différences de coordonnées sont les côtés de l'angle droit"),
+      asks(MultipleChoice, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
+      asks(MultipleChoice, "J'ai calculé (-3)^2 = -9"),
+      answers(MultipleChoice, "J'ai calculé (-3)^2 = -9"),
+      shows("Dessiner le triangle t'aidera à éviter les erreurs de signe"),
       ends(),
     ],
   )
@@ -60,8 +60,8 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(AxisLength, '4'),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
-      asks(WhichMistake, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
-      answers(WhichMistake, 'square'),
+      asks(MultipleChoice, "Tu avais d'abord trouvé AB = \\sqrt{7}"),
+      answers(MultipleChoice, "J'ai calculé (-3)^2 = -9"),
       ends(),
     ],
   )
@@ -76,11 +76,9 @@ describe("CoordinatePythagoras's feedback", () => {
       answers(AxisLength, '4'),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
-      answers(WhichMistake, 'root'),
-      shows(
-        "Non : en oubliant la racine carrée, tu aurais trouvé AB = 25. Ta réponse s'obtient en additionnant des coordonnées au lieu de les soustraire",
-      ),
-      shows("Conseil : un côté du triangle va d'un point à l'autre"),
+      answers(MultipleChoice, "J'ai oublié la racine carrée"),
+      shows("Non, c'était plutôt : « J'ai additionné des coordonnées au lieu de les soustraire »."),
+      shows('Compte les carreaux de chaque côté du triangle sur la figure'),
       ends(),
     ],
   )
@@ -90,14 +88,14 @@ describe("CoordinatePythagoras's feedback", () => {
     () => <CoordinatePythagoras A={['1', '1']} B={['4', '5']} triangle legs />,
     [
       answers(CoordinatePythagoras, '-5'),
-      shows('Presque ! Une longueur peut-elle être négative ?'),
+      shows('Une longueur peut-elle être négative ?'),
       answers(CoordinatePythagoras, '25'),
       shows("Reste l'hypoténuse AB"),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
-      asks(WhichMistake, "Tu avais d'abord trouvé AB = 25"),
-      answers(WhichMistake, 'root'),
-      shows("Conseil : Pythagore donne l'aire du carré construit sur AB"),
+      asks(MultipleChoice, "Tu avais d'abord trouvé AB = 25"),
+      answers(MultipleChoice, "J'ai oublié la racine carrée"),
+      shows('Compare ta réponse aux côtés de la figure'),
       ends(),
     ],
   )
@@ -110,7 +108,10 @@ describe("CoordinatePythagoras's feedback", () => {
       shows("Reste l'hypoténuse AB"),
       answers(Pythagoras, '5'),
       answers(CoordinatePythagoras, '5'),
-      answers(WhichMistake, 'lengths'),
+      answers(
+        MultipleChoice,
+        "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
+      ),
       ends(),
     ],
   )
@@ -120,7 +121,7 @@ describe("CoordinatePythagoras's feedback", () => {
     () => <CoordinatePythagoras A={['a', 'b']} B={['c', 'd']} />,
     [
       answers(CoordinatePythagoras, '1'),
-      shows('Pas tout à fait. Le triangle ABC, avec C\\left(c\\,;\\,b\\right), est rectangle en C'),
+      shows('Le triangle ABC, avec C\\left(c\\,;\\,b\\right), est rectangle en C'),
       asks(Pythagoras, 'c-a'),
       answers(Pythagoras, '\\sqrt{(c-a)^2 + (d-b)^2}'),
       shows("C'est la longueur AB demandée"),
@@ -136,11 +137,11 @@ describe("AxisLength's feedback", () => {
     () => <AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />,
     [
       answers(AxisLength, '8'),
-      shows("Pas tout à fait. Sur l'axe des ordonnées, A est en 2 et C en 6."),
+      shows("Sur l'axe des ordonnées, A est en 2 et C en 6."),
       answers(AxisLength, '4'),
-      asks(WhichMistake, "Tu avais d'abord trouvé AC = 8"),
-      answers(WhichMistake, 'sum'),
-      shows('Conseil : sur la figure, compte les carreaux entre les deux points'),
+      asks(MultipleChoice, "Tu avais d'abord trouvé AC = 8"),
+      answers(MultipleChoice, "J'ai additionné les ordonnées"),
+      shows('Compte les carreaux entre les deux points sur la figure'),
       ends(),
     ],
   )
@@ -150,7 +151,7 @@ describe("AxisLength's feedback", () => {
     () => <AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />,
     [
       answers(AxisLength, '-4'),
-      shows('Presque ! Une longueur peut-elle être négative ?'),
+      shows('Une longueur peut-elle être négative ?'),
       answers(AxisLength, '4'),
       ends(),
     ],

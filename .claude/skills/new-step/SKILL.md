@@ -126,14 +126,21 @@ Say so and ask before making such a change elsewhere.
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
-  A step that follows it writes `feedback: remediation({ answer, right, name, mistakes, scaffold })`
-  (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does:
-  it only lists its mistakes, each in its family (`'form'` with a `remark`, `'near'` with a `hint`, `'scaffold'` by default),
-  a mistake of form with `again`, more concrete, for when it comes back at once,
-  a mistake that no list of values can give, such as an equation, with `matches`,
-  and builds the solution in `scaffold`, ending with `<props.Again />`, choosing its path by `props.found` if need be;
-  the helper keeps the order, the wording (« Presque ! »), the second near miss, `ReflectOnMistake` and the tip.
-  Change the policy there, for every step at once, never by writing it again in a step.
+  A step that follows it writes `feedback: remediation({ answer, mistakes, scaffold, ask })`
+  (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does.
+  `answer` gives the right answer as the step's inputs, and `mistakes`, from the feedback's context,
+  the step's frequent mistakes, in a list from the most frequent:
+  each tells with `when` whether inputs come from it, and what the coach does follows from the text it gives:
+  `tell`, said at once before the question comes back (`again` when it comes back at once),
+  `hint`, a pointer before the question comes back,
+  or neither, the scaffold; all but `tell` give the `label` of the final question and a `tip`,
+  and may bring their own `scaffold`.
+  The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
+  `scaffold` builds the solution, ending with `<props.Again />`, and `ask` asks the final question about the first answer.
+  The helper keeps only the order: the second near miss, the final question once per exercise.
+  Everything the coach says is written in the step, as a string, shown as it is,
+  or a function returning JSX (`() => <>… {tex`c^2`}</>`) for math or a component:
+  JSX itself would be created for every mistake and could be shown only once.
   A step that needs none of it writes its `feedback` itself.
   - Scaffold the right solution first, then have the student name the mistake.
     Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
@@ -142,35 +149,37 @@ Say so and ask before making such a change elsewhere.
       the calculator in the other unit): the coach names it in a few words, then asks again.
       Students see nothing wrong in rounding and would not guess it; no scaffold fixes a calculator's mode.
     - A near miss (the square root forgotten or negative, a subtraction the wrong way, the ratio for the angle):
-      « Presque ! » with a hint that points at the slip without naming it
+      a hint that points at the slip without naming it
       (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
-      then one free try, without `ReflectOnMistake`: the hint has already told.
+      then one free try, without the final question: the hint has already told.
       A second near miss in a row goes to the scaffold rather than to the same hint.
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
       Skip only what the data already show (a triangle drawn, its sides labelled).
-      Once the question is answered right, `ReflectOnMistake` asks which frequent mistake the first answer came from,
-      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`WhichMistake`), when one gives it.
-      A wrong pick is corrected in one line, which also says what gives the answer;
+      Once the question is answered right, the final question asks which frequent mistake the first answer came from,
+      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`ask`), when one gives it.
+      A wrong pick is corrected in one line, which quotes the right label;
       after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
       Only the exercise asks it: a step of another one's scaffold, such as `AxisLength` in `CoordinatePythagoras`'s,
       is corrected there without it, so that an exercise asks it once, about what it asked.
-      List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
-      how the correction names it (« en oubliant la racine carrée »), the answers it gives and its tip;
-      those the answer comes from are all right,
-      and one that gives the right answer is never offered, which its correction would tell.
-      A rounded answer is compared within the rounding, the helper's `error`.
+      Those the answer comes from are all right,
+      and one whose `when` holds for the right answer is never offered: with these data, it is no mistake.
+      A mistake that gives several answers, some of which may be right, uses `gives(answer, values, { except, error })`,
+      which also compares a rounded answer within the rounding.
   - Name a mistake as the student made it, then advise to see it in the exercise's domain.
     The scaffold has taught the geometry; the student who got it wrong worked on a formula,
     so the mistakes offered are what they computed: `CoordinatePythagoras` offers « J'ai calculé (−3)² = −9 »
     and « J'ai additionné des coordonnées au lieu de les soustraire »,
     `RightTriangleAngle` « J'ai confondu le côté opposé et le côté adjacent ».
     Only four are offered: order them from the most frequent.
-    Then the tip, short, a concrete action rather than a moral, has them see the figure,
-    written without « Conseil : », which the coach adds, so starting in lowercase:
-    `tip: "dessine le triangle et lis chaque côté sur la figure. Une longueur est toujours positive."`
-    In `said`, `doing` and `tip`, math goes between dollars, `"J'ai calculé $(-3)^2 = -9$"`, shown in LaTeX.
+    Then the tip: a habit or a check that would have caught the mistake next time, in one sentence,
+    never the label said again (« Une longueur est toujours positive » after « J'ai gardé la racine négative » teaches nothing):
+    `tip: "Dessiner le triangle t'aidera à éviter les erreurs de signe."`,
+    or a check of the result, `sizeCheck` after a square or a negative length.
+    Mistakes caught by the same habit share their tip; a mistake without a useful one has none.
+    A string is shown as written, dollars included: math goes in a function,
+    `label: () => <>J'ai calculé {tex`(-3)^2 = -9`}</>`.
   - The scaffold asks for what the answer should come from (the theorem, the formula, the equation)
     and diagnoses that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
@@ -180,8 +189,8 @@ Say so and ask before making such a change elsewhere.
     A choice is a `MultipleChoice` whose `prompt` is the question (« Quel côté est opposé à l'angle droit ? »),
     never a `Coach` that asks something before another step; a `MultipleChoice` refuses an empty prompt.
   - A `<Coach>` comes before every step a remediation shows, the question asked again included, even for one word.
-    It is friendly about the answer (« Presque ! » after a slip, « Pas tout à fait. » otherwise)
-    and says in a few plain words what comes next (« Construisons le triangle. », « Puis l'autre côté. »),
+    It says in a few plain words what comes next (« Construisons le triangle. », « Puis l'autre côté. »),
+    without an opener such as « Presque ! » or « Pas tout à fait. », which adds nothing,
     never the step's question, which its prompt says, nor the answer, which the student would only copy,
     nor the method: how to find a side belongs in the remediation of the step that asks for it, after a wrong side
     (« Sur l'axe des ordonnées, A est en 2 et C en 6. »), not before every student tries it.
@@ -222,6 +231,8 @@ Say so and ask before making such a change elsewhere.
   Each answer names the exercise it answers, which is checked, and its fields, by name when there are several:
   `answers(Root, '2')`, `answers(RemarkableIdentity, { a: 'x', b: '3' })`, type-checked against the step's inputs.
   Use `asks` only for a question's text (`asks(Root, '…')`) or a question the script leaves unanswered.
+  A multiple choice is answered by a choice's key or its text, `answers(MultipleChoice, "J'ai oublié la racine carrée")`,
+  the text when its keys mean nothing, as in a remediation's final question.
   A package whose tests use it preloads `packages/core/src/exercise/test.mocks.tsx` in its `bunfig.toml`, as `packages/exercises` does.
 - A question bank: check every question over a few hundred seeds,
   like `content/MN1M/exam/_bank.test.tsx`

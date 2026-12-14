@@ -1,8 +1,8 @@
 import { Attempt, Board, Coach, PointInput } from '@learning/components'
-import { createStep, expr, schemas, tex } from '@learning/core'
+import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type Remediable } from '../../remediation'
+import { remediation, type Mistake } from '../../remediation'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */
@@ -22,45 +22,64 @@ export const VectorFromPointsData = v.pipe(
   v.transform((data) => ({ ...data, AB: data.B.subtract(data.A) })),
 )
 
-/** The frequent mistakes in the components of `AB`, from the most frequent, and the vector each gives. */
-function componentMistakes(
-  data: v.InferOutput<typeof VectorFromPointsData>,
-): Record<string, Remediable> {
-  return {
-    reversed: {
-      said: "J'ai soustrait les coordonnées de $B$ de celles de $A$",
-      doing: 'en soustrayant les coordonnées de $B$ de celles de $A$',
-      gives: [data.A.subtract(data.B)],
-      family: 'near',
+type Data = v.InferOutput<typeof VectorFromPointsData>
+type Inputs = { x: Expression<'output'>; y: Expression<'output'> }
+
+const vectorOf = ({ x, y }: Inputs) => expr([x, y], 'vector')
+
+/** The tip after the coordinates of `A` and `B` added, or `B`'s copied. */
+const followArrow = () => (
+  <>
+    Suis la flèche de {tex`A`} à {tex`B`} sur le quadrillage.
+  </>
+)
+
+/** The frequent mistakes in the components of `AB`, from the most frequent. */
+function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
+  return [
+    {
+      when: (inputs) => vectorOf(inputs).isEqual(data.A.subtract(data.B)),
       hint: () => (
         <>
           Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
         </>
       ),
-      tip: "la flèche part de $A$ et arrive en $B$. Ses composantes sont l'arrivée moins le départ.",
+      label: () => (
+        <>
+          J'ai soustrait les coordonnées de {tex`B`} de celles de {tex`A`}
+        </>
+      ),
+      tip: () => (
+        <>
+          Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {tex`B`}{' '}
+          moins celles de {tex`A`}.
+        </>
+      ),
     },
-    sum: {
-      said: "J'ai additionné les coordonnées de $A$ et de $B$",
-      doing: 'en additionnant les coordonnées de $A$ et de $B$',
-      gives: [data.A.add(data.B)],
-      tip: 'suis la flèche de $A$ à $B$ sur le quadrillage. Ses composantes sont les carreaux parcourus le long de chaque axe.',
+    {
+      when: (inputs) => vectorOf(inputs).isEqual(data.A.add(data.B)),
+      label: () => (
+        <>
+          J'ai additionné les coordonnées de {tex`A`} et de {tex`B`}
+        </>
+      ),
+      tip: followArrow,
     },
-    copied: {
-      said: "J'ai recopié les coordonnées de $B$",
-      doing: 'en recopiant les coordonnées de $B$',
-      gives: [data.B],
-      tip: "un vecteur n'est pas un point, mais un déplacement, de $A$ jusqu'à $B$.",
+    {
+      when: (inputs) => vectorOf(inputs).isEqual(data.B),
+      label: () => <>J'ai recopié les coordonnées de {tex`B`}</>,
+      tip: followArrow,
     },
-  }
+  ]
 }
 
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
- * After the coordinates subtracted the wrong way, « Presque ! » with a hint, and the question again;
+ * After the coordinates subtracted the wrong way, a hint, and the question again;
  * after any other answer, the question comes back with the arrow drawn, the coach asking to follow it from `A` to `B`,
  * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
- * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it, then reads a tip.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  * Also a step of `VectorNorm`'s remediation.
  *
  * @example
@@ -98,10 +117,14 @@ export const VectorFromPoints = createStep({
     ctx.inputs.y.isEqual(ctx.data.AB.components[1]!),
   ],
   feedback: remediation({
-    answer: (ctx) => expr([ctx.inputs.x, ctx.inputs.y], 'vector'),
-    right: (data) => data.AB,
-    name: () => '\\overrightarrow{AB}',
-    mistakes: (data) => componentMistakes(data),
+    answer: (data) => ({ x: data.AB.components[0]!, y: data.AB.components[1]! }),
+    mistakes: ({ data }) => componentMistakes(data),
+    ask: (props) => (
+      <p>
+        Tu avais d'abord trouvé {tex`\overrightarrow{AB}${vectorOf(props.first).coordinates()}`}.
+        D'où venait cette réponse{'\u202f'}?
+      </p>
+    ),
     scaffold: (props) => {
       const drawn = () => drawable(props.data.A) && drawable(props.data.B)
       return (
@@ -111,12 +134,12 @@ export const VectorFromPoints = createStep({
               when={drawn()}
               fallback={
                 <>
-                  Pas tout à fait. Les composantes de {tex`\overrightarrow{AB}`} sont les
-                  coordonnées de {tex`B`} moins celles de {tex`A`}.
+                  Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées de {tex`B`}{' '}
+                  moins celles de {tex`A`}.
                 </>
               }
             >
-              Pas tout à fait. Suis la flèche de {tex`A`} à {tex`B`}
+              Suis la flèche de {tex`A`} à {tex`B`}
               {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
             </Show>
           </Coach>
@@ -181,17 +204,16 @@ export const VectorArrow = createStep({
     return (
       <Show when={!ctx.correct}>
         <Coach>
-          Pas tout à fait{' '}:{' '}
           <Switch>
             <Match when={wrong(0) && wrong(1)}>
-              ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de{' '}
+              Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de{' '}
               {tex`\vec v`}.
             </Match>
             <Match when={wrong(0)}>
-              l'abscisse de l'extrémité ne correspond pas à la première composante de {tex`\vec v`}.
+              L'abscisse de l'extrémité ne correspond pas à la première composante de {tex`\vec v`}.
             </Match>
             <Match when={wrong(1)}>
-              l'ordonnée de l'extrémité ne correspond pas à la seconde composante de {tex`\vec v`}.
+              L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {tex`\vec v`}.
             </Match>
           </Switch>
         </Coach>

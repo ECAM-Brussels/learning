@@ -1,6 +1,6 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { WhichMistake } from '../../WhichMistake'
+import { MultipleChoice } from '../../MultipleChoice'
 import { AxisLength, RightAngleVertex } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
 import { VectorArrow, VectorFromPoints } from './VectorComponents'
@@ -13,7 +13,7 @@ describe("VectorNorm's feedback", () => {
     [
       answers(VectorNorm, '3'),
       shows(
-        "Pas tout à fait. Appelons A l'origine et B l'extrémité de la flèche. Construisons le triangle rectangle d'hypoténuse AB",
+        "Appelons A l'origine et B l'extrémité de la flèche. Construisons le triangle rectangle d'hypoténuse AB",
       ),
       answers(RightAngleVertex, '-2 ; 0'),
       answers(AxisLength, '2'),
@@ -21,9 +21,9 @@ describe("VectorNorm's feedback", () => {
       answers(Pythagoras, '\\sqrt{29}'),
       shows("C'est la norme de \\vec v"),
       answers(VectorNorm, '\\sqrt{29}'),
-      asks(WhichMistake, "Tu avais d'abord trouvé \\|\\vec v\\| = 3"),
-      answers(WhichMistake, 'lengths'),
-      shows("Conseil : dessine le triangle rectangle dont la flèche est l'hypoténuse"),
+      asks(MultipleChoice, "Tu avais d'abord trouvé \\|\\vec v\\| = 3"),
+      answers(MultipleChoice, "J'ai additionné les composantes au lieu de leurs carrés"),
+      shows('Dessine la flèche et son triangle rectangle'),
       ends(),
     ],
   )
@@ -33,9 +33,9 @@ describe("VectorNorm's feedback", () => {
     () => <VectorNorm components={['-2', '5']} figure={false} />,
     [
       answers(VectorNorm, '6'),
-      shows('Pas tout à fait. Représentons \\vec v dans un repère'),
+      shows('Représentons \\vec v dans un repère'),
       answers(VectorArrow, '5 ; -2'),
-      shows("ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent"),
+      shows("Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent"),
       answers(VectorArrow, '-2 ; 5'),
       shows("Appelons A l'origine et B l'extrémité de la flèche"),
       answers(RightAngleVertex, '0 ; 5'),
@@ -52,13 +52,13 @@ describe("VectorNorm's feedback", () => {
     () => <VectorNorm A={['-1', '2']} B={['2', '6']} triangle />,
     [
       answers(VectorNorm, '\\sqrt{40}'),
-      shows("Pas tout à fait. Calculons les côtés de l'angle droit."),
+      shows("Calculons les côtés de l'angle droit."),
       answers(AxisLength, '3'),
       answers(AxisLength, '4'),
       answers(Pythagoras, '5'),
       answers(VectorNorm, '5'),
-      answers(WhichMistake, 'root'),
-      shows("Ta réponse s'obtient en calculant la distance de l'origine à B"),
+      answers(MultipleChoice, "J'ai oublié la racine carrée"),
+      shows("Non, c'était plutôt : « J'ai calculé la distance de l'origine à B »."),
       ends(),
     ],
   )
@@ -68,7 +68,7 @@ describe("VectorNorm's feedback", () => {
     () => <VectorNorm components={['-3', '4']} />,
     [
       answers(VectorNorm, '-5'),
-      shows('Presque ! Une norme peut-elle être négative ?'),
+      shows('Une norme peut-elle être négative ?'),
       answers(VectorNorm, '5'),
       ends(),
     ],
@@ -81,7 +81,7 @@ describe("VectorFromPoints's feedback", () => {
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
       answers(VectorFromPoints, { x: '-3', y: '-4' }),
-      shows('Presque ! Pour aller de A à B, dans quel sens avance-t-on ?'),
+      shows('Pour aller de A à B, dans quel sens avance-t-on ?'),
       answers(VectorFromPoints, { x: '3', y: '4' }),
       ends(),
     ],
@@ -93,11 +93,11 @@ describe("VectorFromPoints's feedback", () => {
     [
       answers(VectorFromPoints, { x: '-3', y: '-4' }),
       answers(VectorFromPoints, { x: '-3', y: '-4' }),
-      shows('Pas tout à fait. Suis la flèche de A à B'),
+      shows('Suis la flèche de A à B'),
       answers(VectorFromPoints, { x: '3', y: '4' }),
-      asks(WhichMistake, "Tu avais d'abord trouvé \\overrightarrow{AB}"),
-      answers(WhichMistake, 'reversed'),
-      shows('Conseil : la flèche part de A et arrive en B'),
+      asks(MultipleChoice, "Tu avais d'abord trouvé \\overrightarrow{AB}"),
+      answers(MultipleChoice, "J'ai soustrait les coordonnées de B de celles de A"),
+      shows('Dis-toi « arrivée moins départ » : les coordonnées de B moins celles de A'),
       ends(),
     ],
   )
@@ -107,7 +107,7 @@ describe("VectorFromPoints's feedback", () => {
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
       answers(VectorFromPoints, { x: '3', y: '3' }),
-      shows('Pas tout à fait. Suis la flèche de A à B'),
+      shows('Suis la flèche de A à B'),
       answers(VectorFromPoints, { x: '3', y: '4' }),
       ends(),
     ],

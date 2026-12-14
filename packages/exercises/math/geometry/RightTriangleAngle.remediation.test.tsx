@@ -1,6 +1,6 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { WhichMistake } from '../../WhichMistake'
+import { MultipleChoice } from '../../MultipleChoice'
 import { RightTriangleAngle } from './RightTriangleAngle'
 import { AngleRelation, OppositeSide } from './TrigonometricRatios'
 
@@ -10,7 +10,7 @@ describe("RightTriangleAngle's feedback", () => {
     () => <RightTriangleAngle a="4" b="3" angle="A" />,
     [
       answers(RightTriangleAngle, '36.9'),
-      shows("Pas tout à fait. Repérons les côtés vus de l'angle \\widehat{A}"),
+      shows("Repérons les côtés vus de l'angle \\widehat{A}"),
       asks(OppositeSide, "Quel côté est opposé à l'angle \\widehat{A}"),
       answers(OppositeSide, 'b'),
       shows("Non : c'est BC, le seul côté qui ne passe pas par A"),
@@ -22,10 +22,10 @@ describe("RightTriangleAngle's feedback", () => {
       answers(AngleRelation, 'right'),
       shows('Avec cette égalité, calcule à nouveau \\widehat{A}'),
       answers(RightTriangleAngle, '53.1'),
-      asks(WhichMistake, "Tu avais d'abord trouvé \\widehat{A} = 36{,}9"),
-      asks(WhichMistake, "J'ai confondu le côté opposé et le côté adjacent"),
-      answers(WhichMistake, 'swapped'),
-      shows("Conseil : avant de choisir le rapport, marque sur la figure le côté opposé à l'angle"),
+      asks(MultipleChoice, "Tu avais d'abord trouvé \\widehat{A} = 36{,}9"),
+      asks(MultipleChoice, "J'ai confondu le côté opposé et le côté adjacent"),
+      answers(MultipleChoice, "J'ai confondu le côté opposé et le côté adjacent"),
+      shows("Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle"),
       ends(),
     ],
   )
@@ -35,16 +35,16 @@ describe("RightTriangleAngle's feedback", () => {
     () => <RightTriangleAngle a="4" b="3" angle="A" />,
     [
       answers(RightTriangleAngle, '0.9'),
-      shows('Presque ! Ta réponse est en radians : vérifie le mode de ta calculatrice'),
+      shows('Ta réponse est en radians : vérifie le mode de ta calculatrice'),
       answers(RightTriangleAngle, '1.33'),
-      shows("Presque ! Ta réponse est-elle l'angle \\widehat{A}, ou sa tangente ?"),
+      shows("Ta réponse est-elle l'angle \\widehat{A}, ou sa tangente ?"),
       answers(RightTriangleAngle, '53.2'),
-      shows("Presque ! Il faut l'arrondir au dixième"),
+      shows("Il faut l'arrondir au dixième"),
       answers(RightTriangleAngle, '53'),
-      shows("Presque ! Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
+      shows("Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
       answers(RightTriangleAngle, '52.4'),
       shows(
-        "Presque ! Tu as arrondi sa tangente avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle",
+        "Tu as arrondi sa tangente avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle",
       ),
       answers(RightTriangleAngle, '53.1'),
       ends(),
@@ -56,12 +56,12 @@ describe("RightTriangleAngle's feedback", () => {
     () => <RightTriangleAngle a="4" b="3" angle="A" />,
     [
       answers(RightTriangleAngle, '53.0'),
-      shows("Presque ! Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
+      shows("Tu as arrondi à l'unité, mais il faut arrondir au dixième"),
       answers(RightTriangleAngle, '53.2'),
-      shows("Presque ! Il faut l'arrondir au dixième"),
+      shows("Il faut l'arrondir au dixième"),
       answers(RightTriangleAngle, '53.2'),
       shows(
-        "Presque ! Arrondir au dixième, c'est garder un chiffre après la virgule, en regardant le suivant : 53{,}13\\ldots devient 53{,}1",
+        "Arrondir au dixième, c'est garder un chiffre après la virgule, en regardant le suivant : 53{,}13\\ldots devient 53{,}1",
       ),
       answers(RightTriangleAngle, '53.1'),
       ends(),
@@ -74,7 +74,7 @@ describe("RightTriangleAngle's feedback", () => {
     [
       answers(RightTriangleAngle, '0.9'),
       answers(RightTriangleAngle, '0.9'),
-      shows('Presque ! Ta calculatrice est toujours en radians : passe-la en mode DEG'),
+      shows('Ta calculatrice est toujours en radians : passe-la en mode DEG'),
       answers(RightTriangleAngle, '53.1'),
       ends(),
     ],
@@ -103,9 +103,7 @@ describe("RightTriangleAngle's feedback", () => {
     () => <RightTriangleAngle a="1" c="2" angle="A" exact />,
     [
       answers(RightTriangleAngle, '30.0'),
-      shows(
-        'Presque ! Ta réponse est une valeur approchée de \\widehat{A}, mais il faut sa valeur exacte',
-      ),
+      shows('Ta réponse est une valeur approchée de \\widehat{A}, mais il faut sa valeur exacte'),
       answers(RightTriangleAngle, '\\arcsin(\\frac{1}{2})'),
       shows('Ta réponse est en radians'),
       answers(RightTriangleAngle, '30'),
@@ -134,7 +132,7 @@ describe("RightTriangleAngle's feedback", () => {
       shows('Le côté qui reste, LM, est donc adjacent à \\widehat{L}'),
       answers(AngleRelation, 'right'),
       answers(RightTriangleAngle, '67.4'),
-      answers(WhichMistake, 'swapped'),
+      answers(MultipleChoice, "J'ai confondu le côté opposé et le côté adjacent"),
       ends(),
     ],
   )

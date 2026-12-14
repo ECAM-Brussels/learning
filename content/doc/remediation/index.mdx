@@ -70,11 +70,44 @@ et le mot que la correction lui a donné en reposant la question, `<ctx.Self not
 Une correction peut ainsi réagir autrement la deuxième fois.
 
 Les exercices de géométrie écrivent leur correction avec `remediation` (`@learning/exercises/remediation`) :
-l'exercice donne seulement ses erreurs fréquentes, chacune dans sa famille
-(une erreur de forme, `'form'`, avec sa remarque ; une réponse presque juste, `'near'`, avec son indice ; les autres, par défaut),
-et la construction de la bonne solution, qui finit par `<props.Again />`.
-`remediation` s'occupe du reste, de la même façon pour tous :
-l'ordre, « Presque ! », la deuxième réponse presque juste, la question finale et le conseil (voir « Conseils » ci-dessous).
+l'exercice donne la bonne réponse (`answer`),
+ses erreurs fréquentes, de la plus fréquente à la plus rare,
+la construction de la bonne solution, qui finit par `<props.Again />`,
+et la question finale (`ask`).
+Chaque erreur dit à quelle réponse on la reconnaît (`when`),
+puis ce que le coach en dit, qui décide de la suite :
+`tell`, l'erreur nommée tout de suite, avant de reposer la question ;
+`hint`, un indice, avant de reposer la question ;
+ni l'un ni l'autre, la construction.
+Sauf après `tell`, elle donne aussi son choix dans la question finale (`label`) et son conseil (`tip`).
+
+```tsx
+feedback: remediation({
+  answer: (data) => ({ length: lengthOf(data) }),
+  mistakes: ({ data }) => [
+    {
+      when: ({ length }) => length.isEqual(lengthOf(data).negate()),
+      hint: 'Une longueur peut-elle être négative ?',
+      label: "J'ai gardé la racine carrée négative",
+      tip: 'Compare ta réponse aux côtés de la figure.',
+    },
+  ],
+  ask: ({ first }) => (
+    <p>Tu avais d'abord trouvé {tex`c = ${first.length}`}. D'où venait cette réponse ?</p>
+  ),
+  scaffold: (props) => (
+    <BackToTheorem triangle={props.data}>
+      <props.Again />
+    </BackToTheorem>
+  ),
+})
+```
+
+Tout ce que dit le coach est écrit dans l'exercice :
+une chaîne s'affiche telle quelle,
+et une fonction qui renvoie du JSX sert aux formules et aux composants.
+`remediation` ne garde que l'ordre :
+la deuxième réponse presque juste, la question finale une seule fois par exercice (voir « Conseils » ci-dessous).
 Un exercice simple n'en a pas besoin et écrit son `feedback` lui-même.
 
 ## Le code de l'exemple
@@ -202,17 +235,17 @@ testConversation(
 L'exercice s'écrit comme dans une page, sans `id`, après `() =>`.
 Chaque ligne suivante est un tour de la conversation :
 
-| Ligne                                             | Ce qu'elle vérifie                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                |
-| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant    |
-| `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs) |
-| `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                       |
-| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                    |
-| `asks(Root)`                                      | La question suivante est cet exercice                                  |
-| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte |
-| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi        |
-| `ends()`                                          | Il ne reste aucune question                                            |
+| Ligne                                             | Ce qu'elle vérifie                                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                                           |
+| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant                               |
+| `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs), ou ce choix par son texte |
+| `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                                                  |
+| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                                               |
+| `asks(Root)`                                      | La question suivante est cet exercice                                                             |
+| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte                            |
+| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi                                   |
+| `ends()`                                          | Il ne reste aucune question                                                                       |
 
 Chaque réponse vérifie d'abord que c'est bien cet exercice qui pose la question,
 et l'éditeur signale un champ que l'exercice n'a pas, ou qui manque.
@@ -252,26 +285,27 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   le coach nomme l'erreur en quelques mots, puis repose la question :
   qui arrondit n'y voit rien de faux, et ne le devinerait pas ;
   si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
-  « Presque ! » et un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
+  un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
   puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction ;
   une erreur de forme qui revient aussitôt reçoit une remarque plus concrète (`again`) ;
   sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
   puis répond à nouveau.
   `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.
 - Une fois la bonne réponse trouvée,
-  demandez d'où venait la première avec `ReflectOnMistake` (« Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »),
+  demandez d'où venait la première (« Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »),
   quand une erreur fréquente la donne, sauf après un indice, qui l'a déjà montrée,
   et seulement pour l'exercice lui-même, pas pour une étape de sa construction, pour ne la poser qu'une fois :
   sachant maintenant résoudre, l'étudiant·e compare plutôt que de deviner.
-  Le coach donne ensuite le conseil (`tip`) de l'erreur dont venait la réponse,
-  précédé de « Conseil : », qu'il ajoute lui-même : écrivez-le donc en commençant par une minuscule.
+  Le coach donne ensuite le conseil (`tip`) de l'erreur dont venait la réponse.
 - Nommez une erreur comme l'étudiant·e l'a faite, puis conseillez de la voir autrement :
   qui s'est trompé·e a calculé avec une formule.
   `CoordinatePythagoras` propose ainsi « J'ai calculé (−3)² = −9 »,
-  puis « Conseil : les différences de coordonnées sont les côtés de l'angle droit. Lis leur longueur sur la figure, elle est toujours positive. »
-  Les formules s'écrivent entre dollars dans ces phrases, `"J'ai calculé $(-3)^2 = -9$"`, et s'affichent en LaTeX.
+  puis le conseil « Dessiner le triangle t'aidera à éviter les erreurs de signe. »
+  Une erreur qui donne la bonne réponse avec ces données n'est pas proposée.
   Seules quatre erreurs sont proposées : rangez-les de la plus fréquente à la plus rare.
-  Un conseil tient en une phrase, une action concrète plutôt qu'une morale.
+  Un conseil tient en une phrase : une habitude ou une vérification qui aurait évité l'erreur,
+  jamais l'erreur redite : « Une longueur est toujours positive » n'apprend rien après « J'ai gardé la racine négative ».
+  Une erreur sans conseil utile n'en a pas.
 - La construction demande ce dont la réponse devrait venir (le théorème, la formule, l'équation),
   et le diagnostique plutôt que d'expliquer ce qui ne va pas.
   `Pythagoras` demande ainsi le théorème, puis le carré du côté, puis le côté.
@@ -283,8 +317,8 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   Un `MultipleChoice` sans question est refusé.
 - Avant chaque étape de la remédiation, et avant `<ctx.Self />`, un message du coach, ne serait-ce qu'un mot :
   sans lui, le passage d'une question à l'autre est abrupt.
-  Il réagit avec bienveillance à la réponse (« Presque ! » après une étourderie, « Pas tout à fait. » sinon)
-  et dit en quelques mots simples ce qui suit (« Construisons le triangle. », « Puis l'autre côté. »).
+  Il dit en quelques mots simples ce qui suit (« Construisons le triangle. », « Puis l'autre côté. »),
+  sans « Presque ! » ni « Pas tout à fait. », qui n'apportent rien.
   Il n'explique pas la méthode :
   comment trouver un côté vient dans la remédiation de l'étape qui le demande, après un côté faux,
   pas avant que chacun l'essaie.

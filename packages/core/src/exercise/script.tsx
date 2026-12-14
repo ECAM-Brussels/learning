@@ -217,6 +217,7 @@ const valuesOf = (answer: string | Record<string, string>) =>
  * naming its fields, `answers(RemarkableIdentity, { a: 'x', b: '3' })`,
  * or giving the value alone when it has a single one, `answers(Root, '2')`.
  * A multiple choice takes the keys of the choices to tick, `answers(MultipleChoice, 'b')`, or `'a, c'` for several,
+ * or the text of the one to tick, `answers(MultipleChoice, "J'ai oublié la racine carrée")`,
  * and a point its coordinates, `answers(RightAngleVertex, '-1 ; 6')`.
  */
 export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): Turn => ({

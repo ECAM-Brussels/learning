@@ -2,8 +2,7 @@ import { Attempt, Coach } from '@learning/components'
 import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type FormMistake, type Remediable } from '../../remediation'
-import type { Value } from '../../WhichMistake'
+import { gives, remediation, type Mistake } from '../../remediation'
 import { known, RightTriangleFigure } from './RightTriangle'
 import {
   AngleRelation,
@@ -47,17 +46,12 @@ export const RightTriangleAngleData = v.pipe(
 
 type Data = v.InferOutput<typeof RightTriangleAngleData>
 
-/**
- * The frequent mistakes of `RightTriangleAngle`, from the most frequent, and the angles each gives,
- * rounded as the answer is, to be shown.
- */
-function mistakesOf(data: Data): Record<string, Remediable> {
+type Inputs = { angle: Expression<'output'> }
+
+/** The frequent mistakes of `RightTriangleAngle`, from the most frequent, mistakes of form first. */
+function mistakesOf(data: Data): Mistake<Data, Inputs>[] {
   const inUnit = (radians: Expression<'output'>) =>
     data.unit === 'degrees' ? radians.toDegrees() : radians
-  const rounded = (value: Expression<'output'>) => {
-    const n = value.N(data.decimals)
-    return Number.isFinite(n) ? expr(n) : value
-  }
   const angle = (inverse: string, num: string, den: string) => {
     const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
     // A sine or cosine above 1 is no angle's.
@@ -71,72 +65,76 @@ function mistakesOf(data: Data): Record<string, Remediable> {
   const other = data.unit === 'degrees' ? 'radians' : 'degrés'
   const hat = `\\widehat{${data.angle}}`
   const error = 10 ** -data.decimals
-  const asAngle = (answer: Value) => answer as Expression<'output'>
+  const is =
+    (...values: Expression<'output'>[]) =>
+    ({ angle }: Inputs) =>
+      gives(angle, values, { error, except: data.answer })
   // An answer rounded to fewer decimals than asked, to each number of them, even written with zeros, 53,0 for 53.
-  const roundedTo = Object.fromEntries(
-    Array.from({ length: data.exact ? 0 : data.decimals }, (_, k): [string, FormMistake] => [
-      `rounded-${k}`,
-      {
-        family: 'form',
-        remark: () => (
-          <>
-            Tu as arrondi {describeRounding(k)}, mais il faut arrondir{' '}
-            {describeRounding(data.decimals)}.
-          </>
-        ),
-        matches: async (answer) =>
-          Math.abs(asAngle(answer).N() - data.answer.N(k)) < 1e-9 ||
-          (await asAngle(answer).isRoundingOf(data.answer, k)),
-      },
-    ]),
+  const roundedTo = Array.from(
+    { length: data.exact ? 0 : data.decimals },
+    (_, k): Mistake<Data, Inputs> => ({
+      when: async ({ angle }) =>
+        Math.abs(angle.N() - data.answer.N(k)) < 1e-9 || (await angle.isRoundingOf(data.answer, k)),
+      tell: () => (
+        <>
+          Tu as arrondi {describeRounding(k)}, mais il faut arrondir{' '}
+          {describeRounding(data.decimals)}.
+        </>
+      ),
+    }),
   )
-  return {
+  return [
     // Within the rounding, the angle is right, but rounded badly or not exact.
-    approximate: {
-      family: 'form',
-      remark: () => (
-        <Show
-          when={data.exact}
-          fallback={<>Il faut l'arrondir {describeRounding(data.decimals)}.</>}
-        >
-          Ta réponse est une valeur approchée de {tex`${hat}`}, mais il faut sa valeur exacte.
-        </Show>
+    {
+      when: ({ angle }) => angle.isEqual(data.answer, error),
+      tell: () => (
+        <>
+          <Show
+            when={data.exact}
+            fallback={<>Il faut l'arrondir {describeRounding(data.decimals)}.</>}
+          >
+            Ta réponse est une valeur approchée de {tex`${hat}`}, mais il faut sa valeur exacte.
+          </Show>
+        </>
       ),
       again: () => (
-        <Show
-          when={!data.exact}
-          fallback={
-            <>
-              Écris {tex`${hat}`} sans l'arrondir{'\u00a0'}: avec {tex`${data.ratio.inverse}`}, ou
-              comme un angle remarquable.
-            </>
-          }
-        >
-          Arrondir {describeRounding(data.decimals)}, c'est{' '}
-          {data.decimals === 0
-            ? "prendre l'entier le plus proche"
-            : `garder ${data.decimals === 1 ? 'un chiffre' : `${data.decimals} chiffres`} après la virgule, en regardant le suivant`}
-          {'\u00a0'}: {tex`${expr(data.answer.N(data.decimals + 2))}\ldots`} devient{' '}
-          {tex`${expr(data.answer.N(data.decimals))}`}.
-        </Show>
+        <>
+          <Show
+            when={!data.exact}
+            fallback={
+              <>
+                Écris {tex`${hat}`} sans l'arrondir{'\u00a0'}: avec {tex`${data.ratio.inverse}`}, ou
+                comme un angle remarquable.
+              </>
+            }
+          >
+            Arrondir {describeRounding(data.decimals)}, c'est{' '}
+            {data.decimals === 0
+              ? "prendre l'entier le plus proche"
+              : `garder ${data.decimals === 1 ? 'un chiffre' : `${data.decimals} chiffres`} après la virgule, en regardant le suivant`}
+            {'\u00a0'}: {tex`${expr(data.answer.N(data.decimals + 2))}\ldots`} devient{' '}
+            {tex`${expr(data.answer.N(data.decimals))}`}.
+          </Show>
+        </>
       ),
-      matches: (answer) => asAngle(answer).isEqual(data.answer, error),
     },
     ...roundedTo,
-    early: {
-      family: 'form',
-      remark: () => (
+    {
+      when: async ({ angle }) => (await roundedRatio(data, angle, error)) !== undefined,
+      tell: () => (
         <>
           Tu as arrondi {data.ratio.its} avant de calculer l'angle{'\u00a0'}: garde sa valeur
           exacte, et n'arrondis que l'angle.
         </>
       ),
-      matches: async (answer) => (await roundedRatio(data, asAngle(answer), error)) !== undefined,
     },
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
-    unit: {
-      family: 'form',
-      remark: () => (
+    {
+      when: ({ angle }) =>
+        gives(angle, [data.unit === 'degrees' ? data.radians : data.radians.toDegrees()], {
+          error,
+        }),
+      tell: () => (
         <>
           Ta réponse est en {other}
           {'\u00a0'}: vérifie le mode de ta calculatrice.
@@ -149,36 +147,48 @@ function mistakesOf(data: Data): Record<string, Remediable> {
           nouveau.
         </>
       ),
-      gives: [rounded(data.unit === 'degrees' ? data.radians : data.radians.toDegrees())],
     },
-    swapped: {
-      said: "J'ai confondu le côté opposé et le côté adjacent",
-      doing: 'en confondant le côté opposé et le côté adjacent',
-      gives: [right.subtract(data.answer), ...angle(inverse, den, num)].map(rounded),
-      tip: "avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.",
+    {
+      when: is(right.subtract(data.answer), ...angle(inverse, den, num)),
+      label: "J'ai confondu le côté opposé et le côté adjacent",
+      tip: "Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.",
     },
-    wrongRatio: {
-      said: "J'ai pris le mauvais rapport\u00a0: $\\sin$, $\\cos$ ou $\\tan$",
-      doing: 'en prenant le mauvais rapport',
-      gives: others
-        .flatMap((ratio) => [...angle(ratio.inverse, num, den), ...angle(ratio.inverse, den, num)])
-        .map(rounded),
-      tip: "nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\\sin$, $\\cos$ ou $\\tan$.",
+    {
+      when: is(
+        ...others.flatMap((ratio) => [
+          ...angle(ratio.inverse, num, den),
+          ...angle(ratio.inverse, den, num),
+        ]),
+      ),
+      label: () => (
+        <>
+          J'ai pris le mauvais rapport{'\u00a0'}: {tex`\sin`}, {tex`\cos`} ou {tex`\tan`}
+        </>
+      ),
+      tip: () => (
+        <>
+          Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse.
+          Ce sont eux qui choisissent {tex`\sin`}, {tex`\cos`} ou {tex`\tan`}.
+        </>
+      ),
     },
-    ratio: {
-      said: `J'ai donné ${data.ratio.the} au lieu de l'angle`,
-      doing: `en donnant ${data.ratio.the} au lieu de l'angle`,
-      gives: [rounded(data.ratio.value)],
-      family: 'near',
+    {
+      when: is(data.ratio.value),
       hint: () => (
         <>
           Ta réponse est-elle l'angle {tex`${hat}`}, ou {data.ratio.its}
           {'\u202f'}?
         </>
       ),
-      tip: "$\\sin$, $\\cos$ et $\\tan$ donnent un rapport de côtés\u202f; $\\arcsin$, $\\arccos$ et $\\arctan$ donnent l'angle.",
+      label: `J'ai donné ${data.ratio.the} au lieu de l'angle`,
+      tip: () => (
+        <>
+          Vérifie que ta réponse peut être un angle aigu{'\u00a0'}: entre {tex`0`} et{' '}
+          {data.unit === 'degrees' ? tex`90^\circ` : tex`\frac{\pi}{2}`}.
+        </>
+      ),
     },
-  }
+  ]
 }
 
 /**
@@ -209,10 +219,10 @@ async function roundedRatio(data: Data, answer: Expression<'output'>, error: num
  * the angle rounded to fewer decimals than asked, or computed from its ratio rounded first;
  * the angle in the other unit, to check the calculator's mode,
  * even when another mistake gives it too, as `\arcsin(\frac{1}{2})` and the ratio `\frac{1}{2}` do in degrees.
- * After the ratio rather than the angle, a near miss, « Presque ! » with a hint, and the question again.
+ * After the ratio rather than the angle, a near miss, a hint, and the question again.
  * After any other answer, the student picks the sides seen from the angle (`SidesOfAngle`),
  * then the equality they give (`AngleRelation`), then the question again.
- * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it,
+ * Once right, the student says which mistake the first answer came from, when one gives it,
  * named as they computed it (the opposite and adjacent sides mixed up, the wrong ratio), then reads a tip.
  *
  * @example
@@ -271,16 +281,19 @@ export const RightTriangleAngle = createStep({
       : ctx.inputs.angle.isRoundingOf(angle, ctx.data.decimals)
   },
   feedback: remediation({
-    answer: (ctx) => ctx.inputs.angle,
-    right: (data) => data.answer,
-    name: (data) => `\\widehat{${data.angle}}`,
-    error: (data) => 10 ** -data.decimals,
-    mistakes: (data) => mistakesOf(data),
+    answer: (data) => ({ angle: data.answer }),
+    mistakes: ({ data }) => mistakesOf(data),
+    ask: (props) => (
+      <p>
+        Tu avais d'abord trouvé {tex`\widehat{${props.data.angle}} = ${props.first.angle}`}. D'où
+        venait cette réponse{'\u202f'}?
+      </p>
+    ),
     scaffold: (props) => {
       const hat = () => `\\widehat{${props.data.angle}}`
       return (
         <>
-          <Coach>Pas tout à fait. Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
+          <Coach>Repérons les côtés vus de l'angle {tex`${hat()}`}.</Coach>
           <SidesOfAngle triangle={props.data}>
             <Coach>Avec ces côtés, choisis l'égalité qui donne {tex`${hat()}`}.</Coach>
             <AngleRelation {...sameAngle(props.data)}>

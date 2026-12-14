@@ -4,7 +4,7 @@ import { type JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
-import { remediation, type Remediable } from '../../remediation'
+import { remediation, type Mistake } from '../../remediation'
 import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,
@@ -56,43 +56,46 @@ const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\r
 /** Each side from the lengths themselves, rather than their squares. */
 const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 
-/** The frequent mistakes of `Pythagoras`, from the most frequent, and the length each gives. */
-function mistakesOf(data: Triangle): Record<string, Remediable> {
+/** The tip after a square or a negative length: a check that would have caught it. */
+export const sizeCheck =
+  "Compare ta réponse aux côtés de la figure\u00a0: l'hypoténuse est le plus long, mais elle est plus courte que les deux autres mis bout à bout."
+
+/** The tip after the hypotenuse taken for another side. */
+const markHypotenuse = "Marque l'hypoténuse sur la figure avant d'écrire le théorème."
+
+/** The frequent mistakes of `Pythagoras`, from the most frequent. */
+function mistakesOf(data: Triangle): Mistake<Triangle, { length: Expression<'output'> }>[] {
   const leg = data.missing !== 'c'
-  return {
-    lengths: {
-      said: leg
+  const name = data.sides[data.missing]
+  const value = (latex: string) => expr(latex).subs(known(data))
+  return [
+    {
+      when: ({ length }) => length.isEqual(value(lengthsOf[data.missing])),
+      label: leg
         ? "J'ai soustrait les longueurs au lieu de leurs carrés"
         : "J'ai additionné les longueurs au lieu de leurs carrés",
-      doing: leg ? 'en soustrayant les longueurs' : 'en additionnant les longueurs',
-      gives: [expr(lengthsOf[data.missing]).subs(known(data))],
-      tip: "le théorème de Pythagore parle des aires des carrés construits sur les côtés. Ce sont elles qui s'additionnent, pas les longueurs.",
+      tip: "Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.",
     },
-    operation: {
-      said: leg
+    {
+      when: ({ length }) => length.isEqual(value(otherOperation[data.missing]).sqrt()),
+      label: leg
         ? "J'ai additionné les carrés au lieu de les soustraire"
         : "J'ai soustrait les carrés au lieu de les additionner",
-      doing: leg ? 'en additionnant les carrés' : 'en soustrayant les carrés',
-      gives: [expr(otherOperation[data.missing]).subs(known(data)).sqrt()],
-      tip: "repère d'abord l'hypoténuse, le côté opposé à l'angle droit. Son carré est la somme des carrés des deux autres.",
+      tip: markHypotenuse,
     },
-    root: {
-      said: "J'ai oublié la racine carrée",
-      doing: 'en oubliant la racine carrée',
-      gives: [squareValue(data)],
-      family: 'near',
-      hint: () => <SquareHint name={data.sides[data.missing]} />,
-      tip: "le théorème donne l'aire du carré construit sur le côté. Sa longueur en est la racine carrée.",
+    {
+      when: ({ length }) => length.isEqual(squareValue(data)),
+      hint: () => <SquareHint name={name} />,
+      label: "J'ai oublié la racine carrée",
+      tip: sizeCheck,
     },
-    negative: {
-      said: "J'ai gardé la racine carrée négative",
-      doing: 'en gardant la racine carrée négative',
-      gives: [lengthOf(data).negate()],
-      family: 'near',
+    {
+      when: ({ length }) => length.isEqual(lengthOf(data).negate()),
       hint: () => <NegativeHint />,
-      tip: 'une longueur est toujours positive.',
+      label: "J'ai gardé la racine carrée négative",
+      tip: sizeCheck,
     },
-  }
+  ]
 }
 
 /** The hint after a square given for a length named `name`, in LaTeX. */
@@ -161,7 +164,6 @@ export const PythagorasSquare = createStep({
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
       <Coach>
-        <p>Pas tout à fait{'\u00a0'}:</p>
         {tex.steps([
           `${ctx.data.sides[ctx.data.missing]}^2`,
           withNames(squareOf[ctx.data.missing], ctx.data.sides),
@@ -223,63 +225,58 @@ export const PythagorasEquation = createStep({
     ctx.inputs.equation.subs(byName(ctx.data)).isEquivalent(relation(ctx.data, relations.right)),
   ],
   feedback: remediation({
-    answer: (ctx) => ctx.inputs.equation,
-    right: (data) => relation(data, relations.right),
-    name: () => '',
-    mistakes: (data) => ({
-      hypotenuse: {
-        family: 'near',
-        said: "J'ai pris un côté de l'angle droit pour l'hypoténuse",
-        doing: "en prenant un côté de l'angle droit pour l'hypoténuse",
-        gives: [],
-        tip: "repère d'abord l'hypoténuse, le côté opposé à l'angle droit, avant d'écrire le théorème.",
+    answer: (data) => ({ equation: relation(data, relations.right) }),
+    mistakes: ({ data }) => [
+      {
+        when: async ({ equation }) => {
+          const substituted = equation.subs(byName(data))
+          return (
+            (await substituted.isEquivalent(relation(data, relations.hypotenuseA))) ||
+            (await substituted.isEquivalent(relation(data, relations.hypotenuseB)))
+          )
+        },
         hint: () => (
           <>
             Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?
           </>
         ),
-        matches: async (answer) => {
-          if ('components' in answer) return false
-          const equation = answer.subs(byName(data))
-          return (
-            (await equation.isEquivalent(relation(data, relations.hypotenuseA))) ||
-            (await equation.isEquivalent(relation(data, relations.hypotenuseB)))
-          )
-        },
-      },
-    }),
-    scaffold: (props) => (
-      <Show
-        when={props.found.includes('hypotenuse')}
-        fallback={
-          <>
+        label: "J'ai pris un côté de l'angle droit pour l'hypoténuse",
+        tip: markHypotenuse,
+        scaffold: (props) => (
+          <OppositeSide
+            a={props.data.a}
+            b={props.data.b}
+            c={props.data.c}
+            names={props.data.names}
+            rotation={props.data.rotation}
+          >
             <Coach>
-              Pas tout à fait. Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.
+              {tex`${props.data.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
             </Coach>
-            <PythagorasWater
-              a={props.data.a}
-              b={props.data.b}
-              c={props.data.c}
-              sides={props.data.sides}
-            />
-            <Coach>Écris maintenant le théorème à nouveau.</Coach>
             <props.Again />
-          </>
-        }
-      >
-        <OppositeSide
+          </OppositeSide>
+        ),
+      },
+    ],
+    ask: (props) => (
+      <p>
+        Tu avais d'abord écrit {tex`${props.first.equation}`}. D'où venait cette réponse{'\u202f'}?
+      </p>
+    ),
+    scaffold: (props) => (
+      <>
+        <Coach>
+          Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.
+        </Coach>
+        <PythagorasWater
           a={props.data.a}
           b={props.data.b}
           c={props.data.c}
-          names={props.data.names}
-          rotation={props.data.rotation}
-        >
-          <Coach>
-            {tex`${props.data.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.
-          </Coach>
-          <props.Again />
-        </OppositeSide>
-      </Show>
+          sides={props.data.sides}
+        />
+        <Coach>Écris maintenant le théorème à nouveau.</Coach>
+        <props.Again />
+      </>
     ),
   }),
 })
@@ -350,12 +347,12 @@ function BackToTheorem(props: {
  * or, with `vertices` instead, by the vertices they join, the right angle at the third: `BC`, `AC` and `AB` for `ABC`.
  * The figure is to scale, and `rotation` turns it, so that the hypotenuse is found wherever it lies.
  * The lengths may be numbers or expressions; a decimal answer is refused, as an exact value is asked.
- * After a near miss, the square root forgotten or negative, « Presque ! » with a hint, and the question again;
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
  * a second near miss goes to the theorem.
  * After any other answer, back to the theorem: the student writes it (`PythagorasEquation`),
  * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
  * then the question again.
- * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it,
+ * Once right, the student says which mistake the first answer came from, when one gives it,
  * then reads a tip that has them see the triangle rather than the formula.
  *
  * @example
@@ -399,13 +396,18 @@ export const Pythagoras = createStep({
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(lengthOf(ctx.data)),
   feedback: remediation({
-    answer: (ctx) => ctx.inputs.length,
-    right: (data) => lengthOf(data),
-    name: (data) => data.sides[data.missing],
-    mistakes: (data) => mistakesOf(data),
+    answer: (data) => ({ length: lengthOf(data) }),
+    mistakes: ({ data }) => mistakesOf(data),
+    ask: (props) => (
+      <p>
+        Tu avais d'abord trouvé{' '}
+        {tex`${props.data.sides[props.data.missing]} = ${props.first.length}`}. D'où venait cette
+        réponse{'\u202f'}?
+      </p>
+    ),
     scaffold: (props) => (
       <>
-        <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
+        <Coach>Repartons du théorème de Pythagore.</Coach>
         <BackToTheorem triangle={props.data}>
           <Coach>
             Il ne reste plus qu'à trouver {tex`${props.data.sides[props.data.missing]}`}.

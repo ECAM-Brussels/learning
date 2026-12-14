@@ -1,8 +1,8 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex } from '@learning/core'
+import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type Remediable } from '../../remediation'
+import { gives, remediation, type Mistake } from '../../remediation'
 import {
   AxesFigure,
   distanceMistakes,
@@ -51,40 +51,41 @@ export const VectorNormData = v.pipe(
   }),
 )
 
+type Data = v.InferOutput<typeof VectorNormData>
+type Inputs = { norm: Expression<'output'> }
+
 /**
- * The frequent mistakes in the norm, from the most frequent, and the norms each gives:
+ * The frequent mistakes in the norm, from the most frequent:
  * those of the distance from `A` to `B`, or, given its components,
  * a side of the arrow's triangle wrong, the components added, or the square root.
  */
-function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string, Remediable> {
-  const distance = distanceMistakes(data.from, data.to, {
+function normMistakes(data: Data): Mistake<Data, Inputs>[] {
+  const distance = distanceMistakes<Data, Inputs>(data.from, data.to, ({ norm }) => norm, {
     name: `\\|${data.name}\\|`,
     quantity: 'Une norme',
   })
-  if (!data.components) return distance
-  const [a, b] = data.components.components
-  return {
-    lengths: {
-      said: "J'ai additionné les composantes au lieu de leurs carrés",
-      doing: 'en additionnant les composantes',
-      gives: [a!.abs().add(b!.abs()), a!.add(b!)],
-      tip: "dessine le triangle rectangle dont la flèche est l'hypoténuse. Pythagore additionne les carrés de ses côtés, pas ses côtés.",
-    },
-    ...(distance.square && {
-      square: {
-        ...distance.square,
-        tip: "les composantes sont les côtés de l'angle droit du triangle dont la flèche est l'hypoténuse. Lis leur longueur sur la figure, elle est toujours positive.",
-      },
-    }),
-    root: {
-      ...distance.root!,
-      tip: "Pythagore donne l'aire du carré construit sur la flèche. Sa longueur en est la racine carrée.",
-    },
-    negative: {
-      ...distance.negative!,
-      tip: 'une norme est une longueur, toujours positive.',
-    },
+  if (!data.components) {
+    return [
+      distance.lengths,
+      distance.square,
+      distance.sum,
+      distance.root,
+      distance.originB,
+      distance.originA,
+      distance.negative,
+    ].filter((mistake) => mistake !== undefined)
   }
+  const [a, b] = data.components.components
+  return [
+    {
+      when: ({ norm }) => gives(norm, [a!.abs().add(b!.abs()), a!.add(b!)], { except: data.norm }),
+      label: "J'ai additionné les composantes au lieu de leurs carrés",
+      tip: 'Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.',
+    },
+    ...(distance.square ? [distance.square] : []),
+    distance.root,
+    distance.negative,
+  ]
 }
 
 /**
@@ -93,12 +94,12 @@ function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string
  * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
  * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
- * After a near miss, the square root forgotten or negative, « Presque ! » with a hint, and the question again;
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
  * a second near miss goes to the scaffold.
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
  * when the vector, given by its components, isn't drawn,
  * then builds the right triangle whose hypotenuse is the arrow (`RightTriangleScaffold`), then the question again.
- * Once right, the student says which mistake the first answer came from (`ReflectOnMistake`), when one gives it, then reads a tip.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  *
  * @example
  * <VectorNorm id="norme" components={['-2', '5']} triangle />
@@ -153,10 +154,15 @@ export const VectorNorm = createStep({
   ),
   grade: (ctx) => ctx.inputs.norm.isEqual(ctx.data.norm),
   feedback: remediation({
-    answer: (ctx) => ctx.inputs.norm,
-    right: (data) => data.norm,
-    name: (data) => `\\|${data.name}\\|`,
-    mistakes: (data) => normMistakes(data),
+    answer: (data) => ({ norm: data.norm }),
+    mistakes: ({ data }) => normMistakes(data),
+    ask: (props) => (
+      <p>
+        Tu avais d'abord trouvé {tex`\|${props.data.name}\| = ${props.first.norm}`}. D'où venait
+        cette réponse
+        {'\u202f'}?
+      </p>
+    ),
     scaffold: (props) => {
       const naming = () =>
         props.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
@@ -173,7 +179,7 @@ export const VectorNorm = createStep({
               B={props.data.to}
               triangle={props.data.triangle}
               legs={props.data.legs}
-              lead={<>Pas tout à fait. {naming()}</>}
+              lead={naming()}
             >
               <Coach>C'est la norme de {tex`${props.data.name}`}.</Coach>
               <props.Again />
@@ -182,7 +188,7 @@ export const VectorNorm = createStep({
         >
           {(components) => (
             <>
-              <Coach>Pas tout à fait. Représentons {tex`\vec v`} dans un repère.</Coach>
+              <Coach>Représentons {tex`\vec v`} dans un repère.</Coach>
               <VectorArrow components={components()}>
                 <RightTriangleScaffold
                   A={props.data.from}
