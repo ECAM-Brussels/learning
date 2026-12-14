@@ -1,6 +1,6 @@
 import { Coach } from '@learning/components'
 import { createDerivedStep, schemas, tex, type Expression, type Vector } from '@learning/core'
-import { Show } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from './MultipleChoice'
 
@@ -10,12 +10,17 @@ export type Mistake = {
   said: string
   /** The same, as the correction names it: « en oubliant la racine carrée ». */
   doing: string
-  /** The answer it gives: a number, or a vector, such as the components of `AB`. */
-  gives: Expression<'output'> | Vector
+  /**
+   * The answers it gives: numbers, or vectors, such as the components of `AB`.
+   * Several when it names a cause rather than a calculation,
+   * such as a side of the right angle wrong, by any of the ways to get it wrong.
+   */
+  gives: (Expression<'output'> | Vector)[]
 }
 
-const isVector = (value: Expression<'output'> | Vector): value is Vector => 'components' in value
-const equal = async (a: Expression<'output'> | Vector, b: Expression<'output'> | Vector) =>
+type Value = Expression<'output'> | Vector
+const isVector = (value: Value): value is Vector => 'components' in value
+const equal = async (a: Value, b: Value) =>
   isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b)
 
 /**
@@ -30,20 +35,30 @@ const equal = async (a: Expression<'output'> | Vector, b: Expression<'output'> |
  * <WhichMistake name="AB" mistakes={mistakes().offered} found={mistakes().found} />
  */
 export async function findMistakes(
-  answer: Expression<'output'> | Vector,
-  right: Expression<'output'> | Vector,
+  answer: Value,
+  right: Value,
   mistakes: Record<string, Mistake>,
   count = 4,
 ) {
-  const keys = Object.keys(mistakes)
-  const [gives, givesRight] = await Promise.all([
-    Promise.all(keys.map((key) => equal(answer, mistakes[key]!.gives))),
-    Promise.all(keys.map((key) => equal(right, mistakes[key]!.gives))),
-  ])
+  // Each mistake without the values that are the right answer: a mistake left with none is no mistake here.
+  const wrong = Object.fromEntries(
+    await Promise.all(
+      Object.entries(mistakes).map(async ([key, mistake]) => {
+        const isRight = await Promise.all(mistake.gives.map((value) => equal(right, value)))
+        return [key, { ...mistake, gives: mistake.gives.filter((_, i) => !isRight[i]) }] as const
+      }),
+    ),
+  )
+  const keys = Object.keys(wrong).filter((key) => wrong[key]!.gives.length > 0)
+  const gives = await Promise.all(
+    keys.map(async (key) =>
+      (await Promise.all(wrong[key]!.gives.map((value) => equal(answer, value)))).some(Boolean),
+    ),
+  )
   const found = keys.filter((_, i) => gives[i])
-  const others = keys.filter((key, i) => !gives[i] && !givesRight[i])
+  const others = keys.filter((_, i) => !gives[i])
   const offered = [...found, ...others].slice(0, count)
-  return { found, offered: Object.fromEntries(offered.map((key) => [key, mistakes[key]!])) }
+  return { found, offered: Object.fromEntries(offered.map((key) => [key, wrong[key]!])) }
 }
 
 /**
@@ -52,6 +67,7 @@ export async function findMistakes(
  * they think about what they did rather than being told.
  * Every mistake of `found` is right, as several can give the same answer.
  * After a wrong pick, it says what that mistake would have given, `name = …`, or `name(x ; y)` for a vector,
+ * or only that it gives another answer when it gives several,
  * then goes on with its children, as after a right one: their coach must read right after both.
  *
  * @example
@@ -70,7 +86,7 @@ export const WhichMistake = createDerivedStep(
       v.object({
         said: v.string(),
         doing: v.string(),
-        gives: v.union([schemas.vector, schemas.expr]),
+        gives: v.array(v.union([schemas.vector, schemas.expr])),
       }),
     ),
     /** The keys of the mistakes that give the student's answer. */
@@ -91,13 +107,19 @@ export const WhichMistake = createDerivedStep(
           <Show when={picked()}>
             {(mistake) => (
               <Coach>
-                Non{' '}: {mistake().doing}, tu aurais trouvé{' '}
-                <Show
-                  when={isVector(mistake().gives) && (mistake().gives as Vector)}
-                  fallback={tex`${ctx.data.name} = ${(mistake().gives as Expression<'output'>).simplify()}`}
-                >
-                  {(vector) => tex`${ctx.data.name}${vector().coordinates()}`}
-                </Show>
+                Non{'\u00a0'}: {mistake().doing}, tu aurais trouvé{' '}
+                <Switch fallback="une autre réponse">
+                  <Match when={mistake().gives.length === 1 && mistake().gives[0]}>
+                    {(value) => (
+                      <Show
+                        when={isVector(value()) && (value() as Vector)}
+                        fallback={tex`${ctx.data.name} = ${(value() as Expression<'output'>).simplify()}`}
+                      >
+                        {(vector) => tex`${ctx.data.name}${vector().coordinates()}`}
+                      </Show>
+                    )}
+                  </Match>
+                </Switch>
                 .
               </Coach>
             )}

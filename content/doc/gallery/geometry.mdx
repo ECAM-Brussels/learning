@@ -107,15 +107,20 @@ Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
 il n'y a alors ni figure ni triangle,
 et la remédiation passe directement à `Pythagoras`.
 
-Quand la réponse vient d'une erreur fréquente
-(les coordonnées, les abscisses ou les ordonnées additionnées, la distance de l'origine à un point,
-la racine carrée oubliée ou négative, les côtés de l'angle droit additionnés plutôt que leurs carrés),
-il demande à l'élève d'où elle vient, comme `Pythagoras` :
+Quand la réponse vient d'une erreur fréquente,
+il demande à l'élève d'où elle vient, comme `Pythagoras`,
+en nommant l'erreur dans le triangle plutôt que dans la formule :
+un côté de l'angle droit faux, qu'il vienne de coordonnées additionnées
+ou du carré d'une différence négative pris négatif,
+les côtés additionnés plutôt que leurs carrés,
+la distance de l'origine à un point,
+la racine carrée oubliée ou négative.
 
 <Demo.CoordinatePythagorasMistake />
 
-L'élève corrige ensuite sa réponse,
-sauf après les côtés additionnés, une erreur sur le théorème, où la remédiation passe à `Pythagoras`.
+Après un côté faux, l'élève calcule les côtés de l'angle droit (`AxisLength`), puis la longueur à nouveau ;
+après les côtés additionnés, une erreur sur le théorème, la remédiation passe à `Pythagoras` ;
+sinon, l'élève corrige sa réponse.
 Après une réponse qu'aucune erreur fréquente ne donne,
 l'élève construit ce que l'échafaudage ne montre pas encore.
 Il ou elle place d'abord le sommet de l'angle droit, en glissant le point ou en tapant ses coordonnées (`RightAngleVertex`) :
@@ -152,12 +157,12 @@ avec `legs` la longueur des côtés de l'angle droit,
 et des composantes ou coordonnées en lettres ne se dessinent pas.
 Quand la réponse vient d'une erreur fréquente,
 il demande à l'élève d'où elle vient, comme `CoordinatePythagoras` :
-la racine carrée oubliée ou négative, le carré d'une composante négative pris négatif,
-puis l'élève corrige sa réponse ;
+un côté du triangle de la flèche faux, puis ses côtés (`AxisLength`) et la norme à nouveau ;
 les composantes additionnées plutôt que leurs carrés,
 puis la longueur de la flèche par `CoordinatePythagoras` ;
-les coordonnées de $A$ et de $B$ additionnées, ou la norme de l'un d'eux,
-puis les composantes de {tex`\overrightarrow{AB}`} (`VectorFromPoints`), avant la norme à nouveau :
+la norme de $A$ ou de $B$, un point pris pour le vecteur,
+puis les composantes de {tex`\overrightarrow{AB}`} (`VectorFromPoints`), avant la norme à nouveau ;
+la racine carrée oubliée ou négative, puis l'élève corrige sa réponse :
 
 <Demo.VectorNormPoints />
 

@@ -9,6 +9,7 @@ import {
   CoordinatePythagoras,
   distanceMistakes,
   drawable,
+  Legs,
   scaffoldingEntries,
   scaffoldingIssue,
   withFigure,
@@ -53,38 +54,28 @@ export const VectorNormData = v.pipe(
 )
 
 /**
- * The frequent mistakes in the norm, from the most frequent, and the norm each gives:
- * those of the distance from `A` to `B`, or, given its components, those that add them or slip.
+ * The frequent mistakes in the norm, from the most frequent, and the norms each gives:
+ * those of the distance from `A` to `B`, or, given its components,
+ * a side of the arrow's triangle wrong, the components added, or the square root.
  */
 function normMistakes(data: v.InferOutput<typeof VectorNormData>): Record<string, Mistake> {
   const distance = distanceMistakes(data.from, data.to)
   if (!data.components) return distance
   const [a, b] = data.components.components
-  const { negativeSquare, root, negative } = distance
-  const signs = data.components.N().some((c) => c < 0)
   return {
+    side: distance.side!,
     lengths: {
       said: "J'ai additionné les composantes au lieu de leurs carrés",
       doing: 'en additionnant les composantes',
-      gives: a!.abs().add(b!.abs()),
+      gives: [a!.abs().add(b!.abs()), a!.add(b!)],
     },
-    ...(signs && {
-      signedSum: {
-        said: "J'ai additionné les composantes, avec leur signe",
-        doing: 'en additionnant les composantes avec leur signe',
-        gives: a!.add(b!),
-      },
-    }),
-    ...(negativeSquare && { negativeSquare }),
-    root: root!,
-    negative: negative!,
+    root: distance.root!,
+    negative: distance.negative!,
   }
 }
 
-/** The keys of `normMistakes` that misread the components of `AB`, which `VectorFromPoints` asks for. */
-const misreadComponents = ['sum', 'abscissa', 'ordinate', 'originA', 'originB']
-/** The keys of `normMistakes` that add the sides of the right angle rather than their squares. */
-const addedSides = ['lengths', 'signedSum']
+/** The keys of `normMistakes` that take a point for the vector `AB`: its components, which `VectorFromPoints` asks for. */
+const misreadComponents = ['originA', 'originB']
 
 /**
  * The norm as the length of the arrow, in `VectorNorm`'s remediation: `AB` by `CoordinatePythagoras`,
@@ -128,9 +119,11 @@ function NormAsLength(props: {
  * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
  * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
- * the square root forgotten or negative, or the square of a negative number taken as negative, then the question again;
- * the coordinates of `A` and `B` misread (added, the norm of one of them), then their components (`VectorFromPoints`);
- * the components or sides added rather than their squares, then the length of the arrow (`CoordinatePythagoras`).
+ * a side of the arrow's triangle wrong (coordinates added, a difference squared as a negative number),
+ * then the sides (`AxisLength`) and the question again;
+ * the norm of `A` or `B`, a point taken for the vector, then the components of `AB` (`VectorFromPoints`);
+ * the components or sides added rather than their squares, then the length of the arrow (`CoordinatePythagoras`);
+ * the square root forgotten or negative, then the question again.
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
  * when the vector, given by its components, isn't drawn, then finds the length of the arrow.
  *
@@ -196,7 +189,7 @@ export const VectorNorm = createStep({
     )
     const found = () => mistakes().found
     const among = (keys: string[]) => found().some((key) => keys.includes(key))
-    const slip = () => !among([...misreadComponents, ...addedSides])
+    const near = () => found().every((key) => key === 'root' || key === 'negative')
     return (
       <Show when={!ctx.correct}>
         <Show
@@ -219,7 +212,7 @@ export const VectorNorm = createStep({
             </Show>
           }
         >
-          <Coach>{slip() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
+          <Coach>{near() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
           <WhichMistake
             name={`\\|${ctx.data.name}\\|`}
             mistakes={mistakes().offered}
@@ -243,10 +236,44 @@ export const VectorNorm = createStep({
                   <ctx.Self />
                 </VectorFromPoints>
               </Match>
-              <Match when={among(addedSides)}>
+              <Match when={found().includes('lengths')}>
                 <NormAsLength data={ctx.data}>
                   <ctx.Self />
                 </NormAsLength>
+              </Match>
+              <Match
+                when={found().includes('side') && drawable(ctx.data.from) && drawable(ctx.data.to)}
+              >
+                <Legs
+                  A={ctx.data.from}
+                  B={ctx.data.to}
+                  C={[ctx.data.to.N()[0]!, ctx.data.from.N()[1]!]}
+                  lead={
+                    <>
+                      <Show
+                        when={ctx.data.A}
+                        fallback={
+                          <>
+                            Tracée depuis l'origine, la flèche de {tex`\vec v`} va de{' '}
+                            {tex`A${ctx.data.from.coordinates()}`} à{' '}
+                            {tex`B${ctx.data.to.coordinates()}`}
+                            {'\u00a0'}: c'est
+                          </>
+                        }
+                      >
+                        La flèche de {tex`\overrightarrow{AB}`} est
+                      </Show>{' '}
+                      l'hypoténuse du triangle {tex`ABC`}, avec{' '}
+                      {tex`C\left(${ctx.data.to.components[0]}\,;\,${ctx.data.from.components[1]}\right)`}
+                      . Mesurons les côtés de son angle droit.
+                    </>
+                  }
+                >
+                  <Coach>
+                    Avec ces côtés, calcule à nouveau la norme de {tex`${ctx.data.name}`}.
+                  </Coach>
+                  <ctx.Self />
+                </Legs>
               </Match>
             </Switch>
           </WhichMistake>

@@ -67,24 +67,24 @@ function mistakesOf(data: Triangle): Record<string, Mistake> {
         ? "J'ai soustrait les longueurs au lieu de leurs carrés"
         : "J'ai additionné les longueurs au lieu de leurs carrés",
       doing: leg ? 'en soustrayant les longueurs' : 'en additionnant les longueurs',
-      gives: expr(lengthsOf[data.missing]).subs(known(data)),
+      gives: [expr(lengthsOf[data.missing]).subs(known(data))],
     },
     operation: {
       said: leg
         ? "J'ai additionné les carrés au lieu de les soustraire"
         : "J'ai soustrait les carrés au lieu de les additionner",
       doing: leg ? 'en additionnant les carrés' : 'en soustrayant les carrés',
-      gives: expr(`\\sqrt{${otherOperation[data.missing]}}`).subs(known(data)),
+      gives: [expr(`\\sqrt{${otherOperation[data.missing]}}`).subs(known(data))],
     },
     root: {
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
-      gives: squareValue(data),
+      gives: [squareValue(data)],
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
-      gives: expr('-x').subs({ x: lengthOf(data) }),
+      gives: [expr('-x').subs({ x: lengthOf(data) })],
     },
   }
 }

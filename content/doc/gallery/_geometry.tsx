@@ -115,7 +115,7 @@ export const CoordinatePythagorasPythagoras = () => (
 )
 
 export const VectorNormPoints = () => (
-  <Preview answers={[{ norm: '\\sqrt{65}' }, { selection: ['sum'] }]}>
+  <Preview answers={[{ norm: '\\sqrt{65}' }, { selection: ['side'] }]}>
     <VectorNorm id="gallery-vector-norm-points" A={['-1', '2']} B={['2', '6']} />
   </Preview>
 )

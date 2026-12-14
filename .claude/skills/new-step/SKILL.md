@@ -129,11 +129,16 @@ Say so and ask before making such a change elsewhere.
     (« D'où vient ta réponse ? »), rather than answering a question too easy to make them think
     (« Une longueur peut-elle être négative ? »): the choices narrow it down, the student recalls what they did.
     List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
-    how the correction names it (« en oubliant la racine carrée ») and the answer it gives;
+    how the correction names it (« en oubliant la racine carrée ») and the answers it gives;
     `findMistakes` finds those the answer comes from, all of them right,
     and never offers one that gives the right answer, which its correction would tell.
     After a slip, the student corrects the answer; after a misunderstanding, the remediation builds the idea
     (the sides of the right angle added in `CoordinatePythagoras`: `Pythagoras`).
+  - Read a mistake in the exercise's domain, not in its formula: in geometry, a wrong calculation is a wrong side,
+    and the next step asks for that side, not the calculation.
+    `CoordinatePythagoras` offers « Je me suis trompé·e dans la longueur d'un côté de l'angle droit »,
+    which the coordinates added and a negative difference squared as negative all give (one mistake, several answers),
+    rather than « J'ai calculé (−3)² = −9 », then asks the sides (`AxisLength`) and the question again.
   - Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
     and diagnose that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).

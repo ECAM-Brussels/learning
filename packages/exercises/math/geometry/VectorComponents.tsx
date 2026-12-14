@@ -30,17 +30,17 @@ function componentMistakes(
     reversed: {
       said: "J'ai soustrait les coordonnées de B de celles de A",
       doing: 'en soustrayant les coordonnées de B de celles de A',
-      gives: data.A.subtract(data.B),
+      gives: [data.A.subtract(data.B)],
     },
     sum: {
       said: "J'ai additionné les coordonnées de A et de B",
       doing: 'en additionnant les coordonnées de A et de B',
-      gives: data.A.add(data.B),
+      gives: [data.A.add(data.B)],
     },
     copied: {
       said: "J'ai recopié les coordonnées de B",
       doing: 'en recopiant les coordonnées de B',
-      gives: data.B,
+      gives: [data.B],
     },
   }
 }

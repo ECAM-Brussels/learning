@@ -52,14 +52,17 @@ describe("CoordinatePythagoras's feedback", () => {
   )
 
   testConversation(
-    'a sum of ordinates, a wrong pick, and no mistake giving the right answer offered',
+    'ordinates added, a side wrong, after a wrong pick: the sides, then the question',
     () => <CoordinatePythagoras A={['1', '-2']} B={['4', '2']} />,
     [
       answers(CoordinatePythagoras, '3'),
       shows('Pas tout à fait.'),
-      answers(WhichMistake, 'abscissa'),
-      shows('Non : en additionnant les abscisses, tu aurais trouvé AB = \\sqrt{41}'),
-      shows('Corrige alors ta réponse'),
+      answers(WhichMistake, 'root'),
+      shows('Non : en oubliant la racine carrée, tu aurais trouvé AB = 25'),
+      shows("Mesurons les côtés de l'angle droit du triangle ABC, avec C\\left(4\\,;\\,-2\\right)"),
+      answers(AxisLength, '3'),
+      answers(AxisLength, '4'),
+      shows('Avec ces côtés, calcule à nouveau AB'),
       answers(CoordinatePythagoras, '5'),
       ends(),
     ],
@@ -80,12 +83,15 @@ describe("CoordinatePythagoras's feedback", () => {
   )
 
   testConversation(
-    'the square of a negative difference taken as negative',
-    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} />,
+    'a difference squared as a negative number: a side wrong, so the sides',
+    () => <CoordinatePythagoras A={['4', '1']} B={['1', '5']} triangle />,
     [
       answers(CoordinatePythagoras, '\\sqrt{7}'),
-      shows('Presque !'),
-      answers(WhichMistake, 'negativeSquare'),
+      shows('Pas tout à fait.'),
+      answers(WhichMistake, 'side'),
+      shows("Mesurons les côtés de l'angle droit. Le côté AC est parallèle à l'axe des abscisses"),
+      answers(AxisLength, '3'),
+      answers(AxisLength, '4'),
       answers(CoordinatePythagoras, '5'),
       ends(),
     ],

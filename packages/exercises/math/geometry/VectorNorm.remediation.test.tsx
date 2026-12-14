@@ -1,7 +1,7 @@
 import { answers, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { WhichMistake } from '../../WhichMistake'
-import { CoordinatePythagoras } from './CoordinatePythagoras'
+import { AxisLength, CoordinatePythagoras } from './CoordinatePythagoras'
 import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
 
@@ -12,7 +12,7 @@ describe("VectorNorm's feedback", () => {
     [
       answers(VectorNorm, '3'),
       shows('Pas tout à fait.'),
-      answers(WhichMistake, 'signedSum'),
+      answers(WhichMistake, 'lengths'),
       shows("Tracée depuis l'origine, la flèche de \\vec v va de A"),
       answers(CoordinatePythagoras, '\\sqrt{29}'),
       shows('Cette longueur est la norme de \\vec v'),
@@ -40,11 +40,26 @@ describe("VectorNorm's feedback", () => {
   )
 
   testConversation(
-    'coordinates of A and B added: their components first',
+    'coordinates of A and B added, a side wrong: the sides of the triangle',
     () => <VectorNorm A={['-1', '2']} B={['2', '6']} />,
     [
       answers(VectorNorm, '\\sqrt{65}'),
-      answers(WhichMistake, 'sum'),
+      answers(WhichMistake, 'side'),
+      shows("La flèche de \\overrightarrow{AB} est l'hypoténuse du triangle ABC"),
+      answers(AxisLength, '3'),
+      answers(AxisLength, '4'),
+      shows('Avec ces côtés, calcule à nouveau la norme de \\overrightarrow{AB}'),
+      answers(VectorNorm, '5'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the norm of B, a point taken for the vector: its components first',
+    () => <VectorNorm A={['-1', '2']} B={['2', '6']} />,
+    [
+      answers(VectorNorm, '\\sqrt{40}'),
+      answers(WhichMistake, 'originB'),
       shows("Calculons d'abord les composantes de \\overrightarrow{AB}"),
       answers(VectorFromPoints, { x: '2', y: '6' }),
       shows('Pas tout à fait.'),
@@ -59,13 +74,15 @@ describe("VectorNorm's feedback", () => {
   )
 
   testConversation(
-    'the square of a negative component taken as negative',
+    'a component squared as a negative number: the sides of the arrow',
     () => <VectorNorm components={['-3', '4']} />,
     [
       answers(VectorNorm, '\\sqrt{7}'),
-      shows('Presque !'),
-      answers(WhichMistake, 'negativeSquare'),
-      shows('Corrige alors ta réponse'),
+      shows('Pas tout à fait.'),
+      answers(WhichMistake, 'side'),
+      shows("Tracée depuis l'origine, la flèche de \\vec v va de A"),
+      answers(AxisLength, '3'),
+      answers(AxisLength, '4'),
       answers(VectorNorm, '5'),
       ends(),
     ],

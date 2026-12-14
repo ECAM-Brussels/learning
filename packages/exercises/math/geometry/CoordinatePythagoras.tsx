@@ -178,12 +178,12 @@ function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string
     sum: {
       said: `J'ai additionné les ${coordinate}`,
       doing: `en additionnant les ${coordinate}`,
-      gives: data.to.add(data.from).abs(),
+      gives: [data.to.add(data.from).abs()],
     },
     negative: {
       said: "J'ai soustrait dans le mauvais ordre",
       doing: 'en soustrayant dans le mauvais ordre',
-      gives: expr('-x').subs({ x: data.length }),
+      gives: [expr('-x').subs({ x: data.length })],
     },
   }
 }
@@ -379,14 +379,19 @@ export const RightAngleVertex = createStep({
 const along = (P: number[], Q: number[]) => (P[0] === Q[0] ? 1 : 0)
 
 /**
- * The sides of the right angle of `ABC`, in `CoordinatePythagoras`'s remediation,
- * each a step `AxisLength`, then `AB` by `Pythagoras`, then what follows, its children.
- * `C` is the vertex of the right angle, the student's when they placed it.
+ * The sides of the right angle of `ABC`, each a step `AxisLength`, then what follows, its children:
+ * `C` is the vertex of the right angle, the student's when they placed it,
+ * and `lead` opens the coach's first message.
+ * Also in `VectorNorm`'s remediation.
  */
-function LegsThenPythagoras(props: { A: Vector; B: Vector; C: number[]; children: JSX.Element }) {
+export function Legs(props: {
+  A: Vector
+  B: Vector
+  C: number[]
+  lead: JSX.Element
+  children: JSX.Element
+}) {
   const C = () => props.C.map(String)
-  const length = (P: Vector) =>
-    String(Math.abs(P.N()[along(P.N(), props.C)]! - props.C[along(P.N(), props.C)]!))
   const parallelTo = (P: Vector) => {
     const i = along(P.N(), props.C)
     return { axis: axes[i].axis, changes: i === 0 ? "l'abscisse" : "l'ordonnée" }
@@ -394,8 +399,7 @@ function LegsThenPythagoras(props: { A: Vector; B: Vector; C: number[]; children
   return (
     <>
       <Coach>
-        Calculons d'abord les côtés de l'angle droit. Le côté {tex`AC`} est parallèle à{' '}
-        {parallelTo(props.A).axis}
+        {props.lead} Le côté {tex`AC`} est parallèle à {parallelTo(props.A).axis}
         {'\u00a0'}: seule {parallelTo(props.A).changes} change de {tex`A`} à {tex`C`}.
       </Coach>
       <AxisLength names="AC" P={props.A} Q={C()}>
@@ -404,17 +408,30 @@ function LegsThenPythagoras(props: { A: Vector; B: Vector; C: number[]; children
           {'\u00a0'}: seule {parallelTo(props.B).changes} change.
         </Coach>
         <AxisLength names="CB" P={C()} Q={props.B}>
-          <Coach>
-            Ce sont les côtés de l'angle droit du triangle {tex`ABC`}, et {tex`AB`} est son
-            hypoténuse.
-          </Coach>
-          <Pythagoras a={length(props.B)} b={length(props.A)} vertices="ABC">
-            <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
-            {props.children}
-          </Pythagoras>
+          {props.children}
         </AxisLength>
       </AxisLength>
     </>
+  )
+}
+
+/**
+ * The sides of the right angle of `ABC` (`Legs`), then `AB` by `Pythagoras`, then what follows, its children,
+ * in `CoordinatePythagoras`'s remediation when no frequent mistake gives the answer.
+ */
+function LegsThenPythagoras(props: { A: Vector; B: Vector; C: number[]; children: JSX.Element }) {
+  const length = (P: Vector) =>
+    String(Math.abs(P.N()[along(P.N(), props.C)]! - props.C[along(P.N(), props.C)]!))
+  return (
+    <Legs A={props.A} B={props.B} C={props.C} lead="Calculons d'abord les côtés de l'angle droit.">
+      <Coach>
+        Ce sont les côtés de l'angle droit du triangle {tex`ABC`}, et {tex`AB`} est son hypoténuse.
+      </Coach>
+      <Pythagoras a={length(props.B)} b={length(props.A)} vertices="ABC">
+        <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
+        {props.children}
+      </Pythagoras>
+    </Legs>
   )
 }
 
@@ -426,70 +443,59 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
 }
 
 /**
- * The frequent mistakes in the distance from `A` to `B`, from the most frequent, and the length each gives,
+ * The frequent mistakes in the distance from `A` to `B`, from the most frequent, and the lengths each gives,
  * for `CoordinatePythagoras` and the norm of a vector.
+ * Read in the triangle rather than in the formula: a coordinate difference wrong,
+ * whether added or squared as a negative number, is a side of the right angle wrong (`side`).
  */
 export function distanceMistakes(A: Vector, B: Vector): Record<string, Mistake> {
-  const data = { A, B }
   const difference = B.subtract(A)
   const AB = difference.norm()
   const [AC, BC] = xy(difference.absWhereKnown())
-  const length = (dx: string, dy: string) => withCoordinates(data, `\\sqrt{(${dx})^2 + (${dy})^2}`)
+  const length = (dx: string, dy: string) =>
+    withCoordinates({ A, B }, `\\sqrt{(${dx})^2 + (${dy})^2}`)
   // The square of a negative difference taken as negative: only when a difference is a negative number.
   const [dx, dy] = difference.N()
   const signed = (d: number) => (d < 0 ? -d * d : d * d)
-  const square = (d: number) => `(−${-d})² = −${d * d}`
-  const negativeSquare: Record<string, Mistake> =
+  const negativeSquare =
     dx !== undefined && dy !== undefined && (dx < 0 || dy < 0) && signed(dx) + signed(dy) > 0
-      ? {
-          negativeSquare: {
-            said: `J'ai calculé ${square(dx < 0 ? dx : dy)}`,
-            doing: `en calculant ${square(dx < 0 ? dx : dy)}`,
-            gives: expr(`\\sqrt{${signed(dx) + signed(dy)}}`),
-          },
-        }
-      : {}
+      ? [expr(`\\sqrt{${signed(dx) + signed(dy)}}`)]
+      : []
   return {
-    sum: {
-      said: "J'ai additionné les coordonnées de A et de B au lieu de les soustraire",
-      doing: 'en additionnant les coordonnées',
-      gives: A.add(B).norm(),
+    side: {
+      said: "Je me suis trompé·e dans la longueur d'un côté de l'angle droit",
+      doing: "en te trompant dans la longueur d'un côté de l'angle droit",
+      gives: [
+        A.add(B).norm(),
+        length('x_B + x_A', 'y_B - y_A'),
+        length('x_B - x_A', 'y_B + y_A'),
+        ...negativeSquare,
+      ],
     },
     lengths: {
       said: "J'ai additionné les côtés de l'angle droit au lieu de leurs carrés",
       doing: "en additionnant les côtés de l'angle droit",
-      gives: AC.abs().add(BC.abs()),
-    },
-    ...negativeSquare,
-    abscissa: {
-      said: "J'ai additionné les abscisses au lieu de les soustraire",
-      doing: 'en additionnant les abscisses',
-      gives: length('x_B + x_A', 'y_B - y_A'),
-    },
-    ordinate: {
-      said: "J'ai additionné les ordonnées au lieu de les soustraire",
-      doing: 'en additionnant les ordonnées',
-      gives: length('x_B - x_A', 'y_B + y_A'),
+      gives: [AC.abs().add(BC.abs())],
     },
     root: {
       said: "J'ai oublié la racine carrée",
       doing: 'en oubliant la racine carrée',
-      gives: expr('x^2').subs({ x: AB }),
+      gives: [expr('x^2').subs({ x: AB })],
     },
     originB: {
       said: "J'ai calculé la distance de l'origine à B",
       doing: "en calculant la distance de l'origine à B",
-      gives: B.norm(),
+      gives: [B.norm()],
     },
     originA: {
       said: "J'ai calculé la distance de l'origine à A",
       doing: "en calculant la distance de l'origine à A",
-      gives: A.norm(),
+      gives: [A.norm()],
     },
     negative: {
       said: "J'ai gardé la racine carrée négative",
       doing: 'en gardant la racine carrée négative',
-      gives: expr('-x').subs({ x: AB }),
+      gives: [expr('-x').subs({ x: AB })],
     },
   }
 }
@@ -534,9 +540,10 @@ function ToPythagoras(props: {
  * Its scaffolding is part of its data: the points drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle, `legs` the lengths of its sides.
  * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
- * the coordinates, abscissas or ordinates added, the distance from the origin, the square root forgotten or negative,
- * the square of a negative number taken as negative,
- * then the question again; the sides of the right angle added rather than their squares, then `Pythagoras`.
+ * a side of the right angle wrong (the coordinates added, or a difference squared as a negative number),
+ * then its sides (`AxisLength`) and the question again;
+ * the sides added rather than their squares, then `Pythagoras`;
+ * the distance from the origin, or the square root forgotten or negative, then the question again.
  * After any other answer, the student builds what the scaffolding doesn't show yet:
  * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
  * then finds the length of each side of the right angle with that vertex (`AxisLength`), unless labelled,
@@ -585,10 +592,7 @@ export const CoordinatePythagoras = createStep({
       { name: 'coordinate-pythagoras-mistakes' },
     )
     const found = () => mistakes().found
-    // Adding the legs misreads Pythagoras: back to it. The other mistakes are fixed at once.
-    const slip = () => !found().includes('lengths')
-    const near = () =>
-      found().every((key) => key === 'root' || key === 'negative' || key === 'negativeSquare')
+    const near = () => found().every((key) => key === 'root' || key === 'negative')
     return (
       <Show when={!ctx.correct}>
         <Show
@@ -627,17 +631,36 @@ export const CoordinatePythagoras = createStep({
         >
           <Coach>{near() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
           <WhichMistake name="AB" mistakes={mistakes().offered} found={found()}>
-            <Show
-              when={slip()}
+            <Switch
               fallback={
+                <>
+                  <Coach>Corrige alors ta réponse.</Coach>
+                  <ctx.Self />
+                </>
+              }
+            >
+              <Match when={found().includes('lengths')}>
                 <ToPythagoras data={ctx.data}>
                   <ctx.Self />
                 </ToPythagoras>
-              }
-            >
-              <Coach>Corrige alors ta réponse.</Coach>
-              <ctx.Self />
-            </Show>
+              </Match>
+              <Match when={found().includes('side') && drawn()}>
+                <Legs
+                  A={ctx.data.A}
+                  B={ctx.data.B}
+                  C={ctx.data.C.N()}
+                  lead={
+                    <Show when={!ctx.data.triangle} fallback="Mesurons les côtés de l'angle droit.">
+                      Mesurons les côtés de l'angle droit du triangle {tex`ABC`}, avec{' '}
+                      {tex`C${ctx.data.C.coordinates()}`}.
+                    </Show>
+                  }
+                >
+                  <Coach>Avec ces côtés, calcule à nouveau {tex`AB`}.</Coach>
+                  <ctx.Self />
+                </Legs>
+              </Match>
+            </Switch>
           </WhichMistake>
         </Show>
       </Show>
