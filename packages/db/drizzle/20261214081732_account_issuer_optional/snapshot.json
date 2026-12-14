@@ -1,0 +1,66 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "86b70322-d52c-4f2c-8e31-2295fa13965e",
+  "prevIds": [
+    "bd2db827-c730-4a05-a4d7-63755625af63"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "account",
+        "account_issuer_accountId_uidx"
+      ],
+      "writes": [
+        "s|idx|public.account_issuer_accountId_uidx",
+        "n|idx|public.account_issuer_accountId_uidx",
+        "e|idx|public.account_issuer_accountId_uidx",
+        "n|rel|public.account_issuer_accountId_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "e|col|public.account.issuer",
+        "e|col|public.account.account_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.account.account_id.issuer"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account",
+        "issuer"
+      ],
+      "writes": [
+        "s|colprop|public.account.issuer.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.issuer"
+      ],
+      "sqlHash": "6086debd96250d9a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"account_issuer_accountId_uidx\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"issuer\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}
