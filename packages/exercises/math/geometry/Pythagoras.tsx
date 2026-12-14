@@ -119,6 +119,7 @@ export const PythagorasSquare = createStep({
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
       <Coach>
+        <p>Pas tout à fait{'\u00a0'}:</p>
         {tex.steps([
           `${ctx.data.sides[ctx.data.missing]}^2`,
           withNames(squareOf[ctx.data.missing], ctx.data.sides),
@@ -193,6 +194,7 @@ export const PythagorasEquation = createStep({
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={mistake() === 'hypotenuse'}>
+            <Coach>Presque{'\u202f'}! Regarde bien la figure.</Coach>
             <MultipleChoice
               prompt={<p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>}
               choices={{ a: tex`${sides().a}`, b: tex`${sides().b}`, c: tex`${sides().c}` }}
@@ -215,10 +217,10 @@ export const PythagorasEquation = createStep({
           </Match>
           <Match when={mistake() === 'other'}>
             <Coach>
-              Verse l'eau des carrés construits sur les deux côtés de l'angle droit, puis écris à
-              nouveau le théorème.
+              Pas tout à fait. Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.
             </Coach>
             <PythagorasWater a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} sides={ctx.data.sides} />
+            <Coach>Écris maintenant le théorème à nouveau.</Coach>
             <ctx.Self />
           </Match>
         </Switch>
@@ -297,6 +299,7 @@ export const Pythagoras = createStep({
       <Show when={!ctx.correct}>
         <Switch>
           <Match when={mistake() === 'sign'}>
+            <Coach>Presque{'\u202f'}!</Coach>
             <MultipleChoice
               prompt={<p>Une longueur peut-elle être négative{'\u202f'}?</p>}
               choices={{ yes: 'Oui', no: 'Non' }}
@@ -308,10 +311,12 @@ export const Pythagoras = createStep({
                 </Show>
               )}
             >
+              <Coach>Corrige alors ta réponse.</Coach>
               <ctx.Self />
             </MultipleChoice>
           </Match>
           <Match when={mistake() === 'square'}>
+            <Coach>Presque{'\u202f'}!</Coach>
             <MultipleChoice
               prompt={
                 <p>
@@ -341,46 +346,51 @@ export const Pythagoras = createStep({
             </MultipleChoice>
           </Match>
           <Match when={mistake() === 'other'}>
+            <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
             <Show
               when={ctx.data.vertices === undefined && ctx.data.names}
               fallback={
-                <>
-                  <MultipleChoice
-                    prompt={
-                      <p>
-                        Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle
-                        {'\u202f'}?
-                      </p>
-                    }
-                    choices={{
-                      right: tex`${relation(relations.right)}`,
-                      hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
-                      hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
-                      lengths: tex`${relation(relations.lengths)}`,
-                    }}
-                    answer="right"
-                    shuffle
-                    feedback={(choice) => (
-                      <Show when={!choice.correct}>
-                        <Coach>
-                          C'est {tex`${relation(relations.right)}`}
-                          {'\u00a0'}: le carré de l'hypoténuse {tex`${ctx.data.sides.c}`}, opposée à
-                          l'angle droit, est la somme des carrés des deux autres côtés.
-                        </Coach>
-                        {choice.next}
-                      </Show>
-                    )}
-                  >
-                    <PythagorasSquare {...sameTriangle(ctx.data)}>
-                      <ctx.Self />
-                    </PythagorasSquare>
-                  </MultipleChoice>
-                </>
+                <MultipleChoice
+                  prompt={
+                    <p>
+                      Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle
+                      {'\u202f'}?
+                    </p>
+                  }
+                  choices={{
+                    right: tex`${relation(relations.right)}`,
+                    hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
+                    hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
+                    lengths: tex`${relation(relations.lengths)}`,
+                  }}
+                  answer="right"
+                  shuffle
+                  feedback={(choice) => (
+                    <Show when={!choice.correct}>
+                      <Coach>
+                        C'est {tex`${relation(relations.right)}`}
+                        {'\u00a0'}: le carré de l'hypoténuse {tex`${ctx.data.sides.c}`}, opposée à
+                        l'angle droit, est la somme des carrés des deux autres côtés.
+                      </Coach>
+                      {choice.next}
+                    </Show>
+                  )}
+                >
+                  <Coach>Remplace les côtés connus par leurs longueurs.</Coach>
+                  <PythagorasSquare {...sameTriangle(ctx.data)}>
+                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
+                    <ctx.Self />
+                  </PythagorasSquare>
+                </MultipleChoice>
               }
             >
               {(names) => (
                 <PythagorasEquation a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} names={names()}>
+                  <Coach>
+                    C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.
+                  </Coach>
                   <PythagorasSquare {...sameTriangle(ctx.data)}>
+                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
                     <ctx.Self />
                   </PythagorasSquare>
                 </PythagorasEquation>

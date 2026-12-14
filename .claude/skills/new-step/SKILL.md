@@ -116,19 +116,38 @@ Say so and ask before making such a change elsewhere.
 - Write numbers as the page does: `tex` writes the decimals of its values with the page's notation
   (a comma in French, from `Meta`'s `lang`), so pass a number or an expression, never a hand-formatted string;
   a statement's rounding reads `describeRounding(decimals)`.
-- Feedback starts from the student's answer and shows what is wrong with it,
-  rather than restating the definition or the method:
+- Feedback starts from the student's answer, rather than restating the definition or the method, and is short:
   show what the answer gives (`Quotient` expands the product, `CommonFactor` writes the factoring)
   and point at the part to look at, preferably with a short question the student can answer by looking.
   The method itself belongs on the skill's page (`/skills/<id>`), not in a feedback.
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
-- In a remediation, a `<Coach>` comes before each step it asks, and before the original question asked again:
-  it says why the step is asked (`Factor`: « Si r est une racine…, alors x − r en est un facteur »),
-  never the question the step itself asks, which its prompt already says.
-  A step that plainly follows from the previous one, such as `Quotient` after a factor, needs none.
-  Before the question asked again, it says how to use what was found, without writing the answer out,
-  which the student would only copy.
+- A remediation, as the teachers agreed in reviewing `Pythagoras`
+  (`packages/exercises/math/geometry/Pythagoras.tsx` follows it):
+  - Let the student find the mistake before naming it.
+    A slip the answer shows plainly (a sign, a square left, a rounding) gets one short question that points at it.
+    Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
+    and diagnose that, rather than tell what is wrong with the answer:
+    `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
+  - Accept whatever shows the understanding asked:
+    the theorem in the names of the sides or with the known lengths put in (`3^2 + 4^2 = c^2`), rearranged or not.
+  - A question is answered by the very step that follows it.
+    A choice is a `MultipleChoice` whose `prompt` is the question (« Une longueur peut-elle être négative ? », Oui / Non),
+    never a `Coach` that asks something before another step; a `MultipleChoice` refuses an empty prompt.
+  - A `<Coach>` comes before every step a remediation shows, the question asked again included, even for one word.
+    It is friendly about the answer (« Presque ! » after a slip, « Pas tout à fait. » otherwise)
+    and says why the next step comes (« Repartons du théorème de Pythagore. »),
+    never the step's question, which its prompt says, nor the answer, which the student would only copy.
+    What `next` shows follows a wrong answer as well as a right one: its message must read right after both
+    (« Corrige alors ta réponse. », not « Exactement : … »).
+  - A `MultipleChoice` in a remediation corrects a wrong pick in one line, then goes on with `next`
+    (`feedback={(choice) => <Show when={!choice.correct}><Coach>…</Coach>{choice.next}</Show>}`): never a dead end.
+    Not `allowResubmissions`: options are inherited, so every step after it would take new answers too.
+  - `<ctx.Self />` is not a reflex: go on with the step that follows from what was found
+    (the theorem, then the square, then the side), and ask the question again only when it is that step.
+  - To show what a result means without a proof, give a figure the student sets going
+    (`PythagorasWater`: the water of the squares on the legs fills the hypotenuse's).
+    Its coach invites the student to use it (« Clique sur « Verser » et regarde où va l'eau. ») rather than explain it.
 - A feedback or a scaffolding uses no notation or word the prompt hasn't introduced:
   name a side `AC`, as the prompt does, not `[AC]`;
   name a difference by what it is (« la différence des abscisses ») rather than with symbols like `x_B - x_A`;

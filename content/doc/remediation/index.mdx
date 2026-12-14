@@ -229,13 +229,33 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   une remédiation est faite de petites questions, plus faciles que celle qui a échoué.
 - Réutilisez les exercices existants comme étapes :
   ils apportent leur propre remédiation.
-- Terminez la remédiation par `<ctx.Self />`,
-  pour que l'étudiant·e applique ce qu'il ou elle vient de comprendre à la question de départ.
+- Laissez l'étudiant·e trouver son erreur avant de la nommer :
+  une étourderie visible dans la réponse (un signe, un carré oublié) appelle une seule question qui la pointe ;
+  sinon, demandez ce dont la réponse devrait venir (le théorème, la formule, l'équation),
+  et diagnostiquez-le plutôt que d'expliquer ce qui ne va pas.
+  `Pythagoras` demande ainsi le théorème, puis le carré du côté, puis le côté.
+- Acceptez ce qui montre la compréhension demandée :
+  le théorème écrit avec les noms des côtés ou avec les longueurs connues, dans n'importe quel ordre.
+- Une question reçoit sa réponse à l'étape qui la suit :
+  une question à choix est un `MultipleChoice` dont le `prompt` est la question,
+  jamais un message du coach suivi d'une autre étape.
+  Un `MultipleChoice` sans question est refusé.
+- Avant chaque étape de la remédiation, et avant `<ctx.Self />`, un message du coach, ne serait-ce qu'un mot :
+  sans lui, le passage d'une question à l'autre est abrupt.
+  Il réagit avec bienveillance à la réponse (« Presque ! » après une étourderie, « Pas tout à fait. » sinon)
+  et dit pourquoi l'étape est posée (« Repartons du théorème de Pythagore. »).
+  Il ne répète pas la question, que l'étape pose déjà,
+  et ne donne pas la réponse, que l'étudiant·e n'aurait qu'à recopier.
+- Après un mauvais choix dans une remédiation, une ligne du coach corrige, puis la conversation continue :
+  elle ne s'arrête jamais sur une erreur.
+- `<ctx.Self />` n'est pas un réflexe :
+  enchaînez sur l'étape qui découle de ce qui vient d'être trouvé,
+  et reposez la question de départ quand c'est elle qui suit,
+  pour que l'étudiant·e applique ce qu'il ou elle vient de comprendre.
+- Pour montrer le sens d'un résultat sans le démontrer, une figure que l'étudiant·e met en marche,
+  comme l'eau des carrés de Pythagore :
+  le coach l'invite à s'en servir plutôt qu'il ne l'explique.
 - Écrivez les messages de la remédiation dans `<Coach>`,
   et seulement eux :
   les exercices restent dans leur propre cadre.
-- Avant chaque étape, et avant `<ctx.Self />`, un message dit pourquoi elle est posée :
-  sans lui, le passage d'une question à l'autre est abrupt.
-  Il ne répète pas la question, que l'étape pose déjà,
-  et ne donne pas la réponse, que l'étudiant·e n'aurait qu'à recopier.
 - Essayez chaque chemin dans le navigateur : en répondant juste, puis faux à chaque étape.
