@@ -31,7 +31,7 @@
     "typescript": "^5.9.3"
   },
   "catalog": {
-    "@cortex-js/compute-engine": "0.212.0",
+    "@cortex-js/compute-engine": "0.58.0",
     "@happy-dom/global-registrator": "^21.0.4",
     "@solidjs/compiler": "2.0.4",
     "@solidjs/diagnostics": "^2.0.5",
