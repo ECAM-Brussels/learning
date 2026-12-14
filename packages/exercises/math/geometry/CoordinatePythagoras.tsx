@@ -1,8 +1,10 @@
 import { Attempt, Coach, Figure, type FigurePoint } from '@learning/components'
 import { createStep, expr, schemas, tex, type Vector } from '@learning/core'
+import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { NegativeLength, Pythagoras, SquaredLength } from './Pythagoras'
+import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
+import { Pythagoras } from './Pythagoras'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)
@@ -194,10 +196,28 @@ export const AxisLengthData = v.pipe(
   }),
 )
 
+/** The frequent mistakes of `AxisLength`, and the length each gives. */
+function axisMistakes(data: v.InferOutput<typeof AxisLengthData>): Record<string, Mistake> {
+  const coordinate = axes[data.axis].coordinate
+  return {
+    sum: {
+      said: `J'ai additionné les ${coordinate}`,
+      doing: `en additionnant les ${coordinate}`,
+      gives: data.to.add(data.from).abs(),
+    },
+    negative: {
+      said: "J'ai soustrait dans le mauvais ordre",
+      doing: 'en soustrayant dans le mauvais ordre',
+      gives: expr('-x').subs({ x: data.length }),
+    },
+  }
+}
+
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
  * the difference of the coordinate that changes, the larger minus the smaller.
- * After their sum or a negative length, it says so; otherwise it asks how many units separate them on the axis.
+ * After the coordinates added, or subtracted the wrong way, the student says which mistake it was (`WhichMistake`);
+ * otherwise, the coach asks how many units separate them on the axis. Then the question again.
  * A step of `CoordinatePythagoras`'s remediation.
  *
  * @example
@@ -223,48 +243,131 @@ export const AxisLength = createStep({
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(ctx.data.length),
   feedback: (ctx) => {
-    const issue = createMemo(
+    const mistakes = createMemo(
       () =>
         ctx.correct
-          ? undefined
-          : ctx.inputs.length.diagnose(ctx.data.length, {
-              suspects: { sum: ctx.data.to.add(ctx.data.from).abs() },
-            }),
-      { name: 'axis-length-diagnosis' },
+          ? { found: [], offered: {} }
+          : findMistakes(ctx.inputs.length, ctx.data.length, axisMistakes(ctx.data)),
+      { name: 'axis-length-mistakes' },
     )
-    const mistake = () => {
-      const found = issue()
-      return found?.code === 'suspect' ? found.name : found?.code
-    }
+    const found = () => mistakes().found
     const names = () => axes[ctx.data.axis]
     return (
       <Show when={!ctx.correct}>
-        <Coach>
-          <Switch
-            fallback={
-              <p>
-                Sur {names().axis}, {tex`${ctx.data.names[0]}`} est en {tex`${ctx.data.from}`} et{' '}
-                {tex`${ctx.data.names[1]}`} en {tex`${ctx.data.to}`}
-                {' '}: combien d'unités les séparent{' '}?
-              </p>
-            }
-          >
-            <Match when={mistake() === 'sign'}>
-              <p>Une longueur est positive{' '}: la plus grande coordonnée moins la plus petite.</p>
-            </Match>
-            <Match when={mistake() === 'sum'}>
-              <p>
-                Ta réponse est la somme des {names().coordinate} de {tex`${ctx.data.names[0]}`} et{' '}
-                {tex`${ctx.data.names[1]}`}. Sur {names().axis}, quel écart les sépare{' '}?
-              </p>
-            </Match>
-          </Switch>
-        </Coach>
-        <ctx.Self />
+        <Show
+          when={found().length > 0}
+          fallback={
+            <>
+              <Coach>
+                Pas tout à fait. Sur {names().axis}, {tex`${ctx.data.names[0]}`} est en{' '}
+                {tex`${ctx.data.from}`} et {tex`${ctx.data.names[1]}`} en {tex`${ctx.data.to}`}
+                {'\u00a0'}: combien d'unités les séparent{'\u202f'}?
+              </Coach>
+              <ctx.Self />
+            </>
+          }
+        >
+          <Coach>
+            {found().includes('negative') ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}
+          </Coach>
+          <WhichMistake name={ctx.data.names} mistakes={mistakes().offered} found={found()}>
+            <Coach>Corrige alors ta réponse.</Coach>
+            <ctx.Self />
+          </WhichMistake>
+        </Show>
       </Show>
     )
   },
 })
+
+/** A formula in the coordinates of `A` and `B`, such as `x_B - x_A`, with their values. */
+function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
+  const [x_A, y_A] = xy(data.A)
+  const [x_B, y_B] = xy(data.B)
+  return expr(latex).subs({ x_A, y_A, x_B, y_B })
+}
+
+/** The frequent mistakes of `CoordinatePythagoras`, from the most frequent, and the length each gives. */
+function distanceMistakes(
+  data: v.InferOutput<typeof CoordinatePythagorasData>,
+): Record<string, Mistake> {
+  const length = (dx: string, dy: string) => withCoordinates(data, `\\sqrt{(${dx})^2 + (${dy})^2}`)
+  return {
+    sum: {
+      said: "J'ai additionné les coordonnées de A et de B au lieu de les soustraire",
+      doing: 'en additionnant les coordonnées',
+      gives: data.A.add(data.B).norm(),
+    },
+    lengths: {
+      said: "J'ai additionné les côtés de l'angle droit au lieu de leurs carrés",
+      doing: "en additionnant les côtés de l'angle droit",
+      gives: data.AC.abs().add(data.BC.abs()),
+    },
+    abscissa: {
+      said: "J'ai additionné les abscisses au lieu de les soustraire",
+      doing: 'en additionnant les abscisses',
+      gives: length('x_B + x_A', 'y_B - y_A'),
+    },
+    ordinate: {
+      said: "J'ai additionné les ordonnées au lieu de les soustraire",
+      doing: 'en additionnant les ordonnées',
+      gives: length('x_B - x_A', 'y_B + y_A'),
+    },
+    root: {
+      said: "J'ai oublié la racine carrée",
+      doing: 'en oubliant la racine carrée',
+      gives: expr('x^2').subs({ x: data.AB }),
+    },
+    originB: {
+      said: "J'ai calculé la distance de l'origine à B",
+      doing: "en calculant la distance de l'origine à B",
+      gives: data.B.norm(),
+    },
+    originA: {
+      said: "J'ai calculé la distance de l'origine à A",
+      doing: "en calculant la distance de l'origine à A",
+      gives: data.A.norm(),
+    },
+    negative: {
+      said: "J'ai gardé la racine carrée négative",
+      doing: 'en gardant la racine carrée négative',
+      gives: expr('-x').subs({ x: data.AB }),
+    },
+  }
+}
+
+/**
+ * The triangle `ABC` handed to `Pythagoras`, in `CoordinatePythagoras`'s remediation,
+ * `C` given by its coordinates when it isn't drawn, then what follows, its children.
+ */
+function ToPythagoras(props: {
+  data: v.InferOutput<typeof CoordinatePythagorasData>
+  children: JSX.Element
+}) {
+  return (
+    <>
+      <Coach>
+        <Show
+          when={props.data.triangle}
+          fallback={
+            <>
+              Soit {tex`C${props.data.C.coordinates()}`}, qui a l'abscisse de {tex`B`} et l'ordonnée
+              de {tex`A`}
+              {'\u00a0'}: le triangle
+            </>
+          }
+        >
+          Le triangle
+        </Show>{' '}
+        {tex`ABC`} est rectangle en {tex`C`}, et {tex`AB`} est son hypoténuse.
+      </Coach>
+      <Pythagoras a={props.data.BC} b={props.data.AC} vertices="ABC">
+        <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
+        {props.children}
+      </Pythagoras>
+    </>
+  )
+}
 
 /**
  * Asks for the exact length `AB` of the segment between two points given by their coordinates, `A` and `B`,
@@ -272,10 +375,10 @@ export const AxisLength = createStep({
  * right-angled at `C`, which has the abscissa of `B` and the ordinate of `A`.
  * Its scaffolding is part of its data: the points drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
  * `triangle` the right triangle, `legs` the lengths of its sides.
- * After a negative length or its square, it says so and asks again.
- * After another wrong answer, it says what it comes from when it is a frequent mistake
- * (the coordinates added, a sign lost, the distance from the origin, the sides added rather than their squares),
- * then asks again with more scaffolding:
+ * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
+ * the coordinates, abscissas or ordinates added, the distance from the origin, the square root forgotten or negative,
+ * then the question again; the sides of the right angle added rather than their squares, then `Pythagoras`.
+ * After any other answer, the question again with more scaffolding:
  * the figure, then the triangle, then the length of each side of the right angle (`AxisLength`),
  * and with all of it, `AB` by `Pythagoras`, then the question again.
  *
@@ -312,136 +415,83 @@ export const CoordinatePythagoras = createStep({
   ),
   grade: (ctx) => ctx.inputs.length.isEqual(ctx.data.AB),
   feedback: (ctx) => {
-    /** A formula in the coordinates of `A` and `B`, such as `x_B - x_A`, with their values. */
-    const coordinates = (latex: string) => {
-      const [x_A, y_A] = xy(ctx.data.A)
-      const [x_B, y_B] = xy(ctx.data.B)
-      return expr(latex).subs({ x_A, y_A, x_B, y_B })
-    }
     /** Whether the points can be drawn: otherwise, the remediation skips the figure, the triangle and its sides. */
     const drawn = () => drawable(ctx.data.A) && drawable(ctx.data.B)
-    const issue = createMemo(
-      () => {
-        if (ctx.correct) return undefined
-        const length = (dx: string, dy: string) => coordinates(`\\sqrt{(${dx})^2 + (${dy})^2}`)
-        return ctx.inputs.length.diagnose(ctx.data.AB, {
-          suspects: {
-            ...distanceSuspects(ctx.data.A, ctx.data.B),
-            abscissa: length('x_B + x_A', 'y_B - y_A'),
-            ordinate: length('x_B - x_A', 'y_B + y_A'),
-            lengths: ctx.data.AC.abs().add(ctx.data.BC.abs()),
-          },
-        })
-      },
-      { name: 'coordinate-pythagoras-diagnosis' },
+    const mistakes = createMemo(
+      () =>
+        ctx.correct
+          ? { found: [], offered: {} }
+          : findMistakes(ctx.inputs.length, ctx.data.AB, distanceMistakes(ctx.data)),
+      { name: 'coordinate-pythagoras-mistakes' },
     )
-    const mistake = () => {
-      const found = issue()
-      if (found?.code === 'suspect') return found.name
-      if (found?.code === 'power' && found.exponent === 2) return 'square'
-      return found?.code
-    }
+    const found = () => mistakes().found
+    // Adding the legs misreads Pythagoras: back to it. The other mistakes are fixed at once.
+    const slip = () => !found().includes('lengths')
+    const near = () => found().every((key) => key === 'root' || key === 'negative')
     return (
       <Show when={!ctx.correct}>
-        <Switch>
-          <Match when={mistake() === 'sign'}>
-            <Coach>
-              <NegativeLength name="AB" />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'square'}>
-            <Coach>
-              <SquaredLength name="AB" answer={ctx.inputs.length} />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'sum'}>
-            <Coach>
-              <AddedCoordinates />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'abscissa'}>
-            <Coach>
-              Ta réponse vient de {tex`${coordinates('x_B + x_A')}`} plutôt que de la différence des
-              abscisses, {tex`${coordinates('x_B - x_A')}`}.
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'ordinate'}>
-            <Coach>
-              Ta réponse vient de {tex`${coordinates('y_B + y_A')}`} plutôt que de la différence des
-              ordonnées, {tex`${coordinates('y_B - y_A')}`}.
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'originA' || mistake() === 'originB'}>
-            <Coach>
-              <FromOrigin point={mistake() === 'originA' ? 'A' : 'B'} />
-            </Coach>
-          </Match>
-          <Match when={mistake() === 'lengths'}>
-            <Coach>
-              Ta réponse est la somme des côtés de l'angle droit{'\u00a0'}: le théorème de Pythagore
-              relie leurs carrés, et non leurs longueurs.
-            </Coach>
-          </Match>
-        </Switch>
-        <Switch
+        <Show
+          when={found().length > 0}
           fallback={
-            <>
-              <Coach>
-                <Show
-                  when={ctx.data.triangle}
-                  fallback={
-                    <>
-                      Soit {tex`C${ctx.data.C.coordinates()}`}, qui a l'abscisse de {tex`B`} et
-                      l'ordonnée de {tex`A`}
-                      {'\u00a0'}: le triangle
-                    </>
-                  }
-                >
-                  Le triangle
-                </Show>{' '}
-                {tex`ABC`} est rectangle en {tex`C`}, et {tex`AB`} est son hypoténuse.
-              </Coach>
-              <Pythagoras a={ctx.data.BC} b={ctx.data.AC} vertices="ABC">
-                <Coach>C'est la longueur {tex`AB`} demandée.</Coach>
-                <ctx.Self />
-              </Pythagoras>
-            </>
+            <Switch
+              fallback={
+                <>
+                  <Coach>Pas tout à fait.</Coach>
+                  <ToPythagoras data={ctx.data}>
+                    <ctx.Self />
+                  </ToPythagoras>
+                </>
+              }
+            >
+              <Match when={!ctx.data.figure && drawn()}>
+                <Coach>
+                  Pas tout à fait. Plaçons {tex`A`} et {tex`B`} dans le repère.
+                </Coach>
+                <ctx.Self data={{ ...ctx.data, figure: true }} />
+              </Match>
+              <Match when={!ctx.data.triangle && drawn()}>
+                <Coach>
+                  Pas tout à fait. Traçons le triangle rectangle {tex`ABC`} d'hypoténuse {tex`AB`},
+                  ses autres côtés parallèles aux axes{'\u00a0'}: {tex`C`} a l'abscisse de {tex`B`}{' '}
+                  et l'ordonnée de {tex`A`}.
+                </Coach>
+                <ctx.Self data={{ ...ctx.data, triangle: true }} />
+              </Match>
+              <Match when={!ctx.data.legs && drawn()}>
+                <Coach>
+                  Pas tout à fait. Calculons d'abord les côtés de l'angle droit. Le côté {tex`AC`}{' '}
+                  est parallèle à l'axe des abscisses{'\u00a0'}: seule l'abscisse change de {tex`A`}{' '}
+                  à {tex`C`}.
+                </Coach>
+                <AxisLength names="AC" P={ctx.data.A} Q={ctx.data.C}>
+                  <Coach>
+                    Le côté {tex`CB`} est parallèle à l'axe des ordonnées{'\u00a0'}: seule
+                    l'ordonnée change.
+                  </Coach>
+                  <AxisLength names="CB" P={ctx.data.C} Q={ctx.data.B}>
+                    <Coach>Ce sont les côtés de l'angle droit du triangle {tex`ABC`}.</Coach>
+                    <ctx.Self data={{ ...ctx.data, legs: true }} />
+                  </AxisLength>
+                </AxisLength>
+              </Match>
+            </Switch>
           }
         >
-          <Match when={mistake() === 'sign' || mistake() === 'square'}>
-            <ctx.Self />
-          </Match>
-          <Match when={!ctx.data.figure && drawn()}>
-            <Coach>
-              Plaçons {tex`A`} et {tex`B`} dans le repère.
-            </Coach>
-            <ctx.Self data={{ ...ctx.data, figure: true }} />
-          </Match>
-          <Match when={!ctx.data.triangle && drawn()}>
-            <Coach>
-              Traçons le triangle rectangle {tex`ABC`} d'hypoténuse {tex`AB`}, ses autres côtés
-              parallèles aux axes{'\u00a0'}: {tex`C`} a l'abscisse de {tex`B`} et l'ordonnée de{' '}
-              {tex`A`}.
-            </Coach>
-            <ctx.Self data={{ ...ctx.data, triangle: true }} />
-          </Match>
-          <Match when={!ctx.data.legs && drawn()}>
-            <Coach>
-              Le côté {tex`AC`} est parallèle à l'axe des abscisses{'\u00a0'}: seule l'abscisse
-              change de {tex`A`} à {tex`C`}.
-            </Coach>
-            <AxisLength names="AC" P={ctx.data.A} Q={ctx.data.C}>
-              <Coach>
-                Le côté {tex`CB`} est parallèle à l'axe des ordonnées{'\u00a0'}: seule l'ordonnée
-                change.
-              </Coach>
-              <AxisLength names="CB" P={ctx.data.C} Q={ctx.data.B}>
-                <Coach>Ce sont les côtés de l'angle droit du triangle {tex`ABC`}.</Coach>
-                <ctx.Self data={{ ...ctx.data, legs: true }} />
-              </AxisLength>
-            </AxisLength>
-          </Match>
-        </Switch>
+          <Coach>{near() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
+          <WhichMistake name="AB" mistakes={mistakes().offered} found={found()}>
+            <Show
+              when={slip()}
+              fallback={
+                <ToPythagoras data={ctx.data}>
+                  <ctx.Self />
+                </ToPythagoras>
+              }
+            >
+              <Coach>Corrige alors ta réponse.</Coach>
+              <ctx.Self />
+            </Show>
+          </WhichMistake>
+        </Show>
       </Show>
     )
   },

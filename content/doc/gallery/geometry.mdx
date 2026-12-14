@@ -36,17 +36,24 @@ On ne peut pas donner les deux.
 `rotation` tourne la figure d'autant de degrés, dans le sens contraire des aiguilles d'une montre,
 pour que l'élève reconnaisse l'hypoténuse où qu'elle soit.
 
-Après une longueur négative,
-il demande si une longueur peut être négative :
+Quand la réponse vient d'une erreur fréquente
+(la racine carrée oubliée ou négative, les carrés soustraits au lieu d'additionnés ou l'inverse,
+les longueurs plutôt que leurs carrés),
+il demande à l'élève d'où elle vient, parmi quatre erreurs :
+l'élève réfléchit à ce qu'il ou elle a fait, plutôt que de se l'entendre dire.
+Toutes les erreurs qui donnent sa réponse sont justes ;
+une erreur qui donnerait la bonne réponse n'est jamais proposée.
 
-<Demo.PythagorasNegative />
+<Demo.PythagorasMistake />
 
-et après le carré du côté donné pour le côté,
-si la réponse est le côté ou son carré :
+Après un mauvais choix, il dit ce que cette erreur aurait donné, et la conversation continue :
 
-<Demo.PythagorasSquared />
+<Demo.PythagorasWrongPick />
 
-Après toute autre réponse fausse,
+Après une étourderie (la racine carrée), l'élève corrige sa réponse ;
+après une erreur sur le théorème, on y revient.
+
+Après une erreur sur le théorème, ou une réponse qu'aucune erreur fréquente ne donne,
 l'élève écrit le théorème de Pythagore dans ce triangle,
 les longueurs connues remplacées ou non.
 S'il isole un côté de l'angle droit plutôt que l'hypoténuse,
@@ -100,17 +107,22 @@ Des coordonnées en lettres, comme `A={['a', 'b']}`, ne se dessinent pas :
 il n'y a alors ni figure ni triangle,
 et la remédiation passe directement à `Pythagoras`.
 
-Après une longueur négative ou son carré, il le dit et repose la question.
-Après une autre réponse fausse,
-il dit d'où elle vient quand c'est une erreur fréquente
-(les coordonnées additionnées, un signe perdu, la distance à l'origine,
-les côtés additionnés plutôt que leurs carrés),
-puis repose la question avec un échafaudage de plus :
+Quand la réponse vient d'une erreur fréquente
+(les coordonnées, les abscisses ou les ordonnées additionnées, la distance de l'origine à un point,
+la racine carrée oubliée ou négative, les côtés de l'angle droit additionnés plutôt que leurs carrés),
+il demande à l'élève d'où elle vient, comme `Pythagoras` :
+
+<Demo.CoordinatePythagorasMistake />
+
+L'élève corrige ensuite sa réponse,
+sauf après les côtés additionnés, une erreur sur le théorème, où la remédiation passe à `Pythagoras`.
+Après une réponse qu'aucune erreur fréquente ne donne,
+il repose la question avec un échafaudage de plus :
 les points dans le repère,
 
 <Demo.CoordinatePythagorasFigure />
 
-puis le triangle, puis la longueur de chaque côté de l'angle droit (`AxisLength`),
+puis le triangle, puis la longueur de chaque côté de l'angle droit (`AxisLength`, qui demande lui aussi d'où vient une erreur fréquente),
 
 <Demo.CoordinatePythagorasLegs />
 

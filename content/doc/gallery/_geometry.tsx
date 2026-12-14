@@ -4,38 +4,44 @@ import { Pythagoras } from '@learning/exercises/math/geometry/Pythagoras'
 import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
 
-export const PythagorasNegative = () => (
-  <Preview answers={[{ length: '-5' }]}>
-    <Pythagoras id="gallery-pythagoras-negative" a="3" b="4" />
+export const PythagorasMistake = () => (
+  <Preview answers={[{ length: '25' }]}>
+    <Pythagoras id="gallery-pythagoras-mistake" a="3" b="4" />
   </Preview>
 )
 
-export const PythagorasSquared = () => (
-  <Preview answers={[{ length: '25' }]}>
-    <Pythagoras id="gallery-pythagoras-squared" a="3" b="4" />
+export const PythagorasWrongPick = () => (
+  <Preview answers={[{ length: '-5' }, { selection: ['root'] }]}>
+    <Pythagoras id="gallery-pythagoras-wrong-pick" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasHypotenuse = () => (
-  <Preview answers={[{ length: '\\sqrt{7}' }, { equation: 'a^2 + c^2 = b^2' }]}>
+  <Preview
+    answers={[
+      { length: '\\sqrt{7}' },
+      { selection: ['operation'] },
+      { equation: 'a^2 + c^2 = b^2' },
+    ]}
+  >
     <Pythagoras id="gallery-pythagoras-hypotenuse" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasWater = () => (
-  <Preview answers={[{ length: '7' }, { equation: 'a + b = c' }]}>
+  <Preview answers={[{ length: '7' }, { selection: ['lengths'] }, { equation: 'a + b = c' }]}>
     <Pythagoras id="gallery-pythagoras-water" a="3" b="4" />
   </Preview>
 )
 
 export const PythagorasNamed = () => (
-  <Preview answers={[{ length: '8' }, { equation: 'q^2 = r^2 - p^2' }]}>
+  <Preview answers={[{ length: '8' }, { selection: ['lengths'] }, { equation: 'q^2 = r^2 - p^2' }]}>
     <Pythagoras id="gallery-pythagoras-named" a="5" c="13" names="pqr" />
   </Preview>
 )
 
 export const PythagorasVertices = () => (
-  <Preview answers={[{ length: '\\sqrt{353}' }]}>
+  <Preview answers={[{ length: '\\sqrt{353}' }, { selection: ['operation'] }]}>
     <Pythagoras id="gallery-pythagoras-vertices" a="8" c="17" vertices="PQR" rotation={135} />
   </Preview>
 )
@@ -77,8 +83,14 @@ export const AngleOther = () => (
   </Preview>
 )
 
+export const CoordinatePythagorasMistake = () => (
+  <Preview answers={[{ length: '\\sqrt{65}' }]}>
+    <CoordinatePythagoras id="gallery-coordinate-mistake" A={['-1', '2']} B={['2', '6']} />
+  </Preview>
+)
+
 export const CoordinatePythagorasFigure = () => (
-  <Preview answers={[{ length: '\\sqrt{17}' }]}>
+  <Preview answers={[{ length: '6' }]}>
     <CoordinatePythagoras
       id="gallery-coordinate-figure"
       A={['-1', '2']}
@@ -89,13 +101,13 @@ export const CoordinatePythagorasFigure = () => (
 )
 
 export const CoordinatePythagorasLegs = () => (
-  <Preview answers={[{ length: '7' }]}>
+  <Preview answers={[{ length: '6' }]}>
     <CoordinatePythagoras id="gallery-coordinate-legs" A={['-1', '2']} B={['2', '6']} triangle />
   </Preview>
 )
 
 export const CoordinatePythagorasPythagoras = () => (
-  <Preview answers={[{ length: '\\sqrt{40}' }]}>
+  <Preview answers={[{ length: '6' }]}>
     <CoordinatePythagoras
       id="gallery-coordinate-pythagoras"
       A={['-1', '2']}

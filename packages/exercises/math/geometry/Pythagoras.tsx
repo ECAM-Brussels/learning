@@ -1,8 +1,10 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { type JSX } from '@solidjs/web'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { MultipleChoice } from '../../MultipleChoice'
+import { findMistakes, WhichMistake, type Mistake } from '../../WhichMistake'
 import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,
@@ -62,6 +64,46 @@ const lengthOf = (data: Triangle) => expr(`\\sqrt{${squareOf[data.missing]}}`).s
 
 /** The square of the missing side. */
 const squareValue = (data: Triangle) => expr(squareOf[data.missing]).subs(known(data))
+
+/** The square of each side with the other operation: the squares added for a leg, subtracted for the hypotenuse. */
+const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\right|' } as const
+
+/** Each side from the lengths themselves, rather than their squares. */
+const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
+
+/** The mistakes a student is told to fix at once, rather than sent back to the theorem. */
+const slips = ['root', 'negative']
+
+/** The frequent mistakes of `Pythagoras`, from the most frequent, and the length each gives. */
+function mistakesOf(data: Triangle): Record<string, Mistake> {
+  const leg = data.missing !== 'c'
+  return {
+    lengths: {
+      said: leg
+        ? "J'ai soustrait les longueurs au lieu de leurs carrés"
+        : "J'ai additionné les longueurs au lieu de leurs carrés",
+      doing: leg ? 'en soustrayant les longueurs' : 'en additionnant les longueurs',
+      gives: expr(lengthsOf[data.missing]).subs(known(data)),
+    },
+    operation: {
+      said: leg
+        ? "J'ai additionné les carrés au lieu de les soustraire"
+        : "J'ai soustrait les carrés au lieu de les additionner",
+      doing: leg ? 'en additionnant les carrés' : 'en soustrayant les carrés',
+      gives: expr(`\\sqrt{${otherOperation[data.missing]}}`).subs(known(data)),
+    },
+    root: {
+      said: "J'ai oublié la racine carrée",
+      doing: 'en oubliant la racine carrée',
+      gives: squareValue(data),
+    },
+    negative: {
+      said: "J'ai gardé la racine carrée négative",
+      doing: 'en gardant la racine carrée négative',
+      gives: expr('-x').subs({ x: lengthOf(data) }),
+    },
+  }
+}
 
 /** Whether an expression is an equation, `… = …`. */
 const isEquation = (equation: Expression<'output'>) => {
@@ -230,15 +272,76 @@ export const PythagorasEquation = createStep({
 })
 
 /**
+ * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
+ * or chooses it when the vertices are named, since `AB` can't be typed as one symbol,
+ * then the square of the side (`PythagorasSquare`), then what follows, its children.
+ * Each branch reads them where it shows them: resolved earlier, as `children()` does,
+ * their steps would be numbered before the theorem's, and take their answers.
+ */
+function BackToTheorem(props: {
+  triangle: v.InferOutput<typeof PythagorasData>
+  children: JSX.Element
+}) {
+  const relation = (latex: string) => withNames(latex, props.triangle.sides)
+  return (
+    <Show
+      when={props.triangle.vertices === undefined && props.triangle.names}
+      fallback={
+        <MultipleChoice
+          prompt={
+            <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
+          }
+          choices={{
+            right: tex`${relation(relations.right)}`,
+            hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
+            hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
+            lengths: tex`${relation(relations.lengths)}`,
+          }}
+          answer="right"
+          shuffle
+          feedback={(choice) => (
+            <Show when={!choice.correct}>
+              <Coach>
+                C'est {tex`${relation(relations.right)}`}
+                {'\u00a0'}: le carré de l'hypoténuse {tex`${props.triangle.sides.c}`}, opposée à
+                l'angle droit, est la somme des carrés des deux autres côtés.
+              </Coach>
+              {choice.next}
+            </Show>
+          )}
+        >
+          <Coach>Remplace les côtés connus par leurs longueurs.</Coach>
+          <PythagorasSquare {...sameTriangle(props.triangle)}>{props.children}</PythagorasSquare>
+        </MultipleChoice>
+      }
+    >
+      {(names) => (
+        <PythagorasEquation
+          a={props.triangle.a}
+          b={props.triangle.b}
+          c={props.triangle.c}
+          names={names()}
+        >
+          <Coach>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</Coach>
+          <PythagorasSquare {...sameTriangle(props.triangle)}>{props.children}</PythagorasSquare>
+        </PythagorasEquation>
+      )}
+    </Show>
+  )
+}
+
+/**
  * Asks for the exact length of the missing side of a right triangle, given the other two:
  * `a` and `b`, the sides of the right angle, and `c`, the hypotenuse.
  * The sides are named `a`, `b` and `c`, or by the letters of `names` in this order, the hypotenuse third,
  * or, with `vertices` instead, by the vertices they join, the right angle at the third: `BC`, `AC` and `AB` for `ABC`.
  * The figure is to scale, and `rotation` turns it, so that the hypotenuse is found wherever it lies.
  * The lengths may be numbers or expressions; a decimal answer is refused, as an exact value is asked.
- * After a negative length or the square of the length (`expr.diagnose`), it asks a question
- * whose choices lead the student to the mistake, then the question again.
- * After any other answer, the student writes the theorem (`PythagorasEquation`),
+ * After an answer that a frequent mistake gives, the student says which one it was (`WhichMistake`):
+ * the square root forgotten or negative, then the question again;
+ * the squares subtracted rather than added (or the reverse), or the lengths rather than their squares,
+ * then back to the theorem.
+ * After any other answer, back to the theorem: the student writes it (`PythagorasEquation`),
  * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
  * then the question again.
  *
@@ -284,120 +387,48 @@ export const Pythagoras = createStep({
   grade: (ctx) => ctx.inputs.length.isEqual(lengthOf(ctx.data)),
   feedback: (ctx) => {
     const name = () => ctx.data.sides[ctx.data.missing]
-    const mistake = createMemo(
-      () => {
-        if (ctx.correct) return undefined
-        const found = ctx.inputs.length.diagnose(lengthOf(ctx.data))
-        if (found?.code === 'sign') return 'sign'
-        if (found?.code === 'power' && found.exponent === 2) return 'square'
-        return 'other'
-      },
-      { name: 'pythagoras-diagnosis' },
+    const mistakes = createMemo(
+      () =>
+        ctx.correct
+          ? { found: [], offered: {} }
+          : findMistakes(ctx.inputs.length, lengthOf(ctx.data), mistakesOf(ctx.data)),
+      { name: 'pythagoras-mistakes' },
     )
-    const relation = (latex: string) => withNames(latex, ctx.data.sides)
+    const found = () => mistakes().found
+    const slip = () => found().every((key) => slips.includes(key))
     return (
       <Show when={!ctx.correct}>
-        <Switch>
-          <Match when={mistake() === 'sign'}>
-            <Coach>Presque{'\u202f'}!</Coach>
-            <MultipleChoice
-              prompt={<p>Une longueur peut-elle être négative{'\u202f'}?</p>}
-              choices={{ yes: 'Oui', no: 'Non' }}
-              answer="no"
-              feedback={(choice) => (
-                <Show when={!choice.correct}>
-                  <Coach>Non{'\u00a0'}: une longueur est toujours positive.</Coach>
-                  {choice.next}
-                </Show>
-              )}
+        <Show
+          when={found().length > 0}
+          fallback={
+            <>
+              <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
+              <BackToTheorem triangle={ctx.data}>
+                <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
+                <ctx.Self />
+              </BackToTheorem>
+            </>
+          }
+        >
+          <Coach>{slip() ? <>Presque{'\u202f'}!</> : 'Pas tout à fait.'}</Coach>
+          <WhichMistake name={name()} mistakes={mistakes().offered} found={found()}>
+            <Show
+              when={slip()}
+              fallback={
+                <>
+                  <Coach>Repartons du théorème de Pythagore.</Coach>
+                  <BackToTheorem triangle={ctx.data}>
+                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
+                    <ctx.Self />
+                  </BackToTheorem>
+                </>
+              }
             >
               <Coach>Corrige alors ta réponse.</Coach>
               <ctx.Self />
-            </MultipleChoice>
-          </Match>
-          <Match when={mistake() === 'square'}>
-            <Coach>Presque{'\u202f'}!</Coach>
-            <MultipleChoice
-              prompt={
-                <p>
-                  {tex`${ctx.inputs.length}`}, est-ce {tex`${name()}`} ou {tex`${name()}^2`}
-                  {'\u202f'}?
-                </p>
-              }
-              choices={{ length: tex`${name()}`, square: tex`${name()}^2` }}
-              answer="square"
-              feedback={(choice) => (
-                <Show when={!choice.correct}>
-                  <Coach>
-                    C'est {tex`${name()}^2`}
-                    {'\u00a0'}:{' '}
-                    {tex`${name()}^2 = ${relation(squareOf[ctx.data.missing])} = ${ctx.inputs.length}`}
-                    .
-                  </Coach>
-                  {choice.next}
-                </Show>
-              )}
-            >
-              <Coach>
-                Que vaut alors {tex`${name()}`}
-                {'\u202f'}?
-              </Coach>
-              <ctx.Self />
-            </MultipleChoice>
-          </Match>
-          <Match when={mistake() === 'other'}>
-            <Coach>Pas tout à fait. Repartons du théorème de Pythagore.</Coach>
-            <Show
-              when={ctx.data.vertices === undefined && ctx.data.names}
-              fallback={
-                <MultipleChoice
-                  prompt={
-                    <p>
-                      Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle
-                      {'\u202f'}?
-                    </p>
-                  }
-                  choices={{
-                    right: tex`${relation(relations.right)}`,
-                    hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
-                    hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
-                    lengths: tex`${relation(relations.lengths)}`,
-                  }}
-                  answer="right"
-                  shuffle
-                  feedback={(choice) => (
-                    <Show when={!choice.correct}>
-                      <Coach>
-                        C'est {tex`${relation(relations.right)}`}
-                        {'\u00a0'}: le carré de l'hypoténuse {tex`${ctx.data.sides.c}`}, opposée à
-                        l'angle droit, est la somme des carrés des deux autres côtés.
-                      </Coach>
-                      {choice.next}
-                    </Show>
-                  )}
-                >
-                  <Coach>Remplace les côtés connus par leurs longueurs.</Coach>
-                  <PythagorasSquare {...sameTriangle(ctx.data)}>
-                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
-                    <ctx.Self />
-                  </PythagorasSquare>
-                </MultipleChoice>
-              }
-            >
-              {(names) => (
-                <PythagorasEquation a={ctx.data.a} b={ctx.data.b} c={ctx.data.c} names={names()}>
-                  <Coach>
-                    C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.
-                  </Coach>
-                  <PythagorasSquare {...sameTriangle(ctx.data)}>
-                    <Coach>Il ne reste plus qu'à trouver {tex`${name()}`}.</Coach>
-                    <ctx.Self />
-                  </PythagorasSquare>
-                </PythagorasEquation>
-              )}
             </Show>
-          </Match>
-        </Switch>
+          </WhichMistake>
+        </Show>
       </Show>
     )
   },

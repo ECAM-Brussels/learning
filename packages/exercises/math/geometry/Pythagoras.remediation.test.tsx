@@ -1,30 +1,46 @@
 import { answers, asks, ends, refuses, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { MultipleChoice } from '../../MultipleChoice'
+import { WhichMistake } from '../../WhichMistake'
 import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
 
 describe("Pythagoras's feedback", () => {
   testConversation('a negative length, then the square', () => <Pythagoras a="3" b="4" />, [
     answers(Pythagoras, '-5'),
-    shows('Presque'),
-    shows('Une longueur peut-elle être négative'),
-    answers(MultipleChoice, 'no'),
+    shows('Presque !'),
+    shows("D'où vient ta réponse"),
+    answers(WhichMistake, 'root'),
+    shows('Non : en oubliant la racine carrée, tu aurais trouvé c = 25'),
     shows('Corrige alors ta réponse'),
     answers(Pythagoras, '25'),
-    shows('25, est-ce c ou c^2'),
-    answers(MultipleChoice, 'length'),
-    shows("C'est c^2 : c^2 = a^2 + b^2 = 25"),
-    shows('Que vaut alors c'),
+    shows('Presque !'),
+    answers(WhichMistake, 'root'),
+    shows('Corrige alors ta réponse'),
     answers(Pythagoras, '5'),
     ends(),
   ])
+
+  testConversation(
+    'back to the theorem after an answer no mistake gives',
+    () => <Pythagoras a="3" b="4" />,
+    [
+      answers(Pythagoras, '6'),
+      shows('Pas tout à fait. Repartons du théorème de Pythagore'),
+      answers(PythagorasEquation, 'c^2=a^2+b^2'),
+      answers(PythagorasSquare, '25'),
+      answers(Pythagoras, '5'),
+      ends(),
+    ],
+  )
 
   testConversation(
     'the hypotenuse, from the theorem written wrong, then its square',
     () => <Pythagoras a="3" b="4" />,
     [
       answers(Pythagoras, '7'),
-      shows('Pas tout à fait. Repartons du théorème de Pythagore'),
+      shows('Pas tout à fait.'),
+      answers(WhichMistake, 'lengths'),
+      shows('Repartons du théorème de Pythagore'),
       asks(PythagorasEquation, 'Écris le théorème de Pythagore dans ce triangle'),
       refuses(PythagorasEquation, 'a^2+b^2', { because: 'Écris une égalité' }),
       answers(PythagorasEquation, 'a+b=c'),
@@ -53,6 +69,7 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="5" c="13" names="pqr" />,
     [
       answers(Pythagoras, '\\sqrt{194}'),
+      answers(WhichMistake, 'operation'),
       answers(PythagorasEquation, 'q^2=r^2-p^2'),
       answers(PythagorasSquare, '144'),
       answers(Pythagoras, '12'),
@@ -71,6 +88,7 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="8" c="17" vertices="PQR" rotation={135} />,
     [
       answers(Pythagoras, '9'),
+      answers(WhichMistake, 'lengths'),
       shows('Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle'),
       answers(MultipleChoice, 'hypotenuseA'),
       shows("C'est PQ^2 = QR^2 + PR^2 : le carré de l'hypoténuse PQ"),

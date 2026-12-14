@@ -122,17 +122,25 @@ Say so and ask before making such a change elsewhere.
   The method itself belongs on the skill's page (`/skills/<id>`), not in a feedback.
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
-- A remediation, as the teachers agreed in reviewing `Pythagoras`
-  (`packages/exercises/math/geometry/Pythagoras.tsx` follows it):
-  - Let the student find the mistake before naming it.
-    A slip the answer shows plainly (a sign, a square left, a rounding) gets one short question that points at it.
-    Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
+- A remediation, as the teachers agreed in reviewing geometry
+  (`Pythagoras.tsx` and `CoordinatePythagoras.tsx` in `packages/exercises/math/geometry` follow it):
+  - The student is active as much as possible: the diagnosis chooses the next step, it never tells the mistake.
+  - When the answer comes from a frequent mistake, the student says which, with `WhichMistake`
+    (« D'où vient ta réponse ? »), rather than answering a question too easy to make them think
+    (« Une longueur peut-elle être négative ? »): the choices narrow it down, the student recalls what they did.
+    List the step's mistakes from the most frequent, each with what the student would say (« J'ai oublié la racine carrée »),
+    how the correction names it (« en oubliant la racine carrée ») and the answer it gives;
+    `findMistakes` finds those the answer comes from, all of them right,
+    and never offers one that gives the right answer, which its correction would tell.
+    After a slip, the student corrects the answer; after a misunderstanding, the remediation builds the idea
+    (the sides of the right angle added in `CoordinatePythagoras`: `Pythagoras`).
+  - Otherwise ask for what the answer should come from (the theorem, the formula, the equation)
     and diagnose that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
   - Accept whatever shows the understanding asked:
     the theorem in the names of the sides or with the known lengths put in (`3^2 + 4^2 = c^2`), rearranged or not.
   - A question is answered by the very step that follows it.
-    A choice is a `MultipleChoice` whose `prompt` is the question (« Une longueur peut-elle être négative ? », Oui / Non),
+    A choice is a `MultipleChoice` whose `prompt` is the question (« Quel côté est opposé à l'angle droit ? »),
     never a `Coach` that asks something before another step; a `MultipleChoice` refuses an empty prompt.
   - A `<Coach>` comes before every step a remediation shows, the question asked again included, even for one word.
     It is friendly about the answer (« Presque ! » after a slip, « Pas tout à fait. » otherwise)

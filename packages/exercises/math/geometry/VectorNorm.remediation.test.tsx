@@ -1,5 +1,6 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
+import { WhichMistake } from '../../WhichMistake'
 import { CoordinatePythagoras } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
 import { VectorNorm } from './VectorNorm'
@@ -18,7 +19,7 @@ describe("VectorNorm's feedback", () => {
       answers(VectorNorm, '7'),
       shows("Tracée depuis l'origine"),
       answers(CoordinatePythagoras, '7'),
-      shows("Ta réponse est la somme des côtés de l'angle droit"),
+      answers(WhichMistake, 'lengths'),
       answers(Pythagoras, '\\sqrt{29}'),
       shows("C'est la longueur AB demandée"),
       answers(CoordinatePythagoras, '\\sqrt{29}'),

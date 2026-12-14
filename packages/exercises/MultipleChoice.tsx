@@ -34,6 +34,8 @@ const common = {
   prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),
   choices: omitFromJSON(Options(v.string())),
   shuffle: v.optional(v.boolean(), false),
+  /** Whether one choice is picked, with radio buttons: by default, when `answer` is a single key. */
+  single: v.optional(v.boolean()),
 }
 
 const _MultipleChoice = createStep({
@@ -71,7 +73,7 @@ const _MultipleChoice = createStep({
   },
   prompt: (ctx) => {
     const step = useContext(StepContext)
-    const single = () => typeof ctx.data.answer === 'string'
+    const single = () => ctx.data.single ?? typeof ctx.data.answer === 'string'
     const group = () => {
       const s = step?.()
       return `multiple-choice:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
@@ -156,6 +158,7 @@ type MultipleChoiceComponent = {
  * `choices` names each choice with a key, and `answer` gives the right key:
  * a single key shows radio buttons, a list shows checkboxes, all of which must be ticked.
  * `shuffle` mixes the choices, in the same order on every visit.
+ * `single` shows radio buttons when `grade` decides, as when several choices are right but one is picked.
  * Prefer `answer` over `grade`: tests can check the answer without rendering.
  *
  * @example
