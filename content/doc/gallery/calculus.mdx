@@ -18,9 +18,33 @@ import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 <Derivative id="derivee" f="x^3 - 2x" />
 ```
 
-<Demo.DerivativeWrong />
-
 <Demo.DerivativeRight />
+
+Une réponse fausse est comparée à celles que donnent les erreurs fréquentes,
+à l'endroit de la fonction où chacune peut se commettre :
+la composée dont on oublie l'intérieur,
+le produit ou le quotient dérivé terme à terme,
+les termes du numérateur d'un quotient inversés ou son carré oublié,
+l'exposant d'une puissance, le signe d'un sinus ou d'un cosinus,
+une constante gardée, une exponentielle ou un logarithme d'une autre base que $e$.
+Quelle que soit sa forme, la réponse est reconnue si elle vaut l'une d'elles, même avec deux erreurs à la fois.
+L'élève reçoit alors un indice qui montre l'endroit sans nommer l'erreur, puis répond à nouveau :
+
+<Demo.DerivativeHint />
+
+Si l'erreur revient, ou si aucune erreur fréquente ne donne la réponse,
+l'élève dérive d'abord les parties dont la règle a besoin à cet endroit
+(les facteurs d'un produit, l'intérieur d'une composée, les termes d'une somme),
+chacune avec cette même aide,
+lit la règle, puis répond à nouveau.
+Une fois juste, il dit de quelle erreur venait sa première réponse :
+
+<Demo.DerivativeBrokenDown />
+
+Ici, aucune erreur fréquente ne donne la réponse :
+l'aide commence par les termes de toute la fonction.
+
+<Demo.DerivativeWrong />
 
 ## La dérivée en un point : `DerivativeAtPoint`
 

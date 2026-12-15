@@ -26,7 +26,7 @@ export const DerivativeAtPoint = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Calculez la dérivée de {tex`${ctx.data.f}`} en {tex`x = ${ctx.data.x}`}
+        Calcule la dérivée de {tex`${ctx.data.f}`} en {tex`x = ${ctx.data.x}`}
       </p>
       <Attempt>
         {tex`

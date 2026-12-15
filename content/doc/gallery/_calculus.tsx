@@ -9,6 +9,20 @@ export const DerivativeWrong = () => (
   </Preview>
 )
 
+export const DerivativeHint = () => (
+  <Preview answers={[{ attempt: '2x\\sin(3x) + x^2\\cos(3x)' }]}>
+    <Derivative id="gallery-derivative-hint" f="x^2\sin(3x)" />
+  </Preview>
+)
+
+export const DerivativeBrokenDown = () => (
+  <Preview
+    answers={[{ attempt: '2x\\sin(3x) + x^2\\cos(3x)' }, { attempt: '2x\\sin(3x) + x^2\\cos(3x)' }]}
+  >
+    <Derivative id="gallery-derivative-broken-down" f="x^2\sin(3x)" />
+  </Preview>
+)
+
 export const DerivativeRight = () => (
   <Preview answers={[{ attempt: '3x^2 - 2' }]}>
     <Derivative id="gallery-derivative-right" f="x^3 - 2x" />

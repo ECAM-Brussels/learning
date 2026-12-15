@@ -15,7 +15,7 @@ describe("Antiderivative's remediation", () => {
     () => <Antiderivative expr="3x^2 + 2x" />,
     [
       answers(Antiderivative, 'x^3'),
-      asks(Derivative, 'Calculez la dérivée de x^3'),
+      asks(Derivative, 'Calcule la dérivée de x^3'),
       answers(Derivative, '3x^2'),
       answers(Antiderivative, 'x^3 + x^2 + C'),
       ends(),
