@@ -32,7 +32,9 @@ export type Components = Partial<
 >
 
 export const MDXContext = createContext<Components>({
-  a: (props) => <a {...props} target={props.href?.startsWith('http') ? '_blank' : '_self'} />,
+  // An external link opens in a new tab; an internal one has no target, which the router would leave to the browser,
+  // and the browser would load the whole page again.
+  a: (props) => <a {...props} target={props.href?.startsWith('http') ? '_blank' : undefined} />,
   blockquote: (props) => <blockquote {...props} />,
   code: (props) => <code {...props} />,
   details: (props) => <details {...props} />,
