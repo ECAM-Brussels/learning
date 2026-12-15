@@ -2,6 +2,7 @@
 // with the in-memory database it serves, through which a test signs users in and reads what they saved.
 import { SQL, type Subprocess } from 'bun'
 import { createHmac, randomBytes } from 'node:crypto'
+import { appendFileSync } from 'node:fs'
 
 /** The site's only admin, in `ADMINS`. */
 export const admin = 'e2e.admin@ecam.be'
@@ -34,6 +35,8 @@ export async function startSite() {
   const ready = await new Promise<Ready>((resolve, reject) => {
     const onLine = (line: string) => {
       log.push(line)
+      // E2E_LOG=file keeps the server's whole output as it comes, stack traces included.
+      if (Bun.env.E2E_LOG) appendFileSync(Bun.env.E2E_LOG, line + '\n')
       if (line.startsWith('READY ')) resolve(JSON.parse(line.slice('READY '.length)) as Ready)
     }
     void readLines(server.stdout, onLine)

@@ -2,7 +2,7 @@
 // and finds the answer again after a reload.
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, launchChrome, openPage } from './browser'
+import { eventually, openPage, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -16,15 +16,26 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await launchChrome()
+  browser = await useChrome()
 })
 
 afterAll(async () => {
-  await browser.close()
   await site.stop()
 })
 
 const findStep = (page: Page) => page.locator(`#exercise-${sequenceId}`)
+
+/** Starting again empties the answer and its grade, after a reload too. */
+async function startAgain(page: Page) {
+  const step = findStep(page)
+  await step.getByRole('button', { name: "Recommencer l'exercice" }).click()
+  for (const reload of [false, true]) {
+    if (reload) await page.reload()
+    await eventually(() => step.locator('[data-choice]:checked').count(), 0)
+    await eventually(() => step.locator('[data-choice="B"]').isEnabled(), true)
+    await eventually(() => step.getByText(/✓|❌/).count(), 0)
+  }
+}
 
 test('a signed-in student finds their answer and its grade after a reload', async () => {
   const email = 'answers.student@ecam.be'
@@ -44,6 +55,11 @@ test('a signed-in student finds their answer and its grade after a reload', asyn
   await eventually(() => step.locator('[data-choice="A"]').isDisabled(), true)
   await step.getByText('❌').waitFor()
   await step.getByRole('button', { name: 'Signaler une erreur de correction' }).waitFor()
+
+  await startAgain(page)
+  const [row] = await site.sql<[{ state: unknown; submitted: boolean }]>`
+    select state, submitted from steps where user_email = ${email} and sequence_id = ${sequenceId} and not deleted`
+  expect({ ...row }).toEqual({ state: {}, submitted: false })
 
   await close()
   expect(errors).toEqual([])
@@ -76,13 +92,7 @@ test("a guest's answer stays in their browser, until they start the exercise aga
     0,
   )
 
-  // Starting again keeps the answer, to change, without its grade, after a reload too.
-  await step.getByRole('button', { name: "Recommencer l'exercice" }).click()
-  await step.getByRole('button', { name: 'Soumettre' }).waitFor()
-  await page.reload()
-  await step.getByRole('button', { name: 'Soumettre' }).waitFor()
-  await eventually(() => step.locator('[data-choice="B"]').isEnabled(), true)
-  await eventually(() => step.getByText('✓').count(), 0)
+  await startAgain(page)
 
   await close()
   expect(errors).toEqual([])

@@ -4,8 +4,22 @@ import { chromium, type Browser, type Page } from 'playwright-core'
 import type { Site } from './site'
 import { symapiDown } from './symapi'
 
-/** The machine's Chrome: Playwright's own browsers aren't installed. */
-export async function launchChrome() {
+let chrome: Promise<Browser> | undefined
+
+/**
+ * The machine's Chrome (Playwright's own browsers aren't installed), launched once for the whole run:
+ * under Bun, a second Chrome launched in the same process may lose its pipe to Playwright, which then waits forever.
+ * `setup.ts` closes it after the last file.
+ */
+export function useChrome() {
+  return (chrome ??= launchChrome())
+}
+
+export async function closeChrome() {
+  await (await chrome)?.close()
+}
+
+function launchChrome() {
   const executablePath = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser']
     .map((name) => Bun.which(name))
     .find(Boolean)
