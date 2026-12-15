@@ -76,6 +76,8 @@ import squares from './_difference-of-squares.video'
 | `label nom formule at (x, y)` | Écrit une formule à un point de la figure                               |
 | `move nom by (dx, dy)`        | Fait glisser un polygone ou une étiquette                               |
 | `remove nom nom…`             | Efface des polygones ou des étiquettes                                  |
+| `segment nom (x, y) (x, y)`   | Trace un segment, par exemple une graduation                            |
+| `copy nom nom… by (dx, dy)`   | Copie des éléments de la figure et fait glisser les copies              |
 | `at repère commande`          | Lance une commande pendant la phrase au-dessus, au mot marqué `@repère` |
 
 Les formules s'écrivent en LaTeX, sans dollars :
@@ -132,8 +134,11 @@ Une figure se dessine dans un repère dont on choisit les unités :
 et enfin une couleur pour le remplir,
 parmi `blue`, `green`, `red`, `yellow`, `orange`, `purple`, `teal` et `grey`.
 Sans couleur, seul son contour est tracé.
+`segment` trace de même un segment entre deux points, sans le remplir.
 La vidéo agrandit la figure pour qu'elle occupe la moitié gauche de l'écran,
 et place alors les formules dans la moitié droite.
+Une figure bien plus large que haute, comme deux figures côte à côte,
+occupe plutôt toute la largeur, et les formules passent en dessous.
 
 La preuve du théorème de Pythagore, sur [sa page](/skills/geometry/pythagoras),
 range quatre triangles dans un carré de côté $a + b$, avec $a = 2$ et $b = 3$,
@@ -142,17 +147,22 @@ puis en fait glisser trois :
 ```text
 say        Plaçons dans ses coins @t quatre triangles rectangles identiques.
   at t     polygon t1 (0, 0) (2, 0) (0, 3) blue
-  at t     polygon t2 (5, 0) (5, 2) (2, 0) green
-  at t     polygon t3 (5, 5) (3, 5) (5, 2) orange
-  at t     polygon t4 (0, 5) (0, 3) (3, 5) purple
-say        Faisons glisser trois triangles : @a celui-ci descend, @b celui-là monte, @c et le dernier va à gauche.
-  at a     move t4 by (2, -3)
-  at b     move t1 by (0, 2)
-  at c     move t3 by (-3, 0)
+  at t     polygon t2 (5, 0) (5, 2) (2, 0) blue
+  at t     polygon t3 (5, 5) (3, 5) (5, 2) blue
+  at t     polygon t4 (0, 5) (0, 3) (3, 5) blue
+say        Faisons @c une copie du grand carré et de ses triangles.
+  at c     copy square tick-* a-* b-* t1 t2 t3 t4 by (7, 0)
+say        Dans la copie, faisons glisser trois triangles : @a celui-ci descend, @b celui-là monte, @c et le dernier va à gauche.
+  at a     move t4' by (2, -3)
+  at b     move t1' by (0, 2)
+  at c     move t3' by (-3, 0)
 ```
 
 Le nom d'un polygone ou d'une étiquette sert à le déplacer ou à l'effacer ensuite :
 deux éléments affichés ne peuvent pas porter le même nom.
+`copy` nomme chaque copie comme l'original, suivi d'un prime : la copie de `t1` s'appelle `t1'`.
+Dans `copy` et `remove`, une étoile remplace n'importe quelle suite de caractères :
+`tick-*` désigne `tick-bottom`, `tick-top` et toutes les autres graduations.
 
 ## Voir la vidéo
 

@@ -22,6 +22,7 @@ from manim import (
     Create,
     FadeIn,
     FadeOut,
+    Line,
     MathTex,
     Mobject,
     Polygon,
@@ -51,9 +52,13 @@ COLORS = {
     "teal": TEAL,
     "grey": GREY,
 }
-# With a figure, it takes the left half of the screen, and formulas the right half.
+# With a figure, it takes the left half of the screen, and formulas the right half;
+# a figure much wider than tall, such as two figures side by side, takes the width, above the formulas.
 FIGURE_CENTER = 3.4 * LEFT + 0.35 * DOWN
 FIGURE_SIZE = (6.2, 6.0)
+WIDE_FIGURE_CENTER = 0.3 * UP
+WIDE_FIGURE_SIZE = (13.0, 4.7)
+WIDE = 1.6
 FORMULA_TOP = 1.2 * UP
 NOTES_TOP = 0.4 * DOWN
 # After a sentence, before what follows.
@@ -71,15 +76,26 @@ class Narrated(Scene):
         self.captions: list[tuple[float, float, str]] = []
         self.unit = 1.0
         self.origin = np.zeros(3)
+        self.center = FIGURE_CENTER
+        self.wide = False
         self.formula_top = FORMULA_TOP
         self.formula_width = config.frame_width - 1
         if extent := plan.get("figure"):
             x0, y0, x1, y1 = extent
             width, height = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
-            self.unit = min(FIGURE_SIZE[0] / width, FIGURE_SIZE[1] / height)
             self.origin = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0])
-            self.formula_top = FORMULA_TOP + 3.6 * RIGHT
-            self.formula_width = config.frame_width / 2 - 0.8
+            self.wide = width / height > WIDE
+            if self.wide:
+                self.unit = min(
+                    WIDE_FIGURE_SIZE[0] / width, WIDE_FIGURE_SIZE[1] / height
+                )
+                self.center = WIDE_FIGURE_CENTER
+                self.formula_top = 3.1 * DOWN
+            else:
+                self.unit = min(FIGURE_SIZE[0] / width, FIGURE_SIZE[1] / height)
+                self.center = FIGURE_CENTER
+                self.formula_top = FORMULA_TOP + 3.6 * RIGHT
+                self.formula_width = config.frame_width / 2 - 0.8
         super().__init__(**kwargs)
 
     def construct(self) -> None:
@@ -114,7 +130,7 @@ class Narrated(Scene):
 
     def locate(self, point: list[float]) -> np.ndarray:
         """Where a point of the figure's plane is on screen."""
-        return FIGURE_CENTER + self.unit * (np.array([*point, 0]) - self.origin)
+        return self.center + self.unit * (np.array([*point, 0]) - self.origin)
 
     def place(self, formula: MathTex) -> MathTex:
         formula.move_to(self.formula_top)
@@ -152,7 +168,13 @@ class Narrated(Scene):
         if kind == "note":
             note = MathTex(action["tex"], font_size=44)
             framed = VGroup(note, SurroundingRectangle(note, color=BLUE, buff=0.25))
-            if self.notes:
+            if self.wide:
+                # Below a wide figure, beside the formula rather than under it.
+                if self.notes:
+                    framed.next_to(self.notes, RIGHT, buff=0.4)
+                else:
+                    framed.to_corner(DOWN + LEFT)
+            elif self.notes:
                 framed.next_to(self.notes, DOWN, buff=0.4)
             else:
                 top = self.formula_top * np.array([1, 0, 0]) + NOTES_TOP
@@ -183,6 +205,25 @@ class Narrated(Scene):
         if kind == "move":
             shift = self.unit * np.array([*action["by"], 0])
             return [self.figure[action["name"]].animate.shift(shift)]
+        if kind == "segment":
+            color = COLORS[action["color"]] if "color" in action else WHITE
+            line = Line(
+                *[self.locate(point) for point in action["points"]],
+                color=color,
+                stroke_width=3,
+            )
+            self.figure[action["name"]] = line
+            return [Create(line)]
+        if kind == "copy":
+            # Each copy starts on its original, then slides to its place.
+            shift = self.unit * np.array([*action["by"], 0])
+            copies = []
+            for name in action["names"]:
+                copy = self.figure[name].copy()
+                self.add(copy)
+                self.figure[f"{name}'"] = copy
+                copies.append(copy.animate.shift(shift))
+            return copies
         if kind == "remove":
             return [FadeOut(self.figure.pop(name)) for name in action["names"]]
         if kind == "clear":

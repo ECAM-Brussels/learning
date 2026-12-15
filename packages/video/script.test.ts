@@ -98,6 +98,26 @@ describe('parseScript', () => {
     expect(plan.figure).toEqual([-1, 0, 5, 5.5])
   })
 
+  test('copies shapes by pattern, naming each copy with a prime', () => {
+    const plan = parseScript(
+      [
+        'say Un @c carré.',
+        '  at c polygon square (0, 0) (1, 0) (1, 1) (0, 1)',
+        '  at c segment tick-left (0, 0.5) (0.1, 0.5)',
+        '  at c segment tick-right (1, 0.5) (0.9, 0.5)',
+        'copy square tick-* by (2, 0)',
+        "move tick-left' by (0, 0.2)",
+        "remove *'",
+      ].join('\n'),
+    )
+    expect(plan.steps.slice(1)).toEqual([
+      { kind: 'copy', names: ['square', 'tick-left', 'tick-right'], by: [2, 0] },
+      { kind: 'move', name: "tick-left'", by: [0, 0.2] },
+      { kind: 'remove', names: ["square'", "tick-left'", "tick-right'"] },
+    ])
+    expect(plan.figure).toEqual([0, 0, 3, 1])
+  })
+
   test.each([
     ['dance', 'line 1: unknown command "dance"'],
     ['highlight x', 'line 1: there is no formula to highlight: write one first'],
@@ -120,6 +140,12 @@ describe('parseScript', () => {
     ['label a a^2', 'line 1: label needs a formula and where it goes'],
     ['move t by 1', 'line 1: move needs one point'],
     ['clear\nremove t', 'line 2: nothing named t is shown'],
+    ['segment s (0, 0) (1, 0) (1, 1)', 'line 1: segment needs two points'],
+    [
+      'say Un @s.\n  at s segment s (0, 0) (1, 0)\ncopy s by (1, 0)\ncopy s by (1, 0)',
+      "line 4: s' is shown already",
+    ],
+    ['copy t* by (1, 0)', 'line 1: nothing named t* is shown'],
   ])('reports %j with its line', (source, message) => {
     expect(() => parseScript(source)).toThrow(message)
   })

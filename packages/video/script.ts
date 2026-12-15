@@ -12,10 +12,11 @@ type Action =
   | { kind: 'highlight' | 'note'; tex: string }
   | { kind: 'box' | 'clear' }
   | { kind: 'wait'; seconds: number }
-  | { kind: 'polygon'; name: string; points: Point[]; color?: (typeof colors)[number] }
+  | { kind: 'polygon' | 'segment'; name: string; points: Point[]; color?: (typeof colors)[number] }
   | { kind: 'label'; name: string; tex: string; at: Point }
   | { kind: 'move'; name: string; by: Point }
   | { kind: 'remove'; names: string[] }
+  | { kind: 'copy'; names: string[]; by: Point }
 
 /** Actions that start together at a word of the narration: `at` is that word's offset in the speech. */
 type Cue = { at: number; actions: Action[] }
@@ -53,6 +54,8 @@ const verbs = [
   'label',
   'move',
   'remove',
+  'segment',
+  'copy',
 ]
 /** A mark, `@name`, or a part said otherwise than it's shown, `[shown|said]`. */
 const part = /@([\p{L}\p{N}_]+)\s*|\[([^\]|]*)\|([^\]]*)\]/gu
@@ -61,7 +64,7 @@ const saidStart = 0xe800
 const saidCharacter = /[\u{E800}-\u{EFFF}]/gu
 const number = String.raw`-?(?:\d+\.?\d*|\.\d+)`
 const point = new RegExp(String.raw`^\(\s*(${number})\s*,\s*(${number})\s*\)`)
-const name = /^[\p{L}\p{N}_-]+$/u
+const name = /^[\p{L}\p{N}_'-]+$/u
 
 /**
  * A sentence as the captions show it, as the voice says it, and where each mark falls in what it says.
@@ -148,18 +151,25 @@ function readAction(verb: string, arg: string, line: number): Action {
       if (!arg || !(seconds > 0)) throw new ScriptError('wait needs a number of seconds', line)
       return { kind: 'wait', seconds }
     }
-    case 'polygon': {
+    case 'polygon':
+    case 'segment': {
       const { name, rest } = readName(arg, verb, line)
       const { points, rest: color } = readPoints(rest)
-      if (points.length < 3) throw new ScriptError('polygon needs at least three points', line)
-      if (!color) return { kind: 'polygon', name, points }
+      if (verb === 'polygon' && points.length < 3) {
+        throw new ScriptError('polygon needs at least three points', line)
+      }
+      if (verb === 'segment' && points.length !== 2) {
+        throw new ScriptError('segment needs two points', line)
+      }
+      if (!color) return { kind: verb, name, points }
       const known = colors.find((known) => known === color)
-      if (!known)
+      if (!known) {
         throw new ScriptError(
           `unknown colour "${color}", expected one of ${colors.join(', ')}`,
           line,
         )
-      return { kind: 'polygon', name, points, color: known }
+      }
+      return { kind: verb, name, points, color: known }
     }
     case 'label': {
       const { name, rest } = readName(arg, verb, line)
@@ -181,6 +191,12 @@ function readAction(verb: string, arg: string, line: number): Action {
       const names = arg.split(/\s+/).filter(Boolean)
       if (!names.length) throw new ScriptError('remove needs the names of what it removes', line)
       return { kind: 'remove', names }
+    }
+    case 'copy': {
+      const [, names = '', by = ''] = /^(.*?)\s*\bby\s+(\(.*)$/.exec(arg) ?? []
+      if (!names || !by)
+        throw new ScriptError('copy needs names and how far: copy <names> by (dx, dy)', line)
+      return { kind: 'copy', names: names.split(/\s+/), by: readOnePoint(by, verb, line) }
     }
     default:
       throw new ScriptError(`unknown command "${verb}", expected one of ${verbs.join(', ')}`, line)
@@ -223,6 +239,21 @@ export function parseScript(source: string): Plan {
     return points
   }
 
+  /** The names shown that the patterns of `copy` or `remove` give, where `*` stands for any characters. */
+  function findNames(patterns: string[], line: number) {
+    const names = new Set<string>()
+    for (const pattern of patterns) {
+      const glob = new RegExp(
+        `^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')}$`,
+        'u',
+      )
+      const found = [...figure.keys()].filter((name) => glob.test(name))
+      if (!found.length) throw new ScriptError(`nothing named ${pattern} is shown`, line)
+      for (const name of found) names.add(name)
+    }
+    return [...names]
+  }
+
   function act(action: Action, line: number) {
     switch (action.kind) {
       case 'write':
@@ -236,6 +267,7 @@ export function parseScript(source: string): Plan {
       case 'wait':
         return
       case 'polygon':
+      case 'segment':
       case 'label':
         if (figure.has(action.name)) throw new ScriptError(`${action.name} is shown already`, line)
         place(action.name, action.kind === 'label' ? [action.at] : action.points)
@@ -249,11 +281,23 @@ export function parseScript(source: string): Plan {
         return
       }
       case 'remove':
+        // Saved with the names the patterns give, which the renderer removes.
+        action.names = findNames(action.names, line)
+        for (const name of action.names) figure.delete(name)
+        return
+      case 'copy': {
+        action.names = findNames(action.names, line)
+        const [dx, dy] = action.by
         for (const name of action.names) {
-          findShown(name, line)
-          figure.delete(name)
+          const copy = `${name}'`
+          if (figure.has(copy)) throw new ScriptError(`${copy} is shown already`, line)
+          place(
+            copy,
+            findShown(name, line).map(([x, y]) => [x + dx, y + dy]),
+          )
         }
         return
+      }
     }
     if (!shown)
       throw new ScriptError(`there is no formula to ${action.kind}: write one first`, line)
