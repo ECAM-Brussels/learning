@@ -3,6 +3,7 @@ title: Analyse
 ---
 
 import * as Demo from './_calculus'
+import { tex } from '@learning/core'
 
 # Analyse
 
@@ -18,9 +19,73 @@ import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 <Derivative id="derivee" f="x^3 - 2x" />
 ```
 
-<Demo.DerivativeWrong />
+La dérivée s'écrit avec un prime, $(x^3 - 2x)'$.
+Avec `notation="leibniz"`, elle s'écrit {tex`\frac{d}{dx}(x^3 - 2x)`},
+dans la question comme dans l'aide qui la suit.
 
 <Demo.DerivativeRight />
+
+Une réponse fausse est comparée à celles que donnent les erreurs fréquentes,
+à l'endroit de la fonction où chacune peut se commettre :
+la composée dont on oublie l'intérieur,
+le produit ou le quotient dérivé terme à terme,
+les termes du numérateur d'un quotient inversés ou son carré oublié,
+l'exposant d'une puissance, le signe d'un sinus ou d'un cosinus,
+une constante gardée, une exponentielle ou un logarithme d'une autre base que $e$.
+Quelle que soit sa forme, la réponse est reconnue si elle vaut l'une d'elles, même avec deux erreurs à la fois.
+L'élève reçoit alors un indice qui montre l'endroit sans nommer l'erreur, puis répond à nouveau :
+
+<Demo.DerivativeHint />
+
+Si l'erreur revient,
+l'élève applique la règle là où elle est commise, en une seule question,
+la règle écrite avec une case pour chaque dérivée dont elle a besoin (les étapes ci-dessous),
+puis répond à nouveau.
+L'aide reste ainsi à l'endroit de l'erreur :
+pour un intérieur oublié dans $\sin(3x)$, l'élève ne dérive pas d'abord $3x$,
+qu'il sait sans doute dériver,
+mais pratique la règle elle-même, la dérivée de l'extérieur fois celle de l'intérieur.
+Il ne descend à une partie que s'il se trompe dans sa case.
+Une fois juste, il dit de quelle erreur venait sa première réponse :
+
+<Demo.DerivativeBrokenDown />
+
+Si aucune erreur fréquente ne donne la réponse,
+l'aide commence de même au sommet de la fonction :
+la règle de son produit, de son quotient ou de sa composée,
+ou, pour une somme, la dérivée de chaque terme.
+
+<Demo.DerivativeWrong />
+
+## Une règle de dérivation en une question : `ChainRule`, `ProductRule`, `QuotientRule`
+
+Ces étapes posent une règle écrite avec une case pour chaque dérivée dont elle a besoin.
+L'aide de `Derivative` les utilise,
+et une page peut aussi les poser pour faire pratiquer une règle :
+
+```mdx
+import {
+  ChainRule,
+  ProductRule,
+  QuotientRule,
+} from '@learning/exercises/math/calculus/DerivativeRules'
+
+<ChainRule id="composee" f="\sin(3x)" />
+<ProductRule id="produit" f="x^2\sin x" />
+<QuotientRule id="quotient" f="\frac{x}{x+1}" />
+```
+
+La composée demande la dérivée de l'extérieur, calculée en l'intérieur, puis celle de l'intérieur,
+pour que multiplier par la dérivée de l'intérieur fasse partie de la règle.
+Les deux facteurs peuvent venir dans un ordre ou dans l'autre.
+Une dérivée juste écrite tout entière dans une case est signalée,
+puisque chaque case attend un facteur.
+Une dérivée de l'extérieur calculée en $x$ plutôt qu'en l'intérieur est signalée ;
+après une autre case fausse, l'élève dérive la partie concernée, puis répond à nouveau :
+
+<Demo.ChainRuleOuterAtX />
+
+`notation="leibniz"` y vaut comme pour `Derivative`.
 
 ## La dérivée en un point : `DerivativeAtPoint`
 
@@ -42,13 +107,86 @@ import { Antiderivative } from '@learning/exercises/math/calculus/Integrate'
 <Antiderivative id="primitive" expr="3x^2 + 2x" />
 ```
 
-Une primitive sans constante demande si c'est l'unique solution :
+Une primitive sans constante demande si c'est l'unique primitive :
 
 <Demo.AntiderivativeConstant />
 
-Une réponse fausse fait dériver la réponse, puis repose la question :
+Une réponse fausse est dérivée, et sa dérivée comparée à la fonction à intégrer :
+elle révèle l'erreur fréquente dont elle vient et l'endroit où elle est commise,
+quelle que soit la forme de la réponse, même pour une intégrale qui demande une technique.
+Les erreurs reconnues sont l'intérieur $ax + b$ dont on ne divise pas la dérivée (ou qu'on multiplie),
+la puissance augmentée sans diviser par le nouvel exposant,
+la dérivée au lieu d'une primitive, le signe d'un sinus ou d'un cosinus,
+une constante gardée, {tex`\frac{1}{x^2}`} ou {tex`\frac{1}{x^2+1}`} intégrées avec un logarithme,
+un produit ou un quotient intégré facteur par facteur,
+une exponentielle intégrée comme une puissance ou sans {tex`\ln a`},
+et, à défaut, un facteur constant faux, dont l'aide dit la valeur.
+L'élève reçoit un indice à cet endroit, puis répond à nouveau.
+Si l'erreur revient, l'intérieur $ax + b$ se pratique en une question (`LinearInside`, ci-dessous),
+et les autres erreurs font vérifier la réponse en la dérivant.
+Une réponse qu'aucune erreur fréquente ne donne fait intégrer chaque terme d'une somme,
+ou vérifier la réponse en la dérivant :
 
 <Demo.AntiderivativeWrong />
+
+### Une primitive par technique
+
+Voici une réponse fausse typique pour chaque technique, et l'aide qu'elle reçoit :
+
+:::div[space-y-6]
+
+**Table** (`analysis/integrals/table`), la puissance augmentée sans diviser :
+
+<Demo.AntiderivativeTable />
+
+**Intérieur $ax + b$** (`analysis/integrals/table`), sans diviser par sa dérivée :
+
+<Demo.AntiderivativeLinearInside />
+
+**Substitution** (`analysis/integrals/substitution`), un facteur constant faux :
+
+<Demo.AntiderivativeSubstitution />
+
+**Par parties** (`analysis/integrals/parts`), un produit intégré facteur par facteur :
+
+<Demo.AntiderivativeParts />
+
+**Par parties, cas cyclique** (`analysis/integrals/parts/cyclic`) :
+
+<Demo.AntiderivativeCyclicParts />
+
+**Fractions simples** (`analysis/integrals/partial-fractions`), le logarithme du dénominateur :
+
+<Demo.AntiderivativePartialFractions />
+
+**Formules trigonométriques** (`analysis/integrals/trigonometric-identities`) :
+
+<Demo.AntiderivativeTrigIdentity />
+
+**Substitution trigonométrique** (`analysis/integrals/trigonometric-substitution`) :
+
+<Demo.AntiderivativeTrigSubstitution />
+
+:::
+
+Les deux dernières ne viennent d'aucune erreur fréquente reconnue :
+l'aide fait vérifier la réponse en la dérivant.
+
+## Un intérieur $ax + b$ en une question : `LinearInside`
+
+```mdx
+import { LinearInside } from '@learning/exercises/math/calculus/Integrate'
+
+<LinearInside id="interieur" f="\cos(3x)" />
+```
+
+L'élève écrit un facteur, l'inverse de la dérivée de l'intérieur,
+puis une primitive de l'extérieur calculée en l'intérieur, dans un ordre ou dans l'autre :
+diviser par la dérivée de l'intérieur fait ainsi partie de la règle.
+
+Un facteur faux fait dire ce qu'il est :
+
+<Demo.LinearInsideWrongFactor />
 
 ## L'intégrale définie : `Integrate`
 
@@ -58,7 +196,12 @@ import { Integrate } from '@learning/exercises/math/calculus/Integrate'
 <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
 ```
 
-Après une réponse fausse, il fait chercher les primitives, avec leur propre aide,
+Les erreurs d'évaluation se reconnaissent à la valeur, et l'aide les nomme aussitôt,
+qu'il s'agisse des bornes inversées, de {tex`F(a)`} oubliée, ou ajoutée plutôt que soustraite :
+
+<Demo.IntegrateBoundsSwapped />
+
+Après une autre réponse fausse, il fait chercher les primitives, avec leur propre aide,
 puis repose la question :
 
 <Demo.IntegrateGuided />

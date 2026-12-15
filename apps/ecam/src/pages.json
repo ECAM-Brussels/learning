@@ -1151,7 +1151,10 @@
       },
       {
         "id": "presentation-integrate",
-        "exercises": 1
+        "exercises": 1,
+        "skills": [
+          "analysis/integrals/definite"
+        ]
       },
       {
         "id": "presentation-choice",
