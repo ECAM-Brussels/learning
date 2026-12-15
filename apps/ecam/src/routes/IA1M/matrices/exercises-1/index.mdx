@@ -1,0 +1,133 @@
+import { defineMeta } from '@learning/components'
+import { Sequence } from '@learning/core'
+import {
+  DependenceFigure3D,
+  DependenceThreeVectors,
+  randomDependenceFigure3D,
+} from './_dependence-three-vectors'
+import {
+  DependenceFigure2D,
+  DependenceTwoVectors,
+  randomDependenceFigure2D,
+} from './_dependence-two-vectors'
+import {
+  DotProduct,
+  MissingComponent,
+  Orthogonal,
+  randomDotProduct,
+  randomDotProduct2D,
+  randomMissingComponent,
+  randomOrthogonal,
+  randomSimilaritySign,
+  randomSquaredDistance,
+  randomSquaredNorm,
+  SimilaritySign,
+  SongRatings,
+  SquaredDistance,
+  SquaredNorm,
+} from './_dot-product'
+import {
+  FeatureVector,
+  HousesDotProduct,
+  NotAFeature,
+  PriceEstimate,
+  randomFeatureVector,
+  randomNotAFeature,
+} from './_features'
+import {
+  LinearCombination,
+  randomLinearCombination2D,
+  randomLinearCombination3D,
+  randomScalarMultiple,
+  randomTranspose,
+  randomVectorDifference,
+  randomVectorSum,
+  ScalarMultiple,
+  Transpose,
+  VectorDifference,
+  VectorSum,
+} from './_operations'
+import { Basis, Coefficients, InSpan } from './_span'
+
+export default defineMeta({ title: 'Exercise session 1: Vectors and linear models' })
+
+# Exercise session 1: Vectors and linear models
+
+## Prerequisites Vectors
+
+You have already met these calculations in Calculus,
+and you should master them before the session.
+Each question has its own numbers,
+drawn at random for you.
+
+<Sequence id="IA1M-session-1-prerequisites">
+  <VectorSum data={randomVectorSum} />
+  <VectorDifference data={randomVectorDifference} />
+  <ScalarMultiple data={randomScalarMultiple} />
+  <LinearCombination data={randomLinearCombination2D} />
+  <LinearCombination data={randomLinearCombination3D} />
+  <DotProduct data={randomDotProduct2D} />
+  <DotProduct data={randomDotProduct} />
+  <Orthogonal data={randomOrthogonal} />
+  <MissingComponent data={randomMissingComponent} />
+  <SquaredNorm data={randomSquaredNorm} />
+</Sequence>
+
+## Preparation Vectors
+
+Prepare these questions at home, before the session.
+They check the new notions of the chapter [Vectors](/IA1M/matrices/vectors):
+each question has its own numbers,
+drawn at random for you.
+
+<Sequence id="IA1M-session-1-preparation">
+  <FeatureVector data={randomFeatureVector} />
+  <NotAFeature data={randomNotAFeature} />
+  <Transpose data={randomTranspose} />
+  <SimilaritySign data={randomSimilaritySign} />
+  <SquaredDistance data={randomSquaredDistance} />
+  <DependenceFigure2D data={randomDependenceFigure2D} />
+  <DependenceFigure3D data={randomDependenceFigure3D} />
+  <DependenceTwoVectors x={[1, 2]} y={[3, 6]} />
+  <DependenceTwoVectors x={[2, -1]} y={[4, 1]} />
+  <DependenceTwoVectors x={[1, 2, -1]} y={[2, 4, 1]} />
+  <DependenceThreeVectors x1={[1, 0, 2]} x2={[2, 1, 0]} x3={[0, 1, -4]} />
+</Sequence>
+
+## Exercises Vectors
+
+<Sequence id="IA1M-session-1-draft">
+  <PriceEstimate prices={[2800, 12000, -900]} house={[110, 4, 25]} />
+  <SongRatings />
+  <HousesDotProduct />
+  <Coefficients x={[1, 2]} y={[3, -1]} z={[-1, 5]} />
+  <InSpan x1={[1, 0, 2]} x2={[0, 1, -1]} x3={[2, 3, 1]} />
+  <InSpan x1={[1, 1, 0]} x2={[0, 1, 2]} x3={[1, 0, 1]} />
+  <DependenceTwoVectors x={[4, -2]} y={[-2, 1]} />
+  <DependenceTwoVectors x={[2, -1, 3]} y={[-4, 2, -6]} />
+  <DependenceTwoVectors x={[2, 4]} y={[3, 5]} />
+  <DependenceThreeVectors x1={[1, 1, 0]} x2={[0, 1, 1]} x3={[1, 0, 1]} />
+  <DependenceThreeVectors x1={[2, -1, 1]} x2={[1, 3, -2]} x3={[3, 2, -1]} />
+  <DependenceThreeVectors x1={[1, 2, -1]} x2={[0, 1, 3]} x3={[2, 5, 1]} />
+  <DependenceThreeVectors x1={[2, 0, 1]} x2={[1, 1, 0]} x3={[0, 3, 1]} />
+  <Basis
+    vectors={[
+      [1, 0, 1],
+      [0, 2, 1],
+      [1, 1, 0],
+    ]}
+  />
+  <Basis
+    vectors={[
+      [1, 2, 0],
+      [0, 1, 1],
+    ]}
+  />
+  <Basis
+    vectors={[
+      [2, -1],
+      [-6, 3],
+    ]}
+  />
+  <Coefficients x={[2, 1]} y={[1, 3]} z={[7, 11]} basis />
+</Sequence>

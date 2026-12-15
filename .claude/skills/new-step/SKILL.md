@@ -92,7 +92,7 @@ Say so and ask before making such a change elsewhere.
 - Most of this logic is reused across the platform:
   a calculation `expr` lacks goes into `packages/core/src/expr.ts`, with a test in `expr.test.ts`,
   never into a helper in the exercise file.
-  Example: `vector(…).ratio(…)`, used by `apps/ecam/src/routes/IA1M/matrices/vectors.exercises.tsx`.
+  Example: `vector(…).ratio(…)`, used by `apps/ecam/src/routes/IA1M/matrices/exercises-1/_dependence-two-vectors.tsx`.
 - In `feedback`, `<ctx.Self />` asks the same question again;
   other steps inside it build the remediation (`apps/ecam/src/routes/doc/remediation.mdx`).
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:

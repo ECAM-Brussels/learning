@@ -21,14 +21,19 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 
 ## Which kind of step
 
-Exercises go in the page's `*.exercises.tsx` file, never in MDX,
-where the editor can't check them.
-The MDX page writes each `<Sequence>` with one step per line,
-`<Exercise.DotProduct data={Exercise.randomDotProduct} />`.
-A sequence with a step written inline over several lines
-(a `<MultipleChoice>` with its prompt and feedback)
-stays in the `.tsx` file, as a component without props
-that the page uses as one line, `<Exercise.InSession />`.
+Exercises go in `.tsx` files beside the page, never in MDX,
+where the editor can't check them:
+a page with exercises is a folder, `exercises-1/index.mdx`,
+with one file per topic, `_dot-product.tsx`,
+holding its steps, the functions that draw their numbers, and their figures.
+Its tests are beside it, in `_dot-product.test.tsx`.
+The page imports the steps by name
+and writes each `<Sequence>` with one step per line,
+`<DotProduct data={randomDotProduct} />`.
+A step written inline over several lines
+(a `<Similarity>` followed by a `<MultipleChoice>`)
+becomes a component without props in its topic file,
+that the page uses as one line, `<SongRatings />`.
 
 | The question                                               | Write it as                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -71,7 +76,7 @@ Computing the same value in two places, `answer` and `feedback`, is fine.
   propose such a method to the teacher (it is shared code) before working around it.
 - Use a `v.transform` in the data schema only for values
   that depend on each other and that several of `prompt`, `grade` and `feedback` need
-  (example: `Multiple` in `matrices/vectors.exercises.tsx`).
+  (example: `Coefficients` in `matrices/exercises-1/_span.tsx`).
 - To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
   `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.
 
@@ -127,7 +132,8 @@ When a step has several input boxes, give each `<Attempt>` its own mark once gra
 with `correct={isRight(…)}`, so that a student sees which value is wrong:
 compare the saved answer (`ctx.state.saved`) with its own expected value,
 as numbers with `.N()` (a small tolerance for fractions).
-Examples: `Similarity` and `Coefficients` in `matrices/exercises-1.session.exercises.tsx`.
+Examples: `Similarity` in `matrices/exercises-1/_dot-product.tsx`
+and `Coefficients` in `matrices/exercises-1/_span.tsx`.
 
 ### Type annotations
 
@@ -156,13 +162,13 @@ The numbers are drawn once, saved with the answer and restored on the next visit
 - Don't use question banks (`defineSkill`, `createQuestionBank`)
   unless an endless practice of new questions is wanted.
 
-Example: the Preparation of `matrices/exercises-1.mdx`,
-with its steps and functions in `exercises-1.preparation.exercises.tsx`.
+Example: the Preparation of `matrices/exercises-1/index.mdx`,
+with its steps and functions in the topic files beside it.
 
 ## Exercise sessions
 
-Each session is a page `matrices/exercises-N.mdx`,
-with its exercises in `exercises-N.exercises.tsx`,
+Each session is a folder `matrices/exercises-N/`,
+with the page `index.mdx` and its exercises in topic files beside it,
 and three parts, each a `<Sequence>`:
 
 - **Prerequisites**, done at home before the session:

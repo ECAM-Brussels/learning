@@ -82,7 +82,7 @@ such as the axis or other vectors or arrowheads etc.
 
 ## Sequences in the page
 
-Write each `<Sequence>` directly in the MDX page (e.g. `vectors.mdx`),
+Write each `<Sequence>` directly in the MDX page (e.g. `exercises-1/index.mdx`),
 with one step per line and its data as props:
-never a wrapper component in `*.exercises.tsx`
+never a wrapper component in a `.tsx` file
 that builds a Sequence from a list of data.

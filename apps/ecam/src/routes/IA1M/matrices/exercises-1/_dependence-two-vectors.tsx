@@ -2,9 +2,73 @@ import { Attempt, Board } from '@learning/components'
 import { createDerivedStep, createStep, tex, Vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { dynamic } from '@solidjs/web'
+import { randomInt, sample } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { ThreeVectors3D, TwoVectors } from './vectors.figures'
+import { TwoVectors } from '../vectors.figures'
+
+// Each question's numbers are drawn by the function before it,
+// given in the page as `data={randomDependenceFigure2D}`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomDependenceFigure2D = () => {
+  const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
+  if (randomInt(0, 2) === 1) {
+    const k = sample([-2, -1, 2])
+    return { x, y: x.map((c) => k * c) }
+  }
+  for (;;) {
+    const y = [randomInt(-3, 4), randomInt(-3, 4)]
+    if (x[0]! * y[1]! - x[1]! * y[0]! !== 0) return { x, y }
+  }
+}
+
+export const DependenceFigure2D = createDerivedStep(
+  MultipleChoice,
+  { x: 'vector', y: 'vector' },
+  ({ x, y }) => ({
+    prompt: (
+      <>
+        <div class="flex justify-center">
+          <TwoVectors x={x} y={y} />
+        </div>
+        <p>
+          Are {tex`\vec{x}`} and {tex`\vec{y}`} linearly dependent or linearly independent?
+        </p>
+      </>
+    ),
+    choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
+    // ratio is the α such that y = αx, if there is one.
+    answer: x.ratio(y) === undefined ? 'independent' : 'dependent',
+    shuffle: true,
+  }),
+  {
+    name: 'IA1M/vectors/dependence-figure-2d',
+    feedback: (ctx) => {
+      const ratio = () => ctx.data.x.ratio(ctx.data.y)
+      return (
+        <>
+          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+          <Show
+            when={ratio() !== undefined}
+            fallback={
+              <p>
+                The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
+                {tex`\vec{y}=\alpha\vec{x}`}, so they are linearly independent.
+              </p>
+            }
+          >
+            <p>The arrows are on the same line through the origin:</p>
+            {tex`
+            \vec{y}=${ratio()}\vec{x}`}
+            <p>So they are linearly dependent.</p>
+          </Show>
+        </>
+      )
+    },
+  },
+)
 
 type Pair = { x: number[]; y: number[] }
 type Name = keyof Pair
@@ -334,146 +398,3 @@ function Draw3D(props: Placing) {
     </div>
   )
 }
-
-/**
- * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
- * coplanar, then if needed for their determinant, before asking again; asked again, a wrong
- * answer is explained, so the exercise always ends.
- */
-export const DependenceThreeVectors = createDerivedStep(
-  MultipleChoice,
-  { x1: 'vector', x2: 'vector', x3: 'vector', again: v.optional(v.boolean(), false) },
-  (data) => ({
-    prompt: (
-      <>
-        <p>{data.again ? 'Now, are the vectors' : 'Are the vectors'}</p>
-        <div class="flex justify-center">
-          {tex`\vec{x_1}=${data.x1},\qquad\vec{x_2}=${data.x2},\qquad\vec{x_3}=${data.x3}`}
-        </div>
-        <p>linearly dependent or linearly independent?</p>
-      </>
-    ),
-    choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: data.x1.isDependent(data.x2, data.x3) ? 'dependent' : 'independent',
-  }),
-  {
-    name: 'IA1M/vectors/dependence-three-vectors',
-    // Determinant allows resubmissions, which this question, asked again, would otherwise inherit.
-    options: { allowResubmissions: false },
-    feedback: (ctx) => {
-      const dependent = () => ctx.data.x1.isDependent(ctx.data.x2, ctx.data.x3)
-      return (
-        <Show
-          when={ctx.correct || ctx.data.again}
-          fallback={
-            <CoplanarVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-              <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
-            </CoplanarVectors>
-          }
-        >
-          <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
-          <div class="flex justify-center">
-            {tex`
-            \vec{x_1}\cdot(\vec{x_2}\times\vec{x_3})
-            =${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}
-            =${ctx.data.x1.det(ctx.data.x2, ctx.data.x3)}`}
-          </div>
-          <p>
-            so the vectors are {dependent() ? 'coplanar' : 'not coplanar'}: they are linearly{' '}
-            {dependent() ? 'dependent' : 'independent'}.
-          </p>
-          <Show when={ctx.correct}>
-            <div class="flex justify-center">
-              <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} />
-            </div>
-          </Show>
-        </Show>
-      )
-    },
-  },
-)
-
-/**
- * Asks whether three vectors of ℝ³ are coplanar; a wrong answer asks for their determinant.
- * Its children follow a right answer, or the determinant.
- */
-export const CoplanarVectors = createDerivedStep(
-  MultipleChoice,
-  { x1: 'vector', x2: 'vector', x3: 'vector' },
-  (data) => ({
-    prompt: (
-      <>
-        <p>Are the vectors</p>
-        <div class="flex justify-center">
-          {tex`\vec{x_1}=${data.x1},\qquad\vec{x_2}=${data.x2},\qquad\vec{x_3}=${data.x3}`}
-        </div>
-        <p>coplanar?</p>
-      </>
-    ),
-    choices: { coplanar: 'Coplanar', notCoplanar: 'Not coplanar' },
-    answer: data.x1.isDependent(data.x2, data.x3) ? 'coplanar' : 'notCoplanar',
-  }),
-  {
-    name: 'IA1M/vectors/coplanar-vectors',
-    feedback: (ctx) => (
-      <Show
-        when={ctx.correct}
-        fallback={
-          <>
-            <p>
-              Check it with their triple product, the determinant with the three vectors as columns:
-              they are coplanar exactly when it is 0.
-            </p>
-            <Determinant x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-              {ctx.next}
-            </Determinant>
-          </>
-        }
-      >
-        <p>
-          Right! Remember that three vectors of {tex`\mathbb{R}^3`} are linearly dependent exactly
-          when they are coplanar.
-        </p>
-      </Show>
-    ),
-  },
-)
-
-/** The determinant with three vectors of ℝ³ as columns, which the student may retry until right. */
-export const Determinant = createStep({
-  name: 'IA1M/vectors/determinant',
-  options: { allowResubmissions: true },
-  schema: {
-    data: { x1: 'vector', x2: 'vector', x3: 'vector' },
-    inputs: { attempt: 'expr' },
-  },
-  prompt: (ctx) => (
-    <>
-      <p>Compute the determinant</p>
-      <Attempt>
-        {tex`${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}=`}
-        {ctx.inputs.attempt}
-      </Attempt>
-    </>
-  ),
-  grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.x1.det(ctx.data.x2, ctx.data.x3)),
-  feedback: (ctx) => (
-    <Show
-      when={ctx.correct}
-      fallback={
-        <>
-          <p>
-            Not quite: the determinant is not {tex`${ctx.inputs.attempt}`}. Expand it along its
-            first row,
-          </p>
-          <div class="flex justify-center">
-            {tex`\begin{vmatrix}a & b & c\\d & e & f\\g & h & i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)`}
-          </div>
-          <p>and try again!</p>
-        </>
-      }
-    >
-      <p>Indeed: the determinant is {tex`${ctx.data.x1.det(ctx.data.x2, ctx.data.x3)}`}.</p>
-    </Show>
-  ),
-})
