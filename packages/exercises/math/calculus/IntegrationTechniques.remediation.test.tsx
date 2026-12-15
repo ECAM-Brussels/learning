@@ -1,5 +1,6 @@
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, asks, asksHelp, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
+import { MultipleChoice } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 import {
   CyclicParts,
@@ -65,6 +66,31 @@ describe('Substitution', () => {
       answers(Substitution, { u: 'x^2', integral: '\\cos u' }),
       shows('remplace'),
       answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
+      ends(),
+    ],
+  )
+})
+
+describe('the help of Substitution and IntegrationByParts', () => {
+  testConversation(
+    'u asked as a multiple choice, then the step',
+    () => <Substitution expr="x\cos(x^2)" />,
+    [
+      asksHelp(Substitution),
+      asks(MultipleChoice, 'Quel u choisir'),
+      answers(MultipleChoice, 'u = x^2'),
+      answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'u among the factors of the product',
+    () => <IntegrationByParts expr="x e^x" />,
+    [
+      asksHelp(IntegrationByParts),
+      answers(MultipleChoice, 'u = x'),
+      answers(IntegrationByParts, { u: 'x', v: 'e^x' }),
       ends(),
     ],
   )

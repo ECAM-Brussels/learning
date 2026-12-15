@@ -214,7 +214,8 @@ def integration_technique(input: WithVariable) -> Found | None:
     and what it needs (see `Found`); None when sympy finds no steps.
     A sum takes the technique of its hardest term: x + x e^x calls for integration by parts.
     """
-    f, x = input.expr.expr, sympy.Symbol(input.x, real=True)
+    # Evaluated: e^x·1, as written, would call for a substitution.
+    f, x = input.expr.expr.doit(), sympy.Symbol(input.x, real=True)
     # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
     # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
     mi._parts_u_cache.clear()

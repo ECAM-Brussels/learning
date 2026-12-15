@@ -10,10 +10,10 @@ import {
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { allKeyed } from 'es-toolkit'
+import { allKeyed, uniqBy } from 'es-toolkit'
 import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Choices } from '../../MultipleChoice'
+import { Choices, MultipleChoice } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */
@@ -44,7 +44,7 @@ const SKILLS: Record<Technique, SkillId> = {
 type Json = Expression<'output'>['json']
 
 const Integral = (props: { f: Expression<'output'>; d?: string }) =>
-  tex`\int ${props.f} \, \mathrm{d}${props.d ?? 'x'}`
+  tex`\displaystyle \int ${props.f} \, \mathrm{d}${props.d ?? 'x'}`
 
 /**
  * Asks which technique computes an integral, among those of the course, as a multiple choice.
@@ -152,11 +152,79 @@ export const IntegrationTechnique = createStep({
   },
 })
 
+/** Whether `json` depends on `x`. */
+const hasX = (json: Json): boolean =>
+  json === 'x' || (isMathJsonFunction(json) && json.slice(1).some(hasX))
+
+/** What a student might take for `u` in a substitution: a product's factors, the insides of the function's parts, its denominators. */
+function listSubstitutionCandidates(json: Json): Json[] {
+  if (!isMathJsonFunction(json)) return []
+  const [head, ...args] = json
+  const own = ['Sin', 'Cos', 'Tan', 'Exp', 'Ln', 'Sqrt'].includes(head)
+    ? args.slice(0, 1)
+    : head === 'Power'
+      ? args.filter((arg, i) => i === 0 || hasX(arg))
+      : head === 'Divide'
+        ? args.slice(1)
+        : head === 'Multiply' || head === 'InvisibleOperator'
+          ? args
+          : []
+  return [
+    ...own.filter((arg) => arg !== 'x' && hasX(arg)),
+    ...args.flatMap(listSubstitutionCandidates),
+  ]
+}
+
+/** What a student might take for `u` in integration by parts: the factors of the product. */
+const listPartsCandidates = (json: Json): Json[] =>
+  isMathJsonFunction(json) && ['Multiply', 'InvisibleOperator'].includes(json[0])
+    ? json.slice(1).filter(hasX)
+    : [json]
+
+/**
+ * The help of `Substitution` and `IntegrationByParts`: `u` asked as a multiple choice among `candidates`,
+ * the right one SymAPI's, added if it isn't among them.
+ */
+function ChooseU(props: { f: Expression<'output'>; candidates: Json[] }) {
+  const found = createMemo(() => props.f.findIntegrationTechnique(), { name: 'choose-u-found' })
+  const choices = createMemo(
+    async () => {
+      const u = found()?.u
+      if (!u) return undefined
+      const candidates = uniqBy(props.candidates, (c) => JSON.stringify(c))
+      const matches = await Promise.all(candidates.map((c) => u.isEqual({ json: c })))
+      const index = matches.indexOf(true)
+      const all = index === -1 ? [...candidates, u.json] : candidates
+      return { all, answer: String(index === -1 ? candidates.length : index) }
+    },
+    { name: 'choose-u-choices' },
+  )
+  return (
+    <Show when={choices()}>
+      {(choices) => (
+        <MultipleChoice
+          prompt={
+            <p>
+              Quel {tex`u`} choisir{'\u202f'}?
+            </p>
+          }
+          choices={Object.fromEntries(
+            choices().all.map((c, i) => [String(i), tex`u = ${expr({ json: c }).asWritten()}`]),
+          )}
+          answer={choices().answer}
+          shuffle
+        />
+      )}
+    </Show>
+  )
+}
+
 /**
  * Asks for a change of variable in one step: `u`, then the integral written in `u` alone.
  * Any `u` that fits is right if it leads to the table, not only SymAPI's.
  * After a `u` that leaves `x`, or makes the integral no simpler, the coach says so;
  * after a wrong integral in `u`, the coach writes `du`.
+ * Its help (« Aide ») asks `u` as a multiple choice.
  *
  * @example
  * <Substitution id="substitution" expr="x\cos(x^2)" />
@@ -170,6 +238,9 @@ export const Substitution = createStep({
     },
     inputs: { u: 'expr', integral: 'expr' },
   },
+  help: (ctx) => (
+    <ChooseU f={ctx.data.expr} candidates={listSubstitutionCandidates(ctx.data.expr.json)} />
+  ),
   prompt: (ctx) => (
     <>
       <p>
@@ -177,8 +248,8 @@ export const Substitution = createStep({
       </p>
       <Attempt>
         {tex`u =`} {ctx.inputs.u}
-        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`= \int`} {ctx.inputs.integral}{' '}
-        {tex`\,\mathrm{d}u`}
+        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`\displaystyle = \int`}{' '}
+        {ctx.inputs.integral} {tex`\,\mathrm{d}u`}
       </Attempt>
     </>
   ),
@@ -246,6 +317,7 @@ export const Substitution = createStep({
  * with the formula `\int u v' = uv - \int v u'` written out.
  * A `u` is right if it is SymAPI's, either factor in the cyclic case, or leaves an integral of the table.
  * After a wrong `v`, the student integrates the rest (`Antiderivative`), then answers again.
+ * Its help (« Aide ») asks `u` as a multiple choice among the factors.
  *
  * @example
  * <IntegrationByParts id="parties" expr="x e^x" />
@@ -259,13 +331,14 @@ export const IntegrationByParts = createStep({
     },
     inputs: { u: 'expr', v: 'expr' },
   },
+  help: (ctx) => <ChooseU f={ctx.data.expr} candidates={listPartsCandidates(ctx.data.expr.json)} />,
   prompt: (ctx) => (
     <>
       <p>
         Choisis {tex`u`}, puis {tex`v`}, une primitive de ce qui reste{' '}:
       </p>
       <Attempt>
-        <Integral f={ctx.data.expr} /> {tex`= u v - \int v \, u' \, \mathrm{d}x`}
+        <Integral f={ctx.data.expr} /> {tex`\displaystyle = u v - \int v \, u' \, \mathrm{d}x`}
         {tex`\qquad u =`} {ctx.inputs.u} {tex`\qquad v =`} {ctx.inputs.v}
       </Attempt>
     </>
@@ -455,7 +528,7 @@ export const CyclicParts = createStep({
           {(found) => (
             <p>
               Deux intégrations par parties donnent, avec{' '}
-              {tex`I = \int ${ctx.data.expr} \, \mathrm{d}x`}
+              {tex`\displaystyle I = \int ${ctx.data.expr} \, \mathrm{d}x`}
               {'\u00a0'}:{' '}
               {tex`I = ${found().remainder} ${writeTerm(found().coefficient!).sign} ${writeTerm(found().coefficient!).factor} I`}
               . Isole {tex`I`}
@@ -585,8 +658,8 @@ export const TrigonometricSubstitution = createStep({
       </p>
       <Attempt>
         {tex`x =`} {ctx.inputs.substitution}
-        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`= \int`} {ctx.inputs.integral}{' '}
-        {tex`\,\mathrm{d}\theta`}
+        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`\displaystyle = \int`}{' '}
+        {ctx.inputs.integral} {tex`\,\mathrm{d}\theta`}
       </Attempt>
     </>
   ),

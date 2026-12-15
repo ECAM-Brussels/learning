@@ -9,7 +9,7 @@ type Student = ReturnType<typeof converse>
 /** One turn of a conversation: what the student does, or what the page must do then. */
 type Turn = { run: (student: Student) => Promise<void> }
 
-const words = ['answers', 'shows', 'asks', 'refuses', 'ends']
+const words = ['answers', 'asksHelp', 'shows', 'asks', 'refuses', 'ends']
 const scripts = ['testConversation', 'conversation']
 
 /** The file of the test calling this module, from the first frame of the stack outside it. */
@@ -224,6 +224,14 @@ export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): T
   run: async (student) => {
     await expectWaiting(student, exercise)
     await student.answer(...listValues(answer))
+  },
+})
+
+/** The student asks for the help of this exercise, which must be the one waiting, with its button « Aide ». */
+export const asksHelp = (exercise: Exercise): Turn => ({
+  run: async (student) => {
+    await expectWaiting(student, exercise)
+    await student.askHelp()
   },
 })
 

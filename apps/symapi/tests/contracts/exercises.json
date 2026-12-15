@@ -823,6 +823,15 @@
     "path": "/expr/equal",
     "body": {
       "expr1": "x",
+      "expr2": ["Power", "ExponentialE", "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": "x",
       "expr2": ["Subtract", ["Power", "x", 3], "x"]
     },
     "status": 200,
@@ -2979,6 +2988,24 @@
     },
     "status": 200,
     "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", "x", 2],
+      "expr2": ["Cos", ["Power", "x", 2]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", "x", 2],
+      "expr2": ["Power", "x", 2]
+    },
+    "status": 200,
+    "response": true
   },
   {
     "path": "/expr/equal",
@@ -6098,7 +6125,20 @@
       "x": "x"
     },
     "status": 200,
-    "response": null
+    "response": {
+      "technique": "cyclic-parts",
+      "at": ["Multiply", -1, ["Cos", "x"], ["Power", "ExponentialE", "x"]],
+      "u": ["Cos", "x"],
+      "dv": ["Power", "ExponentialE", "x"],
+      "rewritten": null,
+      "x": null,
+      "remainder": [
+        "Add",
+        ["Multiply", ["Cos", "x"], ["Power", "ExponentialE", "x"]],
+        ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]]
+      ],
+      "coefficient": -1
+    }
   },
   {
     "path": "/expr/integrationTechnique",
@@ -6113,12 +6153,8 @@
     "status": 200,
     "response": {
       "technique": "parts",
-      "at": [
-        "Multiply",
-        ["Multiply", ["Rational", 1, 2], ["Power", "x", 2]],
-        ["Power", "ExponentialE", "x"]
-      ],
-      "u": ["Multiply", ["Rational", 1, 2], ["Power", "x", 2]],
+      "at": ["Multiply", ["Rational", 1, 2], ["Power", "x", 2], ["Power", "ExponentialE", "x"]],
+      "u": ["Power", "x", 2],
       "dv": ["Power", "ExponentialE", "x"],
       "rewritten": null,
       "x": null,
@@ -6135,7 +6171,7 @@
     "status": 200,
     "response": {
       "technique": "cyclic-parts",
-      "at": ["Multiply", ["Power", "ExponentialE", "x"], ["Cos", "x"]],
+      "at": ["Multiply", ["Cos", "x"], ["Power", "ExponentialE", "x"]],
       "u": ["Cos", "x"],
       "dv": ["Power", "ExponentialE", "x"],
       "rewritten": null,
@@ -6178,9 +6214,9 @@
     },
     "status": 200,
     "response": {
-      "technique": "substitution",
-      "at": ["Multiply", ["Power", "ExponentialE", "x"], 1],
-      "u": ["Power", "ExponentialE", "x"],
+      "technique": "table",
+      "at": ["Power", "ExponentialE", "x"],
+      "u": null,
       "dv": null,
       "rewritten": null,
       "x": null,

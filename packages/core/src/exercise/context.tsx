@@ -59,6 +59,8 @@ export type ExerciseContext = {
   >
   saveStep: (ctx: StepContext, step: StoredStep, options: Options) => Promise<void>
   reset: (ctx: Omit<StepContext, 'position'>, options: Options) => Promise<void>
+  /** Records that the student asked for a step's help; only for a signed-in student, whose mastery it counts against. */
+  recordHelp?: (ctx: StepContext, step: { data: unknown; skill?: string }) => Promise<void>
   getStats?: (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => Promise<
     {
       id: string

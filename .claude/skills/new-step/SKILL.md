@@ -92,10 +92,16 @@ Say so and ask before making such a change elsewhere.
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.
 - Formulas with braces go through `` tex`…` ``.
+- An integral in a sentence is written in display style, `` tex`\displaystyle \int …` ``, as is one beside a field;
+  `` tex.display`…` `` for a formula on its own line.
 - In `feedback`, `<ctx.Self />` asks the same question again;
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
+- `help` is what the student may ask for before answering, with a button « Aide »,
+  such as `u` as a multiple choice in `Substitution`: asking for it counts against mastery, as a mistake.
+  Its steps' answers aren't saved, and it holds no `Self`.
+  Test it with `asksHelp(Step)` in a conversation.
 - A feedback remembers the earlier answers to the same question in the conversation, `ctx.attempts`,
   the first first, each with its `inputs`, `correct`, and the `note` the feedback gave it when asking again,
   `<ctx.Self note="near" />`: write « the second time… » from it, never with a context of your own.

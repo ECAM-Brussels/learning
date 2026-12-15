@@ -273,10 +273,31 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
   for await (const _ of watchChanges(ctx, signal)) yield await exerciseStats(ctx)
 })
 
+/**
+ * Records that the student asked for a step's help (`help`), as a wrong attempt kept deleted, as `softDelete` keeps one:
+ * on an exercise's first step, it keeps the exercise from counting as right at the first attempt (`getMyMastery`),
+ * and its state, `{ help: true }`, which no step's inputs read, leaves it out of regrades.
+ */
+export const recordHelp = async (rawCtx: StepContext, step: { data: unknown; skill?: string }) => {
+  'use server'
+  await ensurePermissions(['exercise:answerOwn'])
+  const ctx = v.parse(StepContext, rawCtx)
+  await db.insert(tables.steps).values({
+    ...ctx,
+    skill: isSkillId(step.skill) ? step.skill : null,
+    data: step.data,
+    state: { help: true },
+    submitted: true,
+    correct: false,
+    deleted: true,
+  })
+}
+
 export default {
   fetchSequence,
   getProgress,
   saveStep,
+  recordHelp,
   reset,
   getStats,
   watchStats,

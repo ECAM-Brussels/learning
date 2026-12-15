@@ -1412,7 +1412,7 @@
     "status": 200,
     "response": {
       "technique": "partial-fractions",
-      "at": ["Multiply", 1, ["Power", ["Multiply", "x", ["Add", "x", 1]], -1]],
+      "at": ["Multiply", ["Power", "x", -1], ["Power", ["Add", 1, "x"], -1]],
       "u": null,
       "dv": null,
       "rewritten": ["Add", ["Power", "x", -1], ["Multiply", -1, ["Power", ["Add", 1, "x"], -1]]],

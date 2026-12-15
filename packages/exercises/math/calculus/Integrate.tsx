@@ -62,7 +62,7 @@ const MISTAKES: {
     tip: () => (
       <>
         On divise par la dérivée de l'intérieur{' '}:{' '}
-        {tex`\int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
       </>
     ),
   },
@@ -82,7 +82,7 @@ const MISTAKES: {
     tip: () => (
       <>
         Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{' '}:{' '}
-        {tex`\int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
       </>
     ),
   },
@@ -102,8 +102,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        On divise par le nouvel exposant{' '}: {tex`\int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}
-        .
+        On divise par le nouvel exposant{' '}:{' '}
+        {tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.
       </>
     ),
   },
@@ -137,8 +137,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        Comme {tex`(\cos x)' = -\sin x`}, {tex`\int \sin x\,\mathrm dx = -\cos x + C`} et{' '}
-        {tex`\int \cos x\,\mathrm dx = \sin x + C`}.
+        Comme {tex`(\cos x)' = -\sin x`}, {tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`}{' '}
+        et {tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.
       </>
     ),
   },
@@ -155,7 +155,7 @@ const MISTAKES: {
         J'ai gardé la constante <Part json={at} /> au lieu de l'intégrer
       </>
     ),
-    tip: () => <>Une constante s'intègre en {tex`\int k\,\mathrm dx = kx + C`}.</>,
+    tip: () => <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>,
   },
   {
     code: 'reciprocal-power-as-log',
@@ -192,8 +192,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        {tex`\int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du dénominateur au
-        numérateur.
+        {tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du
+        dénominateur au numérateur.
       </>
     ),
   },
@@ -246,8 +246,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        {tex`\int e^x\,\mathrm dx = e^x + C`} et {tex`\int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}
-        .
+        {tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et{' '}
+        {tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.
       </>
     ),
   },
@@ -264,7 +264,7 @@ const MISTAKES: {
         J'ai intégré <Part json={at} /> comme si sa base était {tex`e`}
       </>
     ),
-    tip: () => <>{tex`\int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
+    tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
   },
   {
     code: 'coefficient',
@@ -499,7 +499,7 @@ export const LinearInside = createStep({
         {' '}: un facteur, puis une primitive de l'extérieur calculée en {tex`${ctx.data.inside}`}.
       </p>
       <Attempt>
-        {tex`\int ${ctx.data.f} \, \mathrm{d}x =`} {ctx.inputs.factor} {tex`\cdot`}{' '}
+        {tex`\displaystyle \int ${ctx.data.f} \, \mathrm{d}x =`} {ctx.inputs.factor} {tex`\cdot`}{' '}
         {ctx.inputs.primitive} {tex`+ C`}
       </Attempt>
     </>

@@ -31,6 +31,8 @@ class TestIntegrationTechnique:
             (cos(["Multiply", 3, "x"]), "table"),
             (["Add", ["Multiply", 3, x2], ["Multiply", 2, "x"]], "table"),
             (["Divide", 1, ["Add", x2, 4]], "table"),
+            # As written: the factor 1 is evaluated before the technique is chosen.
+            (["Multiply", exp("x"), 1], "table"),
             (["Multiply", "x", cos(x2)], "substitution"),
             (["Divide", "x", ["Add", x2, 1]], "substitution"),
             (["Multiply", "x", exp("x")], "parts"),

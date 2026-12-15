@@ -59,7 +59,7 @@ import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { ExercisePlaceholder } from './placeholder'
-import { PreviewContext } from './preview'
+import { createMemoryContext, PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
 import { StepVideo } from './video'
 
@@ -531,6 +531,17 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
       readOnly: boolean
     }
   }) => JSX.Element
+  /**
+   * Help the student may ask for while the step awaits an answer, with the button « Aide »,
+   * shown under the step: the choices for `u` of a substitution, a reminder of the rule.
+   * Asking for it counts as a wrong attempt on an exercise's first step, for mastery (`getMyMastery`),
+   * as the teachers decided: the help gives part of the answer away.
+   * It may hold other steps, but no `Self`.
+   *
+   * @example
+   * help: (ctx) => <Coach>Cherche une fonction dont la dérivée apparaît en facteur dans {tex`${ctx.data.expr}`}.</Coach>
+   */
+  help?: (props: { data: Infer<NoInfer<D>, 'output'> }) => JSX.Element
   /**
    * What the fields hold before the student types, from the data:
    * for instance code to complete, as `PythonCode`'s `initialCode` does.
@@ -1047,6 +1058,14 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 
   const Prompt = dynamic(() => props.prompt)
   const Feedback = dynamic(() => props.feedback)
+  const Help = dynamic(() => props.help)
+  const [helped, setHelped] = createSignal(false, { name: 'step-helped' })
+  const askHelp = async () => {
+    setHelped(true)
+    const before = snapshot(step)
+    const skill = await findSkill(before.data)
+    await exerciseContext().recordHelp?.(stepContext(), { data: before.data, skill })
+  }
 
   let anchor: HTMLDivElement | undefined
   useScrollWhenLinked(
@@ -1119,6 +1138,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
                   </div>
                 </Show>
               </Loading>
+              <Show when={canSubmit() && !resetting() && props.help && !helped()}>
+                <div class="mt-3 flex justify-center">
+                  <button
+                    type="button"
+                    class="cursor-pointer rounded-lg px-3 py-1 text-sm text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                    onClick={() => void askHelp()}
+                  >
+                    Aide
+                  </button>
+                </div>
+              </Show>
               {/* Only on the step awaiting an answer, not on those answered above it. */}
               <Show when={canSubmit() && options().video}>
                 {(src) => <StepVideo src={src()} />}
@@ -1126,6 +1156,17 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             </div>
           </Form>
         </StepBoundary>
+        {/* Outside the form, whose fields can't hold another step's. */}
+        {/* Its answers are kept in memory: `recordHelp` saved that the student asked for it. */}
+        <Show when={helped() && canSubmit()}>
+          <PreviewContext
+            value={{ context: createMemoryContext(), answer: (i) => preview?.answer(i) }}
+          >
+            <StepBoundary offset={1}>
+              <Help data={data()} />
+            </StepBoundary>
+          </PreviewContext>
+        </Show>
         {/* Before the feedback, whose steps have tools of their own: under the step they act on. */}
         <div class="-mt-2 flex flex-wrap gap-1 px-2">
           <Show when={canReset()}>
