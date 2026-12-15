@@ -7,6 +7,12 @@ import {
   Integrate,
   LinearInside,
 } from '@learning/exercises/math/calculus/Integrate'
+import {
+  IntegrationByParts,
+  IntegrationTechnique,
+  Substitution,
+  TrigonometricRewrite,
+} from '@learning/exercises/math/calculus/IntegrationTechniques'
 
 export const DerivativeWrong = () => (
   <Preview answers={[{ attempt: '3x^2' }]}>
@@ -121,5 +127,29 @@ export const LinearInsideWrongFactor = () => (
 export const IntegrateBoundsSwapped = () => (
   <Preview answers={[{ attempt: '-12' }]}>
     <Integrate id="gallery-integrate-bounds-swapped" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)
+
+export const TechniqueWrong = () => (
+  <Preview answers={[{ technique: 'parts' }]}>
+    <IntegrationTechnique id="gallery-technique-wrong" expr="x\cos(x^2)" />
+  </Preview>
+)
+
+export const SubstitutionNoSimpler = () => (
+  <Preview answers={[{ u: '\\cos(x^2)', integral: 'u' }]}>
+    <Substitution id="gallery-substitution-no-simpler" expr="x\cos(x^2)" />
+  </Preview>
+)
+
+export const PartsWrongV = () => (
+  <Preview answers={[{ u: 'x', v: 'e^{x+1}' }]}>
+    <IntegrationByParts id="gallery-parts-wrong-v" expr="x e^x" />
+  </Preview>
+)
+
+export const TrigonometricRewritePower = () => (
+  <Preview answers={[{ rewritten: '1 - \\cos^2 x' }]}>
+    <TrigonometricRewrite id="gallery-trigonometric-rewrite-power" expr="\sin^2 x" />
   </Preview>
 )

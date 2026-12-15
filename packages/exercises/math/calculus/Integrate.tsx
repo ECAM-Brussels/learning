@@ -19,6 +19,7 @@ import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import { Derivative } from './Derivative'
+import { TechniqueScaffold } from './IntegrationTechniques'
 
 type Json = AntiderivativeMistake['at']
 type Data = { expr: Expression<'output'> }
@@ -328,8 +329,27 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
   ]
 }
 
-/** The student differentiates their answer, compares it with the function, then answers again. */
+/**
+ * The student differentiates their answer, compares it with the function, then answers again;
+ * for an integral that needs a technique, the student chooses it and applies it instead (`TechniqueScaffold`).
+ */
 function CheckByDifferentiating(props: ScaffoldProps<Data, Inputs>) {
+  return (
+    <Show
+      when={integrateByTable(props.data.expr) !== undefined}
+      fallback={
+        <TechniqueScaffold f={props.data.expr}>
+          <Coach>Termine le calcul.</Coach>
+          <props.Again />
+        </TechniqueScaffold>
+      }
+    >
+      <Differentiate {...props} />
+    </Show>
+  )
+}
+
+function Differentiate(props: ScaffoldProps<Data, Inputs>) {
   return (
     <>
       <Coach>Vérifions ta réponse en la dérivant.</Coach>

@@ -2002,6 +2002,46 @@
     "correct": false
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#PartialFractions",
+    "data": {
+      "expr": "\\frac{1}{x(x+1)}"
+    },
+    "state": {
+      "decomposition": "\\frac{1}{x} - \\frac{1}{x+1}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#PartialFractions",
+    "data": {
+      "expr": "\\frac{1}{x(x+1)}"
+    },
+    "state": {
+      "decomposition": "\\frac{1}{x} + \\frac{1}{x+1}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricRewrite",
+    "data": {
+      "expr": "\\sin^2 x"
+    },
+    "state": {
+      "rewritten": "\\frac{1 - \\cos(2x)}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricRewrite",
+    "data": {
+      "expr": "\\sin^2 x"
+    },
+    "state": {
+      "rewritten": "1 - \\cos^2 x"
+    },
+    "correct": false
+  },
+  {
     "step": "math/algebra/Root.tsx#Root",
     "data": {
       "expr": "2x^2 - 3x + 1",
@@ -2244,6 +2284,90 @@
   {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
+      "expr": "e^{x}"
+    },
+    "state": {
+      "attempt": "e^x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "u": "e^x",
+      "v": "-\\cos x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "attempt": "(x - 1)e^x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "attempt": "x^2 e^x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "technique": "parts"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "u": "e^x",
+      "v": "\\frac{x^2}{2}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "u": "x",
+      "v": "e^{x+1}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": "x e^x"
+    },
+    "state": {
+      "u": "x",
+      "v": "e^x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
       "expr": "x\\cos(x^2)"
     },
     "state": {
@@ -2258,6 +2382,60 @@
     },
     "state": {
       "attempt": "\\sin(x^2) + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "u": "x + \\sin x",
+      "integral": "\\cos u"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "u": "x^2",
+      "integral": "\\cos u"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "u": "x^2",
+      "integral": "\\frac{\\cos u}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "u": "\\cos(x^2)",
+      "integral": "u"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "technique": "parts"
     },
     "correct": false
   },
@@ -2510,6 +2688,18 @@
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
       "expr": {
+        "json": ["Divide", ["InvisibleOperator", "x", ["Power", "ExponentialE", "x"]], "x"]
+      }
+    },
+    "state": {
+      "attempt": "e^x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": {
         "json": ["InvisibleOperator", 2, "x"]
       }
     },
@@ -2527,6 +2717,19 @@
     },
     "state": {
       "attempt": "x^3 + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": {
+        "json": ["Multiply", "x", ["Power", "ExponentialE", "x"]]
+      }
+    },
+    "state": {
+      "u": "x",
+      "v": "e^x"
     },
     "correct": true
   },

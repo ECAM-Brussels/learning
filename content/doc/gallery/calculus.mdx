@@ -123,9 +123,10 @@ une exponentielle intégrée comme une puissance ou sans {tex`\ln a`},
 et, à défaut, un facteur constant faux, dont l'aide dit la valeur.
 L'élève reçoit un indice à cet endroit, puis répond à nouveau.
 Si l'erreur revient, l'intérieur $ax + b$ se pratique en une question (`LinearInside`, ci-dessous),
+une intégrale qui demande une technique la fait choisir, puis appliquer (ci-dessous),
 et les autres erreurs font vérifier la réponse en la dérivant.
-Une réponse qu'aucune erreur fréquente ne donne fait intégrer chaque terme d'une somme,
-ou vérifier la réponse en la dérivant :
+Une réponse qu'aucune erreur fréquente ne donne fait de même,
+ou intégrer chaque terme d'une somme :
 
 <Demo.AntiderivativeWrong />
 
@@ -170,7 +171,7 @@ Voici une réponse fausse typique pour chaque technique, et l'aide qu'elle reço
 :::
 
 Les deux dernières ne viennent d'aucune erreur fréquente reconnue :
-l'aide fait vérifier la réponse en la dérivant.
+l'aide fait choisir la technique, puis l'appliquer.
 
 ## Un intérieur $ax + b$ en une question : `LinearInside`
 
@@ -187,6 +188,50 @@ diviser par la dérivée de l'intérieur fait ainsi partie de la règle.
 Un facteur faux fait dire ce qu'il est :
 
 <Demo.LinearInsideWrongFactor />
+
+## Les techniques d'intégration
+
+```mdx
+import {
+  IntegrationTechnique,
+  Substitution,
+  IntegrationByParts,
+  PartialFractions,
+  TrigonometricRewrite,
+} from '@learning/exercises/math/calculus/IntegrationTechniques'
+
+<IntegrationTechnique id="technique" expr="x e^x" />
+<Substitution id="substitution" expr="x\cos(x^2)" />
+<IntegrationByParts id="parties" expr="x e^x" />
+<PartialFractions id="fractions" expr="\frac{1}{x(x+1)}" />
+<TrigonometricRewrite id="formule" expr="\sin^2 x" />
+```
+
+`IntegrationTechnique` demande quelle technique calcule l'intégrale, parmi celles du cours :
+la bonne est celle que propose le calcul formel,
+et une réponse fausse fait dire laquelle, et ce qui l'appelle dans la fonction :
+
+<Demo.TechniqueWrong />
+
+`Substitution` demande $u$, puis l'intégrale écrite avec $u$ seul.
+Tout $u$ qui mène à la table convient, pas seulement celui du calcul formel.
+Un $u$ qui laisse $x$, ou qui ne simplifie pas l'intégrale, est signalé :
+
+<Demo.SubstitutionNoSimpler />
+
+`IntegrationByParts` demande $u$, puis $v$, une primitive de ce qui reste.
+Un $v$ faux fait chercher les primitives de ce qui reste, puis repose la question :
+
+<Demo.PartsWrongV />
+
+`PartialFractions` demande la décomposition en fractions simples,
+et `TrigonometricRewrite` une réécriture sans produit ni puissance de sinus ou de cosinus,
+que la table intègre :
+
+<Demo.TrigonometricRewritePower />
+
+Le cas cyclique et la substitution trigonométrique n'ont pas encore d'étape à eux :
+l'aide nomme la technique et ce qu'elle demande.
 
 ## L'intégrale définie : `Integrate`
 

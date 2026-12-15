@@ -19,6 +19,7 @@
     "./math/geometry/VectorNorm": "./math/geometry/VectorNorm.tsx",
     "./math/calculus/DerivativeAtPoint": "./math/calculus/DerivativeAtPoint.tsx",
     "./math/calculus/Integrate": "./math/calculus/Integrate.tsx",
+    "./math/calculus/IntegrationTechniques": "./math/calculus/IntegrationTechniques.tsx",
     "./math/Simple": "./math/Simple.tsx",
     "./remediation": "./remediation.tsx",
     "./numerical/AutomaticDifferentiation": "./numerical/AutomaticDifferentiation.tsx",
