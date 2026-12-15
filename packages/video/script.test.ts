@@ -24,7 +24,7 @@ describe('parseScript', () => {
     const say = parseScript(script).steps[2]!
     if (say.kind !== 'say') throw new Error('expected a sentence')
     expect(say.text).toBe('On reconnaît deux carrés : neuf, après x carré.')
-    expect(say.cues.map((cue) => say.text.slice(cue.at))).toEqual([
+    expect(say.cues.map((cue) => say.speech.slice(cue.at))).toEqual([
       'neuf, après x carré.',
       'x carré.',
     ])
@@ -43,8 +43,27 @@ describe('parseScript', () => {
     expect(plan.steps[0]).toEqual({
       kind: 'say',
       text: 'Or, a carré moins b carré.',
+      speech: 'Or, a carré moins b carré.',
       cues: [{ at: 0, actions: [{ kind: 'note', tex: 'a^2 - b^2' }] }],
     })
+  })
+
+  test('says a sum as a sum in the speech, and keeps the captions as written', () => {
+    const say = parseScript('say Le carré de @s a plus @t b.\n  at s note x\n  at t clear')
+      .steps[0]!
+    if (say.kind !== 'say') throw new Error('expected a sentence')
+    expect(say.text).toBe('Le carré de a plus b.')
+    expect(say.speech).toBe('Le carré de a plusse b.')
+    expect(say.cues.map((cue) => say.speech.slice(cue.at))).toEqual(['a plusse b.', 'b.'])
+  })
+
+  test('says a part otherwise than it shows it, as [shown|said] asks', () => {
+    const say = parseScript("say La dérivée @d [f'(x)|f prime de x] est nulle.\n  at d clear")
+      .steps[0]!
+    if (say.kind !== 'say') throw new Error('expected a sentence')
+    expect(say.text).toBe("La dérivée f'(x) est nulle.")
+    expect(say.speech).toBe('La dérivée f prime de x est nulle.')
+    expect(say.speech.slice(say.cues[0]!.at)).toBe('f prime de x est nulle.')
   })
 
   test('starts the actions of a mark together, and reports the part of the plane the figure takes', () => {
@@ -90,6 +109,7 @@ describe('parseScript', () => {
     ['wait soon', 'line 1: wait needs a number of seconds'],
     ['box now', 'line 1: box takes nothing after it'],
     ['write x', 'line 1: the video says nothing'],
+    ['say Voici [a|].', 'line 1: [a|…] needs what the voice says'],
     [
       'say Un @a triangle.\n  at a polygon t (0,0) (1,0)',
       'line 2: polygon needs at least three points',

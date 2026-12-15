@@ -1,3 +1,5 @@
+import { markStart, pronounceMath } from './pronunciation'
+
 /** A formula the video writes, then changes: `isolate` lists the parts that are highlighted while it's shown. */
 type Expression = { kind: 'write' | 'transform'; tex: string; isolate: string[] }
 
@@ -15,10 +17,11 @@ type Action =
   | { kind: 'move'; name: string; by: Point }
   | { kind: 'remove'; names: string[] }
 
-/** Actions that start together at a word of the narration: `at` is that word's offset in the spoken text. */
+/** Actions that start together at a word of the narration: `at` is that word's offset in the speech. */
 type Cue = { at: number; actions: Action[] }
 
-type Step = Action | { kind: 'say'; text: string; cues: Cue[] }
+/** A sentence: `text` for the captions, `speech` for the voice, where the cues' offsets are. */
+type Step = Action | { kind: 'say'; text: string; speech: string; cues: Cue[] }
 
 /**
  * What the renderer plays, step by step: the script without its syntax, checked.
@@ -51,23 +54,56 @@ const verbs = [
   'move',
   'remove',
 ]
-const marker = /@([\p{L}\p{N}_]+)\s*/gu
+/** A mark, `@name`, or a part said otherwise than it's shown, `[shown|said]`. */
+const part = /@([\p{L}\p{N}_]+)\s*|\[([^\]|]*)\|([^\]]*)\]/gu
+// Private characters that stand for said parts while the speech is respelled, after those of marks.
+const saidStart = 0xe800
+const saidCharacter = /[\u{E800}-\u{EFFF}]/gu
 const number = String.raw`-?(?:\d+\.?\d*|\.\d+)`
 const point = new RegExp(String.raw`^\(\s*(${number})\s*,\s*(${number})\s*\)`)
 const name = /^[\p{L}\p{N}_-]+$/u
 
-/** The narration without its markers, and where each marker falls in it. */
-function readMarkers(text: string, line: number) {
-  const marks = new Map<string, number>()
-  let spoken = ''
+/**
+ * A sentence as the captions show it, as the voice says it, and where each mark falls in what it says.
+ * `[shown|said]` gives both forms of a part, which the respellings of `pronounceMath` then leave alone.
+ */
+function readSentence(sentence: string, line: number) {
+  const marks: string[] = []
+  const said: string[] = []
+  let text = ''
+  let speech = ''
   let last = 0
-  for (const match of text.matchAll(marker)) {
-    spoken += text.slice(last, match.index)
+  for (const match of sentence.matchAll(part)) {
+    const plain = sentence.slice(last, match.index)
+    text += plain
+    speech += plain
     last = match.index + match[0].length
-    if (marks.has(match[1]!)) throw new ScriptError(`@${match[1]} is used twice`, line)
-    marks.set(match[1]!, spoken.length)
+    const [, mark, shown, spoken] = match
+    if (mark !== undefined) {
+      if (marks.includes(mark)) throw new ScriptError(`@${mark} is used twice`, line)
+      speech += String.fromCodePoint(markStart + marks.length)
+      marks.push(mark)
+    } else {
+      if (!spoken?.trim())
+        throw new ScriptError(`[${shown}|…] needs what the voice says after |`, line)
+      text += shown ?? ''
+      speech += String.fromCodePoint(saidStart + said.length)
+      said.push(spoken)
+    }
   }
-  return { spoken: spoken + text.slice(last), marks }
+  text += sentence.slice(last)
+  speech = pronounceMath(speech + sentence.slice(last)).replace(
+    saidCharacter,
+    (character) => said[character.codePointAt(0)! - saidStart]!,
+  )
+  const offsets = new Map<string, number>()
+  let spoken = ''
+  for (const character of speech) {
+    const index = character.codePointAt(0)! - markStart
+    if (index >= 0 && index < marks.length) offsets.set(marks[index]!, spoken.length)
+    else spoken += character
+  }
+  return { text: text.trimEnd(), speech: spoken.trimEnd(), marks: offsets }
 }
 
 /** The points at the start of `text`, `(x, y) (x, y)…`, and what follows them. */
@@ -165,6 +201,7 @@ export function parseScript(source: string): Plan {
     | {
         line: number
         text: string
+        speech: string
         marks: Map<string, number>
         cues: Map<string, { action: Action; line: number }[]>
       }
@@ -232,7 +269,7 @@ export function parseScript(source: string): Plan {
   /** Ends a sentence once its `at` lines are read: its actions happen in the order of its marks. */
   function endSentence() {
     if (!sentence) return
-    const { line, text, marks, cues } = sentence
+    const { line, text, speech, marks, cues } = sentence
     const missing = [...marks.keys()].find((mark) => !cues.has(mark))
     if (missing) throw new ScriptError(`@${missing} has no "at ${missing}" line below it`, line)
     const ordered = [...cues].map(([mark, actions]) => ({ at: marks.get(mark)!, actions }))
@@ -241,6 +278,7 @@ export function parseScript(source: string): Plan {
     plan.steps.push({
       kind: 'say',
       text,
+      speech,
       cues: ordered.map(({ at, actions }) => ({
         at,
         actions: actions.map(({ action }) => action),
@@ -275,9 +313,9 @@ export function parseScript(source: string): Plan {
       if (!arg) throw new ScriptError('title needs a text', line)
       plan.title = arg
     } else if (verb === 'say') {
-      const { spoken, marks } = readMarkers(arg, line)
-      if (!spoken.trim()) throw new ScriptError('say needs a sentence', line)
-      sentence = { line, text: spoken.trimEnd(), marks, cues: new Map() }
+      const read = readSentence(arg, line)
+      if (!read.speech) throw new ScriptError('say needs a sentence', line)
+      sentence = { line, ...read, cues: new Map() }
     } else {
       const action = readAction(verb, arg, line)
       act(action, line)

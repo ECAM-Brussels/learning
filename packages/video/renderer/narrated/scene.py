@@ -95,20 +95,21 @@ class Narrated(Scene):
         self.wait(1)
 
     def say(self, step: dict[str, Any]) -> None:
-        text = step["text"]
-        speech = self.voice.speak(text)
+        # The captions show the text, and the voice says the speech, respelled where it would misread it.
+        speech = step["speech"]
+        audio = self.voice.speak(speech)
         start = self.renderer.time
-        self.add_sound(str(speech))
-        self.captions.append((start, start + speech_end(speech), text))
+        self.add_sound(str(audio))
+        self.captions.append((start, start + speech_end(audio), step["text"]))
         for cue in step["cues"]:
-            delay = self.voice.time_until(text, cue["at"]) - (
+            delay = self.voice.time_until(speech, cue["at"]) - (
                 self.renderer.time - start
             )
             if delay > 0:
                 self.wait(delay)
             if animations := [a for action in cue["actions"] for a in self.act(action)]:
                 self.play(*animations)
-        rest = duration(speech) - (self.renderer.time - start)
+        rest = duration(audio) - (self.renderer.time - start)
         self.wait(max(rest, 0) + PAUSE)
 
     def locate(self, point: list[float]) -> np.ndarray:

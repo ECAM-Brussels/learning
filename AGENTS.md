@@ -120,6 +120,9 @@ This needs the dev container's LaTeX, cairo and pango, and the renderer's own en
 The deployment doesn't render or serve videos yet: put none on a course page until it does.
 The narration is written as it is said (« x carré », not `x^2`), and shows as captions:
 French typography applies to it, unlike the formulas of the other commands.
+A word a voice misreads is respelled in what it says only, never in the captions:
+in `pronunciation.ts` when the mistake is general (« a plus b » said « plusse »),
+or in the script, `[shown|said]`, for one sentence.
 
 ## Markdown and MDX pages
 
