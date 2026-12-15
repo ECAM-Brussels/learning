@@ -3,6 +3,14 @@ export * from './src/auth'
 export * from './src/chem'
 export { CONSTANTS, constant, type ConstantName } from './src/constants'
 export { Encrypted, decrypt, encrypt } from './src/crypto'
+export {
+  diagnoseDerivative,
+  findDerivativeRule,
+  listDerivativeMistakes,
+  type DerivativeMistake,
+  type DerivativeMistakeCode,
+  type DerivativeRule,
+} from './src/derivatives'
 export * from './src/exercise/bank'
 export {
   Step as Exercise,
