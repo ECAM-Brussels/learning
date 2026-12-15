@@ -208,6 +208,7 @@ export const reset = async (rawCtx: Omit<StepContext, 'position'>, options: Opti
     await tx.insert(tables.steps).values({
       ...step,
       id: undefined,
+      state: {},
       submitted: false,
       correct: null,
     })

@@ -48,7 +48,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: javascript
 
-  # The site's build, then every page rendered by the server and hydrated in the runner's Chrome (apps/ecam/hydration).
+  # The site's build, then every page rendered by the server and hydrated in the runner's Chrome (apps/ecam/e2e).
   hydration:
     name: Hydration
     runs-on: ubuntu-latest
@@ -70,6 +70,25 @@ jobs:
 
       - name: Render and hydrate every page
         run: bun run test:hydration
+        working-directory: apps/ecam
+
+  # Students and teachers going through the site in the runner's Chrome, over an in-memory database (apps/ecam/e2e).
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install JS deps
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Run the scenarios
+        run: bun run test:e2e
         working-directory: apps/ecam
 
   # The images the deployment builds: a filtered install in Docker can resolve modules differently from the runner's.

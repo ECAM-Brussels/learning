@@ -59,7 +59,9 @@ export default {
       entry: [
         ...pages.map((glob) => `src/routes/${glob}`),
         'server.ts',
-        'hydration/server.ts',
+        'e2e/server.ts',
+        // The browser tests' preload (e2e/bunfig.toml).
+        'e2e/setup.ts',
         'mdx.compile.ts',
       ],
       ignoreDependencies: [

@@ -54,7 +54,7 @@ import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
 import { exerciseAnchor, SkillContext, StepContext, useScrollWhenLinked } from './context'
-import local from './context.local'
+import local, { readSequence } from './context.local'
 import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
@@ -730,7 +730,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       if (preview) return preview.context.fetchSequence(seq)
       const remoteSequence = fetchRemoteSequence(seq)
       const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? (await localSequence)
+      return (await remoteSequence) ?? { ...(await localSequence), ...readSequence(seq) }
     },
     { name: 'all' },
   )
@@ -934,7 +934,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const reset = action(async function* () {
     if (!canReset()) return
     setResetting(true)
+    // Starting again starts from an empty answer, keeping the data, which a generated question was drawn from.
     setStep((s) => {
+      s.state = {} as typeof s.state
       s.submitted = false
       s.correct = undefined
     })

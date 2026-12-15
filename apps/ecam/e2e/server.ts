@@ -1,15 +1,15 @@
-// The site as `hydration.test.ts` loads it: Vite's dev server, which renders on the server,
-// over an in-memory database, without SymAPI. It prints `READY` and what the test needs, then serves until stopped.
+// The site as the browser tests load it (`site.ts` starts it): Vite's dev server, which renders on the server,
+// over an in-memory database, without SymAPI. It prints `READY` and what the tests need, then serves until stopped.
 import { createTestDatabase } from '@learning/db/testing'
-import { createHmac, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { servePglite } from './pglite'
+import { admin } from './site'
 import { symapiDown } from './symapi'
 
 const app = fileURLToPath(new URL('..', import.meta.url))
 const secret = randomBytes(32).toString('hex')
-const admin = 'hydration.admin@ecam.be'
 
 const database = await createTestDatabase()
 // The app's driver needs a Postgres server.
@@ -32,19 +32,6 @@ Object.assign(process.env, {
   MICROSOFT_CLIENT_SECRET: 'unused',
   ADMINS: admin,
 })
-
-/** A session for `email`, as the cookie better-auth reads: its token, signed with the secret. */
-async function signIn(email: string) {
-  const user = await database.addUser(email)
-  const token = randomBytes(24).toString('hex')
-  await database.client.query(
-    `insert into session (id, expires_at, token, user_id, updated_at)
-     values ($1, now() + interval '1 day', $2, $3, now())`,
-    [`${user.id}-session`, token, user.id],
-  )
-  const signature = createHmac('sha256', secret).update(token).digest('base64')
-  return { name: 'better-auth.session_token', value: encodeURIComponent(`${token}.${signature}`) }
-}
 
 const vite = await createServer({
   root: app,
@@ -74,7 +61,7 @@ const address = vite.httpServer!.address()
 if (!address || typeof address === 'string') throw new Error('Vite is not listening on a port')
 
 console.log(
-  `READY ${JSON.stringify({ url: `http://127.0.0.1:${address.port}`, admin: await signIn(admin) })}`,
+  `READY ${JSON.stringify({ url: `http://127.0.0.1:${address.port}`, database: postgres.url, secret })}`,
 )
 
 process.on('SIGTERM', () => {

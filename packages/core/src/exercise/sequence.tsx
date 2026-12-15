@@ -6,7 +6,7 @@ import { createMemo, onSettled, refresh, Show, untrack, useContext, type Compone
 import * as v from 'valibot'
 import { hasPermissions } from '../permissions'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
-import local from './context.local'
+import local, { readProgress, readSequence } from './context.local'
 import {
   fetchSequence as fetchRemoteSequence,
   getProgress as getRemoteProgress,
@@ -130,7 +130,7 @@ function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
       const seq = sequence()
       const remoteProgress = getRemoteProgress(seq)
       const localProgress = local.getProgress(seq)
-      return (await remoteProgress) ?? (await localProgress)
+      return (await remoteProgress) ?? { ...(await localProgress), ...readProgress(seq) }
     },
     { name: 'progress' },
   )
@@ -139,7 +139,7 @@ function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
       const seq = sequence()
       const remoteSequence = fetchRemoteSequence(seq)
       const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? (await localSequence)
+      return (await remoteSequence) ?? { ...(await localSequence), ...readSequence(seq) }
     },
     { name: 'saved-steps' },
   )
