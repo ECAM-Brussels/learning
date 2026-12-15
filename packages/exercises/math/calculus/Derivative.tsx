@@ -12,13 +12,19 @@ import {
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { Match, Show, Switch } from 'solid-js'
-import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
+import {
+  ChainRule,
+  DerivativeOf,
+  notation,
+  ProductRule,
+  QuotientRule,
+  type Notation,
+} from './DerivativeRules'
 
 /** A subexpression of the function, as written, in MathJSON. */
 type Json = DerivativeMistake['at']
 type Data = { f: Expression<'output'>; notation: Notation }
-type Notation = 'prime' | 'leibniz'
 type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
@@ -319,10 +325,12 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
 }
 
 /**
- * The student differentiates the parts that the rule at the top of `f` needs, one after the other,
- * each remediated in turn, then reads the rule with these parts,
- * then differentiates `f` itself when it is only a `part` of the function, such as `\sin(3x)` in `x^2\sin(3x)`,
- * then is asked the question again.
+ * The student differentiates `f` with the rule at its top, then is asked the question again.
+ * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
+ * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
+ * and goes down to a part only after getting its box wrong.
+ * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
+ * each remediated in turn, then the rule, then `f` itself when it is only a `part` of the function.
  */
 function BreakDown(props: {
   f: Json
@@ -331,44 +339,64 @@ function BreakDown(props: {
   Again: ScaffoldProps<Data, Inputs>['Again']
 }) {
   const found = findDerivativeRule({ json: props.f })
+  const f = expr({ json: props.f })
+  const parts = found.parts.filter((part) => part !== 'x')
   return (
-    <>
-      <Show when={found.parts.length > 0}>
-        <Coach>
-          Dérivons d'abord {found.parts.length > 1 ? 'les parties' : 'la partie'} de{' '}
-          <Part json={props.f} />.
-        </Coach>
-      </Show>
-      <Parts parts={found.parts} notation={props.notation}>
-        <Coach>
-          <Switch>
-            <Match when={found.rule === 'sum'}>On additionne les dérivées des termes.</Match>
-            <Match when={found.rule === 'constant-multiple'}>
-              Une constante en facteur reste en facteur{' '}: {tex`(k\,u)' = k\,u'`}.
-            </Match>
-            <Match when={found.rule === 'product'}>
-              <Part json={props.f} /> est un produit{' '}: {tex`(uv)' = u'v + uv'`}.
-            </Match>
-            <Match when={found.rule === 'quotient'}>
-              <Part json={props.f} /> est un quotient{' '}:{' '}
-              {tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.
-            </Match>
-            <Match when={found.rule === 'chain'}>
-              <Part json={props.f} /> est une composée{' '}: {tex`\big(g(u)\big)' = g'(u) \cdot u'`}
-              , avec {tex`u = ${expr({ json: found.parts[0]! })}`}.
-            </Match>
-            <Match when={found.rule === 'table'}>
-              Retrouve la dérivée de <Part json={props.f} /> dans le tableau des dérivées usuelles.
-            </Match>
-          </Switch>
-        </Coach>
-        <Show when={props.part} fallback={<props.Again />}>
-          <Derivative f={expr({ json: props.f })} notation={props.notation}>
-            <props.Again />
-          </Derivative>
-        </Show>
-      </Parts>
-    </>
+    <Switch
+      fallback={
+        <>
+          <Show when={parts.length > 0}>
+            <Coach>
+              Dérivons d'abord {parts.length > 1 ? 'les parties' : 'la partie'} de{' '}
+              <Part json={props.f} />.
+            </Coach>
+          </Show>
+          <Parts parts={parts} notation={props.notation}>
+            <Coach>
+              <Switch>
+                <Match when={found.rule === 'sum'}>On additionne les dérivées des termes.</Match>
+                <Match when={found.rule === 'constant-multiple'}>
+                  Une constante en facteur reste en facteur{'\u00a0'}: {tex`(k\,u)' = k\,u'`}.
+                </Match>
+                <Match when={found.rule === 'quotient'}>
+                  <Part json={props.f} /> est un quotient{'\u00a0'}:{' '}
+                  {tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.
+                </Match>
+                <Match when={found.rule === 'chain'}>
+                  <Part json={props.f} /> est une composée{'\u00a0'}:{' '}
+                  {tex`\big(g(u)\big)' = g'(u) \cdot u'`}.
+                </Match>
+                <Match when={found.rule === 'table'}>
+                  Retrouve la dérivée de <Part json={props.f} /> dans le tableau des dérivées
+                  usuelles.
+                </Match>
+              </Switch>
+            </Coach>
+            <Show when={props.part} fallback={<props.Again />}>
+              <Derivative f={f} notation={props.notation}>
+                <props.Again />
+              </Derivative>
+            </Show>
+          </Parts>
+        </>
+      }
+    >
+      <Match when={found.rule === 'chain' && found.outer !== undefined}>
+        <ChainRule f={f} notation={props.notation}>
+          <props.Again />
+        </ChainRule>
+      </Match>
+      <Match when={found.rule === 'product'}>
+        <ProductRule f={f} notation={props.notation}>
+          <props.Again />
+        </ProductRule>
+      </Match>
+      <Match when={found.rule === 'quotient' && found.parts.length === 2}>
+        <QuotientRule f={f} notation={props.notation}>
+          <props.Again />
+        </QuotientRule>
+      </Match>
+    </Switch>
   )
 }
 
@@ -392,9 +420,10 @@ function Parts(props: { parts: Json[]; notation: Notation; children: JSX.Element
  * The answer must equal the derivative, however it is written.
  * After a wrong answer that a frequent mistake gives (the chain rule, the product or quotient rule,
  * a power, a sign, a constant kept…), a hint points at where it is made, and the question is asked again.
- * If the mistake comes back, or the answer comes from none, the student differentiates the parts
- * that the rule at that place needs, reads the rule, then answers again,
- * and once right, says which mistake the first answer came from.
+ * If the mistake comes back, the student applies the rule where it is made, in one step,
+ * the rule written out with a box for each derivative it needs (see `BreakDown`), then answers again;
+ * if the answer comes from no frequent mistake, the same at the top of the function.
+ * Once right, the student says which mistake the first answer came from.
  *
  * @example
  * <Derivative id="derivee" f="x^3 - 2x" />
@@ -406,8 +435,7 @@ export const Derivative = createStep({
     data: {
       /** The function of `x` to differentiate, in LaTeX, such as `'x^3 - 2x'`. */
       f: 'expr',
-      /** How the derivative is written: `'prime'`, `(x^3 - 2x)'`, by default, or `'leibniz'`, `\frac{d}{dx}(x^3 - 2x)`. */
-      notation: v.optional(v.picklist(['prime', 'leibniz']), 'prime'),
+      notation,
     },
     inputs: { attempt: 'expr' },
   },
@@ -415,10 +443,7 @@ export const Derivative = createStep({
     <>
       <p>Calcule la dérivée de {tex`${ctx.data.f}`}</p>
       <Attempt>
-        {ctx.data.notation === 'leibniz'
-          ? tex`\frac{\mathrm d}{\mathrm d x}\left(${ctx.data.f}\right) =`
-          : tex`\left(${ctx.data.f}\right)' =`}{' '}
-        {ctx.inputs.attempt}
+        <DerivativeOf f={ctx.data.f} notation={ctx.data.notation} /> {ctx.inputs.attempt}
       </Attempt>
     </>
   ),

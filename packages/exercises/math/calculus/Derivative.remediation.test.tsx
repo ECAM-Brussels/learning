@@ -2,6 +2,7 @@ import { answers, asks, ends, shows, testConversation } from '@learning/core/tes
 import { describe } from 'bun:test'
 import { MultipleChoice } from '../../MultipleChoice'
 import { Derivative } from './Derivative'
+import { ChainRule, ProductRule, QuotientRule } from './DerivativeRules'
 
 describe("Derivative's question", () => {
   testConversation(
@@ -34,17 +35,13 @@ describe("Derivative's remediation", () => {
   )
 
   testConversation(
-    'the same mistake again: the inside, then the composition, then the function, then which mistake it was',
+    'the same mistake again: the composition in one step, its outside and inside apart, then which mistake it was',
     () => <Derivative f="x^2\sin(3x)" />,
     [
       answers(Derivative, '2x\\sin(3x) + x^2\\cos(3x)'),
       answers(Derivative, '2x\\sin(3x) + x^2\\cos(3x)'),
-      shows("Dérivons d'abord la partie de \\sin(3x)"),
-      asks(Derivative, 'Calcule la dérivée de 3x'),
-      answers(Derivative, '3'),
-      shows('\\sin(3x) est une composée'),
-      asks(Derivative, 'Calcule la dérivée de \\sin(3x)'),
-      answers(Derivative, '3\\cos(3x)'),
+      asks(ChainRule, "\\sin(3x) est une composée d'intérieur u = 3x"),
+      answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
       asks(Derivative, 'Calcule la dérivée de x^2\\sin(3x)'),
       answers(Derivative, '2x\\sin(3x) + 3x^2\\cos(3x)'),
       asks(MultipleChoice, "Tu avais d'abord trouvé"),
@@ -80,16 +77,12 @@ describe("Derivative's remediation", () => {
   )
 
   testConversation(
-    'an answer no frequent mistake gives: each factor differentiated, then the product rule',
+    'an answer no frequent mistake gives: the product rule at the top, in one step',
     () => <Derivative f="x^2\sin(3x)" />,
     [
       answers(Derivative, '\\sin(3x)'),
-      shows("Dérivons d'abord les parties de x^2\\sin(3x)"),
-      asks(Derivative, 'Calcule la dérivée de x^2'),
-      answers(Derivative, '2x'),
-      asks(Derivative, 'Calcule la dérivée de \\sin(3x)'),
-      answers(Derivative, '3\\cos(3x)'),
-      shows('est un produit'),
+      asks(ProductRule, 'x^2\\sin(3x) est un produit'),
+      answers(ProductRule, { du: '2x', dv: '3\\cos(3x)' }),
       answers(Derivative, '2x\\sin(3x) + 3x^2\\cos(3x)'),
       ends(),
     ],
@@ -102,6 +95,23 @@ describe("Derivative's remediation", () => {
       answers(Derivative, '3x^3 - 2'),
       shows("Regarde l'exposant dans la dérivée de x^3"),
       answers(Derivative, '3x^2 - 2'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the quotient rule swapped twice: the quotient rule in one step, then which mistake it was',
+    () => <Derivative f="\frac{x}{x+1}" />,
+    [
+      answers(Derivative, '\\frac{x - (x+1)}{(x+1)^2}'),
+      answers(Derivative, '\\frac{x - (x+1)}{(x+1)^2}'),
+      asks(QuotientRule, '\\frac{x}{x+1} est un quotient'),
+      answers(QuotientRule, { du: '1', dv: '1' }),
+      answers(Derivative, '\\frac{1}{(x+1)^2}'),
+      answers(
+        MultipleChoice,
+        "J'ai inversé les termes du numérateur de la dérivée de \\frac{x}{x+1}",
+      ),
       ends(),
     ],
   )

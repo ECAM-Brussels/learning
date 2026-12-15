@@ -37,22 +37,52 @@ L'élève reçoit alors un indice qui montre l'endroit sans nommer l'erreur, pui
 
 <Demo.DerivativeHint />
 
-Si l'erreur revient, ou si aucune erreur fréquente ne donne la réponse,
-l'élève dérive d'abord les parties dont la règle a besoin à cet endroit
-(les facteurs d'un produit, l'intérieur d'une composée, les termes d'une somme),
-chacune avec cette même aide,
-lit la règle,
-dérive l'endroit de l'erreur lui-même quand ce n'est qu'une partie de la fonction,
-comme $\sin(3x)$ dans $x^2 \sin(3x)$,
+Si l'erreur revient,
+l'élève applique la règle là où elle est commise, en une seule question,
+la règle écrite avec une case pour chaque dérivée dont elle a besoin (les étapes ci-dessous),
 puis répond à nouveau.
+L'aide reste ainsi à l'endroit de l'erreur :
+pour un intérieur oublié dans $\sin(3x)$, l'élève ne dérive pas d'abord $3x$,
+qu'il sait sans doute dériver,
+mais pratique la règle elle-même, la dérivée de l'extérieur fois celle de l'intérieur.
+Il ne descend à une partie que s'il se trompe dans sa case.
 Une fois juste, il dit de quelle erreur venait sa première réponse :
 
 <Demo.DerivativeBrokenDown />
 
-Ici, aucune erreur fréquente ne donne la réponse :
-l'aide commence par les termes de toute la fonction.
+Si aucune erreur fréquente ne donne la réponse,
+l'aide commence de même au sommet de la fonction :
+la règle de son produit, de son quotient ou de sa composée,
+ou, pour une somme, la dérivée de chaque terme.
 
 <Demo.DerivativeWrong />
+
+## Une règle de dérivation en une question : `ChainRule`, `ProductRule`, `QuotientRule`
+
+Ces étapes posent une règle écrite avec une case pour chaque dérivée dont elle a besoin.
+L'aide de `Derivative` les utilise,
+et une page peut aussi les poser pour faire pratiquer une règle :
+
+```mdx
+import {
+  ChainRule,
+  ProductRule,
+  QuotientRule,
+} from '@learning/exercises/math/calculus/DerivativeRules'
+
+<ChainRule id="composee" f="\sin(3x)" />
+<ProductRule id="produit" f="x^2\sin x" />
+<QuotientRule id="quotient" f="\frac{x}{x+1}" />
+```
+
+La composée demande la dérivée de l'extérieur, calculée en l'intérieur, puis celle de l'intérieur,
+pour que multiplier par la dérivée de l'intérieur fasse partie de la règle.
+Une dérivée de l'extérieur calculée en $x$ plutôt qu'en l'intérieur est signalée ;
+après une autre case fausse, l'élève dérive la partie concernée, puis répond à nouveau :
+
+<Demo.ChainRuleOuterAtX />
+
+`notation="leibniz"` y vaut comme pour `Derivative`.
 
 ## La dérivée en un point : `DerivativeAtPoint`
 

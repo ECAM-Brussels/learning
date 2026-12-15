@@ -363,22 +363,28 @@ export type DerivativeRule =
   'sum' | 'constant-multiple' | 'product' | 'quotient' | 'chain' | 'table'
 
 /**
- * The rule that differentiates `f` at its top, as written, and the parts whose derivatives it needs, `x` itself left out:
- * the terms of a sum, the two factors of a product (the first, and the others together), the numerator and denominator of a quotient,
- * or the inside of a composition.
+ * The rule that differentiates `f` at its top, as written, and the parts whose derivatives it needs, constants left out:
+ * the terms of a sum, the two factors of a product (the first, and the others together, with `constant`, the product of its constant factors),
+ * the numerator and denominator of a quotient,
+ * or the inside of a composition, with `outer`, the outside function of `x`, for a composition of one inside.
  *
  * @example
  * findDerivativeRule(expr('x^2\\sin(3x)')) // { rule: 'product', parts: [['Power', 'x', 2], ['Sin', …]] }
- * findDerivativeRule(expr('\\sin(3x)')) // { rule: 'chain', parts: [['InvisibleOperator', 3, 'x']] }
+ * findDerivativeRule(expr('\\sin(3x)')) // { rule: 'chain', parts: [['InvisibleOperator', 3, 'x']], outer: ['Sin', 'x'] }
  */
 export function findDerivativeRule(
   f: { json: Json },
   x = 'x',
-): { rule: DerivativeRule; parts: Json[] } {
+): { rule: DerivativeRule; parts: Json[]; outer?: Json; constant?: Json } {
   const json = unwrap(f.json)
-  const found = (rule: DerivativeRule, parts: Json[]) => ({
+  const found = (
+    rule: DerivativeRule,
+    parts: Json[],
+    more: { outer?: Json; constant?: Json } = {},
+  ) => ({
     rule,
-    parts: parts.filter((part) => dependsOn(part, x) && unwrap(part) !== x),
+    parts: parts.filter((part) => dependsOn(part, x)),
+    ...more,
   })
   if (!isMathJsonFunction(json)) return found('table', [])
   const [head, ...args] = json
@@ -394,7 +400,12 @@ export function findDerivativeRule(
     case 'InvisibleOperator': {
       if (variables.length < 2) return found('constant-multiple', variables)
       const [first, ...rest] = variables as [Json, ...Json[]]
-      return found('product', [first, rest.length === 1 ? rest[0]! : multiply(...rest)])
+      const constants = args.filter((arg) => !dependsOn(arg, x))
+      return found('product', [first, rest.length === 1 ? rest[0]! : multiply(...rest)], {
+        ...(constants.length > 0 && {
+          constant: constants.length === 1 ? constants[0]! : multiply(...constants),
+        }),
+      })
     }
     case 'Divide':
       return b !== undefined && dependsOn(b, x)
@@ -403,13 +414,14 @@ export function findDerivativeRule(
     case 'Power':
       if (b === undefined) return found('table', [])
       if (dependsOn(u!, x) && dependsOn(b, x)) return found('chain', args)
-      return unwrap(dependsOn(u!, x) ? u! : b) === x
-        ? found('table', [])
-        : found('chain', [dependsOn(u!, x) ? u! : b])
-    case 'Log':
-    case 'Root':
-      return unwrap(u!) === x ? found('table', []) : found('chain', [u!])
+      if (dependsOn(u!, x))
+        return unwrap(u!) === x
+          ? found('table', [])
+          : found('chain', [u!], { outer: ['Power', x, b] })
+      return unwrap(b) === x ? found('table', []) : found('chain', [b], { outer: ['Power', u!, x] })
     default:
-      return u === undefined || unwrap(u) === x ? found('table', []) : found('chain', [u])
+      return u === undefined || unwrap(u) === x
+        ? found('table', [])
+        : found('chain', [u], { outer: [head, x, ...args.slice(1)] })
   }
 }

@@ -69,31 +69,38 @@ describe('listDerivativeMistakes', () => {
 })
 
 describe('findDerivativeRule', () => {
+  const sin3x = ['Sin', ['InvisibleOperator', 3, 'x']]
   test.each([
-    [
-      'x^2 + 3x - 1',
-      'sum',
-      [
+    {
+      f: 'x^2 + 3x - 1',
+      rule: 'sum',
+      parts: [
         ['Power', 'x', 2],
         ['InvisibleOperator', 3, 'x'],
       ],
-    ],
-    ['3x^2', 'constant-multiple', [['Power', 'x', 2]]],
-    [
-      'x^2\\sin(3x)',
-      'product',
-      [
-        ['Power', 'x', 2],
-        ['Sin', ['InvisibleOperator', 3, 'x']],
-      ],
-    ],
-    ['\\frac{x}{x+1}', 'quotient', [['Add', 'x', 1]]],
-    ['\\sin(3x)', 'chain', [['InvisibleOperator', 3, 'x']]],
-    ['(x^2+1)^5', 'chain', [['Delimiter', ['Add', ['Power', 'x', 2], 1]]]],
-    ['e^{2x}', 'chain', [['InvisibleOperator', 2, 'x']]],
-    ['x^3', 'table', []],
-    ['\\cos x', 'table', []],
-  ])('%s is differentiated by the %s rule', (f, rule, parts) => {
-    expect(findDerivativeRule(expr(f))).toEqual({ rule: rule as never, parts: parts as never })
+    },
+    { f: '3x^2', rule: 'constant-multiple', parts: [['Power', 'x', 2]] },
+    { f: 'x^2\\sin(3x)', rule: 'product', parts: [['Power', 'x', 2], sin3x] },
+    { f: '\\frac{x}{x+1}', rule: 'quotient', parts: ['x', ['Add', 'x', 1]] },
+    { f: 'x\\sin x', rule: 'product', parts: ['x', ['Sin', 'x']] },
+    { f: '3x^2\\sin(3x)', rule: 'product', parts: [['Power', 'x', 2], sin3x], constant: 3 },
+    { f: '\\sin(3x)', rule: 'chain', parts: [sin3x[1]], outer: ['Sin', 'x'] },
+    {
+      f: '(x^2+1)^5',
+      rule: 'chain',
+      parts: [['Delimiter', ['Add', ['Power', 'x', 2], 1]]],
+      outer: ['Power', 'x', 5],
+    },
+    {
+      f: 'e^{2x}',
+      rule: 'chain',
+      parts: [['InvisibleOperator', 2, 'x']],
+      outer: ['Power', 'ExponentialE', 'x'],
+    },
+    { f: '\\ln(x^2+1)', rule: 'chain', parts: [['Add', ['Power', 'x', 2], 1]], outer: ['Ln', 'x'] },
+    { f: 'x^3', rule: 'table', parts: [] },
+    { f: '\\cos x', rule: 'table', parts: [] },
+  ])('$f is differentiated by the $rule rule', ({ f, ...found }) => {
+    expect(findDerivativeRule(expr(f))).toEqual(found as never)
   })
 })

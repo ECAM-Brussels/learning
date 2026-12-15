@@ -1925,6 +1925,23 @@
     "correct": true
   },
   {
+    "step": "math/calculus/DerivativeRules.tsx#ProductRule",
+    "data": {
+      "f": "3x\\sin x",
+      "notation": "prime",
+      "u": "x",
+      "v": {
+        "json": ["Sin", "x"]
+      },
+      "constant": 3
+    },
+    "state": {
+      "du": "1",
+      "dv": "\\cos x"
+    },
+    "correct": true
+  },
+  {
     "step": "math/algebra/Expand.tsx#Expand",
     "data": {
       "expr": "(x + 2)^2"
@@ -2384,6 +2401,24 @@
     "correct": false
   },
   {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "(x^2+1)^5",
+      "notation": "prime",
+      "u": {
+        "json": ["Delimiter", ["Add", ["Power", "x", 2], 1]]
+      },
+      "outer": {
+        "json": ["Power", "x", 5]
+      }
+    },
+    "state": {
+      "outer": "5(x^2+1)^4",
+      "inner": "2x"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": "\\frac{x}{x+1}",
@@ -2424,6 +2459,132 @@
       "attempt": "\\frac{x - (x+1)}{(x+1)^2}"
     },
     "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#QuotientRule",
+    "data": {
+      "f": "\\frac{x^2}{x+1}",
+      "notation": "prime",
+      "u": {
+        "json": ["Power", "x", 2]
+      },
+      "v": {
+        "json": ["Add", "x", 1]
+      }
+    },
+    "state": {
+      "du": "2x",
+      "dv": "1"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(3x)",
+      "inner": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "-\\cos(3x)",
+      "inner": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(3x)",
+      "inner": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(x)",
+      "inner": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ProductRule",
+    "data": {
+      "f": "x^2\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["Power", "x", 2]
+      },
+      "v": {
+        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
+      }
+    },
+    "state": {
+      "du": "2x",
+      "dv": "\\cos(3x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ProductRule",
+    "data": {
+      "f": "x^2\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["Power", "x", 2]
+      },
+      "v": {
+        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
+      }
+    },
+    "state": {
+      "du": "2x",
+      "dv": "3\\cos(3x)"
+    },
+    "correct": true
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -2584,6 +2745,44 @@
     "correct": true
   },
   {
+    "step": "math/calculus/DerivativeRules.tsx#QuotientRule",
+    "data": {
+      "f": {
+        "json": ["Divide", "x", ["Add", "x", 1]]
+      },
+      "notation": "prime",
+      "u": "x",
+      "v": {
+        "json": ["Add", "x", 1]
+      }
+    },
+    "state": {
+      "du": "1",
+      "dv": "1"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ProductRule",
+    "data": {
+      "f": {
+        "json": ["InvisibleOperator", ["Power", "x", 2], ["Sin", ["InvisibleOperator", 3, "x"]]]
+      },
+      "notation": "prime",
+      "u": {
+        "json": ["Power", "x", 2]
+      },
+      "v": {
+        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
+      }
+    },
+    "state": {
+      "du": "2x",
+      "dv": "3\\cos(3x)"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": {
@@ -2630,6 +2829,39 @@
     },
     "state": {
       "attempt": "2x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": {
+        "json": ["Sin", "x"]
+      },
+      "notation": "prime"
+    },
+    "state": {
+      "attempt": "\\cos(x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": {
+        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
+      },
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(3x)",
+      "inner": "3"
     },
     "correct": true
   },

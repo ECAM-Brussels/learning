@@ -1,6 +1,7 @@
 import { Preview } from '@learning/core'
 import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+import { ChainRule } from '@learning/exercises/math/calculus/DerivativeRules'
 import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
 
 export const DerivativeWrong = () => (
@@ -26,6 +27,12 @@ export const DerivativeBrokenDown = () => (
 export const DerivativeRight = () => (
   <Preview answers={[{ attempt: '3x^2 - 2' }]}>
     <Derivative id="gallery-derivative-right" f="x^3 - 2x" />
+  </Preview>
+)
+
+export const ChainRuleOuterAtX = () => (
+  <Preview answers={[{ outer: '\\cos(x)', inner: '3' }]}>
+    <ChainRule id="gallery-chain-rule-outer-at-x" f="\sin(3x)" />
   </Preview>
 )
 
