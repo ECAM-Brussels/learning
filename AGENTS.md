@@ -259,6 +259,11 @@ These rules hold whatever the task:
   and a feedback is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
   a fragment several steps share becomes a component at module level.
+- A remediation helps where the mistake is, and asks what the student got wrong, not what comes before it:
+  a student who forgets the inside of `\sin(3x)` can likely differentiate `3x`,
+  so the help asks the chain rule on `\sin(3x)` in one step, a box for each factor (`ChainRule`),
+  rather than the derivative of `3x` first.
+  It goes down to a part only after the student gets that part wrong.
 - Students' answers are saved with each step's data as its schema reads it (its props, except those wrapped in `omitFromJSON`), skill and inputs,
   and every saved row is read through the step's current schema again.
   The database is purged at the start of each academic year, when the `next` branch is merged into `main`.

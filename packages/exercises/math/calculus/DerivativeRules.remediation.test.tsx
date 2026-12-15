@@ -27,6 +27,34 @@ describe('ChainRule', () => {
 
 describe("ChainRule's remediation", () => {
   testConversation(
+    'the factors swapped: the derivative is right',
+    () => <ChainRule f="\sin(3x)" />,
+    [answers(ChainRule, { outer: '3', inner: '\\cos(3x)' }), ends()],
+  )
+
+  testConversation(
+    'the whole derivative in one box: the coach says that each box holds a factor',
+    () => <ChainRule f="\sin(3x)" />,
+    [
+      answers(ChainRule, { outer: '3\\cos(3x)', inner: '1' }),
+      shows('chaque case attend un facteur'),
+      answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the factors swapped and the outside at x: the coach says so, not that the inside is wrong',
+    () => <ChainRule f="\sin(3x)" />,
+    [
+      answers(ChainRule, { outer: '3', inner: '\\cos(x)' }),
+      shows("Tu as calculé la dérivée de l'extérieur en x"),
+      answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
     'a wrong inside: the student differentiates it, then answers again',
     () => <ChainRule f="\sin(3x)" />,
     [

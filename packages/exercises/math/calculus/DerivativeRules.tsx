@@ -62,10 +62,28 @@ export const ChainRuleData = v.pipe(
 )
 
 /**
+ * Which box holds the derivative of the inside `u`: `inner`, as asked, `outer`, the factors swapped, or neither.
+ */
+async function findInnerBox(
+  u: Expression<'output'>,
+  inputs: { outer: Expression<'output'>; inner: Expression<'output'> },
+) {
+  const du = u.diff()
+  const { inner, outer } = await allKeyed({
+    inner: inputs.inner.isEqual(du),
+    outer: inputs.outer.isEqual(du),
+  })
+  if (inner) return 'inner'
+  return outer ? 'outer' : undefined
+}
+
+/**
  * Asks for the derivative of a composition in one step, as two factors written apart:
  * the derivative of the outside at the inside, `\cos(3x)`, times that of the inside, `3`,
  * so that multiplying by the derivative of the inside becomes part of differentiating a composition.
- * After a wrong inside, the student differentiates it, then answers again;
+ * The factors may come in either order: the box that holds the derivative of the inside is the inside's.
+ * After the whole derivative in one box, the coach says that each box holds a factor;
+ * after a wrong inside, the student differentiates it, then answers again;
  * after an outside differentiated at `x` rather than at the inside, the coach says so;
  * after any other wrong outside, the student differentiates the outside alone, then puts the inside back.
  *
@@ -92,22 +110,36 @@ export const ChainRule = createStep({
     </>
   ),
   async grade(ctx) {
-    const { outer, inner } = await allKeyed({
-      outer: ctx.inputs.outer.isEqual(ctx.data.outer!.diff('x', ctx.data.u)),
-      inner: ctx.inputs.inner.isEqual(ctx.data.u.diff()),
-    })
-    return outer && inner
+    const { inner, outer } = ctx.inputs
+    const box = await findInnerBox(ctx.data.u, ctx.inputs)
+    if (box === undefined) return false
+    return (box === 'inner' ? outer : inner).isEqual(ctx.data.outer!.diff('x', ctx.data.u))
   },
   feedback: (ctx) => {
-    const innerRight = createMemo(() => ctx.inputs.inner.isEqual(ctx.data.u.diff()), {
-      name: 'chain-rule-inner-right',
+    const innerBox = createMemo(() => findInnerBox(ctx.data.u, ctx.inputs), {
+      name: 'chain-rule-inner-box',
     })
-    const outerAtX = createMemo(() => ctx.inputs.outer.isEqual(ctx.data.outer!.diff()), {
-      name: 'chain-rule-outer-at-x',
-    })
+    const lumped = createMemo(
+      () => ctx.inputs.outer.multiply(ctx.inputs.inner).isEqual(ctx.data.f.diff()),
+      { name: 'chain-rule-lumped' },
+    )
+    const outerAtX = createMemo(
+      () =>
+        (innerBox() === 'outer' ? ctx.inputs.inner : ctx.inputs.outer).isEqual(
+          ctx.data.outer!.diff(),
+        ),
+      { name: 'chain-rule-outer-at-x' },
+    )
     return (
       <Switch>
-        <Match when={!ctx.correct && !innerRight()}>
+        <Match when={!ctx.correct && lumped()}>
+          <Coach>
+            Ton produit vaut bien la dérivée, mais chaque case attend un facteur{'\u00a0'}: la
+            dérivée de l'extérieur, calculée en {tex`u = ${ctx.data.u}`}, et celle de l'intérieur.
+          </Coach>
+          <ctx.Self />
+        </Match>
+        <Match when={!ctx.correct && !innerBox()}>
           <Coach>Commençons par la dérivée de l'intérieur.</Coach>
           <Derivative f={ctx.data.u} notation={ctx.data.notation}>
             <ctx.Self />
@@ -116,7 +148,7 @@ export const ChainRule = createStep({
         <Match when={!ctx.correct && outerAtX()}>
           <Coach>
             Tu as calculé la dérivée de l'extérieur en {tex`x`}
-            {' '}: calcule-la en {tex`u = ${ctx.data.u}`}.
+            {'\u00a0'}: calcule-la en {tex`u = ${ctx.data.u}`}.
           </Coach>
           <ctx.Self />
         </Match>

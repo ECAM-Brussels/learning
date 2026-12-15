@@ -590,6 +590,15 @@
     "path": "/expr/equal",
     "body": {
       "expr1": ["Cos", "x"],
+      "expr2": ["Derivative", ["InvisibleOperator", 3, "x"], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Cos", "x"],
       "expr2": ["Derivative", ["Sin", "x"], "x"]
     },
     "status": 200,
@@ -600,6 +609,15 @@
     "body": {
       "expr1": ["Cos", "x"],
       "expr2": ["Subs", ["Derivative", ["Sin", "x"], "x"], "x", ["InvisibleOperator", 3, "x"]]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Cos", ["InvisibleOperator", 3, "x"]],
+      "expr2": ["Derivative", ["InvisibleOperator", 3, "x"], "x"]
     },
     "status": 200,
     "response": false
@@ -1135,10 +1153,37 @@
     "path": "/expr/equal",
     "body": {
       "expr1": ["InvisibleOperator", 3, ["Cos", ["InvisibleOperator", 3, "x"]]],
+      "expr2": ["Derivative", ["InvisibleOperator", 3, "x"], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["InvisibleOperator", 3, ["Cos", ["InvisibleOperator", 3, "x"]]],
+      "expr2": ["Derivative", ["Sin", "x"], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["InvisibleOperator", 3, ["Cos", ["InvisibleOperator", 3, "x"]]],
       "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
     },
     "status": 200,
     "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["InvisibleOperator", 5, ["Power", ["Delimiter", ["Add", ["Power", "x", 2], 1]], 4]],
+      "expr2": ["Derivative", ["Delimiter", ["Add", ["Power", "x", 2], 1]], "x"]
+    },
+    "status": 200,
+    "response": false
   },
   {
     "path": "/expr/equal",
@@ -1188,6 +1233,64 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Multiply", ["Cos", "x"], 3],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", ["Cos", ["InvisibleOperator", 3, "x"]], 1],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", ["Cos", ["InvisibleOperator", 3, "x"]], 3],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", ["InvisibleOperator", 3, ["Cos", ["InvisibleOperator", 3, "x"]]], 1],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": [
+        "Multiply",
+        ["InvisibleOperator", 5, ["Power", ["Delimiter", ["Add", ["Power", "x", 2], 1]], 4]],
+        ["InvisibleOperator", 2, "x"]
+      ],
+      "expr2": ["Derivative", ["Power", ["Delimiter", ["Add", ["Power", "x", 2], 1]], 5], "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", ["Negate", ["Cos", ["InvisibleOperator", 3, "x"]]], 3],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Multiply", ["Subtract", "x", 3], ["Subtract", "x", 2]],
       "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 5, "x"]], 6]
     },
@@ -1208,6 +1311,33 @@
     "body": {
       "expr1": ["Multiply", 2, ["Sqrt", 10]],
       "expr2": 5
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", 3, ["Cos", "x"]],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": false
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", 3, ["Cos", ["InvisibleOperator", 3, "x"]]],
+      "expr2": ["Derivative", ["Sin", ["InvisibleOperator", 3, "x"]], "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Negate", ["Cos", ["InvisibleOperator", 3, "x"]]],
+      "expr2": ["Derivative", ["InvisibleOperator", 3, "x"], "x"]
     },
     "status": 200,
     "response": false

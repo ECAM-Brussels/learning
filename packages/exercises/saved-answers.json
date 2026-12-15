@@ -2491,7 +2491,61 @@
       }
     },
     "state": {
+      "outer": "3",
+      "inner": "\\cos(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "3",
+      "inner": "\\cos(x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
       "outer": "\\cos(3x)",
+      "inner": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": "\\sin(3x)",
+      "notation": "prime",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "3\\cos(3x)",
       "inner": "1"
     },
     "correct": false
