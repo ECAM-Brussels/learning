@@ -607,6 +607,57 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       return undecided(symapi.expr.inSet({ expr1: json, expr2: readJson(set) }))
     },
     /**
+     * The technique that integrating the expression with respect to `x`, or its only unknown, calls for, as taught,
+     * and what it needs: `at`, the term of a sum that needs it; `u` for a substitution;
+     * `u` and `dv` for integration by parts (its first step when cyclic);
+     * `rewritten`, the function rewritten by partial fractions or a trigonometric formula;
+     * `x`, what x becomes in a trigonometric substitution, a function of `theta`.
+     * `null` when sympy finds no steps. SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('x\\cos(x^2)').findIntegrationTechnique() // { technique: 'substitution', u: x^2, … }
+     * await expr('\\sqrt{4 - x^2}').findIntegrationTechnique() // { technique: 'trigonometric-substitution', x: 2\\sin\\theta, … }
+     */
+    findIntegrationTechnique: async (x?: string) => {
+      const found = await symapi.expr.integrationTechnique({ expr: json, x: variable(x) })
+      if (!found) return null
+      const read = (value?: MathJsonExpression | null) =>
+        value === undefined || value === null ? undefined : node(value)
+      return {
+        technique: found.technique,
+        at: node(found.at),
+        u: read(found.u),
+        dv: read(found.dv),
+        rewritten: read(found.rewritten),
+        x: read(found.x),
+      }
+    },
+    /**
+     * What `f(x)\\,\\mathrm dx` becomes with the change of variable `u = g(x)`:
+     * the integrand as a function of the symbol `u`, `f(x) / g'(x)` written with `u` alone,
+     * or `null` when `x` remains. Any `u` that can be solved for `x` fits, even one that makes the integral harder:
+     * compare the techniques of both. SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('x\\cos(x^2)').changeVariable('x^2') // \\frac{\\cos u}{2}
+     * await expr('x\\cos(x^2)').changeVariable('x + \\sin x') // null
+     */
+    changeVariable: async (u: MathInput, x?: string) => {
+      const result = await symapi.expr.substitution({ expr: json, u: readJson(u), x: variable(x) })
+      return result === null ? null : node(result)
+    },
+    /**
+     * For integration by parts with `u` given, `du`, its derivative, and `v`, an antiderivative of the rest, `f / u`,
+     * or `null` when the rest has no antiderivative students know. SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('x e^x').findPartsFactors('x') // { du: 1, v: e^x }
+     */
+    findPartsFactors: async (u: MathInput, x?: string) => {
+      const result = await symapi.expr.parts({ expr: json, u: readJson(u), x: variable(x) })
+      return result && { du: node(result.du), v: node(result.v) }
+    },
+    /**
      * An antiderivative with respect to `x`, or the variable given, as a new expression;
      * with bounds, the definite integral.
      * It is computed when displayed or compared, or with `apply`.

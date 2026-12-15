@@ -77,3 +77,38 @@ describe('integrateByTable', () => {
     expect(integrateByTable(expr(f))).toBeUndefined()
   })
 })
+
+describe('the technique an integral calls for', () => {
+  test.each([
+    ['x^3', 'table'],
+    ['x\\cos(x^2)', 'substitution'],
+    ['x e^x', 'parts'],
+    ['e^x \\sin x', 'cyclic-parts'],
+    ['\\frac{1}{x(x+1)}', 'partial-fractions'],
+    ['\\sin^2 x', 'trigonometric-identities'],
+    ['\\sqrt{4 - x^2}', 'trigonometric-substitution'],
+  ])('∫%s calls for %s', async (f, technique) => {
+    expect((await expr(f).findIntegrationTechnique())?.technique).toBe(technique as never)
+  })
+
+  test('a substitution names its u, integration by parts its u and dv', async () => {
+    const substitution = await expr('x\\cos(x^2)').findIntegrationTechnique()
+    expect(await substitution?.u?.isEqual('x^2')).toBe(true)
+    const parts = await expr('x e^x').findIntegrationTechnique()
+    expect(await parts?.u?.isEqual('x')).toBe(true)
+    expect(await parts?.dv?.isEqual('e^x')).toBe(true)
+  })
+
+  test("a student's u: the integral in u when it fits, null when x remains", async () => {
+    expect(
+      await (await expr('x\\cos(x^2)').changeVariable('x^2'))?.isEqual('\\frac{\\cos u}{2}'),
+    ).toBe(true)
+    expect(await expr('x\\cos(x^2)').changeVariable('x + \\sin x')).toBeNull()
+  })
+
+  test('integration by parts with a u: its derivative and v', async () => {
+    const found = await expr('x e^x').findPartsFactors('x')
+    expect(await found?.du.isEqual(1)).toBe(true)
+    expect(await found?.v.isEqual('e^x')).toBe(true)
+  })
+})
