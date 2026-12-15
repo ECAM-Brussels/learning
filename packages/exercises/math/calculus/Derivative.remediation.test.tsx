@@ -3,6 +3,24 @@ import { describe } from 'bun:test'
 import { MultipleChoice } from '../../MultipleChoice'
 import { Derivative } from './Derivative'
 
+describe("Derivative's question", () => {
+  testConversation(
+    'the derivative is written with a prime by default',
+    () => <Derivative f="x^3 - 2x" />,
+    [asks(Derivative, "\\left(x^3 - 2x\\right)' ="), answers(Derivative, '3x^2 - 2'), ends()],
+  )
+
+  testConversation(
+    "or with Leibniz's notation, without an evaluation bar",
+    () => <Derivative f="x^3 - 2x" notation="leibniz" />,
+    [
+      asks(Derivative, '\\frac{\\mathrm d}{\\mathrm d x}\\left(x^3 - 2x\\right) ='),
+      answers(Derivative, '3x^2 - 2'),
+      ends(),
+    ],
+  )
+})
+
 describe("Derivative's remediation", () => {
   testConversation(
     'the inside of a composition forgotten: a hint at it, then the right answer',
@@ -16,7 +34,7 @@ describe("Derivative's remediation", () => {
   )
 
   testConversation(
-    'the same mistake again: the inside is differentiated, then which mistake it was',
+    'the same mistake again: the inside, then the composition, then the function, then which mistake it was',
     () => <Derivative f="x^2\sin(3x)" />,
     [
       answers(Derivative, '2x\\sin(3x) + x^2\\cos(3x)'),
@@ -25,6 +43,9 @@ describe("Derivative's remediation", () => {
       asks(Derivative, 'Calcule la dérivée de 3x'),
       answers(Derivative, '3'),
       shows('\\sin(3x) est une composée'),
+      asks(Derivative, 'Calcule la dérivée de \\sin(3x)'),
+      answers(Derivative, '3\\cos(3x)'),
+      asks(Derivative, 'Calcule la dérivée de x^2\\sin(3x)'),
       answers(Derivative, '2x\\sin(3x) + 3x^2\\cos(3x)'),
       asks(MultipleChoice, "Tu avais d'abord trouvé"),
       answers(

@@ -12,11 +12,13 @@ import {
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { Match, Show, Switch } from 'solid-js'
+import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 
 /** A subexpression of the function, as written, in MathJSON. */
 type Json = DerivativeMistake['at']
-type Data = { f: Expression<'output'> }
+type Data = { f: Expression<'output'>; notation: Notation }
+type Notation = 'prime' | 'leibniz'
 type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
@@ -303,7 +305,14 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
         hint: () => hint(at),
         label: () => label(at),
         tip,
-        scaffold: (props: ScaffoldProps<Data, Inputs>) => <BreakDown f={at} Again={props.Again} />,
+        scaffold: (props: ScaffoldProps<Data, Inputs>) => (
+          <BreakDown
+            f={at}
+            notation={props.data.notation}
+            Again={props.Again}
+            part={JSON.stringify(at) !== JSON.stringify(props.data.f.json)}
+          />
+        ),
       },
     ]
   })
@@ -311,9 +320,16 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
 
 /**
  * The student differentiates the parts that the rule at the top of `f` needs, one after the other,
- * each remediated in turn, then reads the rule with these parts, then is asked the question again.
+ * each remediated in turn, then reads the rule with these parts,
+ * then differentiates `f` itself when it is only a `part` of the function, such as `\sin(3x)` in `x^2\sin(3x)`,
+ * then is asked the question again.
  */
-function BreakDown(props: { f: Json; Again: ScaffoldProps<Data, Inputs>['Again'] }) {
+function BreakDown(props: {
+  f: Json
+  notation: Notation
+  part?: boolean
+  Again: ScaffoldProps<Data, Inputs>['Again']
+}) {
   const found = findDerivativeRule({ json: props.f })
   return (
     <>
@@ -323,7 +339,7 @@ function BreakDown(props: { f: Json; Again: ScaffoldProps<Data, Inputs>['Again']
           <Part json={props.f} />.
         </Coach>
       </Show>
-      <Parts parts={found.parts}>
+      <Parts parts={found.parts} notation={props.notation}>
         <Coach>
           <Switch>
             <Match when={found.rule === 'sum'}>On additionne les dérivées des termes.</Match>
@@ -346,19 +362,25 @@ function BreakDown(props: { f: Json; Again: ScaffoldProps<Data, Inputs>['Again']
             </Match>
           </Switch>
         </Coach>
-        <props.Again />
+        <Show when={props.part} fallback={<props.Again />}>
+          <Derivative f={expr({ json: props.f })} notation={props.notation}>
+            <props.Again />
+          </Derivative>
+        </Show>
       </Parts>
     </>
   )
 }
 
 /** The derivatives of `parts`, asked one after the other, then the children. */
-function Parts(props: { parts: Json[]; children: JSX.Element }) {
+function Parts(props: { parts: Json[]; notation: Notation; children: JSX.Element }) {
   return (
     <Show when={props.parts[0]} fallback={props.children}>
       {(part) => (
-        <Derivative f={expr({ json: part() })}>
-          <Parts parts={props.parts.slice(1)}>{props.children}</Parts>
+        <Derivative f={expr({ json: part() })} notation={props.notation}>
+          <Parts parts={props.parts.slice(1)} notation={props.notation}>
+            {props.children}
+          </Parts>
         </Derivative>
       )}
     </Show>
@@ -376,6 +398,7 @@ function Parts(props: { parts: Json[]; children: JSX.Element }) {
  *
  * @example
  * <Derivative id="derivee" f="x^3 - 2x" />
+ * <Derivative id="derivee-leibniz" f="x^3 - 2x" notation="leibniz" />
  */
 export const Derivative = createStep({
   skill: 'analysis/derivatives',
@@ -383,6 +406,8 @@ export const Derivative = createStep({
     data: {
       /** The function of `x` to differentiate, in LaTeX, such as `'x^3 - 2x'`. */
       f: 'expr',
+      /** How the derivative is written: `'prime'`, `(x^3 - 2x)'`, by default, or `'leibniz'`, `\frac{d}{dx}(x^3 - 2x)`. */
+      notation: v.optional(v.picklist(['prime', 'leibniz']), 'prime'),
     },
     inputs: { attempt: 'expr' },
   },
@@ -390,10 +415,9 @@ export const Derivative = createStep({
     <>
       <p>Calcule la dérivée de {tex`${ctx.data.f}`}</p>
       <Attempt>
-        {tex`
-          \frac{\mathrm d}{\mathrm d x}
-          \left.${ctx.data.f} \right| =
-        `}{' '}
+        {ctx.data.notation === 'leibniz'
+          ? tex`\frac{\mathrm d}{\mathrm d x}\left(${ctx.data.f}\right) =`
+          : tex`\left(${ctx.data.f}\right)' =`}{' '}
         {ctx.inputs.attempt}
       </Attempt>
     </>
@@ -407,6 +431,8 @@ export const Derivative = createStep({
         Tu avais d'abord trouvé {tex`${props.first.attempt}`}. D'où venait cette réponse{' '}?
       </p>
     ),
-    scaffold: (props) => <BreakDown f={props.data.f.json} Again={props.Again} />,
+    scaffold: (props) => (
+      <BreakDown f={props.data.f.json} notation={props.data.notation} Again={props.Again} />
+    ),
   }),
 })

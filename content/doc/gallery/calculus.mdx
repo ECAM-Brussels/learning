@@ -3,6 +3,7 @@ title: Analyse
 ---
 
 import * as Demo from './_calculus'
+import { tex } from '@learning/core'
 
 # Analyse
 
@@ -17,6 +18,10 @@ import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 
 <Derivative id="derivee" f="x^3 - 2x" />
 ```
+
+La dérivée s'écrit avec un prime, $(x^3 - 2x)'$.
+Avec `notation="leibniz"`, elle s'écrit {tex`\frac{d}{dx}(x^3 - 2x)`},
+dans la question comme dans l'aide qui la suit.
 
 <Demo.DerivativeRight />
 
@@ -36,7 +41,10 @@ Si l'erreur revient, ou si aucune erreur fréquente ne donne la réponse,
 l'élève dérive d'abord les parties dont la règle a besoin à cet endroit
 (les facteurs d'un produit, l'intérieur d'une composée, les termes d'une somme),
 chacune avec cette même aide,
-lit la règle, puis répond à nouveau.
+lit la règle,
+dérive l'endroit de l'erreur lui-même quand ce n'est qu'une partie de la fonction,
+comme $\sin(3x)$ dans $x^2 \sin(3x)$,
+puis répond à nouveau.
 Une fois juste, il dit de quelle erreur venait sa première réponse :
 
 <Demo.DerivativeBrokenDown />
