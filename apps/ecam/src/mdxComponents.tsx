@@ -8,7 +8,10 @@ const findEnvironment = (type?: string) => environments.find((name) => name === 
 /** What MDX pages are rendered with: directives' environments and the components they use without importing. */
 export const mdxComponents: Components = {
   div: (attrs) => (
-    <Show when={findEnvironment(attrs['data-type'])} fallback={<div>{attrs.children}</div>}>
+    <Show
+      when={findEnvironment(attrs['data-type'])}
+      fallback={<div class={attrs.class}>{attrs.children}</div>}
+    >
       {(type) => (
         <Environment type={type()} title={attrs['data-label']}>
           {attrs.children}

@@ -161,6 +161,42 @@ pratique pour détailler une démonstration.
 
 :::
 
+## La mise en page
+
+Un encadré `div` met en forme ce qu'il contient avec les classes [Tailwind](https://tailwindcss.com/docs) écrites entre ses crochets :
+côte à côte sur un grand écran, centré, plus petit…
+Il peut contenir du texte, des formules, des exercices et d'autres encadrés,
+et prend alors quatre deux-points, un de plus que ceux qu'il contient.
+
+```md
+::::div[gap-8 lg:grid lg:grid-cols-2]
+:::definition[Fonction paire]
+Une fonction est paire si $f(-x) = f(x)$.
+:::
+
+:::definition[Fonction impaire]
+Une fonction est impaire si $f(-x) = -f(x)$.
+:::
+::::
+```
+
+::::div[gap-8 lg:grid lg:grid-cols-2]
+:::definition[Fonction paire]
+Une fonction est paire si $f(-x) = f(x)$.
+:::
+
+:::definition[Fonction impaire]
+Une fonction est impaire si $f(-x) = -f(x)$.
+:::
+::::
+
+`bun run lint` vérifie ces classes comme celles d'un `class="…"` :
+il signale une classe qui n'existe pas, comme `bg-blau-100`,
+et corrige une classe de Tailwind 3, comme `rounded`.
+Écrivez `*:` et `**:` comme `[&>*]:` et `[&_*]:` :
+Prettier ajouterait une barre oblique devant l'étoile,
+et Tailwind ne trouverait plus la classe.
+
 ## Le code
 
 Un bloc entre trois accents graves affiche du code coloré.

@@ -239,6 +239,7 @@ export function deckBrackets(source) {
  * @property {string} [value]
  * @property {Record<string, unknown> | null} [attributes]
  * @property {{ directiveLabel?: boolean }} [data]
+ * @property {{ start: { offset?: number }; end: { offset?: number } }} [position]
  * @property {Node[]} [children]
  */
 
@@ -251,6 +252,32 @@ const readText = (node) => node.value ?? node.children?.map(readText).join('') ?
 const findLabel = (node) => {
   const first = node.children?.[0]
   return first?.data?.directiveLabel ? first : undefined
+}
+
+/**
+ * The Tailwind classes of a `:::div[…]`, from the page's source between the brackets of its label:
+ * the label's text has lost them, since Markdown reads `lg:grid` in it as a directive, `:grid`.
+ *
+ * @param {string} source
+ * @param {Node} label
+ */
+export function divClasses(source, label) {
+  const { start, end } = label.position ?? { start: {}, end: {} }
+  if (start.offset === undefined || end.offset === undefined) return ''
+  return readClasses(source.slice(start.offset + 1, end.offset - 1))
+}
+
+/**
+ * The classes written in a div's brackets, without Markdown's escapes.
+ *
+ * @param {string} written
+ */
+export function readClasses(written) {
+  return written
+    .replaceAll(/\\([!-/:-@[-`{-~])/g, '$1')
+    .trim()
+    .split(/\s+/)
+    .join(' ')
 }
 
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
@@ -283,8 +310,11 @@ export function syntaxIssues(tree) {
     if (directiveTypes.has(node.type)) checkDirective(node, directives, parent)
     const isContainer = node.type === 'containerDirective'
     const inside = isContainer ? [...directives, node.name ?? ''] : directives
-    for (const child of node.children ?? [])
-      visit(child, inside, isContainer ? node.name : undefined)
+    // A div's brackets hold classes, whose colons are no directives.
+    const label = isContainer && node.name === 'div' ? findLabel(node) : undefined
+    for (const child of node.children ?? []) {
+      if (child !== label) visit(child, inside, isContainer ? node.name : undefined)
+    }
   }
 
   /** @param {Node} node @param {string[]} directives @param {string | undefined} parent */
@@ -301,13 +331,27 @@ export function syntaxIssues(tree) {
     }
     const label = findLabel(node)
     const attributes = Object.keys(node.attributes ?? {})
-    const known = [...environments, 'steps', 'deck', ...Object.keys(deckDirectives)]
+    const known = [...environments, 'div', 'steps', 'deck', ...Object.keys(deckDirectives)]
     if (!known.includes(name)) {
       report(
         `\`:::${name}\` is not a box the site knows: it shows its content as plain text. ` +
-          `The boxes are ${environments.map((n) => `\`${n}\``).join(', ')}, besides \`steps\` and \`deck\``,
+          `The boxes are ${environments.map((n) => `\`${n}\``).join(', ')}, ` +
+          `besides \`div\`, \`steps\` and \`deck\``,
         node,
       )
+      return
+    }
+    if (name === 'div') {
+      if (attributes.length) {
+        report("Write a `:::div`'s classes in brackets, as `:::div[mx-auto]`, not in braces", node)
+      } else if (!label?.children?.length) {
+        report('`:::div` takes Tailwind classes in brackets, as `:::div[mx-auto]`', node)
+      } else if (/(^|\s)\*/.test(label.children.map((child) => child.value ?? ':').join(''))) {
+        report(
+          "Write `*:` and `**:` in a div's brackets as `[&>*]:` and `[&_*]:`: Prettier escapes a star that starts a class, hiding it from Tailwind",
+          label,
+        )
+      }
       return
     }
     if (name === 'deck') {

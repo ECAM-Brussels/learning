@@ -95,10 +95,11 @@ describe('Deck', () => {
       </>
     ))
     const reveal = container.querySelector<HTMLElement>('.reveal')!
-    // reveal.js reads keyCode.
     const codes: Record<string, number> = { ' ': 32, ArrowRight: 39 }
     const press = (target: Element, key: string) =>
       target.dispatchEvent(
+        // reveal.js reads keyCode, deprecated as it is.
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
         new KeyboardEvent('keydown', { key, keyCode: codes[key], bubbles: true, composed: true }),
       )
 
