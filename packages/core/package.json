@@ -19,7 +19,8 @@
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:db",
     "test:db": "bun test --conditions=browser --coverage --coverage-reporter=lcov --coverage-dir=coverage/db ./db",
     "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser --timeout 30000 ./src",
-    "test:watch": "bun test --conditions=browser --watch --coverage ./src"
+    "test:watch": "bun test --conditions=browser --watch --coverage ./src",
+    "test:record:merge": "SYMAPI_RECORD=merge bun test --conditions=browser --timeout 30000"
   },
   "dependencies": {
     "@cortex-js/compute-engine": "catalog:",

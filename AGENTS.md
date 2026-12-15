@@ -356,7 +356,9 @@ and SymAPI's own tests check that it still gives every response recorded there.
 After changing what `expr` asks, or adding a test that asks something new,
 record the contracts again with `bun run test:record` at the root,
 where SymAPI is running (the dev container).
-Record a package with its whole suite, never a single file: its contract is replaced by the requests of that run.
+`bun run test:record` records a package with its whole suite, and its contract is replaced by the requests of that run:
+run it to drop requests no test makes any longer.
+While working on some tests, `bun run test:record:merge <files>` in the package asks their requests again and keeps the others.
 Another package whose tests ask SymAPI gets a `test:record` script and a line in the root one.
 A remediation is tested as a script of the conversation, with `testConversation` from `@learning/core/testing`,
 one line per turn (`answers`, `shows`, `asks`, `refuses`, `ends`), so that teachers who don't code can read it;
