@@ -1,16 +1,10 @@
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
-import type { Plugin, ViteDevServer } from 'vite'
-import {
-  identifyVideo,
-  locateVideo,
-  parseScript,
-  renderVideo,
-  ScriptError,
-  videoFolder,
-  type Plan,
-} from './index'
+import { runnerImport, type Plugin, type ViteDevServer } from 'vite'
+import type { video as buildVideo } from './build'
+import type { Plan } from './plan'
+import { renderVideo, videoFolder } from './render'
 
 const types = { mp4: 'video/mp4', vtt: 'text/vtt; charset=utf-8' }
 
@@ -43,8 +37,7 @@ function sendFile(request: IncomingMessage, response: ServerResponse, file: stri
 }
 
 /**
- * Compiles an imported `.video` script to the addresses of its video and captions,
- * and reports a mistake in it at its line.
+ * Replaces an imported `.video.ts` script with the addresses of its video and captions.
  * In development, it renders each video as soon as a page imports it, one at a time,
  * and serves them under `/videos/`.
  * In production, nothing renders or serves them yet: that is to be the deployment's work.
@@ -109,20 +102,18 @@ export function video({ folder = videoFolder }: { folder?: string } = {}): Plugi
       })
     },
     transform: {
-      filter: { id: /\.video(?:\?|$)/ },
-      handler(source) {
-        let plan: Plan
-        try {
-          plan = parseScript(source)
-        } catch (error) {
-          if (error instanceof ScriptError)
-            this.error(error.message, { line: error.line, column: 0 })
-          throw error
-        }
-        const id = identifyVideo(plan)
+      filter: { id: /\.video\.ts$/ },
+      async handler(_, file) {
+        // The script runs here, in Node, which names its video; the browser gets only the addresses.
+        const { module, dependencies } = await runnerImport<{
+          default?: ReturnType<typeof buildVideo>
+        }>(file, { root: this.environment.config.root, logLevel: 'error' })
+        for (const dependency of dependencies) this.addWatchFile(dependency)
+        if (!module.default?.plan) this.error(`${file} has no video as its default export`)
+        const { plan, id, ...addresses } = module.default
         plans.set(id, plan)
         if (server) void render(id)
-        return { code: `export default ${JSON.stringify(locateVideo(id))}`, map: null }
+        return { code: `export default ${JSON.stringify(addresses)}`, map: null }
       },
     },
   }

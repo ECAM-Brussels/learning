@@ -106,7 +106,9 @@ class Narrated(Scene):
                 self.say(step)
             elif step["kind"] == "wait":
                 self.wait(step["seconds"])
-            elif animations := self.act(step):
+            elif animations := [
+                a for action in step["actions"] for a in self.act(action)
+            ]:
                 self.play(*animations)
         self.wait(1)
 
@@ -215,15 +217,11 @@ class Narrated(Scene):
             self.figure[action["name"]] = line
             return [Create(line)]
         if kind == "copy":
-            # Each copy starts on its original, then slides to its place.
-            shift = self.unit * np.array([*action["by"], 0])
-            copies = []
-            for name in action["names"]:
-                copy = self.figure[name].copy()
-                self.add(copy)
-                self.figure[f"{name}'"] = copy
-                copies.append(copy.animate.shift(shift))
-            return copies
+            # The copy starts on its original, then slides to its place.
+            copy = self.figure[action["name"]].copy()
+            self.add(copy)
+            self.figure[action["as"]] = copy
+            return [copy.animate.shift(self.unit * np.array([*action["by"], 0]))]
         if kind == "remove":
             return [FadeOut(self.figure.pop(name)) for name in action["names"]]
         if kind == "clear":

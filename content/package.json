@@ -15,6 +15,7 @@
     "@learning/exercises": "workspace:*",
     "@learning/mdx": "workspace:*",
     "@learning/skills": "workspace:*",
+    "@learning/video": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "es-toolkit": "catalog:",
