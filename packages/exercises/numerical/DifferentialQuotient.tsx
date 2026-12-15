@@ -1,9 +1,14 @@
 import { createDerivedStep, ExerciseOptions, tex } from '@learning/core'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
-import { python } from '@learning/repl'
 import { dedent } from 'es-toolkit/string'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
+
+const quotients = {
+  forward: '(f(x + h) - f(x)) / h',
+  backward: '(f(x) - f(x - h)) / h',
+  central: '(f(x + h) - f(x - h)) / (2 * h)',
+}
 
 const translations = {
   forward: 'avant',
@@ -15,6 +20,7 @@ const translations = {
 /**
  * Asks to compute a difference quotient with Python:
  * forward, backward or central, for a function, a point and a step.
+ * The answer, printed or on the last line, must be the very float Python computes.
  * Once right, the theoretical derivative is asked, with `DerivativeAtPoint`.
  *
  * @example
@@ -42,28 +48,19 @@ export const DifferentialQuotient = createDerivedStep(
         </p>
       </>
     ),
-    tests: [
-      {
-        desc: 'La valeur finale est correcte',
-        test: null,
-        check: async ({ stdout }) => {
-          const output = await python.output(dedent /* python */ `
-            import numpy as np
-            f = lambda x: ${props.f.python()}
-            x = ${props.x.python()}
-            h = ${props.h.python()}
-            if "${props.type}" == "forward" or "${props.type}" == "undefined":
-                output = (f(x + h) - f(x)) / h
-            elif "${props.type}" == "backward":
-                output = (f(x) - f(x - h)) / h
-            elif "${props.type}" == "central":
-                output = (f(x + h) - f(x - h)) / (2 * h)
-            output
-          `)
-          return stdout === output.stdout
-        },
-      },
-    ],
+    tests: (expect) => ({
+      // The very float Python computes: the exercise shows how a small step loses precision.
+      'La valeur finale est correcte': expect.output().toEqualThatOf(
+        dedent /* python */ `
+          import numpy as np
+          f = lambda x: ${props.f.python()}
+          x = ${props.x.python()}
+          h = ${props.h.python()}
+          ${quotients[props.type ?? 'forward']}
+        `,
+        0,
+      ),
+    }),
   }),
   {
     skill: 'numerical/finite-differences/difference-quotient',
