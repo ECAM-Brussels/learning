@@ -2042,6 +2042,69 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 - x^2}"
+    },
+    "state": {
+      "attempt": "\\frac{\\arcsin x + x\\sqrt{1 - x^2}}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 - x^2}"
+    },
+    "state": {
+      "attempt": "\\frac{2}{3}(1 - x^2)^{3/2} + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{1 - x^2}"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": "\\sqrt{4 - x^2}"
+    },
+    "state": {
+      "substitution": "2\\tan\\theta",
+      "integral": "\\theta"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": "\\sqrt{4 - x^2}"
+    },
+    "state": {
+      "substitution": "2\\sin\\theta",
+      "integral": "2\\cos\\theta"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": "\\sqrt{4 - x^2}"
+    },
+    "state": {
+      "substitution": "2\\sin\\theta",
+      "integral": "4\\cos^2\\theta"
+    },
+    "correct": true
+  },
+  {
     "step": "math/algebra/Root.tsx#Root",
     "data": {
       "expr": "2x^2 - 3x + 1",
@@ -2288,6 +2351,56 @@
     },
     "state": {
       "attempt": "e^x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "attempt": "\\frac{e^x(\\sin x - \\cos x)}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#CyclicParts",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "attempt": "\\frac{e^x(\\sin x - \\cos x)}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "attempt": "e^x \\sin x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#CyclicParts",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "attempt": "e^x(\\sin x - \\cos x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "e^x \\sin x"
+    },
+    "state": {
+      "technique": "cyclic-parts"
     },
     "correct": true
   },
@@ -2730,6 +2843,44 @@
     "state": {
       "u": "x",
       "v": "e^x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#CyclicParts",
+    "data": {
+      "expr": {
+        "json": ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]]
+      }
+    },
+    "state": {
+      "attempt": "\\frac{e^x(\\sin x - \\cos x)}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
+    "data": {
+      "expr": {
+        "json": ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]]
+      }
+    },
+    "state": {
+      "u": "\\sin x",
+      "v": "e^x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": {
+        "json": ["Power", ["Add", 1, ["Multiply", -1, ["Power", "x", 2]]], ["Rational", 1, 2]]
+      }
+    },
+    "state": {
+      "substitution": "\\sin\\theta",
+      "integral": "\\cos^2\\theta"
     },
     "correct": true
   },

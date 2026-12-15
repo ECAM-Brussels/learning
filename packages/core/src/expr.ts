@@ -611,7 +611,8 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * and what it needs: `at`, the term of a sum that needs it; `u` for a substitution;
      * `u` and `dv` for integration by parts (its first step when cyclic);
      * `rewritten`, the function rewritten by partial fractions or a trigonometric formula;
-     * `x`, what x becomes in a trigonometric substitution, a function of `theta`.
+     * `x`, what x becomes in a trigonometric substitution, a function of `theta`;
+     * in the cyclic case, `remainder` A and `coefficient` k, such that two integrations by parts give `I = A + kI`.
      * `null` when sympy finds no steps. SymAPI decides, hence the promise.
      *
      * @example
@@ -630,7 +631,25 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
         dv: read(found.dv),
         rewritten: read(found.rewritten),
         x: read(found.x),
+        remainder: read(found.remainder),
+        coefficient: read(found.coefficient),
       }
+    },
+    /**
+     * What `f(x)\\,\\mathrm dx` becomes with `x` replaced by `substitution`, a function of `theta`:
+     * `f(x(θ))\\,x'(θ)`, θ taken where the substitution is taught, so that `\\sqrt{1 - \\sin^2θ}` is `\\cos θ`;
+     * `null` when x remains or θ doesn't appear. SymAPI decides, hence the promise.
+     *
+     * @example
+     * await expr('\\sqrt{1 - x^2}').substituteTrigonometric('\\sin\\theta') // \\cos^2θ
+     */
+    substituteTrigonometric: async (substitution: MathInput, x?: string) => {
+      const result = await symapi.expr.trigonometricSubstitution({
+        expr: json,
+        substitution: readJson(substitution),
+        x: variable(x),
+      })
+      return result === null ? null : node(result)
     },
     /**
      * What `f(x)\\,\\mathrm dx` becomes with the change of variable `u = g(x)`:

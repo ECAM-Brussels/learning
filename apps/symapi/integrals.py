@@ -61,7 +61,8 @@ class Found(pydantic.BaseModel):
     The technique an integral calls for, at `at`, the term of a sum that needs it, and what it needs:
     `u` for a substitution, `u` and `dv` for integration by parts (its first step when cyclic),
     `rewritten`, the function rewritten (partial fractions, a trigonometric formula),
-    `x`, what x becomes in a trigonometric substitution, a function of `theta`.
+    `x`, what x becomes in a trigonometric substitution, a function of `theta`;
+    in the cyclic case, `remainder` A and `coefficient` k, such that the two integrations by parts give I = A + k I.
     """
 
     technique: Technique
@@ -70,6 +71,8 @@ class Found(pydantic.BaseModel):
     dv: MathJSON | None = None
     rewritten: MathJSON | None = None
     x: MathJSON | None = None
+    remainder: MathJSON | None = None
+    coefficient: MathJSON | None = None
 
 
 class Step(pydantic.BaseModel):
@@ -79,6 +82,8 @@ class Step(pydantic.BaseModel):
     dv: sympy.Expr | None = None
     rewritten: sympy.Expr | None = None
     x: sympy.Expr | None = None
+    remainder: sympy.Expr | None = None
+    coefficient: sympy.Expr | None = None
     # A substitution that leads straight to the table, which comes before integration by parts.
     direct: bool = True
 
@@ -131,8 +136,20 @@ def classify(rule: mi.Rule, at: sympy.Expr, x: sympy.Symbol) -> Step | None:
             direct=then is not None and then.technique == "table",
         )
     if isinstance(rule, mi.CyclicPartsRule):
-        first = rule.parts_rules[0]
-        return Step(technique="cyclic-parts", at=at, u=first.u, dv=first.dv)
+        first, second = rule.parts_rules[0], rule.parts_rules[1]
+        # I = u1 v1 - (u2 v2 - (-k) I): the two integrations by parts, before isolating I.
+        remainder = sympy.expand(
+            first.u * sympy.integrate(first.dv, x)
+            - second.u * sympy.integrate(second.dv, x)
+        )
+        return Step(
+            technique="cyclic-parts",
+            at=at,
+            u=first.u,
+            dv=first.dv,
+            remainder=remainder,
+            coefficient=rule.coefficient,
+        )
     if isinstance(rule, mi.PartsRule):
         return Step(technique="parts", at=at, u=rule.u, dv=rule.dv)
     if isinstance(rule, mi.RewriteRule):
@@ -198,6 +215,10 @@ def integration_technique(input: WithVariable) -> Found | None:
     A sum takes the technique of its hardest term: x + x e^x calls for integration by parts.
     """
     f, x = input.expr.expr, sympy.Symbol(input.x, real=True)
+    # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
+    # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
+    mi._parts_u_cache.clear()
+    mi._integral_cache.clear()
     step = classify(mi.integral_steps(f, x), f, x)
     if step is None:
         return None
@@ -212,6 +233,8 @@ def integration_technique(input: WithVariable) -> Found | None:
         dv=write(step.dv),
         rewritten=write(step.rewritten),
         x=write(step.x),
+        remainder=write(step.remainder),
+        coefficient=write(step.coefficient),
     )
 
 
@@ -271,3 +294,34 @@ def parts(input: SubstitutionInput) -> Parts | None:
     except ValueError:
         # An antiderivative outside what students know, such as erfi(x) for e^{x^2}.
         return None
+
+
+class TrigonometricSubstitutionInput(pydantic.BaseModel):
+    expr: Expression
+    substitution: Expression
+    x: str = "x"
+
+
+@router.post("/trigonometricSubstitution")
+def trigonometric_substitution(
+    input: TrigonometricSubstitutionInput,
+) -> MathJSON | None:
+    """
+    What f(x) dx becomes with x = `substitution`, a function of theta: f(x(θ)) x'(θ), as a function of θ,
+    θ taken where the substitution is taught (-π/2 < θ < π/2 for sin and tan, 0 < θ < π for cos),
+    so that √(1 - sin²θ) is cos θ; None when x or a root remains, or θ doesn't appear.
+    """
+    f, h = input.expr.expr, input.substitution.expr
+    x, theta = sympy.Symbol(input.x, real=True), sympy.Symbol("theta", real=True)
+    if theta not in h.free_symbols or x in h.free_symbols:
+        return None
+    g = f.subs(x, h) * sympy.diff(h, theta)
+    # The roots' insides are squares of what is positive on the range taught: |cos θ| is cos θ there.
+    g = sympy.powdenest(sympy.trigsimp(g), force=True)
+    g = sympy.simplify(g.replace(sympy.Abs, lambda a: a))
+    if g.has(x) or any(
+        not p.exp.is_Integer and p.base.has(theta) for p in g.atoms(sympy.Pow)
+    ):
+        # x remains, or a root: the substitution doesn't remove it.
+        return None
+    return to_mathjson(g)

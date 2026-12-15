@@ -74,22 +74,24 @@ c'est ce qu'il faut pour corriger une réponse.
 
 D'autres questions renvoient un résultat plutôt que vrai ou faux :
 
-| Question                       | Résultat                                                        |
-| ------------------------------ | --------------------------------------------------------------- |
-| `f.coefficients()`             | Les coefficients d'un polynôme, celui de degré $0$ d'abord      |
-| `f.degree()`                   | Le degré d'un polynôme                                          |
-| `f.roots()`                    | Les racines réelles                                             |
-| `f.commonRoots(g)`             | Les racines communes à $f$ et $g$                               |
-| `f.domain()`                   | Le domaine de définition, un ensemble à comparer avec `isEqual` |
-| `f.findIntegrationTechnique()` | La technique qu'appelle une primitive, et ce qu'elle demande    |
-| `f.changeVariable('x^2')`      | L'intégrande en $u$ pour $u = x^2$, ou `null` si $x$ reste      |
-| `f.findPartsFactors('x')`      | $u'$ et $v$ pour intégrer par parties avec $u = x$              |
+| Question                                    | Résultat                                                                      |
+| ------------------------------------------- | ----------------------------------------------------------------------------- |
+| `f.coefficients()`                          | Les coefficients d'un polynôme, celui de degré $0$ d'abord                    |
+| `f.degree()`                                | Le degré d'un polynôme                                                        |
+| `f.roots()`                                 | Les racines réelles                                                           |
+| `f.commonRoots(g)`                          | Les racines communes à $f$ et $g$                                             |
+| `f.domain()`                                | Le domaine de définition, un ensemble à comparer avec `isEqual`               |
+| `f.findIntegrationTechnique()`              | La technique qu'appelle une primitive, et ce qu'elle demande                  |
+| `f.changeVariable('x^2')`                   | L'intégrande en $u$ pour $u = x^2$, ou `null` si $x$ reste                    |
+| `f.findPartsFactors('x')`                   | $u'$ et $v$ pour intégrer par parties avec $u = x$                            |
+| `f.substituteTrigonometric('\\sin\\theta')` | L'intégrande en $\theta$ pour $x = \sin\theta$, ou `null` si une racine reste |
 
 Les techniques se nomment `table`, `substitution`, `parts`, `cyclic-parts`, `partial-fractions`,
 `trigonometric-identities` et `trigonometric-substitution` :
 la réponse donne aussi le $u$ d'une substitution,
 le $u$ et le $\mathrm dv$ d'une intégration par parties,
-ou ce que devient $x$ dans une substitution trigonométrique.
+ce que devient $x$ dans une substitution trigonométrique,
+ou, dans le cas cyclique, $A$ et $k$ tels que $I = A + kI$.
 
 `const [c, b, a] = await f.coefficients()` donne ainsi les coefficients d'un trinôme,
 pour calculer son discriminant ou corriger une étape.

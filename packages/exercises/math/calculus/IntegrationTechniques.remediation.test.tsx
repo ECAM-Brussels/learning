@@ -2,11 +2,13 @@ import { answers, asks, ends, shows, testConversation } from '@learning/core/tes
 import { describe } from 'bun:test'
 import { Antiderivative } from './Integrate'
 import {
+  CyclicParts,
   IntegrationByParts,
   IntegrationTechnique,
   PartialFractions,
   Substitution,
   TrigonometricRewrite,
+  TrigonometricSubstitution,
 } from './IntegrationTechniques'
 
 describe('IntegrationTechnique', () => {
@@ -151,6 +153,108 @@ describe("Antiderivative's help for an integral that needs a technique", () => {
       answers(IntegrationByParts, { u: 'x', v: 'e^x' }),
       shows('Termine le calcul'),
       answers(Antiderivative, '(x - 1)e^x + C'),
+      ends(),
+    ],
+  )
+})
+
+describe('CyclicParts', () => {
+  testConversation(
+    'the relation of the two integrations by parts, then I isolated',
+    () => <CyclicParts expr="e^x \sin x" />,
+    [
+      asks(CyclicParts, 'Deux intégrations par parties donnent'),
+      answers(CyclicParts, '\\frac{e^x(\\sin x - \\cos x)}{2}'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'I not divided: the coach says how to isolate it',
+    () => <CyclicParts expr="e^x \sin x" />,
+    [
+      answers(CyclicParts, 'e^x(\\sin x - \\cos x)'),
+      shows('Rassemble les I'),
+      answers(CyclicParts, '\\frac{e^x(\\sin x - \\cos x)}{2}'),
+      ends(),
+    ],
+  )
+})
+
+describe('TrigonometricSubstitution', () => {
+  testConversation(
+    'x as a function of θ, and the integral in θ',
+    () => <TrigonometricSubstitution expr="\sqrt{4 - x^2}" />,
+    [
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '4\\cos^2\\theta',
+      }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a substitution that leaves the root: the three forms',
+    () => <TrigonometricSubstitution expr="\sqrt{4 - x^2}" />,
+    [
+      answers(TrigonometricSubstitution, { substitution: '2\\tan\\theta', integral: '\\theta' }),
+      shows('ne fait pas disparaître la racine'),
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '4\\cos^2\\theta',
+      }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'dx forgotten: the coach writes it',
+    () => <TrigonometricSubstitution expr="\sqrt{4 - x^2}" />,
+    [
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '2\\cos\\theta',
+      }),
+      shows('remplace aussi'),
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '4\\cos^2\\theta',
+      }),
+      ends(),
+    ],
+  )
+})
+
+describe("Antiderivative's help for the cyclic case and a trigonometric substitution", () => {
+  testConversation(
+    'the cyclic case: the first integration by parts, then I isolated, then the question again',
+    () => <Antiderivative expr="e^x \sin x" />,
+    [
+      answers(Antiderivative, 'e^x \\sin x + C'),
+      answers(IntegrationTechnique, 'cyclic-parts'),
+      answers(IntegrationByParts, { u: '\\sin x', v: 'e^x' }),
+      shows('intègre-la encore par parties'),
+      answers(CyclicParts, '\\frac{e^x(\\sin x - \\cos x)}{2}'),
+      shows('Termine le calcul'),
+      answers(Antiderivative, '\\frac{e^x(\\sin x - \\cos x)}{2} + C'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a trigonometric substitution: x and the integral in θ, then back to x with the triangle',
+    () => <Antiderivative expr="\sqrt{1 - x^2}" />,
+    [
+      answers(Antiderivative, '\\frac{2}{3}(1 - x^2)^{3/2} + C'),
+      answers(IntegrationTechnique, 'trigonometric-substitution'),
+      answers(TrigonometricSubstitution, {
+        substitution: '\\sin\\theta',
+        integral: '\\cos^2\\theta',
+      }),
+      shows('reviens à x'),
+      shows('Termine le calcul'),
+      answers(Antiderivative, '\\frac{\\arcsin x + x\\sqrt{1 - x^2}}{2} + C'),
       ends(),
     ],
   )

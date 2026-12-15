@@ -475,6 +475,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/expr/trigonometricSubstitution': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Trigonometric Substitution
+     * @description What f(x) dx becomes with x = `substitution`, a function of theta: f(x(θ)) x'(θ), as a function of θ,
+     *     θ taken where the substitution is taught (-π/2 < θ < π/2 for sin and tan, 0 < θ < π for cos),
+     *     so that √(1 - sin²θ) is cos θ; None when x remains, or θ doesn't appear.
+     */
+    post: operations['trigonometric_substitution_expr_trigonometricSubstitution_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -502,7 +524,8 @@ export interface components {
      * @description The technique an integral calls for, at `at`, the term of a sum that needs it, and what it needs:
      *     `u` for a substitution, `u` and `dv` for integration by parts (its first step when cyclic),
      *     `rewritten`, the function rewritten (partial fractions, a trigonometric formula),
-     *     `x`, what x becomes in a trigonometric substitution, a function of `theta`.
+     *     `x`, what x becomes in a trigonometric substitution, a function of `theta`;
+     *     in the cyclic case, `remainder` A and `coefficient` k, such that the two integrations by parts give I = A + k I.
      */
     Found: {
       /**
@@ -522,6 +545,8 @@ export interface components {
       dv?: components['schemas']['MathJSON-Output'] | null
       rewritten?: components['schemas']['MathJSON-Output'] | null
       x?: components['schemas']['MathJSON-Output'] | null
+      remainder?: components['schemas']['MathJSON-Output'] | null
+      coefficient?: components['schemas']['MathJSON-Output'] | null
     }
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -569,6 +594,16 @@ export interface components {
     SubstitutionInput: {
       expr: components['schemas']['Expression']
       u: components['schemas']['Expression']
+      /**
+       * X
+       * @default x
+       */
+      x: string
+    }
+    /** TrigonometricSubstitutionInput */
+    TrigonometricSubstitutionInput: {
+      expr: components['schemas']['Expression']
+      substitution: components['schemas']['Expression']
       /**
        * X
        * @default x
@@ -1425,6 +1460,39 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Parts'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  trigonometric_substitution_expr_trigonometricSubstitution_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TrigonometricSubstitutionInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output'] | null
         }
       }
       /** @description Validation Error */

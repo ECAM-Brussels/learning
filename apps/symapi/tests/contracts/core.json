@@ -1416,7 +1416,9 @@
       "u": null,
       "dv": null,
       "rewritten": ["Add", ["Power", "x", -1], ["Multiply", -1, ["Power", ["Add", 1, "x"], -1]]],
-      "x": null
+      "x": null,
+      "remainder": null,
+      "coefficient": null
     }
   },
   {
@@ -1432,7 +1434,9 @@
       "u": ["Power", "x", 2],
       "dv": null,
       "rewritten": null,
-      "x": null
+      "x": null,
+      "remainder": null,
+      "coefficient": null
     }
   },
   {
@@ -1448,7 +1452,9 @@
       "u": "x",
       "dv": ["Power", "ExponentialE", "x"],
       "rewritten": null,
-      "x": null
+      "x": null,
+      "remainder": null,
+      "coefficient": null
     }
   },
   {
@@ -1464,7 +1470,13 @@
       "u": ["Sin", "x"],
       "dv": ["Power", "ExponentialE", "x"],
       "rewritten": null,
-      "x": null
+      "x": null,
+      "remainder": [
+        "Add",
+        ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]],
+        ["Multiply", -1, ["Cos", "x"], ["Power", "ExponentialE", "x"]]
+      ],
+      "coefficient": -1
     }
   },
   {
@@ -1480,7 +1492,9 @@
       "u": null,
       "dv": null,
       "rewritten": null,
-      "x": null
+      "x": null,
+      "remainder": null,
+      "coefficient": null
     }
   },
   {
@@ -1500,7 +1514,9 @@
         ["Rational", 1, 2],
         ["Multiply", ["Rational", -1, 2], ["Cos", ["Multiply", 2, "x"]]]
       ],
-      "x": null
+      "x": null,
+      "remainder": null,
+      "coefficient": null
     }
   },
   {
@@ -1516,7 +1532,9 @@
       "u": null,
       "dv": null,
       "rewritten": null,
-      "x": ["Multiply", 2, ["Sin", "theta"]]
+      "x": ["Multiply", 2, ["Sin", "theta"]],
+      "remainder": null,
+      "coefficient": null
     }
   },
   {

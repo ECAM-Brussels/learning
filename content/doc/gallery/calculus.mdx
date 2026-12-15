@@ -198,9 +198,13 @@ import {
   IntegrationByParts,
   PartialFractions,
   TrigonometricRewrite,
+  CyclicParts,
+  TrigonometricSubstitution,
 } from '@learning/exercises/math/calculus/IntegrationTechniques'
 
 <IntegrationTechnique id="technique" expr="x e^x" />
+<CyclicParts id="cyclique" expr="e^x \sin x" />
+<TrigonometricSubstitution id="substitution-trigo" expr="\sqrt{4 - x^2}" />
 <Substitution id="substitution" expr="x\cos(x^2)" />
 <IntegrationByParts id="parties" expr="x e^x" />
 <PartialFractions id="fractions" expr="\frac{1}{x(x+1)}" />
@@ -230,8 +234,16 @@ que la table intègre :
 
 <Demo.TrigonometricRewritePower />
 
-Le cas cyclique et la substitution trigonométrique n'ont pas encore d'étape à eux :
-l'aide nomme la technique et ce qu'elle demande.
+`CyclicParts` fait isoler l'intégrale après deux intégrations par parties,
+qui donnent {tex`I = A + kI`} :
+
+<Demo.CyclicPartsNotDivided />
+
+`TrigonometricSubstitution` demande {tex`x`} en fonction de {tex`\theta`}, puis l'intégrale en {tex`\theta`}.
+Toute substitution qui fait disparaître la racine convient,
+et l'aide de `Antiderivative` montre ensuite le triangle rectangle qui ramène à {tex`x`} :
+
+<Demo.TrigonometricSubstitutionWrong />
 
 ## L'intégrale définie : `Integrate`
 

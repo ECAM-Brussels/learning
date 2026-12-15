@@ -1,4 +1,5 @@
 import pytest
+import sympy
 
 
 def ok(response):
@@ -65,6 +66,32 @@ class TestIntegrationTechnique:
         )
         assert found["x"] == ["Multiply", 2, sin("theta")]
 
+    def test_the_cyclic_case_gives_the_relation_before_isolating_i(self, post):
+        found = ok(
+            post("/expr/integrationTechnique", expr=["Multiply", exp("x"), sin("x")])
+        )
+        assert found["coefficient"] == -1
+        remainder = [
+            "Subtract",
+            ["Multiply", exp("x"), sin("x")],
+            ["Multiply", exp("x"), cos("x")],
+        ]
+        assert (
+            ok(post("/expr/equal", expr1=found["remainder"], expr2=remainder)) is True
+        )
+
+    def test_earlier_integrations_change_nothing(self, post):
+        # sympy counts the integrations by parts on each u across calls, never resetting the count:
+        # the count three integrals of e^x sin x or e^x cos x leave, which refuses u = sin x.
+        from sympy.integrals import manualintegrate
+
+        manualintegrate._parts_u_cache[sympy.sin(manualintegrate._cache_dummy)] = 3
+        f = ["Multiply", exp("x"), sin("x")]
+        assert (
+            ok(post("/expr/integrationTechnique", expr=f))["technique"]
+            == "cyclic-parts"
+        )
+
     def test_a_sum_names_the_term_that_needs_it(self, post):
         found = ok(
             post(
@@ -110,3 +137,49 @@ class TestParts:
     def test_none_when_the_rest_has_no_antiderivative_students_know(self, post):
         # The rest, e^{x^2}, integrates to erfi.
         assert ok(post("/expr/parts", expr=["Multiply", "x", exp(x2)], u="x")) is None
+
+
+class TestTrigonometricSubstitution:
+    @pytest.mark.parametrize(
+        "expr, substitution, integrand",
+        [
+            (["Sqrt", ["Subtract", 1, x2]], sin("theta"), ["Power", cos("theta"), 2]),
+            (
+                ["Sqrt", ["Subtract", 4, x2]],
+                ["Multiply", 2, sin("theta")],
+                ["Multiply", 4, ["Power", cos("theta"), 2]],
+            ),
+            (
+                ["Divide", 1, ["Sqrt", ["Add", x2, 1]]],
+                ["Tan", "theta"],
+                ["Divide", 1, cos("theta")],
+            ),
+        ],
+    )
+    def test_the_integrand_in_theta(self, post, expr, substitution, integrand):
+        found = ok(
+            post(
+                "/expr/trigonometricSubstitution", expr=expr, substitution=substitution
+            )
+        )
+        assert ok(post("/expr/equal", expr1=found, expr2=integrand)) is True
+
+    def test_a_substitution_that_leaves_a_root_fits_nothing(self, post):
+        found = post(
+            "/expr/trigonometricSubstitution",
+            expr=["Sqrt", ["Subtract", 4, x2]],
+            substitution=["Multiply", 2, ["Tan", "theta"]],
+        )
+        assert ok(found) is None
+
+    def test_a_substitution_without_theta_fits_nothing(self, post):
+        assert (
+            ok(
+                post(
+                    "/expr/trigonometricSubstitution",
+                    expr=["Sqrt", ["Subtract", 1, x2]],
+                    substitution="x",
+                )
+            )
+            is None
+        )
