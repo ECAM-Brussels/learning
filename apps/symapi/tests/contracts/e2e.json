@@ -2,8 +2,46 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": [
+        "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 2]],
+        ["Delimiter", ["Subtract", "x", 3]]
+      ],
+      "expr2": ["Add", ["Subtract", ["Power", "x", 2], ["InvisibleOperator", 5, "x"]], 6]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": 1,
       "expr2": 1
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isFactored",
+    "body": {
+      "expr": [
+        "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 2]],
+        ["Delimiter", ["Subtract", "x", 3]]
+      ]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/isPolynomial",
+    "body": {
+      "expr": [
+        "InvisibleOperator",
+        ["Delimiter", ["Subtract", "x", 2]],
+        ["Delimiter", ["Subtract", "x", 3]]
+      ],
+      "variables": []
     },
     "status": 200,
     "response": true

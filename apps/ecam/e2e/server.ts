@@ -38,7 +38,8 @@ async function serveDev() {
     configFile: `${app}/vite.config.ts`,
     // Its own cache: sharing the dev server's would make it serve chunks that no longer exist.
     cacheDir: `${app}/node_modules/.vite-hydration`,
-    server: { host: '127.0.0.1', port: 0 },
+    // A failing test's screenshots and traces would reload its pages.
+    server: { host: '127.0.0.1', port: 0, watch: { ignored: ['**/e2e/artifacts/**'] } },
     // Scanned at startup: a dependency found while pages load is bundled again, and imports in flight then fail.
     optimizeDeps: {
       entries: [

@@ -38,7 +38,7 @@ async function startAgain(page: Page) {
 }
 
 scenario('a signed-in student finds their answer and its grade after a reload', async () => {
-  const email = 'answers.student@ecam.be'
+  const email = '24001@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto(url)
   const step = findStep(page)

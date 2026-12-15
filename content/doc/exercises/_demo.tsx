@@ -1,4 +1,4 @@
-import { Sequence, tex } from '@learning/core'
+import { Exam, Sequence, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Simple } from '@learning/exercises/math/Simple'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
@@ -33,4 +33,20 @@ export const ReponseLibre = () => (
     label="\int_0^1 x^2 \, \mathrm{d}x ="
     grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
   />
+)
+
+export const Examen = () => (
+  <Exam start="2026-12-01 08:00" end="2026-12-01 09:00">
+    <MultipleChoice
+      id="demo-examen"
+      prompt={
+        <p>
+          Quelle est la dérivée de {tex`x^3`}
+          {'\u202f'}?
+        </p>
+      }
+      choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+      answer="A"
+    />
+  </Exam>
 )

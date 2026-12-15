@@ -9,7 +9,8 @@ setDefaultTimeout(120_000)
 // The doc's live example of `MultipleChoice`, whose right answer is B. The doc has no teachers: its admins regrade.
 const url = '/doc/exercises'
 const sequenceId = 'demo-choix-multiple'
-const student = 'grading.student@ecam.be'
+// Students' addresses start with a digit (roles.ts).
+const student = '24002@ecam.be'
 
 let site: Site
 let browser: Browser
@@ -53,7 +54,7 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
   const regrade = teacher.page.getByRole('dialog')
   await regrade.getByText('e^x est sa propre dérivée.').waitFor()
   await regrade.getByRole('button', { name: 'Corriger à nouveau (aperçu)' }).click()
-  await regrade.getByRole('checkbox', { name: 'Changer la note de grading.student' }).waitFor()
+  await regrade.getByRole('checkbox', { name: 'Changer la note de 24002' }).waitFor()
   await regrade.getByRole('button', { name: 'Enregistrer 1 changement(s)' }).click()
   await regrade.getByText('1 note modifiée, 1 signalement fermé.').waitFor()
 

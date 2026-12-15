@@ -62,7 +62,14 @@ export function scenario(name: string, run: () => Promise<void>) {
  * With SymAPI down, as the hydration test has it, its absence is expected.
  */
 export async function openPage(browser: Browser, site: Site, email?: string) {
-  const context = await browser.newContext({ baseURL: site.url, locale: 'fr-BE' })
+  const context = await browser.newContext({
+    baseURL: site.url,
+    locale: 'fr-BE',
+    // A page's times, such as an exam's, are Brussels's.
+    timezoneId: 'Europe/Brussels',
+  })
+  // The dev server compiles a page's modules on its first visit, a heavy one in tens of seconds.
+  context.setDefaultTimeout(Bun.env.E2E_BUILD ? 30_000 : 90_000)
   await context.tracing.start({ screenshots: true, snapshots: true })
   if (email) await context.addCookies([{ ...(await site.signIn(email)), url: site.url }])
   const page: Page = await context.newPage()
