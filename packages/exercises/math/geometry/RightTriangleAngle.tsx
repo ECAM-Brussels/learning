@@ -49,7 +49,7 @@ type Data = v.InferOutput<typeof RightTriangleAngleData>
 type Inputs = { angle: Expression<'output'> }
 
 /** The frequent mistakes of `RightTriangleAngle`, from the most frequent, mistakes of form first. */
-function mistakesOf(data: Data): Mistake<Data, Inputs>[] {
+function listMistakes(data: Data): Mistake<Data, Inputs>[] {
   const inUnit = (radians: Expression<'output'>) =>
     data.unit === 'degrees' ? radians.toDegrees() : radians
   const angle = (inverse: string, num: string, den: string) => {
@@ -282,7 +282,7 @@ export const RightTriangleAngle = createStep({
   },
   feedback: remediation({
     answer: (data) => ({ angle: data.answer }),
-    mistakes: ({ data }) => mistakesOf(data),
+    mistakes: ({ data }) => listMistakes(data),
     ask: (props) => (
       <p>
         Tu avais d'abord trouvé {tex`\widehat{${props.data.angle}} = ${props.first.angle}`}. D'où

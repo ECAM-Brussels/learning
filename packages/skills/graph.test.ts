@@ -100,18 +100,18 @@ describe('courses', () => {
   })
 
   it('finds the session of a skill, the closest one named', () => {
-    expect(course.sessionOf('python/numpy')).toBe('first')
-    expect(course.sessionOf('python/numpy/norm')).toBe('first')
-    expect(course.sessionOf('python/numpy/linspace')).toBe('second')
-    expect(course.sessionOf('python/functions')).toBeUndefined()
+    expect(course.findSession('python/numpy')).toBe('first')
+    expect(course.findSession('python/numpy/norm')).toBe('first')
+    expect(course.findSession('python/numpy/linspace')).toBe('second')
+    expect(course.findSession('python/functions')).toBeUndefined()
   })
 
   it('lists what each session teaches', () => {
-    const first = course.skillsOf('first')
+    const first = course.listSkills('first')
     expect(first).toContain('python/numpy/norm')
     expect(first).not.toContain('python/numpy/linspace')
     expect(first).not.toContain('python/numpy')
-    expect(course.skillsOf('second')).toEqual(['python/numpy/linspace', 'python/plotting'])
+    expect(course.listSkills('second')).toEqual(['python/numpy/linspace', 'python/plotting'])
   })
 })
 

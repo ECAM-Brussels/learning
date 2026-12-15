@@ -209,7 +209,7 @@ async function expectWaiting(student: Student, exercise: Exercise) {
   }
 }
 
-const valuesOf = (answer: string | Record<string, string>) =>
+const listValues = (answer: string | Record<string, string>) =>
   typeof answer === 'string' ? [answer] : ([answer] as [Record<string, string>])
 
 /**
@@ -223,7 +223,7 @@ const valuesOf = (answer: string | Record<string, string>) =>
 export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): Turn => ({
   run: async (student) => {
     await expectWaiting(student, exercise)
-    await student.answer(...valuesOf(answer))
+    await student.answer(...listValues(answer))
   },
 })
 
@@ -257,7 +257,7 @@ export const refuses = <C extends Exercise>(
 ): Turn => ({
   run: async (student) => {
     await expectWaiting(student, exercise)
-    expect(await student.refusal(...valuesOf(answer))).toContain(because)
+    expect(await student.refusal(...listValues(answer))).toContain(because)
   },
 })
 

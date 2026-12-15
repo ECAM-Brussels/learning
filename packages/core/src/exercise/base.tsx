@@ -1222,7 +1222,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
 const kinds = new Map<string, unknown>()
 
 /** The step made by `createStep` that rendered an element, such as `Root`, for tests: `undefined` for another. */
-export function stepOf(element: Element): unknown {
+export function findStep(element: Element): unknown {
   const kind = element.closest('[data-step]')?.getAttribute('data-step')
   return kind ? kinds.get(kind) : undefined
 }

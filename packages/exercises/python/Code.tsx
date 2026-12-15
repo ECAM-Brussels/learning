@@ -12,7 +12,7 @@ const verdict = (result: boolean | CheckResult): CheckResult =>
 
 type TestCase = { desc?: string; fn: Check }
 /** Both test formats, as one list. */
-const testsOf = (tests: readonly TestCase[]) => tests
+const listTests = (tests: readonly TestCase[]) => tests
 
 // Old test format, deprecated
 export const Test = v.union([
@@ -136,7 +136,7 @@ export const PythonCode = createStep({
   grade: async (ctx) => {
     const { tests, codeCheck } = await allKeyed({
       tests: mapAsync(
-        testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
+        listTests(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
         async (t) => t.fn(),
       ),
       codeCheck: ctx.data.check?.(ctx.inputs.code),
@@ -164,10 +164,13 @@ export const PythonCode = createStep({
   feedback: (ctx) => {
     const tests = createProjection(
       () =>
-        mapAsync(testsOf(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })), async (t) => ({
-          desc: t.desc,
-          ...verdict(await t.fn()),
-        })),
+        mapAsync(
+          listTests(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
+          async (t) => ({
+            desc: t.desc,
+            ...verdict(await t.fn()),
+          }),
+        ),
       [],
     )
     const passed = createMemo(() => tests.filter((t) => t.passed).length)

@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { flush, Loading } from 'solid-js'
 import { symapiIdle } from '../../symapi.replay'
-import { stepOf } from './base'
+import { findStep } from './base'
 
 /**
  * Text compared as written, spaces and braces left out:
@@ -172,7 +172,7 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
   return {
     /** The step waiting for an answer, the last one with fields to fill, such as `Root`: compare it with `toBe`. */
     async waiting() {
-      return stepOf(await last())
+      return findStep(await last())
     },
     /** The text of the step waiting for an answer, to check its question. */
     async prompt() {

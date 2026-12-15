@@ -24,15 +24,15 @@ const execute = createExecutor(
 )
 
 /** The error Pyodide gives the code, as the page shows it: the messages change with Python's versions. */
-const errorOf = (code: string) =>
+const captureError = (code: string) =>
   new Promise<string>((resolve) => {
     void execute({ id: code, code }, (output) => {
       if (output.status === 'done') resolve((output as FinalOutput).error ?? '')
     })
   })
 
-const explain = async (code: string) => explainError(await errorOf(dedent(code)), dedent(code))
-const textOf = async (code: string) => (await explain(code))?.text
+const explain = async (code: string) => explainError(await captureError(dedent(code)), dedent(code))
+const readExplanation = async (code: string) => (await explain(code))?.text
 
 describe('explainError', () => {
   test('explains the mistakes students make most, from what Python says of them', async () => {
@@ -82,7 +82,7 @@ describe('explainError', () => {
     ]
     const unexplained: string[] = []
     for (const code of mistakes) {
-      if (!(await explain(code))) unexplained.push(`${code}\n${await errorOf(code)}`)
+      if (!(await explain(code))) unexplained.push(`${code}\n${await captureError(code)}`)
     }
     expect(unexplained).toEqual([])
   })
@@ -125,33 +125,35 @@ describe('explainError', () => {
   })
 
   test('names the one cause the line shows, rather than every possible one', async () => {
-    expect(await textOf('def f(x)\n    pass')).toContain('commence par `def` se termine')
-    expect(await textOf('if x > 2 print(x)')).toStartWith(
+    expect(await readExplanation('def f(x)\n    pass')).toContain('commence par `def` se termine')
+    expect(await readExplanation('if x > 2 print(x)')).toStartWith(
       'Il manque `:` à la fin de la ligne du `if`',
     )
-    expect(await textOf('print(1))')).toContain('est de trop')
-    expect(await textOf('print 1)')).toContain('ajoute le `(`')
-    expect(await textOf('x = 3 × 2')).toContain('écris `*` à sa place')
-    expect(await textOf('print(“a”)')).toContain('écris `"` à sa place')
-    expect(await textOf('y = 2.5x')).toContain('`2.5 * x`')
-    expect(await textOf('1er = 3')).toStartWith('Un nom de variable ne commence pas par un chiffre')
-    expect(await textOf('x = [1 2]')).toContain('virgule entre `1` et `2`')
-    expect(await textOf('f(2 x)')).toContain('Il manque `*` entre `2` et `x`')
-    expect(await textOf('x = 1 +')).toContain('se termine par `+`')
-    expect(await textOf('a b = 3')).toContain('écris `a_b`')
-    expect(await textOf('x + 1 = 3')).toStartWith('À gauche d’un `=`')
-    expect(await textOf('if x = 3:\n    pass')).toStartWith('Pour comparer')
-    expect(await textOf("print('abc)")).toContain("le même guillemet, `'`")
-    expect(await textOf('x = 2(3 + 1)')).toContain('Il manque `*` devant la parenthèse')
-    expect(await textOf('max = 3\nmax(1, 2)')).toContain('cache la fonction `max`')
-    expect(await textOf('print(Bonjour)')).toContain('`"Bonjour"`')
-    expect(await textOf('print(y)')).toContain('`y = …`')
-    expect(await textOf('prnt(1)')).toBe(
+    expect(await readExplanation('print(1))')).toContain('est de trop')
+    expect(await readExplanation('print 1)')).toContain('ajoute le `(`')
+    expect(await readExplanation('x = 3 × 2')).toContain('écris `*` à sa place')
+    expect(await readExplanation('print(“a”)')).toContain('écris `"` à sa place')
+    expect(await readExplanation('y = 2.5x')).toContain('`2.5 * x`')
+    expect(await readExplanation('1er = 3')).toStartWith(
+      'Un nom de variable ne commence pas par un chiffre',
+    )
+    expect(await readExplanation('x = [1 2]')).toContain('virgule entre `1` et `2`')
+    expect(await readExplanation('f(2 x)')).toContain('Il manque `*` entre `2` et `x`')
+    expect(await readExplanation('x = 1 +')).toContain('se termine par `+`')
+    expect(await readExplanation('a b = 3')).toContain('écris `a_b`')
+    expect(await readExplanation('x + 1 = 3')).toStartWith('À gauche d’un `=`')
+    expect(await readExplanation('if x = 3:\n    pass')).toStartWith('Pour comparer')
+    expect(await readExplanation("print('abc)")).toContain("le même guillemet, `'`")
+    expect(await readExplanation('x = 2(3 + 1)')).toContain('Il manque `*` devant la parenthèse')
+    expect(await readExplanation('max = 3\nmax(1, 2)')).toContain('cache la fonction `max`')
+    expect(await readExplanation('print(Bonjour)')).toContain('`"Bonjour"`')
+    expect(await readExplanation('print(y)')).toContain('`y = …`')
+    expect(await readExplanation('prnt(1)')).toBe(
       'Python ne connaît pas `prnt`. Voulais-tu écrire `print`\u202f?',
     )
-    expect(await textOf('import math\nmath.log(0)')).toStartWith('Le logarithme')
-    expect(await textOf('def f():\n    pass\nf() + 1')).toContain('faute de `return`')
-    expect(await textOf('def f():\n    pass\nf() + 1')).not.toContain('.append')
+    expect(await readExplanation('import math\nmath.log(0)')).toStartWith('Le logarithme')
+    expect(await readExplanation('def f():\n    pass\nf() + 1')).toContain('faute de `return`')
+    expect(await readExplanation('def f():\n    pass\nf() + 1')).not.toContain('.append')
   })
 
   test('tells decimals with a comma from other text', async () => {

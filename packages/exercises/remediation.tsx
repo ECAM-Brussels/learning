@@ -108,10 +108,10 @@ type Diagnosis<Data, Inputs> = {
  *
  * @example
  * feedback: remediation({
- *   answer: (data) => ({ length: lengthOf(data) }),
+ *   answer: (data) => ({ length: computeLength(data) }),
  *   mistakes: ({ data }) => [
  *     {
- *       when: ({ length }) => length.isEqual(lengthOf(data).negate()),
+ *       when: ({ length }) => length.isEqual(computeLength(data).negate()),
  *       hint: 'Une longueur peut-elle être négative ?',
  *       label: "J'ai gardé la racine carrée négative",
  *       tip: 'Compare ta réponse aux côtés de la figure.',

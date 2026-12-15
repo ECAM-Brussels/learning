@@ -145,7 +145,7 @@ const slideKey = (indices: SlidePosition) => `${indices.h}.${indices.v}`
  * reveal.js leaves `f` undefined on a slide without fragments, though its types say otherwise,
  * and server functions refuse to send an undefined value.
  */
-const positionOf = (deck: RevealApi | null): SlidePosition => {
+const readPosition = (deck: RevealApi | null): SlidePosition => {
   if (!deck) return { h: 0, v: 0 }
   const indices: SlidePosition = deck.getIndices()
   const { h, v, f } = indices
@@ -442,7 +442,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
       const resize = () => layout(root)
       resize()
       const onSlide = () => {
-        const indices = positionOf(deck)
+        const indices = readPosition(deck)
         setSlide(slideKey(indices))
         const id = untrack(sessionId)
         // One move can fire several events, a slide's and its fragments', all at the followed place.
@@ -775,7 +775,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
   const startSession = action(async function* (
     name?: string,
   ): AsyncGenerator<unknown, void, string> {
-    const slide = positionOf(props.deck())
+    const slide = readPosition(props.deck())
     const id: string = yield backend.createSession(
       key(),
       name || t().defaultName(formatDate(new Date(), lang())),
@@ -996,7 +996,7 @@ function Layer(props: LayerProps & { backend: AnnotationBackend }) {
                       class="w-full cursor-pointer rounded-sm border px-2 py-1 hover:bg-gray-50"
                       onClick={() =>
                         report(
-                          backend.setLive(id(), !isPresenter(), positionOf(props.deck()), device),
+                          backend.setLive(id(), !isPresenter(), readPosition(props.deck()), device),
                         )
                       }
                     >

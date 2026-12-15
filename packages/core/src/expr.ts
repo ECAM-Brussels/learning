@@ -26,10 +26,10 @@ import {
 } from './form'
 import { isMathJsonFunction } from './mathjson'
 import {
+  computeDimension,
   diagnoseNumber,
   type DimensionIssue,
   DIMENSIONLESS,
-  dimensionOf,
   type DimensionVector as Dimensions,
   type NumericIssue,
   type NumericTolerance,
@@ -149,7 +149,7 @@ type MathInput = v.InferInput<typeof MathInput>
 
 const undecided = <T>(result: Promise<T | null>) => result.then((r) => r ?? undefined)
 
-const jsonOf = (input: MathInput) => v.parse(MathInput, input).json
+const readJson = (input: MathInput) => v.parse(MathInput, input).json
 
 /** Operations Compute Engine leaves to SymAPI, which carries them out. */
 const instructionOps = new Set([
@@ -238,7 +238,7 @@ const lineNode = ({ json, latex }: Line) => build({ rawInput: json, json }, () =
 
 function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: () => string) {
   const compare = (comparison: 'gt' | 'geq' | 'lt' | 'leq') => (other: MathInput) =>
-    undecided(symapi.expr.compare({ expr1: json, expr2: jsonOf(other), comparison }))
+    undecided(symapi.expr.compare({ expr1: json, expr2: readJson(other), comparison }))
 
   /** The result of Compute Engine, when it can carry out every pending operation itself. */
   const evaluateLocally = () => {
@@ -403,7 +403,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('x^2 - 1').commonRoots('x^2 + x') // ['-1']
      */
     commonRoots: (other: MathInput) =>
-      symapi.expr.commonRoots({ expr1: json, expr2: jsonOf(other) }),
+      symapi.expr.commonRoots({ expr1: json, expr2: readJson(other) }),
     /**
      * The complex conjugate, as a new expression.
      * It is displayed as written: compare it to use it.
@@ -471,7 +471,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       const name = variable(x)
       const derivative: MathJsonExpression = ['Derivative', json, name]
       if (at === undefined) return node(derivative)
-      return node(['Subs', derivative, name, jsonOf(at)])
+      return node(['Subs', derivative, name, readJson(at)])
     },
     /**
      * The quotient by `other`, as a new expression.
@@ -479,7 +479,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * @example
      * expr('6x^2 + 4x').divide('2x').expand() // 3x + 2
      */
-    divide: (other: MathInput) => node(['Divide', json, jsonOf(other)]),
+    divide: (other: MathInput) => node(['Divide', json, readJson(other)]),
     /**
      * The real numbers where the expression is defined, in the variable given or else its only unknown, as a set:
      * compare it with the set's `isEqual`.
@@ -596,9 +596,9 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('3').in('\\mathbb{Z}') // true
      */
     in: async (set: MathInput) => {
-      const local = numberIn(json, jsonOf(set))
+      const local = numberIn(json, readJson(set))
       if (local !== undefined) return local
-      return undecided(symapi.expr.inSet({ expr1: json, expr2: jsonOf(set) }))
+      return undecided(symapi.expr.inSet({ expr1: json, expr2: readJson(set) }))
     },
     /**
      * An antiderivative with respect to `x`, or the variable given, as a new expression;
@@ -634,7 +634,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
         const [a, b] = await Promise.all([applied(node(json)), applied(expression(await other))])
         return node(['Subtract', a, b]).abs().N() <= error
       }
-      return await symapi.expr.equal({ expr1: json, expr2: jsonOf(await other) })
+      return await symapi.expr.equal({ expr1: json, expr2: readJson(await other) })
     },
     /**
      * Whether a complex number is written as `a + bi`, with `a` and `b` real.
@@ -763,7 +763,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('2x = 4').isEquivalent('x = 2') // true
      */
     isEquivalent: async (other: MaybeAsync<MathInput>) =>
-      symapi.expr.equivalent({ expr1: json, expr2: jsonOf(await other) }),
+      symapi.expr.equivalent({ expr1: json, expr2: readJson(await other) }),
     /**
      * Whether the expression is exact, written without a decimal number:
      * for "donnez la valeur exacte".
@@ -796,7 +796,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * expr('v + t').dimension({ v: 'm/s', t: 's' }).issues // [{ code: 'sum', … }]
      */
     dimension: (symbols: Readonly<Record<string, Unit>>) => {
-      const { dimension, issues } = dimensionOf(json, mapValues(symbols, unitDimension))
+      const { dimension, issues } = computeDimension(json, mapValues(symbols, unitDimension))
       return { dimension: dimension && describeDimension(dimension), issues }
     },
     /**
@@ -807,7 +807,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * expr('\\frac{1}{2}mv^2').hasDimension('J', { m: 'kg', v: 'm/s' }) // true
      */
     hasDimension: (unit: Unit, symbols: Readonly<Record<string, Unit>>) => {
-      const { dimension } = dimensionOf(json, mapValues(symbols, unitDimension))
+      const { dimension } = computeDimension(json, mapValues(symbols, unitDimension))
       return dimension !== undefined && sameDimension(dimension, unitDimension(unit))
     },
     /**
@@ -991,7 +991,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
         'Limit',
         json,
         x,
-        jsonOf(a),
+        readJson(a),
         ...(side === undefined ? [] : [side === 'left' ? 'Left' : 'Right']),
       ]),
     /**
@@ -1018,7 +1018,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('x^2 + 9').match('a^2 - b^2') // null
      */
     match: async (pattern: MathInput) => {
-      const values = await symapi.expr.match({ expr1: json, expr2: jsonOf(pattern) })
+      const values = await symapi.expr.match({ expr1: json, expr2: readJson(pattern) })
       return values && mapValues(values, (value) => node(value))
     },
     /**
@@ -1028,14 +1028,14 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * @example
      * expr('-7').mod(3).N() // 2
      */
-    mod: (other: MathInput) => node(['Mod', json, jsonOf(other)]),
+    mod: (other: MathInput) => node(['Mod', json, readJson(other)]),
     /**
      * The product with `other`, as a new expression.
      *
      * @example
      * expr('x + 1').multiply('x') // (x + 1)x
      */
-    multiply: (other: MathInput) => node(['Multiply', json, jsonOf(other)]),
+    multiply: (other: MathInput) => node(['Multiply', json, readJson(other)]),
     /**
      * The opposite, as a new expression.
      *
@@ -1124,11 +1124,11 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * For the square root of any expression, written `\\sqrt{…}`, see `sqrt`.
      *
      * @example
-     * await expr('x^2 - 6x + 9').squareOf() // x - 3
-     * await expr('a^2 x^2').squareOf() // ax
-     * await expr('x^2 + 1').squareOf() // null
+     * await expr('x^2 - 6x + 9').findSquareRoot() // x - 3
+     * await expr('a^2 x^2').findSquareRoot() // ax
+     * await expr('x^2 + 1').findSquareRoot() // null
      */
-    squareOf: async () => {
+    findSquareRoot: async () => {
       const root = await symapi.expr.squareRoot({ expr: json })
       return root === null ? null : expression({ json: root })
     },
@@ -1141,7 +1141,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
     simplify: () => node(['Simplify', json]),
     /**
      * The square root, as a new expression, written `\\sqrt{…}`.
-     * For the polynomial a polynomial is the square of, see `squareOf`.
+     * For the polynomial a polynomial is the square of, see `findSquareRoot`.
      *
      * @example
      * await expr('3^2 + 4^2').sqrt().isEqual(5) // true
@@ -1210,21 +1210,21 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('x^2 = 4').solve().isEqual('\\{-2, 2\\}') // true
      */
     solve: (x?: MathInput, complex = false) =>
-      set(['Solve', json, jsonOf(x ?? variable()), complex ? 'ComplexNumbers' : 'RealNumbers']),
+      set(['Solve', json, readJson(x ?? variable()), complex ? 'ComplexNumbers' : 'RealNumbers']),
     /**
      * The difference with `other`, as a new expression.
      *
      * @example
      * expr('x^2').subtract('1') // x^2 - 1
      */
-    subtract: (other: MathInput) => node(['Subtract', json, jsonOf(other)]),
+    subtract: (other: MathInput) => node(['Subtract', json, readJson(other)]),
     /**
      * The sum with `other`, as a new expression.
      *
      * @example
      * expr('x^2').add('1') // x^2 + 1
      */
-    add: (other: MathInput) => node(['Add', json, jsonOf(other)]),
+    add: (other: MathInput) => node(['Add', json, readJson(other)]),
     /**
      * The terms of the expanded expression, of highest degree first.
      * SymAPI expands it, hence the promise.
@@ -1253,7 +1253,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * await expr('e^x').taylor('x', 0, 3).isEqual('1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}') // true
      */
     taylor: (x: MathInput, a: MathInput, n: number) =>
-      node(['Normal', ['Series', json, jsonOf(x), jsonOf(a), n]]),
+      node(['Normal', ['Series', json, readJson(x), readJson(a), n]]),
     /**
      * The input LaTeX, or the MathJSON as text.
      */
@@ -1487,7 +1487,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
   /** Another quantity, or a number or an expression, which has no unit. */
   const operand = (other: QuantityLike | MathInput): MathJsonExpression => {
     const asQuantity = v.safeParse(QuantityValue, other)
-    return asQuantity.success ? asQuantity.output : jsonOf(other as MathInput)
+    return asQuantity.success ? asQuantity.output : readJson(other as MathInput)
   }
 
   const asQuantityJson = (unitOrQuantity: Unit | QuantityLike): QuantityJson => {
@@ -1543,7 +1543,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * @example
      * expr('3', 'm').pow(2) // 9 m^2
      */
-    pow: (exponent: MathInput) => apply('Power', json, jsonOf(exponent)),
+    pow: (exponent: MathInput) => apply('Power', json, readJson(exponent)),
     /**
      * Whether the quantity measures the same thing as a unit or another quantity:
      * a speed for `'km/h'`, whatever its own unit.
@@ -1714,13 +1714,13 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
  * The MathJSON of a set: LaTeX is first read as French intervals,
  * as `[0, 10]` is otherwise a list.
  */
-function setJsonOf(input: MathInput) {
+function readSetJson(input: MathInput) {
   const intervals = typeof input === 'string' ? frenchIntervals(input, parseValid) : undefined
-  return intervals ?? jsonOf(input)
+  return intervals ?? readJson(input)
 }
 
 export function set(input: MathInput) {
-  const json = setJsonOf(input)
+  const json = readSetJson(input)
   return {
     json,
     /**
@@ -1730,19 +1730,19 @@ export function set(input: MathInput) {
     /**
      * The intersection with another set, as a new set.
      */
-    intersect: (other: MathInput) => set(['Intersect', json, setJsonOf(other)]),
+    intersect: (other: MathInput) => set(['Intersect', json, readSetJson(other)]),
     /**
      * Whether the set is included in another.
      * SymAPI decides, hence the promise.
      */
     isSubset: async (other: MathInput) =>
-      symapi.expr.subset({ expr1: json, expr2: setJsonOf(other) }),
+      symapi.expr.subset({ expr1: json, expr2: readSetJson(other) }),
     /**
      * Whether the set has the same elements as another, in any order.
      * SymAPI decides, hence the promise.
      */
     isEqual: async (other: MathInput) =>
-      symapi.expr.setEqual({ expr1: json, expr2: setJsonOf(other) }),
+      symapi.expr.setEqual({ expr1: json, expr2: readSetJson(other) }),
   }
 }
 
@@ -1845,7 +1845,7 @@ export function vector(rawInput: VectorLike) {
      * The vector multiplied by a number or an expression.
      */
     scale: (factor: MathInput) => {
-      const k = jsonOf(factor)
+      const k = readJson(factor)
       return fromJson(components.map((c) => ['Multiply', k, c.json]))
     },
     /**
@@ -2061,7 +2061,7 @@ function determinant(rows: MathJsonExpression[][]): MathJsonExpression {
 export type Quantity = ReturnType<typeof quantity>
 
 /** The content of each `\placeholder[id]{…}` of a math field's LaTeX, by id. */
-function promptsOf(latex: string) {
+function extractPrompts(latex: string) {
   const prompts: Record<string, string> = {}
   const opening = /\\placeholder\[([^\]]*)\]\{/g
   for (let match; (match = opening.exec(latex));) {
@@ -2097,7 +2097,7 @@ function unitLatex(typed: string) {
  * It is saved as that LaTeX, which the field shows again.
  */
 function quantityFromLatex(latex: string) {
-  const { magnitude, unit } = promptsOf(latex)
+  const { magnitude, unit } = extractPrompts(latex)
   let result: Quantity
   if (magnitude !== undefined || unit !== undefined) {
     if (!magnitude?.trim() || !unit?.trim()) throw new Error(`Incomplete quantity: ${latex}`)

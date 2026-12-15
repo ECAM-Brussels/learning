@@ -1,6 +1,6 @@
 import { Figure, type FigurePoint } from '@learning/components'
 import { createMemo, createSignal, onCleanup } from 'solid-js'
-import { legsOf, type SideNames, type Sides } from './RightTriangle'
+import { scaleLegs, type SideNames, type Sides } from './RightTriangle'
 
 /** How long each part of the demonstration lasts, in milliseconds. */
 const durations = { turn: 1600, pause: 400, pour: 3000 }
@@ -43,7 +43,7 @@ export function PythagorasWater(props: Sides & { sides: SideNames }) {
   // The right angle at the origin, each square outside the triangle, turned about the middle of the hypotenuse.
   const shape = createMemo(
     () => {
-      const { a, b } = legsOf(props)
+      const { a, b } = scaleLegs(props)
       const C: FigurePoint = [0, 0]
       const B: FigurePoint = [a, 0]
       const A: FigurePoint = [0, b]

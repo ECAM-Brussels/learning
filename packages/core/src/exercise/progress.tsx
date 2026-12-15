@@ -15,7 +15,7 @@ import { TeacherLinks } from './context'
 import { getMyProgress } from './progress.remote'
 
 /** The course an address belongs to, `/MN1M` for `/MN1M/03-diff`. */
-const courseOf = (url: string) => `/${url.split('/')[1] ?? ''}`
+const findCourse = (url: string) => `/${url.split('/')[1] ?? ''}`
 
 const signIn = {
   fr: 'Connectez-vous pour suivre votre progression.',
@@ -37,7 +37,7 @@ const byStudent = { fr: 'Résultats par étudiant·e', en: 'Results by student' 
 export function MyProgress(props: { course?: string; open?: boolean }) {
   const location = useLocation()
   const lang = useLang()
-  const course = () => props.course ?? courseOf(location.pathname)
+  const course = () => props.course ?? findCourse(location.pathname)
   const user = createMemo(() => getUser(), { name: 'my-progress-user' })
   const pages = createMemo(async () => (await getMyProgress(course())) ?? [], {
     name: 'my-course-progress',
@@ -85,7 +85,7 @@ export function MyPageProgress(props: { url: string; class?: string }) {
   const page = createMemo(
     async () => {
       const target = url()
-      return (await getMyProgress(courseOf(target)))?.find((page) => page.url === target)
+      return (await getMyProgress(findCourse(target)))?.find((page) => page.url === target)
     },
     { name: 'my-page-progress' },
   )

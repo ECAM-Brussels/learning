@@ -144,7 +144,7 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   /** The longest a settling page is waited for. */
   const MAX_SETTLE = 3000
 
-  const lineOf = (stack: unknown) => {
+  const findLine = (stack: unknown) => {
     const text = typeof stack === 'string' ? stack : ''
     const match =
       new RegExp(`${FILE.replace('.', '\\.')}:(\\d+)`).exec(text) ??
@@ -157,7 +157,7 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   const headerLines = () =>
     (header ??= new AsyncFunction(...PARAMETERS, `throw new Error()\n//# sourceURL=${FILE}`)()
       .then(() => 0)
-      .catch((error: unknown) => (lineOf((error as Error).stack) ?? 1) - 1))
+      .catch((error: unknown) => (findLine((error as Error).stack) ?? 1) - 1))
 
   const identifier = /^[A-Za-z_$][\w$]*$/
 
@@ -280,7 +280,7 @@ export function createRuntime(global: Global, load: (url: string) => Promise<unk
   /** The error and the student's line where it was raised, as `TypeError: … à la ligne 3 : f(2)`. */
   async function describe(error: unknown, source: string) {
     const text = errorText(error)
-    const line = lineOf((error as { stack?: unknown } | null)?.stack)
+    const line = findLine((error as { stack?: unknown } | null)?.stack)
     if (line === undefined) return text
     const number = line - (await headerLines())
     const code = source.split('\n')[number - 1]

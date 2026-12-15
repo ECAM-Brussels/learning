@@ -8,7 +8,7 @@ let pages = new Map<string, { load: Loader; dir: string }>()
 let layouts = new Map<string, Loader>()
 const cache = new Map<string, Promise<PageTeachers | undefined>>()
 
-const dirOf = (file: string) => file.slice(0, Math.max(file.lastIndexOf('/'), 0))
+const extractDir = (file: string) => file.slice(0, Math.max(file.lastIndexOf('/'), 0))
 
 /**
  * Gives the server the source of every page and layout, so that it can read who may draw on a deck:
@@ -25,11 +25,11 @@ export function registerPageSources(
   cache.clear()
   for (const [file, load] of Object.entries(sources)) {
     if (/(^|\/)_layout\.[a-z]+$/.test(file)) {
-      layouts.set(dirOf(file), load)
+      layouts.set(extractDir(file), load)
       continue
     }
     const path = toPath(file)
-    if (path !== undefined) pages.set(normalize(path), { load, dir: dirOf(file) })
+    if (path !== undefined) pages.set(normalize(path), { load, dir: extractDir(file) })
   }
 }
 
@@ -38,7 +38,7 @@ async function read(url: string): Promise<PageTeachers | undefined> {
   if (!page) return undefined
   const source = await page.load()
   let inherited = metaTeachers(source)
-  for (let dir = page.dir; inherited === undefined; dir = dirOf(dir)) {
+  for (let dir = page.dir; inherited === undefined; dir = extractDir(dir)) {
     const layout = layouts.get(dir)
     if (layout) inherited = metaTeachers(await layout())
     if (dir === '') break
@@ -51,7 +51,7 @@ async function read(url: string): Promise<PageTeachers | undefined> {
  * those of the page's metadata, or of the nearest layout's.
  * With `deck`, those who may draw on that deck: its own `teachers`, or else the page's.
  */
-export async function teachersOf(url: string, deck?: string): Promise<string[]> {
+export async function findTeachers(url: string, deck?: string): Promise<string[]> {
   const key = normalize(url)
   // In development, pages change under the server: read them again every time.
   // import.meta.env exists only under Vite, not when Bun runs the tests.

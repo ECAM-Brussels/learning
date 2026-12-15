@@ -245,10 +245,10 @@ export function deckBrackets(source) {
 /** @typedef {{ message: string; node: Node; rule: 'code' | 'directive' }} Issue */
 
 /** @param {Node} node @returns {string} */
-const textOf = (node) => node.value ?? node.children?.map(textOf).join('') ?? ''
+const readText = (node) => node.value ?? node.children?.map(readText).join('') ?? ''
 
 /** @param {Node} node */
-const labelOf = (node) => {
+const findLabel = (node) => {
   const first = node.children?.[0]
   return first?.data?.directiveLabel ? first : undefined
 }
@@ -299,7 +299,7 @@ export function syntaxIssues(tree) {
       )
       return
     }
-    const label = labelOf(node)
+    const label = findLabel(node)
     const attributes = Object.keys(node.attributes ?? {})
     const known = [...environments, 'steps', 'deck', ...Object.keys(deckDirectives)]
     if (!known.includes(name)) {
@@ -319,7 +319,7 @@ export function syntaxIssues(tree) {
       }
       if (directives.includes('deck')) report('A deck cannot be inside another deck', node)
       try {
-        const id = deckBrackets(label ? textOf(label) : '').deck.id ?? ''
+        const id = deckBrackets(label ? readText(label) : '').deck.id ?? ''
         if (deckIds.has(id)) {
           report(
             id

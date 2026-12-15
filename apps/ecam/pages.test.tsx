@@ -117,7 +117,7 @@ const isPage = (file: string) => {
   return !name.replaceAll('[...', '[').includes('.') && !name.startsWith('_')
 }
 /** The layouts around a page, outermost first. */
-const layoutsOf = (file: string) =>
+const findLayouts = (file: string) =>
   files.filter(
     (other) =>
       other.endsWith('/_layout.tsx') && file.startsWith(`${dirname(other)}/`) && other !== file,
@@ -172,7 +172,7 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
         Object.fromEntries(new URLSearchParams(location.search)),
       ) as Record<string, unknown>)
     : {}
-  const layouts = await Promise.all(layoutsOf(file).map(load))
+  const layouts = await Promise.all(findLayouts(file).map(load))
   const content = layouts.reduceRight<() => JSX.Element>(
     (children, Layout) => () => <Layout>{children()}</Layout>,
     () => <Page />,

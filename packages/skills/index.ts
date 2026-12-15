@@ -135,7 +135,7 @@ export function getDomain(id: string): SkillDomain | undefined {
 }
 
 /** The domain whose file defines a skill, whatever its id starts with. */
-export function domainOf(id: SkillId): SkillDomain {
+export function findDomain(id: SkillId): SkillDomain {
   return domains.find((domain) => domain.view.has(id))!
 }
 
@@ -157,7 +157,7 @@ export function union(...views: View[]): View {
 export function defineCourse<const S extends string>(taught: Record<S, readonly SkillId[]>) {
   const sessions = Object.keys(taught) as S[]
   const view = defineView({ skills: sessions.flatMap((session) => taught[session]) })
-  const sessionOf = (id: SkillId): S | undefined => {
+  const findSession = (id: SkillId): S | undefined => {
     for (const skill of [id, ...ancestors(id)]) {
       const session = sessions.find((session) => taught[session].includes(skill))
       if (session) return session
@@ -166,10 +166,10 @@ export function defineCourse<const S extends string>(taught: Record<S, readonly 
   return {
     sessions,
     view,
-    sessionOf,
+    findSession,
     /** What a session teaches, without the skills that only group others. */
-    skillsOf: (session: S) =>
-      [...view].filter((id) => getSkill(id).children.length === 0 && sessionOf(id) === session),
+    listSkills: (session: S) =>
+      [...view].filter((id) => getSkill(id).children.length === 0 && findSession(id) === session),
   }
 }
 

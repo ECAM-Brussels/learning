@@ -13,7 +13,7 @@ function* filesIn(folder) {
 }
 
 /** The folder of pages a file is in, or undefined. */
-const folderOf = (file) => pageFolders.find((folder) => file.startsWith(folder + sep))
+const findFolder = (file) => pageFolders.find((folder) => file.startsWith(folder + sep))
 
 /** Whether the router makes a page of this file: `_` files, besides `_layout`, and names with an extra dot are not. */
 const isPage = (name) => /^[^._][^.]*\.(mdx|tsx)$/.test(name) || /^index\.(mdx|tsx)$/.test(name)
@@ -58,7 +58,7 @@ export function pageAddresses() {
  * the site's that of `Layout.tsx`, and a skill's page its label.
  */
 export function needsTitle(file) {
-  const root = folderOf(file)
+  const root = findFolder(file)
   if (!root) return false
   const parts = relative(root, file).split(sep)
   if (parts[0] === 'skills') return false
@@ -107,7 +107,7 @@ const folderLangs = new Map()
 export function pageLang(file) {
   const folders = []
   let lang = 'fr'
-  const root = folderOf(file)
+  const root = findFolder(file)
   if (!root) return lang
   for (let folder = dirname(file); folder.startsWith(root); folder = dirname(folder)) {
     if (folderLangs.has(folder)) {

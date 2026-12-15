@@ -12,7 +12,7 @@ type Question = {
   distractors: string[]
 }
 
-const choicesOf = (question: Question) => ({
+const buildChoices = (question: Question) => ({
   answer: question.answer,
   choices: Object.fromEntries(
     [question.answer, ...question.distractors].map((key) => [key, tex`${key}`]),
@@ -37,7 +37,7 @@ const complexityQuestion = <const Id extends string>(
           <p>How does the running time grow with {questions[data.question]!.of}?</p>
         </>
       ),
-      ...choicesOf(questions[data.question]!),
+      ...buildChoices(questions[data.question]!),
     }),
   })
 

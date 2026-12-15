@@ -179,7 +179,7 @@ const stored = (id: string, sequencePosition: number) =>
     StoredStep[] | null
 
 /** The page of the pagination containing an element. */
-const pageOf = (el: HTMLElement) => {
+const findPage = (el: HTMLElement) => {
   let page = el
   while (page.parentElement && !page.parentElement.classList.contains('mx-8')) {
     page = page.parentElement
@@ -189,10 +189,10 @@ const pageOf = (el: HTMLElement) => {
 const sums = () => screen.getAllByTestId('sum')
 const positions = () => screen.getAllByTestId('position').map((el) => el.textContent)
 const answerIn = (el: HTMLElement, value: string) => {
-  const input = within(pageOf(el)).getAllByRole('textbox').at(-1) as HTMLInputElement
+  const input = within(findPage(el)).getAllByRole('textbox').at(-1) as HTMLInputElement
   input.value = value
   fireEvent.input(input)
-  fireEvent.click(within(pageOf(el)).getByRole('button', { name: 'Soumettre' }))
+  fireEvent.click(within(findPage(el)).getByRole('button', { name: 'Soumettre' }))
 }
 const pageButton = (n: number) => screen.getByRole('button', { name: String(n) })
 
@@ -207,10 +207,14 @@ describe('Sequence with static children: behaviour', () => {
     ))
     await waitFor(() => expect(sums()).toHaveLength(3))
     expect([1, 2, 3].map((n) => pageButton(n))).toHaveLength(3)
-    expect(sums().map((el) => pageOf(el).classList.contains('hidden'))).toEqual([false, true, true])
+    expect(sums().map((el) => findPage(el).classList.contains('hidden'))).toEqual([
+      false,
+      true,
+      true,
+    ])
     fireEvent.click(pageButton(3))
     await waitFor(() =>
-      expect(sums().map((el) => pageOf(el).classList.contains('hidden'))).toEqual([
+      expect(sums().map((el) => findPage(el).classList.contains('hidden'))).toEqual([
         true,
         true,
         false,
@@ -258,9 +262,9 @@ describe('Sequence with static children: behaviour', () => {
       </Sequence>
     ))
     await waitFor(() => expect(screen.getAllByTestId('feedback')).toHaveLength(1))
-    expect(within(pageOf(sums()[1]!)).getByTestId('feedback')).toHaveTextContent('Bravo')
-    expect(within(pageOf(sums()[1]!)).getByRole('textbox')).toHaveValue('3')
-    expect(within(pageOf(sums()[0]!)).getByRole('textbox')).toHaveValue('')
+    expect(within(findPage(sums()[1]!)).getByTestId('feedback')).toHaveTextContent('Bravo')
+    expect(within(findPage(sums()[1]!)).getByRole('textbox')).toHaveValue('3')
+    expect(within(findPage(sums()[0]!)).getByRole('textbox')).toHaveValue('')
   })
 
   test('colours the page buttons by progress', async () => {

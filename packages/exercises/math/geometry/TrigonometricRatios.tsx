@@ -30,7 +30,7 @@ export const ratios = {
  * The ratio the two known sides give for the angle at `at`, the side `missing` being unknown:
  * the tangent without the hypotenuse, the sine without the adjacent side, the cosine without the opposite one.
  */
-function ratioOf(missing: Side, at: Angle) {
+function chooseRatio(missing: Side, at: Angle) {
   if (missing === 'c') return { ...ratios.tan, num: opposite[at], den: adjacent[at] }
   if (missing === adjacent[at]) return { ...ratios.sin, num: opposite[at], den: 'c' as const }
   return { ...ratios.cos, num: adjacent[at], den: 'c' as const }
@@ -60,7 +60,7 @@ export function completeAngle<T extends AngleTriangle>(value: T) {
   if (position !== 0 && position !== 1)
     return `The angle is at ${value.vertices[0]} or ${value.vertices[1]}, an acute angle`
   const at: Angle = position === 0 ? 'A' : 'B'
-  const ratio = ratioOf(triangle.missing, at)
+  const ratio = chooseRatio(triangle.missing, at)
   return {
     ...triangle,
     at,
@@ -78,7 +78,7 @@ export function sameAngle(data: AngleTriangle) {
 const hat = (vertex: string) => `\\widehat{${vertex}}`
 
 /** The names of the sides and the position of the vertex asked, 2 for the right angle, of `OppositeSide`'s data. */
-function oppositeOf(data: { vertices?: string; names?: string; vertex?: string }) {
+function findOpposite(data: { vertices?: string; names?: string; vertex?: string }) {
   if (data.vertices === undefined) {
     const [a = 'a', b = 'b', c = 'c'] = data.names ?? 'abc'
     return { sides: { a, b, c }, position: 2 }
@@ -116,7 +116,7 @@ export const OppositeSide = createDerivedStep(
     v.object({ ...namedTriangleEntries, vertex: v.optional(v.undefined()) }),
   ]),
   (data) => {
-    const { sides, position } = oppositeOf(data)
+    const { sides, position } = findOpposite(data)
     return {
       prompt: (
         <>
@@ -147,7 +147,7 @@ export const OppositeSide = createDerivedStep(
     skill: (data) =>
       data.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios',
     feedback: (ctx) => {
-      const opposite = () => oppositeOf(ctx.data)
+      const opposite = () => findOpposite(ctx.data)
       const picked = () => opposite().sides[(ctx.inputs.selection[0] ?? 'a') as Side]
       return (
         <Show when={!ctx.correct}>

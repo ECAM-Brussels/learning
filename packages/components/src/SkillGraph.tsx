@@ -124,13 +124,13 @@ async function layout(props: SkillGraphProps) {
   }
   /** The cards' widths: their own at first, then the widest of their column, so that columns line up. */
   let widths = new Map(nodes.map((node) => [node.id, cardWidth(node)]))
-  const childrenOf = (container?: string): ElkNode[] => {
+  const buildChildren = (container?: string): ElkNode[] => {
     const siblings = nodes.filter((node) => node.container === container)
     return siblings.map((node) =>
       node.expanded
         ? {
             id: node.id,
-            children: childrenOf(node.id),
+            children: buildChildren(node.id),
             layoutOptions: {
               ...spacing,
               'elk.alignment': 'LEFT',
@@ -161,7 +161,7 @@ async function layout(props: SkillGraphProps) {
         // Only the root accepts it: ELK fails when a container sets it too.
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
       },
-      children: childrenOf(undefined),
+      children: buildChildren(undefined),
       edges: edges.map(({ from, to }): ElkExtendedEdge => ({
         id: `${from} ${to}`,
         sources: [from],
@@ -282,7 +282,7 @@ export default function SkillGraph(props: SkillGraphProps) {
     },
     { name: 'skill-graph-path' },
   )
-  const colorOf = (id: string) =>
+  const findColor = (id: string) =>
     drawn().nodes.find(({ node }) => node.id === id)?.node.color ?? DEFAULT_COLOR
   const hovered = () =>
     drawn().compact
@@ -322,7 +322,7 @@ export default function SkillGraph(props: SkillGraphProps) {
         <For each={drawn().edges} keyed={(edge) => edge.id}>
           {(edge) => {
             const lit = () => path()?.has(edge().id) ?? false
-            const stroke = () => (lit() ? colorOf(edge().to) : LINE)
+            const stroke = () => (lit() ? findColor(edge().to) : LINE)
             return (
               <g class={motion}>
                 <path

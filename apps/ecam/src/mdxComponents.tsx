@@ -3,12 +3,12 @@ import type { Components } from '@learning/mdx'
 import { environments } from '@learning/mdx/syntax'
 import { Show } from 'solid-js'
 
-const environmentOf = (type?: string) => environments.find((name) => name === type)
+const findEnvironment = (type?: string) => environments.find((name) => name === type)
 
 /** What MDX pages are rendered with: directives' environments and the components they use without importing. */
 export const mdxComponents: Components = {
   div: (attrs) => (
-    <Show when={environmentOf(attrs['data-type'])} fallback={<div>{attrs.children}</div>}>
+    <Show when={findEnvironment(attrs['data-type'])} fallback={<div>{attrs.children}</div>}>
       {(type) => (
         <Environment type={type()} title={attrs['data-label']}>
           {attrs.children}

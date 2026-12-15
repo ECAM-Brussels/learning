@@ -86,7 +86,7 @@ function numeric(json: MathJsonExpression): number | undefined {
  * with every issue found on the way: the dimension is `undefined` when there is one.
  * `Δx`, read as `Delta` times `x`, has the dimension of `x`.
  */
-export function dimensionOf(
+export function computeDimension(
   json: MathJsonExpression,
   symbols: Readonly<Record<string, DimensionVector>>,
 ): { dimension: DimensionVector | undefined; issues: DimensionIssue[] } {

@@ -445,7 +445,7 @@ describe('expect', () => {
 })
 
 /** The verdict of a check: a boolean answer is a verdict without a message. */
-const verdictOf = async (check: Check) => {
+const runCheck = async (check: Check) => {
   const result = await check()
   return typeof result === 'boolean' ? { passed: result } : result
 }
@@ -520,11 +520,11 @@ describe('comparing values', () => {
   })
 
   test('a failed comparison says what the code gave', async () => {
-    expect(await verdictOf(python.expect('[1, 2]').toEqual('[1, 2, 3]'))).toEqual({
+    expect(await runCheck(python.expect('[1, 2]').toEqual('[1, 2, 3]'))).toEqual({
       passed: false,
       message: 'le résultat est [1, 2], au lieu de [1, 2, 3]',
     })
-    expect(await verdictOf(python.expect('print(42)').result().toEqualThatOf('42'))).toEqual({
+    expect(await runCheck(python.expect('print(42)').result().toEqualThatOf('42'))).toEqual({
       passed: false,
       message: "le code affiche '42' au lieu de donner sa valeur en dernière ligne",
     })
@@ -546,7 +546,7 @@ describe('functions', () => {
 
   test('toBehaveLike calls the function on each input, as the model answer', async () => {
     const check = (code: string) =>
-      verdictOf(python.expect(code).function('moyenne').toBehaveLike(model, calls))
+      runCheck(python.expect(code).function('moyenne').toBehaveLike(model, calls))
     expect(
       await check(
         'def moyenne(l):\n    total = 0\n    for x in l:\n        total += x\n    return total / len(l)',
@@ -564,7 +564,7 @@ describe('functions', () => {
 
   test('says when the function prints its answer, raises, or is missing', async () => {
     const check = (code: string) =>
-      verdictOf(python.expect(code).function('moyenne').toBehaveLike(model, calls))
+      runCheck(python.expect(code).function('moyenne').toBehaveLike(model, calls))
     expect((await check('def moyenne(l):\n    print(sum(l) / len(l))')).message).toBe(
       "moyenne([2, 4, 6]) affiche '4.0' au lieu de le renvoyer avec return",
     )
@@ -587,7 +587,7 @@ describe('functions', () => {
     ].join('\n')
     const calls = [[[3, 1, 2]], [[]], [[2, 2, 1]]]
     const check = (code: string) =>
-      verdictOf(python.expect(code).function('tri').toPass(checker, calls))
+      runCheck(python.expect(code).function('tri').toPass(checker, calls))
     expect(await check('def tri(l):\n    return sorted(l)')).toEqual({ passed: true })
     // The check called it on a copy: sorting in place, then returning the list, is right.
     expect(await check('def tri(l):\n    l.sort()\n    return l')).toEqual({ passed: true })
@@ -616,7 +616,7 @@ describe('functions', () => {
   })
 
   test("an error in the student's code shows their code, not the checks", async () => {
-    const { message } = await verdictOf(
+    const { message } = await runCheck(
       python.expect('def moyenne(l):\n    return 1\nundefined_name').function('moyenne').toExist(),
     )
     expect(message).toContain('File "<exec>", line 3')
@@ -631,11 +631,11 @@ describe('toRaise', () => {
       'import math\ndef racine(x):\n    if x < 0:\n        raise ValueError("négatif")\n    return math.sqrt(x)'
     expect(await passes(python.expect(root).with('racine(-1)').toRaise('ValueError'))).toBe(true)
     expect(await passes(python.expect(root).with('racine(-1)').toRaise())).toBe(true)
-    expect(await verdictOf(python.expect(root).with('racine(4)').toRaise('ValueError'))).toEqual({
+    expect(await runCheck(python.expect(root).with('racine(4)').toRaise('ValueError'))).toEqual({
       passed: false,
       message: "aucune erreur n'est levée, au lieu de ValueError",
     })
-    expect(await verdictOf(python.expect('1 / 0').toRaise('ValueError'))).toEqual({
+    expect(await runCheck(python.expect('1 / 0').toRaise('ValueError'))).toEqual({
       passed: false,
       message: 'ZeroDivisionError est levée, au lieu de ValueError',
     })
@@ -673,7 +673,7 @@ describe('code', () => {
     expect(await passes(check.code.toDefine('carre'))).toBe(true)
     expect(await passes(check.code.toDefine('total'))).toBe(true)
     expect(await passes(check.not().code.toDefine('cube'))).toBe(true)
-    expect(await verdictOf(python.expect('def f(:').code.toUse('def'))).toEqual({
+    expect(await runCheck(python.expect('def f(:').code.toUse('def'))).toEqual({
       passed: false,
       message: 'le code contient une erreur de syntaxe',
     })
@@ -699,16 +699,16 @@ describe('plots', () => {
     expect(await passes(check.matplotlib.plot('np.sin(x)', -3, 3, { points: 30, axes: 0 }))).toBe(
       false,
     )
-    expect(await verdictOf(check.matplotlib.plot('np.sin(x)', -3, 3))).toEqual({
+    expect(await runCheck(check.matplotlib.plot('np.sin(x)', -3, 3))).toEqual({
       passed: false,
       message: "une courbe n'a que 30 points, au lieu d'au moins 41",
     })
     expect(
-      (await verdictOf(check.matplotlib.plot('np.cos(x)', -3, 3, { points: 30 }))).message,
+      (await runCheck(check.matplotlib.plot('np.cos(x)', -3, 3, { points: 30 }))).message,
     ).toBe('une courbe ne correspond pas à np.cos(x)')
-    expect(
-      (await verdictOf(check.matplotlib.plot('np.sin(x)', 0, 3, { points: 30 }))).message,
-    ).toBe('une courbe va de x = -3 à 3, au lieu de 0 à 3')
+    expect((await runCheck(check.matplotlib.plot('np.sin(x)', 0, 3, { points: 30 }))).message).toBe(
+      'une courbe va de x = -3 à 3, au lieu de 0 à 3',
+    )
   })
 
   test('scatter, legend, scales and axes', async () => {
@@ -718,7 +718,7 @@ describe('plots', () => {
     expect(await passes(check.matplotlib.yScale(0).toBe('log'))).toBe(true)
     expect(await passes(check.matplotlib.axesCount().toBe(2))).toBe(true)
     expect(
-      await verdictOf(python.expect('x = 1', { math: true }).matplotlib.plot('x', 0, 1)),
+      await runCheck(python.expect('x = 1', { math: true }).matplotlib.plot('x', 0, 1)),
     ).toEqual({
       passed: false,
       message: "aucune courbe n'a été tracée",

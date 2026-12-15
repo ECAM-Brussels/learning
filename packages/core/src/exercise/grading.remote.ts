@@ -3,7 +3,7 @@ import { query } from '@solidjs/router'
 import { getRequestEvent, respond } from '@solidjs/web'
 import { and, desc, eq, isNull, type SQL } from 'drizzle-orm'
 import * as v from 'valibot'
-import { teachersOf } from '../pageSources'
+import { findTeachers } from '../pageSources'
 import { ensurePermissions, getRole } from '../permissions'
 import { notifyChange } from './context.remote'
 
@@ -44,7 +44,7 @@ async function isTeacherOf(url: string) {
   const user = currentUser()
   if (!user) return false
   if ((await getRole()) === 'admin') return true
-  const teachers = await teachersOf(url).catch((error: unknown): string[] => {
+  const teachers = await findTeachers(url).catch((error: unknown): string[] => {
     console.error(error)
     return []
   })
@@ -56,7 +56,7 @@ async function ensureTeacherOf(url: string) {
   return currentUser()!.email
 }
 
-const keyOf = (table: typeof steps | typeof reports, scope: RegradeScope): SQL[] => [
+const matchScope = (table: typeof steps | typeof reports, scope: RegradeScope): SQL[] => [
   eq(table.url, scope.url),
   eq(table.sequenceId, scope.sequenceId),
   eq(table.position, scope.position),
@@ -80,7 +80,7 @@ export const reportGrading = async (rawKey: StepKey, rawComment: string) => {
     .where(
       and(
         eq(steps.userEmail, email),
-        ...keyOf(steps, key),
+        ...matchScope(steps, key),
         eq(steps.deleted, false),
         eq(steps.submitted, true),
       ),
@@ -109,7 +109,7 @@ export const getMyReport = query(async (rawKey: StepKey) => {
       created: reports.created,
     })
     .from(reports)
-    .where(and(eq(reports.userEmail, user.email), ...keyOf(reports, key)))
+    .where(and(eq(reports.userEmail, user.email), ...matchScope(reports, key)))
     .orderBy(desc(reports.created))
     .limit(1)
   return report ?? null
@@ -150,7 +150,7 @@ export const getStepReports = query(async (rawScope: RegradeScope) => {
     .select(reportColumns)
     .from(reports)
     .innerJoin(tables.user, eq(tables.user.email, reports.userEmail))
-    .where(and(...keyOf(reports, scope)))
+    .where(and(...matchScope(reports, scope)))
     .orderBy(desc(reports.created))
   return rows.sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open'))
 }, 'getStepReports')
@@ -189,7 +189,7 @@ export const fetchAnswers = async (rawScope: RegradeScope) => {
     })
     .from(steps)
     .innerJoin(tables.user, eq(tables.user.email, steps.userEmail))
-    .where(and(...keyOf(steps, scope), eq(steps.deleted, false), eq(steps.submitted, true)))
+    .where(and(...matchScope(steps, scope), eq(steps.deleted, false), eq(steps.submitted, true)))
     .orderBy(tables.user.name, steps.sequencePosition)
 }
 
@@ -223,7 +223,7 @@ export const applyRegrade = async (
         .set({ correct: change.to })
         .where(
           and(
-            ...keyOf(steps, { ...scope, sequencePosition: change.sequencePosition }),
+            ...matchScope(steps, { ...scope, sequencePosition: change.sequencePosition }),
             eq(steps.userEmail, change.userEmail),
             eq(steps.deleted, false),
             eq(steps.submitted, true),
@@ -246,7 +246,7 @@ export const applyRegrade = async (
         sequencePosition: reports.sequencePosition,
       })
       .from(reports)
-      .where(and(...keyOf(reports, scope), eq(reports.status, 'open')))
+      .where(and(...matchScope(reports, scope), eq(reports.status, 'open')))
     const closing = open.filter((report) => grades.has(answerKey(report)))
     for (const report of closing) {
       await tx

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { defineView, isNext, masteryOf } from './index'
+import { computeMastery, defineView, isNext } from './index'
 
 const view = defineView({
   skills: ['numerical/differentiation', 'numerical/newton-raphson', 'numerical/optimisation'],
@@ -7,11 +7,11 @@ const view = defineView({
 const AD = 'numerical/automatic-differentiation'
 const root = 'numerical/newton-raphson'
 
-describe('masteryOf', () => {
+describe('computeMastery', () => {
   it('sums up a group from its skills, however deep', () => {
     const group = 'numerical/differentiation'
-    expect(masteryOf(group, {}, view)).toEqual({ state: 'todo', mastered: 0, total: 5 })
-    expect(masteryOf(group, { [`${AD}/tangent`]: 'mastered' }, view)).toMatchObject({
+    expect(computeMastery(group, {}, view)).toEqual({ state: 'todo', mastered: 0, total: 5 })
+    expect(computeMastery(group, { [`${AD}/tangent`]: 'mastered' }, view)).toMatchObject({
       state: 'started',
       mastered: 1,
     })
@@ -19,7 +19,7 @@ describe('masteryOf', () => {
       'numerical/optimisation/newton-raphson': 'mastered',
       'numerical/optimisation/gradient-descent': 'mastered',
     } as const
-    expect(masteryOf('numerical/optimisation', both, view).state).toBe('mastered')
+    expect(computeMastery('numerical/optimisation', both, view).state).toBe('mastered')
   })
 })
 

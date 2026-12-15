@@ -40,7 +40,7 @@ const path = (points: Pixel[], closed = false) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ') + (closed ? ' Z' : '')
 
 /** The area of a polygon, in the figure's units. */
-const areaOf = (points: readonly FigurePoint[]) =>
+const computeArea = (points: readonly FigurePoint[]) =>
   Math.abs(
     points.reduce((sum, [x, y], i) => {
       const [nx, ny] = points[(i + 1) % points.length]!
@@ -66,11 +66,11 @@ function below(points: readonly FigurePoint[], h: number): FigurePoint[] {
 function waterIn(points: readonly FigurePoint[], level: number): FigurePoint[] {
   if (level <= 0) return []
   if (level >= 1) return [...points]
-  const target = level * areaOf(points)
+  const target = level * computeArea(points)
   let [low, high] = [Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))]
   for (let i = 0; i < 40; i++) {
     const h = (low + high) / 2
-    if (areaOf(below(points, h)) < target) low = h
+    if (computeArea(below(points, h)) < target) low = h
     else high = h
   }
   return below(points, (low + high) / 2)

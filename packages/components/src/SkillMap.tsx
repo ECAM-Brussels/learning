@@ -1,9 +1,9 @@
 import {
+  computeMastery,
   descendants,
-  domainOf,
   domains,
+  findDomain,
   isNext,
-  masteryOf,
   skills,
   visibleGraph,
   type DomainId,
@@ -29,7 +29,7 @@ const colors: Record<DomainId, string> = {
 }
 
 /** The colour of a skill's domain. */
-export const skillColor = (id: SkillId) => colors[domainOf(id).id]
+export const skillColor = (id: SkillId) => colors[findDomain(id).id]
 
 const everything: View = new Set(skills.keys())
 
@@ -49,7 +49,7 @@ function draw(
       size: descendants(node.id).filter((id) => view.has(id)).length,
       ...(mastery && !node.boundary
         ? {
-            mastery: masteryOf(node.id, mastery, view),
+            mastery: computeMastery(node.id, mastery, view),
             next: !node.expanded && isNext(node.id, mastery, view),
           }
         : {}),

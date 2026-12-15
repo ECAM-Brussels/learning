@@ -11,7 +11,7 @@ import { live } from '@solidjs/web/server-functions'
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
-import { teachersOf } from './pageSources'
+import { findTeachers } from './pageSources'
 import { getRole } from './permissions'
 
 const DeckKey = v.object({ url: v.pipe(v.string(), v.maxLength(500)), deck: v.string() })
@@ -84,7 +84,7 @@ async function canDrawOn(key: DeckKey) {
   if (!user) return false
   if ((await getRole()) === 'admin') return true
   // A page whose teachers can't be read must still show its strokes to everyone signed in.
-  const teachers = await teachersOf(key.url, key.deck).catch((error: unknown): string[] => {
+  const teachers = await findTeachers(key.url, key.deck).catch((error: unknown): string[] => {
     console.error(error)
     return []
   })
@@ -93,7 +93,7 @@ async function canDrawOn(key: DeckKey) {
 
 const sessionDecks = new Map<string, DeckKey>()
 
-async function deckOf(sessionId: string): Promise<DeckKey> {
+async function findDeck(sessionId: string): Promise<DeckKey> {
   const known = sessionDecks.get(sessionId)
   if (known) return known
   const [session] = await db
@@ -109,7 +109,7 @@ async function deckOf(sessionId: string): Promise<DeckKey> {
 
 /** The email of the user, who must be allowed to draw on the session's deck. */
 async function ensureAnnotator(sessionId: string) {
-  const deck = await deckOf(sessionId)
+  const deck = await findDeck(sessionId)
   if (!(await canDrawOn(deck))) {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
     throw respond({ error: 'Vous ne pouvez pas dessiner sur cette présentation' }, { status: 403 })
@@ -117,7 +117,7 @@ async function ensureAnnotator(sessionId: string) {
   return { email: currentUser()!.email, deck }
 }
 
-async function sessionsOf(key: DeckKey): Promise<AnnotationSession[]> {
+async function loadSessions(key: DeckKey): Promise<AnnotationSession[]> {
   const rows = await db
     .select({
       id: tables.annotationSessions.id,
@@ -140,7 +140,7 @@ export const watchDeck = live(async function* (rawKey: DeckKey) {
   const state = async (): Promise<DeckAnnotations> => ({
     canDraw: await canDrawOn(key),
     email: currentUser()?.email ?? null,
-    sessions: await sessionsOf(key),
+    sessions: await loadSessions(key),
   })
   yield await state()
   for await (const _ of changes) yield await state()

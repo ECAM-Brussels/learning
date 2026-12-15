@@ -25,7 +25,7 @@ export const VectorFromPointsData = v.pipe(
 type Data = v.InferOutput<typeof VectorFromPointsData>
 type Inputs = { x: Expression<'output'>; y: Expression<'output'> }
 
-const vectorOf = ({ x, y }: Inputs) => expr([x, y], 'vector')
+const makeVector = ({ x, y }: Inputs) => expr([x, y], 'vector')
 
 /** The tip after the coordinates of `A` and `B` added, or `B`'s copied. */
 const followArrow = () => (
@@ -38,7 +38,7 @@ const followArrow = () => (
 function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
   return [
     {
-      when: (inputs) => vectorOf(inputs).isEqual(data.A.subtract(data.B)),
+      when: (inputs) => makeVector(inputs).isEqual(data.A.subtract(data.B)),
       hint: () => (
         <>
           Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
@@ -57,7 +57,7 @@ function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
       ),
     },
     {
-      when: (inputs) => vectorOf(inputs).isEqual(data.A.add(data.B)),
+      when: (inputs) => makeVector(inputs).isEqual(data.A.add(data.B)),
       label: () => (
         <>
           J'ai additionné les coordonnées de {tex`A`} et de {tex`B`}
@@ -66,7 +66,7 @@ function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
       tip: followArrow,
     },
     {
-      when: (inputs) => vectorOf(inputs).isEqual(data.B),
+      when: (inputs) => makeVector(inputs).isEqual(data.B),
       label: () => <>J'ai recopié les coordonnées de {tex`B`}</>,
       tip: followArrow,
     },
@@ -121,7 +121,7 @@ export const VectorFromPoints = createStep({
     mistakes: ({ data }) => componentMistakes(data),
     ask: (props) => (
       <p>
-        Tu avais d'abord trouvé {tex`\overrightarrow{AB}${vectorOf(props.first).coordinates()}`}.
+        Tu avais d'abord trouvé {tex`\overrightarrow{AB}${makeVector(props.first).coordinates()}`}.
         D'où venait cette réponse{'\u202f'}?
       </p>
     ),

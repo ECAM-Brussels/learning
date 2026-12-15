@@ -3,10 +3,10 @@ import { closestAddress, internalAddress, pageAddresses } from './routes.js'
 const NAVIGATION = new Set(['navigate', 'redirect', 'reload'])
 
 /** The text of a string literal, or of a template literal whose start holds the address. */
-function addressOf(node) {
+function readAddress(node) {
   if (node?.type === 'Literal' && typeof node.value === 'string') return node.value
   if (node?.type === 'TemplateLiteral') return node.quasis[0].value.cooked
-  if (node?.type === 'JSXExpressionContainer') return addressOf(node.expression)
+  if (node?.type === 'JSXExpressionContainer') return readAddress(node.expression)
   return null
 }
 
@@ -23,7 +23,7 @@ export default {
   create(context) {
     let addresses
     const check = (node) => {
-      const text = addressOf(node)
+      const text = readAddress(node)
       if (text === null) return
       const address = internalAddress(text)
       if (address === null) return
