@@ -2,6 +2,7 @@ import { render, screen } from '@solidjs/testing-library'
 import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 import { Card } from './Card'
 import { Geogebra } from './Geogebra'
+import { Video } from './Video'
 import { Youtube } from './Youtube'
 
 const iframe = (container: HTMLElement) => container.querySelector('iframe')!
@@ -63,5 +64,17 @@ describe('Geogebra', () => {
     expect(iframe(container)).toHaveAttribute('height', '200')
     expect(iframe(container)).toHaveClass('mx-auto')
     expect(iframe(container).getAttribute('src')).toContain('/id/abc/width/300/height/200/')
+  })
+})
+
+describe('Video', () => {
+  test('plays the video with its narration as captions, loading nothing until played', () => {
+    const video = { src: '/videos/abc.mp4', captions: '/videos/abc.vtt' }
+    const { container } = render(() => <Video video={video} class="mx-auto" />)
+    const element = container.querySelector('video')!
+    expect(element).toHaveAttribute('src', '/videos/abc.mp4')
+    expect(element).toHaveAttribute('preload', 'none')
+    expect(element).toHaveClass('mx-auto')
+    expect(element.querySelector('track')).toHaveAttribute('src', '/videos/abc.vtt')
   })
 })

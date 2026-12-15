@@ -1,4 +1,6 @@
+import { Video } from '@learning/components'
 import { tex } from '@learning/core'
+import proof from './_proof.video'
 import { Practice } from './_practice'
 
 Dans un triangle rectangle,
@@ -8,6 +10,17 @@ est égal à la somme des carrés des deux autres côtés.
 Pour un triangle {tex`ABC`} rectangle en {tex`C`} :
 
 {tex.display`AB^2 = BC^2 + AC^2`}
+
+## Pourquoi c'est vrai
+
+Dans la vidéo,
+{tex`a`} et {tex`b`} sont les côtés de l'angle droit, et {tex`c`} l'hypoténuse.
+Deux carrés identiques contiennent chacun quatre copies du triangle, rangées autrement :
+les triangles laissent libre un carré de côté {tex`c`} à gauche,
+et deux carrés de côtés {tex`a`} et {tex`b`} à droite,
+qui ont donc la même aire.
+
+<Video video={proof} />
 
 ## Calculer un côté
 

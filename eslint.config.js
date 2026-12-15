@@ -135,6 +135,14 @@ export default defineConfig(
     },
   },
 
+  {
+    files: ['**/*.video.ts', 'packages/video/*.test.ts'],
+    rules: {
+      // A video's sentences are tagged templates, `v.say`…``, said for what they do.
+      '@typescript-eslint/no-unused-expressions': ['error', { allowTaggedTemplates: true }],
+    },
+  },
+
   ...courses.map((course) => ({
     files: [`content/${course}/**/*.{ts,tsx,mdx}`],
     rules: {

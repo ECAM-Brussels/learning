@@ -38,6 +38,7 @@ export * from './src/Scope'
 export * from './src/SkillMap'
 export * from './src/SymbolicRepresentation'
 export * from './src/Table'
+export * from './src/Video'
 export * from './src/Youtube'
 
 export const MathField = clientOnly(() => import('./src/MathField'), { lazy: true })

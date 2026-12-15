@@ -26,6 +26,7 @@
     "@learning/mdx": "workspace:*",
     "@learning/repl": "workspace:*",
     "@learning/skills": "workspace:*",
+    "@learning/video": "workspace:*",
     "@solidjs/compiler": "catalog:",
     "@solidjs/diagnostics": "catalog:",
     "@solidjs/router": "catalog:",

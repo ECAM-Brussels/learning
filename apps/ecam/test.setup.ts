@@ -21,7 +21,10 @@ async function compileMdx() {
   return JSON.parse(output) as Record<string, string>
 }
 
-/** Pages for `pages.test.tsx`: MDX compiled as Vite does, then as Solid JSX; images by their path. */
+/**
+ * Pages for `pages.test.tsx`: MDX compiled as Vite does, then as Solid JSX;
+ * images by their path.
+ */
 plugin({
   name: 'pages',
   setup(build) {

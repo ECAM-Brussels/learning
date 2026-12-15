@@ -17,6 +17,8 @@ services:
     shm_size: 1g
     environment:
       UV_PROJECT_ENVIRONMENT: /home/vscode/.venvs/symapi
+      # The video renderer's own, which `packages/video` names to uv rather than SymAPI's above.
+      VIDEO_VENV: /home/vscode/.venvs/video
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
       HISTFILE: /commandhistory/.bash_history
       # Vite and SymAPI listen on every interface, not only the loopback, for the ports published below.
