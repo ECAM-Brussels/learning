@@ -104,6 +104,23 @@ following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`
 Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
 whose vertices and nodes keep their place from one step of an algorithm to the next.
 
+## Narrated videos
+
+A narrated video is a script beside its page, `_difference-of-squares.video`,
+that `packages/video` turns into a video with a voice and captions (`content/doc/videos` documents its commands);
+the page imports it and shows it with `<Video video={squares} />`.
+`script.ts` reads a script into a plan, checked, and reports a mistake at its line;
+the renderer (`packages/video/renderer`, Python and Manim) only plays a plan:
+a new command is read, checked and tested in `script.ts`, and drawn in `scene.py`.
+A video is named after a hash of its plan, voice, quality and renderer,
+so that changing any of them renders it again under another name.
+In development, Vite renders a video as soon as a page imports it, with the local Piper voice, into `.cache/videos`,
+and serves it under `/videos/`.
+This needs the dev container's LaTeX, cairo and pango, and the renderer's own environment, `VIDEO_VENV`, never SymAPI's.
+The deployment doesn't render or serve videos yet: put none on a course page until it does.
+The narration is written as it is said (« x carré », not `x^2`), and shows as captions:
+French typography applies to it, unlike the formulas of the other commands.
+
 ## Markdown and MDX pages
 
 In every Markdown and MDX file, start a new line at the end of each clause, not only of each sentence,

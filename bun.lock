@@ -55,6 +55,7 @@
         "@learning/mdx": "workspace:*",
         "@learning/repl": "workspace:*",
         "@learning/skills": "workspace:*",
+        "@learning/video": "workspace:*",
         "@solidjs/compiler": "catalog:",
         "@solidjs/diagnostics": "catalog:",
         "@solidjs/router": "catalog:",
@@ -264,6 +265,13 @@
       },
       "peerDependencies": {
         "typescript": "^5",
+      },
+    },
+    "packages/video": {
+      "name": "@learning/video",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "vite": "catalog:",
       },
     },
   },
@@ -636,6 +644,8 @@
     "@learning/skills": ["@learning/skills@workspace:packages/skills"],
 
     "@learning/symapi": ["@learning/symapi@workspace:apps/symapi"],
+
+    "@learning/video": ["@learning/video@workspace:packages/video"],
 
     "@lezer/common": ["@lezer/common@1.5.5", "", {}, "sha512-Pw7PVCndruF1pb3ebCxpSVpkMHSDjwRCLcTRw+RizUKco5QbWylwq2g4lnG/RYN7yTTQDXE9F77MwtkAyphrjg=="],
 

@@ -18,6 +18,13 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
 COPY --from=symapi .python-version /tmp/.python-version
 RUN uv python install --default "$(cat /tmp/.python-version)" && chmod -R a+rX /opt/uv-python
 
+# Narrated videos (packages/video): Manim writes formulas with LaTeX (its documents are `standalone`, in latex-extra)
+# and dvisvgm, builds pycairo and ManimPango against cairo and pango, and mixes the voice in with ffmpeg.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern dvisvgm \
+        libcairo2-dev libpango1.0-dev ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 # Chromium for `bun run test:hydration`: Ubuntu's package is a snap, which doesn't run in a container.
 RUN bun x playwright@1.66.0 install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/* ~/.bun \

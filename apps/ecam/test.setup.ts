@@ -1,3 +1,4 @@
+import { toVideoModule } from '@learning/video'
 import { transformAsync } from '@solidjs/compiler'
 import { Glob, plugin } from 'bun'
 import { join } from 'node:path'
@@ -21,7 +22,10 @@ async function compileMdx() {
   return JSON.parse(output) as Record<string, string>
 }
 
-/** Pages for `pages.test.tsx`: MDX compiled as Vite does, then as Solid JSX; images by their path. */
+/**
+ * Pages for `pages.test.tsx`: MDX compiled as Vite does, then as Solid JSX;
+ * images by their path, and videos by their addresses.
+ */
 plugin({
   name: 'pages',
   setup(build) {
@@ -38,6 +42,10 @@ plugin({
     })
     build.onLoad({ filter: /\.(png|jpe?g|gif|svg|webp)$/ }, ({ path }) => ({
       contents: `export default ${JSON.stringify(path)}`,
+      loader: 'js',
+    }))
+    build.onLoad({ filter: /\.video$/ }, async ({ path }) => ({
+      contents: toVideoModule(await Bun.file(path).text()),
       loader: 'js',
     }))
   },

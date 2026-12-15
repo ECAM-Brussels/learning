@@ -1,0 +1,127 @@
+---
+title: Créer une vidéo commentée
+---
+
+import { Video } from '@learning/components'
+import squares from './_difference-of-squares.video'
+
+# Créer une vidéo commentée
+
+Une vidéo commentée montre une méthode sur un exemple,
+pendant qu'une voix l'explique :
+les formules s'écrivent, se transforment et s'encadrent au rythme du commentaire.
+Elle ne se filme pas et ne s'enregistre pas :
+elle s'écrit, dans un court fichier texte, le script,
+et la plateforme en fait la vidéo, avec sa voix et ses sous-titres.
+Pour corriger une faute, on modifie une ligne du script,
+et la vidéo est refaite.
+
+## Un premier script
+
+```text
+title  Factoriser une différence de carrés
+
+write      x^2 - 9
+say        Factorisons x carré moins neuf.
+say        On reconnaît deux carrés : @a x carré, et @b neuf, qui est trois au carré.
+  at a     highlight x^2
+  at b     highlight 9
+transform  x^2 - 3^2
+say        @n Or, a carré moins b carré, c'est a moins b, fois a plus b.
+  at n     note a^2 - b^2 = (a - b)(a + b)
+say        Ici, a vaut x, et b vaut trois.
+transform  (x - 3)(x + 3)
+box
+say        Voilà la forme factorisée : x moins trois, fois x plus trois.
+```
+
+<Video video={squares} />
+
+Chaque ligne est une commande :
+`say` fait dire une phrase à la voix,
+et les autres commandes montrent quelque chose à l'écran.
+Elles se suivent dans l'ordre du script :
+la vidéo attend la fin d'une phrase pour passer à la ligne suivante.
+Les espaces entre la commande et ce qui la suit ne comptent pas :
+ils servent seulement à aligner le script pour le relire.
+
+## Placer la vidéo dans une page
+
+Le script se range dans le dossier de la page,
+dans un fichier dont le nom commence par `_` et finit par `.video`,
+par exemple `_difference-of-squares.video`.
+La page l'importe, puis place la vidéo où elle doit apparaître :
+
+```mdx
+import { Video } from '@learning/components'
+import squares from './_difference-of-squares.video'
+
+<Video video={squares} />
+```
+
+## Les commandes
+
+| Commande             | Effet                                                                   |
+| -------------------- | ----------------------------------------------------------------------- |
+| `title texte`        | Affiche un titre en haut de la vidéo, du début à la fin                 |
+| `say phrase`         | Fait dire la phrase à la voix, qui l'affiche aussi en sous-titre        |
+| `write formule`      | Écrit une formule au centre de l'écran                                  |
+| `transform formule`  | Transforme la formule affichée en une autre                             |
+| `highlight morceau`  | Colore un morceau de la formule affichée                                |
+| `note formule`       | Ajoute un rappel encadré sous la formule                                |
+| `box`                | Encadre la formule affichée, pour le résultat                           |
+| `clear`              | Efface l'écran, sauf le titre                                           |
+| `wait secondes`      | Attend, sans rien dire                                                  |
+| `at repère commande` | Lance une commande pendant la phrase au-dessus, au mot marqué `@repère` |
+
+Les formules s'écrivent en LaTeX, sans dollars :
+`write \frac{1}{x}` écrit une fraction.
+Un morceau à colorer s'écrit exactement comme dans la formule :
+dans `x^2 - 9`, on colore `x^2` et `9`, mais pas `x^{2}`.
+Une ligne qui commence par `#` est un commentaire, que la vidéo ignore.
+
+## Écrire le commentaire
+
+La voix lit la phrase telle qu'elle est écrite :
+une formule s'y écrit donc comme elle se dit,
+« x carré moins neuf » plutôt que `x^2 - 9`, que la voix lirait mal.
+Les virgules lui font marquer une pause,
+utile pour séparer « a moins b, fois a plus b » de « a moins b fois a, plus b ».
+Mieux vaut des phrases courtes :
+chacune est un sous-titre, et la vidéo attend sa fin pour continuer.
+
+## Agir pendant une phrase
+
+Pour qu'une action tombe sur un mot précis,
+on place un repère `@nom` juste avant ce mot,
+puis une ligne `at nom` sous la phrase, avec la commande à lancer :
+
+```text
+say        On reconnaît deux carrés : @a x carré, et @b neuf.
+  at a     highlight x^2
+  at b     highlight 9
+```
+
+Ici, $x^2$ se colore quand la voix dit « x carré », et 9 quand elle dit « neuf ».
+Le nom du repère est libre ; il n'est ni lu ni affiché.
+Un repère en tête de phrase, `say @n Or, …`, lance l'action dès que la phrase commence.
+
+## Voir la vidéo
+
+Sur votre ordinateur, la vidéo est fabriquée dès que la page s'ouvre,
+en une vingtaine de secondes pour une vidéo d'une demi-minute,
+puis chaque fois que son script change.
+Si le script contient une erreur, la page l'affiche avec le numéro de sa ligne,
+par exemple `line 7: the sentence above has no @c`.
+
+La voix de votre ordinateur est une voix de synthèse gratuite, plutôt robotique :
+elle sert à écrire et à vérifier les vidéos.
+Celles du site utiliseront une voix de meilleure qualité.
+
+## Se faire aider
+
+Claude Code peut écrire un script à partir d'une description de la méthode.
+Un exemple de demande :
+
+> Dans `content/MA1M/03-polynomials/factoring`, crée une vidéo commentée qui factorise $x^2 - 6x + 9$
+> en reconnaissant un carré parfait, et place-la sous le paragraphe sur les produits remarquables.

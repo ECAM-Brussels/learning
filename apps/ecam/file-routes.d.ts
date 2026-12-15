@@ -359,6 +359,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/videos/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/writing";
       page: true;
       $component: FileRouteLazyRef;
@@ -492,6 +498,14 @@ declare module "virtual:file-routes" {
         {
           path: "/skills/";
           id: "/skills/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/videos/";
+          id: "/videos/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

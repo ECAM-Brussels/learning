@@ -1,0 +1,14 @@
+title  Factoriser une différence de carrés
+
+write      x^2 - 9
+say        Factorisons x carré moins neuf.
+say        On reconnaît deux carrés : @a x carré, et @b neuf, qui est trois au carré.
+  at a     highlight x^2
+  at b     highlight 9
+transform  x^2 - 3^2
+say        @n Or, a carré moins b carré, c'est a moins b, fois a plus b.
+  at n     note a^2 - b^2 = (a - b)(a + b)
+say        Ici, a vaut x, et b vaut trois.
+transform  (x - 3)(x + 3)
+box
+say        Voilà la forme factorisée : x moins trois, fois x plus trois.

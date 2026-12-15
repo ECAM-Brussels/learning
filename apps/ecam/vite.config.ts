@@ -1,4 +1,5 @@
 import { mdx } from '@learning/mdx/vite'
+import { video } from '@learning/video/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { normalizePath, PageFileSystemRouter, routePathFromFile } from 'filesystem-routing'
@@ -139,6 +140,7 @@ export default defineConfig({
     }),
     fileRoutes({ types: true, router: new PageFolders() }),
     watchPageFolders(),
+    video(),
     tailwindcss(),
   ],
   worker: {
