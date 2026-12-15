@@ -1,6 +1,6 @@
 """Renders videos to `<folder>/<id>.mp4` and their captions to `<id>.vtt`, but those the folder has.
 
-    python -m narrated <folder>
+    VIDEO_FOLDER=<folder> python -m narrated
 
 reads on stdin a JSON list of videos, `{"id", "plan", "voice", "quality"}`,
 as `packages/video` writes them: the voice is `piper:fr_FR-siwis-medium`, the quality Manim's (low, medium, high).
@@ -9,6 +9,7 @@ Voices and synthesised sentences are kept in `<folder>/cache`, or VIDEO_CACHE.
 
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -58,11 +59,18 @@ def render(plan: dict, voice: Voice, quality: str, output: Path) -> None:
         publish(movie, output.with_name(f"{output.name}.mp4"))
 
 
+# Ids become file names: nothing else may reach the folder.
+video_id = re.compile(r"[0-9a-f]{16}")
+
+
 def main() -> None:
-    folder = Path(sys.argv[1])
+    folder = Path(os.environ.get("VIDEO_FOLDER", "/videos"))
     folder.mkdir(parents=True, exist_ok=True)
     cache = Path(os.environ.get("VIDEO_CACHE", folder / "cache"))
     videos = json.load(sys.stdin)
+    for video in videos:
+        if not video_id.fullmatch(video["id"]):
+            raise ValueError(f"{video['id']!r} isn't a video's id")
     missing = [
         video for video in videos if not (folder / f"{video['id']}.mp4").exists()
     ]

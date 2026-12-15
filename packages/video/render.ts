@@ -59,10 +59,11 @@ export function renderVideo(plan: Plan, folder = videoFolder) {
   mkdirSync(folder, { recursive: true })
   const video = describeVideo(plan)
   const id = video.id
-  const child = spawn('uv', ['run', '--frozen', 'python', '-m', 'narrated', folder], {
+  const child = spawn('uv', ['run', '--frozen', 'python', '-m', 'narrated'], {
     cwd: renderer,
     env: {
       ...process.env,
+      VIDEO_FOLDER: folder,
       UV_PROJECT_ENVIRONMENT: process.env.VIDEO_VENV ?? join(renderer, '.venv'),
     },
     stdio: ['pipe', 'ignore', 'pipe'],

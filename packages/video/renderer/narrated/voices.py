@@ -7,6 +7,7 @@ Each synthesised sentence is cached by its voice and text: rendering again pays 
 
 import hashlib
 import os
+import re
 import wave
 from pathlib import Path
 from typing import Protocol
@@ -72,6 +73,9 @@ class Piper:
 def load_voice(name: str, cache: Path) -> Voice:
     """A voice from its name, `<service>:<voice>`, such as `piper:fr_FR-siwis-medium`."""
     service, _, voice = name.partition(":")
+    # The voice names its files in the cache.
+    if not re.fullmatch(r"[\w-]+", voice, re.ASCII):
+        raise ValueError(f"{voice!r} isn't a voice's name")
     if service == "piper":
         return Piper(voice, cache)
     raise ValueError(f"unknown voice service {service!r} in {name!r}")

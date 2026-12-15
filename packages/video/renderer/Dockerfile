@@ -27,5 +27,5 @@ ENV PATH=/venv/bin:$PATH
 RUN useradd --create-home renderer && mkdir /videos && chown renderer /videos
 USER renderer
 WORKDIR /renderer
-ENTRYPOINT ["python", "-m", "narrated"]
-CMD ["/videos"]
+ENV VIDEO_FOLDER=/videos
+CMD ["python", "-m", "narrated"]
