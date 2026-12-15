@@ -90,10 +90,16 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
       const context = await chrome.context(site.url, cookie)
       const queue = pages.filter((page) => cookie !== undefined || !membersOnly.includes(page))
       const worker = async () => {
-        const tab = await context.tab()
+        let tab = await context.tab()
         for (let page = queue.shift(); page; page = queue.shift()) {
-          for (const problem of await tab.load(site.url + page)) {
-            problems.push(`${user} ${page}: ${problem}`)
+          try {
+            for (const problem of await tab.load(site.url + page)) {
+              problems.push(`${user} ${page}: ${problem}`)
+            }
+          } catch (error) {
+            // The tab no longer answers: the next pages get a new one.
+            problems.push(`${user} ${page}: ${(error as Error).message}, stuck in a loop?`)
+            tab = await context.tab()
           }
         }
       }
@@ -182,10 +188,16 @@ class Chrome {
     return new Chrome(process, profile, socket)
   }
 
+  /** Fails after a minute without an answer: a page stuck in a loop never answers its tab's commands. */
   send(method: string, params: object = {}, sessionId?: string) {
     const id = ++this.id
     return new Promise<Record<string, unknown>>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        this.pending.delete(id)
+        reject(new Error(`Chrome did not answer ${method} within a minute`))
+      }, 60_000)
       this.pending.set(id, (message) => {
+        clearTimeout(timeout)
         this.pending.delete(id)
         if (message.error) reject(new Error(`${method}: ${message.error.message}`))
         else resolve(message.result ?? {})
