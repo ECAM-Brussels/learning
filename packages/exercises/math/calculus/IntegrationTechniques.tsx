@@ -6,14 +6,15 @@ import {
   isMathJsonFunction,
   StepContext,
   tex,
+  withVariable,
   type Expression,
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { allKeyed, uniqBy } from 'es-toolkit'
+import { allKeyed } from 'es-toolkit'
 import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Choices, MultipleChoice } from '../../MultipleChoice'
+import { Choices } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */
@@ -43,8 +44,19 @@ const SKILLS: Record<Technique, SkillId> = {
 
 type Json = Expression<'output'>['json']
 
-const Integral = (props: { f: Expression<'output'>; d?: string }) =>
-  tex`\displaystyle \int ${props.f} \, \mathrm{d}${props.d ?? 'x'}`
+const Integral = (props: { f: Expression<'output'>; d: string }) =>
+  tex`\displaystyle \int ${props.f} \, \mathrm{d}${symbol(props.d)}`
+
+/** The symbol `name` as an expression, so that a formula writes `theta` as θ. */
+const symbol = (name: string) => expr({ json: name })
+
+/** The variable a substitution brings in: `u`, or else the first of `t`, `v`, `w` that `f` doesn't hold already. */
+const chooseNewVariable = (f: Expression<'output'>) =>
+  ['u', 't', 'v', 'w'].find((name) => !f.unknowns().includes(name)) ?? 'u'
+
+/** The angle of a trigonometric substitution: θ, or else φ or α when `f` holds θ already. */
+const chooseAngle = (f: Expression<'output'>) =>
+  ['theta', 'phi', 'alpha'].find((name) => !f.unknowns().includes(name)) ?? 'theta'
 
 /**
  * Asks which technique computes an integral, among those of the course, as a multiple choice.
@@ -56,15 +68,23 @@ const Integral = (props: { f: Expression<'output'>; d?: string }) =>
  */
 export const IntegrationTechnique = createStep({
   skill: async (data) => {
-    const found = await data.expr.findIntegrationTechnique()
+    const found = await data.expr.findIntegrationTechnique(data.variable)
     return found ? SKILLS[found.technique] : 'analysis/integrals'
   },
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { technique: v.picklist(techniques) },
+  },
+  compute: {
+    asked: async ({ data }) => ({
+      found: await data.expr.findIntegrationTechnique(data.variable, chooseAngle(data.expr)),
+    }),
   },
   prompt: (ctx) => {
     const step = useContext(StepContext)
@@ -75,7 +95,7 @@ export const IntegrationTechnique = createStep({
     return (
       <>
         <p>
-          Quelle technique permet de calculer <Integral f={ctx.data.expr} />
+          Quelle technique permet de calculer <Integral f={ctx.data.expr} d={ctx.data.variable} />
           {' '}?
         </p>
         <Choices
@@ -90,12 +110,9 @@ export const IntegrationTechnique = createStep({
       </>
     )
   },
-  grade: async (ctx) =>
-    (await ctx.data.expr.findIntegrationTechnique())?.technique === ctx.inputs.technique,
+  grade: (ctx) => ctx.computed.found?.technique === ctx.inputs.technique,
   feedback: (ctx) => {
-    const found = createMemo(() => ctx.data.expr.findIntegrationTechnique(), {
-      name: 'integration-technique-found',
-    })
+    const found = () => ctx.computed.found
     return (
       <Show when={!ctx.correct && found()}>
         {(found) => (
@@ -107,8 +124,9 @@ export const IntegrationTechnique = createStep({
               <Match when={found().technique === 'substitution' && found().u}>
                 {(u) => (
                   <>
-                    Un changement de variable{' '}: {tex`${found().at}`} contient {tex`u = ${u()}`}{' '}
-                    et, à un facteur près, sa dérivée.
+                    Un changement de variable{' '}: {tex`${found().at}`} contient{' '}
+                    {tex`${symbol(chooseNewVariable(ctx.data.expr))} = ${u()}`} et, à un facteur
+                    près, sa dérivée.
                   </>
                 )}
               </Match>
@@ -139,8 +157,8 @@ export const IntegrationTechnique = createStep({
               <Match when={found().technique === 'trigonometric-substitution' && found().x}>
                 {(x) => (
                   <>
-                    Une substitution trigonométrique{' '}: avec {tex`x = ${x()}`}, la racine se
-                    simplifie.
+                    Une substitution trigonométrique{' '}: avec{' '}
+                    {tex`${symbol(ctx.data.variable)} = ${x()}`}, la racine se simplifie.
                   </>
                 )}
               </Match>
@@ -152,72 +170,65 @@ export const IntegrationTechnique = createStep({
   },
 })
 
-/** Whether `json` depends on `x`. */
-const hasX = (json: Json): boolean =>
-  json === 'x' || (isMathJsonFunction(json) && json.slice(1).some(hasX))
-
-/** What a student might take for `u` in a substitution: a product's factors, the insides of the function's parts, its denominators. */
-function listSubstitutionCandidates(json: Json): Json[] {
-  if (!isMathJsonFunction(json)) return []
-  const [head, ...args] = json
-  const own = ['Sin', 'Cos', 'Tan', 'Exp', 'Ln', 'Sqrt'].includes(head)
-    ? args.slice(0, 1)
-    : head === 'Power'
-      ? args.filter((arg, i) => i === 0 || hasX(arg))
-      : head === 'Divide'
-        ? args.slice(1)
-        : head === 'Multiply' || head === 'InvisibleOperator'
-          ? args
-          : []
-  return [
-    ...own.filter((arg) => arg !== 'x' && hasX(arg)),
-    ...args.flatMap(listSubstitutionCandidates),
-  ]
-}
-
-/** What a student might take for `u` in integration by parts: the factors of the product. */
-const listPartsCandidates = (json: Json): Json[] =>
-  isMathJsonFunction(json) && ['Multiply', 'InvisibleOperator'].includes(json[0])
-    ? json.slice(1).filter(hasX)
-    : [json]
-
 /**
- * The help of `Substitution` and `IntegrationByParts`: `u` asked as a multiple choice among `candidates`,
- * the right one SymAPI's, added if it isn't among them.
+ * `u` for a substitution or an integration by parts, as a multiple choice among parts of the function,
+ * the help of `Substitution` and `IntegrationByParts`: SymAPI's `u` is right (`listUCandidates`).
+ * The choice is saved as the expression, so that a regrade reads it whatever the order of the choices.
  */
-function ChooseU(props: { f: Expression<'output'>; candidates: Json[] }) {
-  const found = createMemo(() => props.f.findIntegrationTechnique(), { name: 'choose-u-found' })
-  const choices = createMemo(
-    async () => {
-      const u = found()?.u
-      if (!u) return undefined
-      const candidates = uniqBy(props.candidates, (c) => JSON.stringify(c))
-      const matches = await Promise.all(candidates.map((c) => u.isEqual({ json: c })))
-      const index = matches.indexOf(true)
-      const all = index === -1 ? [...candidates, u.json] : candidates
-      return { all, answer: String(index === -1 ? candidates.length : index) }
-    },
-    { name: 'choose-u-choices' },
-  )
-  return (
-    <Show when={choices()}>
-      {(choices) => (
-        <MultipleChoice
-          prompt={
-            <p>
-              Quel {tex`u`} choisir{'\u202f'}?
-            </p>
-          }
-          choices={Object.fromEntries(
-            choices().all.map((c, i) => [String(i), tex`u = ${expr({ json: c }).asWritten()}`]),
-          )}
-          answer={choices().answer}
-          shuffle
+export const ChooseU = createStep({
+  schema: {
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+        technique: v.picklist(['substitution', 'parts']),
+      },
+      'expr',
+    ),
+    inputs: { u: 'expr' },
+  },
+  compute: {
+    asked: ({ data }) => data.expr.listCandidates(data.technique, data.variable),
+  },
+  prompt: (ctx) => {
+    const step = useContext(StepContext)
+    const group = () => {
+      const s = step?.()
+      return `choose-u:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
+    }
+    // A substitution's new variable, or the factor `u` of `\int u\,\mathrm{d}v`.
+    const letter = () =>
+      symbol(ctx.data.technique === 'substitution' ? chooseNewVariable(ctx.data.expr) : 'u')
+    // In the same order on every visit, so that the right one isn't always first.
+    const choices = () =>
+      [ctx.computed.right, ...ctx.computed.others]
+        .filter((u) => u !== null)
+        .map((u) => [JSON.stringify(u.json), tex`${letter()} = ${u.asWritten()}`] as const)
+        .toSorted(([a], [b]) => a.localeCompare(b))
+    const selected = () => {
+      const u = ctx.state.current.u
+      if (u === undefined) return []
+      return [typeof u === 'object' && 'json' in u ? JSON.stringify(u.json) : JSON.stringify(u)]
+    }
+    return (
+      <>
+        <p>
+          Quel {tex`${letter()}`} choisir{'\u202f'}?
+        </p>
+        <Choices
+          entries={choices()}
+          single
+          group={group()}
+          field="u"
+          selection={selected()}
+          readOnly={ctx.state.readOnly}
+          onChange={([u]) => ctx.state.set('u', { json: JSON.parse(u!) as Json })}
         />
-      )}
-    </Show>
-  )
-}
+      </>
+    )
+  },
+  grade: (ctx) => ctx.computed.right?.isEqual(ctx.inputs.u) ?? false,
+})
 
 /**
  * Asks for a change of variable in one step: `u`, then the integral written in `u` alone.
@@ -232,68 +243,75 @@ function ChooseU(props: { f: Expression<'output'>; candidates: Json[] }) {
 export const Substitution = createStep({
   skill: 'analysis/integrals/substitution',
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { u: 'expr', integral: 'expr' },
   },
-  help: (ctx) => (
-    <ChooseU f={ctx.data.expr} candidates={listSubstitutionCandidates(ctx.data.expr.json)} />
-  ),
-  prompt: (ctx) => (
-    <>
-      <p>
-        Choisis {tex`u`}, puis écris l'intégrale avec {tex`u`} seul{' '}:
-      </p>
-      <Attempt>
-        {tex`u =`} {ctx.inputs.u}
-        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`\displaystyle = \int`}{' '}
-        {ctx.inputs.integral} {tex`\,\mathrm{d}u`}
-      </Attempt>
-    </>
-  ),
-  grade: async (ctx) => {
-    const inU = await ctx.data.expr.changeVariable(ctx.inputs.u)
-    if (!inU) return false
-    const { equal, simpler } = await allKeyed({
-      equal: ctx.inputs.integral.isEqual(inU),
-      simpler: inU.findIntegrationTechnique('u').then((found) => found?.technique === 'table'),
-    })
-    return equal && simpler
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const u = chooseNewVariable(data.expr)
+      const inU = await data.expr.changeVariable({ [u]: inputs.u }, data.variable)
+      return {
+        inU,
+        ...(await allKeyed({
+          equal: inU ? inputs.integral.isEqual(inU) : Promise.resolve(false),
+          simpler: inU
+            ? inU.findIntegrationTechnique(u).then((found) => found?.technique === 'table')
+            : Promise.resolve(false),
+          du: inputs.u
+            .diff(data.variable)
+            .apply()
+            .then((du) => du.asFactor()),
+        })),
+      }
+    },
   },
-  feedback: (ctx) => {
-    const inU = createMemo(() => ctx.data.expr.changeVariable(ctx.inputs.u), {
-      name: 'substitution-in-u',
-    })
-    const du = createMemo(async () => (await ctx.inputs.u.diff('x').apply()).asFactor(), {
-      name: 'substitution-du',
-    })
-    const simpler = createMemo(
-      async () => {
-        const integral = inU()
-        return integral
-          ? (await integral.findIntegrationTechnique('u'))?.technique === 'table'
-          : false
-      },
-      { name: 'substitution-simpler' },
+  prompt: (ctx) => {
+    const u = () => symbol(chooseNewVariable(ctx.data.expr))
+    return (
+      <>
+        <p>
+          Choisis {tex`${u()}`}, puis écris l'intégrale avec {tex`${u()}`} seul{' '}:
+        </p>
+        <Attempt>
+          {tex`${u()} =`} {ctx.inputs.u}
+          {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
+          {tex`\displaystyle = \int`} {ctx.inputs.integral} {tex`\,\mathrm{d}${u()}`}
+        </Attempt>
+      </>
     )
+  },
+  help: (ctx) => (
+    <ChooseU expr={ctx.data.expr} variable={ctx.data.variable} technique="substitution" />
+  ),
+  grade: (ctx) => ctx.computed.equal && ctx.computed.simpler,
+  feedback: (ctx) => {
+    const inU = () => ctx.computed.inU
+    const du = () => ctx.computed.du
+    const name = () => chooseNewVariable(ctx.data.expr)
+    const u = () => symbol(name())
+    const x = () => symbol(ctx.data.variable)
     return (
       <Switch>
         <Match when={!ctx.correct && !inU()}>
           <Coach>
-            Avec {tex`u = ${ctx.inputs.u}`}, {tex`x`} ne disparaît pas de l'intégrale. Choisis une
-            fonction dont la dérivée apparaît en facteur.
+            Avec {tex`${u()} = ${ctx.inputs.u}`}, {tex`${x()}`} ne disparaît pas de l'intégrale.
+            Choisis une fonction dont la dérivée apparaît en facteur.
           </Coach>
           <ctx.Self />
         </Match>
-        <Match when={!ctx.correct && !simpler() && inU()}>
+        <Match when={!ctx.correct && !ctx.computed.simpler && inU()}>
           {(integral) => (
             <>
               <Coach>
-                Avec {tex`u = ${ctx.inputs.u}`}, l'intégrale devient{' '}
-                <Integral f={integral()} d="u" />, qui n'est pas plus simple. Choisis une fonction
-                dont la dérivée apparaît en facteur.
+                Avec {tex`${u()} = ${ctx.inputs.u}`}, l'intégrale devient{' '}
+                <Integral f={integral()} d={name()} />, qui n'est pas plus simple. Choisis une
+                fonction dont la dérivée apparaît en facteur.
               </Coach>
               <ctx.Self />
             </>
@@ -301,9 +319,10 @@ export const Substitution = createStep({
         </Match>
         <Match when={!ctx.correct}>
           <Coach>
-            Avec {tex`u = ${ctx.inputs.u}`}, on a {tex`\mathrm{d}u = ${du()} \, \mathrm{d}x`}
-            {' '}: remplace {tex`\mathrm{d}x`} par {tex`\mathrm{d}u`} divisé par {tex`${du()}`},
-            puis exprime le reste avec {tex`u`}.
+            Avec {tex`${u()} = ${ctx.inputs.u}`}, on a{' '}
+            {tex`\mathrm{d}${u()} = ${du()} \, \mathrm{d}${x()}`}
+            {' '}: remplace {tex`\mathrm{d}${x()}`} par {tex`\mathrm{d}${u()}`} divisé par{' '}
+            {tex`${du()}`}, puis exprime le reste avec {tex`${u()}`}.
           </Coach>
           <ctx.Self />
         </Match>
@@ -325,36 +344,40 @@ export const Substitution = createStep({
 export const IntegrationByParts = createStep({
   skill: 'analysis/integrals/parts',
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { u: 'expr', v: 'expr' },
   },
-  help: (ctx) => <ChooseU f={ctx.data.expr} candidates={listPartsCandidates(ctx.data.expr.json)} />,
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        verdict: judgeParts(data.expr, data.variable, inputs),
+        // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
+        rest: data.expr.divide(inputs.u).simplify().apply(),
+      }),
+  },
   prompt: (ctx) => (
     <>
       <p>
         Choisis {tex`u`}, puis {tex`v`}, une primitive de ce qui reste{' '}:
       </p>
       <Attempt>
-        <Integral f={ctx.data.expr} /> {tex`\displaystyle = u v - \int v \, u' \, \mathrm{d}x`}
+        <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
+        {tex`\displaystyle = u v - \int v \, u' \, \mathrm{d}${symbol(ctx.data.variable)}`}
         {tex`\qquad u =`} {ctx.inputs.u} {tex`\qquad v =`} {ctx.inputs.v}
       </Attempt>
     </>
   ),
-  grade: async (ctx) => {
-    const verdict = await judgeParts(ctx.data.expr, ctx.inputs)
-    return verdict === 'right'
-  },
+  help: (ctx) => <ChooseU expr={ctx.data.expr} variable={ctx.data.variable} technique="parts" />,
+  grade: (ctx) => ctx.computed.verdict === 'right',
   feedback: (ctx) => {
-    const verdict = createMemo(() => judgeParts(ctx.data.expr, ctx.inputs), {
-      name: 'parts-verdict',
-    })
-    // Simplified once, so that the coach and the antiderivative asked show e^x for x e^x / x.
-    const rest = createMemo(() => ctx.data.expr.divide(ctx.inputs.u).simplify().apply(), {
-      name: 'parts-rest',
-    })
+    const verdict = () => ctx.computed.verdict
+    const rest = () => ctx.computed.rest
     return (
       <Switch>
         <Match when={verdict() === 'rest-has-no-antiderivative'}>
@@ -374,7 +397,7 @@ export const IntegrationByParts = createStep({
           <Coach>
             {tex`v`} est une primitive de ce qui reste, {tex`${rest()}`}.
           </Coach>
-          <Antiderivative expr={rest()}>
+          <Antiderivative expr={rest()} variable={ctx.data.variable}>
             <ctx.Self />
           </Antiderivative>
         </Match>
@@ -386,17 +409,21 @@ export const IntegrationByParts = createStep({
 /** What is right or wrong in a choice of `u` and `v`, for integration by parts. */
 async function judgeParts(
   f: Expression<'output'>,
+  x: string,
   { u, v }: { u: Expression<'output'>; v: Expression<'output'> },
 ) {
-  const [parts, found] = await Promise.all([f.findPartsFactors(u), f.findIntegrationTechnique()])
+  const [parts, found] = await Promise.all([
+    f.findPartsFactors(u, x),
+    f.findIntegrationTechnique(x),
+  ])
   if (!parts) return 'rest-has-no-antiderivative'
   const ofSympy = found?.u ? await u.isEqual(found.u) : false
   const otherFactor =
     found?.technique === 'cyclic-parts' && found.dv ? await u.isEqual(found.dv) : false
-  const left = await parts.v.multiply(parts.du).findIntegrationTechnique()
+  const left = await parts.v.multiply(parts.du).findIntegrationTechnique(x)
   const simpler = ofSympy || otherFactor || left?.technique === 'table'
   if (!simpler) return 'no-simpler'
-  return (await v.diff('x').isEqual(f.divide(u))) ? 'right' : 'wrong-v'
+  return (await v.diff(x).isEqual(f.divide(u))) ? 'right' : 'wrong-v'
 }
 
 /**
@@ -415,6 +442,13 @@ export const PartialFractions = createStep({
     },
     inputs: { decomposition: 'expr' },
   },
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        equal: inputs.decomposition.isEqual(data.expr),
+        decomposed: inputs.decomposition.isPartialFractionDecomposition(),
+      }),
+  },
   prompt: (ctx) => (
     <>
       <p>Décompose en fractions simples{' '}:</p>
@@ -423,20 +457,11 @@ export const PartialFractions = createStep({
       </Attempt>
     </>
   ),
-  grade: async (ctx) => {
-    const { equal, decomposed } = await allKeyed({
-      equal: ctx.inputs.decomposition.isEqual(ctx.data.expr),
-      decomposed: ctx.inputs.decomposition.isPartialFractionDecomposition(),
-    })
-    return equal && decomposed
-  },
+  grade: (ctx) => ctx.computed.equal && ctx.computed.decomposed,
   feedback: (ctx) => {
-    const equal = createMemo(() => ctx.inputs.decomposition.isEqual(ctx.data.expr), {
-      name: 'partial-fractions-equal',
-    })
     return (
       <Switch>
-        <Match when={!ctx.correct && !equal()}>
+        <Match when={!ctx.correct && !ctx.computed.equal}>
           <Coach>
             Ta décomposition ne vaut pas {tex`${ctx.data.expr}`}
             {' '}: remets-la au même dénominateur pour le vérifier.
@@ -465,10 +490,13 @@ export const PartialFractions = createStep({
 export const TrigonometricRewrite = createStep({
   skill: 'analysis/integrals/trigonometric-identities',
   schema: {
-    data: {
-      /** The function of `x`, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { rewritten: 'expr' },
   },
   prompt: (ctx) => (
@@ -483,11 +511,15 @@ export const TrigonometricRewrite = createStep({
     </>
   ),
   grade: async (ctx) =>
-    integrateByTable(ctx.inputs.rewritten) !== undefined &&
+    integrateByTable(ctx.inputs.rewritten, ctx.data.variable) !== undefined &&
     (await ctx.inputs.rewritten.isEqual(ctx.data.expr)),
   feedback: (ctx) => (
     <Switch>
-      <Match when={!ctx.correct && integrateByTable(ctx.inputs.rewritten) === undefined}>
+      <Match
+        when={
+          !ctx.correct && integrateByTable(ctx.inputs.rewritten, ctx.data.variable) === undefined
+        }
+      >
         <Coach>
           Il reste un produit ou une puissance{' '}: utilise {tex`\sin^2 x = \frac{1 - \cos 2x}{2}`}
           , {tex`\cos^2 x = \frac{1 + \cos 2x}{2}`} ou {tex`\sin x \cos x = \frac{\sin 2x}{2}`}.
@@ -512,23 +544,27 @@ export const TrigonometricRewrite = createStep({
 export const CyclicParts = createStep({
   skill: 'analysis/integrals/parts/cyclic',
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { attempt: 'expr' },
   },
+  compute: {
+    asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique(data.variable) }),
+  },
   prompt: (ctx) => {
-    const found = createMemo(() => ctx.data.expr.findIntegrationTechnique(), {
-      name: 'cyclic-parts-relation',
-    })
+    const found = () => ctx.computed.found
     return (
       <>
         <Show when={found()?.remainder && found()?.coefficient && found()}>
           {(found) => (
             <p>
               Deux intégrations par parties donnent, avec{' '}
-              {tex`\displaystyle I = \int ${ctx.data.expr} \, \mathrm{d}x`}
+              {tex`\displaystyle I = \int ${ctx.data.expr} \, \mathrm{d}${symbol(ctx.data.variable)}`}
               {'\u00a0'}:{' '}
               {tex`I = ${found().remainder} ${writeTerm(found().coefficient!).sign} ${writeTerm(found().coefficient!).factor} I`}
               . Isole {tex`I`}
@@ -542,7 +578,7 @@ export const CyclicParts = createStep({
       </>
     )
   },
-  grade: (ctx) => ctx.inputs.attempt.diff('x').isEqual(ctx.data.expr),
+  grade: (ctx) => ctx.inputs.attempt.diff(ctx.data.variable).isEqual(ctx.data.expr),
   feedback: (ctx) => (
     <Show when={!ctx.correct}>
       <Coach>
@@ -578,7 +614,11 @@ function readTrigonometricSubstitution(json: Json) {
  * The right triangle that takes a trigonometric substitution back to `x`: its angle θ,
  * and sides `a`, `x` and the root, placed by the function, so that `\sin θ`, `\cos θ` or `\tan θ` read in it.
  */
-export function SubstitutionTriangle(props: { substitution: Expression<'output'> }) {
+export function SubstitutionTriangle(props: {
+  substitution: Expression<'output'>
+  variable: string
+  angle: string
+}) {
   const read = () => readTrigonometricSubstitution(props.substitution.json)
   // θ at B; CA is opposite it, BC adjacent, AB the hypotenuse.
   const A: FigurePoint = [0, 3]
@@ -590,24 +630,25 @@ export function SubstitutionTriangle(props: { substitution: Expression<'output'>
     const a = expr({ json: found.a }).asWritten()
     const square: Json = typeof found.a === 'number' ? found.a * found.a : ['Power', found.a, 2]
     const root = (json: Json) => expr({ json: ['Sqrt', json] }).asWritten()
+    const x = props.variable
     switch (found.fn) {
       case 'Sin':
         return {
-          opposite: tex`x`,
-          adjacent: tex`${root(['Subtract', square, ['Power', 'x', 2]])}`,
+          opposite: tex`${symbol(x)}`,
+          adjacent: tex`${root(['Subtract', square, ['Power', x, 2]])}`,
           hypotenuse: tex`${a}`,
         }
       case 'Tan':
         return {
-          opposite: tex`x`,
+          opposite: tex`${symbol(x)}`,
           adjacent: tex`${a}`,
-          hypotenuse: tex`${root(['Add', square, ['Power', 'x', 2]])}`,
+          hypotenuse: tex`${root(['Add', square, ['Power', x, 2]])}`,
         }
       case 'Sec':
         return {
-          opposite: tex`${root(['Subtract', ['Power', 'x', 2], square])}`,
+          opposite: tex`${root(['Subtract', ['Power', x, 2], square])}`,
           adjacent: tex`${a}`,
-          hypotenuse: tex`x`,
+          hypotenuse: tex`${symbol(x)}`,
         }
     }
   }
@@ -626,7 +667,7 @@ export function SubstitutionTriangle(props: { substitution: Expression<'output'>
             sides={[sides().hypotenuse, sides().adjacent, sides().opposite]}
           />
           <Figure.RightAngle at={C} towards={[A, B]} />
-          <Figure.Angle at={B} between={[C, A]} label={tex`\theta`} />
+          <Figure.Angle at={B} between={[C, A]} label={tex`${symbol(props.angle)}`} />
         </Figure>
       )}
     </Show>
@@ -644,57 +685,68 @@ export function SubstitutionTriangle(props: { substitution: Expression<'output'>
 export const TrigonometricSubstitution = createStep({
   skill: 'analysis/integrals/trigonometric-substitution',
   schema: {
-    data: {
-      /** The function of `x` to integrate, with a root of `a^2 - x^2`, `a^2 + x^2` or `x^2 - a^2`, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function of `x` to integrate, with a root of `a^2 - x^2`, `a^2 + x^2` or `x^2 - a^2`, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { substitution: 'expr', integral: 'expr' },
   },
-  prompt: (ctx) => (
-    <>
-      <p>
-        Pose {tex`x`} en fonction de {tex`\theta`}, puis écris l'intégrale en {tex`\theta`}
-        {'\u00a0'}:
-      </p>
-      <Attempt>
-        {tex`x =`} {ctx.inputs.substitution}
-        {tex`\qquad`} <Integral f={ctx.data.expr} /> {tex`\displaystyle = \int`}{' '}
-        {ctx.inputs.integral} {tex`\,\mathrm{d}\theta`}
-      </Attempt>
-    </>
-  ),
-  grade: async (ctx) => {
-    const inTheta = await ctx.data.expr.substituteTrigonometric(ctx.inputs.substitution)
-    if (!inTheta) return false
-    return ctx.inputs.integral.isEqual(inTheta)
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const angle = chooseAngle(data.expr)
+      const { inTheta, dx } = await allKeyed({
+        inTheta: data.expr.substituteTrigonometric({ [data.variable]: inputs.substitution }, angle),
+        dx: inputs.substitution
+          .diff(angle)
+          .apply()
+          .then((dx) => dx.asFactor()),
+      })
+      return { inTheta, dx, equal: inTheta ? await inputs.integral.isEqual(inTheta) : false }
+    },
   },
+  prompt: (ctx) => {
+    const x = () => symbol(ctx.data.variable)
+    const angle = () => symbol(chooseAngle(ctx.data.expr))
+    return (
+      <>
+        <p>
+          Pose {tex`${x()}`} en fonction de {tex`${angle()}`}, puis écris l'intégrale en{' '}
+          {tex`${angle()}`}
+          {'\u00a0'}:
+        </p>
+        <Attempt>
+          {tex`${x()} =`} {ctx.inputs.substitution}
+          {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
+          {tex`\displaystyle = \int`} {ctx.inputs.integral} {tex`\,\mathrm{d}${angle()}`}
+        </Attempt>
+      </>
+    )
+  },
+  grade: (ctx) => ctx.computed.equal,
   feedback: (ctx) => {
-    const inTheta = createMemo(
-      () => ctx.data.expr.substituteTrigonometric(ctx.inputs.substitution),
-      {
-        name: 'trigonometric-substitution-in-theta',
-      },
-    )
-    const dx = createMemo(
-      async () => (await ctx.inputs.substitution.diff('theta').apply()).asFactor(),
-      { name: 'trigonometric-substitution-dx' },
-    )
+    const dx = () => ctx.computed.dx
+    const x = () => symbol(ctx.data.variable)
+    const angle = () => symbol(chooseAngle(ctx.data.expr))
     return (
       <Switch>
-        <Match when={!ctx.correct && !inTheta()}>
+        <Match when={!ctx.correct && !ctx.computed.inTheta}>
           <Coach>
-            Cette substitution ne fait pas disparaître la racine. Pose {tex`x = a \sin\theta`} pour{' '}
-            {tex`a^2 - x^2`}, {tex`x = a \tan\theta`} pour {tex`a^2 + x^2`} et{' '}
-            {tex`x = \frac{a}{\cos\theta}`} pour {tex`x^2 - a^2`}.
+            Cette substitution ne fait pas disparaître la racine. Pose{' '}
+            {tex`${x()} = a \sin ${angle()}`} pour {tex`a^2 - ${x()}^2`},{' '}
+            {tex`${x()} = a \tan ${angle()}`} pour {tex`a^2 + ${x()}^2`} et{' '}
+            {tex`${x()} = \frac{a}{\cos ${angle()}}`} pour {tex`${x()}^2 - a^2`}.
           </Coach>
           <ctx.Self />
         </Match>
         <Match when={!ctx.correct}>
           <Coach>
-            Avec {tex`x = ${ctx.inputs.substitution}`},{' '}
-            {tex`\mathrm{d}x = ${dx()} \, \mathrm{d}\theta`}
-            {'\u00a0'}: remplace aussi {tex`x`} sous la racine, et simplifie avec{' '}
-            {tex`\cos^2\theta + \sin^2\theta = 1`}.
+            Avec {tex`${x()} = ${ctx.inputs.substitution}`},{' '}
+            {tex`\mathrm{d}${x()} = ${dx()} \, \mathrm{d}${angle()}`}
+            {'\u00a0'}: remplace aussi {tex`${x()}`} sous la racine, et simplifie avec{' '}
+            {tex`\cos^2 ${angle()} + \sin^2 ${angle()} = 1`}.
           </Coach>
           <ctx.Self />
         </Match>
@@ -707,44 +759,62 @@ export const TrigonometricSubstitution = createStep({
  * The help for an integral that needs a technique: which one (`IntegrationTechnique`),
  * then the technique's step on the term that needs it, then the children, such as the question again.
  */
-export function TechniqueScaffold(props: { f: Expression<'output'>; children: JSX.Element }) {
-  const found = createMemo(() => props.f.findIntegrationTechnique(), {
+export function TechniqueScaffold(props: {
+  f: Expression<'output'>
+  variable: string
+  children: JSX.Element
+}) {
+  const angle = () => chooseAngle(props.f)
+  const found = createMemo(() => props.f.findIntegrationTechnique(props.variable, angle()), {
     name: 'technique-scaffold-found',
   })
   return (
-    <IntegrationTechnique expr={props.f}>
+    <IntegrationTechnique expr={props.f} variable={props.variable}>
       <Show when={found()} fallback={props.children}>
         {(found) => (
           <Switch fallback={props.children}>
             <Match when={found().technique === 'substitution'}>
-              <Substitution expr={found().at}>{props.children}</Substitution>
+              <Substitution expr={found().at} variable={props.variable}>
+                {props.children}
+              </Substitution>
             </Match>
             <Match when={found().technique === 'parts'}>
-              <IntegrationByParts expr={found().at}>{props.children}</IntegrationByParts>
+              <IntegrationByParts expr={found().at} variable={props.variable}>
+                {props.children}
+              </IntegrationByParts>
             </Match>
             <Match when={found().technique === 'partial-fractions'}>
               <PartialFractions expr={found().at}>{props.children}</PartialFractions>
             </Match>
             <Match when={found().technique === 'trigonometric-identities'}>
-              <TrigonometricRewrite expr={found().at}>{props.children}</TrigonometricRewrite>
+              <TrigonometricRewrite expr={found().at} variable={props.variable}>
+                {props.children}
+              </TrigonometricRewrite>
             </Match>
             <Match when={found().technique === 'cyclic-parts'}>
-              <IntegrationByParts expr={found().at}>
+              <IntegrationByParts expr={found().at} variable={props.variable}>
                 <Coach>
                   Il reste une intégrale du même type{'\u00a0'}: intègre-la encore par parties, en
                   dérivant le même type de facteur.
                 </Coach>
-                <CyclicParts expr={found().at}>{props.children}</CyclicParts>
+                <CyclicParts expr={found().at} variable={props.variable}>
+                  {props.children}
+                </CyclicParts>
               </IntegrationByParts>
             </Match>
             <Match when={found().technique === 'trigonometric-substitution' && found().x}>
               {(x) => (
-                <TrigonometricSubstitution expr={found().at}>
+                <TrigonometricSubstitution expr={found().at} variable={props.variable}>
                   <Coach>
-                    Intègre en {tex`\theta`}, puis reviens à {tex`x`} avec {tex`x = ${x()}`} et ce
-                    triangle{'\u00a0'}:
+                    Intègre en {tex`${symbol(angle())}`}, puis reviens à{' '}
+                    {tex`${symbol(props.variable)}`} avec {tex`${symbol(props.variable)} = ${x()}`}{' '}
+                    et ce triangle{'\u00a0'}:
                   </Coach>
-                  <SubstitutionTriangle substitution={x()} />
+                  <SubstitutionTriangle
+                    substitution={x()}
+                    variable={props.variable}
+                    angle={angle()}
+                  />
                   {props.children}
                 </TrigonometricSubstitution>
               )}

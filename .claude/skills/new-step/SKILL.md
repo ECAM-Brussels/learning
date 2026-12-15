@@ -98,6 +98,18 @@ Say so and ask before making such a change elsewhere.
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
+- What a step computes, above all what it asks SymAPI, is `compute: { asked, answered }`, each returning an object:
+  `asked: async ({ data }) => …` as soon as the question shows, read as `ctx.computed` in `prompt` and `help`,
+  and `answered: async ({ data, inputs, ...asked }) => …` once there is an answer, which it always has,
+  read with what `asked` found in `grade`, `feedback` and `remediation`'s `mistakes`.
+  Give only the one a step needs.
+  What `grade` and `feedback` both need is computed in `answered` once, never in `grade` and again in a memo of the feedback.
+  The types are exact: never `!` or `?.` on `ctx.computed`, which would hide a mistake.
+  Place `compute` right after `schema`: TypeScript infers its types before the functions that read them.
+  `createStep` caches each (`query`), so the grade and the feedback compute them once.
+  What only a wrong answer's remediation needs stays a memo in the feedback: `answered` runs for right answers too.
+  A multiple choice whose choices come from the data computes them in `asked` and saves the chosen value
+  (an expression), not its place among them (`ChooseU`).
 - `help` is what the student may ask for before answering, with a button « Aide »,
   such as `u` as a multiple choice in `Substitution`: asking for it counts against mastery, as a mistake.
   Its steps' answers aren't saved, and it holds no `Self`.

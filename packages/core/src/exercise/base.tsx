@@ -10,7 +10,7 @@ import {
   QuantityField,
 } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
-import { revalidate, useLocation } from '@solidjs/router'
+import { query, revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { allKeyed, mapValues, noop, throttle } from 'es-toolkit'
 import {
@@ -324,6 +324,43 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
 }
 
 /**
+ * A step's data, `shape`, with its `variable` filled in once: the one given,
+ * or else the only unknown of the expression in `field`, which is in this variable.
+ * Data saved before a step took a variable reads as it did then: in `x` when it is a constant,
+ * or when `x` is one of several unknowns, such as `x^2 + x + C`.
+ * Other data with several unknowns needs its variable, and is refused without it.
+ *
+ * @example
+ * schema: {
+ *   data: withVariable({ f: 'expr' }, 'f'), // ctx.data.variable: 't' for f = '\\sin(3t)'
+ *   inputs: { attempt: 'expr' },
+ * }
+ */
+export function withVariable<T extends RawShape>(shape: T, field: keyof T & string) {
+  return v.pipe(
+    v.object({
+      ...RawObjectSchema(shape).entries,
+      /** The variable of the expression, needed when it has other unknowns. */
+      variable: v.optional(v.string()),
+    }),
+    v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+      const e = value[field] as Expression<'output'>
+      const unknowns = e.unknowns()
+      const variable =
+        e.variable(value.variable) ??
+        (unknowns.length === 0 || unknowns.includes('x') ? 'x' : undefined)
+      if (variable === undefined) {
+        addIssue({
+          message: `Name the variable of ${e.toString()}: it has the unknowns ${unknowns.join(', ')}`,
+        })
+        return NEVER
+      }
+      return { ...value, variable }
+    }),
+  )
+}
+
+/**
  * The schema of a new answer, async checks included,
  * whose messages are shown to the student until they hold (`issueMessages`).
  */
@@ -424,12 +461,21 @@ export type Attempt<Inputs = Record<string, unknown>> = {
   note?: string
 }
 
+/** What a step computes when it has no `compute`: no key, so that `computed` merges with what it computes. */
+// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- An object without keys is what it means.
+export type Nothing = Record<never, never>
+
+/** `A` over `B`, as `{ ...b, ...a }` merges them: what `compute` gives once answered. */
+type Merge<B, A> = Omit<B, keyof A> & A
+
 /**
  * What `feedback` receives, for a step whose data and answer are `Data` and `Inputs` (as parsed),
  * so that a helper can write a step's feedback, as `remediation` does in `@learning/exercises`.
  */
-export type FeedbackProps<Data, Inputs> = {
+export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
   data: Data
+  /** What the step computes once asked and once answered (`compute`), such as what SymAPI finds, merged. */
+  computed: Computed
   inputs: Inputs
   correct: boolean
   /** The earlier answers to the same question in this conversation, the first first: each `Self` remembers the one before it. */
@@ -460,7 +506,7 @@ type Infer<T, U extends 'input' | 'output' = 'input'> =
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
-type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
+type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothing> = {
   /**
    * The skill of the graph (`@learning/skills`) the exercise practises, saved with every answer.
    * A function finds it from the data, such as whether an equation is linear or quadratic;
@@ -497,7 +543,32 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   grade: (ctx: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
+    /** {@inheritDoc FeedbackProps.computed} */
+    computed: NoInfer<Merge<B, A>>
   }) => MaybeAsync<boolean> | MaybeAsync<boolean>[]
+  /**
+   * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
+   * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
+   * then `answered` from the data, the saved answer and what `asked` found, once the student answers,
+   * given with it to `grade` and `feedback`, which then share one computation.
+   * Each returns an object, `answered`'s keys over `asked`'s; a regrade computes both again.
+   * Place it right after `schema`: TypeScript infers its types before the functions that read them.
+   *
+   * @example
+   * compute: {
+   *   asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+   *   answered: async ({ data, inputs, found }) => ({ right: await inputs.u.isEqual(found?.u ?? 0) }),
+   * }
+   */
+  compute?: {
+    asked?: (ctx: { data: Infer<NoInfer<D>, 'output'> }) => MaybeAsync<B>
+    answered?: (
+      ctx: Omit<NoInfer<B>, 'data' | 'inputs'> & {
+        data: Infer<NoInfer<D>, 'output'>
+        inputs: v.InferOutput<NoInfer<I>>
+      },
+    ) => MaybeAsync<A>
+  }
   /**
    * What the student sees: the statement and the fields to answer in.
    * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
@@ -513,6 +584,8 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    */
   prompt: (props: {
     data: Infer<NoInfer<D>, 'output'>
+    /** What `compute.asked` found. */
+    computed: NoInfer<B>
     inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
     /**
      * What the student entered: the saved answer, the current draft, and a function to change it.
@@ -541,7 +614,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * @example
    * help: (ctx) => <Coach>Cherche une fonction dont la dérivée apparaît en facteur dans {tex`${ctx.data.expr}`}.</Coach>
    */
-  help?: (props: { data: Infer<NoInfer<D>, 'output'> }) => JSX.Element
+  help?: (props: { data: Infer<NoInfer<D>, 'output'>; computed: NoInfer<B> }) => JSX.Element
   /**
    * What the fields hold before the student types, from the data:
    * for instance code to complete, as `PythonCode`'s `initialCode` does.
@@ -565,9 +638,12 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
    * )
    */
   feedback?: (
-    props: Omit<FeedbackProps<Infer<NoInfer<D>, 'output'>, v.InferOutput<NoInfer<I>>>, 'Self'> & {
+    props: Omit<
+      FeedbackProps<Infer<NoInfer<D>, 'output'>, v.InferOutput<NoInfer<I>>, NoInfer<Merge<B, A>>>,
+      'Self'
+    > & {
       /** {@inheritDoc FeedbackProps.Self} */
-      Self: Component<Partial<StepBaseProps<NoInfer<D>, I>> & { note?: string }>
+      Self: Component<Partial<StepBaseProps<NoInfer<D>, I, B, A>> & { note?: string }>
     },
   ) => JSX.Element
   /**
@@ -605,9 +681,11 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>> = {
   options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
 }
 
-type StepProps<S extends StepSchema> = StepBaseProps<
+type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
   ShapeSchema<NoInfer<S>['data']>,
-  RawObjectSchema<NoInfer<S>['inputs']>
+  RawObjectSchema<NoInfer<S>['inputs']>,
+  B,
+  A
 > & { schema: S }
 
 function useExerciseContext() {
@@ -624,7 +702,9 @@ function useExerciseContext() {
  * Prefer `createStep`: a step is reusable, can be placed in other steps' feedback, and its data is typed.
  * `id` names the exercise on its page, to save its answers.
  */
-export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
+export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
+  props: StepProps<S, B, A> & { id?: string },
+) {
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
   // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
@@ -637,7 +717,7 @@ export function Step<S extends StepSchema>(props: StepProps<S> & { id?: string }
   )
 }
 
-function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
+function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?: string }) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -838,6 +918,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       // a step saved as soon as it is seen may still be loading, which `data()` would wait for.
       const before = snapshot(step)
       const stepData = before.data
+      const compute = props.compute
       const parsed = await safeParseAnswer(newAnswer(), newState)
       if (!parsed.success) {
         // The checks' messages already tell the student why, but not the author of a preview.
@@ -850,7 +931,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       if (submitted) {
         setStatus('grading')
         affects(step, 'submitted')
-        const result = props.grade({ data: stepData, inputs: state })
+        const result = props.grade({
+          data: stepData,
+          inputs: state,
+          computed: await computeAnswered(compute, stepData, state),
+        })
         correct = Array.isArray(result)
           ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
           : await result
@@ -1032,11 +1117,11 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
     },
   } satisfies ComponentProps<typeof props.prompt>['state']
 
-  const Self = (attrs: Partial<StepProps<S>> & { note?: string }) => {
+  const Self = (attrs: Partial<StepProps<S, B, A>> & { note?: string }) => {
     const attempts = [
       ...(props.attempts ?? []),
       { inputs: saved(), correct: step.correct ?? false, note: attrs.note },
-    ] as StepProps<S>['attempts']
+    ] as StepProps<S, B, A>['attempts']
     return (
       <ExerciseOptions depth={options().depth}>
         <Step {...props} data={data()} {...omit(attrs, 'note')} attempts={attempts} />
@@ -1059,6 +1144,21 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const Prompt = dynamic(() => props.prompt)
   const Feedback = dynamic(() => props.feedback)
   const Help = dynamic(() => props.help)
+  const asked = createMemo(() => props.compute?.asked?.({ data: data() }) ?? ({} as B), {
+    name: 'step-asked',
+  })
+  const answered = createMemo(
+    () => {
+      const found = asked()
+      const compute = props.compute?.answered
+      if (!compute || !stored().submitted) return found as Merge<B, A>
+      return Promise.resolve(compute({ ...found, data: data(), inputs: saved() })).then((more) => ({
+        ...found,
+        ...more,
+      }))
+    },
+    { name: 'step-answered' },
+  )
   const [helped, setHelped] = createSignal(false, { name: 'step-helped' })
   const askHelp = async () => {
     setHelped(true)
@@ -1107,7 +1207,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             }}
           >
             <div class="grow">
-              <Prompt data={data()} inputs={fields()} state={promptState} />
+              <Prompt data={data()} computed={asked()} inputs={fields()} state={promptState} />
               {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
               <Loading>
                 <Show when={canSubmit() && !resetting()}>
@@ -1163,7 +1263,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
             value={{ context: createMemoryContext(), answer: (i) => preview?.answer(i) }}
           >
             <StepBoundary offset={1}>
-              <Help data={data()} />
+              <Help data={data()} computed={asked()} />
             </StepBoundary>
           </PreviewContext>
         </Show>
@@ -1204,6 +1304,7 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
         <StepBoundary fallback="Chargement du feedback..." offset={1}>
           <Feedback
             data={data()}
+            computed={answered()}
             inputs={saved()}
             correct={step.correct ?? false}
             attempts={props.attempts ?? []}
@@ -1262,12 +1363,26 @@ const kinds = new Map<string, unknown>()
  */
 export const answerRecorder: { current?: (step: unknown, saved: StoredStep) => void } = {}
 
+/** What `compute` gives for an answer: what it computes once asked, then once answered, merged. */
+async function computeAnswered<B, A>(
+  compute:
+    { asked?: (ctx: never) => MaybeAsync<B>; answered?: (ctx: never) => MaybeAsync<A> } | undefined,
+  data: unknown,
+  inputs: unknown,
+): Promise<Merge<B, A>> {
+  type Run<R> = (ctx: unknown) => MaybeAsync<R>
+  const found = (await (compute?.asked as Run<B> | undefined)?.({ data })) ?? ({} as B)
+  const more =
+    (await (compute?.answered as Run<A> | undefined)?.({ ...found, data, inputs })) ?? ({} as A)
+  return { ...found, ...more }
+}
+
 /**
  * Grades an answer to the given question as `grade` would now:
  * `null` when the question or the answer no longer parses with the step's schema.
  */
-async function gradeAnswer<S extends StepSchema>(
-  step: Pick<StepProps<S>, 'schema' | 'grade'>,
+async function gradeAnswer<S extends StepSchema, B, A>(
+  step: Pick<StepProps<S, B, A>, 'schema' | 'grade' | 'compute'>,
   saved: { data: unknown; state: unknown },
 ) {
   const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
@@ -1276,6 +1391,7 @@ async function gradeAnswer<S extends StepSchema>(
   const result = step.grade({
     data: data.output,
     inputs: state.output as Partial<InferShape<S['inputs']>>,
+    computed: await computeAnswered(step.compute, data.output, state.output),
   } as Parameters<typeof step.grade>[0])
   return Array.isArray(result)
     ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
@@ -1289,8 +1405,8 @@ async function gradeAnswer<S extends StepSchema>(
  * @example
  * expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)
  */
-export const grade = <S extends StepSchema>(
-  step: { config: Pick<StepProps<S>, 'schema' | 'grade'> },
+export const grade = <S extends StepSchema, B, A>(
+  step: { config: Pick<StepProps<S, B, A>, 'schema' | 'grade' | 'compute'> },
   data: InferShape<S['data']>,
   inputs: InferShape<S['inputs']>,
 ) => gradeAnswer(step.config, { data, state: inputs })
@@ -1300,7 +1416,8 @@ export const grade = <S extends StepSchema>(
  * and graded again with its saved question, as a regrade grades it: whether it parses, and its grade now.
  */
 export async function regradeSavedAnswer(
-  step: { config: Pick<StepProps<StepSchema>, 'schema' | 'grade'> },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Any step's computed data.
+  step: { config: Pick<StepProps<StepSchema, any, any>, 'schema' | 'grade' | 'compute'> },
   saved: StoredStep,
 ) {
   if (!savedAnswerParses(step, saved)) return { parses: false }
@@ -1325,8 +1442,18 @@ export function findStep(element: Element): unknown {
   return kind ? kinds.get(kind) : undefined
 }
 
-export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'>) {
+export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
+  step: Omit<StepProps<S, B, A>, 'data'>,
+) {
   const kind = `step-${kinds.size + 1}`
+  // Once for the same data and answer: grading computes it, then the feedback once the answer is saved,
+  // and `Self` asking the question again. The key is their JSON, an expression's as written.
+  const compute =
+    step.compute &&
+    ({
+      asked: step.compute.asked && query(step.compute.asked, `${kind}-asked`),
+      answered: step.compute.answered && query(step.compute.answered, `${kind}-answered`),
+    } as typeof step.compute)
   const StepComponent: Component<
     {
       /**
@@ -1337,8 +1464,8 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
       id?: string
       /** The skill the exercise practises here, instead of the one its step finds. */
       skill?: SkillId
-    } & Pick<StepProps<S>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data']> | { data: StepProps<S>['data'] })
+    } & Pick<StepProps<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
+      (InferShape<S['data']> | { data: StepProps<S, B, A>['data'] })
   > = (props) => {
     const data = omit(
       props,
@@ -1354,6 +1481,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
     return (
       <Step
         {...step}
+        compute={compute}
         kind={kind}
         id={props.id}
         class={props.class ?? step.class}
@@ -1361,7 +1489,7 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
         // `in` can't tell the data apart from attributes that might be named data.
-        data={('data' in props ? props.data : data) as StepProps<S>['data']}
+        data={('data' in props ? props.data : data) as StepProps<S, B, A>['data']}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}
@@ -1385,7 +1513,11 @@ export function createStep<S extends StepSchema>(step: Omit<StepProps<S>, 'data'
 /**
  * A step made by `createStep`, to be used as a tag or in another step's feedback.
  */
-export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S>>
+/* eslint-disable @typescript-eslint/no-explicit-any -- Any computed data: with unknown, a step's feedback, which reads it, no longer fits. */
+export type StepComponent<S extends StepSchema, B = any, A = any> = ReturnType<
+  typeof createStep<S, B, A>
+>
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Creates a step from an existing one, with data of its own:
@@ -1410,20 +1542,27 @@ export type StepComponent<S extends StepSchema> = ReturnType<typeof createStep<S
  * // In a page:
  * <Evaluation id="valeur" f="x^2 + 1" a="3" />
  */
-export function createDerivedStep<R extends Shape, S extends StepSchema>(
-  component: StepComponent<S>,
+export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
+  component: StepComponent<S, B, A>,
   schema: R,
   transform: (data: InferShape<NoInfer<R>, 'output'>) => Contextual<InferShape<NoInfer<S>['data']>>,
-  patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }>> = {},
+  patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }, B, A>> = {},
 ) {
   const step = component.config
   function fullTransform(data: InferShape<NoInfer<R>, 'output'>) {
     const transformed = transform(data)
     return v.parse(ShapeSchema(step.schema.data as S['data']), transformed)
   }
-  return createStep<{ data: R; inputs: S['inputs'] }>({
+  return createStep<{ data: R; inputs: S['inputs'] }, B, A>({
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
+    compute: step.compute && {
+      asked:
+        step.compute.asked && ((ctx) => step.compute!.asked!({ data: fullTransform(ctx.data) })),
+      answered:
+        step.compute.answered &&
+        ((ctx) => step.compute!.answered!({ ...ctx, data: fullTransform(ctx.data) })),
+    },
     prompt: (props) => {
       const Prompt = dynamic(() => step.prompt)
       const data = createMemo(() => fullTransform(props.data))

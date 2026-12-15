@@ -3,7 +3,7 @@ import { diagnoseDerivative, findDerivativeRule, listDerivativeMistakes } from '
 import { expr } from './expr'
 
 const codes = (f: string, answer: string) =>
-  diagnoseDerivative(expr(f), expr(answer)).map((mistake) => mistake.code)
+  diagnoseDerivative(expr(f), expr(answer), 'x').map((mistake) => mistake.code)
 
 describe('diagnoseDerivative', () => {
   test.each([
@@ -28,9 +28,9 @@ describe('diagnoseDerivative', () => {
   })
 
   test('the place of the mistake is the subexpression as written', () => {
-    expect(diagnoseDerivative(expr('x^2\\sin(3x)'), expr('2x\\sin(3x) + x^2\\cos(3x)'))).toEqual([
-      { code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] },
-    ])
+    expect(
+      diagnoseDerivative(expr('x^2\\sin(3x)'), expr('2x\\sin(3x) + x^2\\cos(3x)'), 'x'),
+    ).toEqual([{ code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] }])
   })
 
   test('two mistakes at once, when no single one gives the answer', () => {
@@ -56,12 +56,12 @@ describe('diagnoseDerivative', () => {
 
 describe('listDerivativeMistakes', () => {
   test('lists only the mistakes this function allows', () => {
-    const listed = listDerivativeMistakes(expr('x^3 - 2x')).map((mistake) => mistake.code)
+    const listed = listDerivativeMistakes(expr('x^3 - 2x'), 'x').map((mistake) => mistake.code)
     expect(new Set(listed)).toEqual(new Set(['power-exponent-kept', 'power-no-coefficient']))
   })
 
   test('names where each would be made', () => {
-    expect(listDerivativeMistakes(expr('\\sin(3x)'))).toEqual([
+    expect(listDerivativeMistakes(expr('\\sin(3x)'), 'x')).toEqual([
       { code: 'trig-sign', at: ['Sin', ['InvisibleOperator', 3, 'x']] },
       { code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] },
     ])
@@ -101,6 +101,14 @@ describe('findDerivativeRule', () => {
     { f: 'x^3', rule: 'table', parts: [] },
     { f: '\\cos x', rule: 'table', parts: [] },
   ])('$f is differentiated by the $rule rule', ({ f, ...found }) => {
-    expect(findDerivativeRule(expr(f))).toEqual(found as never)
+    expect(findDerivativeRule(expr(f), 'x')).toEqual(found as never)
+  })
+})
+
+describe('another variable', () => {
+  test('diagnoses a derivative in t as in x', () => {
+    expect(
+      diagnoseDerivative(expr('\\sin(3t)'), expr('\\cos(3t)'), 't').map((mistake) => mistake.code),
+    ).toEqual(['chain-inner-forgotten'])
   })
 })

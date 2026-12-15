@@ -22,6 +22,31 @@ describe("Derivative's question", () => {
   )
 })
 
+describe('Derivative in another variable', () => {
+  testConversation(
+    'a function of t, with a parameter, is differentiated with respect to the variable named',
+    () => <Derivative f="a t^2" variable="t" notation="leibniz" />,
+    [
+      asks(Derivative, '\\frac{\\mathrm d}{\\mathrm d t}\\left(a t^2\\right) ='),
+      answers(Derivative, '2at'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    "a function of t alone needs no variable, and the composition's help is in t",
+    () => <Derivative f="t^2\sin(3t)" />,
+    [
+      answers(Derivative, '2t\\sin(3t) + t^2\\cos(3t)'),
+      answers(Derivative, '2t\\sin(3t) + t^2\\cos(3t)'),
+      asks(ChainRule, "\\sin(3t) est une composée d'intérieur u = 3t"),
+      answers(ChainRule, { outer: '\\cos(3t)', inner: '3' }),
+      answers(Derivative, '2t\\sin(3t) + 3t^2\\cos(3t)'),
+      asks(MultipleChoice, "Tu avais d'abord trouvé"),
+    ],
+  )
+})
+
 describe("Derivative's remediation", () => {
   testConversation(
     'the inside of a composition forgotten: a hint at it, then the right answer',

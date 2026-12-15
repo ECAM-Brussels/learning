@@ -36,21 +36,39 @@ export function takeSymapiRequests() {
 }
 
 /**
+ * Asks SymAPI, again after a broken connection: SymAPI restarts when its code changes, dropping requests.
+ */
+async function ask(url: string, init: RequestInit, fetch: typeof globalThis.fetch) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, init)
+    } catch (error) {
+      if (attempt === 5) throw error
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+    }
+  }
+}
+
+/**
  * Answers requests to SymAPI from the contract, so that tests don't need it running.
- * With SYMAPI_RECORD set, forwards them to the SymAPI at SYMAPI_URL instead,
- * and replaces the contract with the exchanges of this run.
+ * With SYMAPI_RECORD set, forwards them to the SymAPI at SYMAPI_URL instead:
+ * `SYMAPI_RECORD=1` replaces the contract with the exchanges of this run, a whole suite's,
+ * and `SYMAPI_RECORD=merge` asks this run's requests again and keeps the others, to record some files only.
  */
 export function replaySymapi() {
   const recording = !!process.env.SYMAPI_RECORD
+  const merging = process.env.SYMAPI_RECORD === 'merge'
   const upstream = process.env.SYMAPI_URL
   if (recording && !upstream) throw new Error('Recording needs SYMAPI_URL to reach SymAPI')
   process.env.SYMAPI_URL = origin
 
   const contract =
-    recording || !existsSync(contractFile)
+    (recording && !merging) || !existsSync(contractFile)
       ? []
       : (JSON.parse(readFileSync(contractFile, 'utf8')) as Exchange[])
   const exchanges = new Map(contract.map((e) => [key(e.path, e.body), e]))
+  /** The requests asked of SymAPI in this run, whose answers are fresh. */
+  const asked = new Set<string>()
   const realFetch = globalThis.fetch
   let failed = false
 
@@ -71,21 +89,27 @@ export function replaySymapi() {
 
   const answer = async (path: string, body: unknown, init: RequestInit) => {
     let exchange = exchanges.get(key(path, body))
-    if (!exchange) {
+    if (!exchange || (merging && !asked.has(key(path, body)))) {
       if (!recording) {
         throw new Error(
           `SymAPI was never asked ${key(path, body)}: ` +
-            `record it with \`bun run test:record\` in packages/${suite}, with SymAPI running`,
+            `record it with \`bun run test:record:merge <file>\` in packages/${suite}, with SymAPI running`,
         )
       }
       try {
-        const res = await realFetch(`${upstream!}${path}`, init)
+        const res = await ask(`${upstream!}${path}`, init, realFetch)
         exchange = { path, body, status: res.status, response: await res.json() }
       } catch (error) {
         failed = true
+        console.error(
+          `SymAPI did not answer ${key(path, body)}:`,
+          (error as Error).name,
+          (error as Error).message,
+        )
         throw error
       }
       exchanges.set(key(path, body), exchange)
+      asked.add(key(path, body))
     }
     return Response.json(exchange.response, { status: exchange.status })
   }
@@ -97,8 +121,10 @@ export function replaySymapi() {
         return
       }
       const sorted = [...exchanges.entries()].sort(([a], [b]) => a.localeCompare(b))
-      const contract = sorted.map(([, exchange]) => exchange)
-      writeFileSync(contractFile, JSON.stringify(contract, null, 2) + '\n')
+      const recorded = sorted.map(([, exchange]) => exchange)
+      writeFileSync(contractFile, JSON.stringify(recorded, null, 2) + '\n')
+      const kept = merging ? `, kept ${recorded.length - asked.size} of ${contract.length}` : ''
+      console.info(`${suite}.json: asked SymAPI ${asked.size} requests${kept}`)
     })
   }
 }

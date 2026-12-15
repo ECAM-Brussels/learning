@@ -26,7 +26,7 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
-const { Step, createStep, createDerivedStep, schemas } = await import('./base')
+const { Step, createStep, createDerivedStep, grade, schemas } = await import('./base')
 const { StepContext } = await import('./context')
 const { ExerciseOptions } = await import('./options')
 
@@ -329,7 +329,11 @@ describe('Step', () => {
     expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo (5)')
     expect(screen.getByText('Next step')).toBeInTheDocument()
     expect(grade).toHaveBeenCalledTimes(1)
-    expect(grade.mock.calls[0]![0]).toEqual({ data: { a: 2, b: 3 }, inputs: { answer: '5' } })
+    expect(grade.mock.calls[0]![0]).toEqual({
+      data: { a: 2, b: 3 },
+      inputs: { answer: '5' },
+      computed: {},
+    })
     expect(stored('correct')).toEqual([
       { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
     ])
@@ -751,6 +755,65 @@ describe('createStep', () => {
     answer('2')
     submit()
     expect(await screen.findByTestId('feedback')).toHaveTextContent('custom true')
+  })
+})
+
+describe('compute', () => {
+  /** "a + b = ?", whose sum is computed once asked, and whether the answer gives it once answered. */
+  const asked = mock(async ({ data }: { data: { a: number; b: number } }) => ({
+    sum: data.a + data.b,
+  }))
+  const ComputedSum = createStep({
+    schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+    compute: {
+      asked,
+      answered: ({ inputs, sum }) => ({ right: Number(inputs.answer) === sum }),
+    },
+    prompt: (ctx) => (
+      <>
+        <p data-testid="question">
+          {ctx.data.a} + {ctx.data.b} = ? ({ctx.computed.sum})
+        </p>
+        {ctx.inputs.answer}
+      </>
+    ),
+    grade: (ctx) => ctx.computed.right,
+    feedback: (ctx) => (
+      <p data-testid="feedback">
+        La somme vaut {ctx.computed.sum}
+        {ctx.computed.right ? ', bravo' : ''}.
+      </p>
+    ),
+  })
+
+  test('types what it computes for each moment: the prompt sees only what is computed before an answer', () => {
+    createStep({
+      schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
+      compute: {
+        // @ts-expect-error -- Before an answer, there is none to read.
+        asked: ({ inputs }) => ({ given: inputs !== undefined }),
+        answered: ({ inputs }) => ({ length: inputs.answer.length }),
+      },
+      // @ts-expect-error -- What is computed once answered isn't there before.
+      prompt: (ctx) => <p>{ctx.computed.length}</p>,
+      grade: (ctx) => ctx.computed.length > 0,
+    })
+  })
+
+  test('gives what it computes once asked to the prompt, and with what it computes once answered to the grade and the feedback', async () => {
+    asked.mockClear()
+    render(() => <ComputedSum id="computed" a={2} b={3} />)
+    expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ? (5)')
+    answer('5')
+    submit()
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('La somme vaut 5, bravo.')
+    expect(stored('computed')?.[0]).toMatchObject({ correct: true })
+    expect(asked).toHaveBeenCalled()
+  })
+
+  test('grades a saved answer with what it computes, as a regrade does', async () => {
+    expect(await grade(ComputedSum, { a: 2, b: 3 }, { answer: '5' })).toBe(true)
+    expect(await grade(ComputedSum, { a: 2, b: 3 }, { answer: '6' })).toBe(false)
   })
 })
 

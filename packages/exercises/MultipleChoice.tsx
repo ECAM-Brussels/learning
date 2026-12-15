@@ -106,7 +106,7 @@ const _MultipleChoice = createStep({
  * Their input is `data-field` `field`, `selection` by default, whose value is the keys picked.
  */
 export function Choices(props: {
-  entries: [string, JSX.Element][]
+  entries: readonly (readonly [string, JSX.Element])[]
   single: boolean
   /** The radio buttons' name, the same for every copy of a step so that they read as one question. */
   group: string

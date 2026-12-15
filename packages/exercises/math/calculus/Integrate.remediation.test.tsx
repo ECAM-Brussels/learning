@@ -4,6 +4,14 @@ import { MultipleChoice } from '../../MultipleChoice'
 import { Derivative } from './Derivative'
 import { Antiderivative, Integrate, LinearInside } from './Integrate'
 
+describe('Antiderivative in another variable', () => {
+  testConversation(
+    'a constant is integrated in the variable named',
+    () => <Antiderivative expr="5" variable="t" />,
+    [asks(Antiderivative, '\\mathrm{d}t'), answers(Antiderivative, '5t + C'), ends()],
+  )
+})
+
 describe("Antiderivative's remediation", () => {
   testConversation(
     'an antiderivative without its constant: is it the only one',

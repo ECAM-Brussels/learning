@@ -1,8 +1,8 @@
 import { answers, asks, asksHelp, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { MultipleChoice } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 import {
+  ChooseU,
   CyclicParts,
   IntegrationByParts,
   IntegrationTechnique,
@@ -77,8 +77,8 @@ describe('the help of Substitution and IntegrationByParts', () => {
     () => <Substitution expr="x\cos(x^2)" />,
     [
       asksHelp(Substitution),
-      asks(MultipleChoice, 'Quel u choisir'),
-      answers(MultipleChoice, 'u = x^2'),
+      asks(ChooseU, 'Quel u choisir'),
+      answers(ChooseU, 'u = x^2'),
       answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
       ends(),
     ],
@@ -89,7 +89,7 @@ describe('the help of Substitution and IntegrationByParts', () => {
     () => <IntegrationByParts expr="x e^x" />,
     [
       asksHelp(IntegrationByParts),
-      answers(MultipleChoice, 'u = x'),
+      answers(ChooseU, 'u = x'),
       answers(IntegrationByParts, { u: 'x', v: 'e^x' }),
       ends(),
     ],
@@ -281,6 +281,47 @@ describe("Antiderivative's help for the cyclic case and a trigonometric substitu
       shows('reviens à x'),
       shows('Termine le calcul'),
       answers(Antiderivative, '\\frac{\\arcsin x + x\\sqrt{1 - x^2}}{2} + C'),
+      ends(),
+    ],
+  )
+})
+
+describe('Integration techniques in another variable', () => {
+  testConversation(
+    'a substitution in a function of t, with the new variable u',
+    () => <Substitution expr="t\cos(t^2)" />,
+    [
+      asks(Substitution, '\\mathrm{d}t'),
+      answers(Substitution, { u: 't^2', integral: '\\frac{\\cos u}{2}' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a substitution in a function of u brings in t',
+    () => <Substitution expr="u\cos(u^2)" />,
+    [
+      asks(Substitution, 't ='),
+      answers(Substitution, { u: 'u^2', integral: '\\frac{\\cos t}{2}' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'integration by parts in a function of t',
+    () => <IntegrationByParts expr="t e^t" />,
+    [answers(IntegrationByParts, { u: 't', v: 'e^t' }), ends()],
+  )
+
+  testConversation(
+    'a trigonometric substitution of t, in θ',
+    () => <TrigonometricSubstitution expr="\sqrt{4 - t^2}" />,
+    [
+      asks(TrigonometricSubstitution, 't ='),
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '4\\cos^2\\theta',
+      }),
       ends(),
     ],
   )
