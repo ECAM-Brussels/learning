@@ -181,13 +181,13 @@ function absolute(json: Json): Json {
 }
 
 /** The terms of a sum as it is written, with their signs: `x^2 - 3x + 2` is `x^2`, `-3x` and `2`. */
-function termsOf(json: Json): Term[] {
+function readTerms(json: Json): Term[] {
   const e = bare(json)
   const flip = (terms: Term[]) => terms.map((t) => ({ ...t, negative: !t.negative }))
-  if (isMathJsonFunction(e) && e[0] === 'Add') return e.slice(1).flatMap((a) => termsOf(a))
-  if (isMathJsonFunction(e, 2, ['Subtract'])) return [...termsOf(e[1]), ...flip(termsOf(e[2]))]
+  if (isMathJsonFunction(e) && e[0] === 'Add') return e.slice(1).flatMap((a) => readTerms(a))
+  if (isMathJsonFunction(e, 2, ['Subtract'])) return [...readTerms(e[1]), ...flip(readTerms(e[2]))]
   if (isMathJsonFunction(e, 1, ['Negate']) && sums.includes(head(bare(e[1])) ?? ''))
-    return flip(termsOf(e[1]))
+    return flip(readTerms(e[1]))
   return [{ negative: negative(e), abs: negative(e) ? absolute(e) : e }]
 }
 
@@ -198,7 +198,7 @@ function signed<T extends { negative: boolean }>(terms: T[], write: (term: T) =>
     .join('')
 }
 
-const sumOf = (terms: Term[]): Json =>
+const joinTerms = (terms: Term[]): Json =>
   terms.length === 1 && !terms[0]!.negative
     ? terms[0]!.abs
     : (['Add', ...terms.map((t) => (t.negative ? ['Negate', t.abs] : t.abs))] as Json)
@@ -259,19 +259,19 @@ export function expansionSteps(json: Json, ce: ComputeEngine): Line[] {
   const signedJson = (t: Term): Json => (t.negative ? ['Negate', t.abs] : t.abs)
   if (factors.length < 2) {
     // A sum has each of its terms expanded, then its like terms collected.
-    const terms = termsOf(json).flatMap((t) =>
-      termsOf(ce.expr(['Expand', signedJson(t)]).evaluate().json),
+    const terms = readTerms(json).flatMap((t) =>
+      readTerms(ce.expr(['Expand', signedJson(t)]).evaluate().json),
     )
-    push({ json: sumOf(terms), latex: sumLatex(terms) })
-    const collected = termsOf(ce.expr(sumOf(terms)).evaluate().json)
-    push({ json: sumOf(collected), latex: sumLatex(collected) })
+    push({ json: joinTerms(terms), latex: sumLatex(terms) })
+    const collected = readTerms(ce.expr(joinTerms(terms)).evaluate().json)
+    push({ json: joinTerms(collected), latex: sumLatex(collected) })
     return lines
   }
   const product = ['Multiply', ...factors] as Json
   push({ json: product, latex: writtenLatex(product, ce) })
   const factor = (e: Json) =>
     isSum(e) ? `\\left(${writtenLatex(e, ce)}\\right)` : writtenLatex(e, ce)
-  let sum = termsOf(factors[0]!)
+  let sum = readTerms(factors[0]!)
   for (const [i, next] of factors.slice(1).entries()) {
     // The factors not yet distributed follow each line, which stays equal to the product.
     const rest = factors.slice(i + 2)
@@ -283,7 +283,7 @@ export function expansionSteps(json: Json, ce: ComputeEngine): Line[] {
           }
         : { json: terms, latex }
     const pairs = sum.flatMap((t) =>
-      termsOf(next).map((u) => ({ negative: t.negative !== u.negative, a: t.abs, b: u.abs })),
+      readTerms(next).map((u) => ({ negative: t.negative !== u.negative, a: t.abs, b: u.abs })),
     )
     const product = (p: (typeof pairs)[number]): Json =>
       p.negative ? ['Negate', ['Multiply', p.a, p.b]] : ['Multiply', p.a, p.b]
@@ -293,10 +293,10 @@ export function expansionSteps(json: Json, ce: ComputeEngine): Line[] {
         signed(pairs, (p) => `${factor(p.a)} \\cdot ${factor(p.b)}`),
       ),
     )
-    const products = pairs.flatMap((p) => termsOf(ce.expr(product(p)).evaluate().json))
-    push(line(sumOf(products), sumLatex(products)))
-    sum = termsOf(ce.expr(sumOf(products)).evaluate().json)
-    push(line(sumOf(sum), sumLatex(sum)))
+    const products = pairs.flatMap((p) => readTerms(ce.expr(product(p)).evaluate().json))
+    push(line(joinTerms(products), sumLatex(products)))
+    sum = readTerms(ce.expr(joinTerms(products)).evaluate().json)
+    push(line(joinTerms(sum), sumLatex(sum)))
   }
   return lines
 }

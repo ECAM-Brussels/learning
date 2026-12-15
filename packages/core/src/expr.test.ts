@@ -67,12 +67,12 @@ describe('expression', () => {
       result: [true, false, false, true],
     }),
     define({
-      desc: 'squareOf: of a perfect square, with parameters',
+      desc: 'findSquareRoot: of a perfect square, with parameters',
       promise: async () =>
         Promise.all([
-          (await expr('x^2 - 6x + 9').squareOf())?.isEqual('x - 3'),
-          (await expr('a^2 x^2').squareOf())?.isEqual('ax'),
-          expr('x^2 + 1').squareOf(),
+          (await expr('x^2 - 6x + 9').findSquareRoot())?.isEqual('x - 3'),
+          (await expr('a^2 x^2').findSquareRoot())?.isEqual('ax'),
+          expr('x^2 + 1').findSquareRoot(),
         ]),
       result: [true, true, null],
     }),

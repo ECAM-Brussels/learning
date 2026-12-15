@@ -261,7 +261,7 @@ These rules hold whatever the task:
 ## Grading reports
 
 Under every submitted step, `Step` shows a signed-in student "Signaler une erreur de correction"
-and the course's teachers (`teachersOf` the page, or admins) a "Recorriger" panel (`packages/core/src/exercise/grading.tsx`).
+and the course's teachers (`findTeachers` the page, or admins) a "Recorriger" panel (`packages/core/src/exercise/grading.tsx`).
 A report keeps a copy of the answer, since resets and resubmissions delete rows.
 A regrade runs the step's current `grade` in the teacher's browser on every saved answer (`gradeSaved` in `base.tsx`)
 and saves only `correct`, recording each change in `regrades`:
@@ -362,6 +362,12 @@ so that the caller's class replaces the one it conflicts with:
 in a plain list, the order of the stylesheet decides, not the order of the list.
 A class of your own, such as an animation, is declared in the theme (`@theme`, `@utility`), not as plain CSS.
 `bun run lint` fixes what it can; an unknown or conflicting class is an error to fix by hand.
+
+## Naming
+
+Name a function after what it does, with a verb: `findTeachers(url)`, `computeLength(triangle)`, `listMistakes(data)`,
+never with an `Of` suffix (`teachersOf`), which reads poorly.
+Keep `of` where it is part of a phrase, as in `isRoundingOf` or `isTeacherOf`.
 
 ## Comments
 

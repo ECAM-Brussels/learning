@@ -2,7 +2,7 @@ import { Latex, useLang } from '@learning/components'
 import { mapAsync } from 'es-toolkit'
 import { createMemo, Errored, Loading } from 'solid-js'
 import { withDecimalComma } from './form'
-import { latexOf, type Substitution } from './substitution'
+import { writeLatex, type Substitution } from './substitution'
 
 function Tex(props: {
   strings: TemplateStringsArray
@@ -15,7 +15,7 @@ function Tex(props: {
     // Read before the await, after which nothing is tracked.
     const french = lang() === 'fr'
     const values = await mapAsync(props.values, (value) =>
-      latexOf(value, { lang: french ? 'fr' : 'en' }),
+      writeLatex(value, { lang: french ? 'fr' : 'en' }),
     )
     return french ? values.map((latex) => withDecimalComma(String(latex))) : values
   })

@@ -131,7 +131,7 @@ const numeric = (side: Expression<'output'> | undefined) => {
  * so that the figure is to scale, at most three times as long as it is wide, to keep room for its labels.
  * Sides that aren't numbers, or that make no triangle, are drawn 4 by 3.
  */
-export function legsOf(sides: Sides) {
+export function scaleLegs(sides: Sides) {
   const [a, b, c] = [numeric(sides.a), numeric(sides.b), numeric(sides.c)]
   const legs =
     a && b
@@ -170,7 +170,7 @@ export function RightTriangleFigure(
   }
   const triangle = createMemo(
     () => {
-      const { a, b } = legsOf(props)
+      const { a, b } = scaleLegs(props)
       const t = (props.rotation * Math.PI) / 180
       const turned = (x: number, y: number): FigurePoint => [
         x * Math.cos(t) - y * Math.sin(t),

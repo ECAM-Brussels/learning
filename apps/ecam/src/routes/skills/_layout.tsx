@@ -4,7 +4,7 @@ import {
   ancestors,
   defineView,
   dependents,
-  domainOf,
+  findDomain,
   getSkill,
   isSkillId,
   type SkillId,
@@ -34,7 +34,7 @@ export default function Layout(props: { children: JSX.Element }) {
         {/* Keyed by the id: another skill's page builds its levels again. */}
         <For each={skill() ? [skill()!] : []} fallback={props.children}>
           {(id) => (
-            <Meta href={paths.skills(domainOf(id).id)()} title={domainOf(id).label.fr}>
+            <Meta href={paths.skills(findDomain(id).id)()} title={findDomain(id).label.fr}>
               {levels([...ancestors(id).toReversed(), id], () => (
                 <>
                   <SkillHeader id={id} />

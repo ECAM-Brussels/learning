@@ -24,21 +24,21 @@ function memoryContext(): ExerciseContext {
   // Each preview caches under its own name: the router keeps a query's results between pages.
   const name = `preview-${++previews}`
   const sequences = new Map<string, Sequence>()
-  const keyOf = (ctx: { url: string; sequenceId: string }) => `${ctx.url}:${ctx.sequenceId}`
-  const sequenceOf = (ctx: { url: string; sequenceId: string }) => {
-    const key = keyOf(ctx)
+  const makeKey = (ctx: { url: string; sequenceId: string }) => `${ctx.url}:${ctx.sequenceId}`
+  const ensureSequence = (ctx: { url: string; sequenceId: string }) => {
+    const key = makeKey(ctx)
     if (!sequences.has(key)) sequences.set(key, {})
     return sequences.get(key)!
   }
   return {
     fetchSequence: query(
       async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) =>
-        structuredClone(sequences.get(keyOf(ctx)) ?? {}),
+        structuredClone(sequences.get(makeKey(ctx)) ?? {}),
       `${name}-sequence`,
     ),
     getProgress: query(async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => {
       const progress: Record<number, boolean | null> = {}
-      for (const [position, steps] of Object.entries(sequences.get(keyOf(ctx)) ?? {})) {
+      for (const [position, steps] of Object.entries(sequences.get(makeKey(ctx)) ?? {})) {
         const answered = Object.values(steps).filter((step) => step.submitted)
         if (answered.length === 0) progress[+position] = null
         else if (answered.some((step) => step.correct === false)) progress[+position] = false
@@ -48,12 +48,12 @@ function memoryContext(): ExerciseContext {
       return progress
     }, `${name}-progress`),
     saveStep: async (ctx, step) => {
-      const sequence = sequenceOf(ctx)
+      const sequence = ensureSequence(ctx)
       sequence[ctx.sequencePosition] ??= {}
       sequence[ctx.sequencePosition]![ctx.position] = structuredClone(step)
     },
     reset: async (ctx) => {
-      const sequence = sequenceOf(ctx)
+      const sequence = ensureSequence(ctx)
       const first = sequence[ctx.sequencePosition]?.[0]
       sequence[ctx.sequencePosition] = first
         ? { 0: { ...first, submitted: false, correct: undefined } }

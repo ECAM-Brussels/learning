@@ -238,9 +238,9 @@ function layout(roots: readonly TreeNode[], complete: boolean) {
     } else here.x = next++
     return here
   }
-  const depthOf = (node?: TreeNode): number =>
-    node ? 1 + Math.max(0, ...(node.children ?? []).map(depthOf)) : 0
-  const levels = Math.max(...roots.map(depthOf)) - 1
+  const measureDepth = (node?: TreeNode): number =>
+    node ? 1 + Math.max(0, ...(node.children ?? []).map(measureDepth)) : 0
+  const levels = Math.max(...roots.map(measureDepth)) - 1
   const full = (node: TreeNode, level: number, position: number, parent?: Placed) => {
     const x = (position + 0.5) * 2 ** (levels - level) - 0.5
     const here: Placed = { node, x, level, parent, left: parent !== undefined && x < parent.x }

@@ -21,7 +21,7 @@ import {
 import { OppositeSide } from './TrigonometricRatios'
 
 /** The square of each side, from the other two. */
-const squareOf = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
+const squareFormulas = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
 
 /** The theorem, and the relations that frequent mistakes write instead, in `a`, `b` and `c`. */
 const relations = {
@@ -45,16 +45,16 @@ const relation = (data: Triangle, latex: string) =>
   expr(withNames(latex, data.sides)).subs(byName(data))
 
 /** The square of the missing side. */
-const squareValue = (data: Triangle) => expr(squareOf[data.missing]).subs(known(data))
+const squareValue = (data: Triangle) => expr(squareFormulas[data.missing]).subs(known(data))
 
 /** The length of the missing side, exact. */
-const lengthOf = (data: Triangle) => squareValue(data).sqrt()
+const computeLength = (data: Triangle) => squareValue(data).sqrt()
 
 /** The square of each side with the other operation: the squares added for a leg, subtracted for the hypotenuse. */
 const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\right|' } as const
 
 /** Each side from the lengths themselves, rather than their squares. */
-const lengthsOf = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
+const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 
 /** The tip after a square or a negative length: a check that would have caught it. */
 export const sizeCheck =
@@ -64,13 +64,13 @@ export const sizeCheck =
 const markHypotenuse = "Marque l'hypoténuse sur la figure avant d'écrire le théorème."
 
 /** The frequent mistakes of `Pythagoras`, from the most frequent. */
-function mistakesOf(data: Triangle): Mistake<Triangle, { length: Expression<'output'> }>[] {
+function listMistakes(data: Triangle): Mistake<Triangle, { length: Expression<'output'> }>[] {
   const leg = data.missing !== 'c'
   const name = data.sides[data.missing]
   const value = (latex: string) => expr(latex).subs(known(data))
   return [
     {
-      when: ({ length }) => length.isEqual(value(lengthsOf[data.missing])),
+      when: ({ length }) => length.isEqual(value(lengthFormulas[data.missing])),
       label: leg
         ? "J'ai soustrait les longueurs au lieu de leurs carrés"
         : "J'ai additionné les longueurs au lieu de leurs carrés",
@@ -90,7 +90,7 @@ function mistakesOf(data: Triangle): Mistake<Triangle, { length: Expression<'out
       tip: sizeCheck,
     },
     {
-      when: ({ length }) => length.isEqual(lengthOf(data).negate()),
+      when: ({ length }) => length.isEqual(computeLength(data).negate()),
       hint: () => <NegativeHint />,
       label: "J'ai gardé la racine carrée négative",
       tip: sizeCheck,
@@ -186,7 +186,7 @@ export const PythagorasSquare = createStep({
       <Coach>
         {tex.steps([
           `${ctx.data.sides[ctx.data.missing]}^2`,
-          withNames(squareOf[ctx.data.missing], ctx.data.sides),
+          withNames(squareFormulas[ctx.data.missing], ctx.data.sides),
           ...squareValue(ctx.data).steps(),
         ])}
       </Coach>
@@ -411,10 +411,10 @@ export const Pythagoras = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.inputs.length.isEqual(lengthOf(ctx.data)),
+  grade: (ctx) => ctx.inputs.length.isEqual(computeLength(ctx.data)),
   feedback: remediation({
-    answer: (data) => ({ length: lengthOf(data) }),
-    mistakes: ({ data }) => mistakesOf(data),
+    answer: (data) => ({ length: computeLength(data) }),
+    mistakes: ({ data }) => listMistakes(data),
     ask: (props) => (
       <p>
         Tu avais d'abord trouvé{' '}

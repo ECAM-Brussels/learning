@@ -6,7 +6,7 @@ import { getRequestEvent } from '@solidjs/web'
 import { and, eq, isNotNull, like, max } from 'drizzle-orm'
 import { normalizeUrl, openPages, type PageEntry } from '../pages'
 import { ensurePermissions } from '../permissions'
-import { roleOf } from '../roles'
+import { findRole } from '../roles'
 import { exercise } from './exercises'
 
 export type PageProgress = {
@@ -26,7 +26,7 @@ export type PageProgress = {
 
 type Row = { correct: boolean | null; submitted: boolean; lastActive: Date }
 
-function statusOf(row: Row | undefined): ExerciseStatus {
+function readStatus(row: Row | undefined): ExerciseStatus {
   if (!row?.submitted) return 'todo'
   if (row.correct === null) return 'started'
   return row.correct ? 'correct' : 'incorrect'
@@ -44,7 +44,7 @@ const savedColumns = {
 }
 
 /** The open pages, as the app lists them (`pages.json`), under `course` (such as `/MN1M`) when given. */
-const pagesOf = (course?: string) =>
+const listPages = (course?: string) =>
   openPages().filter(
     ([url]) => course === undefined || `${url}/`.startsWith(`${normalizeUrl(course)}/`),
   )
@@ -75,23 +75,23 @@ function summarize(rows: SavedExercise[], pages: [string, PageEntry][]): PagePro
             sequenceId: sequence.id,
             sequencePosition: 0,
             generated: true as const,
-            status: statusOf(last),
+            status: readStatus(last),
           },
         ]
       }
       return Array.from({ length: sequence.exercises }, (_, sequencePosition) => ({
         sequenceId: sequence.id,
         sequencePosition,
-        status: statusOf(counted.find((row) => row.sequencePosition === sequencePosition)),
+        status: readStatus(counted.find((row) => row.sequencePosition === sequencePosition)),
       }))
     })
     return { url, title: page.title, course: page.course, lastActive, exercises }
   })
 }
 
-async function progressOf(email: string, course?: string): Promise<PageProgress[]> {
+async function loadProgress(email: string, course?: string): Promise<PageProgress[]> {
   const rows = await db.select(savedColumns).from(exercise).where(eq(exercise.userEmail, email))
-  return summarize(rows, pagesOf(course))
+  return summarize(rows, listPages(course))
 }
 
 /** The logged-in user's progress (see `summarize`); null for a guest. */
@@ -100,7 +100,7 @@ export const getMyProgress = query(async (course?: string): Promise<PageProgress
   const user = getRequestEvent()?.locals.user
   if (!user) return null
   await ensurePermissions(['exercise:readOwn'])
-  return await progressOf(user.email, course)
+  return await loadProgress(user.email, course)
 }, 'getMyProgress')
 
 /** How many right exercises in a row show that a skill is mastered. */
@@ -151,7 +151,7 @@ export const getMyMastery = query(async (course: string): Promise<Mastery | null
     SkillId,
     { listed: boolean; right: boolean; clean: boolean; since: number }[]
   >()
-  for (const [url, page] of pagesOf(course)) {
+  for (const [url, page] of listPages(course)) {
     for (const sequence of page.sequences.filter((s) => s.release === undefined)) {
       const listed = (sequence.skills ?? []).map((skill) => (isSkillId(skill) ? skill : undefined))
       for (const skill of listed) if (skill) totals.set(skill, (totals.get(skill) ?? 0) + 1)
@@ -200,7 +200,7 @@ export type Student = {
   lastActive?: Date
 }
 
-const isStudent = (student: { email: string }) => roleOf(student.email) === 'student'
+const isStudent = (student: { email: string }) => findRole(student.email) === 'student'
 
 /** Every student who has signed in, for teachers, most recently active first. */
 export const getStudents = query(async (): Promise<Student[]> => {
@@ -236,7 +236,7 @@ export const getStudentProgress = query(
       .from(tables.user)
       .where(eq(tables.user.id, id))
     if (!student || !isStudent(student)) return null
-    return { student, pages: await progressOf(student.email) }
+    return { student, pages: await loadProgress(student.email) }
   },
   'getStudentProgress',
 )
@@ -254,7 +254,9 @@ export type ClassProgress = {
 export const getCourseProgress = query(async (course: string): Promise<ClassProgress> => {
   'use server'
   await ensurePermissions(['exercise:read'])
-  const pages = pagesOf(course).toSorted(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }))
+  const pages = listPages(course).toSorted(([a], [b]) =>
+    a.localeCompare(b, 'fr', { numeric: true }),
+  )
   const rows = await db
     .select({
       ...savedColumns,

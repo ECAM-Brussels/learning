@@ -49,7 +49,8 @@ function component(name: string, attributes: Record<string, unknown>, children: 
 
 type TextNode = { value?: string; children?: TextNode[] }
 /** A node's text, including that of links: GFM turns an email, such as an annotator's, into one. */
-const textOf = (node: TextNode): string => node.value ?? node.children?.map(textOf).join('') ?? ''
+const readText = (node: TextNode): string =>
+  node.value ?? node.children?.map(readText).join('') ?? ''
 
 const directives = ({ source }: { source: string }) =>
   defineMdastPlugin({
@@ -60,7 +61,7 @@ const directives = ({ source }: { source: string }) =>
       const isLabel = Boolean(
         (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
       )
-      const label = isLabel ? textOf(labelNode as unknown as TextNode) : undefined
+      const label = isLabel ? readText(labelNode as unknown as TextNode) : undefined
 
       ctx.setProperty(node, 'children', isLabel ? children : node.children)
       if (node.name === 'div') {

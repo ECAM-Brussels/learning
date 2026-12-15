@@ -18,7 +18,7 @@ export type Substitution = Value | Promise<Value>
  * The LaTeX of a value interpolated in `tex`; a value may be a promise, such as that of `expr(…).domain()`.
  * A value that writes itself is told the page's `notation`, as coordinates are.
  */
-export async function latexOf(promised: Substitution, notation?: Notation) {
+export async function writeLatex(promised: Substitution, notation?: Notation) {
   // A value that isn't a promise is read at once: one from a store can't be read after an `await`.
   // Steps hand out plain data, but a page may still interpolate a store's value.
   // Not `instanceof Promise`: while a page hydrates, Solid replaces the global `Promise` to trace async memos.

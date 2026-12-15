@@ -246,10 +246,10 @@ export function deckBrackets(source) {
 /** @typedef {{ message: string; node: Node; rule: 'code' | 'directive' }} Issue */
 
 /** @param {Node} node @returns {string} */
-const textOf = (node) => node.value ?? node.children?.map(textOf).join('') ?? ''
+const readText = (node) => node.value ?? node.children?.map(readText).join('') ?? ''
 
 /** @param {Node} node */
-const labelOf = (node) => {
+const findLabel = (node) => {
   const first = node.children?.[0]
   return first?.data?.directiveLabel ? first : undefined
 }
@@ -311,7 +311,7 @@ export function syntaxIssues(tree) {
     const isContainer = node.type === 'containerDirective'
     const inside = isContainer ? [...directives, node.name ?? ''] : directives
     // A div's brackets hold classes, whose colons are no directives.
-    const label = isContainer && node.name === 'div' ? labelOf(node) : undefined
+    const label = isContainer && node.name === 'div' ? findLabel(node) : undefined
     for (const child of node.children ?? []) {
       if (child !== label) visit(child, inside, isContainer ? node.name : undefined)
     }
@@ -329,7 +329,7 @@ export function syntaxIssues(tree) {
       )
       return
     }
-    const label = labelOf(node)
+    const label = findLabel(node)
     const attributes = Object.keys(node.attributes ?? {})
     const known = [...environments, 'div', 'steps', 'deck', ...Object.keys(deckDirectives)]
     if (!known.includes(name)) {
@@ -363,7 +363,7 @@ export function syntaxIssues(tree) {
       }
       if (directives.includes('deck')) report('A deck cannot be inside another deck', node)
       try {
-        const id = deckBrackets(label ? textOf(label) : '').deck.id ?? ''
+        const id = deckBrackets(label ? readText(label) : '').deck.id ?? ''
         if (deckIds.has(id)) {
           report(
             id

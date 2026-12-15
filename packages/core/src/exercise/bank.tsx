@@ -76,7 +76,7 @@ export function defineQuestion<const Id extends string, P extends Params, S exte
   return { id, ...question } as unknown as Question<Id, InferShape<S['data']>>
 }
 
-const skillOf = (question: AnyQuestion, params: Params) =>
+const resolveSkill = (question: AnyQuestion, params: Params) =>
   typeof question.skill === 'function' ? question.skill(params) : question.skill
 
 /** The step that asks a question, whose saved data is the question's id and parameters. */
@@ -90,7 +90,7 @@ function questionStep(question: AnyQuestion) {
     ...config,
     // Part of the step rather than a SkillContext around it, which a retry in its feedback wouldn't inherit.
     skill: async (data) => {
-      const declared = skillOf(question, data.params)
+      const declared = resolveSkill(question, data.params)
       try {
         const found = typeof config.skill === 'function' ? await config.skill(data) : config.skill
         return found && isWithin(found, declared) ? found : declared
@@ -141,7 +141,7 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
       const attempts = typeof question.skill === 'function' ? ATTEMPTS : 1
       for (let i = 0; i < attempts; i++) {
         const params = question.generate(random)
-        if (!filter.skill || isWithin(skillOf(question, params), filter.skill)) {
+        if (!filter.skill || isWithin(resolveSkill(question, params), filter.skill)) {
           return { kind, params }
         }
       }
@@ -152,17 +152,19 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
   const render = (data: Data) => byId.get(data.kind)!.render(data.params) as Rendered
 
   /** The skill a question practises, before its step finds a more precise one. */
-  const skill = (data: Data) => skillOf(byId.get(data.kind)!, data.params)
+  const skill = (data: Data) => resolveSkill(byId.get(data.kind)!, data.params)
 
   /** The skills its questions can practise, found by drawing those whose skill depends on their parameters. */
-  function skillsOf(filter: Filter = {}): SkillId[] {
+  function listSkills(filter: Filter = {}): SkillId[] {
     const found = list
       .filter((question) => filter.questions?.includes(question.id as Id) ?? true)
       .flatMap((question) => {
         if (typeof question.skill !== 'function') return [question.skill]
         // Seeded, to find the same skills each time.
         const random = createRandom(question.id)
-        return Array.from({ length: ATTEMPTS }, () => skillOf(question, question.generate(random)))
+        return Array.from({ length: ATTEMPTS }, () =>
+          resolveSkill(question, question.generate(random)),
+        )
       })
     return [...new Set(found)]
       .filter((id) => !filter.skill || isWithin(id, filter.skill))
@@ -195,7 +197,7 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
    */
   function Practice(props: Filter & { id: string; options?: Options }) {
     const recorder = useContext(PageRecorder)
-    untrack(() => recorder?.practice?.({ sequenceId: props.id, skills: skillsOf(props) }))
+    untrack(() => recorder?.practice?.({ sequenceId: props.id, skills: listSkills(props) }))
     return (
       <Sequence
         id={props.id}
@@ -205,5 +207,5 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
     )
   }
 
-  return { Practice, generate, render, skill, skillsOf, questions, steps }
+  return { Practice, generate, render, skill, listSkills, questions, steps }
 }

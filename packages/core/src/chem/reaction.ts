@@ -1,7 +1,7 @@
 import { type Quantity, type QuantityLike, quantity } from '../expr'
 import type { Element } from './elements'
 import { type AnyFormula, type FormulaSyntaxIssue, parseFormula } from './formula'
-import { Fraction, gcdOf, lcmOf } from './fraction'
+import { Fraction, computeGcd, computeLcm } from './fraction'
 import type { CheckReaction, Composition, ReactionElementsOf, SpeciesOf } from './types'
 
 /** Why a reaction cannot be read. */
@@ -171,7 +171,7 @@ const brand = Symbol('reaction')
 function build(rawInput: string): AnyReaction {
   const { reactants, products, reversible } = parse(rawInput)
   const terms = [...reactants, ...products]
-  const sideOf = (term: ParsedTerm): Side => (reactants.includes(term) ? 'reactants' : 'products')
+  const findSide = (term: ParsedTerm): Side => (reactants.includes(term) ? 'reactants' : 'products')
   const key = (term: Term) => term.formula.toString()
 
   const find = (species: string) => {
@@ -247,9 +247,9 @@ function build(rawInput: string): AnyReaction {
     ].map((count) => terms.map((t) => new Fraction(count(t) * (reactants.includes(t) ? 1 : -1))))
     const solution = nullVector(rows)
     if (!solution) throw new Error(`${rawInput} cannot be balanced in a single way`)
-    const scale = new Fraction(lcmOf(solution.map((f) => f.d)))
+    const scale = new Fraction(computeLcm(solution.map((f) => f.d)))
     const integers = solution.map((f) => f.multiply(scale))
-    const divisor = new Fraction(gcdOf(integers.map((f) => f.n)))
+    const divisor = new Fraction(computeGcd(integers.map((f) => f.n)))
     const coefficients = integers.map((f) => f.divide(divisor))
     const signs = new Set(coefficients.map((f) => f.n > 0n))
     if (signs.size !== 1 || coefficients.some((f) => f.isZero()))
@@ -281,7 +281,7 @@ function build(rawInput: string): AnyReaction {
   }
 
   const isSimplest = () =>
-    terms.every((t) => t.fraction.isInteger()) && gcdOf(terms.map((t) => t.fraction.n)) === 1n
+    terms.every((t) => t.fraction.isInteger()) && computeGcd(terms.map((t) => t.fraction.n)) === 1n
 
   const diagnose = (expected: AnyReaction): ReactionIssue[] => {
     const issues: ReactionIssue[] = []
@@ -294,8 +294,8 @@ function build(rawInput: string): AnyReaction {
         .map((t) => ({ side, term: t })),
     )
     const extra = terms
-      .filter((t) => !expectedTerms[sideOf(t)].some((e) => key(e) === key(t)))
-      .map((t) => ({ side: sideOf(t), term: t }))
+      .filter((t) => !expectedTerms[findSide(t)].some((e) => key(e) === key(t)))
+      .map((t) => ({ side: findSide(t), term: t }))
     for (const written of [...extra]) {
       const paired =
         missing.find((m) => m.side !== written.side && key(m.term) === key(written.term)) ??
@@ -340,7 +340,10 @@ function build(rawInput: string): AnyReaction {
     else if (!isEquivalent(expected)) issues.push({ code: 'coefficients' })
     else if (!terms.every((t) => t.fraction.isInteger())) issues.push({ code: 'fractional' })
     else if (!isSimplest())
-      issues.push({ code: 'not-simplest', factor: Number(gcdOf(terms.map((t) => t.fraction.n))) })
+      issues.push({
+        code: 'not-simplest',
+        factor: Number(computeGcd(terms.map((t) => t.fraction.n))),
+      })
 
     for (const term of terms) {
       const match = [...expected.reactants, ...expected.products].find((t) => key(t) === key(term))
@@ -356,7 +359,7 @@ function build(rawInput: string): AnyReaction {
     return issues
   }
 
-  const amountOf = (term: ParsedTerm, given: QuantityLike) => {
+  const computeAmount = (term: ParsedTerm, given: QuantityLike) => {
     const value = quantity(given)
     return value.measuresSameAs('mol')
       ? value.convert('mol').magnitude.N()
@@ -380,7 +383,7 @@ function build(rawInput: string): AnyReaction {
       if (!isBalanced()) throw new Error(`${rawInput} is not balanced`)
       const from = find(givenSpecies)
       const to = find(target)
-      const moles = (amountOf(from, amount) * to.coefficient) / from.coefficient
+      const moles = (computeAmount(from, amount) * to.coefficient) / from.coefficient
       const result = quantity(moles, 'mol')
       return result.measuresSameAs(unit)
         ? result.convert(unit)

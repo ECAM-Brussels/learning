@@ -27,7 +27,7 @@ const labels = {
 } satisfies Record<Status, string>
 const label = (status: Status) => labels[status]
 
-function statusOf(student: Student): Status {
+function readStatus(student: Student): Status {
   if (student.correct === true) return 'correct'
   if (student.correct === false) return 'incorrect'
   return student.submitted ? 'started' : 'todo'
@@ -189,7 +189,7 @@ function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
   const columns = studentColumns(useContext(TeacherLinks)?.student ?? null)
   const stats = createMemo(() => props.watch(), { name: 'exerciseStats' })
   const students = createMemo(() =>
-    stats().students.map((student) => ({ ...student, status: statusOf(student) })),
+    stats().students.map((student) => ({ ...student, status: readStatus(student) })),
   )
   const counts = createMemo(() => countStatuses(students()), { name: 'exerciseStatusCounts' })
   const total = () => students().length

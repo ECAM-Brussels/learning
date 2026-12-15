@@ -16,7 +16,7 @@ type Data = {
 }
 
 /** The editor's language: a framework's code has JSX. */
-const langOf = (data: Data) =>
+const chooseLang = (data: Data) =>
   data.framework ? (data.lang === 'typescript' ? 'tsx' : 'jsx') : data.lang
 
 const verdict = (result: boolean | CheckResult): CheckResult =>
@@ -27,7 +27,7 @@ const run = (data: Data, code: string) =>
     Object.entries(
       data.tests(
         javascript.expect(code, {
-          lang: langOf(data),
+          lang: chooseLang(data),
           ...(data.html ? { html: data.html } : {}),
           ...(data.framework ? { framework: data.framework } : {}),
           ...(data.root ? { root: data.root } : {}),
@@ -167,7 +167,7 @@ export const JavaScriptCode = createStep({
       <>
         {ctx.data.prompt}
         <Code
-          lang={langOf(ctx.data)}
+          lang={chooseLang(ctx.data)}
           framework={ctx.data.framework}
           root={ctx.data.root}
           path={folder()}

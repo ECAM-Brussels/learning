@@ -44,7 +44,7 @@ export function CourseSkillMap<S extends string>(props: {
         expanded={props.expanded}
         mastery={props.mastery ?? undefined}
         href={(id) => {
-          const session = props.course.sessionOf(id)
+          const session = props.course.findSession(id)
           return session ? props.href(session) : props.skillHref(id)
         }}
       />
@@ -90,7 +90,7 @@ export function SkillsBySession<S extends string>(props: {
               </a>
             </h3>
             <ul class={['space-y-1', { 'list-disc pl-5 marker:text-slate-300': !props.mastery }]}>
-              <For each={props.course.skillsOf(session)}>
+              <For each={props.course.listSkills(session)}>
                 {(id) => (
                   <li class={{ 'flex gap-2': Boolean(props.mastery) }}>
                     <Show when={props.mastery}>

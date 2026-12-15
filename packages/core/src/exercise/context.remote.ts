@@ -55,7 +55,7 @@ export const notifyChange = (ctx: ExerciseKey) => changes.dispatchEvent(new Even
  * Yields once per batch of changes to an exercise, until `signal` aborts.
  * Changes made while the consumer is busy are coalesced into one.
  */
-async function* changesOf(ctx: ExerciseKey, signal?: AbortSignal) {
+async function* watchChanges(ctx: ExerciseKey, signal?: AbortSignal) {
   // A listener sets it, which the compiler doesn't see from the loop.
   let dirty = false as boolean
   let wake: () => void = noop
@@ -269,7 +269,7 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
   const ctx = v.parse(ExerciseKey, rawCtx)
   const signal = getRequestEvent()?.request.signal
   yield await exerciseStats(ctx)
-  for await (const _ of changesOf(ctx, signal)) yield await exerciseStats(ctx)
+  for await (const _ of watchChanges(ctx, signal)) yield await exerciseStats(ctx)
 })
 
 export default {

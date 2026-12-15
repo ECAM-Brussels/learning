@@ -94,7 +94,7 @@ const Pick = createStep({
 })
 
 /** The line of this file holding this text, as a failure quotes it. */
-const lineOf = (text: string) =>
+const findLine = (text: string) =>
   readFileSync(import.meta.path, 'utf8')
     .split('\n')
     .findIndex((line) => line.includes(text)) + 1
@@ -169,7 +169,7 @@ describe('a failing conversation', () => {
       asks(Double), // the turn that fails
     ])
     await expect(run()).rejects.toThrow(
-      `Turn 2, line ${lineOf('the turn that fails')}: asks(Double): another exercise asks instead: La moitié de 6`,
+      `Turn 2, line ${findLine('the turn that fails')}: asks(Double): another exercise asks instead: La moitié de 6`,
     )
   })
 
@@ -178,7 +178,7 @@ describe('a failing conversation', () => {
       asks(Double, 'answers(1)'), // first of the same title
     ])
     await expect(run()).rejects.toThrow(
-      `Turn 1, line ${lineOf('first of the same title')}: asks(Double, 'answers(1)'): the question says instead`,
+      `Turn 1, line ${findLine('first of the same title')}: asks(Double, 'answers(1)'): the question says instead`,
     )
   })
 
@@ -188,7 +188,7 @@ describe('a failing conversation', () => {
       ends(), // second of the same title
     ])
     await expect(run()).rejects.toThrow(
-      `Turn 2, line ${lineOf('second of the same title')}: ends(): 1 question(s) still wait for an answer`,
+      `Turn 2, line ${findLine('second of the same title')}: ends(): 1 question(s) still wait for an answer`,
     )
   })
 
