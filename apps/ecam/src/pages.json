@@ -1061,6 +1061,11 @@
       {
         "id": "demo-reponse-libre",
         "exercises": 1
+      },
+      {
+        "id": "demo-examen",
+        "exercises": 1,
+        "release": "2026-12-01T07:00:00.000Z"
       }
     ]
   },

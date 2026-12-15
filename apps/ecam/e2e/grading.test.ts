@@ -1,7 +1,7 @@
 // A student reports an answer graded wrongly, and a teacher regrades every answer to the exercise.
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
+import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, useChrome } from './browser'
+import { eventually, openPage, scenario, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -9,7 +9,8 @@ setDefaultTimeout(120_000)
 // The doc's live example of `MultipleChoice`, whose right answer is B. The doc has no teachers: its admins regrade.
 const url = '/doc/exercises'
 const sequenceId = 'demo-choix-multiple'
-const student = 'grading.student@ecam.be'
+// Students' addresses start with a digit (roles.ts).
+const student = '24002@ecam.be'
 
 let site: Site
 let browser: Browser
@@ -23,7 +24,7 @@ afterAll(async () => {
   await site.stop()
 })
 
-test('a teacher regrades a reported answer, and the student sees the new grade', async () => {
+scenario('a teacher regrades a reported answer, and the student sees the new grade', async () => {
   const pupil = await openPage(browser, site, student)
   await pupil.page.goto(url)
   let step = pupil.page.locator(`#exercise-${sequenceId}`)
@@ -53,7 +54,7 @@ test('a teacher regrades a reported answer, and the student sees the new grade',
   const regrade = teacher.page.getByRole('dialog')
   await regrade.getByText('e^x est sa propre dérivée.').waitFor()
   await regrade.getByRole('button', { name: 'Corriger à nouveau (aperçu)' }).click()
-  await regrade.getByRole('checkbox', { name: 'Changer la note de grading.student' }).waitFor()
+  await regrade.getByRole('checkbox', { name: 'Changer la note de 24002' }).waitFor()
   await regrade.getByRole('button', { name: 'Enregistrer 1 changement(s)' }).click()
   await regrade.getByText('1 note modifiée, 1 signalement fermé.').waitFor()
 

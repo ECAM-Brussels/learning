@@ -72,6 +72,14 @@ jobs:
         run: bun run test:hydration
         working-directory: apps/ecam
 
+      - name: Keep what tells why it failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hydration-artifacts
+          path: apps/ecam/e2e/artifacts/
+          if-no-files-found: ignore
+
   # Students and teachers going through the site in the runner's Chrome, over an in-memory database (apps/ecam/e2e).
   e2e:
     name: End to end
@@ -87,9 +95,24 @@ jobs:
       - name: Install JS deps
         run: bun install --frozen-lockfile --ignore-scripts
 
+      # The scenarios drive the build, as deployed: faster and steadier than the dev server.
+      - name: Build the site
+        run: bun --bun run build
+        working-directory: apps/ecam
+
       - name: Run the scenarios
         run: bun run test:e2e
         working-directory: apps/ecam
+        env:
+          E2E_BUILD: '1'
+
+      - name: Keep what tells why it failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-artifacts
+          path: apps/ecam/e2e/artifacts/
+          if-no-files-found: ignore
 
   # The images the deployment builds: a filtered install in Docker can resolve modules differently from the runner's.
   docker:

@@ -103,12 +103,30 @@ function checkSyntax() {
   }
 }
 
-/** Reports a Markdown link to an address of the site that is not one of its pages. */
+/**
+ * The site's own address. A link written with it would open in a new tab, as `packages/mdx/index.tsx` opens
+ * every link starting with `http`, and would reload the whole site: write the path alone.
+ */
+const siteOrigin = 'https://learning-next.ecam.be'
+
+/** Reports a Markdown link to an address of the site that is not one of its pages, or that names the site. */
 function checkPageLinks() {
   const addresses = pageAddresses()
   return (tree, file) => {
     const visit = (node) => {
       if ((node.type === 'link' || node.type === 'definition') && typeof node.url === 'string') {
+        const url = new URL(node.url, siteOrigin)
+        if (
+          node.url.startsWith(siteOrigin) ||
+          (node.url.startsWith('//') && url.origin === siteOrigin)
+        ) {
+          file.message(
+            `write ${url.pathname + url.search + url.hash} rather than the site's address, ` +
+              'which opens in a new tab and loads the whole site again',
+            node,
+            'page-links:own-site',
+          )
+        }
         const address = internalAddress(node.url)
         if (address !== null && !addresses.has(address)) {
           const closest = closestAddress(address, addresses)

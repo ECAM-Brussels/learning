@@ -1,8 +1,8 @@
-import { expect } from 'bun:test'
-import { existsSync } from 'node:fs'
+import { expect, test } from 'bun:test'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { chromium, type Browser, type Page } from 'playwright-core'
-import type { Site } from './site'
-import { symapiDown } from './symapi'
+import { artifacts, type Site } from './site'
+import { symapiDown, unrecorded } from './symapi'
 
 let chrome: Promise<Browser> | undefined
 
@@ -31,28 +31,91 @@ function launchChrome() {
   })
 }
 
+type OpenPage = { page: Page; save: (folder: string) => Promise<void> }
+/** The pages of the scenario that runs, which it saves if it fails. */
+const pages = new Set<OpenPage>()
+let opened = 0
+
+/**
+ * A test that drives pages opened with `openPage`.
+ * If it fails, it leaves in `artifacts/<its name>` a Playwright trace of each page
+ * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open.
+ */
+export function scenario(name: string, run: () => Promise<void>) {
+  test(name, async () => {
+    const folder = `${artifacts}/${name.replaceAll(/[^\w-]+/g, '-')}`
+    rmSync(folder, { recursive: true, force: true })
+    try {
+      await run()
+    } catch (error) {
+      await Promise.all([...pages].map((open) => open.save(folder)))
+      throw error
+    } finally {
+      pages.clear()
+    }
+  })
+}
+
 /**
  * A page in a context of its own, like a private window, signed in as `email` if given.
- * `errors` collects what the page threw or logged as an error, SymAPI's absence apart.
+ * `errors` collects what the page threw or logged as an error, and, once closed, the requests SymAPI's contract lacked.
+ * With SymAPI down, as the hydration test has it, its absence is expected.
  */
 export async function openPage(browser: Browser, site: Site, email?: string) {
-  const context = await browser.newContext({ baseURL: site.url, locale: 'fr-BE' })
+  const context = await browser.newContext({
+    baseURL: site.url,
+    locale: 'fr-BE',
+    // A page's times, such as an exam's, are Brussels's.
+    timezoneId: 'Europe/Brussels',
+  })
+  // The dev server compiles a page's modules on its first visit, a heavy one in tens of seconds.
+  context.setDefaultTimeout(Bun.env.E2E_BUILD ? 30_000 : 90_000)
+  await context.tracing.start({ screenshots: true, snapshots: true })
   if (email) await context.addCookies([{ ...(await site.signIn(email)), url: site.url }])
   const page: Page = await context.newPage()
+  const down = site.symapi === 'down'
   const errors: string[] = []
+  const from = site.log.length
+  const id = ++opened
+  let trace: Buffer | undefined
+  const open: OpenPage = {
+    page,
+    async save(folder) {
+      mkdirSync(folder, { recursive: true })
+      if (!page.isClosed()) {
+        await page.screenshot({ path: `${folder}/page-${id}.png`, fullPage: true })
+        writeFileSync(`${folder}/page-${id}.html`, await page.content())
+        await context.tracing.stop({ path: `${folder}/trace-${id}.zip` })
+      } else if (trace) writeFileSync(`${folder}/trace-${id}.zip`, trace)
+    },
+  }
+  pages.add(open)
   page.on('pageerror', (error) => errors.push(String(error)))
   page.on('console', (message) => {
     const text = message.text()
     // Told by the response below, which names the request.
     if (text.startsWith('Failed to load resource')) return
-    if (message.type() === 'error' && !text.includes(symapiDown)) errors.push(text)
+    if (message.type() === 'error' && !(down && text.includes(symapiDown))) errors.push(text)
   })
   page.on('response', (response) => {
     const url = new URL(response.url())
-    if (response.status() >= 500 && !url.pathname.includes('/symapiRequest'))
+    if (response.status() >= 500 && !(down && url.pathname.includes('/symapiRequest')))
       errors.push(`${response.status()} ${url.pathname}`)
   })
-  return { page, errors, close: () => context.close() }
+  return {
+    page,
+    errors,
+    /** Closes the page, keeping its trace in memory, should the scenario fail after. */
+    async close() {
+      const file = `${artifacts}/.trace-${process.pid}-${id}.zip`
+      mkdirSync(artifacts, { recursive: true })
+      await context.tracing.stop({ path: file })
+      trace = Buffer.from(await Bun.file(file).arrayBuffer())
+      rmSync(file, { force: true })
+      await context.close()
+      errors.push(...site.log.slice(from).filter((line) => line.startsWith(unrecorded)))
+    },
+  }
 }
 
 /**

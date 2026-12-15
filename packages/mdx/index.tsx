@@ -31,8 +31,21 @@ export type Components = Partial<
   } & Partial<Record<LowercaseKey, ParentComponent>>
 >
 
+/** Whether an address of the site leads to a file rather than a page, whose addresses have no extension. */
+const isFile = (href?: string) =>
+  !!href && !/^[a-z]+:|^\/\//i.test(href) && /\.\w+$/.test(href.split(/[?#]/, 1)[0]!)
+
 export const MDXContext = createContext<Components>({
-  a: (props) => <a {...props} target={props.href?.startsWith('http') ? '_blank' : '_self'} />,
+  // An external link opens in a new tab. An internal one has no target, which the router would leave to the browser,
+  // and the browser would load the whole site again, unless it leads to a file, such as a PDF,
+  // which only the browser can open: `rel="external"` tells the router so.
+  a: (props) => (
+    <a
+      {...props}
+      target={props.href?.startsWith('http') ? '_blank' : undefined}
+      {...(isFile(props.href) && { rel: 'external' })}
+    />
+  ),
   blockquote: (props) => <blockquote {...props} />,
   code: (props) => <code {...props} />,
   details: (props) => <details {...props} />,

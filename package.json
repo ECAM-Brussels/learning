@@ -49,6 +49,7 @@
     "@fortawesome/fontawesome-common-types": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "safe-stable-stringify": "^3.0.1",
     "solid-js": "^2.0.5",
     "valibot": "^1.6.0",
     "vite": "^8.4.1"
@@ -67,7 +68,7 @@
     "lint:check": "turbo run lint:check && bun scripts/check-catalog.mjs && knip && eslint . && git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --check --ignore-unknown --no-error-on-unmatched-pattern",
     "prepare": "lefthook install",
     "test": "bun --env-file=.env ./node_modules/turbo/bin/turbo run test",
-    "test:record": "cd packages/core && bun run test:record && cd ../exercises && bun run test:record",
+    "test:record": "cd packages/core && bun run test:record && cd ../exercises && bun run test:record && cd ../../apps/ecam && bun run test:record",
     "test:watch": "bun --env-file=.env ./node_modules/turbo/bin/turbo run test:watch",
     "typecheck": "bun scripts/typecheck.mjs --noEmit -p tsconfig.typecheck.json",
     "knip": "knip",
