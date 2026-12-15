@@ -129,6 +129,49 @@ ou vérifier la réponse en la dérivant :
 
 <Demo.AntiderivativeWrong />
 
+### Une primitive par technique
+
+Voici une réponse fausse typique pour chaque technique, et l'aide qu'elle reçoit :
+
+:::div[space-y-6]
+
+**Table** (`analysis/integrals/table`), la puissance augmentée sans diviser :
+
+<Demo.AntiderivativeTable />
+
+**Intérieur $ax + b$** (`analysis/integrals/table`), sans diviser par sa dérivée :
+
+<Demo.AntiderivativeLinearInside />
+
+**Substitution** (`analysis/integrals/substitution`), un facteur constant faux :
+
+<Demo.AntiderivativeSubstitution />
+
+**Par parties** (`analysis/integrals/parts`), un produit intégré facteur par facteur :
+
+<Demo.AntiderivativeParts />
+
+**Par parties, cas cyclique** (`analysis/integrals/parts/cyclic`) :
+
+<Demo.AntiderivativeCyclicParts />
+
+**Fractions simples** (`analysis/integrals/partial-fractions`), le logarithme du dénominateur :
+
+<Demo.AntiderivativePartialFractions />
+
+**Formules trigonométriques** (`analysis/integrals/trigonometric-identities`) :
+
+<Demo.AntiderivativeTrigIdentity />
+
+**Substitution trigonométrique** (`analysis/integrals/trigonometric-substitution`) :
+
+<Demo.AntiderivativeTrigSubstitution />
+
+:::
+
+Les deux dernières ne viennent d'aucune erreur fréquente reconnue :
+l'aide fait vérifier la réponse en la dérivant.
+
 ## Un intérieur $ax + b$ en une question : `LinearInside`
 
 ```mdx
@@ -141,6 +184,10 @@ L'élève écrit un facteur, l'inverse de la dérivée de l'intérieur,
 puis une primitive de l'extérieur calculée en l'intérieur, dans un ordre ou dans l'autre :
 diviser par la dérivée de l'intérieur fait ainsi partie de la règle.
 
+Un facteur faux fait dire ce qu'il est :
+
+<Demo.LinearInsideWrongFactor />
+
 ## L'intégrale définie : `Integrate`
 
 ```mdx
@@ -149,8 +196,11 @@ import { Integrate } from '@learning/exercises/math/calculus/Integrate'
 <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
 ```
 
-Les erreurs d'évaluation se reconnaissent à la valeur, et l'aide les nomme aussitôt :
-les bornes inversées, {tex`F(a)`} oubliée, ou ajoutée plutôt que soustraite.
+Les erreurs d'évaluation se reconnaissent à la valeur, et l'aide les nomme aussitôt,
+qu'il s'agisse des bornes inversées, de {tex`F(a)`} oubliée, ou ajoutée plutôt que soustraite :
+
+<Demo.IntegrateBoundsSwapped />
+
 Après une autre réponse fausse, il fait chercher les primitives, avec leur propre aide,
 puis repose la question :
 

@@ -2,7 +2,11 @@ import { Preview } from '@learning/core'
 import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
 import { ChainRule } from '@learning/exercises/math/calculus/DerivativeRules'
-import { Antiderivative, Integrate } from '@learning/exercises/math/calculus/Integrate'
+import {
+  Antiderivative,
+  Integrate,
+  LinearInside,
+} from '@learning/exercises/math/calculus/Integrate'
 
 export const DerivativeWrong = () => (
   <Preview answers={[{ attempt: '3x^2' }]}>
@@ -57,5 +61,65 @@ export const AntiderivativeWrong = () => (
 export const IntegrateGuided = () => (
   <Preview answers={[{ attempt: '10' }]}>
     <Integrate id="gallery-integrate-guided" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)
+
+export const AntiderivativeTable = () => (
+  <Preview answers={[{ attempt: 'x^4 + C' }]}>
+    <Antiderivative id="gallery-antiderivative-table" expr="x^3" />
+  </Preview>
+)
+
+export const AntiderivativeLinearInside = () => (
+  <Preview answers={[{ attempt: '\\sin(3x) + C' }]}>
+    <Antiderivative id="gallery-antiderivative-linear-inside" expr="\cos(3x)" />
+  </Preview>
+)
+
+export const AntiderivativeSubstitution = () => (
+  <Preview answers={[{ attempt: '\\sin(x^2) + C' }]}>
+    <Antiderivative id="gallery-antiderivative-substitution" expr="x\cos(x^2)" />
+  </Preview>
+)
+
+export const AntiderivativeParts = () => (
+  <Preview answers={[{ attempt: '\\frac{x^2}{2} e^x + C' }]}>
+    <Antiderivative id="gallery-antiderivative-parts" expr="x e^x" />
+  </Preview>
+)
+
+export const AntiderivativeCyclicParts = () => (
+  <Preview answers={[{ attempt: '-e^x \\cos x + C' }]}>
+    <Antiderivative id="gallery-antiderivative-cyclic-parts" expr="e^x \sin x" />
+  </Preview>
+)
+
+export const AntiderivativePartialFractions = () => (
+  <Preview answers={[{ attempt: '\\ln(x(x+1)) + C' }]}>
+    <Antiderivative id="gallery-antiderivative-partial-fractions" expr="\frac{1}{x(x+1)}" />
+  </Preview>
+)
+
+export const AntiderivativeTrigIdentity = () => (
+  <Preview answers={[{ attempt: '\\frac{\\sin^3 x}{3} + C' }]}>
+    <Antiderivative id="gallery-antiderivative-trig-identity" expr="\sin^2 x" />
+  </Preview>
+)
+
+export const AntiderivativeTrigSubstitution = () => (
+  <Preview answers={[{ attempt: '\\frac{2}{3}(1-x^2)^{3/2} + C' }]}>
+    <Antiderivative id="gallery-antiderivative-trig-substitution" expr="\sqrt{1-x^2}" />
+  </Preview>
+)
+
+export const LinearInsideWrongFactor = () => (
+  <Preview answers={[{ factor: '3', primitive: '\\sin(3x)' }]}>
+    <LinearInside id="gallery-linear-inside-wrong-factor" f="\cos(3x)" />
+  </Preview>
+)
+
+export const IntegrateBoundsSwapped = () => (
+  <Preview answers={[{ attempt: '-12' }]}>
+    <Integrate id="gallery-integrate-bounds-swapped" expr="3x^2 + 2x" low="0" high="2" />
   </Preview>
 )

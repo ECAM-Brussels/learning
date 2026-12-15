@@ -28,7 +28,7 @@ type Data = { f: Expression<'output'>; notation: Notation }
 type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
-const Part = (props: { json: Json }) => tex`${expr({ json: props.json })}`
+const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritten()}`
 
 /**
  * What the coach says of each mistake, made at `at`, from the most frequent:

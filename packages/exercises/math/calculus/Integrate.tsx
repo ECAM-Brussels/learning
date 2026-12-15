@@ -24,7 +24,7 @@ type Json = AntiderivativeMistake['at']
 type Data = { expr: Expression<'output'> }
 type Inputs = { attempt: Expression<'output'> }
 
-const Part = (props: { json: Json }) => tex`${expr({ json: props.json })}`
+const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritten()}`
 
 /** Whether `attempt` holds a constant of integration, such as `+ C`: something other than `x` left once the antiderivative is taken away. */
 const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>) =>
@@ -475,7 +475,7 @@ export const LinearInside = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        L'intérieur de {tex`${ctx.data.f}`} est {tex`${ctx.data.inside}`}. Complète une primitive{' '}
+        L'intérieur de {tex`${ctx.data.f}`} est {tex`${ctx.data.inside}`}. Complète une primitive
         {' '}: un facteur, puis une primitive de l'extérieur calculée en {tex`${ctx.data.inside}`}.
       </p>
       <Attempt>

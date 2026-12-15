@@ -110,7 +110,7 @@ describe("Derivative's remediation", () => {
       answers(Derivative, '\\frac{1}{(x+1)^2}'),
       answers(
         MultipleChoice,
-        "J'ai inversé les termes du numérateur de la dérivée de \\frac{x}{x+1}",
+        "J'ai inversé les termes du numérateur de la dérivée de \\frac{x}{x + 1}",
       ),
       ends(),
     ],

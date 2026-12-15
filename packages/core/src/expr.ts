@@ -320,6 +320,12 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       return build({ rawInput: json, json }, () => (sum ? `\\left(${inner}\\right)` : inner))
     },
     /**
+     * The expression displayed as its MathJSON is written, rather than as Compute Engine would put it:
+     * a part of a function, `['Divide', 1, ['Multiply', 'x', ['Add', 'x', 1]]]`,
+     * is `\\frac{1}{x(x+1)}`, not `(x(x+1))^{-1}`.
+     */
+    asWritten: () => build({ rawInput: json, json }, () => written ?? writtenLatex(json, ce)),
+    /**
      * The absolute value, as a new expression:
      * for a complex number, its modulus.
      * It is displayed as written, `|-3|`: compare it, or get its value with `N`.
