@@ -492,12 +492,13 @@ export const LinearInside = createStep({
     data: LinearInsideData,
     inputs: { factor: 'expr', primitive: 'expr' },
   },
-  compute: async ({ data, inputs }) => {
-    if (!inputs) return undefined
-    const box = await findFactorBox(data.slope, inputs)
-    // The other box, which holds the antiderivative of the outside.
-    const G = box === 'factor' ? inputs.primitive : inputs.factor
-    return { box, right: box ? await G.diff('x').isEqual(data.f.multiply(data.slope)) : false }
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const box = await findFactorBox(data.slope, inputs)
+      // The other box, which holds the antiderivative of the outside.
+      const G = box === 'factor' ? inputs.primitive : inputs.factor
+      return { box, right: box ? await G.diff('x').isEqual(data.f.multiply(data.slope)) : false }
+    },
   },
   prompt: (ctx) => (
     <>
@@ -511,11 +512,11 @@ export const LinearInside = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => !!ctx.computed?.right,
+  grade: (ctx) => ctx.computed.right,
   feedback: (ctx) => {
     return (
       <Switch>
-        <Match when={!ctx.correct && !ctx.computed!.box}>
+        <Match when={!ctx.correct && !ctx.computed.box}>
           <Coach>
             Le facteur est l'inverse de la dérivée de l'intérieur, {tex`${ctx.data.inside}`}.
           </Coach>

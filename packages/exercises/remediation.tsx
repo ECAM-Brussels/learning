@@ -1,5 +1,5 @@
 import { Coach } from '@learning/components'
-import type { Expression, FeedbackProps, Vector } from '@learning/core'
+import type { Expression, FeedbackProps, Nothing, Vector } from '@learning/core'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import {
@@ -22,7 +22,7 @@ export type Text = string | (() => JSX.Element)
 const show = (text: Text) => (typeof text === 'string' ? text : text())
 
 /** What a scaffold receives: the step's feedback, and `Again`, the question asked again at its end. */
-export type ScaffoldProps<Data, Inputs, Computed = undefined> = FeedbackProps<
+export type ScaffoldProps<Data, Inputs, Computed = Nothing> = FeedbackProps<
   Data,
   Inputs,
   Computed
@@ -36,7 +36,7 @@ export type ScaffoldProps<Data, Inputs, Computed = undefined> = FeedbackProps<
 }
 
 /** What a mistake that the final question may offer says of itself. */
-type Offered<Data, Inputs, Computed = undefined> = {
+type Offered<Data, Inputs, Computed = Nothing> = {
   /** The choice of the final question, as the student would say what they did: « J'ai oublié la racine carrée ». */
   label: Text
   /** What the coach says once the student has picked a choice, when the answer came from this mistake. */
@@ -56,7 +56,7 @@ type Offered<Data, Inputs, Computed = undefined> = {
  *   if it comes back right after, it is remediated as the others.
  * - Neither: the scaffold, then the question again, and once right, the final question, which offers its `label`.
  */
-export type Mistake<Data, Inputs, Computed = undefined> = {
+export type Mistake<Data, Inputs, Computed = Nothing> = {
   /** Whether these inputs come from this mistake: the student's answer, or the right one, which a mistake offered must not give. */
   when: (inputs: Inputs) => boolean | Promise<boolean>
 } & (
@@ -73,7 +73,7 @@ export type Mistake<Data, Inputs, Computed = undefined> = {
   | ({ hint?: never } & Offered<Data, Inputs, Computed>)
 )
 
-export type RemediationSpec<Data, Inputs, Computed = undefined> = {
+export type RemediationSpec<Data, Inputs, Computed = Nothing> = {
   /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
   answer: (data: Data) => Inputs
   /**
@@ -92,7 +92,7 @@ export type RemediationSpec<Data, Inputs, Computed = undefined> = {
 const ScaffoldDepth = createContext(0)
 
 /** The mistake that decides what follows, and those the answer comes from, then the others, that the final question offers. */
-type Diagnosis<Data, Inputs, Computed = undefined> = {
+type Diagnosis<Data, Inputs, Computed = Nothing> = {
   path: 'tell' | 'hint' | 'scaffold'
   /** The mistake that decides the path, and its place in the list, to tell when it comes back. */
   first?: { mistake: Mistake<Data, Inputs, Computed>; index: number }
@@ -124,7 +124,7 @@ type Diagnosis<Data, Inputs, Computed = undefined> = {
  *   scaffold: (props) => <BackToTheorem triangle={props.data}><props.Again /></BackToTheorem>,
  * })
  */
-export function remediation<Data, Inputs, Computed = undefined>(
+export function remediation<Data, Inputs, Computed = Nothing>(
   spec: RemediationSpec<Data, Inputs, Computed>,
 ): (ctx: FeedbackProps<Data, Inputs, Computed>) => JSX.Element {
   return (ctx) => {
@@ -198,7 +198,7 @@ export function remediation<Data, Inputs, Computed = undefined>(
   }
 }
 
-async function diagnose<Data, Inputs, Computed = undefined>(
+async function diagnose<Data, Inputs, Computed = Nothing>(
   spec: RemediationSpec<Data, Inputs, Computed>,
   ctx: FeedbackProps<Data, Inputs, Computed>,
 ): Promise<Diagnosis<Data, Inputs, Computed>> {
@@ -240,7 +240,7 @@ async function diagnose<Data, Inputs, Computed = undefined>(
  * Every mistake the answer comes from is right, as several can give the same answer.
  * After a wrong pick, the coach says which it was; after either, its tip, then what follows, its children.
  */
-function FinalQuestion<Data, Inputs, Computed = undefined>(props: {
+function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
   ask: JSX.Element
   found: Offered<Data, Inputs, Computed>[]
   others: Offered<Data, Inputs, Computed>[]

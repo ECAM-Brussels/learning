@@ -66,7 +66,9 @@ export const IntegrationTechnique = createStep({
     },
     inputs: { technique: v.picklist(techniques) },
   },
-  compute: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+  compute: {
+    asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+  },
   prompt: (ctx) => {
     const step = useContext(StepContext)
     const group = () => {
@@ -164,7 +166,9 @@ export const ChooseU = createStep({
     },
     inputs: { u: 'expr' },
   },
-  compute: ({ data }) => data.expr.listUCandidates(data.technique),
+  compute: {
+    asked: ({ data }) => data.expr.listUCandidates(data.technique),
+  },
   prompt: (ctx) => {
     const step = useContext(StepContext)
     const group = () => {
@@ -221,22 +225,23 @@ export const Substitution = createStep({
     },
     inputs: { u: 'expr', integral: 'expr' },
   },
-  compute: async ({ data, inputs }) => {
-    if (!inputs) return undefined
-    const inU = await data.expr.changeVariable(inputs.u)
-    return {
-      inU,
-      ...(await allKeyed({
-        equal: inU ? inputs.integral.isEqual(inU) : Promise.resolve(false),
-        simpler: inU
-          ? inU.findIntegrationTechnique('u').then((found) => found?.technique === 'table')
-          : Promise.resolve(false),
-        du: inputs.u
-          .diff('x')
-          .apply()
-          .then((du) => du.asFactor()),
-      })),
-    }
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const inU = await data.expr.changeVariable(inputs.u)
+      return {
+        inU,
+        ...(await allKeyed({
+          equal: inU ? inputs.integral.isEqual(inU) : Promise.resolve(false),
+          simpler: inU
+            ? inU.findIntegrationTechnique('u').then((found) => found?.technique === 'table')
+            : Promise.resolve(false),
+          du: inputs.u
+            .diff('x')
+            .apply()
+            .then((du) => du.asFactor()),
+        })),
+      }
+    },
   },
   prompt: (ctx) => (
     <>
@@ -251,10 +256,10 @@ export const Substitution = createStep({
     </>
   ),
   help: (ctx) => <ChooseU expr={ctx.data.expr} technique="substitution" />,
-  grade: (ctx) => !!ctx.computed?.equal && ctx.computed.simpler,
+  grade: (ctx) => ctx.computed.equal && ctx.computed.simpler,
   feedback: (ctx) => {
-    const inU = () => ctx.computed!.inU
-    const du = () => ctx.computed!.du
+    const inU = () => ctx.computed.inU
+    const du = () => ctx.computed.du
     return (
       <Switch>
         <Match when={!ctx.correct && !inU()}>
@@ -264,7 +269,7 @@ export const Substitution = createStep({
           </Coach>
           <ctx.Self />
         </Match>
-        <Match when={!ctx.correct && !ctx.computed!.simpler && inU()}>
+        <Match when={!ctx.correct && !ctx.computed.simpler && inU()}>
           {(integral) => (
             <>
               <Coach>
@@ -308,13 +313,14 @@ export const IntegrationByParts = createStep({
     },
     inputs: { u: 'expr', v: 'expr' },
   },
-  compute: ({ data, inputs }) =>
-    inputs &&
-    allKeyed({
-      verdict: judgeParts(data.expr, inputs),
-      // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
-      rest: data.expr.divide(inputs.u).simplify().apply(),
-    }),
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        verdict: judgeParts(data.expr, inputs),
+        // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
+        rest: data.expr.divide(inputs.u).simplify().apply(),
+      }),
+  },
   prompt: (ctx) => (
     <>
       <p>
@@ -327,10 +333,10 @@ export const IntegrationByParts = createStep({
     </>
   ),
   help: (ctx) => <ChooseU expr={ctx.data.expr} technique="parts" />,
-  grade: (ctx) => ctx.computed?.verdict === 'right',
+  grade: (ctx) => ctx.computed.verdict === 'right',
   feedback: (ctx) => {
-    const verdict = () => ctx.computed!.verdict
-    const rest = () => ctx.computed!.rest
+    const verdict = () => ctx.computed.verdict
+    const rest = () => ctx.computed.rest
     return (
       <Switch>
         <Match when={verdict() === 'rest-has-no-antiderivative'}>
@@ -391,12 +397,13 @@ export const PartialFractions = createStep({
     },
     inputs: { decomposition: 'expr' },
   },
-  compute: ({ data, inputs }) =>
-    inputs &&
-    allKeyed({
-      equal: inputs.decomposition.isEqual(data.expr),
-      decomposed: inputs.decomposition.isPartialFractionDecomposition(),
-    }),
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        equal: inputs.decomposition.isEqual(data.expr),
+        decomposed: inputs.decomposition.isPartialFractionDecomposition(),
+      }),
+  },
   prompt: (ctx) => (
     <>
       <p>Décompose en fractions simples{' '}:</p>
@@ -405,11 +412,11 @@ export const PartialFractions = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => !!ctx.computed?.equal && ctx.computed.decomposed,
+  grade: (ctx) => ctx.computed.equal && ctx.computed.decomposed,
   feedback: (ctx) => {
     return (
       <Switch>
-        <Match when={!ctx.correct && !ctx.computed!.equal}>
+        <Match when={!ctx.correct && !ctx.computed.equal}>
           <Coach>
             Ta décomposition ne vaut pas {tex`${ctx.data.expr}`}
             {' '}: remets-la au même dénominateur pour le vérifier.
@@ -491,7 +498,9 @@ export const CyclicParts = createStep({
     },
     inputs: { attempt: 'expr' },
   },
-  compute: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+  compute: {
+    asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+  },
   prompt: (ctx) => {
     const found = () => ctx.computed.found
     return (
@@ -622,16 +631,17 @@ export const TrigonometricSubstitution = createStep({
     },
     inputs: { substitution: 'expr', integral: 'expr' },
   },
-  compute: async ({ data, inputs }) => {
-    if (!inputs) return undefined
-    const { inTheta, dx } = await allKeyed({
-      inTheta: data.expr.substituteTrigonometric(inputs.substitution),
-      dx: inputs.substitution
-        .diff('theta')
-        .apply()
-        .then((dx) => dx.asFactor()),
-    })
-    return { inTheta, dx, equal: inTheta ? await inputs.integral.isEqual(inTheta) : false }
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const { inTheta, dx } = await allKeyed({
+        inTheta: data.expr.substituteTrigonometric(inputs.substitution),
+        dx: inputs.substitution
+          .diff('theta')
+          .apply()
+          .then((dx) => dx.asFactor()),
+      })
+      return { inTheta, dx, equal: inTheta ? await inputs.integral.isEqual(inTheta) : false }
+    },
   },
   prompt: (ctx) => (
     <>
@@ -646,12 +656,12 @@ export const TrigonometricSubstitution = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => !!ctx.computed?.equal,
+  grade: (ctx) => ctx.computed.equal,
   feedback: (ctx) => {
-    const dx = () => ctx.computed!.dx
+    const dx = () => ctx.computed.dx
     return (
       <Switch>
-        <Match when={!ctx.correct && !ctx.computed!.inTheta}>
+        <Match when={!ctx.correct && !ctx.computed.inTheta}>
           <Coach>
             Cette substitution ne fait pas disparaître la racine. Pose {tex`x = a \sin\theta`} pour{' '}
             {tex`a^2 - x^2`}, {tex`x = a \tan\theta`} pour {tex`a^2 + x^2`} et{' '}

@@ -25,17 +25,18 @@ export const FactorFromRoot = createStep({
     },
     inputs: { factor: 'polynomial' },
   },
-  compute: ({ data, inputs }) =>
-    inputs &&
-    allKeyed({
-      degree: inputs.factor.degree(data.variable).then(
-        (d) => d,
-        // Not a polynomial in the variable.
-        () => null,
-      ),
-      root: inputs.factor.checkRoot(data.root, data.variable),
-    }),
-  grade: (ctx) => ctx.computed?.degree === 1 && ctx.computed.root,
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        degree: inputs.factor.degree(data.variable).then(
+          (d) => d,
+          // Not a polynomial in the variable.
+          () => null,
+        ),
+        root: inputs.factor.checkRoot(data.root, data.variable),
+      }),
+  },
+  grade: (ctx) => ctx.computed.degree === 1 && ctx.computed.root,
   prompt: (ctx) => (
     <>
       <p>
@@ -47,7 +48,7 @@ export const FactorFromRoot = createStep({
     </>
   ),
   feedback: (ctx) => {
-    const degree = () => ctx.computed!.degree
+    const degree = () => ctx.computed.degree
     return (
       <Show when={!ctx.correct}>
         <Coach>
