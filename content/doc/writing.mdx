@@ -47,6 +47,9 @@ mais lorsque vous modifierez une proposition, la modification sera facile à rep
 :::info[Des liens vérifiés]
 `bun run lint` vérifie que chaque lien Markdown vers le site mène à une page qui existe,
 et propose l'adresse la plus proche en cas de faute de frappe.
+Un lien externe s'ouvre dans un nouvel onglet ;
+un lien vers le site s'écrit donc sans son adresse, `/MA1M/limits` plutôt que `https://learning-next.ecam.be/MA1M/limits`,
+que `bun run lint` signale.
 Dans du JSX, une adresse du site s'écrit avec `paths`, importé du routeur, comme `href={paths.MN1M.exam}` :
 le compilateur la vérifie aussi, et la signale si la page change de nom.
 :::

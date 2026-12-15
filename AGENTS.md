@@ -164,7 +164,8 @@ otherwise Markdown, and Prettier, take it as part of the last item.
 In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
 a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
 Markdown links may keep their address, `[the guide](/doc/setup)`,
-but `.remarkrc.js` reports one that leads to no page.
+but `.remarkrc.js` reports one that leads to no page,
+or that names the site's own address (`https://learning-next.ecam.be/doc/setup`), which would open in a new tab.
 Give every page a `title`, in the YAML frontmatter of an MDX page or with `<Meta>` in TSX (`eslint/page-title.js` reports one without):
 only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
 An MDX page's metadata is its frontmatter, never `defineMeta`:
