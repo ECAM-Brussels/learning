@@ -1,6 +1,7 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, tex } from '@learning/core'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { allKeyed } from 'es-toolkit'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 
 /**
@@ -24,14 +25,17 @@ export const FactorFromRoot = createStep({
     },
     inputs: { factor: 'polynomial' },
   },
-  grade: (ctx) => [
-    ctx.inputs.factor.degree(ctx.data.variable).then(
-      (d) => d === 1,
-      // Not a polynomial in the variable.
-      () => false,
-    ),
-    ctx.inputs.factor.checkRoot(ctx.data.root, ctx.data.variable),
-  ],
+  compute: ({ data, inputs }) =>
+    inputs &&
+    allKeyed({
+      degree: inputs.factor.degree(data.variable).then(
+        (d) => d,
+        // Not a polynomial in the variable.
+        () => null,
+      ),
+      root: inputs.factor.checkRoot(data.root, data.variable),
+    }),
+  grade: (ctx) => ctx.computed?.degree === 1 && ctx.computed.root,
   prompt: (ctx) => (
     <>
       <p>
@@ -43,15 +47,7 @@ export const FactorFromRoot = createStep({
     </>
   ),
   feedback: (ctx) => {
-    const degree = createMemo(
-      () =>
-        ctx.inputs.factor.degree(ctx.data.variable).then(
-          (d) => d,
-          // Not a polynomial in the variable.
-          () => null,
-        ),
-      { name: 'factor-of-root-degree' },
-    )
+    const degree = () => ctx.computed!.degree
     return (
       <Show when={!ctx.correct}>
         <Coach>

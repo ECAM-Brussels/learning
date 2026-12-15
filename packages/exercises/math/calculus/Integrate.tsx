@@ -15,7 +15,7 @@ import {
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { allKeyed } from 'es-toolkit'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import { Derivative } from './Derivative'
@@ -492,6 +492,13 @@ export const LinearInside = createStep({
     data: LinearInsideData,
     inputs: { factor: 'expr', primitive: 'expr' },
   },
+  compute: async ({ data, inputs }) => {
+    if (!inputs) return undefined
+    const box = await findFactorBox(data.slope, inputs)
+    // The other box, which holds the antiderivative of the outside.
+    const G = box === 'factor' ? inputs.primitive : inputs.factor
+    return { box, right: box ? await G.diff('x').isEqual(data.f.multiply(data.slope)) : false }
+  },
   prompt: (ctx) => (
     <>
       <p>
@@ -504,20 +511,11 @@ export const LinearInside = createStep({
       </Attempt>
     </>
   ),
-  async grade(ctx) {
-    const { factor, primitive } = ctx.inputs
-    const box = await findFactorBox(ctx.data.slope, ctx.inputs)
-    if (box === undefined) return false
-    const G = box === 'factor' ? primitive : factor
-    return G.diff('x').isEqual(ctx.data.f.multiply(ctx.data.slope))
-  },
+  grade: (ctx) => !!ctx.computed?.right,
   feedback: (ctx) => {
-    const box = createMemo(() => findFactorBox(ctx.data.slope, ctx.inputs), {
-      name: 'linear-inside-factor-box',
-    })
     return (
       <Switch>
-        <Match when={!ctx.correct && !box()}>
+        <Match when={!ctx.correct && !ctx.computed!.box}>
           <Coach>
             Le facteur est l'inverse de la dérivée de l'intérieur, {tex`${ctx.data.inside}`}.
           </Coach>

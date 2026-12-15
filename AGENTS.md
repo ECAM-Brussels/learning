@@ -253,6 +253,8 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:
+  wrap it in `Show` only when its value itself can be missing (`null`, `undefined`, `false`), never to wait for it.
 - A step reads as what it asks and how it guides, for a human:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,

@@ -174,24 +174,29 @@ par exemple une question plus simple qui prépare la réponse à la première,
 comme le fait `Factor`.
 La page [Guider l'étudiant·e pas à pas](/doc/remediation) montre comment construire ainsi une conversation entière.
 
-### Calculer une fois ce que la question demande
+### Calculer une fois ce que la question et la réponse demandent
 
-Ce que l'exercice calcule à partir de ses données,
+Ce que l'exercice calcule à partir de ses données et de la réponse,
 souvent en interrogeant le calcul formel,
 se calcule une seule fois dans `compute`,
-puis se lit comme `ctx.computed` dans l'énoncé, la correction, l'aide et `grade` :
+puis se lit comme `ctx.computed` dans l'énoncé, l'aide, la correction et `grade` :
 
 ```tsx
-compute: async (data) => ({ found: await data.expr.findIntegrationTechnique() }),
-grade: (ctx) => ctx.computed.found?.technique === ctx.inputs.technique,
+compute: async ({ data, inputs }) => ({
+  found: await data.expr.findIntegrationTechnique(),
+  equal: inputs && (await inputs.attempt.isEqual(data.expr)),
+}),
+grade: (ctx) => !!ctx.computed.equal,
 ```
 
+`inputs` est la réponse enregistrée, `undefined` tant qu'il n'y en a pas :
+ce qui en dépend est donc `undefined` dans l'énoncé.
+`compute` se place juste après `schema`,
+pour que l'éditeur connaisse son type dans ce qui suit.
 Les choix d'une question à choix multiple peuvent ainsi venir des données,
 comme ceux de $u$ dans `ChooseU`, que propose le calcul formel :
 le choix s'enregistre alors comme l'expression choisie,
 pour qu'une nouvelle correction le lise, dans quelque ordre que viennent les choix.
-`compute` ne voit que les données :
-ce qui dépend de la réponse reste calculé dans la correction.
 
 ## Demander à l'assistant
 

@@ -98,10 +98,14 @@ Say so and ask before making such a change elsewhere.
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
-- What a step computes from its data, above all what it asks SymAPI, is `compute: async (data) => …`, computed once
-  and read as `ctx.computed` in `prompt`, `feedback`, `help`, `grade` and `remediation`'s `mistakes`,
-  never an async memo of the data in each.
-  What depends on the answer stays a memo in the feedback.
+- What a step computes from its data and the answer, above all what it asks SymAPI, is `compute: async ({ data, inputs }) => …`,
+  read as `ctx.computed` in `prompt`, `help`, `grade`, `feedback` and `remediation`'s `mistakes`:
+  what `grade` and `feedback` both need is computed there once, never in `grade` and again in a memo of the feedback.
+  `inputs` is the saved answer, `undefined` before one: return `inputs && …` for what depends on it,
+  and read it as `ctx.computed!` in `grade` and `feedback`.
+  Place `compute` right after `schema`: TypeScript fixes its type at the first function that reads `ctx`.
+  `createStep` caches it (`query`), so the grade and the feedback compute it once.
+  What only a wrong answer's remediation needs stays a memo in the feedback: `compute` runs for right answers too.
   A multiple choice whose choices come from the data computes them there and saves the chosen value
   (an expression), not its place among them (`ChooseU`).
 - `help` is what the student may ask for before answering, with a button « Aide »,

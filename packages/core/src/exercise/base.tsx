@@ -10,7 +10,7 @@ import {
   QuantityField,
 } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
-import { revalidate, useLocation } from '@solidjs/router'
+import { query, revalidate, useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { allKeyed, mapValues, noop, throttle } from 'es-toolkit'
 import {
@@ -430,7 +430,7 @@ export type Attempt<Inputs = Record<string, unknown>> = {
  */
 export type FeedbackProps<Data, Inputs, Computed = undefined> = {
   data: Data
-  /** What the step computes once from its data (`compute`), such as what SymAPI finds. */
+  /** What the step computes from its data and the answer (`compute`), such as what SymAPI finds. */
   computed: Computed
   inputs: Inputs
   correct: boolean
@@ -503,14 +503,22 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, C = undefined> = {
     computed: NoInfer<C>
   }) => MaybeAsync<boolean> | MaybeAsync<boolean>[]
   /**
-   * What the step computes once from its data, given to `prompt`, `feedback` and `help` as `computed`:
-   * what SymAPI finds, such as the technique an integral calls for, rather than an async memo in each.
-   * Reading it waits for it, under the step's `Loading`.
+   * What the step computes from its data and the answer, such as what SymAPI finds of them,
+   * given to `prompt`, `help`, `grade` and `feedback` as `computed`, rather than an async memo in each,
+   * and to `grade` and `feedback` alike, rather than computed twice.
+   * `inputs` is the saved answer, `undefined` until there is one: what depends on it is `undefined` in the prompt.
+   * It runs again once the student answers, not as they type, and again when a regrade grades a saved answer.
    *
    * @example
-   * compute: async (data) => ({ found: await data.expr.findIntegrationTechnique() })
+   * compute: async ({ data, inputs }) => ({
+   *   found: await data.expr.findIntegrationTechnique(),
+   *   inU: inputs && (await data.expr.changeVariable(inputs.u)),
+   * })
    */
-  compute?: (data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<C>
+  compute?: (ctx: {
+    data: Infer<NoInfer<D>, 'output'>
+    inputs: v.InferOutput<NoInfer<I>> | undefined
+  }) => MaybeAsync<C>
   /**
    * What the student sees: the statement and the fields to answer in.
    * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
@@ -875,7 +883,7 @@ function StepBody<S extends StepSchema, C>(props: StepProps<S, C> & { id?: strin
         const result = props.grade({
           data: stepData,
           inputs: state,
-          computed: (await compute?.(stepData)) as C,
+          computed: (await compute?.({ data: stepData, inputs: state })) as C,
         })
         correct = Array.isArray(result)
           ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
@@ -1085,7 +1093,10 @@ function StepBody<S extends StepSchema, C>(props: StepProps<S, C> & { id?: strin
   const Prompt = dynamic(() => props.prompt)
   const Feedback = dynamic(() => props.feedback)
   const Help = dynamic(() => props.help)
-  const computed = createMemo(() => props.compute?.(data()) as C, { name: 'step-computed' })
+  const computed = createMemo(
+    () => props.compute?.({ data: data(), inputs: stored().submitted ? saved() : undefined }) as C,
+    { name: 'step-computed' },
+  )
   const [helped, setHelped] = createSignal(false, { name: 'step-helped' })
   const askHelp = async () => {
     setHelped(true)
@@ -1304,7 +1315,10 @@ async function gradeAnswer<S extends StepSchema, C>(
   const result = step.grade({
     data: data.output,
     inputs: state.output as Partial<InferShape<S['inputs']>>,
-    computed: await step.compute?.(data.output),
+    computed: await step.compute?.({
+      data: data.output,
+      inputs: state.output,
+    } as Parameters<NonNullable<typeof step.compute>>[0]),
   } as Parameters<typeof step.grade>[0])
   return Array.isArray(result)
     ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
@@ -1359,6 +1373,9 @@ export function createStep<S extends StepSchema, C = undefined>(
   step: Omit<StepProps<S, C>, 'data'>,
 ) {
   const kind = `step-${kinds.size + 1}`
+  // Once for the same data and answer: grading computes it, then the feedback once the answer is saved,
+  // and `Self` asking the question again. The key is their JSON, an expression's as written.
+  const compute = step.compute && (query(step.compute, `${kind}-compute`) as typeof step.compute)
   const StepComponent: Component<
     {
       /**
@@ -1386,6 +1403,7 @@ export function createStep<S extends StepSchema, C = undefined>(
     return (
       <Step
         {...step}
+        compute={compute}
         kind={kind}
         id={props.id}
         class={props.class ?? step.class}
@@ -1457,7 +1475,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, C>(
   return createStep<{ data: R; inputs: S['inputs'] }, C>({
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
-    compute: step.compute && ((data) => step.compute!(fullTransform(data))),
+    compute: step.compute && ((ctx) => step.compute!({ ...ctx, data: fullTransform(ctx.data) })),
     prompt: (props) => {
       const Prompt = dynamic(() => step.prompt)
       const data = createMemo(() => fullTransform(props.data))

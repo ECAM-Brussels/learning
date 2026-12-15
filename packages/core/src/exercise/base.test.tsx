@@ -759,8 +759,13 @@ describe('createStep', () => {
 })
 
 describe('compute', () => {
-  /** "a + b = ?", whose sum is computed once from the data, as a step would ask SymAPI. */
-  const compute = mock(async (data: { a: number; b: number }) => ({ sum: data.a + data.b }))
+  /** "a + b = ?", whose sum, and whether the answer gives it, are computed once, as a step would ask SymAPI. */
+  const compute = mock(
+    async ({ data, inputs }: { data: { a: number; b: number }; inputs?: { answer: string } }) => ({
+      sum: data.a + data.b,
+      right: inputs && Number(inputs.answer) === data.a + data.b,
+    }),
+  )
   const ComputedSum = createStep({
     schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
     compute,
@@ -772,19 +777,24 @@ describe('compute', () => {
         {ctx.inputs.answer}
       </>
     ),
-    grade: (ctx) => Number(ctx.inputs.answer) === ctx.computed.sum,
-    feedback: (ctx) => <p data-testid="feedback">La somme vaut {ctx.computed.sum}.</p>,
+    grade: (ctx) => !!ctx.computed.right,
+    feedback: (ctx) => (
+      <p data-testid="feedback">
+        La somme vaut {ctx.computed.sum}
+        {ctx.computed.right ? ', bravo' : ''}.
+      </p>
+    ),
   })
 
-  test('gives what it computes from the data to the prompt, the grade and the feedback', async () => {
+  test('gives what it computes from the data, then the answer, to the prompt, the grade and the feedback', async () => {
     compute.mockClear()
     render(() => <ComputedSum id="computed" a={2} b={3} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ? (5)')
     answer('5')
     submit()
-    expect(await screen.findByTestId('feedback')).toHaveTextContent('La somme vaut 5.')
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('La somme vaut 5, bravo.')
     expect(stored('computed')?.[0]).toMatchObject({ correct: true })
-    expect(compute.mock.calls.length).toBeGreaterThan(0)
+    expect(compute.mock.calls[0]?.[0].inputs).toBeUndefined()
   })
 
   test('grades a saved answer with what it computes, as a regrade does', async () => {

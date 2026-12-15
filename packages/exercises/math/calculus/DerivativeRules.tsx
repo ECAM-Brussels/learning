@@ -9,7 +9,7 @@ import {
   type FeedbackProps,
 } from '@learning/core'
 import { allKeyed } from 'es-toolkit'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { Derivative } from './Derivative'
 
@@ -96,6 +96,20 @@ export const ChainRule = createStep({
     data: ChainRuleData,
     inputs: { outer: 'expr', inner: 'expr' },
   },
+  compute: async ({ data, inputs }) => {
+    if (!inputs) return undefined
+    const innerBox = await findInnerBox(data.u, inputs)
+    // The other box, which holds the derivative of the outside.
+    const outer = innerBox === 'outer' ? inputs.inner : inputs.outer
+    return {
+      innerBox,
+      ...(await allKeyed({
+        right: innerBox ? outer.isEqual(data.outer!.diff('x', data.u)) : Promise.resolve(false),
+        lumped: inputs.outer.multiply(inputs.inner).isEqual(data.f.diff('x')),
+        outerAtX: outer.isEqual(data.outer!.diff('x')),
+      })),
+    }
+  },
   prompt: (ctx) => (
     <>
       <p>
@@ -109,43 +123,25 @@ export const ChainRule = createStep({
       </Attempt>
     </>
   ),
-  async grade(ctx) {
-    const { inner, outer } = ctx.inputs
-    const box = await findInnerBox(ctx.data.u, ctx.inputs)
-    if (box === undefined) return false
-    return (box === 'inner' ? outer : inner).isEqual(ctx.data.outer!.diff('x', ctx.data.u))
-  },
+  grade: (ctx) => !!ctx.computed?.right,
   feedback: (ctx) => {
-    const innerBox = createMemo(() => findInnerBox(ctx.data.u, ctx.inputs), {
-      name: 'chain-rule-inner-box',
-    })
-    const lumped = createMemo(
-      () => ctx.inputs.outer.multiply(ctx.inputs.inner).isEqual(ctx.data.f.diff('x')),
-      { name: 'chain-rule-lumped' },
-    )
-    const outerAtX = createMemo(
-      () =>
-        (innerBox() === 'outer' ? ctx.inputs.inner : ctx.inputs.outer).isEqual(
-          ctx.data.outer!.diff('x'),
-        ),
-      { name: 'chain-rule-outer-at-x' },
-    )
+    const judged = () => ctx.computed!
     return (
       <Switch>
-        <Match when={!ctx.correct && lumped()}>
+        <Match when={!ctx.correct && judged().lumped}>
           <Coach>
             Ton produit vaut bien la dérivée, mais chaque case attend un facteur{'\u00a0'}: la
             dérivée de l'extérieur, calculée en {tex`u = ${ctx.data.u}`}, et celle de l'intérieur.
           </Coach>
           <ctx.Self />
         </Match>
-        <Match when={!ctx.correct && !innerBox()}>
+        <Match when={!ctx.correct && !judged().innerBox}>
           <Coach>Commençons par la dérivée de l'intérieur.</Coach>
           <Derivative f={ctx.data.u} notation={ctx.data.notation}>
             <ctx.Self />
           </Derivative>
         </Match>
-        <Match when={!ctx.correct && outerAtX()}>
+        <Match when={!ctx.correct && judged().outerAtX}>
           <Coach>
             Tu as calculé la dérivée de l'extérieur en {tex`x`}
             {'\u00a0'}: calcule-la en {tex`u = ${ctx.data.u}`}.
@@ -173,15 +169,13 @@ export const ChainRule = createStep({
 function PartsFeedback(
   ctx: FeedbackProps<
     { u: Expression<'output'>; v?: Expression<'output'>; notation: Notation },
-    { du: Expression<'output'>; dv: Expression<'output'> }
+    { du: Expression<'output'>; dv: Expression<'output'> },
+    Awaited<ReturnType<typeof judgeParts>>
   >,
 ) {
-  const duRight = createMemo(() => ctx.inputs.du.isEqual(ctx.data.u.diff('x')), {
-    name: 'rule-du-right',
-  })
   return (
     <Switch>
-      <Match when={!ctx.correct && !duRight()}>
+      <Match when={!ctx.correct && !ctx.computed!.du}>
         <Coach>Ta dérivée de {tex`${ctx.data.u}`} ne convient pas.</Coach>
         <Derivative f={ctx.data.u} notation={ctx.data.notation}>
           <ctx.Self />
@@ -197,16 +191,16 @@ function PartsFeedback(
   )
 }
 
-const gradeParts = async (ctx: {
+/** Whether each box of the product or quotient rule holds the derivative of its part. */
+const judgeParts = (ctx: {
   data: { u: Expression<'output'>; v?: Expression<'output'> }
-  inputs: { du: Expression<'output'>; dv: Expression<'output'> }
-}) => {
-  const { du, dv } = await allKeyed({
+  inputs?: { du: Expression<'output'>; dv: Expression<'output'> }
+}) =>
+  ctx.inputs &&
+  allKeyed({
     du: ctx.inputs.du.isEqual(ctx.data.u.diff('x')),
     dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff('x')),
   })
-  return du && dv
-}
 
 /**
  * Asks for the derivative of a product in one step, the product rule written out, `u'v + uv'`,
@@ -222,6 +216,7 @@ export const ProductRule = createStep({
     data: ruleData('product', 'x^2\\sin x'),
     inputs: { du: 'expr', dv: 'expr' },
   },
+  compute: judgeParts,
   prompt: (ctx) => (
     <>
       <p>
@@ -236,7 +231,7 @@ export const ProductRule = createStep({
       </Attempt>
     </>
   ),
-  grade: gradeParts,
+  grade: (ctx) => !!ctx.computed?.du && ctx.computed.dv,
   feedback: PartsFeedback,
 })
 
@@ -254,6 +249,7 @@ export const QuotientRule = createStep({
     data: ruleData('quotient', '\\frac{x}{x+1}'),
     inputs: { du: 'expr', dv: 'expr' },
   },
+  compute: judgeParts,
   prompt: (ctx) => (
     <>
       <p>
@@ -269,6 +265,6 @@ export const QuotientRule = createStep({
       </Attempt>
     </>
   ),
-  grade: gradeParts,
+  grade: (ctx) => !!ctx.computed?.du && ctx.computed.dv,
   feedback: PartsFeedback,
 })
