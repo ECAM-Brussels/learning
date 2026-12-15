@@ -24,12 +24,12 @@ export const PriceEstimate = createStep({
         and its age (years), with these prices in euros, per m², per room and per year of age:
       </p>
       {tex`
-      \mathbf{p}=${ctx.data.prices}`}
+      \vec{p}=${ctx.data.prices}`}
       <p>Estimate the price of the house</p>
       {tex`
-      \mathbf{x}=${ctx.data.house}`}
+      \vec{x}=${ctx.data.house}`}
       <Attempt>
-        {tex`\mathbf{p}^T\mathbf{x}=`}
+        {tex`\vec{p}^T\vec{x}=`}
         {ctx.inputs.attempt}
       </Attempt>
     </>
@@ -43,14 +43,14 @@ export const PriceEstimate = createStep({
         fallback={
           <p>
             Not quite: the estimate is not {tex`${ctx.inputs.attempt}`}. Go along the row{' '}
-            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`}
+            {tex`\vec{p}^T`} and down the column {tex`\vec{x}`}
             at the same time, multiply the components two by two, and add up the results. Try again!
           </p>
         }
       >
         <p>Indeed:</p>
         {tex`
-        \mathbf{p}^T\mathbf{x}=${ctx.data.prices.dot(ctx.data.house).expanded()}=${price()}`}
+        \vec{p}^T\vec{x}=${ctx.data.prices.dot(ctx.data.house).expanded()}=${price()}`}
         <p>So the estimated price is {price()} €.</p>
       </Show>
     )
@@ -67,7 +67,7 @@ export const Similarity = createStep({
   },
   prompt: (ctx) => {
     // Bold lowercase initials name the vectors: e for Elise.
-    const letter = (i: number) => `\\mathbf{${ctx.data.people[i]!.name[0]!.toLowerCase()}}`
+    const letter = (i: number) => `\\vec{${ctx.data.people[i]!.name[0]!.toLowerCase()}}`
     // Once graded, each line gets its own mark, rather than the grade of all three.
     // The dot products are whole numbers, so they are compared at once, without SymAPI.
     const isRight = (i: number) => {
@@ -181,21 +181,21 @@ export const Coefficients = createStep({
             when={ctx.data.basis}
             fallback={
               <>
-                Write {tex`\mathbf{z}`} as a linear combination of {tex`\mathbf{x}`} and{' '}
-                {tex`\mathbf{y}`}: find {tex`\alpha`} and {tex`\beta`} such that
+                Write {tex`\vec{z}`} as a linear combination of {tex`\vec{x}`} and {tex`\vec{y}`}:
+                find {tex`\alpha`} and {tex`\beta`} such that
               </>
             }
           >
-            The vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`} form a basis of {tex`\mathbb{R}^2`}.
-            Find the coordinates {tex`\alpha`} and {tex`\beta`} of {tex`\mathbf{z}`} in this basis,
-            such that
+            The vectors {tex`\vec{x}`} and {tex`\vec{y}`} form a basis of {tex`\mathbb{R}^2`}. Find
+            the coordinates {tex`\alpha`} and {tex`\beta`} of {tex`\vec{z}`} in this basis, such
+            that
           </Show>
         </p>
         {tex`
-      \mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}`}
+      \vec{z}=\alpha\vec{x}+\beta\vec{y}`}
         <p>with</p>
         {tex`
-      \mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y},\qquad\mathbf{z}=${ctx.data.z}`}
+      \vec{x}=${ctx.data.x},\qquad\vec{y}=${ctx.data.y},\qquad\vec{z}=${ctx.data.z}`}
         <Attempt correct={isRight('alpha')}>
           {tex`\alpha=`}
           {ctx.inputs.alpha}
@@ -221,15 +221,15 @@ export const Coefficients = createStep({
           ${ctx.inputs.alpha}${ctx.data.x}+${ctx.inputs.beta}${ctx.data.y}
           =${ctx.data.x.scale(ctx.inputs.alpha).add(ctx.data.y.scale(ctx.inputs.beta))}`}
           <p>
-            which is not {tex`\mathbf{z}`}. Write one equation per component, solve this system of
-            two equations, and try again!
+            which is not {tex`\vec{z}`}. Write one equation per component, solve this system of two
+            equations, and try again!
           </p>
         </>
       }
     >
       <p>Indeed:</p>
       {tex`
-      \mathbf{z}=${ctx.data.alpha}${ctx.data.x}+${ctx.data.beta < 0 ? `(${ctx.data.beta})` : ctx.data.beta}${ctx.data.y}`}
+      \vec{z}=${ctx.data.alpha}${ctx.data.x}+${ctx.data.beta < 0 ? `(${ctx.data.beta})` : ctx.data.beta}${ctx.data.y}`}
     </Show>
   ),
 })
@@ -245,9 +245,9 @@ export const InSpan = createDerivedStep(
     prompt: (
       <>
         {tex`
-        \mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
+        \vec{x_1}=${data.x1},\qquad\vec{x_2}=${data.x2},\qquad\vec{x_3}=${data.x3}`}
         <p>
-          Is {tex`\mathbf{x_3}`} in {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}?
+          Is {tex`\vec{x_3}`} in {tex`\mathrm{span}(\vec{x_1},\vec{x_2})`}?
         </p>
       </>
     ),
@@ -265,13 +265,12 @@ export const InSpan = createDerivedStep(
               fallback={
                 <>
                   Their triple product is not 0: the three vectors are not coplanar, so{' '}
-                  {tex`\mathbf{x_3}`} is not in the plane{' '}
-                  {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+                  {tex`\vec{x_3}`} is not in the plane {tex`\mathrm{span}(\vec{x_1},\vec{x_2})`}.
                 </>
               }
             >
-              Their triple product is 0: the three vectors are coplanar, so {tex`\mathbf{x_3}`} is
-              in the plane {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+              Their triple product is 0: the three vectors are coplanar, so {tex`\vec{x_3}`} is in
+              the plane {tex`\mathrm{span}(\vec{x_1},\vec{x_2})`}.
             </Show>
           </p>
           <div class="flex justify-center">
@@ -285,8 +284,8 @@ export const InSpan = createDerivedStep(
           fallback={
             <>
               <p>
-                {tex`\mathbf{x_3}`} is in {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`} exactly
-                when the three vectors are coplanar, that is when their triple product is 0.
+                {tex`\vec{x_3}`} is in {tex`\mathrm{span}(\vec{x_1},\vec{x_2})`} exactly when the
+                three vectors are coplanar, that is when their triple product is 0.
               </p>
               <Determinant x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
                 {conclusion()}
@@ -313,7 +312,7 @@ export const Basis = createDerivedStep(
       prompt: (
         <>
           <div class="flex justify-center gap-8">
-            <For each={data.vectors}>{(x, i) => tex`\mathbf{x_${i() + 1}}=${x}`}</For>
+            <For each={data.vectors}>{(x, i) => tex`\vec{x_${i() + 1}}=${x}`}</For>
           </div>
           <p>Do these vectors form a basis of {tex`\mathbb{R}^${n}`}?</p>
         </>
@@ -370,10 +369,9 @@ export const InSession = () => (
           <>
             <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
             <p>
-              The largest dot product, {tex`\mathbf{e}^T\mathbf{f}=2`}, means the most similar
-              tastes. Gaia's ratings, with {tex`\mathbf{e}^T\mathbf{g}=-3`}, are almost the opposite
-              of Elise's, while Hugo's, with {tex`\mathbf{e}^T\mathbf{h}=0`}, tell us nothing about
-              hers.
+              The largest dot product, {tex`\vec{e}^T\vec{f}=2`}, means the most similar tastes.
+              Gaia's ratings, with {tex`\vec{e}^T\vec{g}=-3`}, are almost the opposite of Elise's,
+              while Hugo's, with {tex`\vec{e}^T\vec{h}=0`}, tell us nothing about hers.
             </p>
           </>
         )}
@@ -386,19 +384,19 @@ export const InSession = () => (
           <p>Two houses are described by their area (m²), their number of rooms and their age:</p>
           <p>
             {tex`
-            \mathbf{x}=${expr([150, 5, 30], 'vector')}\qquad\text{and}\qquad
-            \mathbf{y}=${expr([95, 2, 8], 'vector')}.`}
+            \vec{x}=${expr([150, 5, 30], 'vector')}\qquad\text{and}\qquad
+            \vec{y}=${expr([95, 2, 8], 'vector')}.`}
             Compute their dot product.
           </p>
         </>
       }
-      label="\mathbf{x}^T\mathbf{y} ="
+      label="\vec{x}^T\vec{y} ="
       grade={(attempt) => attempt.isEqual(14500)}
       feedback={(ctx) => (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          \mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
+          \vec{x}^T\vec{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500`}
         </>
       )}
     >

@@ -27,9 +27,7 @@ export const DependenceTwoVectors = createDerivedStep(
     prompt: (
       <>
         <p>Are the vectors</p>
-        <div class="flex justify-center">
-          {tex`\mathbf{x}=${data.x},\qquad\mathbf{y}=${data.y}`}
-        </div>
+        <div class="flex justify-center">{tex`\vec{x}=${data.x},\qquad\vec{y}=${data.y}`}</div>
         <p>linearly dependent or linearly independent?</p>
       </>
     ),
@@ -61,13 +59,13 @@ export const DependenceTwoVectors = createDerivedStep(
         </Match>
         <Match when={ctx.correct}>
           <p>
-            Indeed! There is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}: the
-            vectors are linearly independent.
+            Indeed! There is no {tex`\alpha`} such that {tex`\vec{y}=\alpha\vec{x}`}: the vectors
+            are linearly independent.
           </p>
         </Match>
         <Match when={!ctx.correct}>
           <p>
-            Check carefully: there is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`},
+            Check carefully: there is no {tex`\alpha`} such that {tex`\vec{y}=\alpha\vec{x}`},
             because these vectors are not parallel:
           </p>
           <div class="flex justify-center">
@@ -92,9 +90,7 @@ export const ParallelVectors = createDerivedStep(
     prompt: (
       <>
         <p>{data.afterDrawing ? 'Look at your drawing: are the vectors' : 'Are the vectors'}</p>
-        <div class="flex justify-center">
-          {tex`\mathbf{x}=${data.x},\qquad\mathbf{y}=${data.y}`}
-        </div>
+        <div class="flex justify-center">{tex`\vec{x}=${data.x},\qquad\vec{y}=${data.y}`}</div>
         <p>parallel?</p>
       </>
     ),
@@ -119,16 +115,16 @@ export const ParallelVectors = createDerivedStep(
           <Match when={parallel()}>
             <p>
               {ctx.correct ? 'Right! ' : 'Not quite. '}
-              Both arrows lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
-              {tex`\mathbf{y}`} are parallel: one of them is a multiple of the other.
+              Both arrows lie on the same line through the origin, so {tex`\vec{x}`} and{' '}
+              {tex`\vec{y}`} are parallel: one of them is a multiple of the other.
             </p>
             <Show when={!ctx.correct}>{ctx.next}</Show>
           </Match>
           <Match when={!parallel()}>
             <p>
               {ctx.correct ? 'Right! ' : 'Not quite. '}
-              The arrows don't lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
-              {tex`\mathbf{y}`} are not parallel: neither is a multiple of the other.
+              The arrows don't lie on the same line through the origin, so {tex`\vec{x}`} and{' '}
+              {tex`\vec{y}`} are not parallel: neither is a multiple of the other.
             </p>
             <Show when={!ctx.correct}>{ctx.next}</Show>
           </Match>
@@ -150,10 +146,10 @@ export const FindRatio = createStep({
     <>
       <p>For the vectors</p>
       <div class="flex justify-center">
-        {tex`\mathbf{x}=${ctx.data.x},\qquad\mathbf{y}=${ctx.data.y}`}
+        {tex`\vec{x}=${ctx.data.x},\qquad\vec{y}=${ctx.data.y}`}
       </div>
       <p>
-        find {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}:
+        find {tex`\alpha`} such that {tex`\vec{y}=\alpha\vec{x}`}:
       </p>
       <Attempt>
         {tex`\alpha =`}
@@ -167,14 +163,14 @@ export const FindRatio = createStep({
       when={ctx.correct}
       fallback={
         <p>
-          Not quite! Check this: is {tex`\mathbf{y}`} equal to {tex`${ctx.inputs.attempt}`} times{' '}
-          {tex`\mathbf{x}`}? Try again!
+          Not quite! Check this: is {tex`\vec{y}`} equal to {tex`${ctx.inputs.attempt}`} times{' '}
+          {tex`\vec{x}`}? Try again!
         </p>
       }
     >
       <p>Indeed:</p>
       {tex`
-      \mathbf{y}=${ctx.data.x.ratio(ctx.data.y)}\mathbf{x}`}
+      \vec{y}=${ctx.data.x.ratio(ctx.data.y)}\vec{x}`}
     </Show>
   ),
 })
@@ -199,7 +195,7 @@ export const DrawTwoVectors = createStep({
     return (
       <>
         <p>
-          Draw {tex`\mathbf{x}`} and {tex`\mathbf{y}`}:{' '}
+          Draw {tex`\vec{x}`} and {tex`\vec{y}`}:{' '}
           {ctx.data.x.dimension === 2
             ? 'drag the heads of the arrows to the right points.'
             : 'move the sliders until the arrows are at the right places.'}
@@ -243,7 +239,7 @@ function Draw2D(props: Placing) {
         <Board.Arrow from={[0, 0]} to={head()} color={COLORS[name]} strokeWidth={3} fixed />
         <Board.Point
           position={head()}
-          name={`\\mathbf{${name}}`}
+          name={`\\vec{${name}}`}
           color={COLORS[name]}
           snapToGrid
           fixed={props.locked}
@@ -269,7 +265,7 @@ function Draw3D(props: Placing) {
         <Board.Vector3D from={[0, 0, 0]} to={head()} strokeColor={COLORS[name]} strokeWidth={3} />
         <Board.Point3D
           position={head()}
-          name={`\\mathbf{${name}}`}
+          name={`\\vec{${name}}`}
           size={0}
           fixed
           label={{ strokeColor: COLORS[name] }}
@@ -279,7 +275,7 @@ function Draw3D(props: Placing) {
   }
   const sliders = (name: Name) => (
     <fieldset class="flex flex-col gap-1">
-      <legend style={{ color: COLORS[name] }}>{tex`\mathbf{${name}}`}</legend>
+      <legend style={{ color: COLORS[name] }}>{tex`\vec{${name}}`}</legend>
       {[1, 2, 3].map((component, i) => (
         <label class="flex items-center gap-2">
           <span class="w-6">{tex`${name}_${component}`}</span>
@@ -348,7 +344,7 @@ export const DependenceThreeVectors = createDerivedStep(
       <>
         <p>{data.again ? 'Now, are the vectors' : 'Are the vectors'}</p>
         <div class="flex justify-center">
-          {tex`\mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
+          {tex`\vec{x_1}=${data.x1},\qquad\vec{x_2}=${data.x2},\qquad\vec{x_3}=${data.x3}`}
         </div>
         <p>linearly dependent or linearly independent?</p>
       </>
@@ -374,7 +370,7 @@ export const DependenceThreeVectors = createDerivedStep(
           <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
           <div class="flex justify-center">
             {tex`
-            \mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
+            \vec{x_1}\cdot(\vec{x_2}\times\vec{x_3})
             =${ctx.data.x1.detMatrix(ctx.data.x2, ctx.data.x3)}
             =${ctx.data.x1.det(ctx.data.x2, ctx.data.x3)}`}
           </div>
@@ -405,7 +401,7 @@ export const CoplanarVectors = createDerivedStep(
       <>
         <p>Are the vectors</p>
         <div class="flex justify-center">
-          {tex`\mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
+          {tex`\vec{x_1}=${data.x1},\qquad\vec{x_2}=${data.x2},\qquad\vec{x_3}=${data.x3}`}
         </div>
         <p>coplanar?</p>
       </>

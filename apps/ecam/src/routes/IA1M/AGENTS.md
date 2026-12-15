@@ -77,7 +77,7 @@ Write the question as a sentence, with its formulas inline:
 ```tsx
 prompt: (
   <p>
-    Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
+    Compute the dot product of {tex`\vec{x}=${data.x}`} and {tex`\vec{y}=${data.y}`}.
   </p>
 ),
 ```
@@ -87,7 +87,7 @@ rather than a `<div>` or `tex.display`:
 
 ```mdx
 {tex`
-\mathbf{x}=${ctx.data.x}`}
+\vec{x}=${ctx.data.x}`}
 ```
 
 A centred formula, an `<Attempt>` or a figure is a block:
@@ -103,7 +103,7 @@ feedback: (ctx) => (
   <>
     <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
     {tex`
-    \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
+    \vec{x}^T\vec{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
   </>
 ),
 ```

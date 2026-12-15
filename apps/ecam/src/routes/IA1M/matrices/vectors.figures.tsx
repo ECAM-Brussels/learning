@@ -32,7 +32,7 @@ export function SpanOfVector() {
       <Board.Line points={[[0, 0], head()]} color={SPAN_COLOR} dash={2} fixed />
       <Board.Text
         position={labelPosition()}
-        content="\mathrm{span}(\mathbf{x})"
+        content="\mathrm{span}(\vec{x})"
         anchorX="middle"
         anchorY="middle"
         color={SPAN_LABEL_COLOR}
@@ -40,7 +40,7 @@ export function SpanOfVector() {
       />
       <Board.Point
         position={head()}
-        name="\mathbf{x}"
+        name="\vec{x}"
         color="#0369a1"
         onDrag={(point) => setHead([point.X(), point.Y()])}
       />
@@ -63,7 +63,7 @@ export function SpanOfParallelVectors2D() {
       <Board.Line points={[[0, 0], x]} color={SPAN_COLOR} dash={2} fixed />
       <Board.Text
         position={[6 * ux - 0.6 * uy, 6 * uy + 0.3 * ux]}
-        content="\mathrm{span}(\mathbf{x})"
+        content="\mathrm{span}(\vec{x})"
         anchorX="middle"
         anchorY="middle"
         color={SPAN_LABEL_COLOR}
@@ -74,14 +74,14 @@ export function SpanOfParallelVectors2D() {
       {/* Labels just above the arrowheads (JSXGraph texts are black by default). */}
       <Board.Text
         position={[x[0] - 0.2, x[1] + 0.05]}
-        content="\mathbf{x}"
+        content="\vec{x}"
         anchorX="middle"
         anchorY="bottom"
         fixed
       />
       <Board.Text
         position={[y[0] - 0.2, y[1] + 0.05]}
-        content="\mathbf{y}"
+        content="\vec{y}"
         anchorX="middle"
         anchorY="bottom"
         fixed
@@ -116,7 +116,7 @@ export function SpanOfIndependentVectors2D() {
       />
       <Board.Text
         position={[4, 4.4]}
-        content="\mathrm{span}(\mathbf{x},\mathbf{y})=\mathbb{R}^2"
+        content="\mathrm{span}(\vec{x},\vec{y})=\mathbb{R}^2"
         anchorX="middle"
         anchorY="middle"
         color={SPAN_LABEL_COLOR}
@@ -127,14 +127,14 @@ export function SpanOfIndependentVectors2D() {
       {/* Labels just above the arrowheads (JSXGraph texts are black by default). */}
       <Board.Text
         position={[x[0] - 0.2, x[1] + 0.05]}
-        content="\mathbf{x}"
+        content="\vec{x}"
         anchorX="middle"
         anchorY="bottom"
         fixed
       />
       <Board.Text
         position={[y[0] - 0.2, y[1] - 0.05]}
-        content="\mathbf{y}"
+        content="\vec{y}"
         anchorX="middle"
         anchorY="bottom"
         fixed
@@ -211,11 +211,11 @@ export function LinearCombination2D() {
       <Board.Arrow from={[0, 0]} to={x2} color={X2_COLOR} strokeWidth={3} fixed />
       <Board.Arrow from={[0, 0]} to={x3} color={X3_COLOR} strokeWidth={3} fixed />
       {/* Labels away from the axes and from the dashed sides that extend x1 and x2. */}
-      {label([1.85, 0.85], '\\mathbf{x_1}', X1_COLOR)}
-      {label([0.85, 1.4], '\\mathbf{x_2}', X2_COLOR)}
-      {label(besideSegment([0, 0], x3, 0.55, -1), '\\mathbf{x_3}', X3_COLOR)}
-      {label([3.15, 0.4], '\\alpha\\mathbf{x_1}', X1_COLOR)}
-      {label([0.55, 3.1], '\\beta\\mathbf{x_2}', X2_COLOR)}
+      {label([1.85, 0.85], '\\vec{x_1}', X1_COLOR)}
+      {label([0.85, 1.4], '\\vec{x_2}', X2_COLOR)}
+      {label(besideSegment([0, 0], x3, 0.55, -1), '\\vec{x_3}', X3_COLOR)}
+      {label([3.15, 0.4], '\\alpha\\vec{x_1}', X1_COLOR)}
+      {label([0.55, 3.1], '\\beta\\vec{x_2}', X2_COLOR)}
       <Board.Text
         position={[1.3, 4.25]}
         content={coefficientsTeX(alpha, beta)}
@@ -271,12 +271,12 @@ export function LinearCombination3D() {
         <Arrow3D to={x1} color={X1_COLOR} />
         <Arrow3D to={x2} color={X2_COLOR} />
         <Arrow3D to={x3} color={X3_COLOR} />
-        <VectorName3D position={x1} tex="\mathbf{x_1}" color={X1_COLOR} />
+        <VectorName3D position={x1} tex="\vec{x_1}" color={X1_COLOR} />
         {/* Beside the tip rather than above it, where the dashed beta x2 continues. */}
-        <VectorName3D position={x2} tex="\mathbf{x_2}" color={X2_COLOR} toTheRight />
-        <VectorName3D position={x3} tex="\mathbf{x_3}" color={X3_COLOR} />
-        <VectorName3D position={alphaX1} tex="\alpha\mathbf{x_1}" color={X1_COLOR} />
-        <VectorName3D position={betaX2} tex="\beta\mathbf{x_2}" color={X2_COLOR} />
+        <VectorName3D position={x2} tex="\vec{x_2}" color={X2_COLOR} toTheRight />
+        <VectorName3D position={x3} tex="\vec{x_3}" color={X3_COLOR} />
+        <VectorName3D position={alphaX1} tex="\alpha\vec{x_1}" color={X1_COLOR} />
+        <VectorName3D position={betaX2} tex="\beta\vec{x_2}" color={X2_COLOR} />
       </View3D>
     </Board>
   )
@@ -319,15 +319,15 @@ export function SpanOfTwoVectors() {
         <Board.Point3D
           position={x()}
           onDrag={(point) => setX(coordinates(point))}
-          {...vectorHead('\\mathbf{x}', '#0369a1', [10, 18])}
+          {...vectorHead('\\vec{x}', '#0369a1', [10, 18])}
         />
         <Board.Point3D
           position={y()}
           onDrag={(point) => setY(coordinates(point))}
-          {...vectorHead('\\mathbf{y}', '#b45309')}
+          {...vectorHead('\\vec{y}', '#b45309')}
         />
         <PlaneSpan x={x()} y={y()} />
-        <SpanLabel3D position={labelPosition()} tex="\mathrm{span}(\mathbf{x},\mathbf{y})" />
+        <SpanLabel3D position={labelPosition()} tex="\mathrm{span}(\vec{x},\vec{y})" />
       </View3D>
     </Board>
   )
@@ -357,12 +357,12 @@ export function SpanOfParallelVectors() {
           strokeWidth={2}
           dash={2}
         />
-        <SpanLabel3D position={x.map((c) => 1.6 * c) as Vec3} tex="\mathrm{span}(\mathbf{x})" />
+        <SpanLabel3D position={x.map((c) => 1.6 * c) as Vec3} tex="\mathrm{span}(\vec{x})" />
         <Arrow3D to={x} color="#0369a1" />
         <Arrow3D to={y} color="#b45309" />
         {/* Invisible points (size 0) that only carry the names just above the arrowheads. */}
-        <Board.Point3D position={x} {...vectorName('\\mathbf{x}', [-10, 4])} />
-        <Board.Point3D position={y} {...vectorName('\\mathbf{y}', [-10, 10])} />
+        <Board.Point3D position={x} {...vectorName('\\vec{x}', [-10, 4])} />
+        <Board.Point3D position={y} {...vectorName('\\vec{y}', [-10, 10])} />
       </View3D>
     </Board>
   )
@@ -380,10 +380,10 @@ export function SpanOfIndependentVectors() {
     <Board boundingBox={[-8, 8, 8, -8]} class="h-120 w-120">
       <View3D>
         {/* Invisible heads (size 0) that only carry the names just above the arrowheads. */}
-        <Board.Point3D position={x} {...vectorName('\\mathbf{x}', [-10, 4])} />
-        <Board.Point3D position={y} {...vectorName('\\mathbf{y}', [-10, 5])} />
+        <Board.Point3D position={x} {...vectorName('\\vec{x}', [-10, 4])} />
+        <Board.Point3D position={y} {...vectorName('\\vec{y}', [-10, 5])} />
         <PlaneSpan x={x} y={y} />
-        <SpanLabel3D position={[2.1, 1.2, 2.1]} tex="\mathrm{span}(\mathbf{x},\mathbf{y})" />
+        <SpanLabel3D position={[2.1, 1.2, 2.1]} tex="\mathrm{span}(\vec{x},\vec{y})" />
       </View3D>
     </Board>
   )
@@ -405,7 +405,7 @@ export function IndependentVectors3D() {
       {/* Created before the view, so that the view's labels are drawn over it. */}
       <Board.Text
         position={[-7.4, 7.2]}
-        content={`{\\color{${X3_COLOR}}\\mathbf{x_3}} \\notin \\mathrm{span}(\\mathbf{x_1},\\mathbf{x_2})`}
+        content={`{\\color{${X3_COLOR}}\\vec{x_3}} \\notin \\mathrm{span}(\\vec{x_1},\\vec{x_2})`}
         anchorX="left"
         anchorY="middle"
         fontSize={COEFFICIENT_FONT_SIZE}
@@ -435,10 +435,10 @@ export function IndependentVectors3D() {
           fillColor={X3_COLOR}
           strokeColor={X3_COLOR}
         />
-        <VectorName3D position={x1} tex="\mathbf{x_1}" color={X1_COLOR} />
-        <VectorName3D position={x2} tex="\mathbf{x_2}" color={X2_COLOR} toTheRight />
+        <VectorName3D position={x1} tex="\vec{x_1}" color={X1_COLOR} />
+        <VectorName3D position={x2} tex="\vec{x_2}" color={X2_COLOR} toTheRight />
         {/* Beside the tip rather than above it, where the dashed projection line goes. */}
-        <VectorName3D position={x3} tex="\mathbf{x_3}" color={X3_COLOR} toTheRight />
+        <VectorName3D position={x3} tex="\vec{x_3}" color={X3_COLOR} toTheRight />
       </View3D>
     </Board>
   )
@@ -458,8 +458,8 @@ export function TwoVectors(props: { x: Vector; y: Vector }) {
           <View3D range={range()} walls={false}>
             <Arrow3D to={x() as Vec3} color={X1_COLOR} />
             <Arrow3D to={y() as Vec3} color={X2_COLOR} />
-            <VectorName3D position={x() as Vec3} tex="\mathbf{x}" color={X1_COLOR} autoPosition />
-            <VectorName3D position={y() as Vec3} tex="\mathbf{y}" color={X2_COLOR} autoPosition />
+            <VectorName3D position={x() as Vec3} tex="\vec{x}" color={X1_COLOR} autoPosition />
+            <VectorName3D position={y() as Vec3} tex="\vec{y}" color={X2_COLOR} autoPosition />
           </View3D>
         </Board>
       }
@@ -469,14 +469,14 @@ export function TwoVectors(props: { x: Vector; y: Vector }) {
         <Board.Arrow from={[0, 0]} to={y() as Vec2} color={X2_COLOR} strokeWidth={3} fixed />
         <Board.Point
           position={x() as Vec2}
-          name="\mathbf{x}"
+          name="\vec{x}"
           size={0}
           fixed
           label={{ strokeColor: X1_COLOR, fontSize: LABEL_FONT_SIZE }}
         />
         <Board.Point
           position={y() as Vec2}
-          name="\mathbf{y}"
+          name="\vec{y}"
           size={0}
           fixed
           label={{ strokeColor: X2_COLOR, fontSize: LABEL_FONT_SIZE }}
@@ -498,7 +498,7 @@ export function ThreeVectors3D(props: {
   plane?: [number, number]
 }) {
   const vectors = () => [props.x1.N(), props.x2.N(), props.x3.N()] as [Vec3, Vec3, Vec3]
-  const names = ['\\mathbf{x_1}', '\\mathbf{x_2}', '\\mathbf{x_3}']
+  const names = ['\\vec{x_1}', '\\vec{x_2}', '\\vec{x_3}']
   // Not always x1 and x2, which would suggest that dependence is a property of x3 alone.
   // Chosen from the components, so that it varies between questions but not between visits.
   const plane = () => {

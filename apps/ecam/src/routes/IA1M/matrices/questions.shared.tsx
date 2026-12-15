@@ -12,7 +12,7 @@ export const VectorAnswer = createStep({
   schema: {
     data: {
       prompt: 'jsx',
-      /** LaTeX before the `=`, such as `\mathbf{x}+\mathbf{y}`. */
+      /** LaTeX before the `=`, such as `\vec{x}+\vec{y}`. */
       label: v.string(),
       answer: 'vector',
     },

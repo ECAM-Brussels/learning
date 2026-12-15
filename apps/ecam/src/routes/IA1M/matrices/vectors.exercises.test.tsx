@@ -117,8 +117,8 @@ describe('ParallelVectors', () => {
 describe('FindRatio', () => {
   test('asks for y = αx', async () => {
     render(() => <FindRatio id="ratio" x={[1, 2]} y={[3, 6]} />)
-    await waitFor(() => screen.getByText('\\mathbf{y}=\\alpha\\mathbf{x}'))
-    await waitFor(() => screen.getByText(/mathbf\{x\}=.*bmatrix\}1\\\\2/))
+    await waitFor(() => screen.getByText('\\vec{y}=\\alpha\\vec{x}'))
+    await waitFor(() => screen.getByText(/vec\{x\}=.*bmatrix\}1\\\\2/))
   })
 })
 
@@ -172,7 +172,7 @@ describe('DependenceThreeVectors, after the determinant', () => {
 describe('CoplanarVectors', () => {
   test('stands alone: shows the vectors, and ends after a right answer', async () => {
     render(() => <CoplanarVectors id="coplanar-alone" {...three} />)
-    await waitFor(() => screen.getByText(/mathbf\{x_1\}=.*bmatrix\}1\\\\0\\\\2/))
+    await waitFor(() => screen.getByText(/vec\{x_1\}=.*bmatrix\}1\\\\0\\\\2/))
     choose('Coplanar')
     submit()
     await waitFor(() => screen.getByText(/Right! Remember/))

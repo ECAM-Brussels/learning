@@ -12,32 +12,32 @@ export default defineMeta({
 The following linear form:
 
 {tex`
-y(\mathbf{x})=\mathbf{w}^T\mathbf{x}+w_0`}
+y(\vec{x})=\vec{w}^T\vec{x}+w_0`}
 
 is one of the fundamental building blocks of modern machine learning.
-The vector {tex`\mathbf{w}`} is called the _weight vector_,
-the data point {tex`\mathbf{x}`} is the _input vector_,
+The vector {tex`\vec{w}`} is called the _weight vector_,
+the data point {tex`\vec{x}`} is the _input vector_,
 the value {tex`w_0`} is called the _bias_,
 and {tex`y`} is the output.
 
 Notation trick: if we denote
-{tex`\mathbf{\tilde{x}}=\begin{pmatrix} \mathbf{x} \\ 1 \end{pmatrix}`} and
-{tex`\mathbf{\tilde{w}}=\begin{pmatrix} \mathbf{w} \\ w_0 \end{pmatrix}`},
+{tex`\vec{\tilde{x}}=\begin{pmatrix} \vec{x} \\ 1 \end{pmatrix}`} and
+{tex`\vec{\tilde{w}}=\begin{pmatrix} \vec{w} \\ w_0 \end{pmatrix}`},
 then this linear form is simply written as:
 
 {tex`
-y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}`}
+y(\vec{x})=\vec{\tilde{w}}^T\vec{\tilde{x}}`}
 
 ## Linear equations
 
 We can use this linear form to write a linear equation:
-{tex`y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0`}.
+{tex`y(\vec{x})=\vec{\tilde{w}}^T\vec{\tilde{x}}=0`}.
 
 You already know this equation!
 In 2D, it is the equation of a line:
 
 {tex`
-\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=w_1x_1+w_2x_2+w_0=0`}
+\vec{\tilde{w}}^T\vec{\tilde{x}}=w_1x_1+w_2x_2+w_0=0`}
 
 In mathematics, the vector {tex`(w_1,w_2)`} is called the _normal vector_,
 perpendicular to the line,
@@ -48,7 +48,7 @@ and they are the parameters of our future models.
 In 3D, this linear equation is the equation of a plane:
 
 {tex`
-\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=w_1x_1+w_2x_2+w_3x_3+w_0=0`}
+\vec{\tilde{w}}^T\vec{\tilde{x}}=w_1x_1+w_2x_2+w_3x_3+w_0=0`}
 
 where the weight vector {tex`(w_1,w_2,w_3)`} is again normal to the plane,
 and {tex`w_0`} shifts the plane along its normal direction.

@@ -32,7 +32,7 @@ which points in the direction of steepest increase.
 :::remark
 
 In English, the _direction_ of a vector includes its orientation:
-{tex`\mathbf{v}`} and {tex`-\mathbf{v}`} have _opposite directions_.
+{tex`\vec{v}`} and {tex`-\vec{v}`} have _opposite directions_.
 The French "direction" and "sens" are both covered by this single word.
 
 :::
@@ -55,7 +55,7 @@ To represent data points with {tex`n`} features,
 we will write a vector as a column of {tex`n`} numbers:
 
 {tex`
-\mathbf{x}=\begin{pmatrix}
+\vec{x}=\begin{pmatrix}
 x_1 \\
 \vdots \\
 x_n
@@ -73,7 +73,7 @@ or simply a _column vector_.
 Transposing a vector:
 
 {tex`
-\mathbf{x}^T=\begin{pmatrix}
+\vec{x}^T=\begin{pmatrix}
 x_1 & \cdots & x_n
 \end{pmatrix}`}
 
@@ -92,8 +92,8 @@ and one column per feature:
 | 2     | 85        | 3     | 40          |
 
 The first house is described by the vector
-{tex`\mathbf{x}=\begin{pmatrix} 120 \\ 4 \\ 15 \end{pmatrix}`},
-and its row in the table is {tex`\mathbf{x}^T=\begin{pmatrix} 120 & 4 & 15 \end{pmatrix}.`}
+{tex`\vec{x}=\begin{pmatrix} 120 \\ 4 \\ 15 \end{pmatrix}`},
+and its row in the table is {tex`\vec{x}^T=\begin{pmatrix} 120 & 4 & 15 \end{pmatrix}.`}
 
 Transposing also becomes useful when we compute dot products,
 as we will see below.
@@ -105,12 +105,12 @@ as we will see below.
 The _sum_ and _difference_ of two vectors are naturally defined by:
 
 {tex`
-\mathbf{x}+\mathbf{y}=\begin{pmatrix}
+\vec{x}+\vec{y}=\begin{pmatrix}
 x_1+y_1 \\
 \vdots \\
 x_n+y_n
 \end{pmatrix}\qquad\qquad
-\mathbf{x}-\mathbf{y}=\begin{pmatrix}
+\vec{x}-\vec{y}=\begin{pmatrix}
 x_1-y_1 \\
 \vdots \\
 x_n-y_n
@@ -118,12 +118,12 @@ x_n-y_n
 
 :::
 
-The difference of two vectors {tex`\mathbf{x}-\mathbf{y}`}
+The difference of two vectors {tex`\vec{x}-\vec{y}`}
 compares two data points feature by feature.
-For example, with {tex`\mathbf{x}`} and {tex`\mathbf{y}`} the two houses of the table:
+For example, with {tex`\vec{x}`} and {tex`\vec{y}`} the two houses of the table:
 
 {tex`
-\mathbf{x}-\mathbf{y}
+\vec{x}-\vec{y}
 =\begin{pmatrix}
 120 \\
 4 \\
@@ -148,22 +148,22 @@ and is 25 years younger than the second one.
 :::definition[Dot product]
 
 The _dot product_ (also called scalar product) of two vectors
-{tex`\mathbf{x}`} and {tex`\mathbf{y}`} is defined by:
+{tex`\vec{x}`} and {tex`\vec{y}`} is defined by:
 
 {tex`
-\mathbf{x}^T\mathbf{y}
+\vec{x}^T\vec{y}
 =x_1y_1+x_2y_2+\cdots+x_ny_n`}
 
 :::
 
 :::remark
 
-In Calculus, the dot product was written {tex`\mathbf{x}\cdot\mathbf{y}`}.
-Here we write it {tex`\mathbf{x}^T\mathbf{y}`}:
+In Calculus, the dot product was written {tex`\vec{x}\cdot\vec{y}`}.
+Here we write it {tex`\vec{x}^T\vec{y}`}:
 a row multiplied by a column.
 
 {tex`
-\mathbf{x}^T\mathbf{y}=\begin{pmatrix}
+\vec{x}^T\vec{y}=\begin{pmatrix}
 x_1 & \cdots & x_n
 \end{pmatrix}
 \begin{pmatrix}
@@ -203,30 +203,30 @@ The dot product gives the estimated price: 385000 €.
 As a consequence, the _squared norm_ of a vector is:
 
 {tex`
-||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=x_1^2+x_2^2+\cdots+x_n^2`}
+||\vec{x}||^2=\vec{x}^T\vec{x}=x_1^2+x_2^2+\cdots+x_n^2`}
 
 The _squared distance_ between two vectors is:
 
 {tex`
-||\mathbf{x}-\mathbf{y}||^2
-=(\mathbf{x}-\mathbf{y})^T(\mathbf{x}-\mathbf{y})`}
+||\vec{x}-\vec{y}||^2
+=(\vec{x}-\vec{y})^T(\vec{x}-\vec{y})`}
 
 #### Similarity
 
 In Calculus, we have seen the geometric meaning of the dot product:
 
 {tex`
-\mathbf{x}^T\mathbf{y}=||\mathbf{x}||\,||\mathbf{y}||\cos\theta`}
+\vec{x}^T\vec{y}=||\vec{x}||\,||\vec{y}||\cos\theta`}
 
 where {tex`\theta`} is the angle between the two vectors.
 This formula remains valid in {tex`n`} dimensions.
 The sign of the dot product therefore tells us
 whether two vectors point in similar directions:
 
-- if {tex`\mathbf{x}^T\mathbf{y}>0`}, the angle is smaller than 90°,
+- if {tex`\vec{x}^T\vec{y}>0`}, the angle is smaller than 90°,
   and the vectors point in similar directions;
-- if {tex`\mathbf{x}^T\mathbf{y}=0`}, the angle is exactly 90°;
-- if {tex`\mathbf{x}^T\mathbf{y}<0`}, the angle is larger than 90°,
+- if {tex`\vec{x}^T\vec{y}=0`}, the angle is exactly 90°;
+- if {tex`\vec{x}^T\vec{y}<0`}, the angle is larger than 90°,
   and the vectors point in opposite directions.
 
 This makes the dot product a first measure of _similarity_
@@ -246,13 +246,13 @@ and {tex`0`} that they have not seen it.
 | Djamel    | 1       | -1      | 0       |
 
 Each person is described by a vector of ratings.
-Comparing Adam ({tex`\mathbf{a}`}) to the others:
+Comparing Adam ({tex`\vec{a}`}) to the others:
 
-- {tex`\mathbf{a}^T\mathbf{b}=1+1+0=2`}:
+- {tex`\vec{a}^T\vec{b}=1+1+0=2`}:
   Adam and Batoul have similar tastes;
-- {tex`\mathbf{a}^T\mathbf{c}=-1-1-1=-3`}:
+- {tex`\vec{a}^T\vec{c}=-1-1-1=-3`}:
   Adam and Charlotte have opposite tastes;
-- {tex`\mathbf{a}^T\mathbf{d}=1-1+0=0`}:
+- {tex`\vec{a}^T\vec{d}=1-1+0=0`}:
   Adam and Djamel agree on one movie and disagree on another,
   so their tastes are neither similar nor opposite.
 
@@ -269,7 +269,7 @@ The dot product is only a _first_ measure of similarity.
 Consider the two houses of the table:
 
 {tex`
-\mathbf{x}^T\mathbf{y}
+\vec{x}^T\vec{y}
 =\underbrace{120\cdot 85}_{\text{area}}
 +\underbrace{4\cdot 3}_{\text{rooms}}
 +\underbrace{15\cdot 40}_{\text{age}}
@@ -291,10 +291,10 @@ this is called _normalization_, and we will come back to it later.
 
 :::definition[Orthogonality]
 
-Two vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are _orthogonal_ if
+Two vectors {tex`\vec{x}`} and {tex`\vec{y}`} are _orthogonal_ if
 
 {tex`
-\mathbf{x}^T\mathbf{y}=0`}
+\vec{x}^T\vec{y}=0`}
 
 :::
 
@@ -319,34 +319,34 @@ in the example above, Adam and Djamel are orthogonal.
 
 {/* Orthogonality is also a convenient way to describe lines and planes. */}
 {/* In the chapter on linear models, */}
-{/* the equation {tex`\mathbf{w}^T\mathbf{x}=0`} means */}
-{/* that {tex`\mathbf{x}`} is orthogonal to {tex`\mathbf{w}`}: */}
+{/* the equation {tex`\vec{w}^T\vec{x}=0`} means */}
+{/* that {tex`\vec{x}`} is orthogonal to {tex`\vec{w}`}: */}
 {/* it describes the line or plane */}
-{/* whose normal vector is {tex`\mathbf{w}`}. */}
+{/* whose normal vector is {tex`\vec{w}`}. */}
 
 ### Scalar multiplication
 
 :::definition[Scalar multiple]
 
-The _scalar multiple_ of a vector {tex`\mathbf{x}`} is
+The _scalar multiple_ of a vector {tex`\vec{x}`} is
 
 {tex`
-\alpha\mathbf{x}`}
+\alpha\vec{x}`}
 
 where {tex`\alpha`} is a real number.
 
 :::
 
-Geometrically, all scalar multiples of a given vector {tex`\mathbf{x}`}
-generate a line through the origin in the direction of {tex`\mathbf{x}`}.
+Geometrically, all scalar multiples of a given vector {tex`\vec{x}`}
+generate a line through the origin in the direction of {tex`\vec{x}`}.
 
-This line is also called the _span_ of a vector {tex`\mathbf{x}`}:
+This line is also called the _span_ of a vector {tex`\vec{x}`}:
 
 {tex`
-\mathrm{span}(\mathbf{x})
-=\{\alpha\mathbf{x}\:|\:\alpha\in\mathbb{R}\}`}
+\mathrm{span}(\vec{x})
+=\{\alpha\vec{x}\:|\:\alpha\in\mathbb{R}\}`}
 
-Drag the head of the vector {tex`\mathbf{x}`}
+Drag the head of the vector {tex`\vec{x}`}
 to see how its span changes:
 
 <SpanOfVector />
@@ -360,36 +360,36 @@ We define this notion of span more generally in the next paragraph.
 A _linear combination_ of two vectors is:
 
 {tex`
-\alpha\mathbf{x}+\beta\mathbf{y}`}
+\alpha\vec{x}+\beta\vec{y}`}
 
 where {tex`\alpha`} and {tex`\beta`} are real numbers.
 
 :::
 
 Geometrically, this linear combination generates a vector
-lying on the plane defined by {tex`\mathbf{x}`} and {tex`\mathbf{y}`},
-unless {tex`\mathbf{x}`} and {tex`\mathbf{y}`} have the same direction.
+lying on the plane defined by {tex`\vec{x}`} and {tex`\vec{y}`},
+unless {tex`\vec{x}`} and {tex`\vec{y}`} have the same direction.
 This plane is called the _span_
-of {tex`\mathbf{x}`} and {tex`\mathbf{y}`},
+of {tex`\vec{x}`} and {tex`\vec{y}`},
 that is the set of all possible linear combinations
-of {tex`\mathbf{x}`} and {tex`\mathbf{y}`}:
+of {tex`\vec{x}`} and {tex`\vec{y}`}:
 
 {tex`
-\mathrm{span}(\mathbf{x},\mathbf{y})
-=\{\alpha\mathbf{x}+\beta\mathbf{y}\:|\:\alpha,\beta\in\mathbb{R}\}`}
+\mathrm{span}(\vec{x},\vec{y})
+=\{\alpha\vec{x}+\beta\vec{y}\:|\:\alpha,\beta\in\mathbb{R}\}`}
 
-If {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are 3-dimensional vectors,
+If {tex`\vec{x}`} and {tex`\vec{y}`} are 3-dimensional vectors,
 the span is the _subspace_ of {tex`\mathbb{R}^3`}
-generated by {tex`\mathbf{x}`} and {tex`\mathbf{y}`}.
+generated by {tex`\vec{x}`} and {tex`\vec{y}`}.
 
-Drag the heads of {tex`\mathbf{x}`} and {tex`\mathbf{y}`}
+Drag the heads of {tex`\vec{x}`} and {tex`\vec{y}`}
 to see how their span changes
 (hold Shift to drag a head vertically):
 
 <SpanOfTwoVectors />
 
 Let's generalize this notion to {tex`k`} vectors
-{tex`\mathbf{x_1},\mathbf{x_2},\ldots,\mathbf{x_k}`}:
+{tex`\vec{x_1},\vec{x_2},\ldots,\vec{x_k}`}:
 
 :::definition[Span]
 
@@ -397,16 +397,16 @@ The _span_ of {tex`k`} vectors is defined
 as the set of all linear combinations:
 
 {tex`
-\mathrm{span}(\mathbf{x_1},\mathbf{x_2},\ldots,\mathbf{x_k})
-=\{\alpha_1\mathbf{x_1}
-+\alpha_2\mathbf{x_2}
+\mathrm{span}(\vec{x_1},\vec{x_2},\ldots,\vec{x_k})
+=\{\alpha_1\vec{x_1}
++\alpha_2\vec{x_2}
 +\cdots
-+\alpha_k\mathbf{x_k}
++\alpha_k\vec{x_k}
 \:|\:\alpha_i\in\mathbb{R} \text{ for } i=1,\ldots,k\}`}
 
 :::
 
-If these vectors {tex`\mathbf{x_i}`} are {tex`n`}-dimensional,
+If these vectors {tex`\vec{x_i}`} are {tex`n`}-dimensional,
 the span is a subspace of {tex`\mathbb{R}^n`}.
 
 ## Linear independence
@@ -416,23 +416,23 @@ the span is a subspace of {tex`\mathbb{R}^n`}.
 :::question
 
 What is the span
-of two parallel vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`}?
+of two parallel vectors {tex`\vec{x}`} and {tex`\vec{y}`}?
 
 :::
 
-If {tex`\mathbf{y}=\lambda\mathbf{x},`} then
+If {tex`\vec{y}=\lambda\vec{x},`} then
 
 {tex`
-\mathrm{span}(\mathbf{x},\mathbf{y})
-= \mathrm{span}(\mathbf{x})
-= \mathrm{span}(\mathbf{y}),`}
+\mathrm{span}(\vec{x},\vec{y})
+= \mathrm{span}(\vec{x})
+= \mathrm{span}(\vec{y}),`}
 
 so the span is just a line through the origin
 containing both vectors.
-In that case, we say the vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`}
+In that case, we say the vectors {tex`\vec{x}`} and {tex`\vec{y}`}
 are _linearly dependent_.
-The vector {tex`\mathbf{y}`} does not add a new direction
-to the span of {tex`\mathbf{x}`}.
+The vector {tex`\vec{y}`} does not add a new direction
+to the span of {tex`\vec{x}`}.
 
 Figures of two **linearly dependent** vectors in
 {tex`\mathbb{R}^2`} (left) and {tex`\mathbb{R}^3`} (right):
@@ -445,9 +445,9 @@ Figures of two **linearly dependent** vectors in
 
 </div>
 
-Conversely, the vectors {tex`\mathbf{x}`} and {tex`\mathbf{y}`}
+Conversely, the vectors {tex`\vec{x}`} and {tex`\vec{y}`}
 are called _linearly independent_
-if {tex`\mathbf{y}`} is not in the span of {tex`\mathbf{x}`},
+if {tex`\vec{y}`} is not in the span of {tex`\vec{x}`},
 that is, when it actually adds a new direction:
 the span then grows from a line to a plane.
 
@@ -467,22 +467,22 @@ Figures of two **linearly independent** vectors in
 Take the vectors of the left figure above:
 
 {tex`
-\mathbf{x}=\begin{pmatrix}
+\vec{x}=\begin{pmatrix}
 2 \\
 1
 \end{pmatrix},
 \qquad
-\mathbf{y}=\begin{pmatrix}
+\vec{y}=\begin{pmatrix}
 1 \\
 3
 \end{pmatrix}`}
 
-If {tex`\mathbf{y}`} were in the span of {tex`\mathbf{x}`},
+If {tex`\vec{y}`} were in the span of {tex`\vec{x}`},
 there would be a scalar {tex`\alpha`} such that
-{tex`\mathbf{y}=\alpha\mathbf{x}`},
-which is obviously impossible since {tex`\mathbf{y}`} is not
-parallel to {tex`\mathbf{x}`}.
-So {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are linearly independent,
+{tex`\vec{y}=\alpha\vec{x}`},
+which is obviously impossible since {tex`\vec{y}`} is not
+parallel to {tex`\vec{x}`}.
+So {tex`\vec{x}`} and {tex`\vec{y}`} are linearly independent,
 and their span is the whole plane {tex`\mathbb{R}^2`}.
 
 :::
@@ -492,22 +492,22 @@ and their span is the whole plane {tex`\mathbb{R}^2`}.
 Consider
 
 {tex`
-\mathbf{x}=\begin{pmatrix}
+\vec{x}=\begin{pmatrix}
 1 \\
 2 \\
 -3
 \end{pmatrix},
 \qquad
-\mathbf{y}=\begin{pmatrix}
+\vec{y}=\begin{pmatrix}
 2 \\
 4 \\
 -6
 \end{pmatrix}`}
 
-In this case, {tex`\mathbf{y}=2\mathbf{x}`},
-so {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are parallel,
-{tex`\mathbf{y}`} is in the span of {tex`\mathbf{x}`}:
-we conclude that {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are linearly dependent.
+In this case, {tex`\vec{y}=2\vec{x}`},
+so {tex`\vec{x}`} and {tex`\vec{y}`} are parallel,
+{tex`\vec{y}`} is in the span of {tex`\vec{x}`}:
+we conclude that {tex`\vec{x}`} and {tex`\vec{y}`} are linearly dependent.
 
 :::
 
@@ -524,13 +524,13 @@ we conclude that {tex`\mathbf{x}`} and {tex`\mathbf{y}`} are linearly dependent.
 
 ### Case of three vectors
 
-Three vectors {tex`\mathbf{x_1},\mathbf{x_2},\mathbf{x_3}`}
+Three vectors {tex`\vec{x_1},\vec{x_2},\vec{x_3}`}
 are _linearly dependent_ if (at least) one of them can be expressed
 as a linear combination of the others,
 for example:
 
 {tex`
-\mathbf{x_3} = \alpha\mathbf{x_1}+\beta\mathbf{x_2}`}
+\vec{x_3} = \alpha\vec{x_1}+\beta\vec{x_2}`}
 
 This means there is redundancy among the vectors;
 geometrically, they do not provide independent directions.
@@ -538,7 +538,7 @@ For example, they may lie in the same plane in {tex`\mathbb{R}^3`}.
 In other words:
 
 {tex`
-\mathbf{x_3} \in \mathrm{span}(\mathbf{x_1},\mathbf{x_2}).`}
+\vec{x_3} \in \mathrm{span}(\vec{x_1},\vec{x_2}).`}
 
 Figures of three **linearly dependent** vectors in
 {tex`\mathbb{R}^2`} (left) and {tex`\mathbb{R}^3`} (right):
@@ -556,17 +556,17 @@ it is always possible to express (at least) one of them as a linear combination 
 We will prove this later on
 (see <a href={`${paths.IA1M.matrices['linear-transformations']}#8`} target="\_blank">The determinant</a>),
 but it is easy to see geometrically:
-suppose {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`} are not parallel,
-then we can project {tex`\mathbf{x_3}`} on {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`},
+suppose {tex`\vec{x_1}`} and {tex`\vec{x_2}`} are not parallel,
+then we can project {tex`\vec{x_3}`} on {tex`\vec{x_1}`} and {tex`\vec{x_2}`},
 which would respectively give the coefficients {tex`\alpha`} and {tex`\beta`}.
 
 In {tex`\mathbb{R}^3`}, however,
-three vectors {tex`\mathbf{x_1},\mathbf{x_2},\mathbf{x_3}`} can be _linearly independent_,
+three vectors {tex`\vec{x_1},\vec{x_2},\vec{x_3}`} can be _linearly independent_,
 which means that none of them can be expressed
 as a linear combination of the others.
-For example, the vectors {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`} below
+For example, the vectors {tex`\vec{x_1}`} and {tex`\vec{x_2}`} below
 are the same as in the previous figure,
-but {tex`\mathbf{x_3}`} now points out of their plane:
+but {tex`\vec{x_3}`} now points out of their plane:
 the three vectors are linearly independent.
 
 <IndependentVectors3D />
@@ -581,19 +581,19 @@ if their _triple product_ is zero ('triple product' is 'produit mixte' in French
 Consider
 
 {tex`
-\mathbf{x_1}=\begin{pmatrix}
+\vec{x_1}=\begin{pmatrix}
 1 \\
 2 \\
 3
 \end{pmatrix},
 \qquad
-\mathbf{x_2}=\begin{pmatrix}
+\vec{x_2}=\begin{pmatrix}
 4 \\
 5 \\
 6
 \end{pmatrix},
 \qquad
-\mathbf{x_3}=\begin{pmatrix}
+\vec{x_3}=\begin{pmatrix}
 7 \\
 8 \\
 9
@@ -602,21 +602,21 @@ Consider
 These vectors are coplanar, since
 
 {tex`
-\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
+\vec{x_1}\cdot(\vec{x_2}\times\vec{x_3})
 =\left|\begin{array}{ccc}
 1 & 4 & 7 \\
 2 & 5 & 8 \\
 3 & 6 & 9
 \end{array}\right|=0`}
 
-Note that this does not give us the expression of {tex`\mathbf{x_3}`}
-as a linear combination of {tex`\mathbf{x_1}`} and {tex`\mathbf{x_2}`},
+Note that this does not give us the expression of {tex`\vec{x_3}`}
+as a linear combination of {tex`\vec{x_1}`} and {tex`\vec{x_2}`},
 it only tells us that such an expression exists!
 
 We will see later on how to find that:
 
 {tex`
-\mathbf{x_3}=-\mathbf{x_1}+2\mathbf{x_2}`}
+\vec{x_3}=-\vec{x_1}+2\vec{x_2}`}
 
 :::
 
@@ -625,19 +625,19 @@ We will see later on how to find that:
 Consider
 
 {tex`
-\mathbf{x_1}=\begin{pmatrix}
+\vec{x_1}=\begin{pmatrix}
 1 \\
 2 \\
 3
 \end{pmatrix},
 \qquad
-\mathbf{x_2}=\begin{pmatrix}
+\vec{x_2}=\begin{pmatrix}
 4 \\
 5 \\
 6
 \end{pmatrix},
 \qquad
-\mathbf{x_3}=\begin{pmatrix}
+\vec{x_3}=\begin{pmatrix}
 7 \\
 8 \\
 10
@@ -646,7 +646,7 @@ Consider
 These vectors are not coplanar, since
 
 {tex`
-\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
+\vec{x_1}\cdot(\vec{x_2}\times\vec{x_3})
 =\left|\begin{array}{ccc}
 1 & 4 & 7 \\
 2 & 5 & 8 \\
@@ -676,7 +676,7 @@ as a linear combination of the others.
 They are called _linearly independent_ if the subspace
 
 {tex`
-\mathrm{span}(\mathbf{x_1},\mathbf{x_2},\ldots,\mathbf{x_k})`}
+\mathrm{span}(\vec{x_1},\vec{x_2},\ldots,\vec{x_k})`}
 
 cannot be generated by fewer vectors.
 
@@ -704,12 +704,12 @@ A basis together with an origin {tex`O`} forms a coordinate system ("repère" in
 :::example[Basis of ℝ²]
 
 - The vectors of the example above,
-  {tex`\mathbf{x}=\begin{pmatrix} 2 \\ 1 \end{pmatrix}`} and {tex`\mathbf{y}=\begin{pmatrix} 1 \\ 3 \end{pmatrix}`},
+  {tex`\vec{x}=\begin{pmatrix} 2 \\ 1 \end{pmatrix}`} and {tex`\vec{y}=\begin{pmatrix} 1 \\ 3 \end{pmatrix}`},
   are linearly independent and span the whole plane {tex`\mathbb{R}^2`}.
   So they form a basis of {tex`\mathbb{R}^2`},
   and the dimension of {tex`\mathbb{R}^2`} is 2.
 
-- The vectors {tex`\mathbf{e_1}=\begin{pmatrix} 1 \\ 0 \end{pmatrix}`} and {tex`\mathbf{e_2}=\begin{pmatrix} 0 \\ 1 \end{pmatrix}`}
+- The vectors {tex`\vec{e_1}=\begin{pmatrix} 1 \\ 0 \end{pmatrix}`} and {tex`\vec{e_2}=\begin{pmatrix} 0 \\ 1 \end{pmatrix}`}
   are also linearly independent and span the whole plane {tex`\mathbb{R}^2`}.
   So they also form a basis of {tex`\mathbb{R}^2`},
   which is called the _standard basis_ of {tex`\mathbb{R}^2`}.
@@ -721,9 +721,9 @@ A basis together with an origin {tex`O`} forms a coordinate system ("repère" in
 The _standard basis_ of {tex`\mathbb{R}^n`} is the set of vectors
 
 {tex`
-\mathbf{e_1} = \begin{pmatrix} 1 \\ 0 \\ \vdots \\ 0 \end{pmatrix},\quad
-\mathbf{e_2} = \begin{pmatrix} 0 \\ 1 \\ \vdots \\ 0 \end{pmatrix},\quad
+\vec{e_1} = \begin{pmatrix} 1 \\ 0 \\ \vdots \\ 0 \end{pmatrix},\quad
+\vec{e_2} = \begin{pmatrix} 0 \\ 1 \\ \vdots \\ 0 \end{pmatrix},\quad
 \ldots,\quad
-\mathbf{e_n} = \begin{pmatrix} 0 \\ 0 \\ \vdots \\ 1 \end{pmatrix}`}
+\vec{e_n} = \begin{pmatrix} 0 \\ 0 \\ \vdots \\ 1 \end{pmatrix}`}
 
 :::

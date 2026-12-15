@@ -121,8 +121,8 @@ describe('preparation', () => {
 describe('PriceEstimate', () => {
   test('shows the prices and the house', async () => {
     render(() => <PriceEstimate id="price" prices={[2800, 12000, -900]} house={[110, 4, 25]} />)
-    await waitFor(() => screen.getByText(/mathbf\{p\}=.*2\\,800.*12\\,000.*-900/))
-    screen.getByText(/mathbf\{x\}=.*110.*4.*25/)
+    await waitFor(() => screen.getByText(/vec\{p\}=.*2\\,800.*12\\,000.*-900/))
+    screen.getByText(/vec\{x\}=.*110.*4.*25/)
   })
 })
 

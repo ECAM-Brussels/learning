@@ -17,6 +17,13 @@ You can find more details in the file IA1M/index.mdx
 In tex expressions, never use \cdot for a scalar multiple.
 Only use it for the dot product.
 
+## Vectors
+
+Write a vector as `\vec{x}`, never `\mathbf{x}` or an arrow written by hand.
+The IA1M layout's `<LatexDefaults macros={…}>` defines how `\vec` is drawn,
+in bold for now, figures included:
+change it there to change every vector of the course.
+
 ## Vectors and matrices in parentheses
 
 Write vectors and matrices with `pmatrix`, in parentheses, never `bmatrix`.
@@ -39,7 +46,7 @@ For text, you can cut after a comma or a point or a double point.
 For a formula, especially for matrices, do something like this:
 
 {tex`
-\mathbf{x}=\begin{pmatrix}
+\vec{x}=\begin{pmatrix}
 x_1 \\
 \vdots \\
 x_n
@@ -47,7 +54,7 @@ x_n
 
 instead of
 
-{tex`\mathbf{x}=\begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}`}
+{tex`\vec{x}=\begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}`}
 
 ## Inline formulas
 
@@ -58,12 +65,12 @@ Keep at least one word or punctuation mark on the same line,
 and put punctuation after the formula, not inside it:
 
 We can use this linear form to write a linear equation:
-{tex`y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0`}.
+{tex`y(\vec{x})=\vec{\tilde{w}}^T\vec{\tilde{x}}=0`}.
 
 instead of
 
 We can use this linear form to write a linear equation:
-{tex`y(\mathbf{x})=\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0.`}
+{tex`y(\vec{x})=\vec{\tilde{w}}^T\vec{\tilde{x}}=0.`}
 
 ## Figures
 

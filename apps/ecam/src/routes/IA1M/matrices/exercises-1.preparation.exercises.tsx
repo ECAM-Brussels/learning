@@ -56,12 +56,12 @@ export const FeatureVector = createDerivedStep(
             </tbody>
           </table>
           <p>
-            Write house {house + 1} as a feature vector {tex`\mathbf{x}`}, with its features in the
+            Write house {house + 1} as a feature vector {tex`\vec{x}`}, with its features in the
             order of the table.
           </p>
         </>
       ),
-      label: '\\mathbf{x}',
+      label: '\\vec{x}',
       answer,
     }
   },
@@ -77,7 +77,7 @@ export const FeatureVector = createDerivedStep(
             {ctx.data.rooms[house()]} rooms and is {ctx.data.ages[house()]} years old:
           </p>
           {tex`
-          \mathbf{x}=${expr([ctx.data.areas[house()]!, ctx.data.rooms[house()]!, ctx.data.ages[house()]!], 'vector')}`}
+          \vec{x}=${expr([ctx.data.areas[house()]!, ctx.data.rooms[house()]!, ctx.data.ages[house()]!], 'vector')}`}
         </>
       )
     },
@@ -144,8 +144,8 @@ export const Transpose = createDerivedStep(
     return {
       prompt: (
         <p>
-          What is {tex`\mathbf{x}^T`} for{' '}
-          {tex`\mathbf{x}=\begin{pmatrix}${x.join(' \\\\ ')}\end{pmatrix}`}?
+          What is {tex`\vec{x}^T`} for{' '}
+          {tex`\vec{x}=\begin{pmatrix}${x.join(' \\\\ ')}\end{pmatrix}`}?
         </p>
       ),
       choices: {
@@ -165,7 +165,7 @@ export const Transpose = createDerivedStep(
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         <p>Transposing turns the column into a row, and keeps the components in the same order:</p>
         {tex`
-        \mathbf{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}
+        \vec{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}
       </>
     ),
   },
@@ -182,10 +182,10 @@ export const VectorSum = createDerivedStep(
   ({ x, y }) => ({
     prompt: (
       <p>
-        Compute the sum of {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+        Compute the sum of {tex`\vec{x}=${x}`} and {tex`\vec{y}=${y}`}.
       </p>
     ),
-    label: '\\mathbf{x}+\\mathbf{y}',
+    label: '\\vec{x}+\\vec{y}',
     answer: x.add(y),
   }),
   {
@@ -194,7 +194,7 @@ export const VectorSum = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex`
-        \mathbf{x}+\mathbf{y}=${ctx.data.x}+${ctx.data.y}=${ctx.data.x.add(ctx.data.y)}`}
+        \vec{x}+\vec{y}=${ctx.data.x}+${ctx.data.y}=${ctx.data.x.add(ctx.data.y)}`}
       </>
     ),
   },
@@ -211,10 +211,10 @@ export const VectorDifference = createDerivedStep(
   ({ x, y }) => ({
     prompt: (
       <p>
-        Compute the difference of {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+        Compute the difference of {tex`\vec{x}=${x}`} and {tex`\vec{y}=${y}`}.
       </p>
     ),
-    label: '\\mathbf{x}-\\mathbf{y}',
+    label: '\\vec{x}-\\vec{y}',
     answer: x.subtract(y),
   }),
   {
@@ -223,7 +223,7 @@ export const VectorDifference = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex`
-        \mathbf{x}-\mathbf{y}=${ctx.data.x}-${ctx.data.y}=${ctx.data.x.subtract(ctx.data.y)}`}
+        \vec{x}-\vec{y}=${ctx.data.x}-${ctx.data.y}=${ctx.data.x.subtract(ctx.data.y)}`}
       </>
     ),
   },
@@ -243,10 +243,10 @@ export const ScalarMultiple = createDerivedStep(
     return {
       prompt: (
         <p>
-          Compute {tex`${coefficient(alpha)}\mathbf{x}`} for {tex`\mathbf{x}=${x}`}.
+          Compute {tex`${coefficient(alpha)}\vec{x}`} for {tex`\vec{x}=${x}`}.
         </p>
       ),
-      label: `${coefficient(alpha)}\\mathbf{x}`,
+      label: `${coefficient(alpha)}\\vec{x}`,
       answer: x.scale(alpha),
     }
   },
@@ -259,7 +259,7 @@ export const ScalarMultiple = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          ${coefficient(ctx.data.alpha)}\mathbf{x}=${coefficient(ctx.data.alpha)}${ctx.data.x}=${ctx.data.x.scale(ctx.data.alpha)}`}
+          ${coefficient(ctx.data.alpha)}\vec{x}=${coefficient(ctx.data.alpha)}${ctx.data.x}=${ctx.data.x.scale(ctx.data.alpha)}`}
         </>
       )
     },
@@ -286,11 +286,11 @@ export const LinearCombination = createDerivedStep(
   ({ x, y, alpha, beta }) => {
     // 1x is written x, and -1x is written -x.
     const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
-    const combination = `${coefficient(alpha)}\\mathbf{x}${beta > 0 ? '+' : ''}${coefficient(beta)}\\mathbf{y}`
+    const combination = `${coefficient(alpha)}\\vec{x}${beta > 0 ? '+' : ''}${coefficient(beta)}\\vec{y}`
     return {
       prompt: (
         <p>
-          Compute {tex`${combination}`} for {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`}.
+          Compute {tex`${combination}`} for {tex`\vec{x}=${x}`} and {tex`\vec{y}=${y}`}.
         </p>
       ),
       label: combination,
@@ -308,7 +308,7 @@ export const LinearCombination = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          ${coefficient(ctx.data.alpha)}\mathbf{x}${ctx.data.beta > 0 ? '+' : ''}${coefficient(ctx.data.beta)}\mathbf{y}
+          ${coefficient(ctx.data.alpha)}\vec{x}${ctx.data.beta > 0 ? '+' : ''}${coefficient(ctx.data.beta)}\vec{y}
           =${ax()}+${by()}=${ax().add(by())}`}
         </>
       )
@@ -331,10 +331,10 @@ export const DotProduct = createDerivedStep(
   (data) => ({
     prompt: (
       <p>
-        Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
+        Compute the dot product of {tex`\vec{x}=${data.x}`} and {tex`\vec{y}=${data.y}`}.
       </p>
     ),
-    label: '\\mathbf{x}^T\\mathbf{y} =',
+    label: '\\vec{x}^T\\vec{y} =',
     grade: (attempt) => attempt.isEqual(data.x.dot(data.y)),
   }),
   {
@@ -343,7 +343,7 @@ export const DotProduct = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
         {tex`
-        \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
+        \vec{x}^T\vec{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${ctx.data.x.dot(ctx.data.y)}`}
       </>
     ),
   },
@@ -376,7 +376,7 @@ export const SimilaritySign = createDerivedStep(
           <div class="flex justify-center">
             <TwoVectors x={x} y={y} />
           </div>
-          <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
+          <p>Without computing it, what is the sign of {tex`\vec{x}^T\vec{y}`}?</p>
         </>
       ),
       choices: { positive: 'Positive', zero: 'Zero', negative: 'Negative' },
@@ -392,7 +392,7 @@ export const SimilaritySign = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>
-            The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
+            The angle between {tex`\vec{x}`} and {tex`\vec{y}`} is{' '}
             {value() > 0
               ? 'smaller than 90°, so the dot product is positive'
               : value() < 0
@@ -412,8 +412,8 @@ export const SquaredNorm = createDerivedStep(
   Simple,
   { x: 'vector' },
   (data) => ({
-    prompt: <p>Compute the squared norm of {tex`\mathbf{x}=${data.x}`}.</p>,
-    label: '||\\mathbf{x}||^2 =',
+    prompt: <p>Compute the squared norm of {tex`\vec{x}=${data.x}`}.</p>,
+    label: '||\\vec{x}||^2 =',
     grade: (attempt) => attempt.isEqual(data.x.dot(data.x)),
   }),
   {
@@ -422,7 +422,7 @@ export const SquaredNorm = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex`
-        ||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${ctx.data.x.dot(ctx.data.x).expanded()}=${ctx.data.x.dot(ctx.data.x)}`}
+        ||\vec{x}||^2=\vec{x}^T\vec{x}=${ctx.data.x.dot(ctx.data.x).expanded()}=${ctx.data.x.dot(ctx.data.x)}`}
       </>
     ),
   },
@@ -439,11 +439,10 @@ export const SquaredDistance = createDerivedStep(
   (data) => ({
     prompt: (
       <p>
-        Compute the squared distance between {tex`\mathbf{x}=${data.x}`} and{' '}
-        {tex`\mathbf{y}=${data.y}`}.
+        Compute the squared distance between {tex`\vec{x}=${data.x}`} and {tex`\vec{y}=${data.y}`}.
       </p>
     ),
-    label: '||\\mathbf{x}-\\mathbf{y}||^2 =',
+    label: '||\\vec{x}-\\vec{y}||^2 =',
     grade: (attempt) => {
       const difference = data.x.subtract(data.y)
       return attempt.isEqual(difference.dot(difference))
@@ -457,7 +456,7 @@ export const SquaredDistance = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2
+          ||\vec{x}-\vec{y}||^2=\left\|${difference()}\right\|^2
           =${difference().dot(difference()).expanded()}=${difference().dot(difference())}`}
         </>
       )
@@ -484,7 +483,7 @@ export const Orthogonal = createDerivedStep(
   ({ x, y }) => ({
     prompt: (
       <p>
-        Are {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`} orthogonal?
+        Are {tex`\vec{x}=${x}`} and {tex`\vec{y}=${y}`} orthogonal?
       </p>
     ),
     choices: { orthogonal: 'Orthogonal', notOrthogonal: 'Not orthogonal' },
@@ -499,7 +498,7 @@ export const Orthogonal = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}
+          \vec{x}^T\vec{y}=${ctx.data.x.dot(ctx.data.y).expanded()}=${value()}`}
           <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
         </>
       )
@@ -523,8 +522,8 @@ export const MissingComponent = createDerivedStep(
   (data) => ({
     prompt: (
       <p>
-        For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and{' '}
-        {tex`\mathbf{y}=\begin{pmatrix}${data.y[0]}\\${data.y[1]}\\t\end{pmatrix}`} orthogonal?
+        For which {tex`t`} are {tex`\vec{x}=${data.x}`} and{' '}
+        {tex`\vec{y}=\begin{pmatrix}${data.y[0]}\\${data.y[1]}\\t\end{pmatrix}`} orthogonal?
       </p>
     ),
     label: 't =',
@@ -547,7 +546,7 @@ export const MissingComponent = createDerivedStep(
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>They are orthogonal when</p>
           {tex`
-          \mathbf{x}^T\mathbf{y}=${ctx.data.x.dot([...ctx.data.y, 't']).expanded()}=0`}
+          \vec{x}^T\vec{y}=${ctx.data.x.dot([...ctx.data.y, 't']).expanded()}=0`}
           <p>that is when</p>
           {tex`
           t=${t()}`}
@@ -579,7 +578,7 @@ export const DependenceFigure2D = createDerivedStep(
           <TwoVectors x={x} y={y} />
         </div>
         <p>
-          Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
+          Are {tex`\vec{x}`} and {tex`\vec{y}`} linearly dependent or linearly independent?
         </p>
       </>
     ),
@@ -600,13 +599,13 @@ export const DependenceFigure2D = createDerivedStep(
             fallback={
               <p>
                 The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
-                {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
+                {tex`\vec{y}=\alpha\vec{x}`}, so they are linearly independent.
               </p>
             }
           >
             <p>The arrows are on the same line through the origin:</p>
             {tex`
-            \mathbf{y}=${ratio()}\mathbf{x}`}
+            \vec{y}=${ratio()}\vec{x}`}
             <p>So they are linearly dependent.</p>
           </Show>
         </>
@@ -640,9 +639,8 @@ export const DependenceFigure3D = createDerivedStep(
           <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
         </div>
         <p>
-          Turn the figure to see whether the three vectors{' '}
-          {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`} are linearly dependent or linearly
-          independent.
+          Turn the figure to see whether the three vectors {tex`\vec{x_1}, \vec{x_2}, \vec{x_3}`}{' '}
+          are linearly dependent or linearly independent.
         </p>
       </>
     ),
@@ -662,12 +660,12 @@ export const DependenceFigure3D = createDerivedStep(
               when={det() === 0}
               fallback={
                 <>
-                  The three vectors {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`} are not
-                  coplanar, so they are linearly independent.
+                  The three vectors {tex`\vec{x_1}, \vec{x_2}, \vec{x_3}`} are not coplanar, so they
+                  are linearly independent.
                 </>
               }
             >
-              The three vectors {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`}
+              The three vectors {tex`\vec{x_1}, \vec{x_2}, \vec{x_3}`}
               are coplanar, so they are linearly dependent.
             </Show>{' '}
           </p>

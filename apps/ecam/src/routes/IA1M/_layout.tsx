@@ -26,7 +26,8 @@ export default function Layout(props: { children: JSX.Element }) {
       <Meta href={paths.IA1M} title="Fondations mathématiques de l'IA" lang="en">
         {/* Italic correction: keep italic text from crowding the following punctuation. */}
         {/* Vectors and matrices in parentheses, including those that expr writes in brackets. */}
-        <LatexDefaults parentheses>
+        {/* \vec{x} is the course's vector, drawn in bold: without this macro, KaTeX draws an arrow. */}
+        <LatexDefaults parentheses macros={{ '\\vec': '\\mathbf{#1}' }}>
           <div class="[&_em]:pr-[0.20em]">{props.children}</div>
         </LatexDefaults>
       </Meta>
