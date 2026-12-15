@@ -65,6 +65,7 @@
         "@tailwindcss/vite": "^4.2.2",
         "better-auth": "catalog:",
         "playwright-core": "^1.66.0",
+        "safe-stable-stringify": "^3.0.1",
         "tailwindcss": "^4.2.2",
         "typescript": "^5.7.2",
         "vite": "catalog:",

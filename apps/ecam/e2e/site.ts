@@ -4,6 +4,9 @@ import { SQL, type Subprocess } from 'bun'
 import { createHmac, randomBytes } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
 
+/** Where a failing test leaves what helps tell why (screenshots, traces), which CI uploads. */
+export const artifacts = `${import.meta.dir}/artifacts`
+
 /** The site's only admin, in `ADMINS`. */
 export const admin = 'e2e.admin@ecam.be'
 
@@ -24,9 +27,14 @@ async function readLines(stream: ReadableStream<Uint8Array>, onLine: (line: stri
   }
 }
 
-export async function startSite() {
+/**
+ * Starts the site, whose SymAPI is `down` for the hydration test, or answers from the scenarios' `contract` (`symapi.ts`).
+ * E2E_BUILD=1 serves the site's build rather than Vite's dev server (`server.ts`).
+ */
+export async function startSite(symapi: 'down' | 'contract' = 'contract') {
   const server: Subprocess<'ignore', 'pipe', 'pipe'> = Bun.spawn(['bun', 'server.ts'], {
     cwd: import.meta.dir,
+    env: { ...process.env, E2E_SYMAPI: symapi },
     stdout: 'pipe',
     stderr: 'pipe',
   })
@@ -50,6 +58,7 @@ export async function startSite() {
 
   return {
     url: ready.url,
+    symapi,
     log,
     sql,
     /** A session for `email`, created with the user if need be, as the cookie better-auth reads: its token, signed with the secret. */

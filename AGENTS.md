@@ -413,18 +413,6 @@ CI runs it as a job of its own, apart from `bun run test`, after building the si
 It needs Chrome or Chromium, takes a few minutes and about 6 GB,
 and `HYDRATION_ONLY=<part of an address>` checks only some pages.
 
-## End-to-end tests
-
-`apps/ecam/e2e` drives the site in Chrome with Playwright (`playwright-core`, over the machine's Chrome),
-as students and teachers do, from answering an exercise to its regrade:
-`bun run test:e2e` in `apps/ecam` runs these scenarios, and CI runs them as a job of their own.
-`site.ts` starts the site as the hydration test does (Vite over an in-memory database, SymAPI down),
-signs users in by writing their session to the database, and gives the test that database to check what was saved.
-A scenario drives a page whose exercises need neither SymAPI nor Pyodide, such as the doc's live examples,
-finds elements by their role and French name, as a student reads them,
-and fails on an error the page throws or logs, and on a server error other than SymAPI's.
-Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually` (`e2e/browser.ts`).
-
 - Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
   as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
@@ -446,3 +434,24 @@ Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFo
   while the page hydrates, the ref's write to a signal isn't visible yet there.
 - Test a promise with its `then` method, not `instanceof Promise`:
   while the page hydrates, Solid replaces the global `Promise` to trace async memos.
+
+## End-to-end tests
+
+`apps/ecam/e2e` drives the site in Chrome with Playwright (`playwright-core`, over the machine's Chrome),
+as students and teachers do, from answering an exercise to its regrade:
+`bun run test:e2e` in `apps/ecam` runs these scenarios, and CI runs them as a job of their own.
+`site.ts` starts the site over an in-memory database, as the hydration test does,
+signs users in by writing their session to the database, and gives the test that database to check what was saved.
+Locally it serves Vite's dev server; with `E2E_BUILD=1`, as in CI, the site's build (`bun run build` first), faster and steadier.
+The hydration test stays on the dev server: only Solid's development build reports mismatches.
+
+SymAPI answers the scenarios from their contract, `apps/symapi/tests/contracts/e2e.json`, as it does the packages' tests,
+and a request the contract lacks fails the scenario:
+record it with `bun run test:record` in `apps/ecam`, SymAPI running (`SYMAPI_URL`).
+A scenario finds elements by their role and French name, as a student reads them,
+and fails on an error the page throws or logs, or a server error.
+Write it with `scenario` (`e2e/browser.ts`) rather than `test`:
+when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it opened (`bunx playwright-core show-trace <file>`),
+and a screenshot and the HTML of those still open, which CI uploads.
+Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.
+`E2E_LOG=file` keeps the test site's output.

@@ -4,11 +4,11 @@
 import { Glob, type Subprocess } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { routePathFromFile } from 'filesystem-routing'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pageFolders } from '../pageFolders.js'
-import { admin, startSite, type Site } from './site'
+import { admin, artifacts, startSite, type Site } from './site'
 import { symapiDown } from './symapi'
 
 setDefaultTimeout(20 * 60_000)
@@ -38,7 +38,7 @@ let site: Site
 let adminCookie: Cookie
 
 beforeAll(async () => {
-  site = await startSite()
+  site = await startSite('down')
   adminCookie = await site.signIn(admin)
 })
 
@@ -110,6 +110,9 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
 
 /** What Solid reports when hydration fails: keys the server didn't send, nodes it sent that nothing claimed, HTML the parser moved. */
 const hydrationProblem = /hydrat|INVALID_HTML_NESTING|unclaimed/i
+
+/** Screenshots taken, which number their files: guests and admins see the same pages. */
+let shots = 0
 
 /** Headless Chrome, driven through the DevTools protocol. */
 class Chrome {
@@ -216,6 +219,8 @@ class Chrome {
     })) as { sessionId: string }
     await this.send('Runtime.enable', {}, sessionId)
     await this.send('Page.enable', {}, sessionId)
+    // To tell, when a page stalls, which requests it still waits for.
+    await this.send('Network.enable', {}, sessionId)
     const evaluate = async (expression: string) =>
       (
         (await this.send('Runtime.evaluate', { expression, returnByValue: true }, sessionId)) as {
@@ -223,15 +228,38 @@ class Chrome {
         }
       ).result.value
 
+    /** Saves what the tab shows in `artifacts`, which CI keeps when the test fails, and returns where. */
+    const screenshot = async (url: string) => {
+      const { data } = (await this.send('Page.captureScreenshot', {}, sessionId)) as {
+        data: string
+      }
+      const file = join(
+        artifacts,
+        `hydration${new URL(url).pathname.replaceAll('/', '_')}-${++shots}.png`,
+      )
+      mkdirSync(artifacts, { recursive: true })
+      writeFileSync(file, Buffer.from(data, 'base64'))
+      return file
+    }
+
     return {
       /** Loads a page and returns the problems it reported, once its exercises have replaced their placeholders. */
       load: async (url: string) => {
         const problems: string[] = []
         // Set by the listener, which TypeScript doesn't follow.
         let loaded = false as boolean
+        const inFlight = new Map<string, string>()
         const stop = this.listen((message) => {
           if (message.sessionId !== sessionId) return
           if (message.method === 'Page.loadEventFired') loaded = true
+          const request = message.params as { requestId: string; request?: { url: string } }
+          if (message.method === 'Network.requestWillBeSent')
+            inFlight.set(request.requestId, request.request!.url)
+          if (
+            message.method === 'Network.loadingFinished' ||
+            message.method === 'Network.loadingFailed'
+          )
+            inFlight.delete(request.requestId)
           const text = describe(message)
           if (text && !text.includes(symapiDown)) problems.push(text)
         })
@@ -242,8 +270,20 @@ class Chrome {
           await Bun.sleep(250)
           if (loaded && (await evaluate(`!document.querySelector('[aria-busy="true"]')`))) break
         }
-        if (Date.now() >= deadline)
-          problems.push('its exercises did not appear within three minutes')
+        if (Date.now() >= deadline) {
+          // What it still waited for: the elements still busy, and the requests still unanswered.
+          const busy = (await evaluate(
+            `[...document.querySelectorAll('[aria-busy="true"]')].map((e) => e.outerHTML.slice(0, 200))`,
+          )) as string[]
+          problems.push(
+            [
+              `its exercises did not appear within three minutes${loaded ? '' : ', nor its load event'}`,
+              ...busy.map((html) => `  still busy: ${html}`),
+              ...[...inFlight.values()].map((url) => `  still waiting for: ${url}`),
+              `  screenshot: ${await screenshot(url)}`,
+            ].join('\n'),
+          )
+        }
         // Errors of what renders last, such as an exercise's first effects.
         await Bun.sleep(1000)
         stop()

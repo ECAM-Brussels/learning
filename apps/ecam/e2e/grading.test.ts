@@ -1,7 +1,7 @@
 // A student reports an answer graded wrongly, and a teacher regrades every answer to the exercise.
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
+import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, useChrome } from './browser'
+import { eventually, openPage, scenario, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -23,7 +23,7 @@ afterAll(async () => {
   await site.stop()
 })
 
-test('a teacher regrades a reported answer, and the student sees the new grade', async () => {
+scenario('a teacher regrades a reported answer, and the student sees the new grade', async () => {
   const pupil = await openPage(browser, site, student)
   await pupil.page.goto(url)
   let step = pupil.page.locator(`#exercise-${sequenceId}`)
