@@ -89,6 +89,7 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
     ] as const) {
       const context = await chrome.context(site.url, cookie)
       const queue = pages.filter((page) => cookie !== undefined || !membersOnly.includes(page))
+      const stalled: string[] = []
       const worker = async () => {
         let tab = await context.tab()
         for (let page = queue.shift(); page; page = queue.shift()) {
@@ -96,14 +97,30 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
             for (const problem of await tab.load(site.url + page)) {
               problems.push(`${user} ${page}: ${problem}`)
             }
-          } catch (error) {
-            // The tab no longer answers: the next pages get a new one.
-            problems.push(`${user} ${page}: ${(error as Error).message}, stuck in a loop?`)
+          } catch {
+            // A tab stops answering when its page loops, but also when a shared runner starves it of CPU.
+            // Closed, it no longer slows the other tabs, and its page is loaded again once they are done.
+            stalled.push(page)
+            await tab.close()
             tab = await context.tab()
           }
         }
+        await tab.close()
       }
       await Promise.all(Array.from({ length: 4 }, worker))
+      for (const page of stalled) {
+        const tab = await context.tab()
+        try {
+          for (const problem of await tab.load(site.url + page)) {
+            problems.push(`${user} ${page}: ${problem}`)
+          }
+        } catch (error) {
+          problems.push(
+            `${user} ${page}: ${(error as Error).message} again when loaded alone: stuck in a loop?`,
+          )
+        }
+        await tab.close()
+      }
     }
   } finally {
     await chrome.close()
@@ -255,6 +272,8 @@ class Chrome {
     }
 
     return {
+      /** Closes the tab, even one whose page no longer answers: the browser closes it. */
+      close: () => this.send('Target.closeTarget', { targetId }).catch(() => undefined),
       /** Loads a page and returns the problems it reported, once its exercises have replaced their placeholders. */
       load: async (url: string) => {
         const problems: string[] = []
@@ -275,30 +294,33 @@ class Chrome {
           const text = describe(message)
           if (text && !text.includes(symapiDown)) problems.push(text)
         })
-        await this.send('Page.navigate', { url }, sessionId)
-        // The dev server compiles a page's exercises on their first visit, slowly on a shared runner.
-        const deadline = Date.now() + 180_000
-        while (Date.now() < deadline) {
-          await Bun.sleep(250)
-          if (loaded && (await evaluate(`!document.querySelector('[aria-busy="true"]')`))) break
+        try {
+          await this.send('Page.navigate', { url }, sessionId)
+          // The dev server compiles a page's exercises on their first visit, slowly on a shared runner.
+          const deadline = Date.now() + 180_000
+          while (Date.now() < deadline) {
+            await Bun.sleep(250)
+            if (loaded && (await evaluate(`!document.querySelector('[aria-busy="true"]')`))) break
+          }
+          if (Date.now() >= deadline) {
+            // What it still waited for: the elements still busy, and the requests still unanswered.
+            const busy = (await evaluate(
+              `[...document.querySelectorAll('[aria-busy="true"]')].map((e) => e.outerHTML.slice(0, 200))`,
+            )) as string[]
+            problems.push(
+              [
+                `its exercises did not appear within three minutes${loaded ? '' : ', nor its load event'}`,
+                ...busy.map((html) => `  still busy: ${html}`),
+                ...[...inFlight.values()].map((url) => `  still waiting for: ${url}`),
+                `  screenshot: ${await screenshot(url)}`,
+              ].join('\n'),
+            )
+          }
+          // Errors of what renders last, such as an exercise's first effects.
+          await Bun.sleep(1000)
+        } finally {
+          stop()
         }
-        if (Date.now() >= deadline) {
-          // What it still waited for: the elements still busy, and the requests still unanswered.
-          const busy = (await evaluate(
-            `[...document.querySelectorAll('[aria-busy="true"]')].map((e) => e.outerHTML.slice(0, 200))`,
-          )) as string[]
-          problems.push(
-            [
-              `its exercises did not appear within three minutes${loaded ? '' : ', nor its load event'}`,
-              ...busy.map((html) => `  still busy: ${html}`),
-              ...[...inFlight.values()].map((url) => `  still waiting for: ${url}`),
-              `  screenshot: ${await screenshot(url)}`,
-            ].join('\n'),
-          )
-        }
-        // Errors of what renders last, such as an exercise's first effects.
-        await Bun.sleep(1000)
-        stop()
         return problems
       },
     }
