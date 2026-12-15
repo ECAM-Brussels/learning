@@ -488,9 +488,31 @@ export interface paths {
      * Trigonometric Substitution
      * @description What f(x) dx becomes with x = `substitution`, a function of theta: f(x(θ)) x'(θ), as a function of θ,
      *     θ taken where the substitution is taught (-π/2 < θ < π/2 for sin and tan, 0 < θ < π for cos),
-     *     so that √(1 - sin²θ) is cos θ; None when x remains, or θ doesn't appear.
+     *     so that √(1 - sin²θ) is cos θ; None when x or a root remains, or θ doesn't appear.
      */
     post: operations['trigonometric_substitution_expr_trigonometricSubstitution_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/uCandidates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * U Candidates
+     * @description For a multiple choice of u, in a substitution or an integration by parts:
+     *     sympy's u, when the integral calls for this technique, and at most three others a student might take,
+     *     none equal to another.
+     */
+    post: operations['u_candidates_expr_uCandidates_post']
     delete?: never
     options?: never
     head?: never
@@ -614,6 +636,26 @@ export interface components {
     TwoExpressions: {
       expr1: components['schemas']['Expression']
       expr2: components['schemas']['Expression']
+    }
+    /** UCandidates */
+    UCandidates: {
+      u: components['schemas']['MathJSON-Output'] | null
+      /** Others */
+      others: components['schemas']['MathJSON-Output'][]
+    }
+    /** UCandidatesInput */
+    UCandidatesInput: {
+      expr: components['schemas']['Expression']
+      /**
+       * Technique
+       * @enum {string}
+       */
+      technique: 'substitution' | 'parts'
+      /**
+       * X
+       * @default x
+       */
+      x: string
     }
     /** ValidationError */
     ValidationError: {
@@ -1493,6 +1535,39 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MathJSON-Output'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  u_candidates_expr_uCandidates_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UCandidatesInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UCandidates']
         }
       }
       /** @description Validation Error */

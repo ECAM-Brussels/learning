@@ -10,10 +10,10 @@ import {
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { allKeyed, uniqBy } from 'es-toolkit'
+import { allKeyed } from 'es-toolkit'
 import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Choices, MultipleChoice } from '../../MultipleChoice'
+import { Choices } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */
@@ -66,6 +66,7 @@ export const IntegrationTechnique = createStep({
     },
     inputs: { technique: v.picklist(techniques) },
   },
+  compute: async (data) => ({ found: await data.expr.findIntegrationTechnique() }),
   prompt: (ctx) => {
     const step = useContext(StepContext)
     const group = () => {
@@ -90,12 +91,9 @@ export const IntegrationTechnique = createStep({
       </>
     )
   },
-  grade: async (ctx) =>
-    (await ctx.data.expr.findIntegrationTechnique())?.technique === ctx.inputs.technique,
+  grade: (ctx) => ctx.computed.found?.technique === ctx.inputs.technique,
   feedback: (ctx) => {
-    const found = createMemo(() => ctx.data.expr.findIntegrationTechnique(), {
-      name: 'integration-technique-found',
-    })
+    const found = () => ctx.computed.found
     return (
       <Show when={!ctx.correct && found()}>
         {(found) => (
@@ -152,72 +150,57 @@ export const IntegrationTechnique = createStep({
   },
 })
 
-/** Whether `json` depends on `x`. */
-const hasX = (json: Json): boolean =>
-  json === 'x' || (isMathJsonFunction(json) && json.slice(1).some(hasX))
-
-/** What a student might take for `u` in a substitution: a product's factors, the insides of the function's parts, its denominators. */
-function listSubstitutionCandidates(json: Json): Json[] {
-  if (!isMathJsonFunction(json)) return []
-  const [head, ...args] = json
-  const own = ['Sin', 'Cos', 'Tan', 'Exp', 'Ln', 'Sqrt'].includes(head)
-    ? args.slice(0, 1)
-    : head === 'Power'
-      ? args.filter((arg, i) => i === 0 || hasX(arg))
-      : head === 'Divide'
-        ? args.slice(1)
-        : head === 'Multiply' || head === 'InvisibleOperator'
-          ? args
-          : []
-  return [
-    ...own.filter((arg) => arg !== 'x' && hasX(arg)),
-    ...args.flatMap(listSubstitutionCandidates),
-  ]
-}
-
-/** What a student might take for `u` in integration by parts: the factors of the product. */
-const listPartsCandidates = (json: Json): Json[] =>
-  isMathJsonFunction(json) && ['Multiply', 'InvisibleOperator'].includes(json[0])
-    ? json.slice(1).filter(hasX)
-    : [json]
-
 /**
- * The help of `Substitution` and `IntegrationByParts`: `u` asked as a multiple choice among `candidates`,
- * the right one SymAPI's, added if it isn't among them.
+ * `u` for a substitution or an integration by parts, as a multiple choice among parts of the function,
+ * the help of `Substitution` and `IntegrationByParts`: SymAPI's `u` is right (`listUCandidates`).
+ * The choice is saved as the expression, so that a regrade reads it whatever the order of the choices.
  */
-function ChooseU(props: { f: Expression<'output'>; candidates: Json[] }) {
-  const found = createMemo(() => props.f.findIntegrationTechnique(), { name: 'choose-u-found' })
-  const choices = createMemo(
-    async () => {
-      const u = found()?.u
-      if (!u) return undefined
-      const candidates = uniqBy(props.candidates, (c) => JSON.stringify(c))
-      const matches = await Promise.all(candidates.map((c) => u.isEqual({ json: c })))
-      const index = matches.indexOf(true)
-      const all = index === -1 ? [...candidates, u.json] : candidates
-      return { all, answer: String(index === -1 ? candidates.length : index) }
+export const ChooseU = createStep({
+  schema: {
+    data: {
+      /** The function of `x` to integrate, in LaTeX. */
+      expr: 'expr',
+      technique: v.picklist(['substitution', 'parts']),
     },
-    { name: 'choose-u-choices' },
-  )
-  return (
-    <Show when={choices()}>
-      {(choices) => (
-        <MultipleChoice
-          prompt={
-            <p>
-              Quel {tex`u`} choisir{'\u202f'}?
-            </p>
-          }
-          choices={Object.fromEntries(
-            choices().all.map((c, i) => [String(i), tex`u = ${expr({ json: c }).asWritten()}`]),
-          )}
-          answer={choices().answer}
-          shuffle
+    inputs: { u: 'expr' },
+  },
+  compute: (data) => data.expr.listUCandidates(data.technique),
+  prompt: (ctx) => {
+    const step = useContext(StepContext)
+    const group = () => {
+      const s = step?.()
+      return `choose-u:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
+    }
+    // In the same order on every visit, so that the right one isn't always first.
+    const choices = () =>
+      [ctx.computed.u, ...ctx.computed.others]
+        .filter((u) => u !== null)
+        .map((u) => [JSON.stringify(u.json), tex`u = ${u.asWritten()}`] as const)
+        .toSorted(([a], [b]) => a.localeCompare(b))
+    const selected = () => {
+      const u = ctx.state.current.u
+      if (u === undefined) return []
+      return [typeof u === 'object' && 'json' in u ? JSON.stringify(u.json) : JSON.stringify(u)]
+    }
+    return (
+      <>
+        <p>
+          Quel {tex`u`} choisir{'\u202f'}?
+        </p>
+        <Choices
+          entries={choices()}
+          single
+          group={group()}
+          field="u"
+          selection={selected()}
+          readOnly={ctx.state.readOnly}
+          onChange={([u]) => ctx.state.set('u', { json: JSON.parse(u!) as Json })}
         />
-      )}
-    </Show>
-  )
-}
+      </>
+    )
+  },
+  grade: (ctx) => ctx.computed.u?.isEqual(ctx.inputs.u) ?? false,
+})
 
 /**
  * Asks for a change of variable in one step: `u`, then the integral written in `u` alone.
@@ -238,9 +221,7 @@ export const Substitution = createStep({
     },
     inputs: { u: 'expr', integral: 'expr' },
   },
-  help: (ctx) => (
-    <ChooseU f={ctx.data.expr} candidates={listSubstitutionCandidates(ctx.data.expr.json)} />
-  ),
+  help: (ctx) => <ChooseU expr={ctx.data.expr} technique="substitution" />,
   prompt: (ctx) => (
     <>
       <p>
@@ -331,7 +312,7 @@ export const IntegrationByParts = createStep({
     },
     inputs: { u: 'expr', v: 'expr' },
   },
-  help: (ctx) => <ChooseU f={ctx.data.expr} candidates={listPartsCandidates(ctx.data.expr.json)} />,
+  help: (ctx) => <ChooseU expr={ctx.data.expr} technique="parts" />,
   prompt: (ctx) => (
     <>
       <p>
@@ -518,10 +499,9 @@ export const CyclicParts = createStep({
     },
     inputs: { attempt: 'expr' },
   },
+  compute: async (data) => ({ found: await data.expr.findIntegrationTechnique() }),
   prompt: (ctx) => {
-    const found = createMemo(() => ctx.data.expr.findIntegrationTechnique(), {
-      name: 'cyclic-parts-relation',
-    })
+    const found = () => ctx.computed.found
     return (
       <>
         <Show when={found()?.remainder && found()?.coefficient && found()}>

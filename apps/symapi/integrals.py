@@ -202,6 +202,19 @@ def choose(
     return found[0] if found else None
 
 
+def find_step(f: sympy.Expr, x: sympy.Symbol) -> Step | None:
+    """The technique integrating f calls for, as `integration_technique` gives it."""
+    # Evaluated: e^x·1, as written, would call for a substitution.
+    f = f.doit()
+    # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
+    # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
+    # Its other cache, of the integrals under way, must not be cleared: another request's integration,
+    # in another thread, would fail on the entries it removes.
+    mi._parts_u_cache.clear()
+    steps = mi.integral_steps(f, x)
+    return classify(steps, f, x)
+
+
 class WithVariable(pydantic.BaseModel):
     expr: Expression
     x: str = "x"
@@ -214,13 +227,7 @@ def integration_technique(input: WithVariable) -> Found | None:
     and what it needs (see `Found`); None when sympy finds no steps.
     A sum takes the technique of its hardest term: x + x e^x calls for integration by parts.
     """
-    # Evaluated: e^x·1, as written, would call for a substitution.
-    f, x = input.expr.expr.doit(), sympy.Symbol(input.x, real=True)
-    # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
-    # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
-    mi._parts_u_cache.clear()
-    mi._integral_cache.clear()
-    step = classify(mi.integral_steps(f, x), f, x)
+    step = find_step(input.expr.expr, sympy.Symbol(input.x, real=True))
     if step is None:
         return None
 
@@ -326,3 +333,66 @@ def trigonometric_substitution(
         # x remains, or a root: the substitution doesn't remove it.
         return None
     return to_mathjson(g)
+
+
+class UCandidatesInput(pydantic.BaseModel):
+    expr: Expression
+    technique: Literal["substitution", "parts"]
+    x: str = "x"
+
+
+class UCandidates(pydantic.BaseModel):
+    u: MathJSON | None
+    others: list[MathJSON]
+
+
+def list_substitution_candidates(f: sympy.Expr, x: sympy.Symbol) -> list[sympy.Expr]:
+    """The insides of f's functions and powers, its denominators and its factors: what a student might take for u."""
+    found: list[sympy.Expr] = []
+    for node in sympy.preorder_traversal(f):
+        if isinstance(node, sympy.Function):
+            found += node.args
+        elif isinstance(node, sympy.Pow):
+            found += [node.base, node.exp]
+        elif isinstance(node, sympy.Mul):
+            found += node.args
+    return [c for c in found if c.has(x) and c != x and c != f]
+
+
+def list_parts_candidates(f: sympy.Expr, x: sympy.Symbol) -> list[sympy.Expr]:
+    """The factors of f that depend on x: what a student might take for u."""
+    return [c for c in sympy.Mul.make_args(f) if c.has(x)]
+
+
+@router.post("/uCandidates")
+def u_candidates(input: UCandidatesInput) -> UCandidates:
+    """
+    For a multiple choice of u, in a substitution or an integration by parts:
+    sympy's u, when the integral calls for this technique, and at most three others a student might take,
+    none equal to another.
+    """
+    f, x = input.expr.expr.doit(), sympy.Symbol(input.x, real=True)
+    step = find_step(f, x)
+    right = (
+        step.u
+        if step is not None
+        and step.u is not None
+        and step.technique in (input.technique, "cyclic-parts")
+        else None
+    )
+    listed = (
+        list_substitution_candidates(f, x)
+        if input.technique == "substitution"
+        else list_parts_candidates(f, x)
+    )
+    kept: list[sympy.Expr] = [] if right is None else [right]
+    for candidate in listed:
+        if len(kept) == 4:
+            break
+        if all(sympy.simplify(candidate - other) != 0 for other in kept):
+            kept.append(candidate)
+    others = kept[1:] if right is not None else kept
+    return UCandidates(
+        u=None if right is None else to_mathjson(right),
+        others=[to_mathjson(c) for c in others],
+    )

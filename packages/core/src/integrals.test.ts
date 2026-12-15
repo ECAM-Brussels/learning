@@ -111,4 +111,14 @@ describe('the technique an integral calls for', () => {
     expect(await found?.du.isEqual(1)).toBe(true)
     expect(await found?.v.isEqual('e^x')).toBe(true)
   })
+
+  test('the choices of u: the right one, and parts of the function a student might take', async () => {
+    const substitution = await expr('x\\cos(x^2)').listUCandidates('substitution')
+    expect(await substitution.u?.isEqual('x^2')).toBe(true)
+    expect(substitution.others).toHaveLength(1)
+    expect(await substitution.others[0]?.isEqual('\\cos(x^2)')).toBe(true)
+    const parts = await expr('x e^x').listUCandidates('parts')
+    expect(await parts.u?.isEqual('x')).toBe(true)
+    expect(await parts.others[0]?.isEqual('e^x')).toBe(true)
+  })
 })

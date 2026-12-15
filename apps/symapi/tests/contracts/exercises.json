@@ -823,15 +823,6 @@
     "path": "/expr/equal",
     "body": {
       "expr1": "x",
-      "expr2": ["Power", "ExponentialE", "x"]
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
-      "expr1": "x",
       "expr2": ["Subtract", ["Power", "x", 3], "x"]
     },
     "status": 200,
@@ -2985,15 +2976,6 @@
     "body": {
       "expr1": ["Power", "ExponentialE", "x"],
       "expr2": ["Sin", "x"]
-    },
-    "status": 200,
-    "response": false
-  },
-  {
-    "path": "/expr/equal",
-    "body": {
-      "expr1": ["Power", "x", 2],
-      "expr2": ["Cos", ["Power", "x", 2]]
     },
     "status": 200,
     "response": false
@@ -7516,5 +7498,31 @@
     },
     "status": 200,
     "response": null
+  },
+  {
+    "path": "/expr/uCandidates",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Cos", ["Power", "x", 2]]],
+      "technique": "substitution",
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "u": ["Power", "x", 2],
+      "others": [["Cos", ["Power", "x", 2]]]
+    }
+  },
+  {
+    "path": "/expr/uCandidates",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Power", "ExponentialE", "x"]],
+      "technique": "parts",
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "u": "x",
+      "others": [["Power", "ExponentialE", "x"]]
+    }
   }
 ]

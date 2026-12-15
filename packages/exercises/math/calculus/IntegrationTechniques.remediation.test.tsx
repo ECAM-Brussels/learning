@@ -1,8 +1,8 @@
 import { answers, asks, asksHelp, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { MultipleChoice } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 import {
+  ChooseU,
   CyclicParts,
   IntegrationByParts,
   IntegrationTechnique,
@@ -77,8 +77,8 @@ describe('the help of Substitution and IntegrationByParts', () => {
     () => <Substitution expr="x\cos(x^2)" />,
     [
       asksHelp(Substitution),
-      asks(MultipleChoice, 'Quel u choisir'),
-      answers(MultipleChoice, 'u = x^2'),
+      asks(ChooseU, 'Quel u choisir'),
+      answers(ChooseU, 'u = x^2'),
       answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
       ends(),
     ],
@@ -89,7 +89,7 @@ describe('the help of Substitution and IntegrationByParts', () => {
     () => <IntegrationByParts expr="x e^x" />,
     [
       asksHelp(IntegrationByParts),
-      answers(MultipleChoice, 'u = x'),
+      answers(ChooseU, 'u = x'),
       answers(IntegrationByParts, { u: 'x', v: 'e^x' }),
       ends(),
     ],

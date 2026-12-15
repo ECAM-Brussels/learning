@@ -677,6 +677,18 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       return result && { du: node(result.du), v: node(result.v) }
     },
     /**
+     * For a multiple choice of `u` in a substitution or an integration by parts:
+     * `u`, the one SymAPI would take, or `null` when the integral calls for another technique,
+     * and at most three `others` a student might take, the parts of the function, none equal to another.
+     *
+     * @example
+     * await expr('x\\cos(x^2)').listUCandidates('substitution') // { u: x^2, others: [\\cos(x^2)] }
+     */
+    listUCandidates: async (technique: 'substitution' | 'parts', x?: string) => {
+      const result = await symapi.expr.uCandidates({ expr: json, technique, x: variable(x) })
+      return { u: result.u === null ? null : node(result.u), others: result.others.map(node) }
+    },
+    /**
      * An antiderivative with respect to `x`, or the variable given, as a new expression;
      * with bounds, the definite integral.
      * It is computed when displayed or compared, or with `apply`.

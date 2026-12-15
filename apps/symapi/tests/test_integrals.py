@@ -185,3 +185,38 @@ class TestTrigonometricSubstitution:
             )
             is None
         )
+
+
+class TestUCandidates:
+    def test_a_substitution_offers_the_insides_and_factors(self, post):
+        found = ok(
+            post(
+                "/expr/uCandidates",
+                expr=["Multiply", "x", cos(x2)],
+                technique="substitution",
+            )
+        )
+        assert ok(post("/expr/equal", expr1=found["u"], expr2=x2)) is True
+        assert len(found["others"]) == 1
+        assert ok(post("/expr/equal", expr1=found["others"][0], expr2=cos(x2))) is True
+
+    def test_parts_offers_the_factors(self, post):
+        found = ok(
+            post(
+                "/expr/uCandidates",
+                expr=["Multiply", "x", exp("x")],
+                technique="parts",
+            )
+        )
+        assert found["u"] == "x"
+        assert len(found["others"]) == 1
+
+    def test_no_right_u_for_another_technique(self, post):
+        found = ok(
+            post(
+                "/expr/uCandidates",
+                expr=["Multiply", "x", exp("x")],
+                technique="substitution",
+            )
+        )
+        assert found["u"] is None

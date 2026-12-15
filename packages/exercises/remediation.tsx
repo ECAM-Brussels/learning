@@ -22,7 +22,11 @@ export type Text = string | (() => JSX.Element)
 const show = (text: Text) => (typeof text === 'string' ? text : text())
 
 /** What a scaffold receives: the step's feedback, and `Again`, the question asked again at its end. */
-export type ScaffoldProps<Data, Inputs> = FeedbackProps<Data, Inputs> & {
+export type ScaffoldProps<Data, Inputs, Computed = undefined> = FeedbackProps<
+  Data,
+  Inputs,
+  Computed
+> & {
   /**
    * The question again, which once right asks which mistake the first answer came from, then goes on:
    * `<props.Again />`, or with other data, `<props.Again data={{ ...props.data, figure: true }} />`.
@@ -32,13 +36,13 @@ export type ScaffoldProps<Data, Inputs> = FeedbackProps<Data, Inputs> & {
 }
 
 /** What a mistake that the final question may offer says of itself. */
-type Offered<Data, Inputs> = {
+type Offered<Data, Inputs, Computed = undefined> = {
   /** The choice of the final question, as the student would say what they did: « J'ai oublié la racine carrée ». */
   label: Text
   /** What the coach says once the student has picked a choice, when the answer came from this mistake. */
   tip?: Text
   /** The scaffold when the answer comes from this mistake, instead of the exercise's. */
-  scaffold?: (props: ScaffoldProps<Data, Inputs>) => JSX.Element
+  scaffold?: (props: ScaffoldProps<Data, Inputs, Computed>) => JSX.Element
   tell?: never
   again?: never
 }
@@ -52,7 +56,7 @@ type Offered<Data, Inputs> = {
  *   if it comes back right after, it is remediated as the others.
  * - Neither: the scaffold, then the question again, and once right, the final question, which offers its `label`.
  */
-export type Mistake<Data, Inputs> = {
+export type Mistake<Data, Inputs, Computed = undefined> = {
   /** Whether these inputs come from this mistake: the student's answer, or the right one, which a mistake offered must not give. */
   when: (inputs: Inputs) => boolean | Promise<boolean>
 } & (
@@ -65,11 +69,11 @@ export type Mistake<Data, Inputs> = {
       tip?: never
       scaffold?: never
     }
-  | ({ hint: Text } & Offered<Data, Inputs>)
-  | ({ hint?: never } & Offered<Data, Inputs>)
+  | ({ hint: Text } & Offered<Data, Inputs, Computed>)
+  | ({ hint?: never } & Offered<Data, Inputs, Computed>)
 )
 
-export type RemediationSpec<Data, Inputs> = {
+export type RemediationSpec<Data, Inputs, Computed = undefined> = {
   /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
   answer: (data: Data) => Inputs
   /**
@@ -77,9 +81,9 @@ export type RemediationSpec<Data, Inputs> = {
    * Read what they need from the feedback before returning them, `({ data }) => [...]`:
    * `when` runs later, where the step's props are no longer read.
    */
-  mistakes: (ctx: FeedbackProps<Data, Inputs>) => Mistake<Data, Inputs>[]
+  mistakes: (ctx: FeedbackProps<Data, Inputs, Computed>) => Mistake<Data, Inputs, Computed>[]
   /** The right solution built step by step, ending with `props.Again`. */
-  scaffold: (props: ScaffoldProps<Data, Inputs>) => JSX.Element
+  scaffold: (props: ScaffoldProps<Data, Inputs, Computed>) => JSX.Element
   /** The final question, about `first`, the student's first answer: « D'où venait ta première réponse ? » by default. */
   ask?: (props: { data: Data; first: Inputs }) => JSX.Element
 }
@@ -88,12 +92,12 @@ export type RemediationSpec<Data, Inputs> = {
 const ScaffoldDepth = createContext(0)
 
 /** The mistake that decides what follows, and those the answer comes from, then the others, that the final question offers. */
-type Diagnosis<Data, Inputs> = {
+type Diagnosis<Data, Inputs, Computed = undefined> = {
   path: 'tell' | 'hint' | 'scaffold'
   /** The mistake that decides the path, and its place in the list, to tell when it comes back. */
-  first?: { mistake: Mistake<Data, Inputs>; index: number }
-  found: Offered<Data, Inputs>[]
-  others: Offered<Data, Inputs>[]
+  first?: { mistake: Mistake<Data, Inputs, Computed>; index: number }
+  found: Offered<Data, Inputs, Computed>[]
+  others: Offered<Data, Inputs, Computed>[]
 }
 
 /**
@@ -120,9 +124,9 @@ type Diagnosis<Data, Inputs> = {
  *   scaffold: (props) => <BackToTheorem triangle={props.data}><props.Again /></BackToTheorem>,
  * })
  */
-export function remediation<Data, Inputs>(
-  spec: RemediationSpec<Data, Inputs>,
-): (ctx: FeedbackProps<Data, Inputs>) => JSX.Element {
+export function remediation<Data, Inputs, Computed = undefined>(
+  spec: RemediationSpec<Data, Inputs, Computed>,
+): (ctx: FeedbackProps<Data, Inputs, Computed>) => JSX.Element {
   return (ctx) => {
     // A step of another one's scaffold leaves the final question to the exercise: one per exercise is enough.
     const depth = useContext(ScaffoldDepth)
@@ -138,7 +142,7 @@ export function remediation<Data, Inputs>(
     const note = () => (path() === 'tell' ? `tell:${diagnosis()?.first?.index}` : path())
     const repeated = () => ctx.attempts.at(-1)?.note === note()
     const first = ctx.inputs
-    const Again: ScaffoldProps<Data, Inputs>['Again'] = (attrs) => (
+    const Again: ScaffoldProps<Data, Inputs, Computed>['Again'] = (attrs) => (
       <ScaffoldDepth value={depth}>
         <ctx.Self {...attrs} note="scaffold">
           <Show
@@ -194,10 +198,10 @@ export function remediation<Data, Inputs>(
   }
 }
 
-async function diagnose<Data, Inputs>(
-  spec: RemediationSpec<Data, Inputs>,
-  ctx: FeedbackProps<Data, Inputs>,
-): Promise<Diagnosis<Data, Inputs>> {
+async function diagnose<Data, Inputs, Computed = undefined>(
+  spec: RemediationSpec<Data, Inputs, Computed>,
+  ctx: FeedbackProps<Data, Inputs, Computed>,
+): Promise<Diagnosis<Data, Inputs, Computed>> {
   // Everything is read before the first await, after which a step's props are no longer tracked.
   const inputs = ctx.inputs
   const answer = spec.answer(ctx.data)
@@ -212,8 +216,16 @@ async function diagnose<Data, Inputs>(
   const index = mistakes.findIndex((_, i) => gives[i] && !givesAnswer[i])
   const mistake = mistakes[index]
   const offered = (i: number) => mistakes[i]!.tell === undefined && !givesAnswer[i]
-  const found = mistakes.filter((_, i) => gives[i] && offered(i)) as Offered<Data, Inputs>[]
-  const others = mistakes.filter((_, i) => !gives[i] && offered(i)) as Offered<Data, Inputs>[]
+  const found = mistakes.filter((_, i) => gives[i] && offered(i)) as Offered<
+    Data,
+    Inputs,
+    Computed
+  >[]
+  const others = mistakes.filter((_, i) => !gives[i] && offered(i)) as Offered<
+    Data,
+    Inputs,
+    Computed
+  >[]
   if (!mistake) return { path: 'scaffold', found, others }
   const path =
     mistake.tell !== undefined ? 'tell' : mistake.hint !== undefined ? 'hint' : 'scaffold'
@@ -228,10 +240,10 @@ async function diagnose<Data, Inputs>(
  * Every mistake the answer comes from is right, as several can give the same answer.
  * After a wrong pick, the coach says which it was; after either, its tip, then what follows, its children.
  */
-function FinalQuestion<Data, Inputs>(props: {
+function FinalQuestion<Data, Inputs, Computed = undefined>(props: {
   ask: JSX.Element
-  found: Offered<Data, Inputs>[]
-  others: Offered<Data, Inputs>[]
+  found: Offered<Data, Inputs, Computed>[]
+  others: Offered<Data, Inputs, Computed>[]
   children?: JSX.Element
 }) {
   const offered = () => [...props.found, ...props.others].slice(0, 4)

@@ -2416,6 +2416,17 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#ChooseU",
+    "data": {
+      "expr": "x e^x",
+      "technique": "parts"
+    },
+    "state": {
+      "u": "x"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
       "expr": "x e^x"
@@ -2475,6 +2486,19 @@
     "state": {
       "u": "x",
       "v": "e^x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#ChooseU",
+    "data": {
+      "expr": "x\\cos(x^2)",
+      "technique": "substitution"
+    },
+    "state": {
+      "u": {
+        "json": ["Power", "x", 2]
+      }
     },
     "correct": true
   },
