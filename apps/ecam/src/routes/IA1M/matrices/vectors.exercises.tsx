@@ -17,8 +17,8 @@ const extent = ({ x, y }: { x: Vector; y: Vector }) =>
 
 /**
  * Asks whether two vectors are linearly dependent. A dependent pair answered rightly asks for
- * the ratio; answered wrongly, whether the vectors are parallel first. A pair with the zero
- * vector is explained instead, since no ratio may exist.
+ * the ratio; a wrong answer asks whether the vectors are parallel first, then, if they are, for
+ * the ratio. A pair with the zero vector is explained instead, since no ratio may exist.
  */
 export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
@@ -48,13 +48,26 @@ export const DependenceTwoVectors = createDerivedStep(
         <Match when={ctx.data.x.isDependent(ctx.data.y) && ctx.correct}>
           <FindRatio x={ctx.data.x} y={ctx.data.y} />
         </Match>
-        <Match when={ctx.data.x.isDependent(ctx.data.y)}>
+        <Match when={!ctx.correct}>
           <ParallelVectors x={ctx.data.x} y={ctx.data.y}>
-            <p>
-              Remember that two parallel vectors are always linearly dependent: one of them is a
-              multiple of the other.
-            </p>
-            <FindRatio x={ctx.data.x} y={ctx.data.y} />
+            <Show
+              when={ctx.data.x.isDependent(ctx.data.y)}
+              fallback={
+                <>
+                  <p>
+                    Remember that two vectors that are not parallel are linearly independent:
+                    neither is a multiple of the other.
+                  </p>
+                  <ctx.Self />
+                </>
+              }
+            >
+              <p>
+                Remember that two parallel vectors are always linearly dependent: one of them is a
+                multiple of the other.
+              </p>
+              <FindRatio x={ctx.data.x} y={ctx.data.y} />
+            </Show>
           </ParallelVectors>
         </Match>
         <Match when={ctx.correct}>
@@ -62,16 +75,7 @@ export const DependenceTwoVectors = createDerivedStep(
             Indeed! There is no {tex`\alpha`} such that {tex`\vec{y}=\alpha\vec{x}`}: the vectors
             are linearly independent.
           </p>
-        </Match>
-        <Match when={!ctx.correct}>
-          <p>
-            Check carefully: there is no {tex`\alpha`} such that {tex`\vec{y}=\alpha\vec{x}`},
-            because these vectors are not parallel:
-          </p>
-          <div class="flex justify-center">
-            <TwoVectors x={ctx.data.x} y={ctx.data.y} />
-          </div>
-          <ctx.Self />
+          <TwoVectors x={ctx.data.x} y={ctx.data.y} />
         </Match>
       </Switch>
     ),

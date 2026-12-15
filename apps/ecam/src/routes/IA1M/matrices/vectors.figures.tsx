@@ -455,7 +455,7 @@ export function TwoVectors(props: { x: Vector; y: Vector }) {
       when={x().length === 2}
       fallback={
         <Board boundingBox={[-8, 8, 8, -8]} class="h-96 w-96">
-          <View3D range={range()} walls={false}>
+          <View3D range={range()}>
             <Arrow3D to={x() as Vec3} color={X1_COLOR} />
             <Arrow3D to={y() as Vec3} color={X2_COLOR} />
             <VectorName3D position={x() as Vec3} tex="\vec{x}" color={X1_COLOR} autoPosition />

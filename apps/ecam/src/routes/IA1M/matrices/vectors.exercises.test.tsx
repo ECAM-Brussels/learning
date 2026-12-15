@@ -66,17 +66,18 @@ describe('DependenceTwoVectors, with the zero vector', () => {
   })
 })
 
-describe('DependenceTwoVectors, asked again', () => {
-  test('independent vectors answered wrongly get the hint and the same question again', async () => {
-    render(() => <DependenceTwoVectors id="self" x={[2, -1]} y={[4, 1]} />)
+describe('DependenceTwoVectors, independent vectors answered wrongly', () => {
+  test('asks whether they are parallel, then reminds why they are independent', async () => {
+    render(() => <DependenceTwoVectors id="independent-wrong" x={[2, -1]} y={[4, 1]} />)
     await waitFor(() => screen.getByLabelText('Linearly dependent'))
     choose('Linearly dependent')
     submit()
-    await waitFor(() => screen.getByText(/Check carefully/))
-    await waitFor(() => expect(screen.getAllByLabelText('Linearly independent')).toHaveLength(2))
-    choose('Linearly independent')
+    await waitFor(() => expect(stored('independent-wrong')).toMatchObject({ correct: false }))
+    await waitFor(() => screen.getByLabelText('Not parallel'))
+    choose('Not parallel')
     submit()
-    await waitFor(() => screen.getByText(/Indeed! There is no/))
+    await waitFor(() => screen.getByText(/not parallel are linearly independent/))
+    expect(screen.queryByText(/find/)).toBeNull()
   })
 })
 
