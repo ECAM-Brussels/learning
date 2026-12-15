@@ -15,8 +15,9 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
+const { Sequence } = await import('@learning/core')
 const Exercises = await import('./exercises-1.exercises')
-const { Preparation, PriceEstimate, Coefficients, InSpan, Basis } = Exercises
+const { PriceEstimate, Coefficients, InSpan, Basis } = Exercises
 
 const stored = (id: string) =>
   (
@@ -71,18 +72,6 @@ describe('preparation', () => {
     }
   })
 
-  test('shows all the preparation questions at once', async () => {
-    render(() => <Preparation />)
-    await waitFor(() => screen.getByText(/as a feature vector/))
-    screen.getByText(/one of its features\?/)
-    screen.getByText(/Turn the figure/)
-  })
-
-  test('shows all the prerequisites at once', async () => {
-    render(() => <Exercises.Prerequisites />)
-    await waitFor(() => screen.getByText(/For which/))
-  })
-
   test('a vector of ℝ² is entered in two boxes, one of ℝ³ in three', async () => {
     render(() => (
       <>
@@ -114,7 +103,11 @@ describe('preparation', () => {
         },
       ]),
     )
-    render(() => <Preparation />)
+    render(() => (
+      <Sequence id="IA1M-session-1-preparation">
+        <Exercises.FeatureVector data={Exercises.randomFeatureVector} />
+      </Sequence>
+    ))
     await waitFor(() => screen.getByText('105'))
     screen.getByText(/Write house 2 as/)
   })

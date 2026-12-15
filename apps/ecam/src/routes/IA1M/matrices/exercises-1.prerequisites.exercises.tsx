@@ -1,4 +1,4 @@
-import { createDerivedStep, Sequence, tex } from '@learning/core'
+import { createDerivedStep, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { Simple } from '@learning/exercises/math/Simple'
 import { randomInt, range, sample, sum } from 'es-toolkit'
@@ -6,7 +6,8 @@ import * as v from 'valibot'
 import { VectorAnswer } from './questions.shared'
 
 // Prerequisites: calculations already covered in Calculus, which students should master.
-// Each question's numbers are drawn by the function before it, given as `data={randomVectorSum}`:
+// Each question's numbers are drawn by the function before it,
+// given in the page as `data={Exercise.randomVectorSum}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 
@@ -300,19 +301,4 @@ export const MissingComponent = createDerivedStep(
       )
     },
   },
-)
-
-export const Prerequisites = () => (
-  <Sequence id="IA1M-session-1-prerequisites">
-    <VectorSum data={randomVectorSum} />
-    <VectorDifference data={randomVectorDifference} />
-    <ScalarMultiple data={randomScalarMultiple} />
-    <LinearCombination data={randomLinearCombination2D} />
-    <LinearCombination data={randomLinearCombination3D} />
-    <DotProduct data={randomDotProduct2D} />
-    <DotProduct data={randomDotProduct} />
-    <Orthogonal data={randomOrthogonal} />
-    <MissingComponent data={randomMissingComponent} />
-    <SquaredNorm data={randomSquaredNorm} />
-  </Sequence>
 )

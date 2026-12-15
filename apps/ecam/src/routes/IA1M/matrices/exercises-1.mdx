@@ -1,27 +1,52 @@
 import { defineMeta } from '@learning/components'
+import { Sequence } from '@learning/core'
 import * as Exercise from './exercises-1.exercises'
+import * as Vectors from './vectors.exercises'
 
 export default defineMeta({ title: 'Exercise session 1: Vectors and linear models' })
 
 # Exercise session 1: Vectors and linear models
 
-## Prerequisites
+## Prerequisites Vectors
 
 You have already met these calculations in Calculus,
 and you should master them before the session.
 Each question has its own numbers,
 drawn at random for you.
 
-<Exercise.Prerequisites />
+<Sequence id="IA1M-session-1-prerequisites">
+  <Exercise.VectorSum data={Exercise.randomVectorSum} />
+  <Exercise.VectorDifference data={Exercise.randomVectorDifference} />
+  <Exercise.ScalarMultiple data={Exercise.randomScalarMultiple} />
+  <Exercise.LinearCombination data={Exercise.randomLinearCombination2D} />
+  <Exercise.LinearCombination data={Exercise.randomLinearCombination3D} />
+  <Exercise.DotProduct data={Exercise.randomDotProduct2D} />
+  <Exercise.DotProduct data={Exercise.randomDotProduct} />
+  <Exercise.Orthogonal data={Exercise.randomOrthogonal} />
+  <Exercise.MissingComponent data={Exercise.randomMissingComponent} />
+  <Exercise.SquaredNorm data={Exercise.randomSquaredNorm} />
+</Sequence>
 
 ## Preparation Vectors
 
 Prepare these questions at home, before the session.
-They check the notions of the chapter [Vectors](/IA1M/matrices/vectors):
+They check the new notions of the chapter [Vectors](/IA1M/matrices/vectors):
 each question has its own numbers,
 drawn at random for you.
 
-<Exercise.Preparation />
+<Sequence id="IA1M-session-1-preparation">
+  <Exercise.FeatureVector data={Exercise.randomFeatureVector} />
+  <Exercise.NotAFeature data={Exercise.randomNotAFeature} />
+  <Exercise.Transpose data={Exercise.randomTranspose} />
+  <Exercise.SimilaritySign data={Exercise.randomSimilaritySign} />
+  <Exercise.SquaredDistance data={Exercise.randomSquaredDistance} />
+  <Exercise.DependenceFigure2D data={Exercise.randomDependenceFigure2D} />
+  <Exercise.DependenceFigure3D data={Exercise.randomDependenceFigure3D} />
+  <Vectors.DependenceTwoVectors x={[1, 2]} y={[3, 6]} />
+  <Vectors.DependenceTwoVectors x={[2, -1]} y={[4, 1]} />
+  <Vectors.DependenceTwoVectors x={[1, 2, -1]} y={[2, 4, 1]} />
+  <Vectors.DependenceThreeVectors x1={[1, 0, 2]} x2={[2, 1, 0]} x3={[0, 1, -4]} />
+</Sequence>
 
 ## Exercises Vectors
 

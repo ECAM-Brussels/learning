@@ -22,8 +22,13 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 ## Which kind of step
 
 Exercises go in the page's `*.exercises.tsx` file, never in MDX,
-where the editor can't check them;
-the MDX page uses each as one line, `<Exercise.Preparation />`.
+where the editor can't check them.
+The MDX page writes each `<Sequence>` with one step per line,
+`<Exercise.DotProduct data={Exercise.randomDotProduct} />`.
+A sequence with a step written inline over several lines
+(a `<MultipleChoice>` with its prompt and feedback)
+stays in the `.tsx` file, as a component without props
+that the page uses as one line, `<Exercise.InSession />`.
 
 | The question                                               | Write it as                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -140,7 +145,8 @@ rather than building a typed object first and spreading it:
 
 For questions with random numbers, use a plain `<Sequence>`,
 whose exercises are all visible at once,
-and give each step its data as a function: `<DotProduct data={randomDotProduct} />`.
+and give each step its data as a function:
+`<Exercise.DotProduct data={Exercise.randomDotProduct} />`.
 The numbers are drawn once, saved with the answer and restored on the next visit.
 
 - Write the function that draws the numbers, `randomDotProduct()`,
@@ -150,17 +156,24 @@ The numbers are drawn once, saved with the answer and restored on the next visit
 - Don't use question banks (`defineSkill`, `createQuestionBank`)
   unless an endless practice of new questions is wanted.
 
-Example: `Preparation` in `matrices/exercises-1.preparation.exercises.tsx`.
+Example: the Preparation of `matrices/exercises-1.mdx`,
+with its steps and functions in `exercises-1.preparation.exercises.tsx`.
 
 ## Exercise sessions
 
 Each session is a page `matrices/exercises-N.mdx`,
 with its exercises in `exercises-N.exercises.tsx`,
-and two parts, each a `<Sequence>`:
+and three parts, each a `<Sequence>`:
 
+- **Prerequisites**, done at home before the session:
+  calculations students already met in Calculus and should master
+  (sums, linear combinations, dot products, orthogonality, norms),
+  with random numbers.
 - **Preparation**, done at home before the session:
-  short calculations and concept checks, with random numbers.
-  Dot products count as easy, since students saw them in Calculus.
+  short calculations and concept checks on the chapter's new notions,
+  with random numbers,
+  or fixed ones when each question shows a chosen case
+  (dependent or independent vectors).
 - **Exercises**, in session:
   harder questions, or with a real-world context,
   with the same numbers for everyone;

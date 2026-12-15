@@ -1,4 +1,4 @@
-import { createDerivedStep, expr, Sequence, tex } from '@learning/core'
+import { createDerivedStep, expr, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { Simple } from '@learning/exercises/math/Simple'
 import { randomInt, range, sample, shuffle } from 'es-toolkit'
@@ -8,7 +8,8 @@ import { VectorAnswer } from './questions.shared'
 import { ThreeVectors3D, TwoVectors } from './vectors.figures'
 
 // Preparation: short calculations and concept checks.
-// Each question's numbers are drawn by the function before it, given as `data={randomFeatureVector}`:
+// Each question's numbers are drawn by the function before it,
+// given in the page as `data={Exercise.randomFeatureVector}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 
@@ -381,16 +382,4 @@ export const DependenceFigure3D = createDerivedStep(
       )
     },
   },
-)
-
-export const Preparation = () => (
-  <Sequence id="IA1M-session-1-preparation">
-    <FeatureVector data={randomFeatureVector} />
-    <NotAFeature data={randomNotAFeature} />
-    <Transpose data={randomTranspose} />
-    <SimilaritySign data={randomSimilaritySign} />
-    <SquaredDistance data={randomSquaredDistance} />
-    <DependenceFigure2D data={randomDependenceFigure2D} />
-    <DependenceFigure3D data={randomDependenceFigure3D} />
-  </Sequence>
 )

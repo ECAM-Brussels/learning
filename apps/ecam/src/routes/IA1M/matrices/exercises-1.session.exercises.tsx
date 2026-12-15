@@ -426,8 +426,11 @@ export const InSession = () => (
     <Coefficients x={[1, 2]} y={[3, -1]} z={[-1, 5]} />
     <InSpan x1={[1, 0, 2]} x2={[0, 1, -1]} x3={[2, 3, 1]} />
     <InSpan x1={[1, 1, 0]} x2={[0, 1, 2]} x3={[1, 0, 1]} />
+    <DependenceTwoVectors x={[4, -2]} y={[-2, 1]} />
     <DependenceTwoVectors x={[2, -1, 3]} y={[-4, 2, -6]} />
     <DependenceTwoVectors x={[2, 4]} y={[3, 5]} />
+    <DependenceThreeVectors x1={[1, 1, 0]} x2={[0, 1, 1]} x3={[1, 0, 1]} />
+    <DependenceThreeVectors x1={[2, -1, 1]} x2={[1, 3, -2]} x3={[3, 2, -1]} />
     <DependenceThreeVectors x1={[1, 2, -1]} x2={[0, 1, 3]} x3={[2, 5, 1]} />
     <DependenceThreeVectors x1={[2, 0, 1]} x2={[1, 1, 0]} x3={[0, 3, 1]} />
     <Basis
