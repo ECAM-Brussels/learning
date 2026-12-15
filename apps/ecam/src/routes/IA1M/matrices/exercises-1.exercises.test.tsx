@@ -71,12 +71,16 @@ describe('preparation', () => {
     }
   })
 
-  test('shows all 15 questions at once', async () => {
+  test('shows all the preparation questions at once', async () => {
     render(() => <Preparation />)
     await waitFor(() => screen.getByText(/as a feature vector/))
     screen.getByText(/one of its features\?/)
     screen.getByText(/Turn the figure/)
-    screen.getByText(/For which/)
+  })
+
+  test('shows all the prerequisites at once', async () => {
+    render(() => <Exercises.Prerequisites />)
+    await waitFor(() => screen.getByText(/For which/))
   })
 
   test('a vector of ℝ² is entered in two boxes, one of ℝ³ in three', async () => {
