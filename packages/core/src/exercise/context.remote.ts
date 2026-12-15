@@ -278,7 +278,7 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
  * on an exercise's first step, it keeps the exercise from counting as right at the first attempt (`getMyMastery`),
  * and its state, `{ help: true }`, which no step's inputs read, leaves it out of regrades.
  */
-export const recordHelp = async (rawCtx: StepContext, step: { data: unknown; skill?: string }) => {
+const recordHelp = async (rawCtx: StepContext, step: { data: unknown; skill?: string }) => {
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
   const ctx = v.parse(StepContext, rawCtx)
