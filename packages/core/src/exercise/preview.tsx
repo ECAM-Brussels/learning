@@ -20,7 +20,8 @@ type Sequence = Record<number, Record<number, StoredStep>>
 
 let previews = 0
 
-function memoryContext(): ExerciseContext {
+/** A context that keeps answers in memory, saving nothing: a preview's, or a step's help's. */
+export function createMemoryContext(): ExerciseContext {
   // Each preview caches under its own name: the router keeps a query's results between pages.
   const name = `preview-${++previews}`
   const sequences = new Map<string, Sequence>()
@@ -78,7 +79,7 @@ function memoryContext(): ExerciseContext {
  */
 export function Preview(props: { answers?: PreviewAnswer[]; children: JSX.Element }) {
   const store: PreviewStore = {
-    context: memoryContext(),
+    context: createMemoryContext(),
     answer: (position) => props.answers?.[position],
   }
   return <PreviewContext value={store}>{props.children}</PreviewContext>

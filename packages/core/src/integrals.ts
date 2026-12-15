@@ -49,7 +49,7 @@ const divide = (a: Json, b: Json): Json => ['Divide', a, b]
 const power = (a: Json, b: Json): Json => ['Power', a, b]
 const negate = (a: Json): Json => ['Negate', a]
 
-const isOne = (json: Json) => evaluate(json, 'x')?.every((value) => value === 1) ?? false
+const isOne = (json: Json, x: string) => evaluate(json, x)?.every((value) => value === 1) ?? false
 
 /** The coefficient `a` of a linear inside `ax + b`, its derivative, or `undefined` when it isn't linear. */
 function findSlope(u: Json, x: string): Json | undefined {
@@ -167,7 +167,7 @@ function listWrongPrimitives(term: Json, x: string): Wrong[] {
     const { inside, slope, G } = table
     for (const [code, g] of Object.entries(table.wrong))
       wrong.push({ code: code as AntiderivativeMistakeCode, primitive: divide(g(inside), slope) })
-    if (!isOne(slope)) {
+    if (!isOne(slope, x)) {
       wrong.push({ code: 'inner-not-divided', primitive: G(inside) })
       wrong.push({ code: 'inner-multiplied', primitive: multiply(slope, G(inside)) })
     }
@@ -240,7 +240,7 @@ const uniqueMistakes = (mistakes: AntiderivativeMistake[]) => [
  * listAntiderivativeMistakes(expr('\\cos(3x)')).map((m) => m.code)
  * // ['differentiated', 'trig-sign', 'inner-not-divided', 'inner-multiplied']
  */
-export function listAntiderivativeMistakes(f: { json: Json }, x = 'x'): AntiderivativeMistake[] {
+export function listAntiderivativeMistakes(f: { json: Json }, x: string): AntiderivativeMistake[] {
   return uniqueMistakes(listVariants(f.json, x).map((variant) => variant.mistake))
 }
 
@@ -259,7 +259,7 @@ export function listAntiderivativeMistakes(f: { json: Json }, x = 'x'): Antideri
 export function diagnoseAntiderivative(
   f: { json: Json },
   answer: { json: Json },
-  x = 'x',
+  x: string,
 ): AntiderivativeMistake[] {
   const derivative = differentiate(answer.json, x)
   const values = derivative === undefined ? undefined : evaluate(derivative, x)
@@ -299,7 +299,7 @@ function findConstantRatio(a: number[], b: number[]) {
  * integrateByTable(expr('3x^2 + \\cos(2x)')) // x^3 + \sin(2x) / 2, as MathJSON
  * integrateByTable(expr('x e^x')) // undefined
  */
-export function integrateByTable(f: { json: Json }, x = 'x'): Json | undefined {
+export function integrateByTable(f: { json: Json }, x: string): Json | undefined {
   const json = unwrap(f.json)
   if (!isMathJsonFunction(json)) return findTablePrimitive(json, x)
   const [head, ...args] = json
@@ -342,8 +342,8 @@ export function integrateByTable(f: { json: Json }, x = 'x'): Json | undefined {
  */
 export function findLinearInside(
   f: { json: Json },
-  x = 'x',
+  x: string,
 ): { inside: Json; slope: Json } | undefined {
   const found = readTableTerm(f.json, x)
-  return !found || isOne(found.slope) ? undefined : { inside: found.inside, slope: found.slope }
+  return !found || isOne(found.slope, x) ? undefined : { inside: found.inside, slope: found.slope }
 }

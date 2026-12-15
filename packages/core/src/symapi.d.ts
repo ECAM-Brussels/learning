@@ -411,6 +411,115 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/expr/integrationTechnique': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Integration Technique
+     * @description The technique that integrating the expression with respect to x calls for, as taught, from sympy's steps,
+     *     and what it needs (see `Found`); None when sympy finds no steps.
+     *     A sum takes the technique of its hardest term: x + x e^x calls for integration by parts.
+     */
+    post: operations['integration_technique_expr_integrationTechnique_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/substitution': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Substitution
+     * @description What f(x) dx becomes with u = g(x), the new `variable` u and its `value` g(x):
+     *     f(x) / g'(x) written with u alone; None when x remains, so that g doesn't fit:
+     *     cos(u) for x cos(x^2) and u = x^2, up to the factor 1/2.
+     */
+    post: operations['substitution_expr_substitution_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/parts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Parts
+     * @description The derivative of u and an antiderivative v of the rest of the expression, f / u,
+     *     to integrate it by parts with u = `u`; None when sympy can't integrate the rest.
+     */
+    post: operations['parts_expr_parts_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/trigonometricSubstitution': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Trigonometric Substitution
+     * @description What f(x) dx becomes with x = `substitution`, a function of the `angle` θ: f(x(θ)) x'(θ), as a function of θ,
+     *     θ taken where the substitution is taught (-π/2 < θ < π/2 for sin and tan, 0 < θ < π for cos),
+     *     so that √(1 - sin²θ) is cos θ; None when x or a root remains, or θ doesn't appear.
+     */
+    post: operations['trigonometric_substitution_expr_trigonometricSubstitution_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/expr/candidates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Candidates
+     * @description For a multiple choice of what to substitute, or to differentiate in an integration by parts:
+     *     sympy's choice, `right`, when the integral calls for this technique, and at most three others a student might take,
+     *     none equal to another.
+     */
+    post: operations['candidates_expr_candidates_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -420,6 +529,23 @@ export interface components {
       /** Latex */
       latex: string
       json: components['schemas']['MathJSON-Output'] | null
+    }
+    /** Candidates */
+    Candidates: {
+      right: components['schemas']['MathJSON-Output'] | null
+      /** Others */
+      others: components['schemas']['MathJSON-Output'][]
+    }
+    /** CandidatesInput */
+    CandidatesInput: {
+      expr: components['schemas']['Expression']
+      /**
+       * Technique
+       * @enum {string}
+       */
+      technique: 'substitution' | 'parts'
+      /** X */
+      x: string
     }
     /** ComparisonInput */
     ComparisonInput: {
@@ -433,10 +559,47 @@ export interface components {
     }
     /** Expression */
     Expression: components['schemas']['MathJSON-Input']
+    /**
+     * Found
+     * @description The technique an integral calls for, at `at`, the term of a sum that needs it, and what it needs:
+     *     `u` for a substitution, `u` and `dv` for integration by parts (its first step when cyclic),
+     *     `rewritten`, the function rewritten (partial fractions, a trigonometric formula),
+     *     `x`, what x becomes in a trigonometric substitution, a function of the angle named in the request;
+     *     in the cyclic case, `remainder` A and `coefficient` k, such that the two integrations by parts give I = A + k I.
+     */
+    Found: {
+      /**
+       * Technique
+       * @enum {string}
+       */
+      technique:
+        | 'table'
+        | 'substitution'
+        | 'parts'
+        | 'cyclic-parts'
+        | 'partial-fractions'
+        | 'trigonometric-identities'
+        | 'trigonometric-substitution'
+      at: components['schemas']['MathJSON-Output']
+      u?: components['schemas']['MathJSON-Output'] | null
+      dv?: components['schemas']['MathJSON-Output'] | null
+      rewritten?: components['schemas']['MathJSON-Output'] | null
+      x?: components['schemas']['MathJSON-Output'] | null
+      remainder?: components['schemas']['MathJSON-Output'] | null
+      coefficient?: components['schemas']['MathJSON-Output'] | null
+    }
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
       detail?: components['schemas']['ValidationError'][]
+    }
+    /** IntegrationTechniqueInput */
+    IntegrationTechniqueInput: {
+      expr: components['schemas']['Expression']
+      /** X */
+      x: string
+      /** Angle */
+      angle?: string | null
     }
     'MathJSON-Input': import('@cortex-js/compute-engine').MathJsonExpression
     'MathJSON-Output': import('@cortex-js/compute-engine').MathJsonExpression
@@ -448,6 +611,21 @@ export interface components {
     /** OneExpression */
     OneExpression: {
       expr: components['schemas']['Expression']
+    }
+    /**
+     * Parts
+     * @description `u'` and `v`, an antiderivative of `dv` = f / u, for integration by parts.
+     */
+    Parts: {
+      du: components['schemas']['MathJSON-Output']
+      v: components['schemas']['MathJSON-Output']
+    }
+    /** PartsInput */
+    PartsInput: {
+      expr: components['schemas']['Expression']
+      u: components['schemas']['Expression']
+      /** X */
+      x: string
     }
     /** PolynomialInput */
     PolynomialInput: {
@@ -467,6 +645,24 @@ export interface components {
        */
       complex: boolean | null
     }
+    /** SubstitutionInput */
+    SubstitutionInput: {
+      expr: components['schemas']['Expression']
+      /** X */
+      x: string
+      /** Variable */
+      variable: string
+      value: components['schemas']['Expression']
+    }
+    /** TrigonometricSubstitutionInput */
+    TrigonometricSubstitutionInput: {
+      expr: components['schemas']['Expression']
+      substitution: components['schemas']['Expression']
+      /** X */
+      x: string
+      /** Angle */
+      angle: string
+    }
     /** TwoExpressions */
     TwoExpressions: {
       expr1: components['schemas']['Expression']
@@ -480,6 +676,10 @@ export interface components {
       msg: string
       /** Error Type */
       type: string
+      /** Input */
+      input?: unknown
+      /** Context */
+      ctx?: Record<string, never>
     }
     /** WithVariable */
     WithVariable: {
@@ -1214,6 +1414,171 @@ export interface operations {
         }
         content: {
           'application/json': string[]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  integration_technique_expr_integrationTechnique_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['IntegrationTechniqueInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Found'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  substitution_expr_substitution_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubstitutionInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  parts_expr_parts_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PartsInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Parts'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  trigonometric_substitution_expr_trigonometricSubstitution_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TrigonometricSubstitutionInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MathJSON-Output'] | null
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  candidates_expr_candidates_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CandidatesInput']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Candidates']
         }
       }
       /** @description Validation Error */

@@ -19,6 +19,7 @@
     "./math/geometry/VectorNorm": "./math/geometry/VectorNorm.tsx",
     "./math/calculus/DerivativeAtPoint": "./math/calculus/DerivativeAtPoint.tsx",
     "./math/calculus/Integrate": "./math/calculus/Integrate.tsx",
+    "./math/calculus/IntegrationTechniques": "./math/calculus/IntegrationTechniques.tsx",
     "./math/Simple": "./math/Simple.tsx",
     "./remediation": "./remediation.tsx",
     "./numerical/AutomaticDifferentiation": "./numerical/AutomaticDifferentiation.tsx",
@@ -43,7 +44,8 @@
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",
     "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser --timeout 30000",
-    "test:watch": "bun test --conditions=browser --watch"
+    "test:watch": "bun test --conditions=browser --watch",
+    "test:record:merge": "SYMAPI_RECORD=merge bun test --conditions=browser --timeout 30000"
   },
   "devDependencies": {
     "@solidjs/testing-library": "catalog:",

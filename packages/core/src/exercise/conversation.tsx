@@ -236,6 +236,18 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
         }
       })
     },
+    /** Asks for the help of the step waiting for an answer, with its button « Aide ». */
+    async askHelp() {
+      const form = await last()
+      let help: HTMLButtonElement | undefined
+      await until(() => {
+        help = Array.from(form.querySelectorAll('button')).find((b) => b.textContent === 'Aide')
+        if (!help) throw new Error(`The step waiting has no help: ${page()}`)
+      })
+      markAnswered()
+      fireEvent.click(help!)
+      await symapiIdle()
+    },
     /** How many steps are waiting for an answer: 0 once the conversation is over. */
     async waitingCount() {
       await symapiIdle()

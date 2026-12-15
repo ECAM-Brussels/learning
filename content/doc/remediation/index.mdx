@@ -184,6 +184,21 @@ Un message peut aussi nommer le sien, `<Coach coach="karim">`,
 mais gardez le même coach tout au long d'une page,
 pour que la conversation reste celle d'une seule personne.
 
+## L'aide
+
+Un exercice peut aussi offrir une aide avant toute réponse,
+avec `help`, que l'étudiant·e affiche par un bouton « Aide » sous la question :
+
+```tsx
+help: (ctx) => <Coach>Cherche une fonction dont la dérivée apparaît en facteur.</Coach>,
+```
+
+L'aide peut contenir d'autres exercices, comme le choix de $u$ parmi quelques propositions,
+dont les réponses ne sont pas enregistrées.
+Elle révèle une partie de la réponse :
+l'avoir demandée compte comme une erreur pour la maîtrise de la compétence,
+mais pas pour la progression ni pour la note de l'exercice.
+
 ## Ajouter une remédiation à un exercice existant
 
 `feedback` peut aussi être donné à un exercice existant, directement dans la page,
@@ -242,6 +257,7 @@ Chaque ligne suivante est un tour de la conversation :
 | `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs), ou ce choix par son texte |
 | `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                                                  |
 | `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                                               |
+| `asksHelp(Substitution)`                          | L'étudiant·e demande l'aide de cet exercice, avec son bouton « Aide »                             |
 | `asks(Root)`                                      | La question suivante est cet exercice                                                             |
 | `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte                            |
 | `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi                                   |

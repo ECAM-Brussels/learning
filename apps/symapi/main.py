@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from expr import router as expr_router
+from integrals import router as integrals_router
 
 app = FastAPI()
 
@@ -15,6 +16,7 @@ app.add_middleware(
 )
 
 app.include_router(expr_router)
+app.include_router(integrals_router)
 
 
 @app.exception_handler(ValueError)

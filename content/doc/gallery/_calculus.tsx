@@ -7,6 +7,14 @@ import {
   Integrate,
   LinearInside,
 } from '@learning/exercises/math/calculus/Integrate'
+import {
+  CyclicParts,
+  IntegrationByParts,
+  IntegrationTechnique,
+  Substitution,
+  TrigonometricRewrite,
+  TrigonometricSubstitution,
+} from '@learning/exercises/math/calculus/IntegrationTechniques'
 
 export const DerivativeWrong = () => (
   <Preview answers={[{ attempt: '3x^2' }]}>
@@ -107,7 +115,13 @@ export const AntiderivativeTrigIdentity = () => (
 )
 
 export const AntiderivativeTrigSubstitution = () => (
-  <Preview answers={[{ attempt: '\\frac{2}{3}(1-x^2)^{3/2} + C' }]}>
+  <Preview
+    answers={[
+      { attempt: '\\frac{2}{3}(1-x^2)^{3/2} + C' },
+      { technique: 'trigonometric-substitution' },
+      { substitution: '\\sin\\theta', integral: '\\cos^2\\theta' },
+    ]}
+  >
     <Antiderivative id="gallery-antiderivative-trig-substitution" expr="\sqrt{1-x^2}" />
   </Preview>
 )
@@ -121,5 +135,44 @@ export const LinearInsideWrongFactor = () => (
 export const IntegrateBoundsSwapped = () => (
   <Preview answers={[{ attempt: '-12' }]}>
     <Integrate id="gallery-integrate-bounds-swapped" expr="3x^2 + 2x" low="0" high="2" />
+  </Preview>
+)
+
+export const TechniqueWrong = () => (
+  <Preview answers={[{ technique: 'parts' }]}>
+    <IntegrationTechnique id="gallery-technique-wrong" expr="x\cos(x^2)" />
+  </Preview>
+)
+
+export const SubstitutionNoSimpler = () => (
+  <Preview answers={[{ u: '\\cos(x^2)', integral: 'u' }]}>
+    <Substitution id="gallery-substitution-no-simpler" expr="x\cos(x^2)" />
+  </Preview>
+)
+
+export const PartsWrongV = () => (
+  <Preview answers={[{ u: 'x', v: 'e^{x+1}' }]}>
+    <IntegrationByParts id="gallery-parts-wrong-v" expr="x e^x" />
+  </Preview>
+)
+
+export const TrigonometricRewritePower = () => (
+  <Preview answers={[{ rewritten: '1 - \\cos^2 x' }]}>
+    <TrigonometricRewrite id="gallery-trigonometric-rewrite-power" expr="\sin^2 x" />
+  </Preview>
+)
+
+export const CyclicPartsNotDivided = () => (
+  <Preview answers={[{ attempt: 'e^x(\\sin x - \\cos x)' }]}>
+    <CyclicParts id="gallery-cyclic-parts-not-divided" expr="e^x \sin x" />
+  </Preview>
+)
+
+export const TrigonometricSubstitutionWrong = () => (
+  <Preview answers={[{ substitution: '2\\sin\\theta', integral: '2\\cos\\theta' }]}>
+    <TrigonometricSubstitution
+      id="gallery-trigonometric-substitution-wrong"
+      expr="\sqrt{4 - x^2}"
+    />
   </Preview>
 )

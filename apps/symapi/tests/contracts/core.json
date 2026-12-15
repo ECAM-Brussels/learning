@@ -99,6 +99,32 @@
     }
   },
   {
+    "path": "/expr/candidates",
+    "body": {
+      "expr": ["InvisibleOperator", "t", ["Power", "ExponentialE", "t"]],
+      "technique": "parts",
+      "x": "t"
+    },
+    "status": 200,
+    "response": {
+      "right": "t",
+      "others": [["Power", "ExponentialE", "t"]]
+    }
+  },
+  {
+    "path": "/expr/candidates",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Cos", ["Power", "x", 2]]],
+      "technique": "substitution",
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "right": ["Power", "x", 2],
+      "others": [["Cos", ["Power", "x", 2]]]
+    }
+  },
+  {
     "path": "/expr/coefficients",
     "body": {
       "expr": ["Add", ["InvisibleOperator", "a", ["Power", "t", 2]], "b"],
@@ -408,6 +434,15 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": "t",
+      "expr2": "t"
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": "x",
       "expr2": "x"
     },
@@ -567,6 +602,15 @@
     "body": {
       "expr1": ["Conjugate", ["Add", 1, "ImaginaryUnit"]],
       "expr2": ["Subtract", 1, "ImaginaryUnit"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Cos", ["Power", "x", 2]],
+      "expr2": ["Cos", ["Power", "x", 2]]
     },
     "status": 200,
     "response": true
@@ -879,8 +923,35 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Multiply", ["Rational", 1, 2], ["Cos", "u"]],
+      "expr2": ["Divide", ["Cos", "u"], 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", ["Rational", 1, 2], ["Cos", "v"]],
+      "expr2": ["Divide", ["Cos", "v"], 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Multiply", 2, "x"],
       "expr2": ["InvisibleOperator", 2, "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Multiply", 2, ["Sin", "phi"]],
+      "expr2": ["InvisibleOperator", 2, ["Sin", "phi"]]
     },
     "status": 200,
     "response": true
@@ -946,6 +1017,24 @@
   {
     "path": "/expr/equal",
     "body": {
+      "expr1": ["Power", "ExponentialE", "t"],
+      "expr2": ["Power", "ExponentialE", "t"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", "ExponentialE", "x"],
+      "expr2": ["Power", "ExponentialE", "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
       "expr1": ["Power", "ImaginaryUnit", 2],
       "expr2": ["Negate", 1]
     },
@@ -957,6 +1046,24 @@
     "body": {
       "expr1": ["Power", "x", 2],
       "expr2": ["Multiply", "x", "x"]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", "x", 2],
+      "expr2": ["Power", "x", 2]
+    },
+    "status": 200,
+    "response": true
+  },
+  {
+    "path": "/expr/equal",
+    "body": {
+      "expr1": ["Power", ["Cos", "phi"], 2],
+      "expr2": ["Power", ["Cos", "phi"], 2]
     },
     "status": 200,
     "response": true
@@ -1377,6 +1484,159 @@
     "response": false
   },
   {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["Sqrt", ["Subtract", 4, ["Power", "t", 2]]],
+      "x": "t",
+      "angle": "phi"
+    },
+    "status": 200,
+    "response": {
+      "technique": "trigonometric-substitution",
+      "at": ["Power", ["Add", 4, ["Multiply", -1, ["Power", "t", 2]]], ["Rational", 1, 2]],
+      "u": null,
+      "dv": null,
+      "rewritten": null,
+      "x": ["Multiply", 2, ["Sin", "phi"]],
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["Divide", 1, ["InvisibleOperator", "x", ["Delimiter", ["Add", "x", 1]]]],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "partial-fractions",
+      "at": ["Multiply", ["Power", "x", -1], ["Power", ["Add", 1, "x"], -1]],
+      "u": null,
+      "dv": null,
+      "rewritten": ["Add", ["Power", "x", -1], ["Multiply", -1, ["Power", ["Add", 1, "x"], -1]]],
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Cos", ["Power", "x", 2]]],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "substitution",
+      "at": ["Multiply", "x", ["Cos", ["Power", "x", 2]]],
+      "u": ["Power", "x", 2],
+      "dv": null,
+      "rewritten": null,
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Power", "ExponentialE", "x"]],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "parts",
+      "at": ["Multiply", "x", ["Power", "ExponentialE", "x"]],
+      "u": "x",
+      "dv": ["Power", "ExponentialE", "x"],
+      "rewritten": null,
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["InvisibleOperator", ["Power", "ExponentialE", "x"], ["Sin", "x"]],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "cyclic-parts",
+      "at": ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]],
+      "u": ["Sin", "x"],
+      "dv": ["Power", "ExponentialE", "x"],
+      "rewritten": null,
+      "x": null,
+      "remainder": [
+        "Add",
+        ["Multiply", ["Power", "ExponentialE", "x"], ["Sin", "x"]],
+        ["Multiply", -1, ["Cos", "x"], ["Power", "ExponentialE", "x"]]
+      ],
+      "coefficient": -1
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["Power", "x", 3],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "table",
+      "at": ["Power", "x", 3],
+      "u": null,
+      "dv": null,
+      "rewritten": null,
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["Power", ["Sin", "x"], 2],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "trigonometric-identities",
+      "at": ["Power", ["Sin", "x"], 2],
+      "u": null,
+      "dv": null,
+      "rewritten": [
+        "Add",
+        ["Rational", 1, 2],
+        ["Multiply", ["Rational", -1, 2], ["Cos", ["Multiply", 2, "x"]]]
+      ],
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
+    "path": "/expr/integrationTechnique",
+    "body": {
+      "expr": ["Sqrt", ["Subtract", 4, ["Power", "x", 2]]],
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "technique": "trigonometric-substitution",
+      "at": ["Power", ["Add", 4, ["Multiply", -1, ["Power", "x", 2]]], ["Rational", 1, 2]],
+      "u": null,
+      "dv": null,
+      "rewritten": null,
+      "x": null,
+      "remainder": null,
+      "coefficient": null
+    }
+  },
+  {
     "path": "/expr/isExpanded",
     "body": {
       "expr": ["Add", ["Power", "x", 2], ["InvisibleOperator", 2, "x"], 1]
@@ -1724,6 +1984,19 @@
     "response": null
   },
   {
+    "path": "/expr/parts",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Power", "ExponentialE", "x"]],
+      "u": "x",
+      "x": "x"
+    },
+    "status": 200,
+    "response": {
+      "du": 1,
+      "v": ["Power", "ExponentialE", "x"]
+    }
+  },
+  {
     "path": "/expr/roots",
     "body": {
       "expr": ["Add", ["Power", "x", 2], 1],
@@ -2051,6 +2324,39 @@
     "response": false
   },
   {
+    "path": "/expr/substitution",
+    "body": {
+      "expr": ["InvisibleOperator", "t", ["Cos", ["Power", "t", 2]]],
+      "x": "t",
+      "variable": "v",
+      "value": ["Power", "t", 2]
+    },
+    "status": 200,
+    "response": ["Multiply", ["Rational", 1, 2], ["Cos", "v"]]
+  },
+  {
+    "path": "/expr/substitution",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Cos", ["Power", "x", 2]]],
+      "x": "x",
+      "variable": "u",
+      "value": ["Add", "x", ["Sin", "x"]]
+    },
+    "status": 200,
+    "response": null
+  },
+  {
+    "path": "/expr/substitution",
+    "body": {
+      "expr": ["InvisibleOperator", "x", ["Cos", ["Power", "x", 2]]],
+      "x": "x",
+      "variable": "u",
+      "value": ["Power", "x", 2]
+    },
+    "status": 200,
+    "response": ["Multiply", ["Rational", 1, 2], ["Cos", "u"]]
+  },
+  {
     "path": "/expr/terms",
     "body": {
       "expr": [
@@ -2101,5 +2407,16 @@
     },
     "status": 200,
     "response": 1
+  },
+  {
+    "path": "/expr/trigonometricSubstitution",
+    "body": {
+      "expr": ["Sqrt", ["Subtract", 1, ["Power", "t", 2]]],
+      "substitution": ["Sin", "phi"],
+      "x": "t",
+      "angle": "phi"
+    },
+    "status": 200,
+    "response": ["Power", ["Cos", "phi"], 2]
   }
 ]

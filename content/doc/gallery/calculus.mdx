@@ -19,6 +19,15 @@ import { Derivative } from '@learning/exercises/math/calculus/Derivative'
 <Derivative id="derivee" f="x^3 - 2x" />
 ```
 
+La fonction est dérivée par rapport à son inconnue :
+$t$ pour $5t^2$.
+Si elle en a plusieurs, comme $a t^2$, `variable="t"` dit laquelle est la variable,
+pour chaque exercice d'analyse de cette page,
+qui la reprend dans l'énoncé ({tex`\mathrm{d}t`}) et l'aide.
+Un changement de variable introduit $u$,
+ou $t$ quand la fonction contient déjà $u$ ;
+une substitution trigonométrique, l'angle $\theta$.
+
 La dérivée s'écrit avec un prime, $(x^3 - 2x)'$.
 Avec `notation="leibniz"`, elle s'écrit {tex`\frac{d}{dx}(x^3 - 2x)`},
 dans la question comme dans l'aide qui la suit.
@@ -123,9 +132,10 @@ une exponentielle intégrée comme une puissance ou sans {tex`\ln a`},
 et, à défaut, un facteur constant faux, dont l'aide dit la valeur.
 L'élève reçoit un indice à cet endroit, puis répond à nouveau.
 Si l'erreur revient, l'intérieur $ax + b$ se pratique en une question (`LinearInside`, ci-dessous),
+une intégrale qui demande une technique la fait choisir, puis appliquer (ci-dessous),
 et les autres erreurs font vérifier la réponse en la dérivant.
-Une réponse qu'aucune erreur fréquente ne donne fait intégrer chaque terme d'une somme,
-ou vérifier la réponse en la dérivant :
+Une réponse qu'aucune erreur fréquente ne donne fait de même,
+ou intégrer chaque terme d'une somme :
 
 <Demo.AntiderivativeWrong />
 
@@ -170,7 +180,7 @@ Voici une réponse fausse typique pour chaque technique, et l'aide qu'elle reço
 :::
 
 Les deux dernières ne viennent d'aucune erreur fréquente reconnue :
-l'aide fait vérifier la réponse en la dérivant.
+l'aide fait choisir la technique, puis l'appliquer.
 
 ## Un intérieur $ax + b$ en une question : `LinearInside`
 
@@ -187,6 +197,65 @@ diviser par la dérivée de l'intérieur fait ainsi partie de la règle.
 Un facteur faux fait dire ce qu'il est :
 
 <Demo.LinearInsideWrongFactor />
+
+## Les techniques d'intégration
+
+```mdx
+import {
+  IntegrationTechnique,
+  Substitution,
+  IntegrationByParts,
+  PartialFractions,
+  TrigonometricRewrite,
+  CyclicParts,
+  TrigonometricSubstitution,
+} from '@learning/exercises/math/calculus/IntegrationTechniques'
+
+<IntegrationTechnique id="technique" expr="x e^x" />
+<CyclicParts id="cyclique" expr="e^x \sin x" />
+<TrigonometricSubstitution id="substitution-trigo" expr="\sqrt{4 - x^2}" />
+<Substitution id="substitution" expr="x\cos(x^2)" />
+<IntegrationByParts id="parties" expr="x e^x" />
+<PartialFractions id="fractions" expr="\frac{1}{x(x+1)}" />
+<TrigonometricRewrite id="formule" expr="\sin^2 x" />
+```
+
+`IntegrationTechnique` demande quelle technique calcule l'intégrale, parmi celles du cours :
+la bonne est celle que propose le calcul formel,
+et une réponse fausse fait dire laquelle, et ce qui l'appelle dans la fonction :
+
+<Demo.TechniqueWrong />
+
+`Substitution` demande $u$, puis l'intégrale écrite avec $u$ seul.
+Tout $u$ qui mène à la table convient, pas seulement celui du calcul formel.
+Un $u$ qui laisse $x$, ou qui ne simplifie pas l'intégrale, est signalé :
+
+<Demo.SubstitutionNoSimpler />
+
+`IntegrationByParts` demande $u$, puis $v$, une primitive de ce qui reste.
+Un $v$ faux fait chercher les primitives de ce qui reste, puis repose la question :
+
+<Demo.PartsWrongV />
+
+Le bouton « Aide » de ces deux exercices propose $u$ parmi quelques choix,
+ce qui compte comme une erreur pour la maîtrise de la compétence.
+
+`PartialFractions` demande la décomposition en fractions simples,
+et `TrigonometricRewrite` une réécriture sans produit ni puissance de sinus ou de cosinus,
+que la table intègre :
+
+<Demo.TrigonometricRewritePower />
+
+`CyclicParts` fait isoler l'intégrale après deux intégrations par parties,
+qui donnent {tex`I = A + kI`} :
+
+<Demo.CyclicPartsNotDivided />
+
+`TrigonometricSubstitution` demande {tex`x`} en fonction de {tex`\theta`}, puis l'intégrale en {tex`\theta`}.
+Toute substitution qui fait disparaître la racine convient,
+et l'aide de `Antiderivative` montre ensuite le triangle rectangle qui ramène à {tex`x`} :
+
+<Demo.TrigonometricSubstitutionWrong />
 
 ## L'intégrale définie : `Integrate`
 

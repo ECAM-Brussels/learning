@@ -77,6 +77,12 @@ const Sum = createStep({
   ),
 })
 
+/** Sum, with a help the student may ask for: "a + b = ?" with a hint. */
+const HelpedSum = createStep({
+  ...Sum.config,
+  help: (ctx) => <p data-testid="help">Commence par {ctx.data.a}.</p>,
+})
+
 const student = { email: 'alice@student.ecam.be', name: 'Alice' }
 const other = { email: 'bob@student.ecam.be', name: 'Bob' }
 
@@ -242,6 +248,32 @@ const Product = createStep({
 })
 
 const skills = async () => (await rows()).map((row) => row.skill)
+
+describe('the help of a step', () => {
+  test('shows, and is saved as a wrong attempt kept deleted, which the answer after it leaves', async () => {
+    render(() => <HelpedSum id="helped" a={2} b={3} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Aide' }))
+    expect(await screen.findByTestId('help')).toHaveTextContent('Commence par 2.')
+    expect(screen.queryByRole('button', { name: 'Aide' })).not.toBeInTheDocument()
+    await eventually(async () =>
+      expect(await rows()).toMatchObject([
+        { sequenceId: 'helped', position: 0, state: { help: true }, correct: false, deleted: true },
+      ]),
+    )
+    await answer('5')
+    await eventually(async () =>
+      expect(
+        (await rows())
+          .map(({ state, correct, deleted }) => ({ state, correct, deleted }))
+          .toSorted((a, b) => Number(b.deleted) - Number(a.deleted)),
+      ).toEqual([
+        { state: { help: true }, correct: false, deleted: true },
+        { state: { answer: '5' }, correct: true, deleted: false },
+      ]),
+    )
+    expect(screen.queryByTestId('help')).not.toBeInTheDocument()
+  })
+})
 
 describe('the skill saved with an answer', () => {
   test("is the step's own when it is fixed", async () => {

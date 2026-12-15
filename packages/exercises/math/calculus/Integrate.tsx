@@ -7,41 +7,43 @@ import {
   findLinearInside,
   integrateByTable,
   listAntiderivativeMistakes,
-  schemas,
   tex,
+  withVariable,
   type AntiderivativeMistake,
   type AntiderivativeMistakeCode,
   type Expression,
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { allKeyed } from 'es-toolkit'
-import { createMemo, Match, Show, Switch } from 'solid-js'
+import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import { Derivative } from './Derivative'
+import { TechniqueScaffold } from './IntegrationTechniques'
 
 type Json = AntiderivativeMistake['at']
-type Data = { expr: Expression<'output'> }
+type Data = { expr: Expression<'output'>; variable: string }
 type Inputs = { attempt: Expression<'output'> }
 
 const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritten()}`
 
-/** Whether `attempt` holds a constant of integration, such as `+ C`: something other than `x` left once the antiderivative is taken away. */
-const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>) =>
+/** Whether `attempt` holds a constant of integration, such as `+ C`: a symbol left once the antiderivative in `x` is taken away. */
+const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
   attempt
-    .subtract(f.integrate('x'))
+    .subtract(f.integrate(x))
     .simplify()
     .apply()
     .then((e) => e.hasSymbol())
 
 /**
  * What the coach says of each mistake, made at `at`, from the most frequent:
- * `hint` points at it without naming it, `label` is how the student would say they made it, `tip` the rule.
+ * `hint` points at it without naming it, in the function's variable `x`,
+ * `label` is how the student would say they made it, `tip` the rule.
  * `coefficient` says by how much, `factor`.
  */
 const MISTAKES: {
   code: AntiderivativeMistakeCode
-  hint: (at: Json, factor?: number) => JSX.Element
+  hint: (at: Json, x: string, factor?: number) => JSX.Element
   label: (at: Json) => JSX.Element
   tip: () => JSX.Element
 }[] = [
@@ -61,7 +63,7 @@ const MISTAKES: {
     tip: () => (
       <>
         On divise par la dérivée de l'intérieur{' '}:{' '}
-        {tex`\int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
       </>
     ),
   },
@@ -81,7 +83,7 @@ const MISTAKES: {
     tip: () => (
       <>
         Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{' '}:{' '}
-        {tex`\int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
       </>
     ),
   },
@@ -101,8 +103,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        On divise par le nouvel exposant{' '}: {tex`\int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}
-        .
+        On divise par le nouvel exposant{' '}:{' '}
+        {tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.
       </>
     ),
   },
@@ -136,8 +138,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        Comme {tex`(\cos x)' = -\sin x`}, {tex`\int \sin x\,\mathrm dx = -\cos x + C`} et{' '}
-        {tex`\int \cos x\,\mathrm dx = \sin x + C`}.
+        Comme {tex`(\cos x)' = -\sin x`}, {tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`}{' '}
+        et {tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.
       </>
     ),
   },
@@ -154,13 +156,13 @@ const MISTAKES: {
         J'ai gardé la constante <Part json={at} /> au lieu de l'intégrer
       </>
     ),
-    tip: () => <>Une constante s'intègre en {tex`\int k\,\mathrm dx = kx + C`}.</>,
+    tip: () => <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>,
   },
   {
     code: 'reciprocal-power-as-log',
-    hint: (at) => (
+    hint: (at, x) => (
       <>
-        Écris <Part json={at} /> comme une puissance de {tex`x`}.
+        Écris <Part json={at} /> comme une puissance de {tex`${expr({ json: x })}`}.
       </>
     ),
     label: (at) => (
@@ -191,8 +193,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        {tex`\int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du dénominateur au
-        numérateur.
+        {tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du
+        dénominateur au numérateur.
       </>
     ),
   },
@@ -231,10 +233,10 @@ const MISTAKES: {
   },
   {
     code: 'exponential-as-power',
-    hint: (at) => (
+    hint: (at, x) => (
       <>
         Dans <Part json={at} />, la variable est dans l'exposant{' '}: est-ce une puissance de{' '}
-        {tex`x`}
+        {tex`${expr({ json: x })}`}
         {' '}?
       </>
     ),
@@ -245,8 +247,8 @@ const MISTAKES: {
     ),
     tip: () => (
       <>
-        {tex`\int e^x\,\mathrm dx = e^x + C`} et {tex`\int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}
-        .
+        {tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et{' '}
+        {tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.
       </>
     ),
   },
@@ -263,11 +265,11 @@ const MISTAKES: {
         J'ai intégré <Part json={at} /> comme si sa base était {tex`e`}
       </>
     ),
-    tip: () => <>{tex`\int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
+    tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
   },
   {
     code: 'coefficient',
-    hint: (_, factor) => (
+    hint: (_, __, factor) => (
       <>
         Dérive ta réponse{' '}: tu obtiens {tex`${factor ?? ''}`} fois la fonction à intégrer.
       </>
@@ -283,16 +285,17 @@ const MISTAKES: {
  * The mistakes that integrating `f` allows, each at the place of the student's answer if it comes from it,
  * else at the first place it could be made; `coefficient` can always be.
  */
-function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inputs>[] {
+function listMistakes(data: Data, first: Inputs): Mistake<Data, Inputs>[] {
+  const { expr: f, variable: x } = data
   const diagnoses = new WeakMap<Inputs, AntiderivativeMistake[]>()
   const diagnose = (inputs: Inputs) => {
-    if (!diagnoses.has(inputs)) diagnoses.set(inputs, diagnoseAntiderivative(f, inputs.attempt))
+    if (!diagnoses.has(inputs)) diagnoses.set(inputs, diagnoseAntiderivative(f, inputs.attempt, x))
     return diagnoses.get(inputs)!
   }
-  const possible = [...listAntiderivativeMistakes(f), { code: 'coefficient', at: f.json }]
+  const possible = [...listAntiderivativeMistakes(f, x), { code: 'coefficient', at: f.json }]
   const constant: Mistake<Data, Inputs> = {
     when: async ({ attempt }) =>
-      (await attempt.diff('x').isEqual(f)) && !(await hasConstant(f, attempt)),
+      (await attempt.diff(x).isEqual(f)) && !(await hasConstant(f, attempt, x)),
     tell: "Est-ce l'unique primitive ? Ajoute une constante d'intégration.",
   }
   return [
@@ -305,7 +308,7 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
       return [
         {
           when: (inputs: Inputs) => find(inputs) !== undefined,
-          hint: () => hint(at, found?.factor),
+          hint: () => hint(at, x, found?.factor),
           label: () => label(at),
           tip,
           scaffold: (props: ScaffoldProps<Data, Inputs>) => (
@@ -313,10 +316,10 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
               <Match
                 when={
                   (code === 'inner-not-divided' || code === 'inner-multiplied') &&
-                  findLinearInside({ json: at })
+                  findLinearInside({ json: at }, x)
                 }
               >
-                <LinearInside f={expr({ json: at })}>
+                <LinearInside f={expr({ json: at })} variable={x}>
                   <props.Again />
                 </LinearInside>
               </Match>
@@ -328,12 +331,31 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
   ]
 }
 
-/** The student differentiates their answer, compares it with the function, then answers again. */
+/**
+ * The student differentiates their answer, compares it with the function, then answers again;
+ * for an integral that needs a technique, the student chooses it and applies it instead (`TechniqueScaffold`).
+ */
 function CheckByDifferentiating(props: ScaffoldProps<Data, Inputs>) {
+  return (
+    <Show
+      when={integrateByTable(props.data.expr, props.data.variable) !== undefined}
+      fallback={
+        <TechniqueScaffold f={props.data.expr} variable={props.data.variable}>
+          <Coach>Termine le calcul.</Coach>
+          <props.Again />
+        </TechniqueScaffold>
+      }
+    >
+      <Differentiate {...props} />
+    </Show>
+  )
+}
+
+function Differentiate(props: ScaffoldProps<Data, Inputs>) {
   return (
     <>
       <Coach>Vérifions ta réponse en la dérivant.</Coach>
-      <Derivative f={props.inputs.attempt}>
+      <Derivative f={props.inputs.attempt} variable={props.data.variable}>
         <Coach>Compare avec {tex`${props.data.expr}`}, la fonction à intégrer.</Coach>
         <props.Again />
       </Derivative>
@@ -349,13 +371,14 @@ function CheckByDifferentiating(props: ScaffoldProps<Data, Inputs>) {
 function BreakDown(props: ScaffoldProps<Data, Inputs>) {
   const terms = () => {
     const json = props.data.expr.json
-    const found = findDerivativeRule({ json })
-    return found.rule === 'sum' && integrateByTable({ json }) !== undefined ? found.parts : []
+    const x = props.data.variable
+    const found = findDerivativeRule({ json }, x)
+    return found.rule === 'sum' && integrateByTable({ json }, x) !== undefined ? found.parts : []
   }
   return (
     <Show when={terms().length > 1} fallback={<CheckByDifferentiating {...props} />}>
       <Coach>Intégrons chaque terme.</Coach>
-      <Terms terms={terms()}>
+      <Terms terms={terms()} variable={props.data.variable}>
         <Coach>On additionne leurs primitives, avec une seule constante.</Coach>
         <props.Again />
       </Terms>
@@ -364,12 +387,14 @@ function BreakDown(props: ScaffoldProps<Data, Inputs>) {
 }
 
 /** The antiderivatives of `terms`, asked one after the other, then the children. */
-function Terms(props: { terms: Json[]; children: JSX.Element }) {
+function Terms(props: { terms: Json[]; variable: string; children: JSX.Element }) {
   return (
     <Show when={props.terms[0]} fallback={props.children}>
       {(term) => (
-        <Antiderivative expr={expr({ json: term() })}>
-          <Terms terms={props.terms.slice(1)}>{props.children}</Terms>
+        <Antiderivative expr={expr({ json: term() })} variable={props.variable}>
+          <Terms terms={props.terms.slice(1)} variable={props.variable}>
+            {props.children}
+          </Terms>
         </Antiderivative>
       )}
     </Show>
@@ -377,7 +402,7 @@ function Terms(props: { terms: Json[]; children: JSX.Element }) {
 }
 
 /**
- * Asks for the antiderivatives of a function of `x`.
+ * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
  * The answer must have the function as derivative and a constant, such as `+ C`:
  * without it, the coach asks whether it is the only one.
  * A wrong answer is diagnosed by differentiating it (`diagnoseAntiderivative`):
@@ -389,15 +414,21 @@ function Terms(props: { terms: Json[]; children: JSX.Element }) {
  *
  * @example
  * <Antiderivative id="primitive" expr="3x^2 + 2x" />
+ * <Antiderivative id="primitive-t" expr="g t" variable="t" />
  */
 export const Antiderivative = createStep({
   skill: (data) =>
-    integrateByTable(data.expr) === undefined ? 'analysis/integrals' : 'analysis/integrals/table',
+    integrateByTable(data.expr, data.variable) === undefined
+      ? 'analysis/integrals'
+      : 'analysis/integrals/table',
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+      },
+      'expr',
+    ),
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
@@ -407,21 +438,22 @@ export const Antiderivative = createStep({
         {' '}:
       </p>
       <Attempt>
-        {tex.display`\int ${ctx.data.expr} \, \mathrm{d}x =`} {ctx.inputs.attempt}
+        {tex.display`\int ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
+        {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
   async grade(ctx) {
     const { attempt } = ctx.inputs
     const { isAntiderivative, constant } = await allKeyed({
-      isAntiderivative: attempt.diff('x').isEqual(ctx.data.expr),
-      constant: hasConstant(ctx.data.expr, attempt),
+      isAntiderivative: attempt.diff(ctx.data.variable).isEqual(ctx.data.expr),
+      constant: hasConstant(ctx.data.expr, attempt, ctx.data.variable),
     })
     return isAntiderivative && constant
   },
   feedback: remediation({
-    answer: (data) => ({ attempt: data.expr.integrate('x').add('C') }),
-    mistakes: ({ data, inputs }) => listMistakes(data.expr, inputs),
+    answer: (data) => ({ attempt: data.expr.integrate(data.variable).add('C') }),
+    mistakes: ({ data, inputs }) => listMistakes(data, inputs),
     ask: (props) => (
       <p>
         Tu avais d'abord trouvé {tex`${props.first.attempt}`}. D'où venait cette réponse{' '}?
@@ -431,14 +463,17 @@ export const Antiderivative = createStep({
   }),
 })
 
-/** The data of `LinearInside`: a function of the table at a linear inside, then, filled in once, its inside and slope, and its outside as a function of `x`. */
+/** The data of `LinearInside`: a function of the table at a linear inside, and its variable, then, filled in once, its inside and slope, and its outside as a function of the variable. */
 export const LinearInsideData = v.pipe(
-  v.object({
-    /** The function to integrate, such as `'\\cos(3x)'` or `'e^{2x+1}'`. */
-    f: schemas.expr,
-  }),
+  withVariable(
+    {
+      /** The function to integrate, such as `'\\cos(3x)'` or `'e^{2x+1}'`. */
+      f: 'expr',
+    },
+    'f',
+  ),
   v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const found = findLinearInside(value.f)
+    const found = findLinearInside(value.f, value.variable)
     if (!found) {
       addIssue({
         message:
@@ -446,7 +481,7 @@ export const LinearInsideData = v.pipe(
       })
       return NEVER
     }
-    const outer = findDerivativeRule(value.f).outer
+    const outer = findDerivativeRule(value.f, value.variable).outer
     return {
       ...value,
       inside: expr({ json: found.inside }),
@@ -472,6 +507,17 @@ export const LinearInside = createStep({
     data: LinearInsideData,
     inputs: { factor: 'expr', primitive: 'expr' },
   },
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const box = await findFactorBox(data.slope, inputs)
+      // The other box, which holds the antiderivative of the outside.
+      const G = box === 'factor' ? inputs.primitive : inputs.factor
+      return {
+        box,
+        right: box ? await G.diff(data.variable).isEqual(data.f.multiply(data.slope)) : false,
+      }
+    },
+  },
   prompt: (ctx) => (
     <>
       <p>
@@ -479,25 +525,16 @@ export const LinearInside = createStep({
         {' '}: un facteur, puis une primitive de l'extérieur calculée en {tex`${ctx.data.inside}`}.
       </p>
       <Attempt>
-        {tex`\int ${ctx.data.f} \, \mathrm{d}x =`} {ctx.inputs.factor} {tex`\cdot`}{' '}
-        {ctx.inputs.primitive} {tex`+ C`}
+        {tex`\displaystyle \int ${ctx.data.f} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
+        {ctx.inputs.factor} {tex`\cdot`} {ctx.inputs.primitive} {tex`+ C`}
       </Attempt>
     </>
   ),
-  async grade(ctx) {
-    const { factor, primitive } = ctx.inputs
-    const box = await findFactorBox(ctx.data.slope, ctx.inputs)
-    if (box === undefined) return false
-    const G = box === 'factor' ? primitive : factor
-    return G.diff('x').isEqual(ctx.data.f.multiply(ctx.data.slope))
-  },
+  grade: (ctx) => ctx.computed.right,
   feedback: (ctx) => {
-    const box = createMemo(() => findFactorBox(ctx.data.slope, ctx.inputs), {
-      name: 'linear-inside-factor-box',
-    })
     return (
       <Switch>
-        <Match when={!ctx.correct && !box()}>
+        <Match when={!ctx.correct && !ctx.computed.box}>
           <Coach>
             Le facteur est l'inverse de la dérivée de l'intérieur, {tex`${ctx.data.inside}`}.
           </Coach>
@@ -507,9 +544,10 @@ export const LinearInside = createStep({
           {(outer) => (
             <>
               <Coach>Intégrons l'extérieur seul.</Coach>
-              <Antiderivative expr={outer()}>
+              <Antiderivative expr={outer()} variable={ctx.data.variable}>
                 <Coach>
-                  Remplace {tex`x`} par {tex`${ctx.data.inside}`} dans cette primitive.
+                  Remplace {tex`${expr({ json: ctx.data.variable })}`} par {tex`${ctx.data.inside}`}{' '}
+                  dans cette primitive.
                 </Coach>
                 <ctx.Self />
               </Antiderivative>
@@ -543,8 +581,8 @@ async function findFactorBox(
 }
 
 /** The value of an antiderivative of `f` at `at`, with the constant sympy chooses. */
-const primitiveAt = (f: Expression<'output'>, at: Expression<'output'>) =>
-  expr({ json: ['Subs', ['Integrate', f.json, 'x'], 'x', at.json] })
+const primitiveAt = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
+  expr({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
 
 /**
  * Asks for a definite integral.
@@ -555,18 +593,22 @@ const primitiveAt = (f: Expression<'output'>, at: Expression<'output'>) =>
  *
  * @example
  * <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+ * <Integrate id="travail" expr="F(s)" low="0" high="L" variable="s" />
  */
 export const Integrate = createStep({
   skill: 'analysis/integrals/definite',
   schema: {
-    data: {
-      /** The function of `x` to integrate, in LaTeX. */
-      expr: 'expr',
-      /** The lower bound, in LaTeX. */
-      low: 'expr',
-      /** The upper bound, in LaTeX. */
-      high: 'expr',
-    },
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+        /** The lower bound, in LaTeX. */
+        low: 'expr',
+        /** The upper bound, in LaTeX. */
+        high: 'expr',
+      },
+      'expr',
+    ),
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
@@ -575,17 +617,22 @@ export const Integrate = createStep({
         Calcule l'<strong>intégrale définie</strong> suivante{' '}:
       </p>
       <Attempt>
-        {tex.display`\int_{${ctx.data.low}}^{${ctx.data.high}} ${ctx.data.expr} \, \mathrm{d}x =`}{' '}
+        {tex.display`\int_{${ctx.data.low}}^{${ctx.data.high}} ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
         {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
   grade: (ctx) =>
-    ctx.inputs.attempt.isEqual(ctx.data.expr.integrate('x', ctx.data.low, ctx.data.high)),
+    ctx.inputs.attempt.isEqual(
+      ctx.data.expr.integrate(ctx.data.variable, ctx.data.low, ctx.data.high),
+    ),
   feedback: remediation({
-    answer: (data) => ({ attempt: data.expr.integrate('x', data.low, data.high) }),
+    answer: (data) => ({ attempt: data.expr.integrate(data.variable, data.low, data.high) }),
     mistakes: ({ data }) => {
-      const [Fb, Fa] = [primitiveAt(data.expr, data.high), primitiveAt(data.expr, data.low)]
+      const [Fb, Fa] = [
+        primitiveAt(data.expr, data.variable, data.high),
+        primitiveAt(data.expr, data.variable, data.low),
+      ]
       return [
         {
           when: ({ attempt }) => attempt.isEqual(Fa.subtract(Fb)),
@@ -603,7 +650,7 @@ export const Integrate = createStep({
       ]
     },
     scaffold: (props) => (
-      <Antiderivative expr={props.data.expr}>
+      <Antiderivative expr={props.data.expr} variable={props.data.variable}>
         <Coach>
           Calcule maintenant {tex`F(${props.data.high}) - F(${props.data.low})`} avec une de ces
           primitives.

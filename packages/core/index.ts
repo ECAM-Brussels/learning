@@ -18,8 +18,10 @@ export {
   createDerivedStep,
   createStep,
   schemas,
+  withVariable,
   type Attempt,
   type FeedbackProps,
+  type Nothing,
 } from './src/exercise/base'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { Exam } from './src/exercise/exam'
