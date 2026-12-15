@@ -2384,6 +2384,28 @@
     "correct": false
   },
   {
+    "step": "math/calculus/DerivativeAtPoint.tsx#DerivativeAtPoint",
+    "data": {
+      "f": "x^3",
+      "x": "2"
+    },
+    "state": {
+      "attempt": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeAtPoint.tsx#DerivativeAtPoint",
+    "data": {
+      "f": "x^3",
+      "x": "2"
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": "x^3"

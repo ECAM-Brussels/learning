@@ -228,6 +228,12 @@ Say so and ask before making such a change elsewhere.
 
 - A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
+  When only the grade matters, `grade(Step, data, inputs)` from `@learning/core/testing` gives it without rendering,
+  `null` for an answer the page refuses: `expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)`.
+  Give it the right answer, then the mistakes students make, each a test named after the mistake
+  (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
+  Python steps run there with Pyodide in the test's own process (`python.setup.ts`): write their code as students would,
+  `import numpy as np` included where the page asks for it.
 - A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.

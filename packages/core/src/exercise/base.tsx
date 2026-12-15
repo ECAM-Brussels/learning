@@ -1242,6 +1242,19 @@ async function gradeAnswer<S extends StepSchema>(
 }
 
 /**
+ * The grade a student gets for these inputs to this question of a step made by `createStep`, for tests:
+ * `null` when the page would refuse the answer, or the question doesn't parse.
+ *
+ * @example
+ * expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)
+ */
+export const grade = <S extends StepSchema>(
+  step: { config: Pick<StepProps<S>, 'schema' | 'grade'> },
+  data: InferShape<S['data']>,
+  inputs: InferShape<S['inputs']>,
+) => gradeAnswer(step.config, { data, state: inputs })
+
+/**
  * A saved answer to a step made by `createStep`, read through its schema as the page reads it,
  * and graded again with its saved question, as a regrade grades it: whether it parses, and its grade now.
  */
