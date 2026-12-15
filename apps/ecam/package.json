@@ -38,7 +38,6 @@
     "@tailwindcss/vite": "^4.2.2",
     "better-auth": "catalog:",
     "playwright-core": "^1.66.0",
-    "safe-stable-stringify": "catalog:",
     "tailwindcss": "^4.2.2",
     "typescript": "^7.0.2",
     "vite": "catalog:"
@@ -49,6 +48,7 @@
     "@solidjs/web": "catalog:",
     "es-toolkit": "catalog:",
     "filesystem-routing": "catalog:",
+    "safe-stable-stringify": "catalog:",
     "solid-js": "catalog:",
     "valibot": "catalog:"
   }
