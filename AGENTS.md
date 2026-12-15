@@ -31,6 +31,13 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
 
+## Writing tests
+
+Name each test after what a student or teacher should see or get, and check that:
+a test that describes what the code happens to do protects its bugs,
+as two did when "Recommencer l'exercice" kept the answer it was meant to clear.
+When a test you change contradicts what is asked, say so rather than make it agree.
+
 ## Pages
 
 The site's pages come from two folders, each file at the address of its path in its folder:
@@ -261,6 +268,10 @@ These rules hold whatever the task:
   even to follow these rules
   (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`),
   waits for `next`.
+  `packages/exercises/saved.test.ts` checks it: outside CI, each run of the package's tests adds the answers they save
+  to `saved-answers.json` (commit it with the change), and every answer there must still parse and get the same grade.
+  Its rows are never removed on `main`; on `next`, remove those of a step whose answers change meaning.
+  An answer whose question its page completes (props in `omitFromJSON`, such as a multiple choice's choices) is left out.
 - A skill's id in `packages/skills` and a question's id in a bank (`defineQuestion`) are saved with answers: never change them, and namespace new ones.
 - What is saved must reproduce the question:
   `createDerivedStep`'s data function and a bank question's `render` are pure,

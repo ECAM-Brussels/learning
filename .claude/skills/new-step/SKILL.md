@@ -245,6 +245,10 @@ Say so and ask before making such a change elsewhere.
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
 - If a test makes `expr` ask SymAPI something new, record the contracts again:
   `bun run test:record` at the root, in the dev container.
+- A package step's tests add the answers they save to `packages/exercises/saved-answers.json`:
+  commit it, so that `saved.test.ts` checks those answers keep their meaning until the database is purged.
+- Name each test after what the student or teacher should see, and check that, from the lesson's point of view:
+  a test written from what the code does now protects its bugs.
 
 ## 7. Finish
 

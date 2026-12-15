@@ -10,6 +10,8 @@ await mock.module('@learning/components', async () => {
   const { Pagination } = await import('../../../components/src/Pagination')
   const { Scope } = await import('../../../components/src/Scope')
   const { Attempt } = await import('../../../components/src/Attempt')
+  const { CheckMark } = await import('../../../components/src/CheckMark')
+  const { Question } = await import('../../../components/src/Environment')
   const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
@@ -48,6 +50,8 @@ await mock.module('@learning/components', async () => {
     ...classHelpers,
     Attempt,
     Board,
+    CheckMark,
+    Question,
     Coach,
     Boundary,
     ClientOnly,
@@ -74,5 +78,14 @@ await mock.module('@learning/components', async () => {
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
     Latex: (props: { value: string }) => <span>{props.value}</span>,
     Python: () => null,
+    // The editor, Monaco or CodeMirror, as a text area: what the student types is its value.
+    Code: (props: { children: string; onChange?: (value: string) => void; readOnly?: boolean }) => (
+      <textarea
+        data-testid="code"
+        value={props.children}
+        readonly={props.readOnly}
+        onInput={(e) => props.onChange?.(e.currentTarget.value)}
+      />
+    ),
   }
 })

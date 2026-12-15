@@ -847,11 +847,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
       }
       const skill = await findSkill(stepData)
       const payload = { ...before, state, submitted, correct, skill }
-      yield exerciseContext().saveStep(
-        stepContext(),
-        JSON.parse(JSON.stringify(payload)) as typeof payload,
-        options(),
-      )
+      const saved = JSON.parse(JSON.stringify(payload)) as typeof payload
+      yield exerciseContext().saveStep(stepContext(), saved, options())
+      if (submitted && props.kind) answerRecorder.current?.(kinds.get(props.kind), saved)
       revalidate([
         exerciseContext().fetchSequence.keyFor(sequenceContext()),
         exerciseContext().getProgress.keyFor(sequenceContext()),
@@ -869,16 +867,10 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const gradeSaved: GradeSaved = async (saved) => {
     const ctx = stepContext()
     const savedQuestion = typeof props.data === 'function' || ctx.generated || ctx.position > 0
-    const data = v.safeParse(schema().entries.data, {
-      ...exerciseData(),
-      ...(savedQuestion ? (saved.data as object) : {}),
+    return gradeAnswer(props, {
+      data: { ...exerciseData(), ...(savedQuestion ? (saved.data as object) : {}) },
+      state: saved.state,
     })
-    const state = await safeParseAnswer(newAnswer(), saved.state)
-    if (!data.success || !state.success) return null
-    const result = props.grade({ data: data.output, inputs: state.output as typeof step.state })
-    return Array.isArray(result)
-      ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
-      : await result
   }
 
   /**
@@ -1222,6 +1214,56 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
  */
 /** The steps made by `createStep`, by the `kind` they mark the page with. */
 const kinds = new Map<string, unknown>()
+
+/**
+ * Hears each answer that a step made by `createStep` saves, when set:
+ * the exercises' tests record them, to check that they still parse and grade the same (`saved.test.ts` in packages/exercises).
+ */
+export const answerRecorder: { current?: (step: unknown, saved: StoredStep) => void } = {}
+
+/**
+ * Grades an answer to the given question as `grade` would now:
+ * `null` when the question or the answer no longer parses with the step's schema.
+ */
+async function gradeAnswer<S extends StepSchema>(
+  step: Pick<StepProps<S>, 'schema' | 'grade'>,
+  saved: { data: unknown; state: unknown },
+) {
+  const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
+  const state = await safeParseAnswer(NewAnswerSchema(step.schema.inputs), saved.state)
+  if (!data.success || !state.success) return null
+  const result = step.grade({
+    data: data.output,
+    inputs: state.output as Partial<InferShape<S['inputs']>>,
+  } as Parameters<typeof step.grade>[0])
+  return Array.isArray(result)
+    ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
+    : await result
+}
+
+/**
+ * A saved answer to a step made by `createStep`, read through its schema as the page reads it,
+ * and graded again with its saved question, as a regrade grades it: whether it parses, and its grade now.
+ */
+export async function regradeSavedAnswer(
+  step: { config: Pick<StepProps<StepSchema>, 'schema' | 'grade'> },
+  saved: StoredStep,
+) {
+  if (!savedAnswerParses(step, saved)) return { parses: false }
+  return { parses: true, correct: await gradeAnswer(step.config, saved) }
+}
+
+/**
+ * Whether a saved answer parses with its step's schema by itself,
+ * without the props its page gives the step, which are left out of what is saved (`omitFromJSON`).
+ */
+export function savedAnswerParses(
+  step: { config: Pick<StepProps<StepSchema>, 'schema'> },
+  saved: StoredStep,
+) {
+  const { schema } = step.config
+  return v.safeParse(StoredStep(schema.data, schema.inputs), saved).success
+}
 
 /** The step made by `createStep` that rendered an element, such as `Root`, for tests: `undefined` for another. */
 export function findStep(element: Element): unknown {
