@@ -18,6 +18,7 @@ import {
   useContext,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { useLatexDefaults } from './Latex'
 
 /* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
 declare global {
@@ -27,6 +28,11 @@ declare global {
 
     interface BoardAttributes {
       theme?: string
+    }
+
+    interface TextAttributes {
+      /** KaTeX macros for the text, which JSXGraph's types omit. */
+      katexMacros?: Record<string, string>
     }
 
     interface Angle {
@@ -307,6 +313,7 @@ export const Board = Object.assign(
     },
   ) => {
     const defaults = useContext(BoardDefaultsContext)
+    const latex = useLatexDefaults()
     const [board, setBoard] = createSignal<JXG.Board | null>(null)
     const [el, setEl] = createSignal<HTMLDivElement>()
     const attrs = merge(
@@ -316,7 +323,12 @@ export const Board = Object.assign(
       omit(props, 'children', 'class', 'onFrame'),
     )
     onSettled(() => {
-      const board = initBoard(untrack(el)!, { ...snapshot(attrs) }, snapshot(defaults()))
+      // Labels are texts too: the course's LaTeX macros reach them, unless BoardDefaults sets others.
+      const withMacros = mergeOptions(
+        { text: { katexMacros: { ...untrack(latex).macros } } },
+        snapshot(defaults()),
+      )
+      const board = initBoard(untrack(el)!, { ...snapshot(attrs) }, withMacros)
       // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
       // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
       for (const method of ['update', 'fullUpdate'] as const) {

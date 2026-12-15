@@ -9,6 +9,7 @@ const { Board, BoardDefaults } = await import('./Board')
 // A 3D view takes seconds to build in happy-dom, and longer while other suites run alongside.
 setDefaultTimeout(15_000)
 const { Boundary } = await import('./Boundary')
+const { LatexDefaults } = await import('./Latex')
 
 type XY = { X(): number; Y(): number }
 type XYZ = XY & { Z(): number }
@@ -1014,6 +1015,25 @@ describe('multivariable elements', () => {
     expect(Reflect.get(el(), 'slide') === surface).toBe(true)
     const [x, y, z] = xyz(el())
     expect(z!).toBeCloseTo(x! + y!, 1)
+  })
+})
+
+describe('LatexDefaults', () => {
+  test("labels draw the course's LaTeX macros", async () => {
+    let point: JXG.Point | undefined
+    render(() => (
+      <LatexDefaults macros={{ '\\vec': '\\mathbf{#1}' }}>
+        <Board boundingBox={[-5, 5, 5, -5]}>
+          <Board.Point position={[1, 1]} name="\vec{x}">
+            {(p) => ((point = p), null)}
+          </Board.Point>
+        </Board>
+      </LatexDefaults>
+    ))
+    await waitFor(() => expect(point).toBeDefined())
+    const label = point!.label as JXG.Text & { evalVisProp(name: string): unknown }
+    expect(label.evalVisProp('usekatex')).toBe(true)
+    expect(label.evalVisProp('katexmacros')).toEqual({ '\\vec': '\\mathbf{#1}' })
   })
 })
 

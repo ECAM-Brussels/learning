@@ -40,6 +40,22 @@ describe('Latex', () => {
     expect(inside).toHaveTextContent(/^\(12.?\)$/)
   })
 
+  test("draws the course's macros inside LatexDefaults, an inner one keeping the outer's", () => {
+    const { container } = render(() => (
+      <LatexDefaults parentheses macros={{ '\\vec': '\\mathbf{#1}' }}>
+        <LatexDefaults macros={{ '\\R': '\\mathbb{R}' }}>
+          <Latex value="\vec{x}\in\R^2" />
+          <Latex value="\begin{bmatrix}1\end{bmatrix}" />
+        </LatexDefaults>
+      </LatexDefaults>
+    ))
+    const [macros, matrix] = Array.from(container.querySelectorAll('.katex-html'))
+    expect(macros!.querySelector('.mathbf')).toHaveTextContent('x')
+    expect(macros!.querySelector('.mathbb')).toHaveTextContent('R')
+    expect(macros!.querySelector('.accent')).toBeNull()
+    expect(matrix).toHaveTextContent(/^\(1.?\)$/)
+  })
+
   test("understands Compute Engine's macros", () => {
     const { container } = render(() => <Latex value="\exponentialE^{\imaginaryI x}+\placeholder" />)
     expect(container.querySelector('.katex-error')).toBeNull()

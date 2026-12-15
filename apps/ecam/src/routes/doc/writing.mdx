@@ -91,6 +91,19 @@ entourez ses pages de `LatexDefaults` dans le `_layout.tsx` de son dossier :
 
 `LatexDefaults` s'importe de `@learning/components`.
 
+`LatexDefaults` définit aussi les commandes de la notation d'un cours, avec `macros`,
+`#1` désignant le premier argument.
+Un cours qui écrit ses vecteurs `\vec{x}` peut ainsi les dessiner en gras,
+et changer d'avis en un seul endroit, figures comprises :
+
+```tsx
+<LatexDefaults parentheses macros={{ '\\vec': '\\mathbf{#1}' }}>
+  {props.children}
+</LatexDefaults>
+```
+
+Sans l'entrée `'\\vec'`, les vecteurs reprennent leur flèche.
+
 ## Les encadrés
 
 Un encadré commence par trois deux-points suivis de son type,
