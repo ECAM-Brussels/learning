@@ -315,7 +315,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * @example
          * 'moyenne est correcte': expect.function('moyenne').toBehaveLike(
          *   'def moyenne(l):\n    return sum(l) / len(l)',
-         *   [[[2, 4, 6]], [[5]], [[-1, 1]]],
+         *   [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
          * )
          */
         toBehaveLike:

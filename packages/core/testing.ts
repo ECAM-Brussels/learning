@@ -4,4 +4,4 @@
  */
 export { answers, asks, ends, refuses, shows, testConversation } from './src/exercise/script'
 
-export { answerRecorder, regradeSavedAnswer, savedAnswerParses } from './src/exercise/base'
+export { answerRecorder, grade, regradeSavedAnswer, savedAnswerParses } from './src/exercise/base'

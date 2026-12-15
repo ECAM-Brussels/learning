@@ -78,3 +78,75 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
   await Promise.all([pupil.close(), teacher.close()])
   expect([...pupil.errors, ...teacher.errors]).toEqual([])
 })
+
+scenario(
+  'a teacher finds a report on the reports page, refuses it, and the student reads why',
+  async () => {
+    const email = '24030@ecam.be'
+    await site.sql`insert into "user" (id, email, name) values (${email}, ${email}, ${'Chloé Renard'})`
+    const pupil = await openPage(browser, site, email)
+    await pupil.page.goto(url)
+    let step = pupil.page.locator(`#exercise-${sequenceId}`)
+    await step.locator('[data-choice="A"]').check()
+    await step.getByRole('button', { name: 'Soumettre' }).click()
+    await step.getByText('❌').waitFor()
+    await step.getByRole('button', { name: 'Signaler une erreur de correction' }).click()
+    const dialog = pupil.page.getByRole('dialog')
+    await dialog.getByRole('textbox').fill('A et B disent la même chose.')
+    await dialog.getByRole('button', { name: 'Envoyer' }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    await step.getByText("Correction signalée, en attente d'un enseignant").waitFor()
+
+    const teacher = await openPage(browser, site, admin)
+    const { page } = teacher
+    await page.goto('/reports')
+    const report = page.getByRole('listitem').filter({ hasText: 'Chloé Renard' })
+    await report.getByText('« A et B disent la même chose. »').waitFor()
+    expect(await report.getByText('Ouvert', { exact: true }).count()).toBe(1)
+    const exercise = page.getByRole('link', {
+      name: 'Ajouter des exercices, exercice « demo-choix-multiple »',
+    })
+    await exercise.click()
+    await page.waitForURL(`**${url}#exercise-${sequenceId}`)
+
+    step = page.locator(`#exercise-${sequenceId}`)
+    await step.getByRole('button', { name: 'Recorriger (1 signalement)' }).click()
+    const regrade = page.getByRole('dialog')
+    await regrade.getByPlaceholder('Pourquoi la correction est juste').fill('Seule B est juste.')
+    await regrade.getByRole('button', { name: 'Refuser le signalement' }).click()
+    await eventually(
+      async () =>
+        (
+          await site.sql<{ status: string }[]>`
+          select status from grading_reports where user_email = ${email}`
+        ).map((r) => r.status),
+      ['rejected'],
+    )
+
+    await page.goto('/reports')
+    await page.getByRole('heading', { name: 'Signalements' }).waitFor()
+    await eventually(
+      () => page.getByRole('listitem').filter({ hasText: 'Chloé Renard' }).count(),
+      0,
+    )
+    await page
+      .getByRole('navigation', { name: 'Signalements' })
+      .getByRole('link', { name: 'Tous' })
+      .click()
+    const all = page.getByRole('listitem').filter({ hasText: 'Chloé Renard' })
+    await all.getByText('Refusé', { exact: true }).waitFor()
+    await all.getByText('Seule B est juste.', { exact: false }).waitFor()
+
+    // The answer stays wrong, and the student reads the teacher's reply under it.
+    expect(
+      await site.sql`select correct from steps where user_email = ${email} and sequence_id = ${sequenceId}`,
+    ).toEqual([{ correct: false }])
+    await pupil.page.reload()
+    step = pupil.page.locator(`#exercise-${sequenceId}`)
+    await step.getByText('Signalement refusé : Seule B est juste.').waitFor()
+    await step.getByText('❌').waitFor()
+
+    await Promise.all([pupil.close(), teacher.close()])
+    expect([...pupil.errors, ...teacher.errors]).toEqual([])
+  },
+)

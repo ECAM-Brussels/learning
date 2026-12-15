@@ -1,27 +1,13 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { readFileSync } from 'node:fs'
-import { loadPyodide, version } from 'pyodide'
 import type { FinalOutput } from '../types'
 import { createExecutor } from './execute'
 import { explainError } from './explain'
+import { helpers, loadTestPyodide } from './testing'
 
 setDefaultTimeout(120_000)
 
-const helper = (name: string) => readFileSync(new URL(`./${name}.py`, import.meta.url), 'utf8')
-const execute = createExecutor(
-  () =>
-    loadPyodide({
-      packageBaseUrl: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`,
-      packageCacheDir: new URL('../node_modules/.cache/pyodide/', import.meta.url).pathname,
-    }),
-  {
-    dualNumbers: helper('automatic_diff'),
-    checks: helper('checks'),
-    complete: helper('complete'),
-    widgets: helper('widgets'),
-  },
-)
+const execute = createExecutor(loadTestPyodide, helpers)
 
 /** The error Pyodide gives the code, as the page shows it: the messages change with Python's versions. */
 const captureError = (code: string) =>

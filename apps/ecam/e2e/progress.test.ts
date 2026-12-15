@@ -1,0 +1,161 @@
+// A student follows their progress on their profile, and a teacher follows the students':
+// one by one, found by name, or a course's table.
+import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
+import type { Browser, Page } from 'playwright-core'
+import { eventually, openPage, scenario, useChrome } from './browser'
+import { admin, startSite, type Site } from './site'
+
+setDefaultTimeout(120_000)
+
+let site: Site
+let browser: Browser
+
+beforeAll(async () => {
+  site = await startSite()
+  browser = await useChrome()
+})
+
+afterAll(async () => {
+  await site.stop()
+})
+
+/** Creates a student with a name of their own, as they would be after signing in with Microsoft. */
+const addStudent = (email: string, name: string) =>
+  site.sql`insert into "user" (id, email, name) values (${email}, ${email}, ${name})`
+
+/** Answers the doc's live example of `MultipleChoice`, whose right answer is B. */
+async function answerMultipleChoice(page: Page, choice: string) {
+  await page.goto('/doc/exercises')
+  const step = page.locator('#exercise-demo-choix-multiple')
+  await step.locator(`[data-choice="${choice}"]`).check()
+  await step.getByRole('button', { name: 'Soumettre' }).click()
+  await step.getByText(choice === 'B' ? '✓' : '❌').waitFor()
+}
+
+/** The number shown above a figure of the profile's summary, such as "exercices réussis". */
+const figure = (page: Page, label: string) =>
+  page.locator('dl > div').filter({ hasText: label }).locator('dd').innerText()
+
+scenario('a student finds on their profile what they got right and what to review', async () => {
+  const email = '24020@ecam.be'
+  await addStudent(email, 'Éloïse Martin')
+  const { page, errors, close } = await openPage(browser, site, email)
+  await answerMultipleChoice(page, 'A')
+  await page.goto('/doc/random-questions')
+  const practice = page.locator('#exercise-demo-entrainement')
+  await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
+  await practice.getByRole('button', { name: 'Soumettre' }).click()
+  await practice.getByText('✓').filter({ visible: true }).waitFor()
+
+  await page.goto('/profile')
+  await page.getByRole('heading', { name: 'Éloïse Martin' }).waitFor()
+  await page.getByText('Étudiant·e', { exact: true }).waitFor()
+  await eventually(() => figure(page, 'exercices réussis'), '1')
+  expect(await figure(page, 'à revoir')).toBe('1')
+  expect(await figure(page, 'cours suivi')).toBe('1')
+
+  const resume = page.locator('section').filter({ hasText: 'Reprendre là où vous en étiez' })
+  await resume.getByRole('link', { name: /Ajouter des exercices/ }).waitFor()
+  await resume.getByRole('link', { name: /Générer des questions aléatoires/ }).waitFor()
+  const review = page.locator('section').filter({ hasText: 'À revoir' })
+  // The badge leads to the exercise itself, on its page.
+  const badge = review.getByRole('link', { name: 'demo-choix-multiple' })
+  expect(await badge.getAttribute('href')).toBe('/doc/exercises#exercise-demo-choix-multiple')
+  expect(await review.getByRole('link', { name: 'demo-entrainement' }).count()).toBe(0)
+
+  await badge.click()
+  await page.waitForURL('**/doc/exercises#exercise-demo-choix-multiple')
+  await page.locator('#exercise-demo-choix-multiple').getByText('❌').waitFor()
+
+  await close()
+  expect(errors).toEqual([])
+})
+
+scenario('a guest is asked to sign in to see their progress', async () => {
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto('/profile')
+  await page.getByText('Connectez-vous pour retrouver votre progression.').waitFor()
+  await page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  await close()
+  expect(errors).toEqual([])
+})
+
+scenario('a teacher finds a student by name, then sees their progress', async () => {
+  const email = '24021@ecam.be'
+  await addStudent(email, 'Théo Dubois')
+  await addStudent('24022@ecam.be', 'Inès Leroy')
+  const pupil = await openPage(browser, site, email)
+  await answerMultipleChoice(pupil.page, 'B')
+  await pupil.close()
+
+  const teacher = await openPage(browser, site, admin)
+  const { page } = teacher
+  await page.goto('/profile')
+  await page.getByRole('link', { name: 'Voir la progression des étudiants' }).click()
+  await page.waitForURL('**/students')
+  const search = page.getByRole('searchbox', { name: 'Rechercher un·e étudiant·e' })
+  // Without its accent, as a teacher types it.
+  await search.fill('theo')
+  await eventually(() => page.getByText(/^\d+ étudiant/).innerText(), '1 étudiant·e')
+  expect(await page.getByRole('link', { name: /Inès Leroy/ }).count()).toBe(0)
+  await page.getByRole('link', { name: /Théo Dubois/ }).click()
+
+  await page.getByRole('heading', { name: 'Théo Dubois' }).waitFor()
+  await page.getByText(email).waitFor()
+  await eventually(() => figure(page, 'exercices réussis'), '1')
+  expect(await figure(page, 'à revoir')).toBe('0')
+  await page.getByText('Aucun exercice échoué ou inachevé.', { exact: true }).waitFor()
+  await page.locator('section').filter({ hasText: 'Dernières pages ouvertes' }).waitFor()
+
+  await page.goto('/students')
+  await page.getByRole('searchbox').fill('personne')
+  await page.getByText('Aucun·e étudiant·e ne correspond à cette recherche.').waitFor()
+
+  await teacher.close()
+  expect([...pupil.errors, ...teacher.errors]).toEqual([])
+})
+
+scenario("a teacher sees a course's table, a row per student who answered", async () => {
+  const email = '24023@ecam.be'
+  await addStudent(email, 'Noah Lambert')
+  const pupil = await openPage(browser, site, email)
+  await answerMultipleChoice(pupil.page, 'B')
+  await pupil.close()
+
+  const teacher = await openPage(browser, site, admin)
+  const { page } = teacher
+  await page.goto('/students')
+  await page
+    .getByRole('navigation', { name: 'Cours' })
+    .getByRole('link', { name: 'Documentation' })
+    .click()
+  await page.waitForURL('**/students?course=*')
+  const row = page.getByRole('row').filter({ hasText: 'Noah Lambert' })
+  await row.waitFor()
+  await page.getByRole('columnheader', { name: 'Ajouter des exercices' }).waitFor()
+  // One exercise right out of the course's, in the total column.
+  expect(await row.innerText()).toMatch(/\b1\/\d+/)
+  await row.getByRole('link', { name: 'Noah Lambert' }).click()
+  await page.getByRole('heading', { name: 'Noah Lambert' }).waitFor()
+
+  await teacher.close()
+  expect([...pupil.errors, ...teacher.errors]).toEqual([])
+})
+
+scenario("a student can't see the other students", async () => {
+  const email = '24024@ecam.be'
+  await addStudent(email, 'Lucas Petit')
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/students')
+  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  expect(await page.getByRole('searchbox').count()).toBe(0)
+  await page.goto('/students/24020@ecam.be')
+  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  await page.goto('/profile')
+  await page.getByRole('heading', { name: 'Lucas Petit' }).waitFor()
+  expect(await page.getByRole('link', { name: 'Voir la progression des étudiants' }).count()).toBe(
+    0,
+  )
+  await close()
+  expect(errors).toEqual([])
+})

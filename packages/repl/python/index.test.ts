@@ -1,34 +1,16 @@
 import { describe, expect, mock, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { readFileSync } from 'node:fs'
-import { loadPyodide, version } from 'pyodide'
-import { createPython, type Options } from '.'
-import type { Output, Transport } from '../types'
+import type { Options } from '.'
+import type { Output } from '../types'
 import { createExecutor, formatError } from './execute'
 import type { Check } from './expect'
+import { createTestPython, helpers, loadTestPyodide } from './testing'
 
-// Pyodide takes seconds to start; packages it lacks locally, such as numpy, come from its CDN once,
-// then from the cache below.
 setDefaultTimeout(120_000)
 
-const helpers = {
-  dualNumbers: readFileSync(new URL('./automatic_diff.py', import.meta.url), 'utf8'),
-  checks: readFileSync(new URL('./checks.py', import.meta.url), 'utf8'),
-  complete: readFileSync(new URL('./complete.py', import.meta.url), 'utf8'),
-  widgets: readFileSync(new URL('./widgets.py', import.meta.url), 'utf8'),
-}
-const cdn = `https://cdn.jsdelivr.net/pyodide/v${version}/full/`
-// Cached in node_modules: Pyodide would otherwise make a folder named after the CDN's address.
-const packageCacheDir = new URL('../node_modules/.cache/pyodide/', import.meta.url).pathname
-const load = mock(() => loadPyodide({ packageBaseUrl: cdn, packageCacheDir }))
+const load = mock(loadTestPyodide)
 const execute = createExecutor(load, helpers)
-
-/** Runs the code here rather than in a worker, as the page does. */
-const transport: Transport<Options> = (input, onOutput) => {
-  void execute(input, onOutput)
-  return () => {}
-}
-const python = createPython(transport)
+const python = createTestPython(execute)
 
 /** Whether a check passes: older checks answer with a boolean, newer ones with a verdict. */
 const passes = async (check: Check) => {
