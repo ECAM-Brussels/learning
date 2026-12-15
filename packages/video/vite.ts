@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { runnerImport, type Plugin, type ViteDevServer } from 'vite'
 import type { video as buildVideo } from './build'
 import type { Plan } from './plan'
-import { renderVideo, videoFolder } from './render'
+import { describeVideo, renderVideo, videoFolder } from './render'
 
 const types = { mp4: 'video/mp4', vtt: 'text/vtt; charset=utf-8' }
 
@@ -40,7 +40,7 @@ function sendFile(request: IncomingMessage, response: ServerResponse, file: stri
  * Replaces an imported `.video.ts` script with the addresses of its video and captions.
  * In development, it renders each video as soon as a page imports it, one at a time,
  * and serves them under `/videos/`.
- * In production, nothing renders or serves them yet: that is to be the deployment's work.
+ * A build lists them in the server's `videos.json`, which the deployment renders, and `server.ts` serves.
  */
 export function video({ folder = videoFolder }: { folder?: string } = {}): Plugin {
   const plans = new Map<string, Plan>()
@@ -55,7 +55,7 @@ export function video({ folder = videoFolder }: { folder?: string } = {}): Plugi
     let rendering = renders.get(id)
     if (!rendering) {
       const started = Date.now()
-      rendering = queue.then(() => renderVideo(plan, id, folder))
+      rendering = queue.then(() => renderVideo(plan, folder))
       // The next render waits for this one, whether it succeeds or fails, which it reports once.
       queue = rendering.then(
         () => {
@@ -100,6 +100,12 @@ export function video({ folder = videoFolder }: { folder?: string } = {}): Plugi
           },
         )
       })
+    },
+    // The deployment renders the videos that this list names and its folder hasn't yet (docker-compose.yaml).
+    generateBundle() {
+      if (this.environment.config.consumer !== 'server') return
+      const videos = [...plans.values()].map(describeVideo)
+      this.emitFile({ type: 'asset', fileName: 'videos.json', source: JSON.stringify(videos) })
     },
     transform: {
       filter: { id: /\.video\.ts$/ },

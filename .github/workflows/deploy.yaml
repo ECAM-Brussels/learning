@@ -46,6 +46,8 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 8022
           envs: GHCR_USER,GHCR_TOKEN,IMAGE_TAG
+          # Rendering new videos takes about half a minute each, and a change to the renderer renders them all again.
+          command_timeout: 60m
           script: |
             set -e
             cd git/learning
@@ -55,10 +57,14 @@ jobs:
             export IMAGE_TAG
             # The tests job built and pushed the images, tagged with the commit.
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            trap 'docker logout ghcr.io >/dev/null' EXIT
-            docker compose --profile prod pull
+            videos=$(mktemp)
+            trap 'docker logout ghcr.io >/dev/null; rm -f "$videos"' EXIT
+            docker compose --profile prod --profile videos pull
             # Before the site is replaced: if a migration fails, the deployment stops and the current site keeps running.
             docker compose run --rm -T seed </dev/null
+            # Also before: the videos that the new site's build lists, rendered into the volume it serves them from.
+            docker compose --profile prod run --rm --no-deps -T --entrypoint cat learning dist/server/videos.json >"$videos"
+            docker compose run --rm -T videos <"$videos"
             # Fails if the new containers don't pass their health checks.
             docker compose --profile prod up -d --no-build --wait --wait-timeout 180 --remove-orphans
             docker image prune -af --filter "until=168h"

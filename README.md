@@ -72,7 +72,10 @@ The site's `/doc` pages explain how to write courses and exercises.
 
 A push to `main` deploys the site once the tests, the linter and the type checker have passed (`.github/workflows/deploy.yaml`):
 CI builds the Docker images, pushes them to GHCR tagged with the commit,
-and the server pulls them and replaces its containers once they pass their health checks.
+and the server pulls them, renders the videos that the new build lists and its `videos` volume hasn't yet,
+and replaces its containers once they pass their health checks.
+The volume keeps every video rendered, which an earlier version may still show;
+`bun run docker` renders none, so its pages show no video.
 To go back to an earlier version, run on the server, in the repository:
 `IMAGE_TAG=<commit> docker compose --profile prod up -d --no-build --wait`
 (after `docker login ghcr.io` if the images are private),

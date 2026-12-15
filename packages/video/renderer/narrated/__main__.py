@@ -1,9 +1,10 @@
-"""Renders a video's plan, read as JSON on stdin, to `<output>.mp4` and its captions to `<output>.vtt`.
+"""Renders videos to `<folder>/<id>.mp4` and their captions to `<id>.vtt`, but those the folder has.
 
-    python -m narrated <output>
+    python -m narrated <folder>
 
-VIDEO_VOICE names the voice (`piper:fr_FR-siwis-medium`), VIDEO_QUALITY Manim's (low, medium, high),
-and VIDEO_CACHE the folder of voices and synthesised sentences.
+reads on stdin a JSON list of videos, `{"id", "plan", "voice", "quality"}`,
+as `packages/video` writes them: the voice is `piper:fr_FR-siwis-medium`, the quality Manim's (low, medium, high).
+Voices and synthesised sentences are kept in `<folder>/cache`, or VIDEO_CACHE.
 """
 
 import json
@@ -16,7 +17,7 @@ from pathlib import Path
 from manim import tempconfig
 
 from .scene import Narrated
-from .voices import load_voice
+from .voices import Voice, load_voice
 
 
 def timestamp(seconds: float) -> str:
@@ -32,14 +33,10 @@ def publish(source: Path, target: Path) -> None:
     partial.replace(target)
 
 
-def main() -> None:
-    output = Path(sys.argv[1])
-    plan = json.load(sys.stdin)
-    cache = Path(os.environ.get("VIDEO_CACHE", output.parent / "cache"))
-    voice = load_voice(os.environ.get("VIDEO_VOICE", "piper:fr_FR-siwis-medium"), cache)
+def render(plan: dict, voice: Voice, quality: str, output: Path) -> None:
     with tempfile.TemporaryDirectory() as media:
         settings = {
-            "quality": f"{os.environ.get('VIDEO_QUALITY', 'medium')}_quality",
+            "quality": f"{quality}_quality",
             "media_dir": media,
             "output_file": "video",
             "disable_caching": True,
@@ -59,6 +56,23 @@ def main() -> None:
         publish(captions, output.with_name(f"{output.name}.vtt"))
         # Last: the video's presence says that both are ready.
         publish(movie, output.with_name(f"{output.name}.mp4"))
+
+
+def main() -> None:
+    folder = Path(sys.argv[1])
+    folder.mkdir(parents=True, exist_ok=True)
+    cache = Path(os.environ.get("VIDEO_CACHE", folder / "cache"))
+    videos = json.load(sys.stdin)
+    missing = [
+        video for video in videos if not (folder / f"{video['id']}.mp4").exists()
+    ]
+    print(f"{len(videos)} videos, {len(missing)} to render", flush=True)
+    voices: dict[str, Voice] = {}
+    for index, video in enumerate(missing, 1):
+        print(f"Rendering {video['id']} ({index}/{len(missing)})", flush=True)
+        name = video["voice"]
+        voice = voices[name] = voices.get(name) or load_voice(name, cache)
+        render(video["plan"], voice, video["quality"], folder / video["id"])
 
 
 if __name__ == "__main__":

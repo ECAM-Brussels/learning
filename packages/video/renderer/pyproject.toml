@@ -1,7 +1,7 @@
 [project]
 name = "narrated"
 version = "0.1.0"
-description = "Renders the plan of a narrated video (packages/video/script.ts) with Manim and a voice"
+description = "Renders the plans of narrated videos (packages/video/build.ts) with Manim and a voice"
 requires-python = ">=3.13"
 dependencies = [
     "manim>=0.22",

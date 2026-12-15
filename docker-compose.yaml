@@ -46,6 +46,15 @@ services:
       start_period: 30s
       retries: 3
     restart: unless-stopped
+  # Renders the videos that the site's build lists and the volume hasn't yet: the deployment gives it the list.
+  videos:
+    profiles: [videos]
+    image: ghcr.io/ecam-brussels/learning-videos:${IMAGE_TAG:-local}
+    build:
+      context: packages/video/renderer
+    volumes:
+      - videos:/videos
+    restart: 'no'
   learning-dev:
     profiles: [dev]
     build:
@@ -74,6 +83,8 @@ services:
         condition: service_completed_successfully
     ports:
       - '${APP_PORT:-3000}:3000'
+    volumes:
+      - videos:/videos:ro
     healthcheck:
       test: ['CMD', 'bun', '-e', "process.exit((await fetch('http://localhost:3000/')).ok ? 0 : 1)"]
       interval: 10s
@@ -81,3 +92,6 @@ services:
       start_period: 30s
       retries: 3
     restart: unless-stopped
+
+volumes:
+  videos:

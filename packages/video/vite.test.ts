@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createServer, type ViteDevServer } from 'vite'
+import { build, createServer, type ViteDevServer } from 'vite'
 import { video } from './vite'
 
 const entry = join(import.meta.dir, 'index.ts')
@@ -72,5 +72,23 @@ describe('video', () => {
 
   test('refuses a video that no page imports', async () => {
     expect((await fetch(`${address}/videos/0123456789abcdef.mp4`)).status).toBe(404)
+  })
+
+  test('lists in a server build the videos it imports, for the deployment to render', async () => {
+    writeFileSync(join(folder, 'entry.ts'), "export { default } from './squares.video'\n")
+    await build({
+      root: folder,
+      configFile: false,
+      cacheDir: join(folder, '.vite'),
+      logLevel: 'silent',
+      plugins: [video({ folder })],
+      build: { ssr: 'entry.ts', outDir: join(folder, 'dist') },
+    })
+    const videos = JSON.parse(readFileSync(join(folder, 'dist', 'videos.json'), 'utf8')) as {
+      plan: { steps: unknown[] }
+    }[]
+    expect(videos.map(({ plan, ...video }) => [video, plan.steps.length])).toEqual([
+      [{ id, voice: 'piper:fr_FR-siwis-medium', quality: 'medium' }, 1],
+    ])
   })
 })

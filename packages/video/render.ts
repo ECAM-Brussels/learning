@@ -42,6 +42,9 @@ export function identifyVideo(plan: Plan) {
   return createHash('sha256').update(inputs).digest('hex').slice(0, 16)
 }
 
+/** A video as the renderer reads it, with what names it: the list a build writes holds these. */
+export const describeVideo = (plan: Plan) => ({ id: identifyVideo(plan), plan, ...readSettings() })
+
 /** Where a video and its captions are served. */
 export const locateVideo = (id: string) => ({
   src: `/videos/${id}.mp4`,
@@ -52,23 +55,21 @@ export const locateVideo = (id: string) => ({
  * Renders a plan to `<folder>/<id>.mp4` and `<id>.vtt`, with the renderer's own environment,
  * never SymAPI's, which the dev container's UV_PROJECT_ENVIRONMENT names.
  */
-export function renderVideo(plan: Plan, id: string, folder = videoFolder) {
+export function renderVideo(plan: Plan, folder = videoFolder) {
   mkdirSync(folder, { recursive: true })
-  const { voice, quality } = readSettings()
-  const child = spawn('uv', ['run', '--frozen', 'python', '-m', 'narrated', join(folder, id)], {
+  const video = describeVideo(plan)
+  const id = video.id
+  const child = spawn('uv', ['run', '--frozen', 'python', '-m', 'narrated', folder], {
     cwd: renderer,
     env: {
       ...process.env,
-      VIDEO_VOICE: voice,
-      VIDEO_QUALITY: quality,
       UV_PROJECT_ENVIRONMENT: process.env.VIDEO_VENV ?? join(renderer, '.venv'),
-      VIDEO_CACHE: join(folder, 'cache'),
     },
     stdio: ['pipe', 'ignore', 'pipe'],
   })
   let errors = ''
   child.stderr.on('data', (chunk: Buffer) => (errors += chunk.toString()))
-  child.stdin.end(JSON.stringify(plan))
+  child.stdin.end(JSON.stringify([video]))
   return new Promise<void>((resolve, reject) => {
     child.on('error', reject)
     child.on('close', (code) => {

@@ -32,6 +32,24 @@ updates:
       symapi:
         patterns: ['*']
 
+  # The videos' renderer, whose image the deployment runs.
+  - package-ecosystem: uv
+    directory: /packages/video/renderer
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      renderer:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /packages/video/renderer
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
   # The features of devcontainer.json, pinned in devcontainer-lock.json.
   - package-ecosystem: devcontainers
     directory: /

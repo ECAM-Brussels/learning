@@ -121,7 +121,9 @@ The Vite plugin runs a script in Node, so that the browser gets only the video's
 in development it renders the video as soon as a page imports it, with the local Piper voice, into `.cache/videos`,
 and serves it under `/videos/`.
 This needs the dev container's LaTeX, cairo and pango, and the renderer's own environment, `VIDEO_VENV`, never SymAPI's.
-The deployment doesn't render or serve videos yet: put none on a course page until it does.
+A build lists its videos in `dist/server/videos.json`;
+the deployment renders those its `videos` volume hasn't yet, with the renderer's image (`packages/video/renderer/Dockerfile`),
+before it replaces the site, and `server.ts` serves them.
 The narration is written as it is said (« x carré », not `x^2`), and shows as captions,
 where `build.ts` puts French typography's no-break spaces before `:`, `?`, `!` and `;`: write plain spaces.
 A word a voice misreads is respelled in what it says only, never in the captions:
