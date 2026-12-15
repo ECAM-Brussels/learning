@@ -185,6 +185,11 @@ Say so and ask before making such a change elsewhere.
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
   - Accept whatever shows the understanding asked:
     the theorem in the names of the sides or with the known lengths put in (`3^2 + 4^2 = c^2`), rearranged or not.
+  - Every step a remediation shows is self-contained: its prompt shows the figure, the points or the equation it needs,
+    even when the original question showed them, which a long remediation leaves far above:
+    the student must never scroll up to answer.
+    `PythagorasEquation` and `PythagorasSquare` draw the triangle, and `PythagorasSquare` states the theorem in its sides' names;
+    a `MultipleChoice` puts the figure in its `prompt`. A `Coach` line before a step doesn't count: the step must stand alone.
   - A question is answered by the very step that follows it.
     A choice is a `MultipleChoice` whose `prompt` is the question (« Quel côté est opposé à l'angle droit ? »),
     never a `Coach` that asks something before another step; a `MultipleChoice` refuses an empty prompt.

@@ -118,6 +118,24 @@ export function NegativeHint(props: { quantity?: string }) {
 }
 
 /**
+ * The figure of a triangle of `Pythagoras`'s steps, the side to find marked:
+ * each step of its remediation shows it, so that a student who has scrolled past the question still sees the triangle.
+ */
+function TriangleOf(props: { triangle: Triangle & { vertices?: string; rotation: number } }) {
+  return (
+    <RightTriangleFigure
+      a={props.triangle.a}
+      b={props.triangle.b}
+      c={props.triangle.c}
+      ask={props.triangle.missing}
+      sides={props.triangle.sides}
+      vertices={props.triangle.vertices}
+      rotation={props.triangle.rotation}
+    />
+  )
+}
+
+/**
  * The data of `Pythagoras`: two of the three sides, their names or those of the vertices, and how the figure is turned,
  * then, filled in once, the side left out, to find, and the names of the sides.
  */
@@ -135,7 +153,7 @@ export const PythagorasData = v.pipe(
 
 /**
  * Asks for the square of the missing side of a right triangle, given as for `Pythagoras`,
- * once the student has written the theorem: `c^2 = a^2 + b^2` with the lengths.
+ * the theorem written in the names of its sides above its figure, to put the lengths in.
  * After a wrong answer, it shows the calculation, then what follows the step:
  * the remediation goes on with the side itself.
  * A step of `Pythagoras`'s remediation.
@@ -152,9 +170,11 @@ export const PythagorasSquare = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        Que vaut {tex`${ctx.data.sides[ctx.data.missing]}^2`}
+        Dans ce triangle, {tex`${withNames(relations.right, ctx.data.sides)}`}. Que vaut{' '}
+        {tex`${ctx.data.sides[ctx.data.missing]}^2`}
         {'\u202f'}?
       </p>
+      <TriangleOf triangle={ctx.data} />
       <Attempt>
         {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} {ctx.inputs.square}
       </Attempt>
@@ -217,6 +237,7 @@ export const PythagorasEquation = createStep({
   prompt: (ctx) => (
     <>
       <p>Écris le théorème de Pythagore dans ce triangle.</p>
+      <TriangleOf triangle={ctx.data} />
       <Attempt>{ctx.inputs.equation}</Attempt>
     </>
   ),
@@ -299,7 +320,10 @@ function BackToTheorem(props: {
       fallback={
         <MultipleChoice
           prompt={
-            <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
+            <>
+              <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
+              <TriangleOf triangle={props.triangle} />
+            </>
           }
           choices={{
             right: tex`${relation(relations.right)}`,
@@ -331,6 +355,7 @@ function BackToTheorem(props: {
           b={props.triangle.b}
           c={props.triangle.c}
           names={names()}
+          rotation={props.triangle.rotation}
         >
           <Coach>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</Coach>
           <PythagorasSquare {...sameTriangle(props.triangle)}>{props.children}</PythagorasSquare>
@@ -380,15 +405,7 @@ export const Pythagoras = createStep({
         </Show>{' '}
         Calcule la valeur exacte de {tex`${ctx.data.sides[ctx.data.missing]}`}.
       </p>
-      <RightTriangleFigure
-        a={ctx.data.a}
-        b={ctx.data.b}
-        c={ctx.data.c}
-        ask={ctx.data.missing}
-        sides={ctx.data.sides}
-        vertices={ctx.data.vertices}
-        rotation={ctx.data.rotation}
-      />
+      <TriangleOf triangle={ctx.data} />
       <Attempt>
         {tex`${ctx.data.sides[ctx.data.missing]} =`} {ctx.inputs.length}
       </Attempt>
