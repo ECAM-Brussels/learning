@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pageFolders } from '../pageFolders.js'
+import { admin, startSite, type Site } from './site'
 import { symapiDown } from './symapi'
 
 setDefaultTimeout(20 * 60_000)
@@ -33,45 +34,18 @@ const pages = pageFolders
 const membersOnly = ['/reports']
 
 type Cookie = { name: string; value: string }
-let server: Subprocess<'ignore', 'pipe', 'pipe'>
-let site: { url: string; admin: Cookie }
-/** The server's output so far, one entry per line: a page's errors are the lines printed while it was rendered. */
-const log: string[] = []
-
-async function readLines(stream: ReadableStream<Uint8Array>, onLine: (line: string) => void) {
-  const reader = stream.getReader()
-  const decoder = new TextDecoder()
-  let rest = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return
-    const lines = (rest + decoder.decode(value, { stream: true })).split('\n')
-    rest = lines.pop()!
-    lines.forEach(onLine)
-  }
-}
+let site: Site
+let adminCookie: Cookie
 
 beforeAll(async () => {
-  server = Bun.spawn(['bun', 'server.ts'], { cwd: import.meta.dir, stdout: 'pipe', stderr: 'pipe' })
-  const ready = new Promise<typeof site>((resolve, reject) => {
-    const onLine = (line: string) => {
-      log.push(line)
-      if (line.startsWith('READY ')) resolve(JSON.parse(line.slice('READY '.length)) as typeof site)
-    }
-    void readLines(server.stdout, onLine)
-    void readLines(server.stderr, onLine)
-    void server.exited.then((code) =>
-      reject(new Error(`The server stopped (${code}):\n${log.join('\n')}`)),
-    )
-  })
-  site = await ready
+  site = await startSite()
+  adminCookie = await site.signIn(admin)
 })
 
 afterAll(async () => {
-  server.kill('SIGTERM')
-  await server.exited
+  await site.stop()
   // HYDRATION_LOG=file keeps the server's whole output, stack traces included.
-  if (Bun.env.HYDRATION_LOG) writeFileSync(Bun.env.HYDRATION_LOG, log.join('\n'))
+  if (Bun.env.HYDRATION_LOG) writeFileSync(Bun.env.HYDRATION_LOG, site.log.join('\n'))
 })
 
 /** What the server printed while rendering a page that tells of a problem, SymAPI's absence apart. */
@@ -85,11 +59,11 @@ test('the server renders every page without errors', async () => {
   const problems: string[] = []
   for (const [user, cookie] of [
     ['guest', undefined],
-    ['admin', site.admin],
+    ['admin', adminCookie],
   ] as const) {
     for (const page of pages) {
       if (!cookie && membersOnly.includes(page)) continue
-      const from = log.length
+      const from = site.log.length
       const res = await fetch(site.url + page, {
         headers: cookie ? { Cookie: `${cookie.name}=${cookie.value}` } : {},
       })
@@ -97,7 +71,8 @@ test('the server renders every page without errors', async () => {
       // What the server logs about a page may follow its last bytes.
       await Bun.sleep(200)
       if (res.status !== 200) problems.push(`${user} ${page}: status ${res.status}`)
-      for (const line of serverProblems(log.slice(from))) problems.push(`${user} ${page}: ${line}`)
+      for (const line of serverProblems(site.log.slice(from)))
+        problems.push(`${user} ${page}: ${line}`)
     }
   }
   expect(problems.join('\n')).toBe('')
@@ -106,11 +81,11 @@ test('the server renders every page without errors', async () => {
 test('every page hydrates in Chrome without a mismatch or an error', async () => {
   const chrome = await Chrome.launch()
   const problems: string[] = []
-  const from = log.length
+  const from = site.log.length
   try {
     for (const [user, cookie] of [
       ['guest', undefined],
-      ['admin', site.admin],
+      ['admin', adminCookie],
     ] as const) {
       const context = await chrome.context(site.url, cookie)
       const queue = pages.filter((page) => cookie !== undefined || !membersOnly.includes(page))
@@ -128,7 +103,7 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
     await chrome.close()
   }
   // Server functions the pages called: four tabs at a time, so their errors can't be told apart by page.
-  for (const line of serverProblems(log.slice(from)))
+  for (const line of serverProblems(site.log.slice(from)))
     problems.push(`server, while pages loaded: ${line}`)
   expect(problems.join('\n')).toBe('')
 })

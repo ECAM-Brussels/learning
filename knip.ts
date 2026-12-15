@@ -59,7 +59,7 @@ export default {
       entry: [
         ...pages.map((glob) => `src/routes/${glob}`),
         'server.ts',
-        'hydration/server.ts',
+        'e2e/server.ts',
         'mdx.compile.ts',
       ],
       ignoreDependencies: [
