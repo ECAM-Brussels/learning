@@ -285,3 +285,44 @@ describe("Antiderivative's help for the cyclic case and a trigonometric substitu
     ],
   )
 })
+
+describe('Integration techniques in another variable', () => {
+  testConversation(
+    'a substitution in a function of t, with the new variable u',
+    () => <Substitution expr="t\cos(t^2)" />,
+    [
+      asks(Substitution, '\\mathrm{d}t'),
+      answers(Substitution, { u: 't^2', integral: '\\frac{\\cos u}{2}' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a substitution in a function of u brings in t',
+    () => <Substitution expr="u\cos(u^2)" />,
+    [
+      asks(Substitution, 't ='),
+      answers(Substitution, { u: 'u^2', integral: '\\frac{\\cos t}{2}' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'integration by parts in a function of t',
+    () => <IntegrationByParts expr="t e^t" />,
+    [answers(IntegrationByParts, { u: 't', v: 'e^t' }), ends()],
+  )
+
+  testConversation(
+    'a trigonometric substitution of t, in θ',
+    () => <TrigonometricSubstitution expr="\sqrt{4 - t^2}" />,
+    [
+      asks(TrigonometricSubstitution, 't ='),
+      answers(TrigonometricSubstitution, {
+        substitution: '2\\sin\\theta',
+        integral: '4\\cos^2\\theta',
+      }),
+      ends(),
+    ],
+  )
+})

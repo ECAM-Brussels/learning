@@ -324,6 +324,43 @@ function RawObjectSchema<T extends RawShape>(rawSchema: T) {
 }
 
 /**
+ * A step's data, `shape`, with its `variable` filled in once: the one given,
+ * or else the only unknown of the expression in `field`, which is in this variable.
+ * Data saved before a step took a variable reads as it did then: in `x` when it is a constant,
+ * or when `x` is one of several unknowns, such as `x^2 + x + C`.
+ * Other data with several unknowns needs its variable, and is refused without it.
+ *
+ * @example
+ * schema: {
+ *   data: withVariable({ f: 'expr' }, 'f'), // ctx.data.variable: 't' for f = '\\sin(3t)'
+ *   inputs: { attempt: 'expr' },
+ * }
+ */
+export function withVariable<T extends RawShape>(shape: T, field: keyof T & string) {
+  return v.pipe(
+    v.object({
+      ...RawObjectSchema(shape).entries,
+      /** The variable of the expression, needed when it has other unknowns. */
+      variable: v.optional(v.string()),
+    }),
+    v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+      const e = value[field] as Expression<'output'>
+      const unknowns = e.unknowns()
+      const variable =
+        e.variable(value.variable) ??
+        (unknowns.length === 0 || unknowns.includes('x') ? 'x' : undefined)
+      if (variable === undefined) {
+        addIssue({
+          message: `Name the variable of ${e.toString()}: it has the unknowns ${unknowns.join(', ')}`,
+        })
+        return NEVER
+      }
+      return { ...value, variable }
+    }),
+  )
+}
+
+/**
  * The schema of a new answer, async checks included,
  * whose messages are shown to the student until they hold (`issueMessages`).
  */

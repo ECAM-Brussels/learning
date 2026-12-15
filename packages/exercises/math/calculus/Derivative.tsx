@@ -6,6 +6,7 @@ import {
   findDerivativeRule,
   listDerivativeMistakes,
   tex,
+  withVariable,
   type DerivativeMistake,
   type DerivativeMistakeCode,
   type Expression,
@@ -24,7 +25,7 @@ import {
 
 /** A subexpression of the function, as written, in MathJSON. */
 type Json = DerivativeMistake['at']
-type Data = { f: Expression<'output'>; notation: Notation }
+type Data = { f: Expression<'output'>; notation: Notation; variable: string }
 type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
@@ -32,11 +33,12 @@ const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritt
 
 /**
  * What the coach says of each mistake, made at `at`, from the most frequent:
- * `hint` points at it without naming it, `label` is how the student would say they made it, `tip` the rule.
+ * `hint` points at it without naming it, in the function's variable `x`,
+ * `label` is how the student would say they made it, `tip` the rule.
  */
 const MISTAKES: {
   code: DerivativeMistakeCode
-  hint: (at: Json) => JSX.Element
+  hint: (at: Json, x: string) => JSX.Element
   label: (at: Json) => JSX.Element
   tip: () => JSX.Element
 }[] = [
@@ -229,10 +231,10 @@ const MISTAKES: {
   },
   {
     code: 'exponential-as-power',
-    hint: (at) => (
+    hint: (at, x) => (
       <>
         Dans <Part json={at} />, la variable est dans l'exposant{' '}: est-ce une puissance de{' '}
-        {tex`x`}
+        {tex`${expr({ json: x })}`}
         {' '}?
       </>
     ),
@@ -294,13 +296,14 @@ const MISTAKES: {
  * else at the first place it could be made, so that the final question offers only those that make sense here.
  * Each answer is diagnosed once, as every mistake asks.
  */
-function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inputs>[] {
+function listMistakes(data: Data, first: Inputs): Mistake<Data, Inputs>[] {
+  const { f, variable: x } = data
   const diagnoses = new WeakMap<Inputs, DerivativeMistake[]>()
   const diagnose = (inputs: Inputs) => {
-    if (!diagnoses.has(inputs)) diagnoses.set(inputs, diagnoseDerivative(f, inputs.attempt))
+    if (!diagnoses.has(inputs)) diagnoses.set(inputs, diagnoseDerivative(f, inputs.attempt, x))
     return diagnoses.get(inputs)!
   }
-  const possible = listDerivativeMistakes(f)
+  const possible = listDerivativeMistakes(f, x)
   return MISTAKES.flatMap(({ code, hint, label, tip }) => {
     const place = (inputs: Inputs) => diagnose(inputs).find((m) => m.code === code)?.at
     const at = place(first) ?? possible.find((m) => m.code === code)?.at
@@ -308,12 +311,13 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
     return [
       {
         when: (inputs: Inputs) => place(inputs) !== undefined,
-        hint: () => hint(at),
+        hint: () => hint(at, x),
         label: () => label(at),
         tip,
         scaffold: (props: ScaffoldProps<Data, Inputs>) => (
           <BreakDown
             f={at}
+            variable={x}
             notation={props.data.notation}
             Again={props.Again}
             part={JSON.stringify(at) !== JSON.stringify(props.data.f.json)}
@@ -334,13 +338,14 @@ function listMistakes(f: Expression<'output'>, first: Inputs): Mistake<Data, Inp
  */
 function BreakDown(props: {
   f: Json
+  variable: string
   notation: Notation
   part?: boolean
   Again: ScaffoldProps<Data, Inputs>['Again']
 }) {
-  const found = findDerivativeRule({ json: props.f })
+  const found = findDerivativeRule({ json: props.f }, props.variable)
   const f = expr({ json: props.f })
-  const parts = found.parts.filter((part) => part !== 'x')
+  const parts = found.parts.filter((part) => part !== props.variable)
   return (
     <Switch
       fallback={
@@ -351,7 +356,7 @@ function BreakDown(props: {
               <Part json={props.f} />.
             </Coach>
           </Show>
-          <Parts parts={parts} notation={props.notation}>
+          <Parts parts={parts} variable={props.variable} notation={props.notation}>
             <Coach>
               <Switch>
                 <Match when={found.rule === 'sum'}>On additionne les dérivées des termes.</Match>
@@ -373,7 +378,7 @@ function BreakDown(props: {
               </Switch>
             </Coach>
             <Show when={props.part} fallback={<props.Again />}>
-              <Derivative f={f} notation={props.notation}>
+              <Derivative f={f} variable={props.variable} notation={props.notation}>
                 <props.Again />
               </Derivative>
             </Show>
@@ -382,17 +387,17 @@ function BreakDown(props: {
       }
     >
       <Match when={found.rule === 'chain' && found.outer !== undefined}>
-        <ChainRule f={f} notation={props.notation}>
+        <ChainRule f={f} variable={props.variable} notation={props.notation}>
           <props.Again />
         </ChainRule>
       </Match>
       <Match when={found.rule === 'product'}>
-        <ProductRule f={f} notation={props.notation}>
+        <ProductRule f={f} variable={props.variable} notation={props.notation}>
           <props.Again />
         </ProductRule>
       </Match>
       <Match when={found.rule === 'quotient' && found.parts.length === 2}>
-        <QuotientRule f={f} notation={props.notation}>
+        <QuotientRule f={f} variable={props.variable} notation={props.notation}>
           <props.Again />
         </QuotientRule>
       </Match>
@@ -401,12 +406,17 @@ function BreakDown(props: {
 }
 
 /** The derivatives of `parts`, asked one after the other, then the children. */
-function Parts(props: { parts: Json[]; notation: Notation; children: JSX.Element }) {
+function Parts(props: {
+  parts: Json[]
+  variable: string
+  notation: Notation
+  children: JSX.Element
+}) {
   return (
     <Show when={props.parts[0]} fallback={props.children}>
       {(part) => (
-        <Derivative f={expr({ json: part() })} notation={props.notation}>
-          <Parts parts={props.parts.slice(1)} notation={props.notation}>
+        <Derivative f={expr({ json: part() })} variable={props.variable} notation={props.notation}>
+          <Parts parts={props.parts.slice(1)} variable={props.variable} notation={props.notation}>
             {props.children}
           </Parts>
         </Derivative>
@@ -416,7 +426,7 @@ function Parts(props: { parts: Json[]; notation: Notation; children: JSX.Element
 }
 
 /**
- * Asks for the derivative of a function of `x`.
+ * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
  * After a wrong answer that a frequent mistake gives (the chain rule, the product or quotient rule,
  * a power, a sign, a constant kept…), a hint points at where it is made, and the question is asked again.
@@ -428,36 +438,46 @@ function Parts(props: { parts: Json[]; notation: Notation; children: JSX.Element
  * @example
  * <Derivative id="derivee" f="x^3 - 2x" />
  * <Derivative id="derivee-leibniz" f="x^3 - 2x" notation="leibniz" />
+ * <Derivative id="derivee-t" f="a t^2" variable="t" />
  */
 export const Derivative = createStep({
   skill: 'analysis/derivatives',
   schema: {
-    data: {
-      /** The function of `x` to differentiate, in LaTeX, such as `'x^3 - 2x'`. */
-      f: 'expr',
-      notation,
-    },
+    data: withVariable(
+      {
+        /** The function to differentiate, in LaTeX, such as `'x^3 - 2x'`. */
+        f: 'expr',
+        notation,
+      },
+      'f',
+    ),
     inputs: { attempt: 'expr' },
   },
   prompt: (ctx) => (
     <>
       <p>Calcule la dérivée de {tex`${ctx.data.f}`}</p>
       <Attempt>
-        <DerivativeOf f={ctx.data.f} notation={ctx.data.notation} /> {ctx.inputs.attempt}
+        <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
+        {ctx.inputs.attempt}
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.data.f.diff('x').isEqual(ctx.inputs.attempt),
+  grade: (ctx) => ctx.data.f.diff(ctx.data.variable).isEqual(ctx.inputs.attempt),
   feedback: remediation({
-    answer: (data) => ({ attempt: data.f.diff('x') }),
-    mistakes: ({ data, inputs }) => listMistakes(data.f, inputs),
+    answer: (data) => ({ attempt: data.f.diff(data.variable) }),
+    mistakes: ({ data, inputs }) => listMistakes(data, inputs),
     ask: (props) => (
       <p>
         Tu avais d'abord trouvé {tex`${props.first.attempt}`}. D'où venait cette réponse{' '}?
       </p>
     ),
     scaffold: (props) => (
-      <BreakDown f={props.data.f.json} notation={props.data.notation} Again={props.Again} />
+      <BreakDown
+        f={props.data.f.json}
+        variable={props.data.variable}
+        notation={props.data.notation}
+        Again={props.Again}
+      />
     ),
   }),
 })

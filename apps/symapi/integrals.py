@@ -1,3 +1,4 @@
+import threading
 from typing import Literal
 
 import fastapi
@@ -61,7 +62,7 @@ class Found(pydantic.BaseModel):
     The technique an integral calls for, at `at`, the term of a sum that needs it, and what it needs:
     `u` for a substitution, `u` and `dv` for integration by parts (its first step when cyclic),
     `rewritten`, the function rewritten (partial fractions, a trigonometric formula),
-    `x`, what x becomes in a trigonometric substitution, a function of `theta`;
+    `x`, what x becomes in a trigonometric substitution, a function of the angle named in the request;
     in the cyclic case, `remainder` A and `coefficient` k, such that the two integrations by parts give I = A + k I.
     """
 
@@ -101,9 +102,13 @@ def is_linear(u: sympy.Expr, x: sympy.Symbol) -> bool:
     return u.is_polynomial(x) and sympy.degree(u, x) == 1
 
 
+# The angle of a trigonometric substitution, until the request names it.
+ANGLE = sympy.Dummy("angle", real=True)
+
+
 def theta_substitution(a: sympy.Expr, c: sympy.Expr) -> sympy.Expr | None:
-    """What x becomes to integrate a function of `sqrt(a + c x^2)`."""
-    theta = sympy.Symbol("theta", real=True)
+    """What x becomes, a function of `ANGLE`, to integrate a function of `sqrt(a + c x^2)`."""
+    theta = ANGLE
     if a > 0 and c < 0:
         return sympy.sqrt(a / -c) * sympy.sin(theta)
     if a > 0 and c > 0:
@@ -175,11 +180,10 @@ def classify(rule: mi.Rule, at: sympy.Expr, x: sympy.Symbol) -> Step | None:
             unwrap(rule.substep), TABLE_RULES
         ):
             return Step(technique="table", at=at)
-        theta = sympy.Symbol("theta", real=True)
         return Step(
             technique="trigonometric-substitution",
             at=at,
-            x=rule.func.subs(rule.theta, theta),
+            x=rule.func.subs(rule.theta, ANGLE),
         )
     if isinstance(rule, mi.AlternativeRule):
         return choose([classify(a, at, x) for a in rule.alternatives], integrand, x)
@@ -202,26 +206,34 @@ def choose(
     return found[0] if found else None
 
 
+# Reentrant: classifying the steps integrates their parts, under the same lock.
+STEPS_LOCK = threading.RLock()
+
+
 def find_step(f: sympy.Expr, x: sympy.Symbol) -> Step | None:
     """The technique integrating f calls for, as `integration_technique` gives it."""
     # Evaluated: e^x·1, as written, would call for a substitution.
     f = f.doit()
-    # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
-    # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
-    # Its other cache, of the integrals under way, must not be cleared: another request's integration,
-    # in another thread, would fail on the entries it removes.
-    mi._parts_u_cache.clear()
-    steps = mi.integral_steps(f, x)
-    return classify(steps, f, x)
+    # sympy's caches are shared by FastAPI's threads, and not safe between them:
+    # an integral under way is cached as unknown, so that the same integral asked at once by another request
+    # finds no steps. One integral at a time, sympy.integrate included, which may take these steps.
+    with STEPS_LOCK:
+        # sympy counts the integrations by parts on each u, to stop at a loop, but never resets the count:
+        # after three integrals of e^x sin x or e^x cos x in the process, u = sin x is refused for good.
+        mi._parts_u_cache.clear()
+        steps = mi.integral_steps(f, x)
+        return classify(steps, f, x)
 
 
-class WithVariable(pydantic.BaseModel):
+class IntegrationTechniqueInput(pydantic.BaseModel):
     expr: Expression
-    x: str = "x"
+    x: str
+    # The angle of a trigonometric substitution, which `x` is then a function of; without it, `x` is left out.
+    angle: str | None = None
 
 
 @router.post("/integrationTechnique")
-def integration_technique(input: WithVariable) -> Found | None:
+def integration_technique(input: IntegrationTechniqueInput) -> Found | None:
     """
     The technique that integrating the expression with respect to x calls for, as taught, from sympy's steps,
     and what it needs (see `Found`); None when sympy finds no steps.
@@ -240,7 +252,13 @@ def integration_technique(input: WithVariable) -> Found | None:
         u=write(step.u),
         dv=write(step.dv),
         rewritten=write(step.rewritten),
-        x=write(step.x),
+        x=(
+            None
+            if input.angle is None
+            else write(
+                step.x and step.x.subs(ANGLE, sympy.Symbol(input.angle, real=True))
+            )
+        ),
         remainder=write(step.remainder),
         coefficient=write(step.coefficient),
     )
@@ -248,18 +266,21 @@ def integration_technique(input: WithVariable) -> Found | None:
 
 class SubstitutionInput(pydantic.BaseModel):
     expr: Expression
-    u: Expression
-    x: str = "x"
+    x: str
+    # The new variable, and the function of x it stands for.
+    variable: str
+    value: Expression
 
 
 @router.post("/substitution")
 def substitution(input: SubstitutionInput) -> MathJSON | None:
     """
-    What f(x) dx becomes with u = `u`, as a function of the symbol u, that is f(x) / u'(x) written with u alone;
-    None when x remains, so that `u` doesn't fit: cos(u) for x cos(x^2) and u = x^2, up to the factor 1/2.
+    What f(x) dx becomes with u = g(x), the new `variable` u and its `value` g(x):
+    f(x) / g'(x) written with u alone; None when x remains, so that g doesn't fit:
+    cos(u) for x cos(x^2) and u = x^2, up to the factor 1/2.
     """
-    f, g = input.expr.expr, input.u.expr
-    x, u = sympy.Symbol(input.x, real=True), sympy.Symbol("u", real=True)
+    f, g = input.expr.expr, input.value.expr
+    x, u = sympy.Symbol(input.x, real=True), sympy.Symbol(input.variable, real=True)
     du = sympy.diff(g, x)
     if du == 0:
         return None
@@ -286,15 +307,22 @@ class Parts(pydantic.BaseModel):
     v: MathJSON
 
 
+class PartsInput(pydantic.BaseModel):
+    expr: Expression
+    u: Expression
+    x: str
+
+
 @router.post("/parts")
-def parts(input: SubstitutionInput) -> Parts | None:
+def parts(input: PartsInput) -> Parts | None:
     """
     The derivative of u and an antiderivative v of the rest of the expression, f / u,
     to integrate it by parts with u = `u`; None when sympy can't integrate the rest.
     """
     f, g = input.expr.expr, input.u.expr
     x = sympy.Symbol(input.x, real=True)
-    v = sympy.integrate(sympy.simplify(f / g), x)
+    with STEPS_LOCK:
+        v = sympy.integrate(sympy.simplify(f / g), x)
     if v.has(sympy.Integral):
         return None
     try:
@@ -307,7 +335,9 @@ def parts(input: SubstitutionInput) -> Parts | None:
 class TrigonometricSubstitutionInput(pydantic.BaseModel):
     expr: Expression
     substitution: Expression
-    x: str = "x"
+    x: str
+    # The angle the substitution is a function of.
+    angle: str
 
 
 @router.post("/trigonometricSubstitution")
@@ -315,12 +345,12 @@ def trigonometric_substitution(
     input: TrigonometricSubstitutionInput,
 ) -> MathJSON | None:
     """
-    What f(x) dx becomes with x = `substitution`, a function of theta: f(x(θ)) x'(θ), as a function of θ,
+    What f(x) dx becomes with x = `substitution`, a function of the `angle` θ: f(x(θ)) x'(θ), as a function of θ,
     θ taken where the substitution is taught (-π/2 < θ < π/2 for sin and tan, 0 < θ < π for cos),
     so that √(1 - sin²θ) is cos θ; None when x or a root remains, or θ doesn't appear.
     """
     f, h = input.expr.expr, input.substitution.expr
-    x, theta = sympy.Symbol(input.x, real=True), sympy.Symbol("theta", real=True)
+    x, theta = sympy.Symbol(input.x, real=True), sympy.Symbol(input.angle, real=True)
     if theta not in h.free_symbols or x in h.free_symbols:
         return None
     g = f.subs(x, h) * sympy.diff(h, theta)
@@ -335,14 +365,14 @@ def trigonometric_substitution(
     return to_mathjson(g)
 
 
-class UCandidatesInput(pydantic.BaseModel):
+class CandidatesInput(pydantic.BaseModel):
     expr: Expression
     technique: Literal["substitution", "parts"]
-    x: str = "x"
+    x: str
 
 
-class UCandidates(pydantic.BaseModel):
-    u: MathJSON | None
+class Candidates(pydantic.BaseModel):
+    right: MathJSON | None
     others: list[MathJSON]
 
 
@@ -364,11 +394,11 @@ def list_parts_candidates(f: sympy.Expr, x: sympy.Symbol) -> list[sympy.Expr]:
     return [c for c in sympy.Mul.make_args(f) if c.has(x)]
 
 
-@router.post("/uCandidates")
-def u_candidates(input: UCandidatesInput) -> UCandidates:
+@router.post("/candidates")
+def candidates(input: CandidatesInput) -> Candidates:
     """
-    For a multiple choice of u, in a substitution or an integration by parts:
-    sympy's u, when the integral calls for this technique, and at most three others a student might take,
+    For a multiple choice of what to substitute, or to differentiate in an integration by parts:
+    sympy's choice, `right`, when the integral calls for this technique, and at most three others a student might take,
     none equal to another.
     """
     f, x = input.expr.expr.doit(), sympy.Symbol(input.x, real=True)
@@ -392,7 +422,7 @@ def u_candidates(input: UCandidatesInput) -> UCandidates:
         if all(sympy.simplify(candidate - other) != 0 for other in kept):
             kept.append(candidate)
     others = kept[1:] if right is not None else kept
-    return UCandidates(
-        u=None if right is None else to_mathjson(right),
+    return Candidates(
+        right=None if right is None else to_mathjson(right),
         others=[to_mathjson(c) for c in others],
     )

@@ -3,8 +3,8 @@ import {
   createStep,
   expr,
   findDerivativeRule,
-  schemas,
   tex,
+  withVariable,
   type Expression,
   type FeedbackProps,
 } from '@learning/core'
@@ -21,23 +21,30 @@ export const notation = v.optional(v.picklist(['prime', 'leibniz']), 'prime')
 
 export type Notation = v.InferOutput<typeof notation>
 
-/** The derivative of `f`, as `notation` writes it, before what the student fills in. */
-export const DerivativeOf = (props: { f: Expression<'output'>; notation: Notation }) => (
+/** The derivative of `f` with respect to `variable`, as `notation` writes it, before what the student fills in. */
+export const DerivativeOf = (props: {
+  f: Expression<'output'>
+  variable: string
+  notation: Notation
+}) => (
   <Show when={props.notation === 'leibniz'} fallback={tex`\left(${props.f}\right)' =`}>
-    {tex`\frac{\mathrm d}{\mathrm d x}\left(${props.f}\right) =`}
+    {tex`\frac{\mathrm d}{\mathrm d ${expr({ json: props.variable })}}\left(${props.f}\right) =`}
   </Show>
 )
 
-/** The data of a rule's step: the function and the notation, then, filled in once, what the rule reads in it. */
+/** The data of a rule's step: the function, its variable and the notation, then, filled in once, what the rule reads in it. */
 function ruleData(rule: 'chain' | 'product' | 'quotient', example: string) {
   return v.pipe(
-    v.object({
-      /** The function of `x` to differentiate, in LaTeX. */
-      f: schemas.expr,
-      notation,
-    }),
+    withVariable(
+      {
+        /** The function to differentiate, in LaTeX. */
+        f: 'expr',
+        notation,
+      },
+      'f',
+    ),
     v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-      const found = findDerivativeRule(value.f)
+      const found = findDerivativeRule(value.f, value.variable)
       const [u, w] = found.parts
       if (found.rule !== rule || u === undefined || (rule === 'chain') !== (w === undefined)) {
         addIssue({ message: `The ${rule} rule needs a function such as ${example}` })
@@ -55,7 +62,7 @@ function ruleData(rule: 'chain' | 'product' | 'quotient', example: string) {
   )
 }
 
-/** The data of `ChainRule`: the composition, its inside `u` and its outside `outer`, a function of `x`, such that `f = outer(u)`. */
+/** The data of `ChainRule`: the composition, its inside `u` and its outside `outer`, a function of its variable, such that `f = outer(u)`. */
 export const ChainRuleData = v.pipe(
   ruleData('chain', '\\sin(3x)'),
   v.check((data) => data.outer !== undefined, 'The chain rule needs a composition of one inside'),
@@ -66,9 +73,10 @@ export const ChainRuleData = v.pipe(
  */
 async function findInnerBox(
   u: Expression<'output'>,
+  x: string,
   inputs: { outer: Expression<'output'>; inner: Expression<'output'> },
 ) {
-  const du = u.diff('x')
+  const du = u.diff(x)
   const { inner, outer } = await allKeyed({
     inner: inputs.inner.isEqual(du),
     outer: inputs.outer.isEqual(du),
@@ -84,7 +92,7 @@ async function findInnerBox(
  * The factors may come in either order: the box that holds the derivative of the inside is the inside's.
  * After the whole derivative in one box, the coach says that each box holds a factor;
  * after a wrong inside, the student differentiates it, then answers again;
- * after an outside differentiated at `x` rather than at the inside, the coach says so;
+ * after an outside differentiated at the variable rather than at the inside, the coach says so;
  * after any other wrong outside, the student differentiates the outside alone, then puts the inside back.
  *
  * @example
@@ -98,15 +106,16 @@ export const ChainRule = createStep({
   },
   compute: {
     answered: async ({ data, inputs }) => {
-      const innerBox = await findInnerBox(data.u, inputs)
+      const x = data.variable
+      const innerBox = await findInnerBox(data.u, x, inputs)
       // The other box, which holds the derivative of the outside.
       const outer = innerBox === 'outer' ? inputs.inner : inputs.outer
       return {
         innerBox,
         ...(await allKeyed({
-          right: innerBox ? outer.isEqual(data.outer!.diff('x', data.u)) : Promise.resolve(false),
-          lumped: inputs.outer.multiply(inputs.inner).isEqual(data.f.diff('x')),
-          outerAtX: outer.isEqual(data.outer!.diff('x')),
+          right: innerBox ? outer.isEqual(data.outer!.diff(x, data.u)) : Promise.resolve(false),
+          lumped: inputs.outer.multiply(inputs.inner).isEqual(data.f.diff(x)),
+          outerAtX: outer.isEqual(data.outer!.diff(x)),
         })),
       }
     },
@@ -119,8 +128,8 @@ export const ChainRule = createStep({
         l'intérieur.
       </p>
       <Attempt>
-        <DerivativeOf f={ctx.data.f} notation={ctx.data.notation} /> {ctx.inputs.outer} {tex`\cdot`}{' '}
-        {ctx.inputs.inner}
+        <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
+        {ctx.inputs.outer} {tex`\cdot`} {ctx.inputs.inner}
       </Attempt>
     </>
   ),
@@ -138,22 +147,23 @@ export const ChainRule = createStep({
         </Match>
         <Match when={!ctx.correct && !judged().innerBox}>
           <Coach>Commençons par la dérivée de l'intérieur.</Coach>
-          <Derivative f={ctx.data.u} notation={ctx.data.notation}>
+          <Derivative f={ctx.data.u} variable={ctx.data.variable} notation={ctx.data.notation}>
             <ctx.Self />
           </Derivative>
         </Match>
         <Match when={!ctx.correct && judged().outerAtX}>
           <Coach>
-            Tu as calculé la dérivée de l'extérieur en {tex`x`}
+            Tu as calculé la dérivée de l'extérieur en {tex`${expr({ json: ctx.data.variable })}`}
             {'\u00a0'}: calcule-la en {tex`u = ${ctx.data.u}`}.
           </Coach>
           <ctx.Self />
         </Match>
         <Match when={!ctx.correct}>
           <Coach>Dérivons l'extérieur seul.</Coach>
-          <Derivative f={ctx.data.outer!} notation={ctx.data.notation}>
+          <Derivative f={ctx.data.outer!} variable={ctx.data.variable} notation={ctx.data.notation}>
             <Coach>
-              Remplace {tex`x`} par {tex`${ctx.data.u}`} dans cette dérivée.
+              Remplace {tex`${expr({ json: ctx.data.variable })}`} par {tex`${ctx.data.u}`} dans
+              cette dérivée.
             </Coach>
             <ctx.Self />
           </Derivative>
@@ -169,7 +179,7 @@ export const ChainRule = createStep({
  */
 function PartsFeedback(
   ctx: FeedbackProps<
-    { u: Expression<'output'>; v?: Expression<'output'>; notation: Notation },
+    { u: Expression<'output'>; v?: Expression<'output'>; variable: string; notation: Notation },
     { du: Expression<'output'>; dv: Expression<'output'> },
     Awaited<ReturnType<typeof judgeParts>>
   >,
@@ -178,13 +188,13 @@ function PartsFeedback(
     <Switch>
       <Match when={!ctx.correct && !ctx.computed.du}>
         <Coach>Ta dérivée de {tex`${ctx.data.u}`} ne convient pas.</Coach>
-        <Derivative f={ctx.data.u} notation={ctx.data.notation}>
+        <Derivative f={ctx.data.u} variable={ctx.data.variable} notation={ctx.data.notation}>
           <ctx.Self />
         </Derivative>
       </Match>
       <Match when={!ctx.correct}>
         <Coach>Ta dérivée de {tex`${ctx.data.v}`} ne convient pas.</Coach>
-        <Derivative f={ctx.data.v!} notation={ctx.data.notation}>
+        <Derivative f={ctx.data.v!} variable={ctx.data.variable} notation={ctx.data.notation}>
           <ctx.Self />
         </Derivative>
       </Match>
@@ -194,12 +204,12 @@ function PartsFeedback(
 
 /** Whether each box of the product or quotient rule holds the derivative of its part. */
 const judgeParts = (ctx: {
-  data: { u: Expression<'output'>; v?: Expression<'output'> }
+  data: { u: Expression<'output'>; v?: Expression<'output'>; variable: string }
   inputs: { du: Expression<'output'>; dv: Expression<'output'> }
 }) =>
   allKeyed({
-    du: ctx.inputs.du.isEqual(ctx.data.u.diff('x')),
-    dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff('x')),
+    du: ctx.inputs.du.isEqual(ctx.data.u.diff(ctx.data.variable)),
+    dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff(ctx.data.variable)),
   })
 
 /**
@@ -224,7 +234,7 @@ export const ProductRule = createStep({
         {' '}:
       </p>
       <Attempt>
-        <DerivativeOf f={ctx.data.f} notation={ctx.data.notation} />{' '}
+        <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
         <Show when={ctx.data.constant}>{(k) => tex`${k()} \Big(`}</Show> {ctx.inputs.du}{' '}
         {tex`\cdot ${ctx.data.v} + ${ctx.data.u} \cdot`} {ctx.inputs.dv}{' '}
         <Show when={ctx.data.constant}>{tex`\Big)`}</Show>
@@ -258,7 +268,7 @@ export const QuotientRule = createStep({
         {' '}:
       </p>
       <Attempt>
-        <DerivativeOf f={ctx.data.f} notation={ctx.data.notation} />{' '}
+        <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
         {tex`\frac{1}{\left(${ctx.data.v}\right)^2} \Big(`} {ctx.inputs.du}{' '}
         {tex`\cdot \left(${ctx.data.v}\right) - \left(${ctx.data.u}\right) \cdot`} {ctx.inputs.dv}{' '}
         {tex`\Big)`}

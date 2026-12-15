@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 import sympy
 
@@ -51,26 +53,63 @@ class TestIntegrationTechnique:
     )
     def test_technique(self, post, expr, technique):
         assert (
-            ok(post("/expr/integrationTechnique", expr=expr))["technique"] == technique
+            ok(post("/expr/integrationTechnique", x="x", expr=expr))["technique"]
+            == technique
         )
 
     def test_substitution_gives_u(self, post):
-        found = ok(post("/expr/integrationTechnique", expr=["Multiply", "x", cos(x2)]))
+        found = ok(
+            post("/expr/integrationTechnique", x="x", expr=["Multiply", "x", cos(x2)])
+        )
         assert found["u"] == x2
 
     def test_parts_gives_u_and_dv(self, post):
-        found = ok(post("/expr/integrationTechnique", expr=["Multiply", "x", exp("x")]))
+        found = ok(
+            post("/expr/integrationTechnique", x="x", expr=["Multiply", "x", exp("x")])
+        )
         assert (found["u"], found["dv"]) == ("x", exp("x"))
 
-    def test_trigonometric_substitution_gives_x(self, post):
-        found = ok(
-            post("/expr/integrationTechnique", expr=["Sqrt", ["Subtract", 4, x2]])
-        )
+    def test_trigonometric_substitution_gives_x_in_the_angle_named(self, post):
+        root = ["Sqrt", ["Subtract", 4, x2]]
+        found = ok(post("/expr/integrationTechnique", x="x", angle="theta", expr=root))
         assert found["x"] == ["Multiply", 2, sin("theta")]
+        found = ok(post("/expr/integrationTechnique", x="x", angle="phi", expr=root))
+        assert found["x"] == ["Multiply", 2, sin("phi")]
+
+    def test_without_an_angle_a_trigonometric_substitution_leaves_x_out(self, post):
+        found = ok(
+            post(
+                "/expr/integrationTechnique", x="x", expr=["Sqrt", ["Subtract", 4, x2]]
+            )
+        )
+        assert found["technique"] == "trigonometric-substitution"
+        assert found["x"] is None
+
+    def test_the_same_integral_asked_at_once_finds_its_technique_each_time(self, post):
+        root = ["Sqrt", ["Subtract", 9, x2]]
+
+        def ask(angle):
+            body = {"x": "x", "expr": root} | ({"angle": angle} if angle else {})
+            return ok(post("/expr/integrationTechnique", **body))
+
+        with ThreadPoolExecutor(8) as pool:
+            found = list(pool.map(ask, [None, "theta"] * 8))
+        assert all(f and f["technique"] == "trigonometric-substitution" for f in found)
+
+    def test_another_variable(self, post):
+        t2 = ["Power", "t", 2]
+        found = ok(
+            post("/expr/integrationTechnique", x="t", expr=["Multiply", "t", cos(t2)])
+        )
+        assert (found["technique"], found["u"]) == ("substitution", t2)
 
     def test_the_cyclic_case_gives_the_relation_before_isolating_i(self, post):
         found = ok(
-            post("/expr/integrationTechnique", expr=["Multiply", exp("x"), sin("x")])
+            post(
+                "/expr/integrationTechnique",
+                x="x",
+                expr=["Multiply", exp("x"), sin("x")],
+            )
         )
         assert found["coefficient"] == -1
         remainder = [
@@ -90,7 +129,7 @@ class TestIntegrationTechnique:
         manualintegrate._parts_u_cache[sympy.sin(manualintegrate._cache_dummy)] = 3
         f = ["Multiply", exp("x"), sin("x")]
         assert (
-            ok(post("/expr/integrationTechnique", expr=f))["technique"]
+            ok(post("/expr/integrationTechnique", x="x", expr=f))["technique"]
             == "cyclic-parts"
         )
 
@@ -98,6 +137,7 @@ class TestIntegrationTechnique:
         found = ok(
             post(
                 "/expr/integrationTechnique",
+                x="x",
                 expr=["Add", "x", ["Multiply", "x", exp("x")]],
             )
         )
@@ -106,7 +146,15 @@ class TestIntegrationTechnique:
 
 class TestSubstitution:
     def test_a_fitting_u_gives_the_integrand_in_u(self, post):
-        in_u = ok(post("/expr/substitution", expr=["Multiply", "x", cos(x2)], u=x2))
+        in_u = ok(
+            post(
+                "/expr/substitution",
+                x="x",
+                expr=["Multiply", "x", cos(x2)],
+                variable="u",
+                value=x2,
+            )
+        )
         assert (
             ok(post("/expr/equal", expr1=in_u, expr2=["Divide", cos("u"), 2])) is True
         )
@@ -115,30 +163,69 @@ class TestSubstitution:
         # u = sin x and u = cos x both fit sin x cos x.
         for u in (sin("x"), cos("x")):
             assert ok(
-                post("/expr/substitution", expr=["Multiply", sin("x"), cos("x")], u=u)
+                post(
+                    "/expr/substitution",
+                    x="x",
+                    expr=["Multiply", sin("x"), cos("x")],
+                    variable="u",
+                    value=u,
+                )
             )
 
     def test_a_u_that_leaves_x_doesnt_fit(self, post):
         u = ["Add", "x", sin("x")]
         assert (
-            ok(post("/expr/substitution", expr=["Multiply", "x", cos(x2)], u=u)) is None
+            ok(
+                post(
+                    "/expr/substitution",
+                    x="x",
+                    expr=["Multiply", "x", cos(x2)],
+                    variable="u",
+                    value=u,
+                )
+            )
+            is None
         )
 
     def test_a_u_that_fits_but_complicates_still_gives_the_integrand(self, post):
         # du = -2x sin(x^2) dx: the integral in u, -u / (2 sqrt(1 - u^2)), is harder, which the step judges.
         assert ok(
-            post("/expr/substitution", expr=["Multiply", "x", cos(x2)], u=cos(x2))
+            post(
+                "/expr/substitution",
+                x="x",
+                expr=["Multiply", "x", cos(x2)],
+                variable="u",
+                value=cos(x2),
+            )
+        )
+
+    def test_the_new_variable_and_the_old_are_named(self, post):
+        t2 = ["Power", "t", 2]
+        in_v = ok(
+            post(
+                "/expr/substitution",
+                x="t",
+                variable="v",
+                value=t2,
+                expr=["Multiply", "t", cos(t2)],
+            )
+        )
+        assert (
+            ok(post("/expr/equal", expr1=in_v, expr2=["Divide", cos("v"), 2])) is True
         )
 
 
 class TestParts:
     def test_gives_du_and_v(self, post):
-        found = ok(post("/expr/parts", expr=["Multiply", "x", exp("x")], u="x"))
+        found = ok(post("/expr/parts", x="x", expr=["Multiply", "x", exp("x")], u="x"))
         assert found == {"du": 1, "v": exp("x")}
 
     def test_none_when_the_rest_has_no_antiderivative_students_know(self, post):
         # The rest, e^{x^2}, integrates to erfi.
-        assert ok(post("/expr/parts", expr=["Multiply", "x", exp(x2)], u="x")) is None
+        assert (
+            ok(post("/expr/parts", x="x", expr=["Multiply", "x", exp(x2)], u="x"))
+            is None
+        )
 
 
 class TestTrigonometricSubstitution:
@@ -161,14 +248,34 @@ class TestTrigonometricSubstitution:
     def test_the_integrand_in_theta(self, post, expr, substitution, integrand):
         found = ok(
             post(
-                "/expr/trigonometricSubstitution", expr=expr, substitution=substitution
+                "/expr/trigonometricSubstitution",
+                x="x",
+                angle="theta",
+                expr=expr,
+                substitution=substitution,
             )
         )
         assert ok(post("/expr/equal", expr1=found, expr2=integrand)) is True
 
+    def test_another_variable_and_angle(self, post):
+        found = ok(
+            post(
+                "/expr/trigonometricSubstitution",
+                x="t",
+                angle="phi",
+                expr=["Sqrt", ["Subtract", 1, ["Power", "t", 2]]],
+                substitution=sin("phi"),
+            )
+        )
+        assert (
+            ok(post("/expr/equal", expr1=found, expr2=["Power", cos("phi"), 2])) is True
+        )
+
     def test_a_substitution_that_leaves_a_root_fits_nothing(self, post):
         found = post(
             "/expr/trigonometricSubstitution",
+            x="x",
+            angle="theta",
             expr=["Sqrt", ["Subtract", 4, x2]],
             substitution=["Multiply", 2, ["Tan", "theta"]],
         )
@@ -179,6 +286,8 @@ class TestTrigonometricSubstitution:
             ok(
                 post(
                     "/expr/trigonometricSubstitution",
+                    x="x",
+                    angle="theta",
                     expr=["Sqrt", ["Subtract", 1, x2]],
                     substitution="x",
                 )
@@ -187,36 +296,39 @@ class TestTrigonometricSubstitution:
         )
 
 
-class TestUCandidates:
+class TestCandidates:
     def test_a_substitution_offers_the_insides_and_factors(self, post):
         found = ok(
             post(
-                "/expr/uCandidates",
+                "/expr/candidates",
+                x="x",
                 expr=["Multiply", "x", cos(x2)],
                 technique="substitution",
             )
         )
-        assert ok(post("/expr/equal", expr1=found["u"], expr2=x2)) is True
+        assert ok(post("/expr/equal", expr1=found["right"], expr2=x2)) is True
         assert len(found["others"]) == 1
         assert ok(post("/expr/equal", expr1=found["others"][0], expr2=cos(x2))) is True
 
     def test_parts_offers_the_factors(self, post):
         found = ok(
             post(
-                "/expr/uCandidates",
+                "/expr/candidates",
+                x="x",
                 expr=["Multiply", "x", exp("x")],
                 technique="parts",
             )
         )
-        assert found["u"] == "x"
+        assert found["right"] == "x"
         assert len(found["others"]) == 1
 
-    def test_no_right_u_for_another_technique(self, post):
+    def test_no_right_choice_for_another_technique(self, post):
         found = ok(
             post(
-                "/expr/uCandidates",
+                "/expr/candidates",
+                x="x",
                 expr=["Multiply", "x", exp("x")],
                 technique="substitution",
             )
         )
-        assert found["u"] is None
+        assert found["right"] is None

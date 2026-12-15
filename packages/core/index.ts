@@ -18,6 +18,7 @@ export {
   createDerivedStep,
   createStep,
   schemas,
+  withVariable,
   type Attempt,
   type FeedbackProps,
   type Nothing,

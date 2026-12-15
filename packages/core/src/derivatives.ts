@@ -307,7 +307,7 @@ export function haveSameValues(a: number[], b: number[]) {
  * The derivative of `json` with respect to `x`, built by the rules from the function as written,
  * or `undefined` when it holds a function these rules don't know.
  */
-export function differentiate(json: Json, x = 'x'): Json | undefined {
+export function differentiate(json: Json, x: string): Json | undefined {
   return listCandidates(json, x, 0)?.[0]?.derivative
 }
 
@@ -326,7 +326,7 @@ const uniqueMistakes = (mistakes: DerivativeMistake[]) => [
  * listDerivativeMistakes(expr('\\sin(3x)'))
  * // [{ code: 'trig-sign', at: ['Sin', …] }, { code: 'chain-inner-forgotten', at: ['Sin', …] }]
  */
-export function listDerivativeMistakes(f: { json: Json }, x = 'x'): DerivativeMistake[] {
+export function listDerivativeMistakes(f: { json: Json }, x: string): DerivativeMistake[] {
   const candidates = listCandidates(f.json, x, 1) ?? []
   return uniqueMistakes(candidates.flatMap((c) => c.mistakes))
 }
@@ -342,7 +342,7 @@ export function listDerivativeMistakes(f: { json: Json }, x = 'x'): DerivativeMi
  * diagnoseDerivative(expr('x^2\\sin(3x)'), expr('2x\\sin(3x) + x^2\\cos(3x)'))
  * // [{ code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] }]
  */
-export function diagnoseDerivative(f: { json: Json }, answer: { json: Json }, x = 'x') {
+export function diagnoseDerivative(f: { json: Json }, answer: { json: Json }, x: string) {
   const values = evaluate(answer.json, x)
   const candidates = values && listCandidates(f.json, x, 2)
   if (!values || !candidates) return []
@@ -382,7 +382,7 @@ export type DerivativeRule =
  */
 export function findDerivativeRule(
   f: { json: Json },
-  x = 'x',
+  x: string,
 ): { rule: DerivativeRule; parts: Json[]; outer?: Json; constant?: Json } {
   const json = unwrap(f.json)
   const found = (
