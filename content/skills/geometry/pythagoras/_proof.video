@@ -1,0 +1,32 @@
+title  Une preuve du théorème de Pythagore
+
+# A square of side a + b, with a = 2 and b = 3.
+say        @s Voici un carré, de côté @a a plus @b b.
+  at s     polygon square (0, 0) (5, 0) (5, 5) (0, 5)
+  at a     label bottom-a a at (1, -0.4)
+  at b     label bottom-b b at (3.5, -0.4)
+say        Plaçons dans ses coins @t quatre triangles rectangles identiques, de côtés a et b.
+  at t     polygon t1 (0, 0) (2, 0) (0, 3) blue
+  at t     polygon t2 (5, 0) (5, 2) (2, 0) green
+  at t     polygon t3 (5, 5) (3, 5) (5, 2) orange
+  at t     polygon t4 (0, 5) (0, 3) (3, 5) purple
+say        Leurs hypoténuses, de longueur @c c, entourent @s un carré, dont l'aire vaut c carré.
+  at c     label side-c c at (3.25, 1.45)
+  at s     polygon square-c (2, 0) (5, 2) (3, 5) (0, 3) yellow
+  at s     label area-c c^2 at (2.5, 2.5)
+  at s     write c^2
+wait       1
+say        Faisons maintenant @r glisser trois triangles : @a celui-ci descend, @b celui-là monte, @c et le dernier va à gauche.
+  at r     remove square-c area-c side-c
+  at a     move t4 by (2, -3)
+  at b     move t1 by (0, 2)
+  at c     move t3 by (-3, 0)
+say        Ce que les triangles laissent libre forme maintenant deux carrés : @a l'un de côté a, @b l'autre de côté b.
+  at a     polygon square-a (0, 0) (2, 0) (2, 2) (0, 2) yellow
+  at a     label area-a a^2 at (1, 1)
+  at b     polygon square-b (2, 2) (5, 2) (5, 5) (2, 5) yellow
+  at b     label area-b b^2 at (3.5, 3.5)
+say        Les triangles sont les mêmes, dans le même grand carré : ils laissent donc libre la même aire.
+say        @e Ainsi, c carré égale a carré plus b carré.
+  at e     transform c^2 = a^2 + b^2
+box

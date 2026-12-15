@@ -2,18 +2,29 @@
 
 from typing import Any
 
+import numpy as np
 from manim import (
     BLUE,
     DOWN,
     GREEN,
+    GREY,
+    LEFT,
+    ORANGE,
+    PURPLE,
+    RED,
+    RIGHT,
+    TEAL,
     UP,
+    WHITE,
     YELLOW,
+    Animation,
     Circumscribe,
     Create,
     FadeIn,
     FadeOut,
     MathTex,
     Mobject,
+    Polygon,
     Scene,
     SurroundingRectangle,
     Tex,
@@ -30,7 +41,20 @@ from .voices import Voice, duration, speech_end
 TEXT = TexTemplate(
     preamble=r"\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}"
 )
-FORMULA_POSITION = 1.2 * UP
+COLORS = {
+    "blue": BLUE,
+    "green": GREEN,
+    "red": RED,
+    "yellow": YELLOW,
+    "orange": ORANGE,
+    "purple": PURPLE,
+    "teal": TEAL,
+    "grey": GREY,
+}
+# With a figure, it takes the left half of the screen, and formulas the right half.
+FIGURE_CENTER = 3.4 * LEFT + 0.35 * DOWN
+FIGURE_SIZE = (6.2, 6.0)
+FORMULA_TOP = 1.2 * UP
 NOTES_TOP = 0.4 * DOWN
 # After a sentence, before what follows.
 PAUSE = 0.25
@@ -43,7 +67,19 @@ class Narrated(Scene):
         self.formula: MathTex | None = None
         self.notes = VGroup()
         self.boxes: list[Mobject] = []
+        self.figure: dict[str, Mobject] = {}
         self.captions: list[tuple[float, float, str]] = []
+        self.unit = 1.0
+        self.origin = np.zeros(3)
+        self.formula_top = FORMULA_TOP
+        self.formula_width = config.frame_width - 1
+        if extent := plan.get("figure"):
+            x0, y0, x1, y1 = extent
+            width, height = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
+            self.unit = min(FIGURE_SIZE[0] / width, FIGURE_SIZE[1] / height)
+            self.origin = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0])
+            self.formula_top = FORMULA_TOP + 3.6 * RIGHT
+            self.formula_width = config.frame_width / 2 - 0.8
         super().__init__(**kwargs)
 
     def construct(self) -> None:
@@ -52,8 +88,10 @@ class Narrated(Scene):
         for step in self.plan["steps"]:
             if step["kind"] == "say":
                 self.say(step)
-            else:
-                self.act(step)
+            elif step["kind"] == "wait":
+                self.wait(step["seconds"])
+            elif animations := self.act(step):
+                self.play(*animations)
         self.wait(1)
 
     def say(self, step: dict[str, Any]) -> None:
@@ -68,70 +106,88 @@ class Narrated(Scene):
             )
             if delay > 0:
                 self.wait(delay)
-            self.act(cue["action"])
+            if animations := [a for action in cue["actions"] for a in self.act(action)]:
+                self.play(*animations)
         rest = duration(speech) - (self.renderer.time - start)
         self.wait(max(rest, 0) + PAUSE)
 
+    def locate(self, point: list[float]) -> np.ndarray:
+        """Where a point of the figure's plane is on screen."""
+        return FIGURE_CENTER + self.unit * (np.array([*point, 0]) - self.origin)
+
     def place(self, formula: MathTex) -> MathTex:
-        formula.move_to(FORMULA_POSITION)
-        if formula.width > config.frame_width - 1:
-            formula.scale_to_fit_width(config.frame_width - 1)
+        formula.move_to(self.formula_top)
+        if formula.width > self.formula_width:
+            formula.scale_to_fit_width(self.formula_width)
         return formula
 
-    def remove_boxes(self) -> list[FadeOut]:
+    def remove_boxes(self) -> list[Animation]:
         boxes, self.boxes = self.boxes, []
         return [FadeOut(box) for box in boxes]
 
-    def act(self, action: dict[str, Any]) -> None:
+    def act(self, action: dict[str, Any]) -> list[Animation]:
+        """Updates what the screen shows, and gives the animations that show it."""
         kind = action["kind"]
-        if kind == "write":
+        if kind in ("write", "transform"):
             formula = self.place(
                 MathTex(
                     action["tex"], substrings_to_isolate=action["isolate"], font_size=72
                 )
             )
-            self.play(Write(formula), *self.remove_boxes())
-            self.formula = formula
-        elif kind == "transform":
-            assert self.formula
-            formula = self.place(
-                MathTex(
-                    action["tex"], substrings_to_isolate=action["isolate"], font_size=72
-                )
-            )
-            self.play(
-                TransformMatchingShapes(self.formula, formula), *self.remove_boxes()
+            shown = (
+                Write(formula)
+                if kind == "write" or not self.formula
+                else TransformMatchingShapes(self.formula, formula)
             )
             self.formula = formula
-        elif kind == "highlight":
+            return [shown, *self.remove_boxes()]
+        if kind == "highlight":
             assert self.formula
             part = self.formula.get_part_by_tex(action["tex"])
             assert part, (
                 f"{action['tex']} was not isolated in {self.formula.tex_string}"
             )
-            self.play(part.animate.set_color(YELLOW), Circumscribe(part, color=YELLOW))
-        elif kind == "note":
+            return [part.animate.set_color(YELLOW), Circumscribe(part, color=YELLOW)]
+        if kind == "note":
             note = MathTex(action["tex"], font_size=44)
             framed = VGroup(note, SurroundingRectangle(note, color=BLUE, buff=0.25))
             if self.notes:
                 framed.next_to(self.notes, DOWN, buff=0.4)
             else:
-                framed.move_to(NOTES_TOP + framed.height / 2 * DOWN)
+                top = self.formula_top * np.array([1, 0, 0]) + NOTES_TOP
+                framed.move_to(top + framed.height / 2 * DOWN)
             self.notes.add(framed)
-            self.play(FadeIn(framed, shift=0.3 * UP))
-        elif kind == "box":
+            return [FadeIn(framed, shift=0.3 * UP)]
+        if kind == "box":
             assert self.formula
             box = SurroundingRectangle(self.formula, color=GREEN, buff=0.25)
             self.boxes.append(box)
-            self.play(Create(box))
-        elif kind == "clear":
-            shown = [
-                FadeOut(mobject) for mobject in (self.formula, self.notes) if mobject
-            ]
-            if fades := shown + self.remove_boxes():
-                self.play(*fades)
-            self.formula, self.notes = None, VGroup()
-        elif kind == "wait":
-            self.wait(action["seconds"])
-        else:
-            raise ValueError(f"unknown action {kind!r}")
+            return [Create(box)]
+        if kind == "polygon":
+            filled = "color" in action
+            shape = Polygon(
+                *[self.locate(point) for point in action["points"]],
+                color=COLORS[action["color"]] if filled else WHITE,
+                fill_opacity=0.6 if filled else 0,
+                stroke_width=3,
+            )
+            self.figure[action["name"]] = shape
+            return [FadeIn(shape) if filled else Create(shape)]
+        if kind == "label":
+            label = MathTex(action["tex"], font_size=44).move_to(
+                self.locate(action["at"])
+            )
+            self.figure[action["name"]] = label
+            return [Write(label)]
+        if kind == "move":
+            shift = self.unit * np.array([*action["by"], 0])
+            return [self.figure[action["name"]].animate.shift(shift)]
+        if kind == "remove":
+            return [FadeOut(self.figure.pop(name)) for name in action["names"]]
+        if kind == "clear":
+            shown = [m for m in (self.formula, self.notes) if m] + list(
+                self.figure.values()
+            )
+            self.formula, self.notes, self.figure = None, VGroup(), {}
+            return [*[FadeOut(mobject) for mobject in shown], *self.remove_boxes()]
+        raise ValueError(f"unknown action {kind!r}")

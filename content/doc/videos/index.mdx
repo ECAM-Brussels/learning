@@ -61,18 +61,22 @@ import squares from './_difference-of-squares.video'
 
 ## Les commandes
 
-| Commande             | Effet                                                                   |
-| -------------------- | ----------------------------------------------------------------------- |
-| `title texte`        | Affiche un titre en haut de la vidéo, du début à la fin                 |
-| `say phrase`         | Fait dire la phrase à la voix, qui l'affiche aussi en sous-titre        |
-| `write formule`      | Écrit une formule au centre de l'écran                                  |
-| `transform formule`  | Transforme la formule affichée en une autre                             |
-| `highlight morceau`  | Colore un morceau de la formule affichée                                |
-| `note formule`       | Ajoute un rappel encadré sous la formule                                |
-| `box`                | Encadre la formule affichée, pour le résultat                           |
-| `clear`              | Efface l'écran, sauf le titre                                           |
-| `wait secondes`      | Attend, sans rien dire                                                  |
-| `at repère commande` | Lance une commande pendant la phrase au-dessus, au mot marqué `@repère` |
+| Commande                      | Effet                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `title texte`                 | Affiche un titre en haut de la vidéo, du début à la fin                 |
+| `say phrase`                  | Fait dire la phrase à la voix, qui l'affiche aussi en sous-titre        |
+| `write formule`               | Écrit une formule au centre de l'écran                                  |
+| `transform formule`           | Transforme la formule affichée en une autre                             |
+| `highlight morceau`           | Colore un morceau de la formule affichée                                |
+| `note formule`                | Ajoute un rappel encadré sous la formule                                |
+| `box`                         | Encadre la formule affichée, pour le résultat                           |
+| `clear`                       | Efface l'écran, sauf le titre                                           |
+| `wait secondes`               | Attend, sans rien dire                                                  |
+| `polygon nom points couleur`  | Dessine un polygone, rempli s'il a une couleur                          |
+| `label nom formule at (x, y)` | Écrit une formule à un point de la figure                               |
+| `move nom by (dx, dy)`        | Fait glisser un polygone ou une étiquette                               |
+| `remove nom nom…`             | Efface des polygones ou des étiquettes                                  |
+| `at repère commande`          | Lance une commande pendant la phrase au-dessus, au mot marqué `@repère` |
 
 Les formules s'écrivent en LaTeX, sans dollars :
 `write \frac{1}{x}` écrit une fraction.
@@ -105,6 +109,36 @@ say        On reconnaît deux carrés : @a x carré, et @b neuf.
 Ici, $x^2$ se colore quand la voix dit « x carré », et 9 quand elle dit « neuf ».
 Le nom du repère est libre ; il n'est ni lu ni affiché.
 Un repère en tête de phrase, `say @n Or, …`, lance l'action dès que la phrase commence.
+Plusieurs lignes `at` pour un même repère lancent leurs commandes ensemble.
+
+## Dessiner une figure
+
+Une figure se dessine dans un repère dont on choisit les unités :
+`polygon` reçoit un nom, puis les sommets du polygone, `(x, y)`,
+et enfin une couleur pour le remplir,
+parmi `blue`, `green`, `red`, `yellow`, `orange`, `purple`, `teal` et `grey`.
+Sans couleur, seul son contour est tracé.
+La vidéo agrandit la figure pour qu'elle occupe la moitié gauche de l'écran,
+et place alors les formules dans la moitié droite.
+
+La preuve du théorème de Pythagore, sur [sa page](/skills/geometry/pythagoras),
+range quatre triangles dans un carré de côté $a + b$, avec $a = 2$ et $b = 3$,
+puis en fait glisser trois :
+
+```text
+say        Plaçons dans ses coins @t quatre triangles rectangles identiques.
+  at t     polygon t1 (0, 0) (2, 0) (0, 3) blue
+  at t     polygon t2 (5, 0) (5, 2) (2, 0) green
+  at t     polygon t3 (5, 5) (3, 5) (5, 2) orange
+  at t     polygon t4 (0, 5) (0, 3) (3, 5) purple
+say        Faisons glisser trois triangles : @a celui-ci descend, @b celui-là monte, @c et le dernier va à gauche.
+  at a     move t4 by (2, -3)
+  at b     move t1 by (0, 2)
+  at c     move t3 by (-3, 0)
+```
+
+Le nom d'un polygone ou d'une étiquette sert à le déplacer ou à l'effacer ensuite :
+deux éléments affichés ne peuvent pas porter le même nom.
 
 ## Voir la vidéo
 
