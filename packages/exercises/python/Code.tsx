@@ -78,7 +78,7 @@ export const Tests = v.union([
  *   tests={(expect) => ({
  *     'moyenne est correcte': expect.function('moyenne').toBehaveLike(
  *       'def moyenne(l):\n    return sum(l) / len(l)',
- *       [[[2, 4, 6]], [[5]], [[-1, 1]]],
+ *       [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
  *     ),
  *     "statistics n'est pas utilisé": expect.code.not.toImport('statistics'),
  *   })}

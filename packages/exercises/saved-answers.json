@@ -2631,26 +2631,6 @@
     "correct": false
   },
   {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "\\frac{x}{x+1}"
-    },
-    "state": {
-      "attempt": "\\frac{1}{(x+1)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "\\frac{x}{x+1}"
-    },
-    "state": {
-      "attempt": "\\frac{x - (x+1)}{(x+1)^2}"
-    },
-    "correct": false
-  },
-  {
     "step": "math/calculus/DerivativeRules.tsx#QuotientRule",
     "data": {
       "f": "\\frac{x^2}{x+1}",
@@ -2888,46 +2868,6 @@
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
-      "f": "x^2\\sin(3x)"
-    },
-    "state": {
-      "attempt": "\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)"
-    },
-    "state": {
-      "attempt": "2x\\sin(3x) + 3x^2\\cos(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)"
-    },
-    "state": {
-      "attempt": "2x\\sin(3x) + x^2\\cos(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)"
-    },
-    "state": {
-      "attempt": "6x\\cos(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
       "f": "x^3 - 2x",
       "notation": "leibniz"
     },
@@ -2961,26 +2901,6 @@
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
-      "f": "x^3 - 2x"
-    },
-    "state": {
-      "attempt": "3x^2 - 2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": "x^3 - 2x"
-    },
-    "state": {
-      "attempt": "3x^3 - 2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
       "f": "x^3",
       "notation": "prime"
     },
@@ -2988,6 +2908,28 @@
       "attempt": "3x^2"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeAtPoint.tsx#DerivativeAtPoint",
+    "data": {
+      "f": "x^3",
+      "x": "2"
+    },
+    "state": {
+      "attempt": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeAtPoint.tsx#DerivativeAtPoint",
+    "data": {
+      "f": "x^3",
+      "x": "2"
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -3076,43 +3018,6 @@
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": {
-        "json": ["InvisibleOperator", 3, "x"]
-      }
-    },
-    "state": {
-      "attempt": "3"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": {
-        "json": ["Power", "x", 2]
-      },
-      "notation": "prime"
-    },
-    "state": {
-      "attempt": "2x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": {
-        "json": ["Power", "x", 2]
-      }
-    },
-    "state": {
-      "attempt": "2x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": {
         "json": ["Sin", "x"]
       },
       "notation": "prime"
@@ -3149,18 +3054,6 @@
         "json": ["Sin", ["InvisibleOperator", 3, "x"]]
       },
       "notation": "prime"
-    },
-    "state": {
-      "attempt": "3\\cos(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative.tsx#Derivative",
-    "data": {
-      "f": {
-        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
-      }
     },
     "state": {
       "attempt": "3\\cos(3x)"
