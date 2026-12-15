@@ -68,7 +68,7 @@ async function findInnerBox(
   u: Expression<'output'>,
   inputs: { outer: Expression<'output'>; inner: Expression<'output'> },
 ) {
-  const du = u.diff()
+  const du = u.diff('x')
   const { inner, outer } = await allKeyed({
     inner: inputs.inner.isEqual(du),
     outer: inputs.outer.isEqual(du),
@@ -120,13 +120,13 @@ export const ChainRule = createStep({
       name: 'chain-rule-inner-box',
     })
     const lumped = createMemo(
-      () => ctx.inputs.outer.multiply(ctx.inputs.inner).isEqual(ctx.data.f.diff()),
+      () => ctx.inputs.outer.multiply(ctx.inputs.inner).isEqual(ctx.data.f.diff('x')),
       { name: 'chain-rule-lumped' },
     )
     const outerAtX = createMemo(
       () =>
         (innerBox() === 'outer' ? ctx.inputs.inner : ctx.inputs.outer).isEqual(
-          ctx.data.outer!.diff(),
+          ctx.data.outer!.diff('x'),
         ),
       { name: 'chain-rule-outer-at-x' },
     )
@@ -176,7 +176,7 @@ function PartsFeedback(
     { du: Expression<'output'>; dv: Expression<'output'> }
   >,
 ) {
-  const duRight = createMemo(() => ctx.inputs.du.isEqual(ctx.data.u.diff()), {
+  const duRight = createMemo(() => ctx.inputs.du.isEqual(ctx.data.u.diff('x')), {
     name: 'rule-du-right',
   })
   return (
@@ -202,8 +202,8 @@ const gradeParts = async (ctx: {
   inputs: { du: Expression<'output'>; dv: Expression<'output'> }
 }) => {
   const { du, dv } = await allKeyed({
-    du: ctx.inputs.du.isEqual(ctx.data.u.diff()),
-    dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff()),
+    du: ctx.inputs.du.isEqual(ctx.data.u.diff('x')),
+    dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff('x')),
   })
   return du && dv
 }

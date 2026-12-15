@@ -447,9 +447,9 @@ export const Derivative = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.data.f.diff().isEqual(ctx.inputs.attempt),
+  grade: (ctx) => ctx.data.f.diff('x').isEqual(ctx.inputs.attempt),
   feedback: remediation({
-    answer: (data) => ({ attempt: data.f.diff() }),
+    answer: (data) => ({ attempt: data.f.diff('x') }),
     mistakes: ({ data, inputs }) => listMistakes(data.f, inputs),
     ask: (props) => (
       <p>

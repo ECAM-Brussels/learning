@@ -48,12 +48,12 @@ const divide = (a: Json, b: Json): Json => ['Divide', a, b]
 const power = (a: Json, b: Json): Json => ['Power', a, b]
 const negate = (a: Json): Json => ['Negate', a]
 
-const unwrap = (json: Json): Json =>
+export const unwrap = (json: Json): Json =>
   isMathJsonFunction(json) && json[0] === 'Delimiter' && json[1] !== undefined
     ? unwrap(json[1])
     : json
 
-const dependsOn = (json: Json, x: string): boolean =>
+export const dependsOn = (json: Json, x: string): boolean =>
   json === x || (isMathJsonFunction(json) && json.slice(1).some((arg) => dependsOn(arg, x)))
 
 /** The rules of a power `u^n`, `n` a constant. */
@@ -278,7 +278,7 @@ const ce = new ComputeEngine()
 const POINTS = [0.37, 0.83, 1.41, 1.97, 2.63, 3.29, -0.71, -1.53, -2.47]
 
 /** The values of `json` at `POINTS`, `NaN` where it is undefined, or `undefined` if it can't be evaluated. */
-function evaluate(json: Json, x: string): number[] | undefined {
+export function evaluate(json: Json, x: string): number[] | undefined {
   try {
     const { success, run } = compile(ce.expr(json))
     if (!success || !run) return undefined
@@ -292,7 +292,7 @@ function evaluate(json: Json, x: string): number[] | undefined {
 }
 
 /** Whether two functions take the same values wherever both are defined, at three points at least. */
-function haveSameValues(a: number[], b: number[]) {
+export function haveSameValues(a: number[], b: number[]) {
   let compared = 0
   for (const [i, p] of a.entries()) {
     const q = b[i]!
@@ -301,6 +301,14 @@ function haveSameValues(a: number[], b: number[]) {
     compared++
   }
   return compared >= 3
+}
+
+/**
+ * The derivative of `json` with respect to `x`, built by the rules from the function as written,
+ * or `undefined` when it holds a function these rules don't know.
+ */
+export function differentiate(json: Json, x = 'x'): Json | undefined {
+  return listCandidates(json, x, 0)?.[0]?.derivative
 }
 
 const key = (mistake: DerivativeMistake) => `${mistake.code} ${stringify(mistake.at)}`

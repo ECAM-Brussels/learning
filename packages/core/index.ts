@@ -50,6 +50,14 @@ export {
   type QuantityIssue,
   type Vector,
 } from './src/expr'
+export {
+  diagnoseAntiderivative,
+  findLinearInside,
+  integrateByTable,
+  listAntiderivativeMistakes,
+  type AntiderivativeMistake,
+  type AntiderivativeMistakeCode,
+} from './src/integrals'
 export { isMathJsonFunction } from './src/mathjson'
 export { normalizeUrl, registerPages, type PageEntry } from './src/pages'
 export { registerPageSources } from './src/pageSources'

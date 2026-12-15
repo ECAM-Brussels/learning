@@ -1982,6 +1982,26 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\cos(3x)"
+    },
+    "state": {
+      "attempt": "\\frac{1}{3}\\sin(3x) + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\cos(3x)"
+    },
+    "state": {
+      "attempt": "\\sin(3x) + C"
+    },
+    "correct": false
+  },
+  {
     "step": "math/algebra/Root.tsx#Root",
     "data": {
       "expr": "2x^2 - 3x + 1",
@@ -2000,6 +2020,18 @@
     },
     "state": {
       "root": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2 + 2x",
+      "low": "0",
+      "high": "2"
+    },
+    "state": {
+      "attempt": "-12"
     },
     "correct": false
   },
@@ -2033,6 +2065,16 @@
       "expr": "3x^2 + 2x"
     },
     "state": {
+      "attempt": "x^2 + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "3x^2 + 2x"
+    },
+    "state": {
       "attempt": "x^3 + x^2 + C"
     },
     "correct": true
@@ -2054,6 +2096,30 @@
     },
     "state": {
       "attempt": "x^3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2",
+      "low": "1",
+      "high": "2"
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2",
+      "low": "1",
+      "high": "2"
+    },
+    "state": {
+      "attempt": "8"
     },
     "correct": false
   },
@@ -2172,6 +2238,26 @@
     },
     "state": {
       "factor": "x+1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "attempt": "\\frac{1}{2}\\sin(x^2) + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x\\cos(x^2)"
+    },
+    "state": {
+      "attempt": "\\sin(x^2) + C"
     },
     "correct": false
   },
@@ -2401,6 +2487,50 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x^3"
+    },
+    "state": {
+      "attempt": "\\frac{x^4}{4} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x^3"
+    },
+    "state": {
+      "attempt": "x^2 + x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": {
+        "json": ["InvisibleOperator", 2, "x"]
+      }
+    },
+    "state": {
+      "attempt": "x^2 + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": {
+        "json": ["InvisibleOperator", 3, ["Power", "x", 2]]
+      }
+    },
+    "state": {
+      "attempt": "x^3 + C"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/DerivativeRules.tsx#ChainRule",
     "data": {
       "f": "(x^2+1)^5",
@@ -2417,6 +2547,66 @@
       "inner": "2x"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "data": {
+      "f": "\\cos(3x)",
+      "inside": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "slope": {
+        "json": ["Multiply", 3, 1]
+      },
+      "outer": {
+        "json": ["Cos", "x"]
+      }
+    },
+    "state": {
+      "factor": "\\frac{1}{3}",
+      "primitive": "\\sin(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "data": {
+      "f": "\\cos(3x)",
+      "inside": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "slope": {
+        "json": ["Multiply", 3, 1]
+      },
+      "outer": {
+        "json": ["Cos", "x"]
+      }
+    },
+    "state": {
+      "factor": "\\sin(3x)",
+      "primitive": "\\frac{1}{3}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "data": {
+      "f": "\\cos(3x)",
+      "inside": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "slope": {
+        "json": ["Multiply", 3, 1]
+      },
+      "outer": {
+        "json": ["Cos", "x"]
+      }
+    },
+    "state": {
+      "factor": "3",
+      "primitive": "\\sin(3x)"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -2603,6 +2793,17 @@
       "inner": "3"
     },
     "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^2 + x + C",
+      "notation": "prime"
+    },
+    "state": {
+      "attempt": "2x + 1"
+    },
+    "correct": true
   },
   {
     "step": "math/calculus/DerivativeRules.tsx#ProductRule",
@@ -2795,6 +2996,28 @@
     },
     "state": {
       "attempt": "3x^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "data": {
+      "f": {
+        "json": ["Cos", ["InvisibleOperator", 3, "x"]]
+      },
+      "inside": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "slope": {
+        "json": ["Multiply", 3, 1]
+      },
+      "outer": {
+        "json": ["Cos", "x"]
+      }
+    },
+    "state": {
+      "factor": "\\frac{1}{3}",
+      "primitive": "\\sin(3x)"
     },
     "correct": true
   },

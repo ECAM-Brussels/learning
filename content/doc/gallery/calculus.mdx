@@ -107,13 +107,39 @@ import { Antiderivative } from '@learning/exercises/math/calculus/Integrate'
 <Antiderivative id="primitive" expr="3x^2 + 2x" />
 ```
 
-Une primitive sans constante demande si c'est l'unique solution :
+Une primitive sans constante demande si c'est l'unique primitive :
 
 <Demo.AntiderivativeConstant />
 
-Une réponse fausse fait dériver la réponse, puis repose la question :
+Une réponse fausse est dérivée, et sa dérivée comparée à la fonction à intégrer :
+elle révèle l'erreur fréquente dont elle vient et l'endroit où elle est commise,
+quelle que soit la forme de la réponse, même pour une intégrale qui demande une technique.
+Les erreurs reconnues sont l'intérieur $ax + b$ dont on ne divise pas la dérivée (ou qu'on multiplie),
+la puissance augmentée sans diviser par le nouvel exposant,
+la dérivée au lieu d'une primitive, le signe d'un sinus ou d'un cosinus,
+une constante gardée, {tex`\frac{1}{x^2}`} ou {tex`\frac{1}{x^2+1}`} intégrées avec un logarithme,
+un produit ou un quotient intégré facteur par facteur,
+une exponentielle intégrée comme une puissance ou sans {tex`\ln a`},
+et, à défaut, un facteur constant faux, dont l'aide dit la valeur.
+L'élève reçoit un indice à cet endroit, puis répond à nouveau.
+Si l'erreur revient, l'intérieur $ax + b$ se pratique en une question (`LinearInside`, ci-dessous),
+et les autres erreurs font vérifier la réponse en la dérivant.
+Une réponse qu'aucune erreur fréquente ne donne fait intégrer chaque terme d'une somme,
+ou vérifier la réponse en la dérivant :
 
 <Demo.AntiderivativeWrong />
+
+## Un intérieur $ax + b$ en une question : `LinearInside`
+
+```mdx
+import { LinearInside } from '@learning/exercises/math/calculus/Integrate'
+
+<LinearInside id="interieur" f="\cos(3x)" />
+```
+
+L'élève écrit un facteur, l'inverse de la dérivée de l'intérieur,
+puis une primitive de l'extérieur calculée en l'intérieur, dans un ordre ou dans l'autre :
+diviser par la dérivée de l'intérieur fait ainsi partie de la règle.
 
 ## L'intégrale définie : `Integrate`
 
@@ -123,7 +149,9 @@ import { Integrate } from '@learning/exercises/math/calculus/Integrate'
 <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
 ```
 
-Après une réponse fausse, il fait chercher les primitives, avec leur propre aide,
+Les erreurs d'évaluation se reconnaissent à la valeur, et l'aide les nomme aussitôt :
+les bornes inversées, {tex`F(a)`} oubliée, ou ajoutée plutôt que soustraite.
+Après une autre réponse fausse, il fait chercher les primitives, avec leur propre aide,
 puis repose la question :
 
 <Demo.IntegrateGuided />
