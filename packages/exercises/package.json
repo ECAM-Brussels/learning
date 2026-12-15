@@ -47,7 +47,7 @@
   "devDependencies": {
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
-    "safe-stable-stringify": "^3.0.1"
+    "safe-stable-stringify": "catalog:"
   },
   "peerDependencies": {
     "typescript": "^5"
