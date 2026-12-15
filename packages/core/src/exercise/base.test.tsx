@@ -666,10 +666,9 @@ describe('Step', () => {
       const button = await screen.findByRole('button', { name: "Recommencer l'exercice" })
       expect(hasPermissions).toHaveBeenCalledWith(['exercise:deleteOwn'])
       fireEvent.click(button)
-      expect(await screen.findByRole('button', { name: 'Soumettre' })).toBeInTheDocument()
-      expect(stored('reset')).toEqual([
-        { data: { a: 2, b: 3 }, state: { answer: '4' }, submitted: false },
-      ])
+      // The answer is emptied too: starting again is from scratch.
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''))
+      expect(stored('reset')).toEqual([{ data: { a: 2, b: 3 }, state: {}, submitted: false }])
       expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
     })
 

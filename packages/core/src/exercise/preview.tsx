@@ -56,7 +56,7 @@ function memoryContext(): ExerciseContext {
       const sequence = ensureSequence(ctx)
       const first = sequence[ctx.sequencePosition]?.[0]
       sequence[ctx.sequencePosition] = first
-        ? { 0: { ...first, submitted: false, correct: undefined } }
+        ? { 0: { ...first, state: {}, submitted: false, correct: undefined } }
         : {}
     },
   }

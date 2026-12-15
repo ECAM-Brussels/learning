@@ -934,7 +934,9 @@ function StepBody<S extends StepSchema>(props: StepProps<S> & { id?: string }) {
   const reset = action(async function* () {
     if (!canReset()) return
     setResetting(true)
+    // Starting again starts from an empty answer, keeping the data, which a generated question was drawn from.
     setStep((s) => {
+      s.state = {} as typeof s.state
       s.submitted = false
       s.correct = undefined
     })

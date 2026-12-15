@@ -199,7 +199,7 @@ describe('reading answers', () => {
 })
 
 describe('reset', () => {
-  test('starts the exercise again with the same question, and forgets the conversation', async () => {
+  test('starts the exercise again with the same question, an empty answer, and forgets the conversation', async () => {
     await remote.saveStep(at(0), step({ attempt: 'x' }, false), options())
     await remote.saveStep(at(0, 1), step({ root: '1' }, true), options())
     await remote.saveStep(at(1), step({ attempt: 'z' }, true), options())
@@ -210,7 +210,7 @@ describe('reset', () => {
       {
         ...at(0),
         data: { expr: 'x^2 - 1' },
-        state: { attempt: 'x' },
+        state: {},
         submitted: false,
         correct: null,
       },

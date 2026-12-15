@@ -201,13 +201,14 @@ describe('exercises answered by a logged-in student', () => {
     fireEvent.click(await screen.findByRole('button', { name: "Recommencer l'exercice" }))
     await eventually(async () =>
       expect(await rows()).toMatchObject([
-        { position: 0, data: { a: 2, b: 3 }, submitted: false, correct: null },
+        { position: 0, data: { a: 2, b: 3 }, state: {}, submitted: false, correct: null },
       ]),
     )
     await eventually(() =>
       expect(screen.getAllByRole('button', { name: 'Soumettre' })).toHaveLength(1),
     )
     expect(screen.queryByTestId('hint')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('')
   })
 
   test("don't show another student's answers", async () => {
