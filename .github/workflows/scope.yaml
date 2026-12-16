@@ -1,0 +1,38 @@
+name: Course scope
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+concurrency:
+  group: scope-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  # Lets a course's teachers merge changes to its folder alone,
+  # and keeps what a maintainer reviews in pull requests of its own (scripts/pr-scope.ts).
+  scope:
+    name: Course scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # From main, never from the pull request, which could otherwise change the rules it is checked by.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Check what the pull request changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' \
+            | bun scripts/pr-scope.ts "$AUTHOR"

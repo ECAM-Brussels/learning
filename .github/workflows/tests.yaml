@@ -39,6 +39,10 @@ jobs:
       - name: Run tests
         run: bun run test --filter='!@learning/symapi'
 
+      # The Course scope check runs main's copy (scope.yaml): this tests a pull request's changes to it.
+      - name: Test the Course scope check
+        run: bun test scripts/pr-scope.test.ts
+
       - name: Name covered files from the repository's root
         run: bun scripts/coverage-paths.mjs
 

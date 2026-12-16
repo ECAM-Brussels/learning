@@ -1,0 +1,6 @@
+# What a pull request changes outside a course folder waits for a maintainer's review.
+# Course folders have no owner, so that their teachers merge their own pull requests:
+# the Course scope check (.github/workflows/scope.yaml) lets only a course's teachers,
+# listed in .github/course-teachers.json, change its folder, and only on its own.
+*                @khoi-nguyen
+/content/MA1M/
