@@ -39,6 +39,21 @@ There `PREVIEW=1` lets anyone sign in as anyone without Microsoft (`packages/aut
 which `apps/ecam/e2e/preview.test.ts` checks never happens on the real site.
 The server runs `preview/` from `main`, never from the pull request: a change there takes effect once merged.
 
+## Pull requests
+
+`.github/course-teachers.json` lists the maintainers and, on GitHub, each course's teachers.
+A teacher merges a pull request that changes only their course's folder (and `pages.json` and `file-routes.d.ts`, which a new page changes);
+anything else, packages, apps, `doc`, the home page, another course or that list, waits for a maintainer's review (`.github/CODEOWNERS`).
+The Course scope check (`scripts/pr-scope.ts`) fails a teacher's pull request that changes their course and anything else, or two courses:
+so, working for a teacher, keep a change to shared code out of the course's branch.
+Write what the course needs in its folder first, even if it repeats what a package has;
+when a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
+put that change on a branch of its own from `main`, for a pull request a maintainer reviews,
+and keep the course working without it until it is merged.
+Find the teacher's GitHub login with `gh api user --jq .login`.
+A teacher missing from their course in that list adds themselves in a pull request of its own,
+as a new course does (the `new-course` skill), which a maintainer reviews once.
+
 ## Writing tests
 
 Name each test after what a student or teacher should see or get, and check that:
