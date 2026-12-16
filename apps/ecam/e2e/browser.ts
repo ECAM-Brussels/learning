@@ -131,3 +131,27 @@ export async function eventually<T>(read: () => Promise<T>, expected: T, timeout
   }
   expect(value as unknown).toEqual(expected)
 }
+
+/**
+ * Scrolls to an exercise of the page, as a student does, and gives it once it has rendered:
+ * a page renders an exercise far from the screen only once the reader comes near it.
+ * Call it again after a reload, which may leave the page elsewhere.
+ */
+export async function scrollToExercise(page: Page, sequenceId: string) {
+  const id = `exercise-${sequenceId}`
+  // Scrolled from the page rather than with the locator, which fails when the exercise replaces its placeholder meanwhile.
+  // Each try scrolls to another element of that id: a placeholder the server rendered may stay beside the exercise,
+  // when the browser's clock, faked by a scenario, disagrees with the server's.
+  await page.waitForFunction(
+    ({ id, placeholder }) => {
+      const found = Array.from(document.querySelectorAll(`[id="${id}"]`))
+      const state = window as unknown as { scrollTries?: number }
+      state.scrollTries = (state.scrollTries ?? 0) + 1
+      found[state.scrollTries % Math.max(found.length, 1)]?.scrollIntoView()
+      return found.some((element) => !element.querySelector(placeholder))
+    },
+    { id, placeholder: '[aria-busy="true"]' },
+    { polling: 100 },
+  )
+  return page.locator(`#${id}`)
+}

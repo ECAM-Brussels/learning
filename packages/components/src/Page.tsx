@@ -12,6 +12,7 @@ import {
   type ParentComponent,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
 import { useLang, useShowsTOC, type Lang } from './Meta'
@@ -95,7 +96,9 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
           }}
         >
           <TOCContext value={context}>
-            <Boundary fallback={label().loading}>{props.children}</Boundary>
+            <RendersWhenNear value={true}>
+              <Boundary fallback={label().loading}>{props.children}</Boundary>
+            </RendersWhenNear>
           </TOCContext>
         </MDXProvider>
       </main>

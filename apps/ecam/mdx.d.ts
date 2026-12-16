@@ -13,6 +13,6 @@ interface MDXProvidedComponents {
   Code: typeof import('@learning/components').Code
   Deck: typeof import('@learning/components').Deck
   Highlight: typeof import('@learning/components').Highlight
-  Latex: typeof import('@learning/components').Latex
+  Formula: typeof import('@learning/components').Formula
   Steps: typeof import('@learning/components').Steps
 }

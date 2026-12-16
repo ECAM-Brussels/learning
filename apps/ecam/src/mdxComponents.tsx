@@ -1,4 +1,4 @@
-import { Boundary, Code, Deck, Environment, Highlight, Latex, Steps } from '@learning/components'
+import { Boundary, Code, Deck, Environment, Formula, Highlight, Steps } from '@learning/components'
 import type { Components } from '@learning/mdx'
 import { environments } from '@learning/mdx/syntax'
 import { Show } from 'solid-js'
@@ -33,11 +33,7 @@ export const mdxComponents: Components = {
       <Highlight {...attrs} />
     </Boundary>
   ),
-  Latex: (attrs) => (
-    <Boundary>
-      <Latex {...attrs} />
-    </Boundary>
-  ),
+  Formula,
   Deck,
   Steps: (attrs) => (
     <Boundary>

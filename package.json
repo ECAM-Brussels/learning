@@ -44,6 +44,7 @@
     "drizzle-orm": "^1.0.0-rc.6",
     "es-toolkit": "^1.47.1",
     "filesystem-routing": "latest",
+    "katex": "^0.19.1",
     "@testing-library/jest-dom": "^7.0.0",
     "@types/bun": "^1.4.5",
     "@fortawesome/fontawesome-common-types": "^7.3.1",

@@ -717,8 +717,14 @@ export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
   // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
+  // In a page, each waits until it nears the screen, so that a long page shows before all its exercises have rendered.
+  const inherited = useContext(StepContext)
   return (
-    <ClientOnly fallback={<ExercisePlaceholder />}>
+    <ClientOnly
+      fallback={<ExercisePlaceholder />}
+      whenNear
+      id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
+    >
       <Errored fallback={(err) => <ErrorFallback error={err()} />}>
         <StepBody {...props} />
       </Errored>

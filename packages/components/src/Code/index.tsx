@@ -14,6 +14,7 @@ import {
   type Component,
   type ComponentProps,
 } from 'solid-js'
+import { ClientOnly } from '../ClientOnly'
 import { FormState } from '../Form'
 
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
@@ -174,39 +175,42 @@ export const Code: Component<Props> = (rawProps) => {
         </div>
         <Show when={props.run}>
           <div class="min-w-0">
-            <Loading on={code()}>
-              <Show
-                when={props.lang === 'python'}
-                fallback={
-                  <JavaScript
+            {/* Waits until near the screen: a long page has many outputs, and the first one loads Python. */}
+            <ClientOnly fallback={<div class="h-8" />} whenNear>
+              <Loading on={code()}>
+                <Show
+                  when={props.lang === 'python'}
+                  fallback={
+                    <JavaScript
+                      class="my-0 py-0"
+                      value={code()}
+                      lang={props.lang === 'python' ? 'javascript' : props.lang}
+                      framework={props.framework}
+                      root={props.root}
+                      api={props.server}
+                      stdin={asksInput() ? stdin() : undefined}
+                      html={props.html}
+                      onChange={(output) => {
+                        setStatus(output.status === 'done' ? 'done' : 'running')
+                      }}
+                    />
+                  }
+                >
+                  <Python
                     class="my-0 py-0"
                     value={code()}
-                    lang={props.lang === 'python' ? 'javascript' : props.lang}
-                    framework={props.framework}
-                    root={props.root}
-                    api={props.server}
+                    math={props.math}
                     stdin={asksInput() ? stdin() : undefined}
-                    html={props.html}
+                    hidden={props.hidden}
+                    explain={props.explainErrors}
+                    holdLine={props.mode === 'automatic' && typing() ? cursorLine() : undefined}
                     onChange={(output) => {
                       setStatus(output.status === 'done' ? 'done' : 'running')
                     }}
                   />
-                }
-              >
-                <Python
-                  class="my-0 py-0"
-                  value={code()}
-                  math={props.math}
-                  stdin={asksInput() ? stdin() : undefined}
-                  hidden={props.hidden}
-                  explain={props.explainErrors}
-                  holdLine={props.mode === 'automatic' && typing() ? cursorLine() : undefined}
-                  onChange={(output) => {
-                    setStatus(output.status === 'done' ? 'done' : 'running')
-                  }}
-                />
-              </Show>
-            </Loading>
+                </Show>
+              </Loading>
+            </ClientOnly>
           </div>
         </Show>
       </div>

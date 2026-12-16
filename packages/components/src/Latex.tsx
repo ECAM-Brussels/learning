@@ -1,5 +1,5 @@
+import { renderLatex } from '@learning/mdx/katex'
 import { type JSX } from '@solidjs/web'
-import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { createMemo, Loading } from 'solid-js'
 
@@ -15,20 +15,7 @@ export function Latex(props: {
   value?: string
   displayMode?: boolean
 }): JSX.Element {
-  const html = createMemo(() => {
-    if (!props.value) return ''
-    return katex.renderToString(props.value, {
-      displayMode: props.displayMode,
-      strict: false,
-      throwOnError: false,
-      output: 'html',
-      macros: {
-        '\\placeholder': '',
-        '\\exponentialE': 'e',
-        '\\imaginaryI': 'i',
-      },
-    })
-  })
+  const html = createMemo(() => (props.value ? renderLatex(props.value, props.displayMode) : ''))
   // A span even in display mode, where KaTeX's own span is a block:
   // a displayed formula may sit in a paragraph, where the HTML parser would move a div out.
   return (

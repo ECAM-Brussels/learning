@@ -2,7 +2,7 @@
 // one by one, found by name, or a course's table.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -26,7 +26,7 @@ const addStudent = (email: string, name: string) =>
 /** Answers the doc's live example of `MultipleChoice`, whose right answer is B. */
 async function answerMultipleChoice(page: Page, choice: string) {
   await page.goto('/doc/exercises')
-  const step = page.locator('#exercise-demo-choix-multiple')
+  const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator(`[data-choice="${choice}"]`).check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
   await step.getByText(choice === 'B' ? '✓' : '❌').waitFor()

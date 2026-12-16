@@ -1,4 +1,5 @@
 import { Latex, useLang } from '@learning/components'
+import { isDisplayedTex } from '@learning/mdx/katex'
 import { mapAsync } from 'es-toolkit'
 import { createMemo, Errored, Loading } from 'solid-js'
 import { withDecimalComma } from './form'
@@ -22,7 +23,7 @@ function Tex(props: {
   const latex = createMemo(() => {
     return String.raw(props.strings, ...parsed())
   })
-  const displayMode = createMemo(() => latex().split('\n').length > 1)
+  const displayMode = createMemo(() => isDisplayedTex(latex(), props.displayMode))
   return (
     <Errored
       fallback={
@@ -32,7 +33,7 @@ function Tex(props: {
       }
     >
       <Loading>
-        <Latex value={latex()} displayMode={displayMode() || props.displayMode} />
+        <Latex value={latex()} displayMode={displayMode()} />
       </Loading>
     </Errored>
   )

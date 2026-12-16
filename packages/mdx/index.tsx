@@ -19,10 +19,8 @@ export type Components = Partial<
       lang?: string
       code: string
     }>
-    Latex: Component<{
-      value: string
-      displayMode?: boolean
-    }>
+    /** A formula KaTeX rendered as the page was built. */
+    Formula: Component<{ html: string }>
     Steps: Component<{
       children: JSX.Element[]
     }>

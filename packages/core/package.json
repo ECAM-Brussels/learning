@@ -3,6 +3,9 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "devDependencies": {
     "@solidjs/testing-library": "catalog:",
     "@testing-library/jest-dom": "catalog:",

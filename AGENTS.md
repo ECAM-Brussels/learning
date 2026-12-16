@@ -155,6 +155,8 @@ otherwise every component in MDX loses its types.
 Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`\frac{a}{b}`}``, ``{tex.display`…`}``), not `$…$`:
 the MDX language server reads the braces as expressions,
 and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
+The pipeline renders `$…$` and a `tex` without `${…}` with KaTeX as it builds the page (`Formula`, `packages/mdx/katex.ts`),
+so that the browser neither loads KaTeX nor renders them again: only a `tex` with values waits for the browser.
 The pipeline reads code blocks' options (`python run highlight="2"`), directives and decks' brackets
 with `packages/mdx/syntax.js`, and `.remarkrc.js` reports through ESLint what it would ignore or refuse:
 a new option, directive or box goes there, so that both stay in step.
@@ -217,6 +219,10 @@ Data several topics use lives with the topic that introduces it, and the others 
 The page imports what it shows by name, `import { Sudoku, SudokuFigure } from './_sudoku'`, then `<Sudoku />`.
 A course folder holds its banner, layout, home page and chapters:
 the image of a chapter's card on the home page is in the chapter's folder (`MN1M/01-python/card.jpg`).
+
+`@learning/core` and `@learning/components` declare that only their CSS has side effects (`sideEffects` in their `package.json`),
+so that a page's bundle leaves out what it doesn't use, such as JSXGraph and Compute Engine:
+a module of theirs that matters for what its import does, rather than for what it exports, is listed there.
 
 What several pages or courses use goes up a level:
 an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Figure.tsx`, `Diagrams.tsx`),
@@ -435,6 +441,9 @@ It needs Chrome or Chromium, takes a few minutes and about 6 GB,
 and `HYDRATION_ONLY=<part of an address>` checks only some pages.
 
 - Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
+  and, in a `Page`, only once their placeholder comes within a screen of the viewport (`whenNear`),
+  as do the outputs of runnable code: a long page would otherwise build all of them before it shows anything.
+  The placeholder carries the exercise's anchor id; an address with a hash, printing and `PageRecorder` render them all at once.
   as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
@@ -475,4 +484,5 @@ Write it with `scenario` (`e2e/browser.ts`) rather than `test`:
 when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it opened (`bunx playwright-core show-trace <file>`),
 and a screenshot and the HTML of those still open, which CI uploads.
 Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.
+An exercise far down a page renders only once the reader nears it: reach it with `scrollToExercise`, again after a reload.
 `E2E_LOG=file` keeps the test site's output.

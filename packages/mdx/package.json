@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@solidjs/web": "catalog:",
+    "katex": "catalog:",
     "satteri": "^0.11.7",
     "solid-js": "catalog:",
     "valibot": "catalog:",
@@ -25,6 +26,7 @@
   "exports": {
     ".": "./index.tsx",
     "./config": "./config.ts",
+    "./katex": "./katex.ts",
     "./brackets": "./brackets.ts",
     "./vite": "./vite.ts",
     "./frontmatter": "./frontmatter.js",
