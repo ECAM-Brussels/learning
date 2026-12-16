@@ -286,6 +286,34 @@
     "release": "2026-11-05T06:00:00.000Z",
     "sequences": [
       {
+        "id": "sin-x2-image-at-1",
+        "exercises": 1,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
+      },
+      {
+        "id": "sin-x2-derivative-at-1",
+        "exercises": 1,
+        "skills": [
+          "numerical/automatic-differentiation/dual-numbers"
+        ]
+      },
+      {
+        "id": "newton-raphson-sqrt3",
+        "exercises": 1,
+        "skills": [
+          "numerical/newton-raphson"
+        ]
+      },
+      {
+        "id": "newton-raphson-sqrt3-2",
+        "exercises": 1,
+        "skills": [
+          "numerical/newton-raphson"
+        ]
+      },
+      {
         "id": "first-example",
         "exercises": 1,
         "skills": [
@@ -322,20 +350,6 @@
         ]
       },
       {
-        "id": "sin-x2-image-at-1",
-        "exercises": 1,
-        "skills": [
-          "numerical/automatic-differentiation/dual-numbers"
-        ]
-      },
-      {
-        "id": "sin-x2-derivative-at-1",
-        "exercises": 1,
-        "skills": [
-          "numerical/automatic-differentiation/dual-numbers"
-        ]
-      },
-      {
         "id": "automatic-differentiation-with-python",
         "exercises": 3,
         "skills": [
@@ -360,20 +374,6 @@
           "numerical/automatic-differentiation/tangent",
           "numerical/automatic-differentiation/tangent",
           "numerical/automatic-differentiation/tangent"
-        ]
-      },
-      {
-        "id": "newton-raphson-sqrt3",
-        "exercises": 1,
-        "skills": [
-          "numerical/newton-raphson"
-        ]
-      },
-      {
-        "id": "newton-raphson-sqrt3-2",
-        "exercises": 1,
-        "skills": [
-          "numerical/newton-raphson"
         ]
       },
       {
@@ -598,6 +598,27 @@
     "course": "Algorithms",
     "sequences": [
       {
+        "id": "dp-naive-complexity",
+        "exercises": 1,
+        "skills": [
+          "algorithms/complexity/dynamic-programming"
+        ]
+      },
+      {
+        "id": "dp-fib-calls",
+        "exercises": 1,
+        "skills": [
+          "algorithms/dynamic-programming/memoization"
+        ]
+      },
+      {
+        "id": "dp-memo-complexity",
+        "exercises": 1,
+        "skills": [
+          "algorithms/complexity/dynamic-programming"
+        ]
+      },
+      {
         "id": "dp-lcs",
         "exercises": 3,
         "skills": [
@@ -665,27 +686,6 @@
           "algorithms/dynamic-programming/recurrence",
           "algorithms/complexity/dynamic-programming",
           "algorithms/dynamic-programming/parent-pointers"
-        ]
-      },
-      {
-        "id": "dp-naive-complexity",
-        "exercises": 1,
-        "skills": [
-          "algorithms/complexity/dynamic-programming"
-        ]
-      },
-      {
-        "id": "dp-fib-calls",
-        "exercises": 1,
-        "skills": [
-          "algorithms/dynamic-programming/memoization"
-        ]
-      },
-      {
-        "id": "dp-memo-complexity",
-        "exercises": 1,
-        "skills": [
-          "algorithms/complexity/dynamic-programming"
         ]
       }
     ]
