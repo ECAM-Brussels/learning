@@ -24,7 +24,9 @@ Ask for whatever the request leaves out, all at once
    The breadcrumbs show it after the code, `MA2M: Analyse 2`;
    the card on the site's home page shows the name alone.
 4. **Its teachers**, who may draw on its slides during class and regrade its exercises:
-   their email addresses, or nobody for now.
+   their email addresses, or nobody for now;
+   and, on GitHub, who may publish changes to the course without a review:
+   the teacher's own login, found with `gh api user --jq .login` rather than asked, and any colleague's.
 5. **The banner** of its card on the site's home page:
    an image the teacher supplies (put it in the course folder), or an SVG that Claude draws on the course's subject.
 6. **Its chapters**: whether to create a page for each planned chapter or session now, and if so their titles,
@@ -83,7 +85,13 @@ With `CODE`, the code, and `Name`, the name:
    saved as `content/CODE/banner.svg` (or `.png`, `.jpg`).
 4. **The card** on `content/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
 
-5. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
+5. **Its teachers on GitHub** ("Pull requests" in the root `AGENTS.md`):
+   add `"CODE": ["login", …]` to `courses` in `.github/course-teachers.json`,
+   and a line `/content/CODE/` without owners to `.github/CODEOWNERS`, beside the other courses',
+   so that they merge the course's later pull requests themselves.
+   `bun test scripts/pr-scope.test.ts` checks that the two agree.
+
+6. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
    in `content/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in the root `AGENTS.md`.
    Write only what was answered, with no empty heading;
    if every question was skipped, create no file.
@@ -94,7 +102,7 @@ Follow `AGENTS.md` in every MDX file: one clause per line, French typography in 
 
 - The dev server regenerates `apps/ecam/file-routes.d.ts` once the folder exists, which gives `paths.CODE` its type:
   start it with `bun run dev` if it isn't running, and keep the regenerated file in the change.
-- `bun run typecheck` and `bun run lint`.
+- `bun run typecheck`, `bun run lint` and `bun test scripts/pr-scope.test.ts`.
 - Open `http://localhost:3000/` and `http://localhost:3000/CODE` to see the card, the breadcrumbs and each chapter page.
 
 ## 4. Tell the teacher
@@ -108,4 +116,7 @@ In a few plain sentences, in their language:
   which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
 - the preferences saved in `content/CODE/AGENTS.md`, if any, which they may read and edit,
   and that Claude will ask whether a new preference is for one page or the whole course;
+- that a maintainer reviews this first pull request, since it adds the course's card to the home page and its teachers to the list,
+  and that afterwards they merge the pull requests that change only their course themselves,
+  whereas a change to the platform (a package, `doc`, another course) goes in a pull request of its own, which a maintainer reviews;
 - that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").

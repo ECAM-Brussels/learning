@@ -5,8 +5,8 @@ title: Proposer ses modifications
 # Proposer ses modifications
 
 Vos modifications restent sur votre ordinateur jusqu'à ce que vous les proposiez.
-Une autre personne de l'équipe les relit,
-puis elles sont publiées sur le site.
+Celles de votre cours, vous les publiez vous-même ;
+celles du reste de la plateforme, une autre personne de l'équipe les relit d'abord.
 Tout se fait depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitHub.
 
 ## Le vocabulaire
@@ -36,10 +36,29 @@ Tout se fait depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitH
 4. **Envoyer la branche**, avec le bouton **Publish Branch** puis **Sync Changes**.
 5. **Ouvrir une pull request** sur [GitHub](https://github.com/ECAM-Brussels/learning/pulls) :
    GitHub propose de le faire pour la branche que vous venez d'envoyer.
-   Décrivez ce que vous avez fait, et demandez une relecture.
+   Décrivez ce que vous avez fait.
+6. **Publier**, quand les vérifications sont passées :
+   le bouton **Merge pull request** publie une pull request qui ne change que votre cours.
+   Les autres attendent qu'un·e responsable de la plateforme les relise.
 
 Vous pouvez enregistrer plusieurs commits sur une branche avant d'ouvrir la pull request,
 et en ajouter après pour tenir compte de la relecture.
+
+## Votre cours et le reste de la plateforme
+
+Le fichier `.github/course-teachers.json` donne, pour chaque cours,
+le nom d'utilisateur GitHub des enseignant·es qui le publient sans relecture.
+Une pull request ne change donc que votre cours, ou que le reste :
+si votre cours a besoin d'une modification de la plateforme
+(un type d'exercice, un composant, une page de cette documentation),
+proposez-la dans une pull request à part, depuis une branche créée à partir de `main`,
+et faites fonctionner votre cours sans elle en attendant qu'elle soit publiée.
+La vérification **Course scope** refuse une pull request qui mélange les deux,
+et son message liste les fichiers à déplacer.
+
+Pour être ajouté·e à un cours, ou pour en créer un,
+la pull request modifie aussi `.github/course-teachers.json` :
+celle-là est relue une fois, les suivantes non.
 
 ## Les vérifications automatiques
 
