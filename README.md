@@ -121,7 +121,7 @@ To set up the server, once:
    ```
 3. The password, and nginx:
    ```sh
-   sudo htpasswd -c /etc/nginx/preview.htpasswd apercu   # apt install apache2-utils
+   sudo htpasswd -c /etc/nginx/preview.htpasswd preview   # apt install apache2-utils
    sudo cp ~/git/learning/preview/nginx.conf /etc/nginx/sites-enabled/preview
    sudo nginx -t && sudo systemctl reload nginx
    ```
