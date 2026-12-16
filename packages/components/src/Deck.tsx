@@ -405,7 +405,7 @@ function Section(props: Omit<SlideProps, 'title'>) {
           'flex h-full flex-col text-left text-[48px] leading-snug',
           // Like Beamer's \alert; in MDX, bold text and headings are the page's, which a deck can't swap.
           '[&_strong]:font-normal [&_strong]:text-(--m-accent)',
-          '[&_a]:text-(--m-accent) [&_a]:underline [&_pre]:text-[32px]',
+          '**:data-code:text-[32px] [&_a]:text-(--m-accent) [&_a]:underline [&_pre]:text-[32px]',
           '[&_blockquote]:border-l-4 [&_blockquote]:border-(--m-accent) [&_blockquote]:pl-6 [&_blockquote]:italic',
           '[&_:is(h3,h4,h5,h6)]:text-(--m-accent) [&_h3]:text-[54px]',
           // Browsers draw them at a fixed size, which a 1920-pixel slide shrinks out of sight.

@@ -1,5 +1,5 @@
 import { EditorView } from '@codemirror/view'
-import { render, waitFor } from '@solidjs/testing-library'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test'
 import { createSignal, flush } from 'solid-js'
 import { Code } from './Code'
@@ -17,6 +17,9 @@ afterAll(() => {
 })
 
 const editor = async () => {
+  if (!document.querySelector('.cm-editor')) {
+    fireEvent.click(await screen.findByRole('textbox', { name: 'Code' }))
+  }
   await waitFor(() => expect(document.querySelector('.cm-editor')).not.toBeNull())
   return EditorView.findFromDOM(document.querySelector('.cm-editor')!)!
 }

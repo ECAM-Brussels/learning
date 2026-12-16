@@ -1,8 +1,10 @@
 import type { JavaScriptFramework } from '@learning/repl'
+import { shikiToMonaco } from '@shikijs/monaco'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
-import { tw } from '../classes'
+import { CODE_PADDING, highlightedLine, LINE_NUMBERS } from './frame'
+import { CODE_THEME, loadHighlighter, loadLanguage } from './highlighter'
 import type { CodeLang, EditorProps } from './index'
 import { registerPython } from './python'
 import { lintPython } from './pythonLint'
@@ -65,6 +67,11 @@ for (const defaults of DEFAULTS) {
     diagnosticCodesToIgnore: [2307, 2792, 7016, 2875, 7026],
   })
 }
+
+// Shiki colours the code, as it does the code shown highlighted, rather than Monaco's own grammars.
+const colours = Promise.all(['python', 'javascript', 'typescript'].map(loadLanguage))
+  .then(loadHighlighter)
+  .then((highlighter) => shikiToMonaco(highlighter, monaco))
 
 const typesLoaded = new Set<JavaScriptFramework>()
 /**
@@ -147,7 +154,7 @@ export default function Code(props: EditorProps) {
           range: new monaco.Range(line, 1, line, 1),
           options: {
             isWholeLine: true,
-            className: tw`bg-sky-100/50`,
+            className: highlightedLine,
           },
         }
       }),
@@ -161,8 +168,16 @@ export default function Code(props: EditorProps) {
     },
   )
 
-  function mount() {
-    if (editor || !container) return
+  let visible = false
+  let mounting = false
+  // Once: an editor that mounts again, as it comes back on screen, leaves the focus where it is.
+  let start = props.start
+  async function mount() {
+    if (editor || mounting || !container) return
+    mounting = true
+    await colours
+    mounting = false
+    if (!visible) return
     const [language, extension] = LANGUAGES[props.lang]
     // Each editor a file of its own, at its own path, in its exercise's folder if it has one:
     // `./api` there is the exercise's server.
@@ -174,6 +189,11 @@ export default function Code(props: EditorProps) {
       language,
       monaco.Uri.parse(`file://${folder}/${number}.${extension}`),
     )
+    // Brackets in the colour of the code around them, as highlighted code has them:
+    // the editor's own option doesn't reach a model created apart.
+    model.updateOptions({
+      bracketColorizationOptions: { enabled: false, independentColorPoolPerBracketType: false },
+    })
     if (props.api) {
       // Monaco replaces a file it already has at the same path.
       for (const [path, text] of apiFiles(folder, props.api)) {
@@ -186,19 +206,36 @@ export default function Code(props: EditorProps) {
     if (props.lang === 'python' && !props.readOnly) {
       lint = lintPython(monaco, model, { math: props.math })
     }
+    // The font is the box's, as is the highlighted code's: a deck's code is larger.
+    const font = getComputedStyle(container)
     editor = monaco.editor.create(container, {
       model,
+      theme: CODE_THEME,
+      fontFamily: font.fontFamily,
+      fontSize: parseFloat(font.fontSize),
+      lineHeight: parseFloat(font.lineHeight),
+      padding: { top: CODE_PADDING, bottom: CODE_PADDING },
+      // Laid out as the highlighted code it replaces: line numbers, then the code.
+      lineNumbersMinChars: LINE_NUMBERS.minDigits,
+      lineDecorationsWidth: LINE_NUMBERS.gap,
+      glyphMargin: false,
+      folding: false,
+      overviewRulerLanes: 0,
+      overviewRulerBorder: false,
+      hideCursorInOverviewRuler: true,
+      renderLineHighlightOnlyWhenFocus: true,
+      // The box is narrower than a suggestion's details.
+      fixedOverflowWidgets: true,
       automaticLayout: true,
       minimap: { enabled: false },
       scrollbar: {
         alwaysConsumeMouseWheel: false,
+        vertical: 'hidden',
+        horizontalScrollbarSize: CODE_PADDING - 2,
       },
       readOnly: props.readOnly ?? false,
       // Jedi completes Python: words of the page would only repeat its names.
       ...(props.lang === 'python' ? { wordBasedSuggestions: 'off' as const } : {}),
-      // A deck's slide is 1920 pixels wide: Monaco's default size would be unreadable once projected.
-      // 32 pixels, as the slide's code blocks.
-      ...(container.closest('.reveal') ? { fontSize: 32 } : {}),
     })
     editor.onDidChangeModelContent(() => setValue(editor!.getValue()))
     let cursorLine = 0
@@ -209,11 +246,19 @@ export default function Code(props: EditorProps) {
     })
     editor.updateOptions({ scrollBeyondLastLine: false })
     editor.onDidContentSizeChange(({ contentHeight }) => {
-      container.style.height = `${contentHeight + 18}px`
+      container.style.height = `${contentHeight}px`
       editor!.layout()
     })
     decorations = editor.createDecorationsCollection()
     highlight(props.highlight)
+    container.style.height = `${editor.getContentHeight()}px`
+    editor.layout()
+    if (start) {
+      editor.setPosition({ lineNumber: start.line, column: start.column })
+      editor.focus()
+      start = undefined
+    }
+    props.onReady?.()
   }
 
   function unmount() {
@@ -229,7 +274,8 @@ export default function Code(props: EditorProps) {
     if (!container) return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) mount()
+        visible = entries[0]?.isIntersecting ?? false
+        if (visible) void mount()
         else unmount()
       },
       { rootMargin: '200px' },
@@ -240,5 +286,15 @@ export default function Code(props: EditorProps) {
       unmount()
     }
   })
-  return <div ref={container} id="container" class={props.class ?? 'my-0 shadow-sm'} />
+  return (
+    <div
+      ref={container}
+      id="container"
+      class={[
+        // Unfocused, as in highlighted code, the cursor's line has no darker number. Monaco's styles aren't in a layer.
+        '[&_.monaco-editor:not(.focused)_.active-line-number]:text-[#1b1f234d]!',
+        props.class ?? 'my-0 shadow-sm',
+      ]}
+    />
+  )
 }

@@ -14,13 +14,19 @@ import {
   type Component,
   type ComponentProps,
 } from 'solid-js'
+import { cn } from '../classes'
 import { ClientOnly } from '../ClientOnly'
 import { FormState } from '../Form'
+import { codeFrame } from './frame'
 
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
 const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
 const Python = clientOnly(() => import('../Python'), { lazy: true })
 const JavaScript = clientOnly(() => import('../JavaScript'), { lazy: true })
+const CodeLines = clientOnly(
+  () => import('../HighlightImplementation').then(({ CodeLines }) => ({ default: CodeLines })),
+  { lazy: true },
+)
 
 export type CodeLang = 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
 
@@ -41,7 +47,14 @@ export type EditorProps = {
   path?: string | undefined
   /** JavaScript: the source of the module that exports the server's `createApi`, which types `./api`. */
   api?: string | undefined
+  /** Where the code was clicked before the editor started: the editor opens there, focused. */
+  start?: CodePosition | undefined
+  /** Called once the editor shows the code, which can then replace its highlighted copy. */
+  onReady?: () => void
 }
+
+/** A place in the code, its line and column counted from 1. */
+export type CodePosition = { line: number; column: number }
 
 type Props = Omit<EditorProps, 'lang' | 'api'> & {
   backend?: 'monaco' | 'codemirror'
@@ -87,6 +100,17 @@ export const Code: Component<Props> = (rawProps) => {
   })
   const Editor = dynamic(() => (editor() === 'monaco' ? Monaco : CodeMirror))
   const formState = useContext(FormState)
+  const readOnly = () => props.readOnly ?? formState().readOnly
+
+  // The code shows highlighted, and the editor, which takes about a second for each, starts on the first click or focus:
+  // a page of examples rarely needs all of them. Code that can't be edited never starts one.
+  const [start, setStart] = createSignal<CodePosition | undefined>(undefined, {
+    name: 'editor-start',
+  })
+  const [ready, setReady] = createSignal(false, { name: 'editor-ready' })
+  const preload = () => void (editor() === 'monaco' ? import('./Monaco') : import('./CodeMirror'))
+  // A click focuses the code before it is a click: the editor starts on the click, where it was.
+  let pressed = false
 
   const [code, setCode] = createSignal(() => (typeof props.run === 'string' ? props.run : ''))
   // The lines the code's `input()` or `prompt()` reads, typed by the student: applied with the code, on ▶ in manual mode.
@@ -143,23 +167,58 @@ export const Code: Component<Props> = (rawProps) => {
                 ▶
               </button>
             </Show>
-            <Editor
-              class="grow"
-              children={value()}
-              lang={props.lang}
-              framework={props.framework}
-              math={props.math}
-              path={props.path}
-              api={props.server?.source}
-              highlight={props.highlight}
-              onChange={(newValue) => {
-                setValue(newValue)
-                typed()
-                props.onChange?.(newValue)
-              }}
-              onCursorLine={setCursorLine}
-              readOnly={props.readOnly ?? formState().readOnly}
-            />
+            <div
+              data-code
+              class={cn(codeFrame, 'grid min-w-0 grow *:col-start-1 *:row-start-1')}
+              aria-busy={start() && !ready() ? 'true' : 'false'}
+            >
+              <Show when={start()}>
+                {(start) => (
+                  <Loading>
+                    <Editor
+                      class="min-w-0"
+                      children={value()}
+                      lang={props.lang}
+                      framework={props.framework}
+                      math={props.math}
+                      path={props.path}
+                      api={props.server?.source}
+                      highlight={props.highlight}
+                      start={start()}
+                      onReady={() => setReady(true)}
+                      onChange={(newValue) => {
+                        setValue(newValue)
+                        typed()
+                        props.onChange?.(newValue)
+                      }}
+                      onCursorLine={setCursorLine}
+                      readOnly={readOnly()}
+                    />
+                  </Loading>
+                )}
+              </Show>
+              <Show when={!ready()}>
+                <div
+                  class={cn('min-w-0', !readOnly() && 'cursor-text')}
+                  role={readOnly() ? undefined : 'textbox'}
+                  aria-label={readOnly() ? undefined : 'Code'}
+                  aria-multiline={readOnly() ? undefined : 'true'}
+                  tabindex={readOnly() ? undefined : 0}
+                  onPointerEnter={() => readOnly() || preload()}
+                  onPointerDown={() => (pressed = true)}
+                  onPointerCancel={() => (pressed = false)}
+                  onFocus={() => {
+                    if (!readOnly() && !pressed) setStart({ line: 1, column: 1 })
+                  }}
+                  onClick={(event) => {
+                    pressed = false
+                    if (!readOnly()) setStart(findCaret(event) ?? { line: 1, column: 1 })
+                  }}
+                >
+                  <CodeLines code={value()} lang={props.lang} highlight={props.highlight} />
+                </div>
+              </Show>
+            </div>
           </div>
           <Show when={props.run && asksInput()}>
             <label class="not-prose mt-2 block text-xs text-slate-700">
@@ -225,6 +284,23 @@ export function code(props: Omit<ComponentProps<typeof Code>, 'children'>) {
     )
     return <Code {...props} children={code()} />
   }
+}
+
+/** The place in highlighted code that a click points at, if it is on one of its lines. */
+function findCaret(event: MouseEvent): CodePosition | undefined {
+  // A browser without it opens the editor at the start of the code.
+  if (!('caretPositionFromPoint' in document)) return undefined
+  const caret = document.caretPositionFromPoint(event.clientX, event.clientY)
+  if (!caret) return undefined
+  const { offsetNode: node, offset } = caret
+  const line = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(
+    '[data-line]',
+  )
+  if (!line) return undefined
+  const before = document.createRange()
+  before.setStart(line, 0)
+  before.setEnd(node, offset)
+  return { line: Number(line.dataset.line), column: before.toString().length + 1 }
 }
 
 function isMobile() {

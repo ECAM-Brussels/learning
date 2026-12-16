@@ -5,6 +5,7 @@ import { EditorView } from '@codemirror/view'
 import 'client-only'
 import { basicSetup } from 'codemirror'
 import { createEffect, createSignal, onSettled } from 'solid-js'
+import { githubLight } from './githubLight'
 import type { EditorProps } from './index'
 
 const compartment = new Compartment()
@@ -49,6 +50,7 @@ export default function CodeMirror(props: EditorProps) {
           doc: props.children,
           extensions: [
             basicSetup,
+            githubLight,
             props.lang === 'python'
               ? python()
               : javascript({
@@ -61,6 +63,14 @@ export default function CodeMirror(props: EditorProps) {
         }),
         parent: container,
       })
+      if (props.start) {
+        const line = editor.state.doc.line(Math.min(props.start.line, editor.state.doc.lines))
+        editor.dispatch({
+          selection: { anchor: Math.min(line.from + props.start.column - 1, line.to) },
+        })
+        editor.focus()
+      }
+      props.onReady?.()
     }
     return () => editor?.destroy()
   })
