@@ -2,7 +2,7 @@
 // and a question bank's generated questions.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Locator } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -44,7 +44,7 @@ scenario('a link inside the site opens its page without loading the whole site a
   await page.evaluate(() => Object.assign(window, { stayed: true }))
   await page.getByRole('link', { name: 'Ajouter des exercices' }).click()
   await page.waitForURL('**/doc/exercises')
-  const step = page.locator('#exercise-demo-choix-multiple')
+  const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator('[data-choice="B"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
   await shown(step, '✓').waitFor()
@@ -58,7 +58,7 @@ scenario('a factorisation is graded with SymAPI, and its grade and skill are kep
   const email = '24004@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto('/doc/exercises')
-  const sequence = page.locator('#exercise-demo-factorisation')
+  const sequence = await scrollToExercise(page, 'demo-factorisation')
   await typeFormula(sequence.locator('math-field').filter({ visible: true }), '(x-2)(x-3)')
   await sequence.getByRole('button', { name: 'Soumettre' }).click()
   await shown(sequence, '✓').waitFor()
@@ -73,6 +73,7 @@ scenario('a factorisation is graded with SymAPI, and its grade and skill are kep
   expect(rows[0]?.skill).toMatch(/^algebra\//)
 
   await page.reload()
+  await scrollToExercise(page, 'demo-factorisation')
   await shown(sequence, '✓').waitFor()
 
   await close()

@@ -1,7 +1,7 @@
 // A student reports an answer graded wrongly, and a teacher regrades every answer to the exercise.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -27,13 +27,14 @@ afterAll(async () => {
 scenario('a teacher regrades a reported answer, and the student sees the new grade', async () => {
   const pupil = await openPage(browser, site, student)
   await pupil.page.goto(url)
-  let step = pupil.page.locator(`#exercise-${sequenceId}`)
+  let step = await scrollToExercise(pupil.page, sequenceId)
   await step.locator('[data-choice="B"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
   await step.getByText('✓').waitFor()
   // As a grading that has since been fixed left it.
   await site.sql`update steps set correct = false where user_email = ${student} and sequence_id = ${sequenceId}`
   await pupil.page.reload()
+  await scrollToExercise(pupil.page, sequenceId)
   await step.getByText('❌').waitFor()
   // A student sees no regrading.
   expect(await step.getByRole('button', { name: /^Recorriger/ }).count()).toBe(0)
@@ -49,7 +50,7 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
 
   const teacher = await openPage(browser, site, admin)
   await teacher.page.goto(url)
-  step = teacher.page.locator(`#exercise-${sequenceId}`)
+  step = await scrollToExercise(teacher.page, sequenceId)
   await step.getByRole('button', { name: 'Recorriger (1 signalement)' }).click()
   const regrade = teacher.page.getByRole('dialog')
   await regrade.getByText('e^x est sa propre dérivée.').waitFor()
@@ -72,6 +73,7 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
   ])
 
   await pupil.page.reload()
+  await scrollToExercise(pupil.page, sequenceId)
   await pupil.page.locator(`#exercise-${sequenceId}`).getByText('✓').waitFor()
   await eventually(() => pupil.page.locator(`#exercise-${sequenceId}`).getByText('❌').count(), 0)
 
@@ -86,7 +88,7 @@ scenario(
     await site.sql`insert into "user" (id, email, name) values (${email}, ${email}, ${'Chloé Renard'})`
     const pupil = await openPage(browser, site, email)
     await pupil.page.goto(url)
-    let step = pupil.page.locator(`#exercise-${sequenceId}`)
+    let step = await scrollToExercise(pupil.page, sequenceId)
     await step.locator('[data-choice="A"]').check()
     await step.getByRole('button', { name: 'Soumettre' }).click()
     await step.getByText('❌').waitFor()
@@ -142,7 +144,7 @@ scenario(
       await site.sql`select correct from steps where user_email = ${email} and sequence_id = ${sequenceId}`,
     ).toEqual([{ correct: false }])
     await pupil.page.reload()
-    step = pupil.page.locator(`#exercise-${sequenceId}`)
+    step = await scrollToExercise(pupil.page, sequenceId)
     await step.getByText('Signalement refusé : Seule B est juste.').waitFor()
     await step.getByText('❌').waitFor()
 

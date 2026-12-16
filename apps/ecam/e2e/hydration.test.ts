@@ -300,7 +300,14 @@ class Chrome {
           const deadline = Date.now() + 180_000
           while (Date.now() < deadline) {
             await Bun.sleep(250)
-            if (loaded && (await evaluate(`!document.querySelector('[aria-busy="true"]')`))) break
+            if (!loaded) continue
+            // Scrolls to what is still busy: a page renders an exercise only once the reader comes near it.
+            const busy = await evaluate(`(() => {
+              const busy = document.querySelector('[aria-busy="true"]')
+              busy?.scrollIntoView()
+              return busy !== null
+            })()`)
+            if (!busy) break
           }
           if (Date.now() >= deadline) {
             // What it still waited for: the elements still busy, and the requests still unanswered.

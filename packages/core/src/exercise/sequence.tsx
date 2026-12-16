@@ -96,7 +96,7 @@ type Props<T extends object> = Prettify<
 /** Rendered in the browser only, as its steps are (see `Step`). */
 export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   return (
-    <ClientOnly fallback={<ExercisePlaceholder />}>
+    <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={exerciseAnchor(props.id)}>
       <SequenceBody {...props} />
     </ClientOnly>
   )

@@ -435,6 +435,9 @@ It needs Chrome or Chromium, takes a few minutes and about 6 GB,
 and `HYDRATION_ONLY=<part of an address>` checks only some pages.
 
 - Steps and sequences render in the browser only (`ClientOnly`, which the server renders as a placeholder),
+  and, in a `Page`, only once their placeholder comes within a screen of the viewport (`whenNear`),
+  as do the outputs of runnable code: a long page would otherwise build all of them before it shows anything.
+  The placeholder carries the exercise's anchor id; an address with a hash, printing and `PageRecorder` render them all at once.
   as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
@@ -475,4 +478,5 @@ Write it with `scenario` (`e2e/browser.ts`) rather than `test`:
 when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it opened (`bunx playwright-core show-trace <file>`),
 and a screenshot and the HTML of those still open, which CI uploads.
 Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.
+An exercise far down a page renders only once the reader nears it: reach it with `scrollToExercise`, again after a reload.
 `E2E_LOG=file` keeps the test site's output.

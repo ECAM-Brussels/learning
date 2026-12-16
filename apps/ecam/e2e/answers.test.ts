@@ -2,7 +2,7 @@
 // and finds the answer again after a reload.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -23,14 +23,17 @@ afterAll(async () => {
   await site.stop()
 })
 
-const findStep = (page: Page) => page.locator(`#exercise-${sequenceId}`)
+const findStep = (page: Page) => scrollToExercise(page, sequenceId)
 
 /** Starting again empties the answer and its grade, after a reload too. */
 async function startAgain(page: Page) {
-  const step = findStep(page)
+  const step = await findStep(page)
   await step.getByRole('button', { name: "Recommencer l'exercice" }).click()
   for (const reload of [false, true]) {
-    if (reload) await page.reload()
+    if (reload) {
+      await page.reload()
+      await findStep(page)
+    }
     await eventually(() => step.locator('[data-choice]:checked').count(), 0)
     await eventually(() => step.locator('[data-choice="B"]').isEnabled(), true)
     await eventually(() => step.getByText(/✓|❌/).count(), 0)
@@ -41,7 +44,7 @@ scenario('a signed-in student finds their answer and its grade after a reload', 
   const email = '24001@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto(url)
-  const step = findStep(page)
+  const step = await findStep(page)
   await step.locator('[data-choice="A"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
   await step.getByText('❌').waitFor()
@@ -51,6 +54,7 @@ scenario('a signed-in student finds their answer and its grade after a reload', 
   expect([...rows]).toEqual([{ state: { selection: ['A'] }, submitted: true, correct: false }])
 
   await page.reload()
+  await findStep(page)
   await eventually(() => step.locator('[data-choice="A"]').isChecked(), true)
   await eventually(() => step.locator('[data-choice="A"]').isDisabled(), true)
   await step.getByText('❌').waitFor()
@@ -73,7 +77,7 @@ scenario(
     const rowsBefore = await countRows()
     const { page, errors, close } = await openPage(browser, site)
     await page.goto(url)
-    const step = findStep(page)
+    const step = await findStep(page)
     await step.locator('[data-choice="B"]').check()
     await step.getByRole('button', { name: 'Soumettre' }).click()
     await step.getByText('✓').waitFor()
@@ -86,6 +90,7 @@ scenario(
 
     // The server renders the step without the answer, which the browser then reads from localStorage.
     await page.reload()
+    await findStep(page)
     await eventually(() => step.locator('[data-choice="B"]').isChecked(), true)
     await step.getByText('✓').waitFor()
     // Only a signed-in student can report a grade.

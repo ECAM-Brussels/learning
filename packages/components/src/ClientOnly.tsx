@@ -1,5 +1,17 @@
 import { isServer, type JSX } from '@solidjs/web'
-import { createSignal, isHydrating, onSettled, Show } from 'solid-js'
+import { createContext, createSignal, isHydrating, onSettled, Show, useContext } from 'solid-js'
+import { PageRecorder } from './Meta'
+
+/**
+ * Whether a `ClientOnly` marked `whenNear` waits for its place to come near the screen.
+ * `Page` turns it on, so that a long page renders its exercises as the reader reaches them,
+ * rather than all of them at once before it shows anything;
+ * a `ClientOnly` that has rendered turns it off for what it holds, such as the steps of a sequence.
+ */
+export const RendersWhenNear = createContext(false)
+
+/** How far beyond the screen, above and below, a `whenNear` part starts rendering. */
+const NEAR = '100% 0px'
 
 /**
  * Renders its children in the browser only.
@@ -7,15 +19,64 @@ import { createSignal, isHydrating, onSettled, Show } from 'solid-js'
  * so that both agree; the children replace it once the page has settled.
  * A page reached by a link, rendered in the browser alone, shows the children at once.
  * For a component in a module of its own, `clientOnly` from `@solidjs/web` also keeps its code off the server.
+ *
+ * With `whenNear`, inside a `Page`, the children wait until the fallback comes within a screen of the viewport.
+ * They don't wait when the address has a hash, which may link to them,
+ * before printing, or while the page's exercises are listed (`PageRecorder`).
  */
-export function ClientOnly(props: { fallback?: JSX.Element; children: JSX.Element }) {
+export function ClientOnly(props: {
+  fallback?: JSX.Element
+  children: JSX.Element
+  whenNear?: boolean
+  /** The id of the element the children render, given to the fallback of `whenNear`, so that links and tests find it. */
+  id?: string | undefined
+}) {
   const [mounted, setMounted] = createSignal(!isServer && !isHydrating(), { name: 'mounted' })
+  const waits =
+    props.whenNear === true &&
+    useContext(RendersWhenNear) &&
+    !useContext(PageRecorder) &&
+    !isServer &&
+    typeof IntersectionObserver !== 'undefined' &&
+    location.hash === ''
+  const [near, setNear] = createSignal(!waits, { name: 'near' })
+  // A plain variable: while the page hydrates, a ref's write to a signal isn't visible yet.
+  let placeholder: HTMLDivElement | undefined
   onSettled(() => {
     setMounted(true)
+    if (!waits || !placeholder) return
+    const show = () => {
+      setNear(true)
+      stop()
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) show()
+      },
+      { rootMargin: NEAR },
+    )
+    observer.observe(placeholder)
+    addEventListener('beforeprint', show)
+    const stop = () => {
+      observer.disconnect()
+      removeEventListener('beforeprint', show)
+    }
+    return stop
   })
   return (
-    <Show when={mounted()} fallback={props.fallback}>
-      {props.children}
+    <Show
+      when={mounted() && near()}
+      fallback={
+        props.whenNear ? (
+          <div ref={placeholder} id={props.id}>
+            {props.fallback}
+          </div>
+        ) : (
+          props.fallback
+        )
+      }
+    >
+      <RendersWhenNear value={false}>{props.children}</RendersWhenNear>
     </Show>
   )
 }

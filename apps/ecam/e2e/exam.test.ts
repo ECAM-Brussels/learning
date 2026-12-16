@@ -1,7 +1,7 @@
 // An exam, the doc's live example, seen by a student before, during and after its hour (1 December 2026, 8:00 to 9:00).
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -29,10 +29,12 @@ scenario(
     await page.goto('/doc/exercises')
     await page.getByText('Ce test sera disponible à partir du').waitFor()
     const exam = page.locator('#exercise-demo-examen')
-    expect(await exam.count()).toBe(0)
+    // Its question: a placeholder may stay, which the server rendered by its own clock, already past the start.
+    expect(await exam.locator('[data-choice]').count()).toBe(0)
 
     // It opens at its start, without a reload.
     await page.clock.setSystemTime(at('08:30'))
+    await scrollToExercise(page, 'demo-examen')
     await exam.locator('[data-choice="A"]').check()
     await exam.getByRole('button', { name: 'Soumettre' }).click()
     await eventually(async () => {
@@ -46,6 +48,7 @@ scenario(
 
     await page.clock.setSystemTime(at('09:30'))
     await page.reload()
+    await scrollToExercise(page, 'demo-examen')
     await exam.getByText('✓').waitFor()
     await eventually(() => exam.locator('[data-choice="A"]').isDisabled(), true)
 
