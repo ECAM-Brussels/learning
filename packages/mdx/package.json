@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@solidjs/web": "catalog:",
-    "katex": "^0.19.1",
+    "katex": "catalog:",
     "satteri": "^0.11.7",
     "solid-js": "catalog:",
     "valibot": "catalog:",
