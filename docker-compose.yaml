@@ -39,6 +39,8 @@ services:
       target: prod
     env_file:
       - .env
+    # Also on a network of its own, where preview deployments reach it without reaching the database (preview/compose.yaml).
+    networks: [default, symapi]
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8000/openapi.json']
       interval: 10s
@@ -95,3 +97,7 @@ services:
 
 volumes:
   videos:
+
+networks:
+  symapi:
+    name: learning-symapi

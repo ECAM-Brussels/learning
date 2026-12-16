@@ -1,0 +1,60 @@
+# A pull request's preview deployment, which preview.sh runs as the project `preview-<number>`
+# with its own `.env`, from the server's checkout of main, never from the pull request:
+# a pull request's compose file could mount the Docker socket and take over the server.
+# Its own database, empty at first; production's SymAPI; videos rendered into a volume that previews share.
+services:
+  postgres:
+    image: postgres:18
+    env_file: .env
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - database:/var/lib/postgresql
+    restart: unless-stopped
+  seed:
+    image: ghcr.io/ecam-brussels/learning-preview-migrations:${IMAGE_TAG:?}
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+  videos:
+    profiles: [videos]
+    image: ghcr.io/ecam-brussels/learning-preview-videos:${IMAGE_TAG:?}
+    volumes:
+      - videos:/videos
+    restart: 'no'
+  learning:
+    image: ghcr.io/ecam-brussels/learning-preview-site:${IMAGE_TAG:?}
+    env_file: .env
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    # nginx alone reaches it, behind its password.
+    ports:
+      - '127.0.0.1:${PORT:?}:3000'
+    networks: [default, symapi]
+    volumes:
+      - videos:/videos:ro
+    mem_limit: 768m
+    healthcheck:
+      test: ['CMD', 'bun', '-e', "process.exit((await fetch('http://localhost:3000/')).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  database:
+  videos:
+    name: learning-preview-videos
+    external: true
+
+networks:
+  symapi:
+    name: learning-symapi
+    external: true

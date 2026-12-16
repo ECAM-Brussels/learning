@@ -85,6 +85,54 @@ GHCR keeps the images of the last 20 deployments (`.github/workflows/cleanup-ima
 Git hooks (lefthook) run ESLint, Prettier and Ruff on staged files before each commit,
 and the type checker before each push.
 
+## Previews of pull requests
+
+Each pull request from a branch of this repository gets a preview of its site,
+at `https://pr-<number>.preview.nguyen.me.uk`, behind a password that collaborators share
+(`.github/workflows/preview.yaml`).
+A comment on the pull request gives its address, and each push updates it;
+closing the pull request, or labelling it `no-preview`, removes it with its database.
+A fork's pull request gets none, since its code would run on the server.
+
+On a preview, _Login_ signs in without Microsoft, which knows only the site's own address:
+as a student, a teacher, the admin, or any address, whose role `findRole` reads from it
+(`packages/auth/preview.ts`, enabled by `PREVIEW=1`, which production never has).
+Its database starts empty and is its own;
+it asks production's SymAPI, over a network that reaches nothing else (`learning-symapi`),
+and renders its new videos into a volume that previews share.
+
+The server runs `preview/preview.sh` from its checkout of `main`, with `preview/compose.yaml`,
+never the pull request's files, which could take over the server:
+a change to these files reaches previews once it is merged.
+The workflow's SSH key may run this script only.
+Up to ten previews run at a time, each in about 250 MiB.
+
+To set up the server, once:
+
+1. A wildcard record `*.preview.nguyen.me.uk` at Gandi, to the server's address.
+2. A certificate for it, renewed by certbot through Gandi's API,
+   with a personal access token that may manage the domain's DNS records:
+   ```sh
+   sudo apt install python3-certbot-dns-gandi
+   sudo install -m 600 /dev/null /etc/letsencrypt/gandi.ini
+   echo 'dns_gandi_token=<token>' | sudo tee /etc/letsencrypt/gandi.ini >/dev/null
+   sudo certbot certonly --authenticator dns-gandi --dns-gandi-credentials /etc/letsencrypt/gandi.ini \
+     --cert-name preview.nguyen.me.uk -d '*.preview.nguyen.me.uk'
+   ```
+3. The password, and nginx:
+   ```sh
+   sudo htpasswd -c /etc/nginx/preview.htpasswd apercu   # apt install apache2-utils
+   sudo cp ~/git/learning/preview/nginx.conf /etc/nginx/sites-enabled/preview
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+4. The workflow's key, which may only run the script, in `~/.ssh/authorized_keys`,
+   and its private part as the repository's secret `PREVIEW_SSH_KEY`:
+   ```
+   command="/home/khoi/git/learning/preview/preview.sh",restrict ssh-ed25519 AAAA… preview
+   ```
+
+On the server, `preview/preview.sh list` lists the previews and `remove <number>` removes one.
+
 ## Repository
 
 | Folder                         | Contents                                                                          |

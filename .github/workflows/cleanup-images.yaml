@@ -15,7 +15,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [site, migrations, symapi, videos, devcontainer]
+        # Pull requests' previews push theirs apart (preview.yaml).
+        image:
+          - site
+          - migrations
+          - symapi
+          - videos
+          - devcontainer
+          - preview-site
+          - preview-migrations
+          - preview-videos
     steps:
       - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
         with:
