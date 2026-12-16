@@ -1795,6 +1795,244 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln 2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln 5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln\\frac{26}{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln\\frac{5}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2 + 2x",
+      "low": "0",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-12"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2 + 2x",
+      "low": "0",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "10"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2 + 2x",
+      "low": "0",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "8"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{e^{16} - e}{2}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{e^2 - e}{2}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{e^4 - e}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "bounds": "change",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "e^4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "keep",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln 5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "bounds": "keep",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "bounds": "keep",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "e^4"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "data": {
       "components": ["-2", "5"],
@@ -2058,6 +2296,54 @@
     },
     "state": {
       "decomposition": "\\frac{1}{x} + \\frac{1}{x+1}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2+1",
+      "integral": "\\frac{1}{u}",
+      "low": "1",
+      "high": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2+1",
+      "integral": "\\frac{1}{u}",
+      "low": "2",
+      "high": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "\\frac{2x}{x^2+1}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2+1",
+      "integral": "\\frac{2}{u}",
+      "low": "2",
+      "high": "5"
     },
     "correct": false
   },
@@ -2782,6 +3068,54 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2",
+      "integral": "\\frac{e^u}{2}",
+      "low": "1",
+      "high": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2",
+      "integral": "\\frac{e^u}{2}",
+      "low": "1",
+      "high": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#DefiniteSubstitution",
+    "data": {
+      "expr": "x e^{x^2}",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2",
+      "integral": "e^u",
+      "low": "1",
+      "high": "4"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#ChooseU",
     "data": {
       "expr": "x e^x",
@@ -3016,10 +3350,34 @@
       "variable": "x"
     },
     "state": {
+      "u": "x^2+1",
+      "integral": "\\cos u"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)",
+      "variable": "x"
+    },
+    "state": {
       "u": "x^2",
       "integral": "\\frac{\\cos u}{2}"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
+    "data": {
+      "expr": "x\\cos(x^2)",
+      "variable": "x"
+    },
+    "state": {
+      "u": "x^2+1",
+      "integral": "\\frac{\\cos u}{2}"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/IntegrationTechniques.tsx#Substitution",
