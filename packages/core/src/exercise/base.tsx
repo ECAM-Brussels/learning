@@ -378,6 +378,8 @@ function NewAnswerSchema(inputs: RawShape) {
     : v.partial(v.object(entries as Record<string, v.GenericSchema>))
 }
 
+const uncheckedMessage = "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie."
+
 /** Parses at once when no check is async, so that a step without any validates as it is typed. */
 /**
  * The answer parsed with the step's schema.
@@ -396,7 +398,7 @@ function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unkn
         input,
         expected: null,
         received: 'unknown',
-        message: "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie.",
+        message: uncheckedMessage,
       } as const
       return { success: false, typed: false, output: input, issues: [issue] }
     })
@@ -928,8 +930,16 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
       const compute = props.compute
       const parsed = await safeParseAnswer(newAnswer(), newState)
       if (!parsed.success) {
-        // The checks' messages already tell the student why, but not the author of a preview.
-        if (preview) console.error('A preview answer is refused', newState, parsed.issues)
+        // The checks' messages already tell the student why, but not the author of a preview,
+        // unless a check couldn't run, whose error is logged already.
+        const unchecked = parsed.issues.every((issue) => issue.message === uncheckedMessage)
+        if (preview && !unchecked) {
+          console.error(
+            'A preview answer is refused',
+            newState,
+            parsed.issues.map((issue) => issue.message),
+          )
+        }
         return
       }
       const state = parsed.output as typeof step.state
