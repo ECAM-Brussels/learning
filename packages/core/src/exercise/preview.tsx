@@ -13,8 +13,11 @@ export type PreviewStore = {
   context: ExerciseContext
   /** What the student does next, of the turns: the step it names takes it as soon as it waits. */
   next: () => PreviewAction | undefined
-  /** Moves on to the turn after `next`, once a step has taken it. */
-  take: () => void
+  /**
+   * Takes this turn for a step, unless another step took it already,
+   * such as the same step asked again in its own feedback, while `next` still gives it.
+   */
+  take: (turn: PreviewAction) => boolean
 }
 
 /** A turn in which the student acts: the others check the page, and a preview passes them. */
@@ -96,10 +99,17 @@ export function Preview(props: { turns?: Turn[]; children: JSX.Element }) {
       ),
     { name: 'preview-actions' },
   )
+  const claimed = new WeakSet<PreviewAction>()
   const store: PreviewStore = {
     context: createMemoryContext(),
     next: () => actions()[taken()],
-    take: () => setTaken((n) => n + 1),
+    take: (turn) => {
+      if (claimed.has(turn)) return false
+      claimed.add(turn)
+      // After the flush of the effect that took it, which read `next`: it isn't that effect's to settle.
+      queueMicrotask(() => setTaken((n) => n + 1))
+      return true
+    },
   }
   return <PreviewContext value={store}>{props.children}</PreviewContext>
 }
@@ -113,7 +123,7 @@ export function Preview(props: { turns?: Turn[]; children: JSX.Element }) {
  * `unknown` lists the values that name no choice.
  * A choice's text is matched as it shows, a formula's LaTeX without its markup (`asRendered`).
  */
-export function readTurnAnswer(
+function readTurnAnswer(
   answer: string | Record<string, string>,
   inputs: Record<string, unknown>,
   form: HTMLFormElement | null,
@@ -146,6 +156,41 @@ export function readTurnAnswer(
     if (type === 'array') values[name] = chosen.map((choice) => choice.dataset.choice ?? '')
   }
   return { values, ticks, unknown }
+}
+
+/**
+ * `readTurnAnswer` once the form shows the choices it names, enabled:
+ * a formula in a choice's label may show after the step settles.
+ * Read again whenever the form changes, for `timeout` milliseconds at most.
+ */
+export function waitForTurnAnswer(
+  answer: string | Record<string, string>,
+  inputs: Record<string, unknown>,
+  form: HTMLFormElement | null,
+  timeout = 10_000,
+): Promise<ReturnType<typeof readTurnAnswer>> {
+  const read = () => readTurnAnswer(answer, inputs, form)
+  const isReady = (result: ReturnType<typeof read>) =>
+    result.unknown.length === 0 && result.ticks.every((tick) => !tick.disabled)
+  const first = read()
+  if (!form || isReady(first)) return Promise.resolve(first)
+  return new Promise((resolve) => {
+    const finish = () => {
+      observer.disconnect()
+      clearTimeout(timer)
+      resolve(read())
+    }
+    const observer = new MutationObserver(() => {
+      if (isReady(read())) finish()
+    })
+    observer.observe(form, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    })
+    const timer = setTimeout(finish, timeout)
+  })
 }
 
 /**

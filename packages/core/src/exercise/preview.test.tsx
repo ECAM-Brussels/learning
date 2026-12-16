@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterAll, afterEach, describe, expect, spyOn, test } from 'bun:test'
-import { Show, useContext } from 'solid-js'
+import { onSettled, Show, useContext } from 'solid-js'
 import * as v from 'valibot'
 import type { PreviewStore } from './preview'
 
@@ -104,6 +104,39 @@ const Four = createStep({
       ))}
     </div>
   ),
+  grade: (ctx) => ctx.inputs.number === 4,
+  feedback: (ctx) => <p data-testid="feedback">{ctx.correct ? 'Quatre' : 'Pas quatre'}</p>,
+})
+
+/** Which number is four, whose labels show a moment after the step, as a formula may. */
+const LateFour = createStep({
+  schema: { data: {}, inputs: { number: v.number() } },
+  prompt: (ctx) => {
+    const labels: HTMLSpanElement[] = []
+    onSettled(() => {
+      const timer = setTimeout(() => {
+        labels[0]!.textContent = 'Trois'
+        labels[1]!.textContent = 'Quatre'
+      }, 200)
+      return () => clearTimeout(timer)
+    })
+    return (
+      <div>
+        {([3, 4] as const).map((number, i) => (
+          <label>
+            <input
+              type="radio"
+              name="late-four"
+              data-field="number"
+              data-choice={String(number)}
+              onChange={() => ctx.state.set('number', number)}
+            />
+            <span ref={(span) => (labels[i] = span)} />
+          </label>
+        ))}
+      </div>
+    )
+  },
   grade: (ctx) => ctx.inputs.number === 4,
   feedback: (ctx) => <p data-testid="feedback">{ctx.correct ? 'Quatre' : 'Pas quatre'}</p>,
 })
@@ -239,6 +272,15 @@ describe('Preview', () => {
     await waitFor(() => expect(feedbacks()).toEqual(['Quatre']), { timeout: 3000 })
   })
 
+  test('waits for a choice whose text shows after the step, as a formula may', async () => {
+    render(() => (
+      <Preview turns={[answers(LateFour, 'Quatre')]}>
+        <LateFour id="preview-late-choice" />
+      </Preview>
+    ))
+    await waitFor(() => expect(feedbacks()).toEqual(['Quatre']), { timeout: 3000 })
+  })
+
   test('stops at an answer that names no choice, rather than submit none', async () => {
     const error = spyOn(console, 'error').mockImplementation(() => {})
     try {
@@ -247,14 +289,39 @@ describe('Preview', () => {
           <Four id="preview-no-choice" />
         </Preview>
       ))
-      await waitFor(() =>
-        expect(error.mock.calls.map((call: unknown[]) => call[0])).toContain(
-          'A preview answer names no choice',
-        ),
+      await waitFor(
+        () =>
+          expect(error.mock.calls.map((call: unknown[]) => call[0])).toContain(
+            'A preview answer names no choice',
+          ),
+        // It waits for the choice to show, as long as a formula may take.
+        { timeout: 12_000 },
       )
       expect(feedbacks()).toEqual([])
     } finally {
       error.mockRestore()
+    }
+  }, 15_000)
+
+  test('plays its turns before the reader scrolls to them, since it saves nothing', async () => {
+    const observer = globalThis.IntersectionObserver
+    globalThis.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    } as unknown as typeof IntersectionObserver
+    try {
+      render(() => (
+        <Preview turns={[answers(Sum, '4'), answers(Sum, '5')]}>
+          <Sum id="preview-unseen" a={2} b={3} />
+        </Preview>
+      ))
+      await waitFor(() => expect(feedbacks()).toEqual(['Faux', 'Bravo']), { timeout: 3000 })
+    } finally {
+      globalThis.IntersectionObserver = observer
     }
   })
 

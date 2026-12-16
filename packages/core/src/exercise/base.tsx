@@ -34,6 +34,7 @@ import {
   Show,
   snapshot,
   Switch,
+  until,
   untrack,
   useContext,
   type Component,
@@ -59,7 +60,12 @@ import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { ExercisePlaceholder } from './placeholder'
-import { createMemoryContext, PreviewContext, readTurnAnswer, type PreviewAction } from './preview'
+import {
+  createMemoryContext,
+  PreviewContext,
+  waitForTurnAnswer,
+  type PreviewAction,
+} from './preview'
 import { ExerciseStats } from './stats'
 import type { Exercise } from './turns'
 import { StepVideo } from './video'
@@ -974,7 +980,11 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
    * Save on load
    */
   const [form, setForm] = createSignal<HTMLFormElement | null>(null)
-  const visible = createIsVisible(form)
+  // A step saves itself once seen, so that opening a page doesn't save all its questions at once;
+  // a preview's steps save nothing, and play their turns as soon as their form is there.
+  const visible = preview ? () => form() !== null : createIsVisible(form)
+  /** Whether this step took a preview's answer that isn't graded yet, which an empty save would replace. */
+  let answering = false
   // By its config: in development, hot reloading wraps the step a page imports in a proxy of its own.
   const isMine = (turn: PreviewAction | undefined) =>
     turn !== undefined &&
@@ -983,7 +993,8 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
     () => [visible(), step.submitted, fetched(), isMine(preview?.next())] as const,
     ([isVisible, submitted, fetched, turnIsMine]) => {
       // A turn that is this step's is submitted by the next effect, rather than an empty answer before it.
-      if (isVisible && fetched === null && !submitted && !turnIsMine) {
+      if (submitted) answering = false
+      if (isVisible && fetched === null && !submitted && !turnIsMine && !answering) {
         // The submission reads the step and its options as they are now, once.
         untrack(() => submit({}))
       }
@@ -1172,35 +1183,48 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
     await exerciseContext().recordHelp?.(stepContext(), { data: before.data, skill })
   }
 
-  // A preview's turn that names this step: it takes it once it can take an answer, saved or not.
-  let taken: PreviewAction | undefined
+  // A preview's turn that names this step: it takes it once it can take an answer, saved or not,
+  // and one answer at a time, which it submits once the page shows what the answer names.
   createEffect(
     () => {
       const next = preview?.next()
       // After what the step computes once asked, such as choices that the turn may name.
-      return visible() && asked() !== undefined && canSubmit() && isMine(next) && next !== taken
-        ? next
-        : undefined
+      return visible() && asked() !== undefined && canSubmit() && isMine(next) ? next : undefined
     },
     (turn) => {
-      if (!turn) return
-      taken = turn
-      // Moved past once this flush is over: the next turn, read above, isn't this effect's to settle.
-      queueMicrotask(() => preview!.take())
+      if (!turn || (turn.word === 'answers' && answering) || !preview!.take(turn)) return
       untrack(() => {
         if (turn.word === 'asksHelp') {
           if (props.help) void askHelp()
           else console.error('A preview asks for help a step without any', props.kind)
         } else {
-          const { values, ticks, unknown } = readTurnAnswer(
-            turn.answer,
-            props.schema.inputs,
-            form(),
+          answering = true
+          // Once the page shows the choices it names, which may come after the step settles.
+          void waitForTurnAnswer(turn.answer, props.schema.inputs, form()).then(
+            ({ values, ticks, unknown }) => {
+              if (unknown.length > 0) {
+                const choices = Array.from(form()?.querySelectorAll('input[data-choice]') ?? [])
+                return console.error(
+                  'A preview answer names no choice',
+                  unknown,
+                  choices.map((choice) => choice.closest('label')?.textContent),
+                )
+              }
+              for (const tick of ticks) if (!tick.checked) tick.click()
+              // What a tick stores is the step's own: once its draft shows it,
+              // which waits for the step's async checks, as SymAPI's under load.
+              const ticked = ticks
+                .map((tick) => tick.dataset.field ?? '')
+                .filter((field) => !(field in values))
+              const draft = state as Record<string, unknown>
+              void until(() => ticked.every((field) => draft[field] !== undefined), {
+                timeout: 10_000,
+              }).then(
+                () => submit({ ...snapshot(state), ...values }),
+                () => console.error('A preview tick was never stored', ticked),
+              )
+            },
           )
-          if (unknown.length > 0) return console.error('A preview answer names no choice', unknown)
-          for (const tick of ticks) if (!tick.checked) tick.click()
-          // Once the flush is over, which shows what the ticks wrote in the draft.
-          queueMicrotask(() => submit({ ...snapshot(state), ...values }))
         }
       })
     },
@@ -1302,7 +1326,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
             value={{
               context: createMemoryContext(),
               next: () => preview?.next(),
-              take: () => preview?.take(),
+              take: (turn) => preview?.take(turn) ?? false,
             }}
           >
             <StepBoundary offset={1}>
