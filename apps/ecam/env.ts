@@ -12,5 +12,7 @@ export default {
       v.string(),
       v.transform((s) => s.split(',')),
     ),
+    // Set on preview deployments only: anyone then signs in as anyone, without Microsoft (`packages/auth/preview.ts`).
+    PREVIEW: v.optional(v.literal('1')),
   },
 }

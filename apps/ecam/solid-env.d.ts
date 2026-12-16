@@ -26,6 +26,7 @@ declare module 'virtual:solid-env/server' {
     readonly "MICROSOFT_CLIENT_ID": __Out<__Schema["server"]["MICROSOFT_CLIENT_ID"]>;
     readonly "MICROSOFT_CLIENT_SECRET": __Out<__Schema["server"]["MICROSOFT_CLIENT_SECRET"]>;
     readonly "ADMINS": __Out<__Schema["server"]["ADMINS"]>;
+    readonly "PREVIEW": __Out<__Schema["server"]["PREVIEW"]>;
   };
   export { env };
   export default env;

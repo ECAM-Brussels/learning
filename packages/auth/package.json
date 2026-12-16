@@ -12,10 +12,12 @@
   "dependencies": {
     "@learning/db": "workspace:*",
     "better-auth": "catalog:",
-    "drizzle-orm": "catalog:"
+    "drizzle-orm": "catalog:",
+    "valibot": "catalog:"
   },
   "exports": {
     ".": "./auth.ts",
-    "./client": "./client.ts"
+    "./client": "./client.ts",
+    "./preview": "./preview.ts"
   }
 }
