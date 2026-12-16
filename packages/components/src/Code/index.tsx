@@ -17,16 +17,13 @@ import {
 import { cn } from '../classes'
 import { ClientOnly } from '../ClientOnly'
 import { FormState } from '../Form'
+import { CodeLines } from '../Highlight'
 import { codeFrame } from './frame'
 
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
 const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
 const Python = clientOnly(() => import('../Python'), { lazy: true })
 const JavaScript = clientOnly(() => import('../JavaScript'), { lazy: true })
-const CodeLines = clientOnly(
-  () => import('../HighlightImplementation').then(({ CodeLines }) => ({ default: CodeLines })),
-  { lazy: true },
-)
 
 export type CodeLang = 'python' | 'javascript' | 'typescript' | 'jsx' | 'tsx'
 

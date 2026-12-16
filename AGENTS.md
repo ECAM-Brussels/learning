@@ -95,8 +95,10 @@ update these pages and their live examples (each page's `_demo.tsx`) in the same
 
 ## Code
 
-Code shows as Shiki highlights it (`HighlightImplementation.tsx`), and an editor (Monaco, or CodeMirror on phones)
+Code shows as Shiki highlights it (`Highlight.tsx`), and an editor (Monaco, or CodeMirror on phones)
 starts only when a student clicks in it or reaches it with the keyboard (`Code/index.tsx`), in its place.
+The server renders the highlighted code and serializes its tokens, so that the browser hydrates it without loading Shiki;
+the editors and what the code prints render in the browser only.
 All three look alike, as one theme, GitHub Light:
 Monaco takes Shiki's grammars and colours (`Code/highlighter.ts`), CodeMirror the same colours (`Code/githubLight.ts`),
 and all take their box, font, padding and line numbers from `Code/frame.ts`.
@@ -471,6 +473,8 @@ and `HYDRATION_ONLY=<part of an address>` checks only some pages.
   and never put a block (a `div`, a `p`) inside a `p`, which the browser's parser moves out.
 - An element that `onSettled` hands to a library (reveal.js, JSXGraph) is kept in a plain variable as well as a signal:
   while the page hydrates, the ref's write to a signal isn't visible yet there.
+- While the page hydrates, an async memo that the server resolved still runs up to its first `await`, to see what it reads,
+  then takes the server's value: put a costly import after an `await`, as `CodeLines` does (`Highlight.tsx`).
 - Test a promise with its `then` method, not `instanceof Promise`:
   while the page hydrates, Solid replaces the global `Promise` to trace async memos.
 
