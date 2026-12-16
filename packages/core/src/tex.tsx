@@ -22,7 +22,8 @@ function Tex(props: {
   const latex = createMemo(() => {
     return String.raw(props.strings, ...parsed())
   })
-  const displayMode = createMemo(() => latex().split('\n').length > 1)
+  // `tex.display` and `tex.inline` choose; plain `tex` displays a template written on several lines.
+  const displayMode = createMemo(() => props.displayMode ?? latex().split('\n').length > 1)
   return (
     <Errored
       fallback={
@@ -32,7 +33,7 @@ function Tex(props: {
       }
     >
       <Loading>
-        <Latex value={latex()} displayMode={displayMode() || props.displayMode} />
+        <Latex value={latex()} displayMode={displayMode()} />
       </Loading>
     </Errored>
   )

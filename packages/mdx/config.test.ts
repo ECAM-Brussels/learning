@@ -11,6 +11,7 @@ describe('formulas rendered as the page is built', () => {
     expect(readStaticTex('tex.display`x^2`')).toEqual({ latex: 'x^2', displayMode: true })
     expect(readStaticTex('tex`a \\\\\nb`')).toEqual({ latex: 'a \\\\\nb', displayMode: true })
     expect(readStaticTex('tex.inline`a`')).toEqual({ latex: 'a', displayMode: false })
+    expect(readStaticTex('tex.inline`a +\nb`')).toEqual({ latex: 'a +\nb', displayMode: false })
     expect(readStaticTex('tex`\\$5`')).toEqual({ latex: '\\$5', displayMode: false })
   })
 

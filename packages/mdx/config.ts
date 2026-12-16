@@ -95,8 +95,8 @@ const code = defineMdastPlugin({
 })
 
 /**
- * The LaTeX of a `tex` template without values, as `tex` displays it:
- * on its own line with `tex.display` or several lines, as `String.raw` reads the template.
+ * The LaTeX of a `tex` template without values, as `tex` displays it, as `String.raw` reads the template:
+ * on its own line with `tex.display`, within the text with `tex.inline`, and otherwise on its own line when it has several.
  */
 export function readStaticTex(expression: string) {
   const match = /^\s*tex(?:\.(display|inline))?`((?:[^`\\$]|\\[^`]|\$(?!\{))*)`\s*$/.exec(
@@ -104,7 +104,7 @@ export function readStaticTex(expression: string) {
   )
   if (!match) return undefined
   const [, kind, latex = ''] = match
-  return { latex, displayMode: kind === 'display' || latex.includes('\n') }
+  return { latex, displayMode: kind ? kind === 'display' : latex.includes('\n') }
 }
 
 /** Formulas the page writes out are rendered as it is built, so that the browser needn't load KaTeX for them. */
