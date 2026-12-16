@@ -1,5 +1,7 @@
 /// <reference types="./node_modules/@solidjs/vite-plugin/virtual-modules" />
 import type { Serve } from 'bun'
+import { promisify } from 'node:util'
+import { gzip as gzipAsync } from 'node:zlib'
 
 // The server bundle (entry: `virtual:solid-ssr-handler`) only exists after `vite build`,
 // so it is imported through a non-literal specifier and typed from the plugin's declarations.
@@ -15,6 +17,31 @@ const MIME: Partial<Record<string, string>> = {
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.pdf': 'application/pdf',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  // Without it, the browser can't compile a module while it downloads, such as Ruff's 10 MB.
+  '.wasm': 'application/wasm',
+}
+
+// Compressed here once per file, rather than by nginx on every request: Ruff's module takes a second.
+// nginx passes on a response that is already compressed.
+const compressible = new Set(['.js', '.css', '.json', '.svg', '.wasm', '.ttf'])
+const compress = promisify(gzipAsync)
+const gzipped = new Map<string, Promise<Uint8Array<ArrayBuffer>>>()
+const gzip = (path: string, file: Bun.BunFile) => {
+  let compressed = gzipped.get(path)
+  if (!compressed) {
+    compressed = file
+      .bytes()
+      .then((bytes) => compress(bytes, { level: 9 }))
+      .then((gzipped) => new Uint8Array(gzipped))
+    gzipped.set(path, compressed)
+  }
+  return compressed
 }
 
 // The deployment renders the build's videos into this volume (docker-compose.yaml), named after what produces them.
@@ -44,8 +71,13 @@ export default {
     if (path !== '/' && !path.includes('..')) {
       const file = Bun.file(`./dist/client${path}`)
       if (await file.exists()) {
-        return new Response(file, {
-          headers: { 'Content-Type': MIME[ext] ?? 'application/octet-stream' },
+        const type = MIME[ext] ?? 'application/octet-stream'
+        if (!compressible.has(ext)) return new Response(file, { headers: { 'Content-Type': type } })
+        const headers = { 'Content-Type': type, Vary: 'Accept-Encoding' }
+        if (!/\bgzip\b/.test(request.headers.get('Accept-Encoding') ?? ''))
+          return new Response(file, { headers })
+        return new Response(await gzip(path, file), {
+          headers: { ...headers, 'Content-Encoding': 'gzip' },
         })
       }
     }
