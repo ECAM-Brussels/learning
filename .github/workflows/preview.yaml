@@ -14,6 +14,10 @@ concurrency:
   group: preview-${{ github.event.pull_request.number || 'prune' }}
   cancel-in-progress: true
 permissions: {}
+defaults:
+  run:
+    # With pipefail, which GitHub's default shell leaves out: a failed `ssh … | tail` must fail the step.
+    shell: bash
 env:
   # The server's own key, so that the workflow never trusts another that answers at its address.
   KNOWN_HOSTS: '[learning.ecam.be]:8022 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEZzjfnQoWUkmCXcb4kK3jQb0ox7jlmMr5Qvxcis2LHh'
@@ -103,6 +107,7 @@ jobs:
           # The token goes on stdin, where neither the server's logs nor its processes show it.
           url=$(printf %s "$GHCR_TOKEN" |
             ssh -i ~/.ssh/preview -p 8022 "$SERVER" deploy "$NUMBER" "$COMMIT" "$ACTOR" | tail -n 1)
+          [[ $url == https://* ]] || { echo "The server gave no address: $url" >&2; exit 1; }
           echo "url=$url" >>"$GITHUB_OUTPUT"
 
       - name: Give the link on the pull request

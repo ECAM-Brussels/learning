@@ -84,9 +84,9 @@ deploy() {
   docker volume create learning-preview-videos >/dev/null
 
   # A login of its own, which neither production's deployment nor another preview's undoes.
+  # Global, for the trap, which runs once the function has returned.
   DOCKER_CONFIG=$(mktemp -d)
   export DOCKER_CONFIG
-  local videos
   videos=$(mktemp)
   trap 'rm -rf "$DOCKER_CONFIG" "$videos"' EXIT
   docker login ghcr.io -u "$user" --password-stdin >/dev/null
