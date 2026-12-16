@@ -2,6 +2,7 @@
 // Vite's dev server, or with E2E_BUILD=1 the site's build (`vite build` first), served as in production (`../server.ts`).
 // The dev server reports hydration mismatches, which the build doesn't; the build is faster and steadier.
 // It prints `READY` and what the tests need, then serves until stopped.
+import { previewUsers } from '@learning/auth/preview'
 import { createTestDatabase } from '@learning/db/testing'
 import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +30,8 @@ Object.assign(process.env, {
   BETTER_AUTH_SECRET: secret,
   MICROSOFT_CLIENT_ID: 'unused',
   MICROSOFT_CLIENT_SECRET: 'unused',
-  ADMINS: admin,
+  // A preview deployment's admin is one of the test users it offers.
+  ADMINS: Bun.env.PREVIEW ? `${admin},${previewUsers.admin}` : admin,
 })
 
 async function serveDev() {

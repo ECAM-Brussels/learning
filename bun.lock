@@ -99,6 +99,7 @@
         "@learning/db": "workspace:*",
         "better-auth": "catalog:",
         "drizzle-orm": "catalog:",
+        "valibot": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",

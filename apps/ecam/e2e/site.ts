@@ -30,11 +30,15 @@ async function readLines(stream: ReadableStream<Uint8Array>, onLine: (line: stri
 /**
  * Starts the site, whose SymAPI is `down` for the hydration test, or answers from the scenarios' `contract` (`symapi.ts`).
  * E2E_BUILD=1 serves the site's build rather than Vite's dev server (`server.ts`).
+ * `preview` makes it a preview deployment, where testers sign in without Microsoft.
  */
-export async function startSite(symapi: 'down' | 'contract' = 'contract') {
+export async function startSite(
+  symapi: 'down' | 'contract' = 'contract',
+  { preview = false }: { preview?: boolean } = {},
+) {
   const server: Subprocess<'ignore', 'pipe', 'pipe'> = Bun.spawn(['bun', 'server.ts'], {
     cwd: import.meta.dir,
-    env: { ...process.env, E2E_SYMAPI: symapi },
+    env: { ...process.env, E2E_SYMAPI: symapi, ...(preview && { PREVIEW: '1' }) },
     stdout: 'pipe',
     stderr: 'pipe',
   })

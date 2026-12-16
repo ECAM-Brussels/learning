@@ -1,0 +1,186 @@
+# Each pull request from a branch of this repository, whose authors can push, gets a preview of its site
+# at https://pr-<number>.preview.nguyen.me.uk, behind a password, which it updates on each push
+# and removes once it is closed or labelled `no-preview` (README, "Previews of pull requests").
+# The server runs preview/preview.sh from its checkout of main, never the pull request's.
+name: Preview
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed, labeled, unlabeled]
+  # Removes the previews that a failed run left behind.
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+concurrency:
+  group: preview-${{ github.event.pull_request.number || 'prune' }}
+  cancel-in-progress: true
+permissions: {}
+defaults:
+  run:
+    # With pipefail, which GitHub's default shell leaves out: a failed `ssh … | tail` must fail the step.
+    shell: bash
+env:
+  # The server's own key, so that the workflow never trusts another that answers at its address.
+  KNOWN_HOSTS: '[learning.ecam.be]:8022 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEZzjfnQoWUkmCXcb4kK3jQb0ox7jlmMr5Qvxcis2LHh'
+  SERVER: khoi@learning.ecam.be
+jobs:
+  images:
+    name: Images (${{ matrix.name }})
+    # A fork's pull request has no secrets, and its code never runs on the server; nor does Dependabot's.
+    # Another label than `no-preview` changes nothing.
+    if: >-
+      github.event_name == 'pull_request' && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && !contains(github.event.pull_request.labels.*.name, 'no-preview')
+      && (github.event.action != 'labeled' && github.event.action != 'unlabeled' || github.event.label.name == 'no-preview')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: site
+            context: .
+            file: apps/ecam/Dockerfile
+            target: prod
+          - name: migrations
+            context: .
+            file: packages/db/Dockerfile
+          - name: videos
+            context: packages/video/renderer
+            file: packages/video/renderer/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The commit that merges the pull request into main, which GitHub makes on each push:
+        # the preview shows what would land, and a branch older than the test sign-in still has it.
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Packages of their own, so that previews don't push production's out of those cleanup-images.yaml keeps.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: ghcr.io/ecam-brussels/learning-preview-${{ matrix.name }}:${{ github.sha }}
+          provenance: false
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # The tests' cache (tests.yaml), which a branch's push has usually filled already.
+          cache-from: type=gha,scope=${{ matrix.name }}
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      packages: read
+      pull-requests: write
+    env:
+      NUMBER: ${{ github.event.pull_request.number }}
+      COMMIT: ${{ github.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      ACTOR: ${{ github.actor }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Deploy
+        id: deploy
+        env:
+          SSH_KEY: ${{ secrets.PREVIEW_SSH_KEY }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KNOWN_HOSTS" >~/.ssh/known_hosts
+          (umask 077 && echo "$SSH_KEY" >~/.ssh/preview)
+          # The token goes on stdin, where neither the server's logs nor its processes show it.
+          url=$(printf %s "$GHCR_TOKEN" |
+            ssh -i ~/.ssh/preview -p 8022 "$SERVER" deploy "$NUMBER" "$COMMIT" "$ACTOR" | tail -n 1)
+          [[ $url == https://* ]] || { echo "The server gave no address: $url" >&2; exit 1; }
+          echo "url=$url" >>"$GITHUB_OUTPUT"
+
+      - name: Give the link on the pull request
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          body="<!-- preview -->
+          **Preview** of ${HEAD:0:7}, merged into main: $URL
+
+          Its password is the one collaborators share.
+          *Login* there signs in without Microsoft, as a student, a teacher, the admin or any address,
+          on a database of its own, empty at first, which lasts as long as the pull request.
+          The label \`no-preview\` removes it."
+          id=$(gh api "repos/$GH_REPO/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- preview -->")) | .id' | head -n 1)
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh pr comment "$NUMBER" --body "$body"
+          fi
+
+  remove:
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && (github.event.action == 'closed' || github.event.action == 'labeled' && github.event.label.name == 'no-preview')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      NUMBER: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove
+        env:
+          SSH_KEY: ${{ secrets.PREVIEW_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KNOWN_HOSTS" >~/.ssh/known_hosts
+          (umask 077 && echo "$SSH_KEY" >~/.ssh/preview)
+          ssh -i ~/.ssh/preview -p 8022 "$SERVER" remove "$NUMBER" </dev/null
+
+      - name: Say so on the pull request
+        run: |
+          id=$(gh api "repos/$GH_REPO/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- preview -->")) | .id' | head -n 1)
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" \
+              -f body="<!-- preview -->
+          The preview was removed, with its database." >/dev/null
+          fi
+
+  prune:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove the previews of closed pull requests
+        env:
+          SSH_KEY: ${{ secrets.PREVIEW_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KNOWN_HOSTS" >~/.ssh/known_hosts
+          (umask 077 && echo "$SSH_KEY" >~/.ssh/preview)
+          open=$(gh pr list --state open --limit 500 --json number,labels \
+            --jq '[.[] | select(all(.labels[]; .name != "no-preview")) | .number] | join(" ")')
+          # shellcheck disable=SC2086 # One word per pull request.
+          ssh -i ~/.ssh/preview -p 8022 "$SERVER" prune $open </dev/null
