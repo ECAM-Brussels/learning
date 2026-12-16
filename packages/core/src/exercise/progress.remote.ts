@@ -5,7 +5,7 @@ import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { and, eq, isNotNull, like, max } from 'drizzle-orm'
 import { normalizeUrl, openPages, type PageEntry } from '../pages'
-import { ensurePermissions } from '../permissions'
+import { ensurePermissions, getRole } from '../permissions'
 import { findRole } from '../roles'
 import { exercise } from './exercises'
 
@@ -196,13 +196,27 @@ export type Student = {
   id: string
   name: string
   email: string
+  /** Their role, as their address decides: only admins see users other than students. */
+  role: ReturnType<typeof findRole>
   /** When the student last opened an exercise; absent if they never did. */
   lastActive?: Date
 }
 
 const isStudent = (student: { email: string }) => findRole(student.email) === 'student'
 
-/** Every student who has signed in, for teachers, most recently active first. */
+/**
+ * Who the signed-in user may see the progress of, an admin anyone, a teacher only students:
+ * a function that gives a user with their role, or undefined.
+ */
+async function findVisibleUsers() {
+  const admin = (await getRole()) === 'admin'
+  return <T extends { email: string }>(user: T) => {
+    const role = findRole(user.email)
+    return admin || role === 'student' ? { ...user, role } : undefined
+  }
+}
+
+/** Every student who has signed in, for teachers, and for admins every user, most recently active first. */
 export const getStudents = query(async (): Promise<Student[]> => {
   'use server'
   await ensurePermissions(['exercise:read'])
@@ -216,8 +230,10 @@ export const getStudents = query(async (): Promise<Student[]> => {
     .from(tables.user)
     .leftJoin(tables.steps, eq(tables.steps.userEmail, tables.user.email))
     .groupBy(tables.user.id)
+  const visible = await findVisibleUsers()
   return users
-    .filter(isStudent)
+    .map(visible)
+    .filter((user) => user !== undefined)
     .map(({ lastActive, ...user }) => ({ ...user, lastActive: lastActive ?? undefined }))
     .toSorted(
       (a, b) =>
@@ -226,7 +242,7 @@ export const getStudents = query(async (): Promise<Student[]> => {
     )
 }, 'getStudents')
 
-/** A student and their progress, for teachers; null if no student has this id. */
+/** A student and their progress, for teachers, or any user's for admins; null if none they may see has this id. */
 export const getStudentProgress = query(
   async (id: string): Promise<{ student: Student; pages: PageProgress[] } | null> => {
     'use server'
@@ -235,8 +251,9 @@ export const getStudentProgress = query(
       .select({ id: tables.user.id, name: tables.user.name, email: tables.user.email })
       .from(tables.user)
       .where(eq(tables.user.id, id))
-    if (!student || !isStudent(student)) return null
-    return { student, pages: await loadProgress(student.email) }
+    const visible = student && (await findVisibleUsers())(student)
+    if (!visible) return null
+    return { student: visible, pages: await loadProgress(visible.email) }
   },
   'getStudentProgress',
 )
@@ -275,7 +292,7 @@ export const getCourseProgress = query(async (course: string): Promise<ClassProg
       const progress = summarize(rows, pages)
       const times = progress.flatMap((page) => (page.lastActive ? [page.lastActive.getTime()] : []))
       const lastActive = times.length > 0 ? new Date(Math.max(...times)) : undefined
-      return { student: { id, name, email, lastActive }, pages: progress }
+      return { student: { id, name, email, role: 'student' as const, lastActive }, pages: progress }
     })
     .filter(({ student }) => student.lastActive)
     .toSorted((a, b) => a.student.name.localeCompare(b.student.name, 'fr'))

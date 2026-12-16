@@ -45,7 +45,11 @@ function Student(props: { id: string }) {
     >
       {(profile) => (
         <Meta title={profile().student.name}>
-          <Identity name={profile().student.name} email={profile().student.email} role="student" />
+          <Identity
+            name={profile().student.name}
+            email={profile().student.email}
+            role={profile().student.role}
+          />
           <div class="px-8">
             <ProgressView pages={profile().pages} self={false} />
           </div>
