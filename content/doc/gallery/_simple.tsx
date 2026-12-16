@@ -1,4 +1,4 @@
-import { Preview, tex } from '@learning/core'
+import { answers, Preview, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 
 const integralPrompt = () => (
@@ -20,7 +20,7 @@ export const SimpleEmpty = () => (
 )
 
 export const SimpleWrong = () => (
-  <Preview answers={[{ attempt: '\\frac{1}{2}' }]}>
+  <Preview turns={[answers(Simple, '\\frac{1}{2}')]}>
     <Simple
       id="gallery-simple-wrong"
       prompt={integralPrompt()}

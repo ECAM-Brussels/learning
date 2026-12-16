@@ -28,7 +28,7 @@ export { Exam } from './src/exercise/exam'
 export { formatAnswer } from './src/exercise/grading'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export * from './src/exercise/options'
-export { Preview, type PreviewAnswer } from './src/exercise/preview'
+export { Preview } from './src/exercise/preview'
 export { MyPageProgress, MyProgress } from './src/exercise/progress'
 export {
   getCourseProgress,
@@ -41,6 +41,7 @@ export {
   type Student,
 } from './src/exercise/progress.remote'
 export { Sequence, preloadSequences } from './src/exercise/sequence'
+export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/exercise/turns'
 export {
   Expression,
   expr,

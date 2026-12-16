@@ -288,8 +288,8 @@ Say so and ask before making such a change elsewhere.
   a changed remediation or feedback updates its examples and the prose that describes them;
   a removed step loses its section.
   Each example is the step inside a `Preview` from `@learning/core`,
-  whose `answers` are submitted to each question in turn, as in the step's `testConversation` script:
-  reuse the script's answers, so the gallery shows what the tests check.
+  whose `turns` are those of the step's `testConversation` script (`answers`, `asksHelp`, from `@learning/core`):
+  copy the script's turns, so the gallery shows what the tests check, help included.
   Also update the table of ready-made exercises in `exercises.mdx`, its name linked to its page of the gallery.
 - Ask the teacher to try it on the dev server, answering right, then wrong:
   a new step is not done until someone has seen its feedback.

@@ -3,12 +3,7 @@ import type { JSX } from '@solidjs/web'
 import { flush, Loading } from 'solid-js'
 import { symapiIdle } from '../../symapi.replay'
 import { findStep } from './base'
-
-/**
- * Text compared as written, spaces and braces left out:
- * formulas show as their LaTeX, which varies in them, `x^{2} - 81` as `x^2-81`.
- */
-export const squeeze = (text: string | null) => (text ?? '').replace(/[\s{}]+/g, '')
+import { squeeze } from './turns'
 
 /** An answer's values: one per field, in order, or by the names of the step's inputs. */
 type Values = string[] | Record<string, string>

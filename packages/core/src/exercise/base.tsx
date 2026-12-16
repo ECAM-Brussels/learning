@@ -59,8 +59,9 @@ import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { ExercisePlaceholder } from './placeholder'
-import { createMemoryContext, PreviewContext } from './preview'
+import { createMemoryContext, PreviewContext, readTurnAnswer, type PreviewAction } from './preview'
 import { ExerciseStats } from './stats'
+import type { Exercise } from './turns'
 import { StepVideo } from './video'
 
 type MaybeAsync<T> = T | Promise<T>
@@ -974,16 +975,20 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
    */
   const [form, setForm] = createSignal<HTMLFormElement | null>(null)
   const visible = createIsVisible(form)
+  // By its config: in development, hot reloading wraps the step a page imports in a proxy of its own.
+  const isMine = (turn: PreviewAction | undefined) =>
+    turn !== undefined &&
+    turn.exercise.config === (kinds.get(props.kind ?? '') as Partial<Exercise> | undefined)?.config
   createEffect(
-    () => [visible(), step.submitted, fetched()] as const,
-    ([isVisible, submitted, fetched]) => {
-      if (isVisible && fetched === null && !submitted) {
+    () => [visible(), step.submitted, fetched(), isMine(preview?.next())] as const,
+    ([isVisible, submitted, fetched, turnIsMine]) => {
+      // A turn that is this step's is submitted by the next effect, rather than an empty answer before it.
+      if (isVisible && fetched === null && !submitted && !turnIsMine) {
         // The submission reads the step and its options as they are now, once.
-        untrack(() => submit(preview?.answer(stepContext().position) ?? {}))
+        untrack(() => submit({}))
       }
     },
   )
-
   /**
    * The permissions, apart from what decides whether they matter, and asked only once it does (lazy):
    * an async memo reading a memo that waits on the options' makes Solid's dev build take it for
@@ -1167,6 +1172,40 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
     await exerciseContext().recordHelp?.(stepContext(), { data: before.data, skill })
   }
 
+  // A preview's turn that names this step: it takes it once it can take an answer, saved or not.
+  let taken: PreviewAction | undefined
+  createEffect(
+    () => {
+      const next = preview?.next()
+      // After what the step computes once asked, such as choices that the turn may name.
+      return visible() && asked() !== undefined && canSubmit() && isMine(next) && next !== taken
+        ? next
+        : undefined
+    },
+    (turn) => {
+      if (!turn) return
+      taken = turn
+      // Moved past once this flush is over: the next turn, read above, isn't this effect's to settle.
+      queueMicrotask(() => preview!.take())
+      untrack(() => {
+        if (turn.word === 'asksHelp') {
+          if (props.help) void askHelp()
+          else console.error('A preview asks for help a step without any', props.kind)
+        } else {
+          const { values, ticks, unknown } = readTurnAnswer(
+            turn.answer,
+            props.schema.inputs,
+            form(),
+          )
+          if (unknown.length > 0) return console.error('A preview answer names no choice', unknown)
+          for (const tick of ticks) if (!tick.checked) tick.click()
+          // Once the flush is over, which shows what the ticks wrote in the draft.
+          queueMicrotask(() => submit({ ...snapshot(state), ...values }))
+        }
+      })
+    },
+  )
+
   let anchor: HTMLDivElement | undefined
   useScrollWhenLinked(
     () => (inherited ? undefined : props.id),
@@ -1260,7 +1299,11 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
         {/* Its answers are kept in memory: `recordHelp` saved that the student asked for it. */}
         <Show when={helped() && canSubmit()}>
           <PreviewContext
-            value={{ context: createMemoryContext(), answer: (i) => preview?.answer(i) }}
+            value={{
+              context: createMemoryContext(),
+              next: () => preview?.next(),
+              take: () => preview?.take(),
+            }}
           >
             <StepBoundary offset={1}>
               <Help data={data()} computed={asked()} />
