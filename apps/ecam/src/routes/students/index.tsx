@@ -6,7 +6,7 @@ import { createMemo, createSignal, For, Show } from 'solid-js'
 import * as v from 'valibot'
 import pages from '../../pages.json'
 import { paths } from '../../router'
-import { dateFormat } from '../_profile'
+import { dateFormat, roles } from '../_profile'
 import { CourseTable } from './_course'
 
 export const route = {
@@ -119,7 +119,14 @@ function Directory() {
                   class="group flex items-center gap-3 rounded-lg p-2 hover:bg-sky-50"
                 >
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate font-bold text-sky-800">{student.name}</span>
+                    <span class="flex items-center gap-2">
+                      <span class="truncate font-bold text-sky-800">{student.name}</span>
+                      <Show when={student.role !== 'student'}>
+                        <span class="shrink-0 rounded-full bg-sky-100 px-2 text-xs text-sky-800">
+                          {roles[student.role]}
+                        </span>
+                      </Show>
+                    </span>
                     <span class="block truncate text-sm text-gray-500">{student.email}</span>
                   </span>
                   <span class="shrink-0 text-right text-xs text-gray-500">

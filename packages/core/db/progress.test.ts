@@ -13,7 +13,8 @@ await mock.module('@solidjs/web', () => ({
   getRequestEvent: () => ({ locals: { user }, request: { signal: undefined } }),
 }))
 await mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
-await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
+const admin = { email: 'admin@ecam.be', name: 'Admin' }
+await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [admin.email] } }))
 
 const { getCourseProgress, getMyMastery, getMyProgress, getStudentProgress, getStudents } =
   await import('../src/exercise/progress.remote')
@@ -81,7 +82,7 @@ beforeEach(async () => {
   await database.db.delete(tables.steps)
   await database.db.delete(tables.user)
   await database.db.insert(tables.user).values(
-    [alice, bob, teacher].map((u) => ({
+    [alice, bob, teacher, admin].map((u) => ({
       id: u.email,
       ...u,
       emailVerified: true,
@@ -266,9 +267,48 @@ describe('students', () => {
     await insert(teacher.email, [{ url: '/C/limits', created: day(9) }])
     user = teacher
     expect(await getStudents()).toEqual([
-      { id: bob.email, name: 'Bob', email: bob.email, lastActive: day(5) },
-      { id: alice.email, name: 'Alice', email: alice.email, lastActive: day(2) },
+      { id: bob.email, name: 'Bob', email: bob.email, role: 'student', lastActive: day(5) },
+      { id: alice.email, name: 'Alice', email: alice.email, role: 'student', lastActive: day(2) },
     ])
+  })
+
+  test('are listed for admins with the teachers and admins, each with their role', async () => {
+    await insert(bob.email, [{ url: '/C/limits', created: day(5) }])
+    await insert(teacher.email, [{ url: '/C/limits', created: day(9) }])
+    user = admin
+    expect(await getStudents()).toEqual([
+      {
+        id: teacher.email,
+        name: 'Prof',
+        email: teacher.email,
+        role: 'teacher',
+        lastActive: day(9),
+      },
+      { id: bob.email, name: 'Bob', email: bob.email, role: 'student', lastActive: day(5) },
+      { id: admin.email, name: 'Admin', email: admin.email, role: 'admin', lastActive: undefined },
+      {
+        id: alice.email,
+        name: 'Alice',
+        email: alice.email,
+        role: 'student',
+        lastActive: undefined,
+      },
+    ])
+  })
+
+  test("show a teacher's progress to admins", async () => {
+    await insert(teacher.email, [
+      { url: '/C/limits', created: day(6), sequencePosition: 1, submitted: true, correct: true },
+    ])
+    user = admin
+    const profile = await getStudentProgress(teacher.email)
+    expect(profile?.student).toEqual({
+      id: teacher.email,
+      name: 'Prof',
+      email: teacher.email,
+      role: 'teacher',
+    })
+    expect(profile?.pages[0]?.exercises[1]?.status).toBe('correct')
   })
 
   test("show a student's progress to teachers, and no one else's", async () => {
@@ -277,7 +317,12 @@ describe('students', () => {
     ])
     user = teacher
     const profile = await getStudentProgress(bob.email)
-    expect(profile?.student).toEqual({ id: bob.email, name: 'Bob', email: bob.email })
+    expect(profile?.student).toEqual({
+      id: bob.email,
+      name: 'Bob',
+      email: bob.email,
+      role: 'student',
+    })
     expect(profile?.pages[0]?.exercises[1]).toEqual({
       sequenceId: 'seq',
       sequencePosition: 1,
@@ -310,8 +355,8 @@ describe('getCourseProgress', () => {
       { url: '/C/untouched', title: 'Pas commencé' },
     ])
     expect(progress.students.map(({ student }) => student)).toEqual([
-      { id: alice.email, name: 'Alice', email: alice.email, lastActive: day(4) },
-      { id: bob.email, name: 'Bob', email: bob.email, lastActive: day(5) },
+      { id: alice.email, name: 'Alice', email: alice.email, role: 'student', lastActive: day(4) },
+      { id: bob.email, name: 'Bob', email: bob.email, role: 'student', lastActive: day(5) },
     ])
     expect(progress.students[1]!.pages.map((page) => page.exercises.map((e) => e.status))).toEqual([
       ['correct', 'todo', 'todo'],
