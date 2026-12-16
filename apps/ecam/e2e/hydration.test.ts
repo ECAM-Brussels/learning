@@ -302,17 +302,21 @@ class Chrome {
             await Bun.sleep(250)
             if (!loaded) continue
             // Scrolls to what is still busy: a page renders an exercise only once the reader comes near it.
+            // What isn't displayed, such as a later step of `:::steps`, renders once the reader shows it.
             const busy = await evaluate(`(() => {
-              const busy = document.querySelector('[aria-busy="true"]')
+              const busy = [...document.querySelectorAll('[aria-busy="true"]')]
+                .find((element) => element.getClientRects().length > 0)
               busy?.scrollIntoView()
-              return busy !== null
+              return busy !== undefined
             })()`)
             if (!busy) break
           }
           if (Date.now() >= deadline) {
             // What it still waited for: the elements still busy, and the requests still unanswered.
             const busy = (await evaluate(
-              `[...document.querySelectorAll('[aria-busy="true"]')].map((e) => e.outerHTML.slice(0, 200))`,
+              `[...document.querySelectorAll('[aria-busy="true"]')]
+                .filter((e) => e.getClientRects().length > 0)
+                .map((e) => e.outerHTML.slice(0, 200))`,
             )) as string[]
             problems.push(
               [
