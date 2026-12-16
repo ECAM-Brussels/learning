@@ -88,7 +88,7 @@ La composée demande la dérivée de l'extérieur, calculée en l'intérieur, pu
 pour que multiplier par la dérivée de l'intérieur fasse partie de la règle.
 Les deux facteurs peuvent venir dans un ordre ou dans l'autre.
 Une dérivée juste écrite tout entière dans une case est signalée,
-puisque chaque case attend un facteur.
+puisque chaque case attend un seul facteur.
 Une dérivée de l'extérieur calculée en $x$ plutôt qu'en l'intérieur est signalée ;
 après une autre case fausse, l'élève dérive la partie concernée, puis répond à nouveau :
 
@@ -209,6 +209,7 @@ import {
   TrigonometricRewrite,
   CyclicParts,
   TrigonometricSubstitution,
+  DefiniteSubstitution,
 } from '@learning/exercises/math/calculus/IntegrationTechniques'
 
 <IntegrationTechnique id="technique" expr="x e^x" />
@@ -218,6 +219,7 @@ import {
 <IntegrationByParts id="parties" expr="x e^x" />
 <PartialFractions id="fractions" expr="\frac{1}{x(x+1)}" />
 <TrigonometricRewrite id="formule" expr="\sin^2 x" />
+<DefiniteSubstitution id="substitution-bornes" expr="\frac{2x}{x^2+1}" low="1" high="2" />
 ```
 
 `IntegrationTechnique` demande quelle technique calcule l'intégrale, parmi celles du cours :
@@ -277,6 +279,29 @@ Après une autre réponse fausse, il fait chercher les primitives, avec leur pro
 puis repose la question :
 
 <Demo.IntegrateGuided />
+
+Une intégrale qui demande un changement de variable se calcule de deux façons,
+toutes deux acceptées :
+en $u$, avec les bornes de $u$,
+ou avec une primitive en $x$ et les bornes de $x$.
+Les erreurs propres à chacune se reconnaissent aussi à la valeur :
+les bornes de $x$ gardées dans l'intégrale en $u$,
+ou celles de $u$ reprises une fois revenu à $x$.
+L'aide donne alors les bonnes bornes :
+
+<Demo.IntegrateSubstitutionBounds />
+
+Après une autre réponse fausse,
+l'élève écrit l'intégrale en $u$ avec ses nouvelles bornes (`DefiniteSubstitution`),
+puis la calcule.
+Pour un cours qui revient plutôt à $x$,
+`bounds="keep"` fait chercher une primitive en $x$, comme ci-dessus :
+
+<Demo.IntegrateSubstitutionGuided />
+
+`DefiniteSubstitution` se pose aussi seul :
+il demande $u$, l'intégrale en $u$ et ses bornes,
+et explique $u$ et l'intégrale comme `Substitution`, puis les bornes.
 
 ---
 

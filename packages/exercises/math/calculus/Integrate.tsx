@@ -15,11 +15,11 @@ import {
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { allKeyed } from 'es-toolkit'
-import { Match, Show, Switch } from 'solid-js'
+import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import { Derivative } from './Derivative'
-import { TechniqueScaffold } from './IntegrationTechniques'
+import { DefiniteSubstitution, findSubstitution, TechniqueScaffold } from './IntegrationTechniques'
 
 type Json = AntiderivativeMistake['at']
 type Data = { expr: Expression<'output'>; variable: string }
@@ -580,6 +580,31 @@ async function findFactorBox(
   return primitive ? 'primitive' : undefined
 }
 
+/** The change of variable of `substitution` as `u = x^2`, and the values of `u` at the bounds of `x`, as formulas for the coach. */
+function SubstitutionBounds(props: {
+  substitution: ReturnType<typeof findSubstitution>
+  data: { low: Expression<'output'>; high: Expression<'output'>; variable: string }
+  children: (bounds: Record<'name' | 'u' | 'low' | 'high', JSX.Element>) => JSX.Element
+}) {
+  const found = createMemo(() => props.substitution, { name: 'substitution-bounds' })
+  return (
+    <Show when={found()}>
+      {(found) => {
+        const at = (bound: Expression<'output'>) =>
+          found()
+            .u.subs({ [props.data.variable]: bound })
+            .simplify()
+        return props.children({
+          name: tex`${expr({ json: found().name })}`,
+          u: tex`${expr({ json: found().name })} = ${found().u}`,
+          low: tex`${at(props.data.low)}`,
+          high: tex`${at(props.data.high)}`,
+        })
+      }}
+    </Show>
+  )
+}
+
 /** The value of an antiderivative of `f` at `at`, with the constant sympy chooses. */
 const primitiveAt = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
   expr({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
@@ -588,11 +613,15 @@ const primitiveAt = (f: Expression<'output'>, x: string, at: Expression<'output'
  * Asks for a definite integral.
  * Its evaluation slips are recognised from the number, and the coach says so at once:
  * the bounds swapped, `F(a)` forgotten, or added rather than subtracted.
- * After any other wrong answer, the student finds the antiderivatives (`Antiderivative`, with its own help),
- * then is asked again.
+ * So are those of a change of variable: the bounds of `x` kept in `u`, or those of `u` back in `x`.
+ * After any other wrong answer, an integral that calls for a change of variable
+ * is written in `u` with its bounds (`DefiniteSubstitution`), unless `bounds="keep"`;
+ * otherwise the student finds the antiderivatives (`Antiderivative`, with its own help).
+ * Then the question is asked again.
  *
  * @example
  * <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+ * <Integrate id="substitution" expr="x\cos(x^2)" low="0" high="\sqrt{\pi}" bounds="keep" />
  * <Integrate id="travail" expr="F(s)" low="0" high="L" variable="s" />
  */
 export const Integrate = createStep({
@@ -606,6 +635,11 @@ export const Integrate = createStep({
         low: 'expr',
         /** The upper bound, in LaTeX. */
         high: 'expr',
+        /**
+         * How the help computes an integral that calls for a change of variable:
+         * `'change'`, in `u` with its own bounds, or `'keep'`, with an antiderivative in `x` and the bounds of `x`.
+         */
+        bounds: v.optional(v.picklist(['change', 'keep']), 'change'),
       },
       'expr',
     ),
@@ -629,6 +663,8 @@ export const Integrate = createStep({
   feedback: remediation({
     answer: (data) => ({ attempt: data.expr.integrate(data.variable, data.low, data.high) }),
     mistakes: ({ data }) => {
+      const x = data.variable
+      const substitution = findSubstitution(data.expr, x)
       const [Fb, Fa] = [
         primitiveAt(data.expr, data.variable, data.high),
         primitiveAt(data.expr, data.variable, data.low),
@@ -647,16 +683,75 @@ export const Integrate = createStep({
             !(await Fa.isEqual(0)) && (await attempt.isEqual(Fb.add(Fa))),
           tell: "On soustrait F(a), on ne l'additionne pas : F(b) − F(a).",
         },
+        {
+          when: async ({ attempt }) => {
+            const found = await substitution
+            return !!found && attempt.isEqual(found.inU.integrate(found.name, data.low, data.high))
+          },
+          tell: () => (
+            <SubstitutionBounds substitution={substitution} data={data}>
+              {(bounds) => (
+                <>
+                  Avec {bounds.u}, les bornes changent aussi{' '}: {bounds.name} va de {bounds.low}{' '}
+                  à {bounds.high}.
+                </>
+              )}
+            </SubstitutionBounds>
+          ),
+        },
+        {
+          when: async ({ attempt }) => {
+            const found = await substitution
+            if (!found) return false
+            const at = (bound: Expression<'output'>) => found.u.subs({ [x]: bound })
+            return attempt.isEqual(data.expr.integrate(x, at(data.low), at(data.high)))
+          },
+          tell: () => (
+            <SubstitutionBounds substitution={substitution} data={data}>
+              {(bounds) => (
+                <>
+                  Revenu à {tex`${expr({ json: x })}`}, reprends ses bornes, {tex`${data.low}`} et{' '}
+                  {tex`${data.high}`}
+                  {' '}: {bounds.low} et {bounds.high} sont celles de {bounds.name}.
+                </>
+              )}
+            </SubstitutionBounds>
+          ),
+        },
       ]
     },
-    scaffold: (props) => (
-      <Antiderivative expr={props.data.expr} variable={props.data.variable}>
-        <Coach>
-          Calcule maintenant {tex`F(${props.data.high}) - F(${props.data.low})`} avec une de ces
-          primitives.
-        </Coach>
-        <props.Again />
-      </Antiderivative>
-    ),
+    scaffold: (props) => {
+      const substitution = createMemo(
+        () =>
+          props.data.bounds === 'change'
+            ? findSubstitution(props.data.expr, props.data.variable)
+            : null,
+        { name: 'integrate-substitution' },
+      )
+      return (
+        <Show
+          when={substitution()}
+          fallback={
+            <Antiderivative expr={props.data.expr} variable={props.data.variable}>
+              <Coach>
+                Calcule maintenant {tex`F(${props.data.high}) - F(${props.data.low})`} avec une de
+                ces primitives.
+              </Coach>
+              <props.Again />
+            </Antiderivative>
+          }
+        >
+          <DefiniteSubstitution
+            expr={props.data.expr}
+            low={props.data.low}
+            high={props.data.high}
+            variable={props.data.variable}
+          >
+            <Coach>Calcule maintenant cette intégrale, avec ses nouvelles bornes.</Coach>
+            <props.Again />
+          </DefiniteSubstitution>
+        </Show>
+      )
+    },
   }),
 })

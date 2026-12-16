@@ -9,7 +9,7 @@ describe('ChainRule', () => {
     'the outside at the inside, times the derivative of the inside',
     () => <ChainRule f="\sin(3x)" />,
     [
-      asks(ChainRule, "\\sin(3x) est une composée d'intérieur u = 3x"),
+      asks(ChainRule, 'Complète la dérivée de \\sin(3x), avec u = 3x'),
       answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
       ends(),
     ],
@@ -37,7 +37,7 @@ describe("ChainRule's remediation", () => {
     () => <ChainRule f="\sin(3x)" />,
     [
       answers(ChainRule, { outer: '3\\cos(3x)', inner: '1' }),
-      shows('chaque case attend un facteur'),
+      shows('un facteur par case'),
       answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
       ends(),
     ],

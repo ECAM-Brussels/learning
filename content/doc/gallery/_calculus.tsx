@@ -10,6 +10,7 @@ import {
 import {
   ChooseU,
   CyclicParts,
+  DefiniteSubstitution,
   IntegrationByParts,
   IntegrationTechnique,
   Substitution,
@@ -193,6 +194,38 @@ export const TrigonometricSubstitutionWrong = () => (
     <TrigonometricSubstitution
       id="gallery-trigonometric-substitution-wrong"
       expr="\sqrt{4 - x^2}"
+    />
+  </Preview>
+)
+
+export const IntegrateSubstitutionBounds = () => (
+  <Preview turns={[answers(Integrate, '\\ln 2')]}>
+    <Integrate
+      id="gallery-integrate-substitution-bounds"
+      expr="\frac{2x}{x^2+1}"
+      low="1"
+      high="2"
+    />
+  </Preview>
+)
+
+export const IntegrateSubstitutionGuided = () => (
+  <Preview
+    turns={[
+      answers(Integrate, '1'),
+      answers(DefiniteSubstitution, {
+        u: 'x^2+1',
+        integral: '\\frac{1}{u}',
+        low: '1',
+        high: '2',
+      }),
+    ]}
+  >
+    <Integrate
+      id="gallery-integrate-substitution-guided"
+      expr="\frac{2x}{x^2+1}"
+      low="1"
+      high="2"
     />
   </Preview>
 )

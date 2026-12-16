@@ -25,7 +25,13 @@ export async function writeLatex(promised: Substitution, notation?: Notation) {
   const value = isPromise(promised) ? await promised : promised
   if (typeof value === 'number' || typeof value === 'string') return value
   if (!value) return ''
-  if (typeof value === 'object' && 'rawInput' in value && typeof value.rawInput === 'string')
+  // A symbol built from MathJSON has its name as raw input, `theta`, which isn't its LaTeX.
+  if (
+    typeof value === 'object' &&
+    'rawInput' in value &&
+    typeof value.rawInput === 'string' &&
+    !('json' in value && value.json === value.rawInput)
+  )
     return value.rawInput
   // Its own latex first: a set writes its intervals in French, a vector as a column.
   if (typeof value === 'object' && 'latex' in value && typeof value.latex === 'function')

@@ -231,6 +231,84 @@ export const ChooseU = createStep({
 })
 
 /**
+ * What a change of variable `u` gives: the integral in `u` it leads to (`null` when `x` remains),
+ * whether `integral` is it and leads to the table, and `du`, as a factor.
+ */
+async function judgeSubstitution(
+  data: { expr: Expression<'output'>; variable: string },
+  u: Expression<'output'>,
+  integral: Expression<'output'>,
+) {
+  const inU = await data.expr.changeVariable({ [chooseNewVariable(data.expr)]: u }, data.variable)
+  return {
+    inU,
+    ...(await allKeyed({
+      equal: inU ? integral.isEqual(inU) : Promise.resolve(false),
+      simpler: inU
+        ? inU
+            .findIntegrationTechnique(chooseNewVariable(data.expr))
+            .then((found) => found?.technique === 'table')
+        : Promise.resolve(false),
+      du: u
+        .diff(data.variable)
+        .apply()
+        .then((du) => du.asFactor()),
+    })),
+  }
+}
+
+/** What the coach says of a change of variable that isn't right: `x` left, no simpler, or a wrong integral in `u`. */
+function SubstitutionCoach(props: {
+  data: { expr: Expression<'output'>; variable: string }
+  u: Expression<'output'>
+  computed: Awaited<ReturnType<typeof judgeSubstitution>>
+}) {
+  const name = () => chooseNewVariable(props.data.expr)
+  const u = () => symbol(name())
+  const x = () => symbol(props.data.variable)
+  return (
+    <Switch>
+      <Match when={!props.computed.inU}>
+        <Coach>
+          Avec {tex`${u()} = ${props.u}`}, {tex`${x()}`} ne disparaît pas de l'intégrale. Choisis
+          une fonction dont la dérivée apparaît en facteur.
+        </Coach>
+      </Match>
+      <Match when={!props.computed.simpler && props.computed.inU}>
+        {(integral) => (
+          <Coach>
+            Avec {tex`${u()} = ${props.u}`}, l'intégrale devient{' '}
+            <Integral f={integral()} d={name()} />, qui n'est pas plus simple. Choisis une fonction
+            dont la dérivée apparaît en facteur.
+          </Coach>
+        )}
+      </Match>
+      <Match when={!props.computed.equal}>
+        <Coach>
+          Avec {tex`${u()} = ${props.u}`}, on a{' '}
+          {tex`\mathrm{d}${u()} = ${props.computed.du} \, \mathrm{d}${x()}`}
+          {'\u00a0'}: remplace {tex`\mathrm{d}${x()}`} par {tex`\mathrm{d}${u()}`} divisé par{' '}
+          {tex`${props.computed.du}`}, puis exprime le reste avec {tex`${u()}`}.
+        </Coach>
+      </Match>
+    </Switch>
+  )
+}
+
+/**
+ * The change of variable an integral calls for as a whole, as SymAPI finds it:
+ * the new variable's name, `u` as a function of `x`, and the integrand in `u`;
+ * `null` when it calls for another technique, or for a substitution in one term of a sum only.
+ */
+export async function findSubstitution(f: Expression<'output'>, x: string) {
+  const found = await f.findIntegrationTechnique(x)
+  if (found?.technique !== 'substitution' || !found.u || !(await found.at.isEqual(f))) return null
+  const name = chooseNewVariable(f)
+  const inU = await f.changeVariable({ [name]: found.u }, x)
+  return inU && { name, u: found.u, inU }
+}
+
+/**
  * Asks for a change of variable in one step: `u`, then the integral written in `u` alone.
  * Any `u` that fits is right if it leads to the table, not only SymAPI's.
  * After a `u` that leaves `x`, or makes the integral no simpler, the coach says so;
@@ -253,23 +331,7 @@ export const Substitution = createStep({
     inputs: { u: 'expr', integral: 'expr' },
   },
   compute: {
-    answered: async ({ data, inputs }) => {
-      const u = chooseNewVariable(data.expr)
-      const inU = await data.expr.changeVariable({ [u]: inputs.u }, data.variable)
-      return {
-        inU,
-        ...(await allKeyed({
-          equal: inU ? inputs.integral.isEqual(inU) : Promise.resolve(false),
-          simpler: inU
-            ? inU.findIntegrationTechnique(u).then((found) => found?.technique === 'table')
-            : Promise.resolve(false),
-          du: inputs.u
-            .diff(data.variable)
-            .apply()
-            .then((du) => du.asFactor()),
-        })),
-      }
-    },
+    answered: async ({ data, inputs }) => judgeSubstitution(data, inputs.u, inputs.integral),
   },
   prompt: (ctx) => {
     const u = () => symbol(chooseNewVariable(ctx.data.expr))
@@ -290,43 +352,96 @@ export const Substitution = createStep({
     <ChooseU expr={ctx.data.expr} variable={ctx.data.variable} technique="substitution" />
   ),
   grade: (ctx) => ctx.computed.equal && ctx.computed.simpler,
-  feedback: (ctx) => {
-    const inU = () => ctx.computed.inU
-    const du = () => ctx.computed.du
-    const name = () => chooseNewVariable(ctx.data.expr)
-    const u = () => symbol(name())
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <SubstitutionCoach data={ctx.data} u={ctx.inputs.u} computed={ctx.computed} />
+      <ctx.Self />
+    </Show>
+  ),
+})
+
+/**
+ * Asks for a change of variable in a definite integral, in one step:
+ * `u`, the integral in `u` alone, and its bounds, the values of `u` at those of `x`.
+ * It coaches `u` and the integral as `Substitution` does, then the bounds.
+ * Its help (« Aide ») asks `u` as a multiple choice.
+ *
+ * @example
+ * <DefiniteSubstitution id="substitution-bornes" expr="x\cos(x^2)" low="0" high="\sqrt{\pi}" />
+ */
+export const DefiniteSubstitution = createStep({
+  skill: 'analysis/integrals/substitution',
+  schema: {
+    data: withVariable(
+      {
+        /** The function to integrate, in LaTeX. */
+        expr: 'expr',
+        /** The lower bound, in LaTeX. */
+        low: 'expr',
+        /** The upper bound, in LaTeX. */
+        high: 'expr',
+      },
+      'expr',
+    ),
+    inputs: { u: 'expr', integral: 'expr', low: 'expr', high: 'expr' },
+  },
+  compute: {
+    answered: async ({ data, inputs }) => {
+      const x = data.variable
+      const [lowU, highU] = [inputs.u.subs({ [x]: data.low }), inputs.u.subs({ [x]: data.high })]
+      return {
+        lowU,
+        highU,
+        ...(await allKeyed({
+          judged: judgeSubstitution(data, inputs.u, inputs.integral),
+          bounds: Promise.all([inputs.low.isEqual(lowU), inputs.high.isEqual(highU)]).then(
+            (right) => right.every(Boolean),
+          ),
+        })),
+      }
+    },
+  },
+  prompt: (ctx) => {
+    const u = () => symbol(chooseNewVariable(ctx.data.expr))
     const x = () => symbol(ctx.data.variable)
     return (
-      <Switch>
-        <Match when={!ctx.correct && !inU()}>
+      <>
+        <p>
+          Choisis {tex`${u()}`}, puis écris l'intégrale avec {tex`${u()}`} seul, et ses bornes
+          {'\u00a0'}:
+        </p>
+        <Attempt>
+          {tex`${u()} =`} {ctx.inputs.u}
+          {tex`\qquad \displaystyle \int_{${ctx.data.low}}^{${ctx.data.high}} ${ctx.data.expr} \, \mathrm{d}${x()} = \int`}{' '}
+          {ctx.inputs.integral} {tex`\,\mathrm{d}${u()}`}
+          {tex`\qquad`} de {tex`${u()} =`} {ctx.inputs.low} à {tex`${u()} =`} {ctx.inputs.high}
+        </Attempt>
+      </>
+    )
+  },
+  help: (ctx) => (
+    <ChooseU expr={ctx.data.expr} variable={ctx.data.variable} technique="substitution" />
+  ),
+  grade: (ctx) => ctx.computed.judged.equal && ctx.computed.judged.simpler && ctx.computed.bounds,
+  feedback: (ctx) => {
+    const u = () => symbol(chooseNewVariable(ctx.data.expr))
+    const x = () => symbol(ctx.data.variable)
+    return (
+      <Show when={!ctx.correct}>
+        <Show
+          when={ctx.computed.judged.equal && ctx.computed.judged.simpler}
+          fallback={
+            <SubstitutionCoach data={ctx.data} u={ctx.inputs.u} computed={ctx.computed.judged} />
+          }
+        >
           <Coach>
-            Avec {tex`${u()} = ${ctx.inputs.u}`}, {tex`${x()}`} ne disparaît pas de l'intégrale.
-            Choisis une fonction dont la dérivée apparaît en facteur.
+            Les bornes changent avec la variable{'\u00a0'}: pour {tex`${x()} = ${ctx.data.low}`},{' '}
+            {tex`${u()} = ${ctx.computed.lowU.simplify()}`}, et pour{' '}
+            {tex`${x()} = ${ctx.data.high}`}, {tex`${u()} = ${ctx.computed.highU.simplify()}`}.
           </Coach>
-          <ctx.Self />
-        </Match>
-        <Match when={!ctx.correct && !ctx.computed.simpler && inU()}>
-          {(integral) => (
-            <>
-              <Coach>
-                Avec {tex`${u()} = ${ctx.inputs.u}`}, l'intégrale devient{' '}
-                <Integral f={integral()} d={name()} />, qui n'est pas plus simple. Choisis une
-                fonction dont la dérivée apparaît en facteur.
-              </Coach>
-              <ctx.Self />
-            </>
-          )}
-        </Match>
-        <Match when={!ctx.correct}>
-          <Coach>
-            Avec {tex`${u()} = ${ctx.inputs.u}`}, on a{' '}
-            {tex`\mathrm{d}${u()} = ${du()} \, \mathrm{d}${x()}`}
-            {' '}: remplace {tex`\mathrm{d}${x()}`} par {tex`\mathrm{d}${u()}`} divisé par{' '}
-            {tex`${du()}`}, puis exprime le reste avec {tex`${u()}`}.
-          </Coach>
-          <ctx.Self />
-        </Match>
-      </Switch>
+        </Show>
+        <ctx.Self />
+      </Show>
     )
   },
 })

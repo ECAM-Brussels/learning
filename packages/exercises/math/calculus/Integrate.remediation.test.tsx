@@ -3,6 +3,7 @@ import { describe } from 'bun:test'
 import { MultipleChoice } from '../../MultipleChoice'
 import { Derivative } from './Derivative'
 import { Antiderivative, Integrate, LinearInside } from './Integrate'
+import { DefiniteSubstitution } from './IntegrationTechniques'
 
 describe('Antiderivative in another variable', () => {
   testConversation(
@@ -142,5 +143,50 @@ describe("Integrate's remediation", () => {
       answers(Integrate, '12'),
       ends(),
     ],
+  )
+
+  testConversation(
+    'the bounds of x kept after a change of variable: the coach gives those of u',
+    () => <Integrate expr="\frac{2x}{x^2+1}" low="1" high="2" />,
+    [
+      answers(Integrate, '\\ln 2'),
+      shows('u va de 2 à 5'),
+      answers(Integrate, '\\ln\\frac{5}{2}'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the bounds of u used back in x: the coach says to take those of x again',
+    () => <Integrate expr="\frac{2x}{x^2+1}" low="1" high="2" />,
+    [
+      answers(Integrate, '\\ln\\frac{26}{5}'),
+      shows('2 et 5 sont celles de u'),
+      answers(Integrate, '\\ln\\frac{5}{2}'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'another wrong value for an integral by substitution: the student writes it in u with its bounds',
+    () => <Integrate expr="\frac{2x}{x^2+1}" low="1" high="2" />,
+    [
+      answers(Integrate, '1'),
+      answers(DefiniteSubstitution, {
+        u: 'x^2+1',
+        integral: '\\frac{1}{u}',
+        low: '2',
+        high: '5',
+      }),
+      shows('avec ses nouvelles bornes'),
+      answers(Integrate, '\\ln\\frac{5}{2}'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'with bounds="keep", the student finds an antiderivative in x instead',
+    () => <Integrate expr="\frac{2x}{x^2+1}" low="1" high="2" bounds="keep" />,
+    [answers(Integrate, '1'), asks(Antiderivative, 'primitive')],
   )
 })

@@ -4,6 +4,7 @@ import { Antiderivative } from './Integrate'
 import {
   ChooseU,
   CyclicParts,
+  DefiniteSubstitution,
   IntegrationByParts,
   IntegrationTechnique,
   PartialFractions,
@@ -66,6 +67,30 @@ describe('Substitution', () => {
       answers(Substitution, { u: 'x^2', integral: '\\cos u' }),
       shows('remplace'),
       answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
+      ends(),
+    ],
+  )
+})
+
+describe('DefiniteSubstitution', () => {
+  testConversation(
+    'the bounds of x kept: the coach gives those of u',
+    () => <DefiniteSubstitution expr="\frac{2x}{x^2+1}" low="1" high="2" />,
+    [
+      answers(DefiniteSubstitution, { u: 'x^2+1', integral: '\\frac{1}{u}', low: '1', high: '2' }),
+      shows('pour x = 1, u = 2, et pour x = 2, u = 5'),
+      answers(DefiniteSubstitution, { u: 'x^2+1', integral: '\\frac{1}{u}', low: '2', high: '5' }),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a wrong integral in u: the coach writes du, as for an indefinite integral',
+    () => <DefiniteSubstitution expr="\frac{2x}{x^2+1}" low="1" high="2" />,
+    [
+      answers(DefiniteSubstitution, { u: 'x^2+1', integral: '\\frac{2}{u}', low: '2', high: '5' }),
+      shows('divisé par'),
+      answers(DefiniteSubstitution, { u: 'x^2+1', integral: '\\frac{1}{u}', low: '2', high: '5' }),
       ends(),
     ],
   )
