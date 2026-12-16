@@ -6,23 +6,42 @@ import { repl } from './fakeRepl'
 // Monaco needs a real browser: stand in with a textarea that passes on what it is given.
 // CodeMirror runs in happy-dom but has its own file (CodeMirror.test.tsx):
 // once it has been mounted, later DOM updates in the same file take seconds.
+const starts: unknown[] = []
 await mock.module('./Code/Monaco', () => ({
-  default: (props: { children: string; readOnly?: boolean; onChange?: (v: string) => void }) => (
-    <textarea
-      data-testid="editor"
-      value={props.children}
-      readonly={props.readOnly}
-      onInput={(e) => props.onChange?.(e.currentTarget.value)}
-    />
-  ),
+  default: (props: {
+    children: string
+    readOnly?: boolean
+    start?: unknown
+    onChange?: (v: string) => void
+    onReady?: () => void
+  }) => {
+    starts.push(props.start)
+    queueMicrotask(() => props.onReady?.())
+    return (
+      <textarea
+        data-testid="editor"
+        value={props.children}
+        readonly={props.readOnly}
+        onInput={(e) => props.onChange?.(e.currentTarget.value)}
+      />
+    )
+  },
 }))
 
 const { Code, code } = await import('./Code')
 const { Form } = await import('./Form')
 
-beforeEach(() => repl.reset())
+beforeEach(() => {
+  repl.reset()
+  starts.length = 0
+})
 
-const editor = () => waitFor(() => screen.getByTestId<HTMLTextAreaElement>('editor'))
+/** The highlighted code that starts the editor, while it hasn't. */
+const highlighted = () => screen.findByRole('textbox', { name: 'Code' })
+const editor = async () => {
+  if (!screen.queryByTestId('editor')) fireEvent.click(await highlighted())
+  return waitFor(() => screen.getByTestId<HTMLTextAreaElement>('editor'))
+}
 const type = async (text: string) => fireEvent.input(await editor(), { target: { value: text } })
 const runButton = () => screen.getByRole('button', { name: '▶' })
 // Without the element the page goes in: a failing match prints it, and printing happy-dom's runs out of memory.
@@ -44,6 +63,35 @@ describe('Code', () => {
     expect(await editor()).toHaveValue('x = 1')
     await type('x = 2')
     expect(onChange).toHaveBeenCalledWith('x = 2')
+  })
+
+  test('shows the code highlighted, and starts the editor only once it is clicked', async () => {
+    render(() => <Code lang="python">x = 1</Code>)
+    const code = await highlighted()
+    await waitFor(() => expect(code).toHaveTextContent('x = 1'))
+    expect(screen.queryByTestId('editor')).toBeNull()
+    fireEvent.click(code)
+    await waitFor(() => expect(screen.getByTestId('editor')).toHaveValue('x = 1'))
+    // The editor replaces the highlighted code once it shows.
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Code' })).toBeNull())
+    expect(starts).toEqual([{ line: 1, column: 1 }])
+  })
+
+  test('starts the editor when the code is reached with the keyboard', async () => {
+    render(() => <Code lang="python">x = 1</Code>)
+    fireEvent.focus(await highlighted())
+    await waitFor(() => expect(screen.getByTestId('editor')).toHaveValue('x = 1'))
+    expect(starts).toEqual([{ line: 1, column: 1 }])
+  })
+
+  test("code that can't be edited never starts an editor", async () => {
+    render(() => (
+      <Code lang="python" readOnly>
+        x = 1
+      </Code>
+    ))
+    await waitFor(() => expect(screen.getByText('x = 1')).toBeInTheDocument())
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 
   test('does not run the code unless asked', async () => {
@@ -166,13 +214,23 @@ describe('Code', () => {
         </Code>
       </Form>
     ))
-    await waitFor(() => expect(screen.getAllByTestId('editor')).toHaveLength(2))
-    const [inForm, overridden] = screen.getAllByTestId('editor')
-    expect(inForm).toHaveAttribute('readonly')
+    // Only the code that can be edited offers to be.
+    await waitFor(() => expect(screen.getByText('y = 1')).toBeInTheDocument())
+    expect(screen.getAllByRole('textbox', { name: 'Code' })).toHaveLength(1)
+    fireEvent.click(await highlighted())
+    const overridden = await waitFor(() => screen.getByTestId('editor'))
+    expect(overridden).toHaveValue('y = 1')
     expect(overridden).not.toHaveAttribute('readonly')
     setReadOnly(false)
     flush()
-    expect(inForm).not.toHaveAttribute('readonly')
+    fireEvent.click(await highlighted())
+    await waitFor(() => expect(screen.getAllByTestId('editor')).toHaveLength(2))
+    setReadOnly(true)
+    flush()
+    // An editor already started stays, read-only.
+    const inForm = screen.getAllByTestId('editor').find((editor) => editor !== overridden)
+    expect(inForm).toHaveAttribute('readonly')
+    expect(overridden).not.toHaveAttribute('readonly')
   })
 
   test('the code template dedents its code and passes its props', async () => {
@@ -183,7 +241,9 @@ describe('Code', () => {
             return ${1 + 1}
       `,
     )
-    expect(await editor()).toHaveValue('def f():\n    return 2')
-    expect(await editor()).toHaveAttribute('readonly')
+    await waitFor(() =>
+      expect(document.querySelector('pre')).toHaveTextContent('def f(): return 2'),
+    )
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 })

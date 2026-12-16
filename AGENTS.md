@@ -93,6 +93,17 @@ Whenever a change affects what teachers write, see or run
 (exercises and their props, components, MDX syntax, scripts, setup),
 update these pages and their live examples (each page's `_demo.tsx`) in the same change.
 
+## Code
+
+Code shows as Shiki highlights it (`Highlight.tsx`), and an editor (Monaco, or CodeMirror on phones)
+starts only when a student clicks in it or reaches it with the keyboard (`Code/index.tsx`), in its place.
+The server renders the highlighted code and serializes its tokens, so that the browser hydrates it without loading Shiki;
+the editors and what the code prints render in the browser only.
+All three look alike, as one theme, GitHub Light:
+Monaco takes Shiki's grammars and colours (`Code/highlighter.ts`), CodeMirror the same colours (`Code/githubLight.ts`),
+and all take their box, font, padding and line numbers from `Code/frame.ts`.
+Change how code looks there, for all three, and compare them in Chrome.
+
 ## Visualizations with JSXGraph
 
 First ask whether a fixed figure is enough:
@@ -444,7 +455,7 @@ and `HYDRATION_ONLY=<part of an address>` checks only some pages.
   and, in a `Page`, only once their placeholder comes within a screen of the viewport (`whenNear`),
   as do the outputs of runnable code: a long page would otherwise build all of them before it shows anything.
   The placeholder carries the exercise's anchor id; an address with a hash, printing and `PageRecorder` render them all at once.
-  as does whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive): wrap a module of its own in `clientOnly` from `@solidjs/web`,
+- Whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive) renders there only: wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
   and fails on a module marked `client-only` that it still reaches.
@@ -462,6 +473,8 @@ and `HYDRATION_ONLY=<part of an address>` checks only some pages.
   and never put a block (a `div`, a `p`) inside a `p`, which the browser's parser moves out.
 - An element that `onSettled` hands to a library (reveal.js, JSXGraph) is kept in a plain variable as well as a signal:
   while the page hydrates, the ref's write to a signal isn't visible yet there.
+- While the page hydrates, an async memo that the server resolved still runs up to its first `await`, to see what it reads,
+  then takes the server's value: put a costly import after an `await`, as `CodeLines` does (`Highlight.tsx`).
 - Test a promise with its `then` method, not `instanceof Promise`:
   while the page hydrates, Solid replaces the global `Promise` to trace async memos.
 
