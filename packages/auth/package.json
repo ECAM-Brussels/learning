@@ -1,5 +1,6 @@
 {
   "name": "@learning/auth",
+  "license": "AGPL-3.0-or-later",
   "module": "auth.ts",
   "type": "module",
   "private": true,

@@ -1,5 +1,6 @@
 {
   "name": "@learning/components",
+  "license": "AGPL-3.0-or-later",
   "module": "./index.ts",
   "private": true,
   "sideEffects": [

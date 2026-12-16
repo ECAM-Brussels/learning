@@ -18,7 +18,7 @@
     "test:record": "SYMAPI_RECORD=1 bun run test:e2e",
     "test:watch": "bun test --conditions=browser --watch ./src"
   },
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "devDependencies": {
     "@fontsource/fira-sans": "^5.3.1",
     "@learning/auth": "workspace:*",

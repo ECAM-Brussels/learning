@@ -150,3 +150,13 @@ On the server, `preview/preview.sh list` lists the previews and `remove <number>
 | `packages/db`, `packages/auth` | Database schema (Drizzle) and authentication (Better Auth)                        |
 
 Coding agents should read [AGENTS.md](AGENTS.md) first.
+
+## License
+
+Copyright © 2026 ECAM Brussels.
+
+The platform's code is free software under the [GNU Affero General Public License](LICENSE), version 3 or any later version:
+whoever runs a modified version as a website must offer its source to its users,
+as this site does with its link to GitHub.
+The courses, everything in [`content`](content), are under [Creative Commons Attribution-ShareAlike 4.0](content/LICENSE):
+anyone may reuse and adapt them, crediting ECAM Brussels and sharing their adaptations under the same license.
