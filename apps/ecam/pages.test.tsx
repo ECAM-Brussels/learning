@@ -28,6 +28,7 @@ process.env.TZ = 'Europe/Brussels'
 
 // What a server would answer, for a teacher: an exam shows its exercises to a signed-in teacher only.
 const core = '../../packages/core/src'
+
 await mock.module(`${core}/auth`, () => ({
   getUser: async () => ({ id: 'pages-test' }),
   login: () => {},
@@ -92,6 +93,13 @@ const pathTo = (path: string): unknown =>
   })
 // pageEntry reads the list this test writes: pages that show other pages' titles go without them.
 await mock.module('./src/router', () => ({ paths: pathTo(''), pageEntry: () => undefined }))
+// A preview's exercises are left out of the list, and playing their answers would ask SymAPI.
+const preview = {
+  ...((await import(
+    `${core}/exercise/preview`
+  )) as typeof import('../../packages/core/src/exercise/preview')),
+}
+await mock.module(`${core}/exercise/preview`, () => ({ ...preview, Preview: () => null }))
 
 const { Meta, PageRecorder } = await import('@learning/components')
 const { MDXProvider } = await import('@learning/mdx')

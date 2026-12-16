@@ -34,6 +34,7 @@ import {
   Show,
   snapshot,
   Switch,
+  until,
   untrack,
   useContext,
   type Component,
@@ -59,8 +60,14 @@ import remote, { fetchSequence as fetchRemoteSequence } from './context.remote'
 import { GradingTools, toolClass, type GradeSaved } from './grading'
 import { ExerciseOptions, Options, OptionsContext } from './options'
 import { ExercisePlaceholder } from './placeholder'
-import { createMemoryContext, PreviewContext } from './preview'
+import {
+  createMemoryContext,
+  PreviewContext,
+  waitForTurnAnswer,
+  type PreviewAction,
+} from './preview'
 import { ExerciseStats } from './stats'
+import type { Exercise } from './turns'
 import { StepVideo } from './video'
 
 type MaybeAsync<T> = T | Promise<T>
@@ -371,6 +378,8 @@ function NewAnswerSchema(inputs: RawShape) {
     : v.partial(v.object(entries as Record<string, v.GenericSchema>))
 }
 
+const uncheckedMessage = "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie."
+
 /** Parses at once when no check is async, so that a step without any validates as it is typed. */
 /**
  * The answer parsed with the step's schema.
@@ -389,7 +398,7 @@ function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unkn
         input,
         expected: null,
         received: 'unknown',
-        message: "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie.",
+        message: uncheckedMessage,
       } as const
       return { success: false, typed: false, output: input, issues: [issue] }
     })
@@ -921,8 +930,16 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
       const compute = props.compute
       const parsed = await safeParseAnswer(newAnswer(), newState)
       if (!parsed.success) {
-        // The checks' messages already tell the student why, but not the author of a preview.
-        if (preview) console.error('A preview answer is refused', newState, parsed.issues)
+        // The checks' messages already tell the student why, but not the author of a preview,
+        // unless a check couldn't run, whose error is logged already.
+        const unchecked = parsed.issues.every((issue) => issue.message === uncheckedMessage)
+        if (preview && !unchecked) {
+          console.error(
+            'A preview answer is refused',
+            newState,
+            parsed.issues.map((issue) => issue.message),
+          )
+        }
         return
       }
       const state = parsed.output as typeof step.state
@@ -973,17 +990,26 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
    * Save on load
    */
   const [form, setForm] = createSignal<HTMLFormElement | null>(null)
-  const visible = createIsVisible(form)
+  // A step saves itself once seen, so that opening a page doesn't save all its questions at once;
+  // a preview's steps save nothing, and play their turns as soon as their form is there.
+  const visible = preview ? () => form() !== null : createIsVisible(form)
+  /** Whether this step took a preview's answer that isn't graded yet, which an empty save would replace. */
+  let answering = false
+  // By its config: in development, hot reloading wraps the step a page imports in a proxy of its own.
+  const isMine = (turn: PreviewAction | undefined) =>
+    turn !== undefined &&
+    turn.exercise.config === (kinds.get(props.kind ?? '') as Partial<Exercise> | undefined)?.config
   createEffect(
-    () => [visible(), step.submitted, fetched()] as const,
-    ([isVisible, submitted, fetched]) => {
-      if (isVisible && fetched === null && !submitted) {
+    () => [visible(), step.submitted, fetched(), isMine(preview?.next())] as const,
+    ([isVisible, submitted, fetched, turnIsMine]) => {
+      // A turn that is this step's is submitted by the next effect, rather than an empty answer before it.
+      if (submitted) answering = false
+      if (isVisible && fetched === null && !submitted && !turnIsMine && !answering) {
         // The submission reads the step and its options as they are now, once.
-        untrack(() => submit(preview?.answer(stepContext().position) ?? {}))
+        untrack(() => submit({}))
       }
     },
   )
-
   /**
    * The permissions, apart from what decides whether they matter, and asked only once it does (lazy):
    * an async memo reading a memo that waits on the options' makes Solid's dev build take it for
@@ -1167,6 +1193,53 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
     await exerciseContext().recordHelp?.(stepContext(), { data: before.data, skill })
   }
 
+  // A preview's turn that names this step: it takes it once it can take an answer, saved or not,
+  // and one answer at a time, which it submits once the page shows what the answer names.
+  createEffect(
+    () => {
+      const next = preview?.next()
+      // After what the step computes once asked, such as choices that the turn may name.
+      return visible() && asked() !== undefined && canSubmit() && isMine(next) ? next : undefined
+    },
+    (turn) => {
+      if (!turn || (turn.word === 'answers' && answering) || !preview!.take(turn)) return
+      untrack(() => {
+        if (turn.word === 'asksHelp') {
+          if (props.help) void askHelp()
+          else console.error('A preview asks for help a step without any', props.kind)
+        } else {
+          answering = true
+          // Once the page shows the choices it names, which may come after the step settles.
+          void waitForTurnAnswer(turn.answer, props.schema.inputs, form()).then(
+            ({ values, ticks, unknown }) => {
+              if (unknown.length > 0) {
+                const choices = Array.from(form()?.querySelectorAll('input[data-choice]') ?? [])
+                return console.error(
+                  'A preview answer names no choice',
+                  unknown,
+                  choices.map((choice) => choice.closest('label')?.textContent),
+                )
+              }
+              for (const tick of ticks) if (!tick.checked) tick.click()
+              // What a tick stores is the step's own: once its draft shows it,
+              // which waits for the step's async checks, as SymAPI's under load.
+              const ticked = ticks
+                .map((tick) => tick.dataset.field ?? '')
+                .filter((field) => !(field in values))
+              const draft = state as Record<string, unknown>
+              void until(() => ticked.every((field) => draft[field] !== undefined), {
+                timeout: 10_000,
+              }).then(
+                () => submit({ ...snapshot(state), ...values }),
+                () => console.error('A preview tick was never stored', ticked),
+              )
+            },
+          )
+        }
+      })
+    },
+  )
+
   let anchor: HTMLDivElement | undefined
   useScrollWhenLinked(
     () => (inherited ? undefined : props.id),
@@ -1260,7 +1333,11 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
         {/* Its answers are kept in memory: `recordHelp` saved that the student asked for it. */}
         <Show when={helped() && canSubmit()}>
           <PreviewContext
-            value={{ context: createMemoryContext(), answer: (i) => preview?.answer(i) }}
+            value={{
+              context: createMemoryContext(),
+              next: () => preview?.next(),
+              take: (turn) => preview?.take(turn) ?? false,
+            }}
           >
             <StepBoundary offset={1}>
               <Help data={data()} computed={asked()} />

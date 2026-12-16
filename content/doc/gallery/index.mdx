@@ -34,18 +34,29 @@ qui leur donne des réponses sans rien sauvegarder,
 par exemple pour montrer une remédiation dans une présentation :
 
 ```mdx
-import { Preview } from '@learning/core'
+import { answers, Preview } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { Root } from '@learning/exercises/math/algebra/Root'
 
-<Preview answers={[{ attempt: '(x + 2)(x + 3)' }, { root: '1' }]}>
+<Preview turns={[answers(Factor, '(x + 2)(x + 3)'), answers(Root, '1')]}>
   <Factor id="factorisation-apercu" expr="x^2 - 5x + 6" />
 </Preview>
 ```
 
-`answers` donne les réponses dans l'ordre où l'étudiant·e rencontre les questions :
-d'abord celle de l'exercice, puis celles de sa remédiation.
-Chaque réponse nomme les champs de sa question, comme `attempt` ou `root`,
-et chaque question la corrige comme celle d'un·e étudiant·e.
+`turns` donne ce que fait l'étudiant·e, dans l'ordre,
+avec les mots des tests de l'exercice (`testConversation`),
+dont on peut reprendre le script tel quel :
+`answers(Root, '1')` répond `1` à l'exercice `Root` dès qu'il pose sa question,
+d'abord l'exercice lui-même, puis ceux de sa remédiation,
+et `asksHelp(Substitution)` clique sur son bouton « Aide ».
+Une réponse donne la valeur seule quand l'exercice n'a qu'un champ,
+sinon chaque champ par son nom, `answers(ChainRule, { outer: '\\cos(3x)', inner: '3' })`,
+un choix sa clé ou son texte, et un point ses coordonnées, `'2 ; 0'`.
+Les mots qui vérifient la page (`asks`, `shows`, `refuses`, `ends`) sont ignorés.
+Chaque question corrige la réponse comme celle d'un·e étudiant·e,
+dès l'ouverture de la page, sans attendre qu'on fasse défiler jusqu'à l'aperçu.
+Si la remédiation change et ne pose plus l'exercice qu'une réponse nomme,
+l'aperçu s'arrête là, plutôt que de donner la réponse à un autre exercice.
 Après la dernière, l'exercice attend la réponse du lecteur ou de la lectrice,
 qui reste en mémoire jusqu'à ce que la page soit rechargée.
 Ces exercices ne comptent pas dans la progression des étudiant·es.
