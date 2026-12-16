@@ -53,8 +53,9 @@ jobs:
             file: packages/video/renderer/Dockerfile
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The commit that merges the pull request into main, which GitHub makes on each push:
+        # the preview shows what would land, and a branch older than the test sign-in still has it.
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -72,7 +73,7 @@ jobs:
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
           push: true
-          tags: ghcr.io/ecam-brussels/learning-preview-${{ matrix.name }}:${{ github.event.pull_request.head.sha }}
+          tags: ghcr.io/ecam-brussels/learning-preview-${{ matrix.name }}:${{ github.sha }}
           provenance: false
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           # The tests' cache (tests.yaml), which a branch's push has usually filled already.
@@ -90,7 +91,8 @@ jobs:
       pull-requests: write
     env:
       NUMBER: ${{ github.event.pull_request.number }}
-      COMMIT: ${{ github.event.pull_request.head.sha }}
+      COMMIT: ${{ github.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
       ACTOR: ${{ github.actor }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -115,7 +117,7 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           body="<!-- preview -->
-          **Preview** of ${COMMIT:0:7}: $URL
+          **Preview** of ${HEAD:0:7}, merged into main: $URL
 
           Its password is the one collaborators share.
           *Login* there signs in without Microsoft, as a student, a teacher, the admin or any address,

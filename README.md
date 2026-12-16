@@ -90,6 +90,8 @@ and the type checker before each push.
 Each pull request from a branch of this repository gets a preview of its site,
 at `https://pr-<number>.preview.nguyen.me.uk`, behind a password that collaborators share
 (`.github/workflows/preview.yaml`).
+It shows the pull request merged into `main`, as GitHub merges it on each push,
+so a pull request with conflicts gets none until they are resolved.
 A comment on the pull request gives its address, and each push updates it;
 closing the pull request, or labelling it `no-preview`, removes it with its database.
 A fork's pull request gets none, since its code would run on the server.
