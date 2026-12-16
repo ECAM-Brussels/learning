@@ -39,7 +39,7 @@ describe('Derivative in another variable', () => {
     [
       answers(Derivative, '2t\\sin(3t) + t^2\\cos(3t)'),
       answers(Derivative, '2t\\sin(3t) + t^2\\cos(3t)'),
-      asks(ChainRule, "\\sin(3t) est une composée d'intérieur u = 3t"),
+      asks(ChainRule, 'Complète la dérivée de \\sin(3t), avec u = 3t'),
       answers(ChainRule, { outer: '\\cos(3t)', inner: '3' }),
       answers(Derivative, '2t\\sin(3t) + 3t^2\\cos(3t)'),
       asks(MultipleChoice, "Tu avais d'abord trouvé"),
@@ -65,7 +65,7 @@ describe("Derivative's remediation", () => {
     [
       answers(Derivative, '2x\\sin(3x) + x^2\\cos(3x)'),
       answers(Derivative, '2x\\sin(3x) + x^2\\cos(3x)'),
-      asks(ChainRule, "\\sin(3x) est une composée d'intérieur u = 3x"),
+      asks(ChainRule, 'Complète la dérivée de \\sin(3x), avec u = 3x'),
       answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
       asks(Derivative, 'Calcule la dérivée de x^2\\sin(3x)'),
       answers(Derivative, '2x\\sin(3x) + 3x^2\\cos(3x)'),

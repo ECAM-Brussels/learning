@@ -31,4 +31,8 @@ describe('writeLatex, what tex writes of a value', () => {
     expect(await writeLatex({ json: 3 })).toBe('3')
     expect(await writeLatex({ json: 'Pi' })).toBe('\\pi')
   })
+
+  test('an angle built from its name shows as θ, not as the word theta', async () => {
+    expect(await writeLatex(expr({ json: 'theta' }))).toBe('\\theta')
+  })
 })

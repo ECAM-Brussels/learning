@@ -123,9 +123,9 @@ export const ChainRule = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        {tex`${ctx.data.f}`} est une composée d'intérieur {tex`u = ${ctx.data.u}`}. Calcule sa
-        dérivée{' '}: la dérivée de l'extérieur, calculée en {tex`u`}, fois la dérivée de
-        l'intérieur.
+        Complète la dérivée de {tex`${ctx.data.f}`}, avec {tex`u = ${ctx.data.u}`} et{' '}
+        {tex`\big(g(u)\big)' = g'(u) \cdot u'`}
+        {'\u00a0'}:
       </p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
@@ -139,10 +139,7 @@ export const ChainRule = createStep({
     return (
       <Switch>
         <Match when={!ctx.correct && judged().lumped}>
-          <Coach>
-            Ton produit vaut bien la dérivée, mais chaque case attend un facteur{'\u00a0'}: la
-            dérivée de l'extérieur, calculée en {tex`u = ${ctx.data.u}`}, et celle de l'intérieur.
-          </Coach>
+          <Coach>Ton produit est juste, mais écris un facteur par case.</Coach>
           <ctx.Self />
         </Match>
         <Match when={!ctx.correct && !judged().innerBox}>
