@@ -1,5 +1,6 @@
 import { defineMdastPlugin } from 'satteri'
 import { deck } from './deck.ts'
+import { renderLatex } from './katex.ts'
 import { divClasses, readFence } from './syntax.js'
 
 function component(
@@ -93,10 +94,35 @@ const code = defineMdastPlugin({
   },
 })
 
+/**
+ * The LaTeX of a `tex` template without values, as `tex` displays it:
+ * on its own line with `tex.display` or several lines, as `String.raw` reads the template.
+ */
+export function readStaticTex(expression: string) {
+  const match = /^\s*tex(?:\.(display|inline))?`((?:[^`\\$]|\\[^`]|\$(?!\{))*)`\s*$/.exec(
+    expression,
+  )
+  if (!match) return undefined
+  const [, kind, latex = ''] = match
+  return { latex, displayMode: kind === 'display' || latex.includes('\n') }
+}
+
+/** Formulas the page writes out are rendered as it is built, so that the browser needn't load KaTeX for them. */
+const formula = (latex: string, displayMode: boolean) =>
+  component('Formula', { html: renderLatex(latex, displayMode) })
+
 const math = defineMdastPlugin({
   name: 'math',
-  inlineMath: (node) => component('Latex', { value: node.value }),
-  math: (node) => component('Latex', { value: node.value, displayMode: true }),
+  inlineMath: (node) => formula(node.value, false),
+  math: (node) => formula(node.value, true),
+  mdxTextExpression(node) {
+    const tex = readStaticTex(node.value)
+    if (tex) return formula(tex.latex, tex.displayMode)
+  },
+  mdxFlowExpression(node) {
+    const tex = readStaticTex(node.value)
+    if (tex) return formula(tex.latex, tex.displayMode)
+  },
 })
 
 const steps = defineMdastPlugin({

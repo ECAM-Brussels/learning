@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { evaluate } from 'satteri'
 import { deckTeachers, metaTeachers } from './brackets.ts'
 import config from './config'
+import { renderLatex } from './katex.ts'
 
 type Tree = { type: string; [prop: string]: unknown }
 
@@ -20,7 +21,7 @@ const Deck = Object.assign(named('Deck'), {
 })
 const components = {
   Deck,
-  Latex: named('Latex'),
+  Formula: named('Formula'),
   Highlight: named('Highlight'),
 }
 
@@ -246,7 +247,7 @@ describe('slides', () => {
         ', ',
         { type: 'code', children: 'code' },
         ', ',
-        { type: 'Latex', value: 'x^2' },
+        { type: 'Formula', html: renderLatex('x^2') },
         ' et ',
         { type: 'a', href: 'https://a.b', children: 'lien' },
       ),
@@ -261,7 +262,7 @@ describe('slides', () => {
   test('the other plugins still apply inside slides', () => {
     const [slide] = slides('## Un\n\n$$\nx\n$$\n\n```js\nx\n```\n\n:::example\nA\n:::')
     expect(children(slide!)).toMatchObject([
-      { type: 'Latex', value: 'x', displayMode: true },
+      { type: 'Formula', html: renderLatex('x', true) },
       { type: 'Highlight', lang: 'js', code: 'x' },
       { type: 'div', 'data-type': 'example' },
     ])

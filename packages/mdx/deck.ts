@@ -1,4 +1,5 @@
 import { defineMdastPlugin } from 'satteri'
+import { renderLatex } from './katex.ts'
 import { deckBrackets } from './syntax.js'
 
 type Node = {
@@ -67,7 +68,7 @@ function phrasing(nodes: Node[]): string {
         case 'inlineCode':
           return `<code>{${JSON.stringify(node.value)}}</code>`
         case 'inlineMath':
-          return `<Latex value={${JSON.stringify(node.value)}} />`
+          return `<Formula html={${JSON.stringify(renderLatex(node.value ?? ''))}} />`
         case 'break':
           return '<br />'
         case 'mdxTextExpression':

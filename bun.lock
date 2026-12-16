@@ -221,6 +221,7 @@
       "name": "@learning/mdx",
       "dependencies": {
         "@solidjs/web": "catalog:",
+        "katex": "^0.19.1",
         "satteri": "^0.11.7",
         "solid-js": "catalog:",
         "valibot": "catalog:",

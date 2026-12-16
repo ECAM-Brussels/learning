@@ -155,6 +155,8 @@ otherwise every component in MDX loses its types.
 Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`\frac{a}{b}`}``, ``{tex.display`…`}``), not `$…$`:
 the MDX language server reads the braces as expressions,
 and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
+The pipeline renders `$…$` and a `tex` without `${…}` with KaTeX as it builds the page (`Formula`, `packages/mdx/katex.ts`),
+so that the browser neither loads KaTeX nor renders them again: only a `tex` with values waits for the browser.
 The pipeline reads code blocks' options (`python run highlight="2"`), directives and decks' brackets
 with `packages/mdx/syntax.js`, and `.remarkrc.js` reports through ESLint what it would ignore or refuse:
 a new option, directive or box goes there, so that both stay in step.
