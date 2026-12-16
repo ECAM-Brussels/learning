@@ -5,6 +5,16 @@ import type * as Monaco from 'monaco-editor'
 let registered = false
 
 /**
+ * Jedi's completions at a place in the code, its line counted from 1 and its column from 0,
+ * in Jedi's order: the names of the code and the public ones first.
+ */
+export async function completePython(code: string, line: number, column: number) {
+  const items = await python.complete(code, 'completions', line, column)
+  // The runner's own names, such as `_learning_input`.
+  return items.filter((item) => !item.name.startsWith('_learning'))
+}
+
+/**
  * Completions, signature help and documentation on hover for Python editors, from Jedi in the Python worker:
  * the standard library, NumPy, SymPy and whatever else the code imports, and what the last run computed.
  * Registered once for the page, the first time a Python editor is shown.
@@ -31,7 +41,7 @@ export function registerPython(monaco: typeof Monaco) {
     triggerCharacters: ['.'],
     async provideCompletionItems(model, position, _context, token) {
       const [code, line, column] = at(model, position)
-      const items = await python.complete(code, 'completions', line, column)
+      const items = await completePython(code, line, column)
       if (token.isCancellationRequested) return { suggestions: [] }
       const word = model.getWordUntilPosition(position)
       const range = new monaco.Range(
@@ -41,18 +51,14 @@ export function registerPython(monaco: typeof Monaco) {
         word.endColumn,
       )
       return {
-        suggestions: items
-          // The runner's own names, such as `_learning_input`.
-          .filter((item) => !item.name.startsWith('_learning'))
-          .map((item, index) => ({
-            label: item.name,
-            kind: KINDS[item.type] ?? kinds.Text,
-            detail: item.detail,
-            insertText: item.name,
-            range,
-            // Jedi's order: the names of the code and the public ones first.
-            sortText: String(index).padStart(4, '0'),
-          })),
+        suggestions: items.map((item, index) => ({
+          label: item.name,
+          kind: KINDS[item.type] ?? kinds.Text,
+          detail: item.detail,
+          insertText: item.name,
+          range,
+          sortText: String(index).padStart(4, '0'),
+        })),
       }
     },
   })

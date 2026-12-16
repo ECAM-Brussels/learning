@@ -16,6 +16,9 @@ const SETTINGS = {
   },
 }
 
+/** Milliseconds without a keystroke before the code is linted again: a half-typed name isn't underlined at each key. */
+export const LINT_DELAY = 400
+
 /** The rules a run would fail on: a syntax error, an undefined name, `return` outside a function… */
 const ERRORS = /^(invalid-syntax|F821|F822|F823|F7|F63|F50|E9)/
 
@@ -36,41 +39,65 @@ function loadRuff() {
   }))
 }
 
+/** What Ruff finds in a line, its positions counted from 1 in UTF-16 code units, as both editors count. */
+export type PythonDiagnostic = {
+  /** An error fails the run; a hint is an unused import, shown faded rather than underlined. */
+  severity: 'error' | 'warning' | 'hint'
+  message: string
+  start: { line: number; column: number }
+  end: { line: number; column: number }
+}
+
 /**
- * Underlines what Ruff finds in a Python editor's code as it is typed:
- * syntax errors and names that don't exist in red, the rest (an unused import…) as warnings.
+ * Lints Python code with Ruff, loaded on the first call, and words its messages for students.
  * Ruff reads the code alone, so types aren't checked.
+ */
+export async function checkPython(
+  code: string,
+  options: { math?: boolean | undefined },
+): Promise<PythonDiagnostic[]> {
+  const workspace = (await loadRuff())[options.math ? 'math' : 'plain']
+  return (workspace.check(code) as Diagnostic[]).map((diagnostic) => {
+    const code = diagnostic.code ?? ''
+    return {
+      severity: ERRORS.test(code) ? 'error' : code === 'F401' ? 'hint' : 'warning',
+      message: MESSAGES[code]?.(diagnostic.message) ?? diagnostic.message,
+      start: { line: diagnostic.start_location.row, column: diagnostic.start_location.column },
+      end: { line: diagnostic.end_location.row, column: diagnostic.end_location.column },
+    }
+  })
+}
+
+/**
+ * Underlines what Ruff finds in a Monaco editor's code as it is typed:
+ * syntax errors and names that don't exist in red, the rest (an unused import…) as warnings.
  */
 export function lintPython(
   monaco: typeof Monaco,
   model: Monaco.editor.ITextModel,
   options: { math?: boolean | undefined },
 ): Monaco.IDisposable {
+  const SEVERITIES = {
+    error: monaco.MarkerSeverity.Error,
+    warning: monaco.MarkerSeverity.Warning,
+    hint: monaco.MarkerSeverity.Hint,
+  }
   let timer: ReturnType<typeof setTimeout> | undefined
   const lint = async () => {
-    const workspace = (await loadRuff())[options.math ? 'math' : 'plain']
+    const diagnostics = await checkPython(model.getValue(), options)
     if (model.isDisposed()) return
-    const diagnostics = workspace.check(model.getValue()) as Diagnostic[]
     monaco.editor.setModelMarkers(
       model,
       'ruff',
-      diagnostics.map((diagnostic) => {
-        const code = diagnostic.code ?? ''
-        const unused = code === 'F401'
-        return {
-          severity: ERRORS.test(code)
-            ? monaco.MarkerSeverity.Error
-            : unused
-              ? monaco.MarkerSeverity.Hint
-              : monaco.MarkerSeverity.Warning,
-          message: MESSAGES[code]?.(diagnostic.message) ?? diagnostic.message,
-          startLineNumber: diagnostic.start_location.row,
-          startColumn: diagnostic.start_location.column,
-          endLineNumber: diagnostic.end_location.row,
-          endColumn: diagnostic.end_location.column,
-          ...(unused ? { tags: [monaco.MarkerTag.Unnecessary] } : {}),
-        }
-      }),
+      diagnostics.map(({ severity, message, start, end }) => ({
+        severity: SEVERITIES[severity],
+        message,
+        startLineNumber: start.line,
+        startColumn: start.column,
+        endLineNumber: end.line,
+        endColumn: end.column,
+        ...(severity === 'hint' ? { tags: [monaco.MarkerTag.Unnecessary] } : {}),
+      })),
     )
   }
   const schedule = (delay: number) => {
@@ -79,8 +106,7 @@ export function lintPython(
     timer = setTimeout(() => void lint().catch(() => undefined), delay)
   }
   schedule(0)
-  // A pause in the typing: a half-typed name isn't underlined at each key.
-  const listener = model.onDidChangeContent(() => schedule(400))
+  const listener = model.onDidChangeContent(() => schedule(LINT_DELAY))
   return {
     dispose() {
       clearTimeout(timer)

@@ -195,7 +195,10 @@ et le survol d'un nom affiche sa documentation.
 Ce que le code a déjà calculé est complété avec ses propres méthodes :
 après `a = np.array([1, 2])`, `a.` propose `reshape`,
 et après `d = sp.diff(x**3)`, `d.` propose `factor`.
-Sur téléphone, l'éditeur plus simple ne complète pas.
+Sur tablette et téléphone,
+l'éditeur plus simple complète aussi les noms,
+mais n'affiche ni les paramètres ni la documentation,
+qu'on ne peut pas survoler du doigt.
 
 ### Le soulignement des erreurs
 
@@ -210,6 +213,8 @@ Ruff lit le code sans l'exécuter :
 il ne vérifie pas les types,
 et une erreur de type n'apparaît qu'à l'exécution.
 Le code en lecture seule n'est pas souligné.
+Sur tablette et téléphone,
+l'éditeur plus simple souligne de même.
 
 ### Les explications des erreurs
 

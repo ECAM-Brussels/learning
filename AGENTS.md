@@ -103,6 +103,8 @@ All three look alike, as one theme, GitHub Light:
 Monaco takes Shiki's grammars and colours (`Code/highlighter.ts`), CodeMirror the same colours (`Code/githubLight.ts`),
 and all take their box, font, padding and line numbers from `Code/frame.ts`.
 Change how code looks there, for all three, and compare them in Chrome.
+Both editors help with Python the same way, Jedi's completions (`Code/python.ts`) and Ruff's underlines (`Code/pythonLint.ts`):
+these do the work, and each editor only adapts them (`codeMirrorPython.ts` for CodeMirror).
 
 ## Visualizations with JSXGraph
 

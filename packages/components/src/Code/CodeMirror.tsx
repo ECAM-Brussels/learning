@@ -5,6 +5,7 @@ import { EditorView } from '@codemirror/view'
 import 'client-only'
 import { basicSetup } from 'codemirror'
 import { createEffect, createSignal, onSettled } from 'solid-js'
+import { pythonTools } from './codeMirrorPython'
 import { githubLight } from './githubLight'
 import type { EditorProps } from './index'
 
@@ -57,6 +58,8 @@ export default function CodeMirror(props: EditorProps) {
                   typescript: props.lang === 'typescript' || props.lang === 'tsx',
                   jsx: props.lang === 'jsx' || props.lang === 'tsx',
                 }),
+            // An example to read, rather than code to write, gets no help, as in Monaco.
+            props.lang === 'python' && !props.readOnly ? pythonTools({ math: props.math }) : [],
             onChange,
             compartment.of(EditorState.readOnly.of(props.readOnly === true)),
           ],
