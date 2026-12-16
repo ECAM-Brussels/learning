@@ -76,9 +76,7 @@ await mock.module('@learning/components', async () => {
     ),
     Youtube: (props: { src: string }) => <div data-testid="video" data-src={props.src} />,
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
-    Latex: (props: { value: string; displayMode?: boolean }) => (
-      <span data-display={props.displayMode ? 'block' : 'inline'}>{props.value}</span>
-    ),
+    Latex: (props: { value: string }) => <span>{props.value}</span>,
     Python: () => null,
     // The editor, Monaco or CodeMirror, as a text area: what the student types is its value.
     Code: (props: { children: string; onChange?: (value: string) => void; readOnly?: boolean }) => (

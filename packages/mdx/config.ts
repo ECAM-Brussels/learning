@@ -1,6 +1,6 @@
 import { defineMdastPlugin } from 'satteri'
 import { deck } from './deck.ts'
-import { renderLatex } from './katex.ts'
+import { isDisplayedTex, renderLatex } from './katex.ts'
 import { divClasses, readFence } from './syntax.js'
 
 function component(
@@ -95,8 +95,7 @@ const code = defineMdastPlugin({
 })
 
 /**
- * The LaTeX of a `tex` template without values, as `tex` displays it, as `String.raw` reads the template:
- * on its own line with `tex.display`, within the text with `tex.inline`, and otherwise on its own line when it has several.
+ * The LaTeX of a `tex` template without values, as `String.raw` reads it, and whether `tex` displays it on a line of its own.
  */
 export function readStaticTex(expression: string) {
   const match = /^\s*tex(?:\.(display|inline))?`((?:[^`\\$]|\\[^`]|\$(?!\{))*)`\s*$/.exec(
@@ -104,7 +103,7 @@ export function readStaticTex(expression: string) {
   )
   if (!match) return undefined
   const [, kind, latex = ''] = match
-  return { latex, displayMode: kind ? kind === 'display' : latex.includes('\n') }
+  return { latex, displayMode: isDisplayedTex(latex, kind ? kind === 'display' : undefined) }
 }
 
 /** Formulas the page writes out are rendered as it is built, so that the browser needn't load KaTeX for them. */
