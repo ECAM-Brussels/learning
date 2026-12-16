@@ -4,11 +4,11 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@babel/standalone": "8.1.5",
+    "@babel/standalone": "8.1.6",
     "@happy-dom/global-registrator": "catalog:",
     "@solidjs/babel-plugin": "2.0.4",
     "@solidjs/web": "catalog:",
-    "@tsrx/core": "^0.13.1",
+    "@tsrx/core": "^0.13.3",
     "@types/bun": "catalog:",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
