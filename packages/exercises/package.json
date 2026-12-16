@@ -1,5 +1,6 @@
 {
   "name": "@learning/exercises",
+  "license": "AGPL-3.0-or-later",
   "exports": {
     "./math/algebra/Expand": "./math/algebra/Expand.tsx",
     "./math/algebra/Factor": "./math/algebra/Factor.tsx",

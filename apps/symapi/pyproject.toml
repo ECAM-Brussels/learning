@@ -1,6 +1,7 @@
 [project]
 name = "symapi"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
