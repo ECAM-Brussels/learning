@@ -2,6 +2,9 @@
   "name": "@learning/components",
   "module": "./index.ts",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "devDependencies": {
     "@fortawesome/fontawesome-common-types": "catalog:",
     "@happy-dom/global-registrator": "catalog:",

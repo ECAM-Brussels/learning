@@ -218,6 +218,10 @@ The page imports what it shows by name, `import { Sudoku, SudokuFigure } from '.
 A course folder holds its banner, layout, home page and chapters:
 the image of a chapter's card on the home page is in the chapter's folder (`MN1M/01-python/card.jpg`).
 
+`@learning/core` and `@learning/components` declare that only their CSS has side effects (`sideEffects` in their `package.json`),
+so that a page's bundle leaves out what it doesn't use, such as JSXGraph and Compute Engine:
+a module of theirs that matters for what its import does, rather than for what it exports, is listed there.
+
 What several pages or courses use goes up a level:
 an exercise to `packages/exercises`, a figure to a component in `packages/components` (`Board.tsx`, `Figure.tsx`, `Diagrams.tsx`),
 a helper to a `_topic.ts` file in the course folder, or to a package if several courses use it.
