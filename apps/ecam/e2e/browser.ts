@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { chromium, type Browser, type Page } from 'playwright-core'
 import { artifacts, type Site } from './site'
-import { symapiDown, unrecorded } from './symapi'
+import { symapiDown } from './symapi'
 
 let chrome: Promise<Browser> | undefined
 
@@ -58,7 +58,7 @@ export function scenario(name: string, run: () => Promise<void>) {
 
 /**
  * A page in a context of its own, like a private window, signed in as `email` if given.
- * `errors` collects what the page threw or logged as an error, and, once closed, the requests SymAPI's contract lacked.
+ * `errors` collects what the page threw or logged as an error.
  * With SymAPI down, as the hydration test has it, its absence is expected.
  */
 export async function openPage(browser: Browser, site: Site, email?: string) {
@@ -75,7 +75,6 @@ export async function openPage(browser: Browser, site: Site, email?: string) {
   const page: Page = await context.newPage()
   const down = site.symapi === 'down'
   const errors: string[] = []
-  const from = site.log.length
   const id = ++opened
   let trace: Buffer | undefined
   const open: OpenPage = {
@@ -113,7 +112,6 @@ export async function openPage(browser: Browser, site: Site, email?: string) {
       trace = Buffer.from(await Bun.file(file).arrayBuffer())
       rmSync(file, { force: true })
       await context.close()
-      errors.push(...site.log.slice(from).filter((line) => line.startsWith(unrecorded)))
     },
   }
 }

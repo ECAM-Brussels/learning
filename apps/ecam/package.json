@@ -15,7 +15,6 @@
     "test:pages": "bun test --conditions=browser ./pages.test.tsx",
     "test:hydration": "cd e2e && bun test ./hydration.test.ts",
     "test:e2e": "cd e2e && bun test --path-ignore-patterns='**/hydration.test.ts'",
-    "test:record": "SYMAPI_RECORD=1 bun run test:e2e",
     "test:watch": "bun test --conditions=browser --watch ./src"
   },
   "license": "AGPL-3.0-or-later",
@@ -48,7 +47,6 @@
     "@solidjs/web": "catalog:",
     "es-toolkit": "catalog:",
     "filesystem-routing": "catalog:",
-    "safe-stable-stringify": "catalog:",
     "solid-js": "catalog:",
     "valibot": "catalog:"
   }

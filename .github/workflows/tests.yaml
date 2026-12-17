@@ -35,7 +35,10 @@ jobs:
       - name: Install JS deps
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # SymAPI's answers are replayed from apps/symapi/tests/contracts.
+      - name: Start SymAPI
+        uses: ./.github/actions/symapi
+
+      # SymAPI has a job of its own, below.
       - name: Run tests
         run: bun run test --filter='!@learning/symapi'
 
@@ -103,6 +106,9 @@ jobs:
       - name: Build the site
         run: bun --bun run build
         working-directory: apps/ecam
+
+      - name: Start SymAPI
+        uses: ./.github/actions/symapi
 
       - name: Run the scenarios
         run: bun run test:e2e

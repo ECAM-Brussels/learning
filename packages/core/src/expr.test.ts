@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { isEqual } from 'es-toolkit'
 import * as v from 'valibot'
-import { takeSymapiRequests } from '../symapi.replay'
+import { takeSymapiRequests } from '../symapi.testing'
 import { decrypt } from './crypto'
 import { Expression, expr, quantity, vector } from './expr'
 import { withDecimalComma } from './form'

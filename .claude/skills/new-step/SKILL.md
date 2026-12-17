@@ -267,8 +267,7 @@ Say so and ask before making such a change elsewhere.
   like `content/MN1M/exam/_bank.test.tsx`
   (the answer is among the choices, no `NaN`, `undefined` or `Infinity`).
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
-- If a test makes `expr` ask SymAPI something new, record the contracts again:
-  `bun run test:record` at the root, in the dev container.
+- Tests ask the SymAPI that is running (`SYMAPI_URL`): run them where it runs, the dev container, or on the host while it does.
 - A package step's tests add the answers they save to `packages/exercises/saved-answers.json`:
   commit it, so that `saved.test.ts` checks those answers keep their meaning until the database is purged.
 - Name each test after what the student or teacher should see, and check that, from the lesson's point of view:

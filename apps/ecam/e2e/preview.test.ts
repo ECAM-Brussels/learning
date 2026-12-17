@@ -14,7 +14,7 @@ let browser: Browser
 
 beforeAll(async () => {
   ;[preview, site, browser] = await Promise.all([
-    startSite('contract', { preview: true }),
+    startSite('live', { preview: true }),
     startSite(),
     useChrome(),
   ])
