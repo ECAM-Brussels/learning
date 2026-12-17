@@ -99,7 +99,7 @@ function Report(props: { report: GradingReport }) {
         <span class="text-gray-500">{dateFormat.format(new Date(props.report.created))}</span>
         <span class="text-gray-500">{statuses[props.report.status]}</span>
       </div>
-      <p class="font-mono">{formatAnswer(props.report.state)}</p>
+      <pre class="font-mono whitespace-pre-wrap">{formatAnswer(props.report.state)}</pre>
       <Show when={props.report.comment}>
         <p class="whitespace-pre-wrap italic">
           «{' '}

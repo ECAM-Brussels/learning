@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 
 const { getUser, grading } = await import('./test.mocks')
 const { Step } = await import('./base')
+const { formatAnswer } = await import('./grading')
 const { default: remote } = await import('./context.remote')
 
 // A signed-in student's answers go to the server: keep them where the local context reads them.
@@ -181,6 +182,12 @@ describe('regrading', () => {
     reply.value = 'Non.'
     fireEvent.click(screen.getByRole('button', { name: 'Refuser le signalement' }))
     await waitFor(() => expect(grading.rejectReport).toHaveBeenCalledWith('r1', 'Non.'))
+  })
+
+  test('shows reported code with its lines and indentation', () => {
+    const code = 'def f(x):\n    return x + 1\n'
+    expect(formatAnswer({ code, note: 'ok' })).toBe(`code =\n${code}\nnote = ok`)
+    expect(formatAnswer({ a: '1', b: '2' })).toBe('a = 1, b = 2')
   })
 
   test("grades an exercise written in the page against its current data, a generated one against the student's", async () => {

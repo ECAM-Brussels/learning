@@ -135,9 +135,9 @@ export function TangentSequence() {
             const tangent = createMemo(() =>
               expr('m (x - x_0) + y_0')
                 .subs({
-                  m: expr(f.replace('\\ln', '\\log')).diff('x', a),
+                  m: expr(f).diff('x', a),
                   x_0: a,
-                  y_0: expr(f.replace('\\ln', '\\log')).subs({ x: a }),
+                  y_0: expr(f).subs({ x: a }),
                 })
                 .python(true),
             )

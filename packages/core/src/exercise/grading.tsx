@@ -34,14 +34,15 @@ const buttonClass = tw`cursor-pointer rounded-lg bg-sky-800 px-3 py-1.5 text-sm 
 const gradeLabel = (correct: boolean | null | undefined) =>
   correct === true ? 'correcte' : correct === false ? 'incorrecte' : 'sans note'
 
-/** A saved answer as text, one `name = value` per input. */
+/** A saved answer as text, one `name = value` per input, on lines of their own when one has several. */
 export function formatAnswer(state: unknown) {
   if (!state || typeof state !== 'object') return ''
-  return Object.entries(state)
-    .map(
-      ([name, value]) => `${name} = ${typeof value === 'string' ? value : JSON.stringify(value)}`,
-    )
-    .join(', ')
+  const entries = Object.entries(state).map(([name, value]) => {
+    const text = typeof value === 'string' ? value : JSON.stringify(value)
+    return text.includes('\n') ? `${name} =\n${text}` : `${name} = ${text}`
+  })
+  // Shown with its whitespace: code, such as Python, needs its lines and indentation.
+  return entries.join(entries.some((entry) => entry.includes('\n')) ? '\n' : ', ')
 }
 
 /**
@@ -199,7 +200,7 @@ function ReportItem(props: { report: GradingReport; scope: RegradeScope; grade: 
           <span class="text-gray-500">question {props.report.sequencePosition + 1}</span>
         </Show>
       </div>
-      <p class="font-mono">{formatAnswer(props.report.state)}</p>
+      <pre class="font-mono whitespace-pre-wrap">{formatAnswer(props.report.state)}</pre>
       <p>Corrigée {gradeLabel(props.report.correct)} au moment du signalement.</p>
       <Show when={props.report.comment}>
         <p class="whitespace-pre-wrap italic">
@@ -381,7 +382,7 @@ function RegradeAll(props: { scope: RegradeScope; grade: GradeSaved }) {
             <tbody>
               <For each={changes()}>
                 {(answer) => (
-                  <tr class="border-b border-gray-100">
+                  <tr class="border-b border-gray-100 align-top">
                     <td>
                       <input
                         type="checkbox"
@@ -402,7 +403,7 @@ function RegradeAll(props: { scope: RegradeScope; grade: GradeSaved }) {
                       />
                     </td>
                     <td>{answer.name}</td>
-                    <td class="font-mono">{formatAnswer(answer.state)}</td>
+                    <td class="font-mono whitespace-pre-wrap">{formatAnswer(answer.state)}</td>
                     <td>{gradeLabel(answer.correct)}</td>
                     <td>{gradeLabel(answer.now)}</td>
                   </tr>
