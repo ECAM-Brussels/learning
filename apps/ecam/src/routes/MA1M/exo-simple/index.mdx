@@ -1,5 +1,6 @@
-import { Sequence } from '@learning/core'
-import { sample, sampleSize } from 'es-toolkit'
+import { expr, Sequence } from '@learning/core'
+import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
+import { randomInt, sample, sampleSize } from 'es-toolkit'
 import { Cosine, efficiencyBank, Product, Projectile } from './_exercises'
 import { Notation, NotationFromName } from './_notations'
 
@@ -45,6 +46,34 @@ import { Notation, NotationFromName } from './_notations'
         line: sample(['a', 'b', 'd', 'l', 'm']),
         plane: sample(['\\alpha', '\\beta', '\\pi']),
       })}
+    />
+  )}
+/>
+
+<Sequence
+  id="make-squared-binomial-integers"
+  next={() => (
+    <MakeSquaredBinomial
+      data={() => {
+        // d doesn't divide n, so p isn't a whole number
+        const p = sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        return { expr: expr('x^2 + b x').subs({ b: expr('2 p').subs({ p }).simplify() }) }
+      }}
+    />
+  )}
+/>
+
+<Sequence
+  id="make-squared-binomial-fractions"
+  next={() => (
+    <MakeSquaredBinomial
+      data={() => {
+        // d doesn't divide n, so p isn't a whole number
+        const d = sample([2, 3, 5])
+        const n = d * randomInt(-2, 2) + randomInt(1, d)
+        const p = expr('n / d').subs({ n, d })
+        return { expr: expr('x^2 + b x').subs({ b: expr('2 p').subs({ p }).simplify() }) }
+      }}
     />
   )}
 />
