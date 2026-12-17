@@ -99,6 +99,15 @@ export const SmallWebPractice = () => (
           .toEqual('[1, 1, 1, 1, 1]', 1e-9),
         'T is the transition matrix': expect.with('T').toEqual(MATRIX, 1e-9),
       })}
+      solution={{
+        code: dedent /* python */ `
+          links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+          T = [[0] * 5 for _ in range(5)]
+          for page, targets in links.items():
+              for target in targets:
+                  T[target - 1][page - 1] = 1 / len(targets)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/pagerank"
@@ -129,6 +138,23 @@ export const SmallWebPractice = () => (
             1e-9,
           ),
       })}
+      solution={{
+        code: dedent /* python */ `
+          links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+          T = [[0] * 5 for _ in range(5)]
+          for page, targets in links.items():
+              for target in targets:
+                  T[target - 1][page - 1] = 1 / len(targets)
+
+          def step(T, p):
+              return [sum(T[i][j] * p[j] for j in range(len(p))) for i in range(len(T))]
+
+          p = [1/5] * 5
+          for _ in range(3):
+              p = step(T, p)
+          print(p)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/pagerank"
@@ -152,6 +178,23 @@ export const SmallWebPractice = () => (
             1e-9,
           ),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+          T = [[0] * 5 for _ in range(5)]
+          for page, targets in links.items():
+              for target in targets:
+                  T[target - 1][page - 1] = 1 / len(targets)
+
+          T = np.array(T)
+          p = np.array([1/5] * 5)
+          for _ in range(50):
+              p = T @ p
+          print(p)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/pagerank"
@@ -179,6 +222,20 @@ export const SmallWebPractice = () => (
           .function('pagerank')
           .toBehaveLike(PAGERANK_MODEL, [[SLIDES_T]], 1e-9),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def pagerank(T):
+              T = np.array(T, dtype=float)
+              p = np.full(len(T), 1 / len(T))
+              while True:
+                  following = T @ p
+                  if np.sum(np.abs(following - p)) < 1e-12:
+                      return following
+                  p = following
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/graphs/pagerank"

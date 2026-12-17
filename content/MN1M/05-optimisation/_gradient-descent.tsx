@@ -1,6 +1,7 @@
 import { Board } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { Optimisation } from '@learning/exercises/numerical/Optimisation'
+import { dedent } from 'es-toolkit/string'
 import { createEffect, createProjection, createSignal, For } from 'solid-js'
 
 /** The tangent to the parabola at `x_n = at`, whose slope tells on which side the minimum lies. */
@@ -135,10 +136,98 @@ export function GradientDescentAnimation() {
 export const GradientDescentSequence = () => {
   return (
     <Sequence id="gradient-descent-sequence">
-      <Optimisation method="gradient" f="x^2 - 6x + 13" error="10^{-7}" />
-      <Optimisation method="gradient" f="x^2 + e^{-x}" error="10^{-5}" />
-      <Optimisation method="gradient" f="e^x - 3x" error="10^{-5}" />
-      <Optimisation method="gradient" f="x^2 + \sqrt{1 + x^2} + 0.8x" error="10^{-6}" />
+      <Optimisation
+        method="gradient"
+        f="x^2 - 6x + 13"
+        error="10^{-7}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 - 6*x + 13
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            x = 0
+            pas = 0.1
+            while abs(derivee(x)) > 1e-7:
+                x = x - pas * derivee(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="gradient"
+        f="x^2 + e^{-x}"
+        error="10^{-5}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 + np.exp(-x)
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            x = 0
+            pas = 0.1
+            while abs(derivee(x)) > 1e-5:
+                x = x - pas * derivee(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="gradient"
+        f="e^x - 3x"
+        error="10^{-5}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.exp(x) - 3*x
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            x = 0
+            pas = 0.1
+            while abs(derivee(x)) > 1e-5:
+                x = x - pas * derivee(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="gradient"
+        f="x^2 + \sqrt{1 + x^2} + 0.8x"
+        error="10^{-6}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 + np.sqrt(1 + x**2) + 0.8*x
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            x = 0
+            pas = 0.1
+            while abs(derivee(x)) > 1e-6:
+                x = x - pas * derivee(x)
+
+            x
+          `,
+        }}
+      />
     </Sequence>
   )
 }

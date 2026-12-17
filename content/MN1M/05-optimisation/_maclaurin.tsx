@@ -2,6 +2,7 @@ import { Board } from '@learning/components'
 import { expr, Sequence, tex } from '@learning/core'
 import { Maclaurin } from '@learning/exercises/numerical/Maclaurin'
 import { range } from 'es-toolkit'
+import { dedent } from 'es-toolkit/string'
 import { createSignal } from 'solid-js'
 
 export const MaclaurinAnimation = () => {
@@ -48,9 +49,90 @@ export const MaclaurinAnimation = () => {
 export const MaclaurinSequence = () => {
   return (
     <Sequence id="maclaurin-sequence">
-      <Maclaurin f="\cos x" N={[2, 4]} I={[-3, 3]} />
-      <Maclaurin f="e^x" N={[3, 5]} I={[-4, 4]} />
-      <Maclaurin f="\frac{1}{2 + e^{x}}" N={[4, 7]} I={[-3, 3]} />
+      <Maclaurin
+        f="\cos x"
+        N={[2, 4]}
+        I={[-3, 3]}
+        solution={{
+          code: dedent /* python */ `
+            import math
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def diff(n, x):
+                if n == 0:
+                    return np.cos(x)
+                return diff(n - 1, x + eps(n)).dual
+
+            def maclaurin(N, x):
+                return sum(diff(k, 0) / math.factorial(k) * x**k for k in range(N + 1))
+
+            x = np.linspace(-3, 3, 100)
+            plt.plot(x, diff(0, x), label="f")
+            for N in [2, 4]:
+                plt.plot(x, maclaurin(N, x), label=f"ordre {N}")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
+      />
+      <Maclaurin
+        f="e^x"
+        N={[3, 5]}
+        I={[-4, 4]}
+        solution={{
+          code: dedent /* python */ `
+            import math
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def diff(n, x):
+                if n == 0:
+                    return np.exp(x)
+                return diff(n - 1, x + eps(n)).dual
+
+            def maclaurin(N, x):
+                return sum(diff(k, 0) / math.factorial(k) * x**k for k in range(N + 1))
+
+            x = np.linspace(-4, 4, 100)
+            plt.plot(x, diff(0, x), label="f")
+            for N in [3, 5]:
+                plt.plot(x, maclaurin(N, x), label=f"ordre {N}")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
+      />
+      <Maclaurin
+        f="\frac{1}{2 + e^{x}}"
+        N={[4, 7]}
+        I={[-3, 3]}
+        solution={{
+          code: dedent /* python */ `
+            import math
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def diff(n, x):
+                if n == 0:
+                    return 1 / (2 + np.exp(x))
+                return diff(n - 1, x + eps(n)).dual
+
+            def maclaurin(N, x):
+                return sum(diff(k, 0) / math.factorial(k) * x**k for k in range(N + 1))
+
+            x = np.linspace(-3, 3, 100)
+            plt.plot(x, diff(0, x), label="f")
+            for N in [4, 7]:
+                plt.plot(x, maclaurin(N, x), label=f"ordre {N}")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
+      />
     </Sequence>
   )
 }

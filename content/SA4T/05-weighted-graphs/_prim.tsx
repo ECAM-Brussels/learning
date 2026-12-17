@@ -162,6 +162,26 @@ export const Prim = () => (
           .toBehaveLike(PRIM_MODEL, [[SQUARE], [{ A: {} }]]),
         'Negative weights': expect.function('prim').toBehaveLike(PRIM_MODEL, [[NEGATIVE]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from heapq import heappop, heappush
+
+          def prim(graph):
+              start = next(iter(graph))
+              in_tree, total = set(), 0
+              edges = [(0, start)]
+              while edges:
+                  weight, vertex = heappop(edges)
+                  if vertex in in_tree:
+                      continue
+                  in_tree.add(vertex)
+                  total += weight
+                  for neighbour, w in graph[vertex].items():
+                      if neighbour not in in_tree:
+                          heappush(edges, (w, neighbour))
+              return total
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

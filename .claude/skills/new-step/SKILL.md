@@ -56,6 +56,9 @@ Ask the teacher for whatever the request leaves out.
    Never the deprecated `{ desc, test, check }` array, `Matplotlib` or `PythonFunction`.
    A check several exercises need goes into `packages/repl/python/expect.ts`,
    with its Python side in `checks.py`.
+   Give it a model answer, `solution={{ code: dedent /* python */ `…` }}`, written in the attribute,
+   as a student would and apart from the tests' model:
+   `PAGES_ONLY=<page> bun run test:solutions` in `apps/ecam` grades it (see `AGENTS.md`).
 
 Never a function component that takes props and passes them to a step (see `AGENTS.md`):
 a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.

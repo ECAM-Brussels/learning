@@ -13,6 +13,7 @@
     "serve": "vite preview",
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:pages",
     "test:pages": "bun test --conditions=browser ./pages.test.tsx",
+    "test:solutions": "bun test --conditions=browser ./solutions.test.tsx",
     "test:hydration": "cd e2e && bun test ./hydration.test.ts",
     "test:e2e": "cd e2e && bun test --path-ignore-patterns='**/hydration.test.ts'",
     "test:watch": "bun test --conditions=browser --watch ./src"

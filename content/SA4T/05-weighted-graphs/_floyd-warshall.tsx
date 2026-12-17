@@ -76,6 +76,24 @@ export const FloydWarshall = () => (
           .function('floyd_warshall')
           .toBehaveLike(FLOYD_WARSHALL_MODEL, [[NEGATIVE]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import math
+
+          def floyd_warshall(graph):
+              dist = {u: {v: math.inf for v in graph} for u in graph}
+              for u in graph:
+                  dist[u][u] = 0
+                  for v, weight in graph[u].items():
+                      dist[u][v] = min(dist[u][v], weight)
+              for k in graph:
+                  for u in graph:
+                      for v in graph:
+                          if dist[u][k] + dist[k][v] < dist[u][v]:
+                              dist[u][v] = dist[u][k] + dist[k][v]
+              return dist
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

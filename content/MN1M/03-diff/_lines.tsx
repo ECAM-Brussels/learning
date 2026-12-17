@@ -38,6 +38,12 @@ export function Slope() {
         { input: ['[0, 0]', '[1, -3]'], correct: (output) => output === '-3' },
         { input: ['[-2, 8]', '[-1, 5]'], correct: (output) => output === '-3' },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def pente(a, b):
+              return (b[1] - a[1]) / (b[0] - a[0])
+        `,
+      }}
     >
       {(ctx) => (
         <>
@@ -97,6 +103,17 @@ export function Secant() {
           { type: 'plot', x: [-5, 5], y: '-2 * (x + 3) - 4' },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            x = np.linspace(-5, 5, 100)
+            plt.plot(x, -2 * (x - (-3)) + (-4))
+            plt.xlabel("x")
+            plt.ylabel("y")
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
@@ -115,6 +132,26 @@ export function Secant() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.sin(x)
+
+            def secante(f, a, b):
+                pente = (f(b) - f(a)) / (b - a)
+                return lambda x: f(a) + pente * (x - a)
+
+            x = np.linspace(-np.pi, np.pi, 100)
+            plt.plot(x, f(x), label="sin")
+            plt.plot(x, secante(f, -2, 2)(x), label="sécante")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
@@ -133,6 +170,26 @@ export function Secant() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.exp(x)
+
+            def secante(f, a, b):
+                pente = (f(b) - f(a)) / (b - a)
+                return lambda x: f(a) + pente * (x - a)
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, f(x), label="exp")
+            plt.plot(x, secante(f, 0, 0.01)(x), label="sécante")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
@@ -157,6 +214,28 @@ export function Secant() {
             y: 'np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25)',
           },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.cos(x)
+
+            def secante(f, a, b):
+                pente = (f(b) - f(a)) / (b - a)
+                return lambda x: f(a) + pente * (x - a)
+
+            a = 0.25
+            x = np.linspace(-1, 3, 100)
+            plt.plot(x, f(x), label="cos")
+            for h in [1, 0.1]:
+                plt.plot(x, secante(f, a, a + h)(x), label=f"h = {h}")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
     </Sequence>
   )

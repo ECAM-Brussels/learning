@@ -83,6 +83,23 @@ export const EditDistance = () => (
             ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def edit_distance(a, b):
+              distances = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+              for i in range(len(a) + 1):
+                  for j in range(len(b) + 1):
+                      if i == 0 or j == 0:
+                          distances[i][j] = i + j
+                      elif a[i - 1] == b[j - 1]:
+                          distances[i][j] = distances[i - 1][j - 1]
+                      else:
+                          distances[i][j] = 1 + min(
+                              distances[i - 1][j], distances[i][j - 1], distances[i - 1][j - 1]
+                          )
+              return distances[len(a)][len(b)]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
@@ -135,6 +152,37 @@ export const EditDistance = () => (
             ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def edit_path(a, b):
+              n, m = len(a), len(b)
+              # distances[i][j]: the fewest edits from a[i:] to b[j:]
+              distances = [[0] * (m + 1) for _ in range(n + 1)]
+              for i in range(n, -1, -1):
+                  for j in range(m, -1, -1):
+                      if i == n or j == m:
+                          distances[i][j] = (n - i) + (m - j)
+                      elif a[i] == b[j]:
+                          distances[i][j] = distances[i + 1][j + 1]
+                      else:
+                          distances[i][j] = 1 + min(
+                              distances[i + 1][j], distances[i][j + 1], distances[i + 1][j + 1]
+                          )
+              path, i, j = [a], 0, 0
+              while i < n or j < m:
+                  if i < n and j < m and a[i] == b[j]:
+                      i, j = i + 1, j + 1
+                      continue
+                  if i < n and j < m and distances[i][j] == 1 + distances[i + 1][j + 1]:
+                      i, j = i + 1, j + 1
+                  elif i < n and distances[i][j] == 1 + distances[i + 1][j]:
+                      i += 1
+                  else:
+                      j += 1
+                  path.append(b[:j] + a[i:])
+              return path
+        `,
+      }}
     />
   </Sequence>
 )

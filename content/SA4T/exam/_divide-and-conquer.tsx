@@ -94,6 +94,19 @@ export const DivideAndConquerPractice = () => (
           .function('first_index')
           .toBehaveLike(FIRST_INDEX, ['[i // 3 for i in range(30_000)], 4321']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def first_index(xs, x, low=0, high=None):
+              if high is None:
+                  high = len(xs)
+              if low == high:
+                  return low if low < len(xs) and xs[low] == x else -1
+              mid = (low + high) // 2
+              if xs[mid] >= x:
+                  return first_index(xs, x, low, mid)
+              return first_index(xs, x, mid + 1, high)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
@@ -129,6 +142,25 @@ export const DivideAndConquerPractice = () => (
           .function('max_subarray')
           .toBehaveLike(MAX_SUBARRAY, [LONG_SLICES]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def max_subarray(xs, low=0, high=None):
+              if high is None:
+                  high = len(xs)
+              if high - low == 1:
+                  return xs[low]
+              mid = (low + high) // 2
+              left_best, total = xs[mid - 1], 0
+              for i in range(mid - 1, low - 1, -1):
+                  total += xs[i]
+                  left_best = max(left_best, total)
+              right_best, total = xs[mid], 0
+              for i in range(mid, high):
+                  total += xs[i]
+                  right_best = max(right_best, total)
+              return max(max_subarray(xs, low, mid), max_subarray(xs, mid, high), left_best + right_best)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
@@ -157,6 +189,19 @@ export const DivideAndConquerPractice = () => (
           .toBehaveLike(ISQRT, ['10**30 + 12345', '(10**20 + 7)**2 - 1', '(10**20 + 7)**2']),
         'math is not used': expect.code.not.toImport('math'),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def isqrt(n):
+              low, high = 0, n
+              while low < high:
+                  mid = (low + high + 1) // 2
+                  if mid * mid <= n:
+                      low = mid
+                  else:
+                      high = mid - 1
+              return low
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
@@ -188,6 +233,19 @@ export const DivideAndConquerPractice = () => (
         ),
         'min is not used': expect.code.not.toCall('min'),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def rotated_min(xs):
+              low, high = 0, len(xs) - 1
+              while low < high:
+                  mid = (low + high) // 2
+                  if xs[mid] > xs[high]:
+                      low = mid + 1
+                  else:
+                      high = mid
+              return xs[low]
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
@@ -218,6 +276,19 @@ export const DivideAndConquerPractice = () => (
           .function('peak')
           .toPass(PEAK_CHECK, ['[(i * 7919) % 10_007 for i in range(30_000)]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def peak(xs):
+              low, high = 0, len(xs) - 1
+              while low < high:
+                  mid = (low + high) // 2
+                  if xs[mid] < xs[mid + 1]:
+                      low = mid + 1
+                  else:
+                      high = mid
+              return low
+        `,
+      }}
     />
   </Sequence>
 )

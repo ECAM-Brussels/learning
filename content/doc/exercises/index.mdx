@@ -227,6 +227,44 @@ connecté·e comme étudiant·e, vous le voyez corrigé et fermé.
 
 <Demo.Examen />
 
+## Tester avec une solution
+
+L'attribut `solution` donne à un exercice une réponse juste,
+que les tests du site corrigent à chaque changement de la plateforme,
+pour vérifier que l'exercice l'accepte toujours :
+une mise à jour de la plateforme ou de SymAPI ne peut plus refuser les bonnes réponses sans qu'on le voie.
+Les étudiant·es ne la voient jamais :
+elle n'est pas enregistrée,
+et le site la retire de ce qu'il envoie au navigateur.
+
+```tsx
+<PythonCode
+  id="carre"
+  …
+  solution={{
+    code: dedent /* python */ `
+      def carre(x):
+          return x * x
+    `,
+  }}
+/>
+```
+
+La solution a la forme de la réponse de l'étudiant·e :
+`code` pour un exercice Python,
+et pour les autres les champs qu'il ou elle remplit, que l'éditeur propose.
+Écrivez-la comme un·e étudiant·e, sans reprendre la réponse attendue ni le modèle des tests :
+elle ne vérifierait alors que l'accord de la correction avec elle-même.
+Écrivez-la directement dans l'attribut, et non dans une constante :
+seul l'attribut est retiré du navigateur.
+
+`bun run test:solutions`, dans `apps/ecam`, affiche chaque page qui donne des solutions,
+répond à ses séquences dans l'ordre, une bonne réponse après l'autre,
+et corrige chaque solution avec Python et SymAPI :
+il échoue sur une solution refusée.
+`PAGES_ONLY=MN1M/01` ne teste que les pages dont le chemin contient ce texte.
+Chaque pull request le lance, dans la vérification « Model answers ».
+
 ## Les erreurs de correction
 
 Sous un exercice corrigé,

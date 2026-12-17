@@ -68,7 +68,6 @@ export default {
         // The server's image installs only the app's dependencies, for what its bundle leaves out (Dockerfile).
         'es-toolkit',
         // Named in vite.config.ts: optimizeDeps, ssr.noExternal, and the Solid plugin's `diagnostics`.
-        '@learning/repl',
         'better-auth',
         '@solidjs/diagnostics',
       ],

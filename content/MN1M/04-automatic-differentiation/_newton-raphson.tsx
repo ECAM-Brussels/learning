@@ -1,6 +1,7 @@
 import { Board } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { NewtonRaphson } from '@learning/exercises/numerical/NewtonRaphson'
+import { dedent } from 'es-toolkit/string'
 import { createMemo, createSignal, Show } from 'solid-js'
 
 export function NewtonRaphsonAnimation(props: { twoIterations?: boolean }) {
@@ -69,19 +70,99 @@ export const NewtonRaphsonSqrt3 = () => (
     expr="x^2 - 3"
     x0={1.5}
     n={1}
+    solution={{
+      code: dedent /* python */ `
+        def f(x):
+            return x**2 - 3
+
+        x0 = 1.5
+        x0 - f(x0) / f(x0 + epsilon).dual
+      `,
+    }}
   />
 )
 
 export const NewtonRaphsonSqrt3Twice = () => (
-  <NewtonRaphson id="newton-raphson-sqrt3-2" expr="x^2 - 3" x0={1.5} n={2} loop={false} />
+  <NewtonRaphson
+    id="newton-raphson-sqrt3-2"
+    expr="x^2 - 3"
+    x0={1.5}
+    n={2}
+    loop={false}
+    solution={{
+      code: dedent /* python */ `
+        def f(x):
+            return x**2 - 3
+
+        x0 = 1.5
+        x1 = x0 - f(x0) / f(x0 + epsilon).dual
+        x2 = x1 - f(x1) / f(x1 + epsilon).dual
+        x2
+      `,
+    }}
+  />
 )
 
 export function NewtonRaphsonSequence() {
   return (
     <Sequence id="newton-raphson-sequence">
-      <NewtonRaphson expr="\ln{x}" x0={2} n={5} />
-      <NewtonRaphson expr="\sin{x}" x0={3} n={5} />
-      <NewtonRaphson expr="x^3 - 5x - 2" x0={2} n={10} />
+      <NewtonRaphson
+        expr="\ln{x}"
+        x0={2}
+        n={5}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.log(x)
+
+            x = 2
+            for i in range(5):
+                x = x - f(x) / f(x + epsilon).dual
+
+            x
+          `,
+        }}
+      />
+      <NewtonRaphson
+        expr="\sin{x}"
+        x0={3}
+        n={5}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.sin(x)
+
+            x = 3
+            for i in range(5):
+                x = x - f(x) / f(x + epsilon).dual
+
+            x
+          `,
+        }}
+      />
+      <NewtonRaphson
+        expr="x^3 - 5x - 2"
+        x0={2}
+        n={10}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**3 - 5*x - 2
+
+            x = 2
+            for i in range(10):
+                x = x - f(x) / f(x + epsilon).dual
+
+            x
+          `,
+        }}
+      />
     </Sequence>
   )
 }

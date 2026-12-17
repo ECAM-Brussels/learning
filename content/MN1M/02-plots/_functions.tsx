@@ -1,3 +1,4 @@
+import { dedent } from 'es-toolkit/string'
 /* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
 import { Sequence, tex } from '@learning/core'
 import { PythonFunction } from '@learning/exercises/python/Function'
@@ -30,6 +31,15 @@ export const FirstFunctions = () => (
           check: ({ stdout }) => stdout === 'Vive Python!\nVive Python!\n',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def ma_premiere_fonction():
+              print("Vive Python!")
+
+          ma_premiere_fonction()
+          ma_premiere_fonction()
+        `,
+      }}
     />
     <PythonFunction
       skill="python/functions"
@@ -48,6 +58,16 @@ export const FirstFunctions = () => (
         { input: [], correct: (output) => output === 'C\nA\nB\nA\nB', type: 'stdout' },
         { desc: '3 appels de print', test: (code) => code.match(/print/g)?.length === 3 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def test():
+              print("A")
+              print("B")
+
+          print("C")
+          test()
+        `,
+      }}
     />
   </Sequence>
 )
@@ -68,6 +88,14 @@ export const Parameters = () => (
         { input: [2], correct: (output) => output === '6\n4', type: 'stdout' },
         { input: [5], correct: (output) => output === '6\n10', type: 'stdout' },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def double(x):
+              print(2 * x)
+
+          double(3)
+        `,
+      }}
     />
     <PythonFunction
       skill="python/functions"
@@ -83,6 +111,14 @@ export const Parameters = () => (
         { input: [2, 2], correct: (output) => output === '15\n4', type: 'stdout' },
         { input: [15, 1], correct: (output) => output === '15\n15', type: 'stdout' },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def produit(a, b):
+              print(a * b)
+
+          produit(5, 3)
+        `,
+      }}
     />
   </Sequence>
 )
@@ -105,6 +141,14 @@ export const Functions = () => (
           correct: (output?: string) => output === (4 * x).toString(),
         })),
       ]}
+      solution={{
+        code: dedent /* python */ `
+          def perimetre_carre(cote):
+              return 4 * cote
+
+          perimetre_carre(5)
+        `,
+      }}
     />
     <PythonFunction
       skill="python/functions"
@@ -120,6 +164,14 @@ export const Functions = () => (
         input: [x],
         correct: (output) => approx(output ?? 0, (x ** 2 * Math.sin(Math.PI / 3)) / 2),
       }))}
+      solution={{
+        code: dedent /* python */ `
+          import math
+
+          def aire_triangle(cote):
+              return math.sqrt(3) / 4 * cote**2
+        `,
+      }}
     />
     <PythonFunction
       skill="python/functions"
@@ -149,6 +201,17 @@ export const Functions = () => (
           correct: (output) => output === '180',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def angle_vecteurs(u, v):
+              u = np.array(u)
+              v = np.array(v)
+              cosinus = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
+              return np.degrees(np.arccos(cosinus))
+        `,
+      }}
     />
     <PythonFunction
       skill="python/functions"
@@ -174,6 +237,14 @@ export const Functions = () => (
           correct: (output) => output === '0',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def distance(a, b):
+              return np.linalg.norm(np.array(b) - np.array(a))
+        `,
+      }}
     />
   </Sequence>
 )

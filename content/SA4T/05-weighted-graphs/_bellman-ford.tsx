@@ -113,6 +113,28 @@ export const BellmanFord = () => (
             [NEGATIVE, 'e'],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import math
+
+          def relax_all(graph, dist):
+              improved = False
+              for u in graph:
+                  if u not in dist:
+                      continue
+                  for v, weight in graph[u].items():
+                      if dist[u] + weight < dist.get(v, math.inf):
+                          dist[v] = dist[u] + weight
+                          improved = True
+              return improved
+
+          def bellman_ford(graph, start):
+              dist = {start: 0}
+              for _ in range(len(graph) - 1):
+                  relax_all(graph, dist)
+              return dist
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
@@ -163,6 +185,28 @@ export const BellmanFord = () => (
             [CYCLE_OUT_OF_REACH, 'x'],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import math
+
+          def relax_all(graph, dist):
+              improved = False
+              for u in graph:
+                  if u not in dist:
+                      continue
+                  for v, weight in graph[u].items():
+                      if dist[u] + weight < dist.get(v, math.inf):
+                          dist[v] = dist[u] + weight
+                          improved = True
+              return improved
+
+          def has_negative_cycle(graph, start):
+              dist = {start: 0}
+              for _ in range(len(graph) - 1):
+                  relax_all(graph, dist)
+              return relax_all(graph, dist)
+        `,
+      }}
     />
   </Sequence>
 )

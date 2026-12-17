@@ -3,6 +3,7 @@ import { Expand } from '@learning/exercises/math/algebra/Expand'
 import { Simple } from '@learning/exercises/math/Simple'
 import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
 import { DualMultiplication, FunctionExtension } from '@learning/exercises/numerical/DualNumbers'
+import { dedent } from 'es-toolkit/string'
 
 export function FirstExample() {
   return (
@@ -49,9 +50,44 @@ export const MultiplicationSequence = () => (
 export function PolynomialSequence() {
   return (
     <Sequence id="polynomial-sequence">
-      <DiffAtPoint expr="x^3" a={2} check />
-      <DiffAtPoint expr="x^2 + 2x + 1" a={1} check />
-      <DiffAtPoint expr="(x^3 + 3x^2 + 1) (x^2 + 1)" a={3} />
+      <DiffAtPoint
+        expr="x^3"
+        a={2}
+        check
+        solution={{
+          code: dedent /* python */ `
+            def f(x):
+                return x**3
+
+            f(2 + epsilon).dual
+          `,
+        }}
+      />
+      <DiffAtPoint
+        expr="x^2 + 2x + 1"
+        a={1}
+        check
+        solution={{
+          code: dedent /* python */ `
+            def f(x):
+                return x**2 + 2*x + 1
+
+            f(1 + epsilon).dual
+          `,
+        }}
+      />
+      <DiffAtPoint
+        expr="(x^3 + 3x^2 + 1) (x^2 + 1)"
+        a={3}
+        solution={{
+          code: dedent /* python */ `
+            def f(x):
+                return (x**3 + 3*x**2 + 1) * (x**2 + 1)
+
+            f(3 + epsilon).dual
+          `,
+        }}
+      />
     </Sequence>
   )
 }

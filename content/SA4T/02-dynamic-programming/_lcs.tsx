@@ -80,6 +80,22 @@ export const LCS = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def table(a, b):
+              lengths = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+              for i in range(len(a) - 1, -1, -1):
+                  for j in range(len(b) - 1, -1, -1):
+                      if a[i] == b[j]:
+                          lengths[i][j] = 1 + lengths[i + 1][j + 1]
+                      else:
+                          lengths[i][j] = max(lengths[i + 1][j], lengths[i][j + 1])
+              return lengths
+
+          def lcs(a, b):
+              return table(a, b)[0][0]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
@@ -135,6 +151,32 @@ export const LCS = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def table(a, b):
+              lengths = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+              for i in range(len(a) - 1, -1, -1):
+                  for j in range(len(b) - 1, -1, -1):
+                      if a[i] == b[j]:
+                          lengths[i][j] = 1 + lengths[i + 1][j + 1]
+                      else:
+                          lengths[i][j] = max(lengths[i + 1][j], lengths[i][j + 1])
+              return lengths
+
+          def lcs_string(a, b):
+              lengths = table(a, b)
+              common, i, j = "", 0, 0
+              while i < len(a) and j < len(b):
+                  if a[i] == b[j]:
+                      common += a[i]
+                      i, j = i + 1, j + 1
+                  elif lengths[i + 1][j] >= lengths[i][j + 1]:
+                      i += 1
+                  else:
+                      j += 1
+              return common
+        `,
+      }}
     />
   </Sequence>
 )

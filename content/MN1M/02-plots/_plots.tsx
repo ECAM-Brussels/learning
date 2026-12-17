@@ -17,6 +17,13 @@ export const PiecewiseLinear = () => (
         </p>
       }
       tests={[{ type: 'points', x: [0, 1, 2], y: [0, 1, 0] }]}
+      solution={{
+        code: dedent /* python */ `
+          import matplotlib.pyplot as plt
+
+          plt.plot([0, 1, 2], [0, 1, 0])
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -27,6 +34,13 @@ export const PiecewiseLinear = () => (
         </p>
       }
       tests={[{ type: 'points', x: [3, 5, 7], y: [-2, 7, 3] }]}
+      solution={{
+        code: dedent /* python */ `
+          import matplotlib.pyplot as plt
+
+          plt.plot([3, 5, 7], [-2, 7, 3])
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -37,6 +51,13 @@ export const PiecewiseLinear = () => (
         </p>
       }
       tests={[{ type: 'points', x: [-1, 2, 5], y: [4, 10, -11] }]}
+      solution={{
+        code: dedent /* python */ `
+          import matplotlib.pyplot as plt
+
+          plt.plot([-1, 2, 5], [4, 10, -11])
+        `,
+      }}
     />
   </Sequence>
 )
@@ -76,6 +97,13 @@ export const Discretization = () => (
           check: (output) => output.result?.toLowerCase() === 'true',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          x = np.linspace(0, 10, 100)
+        `,
+      }}
     />
     <PythonCode
       skill="python/numpy/linspace"
@@ -110,6 +138,13 @@ export const Discretization = () => (
           check: (output) => output.result?.toLowerCase() === 'true',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          x = np.linspace(-np.pi, np.pi, 50)
+        `,
+      }}
     />
     <PythonCode
       skill="python/numpy/linspace"
@@ -158,6 +193,14 @@ export const Discretization = () => (
           check: (output) => output.result?.toLowerCase() === 'true',
         },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          x = np.arange(11)
+          y = 3 * 2**x
+        `,
+      }}
     />
   </Sequence>
 )
@@ -172,6 +215,15 @@ export const Polynomials = () => (
         </p>
       }
       tests={[{ type: 'plot', x: [-4, 4], y: 'x**2 - 5*x + 3', n: 40 }]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-4, 4, 100)
+          plt.plot(x, x**2 - 5*x + 3)
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -181,6 +233,15 @@ export const Polynomials = () => (
         </p>
       }
       tests={[{ type: 'plot', x: [-1, 1], y: '1 / (x**2 + 1)', n: 40 }]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-1, 1, 100)
+          plt.plot(x, 1 / (x**2 + 1))
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -190,6 +251,15 @@ export const Polynomials = () => (
         </p>
       }
       tests={[{ type: 'plot', x: [0, 7], y: 'x**3 - 3*x**2 + 5*x - 1', n: 40 }]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(0, 7, 100)
+          plt.plot(x, x**3 - 3*x**2 + 5*x - 1)
+        `,
+      }}
     />
   </Sequence>
 )
@@ -204,6 +274,15 @@ export const Vectorization = () => (
         </p>
       }
       tests={[{ type: 'plot', x: [3, 7], y: 'np.log(x)', n: 40 }]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(3, 7, 100)
+          plt.plot(x, np.log(x))
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -213,6 +292,15 @@ export const Vectorization = () => (
         </p>
       }
       tests={[{ type: 'plot', x: [0, 9], y: 'np.sqrt(x)', n: 40 }]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(0, 9, 100)
+          plt.plot(x, np.sqrt(x))
+        `,
+      }}
     />
   </Sequence>
 )
@@ -232,6 +320,19 @@ export const PrettyPlots = () => (
         { type: 'axisLabels', x: /x/i, y: /y/i },
         { type: 'plot', x: [-1, 1], y: 'x**3', n: 40 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-1, 1, 100)
+          plt.plot(x, x**3)
+          plt.axhline(0, color="black")
+          plt.axvline(0, color="black")
+          plt.xlabel("x")
+          plt.ylabel("y")
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -246,6 +347,19 @@ export const PrettyPlots = () => (
         { type: 'axisLabels', x: /x/i, y: /y/i },
         { type: 'plot', x: [-2, 2], y: 'x**2', n: 40 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-2, 2, 100)
+          plt.plot(x, x**2)
+          plt.axhline(0, color="black")
+          plt.axvline(0, color="black")
+          plt.xlabel("x")
+          plt.ylabel("y")
+        `,
+      }}
     />
     <Matplotlib
       skill="python/plotting"
@@ -263,6 +377,21 @@ export const PrettyPlots = () => (
         { type: 'title', pattern: /cos x/i },
         { type: 'plot', x: [-Math.PI, Math.PI], y: `np.cos(x)`, n: 40 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-np.pi, np.pi, 100)
+          plt.plot(x, np.cos(x))
+          plt.axhline(0, color="black")
+          plt.axvline(0, color="black")
+          plt.xlabel("x")
+          plt.ylabel("y")
+          plt.grid()
+          plt.title("cos x")
+        `,
+      }}
     />
   </Sequence>
 )
@@ -289,6 +418,23 @@ export const MultiplePlots = () => (
         { type: 'plot', x: [0, 1], y: 'x', n: 40 },
         { type: 'plot', x: [0, 1], y: 'np.sqrt(x)', n: 40 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(0, 1, 100)
+          plt.plot(x, x**2)
+          plt.plot(x, np.sqrt(x))
+          plt.plot(x, x)
+          plt.axhline(0, color="black")
+          plt.axvline(0, color="black")
+          plt.xlabel("x")
+          plt.ylabel("y")
+          plt.grid()
+          plt.axis("equal")
+        `,
+      }}
     >
       <Remark>
         <p>
@@ -317,6 +463,22 @@ export const MultiplePlots = () => (
         { type: 'plot', x: [-Math.PI, Math.PI], y: `np.sin(x)`, n: 40 },
         { type: 'plot', x: [-Math.PI, Math.PI], y: `x - x**3/6 + x**5/120`, n: 40 },
       ]}
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+          import matplotlib.pyplot as plt
+
+          x = np.linspace(-np.pi, np.pi, 100)
+          plt.plot(x, np.sin(x))
+          plt.plot(x, x - x**3 / 6 + x**5 / 120)
+          plt.axhline(0, color="black")
+          plt.axvline(0, color="black")
+          plt.xlabel("x")
+          plt.ylabel("y")
+          plt.grid()
+          plt.title("Approximation polynomiale")
+        `,
+      }}
     >
       <Remark>
         <p>

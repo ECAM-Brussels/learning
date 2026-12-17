@@ -42,9 +42,46 @@ export const SinSquaredDerivative = () => (
 export function AutomaticDifferentiation() {
   return (
     <Sequence id="automatic-differentiation-with-python">
-      <DiffAtPoint expr="\cos(x^3)" a={2} />
-      <DiffAtPoint expr="e^{-x^2}" a={1} />
-      <DiffAtPoint expr="\frac{x^2 + 1}{x - 1}" a={3} />
+      <DiffAtPoint
+        expr="\cos(x^3)"
+        a={2}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.cos(x**3)
+
+            f(2 + epsilon).dual
+          `,
+        }}
+      />
+      <DiffAtPoint
+        expr="e^{-x^2}"
+        a={1}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.exp(-x**2)
+
+            f(1 + epsilon).dual
+          `,
+        }}
+      />
+      <DiffAtPoint
+        expr="\frac{x^2 + 1}{x - 1}"
+        a={3}
+        solution={{
+          code: dedent /* python */ `
+            def f(x):
+                return (x**2 + 1) / (x - 1)
+
+            f(3 + epsilon).dual
+          `,
+        }}
+      />
     </Sequence>
   )
 }
@@ -56,11 +93,13 @@ export function DerivativeSequence() {
     name: v.optional(v.string(), 'diff'),
     a: v.number(),
     b: v.number(),
+    /** f as a student writes it, for the model answers, apart from what grades them. */
+    numpy: v.string(),
   })
   const exercises = v.parse(v.array(schema), [
-    { latex: '\\sin(x^2 + 1)', a: 0, b: 2 },
-    { latex: 'e^{-x^2}', python: 'np.exp(-x**2)', a: -1, b: 1 },
-    { latex: '\\frac{x^2 + 1}{x - 1}', a: 2, b: 4 },
+    { latex: '\\sin(x^2 + 1)', a: 0, b: 2, numpy: 'np.sin(x**2 + 1)' },
+    { latex: 'e^{-x^2}', python: 'np.exp(-x**2)', a: -1, b: 1, numpy: 'np.exp(-x**2)' },
+    { latex: '\\frac{x^2 + 1}{x - 1}', a: 2, b: 4, numpy: '(x**2 + 1) / (x - 1)' },
   ] satisfies v.InferInput<typeof schema>[])
   return (
     <Sequence id="derivative-sequence">
@@ -89,6 +128,17 @@ export function DerivativeSequence() {
               ]),
             ),
           })}
+          solution={{
+            code: dedent /* python */ `
+              import numpy as np
+
+              def f(x):
+                  return ${ex.numpy}
+
+              def ${ex.name}(x):
+                  return f(x + epsilon).dual
+            `,
+          }}
         >
           {(ctx) => {
             const derivative = createMemo(() => expr(ex.latex).diff().python(true))
@@ -111,6 +161,25 @@ export function DerivativeSequence() {
                     "l'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
                     "l'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
                   })}
+                  solution={{
+                    code: dedent /* python */ `
+                      import numpy as np
+                      import matplotlib.pyplot as plt
+
+                      def f(x):
+                          return ${ex.numpy}
+
+                      def ${ex.name}(x):
+                          return f(x + epsilon).dual
+
+                      x = np.linspace(${ex.a}, ${ex.b}, 100)
+                      plt.plot(x, f(x), label="f")
+                      plt.plot(x, [${ex.name}(t) for t in x], label="f'")
+                      plt.xlabel("x")
+                      plt.ylabel("y")
+                      plt.legend()
+                    `,
+                  }}
                 />
               </Boundary>
             )
@@ -122,14 +191,15 @@ export function DerivativeSequence() {
 }
 
 export function TangentSequence() {
-  const exercises: { f: string; a: number; I: [number, number] }[] = [
-    { f: 'e^{-x^2}', a: 1, I: [0, 2] },
-    { f: '\\sin(e^{-x})', a: 2, I: [0, 4] },
-    { f: '\\ln x', a: 1, I: [0.5, 1.5] },
+  // `python` is f as a student writes it, apart from the CAS that grades the answer.
+  const exercises: { f: string; python: string; a: number; I: [number, number] }[] = [
+    { f: 'e^{-x^2}', python: 'np.exp(-x**2)', a: 1, I: [0, 2] },
+    { f: '\\sin(e^{-x})', python: 'np.sin(np.exp(-x))', a: 2, I: [0, 4] },
+    { f: '\\ln x', python: 'np.log(x)', a: 1, I: [0.5, 1.5] },
   ]
   return (
     <Sequence id="tangent-sequence">
-      {exercises.map(({ f, a, I }) => (
+      {exercises.map(({ f, python, a, I }) => (
         <Scope>
           {() => {
             const tangent = createMemo(() =>
@@ -158,6 +228,25 @@ export function TangentSequence() {
                   "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
                   "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
                 })}
+                solution={{
+                  code: dedent /* python */ `
+                    import numpy as np
+                    from matplotlib import pyplot as plt
+
+                    def f(x):
+                        return ${python}
+
+                    def tangent(f, a):
+                        slope = f(a + epsilon).dual
+                        return lambda x: slope * (x - a) + f(a)
+
+                    x = np.linspace(${I[0]}, ${I[1]}, 100)
+                    plt.plot(x, f(x))
+                    plt.plot(x, tangent(f, ${a})(x))
+                    plt.xlabel("x")
+                    plt.ylabel("y")
+                  `,
+                }}
               />
             )
           }}

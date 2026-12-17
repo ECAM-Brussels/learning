@@ -66,6 +66,21 @@ export const FibCalls = () => (
     fib(20)
   `}
     tests={(expect) => ({ 'The number of calls of fib(20)': expect.toShow(21891) })}
+    solution={{
+      code: dedent /* python */ `
+        calls = 0
+
+        def fib(n):
+            global calls
+            calls += 1
+            if n < 2:
+                return 1
+            return fib(n - 1) + fib(n - 2)
+
+        fib(20)
+        print(calls)
+      `,
+    }}
   />
 )
 

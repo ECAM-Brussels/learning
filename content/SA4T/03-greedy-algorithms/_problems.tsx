@@ -79,6 +79,22 @@ export const LargestNumber = () => (
             [[999999998, 999999997, 999999999]],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from functools import cmp_to_key
+
+          def first_is_better(a, b):
+              if a + b > b + a:
+                  return -1
+              if a + b < b + a:
+                  return 1
+              return 0
+
+          def largest_number(nums):
+              texts = sorted((str(n) for n in nums), key=cmp_to_key(first_is_better))
+              return "".join(texts).lstrip("0") or "0"
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
@@ -153,6 +169,18 @@ export const FractionalKnapsack = () => (
             [[30, 5, 10], [90, 40, 20], 20],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def fractional_knapsack(weights, values, capacity):
+              items = sorted(zip(weights, values), key=lambda item: item[1] / item[0], reverse=True)
+              total = 0
+              for weight, value in items:
+                  taken = min(weight, capacity)
+                  total += value * taken / weight
+                  capacity -= taken
+              return total
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
@@ -306,6 +334,17 @@ export const ActivitySelection = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def select_activities(activities):
+              chosen, free_from = [], float("-inf")
+              for start, end in sorted(activities, key=lambda activity: activity[1]):
+                  if start >= free_from:
+                      chosen.append((start, end))
+                      free_from = end
+              return chosen
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
@@ -394,6 +433,20 @@ export const JobSequencing = () => (
           ],
         ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def job_sequencing(deadlines, profits):
+              taken = set()
+              total = 0
+              for profit, deadline in sorted(zip(profits, deadlines), reverse=True):
+                  for slot in range(deadline, 0, -1):
+                      if slot not in taken:
+                          taken.add(slot)
+                          total += profit
+                          break
+              return total
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"

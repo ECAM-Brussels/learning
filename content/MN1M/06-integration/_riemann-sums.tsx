@@ -150,6 +150,14 @@ export const PartitionSequence = () => {
             (x[:-1] + x[1:]) / 2
           `),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            x = np.linspace(-2, 2, 51)
+            (x[:-1] + x[1:]) / 2
+          `,
+        }}
       />
       <PythonCode
         skill="numerical/integration/partition"
@@ -166,6 +174,14 @@ export const PartitionSequence = () => {
             x[1:]
           `),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            x = np.linspace(-3, 1, 71)
+            x[1:]
+          `,
+        }}
       />
       <PythonCode
         skill="numerical/integration/partition"
@@ -182,6 +198,14 @@ export const PartitionSequence = () => {
             (2 * np.pi) / 40
           `),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            x = np.linspace(-np.pi, np.pi, 41)
+            x[1] - x[0]
+          `,
+        }}
       />
     </Sequence>
   )
@@ -203,6 +227,19 @@ export const AverageExample = () => (
       n={200}
       method="midpoint"
       average
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.sqrt(x)
+
+          x = np.linspace(0, 3, 200 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
+          aire / (3 - (0))
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -218,6 +255,19 @@ export const AverageExample = () => (
       n={150}
       method="midpoint"
       average
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.sin(x**2)
+
+          x = np.linspace(0, 2 * np.pi, 150 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
+          aire / (2 * np.pi - (0))
+        `,
+      }}
     />
   </Sequence>
 )
@@ -238,6 +288,19 @@ export const KinematicsExample = () => (
       b={5}
       n={100}
       method="right"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return 3*x**2 + 2*x + 1
+
+          x = np.linspace(0, 5, 100 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum(f(x[1:]) * dx)
+          aire
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -252,6 +315,19 @@ export const KinematicsExample = () => (
       b={Math.PI}
       n={200}
       method="right"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.sin(x)
+
+          x = np.linspace(0, np.pi, 200 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum(f(x[1:]) * dx)
+          aire
+        `,
+      }}
     />
   </Sequence>
 )
