@@ -25,7 +25,10 @@ function writesSolutions(file: string) {
         .filter((name) => name.startsWith('_') && name.endsWith('.tsx'))
         .map((name) => join(folder, name))
     : []
-  return [path, ...beside].some((source) => readFileSync(source, 'utf8').includes('solution='))
+  // Not MDX, whose code blocks may show the attribute, as the documentation does.
+  return [path, ...beside]
+    .filter((source) => source.endsWith('.tsx'))
+    .some((source) => readFileSync(source, 'utf8').includes('solution='))
 }
 
 const name = (s: RecordedSolution) =>

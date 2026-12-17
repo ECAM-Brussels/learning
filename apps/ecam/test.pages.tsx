@@ -119,7 +119,7 @@ export const sources = new Map(
       .map((file) => [file, join(folder, file)] as const),
   ),
 )
-export const files = [...sources.keys()].sort()
+export const files = [...sources.keys()].sort((a, b) => Number(a > b) - Number(a < b))
 /** Renders only the pages whose file contains it, to debug them; nothing is written then. */
 export const only = process.env.PAGES_ONLY
 export const isPage = (file: string) => {
