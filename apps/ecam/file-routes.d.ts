@@ -95,7 +95,37 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("../../content/MA1M/diagnostic-test/index"), Extract<"route", keyof typeof import("../../content/MA1M/diagnostic-test/index")>>>;
     },
     {
+      path: "/MA1M/discover-parabola/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/exo-methodo/direct";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/exo-methodo/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/exo-simple/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/MA1M/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/MA1M/test-feedback/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -649,11 +679,51 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/exo-simple/";
+          id: "/exo-simple/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/exo-methodo/";
+          id: "/exo-methodo/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/test-feedback/";
+          id: "/test-feedback/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/diagnostic-test/";
           id: "/diagnostic-test/";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("../../content/MA1M/diagnostic-test/index"), Extract<"default", keyof typeof import("../../content/MA1M/diagnostic-test/index")>>>;
           $$route: FileRouteEagerRef<Pick<typeof import("../../content/MA1M/diagnostic-test/index"), Extract<"route", keyof typeof import("../../content/MA1M/diagnostic-test/index")>>>;
+          children?: undefined;
+        },
+        {
+          path: "/discover-parabola/";
+          id: "/discover-parabola/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/exo-methodo/direct";
+          id: "/exo-methodo/direct";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
           children?: undefined;
         }
       ];
