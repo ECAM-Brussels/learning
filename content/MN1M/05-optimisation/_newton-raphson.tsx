@@ -1,6 +1,7 @@
 import { Board } from '@learning/components'
 import { Sequence } from '@learning/core'
 import { Optimisation } from '@learning/exercises/numerical/Optimisation'
+import { dedent } from 'es-toolkit/string'
 import { createProjection, createSignal, Repeat, Show } from 'solid-js'
 
 export function NewtonRaphsonAnimation() {
@@ -74,10 +75,106 @@ export function NewtonRaphsonAnimation() {
 export const NewtonRaphsonSequence = () => {
   return (
     <Sequence id="newton-raphson-sequence">
-      <Optimisation method="newton" f="x^2 - 9x + 13" error="10^{-7}" />
-      <Optimisation method="newton" f="x^2 + e^{-x}" error="10^{-5}" />
-      <Optimisation method="newton" f="e^x - 3x" error="10^{-5}" />
-      <Optimisation method="newton" f="x^2 + \sqrt{1 + x^2} + 0.8x" error="10^{-6}" />
+      <Optimisation
+        method="newton"
+        f="x^2 - 9x + 13"
+        error="10^{-7}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 - 9*x + 13
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            def derivee_seconde(x):
+                return f(x + epsilon + delta).dual.dual
+
+            x = 0
+            while abs(derivee(x)) > 1e-7:
+                x = x - derivee(x) / derivee_seconde(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="newton"
+        f="x^2 + e^{-x}"
+        error="10^{-5}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 + np.exp(-x)
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            def derivee_seconde(x):
+                return f(x + epsilon + delta).dual.dual
+
+            x = 0
+            while abs(derivee(x)) > 1e-5:
+                x = x - derivee(x) / derivee_seconde(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="newton"
+        f="e^x - 3x"
+        error="10^{-5}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.exp(x) - 3*x
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            def derivee_seconde(x):
+                return f(x + epsilon + delta).dual.dual
+
+            x = 0
+            while abs(derivee(x)) > 1e-5:
+                x = x - derivee(x) / derivee_seconde(x)
+
+            x
+          `,
+        }}
+      />
+      <Optimisation
+        method="newton"
+        f="x^2 + \sqrt{1 + x^2} + 0.8x"
+        error="10^{-6}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2 + np.sqrt(1 + x**2) + 0.8*x
+
+            def derivee(x):
+                return f(x + epsilon).dual
+
+            def derivee_seconde(x):
+                return f(x + epsilon + delta).dual.dual
+
+            x = 0
+            while abs(derivee(x)) > 1e-6:
+                x = x - derivee(x) / derivee_seconde(x)
+
+            x
+          `,
+        }}
+      />
     </Sequence>
   )
 }

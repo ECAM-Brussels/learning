@@ -26,6 +26,16 @@ export function Review() {
           'cross est utilisé': expect.code.toCall('np.cross'),
           'dot ou @ est utilisé': expect.code.toMatch(/dot|@/),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            a = np.array([1, -2, 3])
+            b = np.array([4, 5, -6])
+            c = np.array([7, 8, -9])
+            abs(a @ np.cross(b, c))
+          `,
+        }}
       />
       <PythonCode
         skill="python/numpy/norm"
@@ -44,6 +54,15 @@ export function Review() {
           `),
           'numpy est importé': expect.code.toImport('numpy'),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            A = np.array([-1, 7, -8])
+            B = np.array([4, -17, -6])
+            np.linalg.norm(B - A)
+          `,
+        }}
       />
       <PythonCode
         skill="python/numpy/products"
@@ -65,6 +84,16 @@ export function Review() {
           'numpy est importé': expect.code.toImport('numpy'),
           'arccos est utilisé': expect.code.toCall('np.arccos'),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            a = np.array([4, -3, 2, 9])
+            b = np.array([-6, 1, 13, -4])
+            angle = np.arccos(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+            np.degrees(angle)
+          `,
+        }}
       />
       <PythonCode
         skill="python/numpy/norm"
@@ -86,6 +115,14 @@ export function Review() {
           'sqrt est utilisé': expect.code.toCall('np.sqrt'),
           "linalg n'est pas utilisé": expect.code.not.toMatch(/linalg/),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            v = np.array([3, -2, -4, 9])
+            np.sqrt(np.sum(v**2))
+          `,
+        }}
       />
       <PythonCode
         skill="python/numpy/products"
@@ -104,6 +141,15 @@ export function Review() {
           `),
           'numpy est importé': expect.code.toImport('numpy'),
         })}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            a = np.array([4, -3, 2, 9])
+            b = np.array([-6, 1, 13, -4])
+            (a @ b) / (b @ b) * b
+          `,
+        }}
       />
     </Sequence>
   )

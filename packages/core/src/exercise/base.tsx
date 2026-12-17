@@ -460,6 +460,60 @@ export type StoredStep<
 export type StepSchema = { inputs: RawShape; data: Shape }
 
 /**
+ * A step's model answer, as its inputs take it, such as `{ code }` for `PythonCode`.
+ * A test grades it on every page that gives one (`apps/ecam/solutions.test.tsx`);
+ * the browser's build leaves it out, so that students can't read it.
+ */
+type Solution<S extends StepSchema> = InferShape<S['inputs']>
+
+/**
+ * The props a step made by `createStep` takes for itself, besides its data:
+ * a step's data can't use these names, or the prop would never reach it.
+ */
+const stepProps = [
+  'id',
+  'class',
+  'feedback',
+  'data',
+  'children',
+  'options',
+  'onChange',
+  'skill',
+  'solution',
+] as const
+
+/** The names of a step's data that `createStep` takes as its own props: none, unless by mistake. */
+type TakenNames<S extends StepSchema> = Extract<
+  S['data'] extends readonly RawShape[]
+    ? S['data'][number] extends infer U
+      ? U extends RawShape
+        ? keyof U
+        : never
+      : never
+    : S['data'] extends RawShape
+      ? keyof S['data']
+      : never,
+  (typeof stepProps)[number]
+>
+
+/** The names of a step's data: its fields, a valibot object's entries, or those of each shape of a list. */
+function listDataNames(shape: Shape): string[] {
+  if (Array.isArray(shape)) return (shape as RawShape[]).flatMap(listDataNames)
+  if ('kind' in shape && shape.kind === 'schema') {
+    return 'entries' in shape ? Object.keys(shape.entries as object) : []
+  }
+  return Object.keys(shape)
+}
+
+/** Fails to compile a step whose data takes a name of `stepProps`, naming the field. */
+type FreeOfStepProps<S extends StepSchema> = [TakenNames<S>] extends [never]
+  ? unknown
+  : Record<
+      `Rename the data field ${TakenNames<S>}: createStep takes it as a prop of every step`,
+      never
+    >
+
+/**
  * An earlier answer to the same question in a conversation, as `feedback` remembers it (`ctx.attempts`):
  * what the student entered, whether it was right,
  * and `note`, a word the feedback gave it when asking again, `<ctx.Self note="near" />`, such as how it was remediated.
@@ -712,7 +766,7 @@ function useExerciseContext() {
  * `id` names the exercise on its page, to save its answers.
  */
 export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
-  props: StepProps<S, B, A> & { id?: string },
+  props: StepProps<S, B, A> & { id?: string; solution?: Solution<S> },
 ) {
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
@@ -732,7 +786,9 @@ export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
   )
 }
 
-function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?: string }) {
+function StepBody<S extends StepSchema, B, A>(
+  props: StepProps<S, B, A> & { id?: string; solution?: Solution<S> },
+) {
   /**
    * Retrieve data from the source of truth (localStorage or database),
    * merge it with the props, and validate.
@@ -810,6 +866,22 @@ function StepBody<S extends StepSchema, B, A>(props: StepProps<S, B, A> & { id?:
       skill = withinContext(found instanceof Promise ? undefined : found)
     }
     recorder.step({ sequenceId, position: slot ?? 0, skill })
+  })
+  untrack(() => {
+    const solution = props.solution
+    if (!solution || !recorder?.solution) return
+    const { sequenceId, sequencePosition, position } = stepContext()
+    const data = async () => {
+      const data = props.data
+      return typeof data === 'function' ? await (data as () => MaybeAsync<Data>)() : data
+    }
+    recorder.solution({
+      sequenceId,
+      sequencePosition,
+      position,
+      grade: async () => gradeAnswer(props, { data: await data(), state: solution }),
+      saved: async () => ({ data: await data(), state: solution }),
+    })
   })
   // Async only when the options are a function of the data: options are refreshed every second,
   // and each refresh would otherwise start, and abandon, a flight in every step.
@@ -1526,8 +1598,14 @@ export function findStep(element: Element): unknown {
 }
 
 export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
-  step: Omit<StepProps<S, B, A>, 'data'>,
+  step: Omit<StepProps<S, B, A>, 'data'> & NoInfer<FreeOfStepProps<S>>,
 ) {
+  const taken = stepProps.filter((name) => listDataNames(step.schema.data).includes(name))
+  if (taken.length > 0) {
+    throw new Error(
+      `A step's data can't be named ${taken.join(', ')}: createStep takes these props`,
+    )
+  }
   const kind = `step-${kinds.size + 1}`
   // Once for the same data and answer: grading computes it, then the feedback once the answer is saved,
   // and `Self` asking the question again. The key is their JSON, an expression's as written.
@@ -1547,26 +1625,23 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       id?: string
       /** The skill the exercise practises here, instead of the one its step finds. */
       skill?: SkillId
+      /**
+       * A model answer, such as `{ code }` for `PythonCode`, that a test checks the step accepts:
+       * it fails when the grading, or what the page computes for it, goes wrong.
+       * The browser's build leaves it out.
+       */
+      solution?: Solution<S>
     } & Pick<StepProps<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
       (InferShape<S['data']> | { data: StepProps<S, B, A>['data'] })
   > = (props) => {
-    const data = omit(
-      props,
-      'id',
-      'class',
-      'feedback',
-      'data',
-      'children',
-      'options',
-      'onChange',
-      'skill',
-    ) as InferShape<S['data']> | undefined
+    const data = omit(props, ...stepProps) as InferShape<S['data']> | undefined
     return (
       <Step
         {...step}
         compute={compute}
         kind={kind}
         id={props.id}
+        solution={props.solution}
         class={props.class ?? step.class}
         skill={props.skill ?? step.skill}
         feedback={props.feedback ?? step.feedback}
@@ -1636,7 +1711,8 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     const transformed = transform(data)
     return v.parse(ShapeSchema(step.schema.data as S['data']), transformed)
   }
-  return createStep<{ data: R; inputs: S['inputs'] }, B, A>({
+  type Derived = { data: R; inputs: S['inputs'] }
+  const config: Omit<StepProps<Derived, B, A>, 'data'> = {
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
     compute: step.compute && {
@@ -1680,5 +1756,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
       return <Feedback {...props} Self={Self} data={fullTransform(props.data)} />
     },
     ...patch,
-  })
+  }
+  // The derived data's names are checked when createStep runs: R is still generic here.
+  return createStep<Derived, B, A>(config as typeof config & FreeOfStepProps<Derived>)
 }

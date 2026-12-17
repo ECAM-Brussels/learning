@@ -1,9 +1,15 @@
 import { Sequence } from '@learning/core'
 import { Calculator } from '@learning/exercises/numerical/Calculator'
 import { Print } from '@learning/exercises/python/Print'
+import { dedent } from 'es-toolkit/string'
 
 export const HelloWorld = () => (
-  <Print id="hello-world" message="Vive Python" initialCode="print('Hello world')">
+  <Print
+    id="hello-world"
+    message="Vive Python"
+    initialCode="print('Hello world')"
+    solution={{ code: /* python */ `print('Vive Python')` }}
+  >
     <p>
       Modifiez le code pour afficher le message <code>Vive Python</code> à la place de{' '}
       <code>Hello world</code>. Ensuite, cliquez sur le bouton <strong>Soumettre</strong> pour
@@ -14,28 +20,93 @@ export const HelloWorld = () => (
 
 export const PythonAsCalculator = () => (
   <Sequence id="python-as-calculator">
-    <Calculator prompt="4^3" answer={4 ** 3} />
-    <Calculator prompt="10^{15} + 0.01" answer={10 ** 15 + 0.01} rounded />
-    <Calculator prompt="0.1 \cdot 0.1" answer={0.1 * 0.1} inexact={['0.1']} />
-    <Calculator prompt="1.1 + 2.2" answer={1.1 + 2.2} inexact={['1.1', '2.2']} />
+    <Calculator prompt="4^3" answer={4 ** 3} solution={{ code: /* python */ `4**3` }} />
+    <Calculator
+      prompt="10^{15} + 0.01"
+      answer={10 ** 15 + 0.01}
+      rounded
+      solution={{ code: /* python */ `10**15 + 0.01` }}
+    />
+    <Calculator
+      prompt="0.1 \cdot 0.1"
+      answer={0.1 * 0.1}
+      inexact={['0.1']}
+      solution={{ code: /* python */ `0.1 * 0.1` }}
+    />
+    <Calculator
+      prompt="1.1 + 2.2"
+      answer={1.1 + 2.2}
+      inexact={['1.1', '2.2']}
+      solution={{ code: /* python */ `1.1 + 2.2` }}
+    />
     <Calculator
       prompt="0.1 + 0.1 + 0.1 - 0.3"
       answer={0.1 + 0.1 + 0.1 - 0.3}
       inexact={['0.1', '0.3']}
+      solution={{ code: /* python */ `0.1 + 0.1 + 0.1 - 0.3` }}
     />
-    <Calculator prompt="i^2" answer="(-1+0j)" />
-    <Calculator prompt="\sqrt[3]{5}" answer={5 ** (1 / 3)} />
-    <Calculator prompt="(3 + 2i)^5" answer="(-597+122j)" />
+    <Calculator prompt="i^2" answer="(-1+0j)" solution={{ code: /* python */ `1j**2` }} />
+    <Calculator
+      prompt="\sqrt[3]{5}"
+      answer={5 ** (1 / 3)}
+      solution={{ code: /* python */ `5 ** (1 / 3)` }}
+    />
+    <Calculator
+      prompt="(3 + 2i)^5"
+      answer="(-597+122j)"
+      solution={{ code: /* python */ `(3 + 2j)**5` }}
+    />
   </Sequence>
 )
 
 export const MathLibrary = () => (
   <Sequence id="math-library">
-    <Calculator prompt="\sqrt{67}" answer={Math.sqrt(67)} />
-    <Calculator prompt="\cos {1}" answer={Math.cos(1)} />
-    <Calculator prompt="\sin{\frac \pi 4}" answer={Math.sin(Math.PI / 4)} />
-    <Calculator prompt={`\\log_{10}(85)`} answer={Math.log10(85)} />
-    <Calculator prompt="-\log_{10} (1.05 \cdot 10^{-5})" answer={-Math.log10(1.05 * 10 ** -5)} />
+    <Calculator
+      prompt="\sqrt{67}"
+      answer={Math.sqrt(67)}
+      solution={{
+        code: dedent /* python */ `
+          import math
+          math.sqrt(67)
+        `,
+      }}
+    />
+    <Calculator
+      prompt="\cos {1}"
+      answer={Math.cos(1)}
+      solution={{ code: /* python */ `import math\nmath.cos(1)` }}
+    />
+    <Calculator
+      prompt="\sin{\frac \pi 4}"
+      answer={Math.sin(Math.PI / 4)}
+      solution={{
+        code: dedent /* python */ `
+          import math
+          math.sin(math.pi / 4)
+        `,
+      }}
+    />
+    <Calculator
+      prompt={`\\log_{10}(85)`}
+      // What Python in the browser (Pyodide) gives, compared exactly: JavaScript's Math.log10(85) ends in 9, not 6.
+      answer={1.9294189257142926}
+      solution={{
+        code: dedent /* python */ `
+          import math
+          math.log10(85)
+        `,
+      }}
+    />
+    <Calculator
+      prompt="-\log_{10} (1.05 \cdot 10^{-5})"
+      answer={-Math.log10(1.05 * 10 ** -5)}
+      solution={{
+        code: dedent /* python */ `
+          import math
+          -math.log10(1.05 * 10**-5)
+        `,
+      }}
+    />
   </Sequence>
 )
 

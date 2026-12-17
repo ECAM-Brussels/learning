@@ -114,6 +114,24 @@ export const TopologicalSort = () => (
           .function('topological_sort')
           .toPass(TOPOLOGICAL_CHECK, [[DIRECTED]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def topological_sort(graph):
+              seen, finished = set(), []
+
+              def visit(vertex):
+                  seen.add(vertex)
+                  for neighbour in graph.get(vertex, []):
+                      if neighbour not in seen:
+                          visit(neighbour)
+                  finished.append(vertex)
+
+              for vertex in graph:
+                  if vertex not in seen:
+                      visit(vertex)
+              return finished[::-1]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

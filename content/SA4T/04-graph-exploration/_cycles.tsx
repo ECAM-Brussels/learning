@@ -75,6 +75,24 @@ export const Cycles = () => (
           .function('has_cycle')
           .toBehaveLike(CYCLE_MODEL, [[CLOTHES], [DIRECTED], [{}]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def has_cycle(graph):
+              state = {vertex: "new" for vertex in graph}
+
+              def visit(vertex):
+                  state[vertex] = "in progress"
+                  for neighbour in graph.get(vertex, []):
+                      if state.get(neighbour, "new") == "in progress":
+                          return True
+                      if state.get(neighbour, "new") == "new" and visit(neighbour):
+                          return True
+                  state[vertex] = "done"
+                  return False
+
+              return any(state[vertex] == "new" and visit(vertex) for vertex in graph)
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

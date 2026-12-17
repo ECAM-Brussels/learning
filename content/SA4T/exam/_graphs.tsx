@@ -136,6 +136,24 @@ export const GraphPractice = () => (
             [{ A: ['B'], B: ['A'], C: ['D'], D: ['C', 'E'], E: ['D'] }],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def is_bipartite(graph):
+              colour = {}
+
+              def paint(vertex, c):
+                  colour[vertex] = c
+                  for neighbour in graph[vertex]:
+                      if neighbour not in colour:
+                          if not paint(neighbour, 1 - c):
+                              return False
+                      elif colour[neighbour] == c:
+                          return False
+                  return True
+
+              return all(vertex in colour or paint(vertex, 0) for vertex in graph)
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/bfs"
@@ -174,6 +192,26 @@ export const GraphPractice = () => (
           .function('maze')
           .toBehaveLike(MAZE, ['["." * 40] * 40']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def maze(grid):
+              n, m = len(grid), len(grid[0])
+              if grid[0][0] == "#":
+                  return -1
+              frontier, seen, moves = [(0, 0)], {(0, 0)}, 0
+              while frontier:
+                  if (n - 1, m - 1) in frontier:
+                      return moves
+                  following = []
+                  for i, j in frontier:
+                      for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                          if 0 <= a < n and 0 <= b < m and grid[a][b] == "." and (a, b) not in seen:
+                              seen.add((a, b))
+                              following.append((a, b))
+                  frontier, moves = following, moves + 1
+              return -1
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/dijkstra"
@@ -221,6 +259,24 @@ export const GraphPractice = () => (
           [{ A: { B: 2 }, B: { C: 2 }, C: { A: 1 } }, 'B'],
         ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          import math
+
+          def delay(graph, start):
+              time = {vertex: math.inf for vertex in graph}
+              time[start] = 0
+              done = set()
+              while len(done) < len(graph):
+                  vertex = min((v for v in graph if v not in done), key=lambda v: time[v])
+                  if time[vertex] == math.inf:
+                      return -1
+                  done.add(vertex)
+                  for neighbour, weight in graph[vertex].items():
+                      time[neighbour] = min(time[neighbour], time[vertex] + weight)
+              return max(time.values())
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/dfs"
@@ -259,6 +315,23 @@ export const GraphPractice = () => (
             '["".join("#" if (i * j + i) % 3 else "." for j in range(60)) for i in range(60)]',
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def islands(grid):
+              land = {(i, j) for i, row in enumerate(grid) for j, cell in enumerate(row) if cell == "#"}
+              count = 0
+              while land:
+                  count += 1
+                  stack = [land.pop()]
+                  while stack:
+                      i, j = stack.pop()
+                      for cell in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                          if cell in land:
+                              land.remove(cell)
+                              stack.append(cell)
+              return count
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
@@ -295,6 +368,21 @@ export const GraphPractice = () => (
             '{i: [j for j in (i + 1, i + 2) if j < 80] for i in range(80)}',
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def longest_path(graph):
+              longest = {}
+
+              def explore(vertex):
+                  if vertex not in longest:
+                      longest[vertex] = 0
+                      for successor in graph[vertex]:
+                          longest[vertex] = max(longest[vertex], 1 + explore(successor))
+                  return longest[vertex]
+
+              return max((explore(vertex) for vertex in graph), default=0)
+        `,
+      }}
     />
   </Sequence>
 )

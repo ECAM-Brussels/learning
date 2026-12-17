@@ -1,5 +1,6 @@
 import { Sequence } from '@learning/core'
 import { Variables } from '@learning/exercises/python/Variables'
+import { dedent } from 'es-toolkit/string'
 
 export const VariablesExercises = () => (
   <Sequence id="variables">
@@ -11,6 +12,12 @@ export const VariablesExercises = () => (
           l'aire du carré de côté <code>c</code>
         </>
       }
+      solution={{
+        code: dedent /* python */ `
+          c = 5
+          c**2
+        `,
+      }}
     />
     <Variables
       vars={{ rayon: 7 }}
@@ -20,6 +27,13 @@ export const VariablesExercises = () => (
           l'aire du disque de rayon <code>rayon</code>
         </>
       }
+      solution={{
+        code: dedent /* python */ `
+          import math
+          rayon = 7
+          math.pi * rayon**2
+        `,
+      }}
     />
     <Variables
       vars={{ rayon: 4, hauteur: 10 }}
@@ -29,6 +43,14 @@ export const VariablesExercises = () => (
           le volume du cylindre de rayon <code>rayon</code> et de hauteur <code>hauteur</code>
         </>
       }
+      solution={{
+        code: dedent /* python */ `
+          import math
+          rayon = 4
+          hauteur = 10
+          math.pi * rayon**2 * hauteur
+        `,
+      }}
     />
     <Variables
       vars={{ x: 3, y: 4, z: 5 }}
@@ -39,6 +61,14 @@ export const VariablesExercises = () => (
           <code>z</code>
         </>
       }
+      solution={{
+        code: dedent /* python */ `
+          x = 3
+          y = 4
+          z = 5
+          x * y * z
+        `,
+      }}
     />
   </Sequence>
 )

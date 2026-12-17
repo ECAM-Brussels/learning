@@ -44,6 +44,16 @@ export const Maximum = () => (
           .toBehaveLike(MAXIMUM_MODEL, [[[-4, -2, -9]], [[5, 3, 8, 8, 2, 7, 1, 0, 6]]]),
         'A list of 10 000 numbers': expect.function('maximum').toBehaveLike(MAXIMUM_MODEL, [LONG]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def maximum(nums):
+              if len(nums) == 1:
+                  return nums[0]
+              left = maximum(nums[: len(nums) // 2])
+              right = maximum(nums[len(nums) // 2 :])
+              return left if left > right else right
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
@@ -117,6 +127,21 @@ export const BinarySearch = () => (
             'list(range(0, 20_000, 2)), 13_579',
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def contains(nums, x, low=0, high=None):
+              if high is None:
+                  high = len(nums)
+              if low >= high:
+                  return False
+              mid = (low + high) // 2
+              if nums[mid] == x:
+                  return True
+              if nums[mid] < x:
+                  return contains(nums, x, mid + 1, high)
+              return contains(nums, x, low, mid)
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
@@ -189,6 +214,17 @@ export const Power = () => (
           .function('power')
           .toBehaveLike(POWER_MODEL, ['1, 10 ** 18']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def power(x, n):
+              if n == 0:
+                  return 1
+              if n % 2 == 1:
+                  return x * power(x, n - 1)
+              half = power(x, n // 2)
+              return half * half
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
@@ -290,6 +326,30 @@ export const Inversions = () => (
           .function('count_inversions')
           .toBehaveLike(INVERSIONS_MODEL, ['[i * 7919 % 30_011 for i in range(30_000)]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def count_inversions(nums):
+              return sort(nums)[1]
+
+          def sort(nums):
+              if len(nums) <= 1:
+                  return list(nums), 0
+              mid = len(nums) // 2
+              left, inversions_left = sort(nums[:mid])
+              right, inversions_right = sort(nums[mid:])
+              merged, count = [], inversions_left + inversions_right
+              i = j = 0
+              while i < len(left) and j < len(right):
+                  if left[i] <= right[j]:
+                      merged.append(left[i])
+                      i += 1
+                  else:
+                      merged.append(right[j])
+                      j += 1
+                      count += len(left) - i
+              return merged + left[i:] + right[j:], count
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"

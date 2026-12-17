@@ -122,6 +122,18 @@ export const GreedyPractice = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def satisfied(greed, sizes):
+              happy = 0
+              children = sorted(greed, reverse=True)
+              cookies = sorted(sizes, reverse=True)
+              for child in children:
+                  if happy < len(cookies) and cookies[happy] >= child:
+                      happy += 1
+              return happy
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/greedy/design"
@@ -193,6 +205,17 @@ export const GreedyPractice = () => (
           ],
         ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def min_arrows(balloons):
+              arrows, position = 0, None
+              for start, end in sorted(balloons, key=lambda balloon: balloon[1]):
+                  if position is None or start > position:
+                      arrows += 1
+                      position = end
+              return arrows
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/greedy/design"
@@ -225,6 +248,20 @@ export const GreedyPractice = () => (
           [[3, 5, 3, 4, 1, 2], 6],
         ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def boats(weights, limit):
+              people = sorted(weights, reverse=True)
+              lightest, count = len(people) - 1, 0
+              for heaviest in range(len(people)):
+                  if heaviest > lightest:
+                      break
+                  if heaviest < lightest and people[heaviest] + people[lightest] <= limit:
+                      lightest -= 1
+                  count += 1
+              return count
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/greedy/design"
@@ -259,6 +296,21 @@ export const GreedyPractice = () => (
           .function('join_ropes')
           .toBehaveLike(JOIN_ROPES, ['[(i * 7919) % 1000 + 1 for i in range(20_000)]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from heapq import heappop, heappush
+
+          def join_ropes(lengths):
+              ropes, total = [], 0
+              for length in lengths:
+                  heappush(ropes, length)
+              while len(ropes) >= 2:
+                  joined = heappop(ropes) + heappop(ropes)
+                  total += joined
+                  heappush(ropes, joined)
+              return total
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/greedy/design"
@@ -297,6 +349,17 @@ export const GreedyPractice = () => (
           .function('min_jumps')
           .toBehaveLike(MIN_JUMPS, ['[(i * 7919) % 5 + 1 for i in range(20_000)]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def min_jumps(jumps):
+              count, reach, start = 0, 0, 0
+              while reach < len(jumps) - 1:
+                  farthest = max(i + jumps[i] for i in range(start, reach + 1))
+                  start, reach = reach + 1, farthest
+                  count += 1
+              return count
+        `,
+      }}
     />
   </Sequence>
 )

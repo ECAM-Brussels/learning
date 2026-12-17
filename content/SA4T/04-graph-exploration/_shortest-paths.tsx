@@ -76,6 +76,22 @@ export const ShortestPaths = () => (
             [DIRECTED, 'f'],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from collections import deque
+
+          def distances(graph, start):
+              found = {start: 0}
+              queue = deque([start])
+              while queue:
+                  vertex = queue.popleft()
+                  for neighbour in graph.get(vertex, []):
+                      if neighbour not in found:
+                          found[neighbour] = found[vertex] + 1
+                          queue.append(neighbour)
+              return found
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
@@ -145,6 +161,27 @@ export const ShortestPaths = () => (
           .toPass(PATH_CHECK, [[DIRECTED, 'g', 'f']]),
         'Out of reach': expect.function('shortest_path').toPass(PATH_CHECK, [[DIRECTED, 'c', 'b']]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from collections import deque
+
+          def shortest_path(graph, start, end):
+              parent = {start: None}
+              queue = deque([start])
+              while queue:
+                  vertex = queue.popleft()
+                  for neighbour in graph.get(vertex, []):
+                      if neighbour not in parent:
+                          parent[neighbour] = vertex
+                          queue.append(neighbour)
+              if end not in parent:
+                  return None
+              path = [end]
+              while parent[path[-1]] is not None:
+                  path.append(parent[path[-1]])
+              return path[::-1]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

@@ -86,6 +86,15 @@ export const Coins = () => (
         ]),
         [fast]: expect.function('min_coins').toBehaveLike(COINS_MODEL, [[[1, 5, 6, 9], 150]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def min_coins(coins, amount):
+              fewest = [0] + [float("inf")] * amount
+              for total in range(1, amount + 1):
+                  fewest[total] = 1 + min(fewest[total - coin] for coin in coins if coin <= total)
+              return fewest[amount]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
@@ -134,6 +143,23 @@ export const Coins = () => (
           .toPass(COINS_CHECK, [[[1, 7, 10], 14]]),
         'A larger amount': expect.function('coins_used').toPass(COINS_CHECK, [[[1, 5, 6, 9], 150]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def coins_used(coins, amount):
+              fewest = [0] + [float("inf")] * amount
+              first = [0] * (amount + 1)
+              for total in range(1, amount + 1):
+                  for coin in coins:
+                      if coin <= total and fewest[total - coin] + 1 < fewest[total]:
+                          fewest[total] = fewest[total - coin] + 1
+                          first[total] = coin
+              used = []
+              while amount > 0:
+                  used.append(first[amount])
+                  amount -= first[amount]
+              return used
+        `,
+      }}
     />
   </Sequence>
 )

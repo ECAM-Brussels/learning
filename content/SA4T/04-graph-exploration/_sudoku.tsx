@@ -142,6 +142,15 @@ export const Sudoku = () => (
           [PUZZLE, 2, 0, 1],
         ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def allowed(grid, r, c, d):
+              box_r, box_c = r - r % 3, c - c % 3
+              box = [grid[i][j] for i in range(box_r, box_r + 3) for j in range(box_c, box_c + 3)]
+              column = [row[c] for row in grid]
+              return d not in grid[r] and d not in column and d not in box
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/graphs/dfs"
@@ -176,6 +185,28 @@ export const Sudoku = () => (
           .function('solve')
           .toPass(NO_SOLUTION_CHECK, [[NO_SOLUTION]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def allowed(grid, r, c, d):
+              box_r, box_c = r - r % 3, c - c % 3
+              box = [grid[i][j] for i in range(box_r, box_r + 3) for j in range(box_c, box_c + 3)]
+              column = [row[c] for row in grid]
+              return d not in grid[r] and d not in column and d not in box
+
+          def solve(grid):
+              for r in range(9):
+                  for c in range(9):
+                      if grid[r][c] == 0:
+                          for d in range(1, 10):
+                              if allowed(grid, r, c, d):
+                                  grid[r][c] = d
+                                  if solve(grid):
+                                      return True
+                          grid[r][c] = 0
+                          return False
+              return True
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

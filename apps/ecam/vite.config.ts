@@ -6,7 +6,7 @@ import { normalizePath, PageFileSystemRouter, routePathFromFile } from 'filesyst
 import { fileRoutes } from 'filesystem-routing/vite'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, parseSync, type Plugin } from 'vite'
 import { pageFolders } from './pageFolders.js'
 
 const extensions = ['mdx', 'tsx', 'ts']
@@ -95,6 +95,41 @@ const clientOnlyLoaders = (): Plugin => ({
   },
 })
 
+/** The ranges of the `solution={…}` attributes of a module's JSX. */
+function findSolutions(node: unknown, found: [number, number][] = []) {
+  if (Array.isArray(node)) for (const child of node) findSolutions(child, found)
+  else if (node && typeof node === 'object') {
+    const n = node as { type?: string; name?: { name?: unknown }; start: number; end: number }
+    if (n.type === 'JSXAttribute' && n.name?.name === 'solution') found.push([n.start, n.end])
+    else for (const child of Object.values(node)) findSolutions(child, found)
+  }
+  return found
+}
+
+/**
+ * Steps' model answers (`solution`) stay out of the browser's build, where students could read them:
+ * the attribute is blanked out, its line breaks kept, so that the rest keeps its place and needs no source map.
+ * What it refers to stays: a model answer is written in the attribute itself.
+ */
+const stripSolutions = (): Plugin => ({
+  name: 'strip-solutions',
+  enforce: 'pre',
+  applyToEnvironment: (environment) => environment.config.consumer === 'client',
+  transform: {
+    filter: { id: /\.tsx$/, code: 'solution=' },
+    handler(code, id) {
+      const { program, errors } = parseSync(id, code)
+      if (errors.length > 0) return null
+      let stripped = code
+      for (const [start, end] of findSolutions(program)) {
+        const blank = code.slice(start, end).replace(/[^\n]/g, ' ')
+        stripped = stripped.slice(0, start) + blank + stripped.slice(end)
+      }
+      return stripped === code ? null : { code: stripped, map: null }
+    },
+  },
+})
+
 /**
  * Vite bundles a worker apart, without the app's plugins, which resolve the markers of a module's side:
  * a worker runs in the browser, so `client-only` is an empty module there, and `server-only` fails the build.
@@ -115,6 +150,7 @@ const workerBoundaryMarkers = (): Plugin => ({
 export default defineConfig({
   plugins: [
     clientOnlyLoaders(),
+    stripSolutions(),
     mdx(),
     solidPlugin({
       ssr: true,

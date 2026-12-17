@@ -159,6 +159,15 @@ export const DynamicProgrammingPractice = () => (
           .toBehaveLike(STAIRS, [[0], [1], [2], [3], [4], [10]]),
         [fast]: expect.function('stairs').toBehaveLike(STAIRS, [[300]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def stairs(n):
+              ways = [1, 0, 0]
+              for _ in range(n):
+                  ways = [sum(ways), ways[0], ways[1]]
+              return ways[0]
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
@@ -242,6 +251,22 @@ export const DynamicProgrammingPractice = () => (
           .function('grid_paths')
           .toBehaveLike(GRID_PATHS, ['[[0] * 16 for _ in range(16)]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def grid_paths(grid):
+              n, m = len(grid), len(grid[0])
+              ways = [[0] * (m + 1) for _ in range(n + 1)]
+              for i in range(n - 1, -1, -1):
+                  for j in range(m - 1, -1, -1):
+                      if grid[i][j] == 1:
+                          ways[i][j] = 0
+                      elif (i, j) == (n - 1, m - 1):
+                          ways[i][j] = 1
+                      else:
+                          ways[i][j] = ways[i + 1][j] + ways[i][j + 1]
+              return ways[0][0]
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
@@ -310,6 +335,16 @@ export const DynamicProgrammingPractice = () => (
           .function('count_change')
           .toBehaveLike(COUNT_CHANGE, [[300, [1, 2, 5, 10, 20, 50, 100, 200]]]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def count_change(amount, coins):
+              ways = [1] + [0] * amount
+              for coin in coins:
+                  for total in range(coin, amount + 1):
+                      ways[total] += ways[total - coin]
+              return ways[amount]
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
@@ -370,6 +405,18 @@ export const DynamicProgrammingPractice = () => (
           .function('can_split')
           .toBehaveLike(CAN_SPLIT, ['list(range(1, 31)) + [1001]']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def can_split(xs):
+              total = sum(xs)
+              if total % 2 == 1:
+                  return False
+              reachable = {0}
+              for x in xs:
+                  reachable |= {s + x for s in reachable if s + x <= total // 2}
+              return total // 2 in reachable
+        `,
+      }}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
@@ -438,6 +485,24 @@ export const DynamicProgrammingPractice = () => (
             '"".join("abcd"[(i * 7919) % 31 % 4] for i in range(60))',
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def longest_palindrome(s):
+              n = len(s)
+              longest = [[0] * (n + 1) for _ in range(n + 1)]
+              # longest[i][j]: the longest palindrome in s[i:j]
+              for length in range(1, n + 1):
+                  for i in range(n - length + 1):
+                      j = i + length
+                      if length == 1:
+                          longest[i][j] = 1
+                      elif s[i] == s[j - 1]:
+                          longest[i][j] = 2 + longest[i + 1][j - 1]
+                      else:
+                          longest[i][j] = max(longest[i + 1][j], longest[i][j - 1])
+              return longest[0][n]
+        `,
+      }}
     />
   </Sequence>
 )

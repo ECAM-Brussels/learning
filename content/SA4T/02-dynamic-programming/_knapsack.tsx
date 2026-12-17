@@ -88,6 +88,16 @@ export const Knapsack = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          def knapsack(weights, values, capacity):
+              best = [0] * (capacity + 1)
+              for weight, value in zip(weights, values):
+                  for c in range(capacity, weight - 1, -1):
+                      best[c] = max(best[c], best[c - weight] + value)
+              return best[capacity]
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
@@ -151,6 +161,28 @@ export const Knapsack = () => (
             ],
           ]),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from functools import cache
+
+          def knapsack_items(weights, values, capacity):
+              @cache
+              def best(i, c):
+                  if i == len(weights):
+                      return 0
+                  skip = best(i + 1, c)
+                  if weights[i] <= c:
+                      return max(skip, values[i] + best(i + 1, c - weights[i]))
+                  return skip
+
+              items, c = [], capacity
+              for i in range(len(weights)):
+                  if weights[i] <= c and values[i] + best(i + 1, c - weights[i]) > best(i + 1, c):
+                      items.append(i)
+                      c -= weights[i]
+              return items
+        `,
+      }}
     />
   </Sequence>
 )

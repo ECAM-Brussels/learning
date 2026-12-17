@@ -48,8 +48,23 @@ export type RecordedSequence = {
 }
 
 /**
+ * A step's model answer (`solution`), as a page renders it,
+ * where `sequencePosition` and `position` place it as its saved answer is placed.
+ */
+export type RecordedSolution = {
+  sequenceId: string
+  sequencePosition: number
+  position: number
+  /** Its grade against the step's data: `null` when it doesn't parse. */
+  grade: () => Promise<boolean | null>
+  /** The answer to save, once graded right, for what follows it to show. */
+  saved: () => Promise<{ data: unknown; state: unknown }>
+}
+
+/**
  * Collects what a page renders: each level's title and release, and its exercises.
- * Only the test that lists every page's exercises (`apps/ecam/pages.test.tsx`) provides one.
+ * Only the tests that render every page provide one:
+ * `apps/ecam/pages.test.tsx`, which lists their exercises, and `apps/ecam/solutions.test.tsx`.
  */
 export const PageRecorder = createContext<{
   meta: (level: number, meta: { title: string; release?: string }) => void
@@ -58,6 +73,7 @@ export const PageRecorder = createContext<{
   step?: (step: { sequenceId: string; position: number; skill?: SkillId }) => void
   /** The skills that a series of random questions can practise. */
   practice?: (practice: { sequenceId: string; skills: SkillId[] }) => void
+  solution?: (solution: RecordedSolution) => void
 } | null>(null)
 
 const MetaContext = createContext<{

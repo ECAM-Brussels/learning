@@ -1,0 +1,97 @@
+import type { RecordedSolution } from '@learning/components'
+import { createTestPython } from '@learning/repl/python/testing'
+import { describe, expect, mock, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+
+/**
+ * Grades the model answer (`solution`) of every step that gives one, on every page:
+ * a step that refuses its own model answer is broken, by its grading or by what its page computes for it.
+ * The model answers graded right are saved and the page is rendered again,
+ * so that the next questions of a sequence, and the steps that follow an answer, show and are graded in turn.
+ */
+
+// Python is graded in the test's own process, with Pyodide.
+const repl = await import('@learning/repl')
+await mock.module('@learning/repl', () => ({ ...repl, python: createTestPython() }))
+const { files, isPage, only, renderPage, savedAnswers, sources } = await import('./test.pages')
+
+/** Whether a page, or a file beside it that only it uses (`_topic.tsx`), writes a model answer. */
+function writesSolutions(file: string) {
+  const path = sources.get(file)!
+  const folder = dirname(path)
+  const beside = basename(path).startsWith('index.')
+    ? readdirSync(folder)
+        .filter((name) => name.startsWith('_') && name.endsWith('.tsx'))
+        .map((name) => join(folder, name))
+    : []
+  return [path, ...beside].some((source) => readFileSync(source, 'utf8').includes('solution='))
+}
+
+const name = (s: RecordedSolution) =>
+  `${s.sequenceId}, question ${s.sequencePosition + 1}` +
+  (s.position > 0 ? `, step ${s.position + 1}` : '')
+
+/** Each model answer of the page by the name of its step, and its grade: `null` when it doesn't parse. */
+async function gradeSolutions(file: string) {
+  savedAnswers.clear()
+  const grades = new Map<string, boolean | null>()
+  for (;;) {
+    const found = new Map<string, RecordedSolution>()
+    let changed = Date.now()
+    const recorder = {
+      meta: () => {},
+      sequence: () => {
+        changed = Date.now()
+      },
+      solution: (solution: RecordedSolution) => {
+        if (!found.has(name(solution))) changed = Date.now()
+        found.set(name(solution), solution)
+      },
+    }
+    let graded = 0
+    await renderPage(file, recorder, async () => {
+      // Steps show as their saved answers load: until none has shown for a while.
+      const start = Date.now()
+      while (Date.now() - changed < 1500 && Date.now() - start < 60_000) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      }
+      for (const [key, solution] of found) {
+        if (grades.has(key)) continue
+        const correct = await solution.grade()
+        grades.set(key, correct)
+        graded++
+        if (!correct) continue
+        const sequence = savedAnswers.get(solution.sequenceId) ?? {}
+        sequence[solution.sequencePosition] = {
+          ...sequence[solution.sequencePosition],
+          [solution.position]: { ...(await solution.saved()), submitted: true, correct: true },
+        }
+        savedAnswers.set(solution.sequenceId, sequence)
+      }
+    })
+    if (graded === 0) return grades
+  }
+}
+
+const pages = files.filter(
+  (file) => isPage(file) && (!only || file.includes(only)) && writesSolutions(file),
+)
+
+describe('every model answer is graded right', () => {
+  for (const file of pages) {
+    test(
+      file,
+      async () => {
+        const grades = await gradeSolutions(file)
+        console.info(`${file}: ${grades.size} model answers`)
+        expect(grades.size).toBeGreaterThan(0)
+        const refused = [...grades]
+          .filter(([, correct]) => correct !== true)
+          .map(([step, correct]) => `${step}: ${correct === null ? 'does not parse' : 'refused'}`)
+        expect(refused).toEqual([])
+      },
+      600_000,
+    )
+  }
+})

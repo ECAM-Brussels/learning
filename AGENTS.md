@@ -334,6 +334,16 @@ These rules hold whatever the task:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
 - Steps that could teach more than one page go in `packages/exercises`; when unsure, ask.
+- A step made with `createStep` takes `solution`, a right answer in the form of its inputs (`{ code }` for Python),
+  which is neither saved nor sent to the browser (`stripSolutions` in `apps/ecam/vite.config.ts` blanks the attribute):
+  write it in the attribute itself, never in a constant, which would stay in the bundle.
+  `bun run test:solutions` in `apps/ecam` renders each page that gives some (`solutions.test.tsx`),
+  answers its sequences in order and fails on a solution its step refuses; CI runs it as "Model answers".
+  Write it as a student would, never from the expected answer or the tests' model,
+  and give one to every Python exercise written in MN1M and SA4T.
+  Since `createStep` passes its data as props, a data field can't take the name of one of its own props
+  (`id`, `class`, `feedback`, `data`, `children`, `options`, `onChange`, `skill`, `solution`):
+  the type and `createStep` both refuse it.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
   `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,

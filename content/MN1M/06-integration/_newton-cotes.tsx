@@ -2,6 +2,7 @@ import { Board } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { NumericalIntegral } from '@learning/exercises/numerical/NumericalIntegral'
 import { randomInt, round } from 'es-toolkit'
+import { dedent } from 'es-toolkit/string'
 import { createStore, For, Show } from 'solid-js'
 
 export const TrapezoidExample = () => (
@@ -19,6 +20,19 @@ export const TrapezoidExample = () => (
       b={Math.PI}
       n={50}
       method="trapezoid"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.sin(x)
+
+          x = np.linspace(0, np.pi, 50 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+          aire
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -32,6 +46,19 @@ export const TrapezoidExample = () => (
       b={1}
       n={100}
       method="trapezoid"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.exp(-x**2)
+
+          x = np.linspace(-1, 1, 100 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+          aire
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -46,6 +73,19 @@ export const TrapezoidExample = () => (
       n={150}
       method="trapezoid"
       average
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return 1 / x
+
+          x = np.linspace(2, 5, 150 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+          aire / (5 - (2))
+        `,
+      }}
     />
   </Sequence>
 )
@@ -65,6 +105,19 @@ export const Simpson = () => (
       b={2}
       n={200}
       method="simpson"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.exp(-x**2)
+
+          x = np.linspace(-2, 2, 200 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+          aire
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -79,6 +132,19 @@ export const Simpson = () => (
       b={3}
       n={180}
       method="simpson"
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.exp(-x**2) * np.cos(x**3)
+
+          x = np.linspace(0, 3, 180 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+          aire
+        `,
+      }}
     />
     <NumericalIntegral
       prompt={
@@ -93,6 +159,19 @@ export const Simpson = () => (
       n={240}
       method="simpson"
       average
+      solution={{
+        code: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+              return np.sin(x**2)
+
+          x = np.linspace(0, 4, 240 + 1)
+          dx = x[1] - x[0]
+          aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+          aire / (4 - (0))
+        `,
+      }}
     />
   </Sequence>
 )

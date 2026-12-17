@@ -1,6 +1,5 @@
 import { Attempt, Boundary, CheckMark, Question } from '@learning/components'
-import { createDerivedStep, Exercise, expr, omitFromJSON, tex } from '@learning/core'
-import { type JSX } from '@solidjs/web'
+import { createDerivedStep, Exercise, expr, tex } from '@learning/core'
 import { For, Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
@@ -50,14 +49,13 @@ export function getRep(number: string | number) {
 export const Calculator = createDerivedStep(
   PythonCode,
   {
-    children: omitFromJSON(v.optional(v.custom<JSX.Element>(() => true))),
     prompt: v.string(),
     answer: v.union([v.number(), v.string()]),
     inexact: v.optional(v.array(v.string())),
     rounded: v.optional(v.boolean()),
   },
   (props) => ({
-    prompt: props.children ?? <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
+    prompt: <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
     tests: (expect) => ({
       // The very float Python computes, returned or printed: the exercise is about how floats are rounded.
       'Résultat final': expect.toShow(props.answer, 0),

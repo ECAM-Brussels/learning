@@ -1,3 +1,4 @@
+import { dedent } from 'es-toolkit/string'
 /* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
 import { Sequence, tex } from '@learning/core'
 import { DifferentialQuotient } from '@learning/exercises/numerical/DifferentialQuotient'
@@ -6,10 +7,74 @@ import { Matplotlib } from '@learning/exercises/python/Matplotlib'
 export function Differences() {
   return (
     <Sequence id="differential-quotients">
-      <DifferentialQuotient f="x^2" x="1" h="0.1" />
-      <DifferentialQuotient f="x^2" x="1" h="10^{-6}" />
-      <DifferentialQuotient f="\sin x" x="0" h="10^{-20}" />
-      <DifferentialQuotient f="\exponentialE^{-x}" x="1" h="10^{-8}" />
+      <DifferentialQuotient
+        f="x^2"
+        x="1"
+        h="0.1"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2
+
+            a = 1
+            h = 0.1
+            (f(a + h) - f(a)) / h
+          `,
+        }}
+      />
+      <DifferentialQuotient
+        f="x^2"
+        x="1"
+        h="10^{-6}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return x**2
+
+            a = 1
+            h = 1e-6
+            (f(a + h) - f(a)) / h
+          `,
+        }}
+      />
+      <DifferentialQuotient
+        f="\sin x"
+        x="0"
+        h="10^{-20}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.sin(x)
+
+            a = 0
+            h = 1e-20
+            (f(a + h) - f(a)) / h
+          `,
+        }}
+      />
+      <DifferentialQuotient
+        f="\exponentialE^{-x}"
+        x="1"
+        h="10^{-8}"
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+
+            def f(x):
+                return np.exp(-x)
+
+            a = 1
+            h = 1e-8
+            (f(a + h) - f(a)) / h
+          `,
+        }}
+      />
     </Sequence>
   )
 }
@@ -62,6 +127,27 @@ export function Tangents() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            f = np.sin
+            a = 1
+            h = 0.5
+            central = (f(a + h) - f(a - h)) / (2 * h)
+            forward = (f(a + h) - f(a)) / h
+
+            x = np.linspace(0.5, 1.5, 100)
+            plt.plot(x, f(x), label="f")
+            plt.plot(x, np.cos(a) * (x - a) + f(a), label="tangente")
+            plt.plot(x, central * (x - a) + f(a), label="centrale")
+            plt.plot(x, forward * (x - a) + f(a), label="avant")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       >
         <p>Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.</p>
       </Matplotlib>
@@ -105,6 +191,27 @@ export function Tangents() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            f = np.exp
+            a = 0
+            h = 0.5
+            central = (f(a + h) - f(a - h)) / (2 * h)
+            backward = (f(a) - f(a - h)) / h
+
+            x = np.linspace(-0.5, 0.5, 100)
+            plt.plot(x, f(x), label="f")
+            plt.plot(x, np.exp(a) * (x - a) + f(a), label="tangente")
+            plt.plot(x, central * (x - a) + f(a), label="centrale")
+            plt.plot(x, backward * (x - a) + f(a), label="arrière")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       >
         <p>Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.</p>
       </Matplotlib>

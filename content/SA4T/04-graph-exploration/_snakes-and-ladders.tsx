@@ -175,6 +175,27 @@ export const SnakesAndLadders = () => (
           .function('min_throws')
           .toBehaveLike(THROWS_MODEL, ['20, {i: 1 for i in range(8, 14)}']),
       })}
+      solution={{
+        code: dedent /* python */ `
+          from collections import deque
+
+          def min_throws(n, jumps):
+              throws = {1: 0}
+              queue = deque([1])
+              while queue:
+                  square = queue.popleft()
+                  if square == n:
+                      return throws[square]
+                  for die in range(1, 7):
+                      if square + die > n:
+                          break
+                      landing = jumps.get(square + die, square + die)
+                      if landing not in throws:
+                          throws[landing] = throws[square] + 1
+                          queue.append(landing)
+              return None
+        `,
+      }}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"

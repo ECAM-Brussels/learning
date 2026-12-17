@@ -1,3 +1,4 @@
+import { dedent } from 'es-toolkit/string'
 /* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
 import { Sequence, tex } from '@learning/core'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
@@ -40,6 +41,29 @@ export function Derivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.sin(x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            def forward(f, h):
+                return lambda x: (f(x + h) - f(x)) / h
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, f(x), label="sin")
+            plt.plot(x, central(f, 0.5)(x), label="centrale")
+            plt.plot(x, forward(f, 0.5)(x), label="avant")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
@@ -76,6 +100,29 @@ export function Derivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.exp(x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            def forward(f, h):
+                return lambda x: (f(x + h) - f(x)) / h
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, f(x), label="exp")
+            plt.plot(x, central(f, 0.5)(x), label="centrale")
+            plt.plot(x, forward(f, 0.5)(x), label="avant")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
@@ -114,6 +161,26 @@ export function Derivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.exp(-x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, -np.exp(-x), label="f'")
+            plt.plot(x, central(f, 1e-6)(x), label="h = 1e-6")
+            plt.plot(x, central(f, 1e-20)(x), label="h = 1e-20")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
     </Sequence>
   )
@@ -150,6 +217,25 @@ export function SecondDerivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.sin(x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, -np.sin(x), label="f''")
+            plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
@@ -179,6 +265,25 @@ export function SecondDerivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.cos(x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, -np.cos(x), label="f''")
+            plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
@@ -208,6 +313,25 @@ export function SecondDerivatives() {
           },
           { type: 'axisLabels', x: /x/, y: /y/ },
         ]}
+        solution={{
+          code: dedent /* python */ `
+            import numpy as np
+            import matplotlib.pyplot as plt
+
+            def f(x):
+                return np.exp(-x)
+
+            def central(f, h):
+                return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+            x = np.linspace(-1, 1, 100)
+            plt.plot(x, np.exp(-x), label="f''")
+            plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+            plt.xlabel("x")
+            plt.ylabel("y")
+            plt.legend()
+          `,
+        }}
       />
     </Sequence>
   )

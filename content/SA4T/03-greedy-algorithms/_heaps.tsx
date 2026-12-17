@@ -121,5 +121,18 @@ export const JobsWithHeap = () => (
         .function('job_sequencing')
         .toBehaveLike(JOBS_HEAP_MODEL, [MANY_JOBS]),
     })}
+    solution={{
+      code: dedent /* python */ `
+        from heapq import heappop, heappush
+
+        def job_sequencing(deadlines, profits):
+            chosen = []
+            for deadline, profit in sorted(zip(deadlines, profits)):
+                heappush(chosen, profit)
+                if len(chosen) > deadline:
+                    heappop(chosen)
+            return sum(chosen)
+      `,
+    }}
   />
 )

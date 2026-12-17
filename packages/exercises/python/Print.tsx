@@ -8,6 +8,7 @@ export function Print(props: {
   initialCode?: string
   message: string
   children?: JSX.Element
+  solution?: { code: string }
 }) {
   return (
     <PythonCode
@@ -20,6 +21,7 @@ export function Print(props: {
         )
       }
       initialCode={props.initialCode}
+      solution={props.solution}
       tests={(expect) => ({
         [`affiche "${props.message}"`]: expect
           .stdout()
