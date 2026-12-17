@@ -1,4 +1,4 @@
-import { Attempt } from '@learning/components'
+import { Attempt, Coach } from '@learning/components'
 import { createStep, tex } from '@learning/core'
 import { allKeyed } from 'es-toolkit'
 import { Match, Switch } from 'solid-js'
@@ -6,7 +6,8 @@ import { Match, Switch } from 'solid-js'
 /**
  * Asks to expand an expression completely.
  * The answer must equal the expression and be expanded, however its terms are ordered.
- * After a wrong answer, the question is asked again.
+ * After a wrong answer, the coach says whether it isn't equal to the expression or not fully expanded,
+ * and the question is asked again.
  *
  * @example
  * <Expand id="developpement" expr="(x + 2)^2" />
@@ -31,6 +32,13 @@ export const Expand = createStep({
     },
     inputs: { attempt: 'expr' },
   },
+  compute: {
+    answered: ({ data, inputs }) =>
+      allKeyed({
+        equal: inputs.attempt.isEqual(data.expr),
+        expanded: inputs.attempt.isExpanded(),
+      }),
+  },
   prompt: (ctx) => (
     <>
       <p>
@@ -41,16 +49,15 @@ export const Expand = createStep({
       </Attempt>
     </>
   ),
-  async grade(ctx) {
-    const { equal, expanded } = await allKeyed({
-      equal: ctx.inputs.attempt.isEqual(ctx.data.expr),
-      expanded: ctx.inputs.attempt.isExpanded(),
-    })
-    return equal && expanded
-  },
+  grade: (ctx) => ctx.computed.equal && ctx.computed.expanded,
   feedback: (ctx) => (
     <Switch>
-      <Match when={!ctx.correct}>
+      <Match when={!ctx.computed.equal}>
+        <Coach>Ton développement n'est pas correct.</Coach>
+        <ctx.Self />
+      </Match>
+      <Match when={!ctx.computed.expanded}>
+        <Coach>Tu n'as pas entièrement développé ta réponse.</Coach>
         <ctx.Self />
       </Match>
     </Switch>
