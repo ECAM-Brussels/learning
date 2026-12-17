@@ -197,6 +197,13 @@ record the contract again with `bun run test:record` in `packages/core`,
 where SymAPI is running (the dev container).
 Record with the whole suite, never a single file: the contract is replaced by the requests of that run.
 
+Never build LaTeX strings or a helper by hand to display or compute an expression.
+When an `expr` result prints badly, try its other methods on the part that matters
+(e.g. `.simplify()` on a coefficient: on a whole polynomial, SymAPI factors it).
+A test failing with "SymAPI was never asked" doesn't mean the method fails:
+ask the SymAPI running in the dev container (`SYMAPI_URL` in `.env`).
+If no method gives the right form, say so and ask the teacher before writing it by hand.
+
 ## Chemistry and physics
 
 `formula` and `reaction` in `@learning/core` (`packages/core/src/chem`) read, compare, balance and diagnose chemistry,
