@@ -36,7 +36,7 @@
   "python.testing.cwd": "${workspaceFolder}/apps/symapi",
   // Coverage keeps the debugger from stopping at breakpoints.
   "python.testing.pytestArgs": ["--no-cov"],
-  // The development database, with .env.example's credentials.
+  // The development database, with .env.development's credentials.
   "sqltools.connections": [
     {
       "name": "Development",

@@ -61,8 +61,6 @@ DATABASE_URL=postgres://preview:$password@postgres:5432/preview
 SYMAPI_URL=http://symapi:8000
 BETTER_AUTH_URL=https://pr-$number.$domain
 BETTER_AUTH_SECRET=$secret
-MICROSOFT_CLIENT_ID=unused
-MICROSOFT_CLIENT_SECRET=unused
 ADMINS=admin@ecam.be
 PREVIEW=1
 EOF

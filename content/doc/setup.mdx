@@ -33,18 +33,6 @@ demandez-le à l'équipe.
 Si vous avez déjà cloné le projet ailleurs,
 ouvrez son dossier et choisissez **Reopen in Container** quand Visual Studio Code le propose.
 
-## Les réglages
-
-La plateforme lit ses réglages dans un fichier `.env` à la racine du projet.
-Copiez le fichier `.env.example` sous le nom `.env`,
-puis demandez à l'équipe les valeurs qui manquent,
-notamment celles de la connexion avec un compte Microsoft.
-
-:::info
-Le fichier `.env` contient des mots de passe :
-il reste sur votre ordinateur et n'est jamais publié.
-:::
-
 ## Lancer la plateforme
 
 Ouvrez un terminal (menu **Terminal**, puis **Nouveau terminal**) et tapez
@@ -56,6 +44,11 @@ bun dev
 La commande démarre la base de données et la plateforme.
 Quand elle a fini, ouvrez [http://localhost\:3000](http://localhost:3000/) dans votre navigateur.
 Chaque fois que vous enregistrez un fichier, la page se met à jour d'elle-même.
+
+Sur votre copie, **Login** ne passe pas par Microsoft :
+il vous connecte en un clic comme étudiant, enseignant ou administrateur,
+ou sous l'adresse de votre choix,
+pour voir une page comme chacun d'eux la voit.
 
 Pour arrêter la plateforme, cliquez dans le terminal et tapez `Ctrl+C`.
 

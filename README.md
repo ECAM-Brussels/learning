@@ -19,9 +19,9 @@ The simplest way is the dev container, which has everything installed:
 
 1. Install [Docker](https://www.docker.com/products/docker-desktop/) and [Visual Studio Code](https://code.visualstudio.com/).
 2. Open the repository in VS Code and choose **Reopen in Container**.
-3. Copy `.env.example` to `.env` and fill in the blanks (see [Environment](#environment)).
-4. In the container's terminal, run `bun dev`.
+3. In the container's terminal, run `bun dev`.
 
+It needs no `.env` (see [Environment](#environment)).
 The container runs PostgreSQL beside it, as a service of `.devcontainer/compose.yaml`,
 with the user, password and database `learning`, whatever `.env` says (the container sets `DATABASE_URL`),
 and publishes the site, SymAPI and the database on the host's `localhost`, ports 3000, 8088 and 5432:
@@ -35,7 +35,7 @@ A repository on a Windows drive (`C:\…`) makes installs, the dev server and th
 and the dev server may miss saved files.
 
 To work without the container, install [Bun](https://bun.com/), [uv](https://docs.astral.sh/uv/) and Docker,
-then follow steps 3 and 4.
+then follow step 3.
 
 `bun dev` installs the dependencies, starts PostgreSQL in Docker unless it is already running, applies the database's migrations,
 then runs the site on <http://localhost:3000> and SymAPI on port 8088.
@@ -44,7 +44,12 @@ The site's `/doc` pages explain how to write courses and exercises.
 
 ## Environment
 
-`.env.example` lists these variables with values for development.
+`.env.development`, committed, gives these variables their values for development,
+which a `.env` of your own overrides (`.env.example`), and the environment overrides both:
+`bun dev` and `bun run test` load them in that order.
+In development, _Login_ signs in without Microsoft, as on previews (`PREVIEW=1`):
+to sign in with Microsoft, set its two keys and `PREVIEW=0` in `.env`.
+Production sets every variable itself, and fails to start without Microsoft's keys unless `PREVIEW=1`.
 
 | Variable                                            | Purpose                                                                               |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -54,6 +59,7 @@ The site's `/doc` pages explain how to write courses and exercises.
 | `BETTER_AUTH_URL`                                   | The site's address, `http://localhost:3000` in development                            |
 | `BETTER_AUTH_SECRET`                                | A random string, e.g. from `openssl rand -base64 32`                                  |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`    | Sign-in with Microsoft accounts (an app registration in Microsoft Entra ID)           |
+| `PREVIEW`                                           | `1` lets anyone sign in as anyone, without Microsoft: previews and development only   |
 | `ADMINS`                                            | Comma-separated emails of the users who get the admin role                            |
 
 ## Scripts
