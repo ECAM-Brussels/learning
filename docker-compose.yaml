@@ -10,6 +10,8 @@ services:
       retries: 20
     volumes:
       - ./db-data/:/var/lib/postgresql
+    # Without it, the server's reboots leave the site up without its database.
+    restart: unless-stopped
   # The deployment pulls the images that CI built for its commit (IMAGE_TAG); `bun run docker` builds them as `local`.
   seed:
     image: ghcr.io/ecam-brussels/learning-migrations:${IMAGE_TAG:-local}
