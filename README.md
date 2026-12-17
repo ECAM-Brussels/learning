@@ -88,8 +88,8 @@ To go back to an earlier version, run on the server, in the repository:
 as long as no migration since then has changed what that version reads.
 GHCR keeps the images of the last 20 deployments (`.github/workflows/cleanup-images.yaml`).
 
-Git hooks (lefthook) run ESLint, Prettier and Ruff on staged files before each commit,
-and the type checker before each push.
+Git hooks (lefthook) run ESLint, Prettier and Ruff on staged files before each commit;
+CI type-checks the whole repository, which takes too long and too much memory to run on each push.
 
 ## Previews of pull requests
 

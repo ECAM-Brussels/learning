@@ -5,7 +5,7 @@ description: Create or change an exercise (a step), a randomised question bank, 
 
 # Creating an exercise step
 
-The rules in `AGENTS.md` ("Exercise steps", "Generated exercises", "SymAPI", "French typography") always apply;
+The rules in `AGENTS.md` ("Exercise steps", "SymAPI", "French typography") always apply;
 this is the procedure that follows them.
 Read those sections first if they are not in context.
 
@@ -73,7 +73,7 @@ in a component without props when the MDX should stay short.
   It then takes everything as props and never names a course.
 - In the page's `_` file for its topic, beside that topic's figures and data, when it belongs to that page's content or story:
   a page `limits.mdx` with nothing beside it first becomes `limits/index.mdx`, at the same address
-  ("Where code goes" in `AGENTS.md`); an older page with a sibling `limits.exercises.tsx` keeps using it.
+  ("Where code goes" in `content/AGENTS.md`); an older page with a sibling `limits.exercises.tsx` keeps using it.
 - When unsure, ask.
 
 Declare it at module level with `export const`, then use it from the MDX page as a one-line component:
