@@ -34,7 +34,7 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 ## Previews
 
 Each pull request from a branch of this repository is deployed at `https://pr-<number>.preview.nguyen.me.uk`,
-behind a password, with a database of its own (README, "Previews of pull requests").
+open to anyone with its address, with a database of its own (README, "Previews of pull requests").
 There `PREVIEW=1` lets anyone sign in as anyone without Microsoft (`packages/auth/preview.ts`),
 which `apps/ecam/e2e/preview.test.ts` checks never happens on the real site.
 The server runs `preview/` from `main`, never from the pull request: a change there takes effect once merged.

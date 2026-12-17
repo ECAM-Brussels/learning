@@ -33,7 +33,7 @@ services:
     depends_on:
       seed:
         condition: service_completed_successfully
-    # nginx alone reaches it, behind its password.
+    # nginx alone reaches it.
     ports:
       - '127.0.0.1:${PORT:?}:3000'
     networks: [default, symapi]

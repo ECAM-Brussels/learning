@@ -88,8 +88,8 @@ and the type checker before each push.
 ## Previews of pull requests
 
 Each pull request from a branch of this repository gets a preview of its site,
-at `https://pr-<number>.preview.nguyen.me.uk`, behind a password that collaborators share
-(`.github/workflows/preview.yaml`).
+at `https://pr-<number>.preview.nguyen.me.uk` (`.github/workflows/preview.yaml`),
+open to anyone with its address, and kept out of search engines.
 It shows the pull request merged into `main`, as GitHub merges it on each push,
 so a pull request with conflicts gets none until they are resolved.
 A comment on the pull request gives its address, and each push updates it;
@@ -121,9 +121,8 @@ To set up the server, once:
    sudo certbot certonly --authenticator dns-gandi --dns-gandi-credentials /etc/letsencrypt/gandi.ini \
      --cert-name preview.nguyen.me.uk -d '*.preview.nguyen.me.uk'
    ```
-3. The password, and nginx:
+3. nginx:
    ```sh
-   sudo htpasswd -c /etc/nginx/preview.htpasswd preview   # apt install apache2-utils
    sudo cp ~/git/learning/preview/nginx.conf /etc/nginx/sites-enabled/preview
    sudo nginx -t && sudo systemctl reload nginx
    ```
