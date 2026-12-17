@@ -1,4 +1,4 @@
-// The site as the browser tests load it (`site.ts` starts it), over an in-memory database, without SymAPI:
+// The site as the browser tests load it (`site.ts` starts it), over an in-memory database:
 // Vite's dev server, or with E2E_BUILD=1 the site's build (`vite build` first), served as in production (`../server.ts`).
 // The dev server reports hydration mismatches, which the build doesn't; the build is faster and steadier.
 // It prints `READY` and what the tests need, then serves until stopped.
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { servePglite } from './pglite'
 import { admin } from './site'
-import { serveSymapi } from './symapi'
+import { findSymapi, serveSymapiDown } from './symapi'
 
 const app = fileURLToPath(new URL('..', import.meta.url))
 const secret = randomBytes(32).toString('hex')
@@ -18,14 +18,14 @@ const database = await createTestDatabase()
 // The app's driver needs a Postgres server.
 const postgres = await servePglite(database.client)
 
-// Down for the hydration test: formulas that need SymAPI fail the same way on the server and in the browser,
-// and their errors are told apart from the page's by `symapiDown`. The scenarios replay a contract (`symapi.ts`).
-const symapi = serveSymapi(Bun.env.E2E_SYMAPI === 'contract' ? 'contract' : 'down')
+// Down for the hydration test, whose errors from it are told apart from the page's by `symapiDown`;
+// the scenarios ask the SymAPI that is running.
+const down = Bun.env.E2E_SYMAPI === 'live' ? undefined : serveSymapiDown()
 
 // Set here, before Vite starts, these win over the `.env` files, so that the test never reaches a real database.
 Object.assign(process.env, {
   DATABASE_URL: postgres.url,
-  SYMAPI_URL: symapi.url,
+  SYMAPI_URL: down?.url ?? findSymapi(),
   BETTER_AUTH_URL: 'http://127.0.0.1',
   BETTER_AUTH_SECRET: secret,
   MICROSOFT_CLIENT_ID: 'unused',
@@ -80,7 +80,7 @@ const site = Bun.env.E2E_BUILD ? await serveBuild() : await serveDev()
 console.log(`READY ${JSON.stringify({ url: site.url, database: postgres.url, secret })}`)
 
 process.on('SIGTERM', () => {
-  void Promise.all([site.close(), postgres.stop(), symapi.stop()])
+  void Promise.all([site.close(), postgres.stop(), down?.stop()])
     .then(() => database.close())
     .finally(() => process.exit(0))
 })

@@ -43,7 +43,6 @@
         "@solidjs/web": "catalog:",
         "es-toolkit": "catalog:",
         "filesystem-routing": "catalog:",
-        "safe-stable-stringify": "catalog:",
         "solid-js": "catalog:",
         "valibot": "catalog:",
       },

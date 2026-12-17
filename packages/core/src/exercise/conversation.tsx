@@ -1,7 +1,7 @@
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { flush, Loading } from 'solid-js'
-import { symapiIdle } from '../../symapi.replay'
+import { symapiIdle } from '../../symapi.testing'
 import { findStep } from './base'
 import { squeeze } from './turns'
 
@@ -19,9 +19,8 @@ const asValues = (values: string[] | [Record<string, string>]): Values =>
  * answer the step waiting for an answer, then check which step comes next and what the page says.
  * Load `test.mocks` first, for the fields and the server functions,
  * whose mock shows a formula as its LaTeX.
- * SymAPI's answers come from the package's contract (`bun run test:record`):
- * every method first waits for SymAPI to answer what it was asked,
- * so that recording and replaying make the same requests.
+ * Every method first waits for SymAPI to answer what it was asked,
+ * so that a turn sees the page as it is once SymAPI has answered, however fast it does.
  *
  * It hands back steps and text, never elements, and its errors show the page's text, not its DOM:
  * a failing matcher on a happy-dom element, or a dump of a large DOM, can exhaust memory.

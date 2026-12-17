@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import symapi from './symapi'
 
-const replay = globalThis.fetch
+const watched = globalThis.fetch
 const server = mock(async (_url: string, _init: RequestInit) => Response.json(true))
 
 beforeEach(() => {
@@ -10,7 +10,7 @@ beforeEach(() => {
   globalThis.fetch = server as unknown as typeof fetch
 })
 afterEach(() => {
-  globalThis.fetch = replay
+  globalThis.fetch = watched
 })
 
 describe('symapi', () => {

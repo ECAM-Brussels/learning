@@ -7,4 +7,4 @@ preload = [
   # Records the answers the tests save (saved.ts).
   "./saved.setup.ts",
 ]
-coveragePathIgnorePatterns = ["**/symapi.replay.ts", "**/test.setup.ts", "saved*.ts", "python.setup.ts"]
+coveragePathIgnorePatterns = ["**/symapi.testing.ts", "**/test.setup.ts", "saved*.ts", "python.setup.ts"]

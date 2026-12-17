@@ -1,13 +1,9 @@
 import { mock } from 'bun:test'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import '../components/test.setup'
-import { replaySymapi } from './symapi.replay'
+import { loadRootEnv, watchSymapi } from './symapi.testing'
 
-const rootEnv = resolve(import.meta.dir, '../../.env')
-// `process.loadEnvFile` is missing from some Bun builds; the root `test` script passes --env-file anyway.
-if (existsSync(rootEnv) && 'loadEnvFile' in process) process.loadEnvFile(rootEnv)
-replaySymapi()
+loadRootEnv()
+watchSymapi()
 
 /**
  * Minimal `@solidjs/router` fake.

@@ -44,9 +44,7 @@
   "private": true,
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",
-    "test:record": "SYMAPI_RECORD=1 bun test --conditions=browser --timeout 30000",
-    "test:watch": "bun test --conditions=browser --watch",
-    "test:record:merge": "SYMAPI_RECORD=merge bun test --conditions=browser --timeout 30000"
+    "test:watch": "bun test --conditions=browser --watch"
   },
   "devDependencies": {
     "@solidjs/testing-library": "catalog:",

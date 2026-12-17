@@ -176,7 +176,7 @@ export function conversation(title: string, exercise: () => JSX.Element, turns: 
  *
  * A failure names the turn as written and its line.
  * Text is compared as its LaTeX, without spaces or braces.
- * SymAPI's answers come from the package's contract: record it with `bun run test:record`.
+ * It asks the SymAPI at SYMAPI_URL, which must be running.
  */
 export function testConversation(title: string, exercise: () => JSX.Element, turns: Turn[]) {
   // Bun's 5 seconds fit no conversation: each turn renders steps and may wait for SymAPI, slower on CI's runners.

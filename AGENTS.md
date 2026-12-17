@@ -394,19 +394,15 @@ only the FWB tracks, the same in every school, are written on the skills.
 ## SymAPI
 
 `expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
-Tests don't need SymAPI running: they answer its requests from a contract of their package,
-`apps/symapi/tests/contracts/core.json` for `packages/core`, `exercises.json` for `packages/exercises`,
-and SymAPI's own tests check that it still gives every response recorded there.
-After changing what `expr` asks, or adding a test that asks something new,
-record the contracts again with `bun run test:record` at the root,
-where SymAPI is running (the dev container).
-`bun run test:record` records a package with its whole suite, and its contract is replaced by the requests of that run:
-run it to drop requests no test makes any longer.
-While working on some tests, `bun run test:record:merge <files>` in the package asks their requests again and keeps the others.
-Another package whose tests ask SymAPI gets a `test:record` script and a line in the root one.
+Tests ask the SymAPI that is running, at `SYMAPI_URL` (the root `.env`):
+the dev container runs it, and on the host it answers on port 8088.
+CI starts the same commit's SymAPI for the tests,
+so that a change to SymAPI that breaks an exercise fails that exercise's tests in the same pull request:
+SymAPI and the site are deployed together, from one commit.
+A package whose tests ask SymAPI preloads `packages/core/test.setup.ts`, which sends them there.
 A remediation is tested as a script of the conversation, with `testConversation` from `@learning/core/testing`,
 one line per turn (`answers`, `shows`, `asks`, `refuses`, `ends`), so that teachers who don't code can read it;
-it waits for SymAPI between turns so that recording and replaying make the same requests.
+it waits for SymAPI between turns, so that each turn sees the answers to the requests of the one before.
 
 ## Chemistry and physics
 
@@ -513,9 +509,8 @@ signs users in by writing their session to the database, and gives the test that
 Locally it serves Vite's dev server; with `E2E_BUILD=1`, as in CI, the site's build (`bun run build` first), faster and steadier.
 The hydration test stays on the dev server: only Solid's development build reports mismatches.
 
-SymAPI answers the scenarios from their contract, `apps/symapi/tests/contracts/e2e.json`, as it does the packages' tests,
-and a request the contract lacks fails the scenario:
-record it with `bun run test:record` in `apps/ecam`, SymAPI running (`SYMAPI_URL`).
+The scenarios ask the SymAPI that is running (`SYMAPI_URL`), as the packages' tests do;
+the hydration test answers every request to SymAPI with an error instead, as it visits every page.
 A scenario finds elements by their role and French name, as a student reads them,
 and fails on an error the page throws or logs, or a server error.
 Write it with `scenario` (`e2e/browser.ts`) rather than `test`:
