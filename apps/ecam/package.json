@@ -39,7 +39,7 @@
     "better-auth": "catalog:",
     "playwright-core": "^1.66.0",
     "tailwindcss": "^4.2.2",
-    "typescript": "^7.0.2",
+    "typescript": "^5",
     "vite": "catalog:"
   },
   "dependencies": {

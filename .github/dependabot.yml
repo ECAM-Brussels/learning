@@ -21,6 +21,12 @@ updates:
     groups:
       javascript:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7, written in Go, has no JavaScript API, which typescript-eslint
+      # and the MDX type-check (scripts/typecheck.mjs) need; the editor gets its speed
+      # from the native preview extension instead.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: uv
     directory: /apps/symapi
