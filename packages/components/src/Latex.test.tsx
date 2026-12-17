@@ -1,7 +1,7 @@
 import { render } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
 import { createSignal, flush } from 'solid-js'
-import { Latex } from './Latex'
+import { Latex, LatexDefaults } from './Latex'
 import { Markdown } from './Markdown'
 
 describe('Latex', () => {
@@ -23,6 +23,21 @@ describe('Latex', () => {
   test('renders nothing without a value', () => {
     const { container } = render(() => <Latex />)
     expect(container.firstElementChild).toBeEmptyDOMElement()
+  })
+
+  test('draws square brackets as parentheses inside LatexDefaults parentheses', () => {
+    const value = '\\begin{bmatrix}1\\\\2\\end{bmatrix}'
+    const { container } = render(() => (
+      <>
+        <Latex value={value} />
+        <LatexDefaults parentheses>
+          <Latex value={value} />
+        </LatexDefaults>
+      </>
+    ))
+    const [outside, inside] = Array.from(container.querySelectorAll('.katex-html'))
+    expect(outside).toHaveTextContent(/^\[12.?\]$/)
+    expect(inside).toHaveTextContent(/^\(12.?\)$/)
   })
 
   test("understands Compute Engine's macros", () => {
