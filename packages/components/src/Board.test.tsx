@@ -1,7 +1,7 @@
 import { render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
-import { createEffect, createMemo, createSignal, flush, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, createStore, flush, Show } from 'solid-js'
 import { drag } from './jsxgraphStubs'
 
 const { Board, BoardDefaults } = await import('./Board')
@@ -167,6 +167,20 @@ describe('2D elements', () => {
     await waitFor(() => expect(xy(el())).toEqual([3, -1]))
     drag(el(), [4, 4])
     expect(dragged).toEqual([[4, 4]])
+  })
+
+  test('Point follows a position kept in a store, one coordinate at a time', async () => {
+    const [store, setStore] = createStore({ position: [1, 2] as [number, number] })
+    const { el } = await renderBoard<JXG.Point>((ref) => (
+      <Board.Point position={store.position}>{ref}</Board.Point>
+    ))
+    expect(xy(el())).toEqual([1, 2])
+    setStore((s) => {
+      s.position[1] = 5
+    })
+    await waitFor(() => expect(xy(el())).toEqual([1, 5]))
+    drag(el(), [4, 4])
+    expect(store.position).toEqual([1, 5])
   })
 
   test('Glider moves along its element and reports drags', async () => {
