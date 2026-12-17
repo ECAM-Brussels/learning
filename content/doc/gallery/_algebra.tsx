@@ -4,6 +4,7 @@ import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
 import { Expand } from '@learning/exercises/math/algebra/Expand'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { FactorFromRoot } from '@learning/exercises/math/algebra/FactorFromRoot'
+import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
 import { Quotient } from '@learning/exercises/math/algebra/Quotient'
 import { RemarkableIdentity } from '@learning/exercises/math/algebra/RemarkableIdentity'
 import { Root } from '@learning/exercises/math/algebra/Root'
@@ -125,6 +126,24 @@ export const FactorFromRootDegree = () => (
 export const CompleteSquareWrong = () => (
   <Preview turns={[answers(CompleteSquare, '2x^2 - 4x + 5')]}>
     <CompleteSquare id="gallery-complete-square-wrong" expr="2(x - 1)^2 + 3" />
+  </Preview>
+)
+
+export const CompleteSquareBinomial = () => (
+  <Preview turns={[answers(CompleteSquare, '(x - 6)^2 - 34'), answers(MakeSquaredBinomial, '9')]}>
+    <CompleteSquare id="gallery-complete-square-binomial" expr="x^2 - 6x + 2" />
+  </Preview>
+)
+
+export const CompleteSquareConstant = () => (
+  <Preview turns={[answers(CompleteSquare, '(x - 3)^2 + 2')]}>
+    <CompleteSquare id="gallery-complete-square-constant" expr="x^2 - 6x + 2" />
+  </Preview>
+)
+
+export const MakeSquaredBinomialWrong = () => (
+  <Preview turns={[answers(MakeSquaredBinomial, '36')]}>
+    <MakeSquaredBinomial id="gallery-make-squared-binomial-wrong" expr="x^2 - 6x" />
   </Preview>
 )
 

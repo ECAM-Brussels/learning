@@ -179,11 +179,41 @@ import { CompleteSquare } from '@learning/exercises/math/algebra/CompleteSquare'
 
 Le polynôme est montré développé,
 et la réponse doit lui être égale en ne contenant $x$ qu'une fois.
-Il ne guide pas après une réponse fausse :
+Après une réponse fausse, le coach regarde ses coefficients, du plus haut au plus bas.
+Une réponse qui n'a pas la forme {tex`a(x - \alpha)^2 + \beta`} rappelle le but et repose la question :
 
 <Demo.CompleteSquareWrong />
 
+Un coefficient de $x^2$ faux est signalé,
+avec le conseil de le mettre d'abord en évidence.
+Un produit remarquable faux mène à `MakeSquaredBinomial`,
+sur {tex`x^2 + \frac{b}{a}x`},
+puis la question revient :
+
+<Demo.CompleteSquareBinomial />
+
+Un terme constant faux fait développer la réponse (`Expand`),
+pour la comparer à l'expression de départ :
+
+<Demo.CompleteSquareConstant />
+
 <Demo.CompleteSquareRight />
+
+## Le terme d'un produit remarquable : `MakeSquaredBinomial`
+
+```mdx
+import { MakeSquaredBinomial } from '@learning/exercises/math/algebra/MakeSquaredBinomial'
+
+<MakeSquaredBinomial id="produit-remarquable" expr="x^2 + 6x" />
+```
+
+Il demande le nombre qui fait de {tex`x^2 + bx`} un produit remarquable,
+{tex`\left(\frac{b}{2}\right)^2`}.
+Après une réponse fausse, le coach montre le produit remarquable qu'elle voudrait dire,
+faux par son double produit,
+et repose la question :
+
+<Demo.MakeSquaredBinomialWrong />
 
 ---
 

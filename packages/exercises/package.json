@@ -8,6 +8,7 @@
     "./math/algebra/FactorFromRoot": "./math/algebra/FactorFromRoot.tsx",
     "./math/algebra/Quotient": "./math/algebra/Quotient.tsx",
     "./math/algebra/RemarkableIdentity": "./math/algebra/RemarkableIdentity.tsx",
+    "./math/algebra/MakeSquaredBinomial": "./math/algebra/MakeSquaredBinomial.tsx",
     "./math/algebra/CompleteSquare": "./math/algebra/CompleteSquare.tsx",
     "./math/algebra/Root": "./math/algebra/Root.tsx",
     "./math/calculus/Derivative": "./math/calculus/Derivative.tsx",

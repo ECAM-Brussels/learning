@@ -1962,6 +1962,16 @@
   {
     "step": "math/algebra/Expand.tsx#Expand",
     "data": {
+      "expr": "(x - 3)^2 + 2"
+    },
+    "state": {
+      "attempt": "x^2 - 6x + 11"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/Expand.tsx#Expand",
+    "data": {
       "expr": "(x + 2)^2"
     },
     "state": {
@@ -2246,6 +2256,36 @@
       "integral": "4\\cos^2\\theta"
     },
     "correct": true
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "2(x - 1)^2 + 3"
+    },
+    "state": {
+      "attempt": "(x - 1)^2 + 3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "2(x - 1)^2 + 3"
+    },
+    "state": {
+      "attempt": "2(x - 1)^2 + 3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "2(x - 1)^2 + 3"
+    },
+    "state": {
+      "attempt": "2(x - 2)^2 - 3"
+    },
+    "correct": false
   },
   {
     "step": "math/algebra/Root.tsx#Root",
@@ -3240,6 +3280,46 @@
     "correct": true
   },
   {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "attempt": "(x - 3)^2 - 7"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "attempt": "(x - 3)^2 + 2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "attempt": "(x - 6)^2 - 34"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare.tsx#CompleteSquare",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "attempt": "x^2 - 6x + 2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/algebra/RemarkableIdentity.tsx#RemarkableIdentity",
     "data": {
       "expr": "x^2 - 6x + 9",
@@ -3298,6 +3378,26 @@
     "correct": true
   },
   {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": "x^2 - 6x"
+    },
+    "state": {
+      "attempt": "36"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": "x^2 - 6x"
+    },
+    "state": {
+      "attempt": "9"
+    },
+    "correct": true
+  },
+  {
     "step": "math/algebra/RemarkableIdentity.tsx#RemarkableIdentity",
     "data": {
       "expr": "x^2 - 9",
@@ -3331,6 +3431,26 @@
       "attempt": "(x-9)(x+1)"
     },
     "correct": false
+  },
+  {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": "x^2 + 3x"
+    },
+    "state": {
+      "attempt": "\\frac{9}{4}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": "x^2 + 6x"
+    },
+    "state": {
+      "attempt": "9"
+    },
+    "correct": true
   },
   {
     "step": "math/algebra/Factor.tsx#Factor",
@@ -3394,6 +3514,36 @@
     },
     "state": {
       "attempt": "e^x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": {
+        "json": [
+          "Expand",
+          ["Add", ["Power", "x", 2], ["InvisibleOperator", ["Delimiter", ["Divide", -4, 2]], "x"]]
+        ]
+      }
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/algebra/MakeSquaredBinomial.tsx#MakeSquaredBinomial",
+    "data": {
+      "expr": {
+        "json": [
+          "Expand",
+          ["Add", ["Power", "x", 2], ["InvisibleOperator", ["Delimiter", ["Divide", -6, 1]], "x"]]
+        ]
+      }
+    },
+    "state": {
+      "attempt": "9"
     },
     "correct": true
   },
