@@ -1960,6 +1960,28 @@
     "correct": true
   },
   {
+    "step": "math/calculus/ParabolaVertex.tsx#ParabolaVertex",
+    "data": {
+      "expr": "(x - 3)^2 - 7"
+    },
+    "state": {
+      "x": "-3",
+      "y": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/ParabolaVertex.tsx#ParabolaVertex",
+    "data": {
+      "expr": "(x - 3)^2 - 7"
+    },
+    "state": {
+      "x": "3",
+      "y": "-7"
+    },
+    "correct": true
+  },
+  {
     "step": "math/algebra/Expand.tsx#Expand",
     "data": {
       "expr": "(x - 3)^2 + 2"
@@ -3316,6 +3338,39 @@
     },
     "state": {
       "attempt": "x^2 - 6x + 2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/ParabolaVertex.tsx#ParabolaVertex",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "x": "-3",
+      "y": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/ParabolaVertex.tsx#ParabolaVertex",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "x": "3",
+      "y": "-7"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/ParabolaVertex.tsx#ParabolaVertex",
+    "data": {
+      "expr": "x^2 - 6x + 2"
+    },
+    "state": {
+      "x": "3",
+      "y": "2"
     },
     "correct": false
   },

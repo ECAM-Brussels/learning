@@ -12,6 +12,7 @@
     "./math/algebra/CompleteSquare": "./math/algebra/CompleteSquare.tsx",
     "./math/algebra/Root": "./math/algebra/Root.tsx",
     "./math/calculus/Derivative": "./math/calculus/Derivative.tsx",
+    "./math/calculus/ParabolaVertex": "./math/calculus/ParabolaVertex.tsx",
     "./math/calculus/DerivativeRules": "./math/calculus/DerivativeRules.tsx",
     "./math/geometry/CoordinatePythagoras": "./math/geometry/CoordinatePythagoras.tsx",
     "./math/geometry/Pythagoras": "./math/geometry/Pythagoras.tsx",
