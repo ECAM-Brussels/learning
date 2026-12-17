@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 
 const { choose, drawsWholeNumbers, stored, submit } = await import('./test.helpers')
 const {
+  MissingComponent,
   Orthogonal,
   randomDotProduct,
   randomDotProduct2D,
@@ -44,6 +45,15 @@ describe('Orthogonal', () => {
 })
 
 describe('MissingComponent', () => {
+  test('its feedback relates the equation to the decision boundary', async () => {
+    localStorage.setItem(
+      '/:missing:0',
+      JSON.stringify([{ data: {}, state: { attempt: '0' }, submitted: true, correct: false }]),
+    )
+    render(() => <MissingComponent id="missing" x={[1, 2, 1]} y={[3, -1]} />)
+    await waitFor(() => screen.getByText(/decision boundary/))
+  })
+
   test('missingComponent: x₃ is never 0, so t is defined', () => {
     for (let i = 0; i < 300; i++) {
       expect(randomMissingComponent().x[2]).not.toBe(0)

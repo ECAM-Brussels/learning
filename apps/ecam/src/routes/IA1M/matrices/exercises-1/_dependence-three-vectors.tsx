@@ -75,7 +75,8 @@ export const DependenceFigure3D = createDerivedStep(
 /**
  * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
  * coplanar, then if needed for their determinant, before asking again; asked again, a wrong
- * answer is explained, so the exercise always ends.
+ * answer is explained, so the exercise always ends. Its children follow a right answer,
+ * or that explanation.
  */
 export const DependenceThreeVectors = createDerivedStep(
   MultipleChoice,
@@ -104,7 +105,9 @@ export const DependenceThreeVectors = createDerivedStep(
           when={ctx.correct || ctx.data.again}
           fallback={
             <CoplanarVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-              <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again />
+              <DependenceThreeVectors x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} again>
+                {ctx.next}
+              </DependenceThreeVectors>
             </CoplanarVectors>
           }
         >
@@ -124,6 +127,7 @@ export const DependenceThreeVectors = createDerivedStep(
               <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} />
             </div>
           </Show>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
         </Show>
       )
     },

@@ -300,6 +300,11 @@ export const MissingComponent = createDerivedStep(
           <p>that is when</p>
           {tex`
           t=${t()}`}
+          <p>
+            Setting a dot product to zero gives an equation: in the chapters on linear models and
+            classification, {tex`\vec{\tilde{w}}^T\vec{\tilde{x}}=0`} is such an equation, whose
+            solutions form the decision boundary.
+          </p>
         </>
       )
     },

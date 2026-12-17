@@ -76,7 +76,7 @@ Computing the same value in two places, `answer` and `feedback`, is fine.
   propose such a method to the teacher (it is shared code) before working around it.
 - Use a `v.transform` in the data schema only for values
   that depend on each other and that several of `prompt`, `grade` and `feedback` need
-  (example: `Coefficients` in `matrices/exercises-1/_span.tsx`).
+  (example: `ReadCoefficients` in `matrices/exercises-1/_span.tsx`).
 - To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
   `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.
 
@@ -133,7 +133,7 @@ with `correct={isRight(…)}`, so that a student sees which value is wrong:
 compare the saved answer (`ctx.state.saved`) with its own expected value,
 as numbers with `.N()` (a small tolerance for fractions).
 Examples: `Similarity` in `matrices/exercises-1/_dot-product.tsx`
-and `Coefficients` in `matrices/exercises-1/_span.tsx`.
+and `ReadCoefficients` in `matrices/exercises-1/_span.tsx`.
 
 ### Type annotations
 

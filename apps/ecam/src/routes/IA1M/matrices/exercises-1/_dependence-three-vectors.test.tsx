@@ -38,6 +38,19 @@ describe('DependenceThreeVectors', () => {
     await waitFor(() => screen.getByText(/so the vectors are/))
     expect(screen.queryByLabelText('Not coplanar')).toBeNull()
   })
+
+  test('its children follow a right answer, or the explanation of a wrong one asked again', async () => {
+    render(() => (
+      <DependenceThreeVectors id="three-next" {...three} again>
+        <p>What follows</p>
+      </DependenceThreeVectors>
+    ))
+    await waitFor(() => screen.getByText(/Now, are the vectors/))
+    choose('Linearly independent')
+    submit()
+    await waitFor(() => screen.getByText(/so the vectors are/))
+    screen.getByText('What follows')
+  })
 })
 
 describe('DependenceThreeVectors, after the determinant', () => {

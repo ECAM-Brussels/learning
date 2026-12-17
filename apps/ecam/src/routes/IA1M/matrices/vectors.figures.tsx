@@ -143,11 +143,11 @@ export function SpanOfIndependentVectors2D() {
   )
 }
 
-const X1_COLOR = '#0369a1'
-const X2_COLOR = '#b45309'
-const X3_COLOR = '#7c3aed'
+export const X1_COLOR = '#0369a1'
+export const X2_COLOR = '#b45309'
+export const X3_COLOR = '#7c3aed'
 const COEFFICIENT_FONT_SIZE = 22
-const LABEL_FONT_SIZE = 16
+export const LABEL_FONT_SIZE = 16
 
 type Vec2 = [number, number]
 

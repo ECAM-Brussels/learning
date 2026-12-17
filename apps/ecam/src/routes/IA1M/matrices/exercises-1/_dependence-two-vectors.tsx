@@ -83,6 +83,7 @@ const extent = ({ x, y }: { x: Vector; y: Vector }) =>
  * Asks whether two vectors are linearly dependent. A dependent pair answered rightly asks for
  * the ratio; a wrong answer asks whether the vectors are parallel first, then, if they are, for
  * the ratio. A pair with the zero vector is explained instead, since no ratio may exist.
+ * Its children follow a right answer, or the end of that remediation.
  */
 export const DependenceTwoVectors = createDerivedStep(
   MultipleChoice,
@@ -108,6 +109,7 @@ export const DependenceTwoVectors = createDerivedStep(
             One of the vectors is the zero vector, which is a multiple of any vector: a set that
             contains the zero vector is always linearly dependent.
           </p>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
         </Match>
         <Match when={ctx.data.x.isDependent(ctx.data.y) && ctx.correct}>
           <FindRatio x={ctx.data.x} y={ctx.data.y} />
@@ -130,7 +132,9 @@ export const DependenceTwoVectors = createDerivedStep(
                 Remember that two parallel vectors are always linearly dependent: one of them is a
                 multiple of the other.
               </p>
-              <FindRatio x={ctx.data.x} y={ctx.data.y} />
+              <FindRatio x={ctx.data.x} y={ctx.data.y}>
+                {ctx.next}
+              </FindRatio>
             </Show>
           </ParallelVectors>
         </Match>
