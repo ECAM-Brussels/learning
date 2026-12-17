@@ -15,7 +15,10 @@
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact", "mdx"],
   // Prose only: in code, identifiers and LaTeX would flag most lines.
   "cSpell.enabledFileTypes": { "*": false, "markdown": true, "mdx": true },
-  // The editor reports what `bun run typecheck` does, with the repository's TypeScript rather than VS Code's.
+  // TypeScript 7's language server, written in Go, for .ts and .tsx (the native preview extension):
+  // the JavaScript one is slow on this repository. MDX keeps its extension's own.
+  // Without the extension, the editor reports what `bun run typecheck` does, with the repository's TypeScript.
+  "typescript.experimental.useTsgo": true,
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   // Generated output: watching it slows the editor, and it fills search results.
