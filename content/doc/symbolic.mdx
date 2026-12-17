@@ -141,6 +141,25 @@ ou seulement là où le signe est connu (`absWhereKnown`),
 pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
+`isDependent` dit, sans attendre SymAPI, si le vecteur et d'autres sont linéairement dépendants :
+`x.isDependent(y)` pour deux vecteurs, `x.isDependent(y, z)` pour trois vecteurs de {tex`\mathbb{R}^3`},
+`ratio(y)` donne le nombre λ tel que $y = \lambda x$, s'il existe,
+et `isZero()` dit si toutes les composantes sont nulles.
+`detMatrix(y, z)` écrit le déterminant avec les vecteurs en colonnes, entre barres,
+et `det(y, z)` en donne la valeur.
+
+Pour une correction détaillée,
+`x.dot(y).expanded()` écrit le produit scalaire avant de le calculer,
+les nombres négatifs entre parenthèses,
+et `x.dot(x).expanded()` la somme des carrés de la norme au carré :
+
+```mdx
+{tex`
+\vec{x}^T\vec{y}=${x.dot(y).expanded()}=${x.dot(y)}`}
+```
+
+{tex`
+\vec{x}^T\vec{y}=${expr([5, -1, 3], 'vector').dot([2, 4, -1]).expanded()}=${expr([5, -1, 3], 'vector').dot([2, 4, -1])}`}
 `coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
 {tex`A${expr(['1', '-2'], 'vector').coordinates()}`}.
 

@@ -1742,6 +1742,99 @@ describe('vector', () => {
       result: '\\begin{bmatrix}1\\\\x\\end{bmatrix}',
     }),
     define({
+      desc: 'dot: expanded writes the products, negative numbers in parentheses',
+      promise: () => expr([5, -1, 3], 'vector').dot([2, 4, -1]).expanded(),
+      result: '5\\cdot 2+(-1)\\cdot 4+3\\cdot (-1)',
+    }),
+    define({
+      desc: 'dot: expanded writes squares for a vector with itself',
+      promise: () => {
+        const x = expr([5, -1, 3], 'vector')
+        return x.dot(x).expanded()
+      },
+      result: '5^2+(-1)^2+3^2',
+    }),
+    define({
+      desc: 'dot: expanded keeps symbols, and sums in parentheses',
+      promise: () => expr([2, 'a+b'], 'vector').dot(['t', 3]).expanded(),
+      result: '2\\cdot t+(a+b)\\cdot 3',
+    }),
+    define({
+      desc: 'detMatrix: the vectors as columns, between bars',
+      promise: () => expr([1, 2], 'vector').detMatrix([3, 4]).latex(),
+      result: '\\begin{vmatrix}1 & 3\\\\\n2 & 4\\end{vmatrix}',
+    }),
+    define({
+      desc: 'isZero: (0, 0, 0) is zero',
+      promise: () => expr([0, 0, 0], 'vector').isZero(),
+      result: true,
+    }),
+    define({
+      desc: 'isZero: (0, 1) is not zero',
+      promise: () => expr([0, 1], 'vector').isZero(),
+      result: false,
+    }),
+    define({
+      desc: 'ratio: (3, 6) = 3 (1, 2)',
+      promise: () => expr([1, 2], 'vector').ratio([3, 6])?.json,
+      result: 3,
+    }),
+    define({
+      desc: 'ratio: (-2, 1) = -1/2 (4, -2)',
+      promise: () => expr([4, -2], 'vector').ratio([-2, 1])?.json,
+      result: ['Rational', -1, 2],
+    }),
+    define({
+      desc: 'ratio: a zero first component is skipped',
+      promise: () => expr([0, 2, -1], 'vector').ratio([0, -4, 2])?.json,
+      result: -2,
+    }),
+    define({
+      desc: 'ratio: undefined when not a multiple',
+      promise: () => expr([1, 2, -1], 'vector').ratio([2, 4, 1]),
+      result: undefined,
+    }),
+    define({
+      desc: 'ratio: undefined for the zero vector',
+      promise: () => expr([0, 0], 'vector').ratio([1, 2]),
+      result: undefined,
+    }),
+    define({
+      desc: 'isDependent: (1, 2) and (3, 6)',
+      promise: () => expr([1, 2], 'vector').isDependent([3, 6]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: (2, -1) and (4, 1) are independent',
+      promise: () => expr([2, -1], 'vector').isDependent([4, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'isDependent: with the zero vector',
+      promise: () => expr([0, 0, 0], 'vector').isDependent([1, 2, 3]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: x3 = 2 x1 - x2 in ℝ³',
+      promise: () => expr([1, 0, 2], 'vector').isDependent([2, 1, 0], [0, 1, -4]),
+      result: true,
+    }),
+    define({
+      desc: 'isDependent: a basis of ℝ³ is independent',
+      promise: () => expr([1, 1, 0], 'vector').isDependent([0, 1, 1], [1, 0, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'isDependent: three vectors of ℝ² are dependent',
+      promise: () => expr([1, 0], 'vector').isDependent([0, 1], [1, 1]),
+      result: true,
+    }),
+    define({
+      desc: 'N: the components as numbers',
+      promise: () => expr(['\\frac{1}{2}', 3], 'vector').N(),
+      result: [0.5, 3],
+    }),
+    define({
       desc: 'norm: |(3, 4)| = 5',
       promise: () => expr([3, 4], 'vector').norm().N(),
       result: 5,
