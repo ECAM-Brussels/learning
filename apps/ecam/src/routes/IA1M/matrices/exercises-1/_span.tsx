@@ -123,7 +123,7 @@ export const Basis = createDerivedStep(
                 <Switch>
                   <Match when={count() !== n()}>
                     A basis of {tex`\mathbb{R}^${n()}`} has exactly {n()} vectors, the dimension of
-                    the space: {count()} vectors can't be one.
+                    the space, so {count()} vectors can't form a basis.
                   </Match>
                   <Match when={!independent()}>
                     These vectors are linearly dependent: they don't span {tex`\mathbb{R}^${n()}`},
