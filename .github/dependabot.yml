@@ -27,6 +27,10 @@ updates:
       # from the native preview extension instead.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # Before 1.0, a minor version may break how answers are parsed and graded,
+      # so the group of minor updates mustn't carry it: upgrade it by hand, with the steps' tests.
+      - dependency-name: '@cortex-js/compute-engine'
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: uv
     directory: /apps/symapi
