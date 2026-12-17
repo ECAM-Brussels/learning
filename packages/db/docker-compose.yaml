@@ -3,8 +3,11 @@ services:
     image: postgres:18
     ports:
       - 5432:5432
-    env_file:
-      - ../../.env
+    # From `bun run db:start`, which loads .env.development, then .env.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-postgres}']
       interval: 5s

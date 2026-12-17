@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Tidying a course folder
 
 The folder is `content/$ARGUMENTS`; ask which one if none is given.
-The rules are "Where code goes" and "Exercise steps" in `AGENTS.md`: read them first if they are not in context.
+The rules are "Where code goes" in `content/AGENTS.md` and "Exercise steps" in the root `AGENTS.md`: read them first if they are not in context.
 
 ## 1. Read, change nothing
 

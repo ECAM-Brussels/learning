@@ -1,6 +1,8 @@
 {
-  "maintainers": ["khoi-nguyen", "qlurkin"],
+  "maintainers": ["khoi-nguyen"],
   "courses": {
-    "MA1M": ["bencobenki"]
+    "IA1M": ["bencobenki"],
+    "MA1M": ["bencobenki"],
+    "MN1I": ["qlurkin"]
   }
 }

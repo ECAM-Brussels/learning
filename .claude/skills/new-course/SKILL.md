@@ -41,7 +41,7 @@ Then the course's preferences, each of which the teacher may skip:
 
 Ask nothing else about teaching (remediation, kinds of exercise, slides or not):
 a teacher new to the platform can't answer yet,
-and those preferences are saved later, as they come up ("Course preferences" in the root `AGENTS.md`).
+and those preferences are saved later, as they come up ("Course preferences" in `content/AGENTS.md`).
 
 Don't ask about exercise options: decide `allowResubmissions` from the course's subject.
 A course heavy in programming, where students run, fix and resubmit code, allows resubmissions (as MN1M and SA4T do);
@@ -92,7 +92,7 @@ With `CODE`, the code, and `Name`, the name:
    `bun test scripts/pr-scope.test.ts` checks that the two agree.
 
 6. **The preferences**: write the answers to questions 7 to 9, and any other course-wide preference the teacher gave,
-   in `content/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in the root `AGENTS.md`.
+   in `content/CODE/AGENTS.md`, in the teacher's language, under the headings of "Course preferences" in `content/AGENTS.md`.
    Write only what was answered, with no empty heading;
    if every question was skipped, create no file.
 

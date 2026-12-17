@@ -19,9 +19,9 @@ The simplest way is the dev container, which has everything installed:
 
 1. Install [Docker](https://www.docker.com/products/docker-desktop/) and [Visual Studio Code](https://code.visualstudio.com/).
 2. Open the repository in VS Code and choose **Reopen in Container**.
-3. Copy `.env.example` to `.env` and fill in the blanks (see [Environment](#environment)).
-4. In the container's terminal, run `bun dev`.
+3. In the container's terminal, run `bun dev`.
 
+It needs no `.env` (see [Environment](#environment)).
 The container runs PostgreSQL beside it, as a service of `.devcontainer/compose.yaml`,
 with the user, password and database `learning`, whatever `.env` says (the container sets `DATABASE_URL`),
 and publishes the site, SymAPI and the database on the host's `localhost`, ports 3000, 8088 and 5432:
@@ -35,7 +35,7 @@ A repository on a Windows drive (`C:\…`) makes installs, the dev server and th
 and the dev server may miss saved files.
 
 To work without the container, install [Bun](https://bun.com/), [uv](https://docs.astral.sh/uv/) and Docker,
-then follow steps 3 and 4.
+then follow step 3.
 
 `bun dev` installs the dependencies, starts PostgreSQL in Docker unless it is already running, applies the database's migrations,
 then runs the site on <http://localhost:3000> and SymAPI on port 8088.
@@ -44,7 +44,12 @@ The site's `/doc` pages explain how to write courses and exercises.
 
 ## Environment
 
-`.env.example` lists these variables with values for development.
+`.env.development`, committed, gives these variables their values for development,
+which a `.env` of your own overrides (`.env.example`), and the environment overrides both:
+`bun dev` and `bun run test` load them in that order.
+In development, _Login_ signs in without Microsoft, as on previews (`PREVIEW=1`):
+to sign in with Microsoft, set its two keys and `PREVIEW=0` in `.env`.
+Production sets every variable itself, and fails to start without Microsoft's keys unless `PREVIEW=1`.
 
 | Variable                                            | Purpose                                                                               |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -54,6 +59,7 @@ The site's `/doc` pages explain how to write courses and exercises.
 | `BETTER_AUTH_URL`                                   | The site's address, `http://localhost:3000` in development                            |
 | `BETTER_AUTH_SECRET`                                | A random string, e.g. from `openssl rand -base64 32`                                  |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`    | Sign-in with Microsoft accounts (an app registration in Microsoft Entra ID)           |
+| `PREVIEW`                                           | `1` lets anyone sign in as anyone, without Microsoft: previews and development only   |
 | `ADMINS`                                            | Comma-separated emails of the users who get the admin role                            |
 
 ## Scripts
@@ -82,14 +88,14 @@ To go back to an earlier version, run on the server, in the repository:
 as long as no migration since then has changed what that version reads.
 GHCR keeps the images of the last 20 deployments (`.github/workflows/cleanup-images.yaml`).
 
-Git hooks (lefthook) run ESLint, Prettier and Ruff on staged files before each commit,
-and the type checker before each push.
+Git hooks (lefthook) run ESLint, Prettier and Ruff on staged files before each commit;
+CI type-checks the whole repository, which takes too long and too much memory to run on each push.
 
 ## Previews of pull requests
 
 Each pull request from a branch of this repository gets a preview of its site,
-at `https://pr-<number>.preview.nguyen.me.uk`, behind a password that collaborators share
-(`.github/workflows/preview.yaml`).
+at `https://pr-<number>.preview.nguyen.me.uk` (`.github/workflows/preview.yaml`),
+open to anyone with its address, and kept out of search engines.
 It shows the pull request merged into `main`, as GitHub merges it on each push,
 so a pull request with conflicts gets none until they are resolved.
 A comment on the pull request gives its address, and each push updates it;
@@ -121,9 +127,8 @@ To set up the server, once:
    sudo certbot certonly --authenticator dns-gandi --dns-gandi-credentials /etc/letsencrypt/gandi.ini \
      --cert-name preview.nguyen.me.uk -d '*.preview.nguyen.me.uk'
    ```
-3. The password, and nginx:
+3. nginx:
    ```sh
-   sudo htpasswd -c /etc/nginx/preview.htpasswd preview   # apt install apache2-utils
    sudo cp ~/git/learning/preview/nginx.conf /etc/nginx/sites-enabled/preview
    sudo nginx -t && sudo systemctl reload nginx
    ```

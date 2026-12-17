@@ -1,5 +1,5 @@
 # Each pull request from a branch of this repository, whose authors can push, gets a preview of its site
-# at https://pr-<number>.preview.nguyen.me.uk, behind a password, which it updates on each push
+# at https://pr-<number>.preview.nguyen.me.uk, which it updates on each push
 # and removes once it is closed or labelled `no-preview` (README, "Previews of pull requests").
 # The server runs preview/preview.sh from its checkout of main, never the pull request's.
 name: Preview
@@ -119,7 +119,6 @@ jobs:
           body="<!-- preview -->
           **Preview** of ${HEAD:0:7}, merged into main: $URL
 
-          Its password is the one collaborators share.
           *Login* there signs in without Microsoft, as a student, a teacher, the admin or any address,
           on a database of its own, empty at first, which lasts as long as the pull request.
           The label \`no-preview\` removes it."

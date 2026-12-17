@@ -13,10 +13,3 @@ pre-commit:
       glob: '*.py'
       run: uv run ruff format {staged_files} && uv run ruff check --fix {staged_files}
       stage_fixed: true
-
-# On push rather than on each commit: it checks the whole repository, which takes a while.
-pre-push:
-  commands:
-    typecheck:
-      glob: '*.{ts,tsx,mts,cts,js,jsx,mdx,json}'
-      run: bun run typecheck

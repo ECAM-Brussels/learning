@@ -7,6 +7,17 @@ import { previewSignIn } from './preview'
 
 const env = process.env as unknown as typeof serverEnv
 
+function findMicrosoft() {
+  const { MICROSOFT_CLIENT_ID: clientId, MICROSOFT_CLIENT_SECRET: clientSecret } = env
+  if (clientId && clientSecret) return { microsoft: { clientId, clientSecret } }
+  if (env.PREVIEW !== '1') {
+    throw new Error(
+      'Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET, or PREVIEW=1 to sign in without Microsoft',
+    )
+  }
+  return {}
+}
+
 const createAuth = () =>
   betterAuth({
     database: drizzleAdapter(db, {
@@ -14,12 +25,7 @@ const createAuth = () =>
       schema: schema,
     }),
     emailAndPassword: { enabled: false },
-    socialProviders: {
-      microsoft: {
-        clientId: env.MICROSOFT_CLIENT_ID,
-        clientSecret: env.MICROSOFT_CLIENT_SECRET,
-      },
-    },
+    socialProviders: findMicrosoft(),
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     plugins: env.PREVIEW === '1' ? [previewSignIn()] : [],

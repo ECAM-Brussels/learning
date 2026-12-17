@@ -36,9 +36,11 @@ export async function startSite(
   symapi: 'down' | 'live' = 'live',
   { preview = false }: { preview?: boolean } = {},
 ) {
+  // Development sets PREVIEW (`.env.development`), which the real site must not inherit.
+  const { PREVIEW: _, ...env } = process.env
   const server: Subprocess<'ignore', 'pipe', 'pipe'> = Bun.spawn(['bun', 'server.ts'], {
     cwd: import.meta.dir,
-    env: { ...process.env, E2E_SYMAPI: symapi, ...(preview && { PREVIEW: '1' }) },
+    env: { ...env, E2E_SYMAPI: symapi, ...(preview && { PREVIEW: '1' }) },
     stdout: 'pipe',
     stderr: 'pipe',
   })

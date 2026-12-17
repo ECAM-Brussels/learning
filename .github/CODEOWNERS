@@ -3,4 +3,6 @@
 # the Course scope check (.github/workflows/scope.yaml) lets only a course's teachers,
 # listed in .github/course-teachers.json, change its folder, and only on its own.
 *                @khoi-nguyen
+/content/IA1M/
 /content/MA1M/
+/content/MN1I/

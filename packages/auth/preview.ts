@@ -64,7 +64,7 @@ ${Object.entries({
 /**
  * Sign-in without Microsoft for preview deployments, whose addresses Microsoft doesn't know:
  * the site's "Login" asks for an address instead, and anyone who reaches the site signs in as anyone.
- * `auth.ts` adds it only when PREVIEW is set, which production never has.
+ * `auth.ts` adds it only when PREVIEW is 1, as on previews and in development, never in production.
  */
 export const previewSignIn = () =>
   ({

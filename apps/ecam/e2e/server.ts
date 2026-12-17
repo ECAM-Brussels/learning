@@ -28,8 +28,8 @@ Object.assign(process.env, {
   SYMAPI_URL: down?.url ?? findSymapi(),
   BETTER_AUTH_URL: 'http://127.0.0.1',
   BETTER_AUTH_SECRET: secret,
-  MICROSOFT_CLIENT_ID: 'unused',
-  MICROSOFT_CLIENT_SECRET: 'unused',
+  // A preview runs without Microsoft's keys, as in development.
+  ...(!Bun.env.PREVIEW && { MICROSOFT_CLIENT_ID: 'unused', MICROSOFT_CLIENT_SECRET: 'unused' }),
   // A preview deployment's admin is one of the test users it offers.
   ADMINS: Bun.env.PREVIEW ? `${admin},${previewUsers.admin}` : admin,
 })
