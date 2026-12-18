@@ -1,8 +1,23 @@
+# Each service gets only the settings it uses, from `.env`, so that one taken over doesn't give away the others' secrets.
+# Without a value, a variable is passed on as `.env` sets it, or not at all.
+x-site-environment: &site-environment
+  SYMAPI_URL:
+  # A role that only reads and writes rows, which `seed` creates; the owner's, when `.env` gives the site none.
+  DATABASE_URL: ${SITE_DATABASE_URL:-${DATABASE_URL}}
+  BETTER_AUTH_URL:
+  BETTER_AUTH_SECRET:
+  MICROSOFT_CLIENT_ID:
+  MICROSOFT_CLIENT_SECRET:
+  ADMINS:
+  PREVIEW:
+
 services:
   postgres:
     image: postgres:18
-    env_file:
-      - .env
+    environment:
+      POSTGRES_USER:
+      POSTGRES_PASSWORD:
+      POSTGRES_DB:
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-postgres}']
       interval: 5s
@@ -17,8 +32,9 @@ services:
     image: ghcr.io/ecam-brussels/learning-migrations:${IMAGE_TAG:-local}
     build:
       dockerfile: packages/db/Dockerfile
-    env_file:
-      - .env
+    environment:
+      DATABASE_URL:
+      SITE_DATABASE_URL:
     depends_on:
       postgres:
         condition: service_healthy
@@ -29,8 +45,6 @@ services:
       context: apps/symapi
       dockerfile: Dockerfile
       target: dev
-    env_file:
-      - .env
     restart: unless-stopped
   symapi:
     profiles: [prod]
@@ -39,8 +53,8 @@ services:
       context: apps/symapi
       dockerfile: Dockerfile
       target: prod
-    env_file:
-      - .env
+    environment:
+      WORKERS: ${WORKERS:-4}
     # Also on a network of its own, where preview deployments reach it without reaching the database (preview/compose.yaml).
     networks: [default, symapi]
     healthcheck:
@@ -65,8 +79,7 @@ services:
       context: .
       dockerfile: apps/ecam/Dockerfile
       target: dev
-    env_file:
-      - .env
+    environment: *site-environment
     depends_on:
       seed:
         condition: service_completed_successfully
@@ -80,8 +93,7 @@ services:
       context: .
       dockerfile: apps/ecam/Dockerfile
       target: prod
-    env_file:
-      - .env
+    environment: *site-environment
     depends_on:
       seed:
         condition: service_completed_successfully
