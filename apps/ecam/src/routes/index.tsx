@@ -1,10 +1,13 @@
-import { Boundary } from '@learning/components'
-import { getMyProgress, getUser, login } from '@learning/core'
+import { Boundary, Carousel, cn } from '@learning/components'
+import { getMyProgress, getUser, login, type PageProgress } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
-import { createMemo, For, Show } from 'solid-js'
+import { createMemo, For, Show, type ParentComponent } from 'solid-js'
 import { courses, type Course } from '../courses'
 import { paths } from '../router'
-import Example from './_example.mdx'
+import Construction from './_construction.mdx'
+import Derivative from './_derivative.mdx'
+import Pythagoras from './_pythagoras.mdx'
+import Python from './_python.mdx'
 
 export const route = {
   preload() {
@@ -17,9 +20,9 @@ export default function Home() {
   return (
     <main class="px-4 pb-12 sm:px-8">
       <Boundary>
-        <Heading />
+        <Hero />
       </Boundary>
-      <Boundary fallback={<CourseGrid courses={courses} />}>
+      <Boundary fallback={<AllCourses />}>
         <Courses />
       </Boundary>
       <footer class="mt-20 border-t border-slate-200 pt-6 text-sm text-slate-500">
@@ -40,54 +43,125 @@ export default function Home() {
   )
 }
 
-/** The page's title, after what the site is for visitors who haven't signed in. */
-function Heading() {
+/** What the site is for visitors who haven't signed in, and where to go on for the others. */
+function Hero() {
   const user = createMemo(() => getUser(), { name: 'home-user' })
   return (
-    <Show
-      when={user() === null}
-      fallback={<h1 class="pt-12 pb-8 font-display text-4xl font-semibold text-sky-950">Cours</h1>}
-    >
-      <Introduction />
-      <h2 class="pt-14 pb-6 font-display text-3xl font-semibold text-sky-950">Cours</h2>
+    <Show when={user()} fallback={<Introduction />}>
+      {(user) => <Welcome name={user().name} />}
     </Show>
   )
 }
 
-/** What the site is, beside an exercise as its students see it corrected. */
+const examples = [
+  { title: 'Analyse', content: Derivative },
+  { title: 'Géométrie', content: Construction },
+  { title: 'Pythagore', content: Pythagoras },
+  { title: 'Programmation', content: Python },
+]
+
+/**
+ * A band as wide as the window, beside exercises as students see them corrected.
+ * `compact` keeps the courses below within sight, for those who come for them:
+ * it is less high, and leaves the exercises out on a small screen, where they would come first.
+ */
+const Band: ParentComponent<{ compact?: boolean }> = (props) => (
+  // The shadow spreads the background over the window's width, which the container doesn't reach.
+  <section
+    class={cn(
+      'grid items-center gap-12 bg-sky-950 py-14 shadow-[0_0_0_100vmax_var(--color-sky-950)] [clip-path:inset(0_-100vmax)] lg:grid-cols-2 lg:py-16',
+      props.compact && 'py-10 lg:py-8',
+    )}
+  >
+    <div>{props.children}</div>
+    <Carousel
+      label="Exemples d'exercices corrigés"
+      slides={examples}
+      autoPlay
+      class={cn(
+        'w-full max-w-xl justify-self-center overflow-hidden rounded-2xl bg-white text-lg text-slate-800 shadow-2xl lg:justify-self-end',
+        props.compact && 'hidden text-base lg:block',
+      )}
+      slideClass={cn(
+        'flex flex-col justify-center gap-5 p-6 *:my-0 sm:p-8 [&_.katex]:whitespace-nowrap [&_:not(pre)>code]:whitespace-nowrap',
+        props.compact && 'gap-3 sm:p-5',
+      )}
+    />
+  </section>
+)
+
+/** What the site is, and how to sign in. */
 function Introduction() {
   return (
-    // The shadow spreads the background over the window's width, which the container doesn't reach.
-    <section class="grid items-center gap-12 bg-sky-950 py-14 shadow-[0_0_0_100vmax_var(--color-sky-950)] [clip-path:inset(0_-100vmax)] lg:grid-cols-2 lg:py-16">
-      <div>
-        <h1 class="font-display text-5xl/tight font-semibold text-balance text-white lg:text-6xl">
-          Apprendre en pratiquant
-        </h1>
-        <p class="mt-6 max-w-lg text-xl/relaxed text-sky-100">
-          learning est une plateforme créée par des enseignant·es de l'ECAM, à Bruxelles. Les
-          exercices y sont corrigés immédiatement, avec des pistes pour comprendre ses erreurs.
-        </p>
-        <button
-          type="button"
-          class="mt-8 cursor-pointer rounded-lg bg-white px-6 py-3 font-display text-lg font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-950 focus-visible:outline-none"
-          onClick={async () => {
-            await login({ provider: 'microsoft' })
-          }}
-        >
-          Se connecter
-        </button>
-        <p class="mt-5 max-w-lg text-sky-200">
-          Les étudiant·es de l'ECAM y sauvegardent leur progression. Les cours sont aussi
-          accessibles sans compte{'\u00a0'}: vos réponses restent alors sur cet appareil.
-        </p>
-      </div>
-      <figure
-        aria-label="Exemple d'exercice corrigé"
-        class="flex w-full max-w-xl flex-col gap-5 justify-self-center rounded-2xl bg-white p-6 text-lg text-slate-800 shadow-2xl *:my-0 sm:p-8 lg:justify-self-end [&_.katex]:whitespace-nowrap"
+    <Band>
+      <h1 class="font-display text-5xl/tight font-semibold text-balance text-white lg:text-6xl">
+        Apprendre en pratiquant
+      </h1>
+      <p class="mt-6 max-w-lg text-xl/relaxed text-sky-100">
+        learning est une plateforme créée par des enseignant·es de l'ECAM, à Bruxelles. Les
+        exercices y sont corrigés immédiatement, avec des pistes pour comprendre ses erreurs.
+      </p>
+      <button
+        type="button"
+        class="mt-8 cursor-pointer rounded-lg bg-white px-6 py-3 font-display text-lg font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-950 focus-visible:outline-none"
+        onClick={async () => {
+          await login({ provider: 'microsoft' })
+        }}
       >
-        <Example />
-      </figure>
-    </section>
+        Se connecter
+      </button>
+      <p class="mt-5 max-w-lg text-sky-200">
+        Les étudiant·es de l'ECAM y sauvegardent leur progression. Les cours sont aussi accessibles
+        sans compte{'\u00a0'}: vos réponses restent alors sur cet appareil.
+      </p>
+    </Band>
+  )
+}
+
+const isAnswered = (page: PageProgress) => page.exercises.some((e) => e.status !== 'todo')
+
+/** A greeting, and the last page whose exercises the student answered, to go on from there. */
+function Welcome(props: { name: string }) {
+  const progress = createMemo(() => getMyProgress(), { name: 'welcome-progress' })
+  const last = createMemo(
+    () =>
+      (progress() ?? [])
+        // Opening a page saves its exercises without answering any.
+        .filter((page) => page.lastActive && isAnswered(page))
+        .toSorted((a, b) => b.lastActive!.getTime() - a.lastActive!.getTime())[0],
+    { name: 'last-page' },
+  )
+  return (
+    <Band compact>
+      <h1 class="font-display text-4xl/tight font-semibold text-balance text-white lg:text-5xl/tight">
+        Bonjour {props.name}
+      </h1>
+      <Show
+        when={last()}
+        fallback={
+          <p class="mt-5 max-w-lg text-xl/relaxed text-sky-100">
+            Choisissez un cours ci-dessous pour commencer{'\u00a0'}: vos réponses y seront corrigées
+            immédiatement et sauvegardées.
+          </p>
+        }
+      >
+        {(page) => (
+          <>
+            <p id="last-page" class="mt-5 max-w-lg text-xl/relaxed text-sky-100">
+              <span class="block text-base text-sky-200">{page().course}</span>
+              {page().title}
+            </p>
+            <a
+              href={page().url}
+              aria-describedby="last-page"
+              class="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-display text-lg font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-950 focus-visible:outline-none"
+            >
+              Continuer
+            </a>
+          </>
+        )}
+      </Show>
+    </Band>
   )
 }
 
@@ -98,8 +172,7 @@ function Courses() {
     () => {
       const times = new Map<string, number>()
       for (const page of progress() ?? []) {
-        // Opening a page saves its exercises without answering any.
-        if (!page.lastActive || page.exercises.every((e) => e.status === 'todo')) continue
+        if (!page.lastActive || !isAnswered(page)) continue
         const url = `/${page.url.split('/')[1]}`
         times.set(url, Math.max(times.get(url) ?? 0, page.lastActive.getTime()))
       }
@@ -118,8 +191,8 @@ function Courses() {
     name: 'other-courses',
   })
   return (
-    <Show when={mine().length > 0} fallback={<CourseGrid courses={courses} />}>
-      <section class="mb-12">
+    <Show when={mine().length > 0} fallback={<AllCourses />}>
+      <section class="mt-10 mb-12">
         <h2 class="mb-5 font-display text-2xl font-semibold text-slate-700">Mes cours</h2>
         <CourseGrid courses={mine()} />
       </section>
@@ -130,6 +203,15 @@ function Courses() {
         </section>
       </Show>
     </Show>
+  )
+}
+
+function AllCourses() {
+  return (
+    <>
+      <h2 class="pt-10 pb-6 font-display text-3xl font-semibold text-sky-950">Cours</h2>
+      <CourseGrid courses={courses} />
+    </>
   )
 }
 
