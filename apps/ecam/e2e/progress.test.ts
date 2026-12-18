@@ -76,7 +76,7 @@ scenario('a guest is asked to sign in to see their progress', async () => {
   const { page, errors, close } = await openPage(browser, site)
   await page.goto('/profile')
   await page.getByText('Connectez-vous pour retrouver votre progression.').waitFor()
-  await page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  await page.getByRole('main').getByRole('button', { name: 'Se connecter' }).waitFor()
   await close()
   expect(errors).toEqual([])
 })
@@ -177,8 +177,8 @@ scenario('the home page lists every course, those a student works on first', asy
   }
   expect(await guest.page.getByRole('heading', { name: 'Mes cours' }).count()).toBe(0)
   // A visitor reads what the site is, and may sign in from there.
-  await guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).waitFor()
-  await guest.page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  const welcome = guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).locator('..')
+  await welcome.getByRole('button', { name: 'Se connecter' }).waitFor()
   // They draw a right triangle: the hint tells which side to straighten until its vertex is in place.
   await guest.page.getByRole('button', { name: 'Géométrie' }).click()
   const slide = guest.page.getByRole('group', { name: 'Géométrie' })

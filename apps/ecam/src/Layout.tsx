@@ -16,14 +16,21 @@ import {
   TeacherLinks,
 } from '@learning/core'
 import { MDXProvider } from '@learning/mdx'
-import { useIsRouting, type PathEnd } from '@solidjs/router'
+import { useIsRouting, useLocation, type PathEnd } from '@solidjs/router'
 import { Portal } from '@solidjs/web'
 import { createMemo, Show, type ParentComponent } from 'solid-js'
+import { courses } from './courses'
+import logo from './icons/favicon.svg?no-inline'
 import { mdxComponents } from './mdxComponents'
 import { paths } from './router'
 
-/** A link of the bar: its icon, and its label beside it on screens wide enough. */
-function NavLink(props: { href: PathEnd | string; icon: IconDefinition; label: string }) {
+/** A link of the bar: its icon, and its label beside it on screens wide enough, unless `iconOnly`. */
+function NavLink(props: {
+  href: PathEnd | string
+  icon: IconDefinition
+  label: string
+  iconOnly?: boolean
+}) {
   return (
     <a
       href={props.href}
@@ -32,7 +39,9 @@ function NavLink(props: { href: PathEnd | string; icon: IconDefinition; label: s
       class="flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-800 data-active:bg-sky-50 data-active:text-sky-800"
     >
       <Fa icon={props.icon} class="text-base" />
-      <span class="hidden md:inline">{props.label}</span>
+      <Show when={!props.iconOnly}>
+        <span class="hidden md:inline">{props.label}</span>
+      </Show>
     </a>
   )
 }
@@ -59,7 +68,7 @@ function UserMenu(props: { name: string }) {
         >
           {props.name.trim().charAt(0)}
         </span>
-        <span class="max-w-24 truncate sm:max-w-none">{props.name}</span>
+        <span class="max-sm:sr-only">{props.name}</span>
         <Fa icon={faChevronDown} class="text-[0.6rem] text-slate-400" />
       </button>
       <div
@@ -103,15 +112,42 @@ const teacherLinks: TeacherLinks = {
 
 function Navbar() {
   const user = createMemo(() => getUser())
+  const location = useLocation()
+  const course = createMemo(
+    () => courses.find((course) => course.code === location.pathname.split('/')[1]),
+    { name: 'current-course' },
+  )
   return (
-    <nav class="border-b border-slate-200 bg-white print:hidden">
+    <nav
+      aria-label="Principale"
+      class="top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-sm lg:sticky print:hidden"
+    >
       <div class="container mx-auto flex h-14 items-center justify-between gap-2 px-4 sm:px-8">
-        <a
-          href={paths()}
-          class="font-display text-xl font-semibold tracking-tight text-sky-800 transition-colors hover:text-sky-600"
-        >
-          learning
-        </a>
+        <div class="flex min-w-0 items-center gap-2.5">
+          <a
+            href={paths()}
+            class="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-sky-800 transition-colors hover:text-sky-600"
+          >
+            <img src={logo} alt="" class="size-7" />
+            <span class="max-sm:sr-only">learning</span>
+          </a>
+          <Show when={course()}>
+            {(course) => (
+              <>
+                <span aria-hidden="true" class="text-slate-300">
+                  /
+                </span>
+                <a
+                  href={course().url}
+                  title={course().title}
+                  class="truncate font-display font-semibold text-slate-600 transition-colors hover:text-sky-800"
+                >
+                  {course().code}
+                </a>
+              </>
+            )}
+          </Show>
+        </div>
         <ul class="flex items-center gap-1">
           <li>
             <NavLink href={paths.skills} icon={faDiagramProject} label="Compétences" />
@@ -119,11 +155,12 @@ function Navbar() {
           <li>
             <NavLink href={paths.doc} icon={faBook} label="Documentation" />
           </li>
-          <li>
+          <li class="max-sm:hidden">
             <NavLink
               href="https://github.com/ECAM-Brussels/learning"
               icon={faGithub}
               label="GitHub"
+              iconOnly
             />
           </li>
           <Boundary>
@@ -133,12 +170,12 @@ function Navbar() {
                 <li class="ml-2">
                   <button
                     type="button"
-                    class="h-9 cursor-pointer rounded-lg bg-sky-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
+                    class="h-9 cursor-pointer rounded-lg bg-sky-800 px-3 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-sky-700 sm:px-4"
                     onClick={async () => {
                       await login({ provider: 'microsoft' })
                     }}
                   >
-                    Login
+                    Se connecter
                   </button>
                 </li>
               }
@@ -160,7 +197,7 @@ export const Layout: ParentComponent = (props) => {
     <MDXProvider components={mdxComponents}>
       <Navbar />
       <Show when={routing()}>
-        <div class="h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div class="sticky top-(--sticky-navbar) z-40 h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
           <div class="h-full w-1/3 animate-loading-progress rounded-full bg-sky-300" />
         </div>
         <Portal>

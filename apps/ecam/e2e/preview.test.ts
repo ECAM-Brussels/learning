@@ -24,7 +24,7 @@ afterAll(async () => {
   await Promise.all([preview.stop(), site.stop()])
 })
 
-/** What the browser's "Login" asks the server, which answers where to go to sign in. */
+/** What the browser's "Se connecter" asks the server, which answers where to go to sign in. */
 const askToSignIn = (url: string) =>
   fetch(`${url}/api/auth/sign-in/social`, {
     method: 'POST',
@@ -37,7 +37,7 @@ scenario(
   async () => {
     const { page, close } = await openPage(browser, preview)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Login' }).click()
+    await page.getByRole('navigation').getByRole('button', { name: 'Se connecter' }).click()
     await page.getByRole('button', { name: `Enseignant·e (${previewUsers.teacher})` }).click()
     await page.getByRole('button', { name: 'enseignant' }).waitFor()
     await page.goto('/profile')
@@ -52,7 +52,7 @@ scenario(
   async () => {
     const { page, close } = await openPage(browser, preview)
     await page.goto('/profile')
-    await page.getByRole('button', { name: 'Se connecter' }).click()
+    await page.getByRole('main').getByRole('button', { name: 'Se connecter' }).click()
     await page.getByRole('textbox', { name: 'Adresse' }).fill('24123@ecam.be')
     await page.getByRole('button', { name: 'Se connecter' }).click()
     await page.getByRole('button', { name: '24123' }).waitFor()
@@ -65,7 +65,7 @@ scenario(
 scenario('on a preview, a tester signs in as the admin in one click', async () => {
   const { page, close } = await openPage(browser, preview)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Login' }).click()
+  await page.getByRole('navigation').getByRole('button', { name: 'Se connecter' }).click()
   await page.getByRole('button', { name: `Admin (${previewUsers.admin})` }).click()
   await page.getByRole('button', { name: 'admin' }).waitFor()
   await page.goto('/profile')

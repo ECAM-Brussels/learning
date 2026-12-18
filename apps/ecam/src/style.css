@@ -27,6 +27,19 @@
   }
 }
 
+/*
+  The height the navigation bar takes at the top of the screen, where it stays on large screens only:
+  what scrolls into view, such as a heading or an exercise linked to, stops below it.
+*/
+html {
+  --sticky-navbar: 0px;
+  scroll-padding-top: var(--sticky-navbar);
+
+  @variant lg {
+    --sticky-navbar: --spacing(14);
+  }
+}
+
 body {
   @apply bg-slate-50;
 }
