@@ -201,9 +201,7 @@ function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
         </Boundary>
         <Boundary>
           <Show when={canSeeStats()}>
-            <div class="mx-8">
-              <SequenceStats fetch={() => getRemoteStats(sequence())} />
-            </div>
+            <SequenceStats fetch={() => getRemoteStats(sequence())} />
           </Show>
         </Boundary>
       </div>

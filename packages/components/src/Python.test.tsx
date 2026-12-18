@@ -29,7 +29,7 @@ describe('Python', () => {
     render(() => <Python value="1/0" />)
     repl.release()
     await waitFor(() => expect(screen.getByText('Erreur:')).toBeInTheDocument())
-    expect(screen.getByText('ZeroDivisionError')).toHaveClass('bg-red-50')
+    expect(screen.getByText('ZeroDivisionError').parentElement).toHaveClass('bg-red-50')
     expect(screen.queryByText('Résultat:')).toBeNull()
     expect(screen.queryByText('Console:')).toBeNull()
   })

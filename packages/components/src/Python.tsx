@@ -118,7 +118,7 @@ export default function Python(props: {
        * The run's status floats over what the last run gave, which stays meanwhile, rather than push it down:
        * the console would jump at every keystroke. It shows only for a run long enough to wait for.
        */}
-      <div class="relative min-h-6">
+      <div class="relative flex min-h-6 flex-col gap-2">
         <Show when={output().status !== 'done'}>
           <pre class="not-prose absolute top-0 right-0 z-10 m-0 rounded-xs bg-white/90 px-1 text-xs text-slate-500 transition-opacity delay-300 duration-150 starting:opacity-0">
             <Switch>
@@ -134,7 +134,7 @@ export default function Python(props: {
             <Show
               when={explanation()}
               fallback={
-                <RunOutput type="Erreur" class="bg-red-50 text-xs">
+                <RunOutput type="Erreur" class="border-red-200 bg-red-50 text-xs/snug">
                   {error()}
                 </RunOutput>
               }
@@ -156,10 +156,10 @@ export default function Python(props: {
                       .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
                   </Coach>
                   <details class="not-prose text-xs">
-                    <summary class="cursor-pointer text-slate-500">
+                    <summary class="mb-2 cursor-pointer text-slate-500">
                       Message d'erreur de Python
                     </summary>
-                    <RunOutput type="Erreur" class="bg-red-50 text-xs">
+                    <RunOutput type="Erreur" class="border-red-200 bg-red-50 text-xs/snug">
                       {error()}
                     </RunOutput>
                   </details>
@@ -169,7 +169,7 @@ export default function Python(props: {
           </div>
         </Show>
         <Show when={stale() && (shown()?.stdout || shown()?.result)}>
-          <p class="not-prose my-1 text-xs text-slate-600">
+          <p class="not-prose text-xs text-slate-600">
             Ce que le code donnait avant l'erreur{'\u00a0'}:
           </p>
         </Show>

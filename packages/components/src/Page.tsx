@@ -86,7 +86,9 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     <div class="relative container mx-auto w-screen pb-1 xl:flex">
       <main
         class={[
-          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-8 pb-200 shadow-sm prose-code:before:content-none prose-code:after:content-none',
+          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 shadow-sm sm:p-8 sm:pb-200',
+          'prose-strong:font-display',
+          'prose-code:rounded-sm prose-code:bg-slate-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
         ]}
       >
@@ -130,13 +132,13 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
                     replace
                     href={`#${i()}`}
                     class={[
-                      'block border-l-4 py-2',
+                      'block border-l-2 py-1.5 text-sm/snug transition-colors',
                       {
                         'pl-2': entry.level === 1,
                         'pl-4': entry.level === 2,
                         'pl-6': entry.level === 3,
-                        'border-sky-600 bg-blue-50': isActive(i()),
-                        'border-transparent hover:border-slate-300 hover:bg-slate-50':
+                        'border-sky-600 bg-sky-50 text-sky-900': isActive(i()),
+                        'border-slate-200 hover:border-slate-400 hover:text-slate-900':
                           !isActive(i()),
                       },
                     ]}

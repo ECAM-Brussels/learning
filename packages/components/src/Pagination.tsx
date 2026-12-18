@@ -1,6 +1,7 @@
 import { dynamic, type JSX } from '@solidjs/web'
 import { createEffect, createSignal, For, merge } from 'solid-js'
 import { Boundary } from './Boundary'
+import { tw } from './classes'
 
 export function Pagination(rawProps: {
   current?: number
@@ -18,11 +19,22 @@ export function Pagination(rawProps: {
   })
   const setCurrent: typeof _setCurrent = (value) =>
     document.startViewTransition(() => _setCurrent(value))
+  const findColours = (index: number) => {
+    const correct = props.progress?.[index]
+    if (typeof correct !== 'boolean') return tw`bg-white text-slate-600`
+    if (!props.showFeedback) return tw`bg-sky-50 text-sky-800`
+    return correct ? tw`bg-green-100 text-green-800` : tw`bg-red-100 text-red-800`
+  }
   return (
-    <div class="mx-8 my-4 rounded-xl border border-gray-200 p-4 py-8 shadow-sm">
-      <div class="flex justify-center">
+    // In a box such as « Exercice », the box is frame enough.
+    <div
+      data-pagination
+      class="my-6 rounded-xl border border-slate-200 bg-slate-50 px-4 pt-4 pb-2 in-data-environment:my-0 in-data-environment:border-0 in-data-environment:bg-transparent in-data-environment:p-0"
+    >
+      <div class="flex flex-wrap items-center justify-center gap-1.5 text-sm">
         <button
-          class="cursor-pointer px-3 py-1 text-gray-400 shadow-sm"
+          class="size-8 rounded-full text-lg/none text-slate-500 enabled:cursor-pointer enabled:hover:bg-slate-200 disabled:text-slate-300"
+          disabled={current() <= 1}
           onClick={() => setCurrent((prev) => Math.max(prev - 1, 1))}
         >
           ‹
@@ -30,15 +42,13 @@ export function Pagination(rawProps: {
         <For each={Array.from(Array(props.children.length).keys())}>
           {(i) => (
             <button
+              aria-current={current() === i + 1 ? 'true' : undefined}
               class={[
-                'cursor-pointer border-gray-50 px-3 py-1 shadow-sm',
-                {
-                  'border border-sky-700 font-bold text-sky-700': current() === i + 1,
-                  'text-gray-400': current() !== i + 1,
-                  'bg-green-100': props.showFeedback && props.progress?.[i] === true,
-                  'bg-red-100': props.showFeedback && props.progress?.[i] === false,
-                  'bg-sky-50': !props.showFeedback && typeof props.progress?.[i] === 'boolean',
-                },
+                'h-8 min-w-8 cursor-pointer rounded-full px-2 tabular-nums ring-inset',
+                current() === i + 1
+                  ? 'font-bold ring-2 ring-sky-700'
+                  : 'ring-1 ring-slate-300 hover:ring-sky-600',
+                findColours(i),
               ]}
               onClick={() => setCurrent(i + 1)}
             >
@@ -47,7 +57,8 @@ export function Pagination(rawProps: {
           )}
         </For>
         <button
-          class="cursor-pointer px-3 py-1 text-gray-400 shadow-sm"
+          class="size-8 rounded-full text-lg/none text-slate-500 enabled:cursor-pointer enabled:hover:bg-slate-200 disabled:text-slate-300"
+          disabled={current() >= props.children.length}
           onClick={() => setCurrent((prev) => Math.min(prev + 1, props.children.length))}
         >
           ›
