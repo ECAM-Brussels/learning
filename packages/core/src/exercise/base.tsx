@@ -774,14 +774,20 @@ export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
   // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
   // In a page, each waits until it nears the screen, so that a long page shows before all its exercises have rendered.
   const inherited = useContext(StepContext)
+  const anchor = () => (!inherited && props.id ? exerciseAnchor(props.id) : undefined)
   return (
-    <ClientOnly
-      fallback={<ExercisePlaceholder />}
-      whenNear
-      id={!inherited && props.id ? exerciseAnchor(props.id) : undefined}
-    >
+    <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={anchor()}>
       <Errored fallback={(err) => <ErrorFallback error={err()} />}>
-        <StepBody {...props} />
+        {/*
+          What the body reads outside the step's own boundaries, such as whether to show its tools, waits here, not the page.
+          A step within another, or within a sequence, waits in the boundary they have around it:
+          with one of its own, the step that follows another in a feedback never showed (Solid 2.0.5).
+        */}
+        <Show when={!inherited} fallback={<StepBody {...props} />}>
+          <Loading fallback={<ExercisePlaceholder id={anchor()} />}>
+            <StepBody {...props} />
+          </Loading>
+        </Show>
       </Errored>
     </ClientOnly>
   )

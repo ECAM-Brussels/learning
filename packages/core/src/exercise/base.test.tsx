@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { snapshot } from 'solid-js'
+import { Loading, snapshot } from 'solid-js'
 import * as v from 'valibot'
 import type { StoredStep } from './base'
 
@@ -27,7 +27,8 @@ globalThis.IntersectionObserver = class {
 } as unknown as typeof IntersectionObserver
 
 const { Step, createStep, createDerivedStep, grade, schemas } = await import('./base')
-const { StepContext } = await import('./context')
+const { exerciseAnchor, StepContext } = await import('./context')
+const { default: local } = await import('./context.local')
 const { ExerciseOptions } = await import('./options')
 
 const storageKey = (id: string, sequencePosition = 0) => `/:${id}:${sequencePosition}`
@@ -83,6 +84,36 @@ beforeEach(() => {
   visible = false
   hasPermissions.mockClear()
   hasPermissions.mockImplementation(async () => true)
+})
+
+describe('A step whose saved answer is slow to load', () => {
+  test('leaves the page around it on screen, with a placeholder in its place', async () => {
+    const answers = Promise.withResolvers<null>()
+    const { fetchSequence } = local
+    local.fetchSequence = Object.assign(async (...args: Parameters<typeof fetchSequence>) => {
+      await answers.promise
+      return fetchSequence(...args)
+    }, fetchSequence)
+    try {
+      const { container } = render(() => (
+        <Loading fallback="Chargement de la page">
+          <h1>Additions</h1>
+          <SumStep id="slow" />
+        </Loading>
+      ))
+      expect(await screen.findByRole('heading', { name: 'Additions' })).toBeInTheDocument()
+      expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
+      // A link to the exercise already finds its place.
+      expect(container.querySelector(`#${exerciseAnchor('slow')}`)).toBeInTheDocument()
+      expect(screen.queryByTestId('question')).not.toBeInTheDocument()
+      answers.resolve(null)
+      expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')
+      expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument()
+    } finally {
+      answers.resolve(null)
+      local.fetchSequence = fetchSequence
+    }
+  })
 })
 
 describe('schemas', () => {
@@ -593,11 +624,14 @@ describe('Step', () => {
   })
 
   test('uses the sequence position from StepContext', async () => {
+    // Within a `Loading`, as those who give a `StepContext` put around a step.
     render(() => (
       <StepContext
         value={() => ({ url: '/', sequenceId: 'seq', sequencePosition: 3, position: 0 })}
       >
-        <SumStep id="seq" />
+        <Loading>
+          <SumStep id="seq" />
+        </Loading>
       </StepContext>
     ))
     await screen.findByRole('textbox')
@@ -618,7 +652,9 @@ describe('Step', () => {
     test('an empty id counts as none', async () => {
       render(() => (
         <StepContext value={() => ({ url: '/', sequenceId: '', sequencePosition: 0, position: 0 })}>
-          <SumStep id="" />
+          <Loading>
+            <SumStep id="" />
+          </Loading>
         </StepContext>
       ))
       expect(await screen.findByText(message)).toBeInTheDocument()
@@ -645,7 +681,9 @@ describe('Step', () => {
             position: 0,
           })}
         >
-          <SumStep />
+          <Loading>
+            <SumStep />
+          </Loading>
         </StepContext>
       ))
       await screen.findByRole('textbox')
