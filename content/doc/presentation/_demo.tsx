@@ -6,6 +6,7 @@ import { Integrate } from '@learning/exercises/math/calculus/Integrate'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import type { JSX } from '@solidjs/web'
+import { dedent } from 'es-toolkit/string'
 import { createMemo, createSignal, For, Loading } from 'solid-js'
 import { bank } from '../random-questions/_demo'
 import { Limit } from '../remediation/_demo'
@@ -66,7 +67,11 @@ export const PythonLive = () => (
           Définissez une fonction <code>somme(n)</code> qui renvoie la somme des entiers de 1 à n.
         </p>
       }
-      initialCode={'def somme(n):\n    total = 0\n    return total\n'}
+      initialCode={dedent /* python */ `
+        def somme(n):
+            total = 0
+            return total
+      `}
       tests={(expect) => ({
         'somme(1) vaut 1': expect.with('somme(1)').toReturn(1),
         'somme(4) vaut 10': expect.with('somme(4)').toReturn(10),
@@ -83,9 +88,13 @@ export const PythonPlotLive = () => (
       id="presentation-python-plot"
       math
       prompt={<p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
-      initialCode={
-        'import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-3, 3, 100)\nplt.plot(x, np.cos(x))\n'
-      }
+      initialCode={dedent /* python */ `
+        import numpy as np
+        import matplotlib.pyplot as plt
+
+        x = np.linspace(-3, 3, 100)
+        plt.plot(x, np.cos(x))
+      `}
       tests={(expect) => ({
         'La courbe est tracée': expect.matplotlib.plot('np.sin(x)', -3, 3),
         "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),

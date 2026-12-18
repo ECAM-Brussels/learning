@@ -62,7 +62,7 @@ describe('errors', () => {
   test('show only the frames of the code, each with its line', async () => {
     const { error } = await python.output('def inverse(n):\n    return 1 / n\n\ninverse(0)')
     expect(error).toBe(
-      dedent`
+      dedent /* python */ `
         Traceback (most recent call last):
           File "<exec>", line 4, in <module>
             inverse(0)
@@ -130,7 +130,7 @@ describe('hidden code', () => {
 
 describe('interact', () => {
   test('gives a control for each parameter, from the abbreviations ipywidgets reads', async () => {
-    const out = await python.output(dedent`
+    const out = await python.output(dedent /* python */ `
       from ipywidgets import interact, fixed
 
       @interact(n=(0, 10), a=(-1.0, 1.0), step=(0, 100, 5), color=["red", "blue"],
@@ -153,7 +153,7 @@ describe('interact', () => {
   })
 
   test('calls the function with the values the page sent, in each form of interact', async () => {
-    const code = dedent`
+    const code = dedent /* python */ `
       import ipywidgets as widgets
 
       def square(x):
@@ -204,7 +204,7 @@ describe('interact', () => {
   })
 
   test('shows the figure the function draws, with math', async () => {
-    const code = dedent`
+    const code = dedent /* python */ `
       import matplotlib.pyplot as plt
       from ipywidgets import interact
 
@@ -231,7 +231,7 @@ describe('math', () => {
 
   test('shows a result with a LaTeX form as LaTeX', async () => {
     const out = await python.output(
-      dedent`
+      dedent /* python */ `
         class Square:
             def _repr_latex_(self):
                 return "$x^2$"
@@ -388,7 +388,7 @@ describe('expect', () => {
   })
 
   test('matplotlib checks read the figure the code drew', async () => {
-    const code = dedent`
+    const code = dedent /* python */ `
       import matplotlib.pyplot as plt
       import numpy as np
       x = np.linspace(-3, 3, 100)
@@ -625,7 +625,7 @@ describe('toRaise', () => {
 })
 
 describe('code', () => {
-  const code = dedent`
+  const code = dedent /* python */ `
     # sum(range(10)) would be shorter
     from numpy.linalg import solve
     import numpy as np
@@ -663,7 +663,7 @@ describe('code', () => {
 })
 
 describe('plots', () => {
-  const sine = dedent`
+  const sine = dedent /* python */ `
     import matplotlib.pyplot as plt
     import numpy as np
     fig, (left, right) = plt.subplots(1, 2)

@@ -47,7 +47,10 @@ export function Print(props: {
               />{' '}
               en Python, tapez{'\u00a0'}:
             </p>
-            <Highlight lang="python" code={`print('${message().replace("'", "\\'")}')`} />
+            <Highlight
+              lang="python"
+              code={/* python */ `print('${message().replace("'", "\\'")}')`}
+            />
             <p>
               Cliquez sur <em>Recommencer l'exercice</em> pour soumettre une nouvelle tentative.
             </p>

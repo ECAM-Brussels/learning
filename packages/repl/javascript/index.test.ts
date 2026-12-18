@@ -193,7 +193,7 @@ describe('run', () => {
   })
 
   test('runs TypeScript', async () => {
-    const code = dedent`
+    const code = dedent /* typescript */ `
       type Point = { x: number; y: number }
       const norme = (p: Point): number => Math.hypot(p.x, p.y)
       norme({ x: 3, y: 4 })
@@ -224,7 +224,7 @@ describe('run', () => {
   })
 
   test('waits for timeouts and promises before the run is over', async () => {
-    const code = dedent`
+    const code = dedent /* javascript */ `
       setTimeout(() => console.log('plus tard'), 20)
       await new Promise((resolve) => setTimeout(resolve, 10))
       console.log('après 10 ms')
@@ -373,7 +373,7 @@ describe('expect', () => {
   })
 
   test("runs a teacher's check of the function", async () => {
-    const checker = dedent`
+    const checker = dedent /* javascript */ `
       function check(trier, l) {
         const attendu = [...l].sort((a, b) => a - b)
         if (String(trier([...l])) !== String(attendu)) return \`trier([\${l}]) ne trie pas\`
@@ -392,7 +392,7 @@ describe('expect', () => {
   })
 
   test('reads the syntax of the code, TypeScript included', async () => {
-    const code = dedent`
+    const code = dedent /* typescript */ `
       import { chunk } from 'lodash/array'
       // Math.max
       const doubles = (l: number[]) => l.map((x) => x * 2)
@@ -429,7 +429,7 @@ describe('expect', () => {
   })
 
   test("checks the elements of the code's page", async () => {
-    const code = dedent`
+    const code = dedent /* javascript */ `
       const liste = document.querySelector('ul')
       for (const fruit of ['pomme', 'poire']) {
         const item = document.createElement('li')

@@ -10,7 +10,10 @@ export const Square = () => (
         Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
       </p>
     }
-    initialCode={'def carre(x):\n    pass'}
+    initialCode={dedent /* python */ `
+      def carre(x):
+          pass
+    `}
     tests={(expect) => ({
       'carre(3) vaut 9': expect.with('carre(3)').toReturn(9),
       'carre(-2) vaut 4': expect.with('carre(-2)').toReturn(4),
@@ -44,7 +47,7 @@ export const Greeting = () => (
         <code>Bonjour</code> suivi de ce nom.
       </p>
     }
-    initialCode={'nom = input("Votre nom ? ")\n'}
+    initialCode={/* python */ `nom = input("Votre nom ? ")`}
     tests={(expect) => ({
       'Bonjour Alice': expect.withInput('Alice').toShow('Bonjour Alice'),
       'Bonjour Bob': expect.withInput('Bob').toShow('Bonjour Bob'),
