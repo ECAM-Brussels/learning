@@ -1412,7 +1412,7 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      * @example
      * expr('3').unit('m').convert('cm') // 300 cm
      */
-    unit: (unit: Unit) => quantity({ json }, unit),
+    unit: (unit: Unit) => createQuantity({ json }, unit),
   }
 }
 
@@ -1490,16 +1490,6 @@ const QuantityArgs = v.union([
   ),
 ])
 
-/**
- * A physical quantity, a magnitude with a unit, as `expr(magnitude, unit)` makes.
- * Units are written as Compute Engine reads them, such as `'m'`, `'km/h'` or `'N'`.
- *
- * @example
- * const speed = expr('90', 'km/h')
- * speed.convert('m/s') // 25 m/s
- * await speed.isEqual(['25', 'm/s']) // true
- * await expr('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
- */
 /** The magnitude of a quantity as it was given, to read how it is written. */
 function writtenMagnitude(raw: unknown[]): string | undefined {
   const [first, second] = raw
@@ -1584,7 +1574,7 @@ function siUnit(dimension: DimensionVector): MathJsonExpression {
   return ['Divide', numerator.length === 0 ? 1 : product(numerator), product(denominator)]
 }
 
-export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
+function createQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
   const result = v.safeParse(QuantityArgs, rawQuantity)
   if (!result.success)
     throw new Error(
@@ -1602,7 +1592,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       throw new Error(
         `Expected a Quantity as result of applying ${method} to ${stringify(args)}, but got ${stringify(json)}`,
       )
-    return quantity({ json: json[1] }, json[2])
+    return createQuantity({ json: json[1] }, json[2])
   }
 
   const compatible = (other: QuantityJson) =>
@@ -1624,7 +1614,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * The quantity in another unit, measuring the same thing.
      *
      * @example
-     * expr('90', 'km/h').convert('m/s') // 25 m/s
+     * quantity('90', 'km/h').convert('m/s') // 25 m/s
      */
     convert: (unit: Unit) => apply('UnitConvert', json, v.parse(Unit, unit)),
     /**
@@ -1636,7 +1626,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * the result is in the unit of the first.
      *
      * @example
-     * expr('1', 'km').add(['200', 'm']) // 1.2 km
+     * quantity('1', 'km').add(['200', 'm']) // 1.2 km
      */
     add: (other: QuantityLike) => apply('Add', json, v.parse(QuantityValue, other)),
     /**
@@ -1647,8 +1637,8 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * The product with another quantity, or with a number, whose units multiply.
      *
      * @example
-     * expr('3', 'm').multiply(['2', 's']) // 6 m s
-     * expr('3', 'm').multiply(2) // 6 m
+     * quantity('3', 'm').multiply(['2', 's']) // 6 m s
+     * quantity('3', 'm').multiply(2) // 6 m
      */
     multiply: (other: QuantityLike | MathInput) => apply('Multiply', json, operand(other)),
     /**
@@ -1658,14 +1648,14 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * compare their magnitudes in one unit instead.
      *
      * @example
-     * expr('100', 'km').divide(['2', 'h']) // 50 km/h
+     * quantity('100', 'km').divide(['2', 'h']) // 50 km/h
      */
     divide: (other: QuantityLike | MathInput) => apply('Divide', json, operand(other)),
     /**
      * The quantity raised to a power, its unit too.
      *
      * @example
-     * expr('3', 'm').pow(2) // 9 m^2
+     * quantity('3', 'm').pow(2) // 9 m^2
      */
     pow: (exponent: MathInput) => apply('Power', json, readJson(exponent)),
     /**
@@ -1674,8 +1664,8 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * Use it to tell a wrong unit from a wrong value in feedback.
      *
      * @example
-     * expr('25', 'm/s').measuresSameAs('km/h') // true
-     * expr('25', 'm').measuresSameAs('km/h') // false
+     * quantity('25', 'm/s').measuresSameAs('km/h') // true
+     * quantity('25', 'm').measuresSameAs('km/h') // false
      */
     measuresSameAs: (unitOrQuantity: Unit | QuantityLike) =>
       compatible(asQuantityJson(unitOrQuantity)),
@@ -1684,14 +1674,14 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * for "donnez la réponse en km", which `isEqual` doesn't check.
      *
      * @example
-     * expr('1.2', 'km').isInUnit('km') // true
-     * expr('1200', 'm').isInUnit('km') // false
-     * expr('3', 'J').isInUnit('kg*m^2/s^2') // true
+     * quantity('1.2', 'km').isInUnit('km') // true
+     * quantity('1200', 'm').isInUnit('km') // false
+     * quantity('3', 'J').isInUnit('kg*m^2/s^2') // true
      */
     isInUnit: (unit: Unit) => {
       const target = v.parse(Unit, unit)
       if (!compatible(quantityJson(1, target))) return false
-      const factor = quantity(1, json[2]).convert(target).magnitude.N()
+      const factor = createQuantity(1, json[2]).convert(target).magnitude.N()
       return Math.abs(factor - 1) < 1e-9
     },
     /**
@@ -1700,7 +1690,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * whose final zeros don't count without a decimal point.
      *
      * @example
-     * expr('9.81', 'm/s^2').hasSignificantFigures(3) // true
+     * quantity('9.81', 'm/s^2').hasSignificantFigures(3) // true
      */
     hasSignificantFigures: (n: number) => {
       const written = writtenMagnitude(rawQuantity)
@@ -1711,8 +1701,8 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * a named unit when there is one, such as N or J, and base units otherwise.
      *
      * @example
-     * expr('90', 'km/h').toSI() // 25 m/s
-     * expr('2', 'kN').toSI() // 2000 N
+     * quantity('90', 'km/h').toSI() // 25 m/s
+     * quantity('2', 'kN').toSI() // 2000 N
      */
     toSI: () => {
       const dimension = getExpressionDimension(json[2] as string)
@@ -1729,8 +1719,8 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * or relative to `other`, as a percentage such as `'2%'`.
      *
      * @example
-     * await expr('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
-     * await expr('98', 'cm').isEqual(['1', 'm'], { tolerance: '5%' }) // true
+     * await quantity('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
+     * await quantity('98', 'cm').isEqual(['1', 'm'], { tolerance: '5%' }) // true
      */
     // eslint-disable-next-line @typescript-eslint/require-await -- Async like an expression's isEqual, to be awaited the same way.
     isEqual: async (
@@ -1740,16 +1730,19 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       const other = v.parse(QuantityValue, rawOther)
       if (!compatible(other)) return false
       const relative = (percentage: string) =>
-        quantity((Math.abs(node(other[1]).N()) * Number(percentage.slice(0, -1))) / 100, other[2])
+        createQuantity(
+          (Math.abs(node(other[1]).N()) * Number(percentage.slice(0, -1))) / 100,
+          other[2],
+        )
       const given = options.tolerance ?? 0
       const isPercentage = (t: typeof given): t is `${number}%` =>
         typeof t === 'string' && t.endsWith('%')
       const tolerance =
         typeof given === 'number'
-          ? quantity(given, other[2])
+          ? createQuantity(given, other[2])
           : isPercentage(given)
             ? relative(given)
-            : quantity(given)
+            : createQuantity(given)
       if (!compatible(tolerance.json))
         throw new Error(
           `The tolerance ${stringify(tolerance.json)} is not in a unit compatible with ${stringify(json)}`,
@@ -1766,8 +1759,8 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * `undefined` when nothing is wrong. The tolerance is absolute in the expected unit, or a percentage, 1 % by default.
      *
      * @example
-     * expr('1200', 'm').diagnose(['1.2', 'm'], { unit: 'm' }) // { code: 'power-of-ten', exponent: 3 }
-     * expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+     * quantity('1200', 'm').diagnose(['1.2', 'm'], { unit: 'm' }) // { code: 'power-of-ten', exponent: 3 }
+     * quantity('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
      */
     diagnose: <const Suspect extends string = never>(
       rawExpected: QuantityLike,
@@ -1778,7 +1771,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
         figures?: number
       } = {},
     ): QuantityIssue<Suspect> | undefined => {
-      const expected = quantity(rawExpected)
+      const expected = createQuantity(rawExpected)
       const unit = expected.unit
       if (!compatible(expected.json))
         return {
@@ -1786,9 +1779,9 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
           written: unitText(unitDimension(json[2])),
           expected: unitText(unitDimension(unit)),
         }
-      const inExpectedUnit = (q: QuantityLike) => quantity(q).convert(unit).magnitude.N()
+      const inExpectedUnit = (q: QuantityLike) => createQuantity(q).convert(unit).magnitude.N()
       const numeric = diagnoseNumber(
-        quantity(...rawQuantity)
+        createQuantity(...rawQuantity)
           .convert(unit)
           .magnitude.N(),
         expected.magnitude.N(),
@@ -1798,11 +1791,11 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
         },
       )
       if (numeric) return numeric
-      if (options.unit !== undefined && !quantity(...rawQuantity).isInUnit(options.unit))
+      if (options.unit !== undefined && !createQuantity(...rawQuantity).isInUnit(options.unit))
         return { code: 'unit', expected: unitText(unitDimension(options.unit), options.unit) }
       if (
         options.figures !== undefined &&
-        !quantity(...rawQuantity).hasSignificantFigures(options.figures)
+        !createQuantity(...rawQuantity).hasSignificantFigures(options.figures)
       ) {
         const written = writtenMagnitude(rawQuantity)
         return {
@@ -1820,7 +1813,7 @@ export function quantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
     /**
      * The quantity with a numeric magnitude, rounded to `precision` decimals if given.
      */
-    N: (precision?: number) => quantity(node(json[1]).N(precision), json[2]),
+    N: (precision?: number) => createQuantity(node(json[1]).N(precision), json[2]),
     rawInput: rawQuantity,
     toJSON: () => rawQuantity,
   }
@@ -1916,13 +1909,13 @@ export type VectorLike = v.InferInput<typeof VectorValue>
 const canonical = (json: MathJsonExpression) => ce.expr(json).json
 
 /**
- * A vector, from the list of its components, as `expr([…], 'vector')` makes.
+ * A vector, from the list of its components, as `vector([…])` makes.
  * Components are LaTeX, numbers or expressions;
  * results are vectors or expressions in turn.
  *
  * @example
- * const u = expr(['1', '2', '0'], 'vector')
- * const v = expr(['0', '1', 'a'], 'vector')
+ * const u = vector(['1', '2', '0'])
+ * const v = vector(['0', '1', 'a'])
  * u.add(v) // (1, 3, a)
  * await u.dot(v).isEqual(2) // true, displayed 0a + 2
  * u.cross(v) // (2a, -a, 1)
@@ -2003,9 +1996,11 @@ export function vector(rawInput: VectorLike) {
      * The determinant of the vector and the others given, one fewer than the dimension:
      * 0 when they are linearly dependent; in 2D, the signed area of their parallelogram.
      *
+     * @deprecated Use `matrix.fromColumns(u, v, …).det()`, from `@learning/core`, written out as a vmatrix.
+     *
      * @example
-     * expr(['1', '2'], 'vector').det(['3', '4']) // -2
-     * expr(['1', '0', '0'], 'vector').det(['0', '1', '0'], ['0', '0', '1']) // 1
+     * vector(['1', '2']).det(['3', '4']) // -2
+     * vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']) // 1
      */
     det: (...rawOthers: VectorLike[]) => {
       const others = rawOthers.map((other) => sameDimension(other, 'determinant'))
@@ -2033,7 +2028,7 @@ export function vector(rawInput: VectorLike) {
      * The zero vector is parallel to every vector.
      *
      * @example
-     * await expr(['1', '2'], 'vector').isParallel(['-2', '-4']) // true
+     * await vector(['1', '2']).isParallel(['-2', '-4']) // true
      */
     isParallel: async (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'parallelism')
@@ -2052,7 +2047,7 @@ export function vector(rawInput: VectorLike) {
      * Whether the vector is orthogonal to another: their dot product is 0.
      *
      * @example
-     * await expr(['1', '2'], 'vector').isOrthogonal(['-2', '1']) // true
+     * await vector(['1', '2']).isOrthogonal(['-2', '1']) // true
      */
     isOrthogonal: (rawOther: VectorLike) => self().dot(rawOther).isEqual(0),
     /**
@@ -2064,7 +2059,7 @@ export function vector(rawInput: VectorLike) {
      * It is displayed as written: compare it, or get its value with `N`.
      *
      * @example
-     * await expr(['1', '0'], 'vector').angle(['1', '1']).isEqual('\\frac{\\pi}{4}') // true
+     * await vector(['1', '0']).angle(['1', '1']).isEqual('\\frac{\\pi}{4}') // true
      */
     angle: (rawOther: VectorLike) => {
       const other = vector(rawOther)
@@ -2080,7 +2075,7 @@ export function vector(rawInput: VectorLike) {
      * `(1 ; -2)` in French, `(1, -2)` in English.
      *
      * @example
-     * tex`A${expr(['1', '-2'], 'vector').coordinates()}` // A(1 ; -2) on a French page
+     * tex`A${vector(['1', '-2']).coordinates()}` // A(1 ; -2) on a French page
      */
     coordinates: () => ({
       latex: async (notation?: Notation) => {
@@ -2102,7 +2097,7 @@ export function vector(rawInput: VectorLike) {
      * The orthogonal projection onto another vector.
      *
      * @example
-     * expr(['2', '3'], 'vector').projection(['1', '0']) // (2, 0)
+     * vector(['2', '3']).projection(['1', '0']) // (2, 0)
      */
     projection: (rawOnto: VectorLike) => {
       const onto = vector(rawOnto)
@@ -2131,7 +2126,7 @@ export function vector(rawInput: VectorLike) {
      * the lengths of its projections on the axes, those of the sides of its right triangle in the plane.
      *
      * @example
-     * expr(['-3', '4'], 'vector').abs() // (3, 4)
+     * vector(['-3', '4']).abs() // (3, 4)
      */
     // Simplified by Compute Engine, which knows the sign of numbers and radicals: |-3| is 3.
     abs: () => vector(components.map((c) => ({ json: ce.expr(['Abs', c.json]).simplify().json }))),
@@ -2141,7 +2136,7 @@ export function vector(rawInput: VectorLike) {
      * where `c - a` reads more simply than `|c - a|` and has the same square.
      *
      * @example
-     * expr(['-3', 'c - a'], 'vector').absWhereKnown() // (3, c - a)
+     * vector(['-3', 'c - a']).absWhereKnown() // (3, c - a)
      */
     absWhereKnown: () =>
       vector(
@@ -2182,7 +2177,161 @@ function determinant(rows: MathJsonExpression[][]): MathJsonExpression {
   return ['Add', ...terms]
 }
 
-export type Quantity = ReturnType<typeof quantity>
+/** Arithmetic on integers and fractions only, which Compute Engine carries out exactly. */
+function isRationalArithmetic(json: MathJsonExpression): boolean {
+  if (typeof json === 'number') return Number.isInteger(json)
+  const arithmetic = ['Add', 'Subtract', 'Multiply', 'Divide', 'Negate', 'Rational']
+  return (
+    isMathJsonFunction(json) &&
+    arithmetic.includes(json[0]) &&
+    json.slice(1).every(isRationalArithmetic)
+  )
+}
+
+/** Whether a number is zero: rational arithmetic decided by Compute Engine, anything else by SymAPI. */
+async function isZero(json: MathJsonExpression): Promise<boolean> {
+  if (isRationalArithmetic(json)) return ce.expr(json).evaluate().is(0)
+  return node(json).isEqual(0)
+}
+
+/**
+ * A matrix, from the list of its rows, as LaTeX and NumPy write it:
+ * `matrix([['1', '2'], ['3', '4']])`.
+ * `matrix.fromColumns(u, v, w)` builds one whose columns are the vectors given.
+ *
+ * @example
+ * const A = matrix([['1', '2'], ['3', '4']])
+ * A.det() // written as a vmatrix; its value with N() or simplify(): -2
+ * await A.rank() // 2
+ * await matrix.fromColumns(['1', '2'], ['2', '4']).isInvertible() // false
+ */
+export function matrix(rawRows: VectorLike[]) {
+  const rows = rawRows.map((row) => v.parse(VectorValue, row).map(({ json }) => json))
+  const columnCount = rows[0]?.length ?? 0
+  if (columnCount === 0) throw new Error('A matrix needs at least one row and one column')
+  if (rows.some((row) => row.length !== columnCount))
+    throw new Error(`The rows of a matrix must all have ${columnCount} entries`)
+  const json: MathJsonExpression = [
+    'List',
+    ...rows.map((row): MathJsonExpression => ['List', ...row]),
+  ]
+  const describe = () => `the ${rows.length}×${columnCount} matrix ${stringify(json)}`
+
+  /** Rank and invertibility read numbers: with symbols, the answer can change with their values. */
+  const numbersOnly = (question: string) => {
+    const unknowns = ce.expr(json, { form: 'raw' }).unknowns
+    if (unknowns.length > 0)
+      throw new Error(
+        `The ${question} of a matrix is only computed for numbers, but ${describe()} has the unknowns ${unknowns.join(', ')}`,
+      )
+  }
+
+  const rank = async () => {
+    numbersOnly('rank')
+    // Gaussian elimination without division, each entry kept exact: a pivot only has to be non-zero.
+    const reduced = rows.map((row) => [...row])
+    let rank = 0
+    for (let column = 0; column < columnCount && rank < reduced.length; column++) {
+      const zeros = await Promise.all(reduced.slice(rank).map((row) => isZero(row[column]!)))
+      const found = zeros.indexOf(false)
+      if (found === -1) continue
+      const pivotRow = reduced.splice(rank + found, 1)[0]!
+      reduced.splice(rank, 0, pivotRow)
+      const pivot = pivotRow[column]!
+      for (let i = rank + 1; i < reduced.length; i++) {
+        const row = reduced[i]!
+        const factor = row[column]!
+        reduced[i] = row.map(
+          (entry, j) =>
+            ce
+              .expr(['Subtract', ['Multiply', pivot, entry], ['Multiply', factor, pivotRow[j]!]])
+              .simplify().json,
+        )
+      }
+      rank++
+    }
+    return rank
+  }
+
+  return {
+    json,
+    /** The rows, as vectors. */
+    rows: rows.map((row) => vector(row.map((entry) => ({ json: entry })))),
+    /** The columns, as vectors. */
+    columns: range(columnCount).map((j) => vector(rows.map((row) => ({ json: row[j]! })))),
+    /**
+     * The determinant of a square matrix, written out as a vmatrix:
+     * `N()`, `simplify()` and `isEqual` give its value, exactly, symbols included.
+     *
+     * @example
+     * matrix([['1', '2'], ['3', '4']]).det() // \begin{vmatrix}1 & 2\\ 3 & 4\end{vmatrix}
+     * await matrix([['a', 'b'], ['c', 'd']]).det().isEqual('ad - bc') // true
+     */
+    det: () => {
+      if (rows.length !== columnCount)
+        throw new Error(`Only a square matrix has a determinant, not ${describe()}`)
+      const expansion = canonical(determinant(rows))
+      return build({ rawInput: expansion, json: expansion }, () =>
+        writtenLatex(['Determinant', ['Matrix', json]], ce),
+      )
+    },
+    /**
+     * The rank: the number of linearly independent rows, or columns.
+     * Only for numbers, fractions and roots included: a matrix with symbols throws,
+     * since its rank can depend on their values.
+     *
+     * @example
+     * await matrix([['1', '2'], ['2', '4']]).rank() // 1
+     */
+    rank,
+    /**
+     * Whether a square matrix is invertible, its rank being its size.
+     * Only for numbers, as `rank`.
+     *
+     * @example
+     * await matrix([['1', '2'], ['3', '4']]).isInvertible() // true
+     */
+    isInvertible: async () => {
+      if (rows.length !== columnCount)
+        throw new Error(`Only a square matrix can be invertible, not ${describe()}`)
+      return (await rank()) === columnCount
+    },
+    latex: async () => {
+      const lines = await mapAsync(rows, async (row) =>
+        (await mapAsync(row, (entry) => Promise.resolve(node(entry).latex()))).join(' & '),
+      )
+      return `\\begin{bmatrix}${lines.join('\\\\')}\\end{bmatrix}`
+    },
+  }
+}
+
+export type Matrix = ReturnType<typeof matrix>
+
+/**
+ * The matrix whose rows are the vectors given, as `matrix` reads them.
+ *
+ * @example
+ * matrix.fromRows(['1', '2'], ['3', '4']) // the same as matrix([['1', '2'], ['3', '4']])
+ */
+matrix.fromRows = (...rows: VectorLike[]) => matrix(rows)
+
+/**
+ * The matrix whose columns are the vectors given:
+ * their determinant, or whether they are linearly independent, is a question about it.
+ *
+ * @example
+ * matrix.fromColumns(['1', '0'], ['2', '1']) // [[1, 2], [0, 1]]
+ * await matrix.fromColumns(u, v, w).rank() // 3 when u, v and w are independent
+ */
+matrix.fromColumns = (...columns: VectorLike[]) => {
+  const entries = columns.map((column) => v.parse(VectorValue, column))
+  const rowCount = entries[0]?.length ?? 0
+  if (entries.some((column) => column.length !== rowCount))
+    throw new Error(`The columns of a matrix must all have ${rowCount} entries`)
+  return matrix(range(rowCount).map((i) => entries.map((column) => column[i]!)))
+}
+
+export type Quantity = ReturnType<typeof createQuantity>
 
 /** The content of each `\placeholder[id]{…}` of a math field's LaTeX, by id. */
 function extractPrompts(latex: string) {
@@ -2225,13 +2374,38 @@ function quantityFromLatex(latex: string) {
   let result: Quantity
   if (magnitude !== undefined || unit !== undefined) {
     if (!magnitude?.trim() || !unit?.trim()) throw new Error(`Incomplete quantity: ${latex}`)
-    result = quantity(magnitude, unitLatex(unit))
+    result = createQuantity(magnitude, unitLatex(unit))
   } else {
     const json = ce.parse(latex).json
     if (!isQuantityJson(json)) throw new Error(`Not a quantity: ${latex}`)
-    result = quantity(typeof json[1] === 'number' ? String(json[1]) : { json: json[1] }, json[2])
+    result = createQuantity(
+      typeof json[1] === 'number' ? String(json[1]) : { json: json[1] },
+      json[2],
+    )
   }
   return Object.assign(result, { toJSON: () => latex })
+}
+
+/**
+ * A physical quantity, a magnitude with a unit,
+ * written in LaTeX, `quantity('9.81\\,\\mathrm{m/s^2}')`, as a teacher writes it or a quantity field gives it,
+ * or made from its magnitude and unit, `quantity('9.81', 'm/s^2')` or `quantity(['9.81', 'm/s^2'])`.
+ * Units are written as Compute Engine reads them, such as `'m'`, `'km/h'` or `'N'`.
+ * A quantity read from LaTeX is saved as that LaTeX, which the field shows again.
+ *
+ * @example
+ * const speed = quantity('90', 'km/h')
+ * speed.convert('m/s') // 25 m/s
+ * await speed.isEqual(['25', 'm/s']) // true
+ * await quantity('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
+ * await quantity('90\\,\\mathrm{km/h}').isEqual(['25', 'm/s']) // true
+ */
+export function quantity(value: string | QuantityLike): Quantity
+export function quantity(magnitude: MathInput, unit: Unit): Quantity
+export function quantity(...args: [string] | v.InferInput<typeof QuantityArgs>): Quantity {
+  const [first] = args
+  if (args.length === 1 && typeof first === 'string') return quantityFromLatex(first)
+  return createQuantity(...args)
 }
 
 /**
@@ -2269,33 +2443,28 @@ export function expr(input: MathInput, type?: undefined): Expression<'output'>
  */
 export function expr(input: MathInput, type: 'set'): ReturnType<typeof set>
 /**
- * A vector, from the list of its components: see `vector`.
+ * A vector, from the list of its components.
  *
- * @example
- * expr(['1', '2', '0'], 'vector').cross(['0', '1', '0']) // (0, 0, 1)
+ * @deprecated Use `vector([…])`, from `@learning/core`.
  */
-export function expr(input: VectorLike, type: 'vector'): ReturnType<typeof vector>
+export function expr(input: VectorLike, type: 'vector'): Vector
 /**
- * A physical quantity: the expression as a magnitude in the unit given, see `quantity`.
+ * A physical quantity written in LaTeX, or made from its magnitude and unit.
  *
- * @example
- * expr('90', 'km/h').convert('m/s') // 25 m/s
- */
-/**
- * A physical quantity written in LaTeX, `9.81\,\mathrm{m/s^2}`, as a quantity field gives it,
- * or made from its magnitude and unit, `['9.81', 'm/s^2']`: see `quantity`.
- *
- * @example
- * await expr('90\\,\\mathrm{km/h}', 'quantity').isEqual(['25', 'm/s']) // true
+ * @deprecated Use `quantity(…)`, from `@learning/core`: `quantity('9.81\\,\\mathrm{m/s^2}')`.
  */
 export function expr(input: string | QuantityLike, type: 'quantity'): Quantity
+/**
+ * A physical quantity, the expression as a magnitude in the unit given.
+ *
+ * @deprecated Use `quantity(magnitude, unit)`, from `@learning/core`: `quantity('90', 'km/h')`.
+ */
 export function expr(input: MathInput, type: string): Quantity
 export function expr(input?: MathInput | VectorLike | QuantityLike, type?: string) {
   if (input === undefined) return undefined
   if (type === undefined) return expression(input as MathInput)
   if (type === 'vector') return vector(input as VectorLike)
   if (type === 'set') return set(input as MathInput)
-  if (type === 'quantity')
-    return typeof input === 'string' ? quantityFromLatex(input) : quantity(input as QuantityLike)
+  if (type === 'quantity') return quantity(input as string | QuantityLike)
   return quantity(input as MathInput, type)
 }

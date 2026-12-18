@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { constant } from './constants'
-import { expr } from './expr'
+import { expr, quantity } from './expr'
 import { describeDimensionIssue, describeNumericIssue, diagnoseNumber, unitText } from './physics'
 
 const symbols = {
@@ -112,29 +112,34 @@ describe('diagnose', () => {
   })
 
   test('quantities', () => {
-    expect(expr('1200', 'm').diagnose(['1.2', 'm'])).toEqual({ code: 'power-of-ten', exponent: 3 })
-    expect(expr('1.2', 'km').diagnose(['1200', 'm'])).toBeUndefined()
-    expect(expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' })).toEqual({
+    expect(quantity('1200', 'm').diagnose(['1.2', 'm'])).toEqual({
+      code: 'power-of-ten',
+      exponent: 3,
+    })
+    expect(quantity('1.2', 'km').diagnose(['1200', 'm'])).toBeUndefined()
+    expect(quantity('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' })).toEqual({
       code: 'unit',
       expected: 'm',
     })
-    expect(expr('25', 'm/s').diagnose(['25', 'm'])).toEqual({
+    expect(quantity('25', 'm/s').diagnose(['25', 'm'])).toEqual({
       code: 'dimension',
       written: 'm/s',
       expected: 'm',
     })
-    expect(expr('9.8', 'm/s^2').diagnose(['9.81', 'm/s^2'], { figures: 3 })).toEqual({
+    expect(quantity('9.8', 'm/s^2').diagnose(['9.81', 'm/s^2'], { figures: 3 })).toEqual({
       code: 'significant-figures',
       written: 2,
       expected: 3,
     })
     expect(
-      expr('90', 'm/s').diagnose(['25', 'm/s'], { suspects: { 'km/h': ['90', 'km/h'] } }),
+      quantity('90', 'm/s').diagnose(['25', 'm/s'], { suspects: { 'km/h': ['90', 'km/h'] } }),
     ).toEqual({
       code: 'unknown',
     })
     expect(
-      expr('90', 'm/s').diagnose(['25', 'm/s'], { suspects: { 'not-converted': ['90', 'm/s'] } }),
+      quantity('90', 'm/s').diagnose(['25', 'm/s'], {
+        suspects: { 'not-converted': ['90', 'm/s'] },
+      }),
     ).toEqual({
       code: 'suspect',
       name: 'not-converted',

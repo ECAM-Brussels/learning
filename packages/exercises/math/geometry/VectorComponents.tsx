@@ -1,5 +1,5 @@
 import { Attempt, Board, Coach, PointInput } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { createStep, schemas, tex, vector, type Expression } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { remediation, type Mistake } from '../../remediation'
@@ -25,7 +25,7 @@ export const VectorFromPointsData = v.pipe(
 type Data = v.InferOutput<typeof VectorFromPointsData>
 type Inputs = { x: Expression<'output'>; y: Expression<'output'> }
 
-const makeVector = ({ x, y }: Inputs) => expr([x, y], 'vector')
+const makeVector = ({ x, y }: Inputs) => vector([x, y])
 
 /** The tip after the coordinates of `A` and `B` added, or `B`'s copied. */
 const followArrow = () => (

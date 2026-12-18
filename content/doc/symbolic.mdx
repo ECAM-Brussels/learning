@@ -2,15 +2,16 @@
 title: Manipuler des expressions mathématiques
 ---
 
-import { expr, tex } from '@learning/core'
+import { expr, matrix, tex, vector } from '@learning/core'
 
 # Manipuler des expressions mathématiques
 
 Pour corriger une réponse ou écrire un exercice,
 la plateforme transforme le LaTeX en **expression** que le calcul formel sait manipuler,
 comme on le ferait à la main.
-Cette page présente les deux fonctions qui le permettent :
-`expr`, qui crée une expression, et `tex`, qui l'affiche.
+Cette page présente les fonctions qui le permettent :
+`expr`, qui crée une expression, et `tex`, qui l'affiche,
+ainsi que `vector`, `matrix` et `quantity`, pour les vecteurs, les matrices et les grandeurs physiques.
 
 ## Créer une expression
 
@@ -131,7 +132,7 @@ Le domaine de définition se compare ainsi à la réponse d'un·e étudiant·e, 
 
 ## Vecteurs
 
-`expr(['1', '2', '0'], 'vector')` crée un vecteur à partir de ses composantes,
+`vector(['1', '2', '0'])` crée un vecteur à partir de ses composantes,
 et `vector.fromPoints(A, B)` le vecteur {tex`\overrightarrow{AB}`} à partir des coordonnées de deux points.
 Un vecteur s'additionne (`add`, `subtract`)
 et se multiplie par un nombre (`scale`).
@@ -139,14 +140,30 @@ Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme
 la valeur absolue de chaque composante (`abs`, les côtés de son triangle rectangle),
 ou seulement là où le signe est connu (`absWhereKnown`),
 pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
-l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
+l'angle avec un autre vecteur (`angle`) et sa projection (`projection`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
 `coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
-{tex`A${expr(['1', '-2'], 'vector').coordinates()}`}.
+{tex`A${vector(['1', '-2']).coordinates()}`}.
+
+## Matrices
+
+`matrix([['1', '2'], ['3', '4']])` crée une matrice à partir de ses lignes, comme on l'écrit en LaTeX ou avec NumPy,
+et `matrix.fromColumns(u, v, w)` la matrice dont les colonnes sont les vecteurs donnés.
+`det()` donne son déterminant, écrit tel quel :
+`N()`, `simplify()` et `isEqual` en donnent la valeur, exacte même avec des racines ou des lettres.
+
+{tex.display`${matrix([['1', '2'], ['3', '4']]).det()} = ${matrix([['1', '2'], ['3', '4']]).det().simplify()}`}
+
+`rank()` donne le rang de la matrice, et `isInvertible()` dit si elle est inversible.
+Des vecteurs sont linéairement indépendants quand le rang de la matrice dont ils sont les colonnes est leur nombre :
+`await matrix.fromColumns(u, v, w).rank()` vaut $3$ pour trois vecteurs indépendants.
+Le rang et l'inversibilité ne se calculent qu'avec des nombres (fractions et racines comprises) :
+avec des lettres, la réponse dépendrait de leurs valeurs, et la plateforme refuse de la deviner.
 
 ## Grandeurs physiques
 
-`expr('90', 'km/h')` crée une grandeur, une valeur et son unité :
+`quantity('90', 'km/h')` crée une grandeur, une valeur et son unité,
+et `quantity('90\\,\\mathrm{km/h}')` la lit en LaTeX, comme l'écrit un champ de grandeur :
 `convert('m/s')` la convertit, `toSI()` l'écrit en unités du Système international,
 et `add`, `subtract`, `multiply`, `divide` et `pow` calculent avec leurs unités.
 Pour corriger :
@@ -158,6 +175,11 @@ Pour corriger :
 | `q.measuresSameAs('km/h')`                      | La grandeur est une vitesse, même si la valeur est fausse  |
 | `q.isInUnit('km/h')`                            | La réponse est donnée en km/h                              |
 | `q.hasSignificantFigures(3)`                    | La valeur est écrite avec $3$ chiffres significatifs       |
+
+Les anciennes écritures `expr(['1', '2'], 'vector')`, `expr('…', 'quantity')` et `expr('90', 'km/h')`,
+ainsi que le déterminant de vecteurs `u.det(v)`, que remplace `matrix.fromColumns(u, v).det()`,
+fonctionnent encore, mais sont dépréciées et disparaîtront :
+l'éditeur les barre, et `bun run lint` les signale.
 
 Pour dire pourquoi une grandeur est fausse,
 et pour l'analyse dimensionnelle d'une formule,
