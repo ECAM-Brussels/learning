@@ -142,7 +142,35 @@ ou seulement là où le signe est connu (`absWhereKnown`),
 pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
 l'angle avec un autre vecteur (`angle`) et sa projection (`projection`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
-`coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
+`x.scaleFactorTo(y)` donne le nombre λ tel que $y = \lambda x$,
+ou `undefined` s'il n'existe pas :
+`x.scale(k)` donne `y` exactement quand `x.scaleFactorTo(y)` donne `k`.
+`vector.areDependent(x, y, z)` dit si des vecteurs sont linéairement dépendants, en toute dimension,
+et `x.isInSpan(y, z)` si `x` est une combinaison linéaire de `y` et `z` :
+ce n'est pas la même question,
+puisque $(1, 0, 0)$ et $(2, 0, 0)$ forment avec n'importe quel vecteur une famille dépendante,
+mais n'engendrent que leurs multiples.
+Ces deux-là reposent sur le rang d'une matrice (voir plus bas),
+et refusent des vecteurs avec des lettres,
+dont la réponse peut changer avec leur valeur.
+Ces trois méthodes attendent leur réponse : écrivez `await` devant.
+
+Le produit scalaire et la norme s'écrivent tels qu'on les calcule,
+les nombres négatifs entre parenthèses,
+pour une correction détaillée :
+`N()` et `simplify()` en donnent la valeur, et `isEqual` les compare.
+
+```mdx
+{tex`
+\vec{x}^T\vec{y}=${x.dot(y)}=${x.dot(y).N()}`}
+```
+
+{tex`
+\vec{x}^T\vec{y}=${vector([5, -1, 3]).dot([2, 4, -1])}=${vector([5, -1, 3]).dot([2, 4, -1]).N()}`}
+
+{tex`\|\vec{x}\|=${vector([3, -4]).norm()}=${vector([3, -4]).norm().N()}`}
+
+`coordinates()` écrit un vecteur comme les coordonnées d'un point, selon la notation de la page :
 {tex`A${vector(['1', '-2']).coordinates()}`}.
 
 ## Matrices
