@@ -1,4 +1,4 @@
-import { faCircleCheck, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 import { Fa } from './Fa'
@@ -24,12 +24,12 @@ export function CheckMark(props: {
       <Show when={props.value === true}>
         {/* Named the same in French and in English. */}
         <span role="img" aria-label="Correct" class="text-green-600">
-          <Fa icon={faCircleCheck} />
+          <Fa icon={faCheck} />
         </span>
       </Show>
       <Show when={props.value === false}>
         <span role="img" aria-label="Incorrect" class="text-red-600">
-          <Fa icon={faCircleXmark} />
+          <Fa icon={faXmark} />
         </span>
       </Show>
     </span>
