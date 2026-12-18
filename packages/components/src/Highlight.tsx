@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web'
 import { dedent } from 'es-toolkit/string'
 import { createMemo, For, Loading } from 'solid-js'
 import { cn } from './classes'
-import { CODE_PADDING, codeFrame, highlightedLine, LINE_NUMBERS } from './Code/frame'
+import { CODE_PADDING, codeFrame, highlightedLine, LINE_NUMBERS, readOnlyFrame } from './Code/frame'
 
 import type { Token } from './Code/highlighter'
 
@@ -89,7 +89,7 @@ export function CodeLines(props: CodeLinesProps) {
 /** Code to read, highlighted as an editor shows it. */
 export function Highlight(props: CodeLinesProps & { class?: string }) {
   return (
-    <div data-code class={cn(codeFrame, 'my-5', props.class)}>
+    <div data-code class={cn(codeFrame, readOnlyFrame, 'my-5', props.class)}>
       <CodeLines code={props.code} lang={props.lang} highlight={props.highlight} />
     </div>
   )

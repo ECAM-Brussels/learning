@@ -34,7 +34,7 @@ describe('Highlight', () => {
       <Highlight code={'a\nb\nc'} lang="python" highlight={[1, -1]} />
     ))
     await coloured(container)
-    const marked = lines(container).filter((line) => line.classList.contains('bg-sky-100/50'))
+    const marked = lines(container).filter((line) => line.classList.contains('bg-sky-100'))
     expect(marked.map((line) => line.textContent)).toEqual(['a', 'c'])
   })
 

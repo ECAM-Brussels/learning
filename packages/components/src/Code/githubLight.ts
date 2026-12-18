@@ -31,11 +31,11 @@ const colours = HighlightStyle.define([
 ])
 
 const frame = EditorView.theme({
-  '&': { color: '#24292e', backgroundColor: '#fff', fontSize: 'inherit' },
+  '&': { color: '#24292e', backgroundColor: 'var(--code-background)', fontSize: 'inherit' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'inherit', lineHeight: 'inherit' },
   '.cm-content': { padding: `${CODE_PADDING}px 0` },
-  '.cm-gutters': { backgroundColor: '#fff', color: '#1b1f234d', border: 'none' },
+  '.cm-gutters': { backgroundColor: 'var(--code-background)', color: '#1b1f234d', border: 'none' },
   // Laid out as the highlighted code: the line numbers, then the code, without folding arrows between them
   // (important: basicSetup's gutter styles win over this theme's otherwise).
   '.cm-gutters .cm-gutter.cm-foldGutter': { display: 'none !important' },

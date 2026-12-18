@@ -94,6 +94,23 @@ describe('Code', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
+  test('a pencil marks the code that can be edited, and only that code', async () => {
+    render(() => (
+      <>
+        <Code lang="python">x = 1</Code>
+        <Code lang="python" readOnly>
+          y = 1
+        </Code>
+      </>
+    ))
+    await waitFor(() => expect(screen.getByText('y = 1')).toBeInTheDocument())
+    const marked = Array.from(
+      document.querySelectorAll('[data-code]'),
+      (code) => code.querySelector('[data-editable]') !== null,
+    )
+    expect(marked).toEqual([true, false])
+  })
+
   test('does not run the code unless asked', async () => {
     render(() => <Code lang="python">x = 1</Code>)
     await editor()

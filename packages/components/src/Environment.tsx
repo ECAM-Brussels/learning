@@ -19,43 +19,43 @@ const config = {
   definition: {
     label: { fr: 'Définition', en: 'Definition' },
     icon: faBook,
-    box: tw`border-sky-200 border-l-sky-500`,
+    box: tw`border-sky-700/20 border-l-sky-700/40`,
     heading: tw`bg-sky-50 text-sky-900`,
   },
   example: {
     label: { fr: 'Exemple', en: 'Example' },
     icon: faLightbulb,
-    box: tw`border-teal-200 border-l-teal-500`,
+    box: tw`border-teal-700/20 border-l-teal-700/40`,
     heading: tw`bg-teal-50 text-teal-900`,
   },
   remark: {
     label: { fr: 'Remarque', en: 'Remark' },
     icon: faCircleExclamation,
-    box: tw`border-amber-200 border-l-amber-500`,
+    box: tw`border-amber-700/20 border-l-amber-700/40`,
     heading: tw`bg-amber-50 text-amber-900`,
   },
   exercise: {
     label: { fr: 'Exercice', en: 'Exercise' },
     icon: faPencil,
-    box: tw`border-indigo-200 border-l-indigo-500`,
+    box: tw`border-indigo-700/20 border-l-indigo-700/40`,
     heading: tw`bg-indigo-50 text-indigo-900`,
   },
   question: {
     label: { fr: 'Question', en: 'Question' },
     icon: faCircleQuestion,
-    box: tw`border-fuchsia-200 border-l-fuchsia-500`,
+    box: tw`border-fuchsia-700/20 border-l-fuchsia-700/40`,
     heading: tw`bg-fuchsia-50 text-fuchsia-900`,
   },
   info: {
     label: { fr: 'Info', en: 'Info' },
     icon: faCircleInfo,
-    box: tw`border-slate-200 border-l-slate-400`,
+    box: tw`border-slate-700/20 border-l-slate-700/40`,
     heading: tw`bg-slate-50 text-slate-800`,
   },
   proposition: {
     label: { fr: 'Proposition', en: 'Proposition' },
     icon: faScaleBalanced,
-    box: tw`border-violet-200 border-l-violet-500`,
+    box: tw`border-violet-700/20 border-l-violet-700/40`,
     heading: tw`bg-violet-50 text-violet-900`,
   },
   // Every box a directive may name (`packages/mdx/syntax.js`, which ESLint checks pages against).
@@ -82,19 +82,12 @@ export function Environment(props: {
         config[props.type].box,
       ]}
     >
-      <h3
-        class={[
-          'not-prose flex items-baseline gap-2 px-4 py-2 font-display font-semibold',
-          config[props.type].heading,
-        ]}
-      >
-        <Fa icon={config[props.type].icon} class="shrink-0 self-center text-sm opacity-70" />
-        <span>
-          {config[props.type].label[lang()]}
-          <Show when={props.title}>
-            {(title) => <span class="font-sans font-light"> ({title()})</span>}
-          </Show>
-        </span>
+      <h3 class={['not-prose px-4 py-2 font-display font-semibold', config[props.type].heading]}>
+        <Fa icon={config[props.type].icon} class="mr-2 -translate-y-px text-sm opacity-70" />
+        {config[props.type].label[lang()]}
+        <Show when={props.title}>
+          {(title) => <span class="font-sans font-light"> ({title()})</span>}
+        </Show>
       </h3>
       <div class="p-4 *:first:mt-0 *:last:mb-0 sm:px-5">{props.children}</div>
     </div>
