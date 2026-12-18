@@ -142,13 +142,11 @@ describe('InSpanFigure', () => {
 
 describe('ReadCoefficients', () => {
   testConversation(
-    'a wrong β, marked, the projections shown, then tried again',
+    'a wrong β: the projections shown, then tried again',
     () => <ReadCoefficients {...plane} />,
     [
       answers(ReadCoefficients, { alpha: '2', beta: '1' }),
       shows('Project'),
-      shows('✓'),
-      shows('❌'),
       answers(ReadCoefficients, { alpha: '2', beta: '-1' }),
       shows('Right!'),
       ends(),

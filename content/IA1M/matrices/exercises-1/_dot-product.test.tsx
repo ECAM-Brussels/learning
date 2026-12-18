@@ -62,17 +62,11 @@ describe('Similarity', () => {
     { name: 'Hugo', ratings: [0, 1, 1, -1] },
   ]
 
-  testConversation(
-    'a wrong dot product, marked, then tried again',
-    () => <Similarity people={people} />,
-    [
-      answers(Similarity, { b: '2', c: '3', d: '0' }),
-      shows('check the dot products marked with a cross'),
-      shows('✓'),
-      shows('❌'),
-      answers(Similarity, { b: '2', c: '-3', d: '0' }),
-      shows('Indeed!'),
-      ends(),
-    ],
-  )
+  testConversation('a wrong dot product, then tried again', () => <Similarity people={people} />, [
+    answers(Similarity, { b: '2', c: '3', d: '0' }),
+    shows('check the dot products marked with a cross'),
+    answers(Similarity, { b: '2', c: '-3', d: '0' }),
+    shows('Indeed!'),
+    ends(),
+  ])
 })

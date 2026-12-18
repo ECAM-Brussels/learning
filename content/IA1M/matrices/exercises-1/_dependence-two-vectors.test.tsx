@@ -9,6 +9,12 @@ drawsWholeNumbers({ randomDependenceFigure2D })
 
 describe('DependenceTwoVectors', () => {
   testConversation(
+    'independent vectors of ℝ³, recognised',
+    () => <DependenceTwoVectors x={[1, 2, -1]} y={[2, 4, 1]} />,
+    [answers(DependenceTwoVectors, 'Linearly independent'), shows('Indeed! There is no'), ends()],
+  )
+
+  testConversation(
     'independent vectors, recognised',
     () => <DependenceTwoVectors x={[2, -1]} y={[4, 1]} />,
     [answers(DependenceTwoVectors, 'Linearly independent'), shows('Indeed! There is no'), ends()],

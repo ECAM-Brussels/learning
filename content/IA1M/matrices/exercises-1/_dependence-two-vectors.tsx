@@ -1,12 +1,12 @@
 import { Attempt, Board } from '@learning/components'
-import { createDerivedStep, createStep, matrix, tex, type Vector } from '@learning/core'
+import { createDerivedStep, createStep, tex, type Vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { dynamic } from '@solidjs/web'
 import { randomInt, sample } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { TwoVectors } from '../vectors.figures'
-import { scaleFactorTo } from './_vectors'
+import { areParallel, scaleFactorTo } from './_vectors'
 
 // Each question's numbers are drawn by the function before it,
 // given in the page as `data={randomDependenceFigure2D}`:
@@ -97,7 +97,7 @@ export const DependenceTwoVectors = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: matrix.fromColumns(data.x, data.y).det().N() === 0 ? 'dependent' : 'independent',
+    answer: areParallel(data.x, data.y) ? 'dependent' : 'independent',
   }),
   {
     feedback: (ctx) => (
@@ -110,13 +110,13 @@ export const DependenceTwoVectors = createDerivedStep(
           </p>
           <Show when={!ctx.correct}>{ctx.next}</Show>
         </Match>
-        <Match when={matrix.fromColumns(ctx.data.x, ctx.data.y).det().N() === 0 && ctx.correct}>
+        <Match when={areParallel(ctx.data.x, ctx.data.y) && ctx.correct}>
           <FindRatio x={ctx.data.x} y={ctx.data.y} />
         </Match>
         <Match when={!ctx.correct}>
           <ParallelVectors x={ctx.data.x} y={ctx.data.y}>
             <Show
-              when={matrix.fromColumns(ctx.data.x, ctx.data.y).det().N() === 0}
+              when={areParallel(ctx.data.x, ctx.data.y)}
               fallback={
                 <>
                   <p>
@@ -166,13 +166,13 @@ export const ParallelVectors = createDerivedStep(
       </>
     ),
     choices: { parallel: 'Parallel', notParallel: 'Not parallel' },
-    answer: matrix.fromColumns(data.x, data.y).det().N() === 0 ? 'parallel' : 'notParallel',
+    answer: areParallel(data.x, data.y) ? 'parallel' : 'notParallel',
   }),
   {
     // Drawing allows resubmissions, which this question would otherwise inherit.
     options: { allowResubmissions: false },
     feedback: (ctx) => {
-      const parallel = () => matrix.fromColumns(ctx.data.x, ctx.data.y).det().N() === 0
+      const parallel = () => areParallel(ctx.data.x, ctx.data.y)
       return (
         <Switch>
           <Match when={!ctx.correct && !ctx.data.afterDrawing}>
@@ -248,7 +248,7 @@ const unit = (dimension: number, i: number) =>
   Array.from({ length: dimension }, (_, j) => (i === j ? 1 : 0))
 
 /** The student places x and y, and may retry until both are right. Its children follow. */
-export const DrawTwoVectors = createStep({
+const DrawTwoVectors = createStep({
   schema: {
     data: { x: 'vector', y: 'vector' },
     inputs: { x: v.array(v.number()), y: v.array(v.number()) },

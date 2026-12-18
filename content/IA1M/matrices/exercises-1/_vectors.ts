@@ -27,6 +27,11 @@ export function scaleFactorTo(u: VectorLike, v: VectorLike) {
   return expr(bp).divide(ap).simplify()
 }
 
+/** Whether one vector is a multiple of the other, in any dimension, as the zero vector is of any. */
+export function areParallel(u: VectorLike, v: VectorLike) {
+  return wholeNumbers(u).every((c) => c === 0) || scaleFactorTo(u, v) !== undefined
+}
+
 /**
  * The dot product written out, `1 \cdot 5 + 3 \cdot (-2)`, its signs and parentheses set by `subs`;
  * with itself, as a sum of squares.
