@@ -16,9 +16,13 @@ Do not port React patterns.
   — how to capture which scopes re-ran and why,
   from a page open on the dev server (`diagnostics: true` in `vite.config.ts`).
 
-Tests load Solid's production build, which reports no diagnostics:
-to see them, add `--conditions=development`, e.g. `bun test --conditions=development --conditions=browser`.
-The browser console shows them on the dev server.
+`bun run test` loads Solid's production build, which reports no diagnostics.
+`bun run test:diagnostics` runs the same tests with its development build, at the root or in a package,
+and fails a test during which Solid reports a mistake (`packages/components/diagnostics.testing.ts`); CI runs it as "Solid diagnostics".
+For one file, run `bun test --conditions=development --conditions=browser <file>`.
+The browser console shows them on the dev server, and the hydration test fails on those of any page.
+Fix the cause rather than silence it:
+`untrack` is only for a value meant to be read once, or that an effect tracks already, and says which in a comment.
 Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics report scopes by name.
 
 ## Running
@@ -175,6 +179,8 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
+  has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
 - Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:
   wrap it in `Show` only when its value itself can be missing (`null`, `undefined`, `false`), never to wait for it.
 - A step reads as what it asks and how it guides, for a human:

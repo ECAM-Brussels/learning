@@ -24,7 +24,8 @@ An exercise far down a page renders only once the reader nears it: reach it with
 ## The hydration test
 
 `bun run test:hydration` in `apps/ecam` renders every page, as a guest and as an admin, and hydrates it in Chrome,
-failing on a hydration mismatch or any error (root `AGENTS.md`, "Server rendering");
+failing on a hydration mismatch, any error (root `AGENTS.md`, "Server rendering")
+or any mistake Solid's diagnostics report, apart from what they only measure, such as waits (`measured`);
 CI runs it as a job of its own, apart from `bun run test`, after building the site, which checks the `client-only` and `server-only` markers.
 It needs Chrome or Chromium, takes a few minutes and about 6 GB,
 and `HYDRATION_ONLY=<part of an address>` checks only some pages.

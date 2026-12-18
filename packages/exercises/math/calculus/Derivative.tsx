@@ -12,7 +12,7 @@ import {
   type Expression,
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { Match, Show, Switch } from 'solid-js'
+import { createMemo, Match, Show, Switch } from 'solid-js'
 import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import {
   ChainRule,
@@ -29,7 +29,7 @@ type Data = { f: Expression<'output'>; notation: Notation; variable: string }
 type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
-const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritten()}`
+const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWritten()}`}</>
 
 /**
  * What the coach says of each mistake, made at `at`, from the most frequent:
@@ -343,42 +343,44 @@ function BreakDown(props: {
   part?: boolean
   Again: ScaffoldProps<Data, Inputs>['Again']
 }) {
-  const found = findDerivativeRule({ json: props.f }, props.variable)
-  const f = expr({ json: props.f })
-  const parts = found.parts.filter((part) => part !== props.variable)
+  const found = createMemo(() => findDerivativeRule({ json: props.f }, props.variable), {
+    name: 'derivative-rule',
+  })
+  const f = () => expr({ json: props.f })
+  const parts = () => found().parts.filter((part) => part !== props.variable)
   return (
     <Switch
       fallback={
         <>
-          <Show when={parts.length > 0}>
+          <Show when={parts().length > 0}>
             <Coach>
-              Dérivons d'abord {parts.length > 1 ? 'les parties' : 'la partie'} de{' '}
+              Dérivons d'abord {parts().length > 1 ? 'les parties' : 'la partie'} de{' '}
               <Part json={props.f} />.
             </Coach>
           </Show>
-          <Parts parts={parts} variable={props.variable} notation={props.notation}>
+          <Parts parts={parts()} variable={props.variable} notation={props.notation}>
             <Coach>
               <Switch>
-                <Match when={found.rule === 'sum'}>On additionne les dérivées des termes.</Match>
-                <Match when={found.rule === 'constant-multiple'}>
+                <Match when={found().rule === 'sum'}>On additionne les dérivées des termes.</Match>
+                <Match when={found().rule === 'constant-multiple'}>
                   Une constante en facteur reste en facteur{'\u00a0'}: {tex`(k\,u)' = k\,u'`}.
                 </Match>
-                <Match when={found.rule === 'quotient'}>
+                <Match when={found().rule === 'quotient'}>
                   <Part json={props.f} /> est un quotient{'\u00a0'}:{' '}
                   {tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.
                 </Match>
-                <Match when={found.rule === 'chain'}>
+                <Match when={found().rule === 'chain'}>
                   <Part json={props.f} /> est une composée{'\u00a0'}:{' '}
                   {tex`\big(g(u)\big)' = g'(u) \cdot u'`}.
                 </Match>
-                <Match when={found.rule === 'table'}>
+                <Match when={found().rule === 'table'}>
                   Retrouve la dérivée de <Part json={props.f} /> dans le tableau des dérivées
                   usuelles.
                 </Match>
               </Switch>
             </Coach>
             <Show when={props.part} fallback={<props.Again />}>
-              <Derivative f={f} variable={props.variable} notation={props.notation}>
+              <Derivative f={f()} variable={props.variable} notation={props.notation}>
                 <props.Again />
               </Derivative>
             </Show>
@@ -386,18 +388,18 @@ function BreakDown(props: {
         </>
       }
     >
-      <Match when={found.rule === 'chain' && found.outer !== undefined}>
-        <ChainRule f={f} variable={props.variable} notation={props.notation}>
+      <Match when={found().rule === 'chain' && found().outer !== undefined}>
+        <ChainRule f={f()} variable={props.variable} notation={props.notation}>
           <props.Again />
         </ChainRule>
       </Match>
-      <Match when={found.rule === 'product'}>
-        <ProductRule f={f} variable={props.variable} notation={props.notation}>
+      <Match when={found().rule === 'product'}>
+        <ProductRule f={f()} variable={props.variable} notation={props.notation}>
           <props.Again />
         </ProductRule>
       </Match>
-      <Match when={found.rule === 'quotient' && found.parts.length === 2}>
-        <QuotientRule f={f} variable={props.variable} notation={props.notation}>
+      <Match when={found().rule === 'quotient' && found().parts.length === 2}>
+        <QuotientRule f={f()} variable={props.variable} notation={props.notation}>
           <props.Again />
         </QuotientRule>
       </Match>

@@ -30,6 +30,10 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "test:diagnostics": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "test:watch": {
       "cache": false,
       "passThroughEnv": ["*"],

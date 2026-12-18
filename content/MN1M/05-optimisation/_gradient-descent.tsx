@@ -49,7 +49,7 @@ export function GradientDescentAnimation() {
       result.push(last)
     }
     return result
-  }, [x0()])
+  }, [0])
   return (
     <>
       <hgroup class="text-center">

@@ -94,7 +94,8 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
         let tab = await context.tab()
         for (let page = queue.shift(); page; page = queue.shift()) {
           try {
-            for (const problem of await tab.load(site.url + page)) {
+            // Once each: a figure may report the same one at every point it draws.
+            for (const problem of new Set(await tab.load(site.url + page))) {
               problems.push(`${user} ${page}: ${problem}`)
             }
           } catch {
@@ -133,6 +134,31 @@ test('every page hydrates in Chrome without a mismatch or an error', async () =>
 
 /** What Solid reports when hydration fails: keys the server didn't send, nodes it sent that nothing claimed, HTML the parser moved. */
 const hydrationProblem = /hydrat|INVALID_HTML_NESTING|unclaimed/i
+
+/**
+ * What Solid measures rather than a mistake it finds: waits, reruns and sizes, which vary with the machine's load.
+ * Any other code of its diagnostics (`node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`) fails the test.
+ */
+const measured = new Set([
+  'ABANDONED_FLIGHTS',
+  'ASYNC_WATERFALL',
+  'FALLBACK_FLASH',
+  'GRAPH_GROWTH',
+  'HOT_SCOPE_FANOUT',
+  'HOT_SCOPE_RERUNS',
+  'HOT_SCOPE_TIME',
+  'HUGE_FAN_IN',
+  'HUGE_FAN_OUT',
+  'LONG_HOLD',
+  'OPTIMISTIC_REVERTED',
+  'SILENT_HOLD',
+  'SSR_BOUNDARY_WATERFALL',
+  'STACKED_HOLDS',
+  'UNSTABLE_LIST_IDENTITY',
+  'UNSTABLE_MEMO_OUTPUT',
+  'WASTED_RECOMPUTE',
+  'WIDE_SCOPE_DEPS',
+])
 
 /** Screenshots taken, which number their files: guests and admins see the same pages. */
 let shots = 0
@@ -371,6 +397,12 @@ function describe(message: Message): string | undefined {
   }
   const text = args.map(show).join(' ')
   if (fromRouter(text, stackTrace?.callFrames ?? [])) return undefined
+  const code = /^\[([A-Z]+(?:_[A-Z]+)+)\]/.exec(text)?.[1]
+  if (type === 'warning' && code && !measured.has(code)) {
+    // With the component and the line it names, without its links to Solid's documentation.
+    const [first, ...details] = text.split('\n')
+    return [`${type}: ${first}`, ...details.filter((line) => /^\s+(in|at) /.test(line))].join('\n')
+  }
   if (type === 'error' || (type === 'warning' && hydrationProblem.test(text))) {
     return `${type}: ${text.split('\n')[0]}`
   }

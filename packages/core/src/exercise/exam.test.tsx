@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { createMemo, useContext } from 'solid-js'
+import { createMemo, Loading, useContext } from 'solid-js'
 import * as v from 'valibot'
 
 const { hasPermissions, getUser } = await import('./test.mocks')
@@ -54,6 +54,24 @@ describe('Exam', () => {
     ))
     await screen.findByText(/Ce test sera disponible à partir du/)
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  test('leaves the page around it on screen while it finds who is asking', async () => {
+    asStudent()
+    const user = Promise.withResolvers<{ id: string }>()
+    getUser.mockImplementation(() => user.promise)
+    render(() => (
+      <Loading fallback="Chargement de la page">
+        <h1>Interrogation</h1>
+        <Exam start={past} end={future}>
+          <Question id="exam-waits" />
+        </Exam>
+      </Loading>
+    ))
+    expect(await screen.findByText('Chargement du test...')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Interrogation' })).toBeInTheDocument()
+    user.resolve({ id: 'user' })
+    expect(await screen.findByRole('textbox')).toBeInTheDocument()
   })
 
   test('asks signed-out students to sign in', async () => {

@@ -115,6 +115,18 @@ describe('testConversation', () => {
     [asks(Double, 'Le    double de 3')],
   )
 
+  test('an exercise of a page goes on after the question its feedback asks', async () => {
+    localStorage.clear()
+    // With an id, as on a page: `testConversation` puts its exercise within a step's context.
+    const student = converse(() => <Double id="on-a-page" n={3} />)
+    await student.answer('5')
+    expect(await student.waiting()).toBe(Half)
+    await student.answer('3')
+    expect(await student.waiting()).toBe(Double)
+    await student.answer('6')
+    expect(await student.waitingCount()).toBe(0)
+  })
+
   testConversation('shows only what appeared since the last answer', () => <Double n={3} />, [
     answers(Double, '5'),
     shows('La moitié de 6'),

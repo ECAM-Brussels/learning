@@ -8,10 +8,11 @@ import {
   Repeat,
   Show,
   useContext,
+  type Setter,
 } from 'solid-js'
 import { Scope } from './Scope'
 
-const ProgressContext = createContext<{ step: () => number; setStep: (step: number) => void }>()
+const ProgressContext = createContext<{ step: () => number; setStep: Setter<number> }>()
 
 export function LearningSequence(props: { children: JSX.Element[] }) {
   const [step, setStep] = createSignal(0)
@@ -97,7 +98,7 @@ export function CheckPoint(props: {
     return props.passed ?? false
   })
   createEffect(passed, (passed, prev) => {
-    if (passed && !prev) document.startViewTransition(() => ctx.setStep(ctx.step() + 1))
+    if (passed && !prev) document.startViewTransition(() => ctx.setStep((step) => step + 1))
   })
   // eslint-disable-next-line solid/components-return-once -- A sequence's children don't change from a function to elements.
   if (typeof props.children === 'function') return props.children(() => setPassed(true))
