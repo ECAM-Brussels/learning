@@ -278,6 +278,24 @@ puis repose la question :
 
 <Demo.IntegrateGuided />
 
+## Le sommet d'une parabole : `ParabolaVertex`
+
+```mdx
+import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex'
+
+<ParabolaVertex id="sommet" expr="x^2 - 6x + 2" />
+```
+
+Il demande les coordonnées du sommet de la parabole,
+les translations de {tex`y = ax^2`} qu'elle montre.
+Quand une seule coordonnée est fausse, le coach le dit et repose la question.
+Quand les deux le sont, il fait compléter le carré (`CompleteSquare`),
+puis pose la même question sur le carré complété :
+
+<Demo.ParabolaVertexWrong />
+
+<Demo.ParabolaVertexRight />
+
 ---
 
 ← [Algèbre](/doc/gallery/algebra) · [Toute la galerie](/doc/gallery) · [Géométrie](/doc/gallery/geometry) →

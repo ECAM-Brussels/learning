@@ -16,6 +16,7 @@ import {
   TrigonometricRewrite,
   TrigonometricSubstitution,
 } from '@learning/exercises/math/calculus/IntegrationTechniques'
+import { ParabolaVertex } from '@learning/exercises/math/calculus/ParabolaVertex'
 
 export const DerivativeWrong = () => (
   <Preview turns={[answers(Derivative, '3x^2')]}>
@@ -194,5 +195,17 @@ export const TrigonometricSubstitutionWrong = () => (
       id="gallery-trigonometric-substitution-wrong"
       expr="\sqrt{4 - x^2}"
     />
+  </Preview>
+)
+
+export const ParabolaVertexWrong = () => (
+  <Preview turns={[answers(ParabolaVertex, { x: '-3', y: '2' })]}>
+    <ParabolaVertex id="gallery-parabola-vertex-wrong" expr="x^2 - 6x + 2" />
+  </Preview>
+)
+
+export const ParabolaVertexRight = () => (
+  <Preview turns={[answers(ParabolaVertex, { x: '3', y: '-7' })]}>
+    <ParabolaVertex id="gallery-parabola-vertex-right" expr="x^2 - 6x + 2" />
   </Preview>
 )
