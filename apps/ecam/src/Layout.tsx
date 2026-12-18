@@ -118,7 +118,10 @@ function Navbar() {
     { name: 'current-course' },
   )
   return (
-    <nav aria-label="Principale" class="border-b border-slate-200 bg-white print:hidden">
+    <nav
+      aria-label="Principale"
+      class="top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-sm lg:sticky print:hidden"
+    >
       <div class="container mx-auto flex h-14 items-center justify-between gap-2 px-4 sm:px-8">
         <div class="flex min-w-0 items-center gap-2.5">
           <a
@@ -194,7 +197,7 @@ export const Layout: ParentComponent = (props) => {
     <MDXProvider components={mdxComponents}>
       <Navbar />
       <Show when={routing()}>
-        <div class="h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div class="sticky top-(--sticky-navbar) z-40 h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
           <div class="h-full w-1/3 animate-loading-progress rounded-full bg-sky-300" />
         </div>
         <Portal>

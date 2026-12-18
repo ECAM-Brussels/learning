@@ -108,7 +108,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
         </MDXProvider>
       </main>
       <Show when={showsTOC()}>
-        <aside class="sticky top-0 flex max-w-96 text-slate-600 xl:h-screen print:hidden">
+        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
           <button
             type="button"
             aria-label={hidden() ? label().show : label().hide}
