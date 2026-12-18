@@ -70,8 +70,8 @@ When a test you change contradicts what is asked, say so rather than make it agr
 ## Pages
 
 The site's pages come from two folders, each file at the address of its path in its folder:
-`content`, at the root, holds what teachers write (the courses, the home page, `doc` and the skills' pages),
-and `apps/ecam/src/routes` the app's own pages (`profile`, `reports`, `students`, and the skills' index, layout and fallback).
+`content`, at the root, holds what teachers write (the courses, `doc` and the skills' pages),
+and `apps/ecam/src/routes` the app's own pages (the home page, `profile`, `reports`, `students`, and the skills' index, layout and fallback).
 `apps/ecam/pageFolders.js` lists them for the router (`PageFolders` in `vite.config.ts`), the tests and ESLint;
 the router fails on an address both give, and a layout in one folder wraps the pages of the other below it.
 Put a new course or documentation page in `content`, never in `src/routes`.
@@ -87,7 +87,7 @@ A skill that a step finds by asking SymAPI is left out of it.
 `apps/ecam/pages.test.tsx` writes it by rendering every page in happy-dom
 (Step, Sequence and Exam report themselves to `PageRecorder`, and `Meta` its title and `release`);
 outside CI it rewrites a stale list, in CI it fails.
-It also lists each course's home page, from which the site's home page (`content/index.tsx`) lists the courses (`apps/ecam/src/courses.ts`).
+It also lists each course's home page, from which the site's home page (`apps/ecam/src/routes/index.tsx`) lists the courses (`apps/ecam/src/courses.ts`).
 It runs apart from the other suites (`bun run test:pages` in `apps/ecam`, which `bun run test` includes) and not in watch mode:
 Bun shares module mocks between the files of a run, and the other tests mock `@learning/components`.
 After adding, removing or renaming an exercise, or changing its skill, run `bun run test` in `apps/ecam` and commit the list with the change.
@@ -281,6 +281,11 @@ Solid's compiler turns a literal one into a normal space,
 and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
+
+## Inclusive writing
+
+French text uses inclusive writing, with a middle dot, for anyone it names or addresses:
+`les enseignant·es`, `un·e étudiant·e`, `connecté·e`, never the masculine alone.
 
 ## Tailwind classes
 

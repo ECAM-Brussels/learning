@@ -1,9 +1,9 @@
 import { Boundary } from '@learning/components'
 import { getMyProgress, getUser, login } from '@learning/core'
-import { courses, type Course } from '@learning/ecam/courses'
-import { paths } from '@learning/ecam/router'
 import { type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show } from 'solid-js'
+import { courses, type Course } from '../courses'
+import { paths } from '../router'
 import Example from './_example.mdx'
 
 export const route = {
@@ -64,7 +64,7 @@ function Introduction() {
           Apprendre en pratiquant
         </h1>
         <p class="mt-6 max-w-lg text-xl/relaxed text-sky-100">
-          learning est une plateforme créée par des enseignants de l'ECAM, à Bruxelles. Les
+          learning est une plateforme créée par des enseignant·es de l'ECAM, à Bruxelles. Les
           exercices y sont corrigés immédiatement, avec des pistes pour comprendre ses erreurs.
         </p>
         <button
