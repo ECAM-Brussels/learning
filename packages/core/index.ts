@@ -47,10 +47,12 @@ export {
   // Only some of its overloads are deprecated, which the rule can't tell apart where it isn't called.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   expr,
+  matrix,
   quantity,
   vector,
   type Dimension,
   type DimensionIssue,
+  type Matrix,
   type NumericIssue,
   type NumericTolerance,
   type Quantity,

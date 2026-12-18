@@ -4,8 +4,9 @@ import { isEqual } from 'es-toolkit'
 import * as v from 'valibot'
 import { takeSymapiRequests } from '../symapi.testing'
 import { decrypt } from './crypto'
-import { Expression, expr, quantity, vector } from './expr'
+import { Expression, expr, matrix, quantity, vector } from './expr'
 import { withDecimalComma } from './form'
+import { writeLatex } from './substitution'
 
 type Test<T = unknown> = {
   desc: string
@@ -2405,14 +2406,6 @@ describe('vector methods for grading', () => {
       result: [2.5, 2.5],
     }),
     define({
-      desc: 'det: in 2D and in 3D',
-      promise: () => [
-        u.det(['3', '4']).N(),
-        vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']).N(),
-      ],
-      result: [-2, 1],
-    }),
-    define({
       desc: 'isEqual: within an error',
       promise: () => vector(['\\sqrt{2}', '1']).isEqual(['1.414', '1'], 0.001),
       result: true,
@@ -2424,10 +2417,6 @@ describe('vector methods for grading', () => {
     }),
   ])('$desc', async ({ promise, result }) => {
     expect(await promise()).toEqual(result)
-  })
-
-  test('det needs one fewer vector than the dimension', () => {
-    expect(() => u.det()).toThrow(/takes 1 more vectors of dimension 2/)
   })
 })
 
@@ -2580,8 +2569,287 @@ describe('the variable of an operation', () => {
   })
 })
 
+describe('matrix', () => {
+  const squeeze = (latex: string | number) => String(latex).replace(/\s+/g, '')
+
+  test('is read from its rows, as LaTeX and NumPy write it', async () => {
+    const A = matrix([
+      ['1', '2', '3'],
+      ['4', '5', '6'],
+    ])
+    expect(A.rows.map(components)).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ])
+    expect(A.columns.map(components)).toEqual([
+      [1, 4],
+      [2, 5],
+      [3, 6],
+    ])
+    expect(squeeze(await A.latex())).toBe('\\begin{bmatrix}1&2&3\\\\4&5&6\\end{bmatrix}')
+  })
+
+  test('fromRows takes the rows, and fromColumns the columns, vectors included', () => {
+    const u = vector(['1', '2'])
+    expect(matrix.fromRows(u, ['3', '4']).json).toEqual(
+      matrix([
+        ['1', '2'],
+        ['3', '4'],
+      ]).json,
+    )
+    expect(matrix.fromColumns(u, ['3', '4']).json).toEqual(
+      matrix([
+        ['1', '3'],
+        ['2', '4'],
+      ]).json,
+    )
+    expect(matrix.fromColumns(['1', '2', '3'], ['4', '5', '6']).columns.map(components)).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ])
+  })
+
+  test.each([
+    ['no rows', () => matrix([])],
+    ['empty rows', () => matrix([[], []])],
+    ['rows of different lengths', () => matrix([['1', '2'], ['3']])],
+    ['columns of different lengths', () => matrix.fromColumns(['1', '2'], ['3'])],
+  ])('refuses %s', (_, make) => {
+    expect(make).toThrow(/matrix/)
+  })
+
+  test('shows its determinant written out, as a vmatrix', async () => {
+    const det = matrix([
+      ['1', '-2'],
+      ['\\frac{1}{2}', 'a'],
+    ]).det()
+    expect(squeeze(await det.latex())).toBe('\\begin{vmatrix}1&-2\\\\\\frac{1}{2}&a\\end{vmatrix}')
+    expect(squeeze(await writeLatex(det))).toBe(
+      '\\begin{vmatrix}1&-2\\\\\\frac{1}{2}&a\\end{vmatrix}',
+    )
+  })
+
+  test.each([
+    ['1×1', [['7']], '7'],
+    [
+      '2×2',
+      [
+        ['1', '2'],
+        ['3', '4'],
+      ],
+      '-2',
+    ],
+    [
+      '3×3',
+      [
+        ['2', '0', '1'],
+        ['1', '3', '2'],
+        ['1', '1', '1'],
+      ],
+      '0',
+    ],
+    [
+      '3×3, invertible',
+      [
+        ['1', '2', '3'],
+        ['0', '1', '4'],
+        ['5', '6', '0'],
+      ],
+      '1',
+    ],
+    [
+      'with fractions',
+      [
+        ['\\frac{1}{2}', '1'],
+        ['\\frac{1}{3}', '2'],
+      ],
+      '\\frac{2}{3}',
+    ],
+  ])('gives the value of a %s determinant', async (_, rows, value) => {
+    const det = matrix(rows).det()
+    expect(det.N()).toBeCloseTo(expr(value).N(), 12)
+    expect(await det.isEqual(value)).toBe(true)
+  })
+
+  test('gives the determinant of symbols and roots exactly', async () => {
+    expect(
+      await matrix([
+        ['a', 'b'],
+        ['c', 'd'],
+      ])
+        .det()
+        .isEqual('ad - bc'),
+    ).toBe(true)
+    // Compute Engine's own determinant gives 4.4e-16 here.
+    expect(
+      await matrix([
+        ['\\sqrt{2}', '1'],
+        ['2', '\\sqrt{2}'],
+      ])
+        .det()
+        .isEqual(0),
+    ).toBe(true)
+  })
+
+  test("gives the determinant's value as its steps", async () => {
+    const steps = await matrix([
+      ['1', '2'],
+      ['3', '4'],
+    ])
+      .det()
+      .steps()
+    expect(steps.at(-1)!.N()).toBe(-2)
+  })
+
+  test('has a determinant only when square', () => {
+    expect(() =>
+      matrix([
+        ['1', '2', '3'],
+        ['4', '5', '6'],
+      ]).det(),
+    ).toThrow(/square/)
+    expect(() => matrix.fromColumns(['1', '2', '3'], ['4', '5', '6']).det()).toThrow(/3×2/)
+  })
+
+  test.each([
+    [
+      'an invertible 2×2 matrix',
+      [
+        ['1', '2'],
+        ['3', '4'],
+      ],
+      2,
+    ],
+    [
+      'two parallel rows',
+      [
+        ['1', '2'],
+        ['2', '4'],
+      ],
+      1,
+    ],
+    [
+      'the zero matrix',
+      [
+        ['0', '0'],
+        ['0', '0'],
+      ],
+      0,
+    ],
+    [
+      'a pivot in a later row',
+      [
+        ['0', '1'],
+        ['1', '0'],
+      ],
+      2,
+    ],
+    [
+      'a column of zeros',
+      [
+        ['0', '1', '2'],
+        ['0', '2', '4'],
+        ['0', '0', '1'],
+      ],
+      2,
+    ],
+    [
+      'three vectors of the plane, as columns',
+      [
+        ['1', '0', '1'],
+        ['0', '1', '1'],
+      ],
+      2,
+    ],
+    [
+      'a dependent 3×3 matrix',
+      [
+        ['2', '0', '1'],
+        ['1', '3', '2'],
+        ['1', '1', '1'],
+      ],
+      2,
+    ],
+    [
+      'fractions',
+      [
+        ['\\frac{1}{2}', '1'],
+        ['1', '2'],
+      ],
+      1,
+    ],
+    [
+      'decimals',
+      [
+        ['0.5', '1'],
+        ['1', '2'],
+      ],
+      1,
+    ],
+    [
+      'roots',
+      [
+        ['\\sqrt{2}', '1'],
+        ['2', '\\sqrt{2}'],
+      ],
+      1,
+    ],
+    [
+      'multiples of π',
+      [
+        ['\\pi', '1'],
+        ['2\\pi', '2'],
+      ],
+      1,
+    ],
+  ])('gives the rank of %s', async (_, rows, rank) => {
+    expect(await matrix(rows).rank()).toBe(rank)
+  })
+
+  test('gives the rank of vectors of ℝ⁴, the case isDependent threw on', async () => {
+    const u = ['1', '2', '3', '4']
+    expect(await matrix.fromColumns(u, ['2', '4', '6', '8']).rank()).toBe(1)
+    expect(await matrix.fromColumns(u, ['0', '1', '0', '1']).rank()).toBe(2)
+  })
+
+  test('refuses the rank of symbols, which can depend on their values', async () => {
+    // (a, b) and (b, a) are dependent when a = ±b, though a generic rank says 2.
+    await expect(
+      matrix([
+        ['a', 'b'],
+        ['b', 'a'],
+      ]).rank(),
+    ).rejects.toThrow(/only computed for numbers.*a, b/)
+    await expect(matrix.fromColumns(['t', '2t'], ['1', '2']).isInvertible()).rejects.toThrow(
+      /numbers/,
+    )
+  })
+
+  test('is invertible when its rank is its size', async () => {
+    expect(
+      await matrix([
+        ['1', '2'],
+        ['3', '4'],
+      ]).isInvertible(),
+    ).toBe(true)
+    expect(await matrix.fromColumns(['1', '2'], ['2', '4']).isInvertible()).toBe(false)
+    expect(
+      await matrix([
+        ['\\sqrt{2}', '1'],
+        ['2', '\\sqrt{2}'],
+      ]).isInvertible(),
+    ).toBe(false)
+    await expect(
+      matrix([
+        ['1', '2', '3'],
+        ['4', '5', '6'],
+      ]).isInvertible(),
+    ).rejects.toThrow(/square/)
+  })
+})
+
 /* eslint-disable @typescript-eslint/no-deprecated -- the forms courses may still use for one release */
-describe('the forms of expr that vector and quantity replace', () => {
+describe('the forms that vector, quantity and matrix replace', () => {
   test("expr(components, 'vector') is vector(components)", async () => {
     const old = expr(['1', '2', '0'], 'vector')
     expect(old.json).toEqual(vector(['1', '2', '0']).json)
@@ -2597,6 +2865,12 @@ describe('the forms of expr that vector and quantity replace', () => {
 
   test("expr([magnitude, unit], 'quantity') is quantity([magnitude, unit])", () => {
     expect(expr(['90', 'km/h'], 'quantity').json).toEqual(quantity(['90', 'km/h']).json)
+  })
+
+  test("a vector's det is the determinant of the vectors, in 2D and in 3D", () => {
+    expect(vector(['1', '2']).det(['3', '4']).N()).toBe(-2)
+    expect(vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']).N()).toBe(1)
+    expect(() => vector(['1', '2']).det()).toThrow(/takes 1 more vectors of dimension 2/)
   })
 
   test('expr(magnitude, unit) is quantity(magnitude, unit)', async () => {
