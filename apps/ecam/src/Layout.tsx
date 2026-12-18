@@ -64,7 +64,7 @@ function UserMenu(props: { name: string }) {
         <Boundary>
           <Show when={canSeeStudents()}>
             <a href={paths.students} class={item} onClick={() => menu.hidePopover()}>
-              Étudiants
+              Étudiant·es
             </a>
             <a href={paths.reports} class={item} onClick={() => menu.hidePopover()}>
               Signalements

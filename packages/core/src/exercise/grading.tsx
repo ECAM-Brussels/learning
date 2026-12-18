@@ -77,8 +77,8 @@ function Report(props: { step: StepKey }) {
     if (r?.status === 'rejected') return `Signalement refusé${r.reply ? ` : ${r.reply}` : '.'}`
     if (r?.status === 'regraded') {
       return r.regradedTo === r.correct
-        ? 'Recorrigé par un enseignant : la correction ne change pas.'
-        : `Recorrigé par un enseignant : la réponse est maintenant ${gradeLabel(r.regradedTo)}.`
+        ? 'Recorrigé par un·e enseignant·e : la correction ne change pas.'
+        : `Recorrigé par un·e enseignant·e : la réponse est maintenant ${gradeLabel(r.regradedTo)}.`
     }
     return null
   }
@@ -86,7 +86,7 @@ function Report(props: { step: StepKey }) {
     <Switch>
       <Match when={report()?.status === 'open'}>
         <span class={`px-3 py-1 text-xs text-slate-500 ${revealClass}`}>
-          Correction signalée, en attente d'un enseignant
+          Correction signalée, en attente d'un·e enseignant·e
         </span>
       </Match>
       <Match when>
@@ -127,9 +127,9 @@ function ReportForm(props: { step: StepKey }) {
         }}
       >
         <p class="text-sm text-gray-600">
-          Si vous pensez que votre réponse a été mal corrigée, un enseignant du cours vérifiera la
-          correction et, s'il la corrige, toutes les réponses à cet exercice seront corrigées à
-          nouveau.
+          Si vous pensez que votre réponse a été mal corrigée, un·e enseignant·e du cours vérifiera
+          la correction et, si elle est modifiée, toutes les réponses à cet exercice seront
+          corrigées à nouveau.
         </p>
         <label class="flex flex-col gap-1 text-sm">
           Pourquoi votre réponse est-elle juste (ou fausse){' '}?
@@ -332,7 +332,7 @@ function RegradeAll(props: { scope: RegradeScope; grade: GradeSaved }) {
     setSaved(
       `${result.changed} note${result.changed > 1 ? 's' : ''} modifiée${result.changed > 1 ? 's' : ''}` +
         (result.skipped > 0
-          ? `, ${result.skipped} laissée(s), car l'étudiant a répondu entre-temps`
+          ? `, ${result.skipped} laissée(s), car l'étudiant·e a répondu entre-temps`
           : '') +
         `, ${result.closed} signalement${result.closed > 1 ? 's' : ''} fermé${result.closed > 1 ? 's' : ''}.`,
     )

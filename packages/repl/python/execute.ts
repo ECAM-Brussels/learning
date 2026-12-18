@@ -64,7 +64,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       post({ id, status: 'executing' })
       // A module of its own, kept out of the student's globals, which runs clear.
       py.runPython(
-        dedent`
+        dedent /* python */ `
           import sys, types
           if "_learning_complete" not in sys.modules:
               module = types.ModuleType("_learning_complete")
@@ -103,7 +103,15 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       // Code being typed is often invalid: its run fails as before, but leaves the last valid run's names,
       // which the editor's completions read.
       const compiles = py.runPython(
-        'def _compiles(source):\n    try:\n        compile(source, "<exec>", "exec")\n        return True\n    except SyntaxError:\n        return False\n_compiles(source)',
+        dedent /* python */ `
+          def _compiles(source):
+              try:
+                  compile(source, "<exec>", "exec")
+                  return True
+              except SyntaxError:
+                  return False
+          _compiles(source)
+        `,
         { globals: py.toPy({ source: code }) as never },
       ) as boolean
       if (compiles) globals.clear()
@@ -111,7 +119,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
         py.runPython(source, { filename })
       }
       helper(
-        dedent`
+        dedent /* python */ `
           import sys
           if "matplotlib.pyplot" in sys.modules:
               sys.modules["matplotlib.pyplot"].close("all")
@@ -119,12 +127,18 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
         'reset.py',
       )
       if (sources.some((source) => source.includes('matplotlib'))) {
-        helper('import os\nos.environ["MPLBACKEND"] = "AGG"', 'reset.py')
+        helper(
+          dedent /* python */ `
+            import os
+            os.environ["MPLBACKEND"] = "AGG"
+          `,
+          'reset.py',
+        )
       }
       if (widgets) {
         // Made anew on each run, with the values the page sent: it holds the run's controls.
         py.runPython(
-          dedent`
+          dedent /* python */ `
             import sys, types
             module = types.ModuleType("ipywidgets")
             exec(compile(source, "ipywidgets.py", "exec"), module.__dict__)
@@ -140,7 +154,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
       if (options?.test) helper(helpers.checks, 'checks.py')
       globals.set('_learning_stdin', py.toPy(options?.stdin ?? []))
       helper(
-        dedent`
+        dedent /* python */ `
           import builtins, sys
           from io import StringIO
 
@@ -166,7 +180,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
           output.result = result._repr_latex_().slice(1, -1)
           output.format = 'latex'
         } else if (options?.math && !options.test && code.includes('matplotlib')) {
-          output.result = `data:image/png;base64,${py.runPython(dedent`
+          output.result = `data:image/png;base64,${py.runPython(dedent /* python */ `
             import base64
             import io
             import matplotlib.pyplot as plt
@@ -208,7 +222,7 @@ export function createExecutor(load: () => Promise<PyodideAPI>, helpers: Helpers
 function readControls(py: PyodideAPI): Control[] {
   try {
     return JSON.parse(
-      py.runPython(dedent`
+      py.runPython(dedent /* python */ `
         import json, sys
         module = sys.modules.get("ipywidgets")
         json.dumps(getattr(module, "_controls", []))

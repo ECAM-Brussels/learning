@@ -11,7 +11,7 @@ export type Teachers = { maintainers: string[]; courses: Record<string, string[]
 // Files a build or test writes when a page changes, committed with the page.
 const generated = new Set(['apps/ecam/src/pages.json', 'apps/ecam/file-routes.d.ts'])
 
-const findCourse = (file: string, teachers: Teachers) => {
+export const findCourse = (file: string, teachers: Teachers) => {
   const [top, code] = file.split('/')
   return top === 'content' && code && code in teachers.courses ? code : undefined
 }
@@ -24,6 +24,13 @@ export function listScopeErrors(author: string, files: string[], teachers: Teach
   )
   const shared = changed.filter((file) => findCourse(file, teachers) === undefined)
   const errors: string[] = []
+  // Without owners in CODEOWNERS, they would otherwise be merged by anyone.
+  if (files.length && !changed.length)
+    errors.push(
+      `This pull request changes only generated files: leave them to the one that changes the pages, ` +
+        `or to a maintainer.\n` +
+        files.map((file) => `  ${file}\n`).join(''),
+    )
   for (const code of courses) {
     if (!teachers.courses[code]!.includes(author))
       errors.push(
@@ -45,12 +52,16 @@ export function listScopeErrors(author: string, files: string[], teachers: Teach
   return errors
 }
 
-// A course folder needs a line without owners in CODEOWNERS, or its teachers can't merge alone.
+// A course folder, and the generated files, need a line without owners in CODEOWNERS,
+// or a course's teachers can't merge alone.
 export function listCodeownersErrors(teachers: Teachers, codeowners: string) {
   const lines = new Set(codeowners.split('\n').map((line) => line.trim()))
-  return Object.keys(teachers.courses)
-    .filter((code) => !lines.has(`/content/${code}/`))
-    .map((code) => `.github/CODEOWNERS lacks a line "/content/${code}/" without owners.`)
+  return [
+    ...Object.keys(teachers.courses).map((code) => `/content/${code}/`),
+    ...[...generated].map((file) => `/${file}`),
+  ]
+    .filter((path) => !lines.has(path))
+    .map((path) => `.github/CODEOWNERS lacks a line "${path}" without owners.`)
 }
 
 if (import.meta.main) {

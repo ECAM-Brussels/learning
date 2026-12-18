@@ -2,6 +2,7 @@ import { Highlight } from '@learning/components'
 import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range } from 'es-toolkit'
+import { dedent } from 'es-toolkit/string'
 
 import { codeChoices, fmt, list, numbers, texChoices } from './_questions'
 
@@ -131,7 +132,12 @@ export const missingReturn = defineQuestion('missing-return', {
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
           <Highlight
             lang="python"
-            code={`def f(x):\n    ${returns ? 'return ' : ''}${a} * x + ${b}\n\nf(${x})`}
+            code={dedent /* python */ `
+              def f(x):
+                  ${returns ? 'return ' : ''}${a} * x + ${b}
+
+              f(${x})
+            `}
           />
         </>
       ),

@@ -121,7 +121,14 @@ export const SmallWebPractice = () => (
           </p>
         </>
       }
-      initialCode={[T, 'def step(T, p):\n    pass', 'p = [1/5] * 5'].join('\n\n')}
+      initialCode={dedent /* python */ `
+        ${T}
+
+        def step(T, p):
+            pass
+
+        p = [1/5] * 5
+      `}
       tests={(expect) => ({
         'step multiplies T by p': expect.function('step').toBehaveLike(
           STEP_MODEL,
@@ -131,12 +138,17 @@ export const SmallWebPractice = () => (
           ],
           1e-9,
         ),
-        'p₃ is printed': expect
-          .output()
-          .toEqualThatOf(
-            `${STEP_MODEL}\n${T}\np = [1/5] * 5\nfor _ in range(3):\n    p = step(T, p)\np`,
-            1e-9,
-          ),
+        'p₃ is printed': expect.output().toEqualThatOf(
+          dedent /* python */ `
+            ${STEP_MODEL}
+            ${T}
+            p = [1/5] * 5
+            for _ in range(3):
+                p = step(T, p)
+            p
+          `,
+          1e-9,
+        ),
       })}
       solution={{
         code: dedent /* python */ `
@@ -168,15 +180,27 @@ export const SmallWebPractice = () => (
           </p>
         </>
       }
-      initialCode={['import numpy as np', T, 'p = [1/5] * 5'].join('\n\n')}
+      initialCode={dedent /* python */ `
+        import numpy as np
+
+        ${T}
+
+        p = [1/5] * 5
+      `}
       tests={(expect) => ({
         'NumPy is imported': expect.code.toImport('numpy'),
-        'p₅₀ is printed': expect
-          .output()
-          .toEqualThatOf(
-            `import numpy as np\n${T}\nT = np.array(T)\np = np.full(5, 1/5)\nfor _ in range(50):\n    p = T @ p\np`,
-            1e-9,
-          ),
+        'p₅₀ is printed': expect.output().toEqualThatOf(
+          dedent /* python */ `
+            import numpy as np
+            ${T}
+            T = np.array(T)
+            p = np.full(5, 1/5)
+            for _ in range(50):
+                p = T @ p
+            p
+          `,
+          1e-9,
+        ),
       })}
       solution={{
         code: dedent /* python */ `
@@ -209,11 +233,15 @@ export const SmallWebPractice = () => (
           </p>
         </>
       }
-      initialCode={[
-        'import numpy as np',
-        'def pagerank(T):\n    pass',
-        `${T}\nprint(pagerank(T))`,
-      ].join('\n\n')}
+      initialCode={dedent /* python */ `
+        import numpy as np
+
+        def pagerank(T):
+            pass
+
+        ${T}
+        print(pagerank(T))
+      `}
       tests={(expect) => ({
         'The small web': expect
           .function('pagerank')

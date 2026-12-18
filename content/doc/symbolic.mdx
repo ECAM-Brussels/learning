@@ -2,15 +2,16 @@
 title: Manipuler des expressions mathématiques
 ---
 
-import { expr, tex } from '@learning/core'
+import { expr, matrix, tex, vector } from '@learning/core'
 
 # Manipuler des expressions mathématiques
 
 Pour corriger une réponse ou écrire un exercice,
 la plateforme transforme le LaTeX en **expression** que le calcul formel sait manipuler,
 comme on le ferait à la main.
-Cette page présente les deux fonctions qui le permettent :
-`expr`, qui crée une expression, et `tex`, qui l'affiche.
+Cette page présente les fonctions qui le permettent :
+`expr`, qui crée une expression, et `tex`, qui l'affiche,
+ainsi que `vector`, `matrix` et `quantity`, pour les vecteurs, les matrices et les grandeurs physiques.
 
 ## Créer une expression
 
@@ -131,7 +132,7 @@ Le domaine de définition se compare ainsi à la réponse d'un·e étudiant·e, 
 
 ## Vecteurs
 
-`expr(['1', '2', '0'], 'vector')` crée un vecteur à partir de ses composantes,
+`vector(['1', '2', '0'])` crée un vecteur à partir de ses composantes,
 et `vector.fromPoints(A, B)` le vecteur {tex`\overrightarrow{AB}`} à partir des coordonnées de deux points.
 Un vecteur s'additionne (`add`, `subtract`)
 et se multiplie par un nombre (`scale`).
@@ -139,14 +140,12 @@ Il donne son produit scalaire (`dot`), son produit vectoriel (`cross`), sa norme
 la valeur absolue de chaque composante (`abs`, les côtés de son triangle rectangle),
 ou seulement là où le signe est connu (`absWhereKnown`),
 pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se lit plus simplement que $|c - a|$,
-l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
+l'angle avec un autre vecteur (`angle`) et sa projection (`projection`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
 `isDependent` dit, sans attendre SymAPI, si le vecteur et d'autres sont linéairement dépendants :
 `x.isDependent(y)` pour deux vecteurs, `x.isDependent(y, z)` pour trois vecteurs de {tex`\mathbb{R}^3`},
 `ratio(y)` donne le nombre λ tel que $y = \lambda x$, s'il existe,
 et `isZero()` dit si toutes les composantes sont nulles.
-`detMatrix(y, z)` écrit le déterminant avec les vecteurs en colonnes, entre barres,
-et `det(y, z)` en donne la valeur.
 
 Pour une correction détaillée,
 `x.dot(y).expanded()` écrit le produit scalaire avant de le calculer,
@@ -159,13 +158,29 @@ et `x.dot(x).expanded()` la somme des carrés de la norme au carré :
 ```
 
 {tex`
-\vec{x}^T\vec{y}=${expr([5, -1, 3], 'vector').dot([2, 4, -1]).expanded()}=${expr([5, -1, 3], 'vector').dot([2, 4, -1])}`}
+\vec{x}^T\vec{y}=${vector([5, -1, 3]).dot([2, 4, -1]).expanded()}=${vector([5, -1, 3]).dot([2, 4, -1])}`}
 `coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
-{tex`A${expr(['1', '-2'], 'vector').coordinates()}`}.
+{tex`A${vector(['1', '-2']).coordinates()}`}.
+
+## Matrices
+
+`matrix([['1', '2'], ['3', '4']])` crée une matrice à partir de ses lignes, comme on l'écrit en LaTeX ou avec NumPy,
+et `matrix.fromColumns(u, v, w)` la matrice dont les colonnes sont les vecteurs donnés.
+`det()` donne son déterminant, écrit tel quel :
+`N()`, `simplify()` et `isEqual` en donnent la valeur, exacte même avec des racines ou des lettres.
+
+{tex.display`${matrix([['1', '2'], ['3', '4']]).det()} = ${matrix([['1', '2'], ['3', '4']]).det().simplify()}`}
+
+`rank()` donne le rang de la matrice, et `isInvertible()` dit si elle est inversible.
+Des vecteurs sont linéairement indépendants quand le rang de la matrice dont ils sont les colonnes est leur nombre :
+`await matrix.fromColumns(u, v, w).rank()` vaut $3$ pour trois vecteurs indépendants.
+Le rang et l'inversibilité ne se calculent qu'avec des nombres (fractions et racines comprises) :
+avec des lettres, la réponse dépendrait de leurs valeurs, et la plateforme refuse de la deviner.
 
 ## Grandeurs physiques
 
-`expr('90', 'km/h')` crée une grandeur, une valeur et son unité :
+`quantity('90', 'km/h')` crée une grandeur, une valeur et son unité,
+et `quantity('90\\,\\mathrm{km/h}')` la lit en LaTeX, comme l'écrit un champ de grandeur :
 `convert('m/s')` la convertit, `toSI()` l'écrit en unités du Système international,
 et `add`, `subtract`, `multiply`, `divide` et `pow` calculent avec leurs unités.
 Pour corriger :

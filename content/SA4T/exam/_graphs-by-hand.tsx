@@ -1,5 +1,6 @@
 import { GraphDiagram, Highlight } from '@learning/components'
 import { defineQuestion, tex, type Random } from '@learning/core'
+import { dedent } from 'es-toolkit/string'
 import { DijkstraByHand } from '../05-weighted-graphs/_dijkstra'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
@@ -99,23 +100,27 @@ export function dfs(graph: Graph, u: string, seen = new Set<string>(), order: st
   return order
 }
 
-const BFS_CODE = `def bfs(graph, start):
-    seen = {start}
-    queue = [start]
-    while queue:
-        u = queue.pop(0)
-        print(u)
-        for v in graph[u]:
-            if v not in seen:
-                seen.add(v)
-                queue.append(v)`
+const BFS_CODE = dedent /* python */ `
+  def bfs(graph, start):
+      seen = {start}
+      queue = [start]
+      while queue:
+          u = queue.pop(0)
+          print(u)
+          for v in graph[u]:
+              if v not in seen:
+                  seen.add(v)
+                  queue.append(v)
+`
 
-const DFS_CODE = `def dfs(graph, u, seen):
-    print(u)
-    seen.add(u)
-    for v in graph[u]:
-        if v not in seen:
-            dfs(graph, v, seen)`
+const DFS_CODE = dedent /* python */ `
+  def dfs(graph, u, seen):
+      print(u)
+      seen.add(u)
+      for v in graph[u]:
+          if v not in seen:
+              dfs(graph, v, seen)
+`
 
 export const bfsOrder = defineQuestion('algorithms/exam/bfs', {
   skill: 'algorithms/graphs/bfs',

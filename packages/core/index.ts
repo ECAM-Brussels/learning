@@ -45,8 +45,12 @@ export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/
 export {
   Expression,
   expr,
+  matrix,
+  quantity,
+  vector,
   type Dimension,
   type DimensionIssue,
+  type Matrix,
   type NumericIssue,
   type NumericTolerance,
   type Quantity,

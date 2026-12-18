@@ -1,7 +1,7 @@
 // An exam, the doc's live example, seen by a student before, during and after its hour (1 December 2026, 8:00 to 9:00).
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -44,12 +44,12 @@ scenario(
     }, [true])
     // Graded, but its correction waits for the end.
     await page.clock.runFor(2000)
-    expect(await exam.getByText('✓').count()).toBe(0)
+    expect(await findMark(exam, 'Correct').count()).toBe(0)
 
     await page.clock.setSystemTime(at('09:30'))
     await page.reload()
     await scrollToExercise(page, 'demo-examen')
-    await exam.getByText('✓').waitFor()
+    await findMark(exam, 'Correct').waitFor()
     await eventually(() => exam.locator('[data-choice="A"]').isDisabled(), true)
 
     await close()

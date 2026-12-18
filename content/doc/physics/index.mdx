@@ -8,7 +8,7 @@ import * as Demo from './_demo'
 # Corriger des exercices de physique
 
 Les grandeurs et leurs unités sont présentées dans [Manipuler des expressions mathématiques](/doc/symbolic) :
-`expr('90', 'km/h')`, `convert`, `isEqual` avec une tolérance, les chiffres significatifs.
+`quantity('90', 'km/h')`, `convert`, `isEqual` avec une tolérance, les chiffres significatifs.
 Cette page ajoute ce qui permet de dire **pourquoi** une réponse est fausse :
 l'analyse dimensionnelle d'une formule,
 les erreurs classiques sur un résultat numérique,
@@ -121,8 +121,8 @@ La plupart des résultats faux viennent d'une poignée d'erreurs.
 en comparant les grandeurs dans l'unité attendue :
 
 ```ts
-expr('1200', 'm').diagnose(['1.2', 'm']) // { code: 'power-of-ten', exponent: 3 }
-expr('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+quantity('1200', 'm').diagnose(['1.2', 'm']) // { code: 'power-of-ten', exponent: 3 }
+quantity('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
 ```
 
 | Code                  | Erreur                                                                               |

@@ -1,7 +1,7 @@
 // A student reports an answer graded wrongly, and a teacher regrades every answer to the exercise.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -30,12 +30,12 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
   let step = await scrollToExercise(pupil.page, sequenceId)
   await step.locator('[data-choice="B"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
-  await step.getByText('✓').waitFor()
+  await findMark(step, 'Correct').waitFor()
   // As a grading that has since been fixed left it.
   await site.sql`update steps set correct = false where user_email = ${student} and sequence_id = ${sequenceId}`
   await pupil.page.reload()
   await scrollToExercise(pupil.page, sequenceId)
-  await step.getByText('❌').waitFor()
+  await findMark(step, 'Incorrect').waitFor()
   // A student sees no regrading.
   expect(await step.getByRole('button', { name: /^Recorriger/ }).count()).toBe(0)
 
@@ -74,8 +74,11 @@ scenario('a teacher regrades a reported answer, and the student sees the new gra
 
   await pupil.page.reload()
   await scrollToExercise(pupil.page, sequenceId)
-  await pupil.page.locator(`#exercise-${sequenceId}`).getByText('✓').waitFor()
-  await eventually(() => pupil.page.locator(`#exercise-${sequenceId}`).getByText('❌').count(), 0)
+  await findMark(pupil.page.locator(`#exercise-${sequenceId}`), 'Correct').waitFor()
+  await eventually(
+    () => findMark(pupil.page.locator(`#exercise-${sequenceId}`), 'Incorrect').count(),
+    0,
+  )
 
   await Promise.all([pupil.close(), teacher.close()])
   expect([...pupil.errors, ...teacher.errors]).toEqual([])
@@ -91,13 +94,13 @@ scenario(
     let step = await scrollToExercise(pupil.page, sequenceId)
     await step.locator('[data-choice="A"]').check()
     await step.getByRole('button', { name: 'Soumettre' }).click()
-    await step.getByText('❌').waitFor()
+    await findMark(step, 'Incorrect').waitFor()
     await step.getByRole('button', { name: 'Signaler une erreur de correction' }).click()
     const dialog = pupil.page.getByRole('dialog')
     await dialog.getByRole('textbox').fill('A et B disent la même chose.')
     await dialog.getByRole('button', { name: 'Envoyer' }).click()
     await dialog.waitFor({ state: 'hidden' })
-    await step.getByText("Correction signalée, en attente d'un enseignant").waitFor()
+    await step.getByText("Correction signalée, en attente d'un·e enseignant·e").waitFor()
 
     const teacher = await openPage(browser, site, admin)
     const { page } = teacher
@@ -146,7 +149,7 @@ scenario(
     await pupil.page.reload()
     step = await scrollToExercise(pupil.page, sequenceId)
     await step.getByText('Signalement refusé : Seule B est juste.').waitFor()
-    await step.getByText('❌').waitFor()
+    await findMark(step, 'Incorrect').waitFor()
 
     await Promise.all([pupil.close(), teacher.close()])
     expect([...pupil.errors, ...teacher.errors]).toEqual([])

@@ -21,7 +21,7 @@ export const DiffAtPoint = createDerivedStep(
       'Epsilon est utilisé': expect.code.toMatch(/epsilon/),
       '`.dual` est utilisé': expect.code.toMatch(/\.dual/),
       "Le code s'execute sans erreur": expect.not().toError(),
-      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /*python */ `
+      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /* python */ `
         import numpy as np
 
         def f(x):

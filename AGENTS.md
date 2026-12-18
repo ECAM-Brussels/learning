@@ -56,6 +56,14 @@ Write what the course needs in its folder first, even if it repeats what a packa
 when a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
 put that change on a branch of its own from `main`, for a pull request a maintainer reviews,
 and keep the course working without it until it is merged.
+The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
+since nobody else does before it runs on the server and in students' browsers:
+globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.
+`eslint-disable` doesn't silence it: write the page otherwise, with a component of the platform,
+or have a maintainer approve the pull request, which runs the check again.
+Never work around it, such as by building a refused name from pieces;
+add a package or a global to its lists only when courses in general need it.
+`content` can't define server functions (`serverFunctions` in `apps/ecam/vite.config.ts`).
 Find the teacher's GitHub login with `gh api user --jq .login`.
 A teacher missing from their course in that list adds themselves in a pull request of its own,
 as a new course does (the `new-course` skill), which a maintainer reviews once.
@@ -70,8 +78,8 @@ When a test you change contradicts what is asked, say so rather than make it agr
 ## Pages
 
 The site's pages come from two folders, each file at the address of its path in its folder:
-`content`, at the root, holds what teachers write (the courses, the home page, `doc` and the skills' pages),
-and `apps/ecam/src/routes` the app's own pages (`profile`, `reports`, `students`, and the skills' index, layout and fallback).
+`content`, at the root, holds what teachers write (the courses, `doc` and the skills' pages),
+and `apps/ecam/src/routes` the app's own pages (the home page, `profile`, `reports`, `students`, and the skills' index, layout and fallback).
 `apps/ecam/pageFolders.js` lists them for the router (`PageFolders` in `vite.config.ts`), the tests and ESLint;
 the router fails on an address both give, and a layout in one folder wraps the pages of the other below it.
 Put a new course or documentation page in `content`, never in `src/routes`.
@@ -87,6 +95,7 @@ A skill that a step finds by asking SymAPI is left out of it.
 `apps/ecam/pages.test.tsx` writes it by rendering every page in happy-dom
 (Step, Sequence and Exam report themselves to `PageRecorder`, and `Meta` its title and `release`);
 outside CI it rewrites a stale list, in CI it fails.
+It also lists each course's home page, from which the site's home page (`apps/ecam/src/routes/index.tsx`) lists the courses (`apps/ecam/src/courses.ts`).
 It runs apart from the other suites (`bun run test:pages` in `apps/ecam`, which `bun run test` includes) and not in watch mode:
 Bun shares module mocks between the files of a run, and the other tests mock `@learning/components`.
 After adding, removing or renaming an exercise, or changing its skill, run `bun run test` in `apps/ecam` and commit the list with the change.
@@ -201,6 +210,9 @@ These rules hold whatever the task:
   the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
+  Code of a single line goes without `dedent`, which needs lines of its own: ``/* python */ `print(42)` ``.
+  ESLint (`eslint/code-language.js`) reports starting codes, solutions, models and highlighted code written otherwise,
+  and `bun run lint` rewrites most; an expression of one line given to `expect` may stay a string (`expect.with('f(2)')`).
   `dedent` reads the template as JavaScript does, escapes processed:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.
@@ -280,6 +292,11 @@ Solid's compiler turns a literal one into a normal space,
 and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
+
+French text also uses inclusive writing, with a middle dot (U+00B7), for anyone it names or addresses,
+in the interface as in the courses: `les enseignant·es`, `un·e étudiant·e`, `connecté·e`, never the masculine alone.
+ESLint (`eslint/inclusive-writing.js`) reports the most frequent nouns only:
+make the articles, adjectives and participles that agree with them inclusive yourself.
 
 ## Tailwind classes
 

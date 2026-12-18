@@ -8,7 +8,9 @@ import globals from 'globals'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
+import codeLanguage from './eslint/code-language.js'
 import frenchTypography from './eslint/french-typography.js'
+import inclusiveWriting from './eslint/inclusive-writing.js'
 import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
 import pageMeta from './eslint/page-meta.js'
@@ -182,6 +184,13 @@ export default defineConfig(
   },
 
   {
+    files: ['{apps/ecam/src,content,packages}/**/*.{ts,tsx,mdx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    plugins: { french: { rules: { 'inclusive-writing': inclusiveWriting } } },
+    rules: { 'french/inclusive-writing': 'error' },
+  },
+
+  {
     files: ['{apps/ecam/src,content}/**/*.{ts,tsx,mdx}'],
     plugins: { links: { rules: { 'page-links': pageLinks } } },
     rules: { 'links/page-links': 'error' },
@@ -243,6 +252,12 @@ export default defineConfig(
         { ignore: ['^not-prose$', '^(reveal|slides|fragment|notes)$'] },
       ],
     },
+  },
+
+  {
+    files: ['{apps/ecam,content,packages}/**/*.{ts,tsx,mdx}'],
+    plugins: { code: { rules: { language: codeLanguage } } },
+    rules: { 'code/language': 'error' },
   },
 
   {

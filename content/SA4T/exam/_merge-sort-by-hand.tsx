@@ -1,16 +1,19 @@
 import { Highlight } from '@learning/components'
 import { defineQuestion } from '@learning/core'
+import { dedent } from 'es-toolkit/string'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
 
-const MERGE_SORT = `def merge_sort(nums):
-    if len(nums) <= 1:
-        return nums
-    mid = len(nums) // 2
-    left = merge_sort(nums[:mid])
-    right = merge_sort(nums[mid:])
-    print(left, right)
-    return merge(left, right)`
+const MERGE_SORT = dedent /* python */ `
+  def merge_sort(nums):
+      if len(nums) <= 1:
+          return nums
+      mid = len(nums) // 2
+      left = merge_sort(nums[:mid])
+      right = merge_sort(nums[mid:])
+      print(left, right)
+      return merge(left, right)
+`
 
 /** The pairs of sorted halves merge_sort prints, in the order of its calls: left subtree, right subtree, then itself. */
 export function mergePrints(nums: number[]): string[] {
@@ -41,7 +44,11 @@ export const mergeSortByHand = defineQuestion('algorithms/exam/merge-sort', {
           <>
             <Highlight
               lang="python"
-              code={`${MERGE_SORT}\n\nmerge_sort([${data.nums.join(', ')}])`}
+              code={dedent /* python */ `
+                ${MERGE_SORT}
+
+                merge_sort([${data.nums.join(', ')}])
+              `}
             />
             <p>
               <code>merge</code> merges two sorted lists, as in session 1. What is line {index + 1}{' '}

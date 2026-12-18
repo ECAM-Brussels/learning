@@ -56,6 +56,19 @@ et faites fonctionner votre cours sans elle en attendant qu'elle soit publiée.
 La vérification **Course scope** refuse une pull request qui mélange les deux,
 et son message liste les fichiers à déplacer.
 
+La même vérification lit le code de votre cours, que personne d'autre ne relit avant sa publication.
+Elle refuse ce dont un cours n'a normalement pas besoin, et qui pourrait nuire au site ou à ses visiteur·ses :
+
+- du code qui envoie des requêtes, lit les cookies ou accède au serveur (`fetch`, `document`, `process`) ;
+- un paquet que les cours n'utilisent pas, ou un fichier d'un autre cours ;
+- du HTML brut, un `<script>` ou un `<iframe>`
+  (pour une vidéo YouTube ou une figure GeoGebra, utilisez les composants de la plateforme).
+
+Son message donne le fichier et la ligne.
+Si votre page en a vraiment besoin, demandez à un·e responsable d'approuver la pull request :
+la vérification recommence alors d'elle-même.
+Chaque nouveau commit demande une nouvelle approbation.
+
 Pour être ajouté·e à un cours, ou pour en créer un,
 la pull request modifie aussi `.github/course-teachers.json` :
 celle-là est relue une fois, les suivantes non.
@@ -91,6 +104,7 @@ créez votre branche à partir de `next` au lieu de `main`.
 
 - Une proposition par ligne dans les fichiers `.mdx`, comme expliqué dans [Rédiger une page](/doc/writing).
 - La typographie française : une espace insécable avant `:`, et une espace fine insécable avant `?`, `!` et `;`.
+- L'écriture inclusive, avec un point médian : « les étudiant·es », « un·e enseignant·e ».
 - Des noms de fichiers en anglais, en minuscules et sans espaces, comme `partial-derivatives.mdx`.
 
 ## La licence

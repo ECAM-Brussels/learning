@@ -6,3 +6,7 @@
 /content/IA1M/
 /content/MA1M/
 /content/MN1I/
+# Written by the tests and the dev server when a course's pages change, and committed with them:
+# CI fails on a list of pages that isn't theirs, and the routes are only types.
+/apps/ecam/src/pages.json
+/apps/ecam/file-routes.d.ts

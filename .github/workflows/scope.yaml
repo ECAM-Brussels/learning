@@ -2,6 +2,8 @@ name: Course scope
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # Skipped there, which counts as passed: a pull request enters the merge queue only once this check has passed on it.
+  merge_group:
 concurrency:
   group: scope-${{ github.ref }}
   cancel-in-progress: true
@@ -12,6 +14,7 @@ jobs:
   # and keeps what a maintainer reviews in pull requests of its own (scripts/pr-scope.ts).
   scope:
     name: Course scope
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,7 +23,7 @@ jobs:
       # From main, never from the pull request, which could otherwise change the rules it is checked by.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
 
       - name: Setup Bun
@@ -35,4 +38,29 @@ jobs:
         run: |
           gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" \
             --jq '.[] | .filename, (.previous_filename // empty)' \
-            | bun scripts/pr-scope.ts "$AUTHOR"
+            >"$RUNNER_TEMP/files"
+          bun scripts/pr-scope.ts "$AUTHOR" <"$RUNNER_TEMP/files"
+
+      # What a teacher merges alone is read by this check only (scripts/content-safety.ts).
+      - name: Install JS deps
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Only read, never run: the script and its rules are main's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pull-request
+          persist-credentials: false
+
+      # A branch from before this check, such as the one that adds it, has no script to run.
+      - name: Check that the course's code is safe to publish without a review
+        if: hashFiles('scripts/content-safety.ts') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --paginate --slurp "repos/$REPOSITORY/pulls/$NUMBER/reviews" | jq 'add // []' >"$RUNNER_TEMP/reviews.json"
+          bun scripts/content-safety.ts "$AUTHOR" "$COMMIT" pull-request "$RUNNER_TEMP/reviews.json" <"$RUNNER_TEMP/files"

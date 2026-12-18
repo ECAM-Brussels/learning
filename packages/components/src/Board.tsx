@@ -1238,11 +1238,13 @@ export const Board = Object.assign(
       } & WithLabel<JXG.Point3DAttributes>,
     ) => {
       const attrs = omit(props, 'position', 'on', 'children', 'onDrag')
-      // Outside JSX, where the compiler would wrap the condition in a memo,
-      // which Element can't create since it reads its parents in an effect callback.
-      const parent = () => (props.on ? [props.position, props.on] : props.position)
       return (
-        <Element type="point3d" view parent={parent()} attrs={attrs}>
+        <Element
+          type="point3d"
+          view
+          parent={props.on ? [props.position, props.on] : props.position}
+          attrs={attrs}
+        >
           {(point: JXG.Point3D) => {
             createEffect(
               () => props.onDrag,
@@ -1457,8 +1459,9 @@ export const Board = Object.assign(
       )
       // JSXGraph decides when it creates a plane whether it is infinite, clipped to the view,
       // or a finite surface made of faces, so adding or removing the range recreates it.
+      const finite = () => props.range !== undefined
       return (
-        <Show when={props.range !== undefined} fallback={plane()}>
+        <Show when={finite()} fallback={plane()}>
           {plane()}
         </Show>
       )

@@ -15,7 +15,6 @@ et son adresse est le chemin du fichier dans `content` :
 
 | Fichier                         | Adresse de la page |
 | ------------------------------- | ------------------ |
-| `content/index.mdx`             | `/`                |
 | `content/MA1M/index.mdx`        | `/MA1M`            |
 | `content/MA1M/limits.mdx`       | `/MA1M/limits`     |
 | `content/MA1M/series/index.mdx` | `/MA1M/series`     |
@@ -164,7 +163,7 @@ et ne calcule donc aucune moyenne de la classe.
 
 Les étudiant·es retrouvent tous leurs cours sur leur profil.
 Les enseignant·es et les administrateur·rices voient aussi le profil de chaque étudiant·e,
-depuis la page [Étudiants](/students), à laquelle mènent leur profil et leur menu :
+depuis la page [Étudiant·es](/students), à laquelle mènent leur profil et leur menu :
 ils y choisissent un cours pour voir le tableau de sa classe,
 ou cherchent un·e étudiant·e par son nom ou son adresse,
 et voient ses dernières pages, ce qu'il lui reste à revoir et sa progression dans chaque cours.
@@ -183,8 +182,11 @@ le nom de chaque étudiant·e mène aussi à son profil.
    Écrivez-le tel quel, `lang="en"` et non `lang={…}` :
    la vérification de la typographie française le lit dans le fichier pour ignorer ce cours.
 3. Créez sa page d'accueil, `content/PH1M/index.mdx`.
-4. Ajoutez une carte vers le cours sur la page d'accueil du site, `content/index.mdx`,
-   en copiant celles qui s'y trouvent déjà.
+4. Ajoutez au dossier une image nommée `banner`, par exemple `content/PH1M/banner.jpg` (ou `.png`, `.svg`) :
+   la page d'accueil du site liste tous les cours d'elle-même, avec leur image et leur titre,
+   en commençant par ceux où l'étudiant·e a déjà répondu à un exercice.
+   Le nom du dossier doit être le code du cours, en majuscules.
+   Le titre apparaît une fois `pages.json` mis à jour par `bun run test` dans `apps/ecam`.
 5. Ajoutez le cours et votre nom d'utilisateur GitHub à `.github/course-teachers.json`,
    et une ligne `/content/PH1M/` à `.github/CODEOWNERS`, à côté de celles des autres cours :
    vous publierez ensuite vous-même les modifications du cours ([Proposer ses modifications](/doc/contributing)).

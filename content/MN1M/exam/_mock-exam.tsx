@@ -1,6 +1,7 @@
 import { Highlight } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
+import { dedent } from 'es-toolkit/string'
 
 export const MockExam = () => (
   <Sequence id="mn1m-mock-exam" options={{ allowResubmissions: false }}>
@@ -31,7 +32,15 @@ export const MockExam = () => (
       prompt={
         <>
           <p>Quel est le résultat du code suivant{'\u202f'}?</p>
-          <Highlight lang="python" code={`import numpy as np\n\nx = np.array([1, 2, 3])\nx ** 2`} />
+          <Highlight
+            lang="python"
+            code={dedent /* python */ `
+              import numpy as np
+
+              x = np.array([1, 2, 3])
+              x ** 2
+            `}
+          />
         </>
       }
       choices={{
@@ -63,7 +72,15 @@ export const MockExam = () => (
       prompt={
         <>
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
-          <Highlight lang="python" code={`def f(x):\n    x ** 2\n\nf(3)`} />
+          <Highlight
+            lang="python"
+            code={dedent /* python */ `
+              def f(x):
+                  x ** 2
+
+              f(3)
+            `}
+          />
         </>
       }
       choices={{ A: <code>9</code>, B: <code>None</code>, C: 'Une erreur' }}
@@ -110,7 +127,14 @@ export const MockExam = () => (
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
           <Highlight
             lang="python"
-            code={`def f(x):\n    return x**2\n\na = 1\nh = 1e-20\n(f(a + h) - f(a)) / h`}
+            code={dedent /* python */ `
+              def f(x):
+                  return x**2
+
+              a = 1
+              h = 1e-20
+              (f(a + h) - f(a)) / h
+            `}
           />
         </>
       }

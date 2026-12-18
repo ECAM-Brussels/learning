@@ -2,6 +2,7 @@ import { Highlight } from '@learning/components'
 import { defineQuestion, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { range, sumBy } from 'es-toolkit'
+import { dedent } from 'es-toolkit/string'
 
 import { choices, codeChoices, fmt, list, numbers } from './_questions'
 
@@ -94,7 +95,11 @@ export const integrationCode = defineQuestion('integration-code', {
           <p>Quelle méthode d'intégration est utilisée dans le code suivant{'\u202f'}?</p>
           <Highlight
             lang="python"
-            code={`x, dx = np.linspace(a, b, n, endpoint=False, retstep=True)\ny = ${code}\nnp.sum(y * dx)`}
+            code={dedent /* python */ `
+              x, dx = np.linspace(a, b, n, endpoint=False, retstep=True)
+              y = ${code}
+              np.sum(y * dx)
+            `}
           />
         </>
       ),

@@ -2,8 +2,11 @@ name: Tests
 on:
   # Not on pull_request as well: the checks of a pushed branch already show on its pull request.
   push:
-    # On main, the deployment runs them first (deploy.yaml).
-    branches-ignore: [main]
+    # On main, the deployment runs them first (deploy.yaml);
+    # on the merge queue's branches, merge_group does: both would cancel each other.
+    branches-ignore: [main, 'gh-readonly-queue/**']
+  # In the merge queue, on the pull request merged into the latest main.
+  merge_group:
   workflow_call:
     inputs:
       push-images:
@@ -42,9 +45,9 @@ jobs:
       - name: Run tests
         run: bun run test --filter='!@learning/symapi'
 
-      # The Course scope check runs main's copy (scope.yaml): this tests a pull request's changes to it.
+      # The Course scope check runs main's copies (scope.yaml): this tests a pull request's changes to them.
       - name: Test the Course scope check
-        run: bun test scripts/pr-scope.test.ts
+        run: bun test scripts/pr-scope.test.ts scripts/content-safety.test.ts
 
       - name: Name covered files from the repository's root
         run: bun scripts/coverage-paths.mjs

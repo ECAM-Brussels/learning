@@ -1,6 +1,6 @@
 import type { RecordedSequence } from '@learning/components'
 
-/** What `apps/ecam/pages.test.tsx` records of a page with exercises, by address, in `pages.json`. */
+/** What `apps/ecam/pages.test.tsx` records of a page with exercises, or of a course's home page, by address, in `pages.json`. */
 export type PageEntry = {
   title: string
   course?: string

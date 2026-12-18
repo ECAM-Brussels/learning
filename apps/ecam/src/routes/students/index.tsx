@@ -1,6 +1,6 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { Boundary, Fa, Meta, tw } from '@learning/components'
-import { getStudents, hasPermissions, type Student } from '@learning/core'
+import { getStudents, hasPermissions, type PageEntry, type Student } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import * as v from 'valibot'
@@ -19,8 +19,10 @@ export const route = {
 /** Each course with exercises, by address, such as `/MN1M`, and title. */
 const courses = [
   ...new Map(
-    Object.entries(pages as Record<string, { course?: string }>).flatMap(([url, page]) =>
-      page.course ? [[`/${url.split('/')[1]}`, page.course] as const] : [],
+    Object.entries(pages as Record<string, PageEntry>).flatMap(([url, page]) =>
+      page.course && page.sequences.length > 0
+        ? [[`/${url.split('/')[1]}`, page.course] as const]
+        : [],
     ),
   ),
 ].toSorted(([, a], [, b]) => a.localeCompare(b, 'fr'))
@@ -29,16 +31,16 @@ export default function Students() {
   const canSee = createMemo(() => hasPermissions(['exercise:read']), { name: 'can-see-students' })
   const [params] = useSearchParams(paths.students)
   return (
-    <Meta href={paths.students} title="Étudiants">
+    <Meta href={paths.students} title="Étudiant·es">
       <main class="rounded-b-xl bg-white p-8 shadow-sm">
-        <h1 class="mb-6 text-3xl font-bold text-sky-900">Étudiants</h1>
+        <h1 class="mb-6 text-3xl font-bold text-sky-900">Étudiant·es</h1>
         <Boundary>
           <Show
             when={canSee()}
-            fallback={<p>Seuls les enseignants peuvent voir le profil des étudiants.</p>}
+            fallback={<p>Seul·es les enseignant·es peuvent voir le profil des étudiant·es.</p>}
           >
             <Courses current={params.course} />
-            <Boundary fallback={<p class="text-gray-500">Chargement des étudiants...</p>}>
+            <Boundary fallback={<p class="text-gray-500">Chargement des étudiant·es...</p>}>
               <Show when={params.course} fallback={<Directory />}>
                 {(course) => <CourseTable course={course()} />}
               </Show>
@@ -60,7 +62,7 @@ function Courses(props: { current?: string }) {
   return (
     <nav class="mb-6 flex flex-wrap gap-2" aria-label="Cours">
       <a href={paths.students} class={chip(!props.current)}>
-        Tous les étudiants
+        Tou·tes les étudiant·es
       </a>
       <For each={courses}>
         {([course, title]) => (
@@ -104,7 +106,7 @@ function Directory() {
         onInput={(event) => setSearch(event.currentTarget.value)}
       />
       <p class="mb-2 text-sm text-gray-500">
-        {shown().length} {shown().length > 1 ? 'étudiants' : 'étudiant·e'}
+        {shown().length} {shown().length > 1 ? 'étudiant·es' : 'étudiant·e'}
       </p>
       <Show
         when={shown().length > 0}

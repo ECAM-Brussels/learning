@@ -484,7 +484,7 @@ describe('Sequence with generated pages: saved data', () => {
 })
 
 describe('Sequence progress of students', () => {
-  const link = { name: 'Montrer la progression des étudiants' }
+  const link = { name: 'Montrer la progression des étudiant·es' }
 
   test('is offered to those who can read exercises', async () => {
     hasPermissions.mockImplementation(async () => true)

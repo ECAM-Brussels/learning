@@ -2,7 +2,7 @@
 // and a question bank's generated questions.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Locator } from 'playwright-core'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -34,9 +34,6 @@ async function typeFormula(field: Locator, latex: string) {
   }, true)
 }
 
-/** What the step shows: hidden steps of a sequence, at other positions, are left out. */
-const shown = (step: Locator, text: string) => step.getByText(text).filter({ visible: true })
-
 scenario('a link inside the site opens its page without loading the whole site again', async () => {
   const { page, errors, close } = await openPage(browser, site, '24003@ecam.be')
   await page.goto('/doc')
@@ -47,7 +44,7 @@ scenario('a link inside the site opens its page without loading the whole site a
   const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator('[data-choice="B"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
-  await shown(step, '✓').waitFor()
+  await findMark(step, 'Correct').waitFor()
   expect(await page.evaluate(() => 'stayed' in window)).toBe(true)
 
   await close()
@@ -61,7 +58,7 @@ scenario('a factorisation is graded with SymAPI, and its grade and skill are kep
   const sequence = await scrollToExercise(page, 'demo-factorisation')
   await typeFormula(sequence.locator('math-field').filter({ visible: true }), '(x-2)(x-3)')
   await sequence.getByRole('button', { name: 'Soumettre' }).click()
-  await shown(sequence, '✓').waitFor()
+  await findMark(sequence, 'Correct').waitFor()
 
   const rows = await site.sql<{ state: unknown; correct: boolean; skill: string }[]>`
     select state, correct, skill from steps
@@ -74,7 +71,7 @@ scenario('a factorisation is graded with SymAPI, and its grade and skill are kep
 
   await page.reload()
   await scrollToExercise(page, 'demo-factorisation')
-  await shown(sequence, '✓').waitFor()
+  await findMark(sequence, 'Correct').waitFor()
 
   await close()
   expect(errors).toEqual([])
@@ -94,14 +91,14 @@ scenario(
 
     await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
     await practice.getByRole('button', { name: 'Soumettre' }).click()
-    await shown(practice, '✓').waitFor()
+    await findMark(practice, 'Correct').waitFor()
     const [saved] = await site.sql<[{ data: { kind: string } }]>`
     select data from steps where user_email = ${email} and sequence_id = 'demo-entrainement'`
     // What the question was drawn from is saved, so that it can be asked again, and regraded.
     expect(saved.data.kind).toBe('doc/power-rule')
 
     await page.reload()
-    await shown(practice, '✓').waitFor()
+    await findMark(practice, 'Correct').waitFor()
     await eventually(() => question.innerText(), first)
 
     await close()

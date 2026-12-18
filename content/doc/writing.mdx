@@ -312,3 +312,8 @@ ou de demander à l'assistant de programmation de corriger la typographie d'un f
 Dans le texte JSX d'un fichier `.tsx`, écrivez-les `{'\u202f'}` et `{'\u00a0'}` :
 le compilateur de Solid change ces caractères en espaces ordinaires,
 et `bun run lint` les réécrit ainsi.
+
+Les textes utilisent aussi l'écriture inclusive, avec un point médian (`·`, U+00B7) :
+« les étudiant·es », « un·e enseignant·e », « connecté·e », plutôt que le masculin seul.
+`bun run lint` signale les noms les plus fréquents ;
+à vous d'accorder les mots qui les entourent.

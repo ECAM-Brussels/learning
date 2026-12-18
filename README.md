@@ -80,6 +80,9 @@ A push to `main` deploys the site once the tests, the linter and the type checke
 CI builds the Docker images, pushes them to GHCR tagged with the commit,
 and the server pulls them, renders the videos that the new build lists and its `videos` volume hasn't yet,
 and replaces its containers once they pass their health checks.
+The key it signs in to the server with is the secret `SSH_KEY` of the GitHub environment `production`,
+which only `main` can deploy to:
+never make it a secret of the repository, which the workflow of any branch can read.
 The volume keeps every video rendered, which an earlier version may still show;
 `bun run docker` renders none, so its pages show no video.
 To go back to an earlier version, run on the server, in the repository:

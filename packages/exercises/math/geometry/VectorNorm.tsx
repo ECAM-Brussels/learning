@@ -1,5 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { createStep, schemas, tex, vector, type Expression } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { gives, remediation, type Mistake } from '../../remediation'
@@ -39,7 +39,7 @@ export const VectorNormData = v.pipe(
     if (message) addIssue({ message })
   }),
   v.transform((data) => {
-    const from = data.A ?? expr(['0', '0'], 'vector')
+    const from = data.A ?? vector(['0', '0'])
     const to = data.B ?? data.components ?? from
     return {
       ...data,

@@ -1,4 +1,27 @@
 {
+  "/IA1M": {
+    "title": "Fondations mathématiques de l'IA",
+    "course": "Fondations mathématiques de l'IA",
+    "sequences": []
+  },
+  "/IA1M/matrices/exercises-1": {
+    "title": "Exercise session 1: Vectors and linear models",
+    "course": "Fondations mathématiques de l'IA",
+    "sequences": [
+      {
+        "id": "IA1M-session-1-prerequisites",
+        "exercises": 9
+      },
+      {
+        "id": "IA1M-session-1-preparation",
+        "exercises": 14
+      },
+      {
+        "id": "IA1M-session-1-draft",
+        "exercises": 7
+      }
+    ]
+  },
   "/MA1M/diagnostic-test": {
     "title": "Test diagnostique",
     "course": "Mathématiques de base",
@@ -24,6 +47,11 @@
         "release": "2026-10-09T10:45:00.000Z"
       }
     ]
+  },
+  "/MA1M": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": []
   },
   "/MN1M/01-python": {
     "title": "Séance 1: Introduction à Python",
@@ -547,6 +575,11 @@
       }
     ]
   },
+  "/MN1M": {
+    "title": "MN1M: Méthodes numériques",
+    "course": "MN1M: Méthodes numériques",
+    "sequences": []
+  },
   "/SA4T/01-divide-and-conquer": {
     "title": "Session 1: Divide and conquer",
     "course": "Algorithms",
@@ -1014,6 +1047,11 @@
         ]
       }
     ]
+  },
+  "/SA4T": {
+    "title": "Algorithms",
+    "course": "Algorithms",
+    "sequences": []
   },
   "/doc/chemistry": {
     "title": "Corriger des exercices de chimie",

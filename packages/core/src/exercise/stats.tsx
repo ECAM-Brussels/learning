@@ -49,8 +49,8 @@ export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
 export function SequenceStats(props: { fetch: () => Promise<SequenceProgress> }) {
   return (
     <Modal
-      trigger="Montrer la progression des étudiants"
-      title="Progression des étudiants"
+      trigger="Montrer la progression des étudiant·es"
+      title="Progression des étudiant·es"
       triggerClass={linkClass}
       fallback="Chargement des statistiques..."
       width="max-w-4xl"
@@ -148,12 +148,12 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
         columns={columns()}
         key={(row) => row.email}
         exportName="progression"
-        empty={<p class="text-gray-500">Aucun étudiant n'a encore commencé cette série.</p>}
+        empty={<p class="text-gray-500">Aucun·e étudiant·e n'a encore commencé cette série.</p>}
       />
       <Show when={students().length > 0}>
         <p class="mt-2 text-xs text-gray-500">
           ✓ réussi, ✗ échoué, … commencé sans réponse complète. La dernière colonne compte les
-          exercices réussis parmi ceux auxquels l'étudiant a répondu.
+          exercices réussis parmi ceux auxquels l'étudiant·e a répondu.
         </p>
       </Show>
     </>
@@ -197,10 +197,10 @@ function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
   return (
     <Show
       when={total() > 0}
-      fallback={<p class="text-gray-500">Aucun étudiant n'a encore ouvert cet exercice.</p>}
+      fallback={<p class="text-gray-500">Aucun·e étudiant·e n'a encore ouvert cet exercice.</p>}
     >
       <p class="mb-2">
-        <strong>{counts().correct}</strong> sur {total()} étudiant{total() > 1 ? 's' : ''} ont
+        <strong>{counts().correct}</strong> sur {total()} étudiant·e{total() > 1 ? 's' : ''} ont
         réussi, <strong>{counts().incorrect}</strong> ont échoué.
       </p>
       <StatusBar counts={counts()} label={label} large />

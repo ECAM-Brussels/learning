@@ -2,7 +2,8 @@
 // one by one, found by name, or a course's table.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import pages from '../src/pages.json'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -29,7 +30,7 @@ async function answerMultipleChoice(page: Page, choice: string) {
   const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator(`[data-choice="${choice}"]`).check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
-  await step.getByText(choice === 'B' ? '✓' : '❌').waitFor()
+  await findMark(step, choice === 'B' ? 'Correct' : 'Incorrect').waitFor()
 }
 
 /** The number shown above a figure of the profile's summary, such as "exercices réussis". */
@@ -45,7 +46,7 @@ scenario('a student finds on their profile what they got right and what to revie
   const practice = page.locator('#exercise-demo-entrainement')
   await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
   await practice.getByRole('button', { name: 'Soumettre' }).click()
-  await practice.getByText('✓').filter({ visible: true }).waitFor()
+  await findMark(practice, 'Correct').waitFor()
 
   await page.goto('/profile')
   await page.getByRole('heading', { name: 'Éloïse Martin' }).waitFor()
@@ -65,7 +66,7 @@ scenario('a student finds on their profile what they got right and what to revie
 
   await badge.click()
   await page.waitForURL('**/doc/exercises#exercise-demo-choix-multiple')
-  await page.locator('#exercise-demo-choix-multiple').getByText('❌').waitFor()
+  await findMark(page.locator('#exercise-demo-choix-multiple'), 'Incorrect').waitFor()
 
   await close()
   expect(errors).toEqual([])
@@ -91,7 +92,7 @@ scenario('a teacher finds a student by name, then sees their progress', async ()
   const teacher = await openPage(browser, site, admin)
   const { page } = teacher
   await page.goto('/profile')
-  await page.getByRole('link', { name: 'Voir la progression des étudiants' }).click()
+  await page.getByRole('link', { name: 'Voir la progression des étudiant·es' }).click()
   await page.waitForURL('**/students')
   const search = page.getByRole('searchbox', { name: 'Rechercher un·e étudiant·e' })
   // Without its accent, as a teacher types it.
@@ -147,15 +148,93 @@ scenario("a student can't see the other students", async () => {
   await addStudent(email, 'Lucas Petit')
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto('/students')
-  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  await page
+    .getByText('Seul·es les enseignant·es peuvent voir le profil des étudiant·es.')
+    .waitFor()
   expect(await page.getByRole('searchbox').count()).toBe(0)
   await page.goto('/students/24020@ecam.be')
-  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  await page
+    .getByText('Seul·es les enseignant·es peuvent voir le profil des étudiant·es.')
+    .waitFor()
   await page.goto('/profile')
   await page.getByRole('heading', { name: 'Lucas Petit' }).waitFor()
-  expect(await page.getByRole('link', { name: 'Voir la progression des étudiants' }).count()).toBe(
-    0,
-  )
+  expect(
+    await page.getByRole('link', { name: 'Voir la progression des étudiant·es' }).count(),
+  ).toBe(0)
   await close()
   expect(errors).toEqual([])
+})
+
+scenario('the home page lists every course, those a student works on first', async () => {
+  const courses = (page: Page) =>
+    page.getByRole('main').getByRole('heading', { level: 3 }).allInnerTexts()
+  const guest = await openPage(browser, site)
+  await guest.page.goto('/')
+  await guest.page.getByRole('heading', { name: 'Cours', exact: true }).waitFor()
+  const all = await courses(guest.page)
+  for (const course of ['Mathématiques de base', 'Méthodes numériques', 'Algorithms']) {
+    expect(all).toContain(course)
+  }
+  expect(await guest.page.getByRole('heading', { name: 'Mes cours' }).count()).toBe(0)
+  // A visitor reads what the site is, and may sign in from there.
+  await guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).waitFor()
+  await guest.page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  // They draw a right triangle: the hint tells which side to straighten until its vertex is in place.
+  await guest.page.getByRole('button', { name: 'Géométrie' }).click()
+  const slide = guest.page.getByRole('group', { name: 'Géométrie' })
+  await slide.getByText("n'est parallèle à aucun axe").waitFor()
+  const figure = slide.locator('svg').first()
+  // Waits for the carousel to stop sliding.
+  await figure.hover()
+  const board = (await figure.boundingBox())!
+  const unit = board.width / 8
+  const moveTo = (x: number, y: number) =>
+    guest.page.mouse.move(board.x + (x + 0.5) * unit, board.y + (5.5 - y) * unit, { steps: 5 })
+  await moveTo(4, 1)
+  await guest.page.mouse.down()
+  await moveTo(6, 1)
+  await guest.page.mouse.up()
+  await slide.getByText('est droit').waitFor()
+  await guest.close()
+
+  const email = '24025@ecam.be'
+  await addStudent(email, 'Sarah Claes')
+  const save = (url: string, sequenceId: string, submitted: boolean, day: string) =>
+    site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct, created)
+      values (${email}, ${url}, ${sequenceId}, '{}', '{}', ${submitted}, ${submitted || null}, ${day})`
+  await save('/MN1M/01-python', pages['/MN1M/01-python'].sequences[0]!.id, true, '2026-10-01')
+  await save('/SA4T/01-divide-and-conquer', 'dc-merge-by-hand', true, '2026-11-01')
+  // Opened, but never answered.
+  await save(
+    '/MA1M/diagnostic-test',
+    pages['/MA1M/diagnostic-test'].sequences[0]!.id,
+    false,
+    '2026-12-01',
+  )
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/')
+  const mine = page.locator('section').filter({ hasText: 'Mes cours' })
+  await mine.waitFor()
+  expect(await mine.getByRole('heading', { level: 3 }).allInnerTexts()).toEqual([
+    'Algorithms',
+    'Méthodes numériques',
+  ])
+  expect(await page.getByRole('heading', { name: 'Apprendre en pratiquant' }).count()).toBe(0)
+  expect((await courses(page)).toSorted()).toEqual(all.toSorted())
+  // The last page answered, not the one only opened since.
+  await page.getByRole('heading', { name: 'Bonjour Sarah Claes' }).waitFor()
+  await page.getByRole('link', { name: 'Continuer' }).click()
+  await page.waitForURL('**/SA4T/01-divide-and-conquer')
+  await page.goto('/')
+  await mine.getByRole('link', { name: /Algorithms/ }).click()
+  await page.waitForURL('**/SA4T')
+  await close()
+
+  await addStudent('24026@ecam.be', 'Nora Lambert')
+  const newcomer = await openPage(browser, site, '24026@ecam.be')
+  await newcomer.page.goto('/')
+  await newcomer.page.getByText('Choisissez un cours ci-dessous').waitFor()
+  expect(await newcomer.page.getByRole('link', { name: 'Continuer' }).count()).toBe(0)
+  await newcomer.close()
+  expect([...guest.errors, ...errors, ...newcomer.errors]).toEqual([])
 })

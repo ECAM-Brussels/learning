@@ -67,7 +67,7 @@ function StudentsLink() {
         href={paths.students}
         class="group mb-6 flex items-center justify-between rounded-xl border border-sky-100 bg-sky-50 px-5 py-3 font-bold text-sky-800 hover:border-sky-300"
       >
-        Voir la progression des étudiants
+        Voir la progression des étudiant·es
         <Fa icon={faChevronRight} class="text-xs text-sky-300 group-hover:text-sky-800" />
       </a>
     </Show>

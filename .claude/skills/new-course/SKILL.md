@@ -1,6 +1,6 @@
 ---
 name: new-course
-description: Create a new course on the learning platform, a folder under `content` with its layout, home page and card on the site's home page. Use whenever a request asks for a new course, class or module, in English or French ("crée un cours", "nouveau cours", "ajoute le cours MA2M").
+description: Create a new course on the learning platform, a folder under `content` with its layout, home page and banner. Use whenever a request asks for a new course, class or module, in English or French ("crée un cours", "nouveau cours", "ajoute le cours MA2M").
 ---
 
 # Creating a course
@@ -17,7 +17,8 @@ Ask for whatever the request leaves out, all at once
 (with `AskUserQuestion` where available, four questions at a time, offering the defaults below as choices):
 
 1. **The course code**, such as `MA2M`: it names the folder and the address (`/MA2M`).
-   Use it exactly as the school writes it, letters and digits without spaces.
+   Use it exactly as the school writes it, capitals and digits without spaces:
+   the site's home page lists the folders named so.
    Check that `content/<code>` does not exist yet.
 2. **The language** the course is taught in: French or English.
 3. **The course's name**, such as `Analyse 2`.
@@ -83,7 +84,8 @@ With `CODE`, the code, and `Name`, the name:
 
 3. **The banner**: the teacher's image, or an SVG drawn in the style of `content/SA4T/banner.svg`,
    saved as `content/CODE/banner.svg` (or `.png`, `.jpg`).
-4. **The card** on `content/index.mdx`: import the banner and add a `Card` like the others, showing `Name`.
+4. **The card** on the site's home page appears by itself, from the banner and the layout's title without its code:
+   run `bun run test:pages` in `apps/ecam`, which writes that title in `src/pages.json`, and commit the list.
 
 5. **Its teachers on GitHub** ("Pull requests" in the root `AGENTS.md`):
    add `"CODE": ["login", …]` to `courses` in `.github/course-teachers.json`,
@@ -116,7 +118,7 @@ In a few plain sentences, in their language:
   which a single deck can replace with its own (`doc/slides`, "Écrire sur une présentation");
 - the preferences saved in `content/CODE/AGENTS.md`, if any, which they may read and edit,
   and that Claude will ask whether a new preference is for one page or the whole course;
-- that a maintainer reviews this first pull request, since it adds the course's card to the home page and its teachers to the list,
+- that a maintainer reviews this first pull request, since it adds the course's teachers to the list,
   and that afterwards they merge the pull requests that change only their course themselves,
   whereas a change to the platform (a package, `doc`, another course) goes in a pull request of its own, which a maintainer reviews;
 - that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").

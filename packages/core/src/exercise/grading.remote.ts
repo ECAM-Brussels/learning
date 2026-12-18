@@ -52,7 +52,7 @@ async function isTeacherOf(url: string) {
 }
 
 async function ensureTeacherOf(url: string) {
-  if (!(await isTeacherOf(url))) fail('Seuls les enseignants du cours peuvent recorriger', 403)
+  if (!(await isTeacherOf(url))) fail('Seul·es les enseignant·es du cours peuvent recorriger', 403)
   return currentUser()!.email
 }
 
