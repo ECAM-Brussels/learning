@@ -1,6 +1,8 @@
 name: Lint
 on:
   pull_request:
+  # In the merge queue, on the pull request merged into the latest main.
+  merge_group:
   # On main, the deployment runs it first (deploy.yaml).
   workflow_call:
 concurrency:

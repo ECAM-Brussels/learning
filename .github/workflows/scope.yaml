@@ -2,6 +2,8 @@ name: Course scope
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # Skipped there, which counts as passed: a pull request enters the merge queue only once this check has passed on it.
+  merge_group:
 concurrency:
   group: scope-${{ github.ref }}
   cancel-in-progress: true
@@ -12,6 +14,7 @@ jobs:
   # and keeps what a maintainer reviews in pull requests of its own (scripts/pr-scope.ts).
   scope:
     name: Course scope
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
