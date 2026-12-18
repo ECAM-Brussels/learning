@@ -34,7 +34,7 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 - `bun run test` runs every suite once;
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
-- It needs no `.env`: `.env.development` holds the dev container's values, and Login signs in as anyone.
+- It needs no `.env`: `.env.development` holds the dev container's values, and "Se connecter" signs in as anyone.
 
 Before pushing, run the tests of the files you changed (`bun test <file>`), not every suite,
 and leave the rest to CI, which type-checks, lints and runs every suite, the hydration test and the end-to-end tests:

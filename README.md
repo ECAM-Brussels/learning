@@ -47,7 +47,7 @@ The site's `/doc` pages explain how to write courses and exercises.
 `.env.development`, committed, gives these variables their values for development,
 which a `.env` of your own overrides (`.env.example`), and the environment overrides both:
 `bun dev` and `bun run test` load them in that order.
-In development, _Login_ signs in without Microsoft, as on previews (`PREVIEW=1`):
+In development, _Se connecter_ signs in without Microsoft, as on previews (`PREVIEW=1`):
 to sign in with Microsoft, set its two keys and `PREVIEW=0` in `.env`.
 Production sets every variable itself, and fails to start without Microsoft's keys unless `PREVIEW=1`.
 
@@ -111,7 +111,7 @@ A comment on the pull request gives its address, and each push updates it;
 closing the pull request, or labelling it `no-preview`, removes it with its database.
 A fork's pull request gets none, since its code would run on the server.
 
-On a preview, _Login_ signs in without Microsoft, which knows only the site's own address:
+On a preview, _Se connecter_ signs in without Microsoft, which knows only the site's own address:
 as a student, a teacher, the admin, or any address, whose role `findRole` reads from it
 (`packages/auth/preview.ts`, enabled by `PREVIEW=1`, which production never has).
 Its database starts empty and is its own;
