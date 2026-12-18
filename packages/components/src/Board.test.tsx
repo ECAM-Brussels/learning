@@ -1,7 +1,7 @@
 import { render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
-import { createEffect, createMemo, createSignal, flush, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, createStore, flush, Show } from 'solid-js'
 import { drag } from './jsxgraphStubs'
 
 const { Board, BoardDefaults } = await import('./Board')
@@ -365,6 +365,20 @@ describe('2D elements', () => {
     setDomain([-2, 2])
     await waitFor(() => expect(el().Y(3, false)).toBe(6))
     expect([el().minX(), el().maxX()]).toEqual([-2, 2])
+  })
+
+  test('Segment follows coordinates changed in place in a store', async () => {
+    const [ends, setEnds] = createStore<{ to: [number, number] }>({ to: [1, 1] })
+    const { el } = await renderBoard<JXG.Segment>((ref) => (
+      <Board.Segment from={[0, 0]} to={ends.to}>
+        {ref}
+      </Board.Segment>
+    ))
+    expect(xy(el().point2)).toEqual([1, 1])
+    setEnds((s) => {
+      s.to[0] = 3
+    })
+    await waitFor(() => expect(xy(el().point2)).toEqual([3, 1]))
   })
 
   test('Integral follows its curve and domain', async () => {

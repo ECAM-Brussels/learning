@@ -16,9 +16,13 @@ Do not port React patterns.
   — how to capture which scopes re-ran and why,
   from a page open on the dev server (`diagnostics: true` in `vite.config.ts`).
 
-Tests load Solid's production build, which reports no diagnostics:
-to see them, add `--conditions=development`, e.g. `bun test --conditions=development --conditions=browser`.
-The browser console shows them on the dev server.
+`bun run test` loads Solid's production build, which reports no diagnostics.
+`bun run test:diagnostics` runs the same tests with its development build, at the root or in a package,
+and fails a test during which Solid reports a mistake (`packages/components/diagnostics.testing.ts`); CI runs it as "Solid diagnostics".
+For one file, run `bun test --conditions=development --conditions=browser <file>`.
+The browser console shows them on the dev server, and the hydration test fails on those of any page.
+Fix the cause rather than silence it:
+`untrack` is only for a value meant to be read once, or that an effect tracks already, and says which in a comment.
 Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics report scopes by name.
 
 ## Running

@@ -44,8 +44,9 @@ const SKILLS: Record<Technique, SkillId> = {
 
 type Json = Expression<'output'>['json']
 
-const Integral = (props: { f: Expression<'output'>; d: string }) =>
-  tex`\displaystyle \int ${props.f} \, \mathrm{d}${symbol(props.d)}`
+const Integral = (props: { f: Expression<'output'>; d: string }) => (
+  <>{tex`\displaystyle \int ${props.f} \, \mathrm{d}${symbol(props.d)}`}</>
+)
 
 /** The symbol `name` as an expression, so that a formula writes `theta` as θ. */
 const symbol = (name: string) => expr({ json: name })

@@ -235,7 +235,7 @@ export const ProductRule = createStep({
       </p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
-        <Show when={ctx.data.constant}>{(k) => tex`${k()} \Big(`}</Show> {ctx.inputs.du}{' '}
+        <Show when={ctx.data.constant}>{(k) => <>{tex`${k()} \Big(`}</>}</Show> {ctx.inputs.du}{' '}
         {tex`\cdot ${ctx.data.v} + ${ctx.data.u} \cdot`} {ctx.inputs.dv}{' '}
         <Show when={ctx.data.constant}>{tex`\Big)`}</Show>
       </Attempt>

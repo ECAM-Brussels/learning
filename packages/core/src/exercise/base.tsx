@@ -20,6 +20,7 @@ import {
   createMemo,
   createOptimistic,
   createOptimisticStore,
+  createRoot,
   createSignal,
   createStore,
   Errored,
@@ -1222,13 +1223,14 @@ function StepBody<S extends StepSchema, B, A>(
   } satisfies ComponentProps<typeof props.prompt>['state']
 
   const Self = (attrs: Partial<StepProps<S, B, A>> & { note?: string }) => {
-    const attempts = [
-      ...(props.attempts ?? []),
-      { inputs: saved(), correct: step.correct ?? false, note: attrs.note },
-    ] as StepProps<S, B, A>['attempts']
+    const attempts = () =>
+      [
+        ...(props.attempts ?? []),
+        { inputs: saved(), correct: step.correct ?? false, note: attrs.note },
+      ] as StepProps<S, B, A>['attempts']
     return (
       <ExerciseOptions depth={options().depth}>
-        <Step {...props} data={data()} {...omit(attrs, 'note')} attempts={attempts} />
+        <Step {...props} data={data()} {...omit(attrs, 'note')} attempts={attempts()} />
       </ExerciseOptions>
     )
   }
@@ -1711,26 +1713,34 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     const transformed = transform(data)
     return v.parse(ShapeSchema(step.schema.data as S['data']), transformed)
   }
+  /** The base step's data where nothing shows it, such as in `grade`: the JSX it holds, its prompt for instance, is disposed at once. */
+  const computeData = (data: InferShape<NoInfer<R>, 'output'>) =>
+    createRoot((dispose) => {
+      try {
+        return fullTransform(data)
+      } finally {
+        dispose()
+      }
+    })
   type Derived = { data: R; inputs: S['inputs'] }
   const config: Omit<StepProps<Derived, B, A>, 'data'> = {
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
     compute: step.compute && {
-      asked:
-        step.compute.asked && ((ctx) => step.compute!.asked!({ data: fullTransform(ctx.data) })),
+      asked: step.compute.asked && ((ctx) => step.compute!.asked!({ data: computeData(ctx.data) })),
       answered:
         step.compute.answered &&
-        ((ctx) => step.compute!.answered!({ ...ctx, data: fullTransform(ctx.data) })),
+        ((ctx) => step.compute!.answered!({ ...ctx, data: computeData(ctx.data) })),
     },
     prompt: (props) => {
       const Prompt = dynamic(() => step.prompt)
       const data = createMemo(() => fullTransform(props.data))
       return <Prompt {...props} data={data()} />
     },
-    grade: (ctx) => step.grade({ ...ctx, data: fullTransform(ctx.data) }),
+    grade: (ctx) => step.grade({ ...ctx, data: computeData(ctx.data) }),
     skill: (data) => {
       const skill = step.skill
-      return typeof skill === 'function' ? skill(fullTransform(data)) : skill
+      return typeof skill === 'function' ? skill(computeData(data)) : skill
     },
     feedback: (props) => {
       const Self: ComponentProps<NonNullable<typeof step.feedback>>['Self'] = (attrs) => {

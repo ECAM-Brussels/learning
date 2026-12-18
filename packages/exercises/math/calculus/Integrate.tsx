@@ -25,7 +25,7 @@ type Json = AntiderivativeMistake['at']
 type Data = { expr: Expression<'output'>; variable: string }
 type Inputs = { attempt: Expression<'output'> }
 
-const Part = (props: { json: Json }) => tex`${expr({ json: props.json }).asWritten()}`
+const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWritten()}`}</>
 
 /** Whether `attempt` holds a constant of integration, such as `+ C`: a symbol left once the antiderivative in `x` is taken away. */
 const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>

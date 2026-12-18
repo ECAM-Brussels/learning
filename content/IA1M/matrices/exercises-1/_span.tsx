@@ -97,7 +97,7 @@ export const Basis = createDerivedStep(
       prompt: (
         <>
           <div class="flex justify-center gap-8">
-            <For each={data.vectors}>{(x, i) => tex`\mathbf{x_${i() + 1}}=${x}`}</For>
+            <For each={data.vectors}>{(x, i) => <>{tex`\mathbf{x_${i() + 1}}=${x}`}</>}</For>
           </div>
           <p>Do these vectors form a basis of {tex`\mathbb{R}^${n}`}?</p>
         </>
