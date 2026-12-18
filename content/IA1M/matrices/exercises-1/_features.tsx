@@ -166,8 +166,10 @@ export const PriceEstimate = createStep({
         }
       >
         <p>Indeed:</p>
-        {tex`
-        \mathbf{p}^T\mathbf{x}=${writtenDot(ctx.data.prices, ctx.data.house)}=${price()}`}
+        {tex.steps([
+          '\\mathbf{p}^T\\mathbf{x}',
+          ...writtenDot(ctx.data.prices, ctx.data.house).steps(),
+        ])}
         <p>So the estimated price is {price()} €.</p>
       </Show>
     )

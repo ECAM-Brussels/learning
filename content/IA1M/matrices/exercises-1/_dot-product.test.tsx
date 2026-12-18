@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 const { drawsWholeNumbers } = await import('./test.helpers')
 const { answers, ends, shows, testConversation } = await import('@learning/core/testing')
 const {
+  DotProduct,
   MissingComponent,
   Orthogonal,
   randomDotProduct,
@@ -13,6 +14,8 @@ const {
   randomSquaredDistance,
   randomSquaredNorm,
   Similarity,
+  SquaredDistance,
+  SquaredNorm,
 } = await import('./_dot-product')
 
 drawsWholeNumbers({
@@ -23,6 +26,36 @@ drawsWholeNumbers({
   randomMissingComponent,
   randomSquaredNorm,
   randomSquaredDistance,
+})
+
+describe('DotProduct', () => {
+  testConversation(
+    'a wrong dot product: the products, their values, then the sum',
+    () => <DotProduct x={[5, -1, 3]} y={[2, 4, -1]} />,
+    [
+      answers(DotProduct, '4'),
+      shows('Not quite'),
+      shows('10 + \\left(-4\\right) + \\left(-3\\right)'),
+      shows('&=3'),
+      ends(),
+    ],
+  )
+})
+
+describe('SquaredNorm', () => {
+  testConversation(
+    'a wrong squared norm: the squares, their values, then the sum',
+    () => <SquaredNorm x={[2, -3, 1]} />,
+    [answers(SquaredNorm, '2'), shows('Not quite'), shows('4+9+1'), shows('&=14'), ends()],
+  )
+})
+
+describe('SquaredDistance', () => {
+  testConversation(
+    'a wrong squared distance: the difference, then its squared norm worked out',
+    () => <SquaredDistance x={[3, 0]} y={[2, 2]} />,
+    [answers(SquaredDistance, '3'), shows('Not quite'), shows('1+4'), shows('&=5'), ends()],
+  )
 })
 
 describe('Orthogonal', () => {
