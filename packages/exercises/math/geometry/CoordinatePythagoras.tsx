@@ -1,5 +1,13 @@
 import { Attempt, Board, Coach, Figure, PointInput, type FigurePoint } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression, type Vector } from '@learning/core'
+import {
+  createStep,
+  expr,
+  schemas,
+  tex,
+  vector,
+  type Expression,
+  type Vector,
+} from '@learning/core'
 import { type JSX } from '@solidjs/web'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
@@ -133,7 +141,7 @@ export const CoordinatePythagorasData = v.pipe(
     const [xB] = xy(data.B)
     // Only squared, by Pythagoras: c - a rather than |c - a| when the coordinates are letters.
     const [AC, BC] = xy(data.B.subtract(data.A).absWhereKnown())
-    return { ...data, C: expr([xB, yA], 'vector'), AC, BC, AB: data.B.subtract(data.A).norm() }
+    return { ...data, C: vector([xB, yA]), AC, BC, AB: data.B.subtract(data.A).norm() }
   }),
 )
 

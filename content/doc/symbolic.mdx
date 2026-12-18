@@ -2,15 +2,16 @@
 title: Manipuler des expressions mathématiques
 ---
 
-import { expr, tex } from '@learning/core'
+import { expr, tex, vector } from '@learning/core'
 
 # Manipuler des expressions mathématiques
 
 Pour corriger une réponse ou écrire un exercice,
 la plateforme transforme le LaTeX en **expression** que le calcul formel sait manipuler,
 comme on le ferait à la main.
-Cette page présente les deux fonctions qui le permettent :
-`expr`, qui crée une expression, et `tex`, qui l'affiche.
+Cette page présente les fonctions qui le permettent :
+`expr`, qui crée une expression, et `tex`, qui l'affiche,
+ainsi que `vector` et `quantity`, pour les vecteurs et les grandeurs physiques.
 
 ## Créer une expression
 
@@ -131,7 +132,7 @@ Le domaine de définition se compare ainsi à la réponse d'un·e étudiant·e, 
 
 ## Vecteurs
 
-`expr(['1', '2', '0'], 'vector')` crée un vecteur à partir de ses composantes,
+`vector(['1', '2', '0'])` crée un vecteur à partir de ses composantes,
 et `vector.fromPoints(A, B)` le vecteur {tex`\overrightarrow{AB}`} à partir des coordonnées de deux points.
 Un vecteur s'additionne (`add`, `subtract`)
 et se multiplie par un nombre (`scale`).
@@ -142,11 +143,12 @@ pour des longueurs qu'on élève au carré, comme chez Pythagore, où $c - a$ se
 l'angle avec un autre vecteur (`angle`), sa projection (`projection`) et un déterminant (`det`).
 Pour corriger, `isEqual`, `isParallel` (colinéaires), `isOrthogonal` et `isUnit` répondent par vrai ou faux.
 `coordinates()` l'écrit comme les coordonnées d'un point, selon la notation de la page :
-{tex`A${expr(['1', '-2'], 'vector').coordinates()}`}.
+{tex`A${vector(['1', '-2']).coordinates()}`}.
 
 ## Grandeurs physiques
 
-`expr('90', 'km/h')` crée une grandeur, une valeur et son unité :
+`quantity('90', 'km/h')` crée une grandeur, une valeur et son unité,
+et `quantity('90\\,\\mathrm{km/h}')` la lit en LaTeX, comme l'écrit un champ de grandeur :
 `convert('m/s')` la convertit, `toSI()` l'écrit en unités du Système international,
 et `add`, `subtract`, `multiply`, `divide` et `pow` calculent avec leurs unités.
 Pour corriger :
@@ -158,6 +160,10 @@ Pour corriger :
 | `q.measuresSameAs('km/h')`                      | La grandeur est une vitesse, même si la valeur est fausse  |
 | `q.isInUnit('km/h')`                            | La réponse est donnée en km/h                              |
 | `q.hasSignificantFigures(3)`                    | La valeur est écrite avec $3$ chiffres significatifs       |
+
+Les anciennes écritures `expr(['1', '2'], 'vector')`, `expr('…', 'quantity')` et `expr('90', 'km/h')`
+fonctionnent encore, mais sont dépréciées et disparaîtront :
+l'éditeur les barre, et `bun run lint` les signale.
 
 Pour dire pourquoi une grandeur est fausse,
 et pour l'analyse dimensionnelle d'une formule,

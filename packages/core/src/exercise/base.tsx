@@ -50,7 +50,7 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, vector, type QuantityLike, type Vector } from '../expr'
+import { expr, Expression, quantity, vector, type QuantityLike, type Vector } from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -158,13 +158,13 @@ const CustomSchemas = {
   quantity: v.pipe(
     v.custom<string | QuantityLike>((value) => {
       try {
-        expr(value as string | QuantityLike, 'quantity')
+        quantity(value as string | QuantityLike)
         return true
       } catch {
         return false
       }
     }),
-    v.transform((value) => expr(value, 'quantity')),
+    v.transform((value) => quantity(value)),
   ),
   /**
    * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:

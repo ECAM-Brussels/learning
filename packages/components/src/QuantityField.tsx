@@ -11,7 +11,7 @@ export const quantityFieldLatex = (magnitude = '', unit = '') =>
 
 /**
  * A field for a physical quantity: one math field with two boxes, for its magnitude and its unit.
- * Its value is its LaTeX with both boxes, which `expr(…, 'quantity')` reads, or `''` while both are empty.
+ * Its value is its LaTeX with both boxes, which `quantity(…)` reads, or `''` while both are empty.
  */
 export function QuantityField(props: {
   value: string

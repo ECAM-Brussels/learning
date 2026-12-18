@@ -1,4 +1,5 @@
 /** What `tex` accepts between `${` and `}`, kept apart from the component so that it loads without the renderer. */
+import type { MathJsonExpression } from '@cortex-js/compute-engine'
 import { expr, type Notation } from './expr'
 
 type MaybePromise<T> = T | Promise<T>
@@ -9,7 +10,7 @@ type Value =
   | string
   | number
   | { rawInput: string }
-  | { json: Extract<Parameters<typeof expr>[0], { json: unknown }>['json'] }
+  | { json: MathJsonExpression }
   | { latex: (notation?: Notation) => MaybePromise<string> }
 
 export type Substitution = Value | Promise<Value>

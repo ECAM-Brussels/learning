@@ -44,7 +44,11 @@ export { Sequence, preloadSequences } from './src/exercise/sequence'
 export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/exercise/turns'
 export {
   Expression,
+  // Only some of its overloads are deprecated, which the rule can't tell apart where it isn't called.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   expr,
+  quantity,
+  vector,
   type Dimension,
   type DimensionIssue,
   type NumericIssue,
