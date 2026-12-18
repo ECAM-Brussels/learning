@@ -179,6 +179,22 @@ scenario('the home page lists every course, those a student works on first', asy
   // A visitor reads what the site is, and may sign in from there.
   await guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).waitFor()
   await guest.page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  // They draw a right triangle: the hint tells which side to straighten until its vertex is in place.
+  await guest.page.getByRole('button', { name: 'Géométrie' }).click()
+  const slide = guest.page.getByRole('group', { name: 'Géométrie' })
+  await slide.getByText("n'est parallèle à aucun axe").waitFor()
+  const figure = slide.locator('svg').first()
+  // Waits for the carousel to stop sliding.
+  await figure.hover()
+  const board = (await figure.boundingBox())!
+  const unit = board.width / 8
+  const moveTo = (x: number, y: number) =>
+    guest.page.mouse.move(board.x + (x + 0.5) * unit, board.y + (5.5 - y) * unit, { steps: 5 })
+  await moveTo(4, 1)
+  await guest.page.mouse.down()
+  await moveTo(6, 1)
+  await guest.page.mouse.up()
+  await slide.getByText('est droit').waitFor()
   await guest.close()
 
   const email = '24025@ecam.be'

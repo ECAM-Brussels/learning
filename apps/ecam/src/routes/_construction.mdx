@@ -1,0 +1,7 @@
+import { clientOnly } from '@solidjs/web'
+
+export const RightAngle = clientOnly(() => import('./_RightAngle'))
+
+Déplace $C$ pour que $ABC$ soit rectangle en $C$, ses côtés $AC$ et $BC$ parallèles aux axes.
+
+<RightAngle fallback={<div class="h-96" />} />

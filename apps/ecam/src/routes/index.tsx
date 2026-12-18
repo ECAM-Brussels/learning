@@ -4,6 +4,7 @@ import { type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show, type ParentComponent } from 'solid-js'
 import { courses, type Course } from '../courses'
 import { paths } from '../router'
+import Construction from './_construction.mdx'
 import Derivative from './_derivative.mdx'
 import Pythagoras from './_pythagoras.mdx'
 import Python from './_python.mdx'
@@ -54,7 +55,8 @@ function Hero() {
 
 const examples = [
   { title: 'Analyse', content: Derivative },
-  { title: 'Géométrie', content: Pythagoras },
+  { title: 'Géométrie', content: Construction },
+  { title: 'Pythagore', content: Pythagoras },
   { title: 'Programmation', content: Python },
 ]
 
