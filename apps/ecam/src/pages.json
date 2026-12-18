@@ -1,4 +1,9 @@
 {
+  "/IA1M": {
+    "title": "Fondations mathématiques de l'IA",
+    "course": "Fondations mathématiques de l'IA",
+    "sequences": []
+  },
   "/IA1M/matrices/exercises-1": {
     "title": "Exercise session 1: Vectors and linear models",
     "course": "Fondations mathématiques de l'IA",
