@@ -176,11 +176,6 @@ Pour corriger :
 | `q.isInUnit('km/h')`                            | La réponse est donnée en km/h                              |
 | `q.hasSignificantFigures(3)`                    | La valeur est écrite avec $3$ chiffres significatifs       |
 
-Les anciennes écritures `expr(['1', '2'], 'vector')`, `expr('…', 'quantity')` et `expr('90', 'km/h')`,
-ainsi que le déterminant de vecteurs `u.det(v)`, que remplace `matrix.fromColumns(u, v).det()`,
-fonctionnent encore, mais sont dépréciées et disparaîtront :
-l'éditeur les barre, et `bun run lint` les signale.
-
 Pour dire pourquoi une grandeur est fausse,
 et pour l'analyse dimensionnelle d'une formule,
 voir [Corriger des exercices de physique](/doc/physics).
