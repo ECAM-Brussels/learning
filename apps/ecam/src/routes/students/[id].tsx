@@ -17,13 +17,13 @@ export default function StudentProfile() {
   const params = useParams<{ id: string }>()
   const canSee = createMemo(() => hasPermissions(['exercise:read']), { name: 'can-see-students' })
   return (
-    <Meta href={paths.students} title="Étudiants">
+    <Meta href={paths.students} title="Étudiant·es">
       <main class="overflow-hidden rounded-b-xl bg-white pb-8 shadow-sm">
         <Boundary>
           <Show
             when={canSee()}
             fallback={
-              <p class="p-8">Seuls les enseignants peuvent voir le profil des étudiants.</p>
+              <p class="p-8">Seul·es les enseignant·es peuvent voir le profil des étudiant·es.</p>
             }
           >
             <Boundary fallback={<p class="p-8 text-gray-500">Chargement du profil...</p>}>

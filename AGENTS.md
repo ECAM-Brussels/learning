@@ -281,6 +281,11 @@ and `bun run lint` rewrites them so (`eslint/jsx-no-break-space.js`).
 This applies to prose only:
 never inside code, `tex` templates, `$…$` math or JavaScript (e.g. object keys like `A:`).
 
+French text also uses inclusive writing, with a middle dot (U+00B7), for anyone it names or addresses,
+in the interface as in the courses: `les enseignant·es`, `un·e étudiant·e`, `connecté·e`, never the masculine alone.
+ESLint (`eslint/inclusive-writing.js`) reports the most frequent nouns only:
+make the articles, adjectives and participles that agree with them inclusive yourself.
+
 ## Tailwind classes
 
 The site uses Tailwind 4, whose theme is `apps/ecam/src/style.css`:

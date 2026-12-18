@@ -9,6 +9,7 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
 import frenchTypography from './eslint/french-typography.js'
+import inclusiveWriting from './eslint/inclusive-writing.js'
 import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
 import pageMeta from './eslint/page-meta.js'
@@ -179,6 +180,13 @@ export default defineConfig(
     files: [`${pages}/**/*.{jsx,tsx,mdx}`],
     plugins: { local: { rules: { 'french-typography': frenchTypography } } },
     rules: { 'local/french-typography': 'error' },
+  },
+
+  {
+    files: ['{apps/ecam/src,content,packages}/**/*.{ts,tsx,mdx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    plugins: { french: { rules: { 'inclusive-writing': inclusiveWriting } } },
+    rules: { 'french/inclusive-writing': 'error' },
   },
 
   {

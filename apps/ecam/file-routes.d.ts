@@ -371,12 +371,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/skills/algebra/factoring/";
       page: true;
       $component: FileRouteLazyRef;
@@ -399,14 +393,6 @@ declare module "virtual:file-routes" {
 
   /** The page entries, nested by path with grouping segments stripped. */
   export const pageRoutes: readonly [
-    {
-      path: "/";
-      id: "/";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-      children?: undefined;
-    },
     {
       path: "/doc";
       id: "/doc";

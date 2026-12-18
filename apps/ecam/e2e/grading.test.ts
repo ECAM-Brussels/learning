@@ -97,7 +97,7 @@ scenario(
     await dialog.getByRole('textbox').fill('A et B disent la même chose.')
     await dialog.getByRole('button', { name: 'Envoyer' }).click()
     await dialog.waitFor({ state: 'hidden' })
-    await step.getByText("Correction signalée, en attente d'un enseignant").waitFor()
+    await step.getByText("Correction signalée, en attente d'un·e enseignant·e").waitFor()
 
     const teacher = await openPage(browser, site, admin)
     const { page } = teacher

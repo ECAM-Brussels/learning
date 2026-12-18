@@ -25,8 +25,8 @@ export default function Reports() {
       <main class="rounded-b-xl bg-white p-8 shadow-sm">
         <h1 class="mb-2 text-3xl font-bold text-sky-900">Signalements</h1>
         <p class="mb-6 text-gray-600">
-          Les réponses que des étudiants pensent mal corrigées, dans les cours dont vous êtes
-          enseignant. Chaque exercice se recorrige depuis sa page, avec le bouton «{' '}
+          Les réponses que des étudiant·es pensent mal corrigées, dans les cours dont vous êtes
+          enseignant·e. Chaque exercice se recorrige depuis sa page, avec le bouton «{' '}
           Recorriger{' '}» sous l'exercice.
         </p>
         <nav class="mb-6 flex gap-2" aria-label="Signalements">

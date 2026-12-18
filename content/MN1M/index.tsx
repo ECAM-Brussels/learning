@@ -60,7 +60,7 @@ export default function Home() {
             <TD>Informatique, algorithmique et méthodes numériques (3 crédits)</TD>
           </TR>
           <TR>
-            <TH>Enseignants</TH>
+            <TH>Enseignant·es</TH>
             <TD>
               <ul class="columns-2">
                 <li>Nicolas Burny</li>
