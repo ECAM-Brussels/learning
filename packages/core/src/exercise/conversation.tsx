@@ -37,22 +37,39 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
   render(() => <Loading>{ui()}</Loading>)
   const page = () => document.body.textContent
 
-  /** The text nodes of the page, with their text, as they were when the last answer was submitted. */
-  let before = new Map<Text, string>()
-  const textNodes = () => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    const nodes: Text[] = []
-    while (walker.nextNode()) nodes.push(walker.currentNode as Text)
-    return nodes
+  /**
+   * What the page shows, piece by piece, as they were when the last answer was submitted:
+   * its text nodes, and its images (`role="img"`), such as a step's marks, as their label,
+   * since an icon has no text.
+   */
+  let before = new Map<Node, string>()
+  const shown = () => {
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+      (node) =>
+        node.parentElement?.closest('[role="img"]')
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT,
+    )
+    const pieces: [Node, string][] = []
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      if (node instanceof Text) pieces.push([node, node.data])
+      else if ((node as Element).getAttribute('role') === 'img') {
+        pieces.push([node, (node as Element).getAttribute('aria-label') ?? ''])
+      }
+    }
+    return pieces
   }
   const markAnswered = () => {
-    before = new Map(textNodes().map((node) => [node, node.data]))
+    before = new Map(shown())
   }
   /** What the page shows that it didn't when the last answer was submitted: everything before any. */
   const fresh = () =>
-    textNodes()
-      .filter((node) => before.get(node) !== node.data)
-      .map((node) => node.data)
+    shown()
+      .filter(([node, text]) => before.get(node) !== text)
+      .map(([, text]) => text)
       .join('')
 
   /**

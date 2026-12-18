@@ -48,6 +48,36 @@ const Pair = createStep({
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
 })
 
+/** An icon, as `CheckMark` draws a mark: an image named by its label, without text. */
+const Mark = (props: { correct: boolean }) => (
+  <span role="img" aria-label={props.correct ? 'Correct' : 'Incorrect'}>
+    <svg aria-hidden="true" />
+  </span>
+)
+
+/** Marks each field once graded, as a step whose fields are right or wrong apart does. */
+const MarkedPair = createStep({
+  options: { allowResubmissions: true },
+  schema: { data: {}, inputs: { a: 'string', b: 'string' } },
+  prompt: (ctx) => (
+    <>
+      <p>
+        a{'\u00a0'}: {ctx.inputs.a}
+        <Show when={ctx.state.correct !== undefined}>
+          <Mark correct={ctx.state.saved?.a === '1'} />
+        </Show>
+      </p>
+      <p>
+        b{'\u00a0'}: {ctx.inputs.b}
+        <Show when={ctx.state.correct !== undefined}>
+          <Mark correct={ctx.state.saved?.b === '2'} />
+        </Show>
+      </p>
+    </>
+  ),
+  grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
+})
+
 const Whole = createStep({
   schema: {
     data: {},
@@ -137,6 +167,18 @@ describe('testConversation', () => {
     'answers a step that allows resubmissions again after a wrong answer',
     () => <Half n={8} options={{ allowResubmissions: true }} />,
     [answers(Half, '3'), answers(Half, '4'), ends()],
+  )
+
+  testConversation(
+    'reads a mark drawn as an icon by its label, in its place',
+    () => <MarkedPair />,
+    [
+      answers(MarkedPair, { a: '1', b: '3' }),
+      shows('CorrectIncorrect'),
+      answers(MarkedPair, { a: '1', b: '2' }),
+      shows('Correct'),
+      ends(),
+    ],
   )
 
   test('text shown before the last answer no longer counts', async () => {
