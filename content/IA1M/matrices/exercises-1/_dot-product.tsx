@@ -39,7 +39,7 @@ export const DotProduct = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
         {tex`
-        \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${ctx.data.x.dot(ctx.data.y)}`}
+        \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${ctx.data.x.dot(ctx.data.y).N()}`}
       </>
     ),
   },
@@ -322,7 +322,7 @@ export const SquaredNorm = createDerivedStep(
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex`
-        ||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${writtenDot(ctx.data.x, ctx.data.x)}=${ctx.data.x.dot(ctx.data.x)}`}
+        ||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${writtenDot(ctx.data.x, ctx.data.x)}=${ctx.data.x.dot(ctx.data.x).N()}`}
       </>
     ),
   },
@@ -357,7 +357,7 @@ export const SquaredDistance = createDerivedStep(
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
           ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2
-          =${writtenDot(difference(), difference())}=${difference().dot(difference())}`}
+          =${writtenDot(difference(), difference())}=${difference().dot(difference()).N()}`}
         </>
       )
     },
