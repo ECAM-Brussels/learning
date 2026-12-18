@@ -56,12 +56,13 @@ What only the course needs goes in its folder.
 When a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
 stack two branches: `CODE-core`, from `main`, with the shared code a maintainer reviews,
 and `CODE-content`, stacked on it, with the course, which uses it at once.
-The teacher works on `CODE-content` only, and all their commits go there, never to `main`:
-the skill below copies the shared files to `CODE-core` when they publish.
+Asked to commit, first find who is asking (`gh api user --jq .login`):
+for a teacher who isn't a maintainer, a change to a course always goes on its `CODE-content`, never on `main`,
+and the shared code it needs is committed first, on `CODE-core`, then merged into `CODE-content`.
 Keep to these two, rather than a branch per change or a copy in the course to clean up later,
 and keep the course's pull request a draft until `CODE-core` is merged.
 The `publish-course` skill (`.claude/skills/publish-course/SKILL.md`) does all this:
-follow it whenever a teacher publishes their work.
+follow it whenever a teacher commits or publishes their work.
 The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
 since nobody else does before it runs on the server and in students' browsers:
 globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.

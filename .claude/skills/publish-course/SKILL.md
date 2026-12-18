@@ -1,9 +1,14 @@
 ---
 name: publish-course
-description: Publish a teacher's work on their course, or bring its open pull requests up to date, with the branches and pull requests it needs. Use whenever a teacher asks to publish, save to GitHub, send or put their course online, asks what is left before it is published, or has a review to answer, in English or French ("publie mon cours", "mets mes exercices en ligne", "où en est ma pull request ?"), and before changing code outside the course's folder for a teacher.
+description: Commit or publish a teacher's work on their course, or bring its open pull requests up to date, with the branches and pull requests it needs. Use whenever a teacher (someone `.github/course-teachers.json` lists for a course, not as a maintainer) asks to commit, publish, save to GitHub, send or put their course online, asks what is left before it is published, or has a review to answer, in English or French ("publie mon cours", "mets mes exercices en ligne", "où en est ma pull request ?"), and before changing code outside the course's folder for a teacher.
 ---
 
-# Publishing a course
+# Committing and publishing a course
+
+This is for teachers: find who is asking with `gh api user --jq .login`,
+and look for them in `.github/course-teachers.json`.
+A maintainer chooses their own branches: leave this skill, unless they ask for it.
+When GitHub doesn't answer, ask them to sign in (`! gh auth login`) rather than guess.
 
 The teacher may know nothing about Git: you choose the branches, write the commits and open the pull requests.
 Speak of "your course", "the change to the platform" and "the preview", in their language,
@@ -15,8 +20,7 @@ A course is published in one of two ways:
 - **The course and shared code** (anything outside `content/CODE`, except the generated
   `apps/ecam/src/pages.json` and `apps/ecam/file-routes.d.ts`): two branches, one stacked on the other.
   - `CODE-core`, from `main`, holds the shared code only. A maintainer reviews it.
-  - `CODE-content`, stacked on `CODE-core`, holds the teacher's commits,
-    and the course uses the shared code at once.
+  - `CODE-content`, stacked on `CODE-core`, holds the course, which uses the shared code at once.
     Its pull request has `CODE-core` as its base, so that it shows the course alone.
 
 Two branches, never more: one `CODE-core` is open at a time for a course, whatever it changes.
@@ -53,41 +57,58 @@ Tell the teacher, in a sentence, what will change on the platform and that a mai
 Another course's folder belongs to its teachers: never change it here.
 If a change to shared code breaks another course, make it compatible instead.
 
-## 3. Commit, then copy the shared code to its branch
+## 3. Commit
 
-The teacher stays on one branch, `CODE-content`, and every commit of their work goes there,
-shared code included, however many conversations it takes.
-`CODE-core` only receives copies of the shared files, which you make when publishing, and the fixes of a review.
+Asked to commit, whether or not they also ask to publish, put each change on its branch at once:
+the course on `CODE-content`, always, and the shared code it needs on `CODE-core`, first.
+The teacher works on `CODE-content`: start and end there.
+Work on two courses makes a commit for each, on its own branch.
 
-Before the first commit, leave `main`, or any branch already merged:
-`git switch -c CODE-content` takes along what isn't committed.
-When the work is already on a branch of another name, go on with that one instead of `CODE-content`.
+If the checkout is on `main`, or on a branch already merged, `git switch -c CODE-content` takes along what isn't committed.
+When the course's open pull request has a branch of another name, go on with that one instead of `CODE-content`.
 
-To publish, commit everything on `CODE-content` and merge `origin/main` into it.
-If no shared code changed, push: there is no `CODE-core` to make.
-Otherwise copy the shared files, then merge the copy back:
+**Only the course changed**: commit it on `CODE-content`.
+
+**Shared code changed too**: set the course aside, commit the shared code on `CODE-core`, merge it, and take the course back.
 
 ```sh
-git switch -c CODE-core --no-track origin/main   # the first time; later, see below
+# Skip the stash, and the pop below, when nothing in the course changed.
+git stash push --include-untracked -- content/CODE apps/ecam/src/pages.json apps/ecam/file-routes.d.ts
+git status --short                # only the shared code is left
+git switch CODE-core              # the first time: git switch -c CODE-core --no-track $(git merge-base origin/main CODE-content)
+git add FILES && git commit
+git switch CODE-content
+git merge CODE-core
+git stash pop
+git add FILES && git commit       # the course
+```
+
+Git carries the shared code from one branch to the other because both have the same shared files.
+Keep it so: once `CODE-core` exists, bring `main` into it, and then `CODE-core` into `CODE-content`, never `main` into `CODE-content` directly.
+If `git switch` still refuses, never force it: `git stash pop`, then merge `CODE-core` into `CODE-content` before starting again.
+
+**Commits that mix both**, made by hand in Visual Studio Code, need no rewriting:
+merge `CODE-core` into `CODE-content` if it exists, then copy the shared files over and merge them back.
+
+```sh
+git switch CODE-core              # or create it, as above
 git diff --name-only --no-renames CODE-core CODE-content -- . ':!content/CODE' \
   ':!apps/ecam/src/pages.json' ':!apps/ecam/file-routes.d.ts'   # the shared files: read the list
 git restore --source=CODE-content --staged --worktree -- FILES   # deleted ones included
 git commit
 git switch CODE-content
 git merge CODE-core
-git diff --name-only CODE-core...CODE-content   # only the course and the generated files
 ```
 
-When `CODE-core` already exists, merge it into `CODE-content` first, then `git switch CODE-core`:
-otherwise copying the files would undo the fixes made there.
-Always end on `CODE-content`, so that the teacher's next commit goes to the right place.
+Either way, `git diff --name-only CODE-core...CODE-content` then lists only the course and the generated files.
 
 `CODE-core` must work without the course's new pages, since it is published first:
 the course as it is on `main` still type-checks and passes its tests there.
 So a function that pages of `main` use keeps its name and meaning, or keeps its old name, marked `@deprecated`.
 Update `content/doc` there when the change affects what teachers write.
 
-Run the tests of the files changed on each branch, push both, and never force a push.
+Run the tests of the files changed.
+To publish, bring `main` in, push both branches, and never force a push.
 
 ## 4. Open the pull requests
 
