@@ -96,15 +96,16 @@ import compris.
 
 Pour qu'un cours écrive entre parenthèses plutôt qu'entre crochets
 les vecteurs et les matrices que la plateforme écrit elle-même, comme les vecteurs d'un exercice,
-entourez ses pages de `LatexDefaults` dans le `_layout.tsx` de son dossier :
+entourez ses pages de `MathNotation` dans le `_layout.tsx` de son dossier :
 
 ```tsx
-<LatexDefaults parentheses>{props.children}</LatexDefaults>
+<MathNotation matrixDelimiters="parentheses">{props.children}</MathNotation>
 ```
 
-`LatexDefaults` s'importe de `@learning/components`.
-Les formules que la page écrit elle-même sont affichées dès la construction du site, sans lui :
-écrivez-y directement la notation du cours, `pmatrix` pour des parenthèses.
+`MathNotation` s'importe de `@learning/components`.
+Il ne change que ce que la plateforme écrit :
+un `bmatrix` que vous écrivez reste entre crochets, dans une page comme dans un exercice.
+Écrivez-y directement la notation du cours, `pmatrix` pour des parenthèses.
 
 ## Les encadrés
 

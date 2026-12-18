@@ -17,6 +17,7 @@ await mock.module('@learning/components', async () => {
   const { Table } = await import('../../../components/src/Table')
   const { PageRecorder, useLang } = await import('../../../components/src/Meta')
   const progress = await import('../../../components/src/Progress')
+  const notation = await import('../../../components/src/MathNotation')
   const classHelpers = await import('../../../components/src/classes')
   const { GraphDiagram, TreeDiagram } = await import('../../../components/src/Diagrams')
   const { Figure } = await import('../../../components/src/Figure')
@@ -47,6 +48,7 @@ await mock.module('@learning/components', async () => {
   const { PointInput } = await import('../../../components/src/PointInput')
   return {
     ...progress,
+    ...notation,
     ...classHelpers,
     Attempt,
     Board,
