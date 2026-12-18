@@ -72,6 +72,24 @@ Then restart the dev server if `bun.lock` or `packages` changed (`bun run dev` i
 run `bun run db:migrate` if `packages/db` did,
 and tell the teacher in a sentence or two what is new for their course.
 
+### Adapt the course to what came in
+
+Look only at the shared code that the pull brought (`git diff ORIG CODE-content -- packages`,
+where `ORIG` is the commit `CODE-content` was on before), and at what the course uses of it:
+
+- **It breaks the course** (`bun run typecheck`, the course's tests): fix the course at once, and say so.
+- **The course uses something now `@deprecated`**, or **wrote itself what a package now offers**,
+  such as a helper whose comment says it waits for one: offer to replace it, and wait for a yes.
+
+Make the offer once, in a sentence without code, saying what changes for students, usually nothing:
+"La plateforme sait maintenant écrire les produits scalaires : je peux simplifier votre cours, sans rien changer pour les étudiant·es. Je le fais ?"
+Without a yes, change nothing.
+Make the replacement a commit of its own on `CODE-content`, delete the helper it makes useless,
+and check that the exercises show and grade the same; what would change saved answers waits for `next`.
+
+Don't look for other improvements while pulling: a teacher who asks for the latest version expects their course unchanged.
+To review the whole folder, they run `/tidy-course CODE`.
+
 ## 2. Sort the changes
 
 List what changed since `main`, committed or not (`git diff --name-only origin/main...HEAD`, `git status --short`),
