@@ -83,6 +83,12 @@ and replaces its containers once they pass their health checks.
 The key it signs in to the server with is the secret `SSH_KEY` of the GitHub environment `production`,
 which only `main` can deploy to:
 never make it a secret of the repository, which the workflow of any branch can read.
+Each container gets from the server's `.env` only the variables that `docker-compose.yaml` lists for it:
+add a new one there too.
+`DATABASE_URL` is the database's owner, which migrates;
+`SITE_DATABASE_URL`, the same address with another user and password, is the site's own role,
+which each deployment creates or updates so that it can only read and write rows (`packages/db/siteRole.ts`).
+Without it, the site connects as the owner.
 The volume keeps every video rendered, which an earlier version may still show;
 `bun run docker` renders none, so its pages show no video.
 To go back to an earlier version, run on the server, in the repository:
