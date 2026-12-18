@@ -42,7 +42,11 @@ describe('a pull request', () => {
   })
 
   test('the documentation and the home page are shared, not a course', () => {
-    const files = ['content/MA1M/index.mdx', 'content/doc/slides.mdx', 'content/index.mdx']
+    const files = [
+      'content/MA1M/index.mdx',
+      'content/doc/slides.mdx',
+      'apps/ecam/src/routes/index.tsx',
+    ]
     expect(listScopeErrors('ruben', files, teachers)).toHaveLength(1)
   })
 

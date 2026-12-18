@@ -1,6 +1,6 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { Boundary, Fa, Meta, tw } from '@learning/components'
-import { getStudents, hasPermissions, type Student } from '@learning/core'
+import { getStudents, hasPermissions, type PageEntry, type Student } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import * as v from 'valibot'
@@ -19,8 +19,10 @@ export const route = {
 /** Each course with exercises, by address, such as `/MN1M`, and title. */
 const courses = [
   ...new Map(
-    Object.entries(pages as Record<string, { course?: string }>).flatMap(([url, page]) =>
-      page.course ? [[`/${url.split('/')[1]}`, page.course] as const] : [],
+    Object.entries(pages as Record<string, PageEntry>).flatMap(([url, page]) =>
+      page.course && page.sequences.length > 0
+        ? [[`/${url.split('/')[1]}`, page.course] as const]
+        : [],
     ),
   ),
 ].toSorted(([, a], [, b]) => a.localeCompare(b, 'fr'))

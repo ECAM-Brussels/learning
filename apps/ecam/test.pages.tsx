@@ -98,6 +98,8 @@ const pathTo = (path: string): unknown =>
   })
 // pageEntry reads the list this test writes: pages that show other pages' titles go without them.
 await mock.module('./src/router', () => ({ paths: pathTo(''), pageEntry: () => undefined }))
+// It finds the courses' banners with Vite's `import.meta.glob`, which Bun lacks.
+await mock.module('./src/courses', () => ({ courses: [] }))
 // A preview's exercises are left out of the list, and playing their answers would ask SymAPI.
 const preview = {
   ...((await import(

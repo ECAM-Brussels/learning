@@ -2,7 +2,7 @@
 // and finds the answer again after a reload.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -36,7 +36,7 @@ async function startAgain(page: Page) {
     }
     await eventually(() => step.locator('[data-choice]:checked').count(), 0)
     await eventually(() => step.locator('[data-choice="B"]').isEnabled(), true)
-    await eventually(() => step.getByText(/✓|❌/).count(), 0)
+    await eventually(() => step.getByRole('img', { name: /^(Correct|Incorrect)$/ }).count(), 0)
   }
 }
 
@@ -47,7 +47,7 @@ scenario('a signed-in student finds their answer and its grade after a reload', 
   const step = await findStep(page)
   await step.locator('[data-choice="A"]').check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
-  await step.getByText('❌').waitFor()
+  await findMark(step, 'Incorrect').waitFor()
 
   const rows = await site.sql<unknown[]>`
     select state, submitted, correct from steps where user_email = ${email} and sequence_id = ${sequenceId}`
@@ -57,7 +57,7 @@ scenario('a signed-in student finds their answer and its grade after a reload', 
   await findStep(page)
   await eventually(() => step.locator('[data-choice="A"]').isChecked(), true)
   await eventually(() => step.locator('[data-choice="A"]').isDisabled(), true)
-  await step.getByText('❌').waitFor()
+  await findMark(step, 'Incorrect').waitFor()
   await step.getByRole('button', { name: 'Signaler une erreur de correction' }).waitFor()
 
   await startAgain(page)
@@ -80,7 +80,7 @@ scenario(
     const step = await findStep(page)
     await step.locator('[data-choice="B"]').check()
     await step.getByRole('button', { name: 'Soumettre' }).click()
-    await step.getByText('✓').waitFor()
+    await findMark(step, 'Correct').waitFor()
 
     const stored = await page.evaluate((key) => localStorage.getItem(key), `${url}:${sequenceId}:0`)
     expect(JSON.parse(stored!)).toMatchObject([
@@ -92,7 +92,7 @@ scenario(
     await page.reload()
     await findStep(page)
     await eventually(() => step.locator('[data-choice="B"]').isChecked(), true)
-    await step.getByText('✓').waitFor()
+    await findMark(step, 'Correct').waitFor()
     // Only a signed-in student can report a grade.
     await eventually(
       () => step.getByRole('button', { name: 'Signaler une erreur de correction' }).count(),
