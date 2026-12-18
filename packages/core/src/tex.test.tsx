@@ -3,8 +3,6 @@ import { expect, test } from 'bun:test'
 
 await import('./exercise/test.mocks')
 const { tex } = await import('./tex')
-// Only some of its overloads are deprecated, which the rule can't tell apart where it isn't called.
-// eslint-disable-next-line @typescript-eslint/no-deprecated
 const { expr } = await import('./expr')
 
 test('tex writes the decimals of its values as a French page does, with a comma', async () => {

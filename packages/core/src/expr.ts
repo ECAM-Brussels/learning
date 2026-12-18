@@ -1993,25 +1993,6 @@ export function vector(rawInput: VectorLike) {
       })
     },
     /**
-     * The determinant of the vector and the others given, one fewer than the dimension:
-     * 0 when they are linearly dependent; in 2D, the signed area of their parallelogram.
-     *
-     * @deprecated Use `matrix.fromColumns(u, v, …).det()`, from `@learning/core`, written out as a vmatrix.
-     *
-     * @example
-     * vector(['1', '2']).det(['3', '4']) // -2
-     * vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']) // 1
-     */
-    det: (...rawOthers: VectorLike[]) => {
-      const others = rawOthers.map((other) => sameDimension(other, 'determinant'))
-      if (others.length !== components.length - 1)
-        throw new Error(
-          `A determinant takes ${components.length - 1} more vectors of dimension ${components.length}`,
-        )
-      const rows = [components, ...others].map((row) => row.map((c) => c.json))
-      return expression({ json: canonical(determinant(rows)) })
-    },
-    /**
      * Whether each component equals the other vector's, as `isEqual` of expressions,
      * within `error` if given.
      */
@@ -2442,29 +2423,7 @@ export function expr(input: MathInput, type?: undefined): Expression<'output'>
  * await expr('\\{-2, 2\\}', 'set').isEqual(expr('x^2 = 4').solve()) // true
  */
 export function expr(input: MathInput, type: 'set'): ReturnType<typeof set>
-/**
- * A vector, from the list of its components.
- *
- * @deprecated Use `vector([…])`, from `@learning/core`.
- */
-export function expr(input: VectorLike, type: 'vector'): Vector
-/**
- * A physical quantity written in LaTeX, or made from its magnitude and unit.
- *
- * @deprecated Use `quantity(…)`, from `@learning/core`: `quantity('9.81\\,\\mathrm{m/s^2}')`.
- */
-export function expr(input: string | QuantityLike, type: 'quantity'): Quantity
-/**
- * A physical quantity, the expression as a magnitude in the unit given.
- *
- * @deprecated Use `quantity(magnitude, unit)`, from `@learning/core`: `quantity('90', 'km/h')`.
- */
-export function expr(input: MathInput, type: string): Quantity
-export function expr(input?: MathInput | VectorLike | QuantityLike, type?: string) {
+export function expr(input?: MathInput, type?: 'set') {
   if (input === undefined) return undefined
-  if (type === undefined) return expression(input as MathInput)
-  if (type === 'vector') return vector(input as VectorLike)
-  if (type === 'set') return set(input as MathInput)
-  if (type === 'quantity') return quantity(input as string | QuantityLike)
-  return quantity(input as MathInput, type)
+  return type === 'set' ? set(input) : expression(input)
 }

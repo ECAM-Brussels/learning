@@ -2847,36 +2847,3 @@ describe('matrix', () => {
     ).rejects.toThrow(/square/)
   })
 })
-
-/* eslint-disable @typescript-eslint/no-deprecated -- the forms courses may still use for one release */
-describe('the forms that vector, quantity and matrix replace', () => {
-  test("expr(components, 'vector') is vector(components)", async () => {
-    const old = expr(['1', '2', '0'], 'vector')
-    expect(old.json).toEqual(vector(['1', '2', '0']).json)
-    expect(await old.cross(['0', '1', '0']).isEqual(['0', '0', '1'])).toBe(true)
-  })
-
-  test("expr(latex, 'quantity') is quantity(latex), saved as its LaTeX", () => {
-    const latex = '\\placeholder[magnitude]{90}\\,\\placeholder[unit]{km/h}'
-    const old = expr(latex, 'quantity')
-    expect(old.json).toEqual(quantity(latex).json)
-    expect(JSON.stringify(old)).toBe(JSON.stringify(latex))
-  })
-
-  test("expr([magnitude, unit], 'quantity') is quantity([magnitude, unit])", () => {
-    expect(expr(['90', 'km/h'], 'quantity').json).toEqual(quantity(['90', 'km/h']).json)
-  })
-
-  test("a vector's det is the determinant of the vectors, in 2D and in 3D", () => {
-    expect(vector(['1', '2']).det(['3', '4']).N()).toBe(-2)
-    expect(vector(['1', '0', '0']).det(['0', '1', '0'], ['0', '0', '1']).N()).toBe(1)
-    expect(() => vector(['1', '2']).det()).toThrow(/takes 1 more vectors of dimension 2/)
-  })
-
-  test('expr(magnitude, unit) is quantity(magnitude, unit)', async () => {
-    const old = expr('90', 'km/h')
-    expect(old.json).toEqual(quantity('90', 'km/h').json)
-    expect(await old.convert('m/s').isEqual(['25', 'm/s'])).toBe(true)
-  })
-})
-/* eslint-enable @typescript-eslint/no-deprecated */
