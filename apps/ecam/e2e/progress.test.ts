@@ -172,6 +172,9 @@ scenario('the home page lists every course, those a student works on first', asy
     expect(all).toContain(course)
   }
   expect(await guest.page.getByRole('heading', { name: 'Mes cours' }).count()).toBe(0)
+  // A visitor reads what the site is, and may sign in from there.
+  await guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).waitFor()
+  await guest.page.getByRole('button', { name: 'Se connecter' }).waitFor()
   await guest.close()
 
   const email = '24025@ecam.be'
@@ -196,6 +199,7 @@ scenario('the home page lists every course, those a student works on first', asy
     'Algorithms',
     'Méthodes numériques',
   ])
+  expect(await page.getByRole('heading', { name: 'Apprendre en pratiquant' }).count()).toBe(0)
   expect((await courses(page)).toSorted()).toEqual(all.toSorted())
   await mine.getByRole('link', { name: /Algorithms/ }).click()
   await page.waitForURL('**/SA4T')
