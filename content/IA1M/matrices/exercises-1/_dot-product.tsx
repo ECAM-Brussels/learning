@@ -38,8 +38,7 @@ export const DotProduct = createDerivedStep(
     feedback: (ctx) => (
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
-        {tex`
-        \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${ctx.data.x.dot(ctx.data.y).N()}`}
+        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
       </>
     ),
   },
@@ -244,8 +243,7 @@ export const Orthogonal = createDerivedStep(
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          {tex`
-          \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${value()}`}
+          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
           <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
         </>
       )
@@ -321,8 +319,10 @@ export const SquaredNorm = createDerivedStep(
     feedback: (ctx) => (
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        {tex`
-        ||\mathbf{x}||^2=\mathbf{x}^T\mathbf{x}=${writtenDot(ctx.data.x, ctx.data.x)}=${ctx.data.x.dot(ctx.data.x).N()}`}
+        {tex.steps([
+          '||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}',
+          ...writtenDot(ctx.data.x, ctx.data.x).steps(),
+        ])}
       </>
     ),
   },
@@ -356,8 +356,11 @@ export const SquaredDistance = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2
-          =${writtenDot(difference(), difference())}=${difference().dot(difference()).N()}`}
+          ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2`}
+          {tex.steps([
+            '||\\mathbf{x}-\\mathbf{y}||^2',
+            ...writtenDot(difference(), difference()).steps(),
+          ])}
         </>
       )
     },
