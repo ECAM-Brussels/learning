@@ -1,5 +1,7 @@
+import { faCircleCheck, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 import type { JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
+import { Fa } from './Fa'
 
 /**
  * Display a check mark or a cross depending on `value`
@@ -7,9 +9,9 @@ import { Show } from 'solid-js'
  * If the value is undefined, nothing is displayed.
  *
  * @example
- * <CheckMark value={true} /> // ✓
- * <CheckMark value={false} /> // ❌
- * <CheckMark /> // (nothing)
+ * <CheckMark value={true} /> // a green tick
+ * <CheckMark value={false} /> // a red cross
+ * <CheckMark /> // nothing
  */
 export function CheckMark(props: {
   /**
@@ -20,10 +22,15 @@ export function CheckMark(props: {
   return (
     <span>
       <Show when={props.value === true}>
-        <span class="text-green-700">✓</span>
+        {/* Named the same in French and in English. */}
+        <span role="img" aria-label="Correct" class="text-green-600">
+          <Fa icon={faCircleCheck} />
+        </span>
       </Show>
       <Show when={props.value === false}>
-        <span class="text-red-900">❌</span>
+        <span role="img" aria-label="Incorrect" class="text-red-600">
+          <Fa icon={faCircleXmark} />
+        </span>
       </Show>
     </span>
   )

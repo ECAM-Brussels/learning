@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
 import pages from '../src/pages.json'
-import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -30,7 +30,7 @@ async function answerMultipleChoice(page: Page, choice: string) {
   const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator(`[data-choice="${choice}"]`).check()
   await step.getByRole('button', { name: 'Soumettre' }).click()
-  await step.getByText(choice === 'B' ? '✓' : '❌').waitFor()
+  await findMark(step, choice === 'B' ? 'Correct' : 'Incorrect').waitFor()
 }
 
 /** The number shown above a figure of the profile's summary, such as "exercices réussis". */
@@ -46,7 +46,7 @@ scenario('a student finds on their profile what they got right and what to revie
   const practice = page.locator('#exercise-demo-entrainement')
   await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
   await practice.getByRole('button', { name: 'Soumettre' }).click()
-  await practice.getByText('✓').filter({ visible: true }).waitFor()
+  await findMark(practice, 'Correct').waitFor()
 
   await page.goto('/profile')
   await page.getByRole('heading', { name: 'Éloïse Martin' }).waitFor()
@@ -66,7 +66,7 @@ scenario('a student finds on their profile what they got right and what to revie
 
   await badge.click()
   await page.waitForURL('**/doc/exercises#exercise-demo-choix-multiple')
-  await page.locator('#exercise-demo-choix-multiple').getByText('❌').waitFor()
+  await findMark(page.locator('#exercise-demo-choix-multiple'), 'Incorrect').waitFor()
 
   await close()
   expect(errors).toEqual([])
