@@ -1,9 +1,9 @@
 ---
-name: publish-course
-description: Commit or publish a teacher's work on their course, or bring its open pull requests up to date, with the branches and pull requests it needs. Use whenever a teacher (someone `.github/course-teachers.json` lists for a course, not as a maintainer) asks to commit, publish, save to GitHub, send or put their course online, asks what is left before it is published, or has a review to answer, in English or French ("publie mon cours", "mets mes exercices en ligne", "où en est ma pull request ?"), and before changing code outside the course's folder for a teacher.
+name: sync-course
+description: Pull, commit or publish a teacher's work on their course, or bring its open pull requests up to date, with the branches and pull requests it needs. Use whenever a teacher (someone `.github/course-teachers.json` lists for a course, not as a maintainer) asks to pull, get the latest version, commit, publish, save to GitHub, send or put their course online, asks what is left before it is published, or has a review to answer, in English or French ("mets à jour mon cours", "publie mon cours", "mets mes exercices en ligne", "où en est ma pull request ?"), and before changing code outside the course's folder for a teacher.
 ---
 
-# Committing and publishing a course
+# Keeping a course in sync: pull, commit, publish
 
 This is for teachers: find who is asking with `gh api user --jq .login`,
 and look for them in `.github/course-teachers.json`.
@@ -42,6 +42,35 @@ Read the open pull requests of the course, their descriptions and their reviews
 then go on from the step they have reached.
 When there are more of them than two branches allow, say so and propose how to bring them together;
 never close one without the teacher's agreement.
+
+### Get the latest version
+
+Do this when the teacher asks to pull or update, and before committing:
+it brings what colleagues and maintainers pushed, and what `main` gained.
+Start on `CODE-content`, and leave out what doesn't exist (`CODE-core`, a branch not pushed yet, a stash when nothing is uncommitted).
+
+```sh
+git stash push --include-untracked
+git merge origin/CODE-content
+git switch CODE-core              # merges: never rebase, nor reset to what is on GitHub
+git merge origin/CODE-core
+git merge origin/main
+git switch CODE-content
+git merge CODE-core               # without CODE-core: git merge origin/main
+git stash pop
+```
+
+When the course has no branch yet, or its branch was merged, update `main` with `git merge --ff-only origin/main`,
+then start `CODE-content` from it.
+When only `CODE-core` was merged, go on with step 6.
+
+Resolve conflicts yourself, keeping both sides' work:
+ask the teacher only when two people rewrote the same text or exercise, showing both versions rather than Git's markers.
+If `git stash pop` conflicts, Git keeps the stash: drop it only once everything is back.
+
+Then restart the dev server if `bun.lock` or `packages` changed (`bun run dev` installs what is missing),
+run `bun run db:migrate` if `packages/db` did,
+and tell the teacher in a sentence or two what is new for their course.
 
 ## 2. Sort the changes
 
@@ -108,7 +137,7 @@ So a function that pages of `main` use keeps its name and meaning, or keeps its 
 Update `content/doc` there when the change affects what teachers write.
 
 Run the tests of the files changed.
-To publish, bring `main` in, push both branches, and never force a push.
+To publish, get the latest version (step 1), push both branches, and never force a push.
 
 ## 4. Open the pull requests
 

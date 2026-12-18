@@ -61,8 +61,8 @@ for a teacher who isn't a maintainer, a change to a course always goes on its `C
 and the shared code it needs is committed first, on `CODE-core`, then merged into `CODE-content`.
 Keep to these two, rather than a branch per change or a copy in the course to clean up later,
 and keep the course's pull request a draft until `CODE-core` is merged.
-The `publish-course` skill (`.claude/skills/publish-course/SKILL.md`) does all this:
-follow it whenever a teacher commits or publishes their work.
+The `sync-course` skill (`.claude/skills/sync-course/SKILL.md`) does all this:
+follow it whenever a teacher pulls, commits or publishes their work.
 The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
 since nobody else does before it runs on the server and in students' browsers:
 globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.
