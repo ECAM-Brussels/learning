@@ -2101,11 +2101,12 @@ export function vector(rawInput: VectorLike) {
      */
     angle: (rawOther: VectorLike) => {
       const other = vector(rawOther)
-      const cos: MathJsonExpression = [
+      // The dot product and the norms are written out: their values make the cosine.
+      const cos = canonical([
         'Divide',
-        self().dot(other).json,
-        ['Multiply', self().norm().json, other.norm().json],
-      ]
+        canonical(self().dot(other).json),
+        ['Multiply', canonical(self().norm().json), canonical(other.norm().json)],
+      ])
       return node(['Arccos', cos])
     },
     /**

@@ -1783,6 +1783,11 @@ describe('vector', () => {
       ],
     }),
     define({
+      desc: 'angle: from the values of the dot product and the norms, not their products',
+      promise: () => vector([1, 2]).angle([3, 4]).latex(),
+      result: '\\arccos(\\frac{11}{5\\sqrt{5}})',
+    }),
+    define({
       desc: 'norm: written out as the root of a sum of squares',
       promise: () => vector([3, -4]).norm().latex(),
       result: '\\sqrt{3^2 + \\left(-4\\right)^2}',
