@@ -15,9 +15,9 @@ describe('Environment', () => {
   test.each([
     ['Definition', Definition, 'Définition', 'bg-sky-50'],
     ['Example', Example, 'Exemple', 'bg-teal-50'],
-    ['Exercise', Exercise, 'Exercice', 'bg-indigo-50'],
+    ['Exercise', Exercise, 'Exercice', 'bg-blue-50'],
     ['Remark', Remark, 'Remarque', 'bg-amber-50'],
-    ['Question', Question, 'Question', 'bg-fuchsia-50'],
+    ['Question', Question, 'Question', 'bg-cyan-50'],
     ['Info', Info, 'Info', 'bg-slate-50'],
     ['Proposition', Proposition, 'Proposition', 'bg-violet-50'],
   ] as const)('%s is labelled and coloured', (_, Box, label, colour) => {

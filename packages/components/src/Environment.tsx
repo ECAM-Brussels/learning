@@ -37,14 +37,14 @@ const config = {
   exercise: {
     label: { fr: 'Exercice', en: 'Exercise' },
     icon: faPencil,
-    box: tw`border-indigo-700/20 border-l-indigo-700/40`,
-    heading: tw`bg-indigo-50 text-indigo-900`,
+    box: tw`border-blue-700/20 border-l-blue-700/40`,
+    heading: tw`bg-blue-50 text-blue-900`,
   },
   question: {
     label: { fr: 'Question', en: 'Question' },
     icon: faCircleQuestion,
-    box: tw`border-fuchsia-700/20 border-l-fuchsia-700/40`,
-    heading: tw`bg-fuchsia-50 text-fuchsia-900`,
+    box: tw`border-cyan-700/20 border-l-cyan-700/40`,
+    heading: tw`bg-cyan-50 text-cyan-900`,
   },
   info: {
     label: { fr: 'Info', en: 'Info' },
