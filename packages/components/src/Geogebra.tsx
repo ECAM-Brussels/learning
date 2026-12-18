@@ -1,4 +1,5 @@
 import { createProjection, merge } from 'solid-js'
+import { cn } from './classes'
 
 type GeogebraProps = {
   class?: string
@@ -22,6 +23,7 @@ export function Geogebra(rawProps: GeogebraProps) {
     allowfullscreen: true,
     loading: 'lazy' as const,
     ...props,
+    class: cn('max-w-full', props.class),
     src: `https://www.geogebra.org/material/iframe/id/${props.id}/width/${props.width}/height/${props.height}/ai/false/smb/false/stb/false`,
   }))
 

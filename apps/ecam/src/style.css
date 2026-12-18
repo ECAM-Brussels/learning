@@ -40,6 +40,27 @@ html {
   }
 }
 
+/* What is wider than a phone scrolls in its own place, rather than the whole page with it. */
+@layer base {
+  .katex-display {
+    overflow: auto hidden;
+    /* KaTeX draws some signs slightly outside the formula's box, which would cut them. */
+    padding-block: 0.25rem;
+  }
+
+  pre {
+    overflow-x: auto;
+  }
+
+  @media (width < 48rem) {
+    main table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
+}
+
 body {
   @apply bg-slate-50;
 }

@@ -292,6 +292,20 @@ textPrototype.updateRenderer = function (this: TextInternals) {
 }
 
 /**
+ * Gives a figure wider than the page, as on a phone, the height that keeps its proportions:
+ * its `class` sets both its width and its height, and only its width is limited to the page's.
+ */
+function keepProportions(container: HTMLElement) {
+  const width = container.offsetWidth
+  container.style.maxWidth = 'none'
+  const { offsetWidth, offsetHeight } = container
+  container.style.maxWidth = ''
+  if (offsetWidth <= width) return
+  container.style.aspectRatio = `${offsetWidth} / ${offsetHeight}`
+  container.style.height = 'auto'
+}
+
+/**
  * A figure, made with JSXGraph, each element a tag inside it.
  * `axis` shows axes, and `boundingBox` the visible part: `[xmin, ymax, xmax, ymin]`;
  * `class` sets its size, `h-175 w-175` by default.
@@ -329,6 +343,7 @@ export const Board = Object.assign(
       omit(props, 'children', 'class', 'onFrame'),
     )
     onSettled(() => {
+      keepProportions(container)
       const board = initBoard(container, { ...snapshot(attrs) }, snapshot(defaults()))
       // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
       // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
@@ -365,7 +380,7 @@ export const Board = Object.assign(
       <Boundary>
         <div
           class={[
-            'mx-auto my-4 rounded-xl border border-slate-200 bg-white shadow-sm',
+            'mx-auto my-4 max-w-full rounded-xl border border-slate-200 bg-white shadow-sm',
             props.class ?? 'size-175',
           ]}
           ref={(element) => {
