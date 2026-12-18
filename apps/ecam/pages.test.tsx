@@ -5,7 +5,7 @@ import { join, relative } from 'node:path'
 
 /**
  * Renders every page to list its exercises in `src/pages.json`, the list the router preloads
- * and the server counts students' progress against.
+ * and the server counts students' progress against, and every course's home page, for the site's.
  * Outside CI, a stale list is written again: commit it with the pages that changed it.
  */
 
@@ -54,7 +54,8 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
   })
   const stuck = pending().map((s) => s.id)
   if (stuck.length > 0) throw new Error(`${url}: ${stuck.join(', ')} never showed their exercises`)
-  if (sequences.size === 0) return undefined
+  // A course's home page is listed even without exercises: the site's home page finds the course by it.
+  if (sequences.size === 0 && !/^\/[A-Z][A-Z\d]+$/.test(url)) return undefined
   const page = levels.at(-1)!
   return {
     url,

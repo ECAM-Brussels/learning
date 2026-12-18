@@ -4,6 +4,7 @@
   "description": "",
   "type": "module",
   "exports": {
+    "./courses": "./src/courses.ts",
     "./router": "./src/router.ts"
   },
   "scripts": {

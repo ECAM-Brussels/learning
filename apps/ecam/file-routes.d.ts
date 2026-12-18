@@ -373,8 +373,8 @@ declare module "virtual:file-routes" {
     {
       path: "/";
       page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/index"), Extract<"default", keyof typeof import("../../content/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("../../content/index"), Extract<"route", keyof typeof import("../../content/index")>>>;
     },
     {
       path: "/skills/algebra/factoring/";
@@ -403,8 +403,8 @@ declare module "virtual:file-routes" {
       path: "/";
       id: "/";
       page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/index"), Extract<"default", keyof typeof import("../../content/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("../../content/index"), Extract<"route", keyof typeof import("../../content/index")>>>;
       children?: undefined;
     },
     {

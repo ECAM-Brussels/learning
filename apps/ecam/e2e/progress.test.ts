@@ -2,6 +2,7 @@
 // one by one, found by name, or a course's table.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
+import pages from '../src/pages.json'
 import { eventually, openPage, scenario, scrollToExercise, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
@@ -158,4 +159,46 @@ scenario("a student can't see the other students", async () => {
   )
   await close()
   expect(errors).toEqual([])
+})
+
+scenario('the home page lists every course, those a student works on first', async () => {
+  const courses = (page: Page) =>
+    page.getByRole('main').getByRole('heading', { level: 3 }).allInnerTexts()
+  const guest = await openPage(browser, site)
+  await guest.page.goto('/')
+  await guest.page.getByRole('heading', { name: 'Cours', exact: true }).waitFor()
+  const all = await courses(guest.page)
+  for (const course of ['Mathématiques de base', 'Méthodes numériques', 'Algorithms']) {
+    expect(all).toContain(course)
+  }
+  expect(await guest.page.getByRole('heading', { name: 'Mes cours' }).count()).toBe(0)
+  await guest.close()
+
+  const email = '24025@ecam.be'
+  await addStudent(email, 'Sarah Claes')
+  const save = (url: string, sequenceId: string, submitted: boolean, day: string) =>
+    site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct, created)
+      values (${email}, ${url}, ${sequenceId}, '{}', '{}', ${submitted}, ${submitted || null}, ${day})`
+  await save('/MN1M/01-python', pages['/MN1M/01-python'].sequences[0]!.id, true, '2026-10-01')
+  await save('/SA4T/01-divide-and-conquer', 'dc-merge-by-hand', true, '2026-11-01')
+  // Opened, but never answered.
+  await save(
+    '/MA1M/diagnostic-test',
+    pages['/MA1M/diagnostic-test'].sequences[0]!.id,
+    false,
+    '2026-12-01',
+  )
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/')
+  const mine = page.locator('section').filter({ hasText: 'Mes cours' })
+  await mine.waitFor()
+  expect(await mine.getByRole('heading', { level: 3 }).allInnerTexts()).toEqual([
+    'Algorithms',
+    'Méthodes numériques',
+  ])
+  expect((await courses(page)).toSorted()).toEqual(all.toSorted())
+  await mine.getByRole('link', { name: /Algorithms/ }).click()
+  await page.waitForURL('**/SA4T')
+  await close()
+  expect([...guest.errors, ...errors]).toEqual([])
 })
