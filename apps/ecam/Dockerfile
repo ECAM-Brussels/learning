@@ -32,7 +32,7 @@ RUN bun install --frozen-lockfile --ignore-scripts --production --omit=peer --fi
 FROM prod-deps AS prod
 # Otherwise Bun serves in development mode, with its error pages.
 ENV NODE_ENV=production
-COPY --from=build /app/apps/ecam/server.ts ./apps/ecam/server.ts
+COPY --from=build /app/apps/ecam/server.ts /app/apps/ecam/csp.ts ./apps/ecam/
 COPY --from=build /app/apps/ecam/dist ./apps/ecam/dist
 COPY --from=build /app/packages ./packages
 WORKDIR /app/apps/ecam
