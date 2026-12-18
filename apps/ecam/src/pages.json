@@ -25,6 +25,11 @@
       }
     ]
   },
+  "/MA1M": {
+    "title": "Mathématiques de base",
+    "course": "Mathématiques de base",
+    "sequences": []
+  },
   "/MN1M/01-python": {
     "title": "Séance 1: Introduction à Python",
     "course": "MN1M: Méthodes numériques",
@@ -547,6 +552,11 @@
       }
     ]
   },
+  "/MN1M": {
+    "title": "MN1M: Méthodes numériques",
+    "course": "MN1M: Méthodes numériques",
+    "sequences": []
+  },
   "/SA4T/01-divide-and-conquer": {
     "title": "Session 1: Divide and conquer",
     "course": "Algorithms",
@@ -1014,6 +1024,11 @@
         ]
       }
     ]
+  },
+  "/SA4T": {
+    "title": "Algorithms",
+    "course": "Algorithms",
+    "sequences": []
   },
   "/doc/chemistry": {
     "title": "Corriger des exercices de chimie",

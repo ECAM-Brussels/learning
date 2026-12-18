@@ -6,24 +6,21 @@ import { CheckMark } from './CheckMark'
 import { Feedback } from './Feedback'
 import { FeedbackContext } from './FeedbackContext'
 
+/** What the mark says, or nothing without one. */
 const mark = (container: HTMLElement) =>
-  container.querySelector('.text-green-700')
-    ? '✓'
-    : container.querySelector('.text-red-900')
-      ? '❌'
-      : ''
+  container.querySelector('[role="img"]')?.getAttribute('aria-label') ?? ''
 
 describe('CheckMark', () => {
   test('shows a check, a cross or nothing, and follows its value', () => {
     const [value, setValue] = createSignal<boolean | undefined>(true)
     const { container } = render(() => <CheckMark value={value()} />)
-    expect(container.textContent).toBe('✓')
+    expect(mark(container)).toBe('Correct')
     setValue(false)
     flush()
-    expect(container.textContent).toBe('❌')
+    expect(mark(container)).toBe('Incorrect')
     setValue(undefined)
     flush()
-    expect(container.textContent).toBe('')
+    expect(mark(container)).toBe('')
   })
 })
 
@@ -31,7 +28,7 @@ describe('Attempt', () => {
   test('shows its content and whether it is correct', () => {
     const { container } = render(() => <Attempt correct>Réponse</Attempt>)
     expect(container).toHaveTextContent('Réponse')
-    expect(mark(container)).toBe('✓')
+    expect(mark(container)).toBe('Correct')
   })
 
   test('takes correctness from the feedback context', () => {
@@ -40,7 +37,7 @@ describe('Attempt', () => {
         <Attempt>Réponse</Attempt>
       </FeedbackContext>
     ))
-    expect(mark(container)).toBe('❌')
+    expect(mark(container)).toBe('Incorrect')
   })
 
   test('its own correctness wins over the context', () => {
@@ -49,7 +46,7 @@ describe('Attempt', () => {
         <Attempt correct>Réponse</Attempt>
       </FeedbackContext>
     ))
-    expect(mark(container)).toBe('✓')
+    expect(mark(container)).toBe('Correct')
   })
 
   test('shows nothing while ungraded', () => {
@@ -68,7 +65,7 @@ describe('Attempt', () => {
     expect(container).toHaveTextContent('Réponse')
     expect(mark(container)).toBe('')
     resolve(true)
-    await waitFor(() => expect(mark(container)).toBe('✓'))
+    await waitFor(() => expect(mark(container)).toBe('Correct'))
   })
 })
 

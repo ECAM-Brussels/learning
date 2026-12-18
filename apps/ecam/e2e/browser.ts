@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { chromium, type Browser, type Page } from 'playwright-core'
+import { chromium, type Browser, type Locator, type Page } from 'playwright-core'
 import { artifacts, type Site } from './site'
 import { symapiDown } from './symapi'
 
@@ -153,3 +153,7 @@ export async function scrollToExercise(page: Page, sequenceId: string) {
   )
   return page.locator(`#${id}`)
 }
+
+/** The mark beside a graded answer, as shown: those of a sequence's hidden exercises are left out. */
+export const findMark = (exercise: Locator, mark: 'Correct' | 'Incorrect') =>
+  exercise.getByRole('img', { name: mark, exact: true })

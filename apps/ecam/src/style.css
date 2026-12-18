@@ -4,8 +4,17 @@
 
 @source '../../../';
 
+/* Titles of the home page: the rest of the site has only the light weight, which browsers thicken themselves. */
+@font-face {
+  font-family: 'Fira Sans Display';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/fira-sans/files/fira-sans-latin-600-normal.woff2') format('woff2');
+}
+
 @theme {
   --font-sans: 'Fira Sans', sans-serif;
+  --font-display: 'Fira Sans Display', 'Fira Sans', sans-serif;
   --animate-loading-progress: loading-progress 1.2s ease-in-out infinite;
 
   @keyframes loading-progress {
