@@ -56,10 +56,17 @@ A teacher merges a pull request that changes only their course's folder (and `pa
 anything else, packages, apps, `doc`, the home page, another course or that list, waits for a maintainer's review (`.github/CODEOWNERS`).
 The Course scope check (`scripts/pr-scope.ts`) fails a teacher's pull request that changes their course and anything else, or two courses:
 so, working for a teacher, keep a change to shared code out of the course's branch.
-Write what the course needs in its folder first, even if it repeats what a package has;
-when a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
-put that change on a branch of its own from `main`, for a pull request a maintainer reviews,
-and keep the course working without it until it is merged.
+What only the course needs goes in its folder.
+When a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
+stack two branches: `CODE-core`, from `main`, with the shared code a maintainer reviews,
+and `CODE-content`, stacked on it, with the course, which uses it at once.
+Asked to commit, first find who is asking (`gh api user --jq .login`):
+for a teacher who isn't a maintainer, a change to a course always goes on its `CODE-content`, never on `main`,
+and the shared code it needs is committed first, on `CODE-core`, then merged into `CODE-content`.
+Keep to these two, rather than a branch per change or a copy in the course to clean up later,
+and keep the course's pull request a draft until `CODE-core` is merged.
+The `sync-course` skill (`.claude/skills/sync-course/SKILL.md`) does all this:
+follow it whenever a teacher pulls, commits or publishes their work.
 The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
 since nobody else does before it runs on the server and in students' browsers:
 globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.

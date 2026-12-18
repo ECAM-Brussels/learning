@@ -47,7 +47,8 @@ export function listScopeErrors(author: string, files: string[], teachers: Teach
       `This pull request changes a course and files outside it, which a maintainer reviews:\n` +
         shared.map((file) => `  ${file}\n`).join('') +
         `Move these changes to a pull request of their own, from a branch of main, ` +
-        `and keep the course working without them until it is merged.`,
+        `and stack the course on it: its branch starts from that one, and its pull request has it as its base. ` +
+        `Claude does it when asked to publish the course (/sync-course).`,
     )
   return errors
 }

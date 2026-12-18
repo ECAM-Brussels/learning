@@ -20,10 +20,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # From main, never from the pull request, which could otherwise change the rules it is checked by.
+      # From main, never from the pull request, which could otherwise change the rules it is checked by,
+      # nor from its base, which is a teacher's own branch when a course is stacked on shared code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref }}
+          ref: main
           persist-credentials: false
 
       - name: Setup Bun

@@ -7,7 +7,25 @@ title: Proposer ses modifications
 Vos modifications restent sur votre ordinateur jusqu'à ce que vous les proposiez.
 Celles de votre cours, vous les publiez vous-même ;
 celles du reste de la plateforme, une autre personne de l'équipe les relit d'abord.
-Tout se fait depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitHub.
+
+## Le plus simple : demander à Claude
+
+Vous n'avez pas besoin de connaître Git : demandez à Claude « publie mon cours », ou tapez `/sync-course`.
+Claude enregistre vos modifications, les envoie sur GitHub,
+et vous donne l'adresse d'un aperçu, une copie du site avec vos modifications.
+
+- Si vous n'avez changé que votre cours, regardez l'aperçu, puis dites à Claude de le publier.
+- Si votre cours a aussi besoin d'une modification de la plateforme,
+  un·e responsable la relit d'abord.
+  L'aperçu montre déjà votre cours avec elle, et vous n'avez rien à faire en attendant.
+  Une fois qu'elle est acceptée, redemandez à Claude de publier votre cours.
+
+Demandez « mets à jour mon cours » pour recevoir les modifications de vos collègues et de la plateforme,
+sans perdre les vôtres.
+Vous pouvez aussi demander à tout moment « où en est la publication de mon cours ? », même dans une nouvelle conversation.
+
+La suite de cette page explique comment le faire vous-même,
+depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitHub.
 
 ## Le vocabulaire
 
@@ -51,8 +69,13 @@ le nom d'utilisateur GitHub des enseignant·es qui le publient sans relecture.
 Une pull request ne change donc que votre cours, ou que le reste :
 si votre cours a besoin d'une modification de la plateforme
 (un type d'exercice, un composant, une page de cette documentation),
-proposez-la dans une pull request à part, depuis une branche créée à partir de `main`,
-et faites fonctionner votre cours sans elle en attendant qu'elle soit publiée.
+proposez-la dans une pull request à part, depuis une branche créée à partir de `main`.
+La branche de votre cours part alors de celle-là, et non de `main` :
+votre cours utilise tout de suite la modification, sans attendre qu'elle soit publiée.
+Sur GitHub, choisissez cette première branche comme **base** de la pull request de votre cours,
+et créez-la comme brouillon (**Create draft pull request**) :
+la publier avant l'autre ajouterait votre cours à la première branche, et non au site.
+Une fois la première publiée, GitHub remplace sa base par `main`, et vous pouvez publier votre cours.
 La vérification **Course scope** refuse une pull request qui mélange les deux,
 et son message liste les fichiers à déplacer.
 
