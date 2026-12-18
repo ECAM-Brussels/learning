@@ -55,13 +55,19 @@ describe('a pull request', () => {
     expect(listScopeErrors('ruben', files, teachers)).toHaveLength(1)
   })
 
+  test('only a maintainer changes the generated files without the pages they list', () => {
+    const files = ['apps/ecam/src/pages.json', 'apps/ecam/file-routes.d.ts']
+    expect(listScopeErrors('ruben', files, teachers)).toHaveLength(1)
+    expect(listScopeErrors('admin', files, teachers)).toEqual([])
+  })
+
   test('a maintainer changes anything at once', () => {
     const files = ['content/MA1M/index.mdx', 'content/MN1M/index.mdx', 'packages/core/src/expr.ts']
     expect(listScopeErrors('admin', files, teachers)).toEqual([])
   })
 })
 
-test("every course's folder is left without owners in CODEOWNERS, so that its teachers merge alone", () => {
+test("every course's folder and the generated files are left without owners in CODEOWNERS, so that teachers merge alone", () => {
   const root = join(import.meta.dir, '..')
   const read = (file: string) => readFileSync(join(root, file), 'utf8')
   expect(
@@ -70,7 +76,10 @@ test("every course's folder is left without owners in CODEOWNERS, so that its te
       read('.github/CODEOWNERS'),
     ),
   ).toEqual([])
-  expect(listCodeownersErrors(teachers, '* @admin\n/content/MA1M/\n')).toEqual([
+  expect(
+    listCodeownersErrors(teachers, '* @admin\n/content/MA1M/\n/apps/ecam/src/pages.json\n'),
+  ).toEqual([
     '.github/CODEOWNERS lacks a line "/content/MN1M/" without owners.',
+    '.github/CODEOWNERS lacks a line "/apps/ecam/file-routes.d.ts" without owners.',
   ])
 })
