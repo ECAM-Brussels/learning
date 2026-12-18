@@ -1,4 +1,4 @@
-import { createDerivedStep, expr, omitFromJSON, tex } from '@learning/core'
+import { createDerivedStep, omitFromJSON, tex, vector } from '@learning/core'
 import { dedent } from 'es-toolkit'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
@@ -16,7 +16,7 @@ export const LinearCombination = createDerivedStep(
           Calculez la combinaison linéaire suivante avec <code>numpy</code>:
         </p>
         {tex`
-          ${props.c[0]} ${expr(props.v[0], 'vector')} ${props.c[1] > 0 ? '+' : ''} ${props.c[1]} ${expr(props.v[1], 'vector')}
+          ${props.c[0]} ${vector(props.v[0])} ${props.c[1] > 0 ? '+' : ''} ${props.c[1]} ${vector(props.v[1])}
         `}
       </>
     ),
@@ -47,7 +47,7 @@ export const VectorProduct = createDerivedStep(
           {props.type === 'dot' ? 'scalaire' : 'vectoriel'}
         </p>
         {tex`
-          ${expr(props.v[0], 'vector')} ${props.type === 'dot' ? `\\cdot` : `\\times`} ${expr(props.v[1], 'vector')}
+          ${vector(props.v[0])} ${props.type === 'dot' ? `\\cdot` : `\\times`} ${vector(props.v[1])}
         `}
       </>
     ),
