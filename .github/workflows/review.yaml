@@ -1,0 +1,33 @@
+# A maintainer's approval lets a teacher publish what the Course scope check refuses (scripts/content-safety.ts):
+# runs the check again once they approve the pull request, or take it back.
+# A workflow of its own: a job skipped for a review would count as a passed Course scope.
+name: Review
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+permissions: {}
+jobs:
+  recheck:
+    name: Check the course again
+    # A fork's pull request gets a read-only token, which can't run a check again.
+    if: >-
+      github.event.review.state != 'commented'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Run Course scope again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run=$(gh run list --workflow scope.yaml --event pull_request --commit "$COMMIT" --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          [[ -n $run ]] || { echo "No Course scope check for $COMMIT"; exit 0; }
+          # It can only run again once it has finished.
+          gh run watch "$run" >/dev/null
+          gh run rerun "$run"

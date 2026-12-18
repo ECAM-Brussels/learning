@@ -56,6 +56,14 @@ Write what the course needs in its folder first, even if it repeats what a packa
 when a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
 put that change on a branch of its own from `main`, for a pull request a maintainer reviews,
 and keep the course working without it until it is merged.
+The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
+since nobody else does before it runs on the server and in students' browsers:
+globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.
+`eslint-disable` doesn't silence it: write the page otherwise, with a component of the platform,
+or have a maintainer approve the pull request, which runs the check again.
+Never work around it, such as by building a refused name from pieces;
+add a package or a global to its lists only when courses in general need it.
+`content` can't define server functions (`serverFunctions` in `apps/ecam/vite.config.ts`).
 Find the teacher's GitHub login with `gh api user --jq .login`.
 A teacher missing from their course in that list adds themselves in a pull request of its own,
 as a new course does (the `new-course` skill), which a maintainer reviews once.

@@ -11,7 +11,7 @@ export type Teachers = { maintainers: string[]; courses: Record<string, string[]
 // Files a build or test writes when a page changes, committed with the page.
 const generated = new Set(['apps/ecam/src/pages.json', 'apps/ecam/file-routes.d.ts'])
 
-const findCourse = (file: string, teachers: Teachers) => {
+export const findCourse = (file: string, teachers: Teachers) => {
   const [top, code] = file.split('/')
   return top === 'content' && code && code in teachers.courses ? code : undefined
 }
