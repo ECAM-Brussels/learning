@@ -121,4 +121,5 @@ In a few plain sentences, in their language:
 - that a maintainer reviews this first pull request, since it adds the course's teachers to the list,
   and that afterwards they merge the pull requests that change only their course themselves,
   whereas a change to the platform (a package, `doc`, another course) goes in a pull request of its own, which a maintainer reviews;
+- that they can ask Claude to publish their work (`/publish-course`), which handles Git and GitHub for them;
 - that a new page is a new `.mdx` file in the folder, linked from `index.mdx` (`doc/structure`, "Créer une page").
