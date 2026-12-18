@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, mock, test } from 'bun:test'
-import { createSignal, Show } from 'solid-js'
+import { createMemo, createSignal, Show } from 'solid-js'
 
 await mock.module('@solidjs/router', () => ({
   useLocation: () => ({ pathname: '/' }),
@@ -42,6 +42,37 @@ describe('Page table of contents', () => {
     ))
     await waitFor(() => expect(tocLinks()).toEqual(['#0 A', '#1 B', '#2 C']))
     expect(headingIds()).toEqual(['A#0', 'B#1', 'Hidden#', 'C#2'])
+  })
+
+  test('highlights the section being read while an exercise is being saved', async () => {
+    const save = Promise.withResolvers<null>()
+    const [answers, setAnswers] = createSignal(0)
+    function Exercise() {
+      const saved = createMemo(async () => {
+        const count = answers()
+        if (count > 0) await save.promise
+        return count
+      })
+      return <p data-testid="saved">{saved()}</p>
+    }
+    render(() => (
+      <Page>
+        <Heading level={1}>A</Heading>
+        <Heading level={2}>B</Heading>
+        <Exercise />
+      </Page>
+    ))
+    expect(await screen.findByTestId('saved')).toHaveTextContent('0')
+    placeAt({ A: 0, B: 500 })
+    await waitFor(() => expect(activeLink()).toBe('A'))
+    // At once, as when scrolling brings an exercise on screen, which saves it.
+    setAnswers(1)
+    placeAt({ A: -100, B: 50 })
+    await waitFor(() => expect(activeLink()).toBe('B'))
+    expect(screen.getByTestId('saved')).toHaveTextContent('0')
+    save.resolve(null)
+    await waitFor(() => expect(screen.getByTestId('saved')).toHaveTextContent('1'))
+    expect(activeLink()).toBe('B')
   })
 
   test('indents entries by level', async () => {

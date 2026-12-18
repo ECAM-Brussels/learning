@@ -6,6 +6,7 @@ import {
   createMemo,
   createSignal,
   For,
+  latest,
   onSettled,
   Show,
   type Accessor,
@@ -62,6 +63,8 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     },
     { name: 'toc-active' },
   )
+  // At once, even while an exercise that scrolling brought on screen is being saved, which holds what was written with it.
+  const isActive = (index: number) => latest(active) === index
   onSettled(() => {
     const onScroll = () => setScrolled((n) => n + 1)
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
@@ -132,9 +135,9 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
                         'pl-2': entry.level === 1,
                         'pl-4': entry.level === 2,
                         'pl-6': entry.level === 3,
-                        'border-sky-600 bg-blue-50': active() === i(),
+                        'border-sky-600 bg-blue-50': isActive(i()),
                         'border-transparent hover:border-slate-300 hover:bg-slate-50':
-                          active() !== i(),
+                          !isActive(i()),
                       },
                     ]}
                   >

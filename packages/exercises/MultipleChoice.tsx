@@ -118,18 +118,19 @@ export function Choices(props: {
   return (
     <div class="my-4 flex flex-wrap gap-4">
       <Attempt>
-        <For each={props.entries}>
-          {([name, element]) => (
+        <For each={props.entries} keyed={([name]) => name}>
+          {(entry) => (
             <label class="rounded-md border border-slate-100 p-2 px-4 text-slate-800 shadow-sm hover:bg-slate-50 has-checked:border-blue-200 has-checked:bg-blue-50 has-checked:text-sky-700">
               <input
                 type={props.single ? 'radio' : 'checkbox'}
                 name={props.single ? props.group : undefined}
                 data-field={props.field ?? 'selection'}
-                data-choice={name}
+                data-choice={entry()[0]}
                 class="mr-2"
                 disabled={props.readOnly}
-                checked={props.selection?.includes(name)}
+                checked={props.selection?.includes(entry()[0])}
                 onChange={(event) => {
+                  const [name] = entry()
                   if (props.single) return props.onChange([name])
                   const previous = new Set(props.selection ?? [])
                   if (event.currentTarget.checked) previous.add(name)
@@ -137,7 +138,7 @@ export function Choices(props: {
                   props.onChange(Array.from(previous))
                 }}
               />
-              {element}
+              {entry()[1]}
             </label>
           )}
         </For>
