@@ -40,8 +40,8 @@ const page = (callbackURL: string) => /* html */ `<!doctype html>
 <h1>Connexion de test</h1>
 <p>Ce site est un aperçu&nbsp;: on s’y connecte sans Microsoft, sous n’importe quelle adresse.</p>
 ${Object.entries({
-  Étudiant: previewUsers.student,
-  Enseignant: previewUsers.teacher,
+  'Étudiant·e': previewUsers.student,
+  'Enseignant·e': previewUsers.teacher,
   Admin: previewUsers.admin,
 })
   .map(
@@ -57,7 +57,7 @@ ${Object.entries({
   <input type="hidden" name="callbackURL" value="${escape(callbackURL)}">
   <button>Se connecter</button>
 </form>
-<p>Une adresse commençant par un chiffre est celle d’un étudiant, une autre en @ecam.be celle d’un enseignant.</p>
+<p>Une adresse commençant par un chiffre est celle d’un·e étudiant·e, une autre en @ecam.be celle d’un·e enseignant·e.</p>
 </body>
 </html>`
 

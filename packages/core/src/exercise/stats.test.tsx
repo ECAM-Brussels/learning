@@ -47,7 +47,9 @@ describe('ExerciseStats', () => {
     render(() => <ExerciseStats watch={stats.watch} />)
     expect(stats.connections).toBe(0)
     open()
-    expect(await screen.findByText("Aucun étudiant n'a encore ouvert cet exercice.")).toBeTruthy()
+    expect(
+      await screen.findByText("Aucun·e étudiant·e n'a encore ouvert cet exercice."),
+    ).toBeTruthy()
     expect(stats.connections).toBe(1)
   })
 
@@ -114,7 +116,7 @@ describe('ExerciseStats', () => {
 
 describe('SequenceStats', () => {
   const openProgress = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Montrer la progression des étudiants' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montrer la progression des étudiant·es' }))
 
   test('fetches only once opened and shows each student by exercise', async () => {
     let fetches = 0
@@ -166,6 +168,8 @@ describe('SequenceStats', () => {
   test('says when nobody has started', async () => {
     render(() => <SequenceStats fetch={async () => []} />)
     openProgress()
-    expect(await screen.findByText("Aucun étudiant n'a encore commencé cette série.")).toBeTruthy()
+    expect(
+      await screen.findByText("Aucun·e étudiant·e n'a encore commencé cette série."),
+    ).toBeTruthy()
   })
 })

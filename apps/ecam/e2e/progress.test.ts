@@ -92,7 +92,7 @@ scenario('a teacher finds a student by name, then sees their progress', async ()
   const teacher = await openPage(browser, site, admin)
   const { page } = teacher
   await page.goto('/profile')
-  await page.getByRole('link', { name: 'Voir la progression des étudiants' }).click()
+  await page.getByRole('link', { name: 'Voir la progression des étudiant·es' }).click()
   await page.waitForURL('**/students')
   const search = page.getByRole('searchbox', { name: 'Rechercher un·e étudiant·e' })
   // Without its accent, as a teacher types it.
@@ -148,15 +148,19 @@ scenario("a student can't see the other students", async () => {
   await addStudent(email, 'Lucas Petit')
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto('/students')
-  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  await page
+    .getByText('Seul·es les enseignant·es peuvent voir le profil des étudiant·es.')
+    .waitFor()
   expect(await page.getByRole('searchbox').count()).toBe(0)
   await page.goto('/students/24020@ecam.be')
-  await page.getByText('Seuls les enseignants peuvent voir le profil des étudiants.').waitFor()
+  await page
+    .getByText('Seul·es les enseignant·es peuvent voir le profil des étudiant·es.')
+    .waitFor()
   await page.goto('/profile')
   await page.getByRole('heading', { name: 'Lucas Petit' }).waitFor()
-  expect(await page.getByRole('link', { name: 'Voir la progression des étudiants' }).count()).toBe(
-    0,
-  )
+  expect(
+    await page.getByRole('link', { name: 'Voir la progression des étudiant·es' }).count(),
+  ).toBe(0)
   await close()
   expect(errors).toEqual([])
 })

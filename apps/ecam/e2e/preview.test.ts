@@ -38,7 +38,7 @@ scenario(
     const { page, close } = await openPage(browser, preview)
     await page.goto('/')
     await page.getByRole('button', { name: 'Login' }).click()
-    await page.getByRole('button', { name: `Enseignant (${previewUsers.teacher})` }).click()
+    await page.getByRole('button', { name: `Enseignant·e (${previewUsers.teacher})` }).click()
     await page.getByRole('button', { name: 'enseignant' }).waitFor()
     await page.goto('/profile')
     await page.getByText(previewUsers.teacher).waitFor()

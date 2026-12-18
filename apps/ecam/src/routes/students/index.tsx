@@ -31,16 +31,16 @@ export default function Students() {
   const canSee = createMemo(() => hasPermissions(['exercise:read']), { name: 'can-see-students' })
   const [params] = useSearchParams(paths.students)
   return (
-    <Meta href={paths.students} title="Étudiants">
+    <Meta href={paths.students} title="Étudiant·es">
       <main class="rounded-b-xl bg-white p-8 shadow-sm">
-        <h1 class="mb-6 text-3xl font-bold text-sky-900">Étudiants</h1>
+        <h1 class="mb-6 text-3xl font-bold text-sky-900">Étudiant·es</h1>
         <Boundary>
           <Show
             when={canSee()}
-            fallback={<p>Seuls les enseignants peuvent voir le profil des étudiants.</p>}
+            fallback={<p>Seul·es les enseignant·es peuvent voir le profil des étudiant·es.</p>}
           >
             <Courses current={params.course} />
-            <Boundary fallback={<p class="text-gray-500">Chargement des étudiants...</p>}>
+            <Boundary fallback={<p class="text-gray-500">Chargement des étudiant·es...</p>}>
               <Show when={params.course} fallback={<Directory />}>
                 {(course) => <CourseTable course={course()} />}
               </Show>
@@ -62,7 +62,7 @@ function Courses(props: { current?: string }) {
   return (
     <nav class="mb-6 flex flex-wrap gap-2" aria-label="Cours">
       <a href={paths.students} class={chip(!props.current)}>
-        Tous les étudiants
+        Tou·tes les étudiant·es
       </a>
       <For each={courses}>
         {([course, title]) => (
@@ -106,7 +106,7 @@ function Directory() {
         onInput={(event) => setSearch(event.currentTarget.value)}
       />
       <p class="mb-2 text-sm text-gray-500">
-        {shown().length} {shown().length > 1 ? 'étudiants' : 'étudiant·e'}
+        {shown().length} {shown().length > 1 ? 'étudiant·es' : 'étudiant·e'}
       </p>
       <Show
         when={shown().length > 0}
