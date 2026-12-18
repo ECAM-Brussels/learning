@@ -152,7 +152,7 @@ function Navbar() {
           <li>
             <NavLink href={paths.doc} icon={faBook} label="Documentation" />
           </li>
-          <li>
+          <li class="max-sm:hidden">
             <NavLink
               href="https://github.com/ECAM-Brussels/learning"
               icon={faGithub}
@@ -167,7 +167,7 @@ function Navbar() {
                 <li class="ml-2">
                   <button
                     type="button"
-                    class="h-9 cursor-pointer rounded-lg bg-sky-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
+                    class="h-9 cursor-pointer rounded-lg bg-sky-800 px-3 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-sky-700 sm:px-4"
                     onClick={async () => {
                       await login({ provider: 'microsoft' })
                     }}
