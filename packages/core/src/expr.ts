@@ -1892,7 +1892,13 @@ const isVector = (value: unknown): value is { components: ReturnType<typeof expr
   typeof value === 'object' && value !== null && 'components' in value && 'cross' in value
 
 /** How the page writes mathematics, which `tex` passes to a value's `latex`. */
-export type Notation = { lang?: string }
+export type Notation = { lang?: string; matrixDelimiters?: 'brackets' | 'parentheses' }
+
+/** A vector's or a matrix's lines between the delimiters the notation asks for. */
+const delimitMatrix = (body: string, notation?: Notation) => {
+  const environment = notation?.matrixDelimiters === 'parentheses' ? 'pmatrix' : 'bmatrix'
+  return `\\begin{${environment}}${body}\\end{${environment}}`
+}
 
 /** A vector, or the list of its components. */
 const VectorValue = v.union([
@@ -1917,9 +1923,9 @@ const canonical = (json: MathJsonExpression) => ce.expr(json).json
  * const u = vector(['1', '2', '0'])
  * const v = vector(['0', '1', 'a'])
  * u.add(v) // (1, 3, a)
- * await u.dot(v).isEqual(2) // true, displayed 0a + 2
+ * await u.dot(v).isEqual(2) // true, displayed as written: 1 \cdot 0 + 2 \cdot 1 + 0a
  * u.cross(v) // (2a, -a, 1)
- * u.norm() // √5
+ * u.norm() // \sqrt{1^2 + 2^2 + 0^2}, whose value N() or simplify() gives
  * await u.scale(2).isEqual(['2', '4', '0']) // true
  */
 export function vector(rawInput: VectorLike) {
@@ -1981,16 +1987,21 @@ export function vector(rawInput: VectorLike) {
       return fromJson([minor(1, 2), minor(2, 0), minor(0, 1)])
     },
     /**
-     * The dot product with another vector of the same dimension, as an expression.
+     * The dot product with another vector of the same dimension, written out as products,
+     * with the parentheses negative numbers need, for a worked solution:
+     * `steps()` computes it, `N()` and `simplify()` give its value, and `isEqual` compares it.
+     *
+     * @example
+     * const x = vector([5, -1, 3])
+     * x.dot([2, 4, -1]) // 5 \cdot 2 + (-1) \cdot 4 + 3 \cdot (-1)
+     * x.dot([2, 4, -1]).N() // 3
      */
     dot: (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'dot product')
-      return expression({
-        json: canonical([
-          'Add',
-          ...components.map((c, i) => ['Multiply', c.json, other[i]!.json] as const),
-        ]),
-      })
+      return writtenNode([
+        'Add',
+        ...components.map((c, i): MathJsonExpression => ['Multiply', c.json, other[i]!.json]),
+      ])
     },
     /**
      * Whether each component equals the other vector's, as `isEqual` of expressions,
@@ -2025,6 +2036,52 @@ export function vector(rawInput: VectorLike) {
       return (await Promise.all(minors.map((minor) => minor.isEqual(0)))).every(Boolean)
     },
     /**
+     * The λ for which other = λ · this, or `undefined` when there is none,
+     * as for the zero vector, of which only the zero vector is a multiple, by every λ.
+     * It pairs with `scale`: `u.scale(k)` gives v exactly when `u.scaleFactorTo(v)` gives k.
+     * Symbols are compared as `isEqual` does: (t, 2t) is 2 times (1, 2), whatever t.
+     *
+     * @example
+     * await vector([1, 2]).scaleFactorTo([3, 6]) // 3
+     * await vector([1, 2]).scaleFactorTo([3, 5]) // undefined
+     */
+    scaleFactorTo: async (rawOther: VectorLike) => {
+      const other = sameDimension(rawOther, 'scale factor')
+      const zeros = await mapAsync(components, (c) => isZero(c.json))
+      const pivot = zeros.indexOf(false)
+      if (pivot === -1) return undefined
+      const lambda = canonical(['Divide', other[pivot]!.json, components[pivot]!.json])
+      const differences = await mapAsync(range(components.length), (i) =>
+        isZero(['Subtract', other[i]!.json, ['Multiply', lambda, components[i]!.json]]),
+      )
+      return differences.every(Boolean) ? node(lambda) : undefined
+    },
+    /**
+     * Whether the vector is a linear combination of the others given: in their span.
+     * It is not dependence: with v = (1, 0, 0) and w = (2, 0, 0), the family u, v, w is dependent
+     * for every u, but only the multiples of v are in their span.
+     * Only for numbers, as a matrix's `rank`, on which it rests.
+     *
+     * @example
+     * await vector([2, 3, 0]).isInSpan([1, 0, 0], [0, 1, 0]) // true
+     */
+    isInSpan: async (...rawOthers: VectorLike[]) => {
+      if (rawOthers.length === 0) throw new Error('isInSpan needs at least one vector to span')
+      const columns = rawOthers.map((other) =>
+        sameDimension(other, 'span').map(({ json }) => ({ json })),
+      )
+      const [spanned, withThis] = await Promise.all([
+        matrix.fromColumns(...columns).rank(),
+        matrix
+          .fromColumns(
+            ...columns,
+            components.map(({ json }) => ({ json })),
+          )
+          .rank(),
+      ])
+      return spanned === withThis
+    },
+    /**
      * Whether the vector is orthogonal to another: their dot product is 0.
      *
      * @example
@@ -2044,11 +2101,12 @@ export function vector(rawInput: VectorLike) {
      */
     angle: (rawOther: VectorLike) => {
       const other = vector(rawOther)
-      const cos: MathJsonExpression = [
+      // The dot product and the norms are written out: their values make the cosine.
+      const cos = canonical([
         'Divide',
-        self().dot(other).json,
-        ['Multiply', self().norm().json, other.norm().json],
-      ]
+        canonical(self().dot(other).json),
+        ['Multiply', canonical(self().norm().json), canonical(other.norm().json)],
+      ])
       return node(['Arccos', cos])
     },
     /**
@@ -2089,19 +2147,26 @@ export function vector(rawInput: VectorLike) {
      * The components as JavaScript numbers, rounded to `precision` decimals if given.
      */
     N: (precision?: number) => components.map((c) => expression(c).N(precision)),
-    latex: async () => {
+    /** The vector as a column, between the delimiters the notation asks for. */
+    latex: async (notation?: Notation) => {
       const c = await mapAsync(components, (component) =>
         Promise.resolve(expression(component).latex()),
       )
-      return `\\begin{bmatrix}${c.join('\\\\')}\\end{bmatrix}`
+      return delimitMatrix(c.join('\\\\'), notation)
     },
     /**
-     * The norm, as an expression.
+     * The norm, written out as the root of a sum of squares, for a worked solution:
+     * `N()` and `simplify()` give its value.
+     *
+     * @example
+     * vector([3, -4]).norm() // \sqrt{3^2 + (-4)^2}
+     * vector([3, -4]).norm().N() // 5
      */
     norm: () =>
-      expression({
-        json: canonical(['Sqrt', ['Add', ...components.map((c) => ['Power', c.json, 2] as const)]]),
-      }),
+      writtenNode([
+        'Sqrt',
+        ['Add', ...components.map((c): MathJsonExpression => ['Power', c.json, 2])],
+      ]),
     /**
      * The vector of the absolute values of its components:
      * the lengths of its projections on the axes, those of the sides of its right triangle in the plane.
@@ -2277,11 +2342,12 @@ export function matrix(rawRows: VectorLike[]) {
         throw new Error(`Only a square matrix can be invertible, not ${describe()}`)
       return (await rank()) === columnCount
     },
-    latex: async () => {
+    /** The matrix between the delimiters the notation asks for. */
+    latex: async (notation?: Notation) => {
       const lines = await mapAsync(rows, async (row) =>
         (await mapAsync(row, (entry) => Promise.resolve(node(entry).latex()))).join(' & '),
       )
-      return `\\begin{bmatrix}${lines.join('\\\\')}\\end{bmatrix}`
+      return delimitMatrix(lines.join('\\\\'), notation)
     },
   }
 }
@@ -2310,6 +2376,21 @@ matrix.fromColumns = (...columns: VectorLike[]) => {
   if (entries.some((column) => column.length !== rowCount))
     throw new Error(`The columns of a matrix must all have ${rowCount} entries`)
   return matrix(range(rowCount).map((i) => entries.map((column) => column[i]!)))
+}
+
+/**
+ * Whether the vectors given are linearly dependent, a property of the family:
+ * their matrix has a rank below their number, in any dimension,
+ * so that more vectors than the dimension are always dependent.
+ * Only for numbers, as a matrix's `rank`, on which it rests: symbols throw.
+ *
+ * @example
+ * await vector.areDependent([1, 2], [3, 6]) // true
+ * await vector.areDependent([1, 0, 2], [2, 1, 0], [0, 1, -4]) // true
+ */
+vector.areDependent = async (...vectors: VectorLike[]) => {
+  if (vectors.length === 0) throw new Error('areDependent needs at least one vector')
+  return (await matrix.fromColumns(...vectors).rank()) < vectors.length
 }
 
 export type Quantity = ReturnType<typeof createQuantity>
