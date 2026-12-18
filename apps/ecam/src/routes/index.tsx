@@ -1,10 +1,12 @@
-import { Boundary } from '@learning/components'
+import { Boundary, Carousel } from '@learning/components'
 import { getMyProgress, getUser, login } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show } from 'solid-js'
 import { courses, type Course } from '../courses'
 import { paths } from '../router'
-import Example from './_example.mdx'
+import Derivative from './_derivative.mdx'
+import Pythagoras from './_pythagoras.mdx'
+import Python from './_python.mdx'
 
 export const route = {
   preload() {
@@ -54,7 +56,13 @@ function Heading() {
   )
 }
 
-/** What the site is, beside an exercise as its students see it corrected. */
+const examples = [
+  { title: 'Analyse', content: Derivative },
+  { title: 'Géométrie', content: Pythagoras },
+  { title: 'Programmation', content: Python },
+]
+
+/** What the site is, beside exercises as its students see them corrected. */
 function Introduction() {
   return (
     // The shadow spreads the background over the window's width, which the container doesn't reach.
@@ -81,12 +89,12 @@ function Introduction() {
           accessibles sans compte{'\u00a0'}: vos réponses restent alors sur cet appareil.
         </p>
       </div>
-      <figure
-        aria-label="Exemple d'exercice corrigé"
-        class="flex w-full max-w-xl flex-col gap-5 justify-self-center rounded-2xl bg-white p-6 text-lg text-slate-800 shadow-2xl *:my-0 sm:p-8 lg:justify-self-end [&_.katex]:whitespace-nowrap"
-      >
-        <Example />
-      </figure>
+      <Carousel
+        label="Exemples d'exercices corrigés"
+        slides={examples}
+        class="w-full max-w-xl justify-self-center overflow-hidden rounded-2xl bg-white text-lg text-slate-800 shadow-2xl lg:justify-self-end"
+        slideClass="flex flex-col justify-center gap-5 p-6 *:my-0 sm:p-8 [&_.katex]:whitespace-nowrap [&_:not(pre)>code]:whitespace-nowrap"
+      />
     </section>
   )
 }
