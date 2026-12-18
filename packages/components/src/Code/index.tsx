@@ -143,10 +143,10 @@ export const Code: Component<Props> = (rawProps) => {
     <Loading fallback={<p>Chargement de l'éditeur...</p>}>
       <div
         class={[
-          'my-4',
+          'my-5',
           props.run && props.layout === 'side'
             ? 'grid items-start gap-4 md:grid-cols-2'
-            : 'flex flex-col gap-0',
+            : 'flex flex-col gap-2',
         ]}
       >
         <div class="flex min-w-0 flex-col">

@@ -18,7 +18,7 @@ const headingIds = () =>
   Array.from(document.querySelectorAll('main :is(h1, h2, h3, h4)')).map(
     (h) => `${h.textContent}#${h.id}`,
   )
-const activeLink = () => document.querySelector('aside a.bg-blue-50')?.textContent
+const activeLink = () => document.querySelector('aside a.bg-sky-50')?.textContent
 
 const placeAt = (tops: Record<string, number>) => {
   for (const heading of Array.from(
@@ -204,7 +204,7 @@ describe('Page current section', () => {
     await waitFor(() => expect(activeLink()).toBe('B'))
     placeAt({ A: -900, B: -350, C: 0 })
     await waitFor(() => expect(activeLink()).toBe('C'))
-    expect(document.querySelectorAll('aside a.bg-blue-50')).toHaveLength(1)
+    expect(document.querySelectorAll('aside a.bg-sky-50')).toHaveLength(1)
   })
 
   test('highlights the first heading at the top of the page', async () => {

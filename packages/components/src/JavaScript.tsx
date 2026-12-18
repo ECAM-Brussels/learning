@@ -63,7 +63,7 @@ export default function JavaScript(props: {
           </Switch>
         </pre>
         <Show when={output().error !== undefined}>
-          <RunOutput type="Erreur" class="bg-red-50 text-xs">
+          <RunOutput type="Erreur" class="border-red-200 bg-red-50 text-xs/snug">
             {output().error}
           </RunOutput>
         </Show>

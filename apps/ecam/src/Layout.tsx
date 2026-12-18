@@ -1,6 +1,11 @@
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faBook, faChevronDown, faDiagramProject } from '@fortawesome/free-solid-svg-icons'
-import { AnnotationsContext, Boundary, cn, Fa, Meta, tw } from '@learning/components'
+import {
+  faBook,
+  faChevronDown,
+  faDiagramProject,
+  type IconDefinition,
+} from '@fortawesome/free-solid-svg-icons'
+import { AnnotationsContext, Boundary, Fa, Meta, tw } from '@learning/components'
 import {
   annotations,
   countOpenReports,
@@ -17,21 +22,20 @@ import { createMemo, Show, type ParentComponent } from 'solid-js'
 import { mdxComponents } from './mdxComponents'
 import { paths } from './router'
 
-const NavLink: ParentComponent<{ class?: string; href: PathEnd | string; label?: string }> = (
-  props,
-) => (
-  <a
-    href={props.href}
-    title={props.label}
-    aria-label={props.label}
-    class={cn(
-      'block px-2 py-4 text-gray-400 hover:bg-sky-50 hover:text-sky-800 data-active:bg-gray-100 data-active:text-gray-600 sm:px-4',
-      props.class,
-    )}
-  >
-    {props.children}
-  </a>
-)
+/** A link of the bar: its icon, and its label beside it on screens wide enough. */
+function NavLink(props: { href: PathEnd | string; icon: IconDefinition; label: string }) {
+  return (
+    <a
+      href={props.href}
+      title={props.label}
+      aria-label={props.label}
+      class="flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-800 data-active:bg-sky-50 data-active:text-sky-800"
+    >
+      <Fa icon={props.icon} class="text-base" />
+      <span class="hidden md:inline">{props.label}</span>
+    </a>
+  )
+}
 
 function UserMenu(props: { name: string }) {
   let menu!: HTMLDivElement
@@ -47,16 +51,22 @@ function UserMenu(props: { name: string }) {
       <button
         type="button"
         popovertarget="user-menu"
-        class="flex cursor-pointer items-center gap-2 px-2 py-4 [anchor-name:--user-menu] hover:text-sky-800 sm:px-4"
+        class="flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-slate-700 transition-colors [anchor-name:--user-menu] hover:bg-slate-100 hover:text-sky-800"
       >
+        <span
+          aria-hidden="true"
+          class="flex size-7 shrink-0 items-center justify-center rounded-full bg-sky-800 font-display text-xs font-semibold text-white uppercase"
+        >
+          {props.name.trim().charAt(0)}
+        </span>
         <span class="max-w-24 truncate sm:max-w-none">{props.name}</span>
-        <Fa icon={faChevronDown} class="text-xs" />
+        <Fa icon={faChevronDown} class="text-[0.6rem] text-slate-400" />
       </button>
       <div
         id="user-menu"
         ref={menu}
         popover
-        class="m-0 mt-1 min-w-48 rounded-lg border border-gray-200 bg-white py-1 text-gray-600 shadow-lg [position-anchor:--user-menu] [position-area:bottom_span-left]"
+        class="m-0 mt-1 min-w-48 rounded-lg border border-slate-200 bg-white py-1 text-sm text-slate-700 shadow-lg [position-anchor:--user-menu] [position-area:bottom_span-left]"
       >
         <a href={paths.profile} class={item} onClick={() => menu.hidePopover()}>
           Mon profil
@@ -94,19 +104,36 @@ const teacherLinks: TeacherLinks = {
 function Navbar() {
   const user = createMemo(() => getUser())
   return (
-    <nav class="mx-auto mb-0.5 bg-white shadow-sm print:hidden">
-      <div class="container mx-auto flex items-center justify-between gap-2 sm:gap-8">
-        <NavLink class="text-xl font-bold text-sky-800" href={paths()}>
+    <nav class="border-b border-slate-200 bg-white print:hidden">
+      <div class="container mx-auto flex h-14 items-center justify-between gap-2 px-4 sm:px-8">
+        <a
+          href={paths()}
+          class="font-display text-xl font-semibold tracking-tight text-sky-800 transition-colors hover:text-sky-600"
+        >
           learning
-        </NavLink>
-        <ul class="flex items-center gap-1 text-gray-500 sm:gap-4">
+        </a>
+        <ul class="flex items-center gap-1">
+          <li>
+            <NavLink href={paths.skills} icon={faDiagramProject} label="Compétences" />
+          </li>
+          <li>
+            <NavLink href={paths.doc} icon={faBook} label="Documentation" />
+          </li>
+          <li>
+            <NavLink
+              href="https://github.com/ECAM-Brussels/learning"
+              icon={faGithub}
+              label="GitHub"
+            />
+          </li>
           <Boundary>
             <Show
               when={user()}
               fallback={
-                <li>
+                <li class="ml-2">
                   <button
-                    class="cursor-pointer"
+                    type="button"
+                    class="h-9 cursor-pointer rounded-lg bg-sky-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
                     onClick={async () => {
                       await login({ provider: 'microsoft' })
                     }}
@@ -116,26 +143,11 @@ function Navbar() {
                 </li>
               }
             >
-              <li>
+              <li class="ml-2">
                 <UserMenu name={user()?.name ?? ''} />
               </li>
             </Show>
           </Boundary>
-          <li>
-            <NavLink href={paths.skills} label="Compétences">
-              <Fa icon={faDiagramProject} />
-            </NavLink>
-          </li>
-          <li>
-            <NavLink href={paths.doc}>
-              <Fa icon={faBook} />
-            </NavLink>
-          </li>
-          <li>
-            <NavLink href="https://github.com/ECAM-Brussels/learning">
-              <Fa icon={faGithub} />
-            </NavLink>
-          </li>
         </ul>
       </div>
     </nav>

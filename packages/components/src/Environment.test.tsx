@@ -13,13 +13,13 @@ import {
 
 describe('Environment', () => {
   test.each([
-    ['Definition', Definition, 'Définition', 'bg-sky-100'],
-    ['Example', Example, 'Exemple', 'bg-sky-100'],
-    ['Exercise', Exercise, 'Exercice', 'bg-green-100'],
-    ['Remark', Remark, 'Remarque', 'bg-amber-100'],
-    ['Question', Question, 'Question', 'bg-blue-100'],
-    ['Info', Info, 'Info', 'bg-gray-100'],
-    ['Proposition', Proposition, 'Proposition', 'bg-violet-100'],
+    ['Definition', Definition, 'Définition', 'bg-sky-50'],
+    ['Example', Example, 'Exemple', 'bg-teal-50'],
+    ['Exercise', Exercise, 'Exercice', 'bg-indigo-50'],
+    ['Remark', Remark, 'Remarque', 'bg-amber-50'],
+    ['Question', Question, 'Question', 'bg-fuchsia-50'],
+    ['Info', Info, 'Info', 'bg-slate-50'],
+    ['Proposition', Proposition, 'Proposition', 'bg-violet-50'],
   ] as const)('%s is labelled and coloured', (_, Box, label, colour) => {
     render(() => <Box>Contenu</Box>)
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(new RegExp(`^${label}$`))

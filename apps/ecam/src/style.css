@@ -4,7 +4,7 @@
 
 @source '../../../';
 
-/* Titles of the home page: the rest of the site has only the light weight, which browsers thicken themselves. */
+/* Titles and bold text: the rest of the site has only the light weight, which browsers thicken themselves. */
 @font-face {
   font-family: 'Fira Sans Display';
   font-weight: 600;

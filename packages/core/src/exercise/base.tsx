@@ -1344,7 +1344,7 @@ function StepBody<S extends StepSchema, B, A>(
         <StepBoundary fallback="Chargement de l'exercice...">
           <Form
             class={[
-              'my-4 rounded-2xl p-5 ring-1 transition-shadow',
+              'mb-4 rounded-2xl p-5 ring-1 transition-shadow',
               // The step awaiting an answer stands out from those answered above it.
               canSubmit()
                 ? 'bg-white shadow-md ring-sky-200'

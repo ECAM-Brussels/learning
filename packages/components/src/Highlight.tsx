@@ -89,7 +89,7 @@ export function CodeLines(props: CodeLinesProps) {
 /** Code to read, highlighted as an editor shows it. */
 export function Highlight(props: CodeLinesProps & { class?: string }) {
   return (
-    <div data-code class={cn(codeFrame, 'my-4', props.class)}>
+    <div data-code class={cn(codeFrame, 'my-5', props.class)}>
       <CodeLines code={props.code} lang={props.lang} highlight={props.highlight} />
     </div>
   )

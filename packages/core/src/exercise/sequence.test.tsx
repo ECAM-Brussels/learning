@@ -183,7 +183,7 @@ const stored = (id: string, sequencePosition: number) =>
 /** The page of the pagination containing an element. */
 const findPage = (el: HTMLElement) => {
   let page = el
-  while (page.parentElement && !page.parentElement.classList.contains('mx-8')) {
+  while (page.parentElement && !page.parentElement.hasAttribute('data-pagination')) {
     page = page.parentElement
   }
   return page

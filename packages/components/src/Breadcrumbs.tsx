@@ -9,15 +9,17 @@ export function BreadCrumbs() {
     name: 'breadcrumbs',
   })
   return (
-    <ul class="not-prose mb-4 flex list-none gap-2 p-0 text-sm text-gray-400">
+    <ul class="not-prose mb-6 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm text-slate-500">
       <For each={crumbs()}>
         {(crumb, i) => (
           <>
             <li>
-              <a href={crumb.href}>{crumb.title}</a>
+              <a href={crumb.href} class="hover:text-sky-800 hover:underline">
+                {crumb.title}
+              </a>
             </li>
             <Show when={i() < crumbs().length - 1}>
-              <li>
+              <li class="flex text-[0.5rem] text-slate-400">
                 <Fa icon={faChevronRight} />
               </li>
             </Show>
