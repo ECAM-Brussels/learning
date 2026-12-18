@@ -365,6 +365,13 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
 - Test a promise with its `then` method, not `instanceof Promise`:
   while the page hydrates, Solid replaces the global `Promise` to trace async memos.
 
+## Content-Security-Policy
+
+`apps/ecam/csp.ts` lists the sites that pages may load from or send data to, on the production and development servers.
+A component that needs another one, such as an embedded tool, adds it to the directive it needs, never `https:` or `*`:
+the list keeps a script that reached a page from sending elsewhere what it reads there.
+An image, a font or a script of another site goes in the repository instead.
+
 ## End-to-end tests
 
 `apps/ecam/e2e` drives the site in Chrome with Playwright, as students and teachers do (`bun run test:e2e` in `apps/ecam`):

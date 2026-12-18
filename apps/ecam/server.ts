@@ -2,6 +2,7 @@
 import type { Serve } from 'bun'
 import { promisify } from 'node:util'
 import { gzip as gzipAsync } from 'node:zlib'
+import { securityHeaders } from './csp'
 
 // The server bundle (entry: `virtual:solid-ssr-handler`) only exists after `vite build`,
 // so it is imported through a non-literal specifier and typed from the plugin's declarations.
@@ -52,42 +53,55 @@ const videoTypes: Partial<Record<string, string>> = {
   vtt: 'text/vtt; charset=utf-8',
 }
 
+async function respond(request: Request) {
+  const path = new URL(request.url).pathname
+  const [, video, type = ''] = videoPath.exec(path) ?? []
+  if (video) {
+    // Bun answers the ranges a player asks for to seek.
+    const file = Bun.file(`${videoFolder}/${video}`)
+    if (!(await file.exists())) return new Response('No such video', { status: 404 })
+    return new Response(file, {
+      headers: {
+        'Content-Type': videoTypes[type] ?? 'application/octet-stream',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      },
+    })
+  }
+  const ext = path.slice(path.lastIndexOf('.'))
+  if (path !== '/' && !path.includes('..')) {
+    const file = Bun.file(`./dist/client${path}`)
+    if (await file.exists()) {
+      const type = MIME[ext] ?? 'application/octet-stream'
+      if (!compressible.has(ext)) return new Response(file, { headers: { 'Content-Type': type } })
+      const headers = { 'Content-Type': type, Vary: 'Accept-Encoding' }
+      if (!/\bgzip\b/.test(request.headers.get('Accept-Encoding') ?? ''))
+        return new Response(file, { headers })
+      return new Response(await gzip(path, file), {
+        headers: { ...headers, 'Content-Encoding': 'gzip' },
+      })
+    }
+  }
+
+  try {
+    return await handleRequest(request)
+  } catch (error) {
+    return new Response(error instanceof Error ? error.message : 'Internal Server Error', {
+      status: 500,
+    })
+  }
+}
+
 export default {
   async fetch(request) {
-    const path = new URL(request.url).pathname
-    const [, video, type = ''] = videoPath.exec(path) ?? []
-    if (video) {
-      // Bun answers the ranges a player asks for to seek.
-      const file = Bun.file(`${videoFolder}/${video}`)
-      if (!(await file.exists())) return new Response('No such video', { status: 404 })
-      return new Response(file, {
-        headers: {
-          'Content-Type': videoTypes[type] ?? 'application/octet-stream',
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        },
-      })
-    }
-    const ext = path.slice(path.lastIndexOf('.'))
-    if (path !== '/' && !path.includes('..')) {
-      const file = Bun.file(`./dist/client${path}`)
-      if (await file.exists()) {
-        const type = MIME[ext] ?? 'application/octet-stream'
-        if (!compressible.has(ext)) return new Response(file, { headers: { 'Content-Type': type } })
-        const headers = { 'Content-Type': type, Vary: 'Accept-Encoding' }
-        if (!/\bgzip\b/.test(request.headers.get('Accept-Encoding') ?? ''))
-          return new Response(file, { headers })
-        return new Response(await gzip(path, file), {
-          headers: { ...headers, 'Content-Encoding': 'gzip' },
-        })
-      }
-    }
-
+    let response = await respond(request)
+    // The headers of some responses, such as a redirection, can't be changed.
+    // Others are kept: Bun answers the ranges asked of a file only from the response made with it.
     try {
-      return await handleRequest(request)
-    } catch (error) {
-      return new Response(error instanceof Error ? error.message : 'Internal Server Error', {
-        status: 500,
-      })
+      response.headers.set('X-Content-Type-Options', 'nosniff')
+    } catch {
+      response = new Response(response.body, response)
     }
+    for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value)
+    return response
   },
 } satisfies Serve.Options<undefined>

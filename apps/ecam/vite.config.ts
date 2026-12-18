@@ -7,6 +7,7 @@ import { fileRoutes } from 'filesystem-routing/vite'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, parseSync, type Plugin } from 'vite'
+import { securityHeaders } from './csp.ts'
 import { pageFolders } from './pageFolders.js'
 
 const extensions = ['mdx', 'tsx', 'ts']
@@ -73,6 +74,20 @@ const watchPageFolders = (): Plugin => ({
   name: 'watch-page-folders',
   configureServer(server) {
     server.watcher.add(pageFolders)
+  },
+})
+
+/**
+ * The headers of production (`server.ts`), so that what the policy blocks shows while a page is written.
+ * Vite's `server.headers` leaves out the pages that the server renders.
+ */
+const sendSecurityHeaders = (): Plugin => ({
+  name: 'security-headers',
+  configureServer(server) {
+    server.middlewares.use((_request, response, next) => {
+      for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value)
+      next()
+    })
   },
 })
 
@@ -149,6 +164,7 @@ const workerBoundaryMarkers = (): Plugin => ({
 
 export default defineConfig({
   plugins: [
+    sendSecurityHeaders(),
     clientOnlyLoaders(),
     stripSolutions(),
     mdx(),
