@@ -14,6 +14,7 @@ et la plateforme le corrige en vérifiant une liste de tests.
 
 ```tsx
 import { PythonCode } from '@learning/exercises/python/Code'
+import { dedent } from 'es-toolkit/string'
 
 ;<PythonCode
   id="carre"
@@ -22,7 +23,10 @@ import { PythonCode } from '@learning/exercises/python/Code'
       Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
     </p>
   }
-  initialCode={'def carre(x):\n    pass'}
+  initialCode={dedent /* python */ `
+    def carre(x):
+        pass
+  `}
   tests={(expect) => ({
     'carre(3) vaut 9': expect.with('carre(3)').toReturn(9),
     'carre(-2) vaut 4': expect.with('carre(-2)').toReturn(4),
@@ -37,11 +41,16 @@ Chaque test a une description, affichée à l'étudiant·e avec une coche ou une
 et une vérification écrite avec `expect`.
 La réponse est juste quand tous les tests passent.
 
+Écrivez le Python avec ``dedent /* python */ `…` `` (`dedent` vient de `es-toolkit/string`),
+ou ``/* python */ `…` `` s'il tient sur une ligne :
+VS Code le colore alors comme du Python.
+`bun run lint` signale le code écrit autrement, et le corrige le plus souvent.
+
 | Attribut        | Rôle                                                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `prompt`        | L'énoncé                                                                                                             |
 | `tests`         | Les tests, écrits avec `expect`                                                                                      |
-| `initialCode`   | Le code affiché au départ ; `\n` passe à la ligne                                                                    |
+| `initialCode`   | Le code affiché au départ                                                                                            |
 | `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                                              |
 | `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs                           |
 | `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable                           |
@@ -102,7 +111,10 @@ en l'appelant sur plusieurs entrées et en comparant ses réponses à celles de 
 tests={(expect) => ({
   'moyenne est définie': expect.function('moyenne').toExist(),
   'moyenne est correcte': expect.function('moyenne').toBehaveLike(
-    'def moyenne(l):\n    return sum(l) / len(l)',
+    dedent /* python */ `
+      def moyenne(l):
+          return sum(l) / len(l)
+    `,
     [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
   ),
 })}

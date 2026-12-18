@@ -1,5 +1,6 @@
 import { Highlight } from '@learning/components'
 import { defineQuestion } from '@learning/core'
+import { dedent } from 'es-toolkit/string'
 import { For } from 'solid-js'
 import { ByHand } from './_by-hand'
 import { seeded } from './_seeded'
@@ -106,15 +107,14 @@ export const heapByHand = defineQuestion('algorithms/exam/heap', {
         <>
           <Highlight
             lang="python"
-            code={[
-              'from heapq import heappop, heappush',
-              '',
-              'heap = []',
-              `for x in [${data.values.join(', ')}]:`,
-              '    heappush(heap, x)',
-              ...Array.from({ length: data.pops }, () => 'heappop(heap)'),
-              'print(heap)',
-            ].join('\n')}
+            code={dedent /* python */ `
+              from heapq import heappop, heappush
+
+              heap = []
+              for x in [${data.values.join(', ')}]:
+                  heappush(heap, x)
+              ${'heappop(heap)\n'.repeat(data.pops)}print(heap)
+            `}
           />
           <p>What does this code print?</p>
         </>

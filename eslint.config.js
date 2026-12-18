@@ -8,6 +8,7 @@ import globals from 'globals'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tseslint from 'typescript-eslint'
+import codeLanguage from './eslint/code-language.js'
 import frenchTypography from './eslint/french-typography.js'
 import inclusiveWriting from './eslint/inclusive-writing.js'
 import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
@@ -251,6 +252,12 @@ export default defineConfig(
         { ignore: ['^not-prose$', '^(reveal|slides|fragment|notes)$'] },
       ],
     },
+  },
+
+  {
+    files: ['{apps/ecam,content,packages}/**/*.{ts,tsx,mdx}'],
+    plugins: { code: { rules: { language: codeLanguage } } },
+    rules: { 'code/language': 'error' },
   },
 
   {

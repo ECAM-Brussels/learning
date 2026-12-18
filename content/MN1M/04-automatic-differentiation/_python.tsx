@@ -117,7 +117,7 @@ export function DerivativeSequence() {
             ...Object.fromEntries(
               [ex.a, (ex.a + ex.b) / 2, ex.b].map((n) => [
                 `${ex.name}(${n}) = f'(${n})`,
-                expect.with(`${ex.name}(${n})`).result().toEqualThatOf(dedent /*python */ `
+                expect.with(`${ex.name}(${n})`).result().toEqualThatOf(dedent /* python */ `
                   import numpy as np
 
                   def f(x):

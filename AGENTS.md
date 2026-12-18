@@ -202,6 +202,9 @@ These rules hold whatever the task:
   the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
+  Code of a single line goes without `dedent`, which needs lines of its own: ``/* python */ `print(42)` ``.
+  ESLint (`eslint/code-language.js`) reports starting codes, solutions, models and highlighted code written otherwise,
+  and `bun run lint` rewrites most; an expression of one line given to `expect` may stay a string (`expect.with('f(2)')`).
   `dedent` reads the template as JavaScript does, escapes processed:
   write a backslash of the Python twice (`print("a\\nb")`, `re.match(r"\\d+", s)`), or it is lost.
   A starting code (`initialCode`) runs as soon as it appears: put `pass` in an empty body.

@@ -32,7 +32,7 @@ export const NewtonRaphson = createDerivedStep(
             ),
           }
         : {}),
-      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /*python */ `
+      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /* python */ `
         import numpy as np
 
         def f(x):

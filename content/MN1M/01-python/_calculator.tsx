@@ -7,7 +7,7 @@ export const HelloWorld = () => (
   <Print
     id="hello-world"
     message="Vive Python"
-    initialCode="print('Hello world')"
+    initialCode={/* python */ `print('Hello world')`}
     solution={{ code: /* python */ `print('Vive Python')` }}
   >
     <p>
@@ -74,7 +74,12 @@ export const MathLibrary = () => (
     <Calculator
       prompt="\cos {1}"
       answer={Math.cos(1)}
-      solution={{ code: /* python */ `import math\nmath.cos(1)` }}
+      solution={{
+        code: dedent /* python */ `
+          import math
+          math.cos(1)
+        `,
+      }}
     />
     <Calculator
       prompt="\sin{\frac \pi 4}"
