@@ -111,7 +111,7 @@ feedback: (ctx) => (
   <>
     <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
     {tex`
-    \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${ctx.data.x.dot(ctx.data.y)}`}
+    \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, ctx.data.y)}=${ctx.data.x.dot(ctx.data.y).N()}`}
   </>
 ),
 ```
