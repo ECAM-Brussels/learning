@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { expr } from './expr'
+import { expr, vector } from './expr'
 import { writeLatex } from './substitution'
 
 describe('writeLatex, what tex writes of a value', () => {
@@ -12,13 +12,11 @@ describe('writeLatex, what tex writes of a value', () => {
   })
 
   test('a vector, as a column', async () => {
-    expect(await writeLatex(expr(['1', '2'], 'vector'))).toBe(
-      '\\begin{bmatrix}1\\\\2\\end{bmatrix}',
-    )
+    expect(await writeLatex(vector(['1', '2']))).toBe('\\begin{bmatrix}1\\\\2\\end{bmatrix}')
   })
 
   test('coordinates, as the page writes them', async () => {
-    const point = expr(['1', '-2'], 'vector').coordinates()
+    const point = vector(['1', '-2']).coordinates()
     expect(await writeLatex(point, { lang: 'fr' })).toBe('\\left(1\\,;\\,-2\\right)')
     expect(await writeLatex(point, { lang: 'en' })).toBe('\\left(1,\\,-2\\right)')
   })
