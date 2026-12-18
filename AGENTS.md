@@ -55,7 +55,9 @@ so, working for a teacher, keep a change to shared code out of the course's bran
 What only the course needs goes in its folder.
 When a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
 stack two branches: `CODE-core`, from `main`, with the shared code a maintainer reviews,
-and `CODE-content`, from `CODE-core`, with the course, which uses it at once.
+and `CODE-content`, stacked on it, with the course, which uses it at once.
+The teacher works on `CODE-content` only, and all their commits go there, never to `main`:
+the skill below copies the shared files to `CODE-core` when they publish.
 Keep to these two, rather than a branch per change or a copy in the course to clean up later,
 and keep the course's pull request a draft until `CODE-core` is merged.
 The `publish-course` skill (`.claude/skills/publish-course/SKILL.md`) does all this:

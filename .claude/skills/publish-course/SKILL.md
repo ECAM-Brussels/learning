@@ -15,7 +15,8 @@ A course is published in one of two ways:
 - **The course and shared code** (anything outside `content/CODE`, except the generated
   `apps/ecam/src/pages.json` and `apps/ecam/file-routes.d.ts`): two branches, one stacked on the other.
   - `CODE-core`, from `main`, holds the shared code only. A maintainer reviews it.
-  - `CODE-content`, from `CODE-core`, holds the course only, and uses the shared code as it is there.
+  - `CODE-content`, stacked on `CODE-core`, holds the teacher's commits,
+    and the course uses the shared code at once.
     Its pull request has `CODE-core` as its base, so that it shows the course alone.
 
 Two branches, never more: one `CODE-core` is open at a time for a course, whatever it changes.
@@ -52,25 +53,34 @@ Tell the teacher, in a sentence, what will change on the platform and that a mai
 Another course's folder belongs to its teachers: never change it here.
 If a change to shared code breaks another course, make it compatible instead.
 
-## 3. Make the branches
+## 3. Commit, then copy the shared code to its branch
 
-Commit or push nothing on `main`.
-When the changes are mixed on one branch, keep that branch untouched as a backup until everything is published,
-and build the two others from it:
+The teacher stays on one branch, `CODE-content`, and every commit of their work goes there,
+shared code included, however many conversations it takes.
+`CODE-core` only receives copies of the shared files, which you make when publishing, and the fixes of a review.
+
+Before the first commit, leave `main`, or any branch already merged:
+`git switch -c CODE-content` takes along what isn't committed.
+When the work is already on a branch of another name, go on with that one instead of `CODE-content`.
+
+To publish, commit everything on `CODE-content` and merge `origin/main` into it.
+If no shared code changed, push: there is no `CODE-core` to make.
+Otherwise copy the shared files, then merge the copy back:
 
 ```sh
-git switch -c CODE-core --no-track origin/main
-git restore --source=MIXED --staged --worktree -- packages/core/src/expr.ts   # each shared file, deleted ones included
+git switch -c CODE-core --no-track origin/main   # the first time; later, see below
+git diff --name-only --no-renames CODE-core CODE-content -- . ':!content/CODE' \
+  ':!apps/ecam/src/pages.json' ':!apps/ecam/file-routes.d.ts'   # the shared files: read the list
+git restore --source=CODE-content --staged --worktree -- FILES   # deleted ones included
 git commit
-git switch -c CODE-content
-git restore --source=MIXED --staged --worktree -- content/CODE apps/ecam/src/pages.json apps/ecam/file-routes.d.ts
-git commit
+git switch CODE-content
+git merge CODE-core
+git diff --name-only CODE-core...CODE-content   # only the course and the generated files
 ```
 
-Commit what isn't committed yet on the mixed branch first: `git restore` overwrites files.
-If `main` has moved since the mixed branch left it, merge `origin/main` into that branch before,
-or restoring its files would undo what others changed.
-Then check that `git diff MIXED CODE-content` is empty: nothing was lost.
+When `CODE-core` already exists, merge it into `CODE-content` first, then `git switch CODE-core`:
+otherwise copying the files would undo the fixes made there.
+Always end on `CODE-content`, so that the teacher's next commit goes to the right place.
 
 `CODE-core` must work without the course's new pages, since it is published first:
 the course as it is on `main` still type-checks and passes its tests there.
@@ -105,12 +115,14 @@ The description of `CODE-core` says what the course needs each change for, and l
 whose preview shows the change in use.
 
 For a course alone, open its pull request on `main`, ready, not a draft.
+If it needs shared code later, stack it then:
+`gh pr edit CODE-content --base CODE-core`, and `gh pr ready CODE-content --undo` to make it a draft.
 An urgent change that needs none of the shared code, such as a planning, doesn't wait for a stack:
 it goes on a branch of its own from `main`, `CODE-planning`.
 
 ## 5. Answer a review
 
-A change to shared code is made on `CODE-core`, then brought to the course:
+A fix to shared code is made on `CODE-core`, then brought to the course:
 
 ```sh
 git switch CODE-core      # change, test, commit, push
@@ -118,7 +130,7 @@ git switch CODE-content
 git merge CODE-core       # adapt the course to it, test, commit, push
 ```
 
-Never fix shared code on `CODE-content`, nor open another pull request for it.
+Never open another pull request for it.
 Read a remark before following it:
 when it seems wrong, or changes what students see, say so to the teacher or on the pull request.
 
@@ -131,7 +143,7 @@ Check it, and bring `main` in, which also runs every check again:
 git fetch origin --prune
 git switch CODE-content
 git merge origin/main
-git push
+git push   # CODE-core is gone: if the teacher needs shared code again, start a new one
 gh pr view CODE-content --json baseRefName   # if it isn't main: gh pr edit CODE-content --base main
 ```
 
@@ -149,3 +161,5 @@ End with a few plain sentences:
 Merge the course's pull request (`gh pr merge NUMBER`, which puts it in the merge queue) only when they say yes,
 and only if its base is `main`.
 Never merge `CODE-core`: a maintainer does.
+Once the course is published, its branch is deleted:
+the next work starts a new `CODE-content` from `origin/main`.
