@@ -83,7 +83,13 @@ describe('MissingComponent', () => {
   testConversation(
     'the equation it solves, related to the decision boundary',
     () => <MissingComponent x={[1, 2, 1]} y={[3, -1]} />,
-    [answers(MissingComponent, '0'), shows('t=-1'), shows('decision boundary'), ends()],
+    [
+      answers(MissingComponent, '0'),
+      shows('&= t + 1 = 0'),
+      shows('t=-1'),
+      shows('decision boundary'),
+      ends(),
+    ],
   )
 })
 
