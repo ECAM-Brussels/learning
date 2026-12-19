@@ -9,10 +9,7 @@ export function BreadCrumbs() {
     name: 'breadcrumbs',
   })
   return (
-    <ul
-      data-breadcrumbs
-      class="not-prose mb-6 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm text-slate-500"
-    >
+    <ul class="not-prose mb-6 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm text-slate-500 in-data-course-home:hidden">
       <For each={crumbs()}>
         {(crumb, i) => (
           <>

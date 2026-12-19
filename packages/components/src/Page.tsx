@@ -1,5 +1,6 @@
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { MDXProvider } from '@learning/mdx'
+import { useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import {
   createContext,
@@ -13,6 +14,7 @@ import {
   type ParentComponent,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { cn } from './classes'
 import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
@@ -47,8 +49,20 @@ const labels = {
   },
 } satisfies Record<Lang, Record<string, string>>
 
-/** `lang` is for a layout, where the page sits outside the course's `Meta`. */
-export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (props) => {
+export const Page: ParentComponent<{
+  title?: JSX.Element
+  /** For a layout, where the page sits outside the course's `Meta`. */
+  lang?: Lang
+  /**
+   * The address of the course's home page, if it is a `CourseHome`:
+   * it is open, its hero at the top, rather than a sheet of paper with a table of contents.
+   * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
+   */
+  home?: string
+}> = (props) => {
+  const location = useLocation()
+  const isHome = () =>
+    props.home !== undefined && location.pathname.replace(/\/$/, '') === props.home
   const parentLang = useLang()
   const label = () => labels[props.lang ?? parentLang()]
   const [entries, setEntries] = createSignal<TOCEntry[]>([], { name: 'toc-entries' })
@@ -71,7 +85,8 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     return () => document.removeEventListener('scroll', onScroll, { capture: true })
   })
 
-  const showsTOC = useShowsTOC()
+  const wantsTOC = useShowsTOC()
+  const showsTOC = () => wantsTOC() && !isHome()
   const [hidden, setHidden] = createSignal(false, { name: 'toc-hidden' })
 
   const context = {
@@ -83,18 +98,19 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
   }
 
   return (
-    <div class="group/page relative container mx-auto w-screen pb-1 xl:flex">
+    <div
+      data-course-home={isHome() ? '' : undefined}
+      class="relative container mx-auto w-screen pb-1 xl:flex"
+    >
       <main
-        class={[
+        class={cn(
           'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 wrap-break-word shadow-sm sm:p-8 sm:pb-200',
-          // A course's home page (`CourseHome`) is open, its hero at the top, rather than a sheet of paper:
-          // styled from its presence, so that the server's page shows it so at once.
-          'has-data-course-home:flex has-data-course-home:max-w-none has-data-course-home:flex-col has-data-course-home:overflow-visible has-data-course-home:bg-transparent has-data-course-home:py-0 has-data-course-home:pb-16 has-data-course-home:shadow-none',
-          'has-data-course-home:**:data-breadcrumbs:hidden',
           'prose-strong:font-display',
           'prose-code:rounded-sm prose-code:bg-slate-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
-        ]}
+          isHome() &&
+            'flex max-w-none flex-col overflow-visible rounded-none bg-transparent py-0 pb-16 shadow-none sm:py-0 sm:pb-16',
+        )}
       >
         <MDXProvider
           components={{
@@ -112,7 +128,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
         </MDXProvider>
       </main>
       <Show when={showsTOC()}>
-        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 group-has-data-course-home/page:hidden xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
+        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
           <button
             type="button"
             aria-label={hidden() ? label().show : label().hide}

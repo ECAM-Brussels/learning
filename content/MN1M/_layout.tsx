@@ -14,7 +14,7 @@ export const route = {
 export default function Layout(props: { children: JSX.Element }) {
   const user = createMemo(() => getUser())
   return (
-    <Page>
+    <Page home={paths.MN1M()}>
       <BreadCrumbs />
       <Show when={user() === null}>
         <p class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm/relaxed text-sky-900">

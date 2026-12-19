@@ -55,6 +55,7 @@ With `CODE`, the code, and `Name`, the name:
 
 1. **`content/CODE/_layout.tsx`**: copy `content/SA4T/_layout.tsx` (English) or `content/MN1M/_layout.tsx` (French),
    and change on `Meta`:
+   - `home={paths.CODE()}` on `Page`, which makes room for the home page's hero;
    - `href={paths.CODE}` and `title="CODE: Name"`;
    - `teachers="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
      or no attribute when there is nobody yet;

@@ -4,7 +4,8 @@ import { Hero } from './Hero'
 
 /**
  * A course's home page: a hero with the course's banner, then its sections on the page's background.
- * The `Page` around it makes room for the hero, without a table of contents or breadcrumbs.
+ * The `Page` around it, in the course's layout, makes room for the hero once told its address:
+ * `<Page home={paths.MN1M()}>`.
  *
  * @example
  * <CourseHome
@@ -29,7 +30,7 @@ export const CourseHome: ParentComponent<{
 }> = (props) => (
   <>
     {/* First in the page, above the notice a course's layout gives its guests. */}
-    <div data-course-home class="order-first">
+    <div class="order-first">
       <Hero label={props.code} title={props.title} image={props.banner}>
         <div class="mt-5 max-w-lg text-xl/relaxed">{props.intro}</div>
         <div class="mt-8 flex flex-wrap items-center gap-4">{props.links}</div>
