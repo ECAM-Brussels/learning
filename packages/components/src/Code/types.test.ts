@@ -1,6 +1,9 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import ts from 'typescript'
 import { apiFiles, collectTypes, editorFolder } from './types'
+
+// Type-checking with TypeScript takes seconds while other suites run alongside.
+setDefaultTimeout(15_000)
 
 /** npm as jsDelivr serves it, for a few made-up packages: `name@range/path`. */
 const npm: Record<string, string> = {
