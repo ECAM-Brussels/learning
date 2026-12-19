@@ -1,5 +1,7 @@
-// What these pages need from vectors until `@learning/core` offers it
-// (`u.scaleFactorTo(v)`, a dot product written out): then they use that instead.
+// What these pages need from vectors beyond `@learning/core`.
+// `vector`'s `scaleFactorTo` and `isParallel` are async, but a step's answer and a feedback's
+// cases are decided at once: these decide them for the whole numbers the questions draw.
+// `x.dot(x)` writes 5 · 5, so `writtenDot(x, x)` writes a squared norm as a sum of squares, 5^2.
 import { expr, vector, type Vector } from '@learning/core'
 import { range } from 'es-toolkit'
 

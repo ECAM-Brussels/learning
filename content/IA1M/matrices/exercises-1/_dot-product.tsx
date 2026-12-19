@@ -38,7 +38,7 @@ export const DotProduct = createDerivedStep(
     feedback: (ctx) => (
       <>
         <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
-        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
+        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
       </>
     ),
   },
@@ -243,7 +243,7 @@ export const Orthogonal = createDerivedStep(
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
+          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
           <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
         </>
       )
@@ -289,8 +289,10 @@ export const MissingComponent = createDerivedStep(
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>They are orthogonal when</p>
-          {tex`
-          \mathbf{x}^T\mathbf{y}=${writtenDot(ctx.data.x, [...ctx.data.y, 't'])}=0`}
+          {tex.steps(
+            ['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot([...ctx.data.y, 't']).steps()],
+            '= 0',
+          )}
           <p>that is when</p>
           {tex`
           t=${t()}`}

@@ -9,8 +9,8 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 
 - Prefer what already exists:
   `expr`, `vector` and `matrix` from `@learning/core` (`x.add(y)`, `x.dot(y)`, `matrix.fromColumns(x, y, z).det()`, …),
-  and, until `@learning/core` offers them, the helpers of `matrices/exercises-1/_vectors.ts`
-  (`scaleFactorTo(x, y)`, `writtenDot(x, y)`),
+  and the helpers of `matrices/exercises-1/_vectors.ts` for what must be decided at once
+  (`scaleFactorTo(x, y)`, `areParallel(x, y)`) and for squared norms (`writtenDot(x, x)`),
   the steps `Simple` and `MultipleChoice` (`packages/exercises`),
   es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
   Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
@@ -110,7 +110,7 @@ written out with the student's numbers:
 feedback: (ctx) => (
   <>
     <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-    {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
+    {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
   </>
 ),
 ```
@@ -120,8 +120,8 @@ with the `tex` template starting on its own line;
 a sentence that leads to one ends with a colon, and goes on in a new `<p>` after it.
 Only a formula that names an object (𝐱, ℝ³) stays inline.
 
-`writtenDot(x, y)` writes a dot product out, negative numbers in parentheses,
-and `writtenDot(x, x)` a squared norm as a sum of squares;
+`x.dot(y)` writes a dot product out, negative numbers in parentheses, and `.steps()` works it out;
+`writtenDot(x, x)` writes a squared norm as a sum of squares, where `x.dot(x)` would write products;
 `matrix.fromColumns(x1, x2, x3).det()` writes the determinant of vectors as a vmatrix whose columns they are,
 and `.simplify()` or `.N()` gives its value.
 
