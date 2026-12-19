@@ -52,7 +52,10 @@ export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): T
 /** The student asks for the help of this exercise, which must be the one waiting, with its button « Aide ». */
 export const asksHelp = (exercise: Exercise): Turn => ({ word: 'asksHelp', exercise })
 
-/** The page shows this text since the student's last answer: text shown before doesn't count. */
+/**
+ * The page shows this text since the student's last answer: text shown before doesn't count.
+ * An icon reads as its label, in its place: a mark as `Correct` or `Incorrect`.
+ */
 export const shows = (text: string): Turn => ({ word: 'shows', text })
 
 /**
