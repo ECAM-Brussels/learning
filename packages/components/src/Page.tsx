@@ -83,10 +83,14 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
   }
 
   return (
-    <div class="relative container mx-auto w-screen pb-1 xl:flex">
+    <div class="group/page relative container mx-auto w-screen pb-1 xl:flex">
       <main
         class={[
           'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 wrap-break-word shadow-sm sm:p-8 sm:pb-200',
+          // A course's home page (`CourseHome`) is open, its hero at the top, rather than a sheet of paper:
+          // styled from its presence, so that the server's page shows it so at once.
+          'has-data-course-home:flex has-data-course-home:max-w-none has-data-course-home:flex-col has-data-course-home:overflow-visible has-data-course-home:bg-transparent has-data-course-home:py-0 has-data-course-home:pb-16 has-data-course-home:shadow-none',
+          'has-data-course-home:**:data-breadcrumbs:hidden',
           'prose-strong:font-display',
           'prose-code:rounded-sm prose-code:bg-slate-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
@@ -108,7 +112,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
         </MDXProvider>
       </main>
       <Show when={showsTOC()}>
-        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
+        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 group-has-data-course-home/page:hidden xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
           <button
             type="button"
             aria-label={hidden() ? label().show : label().hide}

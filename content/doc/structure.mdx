@@ -181,7 +181,8 @@ le nom de chaque étudiant·e mène aussi à son profil.
    comme dans `content/SA4T/_layout.tsx`.
    Écrivez-le tel quel, `lang="en"` et non `lang={…}` :
    la vérification de la typographie française le lit dans le fichier pour ignorer ce cours.
-3. Créez sa page d'accueil, `content/PH1M/index.mdx`.
+3. Créez sa page d'accueil, `content/PH1M/index.mdx`,
+   avec le modèle [ci-dessous](#la-page-daccueil-dun-cours).
 4. Ajoutez au dossier une image nommée `banner`, par exemple `content/PH1M/banner.jpg` (ou `.png`, `.svg`) :
    la page d'accueil du site liste tous les cours d'elle-même, avec leur image et leur titre,
    en commençant par ceux où l'étudiant·e a déjà répondu à un exercice.
@@ -190,6 +191,56 @@ le nom de chaque étudiant·e mène aussi à son profil.
 5. Ajoutez le cours et votre nom d'utilisateur GitHub à `.github/course-teachers.json` :
    Claude sait ainsi que ce cours est le vôtre quand vous lui demandez de le publier
    ([Proposer ses modifications](/doc/contributing)).
+
+### La page d'accueil d'un cours
+
+`CourseHome` ouvre la page sur un bandeau, avec le code du cours, son nom, une phrase de présentation et son image,
+puis affiche ses sections sur toute la largeur, sans table des matières :
+
+```mdx
+---
+toc: false
+---
+
+import { Card, CourseHome, Fact, Facts } from '@learning/components'
+import { ContinueLink } from '@learning/core'
+import { paths } from '@learning/ecam/router'
+import banner from './banner.jpg'
+import limits from './01-limits/card.jpg'
+
+<CourseHome
+  code="PH1M"
+  title="Physique"
+  banner={banner}
+  intro="Décrire le mouvement, puis l'expliquer."
+  links={<ContinueLink course="/PH1M" start={paths.PH1M['01-limits']()} />}
+>
+
+## Séances
+
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <Card href={paths.PH1M['01-limits']} image={limits} label="Séance 1">
+    Les limites
+  </Card>
+</div>
+
+## Informations
+
+<Facts>
+  <Fact title="Enseignant·es">Ada Lovelace</Fact>
+  <Fact title="Évaluation">Examen écrit en janvier</Fact>
+</Facts>
+
+</CourseHome>
+```
+
+- `ContinueLink` mène à la dernière page où l'étudiant·e a répondu,
+  ou à `start` pour qui n'a encore répondu à rien.
+- `Card` mène à une page ; `label` s'affiche au-dessus de son titre, et `footer` en dessous,
+  par exemple `<MyPageProgress url={…} />`.
+- `Facts` range côte à côte les informations pratiques, une par `Fact`.
+
+`content/MN1M/index.tsx` en est un exemple complet.
 
 ## Les images
 

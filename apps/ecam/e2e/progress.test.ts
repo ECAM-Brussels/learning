@@ -238,3 +238,23 @@ scenario('the home page lists every course, those a student works on first', asy
   await newcomer.close()
   expect([...guest.errors, ...errors, ...newcomer.errors]).toEqual([])
 })
+
+scenario("a student goes on from a course's home page where they last answered", async () => {
+  const guest = await openPage(browser, site)
+  await guest.page.goto('/MN1M')
+  const start = guest.page.getByRole('link', { name: 'Commencer' })
+  expect(await start.getAttribute('href')).toBe('/MN1M/01-python')
+  await guest.close()
+
+  const email = '24027@ecam.be'
+  await addStudent(email, 'Lina Peeters')
+  await site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct)
+    values (${email}, '/MN1M/03-diff', ${pages['/MN1M/03-diff'].sequences[0]!.id}, '{}', '{}', true, true)`
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/MN1M')
+  await page.getByRole('heading', { level: 1, name: 'Méthodes numériques' }).waitFor()
+  await page.getByRole('link', { name: /Continuer.*Différences finies/ }).click()
+  await page.waitForURL('**/MN1M/03-diff')
+  await close()
+  expect([...guest.errors, ...errors]).toEqual([])
+})

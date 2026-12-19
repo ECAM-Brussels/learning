@@ -1,7 +1,7 @@
-import { Boundary, Carousel, cn } from '@learning/components'
-import { getMyProgress, getUser, login, type PageProgress } from '@learning/core'
+import { Boundary, Card, Carousel, cn, Hero, heroButton } from '@learning/components'
+import { findLastPage, getMyProgress, getUser, isAnswered, login } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
-import { createMemo, For, Show, type ParentComponent } from 'solid-js'
+import { createMemo, For, Show } from 'solid-js'
 import { courses, type Course } from '../courses'
 import { paths } from '../router'
 import Construction from './_construction.mdx'
@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <main class="px-4 pb-12 sm:px-8">
       <Boundary>
-        <Hero />
+        <Opening />
       </Boundary>
       <Boundary fallback={<AllCourses />}>
         <Courses />
@@ -44,7 +44,7 @@ export default function Home() {
 }
 
 /** What the site is for visitors who haven't signed in, and where to go on for the others. */
-function Hero() {
+function Opening() {
   const user = createMemo(() => getUser(), { name: 'home-user' })
   return (
     <Show when={user()} fallback={<Introduction />}>
@@ -60,50 +60,36 @@ const examples = [
   { title: 'Programmation', content: Python },
 ]
 
-/**
- * A band as wide as the window, beside exercises as students see them corrected.
- * `compact` keeps the courses below within sight, for those who come for them:
- * it is less high, and leaves the exercises out on a small screen, where they would come first.
- */
-const Band: ParentComponent<{ compact?: boolean }> = (props) => (
-  // The shadow spreads the background over the window's width, which the container doesn't reach.
-  <section
-    class={cn(
-      'grid items-center gap-12 bg-sky-950 py-14 shadow-[0_0_0_100vmax_var(--color-sky-950)] [clip-path:inset(0_-100vmax)] lg:grid-cols-2 lg:py-16',
-      props.compact && 'py-10 lg:py-8',
-    )}
-  >
-    <div>{props.children}</div>
+/** Exercises as students see them corrected, smaller in a `compact` hero. */
+function Examples(props: { compact?: boolean }) {
+  return (
     <Carousel
       label="Exemples d'exercices corrigés"
       slides={examples}
       autoPlay
       class={cn(
-        'w-full max-w-xl justify-self-center overflow-hidden rounded-2xl bg-white text-lg text-slate-800 shadow-2xl lg:justify-self-end',
-        props.compact && 'hidden text-base lg:block',
+        'mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white text-lg text-slate-800 shadow-2xl lg:mr-0',
+        props.compact && 'text-base',
       )}
       slideClass={cn(
         'flex flex-col justify-center gap-5 p-6 *:my-0 sm:p-8 [&_.katex]:whitespace-nowrap [&_:not(pre)>code]:whitespace-nowrap',
         props.compact && 'gap-3 sm:p-5',
       )}
     />
-  </section>
-)
+  )
+}
 
 /** What the site is, and how to sign in. */
 function Introduction() {
   return (
-    <Band>
-      <h1 class="font-display text-5xl/tight font-semibold text-balance text-white lg:text-6xl">
-        Apprendre en pratiquant
-      </h1>
+    <Hero title="Apprendre en pratiquant" aside={<Examples />}>
       <p class="mt-6 max-w-lg text-xl/relaxed text-sky-100">
         learning est une plateforme créée par des enseignant·es de l'ECAM, à Bruxelles. Les
         exercices y sont corrigés immédiatement, avec des pistes pour comprendre ses erreurs.
       </p>
       <button
         type="button"
-        class="mt-8 cursor-pointer rounded-lg bg-white px-6 py-3 font-display text-lg font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-950 focus-visible:outline-none"
+        class={cn(heroButton, 'mt-8')}
         onClick={async () => {
           await login({ provider: 'microsoft' })
         }}
@@ -114,28 +100,16 @@ function Introduction() {
         Les étudiant·es de l'ECAM y sauvegardent leur progression. Les cours sont aussi accessibles
         sans compte{'\u00a0'}: vos réponses restent alors sur cet appareil.
       </p>
-    </Band>
+    </Hero>
   )
 }
-
-const isAnswered = (page: PageProgress) => page.exercises.some((e) => e.status !== 'todo')
 
 /** A greeting, and the last page whose exercises the student answered, to go on from there. */
 function Welcome(props: { name: string }) {
   const progress = createMemo(() => getMyProgress(), { name: 'welcome-progress' })
-  const last = createMemo(
-    () =>
-      (progress() ?? [])
-        // Opening a page saves its exercises without answering any.
-        .filter((page) => page.lastActive && isAnswered(page))
-        .toSorted((a, b) => b.lastActive!.getTime() - a.lastActive!.getTime())[0],
-    { name: 'last-page' },
-  )
+  const last = createMemo(() => findLastPage(progress() ?? []), { name: 'last-page' })
   return (
-    <Band compact>
-      <h1 class="font-display text-4xl/tight font-semibold text-balance text-white lg:text-5xl/tight">
-        Bonjour {props.name}
-      </h1>
+    <Hero compact title={`Bonjour ${props.name}`} aside={<Examples compact />}>
       <Show
         when={last()}
         fallback={
@@ -151,17 +125,13 @@ function Welcome(props: { name: string }) {
               <span class="block text-base text-sky-200">{page().course}</span>
               {page().title}
             </p>
-            <a
-              href={page().url}
-              aria-describedby="last-page"
-              class="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-display text-lg font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sky-950 focus-visible:outline-none"
-            >
+            <a href={page().url} aria-describedby="last-page" class={cn(heroButton, 'mt-6')}>
               Continuer
             </a>
           </>
         )}
       </Show>
-    </Band>
+    </Hero>
   )
 }
 
@@ -221,28 +191,9 @@ function CourseGrid(props: { courses: Course[] }) {
       <For each={props.courses}>
         {(course) => (
           <li>
-            <a
-              href={course.url}
-              class="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-lg hover:ring-sky-300 focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:outline-none"
-            >
-              <div class="h-52 overflow-hidden bg-linear-to-br from-sky-700 to-sky-900">
-                <Show when={course.banner}>
-                  {(banner) => (
-                    <img
-                      src={banner()}
-                      alt=""
-                      class="size-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                    />
-                  )}
-                </Show>
-              </div>
-              <div class="p-5">
-                <p class="text-sm text-slate-500">{course.code}</p>
-                <h3 class="mt-1 font-display text-xl font-semibold text-slate-800 group-hover:text-sky-800">
-                  {course.title}
-                </h3>
-              </div>
-            </a>
+            <Card href={course.url} image={course.banner} label={course.code}>
+              {course.title}
+            </Card>
           </li>
         )}
       </For>
