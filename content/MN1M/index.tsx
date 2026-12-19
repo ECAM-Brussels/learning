@@ -59,7 +59,7 @@ export default function Home() {
         code="MN1M"
         title="Méthodes numériques"
         banner={banner}
-        intro="Dériver, optimiser et intégrer avec Python, quand le calcul à la main ne suffit plus."
+        intro="Dériver, optimiser et intégrer avec Python."
         links={
           <>
             <ContinueLink course="/MN1M" start={paths.MN1M['01-python']()} />
