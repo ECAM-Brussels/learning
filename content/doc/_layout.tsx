@@ -4,7 +4,7 @@ import type { JSX } from '@solidjs/web/jsx-runtime'
 
 export default function Layout(props: { children: JSX.Element }) {
   return (
-    <Page>
+    <Page home={paths.doc()}>
       <BreadCrumbs />
       <Meta href={paths.doc} title="Documentation">
         {props.children}
