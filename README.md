@@ -47,7 +47,7 @@ The site's `/doc` pages explain how to write courses and exercises.
 `.env.development`, committed, gives these variables their values for development,
 which a `.env` of your own overrides (`.env.example`), and the environment overrides both:
 `bun dev` and `bun run test` load them in that order.
-In development, _Login_ signs in without Microsoft, as on previews (`PREVIEW=1`):
+In development, _Se connecter_ signs in without Microsoft, as on previews (`PREVIEW=1`):
 to sign in with Microsoft, set its two keys and `PREVIEW=0` in `.env`.
 Production sets every variable itself, and fails to start without Microsoft's keys unless `PREVIEW=1`.
 
@@ -83,6 +83,12 @@ and replaces its containers once they pass their health checks.
 The key it signs in to the server with is the secret `SSH_KEY` of the GitHub environment `production`,
 which only `main` can deploy to:
 never make it a secret of the repository, which the workflow of any branch can read.
+Each container gets from the server's `.env` only the variables that `docker-compose.yaml` lists for it:
+add a new one there too.
+`DATABASE_URL` is the database's owner, which migrates;
+`SITE_DATABASE_URL`, the same address with another user and password, is the site's own role,
+which each deployment creates or updates so that it can only read and write rows (`packages/db/siteRole.ts`).
+Without it, the site connects as the owner.
 The volume keeps every video rendered, which an earlier version may still show;
 `bun run docker` renders none, so its pages show no video.
 To go back to an earlier version, run on the server, in the repository:
@@ -99,13 +105,13 @@ CI type-checks the whole repository, which takes too long and too much memory to
 Each pull request from a branch of this repository gets a preview of its site,
 at `https://pr-<number>.preview.nguyen.me.uk` (`.github/workflows/preview.yaml`),
 open to anyone with its address, and kept out of search engines.
-It shows the pull request merged into `main`, as GitHub merges it on each push,
+It shows the pull request merged into its base (usually `main`), as GitHub merges it on each push,
 so a pull request with conflicts gets none until they are resolved.
 A comment on the pull request gives its address, and each push updates it;
 closing the pull request, or labelling it `no-preview`, removes it with its database.
 A fork's pull request gets none, since its code would run on the server.
 
-On a preview, _Login_ signs in without Microsoft, which knows only the site's own address:
+On a preview, _Se connecter_ signs in without Microsoft, which knows only the site's own address:
 as a student, a teacher, the admin, or any address, whose role `findRole` reads from it
 (`packages/auth/preview.ts`, enabled by `PREVIEW=1`, which production never has).
 Its database starts empty and is its own;

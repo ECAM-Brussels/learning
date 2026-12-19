@@ -3,7 +3,7 @@ import { Sequence, tex } from '@learning/core'
 import { NumericalIntegral } from '@learning/exercises/numerical/NumericalIntegral'
 import { randomInt, round } from 'es-toolkit'
 import { dedent } from 'es-toolkit/string'
-import { createStore, For, Show } from 'solid-js'
+import { createMemo, createStore, For, Show } from 'solid-js'
 
 export const TrapezoidExample = () => (
   <Sequence id="trapezoid">
@@ -188,7 +188,8 @@ export const Interpolation = (props: {
     () => props.y ?? props.x.map((x) => props.f?.(x) ?? randomInt(0, 4)),
     [],
   )
-  const lagrange = () => {
+  // Once for the same points, rather than for each abscissa plotted.
+  const lagrange = createMemo(() => {
     const points = x.map((x, i) => [x, y[i]!] as const)
     return (x: number) => {
       let sum = 0
@@ -205,7 +206,7 @@ export const Interpolation = (props: {
       }
       return sum
     }
-  }
+  })
   return (
     <Board axis>
       <Show

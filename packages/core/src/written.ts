@@ -38,6 +38,19 @@ function negative(json: Json): boolean {
 export function writtenLatex(json: Json, ce: ComputeEngine): string {
   const write = (e: Json) => writtenLatex(e, ce)
   const wrapped = (e: Json) => `\\left(${write(e)}\\right)`
+  /** A product; `signedFirst` writes a negative first factor in parentheses, as after a plus sign. */
+  const product = (factors: Json[], signedFirst = false) =>
+    factors
+      .map((factor, i) => {
+        const sum = sums.includes(head(bare(factor)) ?? '')
+        const signed = (i > 0 || signedFirst) && !sum && negative(factor)
+        const text = sum || signed ? wrapped(factor) : write(factor)
+        if (i === 0) return text
+        // After a factor, a number or a fraction reads as part of it, 32 or 2\frac{1}{2},
+        // and (-1) as a subtraction once its parentheses are forgotten.
+        return signed || /^(\d|\.|\\frac)/.test(text) ? ` \\cdot ${text}` : text
+      })
+      .join('')
   const e = bare(json)
   if (typeof e === 'number') return String(e)
   if (!isMathJsonFunction(e)) return ce.expr(e, { form: 'raw' }).latex
@@ -45,7 +58,13 @@ export function writtenLatex(json: Json, ce: ComputeEngine): string {
   switch (op) {
     case 'Add':
       return args
-        .map((term, i) => (i === 0 ? write(term) : negative(term) ? wrapped(term) : write(term)))
+        .map((term, i) => {
+          if (i === 0 || !negative(term)) return write(term)
+          // A product keeps its sign on its first factor, as it is written by hand: + (-1) \cdot 4.
+          const t = bare(term)
+          if (isMathJsonFunction(t) && products.includes(t[0])) return product(t.slice(1), true)
+          return wrapped(term)
+        })
         .join(' + ')
     case 'Subtract': {
       const [a, b] = args as [Json, Json]
@@ -59,17 +78,7 @@ export function writtenLatex(json: Json, ce: ComputeEngine): string {
     }
     case 'Multiply':
     case 'InvisibleOperator':
-      return args
-        .map((factor, i) => {
-          const sum = sums.includes(head(bare(factor)) ?? '')
-          const signed = i > 0 && !sum && negative(factor)
-          const text = sum || signed ? wrapped(factor) : write(factor)
-          if (i === 0) return text
-          // After a factor, a number or a fraction reads as part of it, 32 or 2\frac{1}{2},
-          // and (-1) as a subtraction once its parentheses are forgotten.
-          return signed || /^(\d|\.|\\frac)/.test(text) ? ` \\cdot ${text}` : text
-        })
-        .join('')
+      return product(args)
     case 'Divide':
     case 'Rational': {
       const [p, q] = args.map(bare) as [Json, Json]

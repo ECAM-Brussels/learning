@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
+import { createSignal } from 'solid-js'
 
 await import('../core/src/exercise/test.mocks')
 
@@ -15,7 +16,7 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
-const { MultipleChoice } = await import('./MultipleChoice')
+const { Choices, MultipleChoice } = await import('./MultipleChoice')
 
 const stored = (id: string) =>
   (JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as { state: unknown }[] | null)?.[0]
@@ -45,6 +46,35 @@ describe('MultipleChoice with an answer', () => {
     choose('Alpha')
     submit()
     await waitFor(() => expect(stored('several')).toMatchObject({ correct: false }))
+  })
+})
+
+describe('Choices', () => {
+  test('keep their buttons when the question is read again, with the focus', async () => {
+    const [entries, setEntries] = createSignal<[string, string][]>([
+      ['a', 'Alpha'],
+      ['b', 'Beta'],
+    ])
+    render(() => (
+      <Choices
+        entries={entries()}
+        single
+        group="kept"
+        selection={['a']}
+        readOnly={false}
+        onChange={() => {}}
+      />
+    ))
+    const button = await screen.findByLabelText<HTMLInputElement>('Alpha')
+    button.focus()
+    setEntries([
+      ['a', 'Alpha'],
+      ['b', 'Gamma'],
+    ])
+    await waitFor(() => expect(labels()).toEqual(['Alpha', 'Gamma']))
+    expect(button.isConnected).toBe(true)
+    expect(document.activeElement === button).toBe(true)
+    expect(button.checked).toBe(true)
   })
 })
 

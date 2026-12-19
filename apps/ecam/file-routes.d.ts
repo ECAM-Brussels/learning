@@ -89,6 +89,90 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/index"), Extract<"route", keyof typeof import("./src/routes/students/index")>>>;
     },
     {
+      path: "/IA1M";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/IA1M/_layout"), Extract<"default", keyof typeof import("../../content/IA1M/_layout")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("../../content/IA1M/_layout"), Extract<"route", keyof typeof import("../../content/IA1M/_layout")>>>;
+    },
+    {
+      path: "/IA1M/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/IA1M/matrices/_layout"), Extract<"default", keyof typeof import("../../content/IA1M/matrices/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/exercises-1/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/exercises-2";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/exercises-3";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/introduction";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/linear-classification";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/linear-models";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/linear-regression";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/linear-systems";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/linear-transformations";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/IA1M/matrices/vectors";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/MA1M";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("../../content/MA1M/_layout"), Extract<"default", keyof typeof import("../../content/MA1M/_layout")>>>;
@@ -632,6 +716,120 @@ declare module "virtual:file-routes" {
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
       $$route?: undefined;
       children?: undefined;
+    },
+    {
+      path: "/IA1M";
+      id: "/IA1M";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/IA1M/_layout"), Extract<"default", keyof typeof import("../../content/IA1M/_layout")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("../../content/IA1M/_layout"), Extract<"route", keyof typeof import("../../content/IA1M/_layout")>>>;
+      children: readonly [
+        {
+          path: "/";
+          id: "/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/matrices";
+          id: "/matrices";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/IA1M/matrices/_layout"), Extract<"default", keyof typeof import("../../content/IA1M/matrices/_layout")>>>;
+          $$route?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/vectors";
+              id: "/vectors";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-2";
+              id: "/exercises-2";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-3";
+              id: "/exercises-3";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exercises-1/";
+              id: "/exercises-1/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/introduction";
+              id: "/introduction";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/linear-models";
+              id: "/linear-models";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/linear-systems";
+              id: "/linear-systems";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/linear-regression";
+              id: "/linear-regression";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/linear-classification";
+              id: "/linear-classification";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/linear-transformations";
+              id: "/linear-transformations";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
+        }
+      ];
     },
     {
       path: "/MA1M";

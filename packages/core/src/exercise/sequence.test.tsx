@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
-import { createMemo, useContext } from 'solid-js'
+import { createMemo, untrack, useContext } from 'solid-js'
 import type { StoredStep } from './base'
 
 const { hasPermissions } = await import('./test.mocks')
@@ -30,7 +30,9 @@ const schema = { data: { n: 'number' }, inputs: { answer: 'string' } } as const
 function makeProbe() {
   const created: { n: number; ctx: unknown }[] = []
   function Probe(props: { n: number; wait?: Promise<unknown> }) {
-    created.push({ n: props.n, ctx: useContext(StepContext)?.() ?? null })
+    const ctx = useContext(StepContext)
+    // As they are when the probe is created, once.
+    untrack(() => created.push({ n: props.n, ctx: ctx?.() ?? null }))
     const waited = createMemo(async () => (props.wait ? await props.wait : null))
     return (
       <Step
@@ -181,7 +183,7 @@ const stored = (id: string, sequencePosition: number) =>
 /** The page of the pagination containing an element. */
 const findPage = (el: HTMLElement) => {
   let page = el
-  while (page.parentElement && !page.parentElement.classList.contains('mx-8')) {
+  while (page.parentElement && !page.parentElement.hasAttribute('data-pagination')) {
     page = page.parentElement
   }
   return page

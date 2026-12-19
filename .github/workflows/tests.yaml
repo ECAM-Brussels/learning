@@ -47,7 +47,7 @@ jobs:
 
       # The Course scope check runs main's copy (scope.yaml): this tests a pull request's changes to it.
       - name: Test the Course scope check
-        run: bun test scripts/pr-scope.test.ts
+        run: bun test scripts/content-safety.test.ts
 
       - name: Name covered files from the repository's root
         run: bun scripts/coverage-paths.mjs
@@ -79,6 +79,27 @@ jobs:
       - name: Grade the model answers
         run: bun run test:solutions
         working-directory: apps/ecam
+
+  # The packages' tests again with Solid's development build, failing on what its diagnostics report.
+  diagnostics:
+    name: Solid diagnostics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install JS deps
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Start SymAPI
+        uses: ./.github/actions/symapi
+
+      - name: Run the tests with Solid's development build
+        run: bun run test:diagnostics
 
   # The site's build, then every page rendered by the server and hydrated in the runner's Chrome (apps/ecam/e2e).
   hydration:

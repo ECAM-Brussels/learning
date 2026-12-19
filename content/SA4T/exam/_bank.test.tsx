@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { createRoot } from 'solid-js'
 
 await import('../../../packages/core/src/exercise/test.mocks')
 
@@ -18,7 +19,12 @@ function testBank<Id extends string>(
     for (const id of questions) {
       test(`${id}: every question has a well-formed answer`, () => {
         for (let seed = 0; seed < 300; seed++) {
-          const rendered = draw(id, seed) as Record<string, unknown>
+          // Outside any page: the formulas of the question's JSX are disposed at once.
+          const rendered = createRoot((dispose) => {
+            const question = draw(id, seed)
+            dispose()
+            return question as Record<string, unknown>
+          })
           if ('graph' in rendered) {
             const graph = rendered.graph as Record<string, Record<string, number>>
             const { dist } = dijkstra(graph, rendered.start as string)

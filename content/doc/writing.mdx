@@ -94,6 +94,19 @@ ESLint signale une formule entre dollars qui contient des accolades,
 et VS Code la réécrit avec `tex` à l'enregistrement du fichier,
 import compris.
 
+Pour qu'un cours écrive entre parenthèses plutôt qu'entre crochets
+les vecteurs et les matrices que la plateforme écrit elle-même, comme les vecteurs d'un exercice,
+entourez ses pages de `MathNotation` dans le `_layout.tsx` de son dossier :
+
+```tsx
+<MathNotation matrixDelimiters="parentheses">{props.children}</MathNotation>
+```
+
+`MathNotation` s'importe de `@learning/components`.
+Il ne change que ce que la plateforme écrit :
+un `bmatrix` que vous écrivez reste entre crochets, dans une page comme dans un exercice.
+Écrivez-y directement la notation du cours, `pmatrix` pour des parenthèses.
+
 ## Les encadrés
 
 Un encadré commence par trois deux-points suivis de son type,
@@ -204,6 +217,8 @@ et Tailwind ne trouverait plus la classe.
 
 Un bloc entre trois accents graves affiche du code coloré,
 ses lignes numérotées.
+Le code à lire est sur fond gris ;
+celui que l'étudiant·e peut modifier est sur fond blanc, avec un crayon dans le coin.
 Avec `python run`, l'étudiant·e peut le modifier et l'exécuter dans sa page :
 l'éditeur démarre au point où il ou elle clique dans le code,
 avec les mêmes couleurs,

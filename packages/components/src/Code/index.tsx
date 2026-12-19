@@ -1,3 +1,4 @@
+import { faPencil } from '@fortawesome/free-solid-svg-icons'
 import type { JavaScriptApi, JavaScriptFramework } from '@learning/repl'
 import type { JSX } from '@solidjs/web'
 import { clientOnly, dynamic } from '@solidjs/web'
@@ -16,9 +17,10 @@ import {
 } from 'solid-js'
 import { cn } from '../classes'
 import { ClientOnly } from '../ClientOnly'
+import { Fa } from '../Fa'
 import { FormState } from '../Form'
 import { CodeLines } from '../Highlight'
-import { codeFrame } from './frame'
+import { codeFrame, editableFrame, readOnlyFrame } from './frame'
 
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
 const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
@@ -143,10 +145,10 @@ export const Code: Component<Props> = (rawProps) => {
     <Loading fallback={<p>Chargement de l'éditeur...</p>}>
       <div
         class={[
-          'my-4',
+          'my-5',
           props.run && props.layout === 'side'
             ? 'grid items-start gap-4 md:grid-cols-2'
-            : 'flex flex-col gap-0',
+            : 'flex flex-col gap-2',
         ]}
       >
         <div class="flex min-w-0 flex-col">
@@ -166,7 +168,11 @@ export const Code: Component<Props> = (rawProps) => {
             </Show>
             <div
               data-code
-              class={cn(codeFrame, 'grid min-w-0 grow *:col-start-1 *:row-start-1')}
+              class={cn(
+                codeFrame,
+                readOnly() ? readOnlyFrame : editableFrame,
+                'group/code grid min-w-0 grow *:col-start-1 *:row-start-1',
+              )}
               aria-busy={start() && !ready() ? 'true' : 'false'}
             >
               <Show when={start()}>
@@ -214,6 +220,16 @@ export const Code: Component<Props> = (rawProps) => {
                 >
                   <CodeLines code={value()} lang={props.lang} highlight={props.highlight} />
                 </div>
+              </Show>
+              <Show when={!readOnly()}>
+                {/* Says that the code can be edited, until it is being edited. A click on it goes to the code. */}
+                <span
+                  data-editable
+                  aria-hidden="true"
+                  class="pointer-events-none z-10 m-1.5 flex size-6 items-center justify-center self-start justify-self-end rounded-sm bg-white/90 text-xs text-slate-400 transition-opacity group-focus-within/code:opacity-0 group-hover/code:text-sky-600 print:hidden"
+                >
+                  <Fa icon={faPencil} />
+                </span>
               </Show>
             </div>
           </div>

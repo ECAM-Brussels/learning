@@ -117,7 +117,7 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           body="<!-- preview -->
-          **Preview** of ${HEAD:0:7}, merged into main: $URL
+          **Preview** of ${HEAD:0:7}, merged into its base branch: $URL
 
           *Login* there signs in without Microsoft, as a student, a teacher, the admin or any address,
           on a database of its own, empty at first, which lasts as long as the pull request.

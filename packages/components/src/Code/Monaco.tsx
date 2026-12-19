@@ -293,6 +293,7 @@ export default function Code(props: EditorProps) {
       class={[
         // Unfocused, as in highlighted code, the cursor's line has no darker number. Monaco's styles aren't in a layer.
         '[&_.monaco-editor:not(.focused)_.active-line-number]:text-[#1b1f234d]!',
+        '[&_.monaco-editor]:[--vscode-editor-background:var(--code-background)]! [&_.monaco-editor]:[--vscode-editorGutter-background:var(--code-background)]!',
         props.class ?? 'my-0 shadow-sm',
       ]}
     />

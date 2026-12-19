@@ -103,7 +103,7 @@ export function GraphDiagram(props: GraphDiagramProps) {
   return (
     <svg
       viewBox={`${box().x} ${box().y} ${box().width} ${box().height}`}
-      class={cn('mx-auto', props.class)}
+      class={cn('mx-auto max-w-full', props.class)}
       style={props.class ? undefined : { height: `${box().height / 13}rem` }}
     >
       <For each={edges()}>

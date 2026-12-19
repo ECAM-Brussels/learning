@@ -16,9 +16,13 @@ Do not port React patterns.
   — how to capture which scopes re-ran and why,
   from a page open on the dev server (`diagnostics: true` in `vite.config.ts`).
 
-Tests load Solid's production build, which reports no diagnostics:
-to see them, add `--conditions=development`, e.g. `bun test --conditions=development --conditions=browser`.
-The browser console shows them on the dev server.
+`bun run test` loads Solid's production build, which reports no diagnostics.
+`bun run test:diagnostics` runs the same tests with its development build, at the root or in a package,
+and fails a test during which Solid reports a mistake (`packages/components/diagnostics.testing.ts`); CI runs it as "Solid diagnostics".
+For one file, run `bun test --conditions=development --conditions=browser <file>`.
+The browser console shows them on the dev server, and the hydration test fails on those of any page.
+Fix the cause rather than silence it:
+`untrack` is only for a value meant to be read once, or that an effect tracks already, and says which in a comment.
 Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics report scopes by name.
 
 ## Running
@@ -30,7 +34,7 @@ Name your signals/memos/effects (the `{ name: "..." }` option): diagnostics repo
 - `bun run test` runs every suite once;
   in a package, `bun run test` runs its own (`bun test --conditions=browser`).
 - `bun run typecheck` type-checks the whole repository; `bun run lint` fixes and formats.
-- It needs no `.env`: `.env.development` holds the dev container's values, and Login signs in as anyone.
+- It needs no `.env`: `.env.development` holds the dev container's values, and "Se connecter" signs in as anyone.
 
 Before pushing, run the tests of the files you changed (`bun test <file>`), not every suite,
 and leave the rest to CI, which type-checks, lints and runs every suite, the hydration test and the end-to-end tests:
@@ -47,18 +51,28 @@ The server runs `preview/` from `main`, never from the pull request: a change th
 
 ## Pull requests
 
+A maintainer reviews every pull request before it is merged (`.github/CODEOWNERS`), a teacher's own course included;
+only the maintainer's own pull requests need no review.
 `.github/course-teachers.json` lists the maintainers and, on GitHub, each course's teachers.
-A teacher merges a pull request that changes only their course's folder (and `pages.json` and `file-routes.d.ts`, which a new page changes);
-anything else, packages, apps, `doc`, the home page, another course or that list, waits for a maintainer's review (`.github/CODEOWNERS`).
-The Course scope check (`scripts/pr-scope.ts`) fails a teacher's pull request that changes their course and anything else, or two courses:
-so, working for a teacher, keep a change to shared code out of the course's branch.
-Write what the course needs in its folder first, even if it repeats what a package has;
-when a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
-put that change on a branch of its own from `main`, for a pull request a maintainer reviews,
-and keep the course working without it until it is merged.
-Find the teacher's GitHub login with `gh api user --jq .login`.
-A teacher missing from their course in that list adds themselves in a pull request of its own,
-as a new course does (the `new-course` skill), which a maintainer reviews once.
+A teacher's work goes on one branch, `CODE`, with one pull request:
+the course and the shared code it needs (packages, apps, `doc`) go together, never on a branch each.
+What only the course needs still goes in its folder;
+when a package really must change (a bug, a missing prop), say so to the teacher,
+and make that change a commit of its own, so that the reviewer can read it apart.
+Asked to commit, first find who is asking (`gh api user --jq .login`):
+for a teacher who isn't a maintainer, commit on their course's branch, never on `main`.
+The `sync-course` skill (`.claude/skills/sync-course/SKILL.md`) does all this:
+follow it whenever a teacher pulls, commits or publishes their work.
+The Course scope check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
+to show the reviewer what runs on the server and in students' browsers beyond a lesson's needs:
+globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.
+`eslint-disable` doesn't silence it: write the page otherwise, with a component of the platform,
+or have a maintainer approve the pull request, which runs the check again.
+Never work around it, such as by building a refused name from pieces;
+add a package or a global to its lists only when courses in general need it.
+`content` can't define server functions (`serverFunctions` in `apps/ecam/vite.config.ts`).
+A teacher missing from their course in that list adds themselves in their next pull request,
+as a new course does (the `new-course` skill).
 
 ## Writing tests
 
@@ -167,6 +181,8 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
+  has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
 - Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:
   wrap it in `Show` only when its value itself can be missing (`null`, `undefined`, `false`), never to wait for it.
 - A step reads as what it asks and how it guides, for a human:
@@ -356,6 +372,13 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
   then takes the server's value: put a costly import after an `await`, as `CodeLines` does (`Highlight.tsx`).
 - Test a promise with its `then` method, not `instanceof Promise`:
   while the page hydrates, Solid replaces the global `Promise` to trace async memos.
+
+## Content-Security-Policy
+
+`apps/ecam/csp.ts` lists the sites that pages may load from or send data to, on the production and development servers.
+A component that needs another one, such as an embedded tool, adds it to the directive it needs, never `https:` or `*`:
+the list keeps a script that reached a page from sending elsewhere what it reads there.
+An image, a font or a script of another site goes in the repository instead.
 
 ## End-to-end tests
 

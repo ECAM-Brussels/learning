@@ -1,7 +1,7 @@
 import { render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
-import { createEffect, createMemo, createSignal, flush, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, createStore, flush, Show } from 'solid-js'
 import { drag } from './jsxgraphStubs'
 
 const { Board, BoardDefaults } = await import('./Board')
@@ -365,6 +365,20 @@ describe('2D elements', () => {
     setDomain([-2, 2])
     await waitFor(() => expect(el().Y(3, false)).toBe(6))
     expect([el().minX(), el().maxX()]).toEqual([-2, 2])
+  })
+
+  test('Segment follows coordinates changed in place in a store', async () => {
+    const [ends, setEnds] = createStore<{ to: [number, number] }>({ to: [1, 1] })
+    const { el } = await renderBoard<JXG.Segment>((ref) => (
+      <Board.Segment from={[0, 0]} to={ends.to}>
+        {ref}
+      </Board.Segment>
+    ))
+    expect(xy(el().point2)).toEqual([1, 1])
+    setEnds((s) => {
+      s.to[0] = 3
+    })
+    await waitFor(() => expect(xy(el().point2)).toEqual([3, 1]))
   })
 
   test('Integral follows its curve and domain', async () => {
@@ -1391,4 +1405,35 @@ describe('elements built on a point', () => {
     drag(named('Z'), [3, -2])
     expect(xy(named('Z'))).toEqual([3, -2])
   })
+})
+
+test('a figure resized just before the student leaves the page reports no error', async () => {
+  const { ResizeObserver } = globalThis
+  const { error } = console
+  const errors: unknown[] = []
+  let resize: (() => void) | undefined
+  globalThis.ResizeObserver = class {
+    constructor(callback: ResizeObserverCallback) {
+      const entry = { contentRect: { width: 300, height: 200 } } as ResizeObserverEntry
+      resize = () => callback([entry], this)
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  console.error = (...args: unknown[]) => errors.push(...args)
+  try {
+    const { unmount } = await renderBoard<JXG.Point>((ref) => (
+      <Board.Point position={[1, 2]}>{ref}</Board.Point>
+    ))
+    expect(resize).toBeDefined()
+    resize!()
+    unmount()
+    // Past the delay after which JSXGraph resizes the board.
+    await Bun.sleep(100)
+    expect(errors.map(String)).toEqual([])
+  } finally {
+    globalThis.ResizeObserver = ResizeObserver
+    console.error = error
+  }
 })

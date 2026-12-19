@@ -20,7 +20,7 @@ export function NewtonRaphsonAnimation() {
       count++
     }
     return result
-  }, [x0()])
+  }, [0])
   return (
     <Board>
       <Board.Axis from={[0, 0]} to={[0, 1]} ticks={{ visible: false }} name="y" withLabel />

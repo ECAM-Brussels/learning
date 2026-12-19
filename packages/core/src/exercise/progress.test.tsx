@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { TeacherLinks } from './context'
 
 const { getUser, hasPermissions } = await import('./test.mocks')
-const { MyProgress } = await import('./progress')
+const { ContinueLink, findLastPage, MyProgress } = await import('./progress')
 
 const links = {
   student: (id: string) => `/students/${id}`,
@@ -37,5 +37,35 @@ describe('MyProgress', () => {
     ))
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+const page = (url: string, day: string, status: 'correct' | 'todo') => ({
+  url,
+  title: url,
+  lastActive: new Date(day),
+  exercises: [{ sequenceId: 'a', sequencePosition: 0, status }],
+})
+
+describe('findLastPage', () => {
+  test('finds the page answered last, not one only opened since', () => {
+    const pages = [
+      page('/C/1', '2026-10-01', 'correct'),
+      page('/C/2', '2026-11-01', 'correct'),
+      page('/C/3', '2026-12-01', 'todo'),
+    ]
+    expect(findLastPage(pages)?.url).toBe('/C/2')
+  })
+
+  test('finds none for a student who has answered nothing', () => {
+    expect(findLastPage([page('/C/1', '2026-10-01', 'todo')])).toBeUndefined()
+  })
+})
+
+describe('ContinueLink', () => {
+  test("leads a guest to the course's first page", async () => {
+    render(() => <ContinueLink course="/C" start="/C/1" />)
+    const link = await screen.findByRole('link', { name: 'Commencer' })
+    expect(link).toHaveAttribute('href', '/C/1')
   })
 })

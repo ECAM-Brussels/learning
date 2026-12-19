@@ -1,17 +1,20 @@
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { MDXProvider } from '@learning/mdx'
+import { useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import {
   createContext,
   createMemo,
   createSignal,
   For,
+  latest,
   onSettled,
   Show,
   type Accessor,
   type ParentComponent,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { cn } from './classes'
 import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
@@ -46,8 +49,20 @@ const labels = {
   },
 } satisfies Record<Lang, Record<string, string>>
 
-/** `lang` is for a layout, where the page sits outside the course's `Meta`. */
-export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (props) => {
+export const Page: ParentComponent<{
+  title?: JSX.Element
+  /** For a layout, where the page sits outside the course's `Meta`. */
+  lang?: Lang
+  /**
+   * The address of the course's home page, if it is a `CourseHome`:
+   * it is open, its hero at the top, rather than a sheet of paper with a table of contents.
+   * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
+   */
+  home?: string
+}> = (props) => {
+  const location = useLocation()
+  const isHome = () =>
+    props.home !== undefined && location.pathname.replace(/\/$/, '') === props.home
   const parentLang = useLang()
   const label = () => labels[props.lang ?? parentLang()]
   const [entries, setEntries] = createSignal<TOCEntry[]>([], { name: 'toc-entries' })
@@ -62,13 +77,16 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     },
     { name: 'toc-active' },
   )
+  // At once, even while an exercise that scrolling brought on screen is being saved, which holds what was written with it.
+  const isActive = (index: number) => latest(active) === index
   onSettled(() => {
     const onScroll = () => setScrolled((n) => n + 1)
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     return () => document.removeEventListener('scroll', onScroll, { capture: true })
   })
 
-  const showsTOC = useShowsTOC()
+  const wantsTOC = useShowsTOC()
+  const showsTOC = () => wantsTOC() && !isHome()
   const [hidden, setHidden] = createSignal(false, { name: 'toc-hidden' })
 
   const context = {
@@ -80,12 +98,19 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
   }
 
   return (
-    <div class="relative container mx-auto w-screen pb-1 xl:flex">
+    <div
+      data-course-home={isHome() ? '' : undefined}
+      class="relative container mx-auto w-screen pb-1 xl:flex"
+    >
       <main
-        class={[
-          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-8 pb-200 shadow-sm prose-code:before:content-none prose-code:after:content-none',
+        class={cn(
+          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 wrap-break-word shadow-sm sm:p-8 sm:pb-200',
+          'prose-strong:font-display',
+          'prose-code:rounded-sm prose-code:bg-slate-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',
-        ]}
+          isHome() &&
+            'flex max-w-none flex-col overflow-visible rounded-none bg-transparent py-0 pb-16 shadow-none sm:py-0 sm:pb-16',
+        )}
       >
         <MDXProvider
           components={{
@@ -103,7 +128,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
         </MDXProvider>
       </main>
       <Show when={showsTOC()}>
-        <aside class="sticky top-0 flex max-w-96 text-slate-600 xl:h-screen print:hidden">
+        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
           <button
             type="button"
             aria-label={hidden() ? label().show : label().hide}
@@ -127,14 +152,14 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
                     replace
                     href={`#${i()}`}
                     class={[
-                      'block border-l-4 py-2',
+                      'block border-l-2 py-1.5 text-sm/snug transition-colors',
                       {
                         'pl-2': entry.level === 1,
                         'pl-4': entry.level === 2,
                         'pl-6': entry.level === 3,
-                        'border-sky-600 bg-blue-50': active() === i(),
-                        'border-transparent hover:border-slate-300 hover:bg-slate-50':
-                          active() !== i(),
+                        'border-sky-600 bg-sky-50 text-sky-900': isActive(i()),
+                        'border-slate-200 hover:border-slate-400 hover:text-slate-900':
+                          !isActive(i()),
                       },
                     ]}
                   >

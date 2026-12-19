@@ -1,3 +1,5 @@
+import { cn } from './classes'
+
 type YoutubeProps = {
   class?: string
   /** In pixels, 315 by default. */
@@ -19,7 +21,7 @@ type YoutubeProps = {
 export function Youtube(props: YoutubeProps) {
   return (
     <iframe
-      class={props.class}
+      class={cn('max-w-full', props.class)}
       width={(props.width ?? 560) * (props.zoom ?? 1)}
       height={(props.height ?? 315) * (props.zoom ?? 1)}
       src={props.src.replace('watch?v=', 'embed/')}

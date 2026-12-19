@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov .",
+    "test:diagnostics": "bun test --conditions=development --conditions=browser .",
     "test:watch": "bun test --conditions=browser --watch ."
   },
   "dependencies": {

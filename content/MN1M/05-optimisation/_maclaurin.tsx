@@ -6,12 +6,7 @@ import { dedent } from 'es-toolkit/string'
 import { createSignal } from 'solid-js'
 
 export const MaclaurinAnimation = () => {
-  const [n, _setN] = createSignal(5)
-  function setN(n: number) {
-    document.startViewTransition(() => {
-      _setN(n)
-    })
-  }
+  const [n, setN] = createSignal(5)
   const factorial = (x: number): number => (x === 0 ? 1 : x * factorial(x - 1))
   const taylor = (n: number) => (x: number) =>
     range(n + 1).reduce(

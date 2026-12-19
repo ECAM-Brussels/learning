@@ -116,20 +116,30 @@ type Coords = [number, number]
 type Coords3D = [number, number, number]
 type Domain2D = [[number, number], [number, number]]
 
-/** Tracks the items of an array prop; other values (absent props, JSXGraph elements) are tracked as a whole. */
-const deepArray = <T,>(value: T): T => (Array.isArray(value) ? deep(value) : value)
+/**
+ * Tracks the items of an array prop, such as coordinates kept in a store, and copies them, since JSXGraph may write to them;
+ * other values (absent props, JSXGraph elements) are tracked as a whole.
+ */
+const deepArray = <T,>(value: T): T =>
+  Array.isArray(value) ? ((deep(value) as unknown[]).map(deepArray) as T) : value
+
+/**
+ * Runs what makes JSXGraph draw, which calls the functions plotted on the board:
+ * the signals they read are tracked by the effects of their own elements.
+ */
+const redraw = (draw: () => void) => untrack(draw)
 
 /**
  * A parent given as a point is the element's own defining point, already where it should be:
  * moving it to itself would set its coordinates to NaN. Only coordinates are moved to.
  */
 function moveTo(point: JXG.CoordsElement, where: unknown) {
-  if (Array.isArray(where)) point.moveTo(where)
+  if (Array.isArray(where)) redraw(() => point.moveTo(where))
 }
 
 /** Redraws after a change that JSXGraph picks up through the functions it was given. */
 const refresh = (el: { board: JXG.Board }) => {
-  el.board.update()
+  redraw(() => el.board.update())
 }
 
 /** JSXGraph's types omit the `label` that these elements accept. */
@@ -282,6 +292,20 @@ textPrototype.updateRenderer = function (this: TextInternals) {
 }
 
 /**
+ * Gives a figure wider than the page, as on a phone, the height that keeps its proportions:
+ * its `class` sets both its width and its height, and only its width is limited to the page's.
+ */
+function keepProportions(container: HTMLElement) {
+  const width = container.offsetWidth
+  container.style.maxWidth = 'none'
+  const { offsetWidth, offsetHeight } = container
+  container.style.maxWidth = ''
+  if (offsetWidth <= width) return
+  container.style.aspectRatio = `${offsetWidth} / ${offsetHeight}`
+  container.style.height = 'auto'
+}
+
+/**
  * A figure, made with JSXGraph, each element a tag inside it.
  * `axis` shows axes, and `boundingBox` the visible part: `[xmin, ymax, xmax, ymin]`;
  * `class` sets its size, `h-175 w-175` by default.
@@ -319,6 +343,7 @@ export const Board = Object.assign(
       omit(props, 'children', 'class', 'onFrame'),
     )
     onSettled(() => {
+      keepProportions(container)
       const board = initBoard(container, { ...snapshot(attrs) }, snapshot(defaults()))
       // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
       // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
@@ -327,7 +352,11 @@ export const Board = Object.assign(
         board[method] = (...args: Parameters<typeof redraw>) => untrack(() => redraw(...args))
       }
       setBoard(board)
-      return () => JXG.JSXGraph.freeBoard(board)
+      return () => {
+        JXG.JSXGraph.freeBoard(board)
+        // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
+        Object.assign(board, { updateContainerDims: () => board })
+      }
     })
 
     createEffect(
@@ -355,7 +384,7 @@ export const Board = Object.assign(
       <Boundary>
         <div
           class={[
-            'mx-auto my-4 rounded-xl border border-slate-200 bg-white shadow-sm',
+            'mx-auto my-4 max-w-full rounded-xl border border-slate-200 bg-white shadow-sm',
             props.class ?? 'size-175',
           ]}
           ref={(element) => {
@@ -464,7 +493,7 @@ export const Board = Object.assign(
         <Element type="arrow" parent={[props.from, props.to]} attrs={attrs}>
           {(arrow: JXG.Arrow) => {
             createEffect(
-              () => [props.from, props.to] as const,
+              () => [deepArray(props.from), deepArray(props.to)] as const,
               ([from, to]) => {
                 moveTo(arrow.point1, from)
                 moveTo(arrow.point2, to)
@@ -496,7 +525,7 @@ export const Board = Object.assign(
         <Element type="axis" parent={[props.from, props.to]} attrs={attrs}>
           {(axis: JXG.Axis) => {
             createEffect(
-              () => [props.from, props.to] as const,
+              () => [deepArray(props.from), deepArray(props.to)] as const,
               ([from, to]) => {
                 moveTo(axis.point1, from)
                 moveTo(axis.point2, to)
@@ -535,7 +564,7 @@ export const Board = Object.assign(
         <Element type="circle" parent={[props.center, props.radius ?? props.through]} attrs={attrs}>
           {(circle: JXG.Circle) => {
             createEffect(
-              () => [props.center, props.radius, props.through] as const,
+              () => [deepArray(props.center), props.radius, deepArray(props.through)] as const,
               ([center, radius]) => {
                 moveTo(circle.center, center)
                 if (radius) {
@@ -587,9 +616,9 @@ export const Board = Object.assign(
               },
             )
             createEffect(
-              () => props.position,
+              () => deepArray(props.position),
               (position) => {
-                glider.moveTo(position)
+                moveTo(glider, position)
               },
             )
             return props.children?.(glider)
@@ -620,11 +649,13 @@ export const Board = Object.assign(
             createEffect(
               () => [props.curve, ...props.domain] as const,
               ([curve, a, b]) => {
-                integral.curveLeft.moveTo([a, curve.Y(a, false)])
-                integral.curveRight.moveTo([b, curve.Y(b, false)])
-                integral.update()
-                integral.updateRenderer()
-                integral.board.update()
+                redraw(() => {
+                  integral.curveLeft.moveTo([a, curve.Y(a, false)])
+                  integral.curveRight.moveTo([b, curve.Y(b, false)])
+                  integral.update()
+                  integral.updateRenderer()
+                  integral.board.update()
+                })
               },
             )
             return props.children?.(integral)
@@ -649,7 +680,7 @@ export const Board = Object.assign(
         <Element type="line" parent={props.points} attrs={attrs}>
           {(line: JXG.Line) => {
             createEffect(
-              () => props.points,
+              () => deepArray(props.points),
               ([p1, p2]) => {
                 moveTo(line.point1, p1)
                 moveTo(line.point2, p2)
@@ -691,9 +722,9 @@ export const Board = Object.assign(
               },
             )
             createEffect(
-              () => props.position,
+              () => deepArray(props.position),
               (position) => {
-                point.moveTo(position)
+                moveTo(point, position)
               },
             )
             return props.children?.(point)
@@ -762,7 +793,7 @@ export const Board = Object.assign(
         <Element type="polygon" parent={props.points} attrs={attrs}>
           {(polygon: JXG.Polygon) => {
             createEffect(
-              () => props.points,
+              () => deepArray(props.points),
               (points) => {
                 for (let i = 0; i < Math.min(points.length, polygon.vertices.length); i++) {
                   moveTo(polygon.vertices[i]!, points[i]!)
@@ -869,7 +900,7 @@ export const Board = Object.assign(
         <Element type="segment" parent={[props.from, props.to]} attrs={attrs}>
           {(segment: JXG.Segment) => {
             createEffect(
-              () => [props.from, props.to] as const,
+              () => [deepArray(props.from), deepArray(props.to)] as const,
               ([from, to]) => {
                 moveTo(segment.point1, from)
                 moveTo(segment.point2, to)
@@ -1510,7 +1541,7 @@ export const Board = Object.assign(
             const instance = untrack(board)
             const objects = () => instance.objects as Record<string, JXG.GeometryElement>
             const before = new Set(Object.keys(objects()))
-            const result = props.children(instance, untrack(view))
+            const result = untrack(() => props.children(instance, view()))
             const created = Object.values(objects()).filter((el) => !before.has(el.id))
             onCleanup(() => {
               for (const el of created.reverse()) {
@@ -1549,9 +1580,9 @@ export const Board = Object.assign(
         >
           {(text: JXG.Text) => {
             createEffect(
-              () => props.position,
+              () => deepArray(props.position),
               (position) => {
-                text.moveTo(position)
+                moveTo(text, position)
               },
             )
             createEffect(
@@ -1638,7 +1669,8 @@ function Element<T extends Pick<JXG.GeometryElement, 'setAttribute' | 'update'>>
   createEffect(
     // Read here rather than in the callback: the compiler may turn a prop into a memo (e.g. for a ternary),
     // which can only be created where there is an owner.
-    () => [container(), shape(), untrack(() => props.parent)] as const,
+    // Coordinates kept in a store are copied, since JSXGraph may write to them, but not arrays such as `liveRange`'s.
+    () => [container(), shape(), untrack(() => props.parent.map((p) => deep(p)))] as const,
     ([parent, , parents]) => {
       if (!parent)
         throw new Error(

@@ -5,9 +5,25 @@ title: Proposer ses modifications
 # Proposer ses modifications
 
 Vos modifications restent sur votre ordinateur jusqu'à ce que vous les proposiez.
-Celles de votre cours, vous les publiez vous-même ;
-celles du reste de la plateforme, une autre personne de l'équipe les relit d'abord.
-Tout se fait depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitHub.
+Un·e responsable de la plateforme les relit ensuite, avant leur publication.
+
+## Le plus simple : demander à Claude
+
+Vous n'avez pas besoin de connaître Git : demandez à Claude « publie mon cours », ou tapez `/sync-course`.
+Claude enregistre vos modifications, les envoie sur GitHub,
+et vous donne l'adresse d'un aperçu, une copie du site avec vos modifications.
+
+Regardez l'aperçu, puis laissez un·e responsable relire vos modifications :
+vous n'avez rien à faire en attendant.
+Si votre cours a besoin d'une modification de la plateforme, elle est relue en même temps que lui.
+Une fois le tout accepté, redemandez à Claude de publier votre cours.
+
+Demandez « mets à jour mon cours » pour recevoir les modifications de vos collègues et de la plateforme,
+sans perdre les vôtres.
+Vous pouvez aussi demander à tout moment « où en est la publication de mon cours ? », même dans une nouvelle conversation.
+
+La suite de cette page explique comment le faire vous-même,
+depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitHub.
 
 ## Le vocabulaire
 
@@ -37,28 +53,37 @@ Tout se fait depuis Visual Studio Code, avec [Git](https://git-scm.com/) et GitH
 5. **Ouvrir une pull request** sur [GitHub](https://github.com/ECAM-Brussels/learning/pulls) :
    GitHub propose de le faire pour la branche que vous venez d'envoyer.
    Décrivez ce que vous avez fait.
-6. **Publier**, quand les vérifications sont passées :
-   le bouton **Merge pull request** publie une pull request qui ne change que votre cours.
-   Les autres attendent qu'un·e responsable de la plateforme les relise.
+6. **Attendre la relecture.**
+   Un·e responsable de la plateforme relit chaque pull request, et l'approuve ou y laisse des remarques.
+7. **Publier**, une fois la pull request approuvée et les vérifications passées,
+   avec le bouton **Merge when ready**.
 
 Vous pouvez enregistrer plusieurs commits sur une branche avant d'ouvrir la pull request,
 et en ajouter après pour tenir compte de la relecture.
 
 ## Votre cours et le reste de la plateforme
 
-Le fichier `.github/course-teachers.json` donne, pour chaque cours,
-le nom d'utilisateur GitHub des enseignant·es qui le publient sans relecture.
-Une pull request ne change donc que votre cours, ou que le reste :
-si votre cours a besoin d'une modification de la plateforme
+Si votre cours a besoin d'une modification de la plateforme
 (un type d'exercice, un composant, une page de cette documentation),
-proposez-la dans une pull request à part, depuis une branche créée à partir de `main`,
-et faites fonctionner votre cours sans elle en attendant qu'elle soit publiée.
-La vérification **Course scope** refuse une pull request qui mélange les deux,
-et son message liste les fichiers à déplacer.
+faites-la sur la même branche : une seule pull request propose les deux ensemble.
+Enregistrez-la si possible dans un commit à part, plus facile à relire.
 
-Pour être ajouté·e à un cours, ou pour en créer un,
-la pull request modifie aussi `.github/course-teachers.json` :
-celle-là est relue une fois, les suivantes non.
+La vérification **Course scope** lit le code de votre cours, pour aider la personne qui le relit.
+Elle refuse ce dont un cours n'a normalement pas besoin, et qui pourrait nuire au site ou à ses visiteur·ses :
+
+- du code qui envoie des requêtes, lit les cookies ou accède au serveur (`fetch`, `document`, `process`) ;
+- un paquet que les cours n'utilisent pas, ou un fichier d'un autre cours ;
+- du HTML brut, un `<script>` ou un `<iframe>`
+  (pour une vidéo YouTube ou une figure GeoGebra, utilisez les composants de la plateforme).
+
+Son message donne le fichier et la ligne.
+Si votre page en a vraiment besoin, demandez à un·e responsable d'approuver la pull request :
+la vérification recommence alors d'elle-même.
+Chaque nouveau commit demande une nouvelle approbation, que cette vérification ait refusé quelque chose ou non.
+
+Le fichier `.github/course-teachers.json` donne, pour chaque cours,
+le nom d'utilisateur GitHub de ses enseignant·es.
+Pour être ajouté·e à un cours, ou pour en créer un, modifiez-le dans la même pull request.
 
 ## Les vérifications automatiques
 

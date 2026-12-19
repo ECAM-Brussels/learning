@@ -76,7 +76,7 @@ scenario('a guest is asked to sign in to see their progress', async () => {
   const { page, errors, close } = await openPage(browser, site)
   await page.goto('/profile')
   await page.getByText('Connectez-vous pour retrouver votre progression.').waitFor()
-  await page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  await page.getByRole('main').getByRole('button', { name: 'Se connecter' }).waitFor()
   await close()
   expect(errors).toEqual([])
 })
@@ -177,8 +177,24 @@ scenario('the home page lists every course, those a student works on first', asy
   }
   expect(await guest.page.getByRole('heading', { name: 'Mes cours' }).count()).toBe(0)
   // A visitor reads what the site is, and may sign in from there.
-  await guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).waitFor()
-  await guest.page.getByRole('button', { name: 'Se connecter' }).waitFor()
+  const welcome = guest.page.getByRole('heading', { name: 'Apprendre en pratiquant' }).locator('..')
+  await welcome.getByRole('button', { name: 'Se connecter' }).waitFor()
+  // They draw a right triangle: the hint tells which side to straighten until its vertex is in place.
+  await guest.page.getByRole('button', { name: 'Géométrie' }).click()
+  const slide = guest.page.getByRole('group', { name: 'Géométrie' })
+  await slide.getByText("n'est parallèle à aucun axe").waitFor()
+  const figure = slide.locator('svg').first()
+  // Waits for the carousel to stop sliding.
+  await figure.hover()
+  const board = (await figure.boundingBox())!
+  const unit = board.width / 8
+  const moveTo = (x: number, y: number) =>
+    guest.page.mouse.move(board.x + (x + 0.5) * unit, board.y + (5.5 - y) * unit, { steps: 5 })
+  await moveTo(4, 1)
+  await guest.page.mouse.down()
+  await moveTo(6, 1)
+  await guest.page.mouse.up()
+  await slide.getByText('est droit').waitFor()
   await guest.close()
 
   const email = '24025@ecam.be'
@@ -205,8 +221,40 @@ scenario('the home page lists every course, those a student works on first', asy
   ])
   expect(await page.getByRole('heading', { name: 'Apprendre en pratiquant' }).count()).toBe(0)
   expect((await courses(page)).toSorted()).toEqual(all.toSorted())
+  // The last page answered, not the one only opened since.
+  await page.getByRole('heading', { name: 'Bonjour Sarah Claes' }).waitFor()
+  await page.getByRole('link', { name: 'Continuer' }).click()
+  await page.waitForURL('**/SA4T/01-divide-and-conquer')
+  await page.goto('/')
   await mine.getByRole('link', { name: /Algorithms/ }).click()
   await page.waitForURL('**/SA4T')
+  await close()
+
+  await addStudent('24026@ecam.be', 'Nora Lambert')
+  const newcomer = await openPage(browser, site, '24026@ecam.be')
+  await newcomer.page.goto('/')
+  await newcomer.page.getByText('Choisissez un cours ci-dessous').waitFor()
+  expect(await newcomer.page.getByRole('link', { name: 'Continuer' }).count()).toBe(0)
+  await newcomer.close()
+  expect([...guest.errors, ...errors, ...newcomer.errors]).toEqual([])
+})
+
+scenario("a student goes on from a course's home page where they last answered", async () => {
+  const guest = await openPage(browser, site)
+  await guest.page.goto('/MN1M')
+  const start = guest.page.getByRole('link', { name: 'Commencer' })
+  expect(await start.getAttribute('href')).toBe('/MN1M/01-python')
+  await guest.close()
+
+  const email = '24027@ecam.be'
+  await addStudent(email, 'Lina Peeters')
+  await site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct)
+    values (${email}, '/MN1M/03-diff', ${pages['/MN1M/03-diff'].sequences[0]!.id}, '{}', '{}', true, true)`
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/MN1M')
+  await page.getByRole('heading', { level: 1, name: 'Méthodes numériques' }).waitFor()
+  await page.getByRole('link', { name: /Continuer.*Différences finies/ }).click()
+  await page.waitForURL('**/MN1M/03-diff')
   await close()
   expect([...guest.errors, ...errors]).toEqual([])
 })

@@ -24,7 +24,7 @@ export const Attempt: ParentComponent<{
   const value = createMemo(() => props.correct ?? context.correct)
   const grading = createMemo(() => value() === undefined && isPending(value))
   return (
-    <div class={cn('flex items-center justify-center gap-2', props.class)}>
+    <div class={cn('flex items-center justify-center gap-2 max-sm:flex-wrap', props.class)}>
       {props.children}{' '}
       <Loading>
         <CheckMark value={value()} />

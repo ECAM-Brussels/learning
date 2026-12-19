@@ -1743,6 +1743,154 @@ describe('vector', () => {
       result: '\\begin{bmatrix}1\\\\x\\end{bmatrix}',
     }),
     define({
+      desc: 'latex: (1, 2) between parentheses when the notation asks for them',
+      promise: () => vector([1, 2]).latex({ matrixDelimiters: 'parentheses' }),
+      result: '\\begin{pmatrix}1\\\\2\\end{pmatrix}',
+    }),
+    define({
+      desc: 'dot: written out, a negative factor in parentheses wherever it stands',
+      promise: () => vector([5, -1, 3]).dot([2, 4, -1]).latex(),
+      result: '5 \\cdot 2 + \\left(-1\\right) \\cdot 4 + 3 \\cdot \\left(-1\\right)',
+    }),
+    define({
+      desc: 'dot: a negative product of a symbol in parentheses, 3 · (-2t)',
+      promise: () => vector([1, 3]).dot([5, '-2t']).latex(),
+      result: '1 \\cdot 5 + 3 \\cdot \\left(-2t\\right)',
+    }),
+    define({
+      desc: 'dot: a negative fraction in parentheses, without a double minus',
+      promise: () => vector([1, 2]).dot(['-\\frac{1}{2}', 3]).latex(),
+      result: '1 \\cdot \\left(-\\frac{1}{2}\\right) + 2 \\cdot 3',
+    }),
+    define({
+      desc: 'dot: its value with N, and its comparison with isEqual',
+      promise: async () => {
+        const product = vector([5, -1, 3]).dot([2, 4, -1])
+        return [product.N(), await product.isEqual(3)]
+      },
+      result: [3, true],
+    }),
+    define({
+      desc: 'dot: its steps are the worked solution, down to its value',
+      promise: async () => {
+        const lines = await vector([5, -1, 3]).dot([2, 4, -1]).steps()
+        return Promise.all(lines.map((line) => line.latex()))
+      },
+      result: [
+        '5 \\cdot 2 + \\left(-1\\right) \\cdot 4 + 3 \\cdot \\left(-1\\right)',
+        '10 + \\left(-4\\right) + \\left(-3\\right)',
+        '3',
+      ],
+    }),
+    define({
+      desc: 'angle: from the values of the dot product and the norms, not their products',
+      promise: () => vector([1, 2]).angle([3, 4]).latex(),
+      result: '\\arccos(\\frac{11}{5\\sqrt{5}})',
+    }),
+    define({
+      desc: 'norm: written out as the root of a sum of squares',
+      promise: () => vector([3, -4]).norm().latex(),
+      result: '\\sqrt{3^2 + \\left(-4\\right)^2}',
+    }),
+    define({
+      desc: 'scaleFactorTo: (3, 6) is 3 times (1, 2)',
+      promise: async () => (await vector([1, 2]).scaleFactorTo([3, 6]))?.json,
+      result: 3,
+    }),
+    define({
+      desc: 'scaleFactorTo: (-2, 1) is -1/2 times (4, -2)',
+      promise: async () => (await vector([4, -2]).scaleFactorTo([-2, 1]))?.json,
+      result: ['Rational', -1, 2],
+    }),
+    define({
+      desc: 'scaleFactorTo: a zero first component is skipped',
+      promise: async () => (await vector([0, 2, -1]).scaleFactorTo([0, -4, 2]))?.json,
+      result: -2,
+    }),
+    define({
+      desc: 'scaleFactorTo: undefined when the other is not a multiple',
+      promise: () => vector([1, 2, -1]).scaleFactorTo([2, 4, 1]),
+      result: undefined,
+    }),
+    define({
+      desc: 'scaleFactorTo: undefined from the zero vector, of which only zero is a multiple',
+      promise: () => vector([0, 0]).scaleFactorTo([1, 2]),
+      result: undefined,
+    }),
+    define({
+      desc: 'scaleFactorTo: (1, 2) is 1/t times (t, 2t), whatever t',
+      promise: async () =>
+        (await vector(['t', '2t']).scaleFactorTo([1, 2]))?.isEqual('\\frac{1}{t}'),
+      result: true,
+    }),
+    define({
+      desc: 'scaleFactorTo: pairs with scale',
+      promise: async () => {
+        const u = vector([2, -3, 1])
+        const k = await u.scaleFactorTo(u.scale('\\frac{3}{2}'))
+        return k?.isEqual('\\frac{3}{2}')
+      },
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: (1, 2) and (3, 6)',
+      promise: () => vector.areDependent([1, 2], [3, 6]),
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: (2, -1) and (4, 1) are independent',
+      promise: () => vector.areDependent([2, -1], [4, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'areDependent: a family with the zero vector is dependent',
+      promise: () => vector.areDependent([0, 0, 0], [1, 2, 3]),
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: x3 = 2 x1 - x2 in ℝ³',
+      promise: () => vector.areDependent([1, 0, 2], [2, 1, 0], [0, 1, -4]),
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: a basis of ℝ³ is independent',
+      promise: () => vector.areDependent([1, 1, 0], [0, 1, 1], [1, 0, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'areDependent: three vectors of ℝ² are dependent',
+      promise: () => vector.areDependent([1, 0], [0, 1], [1, 1]),
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: two vectors of ℝ⁴, one twice the other',
+      promise: () => vector.areDependent([1, 0, 2, -1], [2, 0, 4, -2]),
+      result: true,
+    }),
+    define({
+      desc: 'areDependent: two independent vectors of ℝ³',
+      promise: () => vector.areDependent([1, 2, -1], [2, 4, 1]),
+      result: false,
+    }),
+    define({
+      desc: 'isInSpan: (2, 3, 0) is in the plane z = 0',
+      promise: () => vector([2, 3, 0]).isInSpan([1, 0, 0], [0, 1, 0]),
+      result: true,
+    }),
+    define({
+      desc: 'isInSpan: not dependence, (0, 1, 0) is outside the span of (1, 0, 0) and (2, 0, 0)',
+      promise: async () => [
+        await vector.areDependent([0, 1, 0], [1, 0, 0], [2, 0, 0]),
+        await vector([0, 1, 0]).isInSpan([1, 0, 0], [2, 0, 0]),
+      ],
+      result: [true, false],
+    }),
+    define({
+      desc: 'N: the components as numbers',
+      promise: () => vector(['\\frac{1}{2}', 3]).N(),
+      result: [0.5, 3],
+    }),
+    define({
       desc: 'norm: |(3, 4)| = 5',
       promise: () => vector([3, 4]).norm().N(),
       result: 5,
@@ -1781,9 +1929,9 @@ describe('vector', () => {
       result: '\\begin{bmatrix}br-cq\\\\cp-ar\\\\aq-bp\\end{bmatrix}',
     }),
     define({
-      desc: 'dot: with symbolic components',
+      desc: 'dot: with symbolic components, written as they are given',
       promise: () => vector(['x', 'y']).dot(['y', 'x']).latex(),
-      result: 'xy+xy',
+      result: 'xy + yx',
     }),
     define({
       desc: 'dot: with LaTeX components',
@@ -1808,7 +1956,7 @@ describe('vector', () => {
     define({
       desc: 'norm: with symbolic components',
       promise: () => vector(['x', 'y']).norm().latex(),
-      result: '\\sqrt{x^2+y^2}',
+      result: '\\sqrt{x^2 + y^2}',
     }),
     define({
       desc: 'abs: the absolute value of each component, simplified',
@@ -1862,6 +2010,31 @@ describe('vector', () => {
     },
   ])('throws: $desc', ({ f, error }) => {
     expect(f).toThrow(error)
+  })
+
+  test.each([
+    {
+      desc: 'areDependent: symbols, whose dependence can change with their values',
+      promise: () => vector.areDependent(['a', 'b'], ['b', 'a']),
+      error: 'only computed for numbers',
+    },
+    {
+      desc: 'isInSpan: symbols',
+      promise: () => vector(['a', 1]).isInSpan([1, 0]),
+      error: 'only computed for numbers',
+    },
+    {
+      desc: 'isInSpan: no vector to span',
+      promise: () => vector([1, 2]).isInSpan(),
+      error: 'at least one vector',
+    },
+    {
+      desc: 'scaleFactorTo: different dimensions',
+      promise: () => vector([1, 2]).scaleFactorTo([1, 2, 3]),
+      error: 'scale factor of vectors of different dimensions',
+    },
+  ])('refuses: $desc', async ({ promise, error }) => {
+    await expect(promise()).rejects.toThrow(error)
   })
 })
 

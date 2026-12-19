@@ -72,3 +72,5 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+await import('./diagnostics.testing')
