@@ -51,33 +51,28 @@ The server runs `preview/` from `main`, never from the pull request: a change th
 
 ## Pull requests
 
+A maintainer reviews every pull request before it is merged (`.github/CODEOWNERS`), a teacher's own course included;
+only the maintainer's own pull requests need no review.
 `.github/course-teachers.json` lists the maintainers and, on GitHub, each course's teachers.
-A teacher merges a pull request that changes only their course's folder (and `pages.json` and `file-routes.d.ts`, which a new page changes);
-anything else, packages, apps, `doc`, the home page, another course or that list, waits for a maintainer's review (`.github/CODEOWNERS`).
-The Course scope check (`scripts/pr-scope.ts`) fails a teacher's pull request that changes their course and anything else, or two courses:
-so, working for a teacher, keep a change to shared code out of the course's branch.
-What only the course needs goes in its folder.
-When a package really must change (a bug, a missing prop), say so, and with the teacher's agreement
-stack two branches: `CODE-core`, from `main`, with the shared code a maintainer reviews,
-and `CODE-content`, stacked on it, with the course, which uses it at once.
+A teacher's work goes on one branch, `CODE`, with one pull request:
+the course and the shared code it needs (packages, apps, `doc`) go together, never on a branch each.
+What only the course needs still goes in its folder;
+when a package really must change (a bug, a missing prop), say so to the teacher,
+and make that change a commit of its own, so that the reviewer can read it apart.
 Asked to commit, first find who is asking (`gh api user --jq .login`):
-for a teacher who isn't a maintainer, a change to a course always goes on its `CODE-content`, never on `main`,
-and the shared code it needs is committed first, on `CODE-core`, then merged into `CODE-content`.
-Keep to these two, rather than a branch per change or a copy in the course to clean up later,
-and keep the course's pull request a draft until `CODE-core` is merged.
+for a teacher who isn't a maintainer, commit on their course's branch, never on `main`.
 The `sync-course` skill (`.claude/skills/sync-course/SKILL.md`) does all this:
 follow it whenever a teacher pulls, commits or publishes their work.
-The same check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
-since nobody else does before it runs on the server and in students' browsers:
+The Course scope check reads the code of a teacher's course for what lessons have no use for (`scripts/content-safety.ts`),
+to show the reviewer what runs on the server and in students' browsers beyond a lesson's needs:
 globals and packages outside its lists, server functions, `import.meta`, raw HTML, scripts, iframes, or a file of another course or package.
 `eslint-disable` doesn't silence it: write the page otherwise, with a component of the platform,
 or have a maintainer approve the pull request, which runs the check again.
 Never work around it, such as by building a refused name from pieces;
 add a package or a global to its lists only when courses in general need it.
 `content` can't define server functions (`serverFunctions` in `apps/ecam/vite.config.ts`).
-Find the teacher's GitHub login with `gh api user --jq .login`.
-A teacher missing from their course in that list adds themselves in a pull request of its own,
-as a new course does (the `new-course` skill), which a maintainer reviews once.
+A teacher missing from their course in that list adds themselves in their next pull request,
+as a new course does (the `new-course` skill).
 
 ## Writing tests
 

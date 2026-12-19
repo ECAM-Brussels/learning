@@ -10,8 +10,8 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  # Lets a course's teachers merge changes to its folder alone,
-  # and keeps what a maintainer reviews in pull requests of its own (scripts/pr-scope.ts).
+  # Shows the maintainer who reviews a teacher's pull request what its course does beyond a lesson's needs
+  # (scripts/content-safety.ts). The `checks` ruleset on GitHub requires this job by its name: rename both at once.
   scope:
     name: Course scope
     if: github.event_name == 'pull_request'
@@ -20,8 +20,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # From main, never from the pull request, which could otherwise change the rules it is checked by,
-      # nor from its base, which is a teacher's own branch when a course is stacked on shared code.
+      # From main, never from the pull request, which could otherwise change the rules it is checked by.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -30,19 +29,16 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
-      - name: Check what the pull request changes
+      - name: List what the pull request changes
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
-          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" \
             --jq '.[] | .filename, (.previous_filename // empty)' \
             >"$RUNNER_TEMP/files"
-          bun scripts/pr-scope.ts "$AUTHOR" <"$RUNNER_TEMP/files"
 
-      # What a teacher merges alone is read by this check only (scripts/content-safety.ts).
       - name: Install JS deps
         run: bun install --frozen-lockfile --ignore-scripts
 
@@ -54,7 +50,7 @@ jobs:
           persist-credentials: false
 
       # A branch from before this check, such as the one that adds it, has no script to run.
-      - name: Check that the course's code is safe to publish without a review
+      - name: Check that the course's code does only what lessons need
         if: hashFiles('scripts/content-safety.ts') != ''
         env:
           GH_TOKEN: ${{ github.token }}

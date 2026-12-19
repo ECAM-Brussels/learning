@@ -105,7 +105,7 @@ CI type-checks the whole repository, which takes too long and too much memory to
 Each pull request from a branch of this repository gets a preview of its site,
 at `https://pr-<number>.preview.nguyen.me.uk` (`.github/workflows/preview.yaml`),
 open to anyone with its address, and kept out of search engines.
-It shows the pull request merged into its base (`main`, or the shared code a course is stacked on), as GitHub merges it on each push,
+It shows the pull request merged into its base (usually `main`), as GitHub merges it on each push,
 so a pull request with conflicts gets none until they are resolved.
 A comment on the pull request gives its address, and each push updates it;
 closing the pull request, or labelling it `no-preview`, removes it with its database.

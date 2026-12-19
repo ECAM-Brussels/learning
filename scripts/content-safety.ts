@@ -1,8 +1,9 @@
-// Checks that what a teacher's pull request changes in their course, which nobody else reviews,
-// uses only what lessons need: the server renders every page, so that a page's code could read its secrets,
+// Checks that what a teacher's pull request changes in a course uses only what lessons need,
+// to show the maintainer who reviews it what to read closely:
+// the server renders every page, so that a page's code could read its secrets,
 // and each visitor's browser runs it as that visitor.
-// Anything else waits for a maintainer's approval.
-// It catches mistakes and code nobody read, not someone determined to hide what their code does.
+// Anything else fails the check until a maintainer approves the pull request.
+// It catches mistakes and code a reviewer could miss, not someone determined to hide what their code does.
 // Usage: bun scripts/content-safety.ts <author> <commit> <folder of the pull request's files> <reviews.json> < changed-files
 import { ESLint, type Rule } from 'eslint'
 import * as mdx from 'eslint-plugin-mdx'
@@ -10,7 +11,8 @@ import globals from 'globals'
 import { lstatSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import tseslint from 'typescript-eslint'
-import { findCourse, type Teachers } from './pr-scope'
+
+type Teachers = { maintainers: string[]; courses: Record<string, string[]> }
 
 const root = join(import.meta.dir, '..')
 
@@ -194,6 +196,11 @@ export async function listSafetyIssues(file: string, text: string): Promise<Issu
   return issues
 }
 
+function isInCourse(file: string, teachers: Teachers) {
+  const [top, code] = file.split('/')
+  return top === 'content' && !!code && code in teachers.courses
+}
+
 export type Review = { user: { login: string } | null; state: string; commit_id: string }
 
 /** Whether a maintainer's last word on the pull request approves this very commit. */
@@ -222,8 +229,8 @@ if (import.meta.main) {
   if (!teachers.maintainers.includes(author)) {
     // GitHub lists no more.
     if (files.length >= 3000) issues.push({ file: '.', message: 'changes too many files to check' })
-    // The other files have an owner, who reviews them.
-    for (const file of new Set(files.filter((file) => findCourse(file, teachers)))) {
+    // The platform's own code may do what lessons may not: its review is enough.
+    for (const file of new Set(files.filter((file) => isInCourse(file, teachers)))) {
       const path = join(folder, file)
       const stat = lstatSync(path, { throwIfNoEntry: false })
       if (!stat) continue

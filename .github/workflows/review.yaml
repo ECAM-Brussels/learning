@@ -1,4 +1,4 @@
-# A maintainer's approval lets a teacher publish what the Course scope check refuses (scripts/content-safety.ts):
+# A maintainer's approval lets through what the Course scope check refuses (scripts/content-safety.ts):
 # runs the check again once they approve the pull request, or take it back.
 # A workflow of its own: a job skipped for a review would count as a passed Course scope.
 name: Review
