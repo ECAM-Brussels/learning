@@ -355,7 +355,7 @@ export const Board = Object.assign(
       return () => {
         JXG.JSXGraph.freeBoard(board)
         // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
-        board.updateContainerDims = () => board
+        Object.assign(board, { updateContainerDims: () => board })
       }
     })
 
