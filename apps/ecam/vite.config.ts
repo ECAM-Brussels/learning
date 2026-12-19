@@ -177,7 +177,7 @@ export default defineConfig({
         middleware: 'src/middleware.ts',
       },
       serverFunctions: {
-        // Not `content`: teachers publish their courses without a review, and a server function reaches the database.
+        // Not `content`: lessons have no use for a server function, which reaches the database.
         filter: {
           include: [
             'src/**/*.ts',

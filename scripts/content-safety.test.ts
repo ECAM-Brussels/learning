@@ -7,7 +7,7 @@ const exercises = 'content/MA1M/limits/_limits.tsx'
 const listMessages = async (file: string, text: string) =>
   (await listSafetyIssues(file, text)).map(({ message }) => message)
 
-describe('a teacher publishes without a review', () => {
+describe('the check lets through', () => {
   test('a page with its exercises, formulas, code and a deck', async () => {
     const text = [
       '---\ntitle: Limites\n---\n',
@@ -52,7 +52,7 @@ describe('a teacher publishes without a review', () => {
   })
 })
 
-describe("a maintainer reviews a page's code that", () => {
+describe("the check refuses a page's code that", () => {
   test.each([
     ['reads the secrets of the server', 'export const a = process.env.DATABASE_URL'],
     ['reads them through Bun', 'export const a = Bun.env'],
@@ -112,7 +112,7 @@ describe("a maintainer reviews a page's code that", () => {
   })
 })
 
-test('a maintainer reviews files that configure tools, and images that run scripts', async () => {
+test('the check refuses files that configure tools, and images that run scripts', async () => {
   expect(await listMessages('content/MA1M/.claude/settings.json', '{}')).toHaveLength(1)
   expect(await listMessages('content/MA1M/eslint.config.js', '')).toHaveLength(1)
   expect(await listMessages('content/MA1M/a.svg', '<svg onload="alert(1)" />')).toHaveLength(1)
