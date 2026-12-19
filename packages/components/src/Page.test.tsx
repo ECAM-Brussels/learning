@@ -3,7 +3,7 @@ import { describe, expect, mock, test } from 'bun:test'
 import { createMemo, createSignal, Show } from 'solid-js'
 
 await mock.module('@solidjs/router', () => ({
-  useLocation: () => ({ pathname: '/' }),
+  useLocation: () => ({ pathname: '/C' }),
 }))
 
 const { Page } = await import('./Page')
@@ -244,4 +244,21 @@ describe('Page current section', () => {
     await waitFor(() => expect(screen.getByText('Contents')).toBeTruthy())
     expect(screen.getByLabelText('Hide the table of contents')).toBeTruthy()
   })
+})
+
+test("a course's home page has no table of contents, unlike its other pages", async () => {
+  const { container, unmount } = render(() => (
+    <Page home="/C">
+      <Heading level={1}>A</Heading>
+    </Page>
+  ))
+  await screen.findByRole('heading', { name: 'A' })
+  expect(container.querySelector('aside')).toBeNull()
+  unmount()
+  render(() => (
+    <Page home="/D">
+      <Heading level={1}>A</Heading>
+    </Page>
+  ))
+  await waitFor(() => expect(tocLinks()).toEqual(['#0 A']))
 })

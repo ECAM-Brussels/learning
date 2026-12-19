@@ -2,6 +2,7 @@ import {
   Boundary,
   cn,
   CourseProgress,
+  heroButton,
   ProgressBar,
   ProgressCount,
   useLang,
@@ -12,7 +13,7 @@ import { getUser } from '../auth'
 import { normalizeUrl } from '../pages'
 import { hasPermissions } from '../permissions'
 import { TeacherLinks } from './context'
-import { getMyProgress } from './progress.remote'
+import { getMyProgress, type PageProgress } from './progress.remote'
 
 /** The course an address belongs to, `/MN1M` for `/MN1M/03-diff`. */
 const findCourse = (url: string) => `/${url.split('/')[1] ?? ''}`
@@ -97,6 +98,52 @@ export function MyPageProgress(props: { url: string; class?: string }) {
             <ProgressBar exercises={page().exercises} />
             <ProgressCount exercises={page().exercises} />
           </div>
+        )}
+      </Show>
+    </Boundary>
+  )
+}
+
+/** Whether the reader answered an exercise of the page: opening it saves its exercises without answering any. */
+export const isAnswered = (page: PageProgress) => page.exercises.some((e) => e.status !== 'todo')
+
+/** The page whose exercises the reader answered last. */
+export const findLastPage = (pages: readonly PageProgress[]): PageProgress | undefined =>
+  pages
+    .filter((page) => page.lastActive && isAnswered(page))
+    .toSorted((a, b) => b.lastActive!.getTime() - a.lastActive!.getTime())[0]
+
+const continueLabels = {
+  fr: { start: 'Commencer', resume: 'Continuer' },
+  en: { start: 'Start', resume: 'Continue' },
+}
+
+/**
+ * The main link of a course's hero: to the page the reader answered last, named below it,
+ * or to `start`, the course's first page, for a guest or a student who hasn't answered any.
+ *
+ * @example
+ * <ContinueLink course="/MN1M" start={paths.MN1M['01-python']()} />
+ */
+export function ContinueLink(props: { course: string; start: string }) {
+  const lang = useLang()
+  const last = createMemo(
+    async () => findLastPage((await getMyProgress(props.course)) ?? []) ?? null,
+    { name: 'course-last-page' },
+  )
+  const start = () => (
+    <a href={props.start} class={heroButton}>
+      {continueLabels[lang()].start}
+    </a>
+  )
+  return (
+    <Boundary fallback={start()}>
+      <Show when={last()} fallback={start()}>
+        {(page) => (
+          <a href={page().url} class={heroButton}>
+            {continueLabels[lang()].resume}
+            <span class="block font-sans text-sm font-normal">{page().title}</span>
+          </a>
         )}
       </Show>
     </Boundary>

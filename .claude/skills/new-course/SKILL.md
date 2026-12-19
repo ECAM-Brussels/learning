@@ -55,6 +55,7 @@ With `CODE`, the code, and `Name`, the name:
 
 1. **`content/CODE/_layout.tsx`**: copy `content/SA4T/_layout.tsx` (English) or `content/MN1M/_layout.tsx` (French),
    and change on `Meta`:
+   - `home={paths.CODE()}` on `Page`, which makes room for the home page's hero;
    - `href={paths.CODE}` and `title="CODE: Name"`;
    - `teachers="…"`, the emails separated by commas, as a literal string (the server reads it from the file),
      or no attribute when there is nobody yet;
@@ -64,7 +65,9 @@ With `CODE`, the code, and `Name`, the name:
    Keep `<ExerciseOptions allowResubmissions>` around `props.children` for a programming course;
    for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
 
-2. **`content/CODE/index.mdx`**: `# Name`, then, if chapters were asked for, a link to each.
+2. **`content/CODE/index.mdx`**: the `CourseHome` template ("La page d'accueil d'un cours" in `content/doc/structure.mdx`),
+   with the course's code, name, banner and a sentence on what it is about,
+   then, if chapters were asked for, a link to each, and a `ContinueLink` to the first.
    Each chapter is `content/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,
    numbered so that files sort in order (`01-limits.mdx`), named in English, lowercase, with hyphens,
    holding only its title for now:
@@ -78,7 +81,7 @@ With `CODE`, the code, and `Name`, the name:
    ```
 
    Link them as a list, `- [Les limites](/CODE/01-limits)`,
-   or as cards like `content/SA4T/index.mdx` if the teacher wants an image for each:
+   or as cards (`Card`) if the teacher wants an image for each:
    a chapter's image is `card.svg` (or `.png`, `.jpg`) in its folder, `01-limits/card.svg`,
    so a chapter with a card is a folder from the start.
 
