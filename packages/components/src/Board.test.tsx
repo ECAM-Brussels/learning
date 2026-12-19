@@ -1406,3 +1406,34 @@ describe('elements built on a point', () => {
     expect(xy(named('Z'))).toEqual([3, -2])
   })
 })
+
+test('a figure resized just before the student leaves the page reports no error', async () => {
+  const { ResizeObserver } = globalThis
+  const { error } = console
+  const errors: unknown[] = []
+  let resize: (() => void) | undefined
+  globalThis.ResizeObserver = class {
+    constructor(callback: ResizeObserverCallback) {
+      const entry = { contentRect: { width: 300, height: 200 } } as ResizeObserverEntry
+      resize = () => callback([entry], this)
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  console.error = (...args: unknown[]) => errors.push(...args)
+  try {
+    const { unmount } = await renderBoard<JXG.Point>((ref) => (
+      <Board.Point position={[1, 2]}>{ref}</Board.Point>
+    ))
+    expect(resize).toBeDefined()
+    resize!()
+    unmount()
+    // Past the delay after which JSXGraph resizes the board.
+    await Bun.sleep(100)
+    expect(errors.map(String)).toEqual([])
+  } finally {
+    globalThis.ResizeObserver = ResizeObserver
+    console.error = error
+  }
+})

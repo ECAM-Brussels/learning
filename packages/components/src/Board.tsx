@@ -352,7 +352,11 @@ export const Board = Object.assign(
         board[method] = (...args: Parameters<typeof redraw>) => untrack(() => redraw(...args))
       }
       setBoard(board)
-      return () => JXG.JSXGraph.freeBoard(board)
+      return () => {
+        JXG.JSXGraph.freeBoard(board)
+        // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
+        Object.assign(board, { updateContainerDims: () => board })
+      }
     })
 
     createEffect(
