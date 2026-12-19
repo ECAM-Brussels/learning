@@ -19,7 +19,7 @@ export const mdxComponents: Components = {
       )}
     </Show>
   ),
-  table: (attrs) => <table class="mx-auto max-w-4/5" {...attrs} />,
+  table: (attrs) => <table class="mx-auto sm:max-w-4/5" {...attrs} />,
   tr: (attrs) => <tr class="px-2 even:bg-slate-50" {...attrs} />,
   td: (attrs) => <td class="px-2" {...attrs} />,
   th: (attrs) => <th class="px-2" {...attrs} />,

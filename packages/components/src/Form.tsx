@@ -11,7 +11,8 @@ export function Form(props: JSX.IntrinsicElements['form'] & { readOnly?: boolean
   return (
     <Boundary>
       <form {...attrs}>
-        <fieldset class={props.class} disabled={props.readOnly}>
+        {/* A fieldset is by default as wide as its content, which would widen the page on a phone. */}
+        <fieldset class={['min-w-0', props.class]} disabled={props.readOnly}>
           <FormState value={() => ({ readOnly: props.readOnly })}>{props.children}</FormState>
         </fieldset>
       </form>

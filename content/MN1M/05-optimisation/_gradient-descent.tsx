@@ -99,7 +99,7 @@ export function GradientDescentAnimation() {
         <label>
           {tex`n`}:
           <input
-            class="mx-4 rounded-xl border border-gray-400 px-4"
+            class="mx-4 w-28 rounded-xl border border-gray-400 px-4"
             type="number"
             value={n()}
             onInput={(e) => {
@@ -114,7 +114,7 @@ export function GradientDescentAnimation() {
         <label>
           {tex`\eta`}:
           <input
-            class="mx-4 rounded-xl border border-gray-400 px-4"
+            class="mx-4 w-28 rounded-xl border border-gray-400 px-4"
             type="range"
             value={eta()}
             onInput={(e) => {

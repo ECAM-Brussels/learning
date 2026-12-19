@@ -117,7 +117,7 @@ export function Choices(props: {
 }) {
   return (
     <div class="my-4 flex flex-wrap gap-4">
-      <Attempt>
+      <Attempt class="flex-wrap justify-start">
         <For each={props.entries} keyed={([name]) => name}>
           {(entry) => (
             <label class="rounded-md border border-slate-100 p-2 px-4 text-slate-800 shadow-sm hover:bg-slate-50 has-checked:border-blue-200 has-checked:bg-blue-50 has-checked:text-sky-700">

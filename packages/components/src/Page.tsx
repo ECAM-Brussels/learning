@@ -86,7 +86,7 @@ export const Page: ParentComponent<{ title?: JSX.Element; lang?: Lang }> = (prop
     <div class="relative container mx-auto w-screen pb-1 xl:flex">
       <main
         class={[
-          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 shadow-sm sm:p-8 sm:pb-200',
+          'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 wrap-break-word shadow-sm sm:p-8 sm:pb-200',
           'prose-strong:font-display',
           'prose-code:rounded-sm prose-code:bg-slate-100 prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
           hidden() || !showsTOC() ? 'max-w-none' : 'max-w-270',

@@ -61,7 +61,7 @@ function snake(head: number, tail: number) {
 /** The board of the exercise: 30 squares, its ladders in green and its snakes in red, their heads round. */
 export function SnakesAndLaddersBoard() {
   return (
-    <svg viewBox="-4 -4 548 458" class="mx-auto h-150">
+    <svg viewBox="-4 -4 548 458" class="mx-auto h-150 max-w-full">
       <For each={Array.from({ length: 30 }, (_, i) => i + 1)}>
         {(s) => {
           const [x, y] = square(s)
