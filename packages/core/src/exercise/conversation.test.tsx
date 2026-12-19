@@ -8,6 +8,7 @@ const { testConversation, conversation } = await import('./script')
 const { answers, shows, asks, refuses, ends } = await import('./turns')
 const { createStep } = await import('./base')
 const { converse } = await import('./conversation')
+const { Figure } = await import('@learning/components')
 
 const Half = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
@@ -76,6 +77,35 @@ const MarkedPair = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
+})
+
+/** Its feedback draws a triangle, an image whose text is the labels of its sides. */
+const Side = createStep({
+  schema: { data: {}, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      AC{'\u00a0'}: {ctx.inputs.answer}
+    </p>
+  ),
+  grade: (ctx) => ctx.inputs.answer === '4',
+  feedback: () => (
+    <Figure
+      fit={[
+        [0, 0],
+        [4, 3],
+      ]}
+      label="Un triangle rectangle"
+    >
+      <Figure.Polygon
+        points={[
+          [0, 0],
+          [4, 0],
+          [4, 3],
+        ]}
+        sides={['AC = 4']}
+      />
+    </Figure>
+  ),
 })
 
 const Whole = createStep({
@@ -192,6 +222,12 @@ describe('testConversation', () => {
       ends(),
     ],
   )
+
+  testConversation('reads the labels inside a figure, not its description', () => <Side />, [
+    answers(Side, '3'),
+    shows('AC = 4'),
+    ends(),
+  ])
 
   test('text shown before the last answer no longer counts', async () => {
     localStorage.clear()

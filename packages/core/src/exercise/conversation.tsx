@@ -39,24 +39,20 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
 
   /**
    * What the page shows, piece by piece, as they were when the last answer was submitted:
-   * its text nodes, and its images (`role="img"`), such as a step's marks, as their label,
-   * since an icon has no text.
+   * its text nodes, and its images (`role="img"`) without text, such as a step's marks, as their label.
+   * An image with text, such as a `Figure` and the labels of its sides, is read by its text.
    */
   let before = new Map<Node, string>()
   const shown = () => {
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
-      (node) =>
-        node.parentElement?.closest('[role="img"]')
-          ? NodeFilter.FILTER_REJECT
-          : NodeFilter.FILTER_ACCEPT,
     )
     const pieces: [Node, string][] = []
     while (walker.nextNode()) {
       const node = walker.currentNode
       if (node instanceof Text) pieces.push([node, node.data])
-      else if ((node as Element).getAttribute('role') === 'img') {
+      else if ((node as Element).getAttribute('role') === 'img' && !node.textContent) {
         pieces.push([node, (node as Element).getAttribute('aria-label') ?? ''])
       }
     }
