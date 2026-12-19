@@ -28,7 +28,7 @@ export default function Layout(props: { children: JSX.Element }) {
     { name: 'skill-at-location' },
   )
   return (
-    <Page>
+    <Page home={paths.skills()}>
       <BreadCrumbs />
       <Meta href={paths.skills} title="Compétences">
         {/* Keyed by the id: another skill's page builds its levels again. */}
