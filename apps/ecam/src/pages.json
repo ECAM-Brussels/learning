@@ -2,11 +2,13 @@
   "/IA1M": {
     "title": "Fondations mathématiques de l'IA",
     "course": "Fondations mathématiques de l'IA",
+    "release": "2027-01-31T17:00:00.000Z",
     "sequences": []
   },
   "/IA1M/matrices/exercises-1": {
     "title": "Exercise session 1: Vectors and linear models",
     "course": "Fondations mathématiques de l'IA",
+    "release": "2027-01-31T17:00:00.000Z",
     "sequences": [
       {
         "id": "IA1M-session-1-prerequisites",
