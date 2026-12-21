@@ -59,7 +59,7 @@ export const Page: ParentComponent<{
    * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
    */
   home?: string
-  /** What the bar of a narrow screen shows of the reader's work on the page, such as `MyPageProgress`. */
+  /** The reader's work on the page, such as `MyPageProgress`, beside the table of contents. */
   status?: JSX.Element
 }> = (props) => {
   const location = useLocation()
@@ -200,6 +200,12 @@ export const Page: ParentComponent<{
           </button>
           <Show when={!hidden()}>
             <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
+              <Show when={place()}>
+                {(place) => (
+                  <p class="my-2 pl-2 font-display font-semibold text-sky-900">{place()}</p>
+                )}
+              </Show>
+              <Show when={props.status}>{(status) => <div class="mb-4 pl-2">{status()}</div>}</Show>
               <h1 class="my-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                 {label().contents}
               </h1>
