@@ -1057,6 +1057,26 @@ describe('expression', () => {
       result: ['3 \\cdot 2', '3 - \\left(-3\\right)', '\\left(-2\\right)^2', '2a'],
     }),
     define({
+      desc: 'subs: writes coefficients as by hand, 1 left out and their sign before them',
+      promise: () =>
+        [
+          expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: 1, b: -1 }),
+          expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: -1, b: 2 }),
+          expr('a x - b y').subs({ a: 2, b: -3 }),
+          expr('a x + b y').subs({ a: '\\frac{1}{2}', b: '-\\frac{1}{3}' }),
+          expr('2x + 3').subs({ x: -1 }),
+          expr('x + y').subs({ y: -3 }),
+        ].map((e) => e.latex()),
+      result: [
+        '\\mathbf{x} - \\mathbf{y}',
+        '-\\mathbf{x} + 2\\mathbf{y}',
+        '2x + 3y',
+        '\\frac{1}{2}x - \\frac{1}{3}y',
+        '2 \\cdot \\left(-1\\right) + 3',
+        'x + \\left(-3\\right)',
+      ],
+    }),
+    define({
       desc: 'subs: does not substitute the variable of a derivative',
       promise: () => expr('x^2').diff().subs({ x: 3 }).isEqual(6),
       result: true,

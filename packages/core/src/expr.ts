@@ -37,7 +37,13 @@ import {
   unitText,
 } from './physics'
 import symapi from './symapi'
-import { calculationSteps, expansionSteps, type Line, writtenLatex } from './written'
+import {
+  calculationSteps,
+  expansionSteps,
+  type Line,
+  writeCoefficients,
+  writtenLatex,
+} from './written'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -1323,7 +1329,9 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       }
       const substituted = sanitize(ce.expr(json, { form: 'raw' }).subs(substitutions).json)
       // A value still to be computed, such as a simplification, is displayed once it is.
-      return hasInstructionOp(substituted) ? node(substituted) : writtenNode(substituted)
+      return hasInstructionOp(substituted)
+        ? node(substituted)
+        : writtenNode(writeCoefficients(substituted))
     },
     /**
      * The solutions of the equation in `x`, or the variable given, as a set:
