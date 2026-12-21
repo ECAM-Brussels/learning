@@ -151,6 +151,13 @@ export const LABEL_FONT_SIZE = 16
 
 type Vec2 = [number, number]
 
+/**
+ * The half-width of a square view that shows these vectors, at least 3, with a margin:
+ * the same on every axis, so that parallel arrows look parallel and angles undistorted.
+ */
+export const squareRange = (...vectors: Vector[]) =>
+  Math.max(3, ...vectors.flatMap((x) => x.N()).map(Math.abs)) + 1
+
 // A point at fraction t along the segment [from, to],
 // shifted by `distance` to its left (side = 1) or to its right (side = -1).
 function besideSegment(from: Vec2, to: Vec2, t: number, side: 1 | -1, distance = 0.35): Vec2 {
@@ -448,8 +455,7 @@ export function IndependentVectors3D() {
 export function TwoVectors(props: { x: Vector; y: Vector }) {
   const x = () => props.x.N()
   const y = () => props.y.N()
-  // The same on every axis, so that the angle between the arrows is not distorted.
-  const range = () => Math.max(3, ...[...x(), ...y()].map(Math.abs)) + 1
+  const range = () => squareRange(props.x, props.y)
   return (
     <Show
       when={x().length === 2}
@@ -512,7 +518,7 @@ export function ThreeVectors3D(props: {
       .reduce((total, c) => total + Math.abs(c), 0)
     return props.plane ?? pairs[sum % 3]!
   }
-  const range = () => Math.max(3, ...vectors().flat().map(Math.abs)) + 1
+  const range = () => squareRange(props.x1, props.x2, props.x3)
   // On the side of the plane opposite u + v, where neither of its two vectors points.
   const spanLabel = (): Vec3 => {
     const [u, v] = plane().map((i) => vectors()[i]!) as [Vec3, Vec3]
@@ -546,7 +552,7 @@ export function ThreeVectors3D(props: {
 }
 
 // az and el are JSXGraph's camera angles (in radians); 1 and 0.3 are its defaults.
-function View3D(props: {
+export function View3D(props: {
   range?: number
   // The shaded rear planes are most of a view's cost: about 3 times to build, 7 times to update.
   walls?: boolean
@@ -621,8 +627,8 @@ function PlaneSpan(props: { x: Vec3; y: Vec3 }) {
         fillOpacity={0.25}
         strokeColor={SPAN_LABEL_COLOR}
       />
-      <Arrow3D to={props.x} color="#0369a1" />
-      <Arrow3D to={props.y} color="#b45309" />
+      <Arrow3D to={props.x} color={X1_COLOR} />
+      <Arrow3D to={props.y} color={X2_COLOR} />
     </>
   )
 }

@@ -1,7 +1,8 @@
 import { describe } from 'bun:test'
 
 const { drawsWholeNumbers } = await import('./test.helpers')
-const { answers, ends, shows, testConversation } = await import('@learning/core/testing')
+const { answers, ends, shows, testConversation, typedVector } =
+  await import('@learning/core/testing')
 const { FeatureVector, PriceEstimate, randomFeatureVector, randomNotAFeature } =
   await import('./_features')
 
@@ -12,7 +13,7 @@ const houses = { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], hous
 describe('FeatureVector', () => {
   testConversation('house 2 written as a vector', () => <FeatureVector {...houses} />, [
     shows('Write house 2 as a feature vector'),
-    answers(FeatureVector, { x1: '105', x2: '3', x3: '8' }),
+    answers(FeatureVector, { x3: typedVector(105, 3, 8) }),
     shows('Right!'),
     ends(),
   ])

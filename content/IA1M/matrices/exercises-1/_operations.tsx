@@ -1,7 +1,6 @@
-import { createDerivedStep, tex } from '@learning/core'
+import { createDerivedStep, expr, tex, vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { randomInt, range, sample, shuffle } from 'es-toolkit'
-import * as v from 'valibot'
 import { VectorAnswer } from '../questions.shared'
 
 // Each question's numbers are drawn by the function before it,
@@ -17,23 +16,20 @@ export const randomTranspose = () => {
 
 export const Transpose = createDerivedStep(
   MultipleChoice,
-  { x: v.array(v.number()) },
+  { x: 'vector' },
   ({ x }) => {
-    const row = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' & ')}\end{pmatrix}`
-    const column = (cs: number[]) => tex`\begin{pmatrix}${cs.join(' \\\\ ')}\end{pmatrix}`
-    const reversed = [...x].reverse()
+    const reversed = vector([...x.components].reverse())
     return {
       prompt: (
         <p>
-          What is {tex`\mathbf{x}^T`} for{' '}
-          {tex`\mathbf{x}=\begin{pmatrix}${x.join(' \\\\ ')}\end{pmatrix}`}?
+          What is {tex`\mathbf{x}^T`} for {tex`\mathbf{x}=${x}`}?
         </p>
       ),
       choices: {
-        row: row(x),
-        reversedRow: row(reversed),
-        column: column(x),
-        reversedColumn: column(reversed),
+        row: tex`${x.transpose()}`,
+        reversedRow: tex`${reversed.transpose()}`,
+        column: tex`${x}`,
+        reversedColumn: tex`${reversed}`,
       },
       answer: 'row',
       shuffle: true,
@@ -45,7 +41,7 @@ export const Transpose = createDerivedStep(
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         <p>Transposing turns the column into a row, and keeps the components in the same order:</p>
         {tex`
-        \mathbf{x}^T=\begin{pmatrix}${ctx.data.x.join(' & ')}\end{pmatrix}`}
+        \mathbf{x}^T=${ctx.data.x.transpose()}`}
       </>
     ),
   },
@@ -116,30 +112,25 @@ export const ScalarMultiple = createDerivedStep(
   VectorAnswer,
   { x: 'vector', alpha: 'number' },
   ({ x, alpha }) => {
-    // 1x is written x, and -1x is written -x.
-    const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+    const multiple = expr('a\\mathbf{x}').subs({ a: alpha })
     return {
       prompt: (
         <p>
-          Compute {tex`${coefficient(alpha)}\mathbf{x}`} for {tex`\mathbf{x}=${x}`}.
+          Compute {tex`${multiple}`} for {tex`\mathbf{x}=${x}`}.
         </p>
       ),
-      label: `${coefficient(alpha)}\\mathbf{x}`,
+      label: multiple,
       answer: x.scale(alpha),
     }
   },
   {
-    feedback: (ctx) => {
-      // 1x is written x, and -1x is written -x.
-      const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          {tex`
-          ${coefficient(ctx.data.alpha)}\mathbf{x}=${coefficient(ctx.data.alpha)}${ctx.data.x}=${ctx.data.x.scale(ctx.data.alpha)}`}
-        </>
-      )
-    },
+    feedback: (ctx) => (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        {tex`
+        ${expr('a\\mathbf{x}').subs({ a: ctx.data.alpha })}=${ctx.data.alpha}${ctx.data.x}=${ctx.data.x.scale(ctx.data.alpha)}`}
+      </>
+    ),
   },
 )
 
@@ -161,9 +152,7 @@ export const LinearCombination = createDerivedStep(
   VectorAnswer,
   { x: 'vector', y: 'vector', alpha: 'number', beta: 'number' },
   ({ x, y, alpha, beta }) => {
-    // 1x is written x, and -1x is written -x.
-    const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
-    const combination = `${coefficient(alpha)}\\mathbf{x}${beta > 0 ? '+' : ''}${coefficient(beta)}\\mathbf{y}`
+    const combination = expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })
     return {
       prompt: (
         <p>
@@ -176,16 +165,15 @@ export const LinearCombination = createDerivedStep(
   },
   {
     feedback: (ctx) => {
-      // 1x is written x, and -1x is written -x.
-      const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
+      const combination = () =>
+        expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: ctx.data.alpha, b: ctx.data.beta })
       const ax = () => ctx.data.x.scale(ctx.data.alpha)
       const by = () => ctx.data.y.scale(ctx.data.beta)
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           {tex`
-          ${coefficient(ctx.data.alpha)}\mathbf{x}${ctx.data.beta > 0 ? '+' : ''}${coefficient(ctx.data.beta)}\mathbf{y}
-          =${ax()}+${by()}=${ax().add(by())}`}
+          ${combination()}=${ax()}+${by()}=${ax().add(by())}`}
         </>
       )
     },

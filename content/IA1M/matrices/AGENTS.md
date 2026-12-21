@@ -19,7 +19,7 @@ Only use it for the dot product.
 
 ## Vectors
 
-Write a vector in bold, `\mathbf{x}`, never `\mathbf{x}` or an arrow written by hand,
+Write a vector in bold, `\mathbf{x}`, never `\vec{x}` or an arrow written by hand,
 in figures too.
 The site renders a page's own formulas as it is built,
 so a macro of the layout couldn't redefine `\vec` for them.
@@ -27,8 +27,8 @@ so a macro of the layout couldn't redefine `\vec` for them.
 ## Vectors and matrices in parentheses
 
 Write vectors and matrices with `pmatrix`, in parentheses, never `bmatrix`.
-The vectors that `expr` writes still show in square brackets,
-until `@learning/core` lets a course choose parentheses (`MathNotation`).
+The vectors and matrices that `expr` writes, and the vector fields, follow
+`<MathNotation matrixDelimiters="parentheses">` in the course's `_layout.tsx`.
 
 ## Capital letters
 

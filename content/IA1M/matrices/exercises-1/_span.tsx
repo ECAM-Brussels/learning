@@ -3,21 +3,29 @@ import {
   createDerivedStep,
   createStep,
   expr,
-  matrix,
   schemas,
   tex,
+  vector,
+  type Expression,
   type Vector,
 } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { For, Match, Show, Switch } from 'solid-js'
+import { createMemo, For, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { LABEL_FONT_SIZE, ThreeVectors3D, X1_COLOR, X2_COLOR, X3_COLOR } from '../vectors.figures'
+import {
+  LABEL_FONT_SIZE,
+  squareRange,
+  ThreeVectors3D,
+  X1_COLOR,
+  X2_COLOR,
+  X3_COLOR,
+} from '../vectors.figures'
 import { DependenceThreeVectors, Determinant } from './_dependence-three-vectors'
 import { DependenceTwoVectors } from './_dependence-two-vectors'
 
 /**
- * Whether x3 is in span(x1, x2). A wrong answer asks for the triple product,
- * which tells whether the three vectors are coplanar.
+ * Whether x3 is in span(x1, x2), for x1 and x2 independent, whose span is a plane.
+ * A wrong answer asks for the triple product, which tells whether the three vectors are coplanar.
  */
 export const InSpan = createDerivedStep(
   MultipleChoice,
@@ -33,15 +41,18 @@ export const InSpan = createDerivedStep(
       </>
     ),
     choices: { yes: 'Yes', no: 'No' },
-    answer: matrix.fromColumns(data.x1, data.x2, data.x3).det().N() === 0 ? 'yes' : 'no',
+    answer: data.x3.isInSpan(data.x1, data.x2).then((inSpan) => (inSpan ? 'yes' : 'no')),
   }),
   {
     feedback: (ctx) => {
+      const inSpan = createMemo(() => ctx.data.x3.isInSpan(ctx.data.x1, ctx.data.x2), {
+        name: 'in-span',
+      })
       const conclusion = () => (
         <>
           <p>
             <Show
-              when={matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det().N() === 0}
+              when={inSpan()}
               fallback={
                 <>
                   Their triple product is not 0: the three vectors are not coplanar, so{' '}
@@ -103,26 +114,20 @@ export const Basis = createDerivedStep(
         </>
       ),
       choices: { yes: 'Yes', no: 'No' },
-      // Checked in this order: only as many vectors as the dimension have a determinant.
-      answer:
-        data.vectors.length === n &&
-        matrix
-          .fromColumns(...data.vectors)
-          .det()
-          .N() !== 0
-          ? 'yes'
-          : 'no',
+      // A basis has as many vectors as the dimension, and they are independent.
+      answer: vector
+        .areDependent(...data.vectors)
+        .then((dependent) => (data.vectors.length === n && !dependent ? 'yes' : 'no')),
     }
   },
   {
     feedback: (ctx) => {
       const n = () => ctx.data.vectors[0]!.dimension
       const count = () => ctx.data.vectors.length
-      const independent = () =>
-        matrix
-          .fromColumns(...ctx.data.vectors)
-          .det()
-          .N() !== 0
+      const dependent = createMemo(() => vector.areDependent(...ctx.data.vectors), {
+        name: 'basis-dependent',
+      })
+      const independent = () => !dependent()
       const conclusion = () => (
         <p>
           So these vectors {independent() ? 'form' : "don't form"} a basis of{' '}
@@ -185,15 +190,19 @@ export const Basis = createDerivedStep(
  * x, y and z on a grid. Given α and β, also the parallelogram that gives them:
  * αx and βy, and the sides through the tip of z parallel to y and to x.
  */
-function ThreeVectors2D(props: { x: Vector; y: Vector; z: Vector; alpha?: number; beta?: number }) {
+function ThreeVectors2D(props: {
+  x: Vector
+  y: Vector
+  z: Vector
+  alpha?: Expression
+  beta?: Expression
+}) {
   const x = () => props.x.N() as [number, number]
   const y = () => props.y.N() as [number, number]
   const z = () => props.z.N() as [number, number]
-  const alphaX = () => x().map((c) => (props.alpha ?? 0) * c) as [number, number]
-  const betaY = () => y().map((c) => (props.beta ?? 0) * c) as [number, number]
-  // The same on every axis, so that parallel arrows also look parallel.
-  const range = () =>
-    Math.max(3, ...[...x(), ...y(), ...z(), ...alphaX(), ...betaY()].map(Math.abs)) + 1
+  const alphaX = () => props.x.scale(props.alpha ?? 0).N() as [number, number]
+  const betaY = () => props.y.scale(props.beta ?? 0).N() as [number, number]
+  const range = () => squareRange(props.x, props.y, props.z, vector(alphaX()), vector(betaY()))
   const name = (position: [number, number], tex: string, color: string) => (
     <Board.Point
       position={position}
@@ -231,98 +240,84 @@ function ThreeVectors2D(props: { x: Vector; y: Vector; z: Vector; alpha?: number
 export const ReadCoefficients = createStep({
   options: { allowResubmissions: true },
   schema: {
-    data: v.pipe(
-      v.object({ x: schemas.vector, y: schemas.vector, z: schemas.vector }),
-      v.transform((data) => {
-        // Cramer's rule: z = αx + βy is a system of two equations.
-        const det = matrix.fromColumns(data.x, data.y).det().N()
-        return {
-          ...data,
-          alpha: matrix.fromColumns(data.z, data.y).det().N() / det,
-          beta: matrix.fromColumns(data.x, data.z).det().N() / det,
-        }
-      }),
-    ),
+    data: { x: 'vector', y: 'vector', z: 'vector' },
     inputs: { alpha: 'expr', beta: 'expr' },
   },
-  prompt: (ctx) => {
-    // Once graded, α and β each get their own mark, rather than the grade of both.
-    const isRight = (name: 'alpha' | 'beta') => {
-      if (ctx.state.correct === undefined) return undefined
-      const attempt = ctx.state.saved?.[name]
-      return attempt !== undefined && Math.abs(expr(attempt).N() - ctx.data[name]) < 1e-9
-    }
-    return (
-      <>
-        <p>
-          Read on the figure the numbers {tex`\alpha`} and {tex`\beta`} such that
-        </p>
-        {tex`
+  compute: {
+    // x and y are independent: z = αx + βy for exactly one α and one β.
+    asked: async ({ data }) => {
+      const [alpha, beta] = (await data.z.coefficientsIn(data.x, data.y))!
+      return { alpha: alpha!, beta: beta! }
+    },
+  },
+  prompt: (ctx) => (
+    <>
+      <p>
+        Read on the figure the numbers {tex`\alpha`} and {tex`\beta`} such that
+      </p>
+      {tex`
         \mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}`}
-        <div class="flex justify-center">
-          <ThreeVectors2D x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
-        </div>
-        <Attempt correct={isRight('alpha')}>
-          {tex`\alpha=`}
-          {ctx.inputs.alpha}
-        </Attempt>
-        <Attempt correct={isRight('beta')}>
-          {tex`\beta=`}
-          {ctx.inputs.beta}
-        </Attempt>
-      </>
-    )
-  },
-  grade: (ctx) => [
-    ctx.inputs.alpha.isEqual(ctx.data.alpha),
-    ctx.inputs.beta.isEqual(ctx.data.beta),
-  ],
-  feedback: (ctx) => {
-    const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)
-    return (
-      <Show
-        when={ctx.correct}
-        fallback={
-          <>
-            <p>
-              Not quite. Project {tex`\mathbf{z}`} onto the line of {tex`\mathbf{x}`}, parallel to{' '}
-              {tex`\mathbf{y}`}, and also project {tex`\mathbf{z}`} onto the line of{' '}
-              {tex`\mathbf{y}`}, parallel to {tex`\mathbf{x}`}. You have now formed a parallelogram
-              with diagonal {tex`\mathbf{z}`} is, and whose sides are {tex`\alpha\mathbf{x}`} and{' '}
-              {tex`\beta\mathbf{y}`}. Try again to read {tex`\alpha`} and {tex`\beta`} from the
-              figure!
-            </p>
-            <div class="flex justify-center">
-              <ThreeVectors2D
-                x={ctx.data.x}
-                y={ctx.data.y}
-                z={ctx.data.z}
-                alpha={ctx.data.alpha}
-                beta={ctx.data.beta}
-              />
-            </div>
-          </>
-        }
-      >
-        <p>
-          Right! {tex`\alpha\mathbf{x}`} and {tex`\beta\mathbf{y}`} are the projections of{' '}
-          {tex`\mathbf{z}`} onto the lines of {tex`\mathbf{x}`} and {tex`\mathbf{y}`}, each parallel
-          to the other vector, and {tex`\mathbf{z}`} is the diagonal of the parallelogram they form:
-        </p>
-        {tex`
-        \mathbf{z}=${coefficient(ctx.data.alpha)}\mathbf{x}${ctx.data.beta < 0 ? '' : '+'}${coefficient(ctx.data.beta)}\mathbf{y}`}
-        <div class="flex justify-center">
-          <ThreeVectors2D
-            x={ctx.data.x}
-            y={ctx.data.y}
-            z={ctx.data.z}
-            alpha={ctx.data.alpha}
-            beta={ctx.data.beta}
-          />
-        </div>
-      </Show>
-    )
-  },
+      <div class="flex justify-center">
+        <ThreeVectors2D x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
+      </div>
+      {/* Once graded, α and β each get their own mark, rather than the grade of both. */}
+      <Attempt field="alpha">
+        {tex`\alpha=`}
+        {ctx.inputs.alpha}
+      </Attempt>
+      <Attempt field="beta">
+        {tex`\beta=`}
+        {ctx.inputs.beta}
+      </Attempt>
+    </>
+  ),
+  grade: (ctx) => ({
+    alpha: ctx.inputs.alpha.isEqual(ctx.computed.alpha),
+    beta: ctx.inputs.beta.isEqual(ctx.computed.beta),
+  }),
+  feedback: (ctx) => (
+    <Show
+      when={ctx.correct}
+      fallback={
+        <>
+          <p>
+            Not quite. Project {tex`\mathbf{z}`} onto the line of {tex`\mathbf{x}`}, parallel to{' '}
+            {tex`\mathbf{y}`}, and also project {tex`\mathbf{z}`} onto the line of {tex`\mathbf{y}`}
+            , parallel to {tex`\mathbf{x}`}. You have now formed a parallelogram whose diagonal is{' '}
+            {tex`\mathbf{z}`}, and whose sides are {tex`\alpha\mathbf{x}`} and{' '}
+            {tex`\beta\mathbf{y}`}. Try again to read {tex`\alpha`} and {tex`\beta`} from the
+            figure!
+          </p>
+          <div class="flex justify-center">
+            <ThreeVectors2D
+              x={ctx.data.x}
+              y={ctx.data.y}
+              z={ctx.data.z}
+              alpha={ctx.computed.alpha}
+              beta={ctx.computed.beta}
+            />
+          </div>
+        </>
+      }
+    >
+      <p>
+        Right! {tex`\alpha\mathbf{x}`} and {tex`\beta\mathbf{y}`} are the projections of{' '}
+        {tex`\mathbf{z}`} onto the lines of {tex`\mathbf{x}`} and {tex`\mathbf{y}`}, each parallel
+        to the other vector, and {tex`\mathbf{z}`} is the diagonal of the parallelogram they form:
+      </p>
+      {tex`
+        \mathbf{z}=${expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: ctx.computed.alpha, b: ctx.computed.beta })}`}
+      <div class="flex justify-center">
+        <ThreeVectors2D
+          x={ctx.data.x}
+          y={ctx.data.y}
+          z={ctx.data.z}
+          alpha={ctx.computed.alpha}
+          beta={ctx.computed.beta}
+        />
+      </div>
+    </Show>
+  ),
 })
 
 /**

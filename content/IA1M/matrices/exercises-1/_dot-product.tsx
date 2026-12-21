@@ -1,12 +1,11 @@
 import { Attempt } from '@learning/components'
-import { createDerivedStep, createStep, expr, schemas, tex } from '@learning/core'
+import { createDerivedStep, createStep, schemas, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { Simple } from '@learning/exercises/math/Simple'
 import { randomInt, range, sample, sum } from 'es-toolkit'
-import { For, Show } from 'solid-js'
+import { createMemo, For, Show } from 'solid-js'
 import * as v from 'valibot'
 import { TwoVectors } from '../vectors.figures'
-import { writtenDot } from './_vectors'
 
 // Each question's numbers are drawn by the function before it,
 // given in the page as `data={randomDotProduct2D}`:
@@ -37,7 +36,7 @@ export const DotProduct = createDerivedStep(
   {
     feedback: (ctx) => (
       <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite:'}</p>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
       </>
     ),
@@ -110,14 +109,6 @@ export const Similarity = createStep({
   prompt: (ctx) => {
     // Bold lowercase initials name the vectors: e for Elise.
     const letter = (i: number) => `\\mathbf{${ctx.data.people[i]!.name[0]!.toLowerCase()}}`
-    // Once graded, each line gets its own mark, rather than the grade of all three.
-    // The dot products are whole numbers, so they are compared at once, without SymAPI.
-    const isRight = (i: number) => {
-      if (ctx.state.correct === undefined) return undefined
-      const attempt = [ctx.state.saved?.b, ctx.state.saved?.c, ctx.state.saved?.d][i]
-      const expected = ctx.data.people[0]!.ratings.dot(ctx.data.people[i + 1]!.ratings).N()
-      return attempt !== undefined && expr(attempt).N() === expected
-    }
     return (
       <>
         <p>
@@ -150,11 +141,12 @@ export const Similarity = createStep({
           Each person is described by the vector of their ratings. Compare{' '}
           {ctx.data.people[0]!.name} ({tex`${letter(0)}`}) to the others:
         </p>
-        <For each={[ctx.inputs.b, ctx.inputs.c, ctx.inputs.d]}>
-          {(field, i) => (
-            <Attempt correct={isRight(i())}>
+        {/* Each line gets its own mark once graded, rather than the grade of all three. */}
+        <For each={['b', 'c', 'd'] as const}>
+          {(name, i) => (
+            <Attempt field={name}>
               {tex`${letter(0)}^T${letter(i() + 1)}=`}
-              {field}
+              {ctx.inputs[name]}
             </Attempt>
           )}
         </For>
@@ -163,9 +155,12 @@ export const Similarity = createStep({
   },
   grade: (ctx) => {
     const [first, ...others] = ctx.data.people
-    return [ctx.inputs.b, ctx.inputs.c, ctx.inputs.d].map((attempt, i) =>
-      attempt.isEqual(first!.ratings.dot(others[i]!.ratings)),
-    )
+    const dot = (i: number) => first!.ratings.dot(others[i]!.ratings)
+    return {
+      b: ctx.inputs.b.isEqual(dot(0)),
+      c: ctx.inputs.c.isEqual(dot(1)),
+      d: ctx.inputs.d.isEqual(dot(2)),
+    }
   },
   feedback: (ctx) => (
     <Show
@@ -256,43 +251,37 @@ export const randomMissingComponent = () => {
     const [a, b, d, e] = range(4).map(() => randomInt(-4, 5)) as [number, number, number, number]
     const c = sample([-2, -1, 1, 2])
     const t = -(a * d + b * e) / c
-    if (Number.isInteger(t) && Math.abs(t) <= 10) return { x: [a, b, c], y: [d, e] }
+    if (Number.isInteger(t) && Math.abs(t) <= 10) return { x: [a, b, c], y: [d, e, 't'] }
   }
 }
 
-/** x and the first two components of y; the third, t, makes them orthogonal. */
+/** x, and y whose last component is t: the t that makes them orthogonal. */
 export const MissingComponent = createDerivedStep(
   Simple,
-  { x: 'vector', y: v.array(v.number()) },
+  { x: 'vector', y: 'vector' },
   (data) => ({
     prompt: (
       <p>
-        For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and{' '}
-        {tex`\mathbf{y}=\begin{pmatrix}${data.y[0]}\\${data.y[1]}\\t\end{pmatrix}`} orthogonal?
+        For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}{' '}
+        orthogonal?
       </p>
     ),
     label: 't =',
-    grade: (attempt) => {
-      const [a, b, c] = data.x.N()
-      const [d, e] = data.y
-      return attempt.isEqual(-(a! * d! + b! * e!) / c!)
+    grade: async (attempt) => {
+      const [t] = await data.x.dot(data.y).roots()
+      return attempt.isEqual(t!)
     },
   }),
   {
     feedback: (ctx) => {
-      const t = () => {
-        const [a, b, c] = ctx.data.x.N()
-        const [d, e] = ctx.data.y
-        return -(a! * d! + b! * e!) / c! || 0
-      }
+      const t = createMemo(async () => (await ctx.data.x.dot(ctx.data.y).roots())[0]!, {
+        name: 'missing-component-t',
+      })
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>They are orthogonal when</p>
-          {tex.steps(
-            ['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot([...ctx.data.y, 't']).steps()],
-            '= 0',
-          )}
+          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()], '= 0')}
           <p>that is when</p>
           {tex`
           t=${t()}`}
@@ -323,7 +312,7 @@ export const SquaredNorm = createDerivedStep(
         <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
         {tex.steps([
           '||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}',
-          ...writtenDot(ctx.data.x, ctx.data.x).steps(),
+          ...ctx.data.x.dot(ctx.data.x).steps(),
         ])}
       </>
     ),
@@ -357,12 +346,10 @@ export const SquaredDistance = createDerivedStep(
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          {tex`
-          ||\mathbf{x}-\mathbf{y}||^2=\left\|${difference()}\right\|^2`}
-          {tex.steps([
-            '||\\mathbf{x}-\\mathbf{y}||^2',
-            ...writtenDot(difference(), difference()).steps(),
-          ])}
+          <p>
+            The difference is {tex`\mathbf{x}-\mathbf{y}=${difference()}`}, and its squared norm
+          </p>
+          {tex.steps(['||\\mathbf{x}-\\mathbf{y}||^2', ...difference().dot(difference()).steps()])}
         </>
       )
     },
