@@ -119,28 +119,28 @@ scenario('a teacher finds a student by name, then sees their progress', async ()
 scenario("a teacher sees a course's table, a row per student who answered", async () => {
   const email = '24023@ecam.be'
   await addStudent(email, 'Noah Lambert')
-  const pupil = await openPage(browser, site, email)
-  await answerMultipleChoice(pupil.page, 'B')
-  await pupil.close()
+  await site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct)
+    values (${email}, '/MN1M/01-python', ${pages['/MN1M/01-python'].sequences[0]!.id}, '{}', '{}', true, true)`
 
   const teacher = await openPage(browser, site, admin)
   const { page } = teacher
   await page.goto('/students')
-  await page
-    .getByRole('navigation', { name: 'Cours' })
-    .getByRole('link', { name: 'Documentation' })
-    .click()
+  const courses = page.getByRole('navigation', { name: 'Cours' })
+  // The documentation and the skills' pages have exercises, but are no course.
+  await courses.getByRole('link', { name: 'Méthodes numériques' }).waitFor()
+  expect(await courses.getByRole('link', { name: /Documentation|Compétences/ }).count()).toBe(0)
+  await courses.getByRole('link', { name: 'Méthodes numériques' }).click()
   await page.waitForURL('**/students?course=*')
   const row = page.getByRole('row').filter({ hasText: 'Noah Lambert' })
   await row.waitFor()
-  await page.getByRole('columnheader', { name: 'Ajouter des exercices' }).waitFor()
+  await page.getByRole('columnheader', { name: 'Séance 1: Introduction à Python' }).waitFor()
   // One exercise right out of the course's, in the total column.
   expect(await row.innerText()).toMatch(/\b1\/\d+/)
   await row.getByRole('link', { name: 'Noah Lambert' }).click()
   await page.getByRole('heading', { name: 'Noah Lambert' }).waitFor()
 
   await teacher.close()
-  expect([...pupil.errors, ...teacher.errors]).toEqual([])
+  expect(teacher.errors).toEqual([])
 })
 
 scenario("a student can't see the other students", async () => {
@@ -204,6 +204,14 @@ scenario('the home page lists every course, those a student works on first', asy
       values (${email}, ${url}, ${sequenceId}, '{}', '{}', ${submitted}, ${submitted || null}, ${day})`
   await save('/MN1M/01-python', pages['/MN1M/01-python'].sequences[0]!.id, true, '2026-10-01')
   await save('/SA4T/01-divide-and-conquer', 'dc-merge-by-hand', true, '2026-11-01')
+  // Answered since, but in the documentation and a skill's page, which are no course.
+  await save('/doc/design', pages['/doc/design'].sequences[0]!.id, true, '2026-11-15')
+  await save(
+    '/skills/algebra/factoring',
+    pages['/skills/algebra/factoring'].sequences[0]!.id,
+    true,
+    '2026-11-20',
+  )
   // Opened, but never answered.
   await save(
     '/MA1M/diagnostic-test',

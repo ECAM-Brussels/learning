@@ -4,6 +4,7 @@ import { getStudents, hasPermissions, type PageEntry, type Student } from '@lear
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import * as v from 'valibot'
+import { courses } from '../../courses'
 import pages from '../../pages.json'
 import { paths } from '../../router'
 import { dateFormat, roles } from '../_profile'
@@ -16,16 +17,12 @@ export const route = {
   },
 } satisfies RouteDefinition
 
-/** Each course with exercises, by address, such as `/MN1M`, and title. */
-const courses = [
-  ...new Map(
-    Object.entries(pages as Record<string, PageEntry>).flatMap(([url, page]) =>
-      page.course && page.sequences.length > 0
-        ? [[`/${url.split('/')[1]}`, page.course] as const]
-        : [],
-    ),
+/** The courses with exercises: those of `doc` and `skills` are no course's. */
+const coursesWithExercises = courses.filter((course) =>
+  Object.entries(pages as Record<string, PageEntry>).some(
+    ([url, page]) => url.startsWith(`${course.url}/`) && page.sequences.length > 0,
   ),
-].toSorted(([, a], [, b]) => a.localeCompare(b, 'fr'))
+)
 
 export default function Students() {
   const canSee = createMemo(() => hasPermissions(['exercise:read']), { name: 'can-see-students' })
@@ -64,10 +61,13 @@ function Courses(props: { current?: string }) {
       <a href={paths.students} class={chip(!props.current)}>
         Tou·tes les étudiant·es
       </a>
-      <For each={courses}>
-        {([course, title]) => (
-          <a href={paths.students({ course })} class={chip(props.current === course)}>
-            {title}
+      <For each={coursesWithExercises}>
+        {(course) => (
+          <a
+            href={paths.students({ course: course.url })}
+            class={chip(props.current === course.url)}
+          >
+            {course.title}
           </a>
         )}
       </For>
