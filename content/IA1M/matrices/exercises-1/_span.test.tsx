@@ -146,8 +146,10 @@ describe('ReadCoefficients', () => {
     () => <ReadCoefficients {...plane} />,
     [
       answers(ReadCoefficients, { alpha: '2', beta: '1' }),
+      shows('Incorrect'),
       shows('Project'),
       answers(ReadCoefficients, { alpha: '2', beta: '-1' }),
+      shows('Correct'),
       shows('Right!'),
       ends(),
     ],

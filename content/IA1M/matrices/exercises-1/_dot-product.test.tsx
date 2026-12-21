@@ -103,8 +103,10 @@ describe('Similarity', () => {
 
   testConversation('a wrong dot product, then tried again', () => <Similarity people={people} />, [
     answers(Similarity, { b: '2', c: '3', d: '0' }),
+    shows('Incorrect'),
     shows('check the dot products marked with a cross'),
     answers(Similarity, { b: '2', c: '-3', d: '0' }),
+    shows('Correct'),
     shows('Indeed!'),
     ends(),
   ])
