@@ -80,7 +80,7 @@ function ByStudentLink(props: { course: string }) {
   )
 }
 
-/** The reader's progress on one page, such as on the card that leads to it; nothing for a guest. */
+/** The reader's progress on one page, such as on the card that leads to it; nothing for a guest, or on a page without exercises. */
 export function MyPageProgress(props: { url: string; class?: string }) {
   const url = () => normalizeUrl(props.url)
   const page = createMemo(
@@ -92,7 +92,7 @@ export function MyPageProgress(props: { url: string; class?: string }) {
   )
   return (
     <Boundary>
-      <Show when={page()}>
+      <Show when={page()?.exercises.length ? page() : undefined}>
         {(page) => (
           <div class={cn('flex items-center gap-3', props.class)}>
             <ProgressBar exercises={page().exercises} />

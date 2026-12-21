@@ -1,4 +1,4 @@
-import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { faChevronDown, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { MDXProvider } from '@learning/mdx'
 import { useLocation } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
@@ -18,7 +18,7 @@ import { cn } from './classes'
 import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
-import { useLang, useShowsTOC, type Lang } from './Meta'
+import { useCrumbs, useLang, useShowsTOC, type Lang } from './Meta'
 
 export type TOCEntry = {
   title: () => JSX.Element
@@ -59,6 +59,8 @@ export const Page: ParentComponent<{
    * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
    */
   home?: string
+  /** The reader's work on the page, such as `MyPageProgress`, beside the table of contents. */
+  status?: JSX.Element
 }> = (props) => {
   const location = useLocation()
   const isHome = () =>
@@ -87,6 +89,13 @@ export const Page: ParentComponent<{
 
   const wantsTOC = useShowsTOC()
   const showsTOC = () => wantsTOC() && !isHome()
+  let bar!: HTMLDetailsElement
+  const crumbs = useCrumbs()
+  /** "Séance 3" of "Séance 3: Différences finies", the page's place in its course. */
+  const place = () => {
+    const title = crumbs.at(-1)?.title
+    return title?.includes(':') ? title.split(':')[0]!.trim() : undefined
+  }
   const [hidden, setHidden] = createSignal(false, { name: 'toc-hidden' })
 
   const context = {
@@ -102,6 +111,54 @@ export const Page: ParentComponent<{
       data-landing={isHome() ? '' : undefined}
       class="relative container mx-auto w-screen pb-1 xl:flex"
     >
+      {/* Below xl, where the contents would follow the page: a bar that stays in sight. */}
+      <Show when={showsTOC()}>
+        <details
+          ref={bar}
+          class="group/bar sticky top-(--sticky-navbar,0px) z-30 bg-white/95 shadow-sm backdrop-blur-sm xl:hidden print:hidden"
+        >
+          <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-2.5 sm:px-8 [&::-webkit-details-marker]:hidden">
+            <Show
+              when={toc()[latest(active)]}
+              fallback={<span class="text-sm text-slate-500">{label().contents}</span>}
+            >
+              {(entry) => (
+                <>
+                  <Show when={place()}>
+                    {(place) => (
+                      <span class="shrink-0 text-xs font-semibold text-slate-500">{place()}</span>
+                    )}
+                  </Show>
+                  <span class="text-xs text-slate-400 tabular-nums">
+                    {latest(active) + 1}/{toc().length}
+                  </span>
+                  <span class="truncate text-sm font-semibold text-sky-900">{entry().title()}</span>
+                </>
+              )}
+            </Show>
+            <Show when={props.status}>
+              {(status) => <div class="ml-auto w-24 shrink-0 sm:w-40">{status()}</div>}
+            </Show>
+            <Fa
+              icon={faChevronDown}
+              class="ml-auto shrink-0 text-xs text-slate-400 transition-transform group-open/bar:rotate-180"
+            />
+          </summary>
+          <div class="h-0.5 bg-slate-100">
+            <div
+              class="h-full bg-sky-600 transition-[width]"
+              style={{ width: `${(100 * (latest(active) + 1)) / Math.max(toc().length, 1)}%` }}
+            />
+          </div>
+          <nav
+            aria-label={label().contents}
+            class="max-h-[60dvh] overflow-y-auto px-4 py-2 sm:px-8"
+            onClick={() => (bar.open = false)}
+          >
+            <TOCLinks entries={toc()} isActive={isActive} />
+          </nav>
+        </details>
+      </Show>
       <main
         class={cn(
           'prose grow overflow-auto scroll-smooth rounded-b-xl bg-white p-4 pb-200 wrap-break-word shadow-sm sm:p-8 sm:pb-200',
@@ -128,7 +185,7 @@ export const Page: ParentComponent<{
         </MDXProvider>
       </main>
       <Show when={showsTOC()}>
-        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
+        <aside class="sticky top-(--sticky-navbar,0px) flex max-w-96 text-slate-600 max-xl:hidden xl:h-[calc(100dvh-var(--sticky-navbar,0px))] print:hidden">
           <button
             type="button"
             aria-label={hidden() ? label().show : label().hide}
@@ -143,34 +200,46 @@ export const Page: ParentComponent<{
           </button>
           <Show when={!hidden()}>
             <nav class="max-h-full overflow-y-auto py-4 pr-4 pl-1">
+              <Show when={place()}>
+                {(place) => (
+                  <p class="my-2 pl-2 font-display font-semibold text-sky-900">{place()}</p>
+                )}
+              </Show>
+              <Show when={props.status}>{(status) => <div class="mb-4 pl-2">{status()}</div>}</Show>
               <h1 class="my-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                 {label().contents}
               </h1>
-              <For each={toc()}>
-                {(entry, i) => (
-                  <a
-                    replace
-                    href={`#${i()}`}
-                    class={[
-                      'block border-l-2 py-1.5 text-sm/snug transition-colors',
-                      {
-                        'pl-2': entry.level === 1,
-                        'pl-4': entry.level === 2,
-                        'pl-6': entry.level === 3,
-                        'border-sky-600 bg-sky-50 text-sky-900': isActive(i()),
-                        'border-slate-200 hover:border-slate-400 hover:text-slate-900':
-                          !isActive(i()),
-                      },
-                    ]}
-                  >
-                    {entry.title()}
-                  </a>
-                )}
-              </For>
+              <TOCLinks entries={toc()} isActive={isActive} />
             </nav>
           </Show>
         </aside>
       </Show>
     </div>
+  )
+}
+
+/** The links of the table of contents, the section being read highlighted. */
+function TOCLinks(props: { entries: TOCEntry[]; isActive: (index: number) => boolean }) {
+  return (
+    <For each={props.entries}>
+      {(entry, i) => (
+        <a
+          replace
+          href={`#${i()}`}
+          class={[
+            'block border-l-2 py-1.5 text-sm/snug transition-colors',
+            {
+              'pl-2': entry.level === 1,
+              'pl-4': entry.level === 2,
+              'pl-6': entry.level === 3,
+              'border-sky-600 bg-sky-50 text-sky-900': props.isActive(i()),
+              'border-slate-200 hover:border-slate-400 hover:text-slate-900': !props.isActive(i()),
+            },
+          ]}
+        >
+          {entry.title()}
+        </a>
+      )}
+    </For>
   )
 }
