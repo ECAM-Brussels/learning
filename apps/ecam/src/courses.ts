@@ -40,3 +40,8 @@ export const courses: Course[] = [
     title: titles.get(`/${code}`) ?? code,
     banner: bannerByCode.get(code),
   }))
+
+const courseUrls = new Set(courses.map((course) => course.url))
+
+/** Whether a page, such as `/MN1M/01-python`, belongs to a course, unlike the pages of `doc` and `skills`. */
+export const isCoursePage = (url: string) => courseUrls.has(`/${url.split('/')[1]}`)

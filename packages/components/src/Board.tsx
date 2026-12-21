@@ -18,6 +18,7 @@ import {
   useContext,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { cn } from './classes'
 import { useWaitsUntilNear, whenNear } from './ClientOnly'
 
 /* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
@@ -399,10 +400,10 @@ export const Board = Object.assign(
     return (
       <Boundary>
         <div
-          class={[
+          class={cn(
             'mx-auto my-4 max-w-full rounded-xl border border-slate-200 bg-white shadow-sm',
             props.class ?? 'size-175',
-          ]}
+          )}
           ref={(element) => {
             container = element
             setEl(element)

@@ -25,7 +25,7 @@ export default function RightAngle() {
         showNavigation={false}
         boundingBox={[-0.5, 5.5, 7.5, -0.5]}
         defaultAxes={{ x: { ticks: wholeUnits }, y: { ticks: wholeUnits } }}
-        class="my-0 aspect-4/3 w-full max-w-80"
+        class="my-0 aspect-4/3 w-full max-w-60"
       >
         <Board.Point
           position={C()}

@@ -2,7 +2,7 @@ import { Boundary, Card, Carousel, cn, Hero, heroButton } from '@learning/compon
 import { findLastPage, getMyProgress, getUser, isAnswered, login } from '@learning/core'
 import { type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show } from 'solid-js'
-import { courses, type Course } from '../courses'
+import { courses, isCoursePage, type Course } from '../courses'
 import { paths } from '../router'
 import Construction from './_construction.mdx'
 import Derivative from './_derivative.mdx'
@@ -107,7 +107,10 @@ function Introduction() {
 /** A greeting, and the last page whose exercises the student answered, to go on from there. */
 function Welcome(props: { name: string }) {
   const progress = createMemo(() => getMyProgress(), { name: 'welcome-progress' })
-  const last = createMemo(() => findLastPage(progress() ?? []), { name: 'last-page' })
+  const last = createMemo(
+    () => findLastPage((progress() ?? []).filter((page) => isCoursePage(page.url))),
+    { name: 'last-page' },
+  )
   return (
     <Hero compact title={`Bonjour ${props.name}`} aside={<Examples compact />}>
       <Show
