@@ -18,7 +18,8 @@ type IsSingle<K extends PropertyKey> = [K] extends [never]
  * An exercise with a single field also takes its value alone.
  */
 type AnswerTo<C extends Exercise> =
-  | { [K in keyof C['config']['schema']['inputs']]: string }
+  // An input left out stays empty, as a step's second field of another dimension.
+  | { [K in keyof C['config']['schema']['inputs']]?: string }
   | (IsSingle<keyof C['config']['schema']['inputs']> extends true ? string : never)
 
 /** One turn of a conversation: what the student does, or what the page must do then. */
@@ -37,7 +38,7 @@ export type Turn =
 
 /**
  * The student answers this exercise, which must be the one waiting,
- * naming its fields, `answers(RemarkableIdentity, { a: 'x', b: '3' })`,
+ * naming its fields, `answers(RemarkableIdentity, { a: 'x', b: '3' })`, those left out staying empty,
  * or giving the value alone when it has a single one, `answers(Root, '2')`.
  * A multiple choice takes the keys of the choices to tick, `answers(MultipleChoice, 'b')`, or `'a, c'` for several,
  * or the text of the one to tick, `answers(MultipleChoice, "J'ai oublié la racine carrée")`,
@@ -46,8 +47,25 @@ export type Turn =
 export const answers = <C extends Exercise>(exercise: C, answer: AnswerTo<C>): Turn => ({
   word: 'answers',
   exercise,
-  answer,
+  answer: typed(answer),
 })
+
+/** The fields the student types in, those left out staying empty. */
+const typed = (answer: string | Partial<Record<string, string>>) =>
+  typeof answer === 'string'
+    ? answer
+    : (Object.fromEntries(
+        Object.entries(answer).filter(([, value]) => value !== undefined),
+      ) as Record<string, string>)
+
+/**
+ * A vector as a student enters it in the field of a `'vector2'` or `'vector3'` input, a box for each component.
+ *
+ * @example
+ * answers(VectorSum, { x3: typedVector('1', '-2', '0') })
+ */
+export const typedVector = (...components: (string | number)[]) =>
+  components.map((c, i) => `\\placeholder[x${i + 1}]{${c}}`).join('\\\\')
 
 /** The student asks for the help of this exercise, which must be the one waiting, with its button « Aide ». */
 export const asksHelp = (exercise: Exercise): Turn => ({ word: 'asksHelp', exercise })
@@ -70,7 +88,7 @@ export const refuses = <C extends Exercise>(
   exercise: C,
   answer: AnswerTo<C>,
   { because }: { because: string },
-): Turn => ({ word: 'refuses', exercise, answer, because })
+): Turn => ({ word: 'refuses', exercise, answer: typed(answer), because })
 
 /** No question is left to answer. */
 export const ends = (): Turn => ({ word: 'ends' })

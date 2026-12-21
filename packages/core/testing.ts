@@ -3,6 +3,6 @@
  * The package's test setup must load `src/exercise/test.mocks` first (`preload` in its bunfig.toml).
  */
 export { testConversation } from './src/exercise/script'
-export { answers, asks, asksHelp, ends, refuses, shows } from './src/exercise/turns'
+export { answers, asks, asksHelp, ends, refuses, shows, typedVector } from './src/exercise/turns'
 
 export { answerRecorder, grade, regradeSavedAnswer, savedAnswerParses } from './src/exercise/base'

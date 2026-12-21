@@ -239,8 +239,6 @@ describe('testConversation', () => {
   test('names fields only as the exercise does', () => {
     // @ts-expect-error -- Pair has no field c.
     answers(Pair, { a: '1', c: '2' })
-    // @ts-expect-error -- Pair's b is missing.
-    answers(Pair, { a: '1' })
     // @ts-expect-error -- Pair has two fields: they must be named.
     answers(Pair, '1')
   })
