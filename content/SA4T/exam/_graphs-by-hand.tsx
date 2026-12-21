@@ -130,7 +130,7 @@ export const bfsOrder = defineQuestion('algorithms/exam/bfs', {
     (data) => ({
       prompt: (
         <>
-          <div class="grid gap-4 md:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Highlight lang="python" code={`${BFS_CODE}\n\n${pythonGraph(data.graph)}`} />
             <GraphDiagram graph={data.graph} positions={positions} class="w-full max-w-md" />
           </div>
@@ -153,7 +153,7 @@ export const dfsOrder = defineQuestion('algorithms/exam/dfs', {
     (data) => ({
       prompt: (
         <>
-          <div class="grid gap-4 md:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Highlight lang="python" code={`${DFS_CODE}\n\n${pythonGraph(data.graph)}`} />
             <GraphDiagram graph={data.graph} positions={positions} class="w-full max-w-md" />
           </div>
