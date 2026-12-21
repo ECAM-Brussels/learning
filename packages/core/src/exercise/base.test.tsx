@@ -957,6 +957,31 @@ describe('a grade for each input', () => {
   })
 })
 
+describe('a vector input', () => {
+  const Opposite = createStep({
+    schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
+    prompt: (ctx) => <>{ctx.inputs.y}</>,
+    grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
+  })
+  const field = (a: string, b: string) =>
+    `\\begin{pmatrix}\\placeholder[x1]{${a}}\\\\\\placeholder[x2]{${b}}\\end{pmatrix}`
+
+  test('reads the components that its field gives, a box for each', async () => {
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('-1', '2') })).toBe(true)
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('1', '2') })).toBe(false)
+  })
+
+  test('refuses a vector with a box left empty, or of another dimension', async () => {
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('-1', '') })).toBeNull()
+    expect(await grade(Opposite, { x: [1, -2] }, { y: ['-1', '2', '0'] })).toBeNull()
+  })
+
+  test('is a field of the right dimension in the prompt', async () => {
+    render(() => <Opposite id="vector-input" x={[1, 2]} />)
+    expect(await screen.findByTestId('vector-field')).toHaveAttribute('data-dimension', '2')
+  })
+})
+
 describe('union data schemas', () => {
   const Shape = createStep({
     schema: {

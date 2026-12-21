@@ -165,6 +165,10 @@ grade: (ctx) => ({
 
 Un champ de type `'expr'` est un éditeur de formules ;
 un champ de type `'string'` est un champ de texte ordinaire.
+Un champ de type `'vector2'` ou `'vector3'` est un seul éditeur de formules,
+une colonne avec une case par composante,
+entre les délimiteurs du cours (`MathNotation`) ;
+la réponse se lit comme un `'vector'`, avec `isEqual`.
 
 ### Refuser une réponse qui n'a pas la bonne forme
 

@@ -8,6 +8,7 @@ import {
   MathField,
   PageRecorder,
   QuantityField,
+  VectorField,
 } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
 import { query, revalidate, useLocation } from '@solidjs/router'
@@ -51,7 +52,15 @@ import {
   type Formula,
   type Reaction,
 } from '../chem'
-import { expr, Expression, quantity, vector, type QuantityLike, type Vector } from '../expr'
+import {
+  expr,
+  Expression,
+  quantity,
+  vector,
+  vectorFromField,
+  type QuantityLike,
+  type Vector,
+} from '../expr'
 import { hasPermissions } from '../permissions'
 import { omitFromJSON } from '../validation'
 import { createIsVisible } from '../visibility'
@@ -127,6 +136,29 @@ const vectorSchema = v.union([
   ),
 ])
 
+/**
+ * A vector of `dimension` components, which a student enters in one field, a box for each,
+ * or given as the list of its components.
+ */
+const vectorInput = (dimension: number) =>
+  v.union([
+    v.pipe(
+      v.string(),
+      v.check((latex) => {
+        try {
+          return vectorFromField(latex).dimension === dimension
+        } catch {
+          return false
+        }
+      }, 'Remplis chaque composante du vecteur.'),
+      v.transform(vectorFromField),
+    ),
+    v.pipe(
+      vectorSchema,
+      v.check((x) => x.dimension === dimension, `Il faut ${dimension} composantes.`),
+    ),
+  ])
+
 const CustomSchemas = {
   /**
    * `true` or `false`.
@@ -163,6 +195,14 @@ const CustomSchemas = {
    * a vector of `expr`, with `components`, `norm`, `coordinates`…
    */
   vector: vectorSchema,
+  /**
+   * A vector of ℝ², as an input: one field, a column with a box for each component,
+   * between the delimiters of the course (`MathNotation`). Read as `'vector'` is, with `isEqual`…
+   * A step that asks for a vector of ℝ² or of ℝ³ has both inputs, and shows the one its data needs.
+   */
+  vector2: vectorInput(2),
+  /** A vector of ℝ³, as an input: see `'vector2'`. */
+  vector3: vectorInput(3),
   /**
    * The coordinates of a point of the plane, `['1', '-2']`, read as a vector of `expr`, as `'vector'` is:
    * two coordinates, or it is refused.
@@ -448,10 +488,12 @@ function issueMessages(issues: readonly v.BaseIssue<unknown>[] | undefined) {
 }
 
 /** The field an input is entered in, from its schema or the one its pipe starts with. */
-function fieldKind(schema: RawShape[string]): 'expr' | 'quantity' | 'text' {
+function fieldKind(schema: RawShape[string]): 'expr' | 'quantity' | 'vector2' | 'vector3' | 'text' {
   if (typeof schema === 'string') return fieldKind(CustomSchemas[schema])
   if (schema === CustomSchemas.expr) return 'expr'
   if (schema === CustomSchemas.quantity) return 'quantity'
+  if (schema === CustomSchemas.vector2) return 'vector2'
+  if (schema === CustomSchemas.vector3) return 'vector3'
   const base =
     typeof schema === 'object' ? (schema as { pipe?: readonly unknown[] }).pipe?.[0] : undefined
   return base ? fieldKind(base as RawShape[string]) : 'text'
@@ -1224,16 +1266,20 @@ function StepBody<S extends StepSchema, B, A>(
 
   const fields = createMemo(() =>
     mapValues(props.schema.inputs as S['inputs'], (schema, name) => {
+      const kind = fieldKind(schema)
       const Field = dynamic(() =>
-        fieldKind(schema) === 'expr'
+        kind === 'expr'
           ? MathField
-          : fieldKind(schema) === 'quantity'
+          : kind === 'quantity'
             ? QuantityField
-            : 'input',
+            : kind === 'vector2' || kind === 'vector3'
+              ? VectorField
+              : 'input',
       )
       return (
         <Boundary>
           <Field
+            dimension={kind === 'vector2' ? 2 : kind === 'vector3' ? 3 : undefined}
             class="rounded-md border border-slate-300 bg-white"
             name={name}
             value={savedForm(saved()[name])}

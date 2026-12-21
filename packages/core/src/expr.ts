@@ -2483,6 +2483,21 @@ function extractPrompts(latex: string) {
 }
 
 /**
+ * The vector a vector field gives: its LaTeX, a column with a box for each component,
+ * `\\placeholder[x1]{…}`, as `VectorField` writes it. It is saved as that LaTeX, which the field shows again.
+ * Throws when a box is empty.
+ */
+export function vectorFromField(latex: string) {
+  const prompts = extractPrompts(latex)
+  const components = Object.keys(prompts)
+    .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
+    .map((id) => prompts[id]!)
+  if (components.length === 0 || components.some((c) => !c.trim()))
+    throw new Error(`Incomplete vector: ${latex}`)
+  return Object.assign(vector(components), { toJSON: () => latex })
+}
+
+/**
  * A unit as a student types it, `km/h` or `\frac{kg \cdot m}{s^2}`, in LaTeX that Compute Engine reads as a unit:
  * typed letters are variables to it, `km` the product of k and m, and only upright ones, `\mathrm{km}`, are units.
  */
