@@ -19,9 +19,20 @@ export const Attempt: ParentComponent<{
   class?: string
   /** Whether the answer is right, shown as a check mark: the step's grade by default. */
   correct?: boolean
+  /**
+   * The input on this line, whose own mark it shows, when the step's `grade` gives one for each input.
+   *
+   * @example
+   * <Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</Attempt>
+   */
+  field?: string
 }> = (props) => {
   const context = useContext(FeedbackContext)
-  const value = createMemo(() => props.correct ?? context.correct)
+  const value = createMemo(
+    () =>
+      props.correct ??
+      (props.field !== undefined && context.mark ? context.mark(props.field) : context.correct),
+  )
   const grading = createMemo(() => value() === undefined && isPending(value))
   return (
     <div class={cn('flex items-center justify-center gap-2 max-sm:flex-wrap', props.class)}>

@@ -70,6 +70,22 @@ et `'jsx'` (un morceau de page, comme un énoncé).
 Seules les données sont sauvegardées avec les réponses :
 la fonction doit donc toujours donner la même question pour les mêmes données.
 
+Un attribut peut aussi être une promesse,
+quand c'est le calcul formel qui le décide :
+la question s'affiche alors dès qu'il a répondu.
+
+```tsx
+export const Dependence = createDerivedStep(
+  MultipleChoice,
+  { x: 'vector', y: 'vector' },
+  (data) => ({
+    prompt: <p>Ces vecteurs sont-ils linéairement dépendants{'\u202f'}?</p>,
+    choices: { yes: 'Oui', no: 'Non' },
+    answer: vector.areDependent(data.x, data.y).then((dependent) => (dependent ? 'yes' : 'no')),
+  }),
+)
+```
+
 On peut aussi remplacer la correction détaillée de l'exercice de départ,
 en ajoutant `{ feedback: … }` comme quatrième argument.
 Adaptez un exercice quand il convient déjà, pas parce que c'est possible :
@@ -128,6 +144,25 @@ export const Slope = createStep({
 | `feedback` | Facultatif : ce qui s'affiche après la réponse, selon `ctx.correct`                             |
 
 La balise `Attempt` centre la ligne de réponse et y ajoute une coche verte ou une croix rouge après la correction.
+Quand l'exercice a plusieurs champs,
+`grade` peut juger chacun à part, sous son nom,
+et chaque ligne `<Attempt field="…">` montre alors sa propre marque :
+l'étudiant·e voit quelle valeur est fausse,
+et l'exercice n'est juste que si toutes le sont.
+
+```tsx
+prompt: (ctx) => (
+  <>
+    <Attempt field="alpha">{tex`\alpha =`} {ctx.inputs.alpha}</Attempt>
+    <Attempt field="beta">{tex`\beta =`} {ctx.inputs.beta}</Attempt>
+  </>
+),
+grade: (ctx) => ({
+  alpha: ctx.inputs.alpha.isEqual(2),
+  beta: ctx.inputs.beta.isEqual(-1),
+}),
+```
+
 Un champ de type `'expr'` est un éditeur de formules ;
 un champ de type `'string'` est un champ de texte ordinaire.
 

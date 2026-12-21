@@ -74,6 +74,27 @@ import { StepVideo } from './video'
 type MaybeAsync<T> = T | Promise<T>
 
 /**
+ * What `grade` returns: a verdict, a list of verdicts that must all hold,
+ * or a verdict for each input, which the `Attempt` of that input marks (`<Attempt field="b">`).
+ */
+type Verdicts<K extends string> =
+  MaybeAsync<boolean> | MaybeAsync<boolean>[] | Partial<Record<K, MaybeAsync<boolean>>>
+
+/** The grade of the verdicts, and the mark of each input when there is one for each. */
+async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
+  const verdicts = await result
+  if (typeof verdicts === 'boolean') return { correct: verdicts }
+  if (Array.isArray(verdicts)) {
+    const settled = await Promise.all(verdicts.map((verdict) => Promise.resolve(verdict)))
+    return { correct: settled.every(Boolean) }
+  }
+  const marks: Record<string, boolean> = {}
+  for (const [name, verdict] of Object.entries(verdicts))
+    marks[name] = (await Promise.resolve(verdict)) ?? false
+  return { correct: Object.values(marks).every(Boolean), marks }
+}
+
+/**
  * A mathematical expression, given as LaTeX:
  * in `grade` and `feedback`, it is an expression of `expr`, with `isEqual`, `diff`…
  */
@@ -281,6 +302,22 @@ type ShapeSchema<T> = v.GenericSchema<InferShape<T>, InferShape<T, 'output'>>
  * Being a homomorphic mapped type over a type parameter, it distributes over unions.
  */
 type Contextual<T> = { [K in keyof T]: T[K] }
+
+/** The values a field takes in any member of a union of data, such as a multiple choice's `answer`. */
+type FieldValue<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? T[K]
+    : never
+  : never
+
+/** Each field as it is, or as a promise of it, of any of the values it takes in a union of data. */
+type MaybeAsyncFields<T, All = T> = T extends unknown
+  ? { [K in keyof T]: T[K] | Promise<FieldValue<All, K>> }
+  : never
+
+/** Whether a value is a promise, told by its `then`: while a page hydrates, `Promise` is not the global one. */
+const isThenable = <T,>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
+  typeof (value as { then?: unknown } | null)?.then === 'function'
 
 function isSchema(value: unknown): value is v.GenericSchema {
   return (
@@ -598,18 +635,20 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothi
   data: Infer<D> | (() => MaybeAsync<Infer<D>>)
   /**
    * Whether an answer is right, from the data and what the student entered.
-   * It returns a boolean, a promise of one, or a list of them, which must all be true.
+   * It returns a boolean, a promise of one, or a list of them, which must all be true,
+   * or one for each input, by its name: each `<Attempt field="…">` then shows its own mark.
    *
    * @example
    * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
    * grade: (ctx) => [ctx.inputs.attempt.isEqual(ctx.data.expr), ctx.inputs.attempt.isFactored()]
+   * grade: (ctx) => ({ alpha: ctx.inputs.alpha.isEqual(2), beta: ctx.inputs.beta.isEqual(-1) })
    */
   grade: (ctx: {
     data: Infer<NoInfer<D>, 'output'>
     inputs: v.InferOutput<NoInfer<I>>
     /** {@inheritDoc FeedbackProps.computed} */
     computed: NoInfer<Merge<B, A>>
-  }) => MaybeAsync<boolean> | MaybeAsync<boolean>[]
+  }) => MaybeAsync<Verdicts<keyof NoInfer<I>['entries'] & string>>
   /**
    * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
    * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
@@ -1038,9 +1077,7 @@ function StepBody<S extends StepSchema, B, A>(
           inputs: state,
           computed: await computeAnswered(compute, stepData, state),
         })
-        correct = Array.isArray(result)
-          ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
-          : await result
+        correct = (await settleVerdicts(result)).correct
         setStatus('submitting')
       }
       const skill = await findSkill(stepData)
@@ -1171,6 +1208,10 @@ function StepBody<S extends StepSchema, B, A>(
             get correct() {
               return options().showFeedback ? step.correct : undefined
             },
+            mark: (field) => {
+              if (!options().showFeedback || step.correct === undefined) return undefined
+              return marks()?.[field] ?? step.correct
+            },
           }}
         >
           <SkillContext value={null}>
@@ -1270,6 +1311,20 @@ function StepBody<S extends StepSchema, B, A>(
       }))
     },
     { name: 'step-answered' },
+  )
+  /**
+   * The mark of each input of the saved answer, when `grade` gives one for each:
+   * graded again from what is saved, so that it shows after a reload too,
+   * and only when an `Attempt` asks for one.
+   */
+  const marks = createMemo(
+    async (): Promise<Record<string, boolean> | undefined> => {
+      const [stepData, state, found] = [data(), saved(), answered()]
+      if (!stored().submitted || step.correct === undefined) return undefined
+      return (await settleVerdicts(props.grade({ data: stepData, inputs: state, computed: found })))
+        .marks
+    },
+    { name: 'step-marks', lazy: true },
   )
   const [helped, setHelped] = createSignal(false, { name: 'step-helped' })
   const askHelp = async () => {
@@ -1556,9 +1611,7 @@ async function gradeAnswer<S extends StepSchema, B, A>(
     inputs: state.output as Partial<InferShape<S['inputs']>>,
     computed: await computeAnswered(step.compute, data.output, state.output),
   } as Parameters<typeof step.grade>[0])
-  return Array.isArray(result)
-    ? (await Promise.all(result.map((r) => Promise.resolve(r)))).every(Boolean)
-    : await result
+  return (await settleVerdicts(result)).correct
 }
 
 /**
@@ -1692,6 +1745,9 @@ export type StepComponent<S extends StepSchema, B = any, A = any> = ReturnType<
  * Use it to adapt an exercise to another context,
  * such as asking for the value of a function at a point with the `Simple` step.
  * `transform` must be pure: what is saved, the new data, must give the same question again.
+ * A field it returns may be a promise, as what the CAS decides:
+ * `answer: vector.areDependent(x, y).then((dependent) => (dependent ? 'yes' : 'no'))`;
+ * the question then shows once it is settled.
  *
  * - `component`: the existing step;
  * - `schema`: the new data;
@@ -1711,13 +1767,23 @@ export type StepComponent<S extends StepSchema, B = any, A = any> = ReturnType<
 export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
   component: StepComponent<S, B, A>,
   schema: R,
-  transform: (data: InferShape<NoInfer<R>, 'output'>) => Contextual<InferShape<NoInfer<S>['data']>>,
+  transform: (
+    data: InferShape<NoInfer<R>, 'output'>,
+  ) => Contextual<MaybeAsyncFields<InferShape<NoInfer<S>['data']>>>,
   patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }, B, A>> = {},
 ) {
   const step = component.config
-  function fullTransform(data: InferShape<NoInfer<R>, 'output'>) {
-    const transformed = transform(data)
-    return v.parse(ShapeSchema(step.schema.data as S['data']), transformed)
+  type Data = InferShape<S['data'], 'output'>
+  const parse = (fields: unknown): Data =>
+    v.parse(ShapeSchema(step.schema.data as S['data']), fields)
+  /** The base step's data: at once, unless a field is a promise. */
+  function fullTransform(data: InferShape<NoInfer<R>, 'output'>): MaybeAsync<Data> {
+    // Called before anything is awaited, so that its JSX belongs to the caller's scope.
+    const fields = Object.entries(transform(data))
+    if (!fields.some(([, value]) => isThenable(value))) return parse(Object.fromEntries(fields))
+    return Promise.all(fields.map(async ([name, value]) => [name, await value] as const)).then(
+      (settled) => parse(Object.fromEntries(settled)),
+    )
   }
   /** The base step's data where nothing shows it, such as in `grade`: the JSX it holds, its prompt for instance, is disposed at once. */
   const computeData = (data: InferShape<NoInfer<R>, 'output'>) =>
@@ -1728,25 +1794,32 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
         dispose()
       }
     })
+  /** `use` applied to the base step's data, at once when it is. */
+  const withData = <T,>(data: InferShape<NoInfer<R>, 'output'>, use: (data: Data) => T) => {
+    const computed = computeData(data)
+    return isThenable(computed) ? computed.then(use) : use(computed)
+  }
   type Derived = { data: R; inputs: S['inputs'] }
   const config: Omit<StepProps<Derived, B, A>, 'data'> = {
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
     compute: step.compute && {
-      asked: step.compute.asked && ((ctx) => step.compute!.asked!({ data: computeData(ctx.data) })),
+      asked:
+        step.compute.asked &&
+        ((ctx) => withData(ctx.data, (data) => step.compute!.asked!({ data }))),
       answered:
         step.compute.answered &&
-        ((ctx) => step.compute!.answered!({ ...ctx, data: computeData(ctx.data) })),
+        ((ctx) => withData(ctx.data, (data) => step.compute!.answered!({ ...ctx, data }))),
     },
     prompt: (props) => {
       const Prompt = dynamic(() => step.prompt)
-      const data = createMemo(() => fullTransform(props.data))
+      const data = createMemo(() => fullTransform(props.data), { name: 'derived-prompt-data' })
       return <Prompt {...props} data={data()} />
     },
-    grade: (ctx) => step.grade({ ...ctx, data: computeData(ctx.data) }),
+    grade: (ctx) => withData(ctx.data, (data) => step.grade({ ...ctx, data })),
     skill: (data) => {
       const skill = step.skill
-      return typeof skill === 'function' ? skill(computeData(data)) : skill
+      return typeof skill === 'function' ? withData(data, skill) : skill
     },
     feedback: (props) => {
       const Self: ComponentProps<NonNullable<typeof step.feedback>>['Self'] = (attrs) => {
@@ -1757,19 +1830,21 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
             data={props.data}
             feedback={
               attrs.feedback
-                ? (feedbackProps) =>
-                    attrs.feedback?.({
-                      ...feedbackProps,
-                      data: fullTransform(feedbackProps.data),
-                      Self,
+                ? (feedbackProps) => {
+                    const Patched = dynamic(() => attrs.feedback)
+                    const data = createMemo(() => fullTransform(feedbackProps.data), {
+                      name: 'derived-self-feedback-data',
                     })
+                    return <Patched {...feedbackProps} data={data()} Self={Self} />
+                  }
                 : undefined
             }
           />
         )
       }
       const Feedback = dynamic(() => step.feedback)
-      return <Feedback {...props} Self={Self} data={fullTransform(props.data)} />
+      const data = createMemo(() => fullTransform(props.data), { name: 'derived-feedback-data' })
+      return <Feedback {...props} Self={Self} data={data()} />
     },
     ...patch,
   }
