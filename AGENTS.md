@@ -323,6 +323,9 @@ Write `*:` and `**:` there as `[&>*]:` and `[&_*]:`: Prettier escapes a star tha
 A component that adds a `class` prop to classes of its own joins them with `cn`,
 so that the caller's class replaces the one it conflicts with:
 in a plain list, the order of the stylesheet decides, not the order of the list.
+A flex or grid item doesn't shrink below its content, so one wide figure or line of code widens the whole page on a phone:
+name the single column of a grid that stacks there (`grid-cols-1 md:grid-cols-2`), and give a flex item that holds such content `min-w-0`;
+`apps/ecam/e2e/mobile.test.ts` checks every page on a phone.
 A class of your own, such as an animation, is declared in the theme (`@theme`, `@utility`), not as plain CSS.
 `bun run lint` fixes what it can; an unknown or conflicting class is an error to fix by hand.
 

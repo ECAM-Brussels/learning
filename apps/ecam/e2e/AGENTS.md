@@ -21,6 +21,15 @@ Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFo
 An exercise far down a page renders only once the reader nears it: reach it with `scrollToExercise`, again after a reload.
 `E2E_LOG=file` keeps the test site's output.
 
+## On a phone
+
+`mobile.test.ts` opens every page on a phone 360 pixels wide, as a guest and as an admin, renders its exercises,
+and fails on what it shows beyond the screen's edges (text, media, fields, boxes with a background or a border),
+unless a box that fits scrolls or clips it, as a long line of code does;
+it saves a screenshot of each such page in `e2e/artifacts`.
+It also opens the menus that a phone shows in place of a wide screen's.
+`MOBILE_ONLY=<part of an address>` checks only some pages.
+
 ## The hydration test
 
 `bun run test:hydration` in `apps/ecam` renders every page, as a guest and as an admin, and hydrates it in Chrome,

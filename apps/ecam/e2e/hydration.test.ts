@@ -1,37 +1,19 @@
 // Every page as the server renders it, then hydrated in Chrome, as a guest and as an admin:
 // fails on a server error, and on what Solid reports in the browser when the page differs from what the server sent
 // (see "Server rendering" in AGENTS.md). Run in its own folder, without the app's happy-dom preload.
-import { Glob, type Subprocess } from 'bun'
+import type { Subprocess } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
-import { routePathFromFile } from 'filesystem-routing'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pageFolders } from '../pageFolders.js'
+import { pages as allPages, membersOnly } from './pages'
 import { admin, artifacts, startSite, type Site } from './site'
 import { symapiDown } from './symapi'
 
 setDefaultTimeout(20 * 60_000)
 
-/** Every page's address, as `pages.test.tsx` finds them; pages with parameters are left out. */
-const pages = pageFolders
-  .flatMap((folder) => [...new Glob('**/*.{mdx,tsx}').scanSync(folder)])
-  .filter((file) => !file.startsWith('node_modules/'))
-  .filter((file) => {
-    const name = file
-      .split('/')
-      .pop()!
-      .replace(/\.(mdx|tsx)$/, '')
-    return !name.startsWith('_') && !name.includes('.') && !file.includes('[')
-  })
-  .map((file) => routePathFromFile(`/${file.replace(/\.(mdx|tsx)$/, '')}`).replace(/(?<=.)\/$/, ''))
-  .concat('/no-page-here')
-  // HYDRATION_ONLY=part of an address checks only those pages.
-  .filter((page) => page.includes(Bun.env.HYDRATION_ONLY ?? ''))
-  .sort()
-
-/** Pages that refuse a guest by failing their query: an error they show by design. */
-const membersOnly = ['/reports']
+// HYDRATION_ONLY=part of an address checks only those pages.
+const pages = allPages.filter((page) => page.includes(Bun.env.HYDRATION_ONLY ?? ''))
 
 type Cookie = { name: string; value: string }
 let site: Site
