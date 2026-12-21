@@ -18,7 +18,7 @@ import { cn } from './classes'
 import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
-import { useLang, useShowsTOC, type Lang } from './Meta'
+import { useCrumbs, useLang, useShowsTOC, type Lang } from './Meta'
 
 export type TOCEntry = {
   title: () => JSX.Element
@@ -59,6 +59,8 @@ export const Page: ParentComponent<{
    * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
    */
   home?: string
+  /** What the bar of a narrow screen shows of the reader's work on the page, such as `MyPageProgress`. */
+  status?: JSX.Element
 }> = (props) => {
   const location = useLocation()
   const isHome = () =>
@@ -88,6 +90,12 @@ export const Page: ParentComponent<{
   const wantsTOC = useShowsTOC()
   const showsTOC = () => wantsTOC() && !isHome()
   let bar!: HTMLDetailsElement
+  const crumbs = useCrumbs()
+  /** "Séance 3" of "Séance 3: Différences finies", the page's place in its course. */
+  const place = () => {
+    const title = crumbs.at(-1)?.title
+    return title?.includes(':') ? title.split(':')[0]!.trim() : undefined
+  }
   const [hidden, setHidden] = createSignal(false, { name: 'toc-hidden' })
 
   const context = {
@@ -116,12 +124,20 @@ export const Page: ParentComponent<{
             >
               {(entry) => (
                 <>
+                  <Show when={place()}>
+                    {(place) => (
+                      <span class="shrink-0 text-xs font-semibold text-slate-500">{place()}</span>
+                    )}
+                  </Show>
                   <span class="text-xs text-slate-400 tabular-nums">
                     {latest(active) + 1}/{toc().length}
                   </span>
                   <span class="truncate text-sm font-semibold text-sky-900">{entry().title()}</span>
                 </>
               )}
+            </Show>
+            <Show when={props.status}>
+              {(status) => <div class="ml-auto w-24 shrink-0 sm:w-40">{status()}</div>}
             </Show>
             <Fa
               icon={faChevronDown}

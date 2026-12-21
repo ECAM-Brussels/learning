@@ -153,6 +153,12 @@ Voici votre progression dans cette documentation :
 
 `<MyPageProgress url={paths.MN1M['03-diff']()} />` montre la barre d'une seule page,
 comme sur les cartes des séances de MN1M.
+Donnée au `Page` du `_layout.tsx`,
+`<Page status={<MyPageProgress url={location.pathname} />}>`,
+elle s'affiche dans la barre qui suit la lecture sur un écran étroit,
+à côté de la section en cours,
+sur les pages qui ont des exercices :
+`content/MN1M/_layout.tsx` en est un exemple.
 
 Un·e enseignant·e y voit ses propres résultats, utiles pour tester les exercices,
 et `MyProgress` lui donne un lien vers les résultats de chaque étudiant·e du cours :

@@ -2,8 +2,8 @@ import { render, screen } from '@solidjs/testing-library'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { TeacherLinks } from './context'
 
-const { getUser, hasPermissions } = await import('./test.mocks')
-const { ContinueLink, findLastPage, MyProgress } = await import('./progress')
+const { getMyProgress, getUser, hasPermissions } = await import('./test.mocks')
+const { ContinueLink, findLastPage, MyPageProgress, MyProgress } = await import('./progress')
 
 const links = {
   student: (id: string) => `/students/${id}`,
@@ -11,6 +11,7 @@ const links = {
 }
 
 afterEach(() => {
+  getMyProgress.mockImplementation(async () => null)
   getUser.mockImplementation(async () => null)
   hasPermissions.mockImplementation(async () => true)
 })
@@ -67,5 +68,24 @@ describe('ContinueLink', () => {
     render(() => <ContinueLink course="/C" start="/C/1" />)
     const link = await screen.findByRole('link', { name: 'Commencer' })
     expect(link).toHaveAttribute('href', '/C/1')
+  })
+})
+
+describe('MyPageProgress', () => {
+  test("shows a student's progress on a page with exercises, and nothing on one without", async () => {
+    getMyProgress.mockImplementation(async () => [
+      page('/C/1', '2026-10-01', 'correct'),
+      { url: '/C/intro', title: 'Intro', exercises: [] },
+    ])
+    render(() => (
+      <>
+        <MyPageProgress url="/C/1" />
+        <div data-testid="intro">
+          <MyPageProgress url="/C/intro" />
+        </div>
+      </>
+    ))
+    expect(await screen.findByText('1/1')).toBeTruthy()
+    expect(screen.getByTestId('intro').textContent).toBe('')
   })
 })
