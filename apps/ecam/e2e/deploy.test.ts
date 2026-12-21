@@ -1,0 +1,40 @@
+// A student keeps a page open while a new version of the site is deployed, then goes on.
+// Only the build has chunks named after their content, which a deployment replaces: the dev server has none to lose.
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout } from 'bun:test'
+import type { Browser } from 'playwright-core'
+import { openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { startSite, type Site } from './site'
+
+setDefaultTimeout(120_000)
+
+describe.skipIf(!Bun.env.E2E_BUILD)('after a deployment', () => {
+  let site: Site
+  let browser: Browser
+
+  beforeAll(async () => {
+    site = await startSite()
+    browser = await useChrome()
+  })
+
+  afterAll(async () => {
+    await site.stop()
+  })
+
+  scenario('a link followed after a deployment opens its page', async () => {
+    const { page, close } = await openPage(browser, site, '24003@ecam.be')
+    await page.goto('/doc')
+    await page.waitForLoadState('networkidle')
+
+    // The old build's chunks are gone, until the page loads the new build's, here named alike.
+    await page.route('**/assets/**', (route) => route.fulfill({ status: 404, body: 'Not found' }))
+    page.on('request', (request) => {
+      if (request.isNavigationRequest()) void page.unrouteAll()
+    })
+    await page.getByRole('link', { name: 'Ajouter des exercices' }).click()
+
+    await page.waitForURL('**/doc/exercises')
+    await scrollToExercise(page, 'demo-choix-multiple')
+    expect(await page.getByText('Erreur', { exact: true }).count()).toBe(0)
+    await close()
+  })
+})
