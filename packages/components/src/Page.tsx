@@ -54,7 +54,7 @@ export const Page: ParentComponent<{
   /** For a layout, where the page sits outside the course's `Meta`. */
   lang?: Lang
   /**
-   * The address of the course's home page, if it is a `CourseHome`:
+   * The address of the home page, if it is a `LandingPage` or a `CourseHome`:
    * it is open, its hero at the top, rather than a sheet of paper with a table of contents.
    * Never found with `:has()`, which makes each element a 3D figure adds restyle the whole page.
    */
@@ -99,7 +99,7 @@ export const Page: ParentComponent<{
 
   return (
     <div
-      data-course-home={isHome() ? '' : undefined}
+      data-landing={isHome() ? '' : undefined}
       class="relative container mx-auto w-screen pb-1 xl:flex"
     >
       <main

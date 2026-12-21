@@ -1,11 +1,11 @@
-import { CourseHome, heroButton, heroSecondaryButton } from '@learning/components'
+import { LandingPage, heroButton, heroSecondaryButton } from '@learning/components'
 import { paths } from '@learning/ecam/router'
 import Example from './_example.mdx'
 
 /** The hero of the documentation's home page shows what a teacher writes: the exercise that follows it. */
 export const DocHero = () => (
-  <CourseHome
-    code="Pour les enseignant·es"
+  <LandingPage
+    label="Pour les enseignant·es"
     title="Documentation"
     intro="Écrivez du texte, des formules et des exercices dans un simple fichier. La plateforme corrige les réponses et guide vos étudiant·es."
     links={
