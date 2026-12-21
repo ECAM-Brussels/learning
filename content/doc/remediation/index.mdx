@@ -250,18 +250,19 @@ testConversation(
 L'exercice s'écrit comme dans une page, sans `id`, après `() =>`.
 Chaque ligne suivante est un tour de la conversation :
 
-| Ligne                                             | Ce qu'elle vérifie                                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                                           |
-| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant                               |
-| `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs), ou ce choix par son texte |
-| `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                                                  |
-| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                                               |
-| `asksHelp(Substitution)`                          | L'étudiant·e demande l'aide de cet exercice, avec son bouton « Aide »                             |
-| `asks(Root)`                                      | La question suivante est cet exercice                                                             |
-| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte                            |
-| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi                                   |
-| `ends()`                                          | Il ne reste aucune question                                                                       |
+| Ligne                                             | Ce qu'elle vérifie                                                                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `answers(Root, '…')`                              | L'étudiant·e répond à cet exercice, qui n'a qu'un champ                                                                 |
+| `answers(RemarkableIdentity, { a: 'x', b: '3' })` | L'étudiant·e répond à cet exercice, champ par champ, en les nommant                                                     |
+| `answers(MultipleChoice, 'b')`                    | L'étudiant·e coche ces choix, par leurs clés (`'a, c'` pour plusieurs), ou ce choix par son texte                       |
+| `answers(RightAngleVertex, '-1 ; 6')`             | L'étudiant·e place ce point, par ses coordonnées                                                                        |
+| `shows('…')`                                      | La page affiche ce texte depuis la dernière réponse                                                                     |
+| `shows('Incorrect')`                              | Une croix est apparue depuis la dernière réponse (`'Correct'` pour une coche) : une croix restée en place ne compte pas |
+| `asksHelp(Substitution)`                          | L'étudiant·e demande l'aide de cet exercice, avec son bouton « Aide »                                                   |
+| `asks(Root)`                                      | La question suivante est cet exercice                                                                                   |
+| `asks(Root, '…')`                                 | La question suivante est cet exercice, et son énoncé contient ce texte                                                  |
+| `refuses(Quotient, '…', { because: '…' })`        | Cette réponse ne peut pas être soumise, et la page dit pourquoi                                                         |
+| `ends()`                                          | Il ne reste aucune question                                                                                             |
 
 Chaque réponse vérifie d'abord que c'est bien cet exercice qui pose la question,
 et l'éditeur signale un champ que l'exercice n'a pas, ou qui manque.
