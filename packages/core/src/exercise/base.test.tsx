@@ -915,21 +915,19 @@ describe('createDerivedStep', () => {
   })
 })
 
-const { Attempt } = await import('@learning/components')
-
 describe('a grade for each input', () => {
   const Pair = createStep({
     schema: { data: { a: 'number', b: 'number' }, inputs: { sum: 'string', product: 'string' } },
     prompt: (ctx) => (
       <>
-        <Attempt field="sum">
+        <ctx.Attempt field="sum">
           <span>sum</span>
           {ctx.inputs.sum}
-        </Attempt>
-        <Attempt field="product">
+        </ctx.Attempt>
+        <ctx.Attempt field="product">
           <span>product</span>
           {ctx.inputs.product}
-        </Attempt>
+        </ctx.Attempt>
       </>
     ),
     grade: (ctx) => ({
@@ -954,6 +952,22 @@ describe('a grade for each input', () => {
     )
     expect(stored('marks')?.[0]).toMatchObject({ correct: false })
     expect(await grade(Pair, { a: 2, b: 3 }, { sum: '5', product: '6' })).toBe(true)
+  })
+
+  test('a grade must judge every input, and a line can only name one of them', () => {
+    const schema = { data: { a: 'number' }, inputs: { sum: 'string', product: 'string' } } as const
+    createStep({
+      schema,
+      // @ts-expect-error -- `product` would go ungraded.
+      grade: (ctx) => ({ sum: ctx.inputs.sum === '' }),
+      prompt: () => null,
+    })
+    createStep({
+      schema,
+      grade: () => true,
+      // @ts-expect-error -- not an input of the step.
+      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.inputs.sum}</ctx.Attempt>,
+    })
   })
 })
 

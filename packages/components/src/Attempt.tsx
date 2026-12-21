@@ -21,9 +21,10 @@ export const Attempt: ParentComponent<{
   correct?: boolean
   /**
    * The input on this line, whose own mark it shows, when the step's `grade` gives one for each input.
+   * Use the prompt's `ctx.Attempt`, whose `field` can only name one of the step's inputs.
    *
    * @example
-   * <Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</Attempt>
+   * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</ctx.Attempt>
    */
   field?: string
 }> = (props) => {

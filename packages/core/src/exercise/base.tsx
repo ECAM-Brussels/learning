@@ -1,4 +1,5 @@
 import {
+  Attempt,
   Boundary,
   ClientOnly,
   cn,
@@ -84,10 +85,10 @@ type MaybeAsync<T> = T | Promise<T>
 
 /**
  * What `grade` returns: a verdict, a list of verdicts that must all hold,
- * or a verdict for each input, which the `Attempt` of that input marks (`<Attempt field="b">`).
+ * or a verdict for each input, which the `Attempt` of that input marks (`<ctx.Attempt field="b">`).
  */
 type Verdicts<K extends string> =
-  MaybeAsync<boolean> | MaybeAsync<boolean>[] | Partial<Record<K, MaybeAsync<boolean>>>
+  MaybeAsync<boolean> | MaybeAsync<boolean>[] | Record<K, MaybeAsync<boolean>>
 
 /** The grade of the verdicts, and the mark of each input when there is one for each. */
 async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
@@ -97,10 +98,13 @@ async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
     const settled = await Promise.all(verdicts.map((verdict) => Promise.resolve(verdict)))
     return { correct: settled.every(Boolean) }
   }
-  const marks: Record<string, boolean> = {}
-  for (const [name, verdict] of Object.entries(verdicts))
-    marks[name] = (await Promise.resolve(verdict)) ?? false
-  return { correct: Object.values(marks).every(Boolean), marks }
+  const settled = await Promise.all(
+    Object.entries(verdicts).map(
+      async ([name, verdict]) => [name, await Promise.resolve(verdict)] as const,
+    ),
+  )
+  const marks = Object.fromEntries(settled)
+  return { correct: settled.every(([, verdict]) => verdict), marks }
 }
 
 /**
@@ -678,7 +682,7 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothi
   /**
    * Whether an answer is right, from the data and what the student entered.
    * It returns a boolean, a promise of one, or a list of them, which must all be true,
-   * or one for each input, by its name: each `<Attempt field="…">` then shows its own mark.
+   * or one for each input, by its name, every input given one: each `<ctx.Attempt field="…">` then shows its own mark.
    *
    * @example
    * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
@@ -732,6 +736,18 @@ type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothi
     /** What `compute.asked` found. */
     computed: NoInfer<B>
     inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
+    /**
+     * `Attempt` from `@learning/components`, whose `field` names one of the step's inputs,
+     * for a `grade` that gives a verdict for each.
+     *
+     * @example
+     * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</ctx.Attempt>
+     */
+    Attempt: Component<
+      Omit<ComponentProps<typeof Attempt>, 'field'> & {
+        field?: keyof NoInfer<I>['entries'] & string
+      }
+    >
     /**
      * What the student entered: the saved answer, the current draft, and a function to change it.
      */
@@ -1467,7 +1483,13 @@ function StepBody<S extends StepSchema, B, A>(
             }}
           >
             <div class="grow">
-              <Prompt data={data()} computed={asked()} inputs={fields()} state={promptState} />
+              <Prompt
+                data={data()}
+                computed={asked()}
+                inputs={fields()}
+                Attempt={Attempt}
+                state={promptState}
+              />
               {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
               <Loading>
                 <Show when={canSubmit() && !resetting()}>
