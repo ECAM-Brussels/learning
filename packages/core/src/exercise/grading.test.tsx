@@ -1,7 +1,9 @@
+import { Boundary } from '@learning/components'
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { createMemo } from 'solid-js'
 
-const { getUser, grading } = await import('./test.mocks')
+const { countOpenReports, getUser, grading } = await import('./test.mocks')
 const { Step } = await import('./base')
 const { formatAnswer } = await import('./grading')
 const { default: remote } = await import('./context.remote')
@@ -65,6 +67,8 @@ afterEach(() => {
   grading.fetchAnswers.mockImplementation(async () => [])
   grading.getMyReport.mockImplementation(async () => null)
   grading.getStepReports.mockImplementation(async () => [])
+  grading.rejectReport.mockImplementation(async () => {})
+  countOpenReports.mockImplementation(async () => 0)
   for (const fn of [grading.reportGrading, grading.applyRegrade, grading.fetchAnswers])
     fn.mockClear()
 })
@@ -184,6 +188,48 @@ describe('regrading', () => {
     reply.value = 'Non.'
     fireEvent.click(screen.getByRole('button', { name: 'Refuser le signalement' }))
     await waitFor(() => expect(grading.rejectReport).toHaveBeenCalledWith('r1', 'Non.'))
+  })
+
+  test('brings down the count of open reports in the menu once the teacher refuses one', async () => {
+    let open = 1
+    countOpenReports.mockImplementation(async () => open)
+    grading.rejectReport.mockImplementation(async () => {
+      open = 0
+    })
+    grading.canRegrade.mockImplementation(async () => true)
+    grading.getStepReports.mockImplementation(async () => [
+      {
+        id: 'r1',
+        name: 'Alice',
+        studentId: 'alice',
+        sequencePosition: 0,
+        data: {},
+        state: { answer: '5' },
+        correct: false,
+        comment: 'Deux plus trois font cinq.',
+        status: 'open',
+        reply: null,
+        created: new Date(),
+      },
+    ])
+    const Menu = () => {
+      const count = createMemo(() => grading.countOpenReports(), { name: 'test-open-reports' })
+      return (
+        <Boundary>
+          <p>{count()} signalement(s)</p>
+        </Boundary>
+      )
+    }
+    render(() => (
+      <>
+        <Menu />
+        <Sum />
+      </>
+    ))
+    expect(await screen.findByText('1 signalement(s)')).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: 'Recorriger (1 signalement)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Refuser le signalement' }))
+    expect(await screen.findByText('0 signalement(s)')).toBeTruthy()
   })
 
   test('shows reported code with its lines and indentation', () => {

@@ -1,3 +1,4 @@
+import { query } from '@solidjs/router'
 import { mock } from 'bun:test'
 import type { ClassProgress, PageProgress } from './progress.remote'
 import './test.components'
@@ -23,6 +24,7 @@ await mock.module('./progress.remote', () => ({
   getStudentProgress: async () => null,
   getCourseProgress,
 }))
+export const countOpenReports = mock(async () => 0)
 export const grading = {
   canRegrade: mock(async (_url: string) => false),
   getMyReport: Object.assign(
@@ -46,7 +48,8 @@ export const grading = {
   })),
   rejectReport: mock(async (_id: string, _reply: string) => {}),
   listReports: async () => [],
-  countOpenReports: async () => 0,
+  // A query, as the real one is, so that a test sees what refreshes it.
+  countOpenReports: query(() => countOpenReports(), 'countOpenReports'),
 }
 await mock.module('./grading.remote', () => grading)
 await mock.module('../permissions', () => ({ hasPermissions, getRole: async () => 'guest' }))
