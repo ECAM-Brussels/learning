@@ -15,7 +15,7 @@ export const pages = pageFolders
   })
   .map((file) => routePathFromFile(`/${file.replace(/\.(mdx|tsx)$/, '')}`).replace(/(?<=.)\/$/, ''))
   .concat('/no-page-here')
-  .sort()
+  .toSorted((a, b) => a.localeCompare(b))
 
 /** Pages that refuse a guest by failing their query: an error they show by design. */
 export const membersOnly = ['/reports']
