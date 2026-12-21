@@ -77,6 +77,7 @@ import {
   waitForTurnAnswer,
   type PreviewAction,
 } from './preview'
+import { getMyMastery, getMyProgress } from './progress.remote'
 import { ExerciseStats } from './stats'
 import type { Exercise } from './turns'
 import { StepVideo } from './video'
@@ -1146,6 +1147,8 @@ function StepBody<S extends StepSchema, B, A>(
       revalidate([
         exerciseContext().fetchSequence.keyFor(sequenceContext()),
         exerciseContext().getProgress.keyFor(sequenceContext()),
+        // An empty save, as on opening the step, changes no one's progress.
+        ...(submitted ? [getMyProgress.key, getMyMastery.key] : []),
       ])
       setGraded((n) => n + 1)
     }),
@@ -1239,6 +1242,8 @@ function StepBody<S extends StepSchema, B, A>(
     revalidate([
       exerciseContext().fetchSequence.keyFor(sequenceContext()),
       exerciseContext().getProgress.keyFor(sequenceContext()),
+      getMyProgress.key,
+      getMyMastery.key,
     ])
   })
 
