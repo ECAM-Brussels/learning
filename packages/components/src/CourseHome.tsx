@@ -1,9 +1,9 @@
-import type { JSX } from '@solidjs/web'
-import type { ParentComponent } from 'solid-js'
-import { Hero } from './Hero'
+import type { ComponentProps } from 'solid-js'
+import { type ParentComponent } from 'solid-js'
+import { LandingPage } from './LandingPage'
 
 /**
- * A course's home page: a hero with the course's banner, then its sections on the page's background.
+ * A course's home page: a `LandingPage` whose hero shows the course's code above its name.
  * The `Page` around it, in the course's layout, makes room for the hero once told its address:
  * `<Page home={paths.MN1M()}>`.
  *
@@ -18,26 +18,19 @@ import { Hero } from './Hero'
  *   <Heading level={2}>Séances</Heading>
  * </CourseHome>
  */
-export const CourseHome: ParentComponent<{
-  code: string
-  title: string
-  /** The address of the course's `banner` image. */
-  banner?: string
-  /** What the course is about, in a sentence or two. */
-  intro?: JSX.Element
-  /** Where to go first, such as a `ContinueLink`. */
-  links?: JSX.Element
-}> = (props) => (
-  <>
-    {/* First in the page, above the notice a course's layout gives its guests. */}
-    <div class="order-first">
-      <Hero label={props.code} title={props.title} image={props.banner}>
-        <div class="mt-5 max-w-lg text-xl/relaxed">{props.intro}</div>
-        <div class="mt-8 flex flex-wrap items-center gap-4">{props.links}</div>
-      </Hero>
-    </div>
-    <div>{props.children}</div>
-  </>
+export const CourseHome: ParentComponent<
+  Omit<ComponentProps<typeof LandingPage>, 'label'> & { code: string }
+> = (props) => (
+  <LandingPage
+    label={props.code}
+    title={props.title}
+    banner={props.banner}
+    intro={props.intro}
+    links={props.links}
+    aside={props.aside}
+  >
+    {props.children}
+  </LandingPage>
 )
 
 /** A course's practical details, a `Fact` each, side by side on a large screen. */

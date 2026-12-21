@@ -1,6 +1,15 @@
-import { Factor } from '@learning/exercises/math/algebra/Factor'
+---
+toc: false
+---
 
-# Documentation pour les enseignant·es
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { DocHero } from './_hero'
+
+<DocHero />
+
+::::div[mt-10 items-center gap-12 lg:grid lg:grid-cols-2]
+
+:::div[min-w-0]
 
 _Learning_ est une plateforme libre pour créer des cours interactifs de mathématiques et de sciences.
 Ses exercices sont corrigés par **calcul formel** :
@@ -9,13 +18,21 @@ même si elle n'est pas écrite comme la solution attendue.
 Elle peut aussi générer des exercices,
 et guider l'étudiant·e pas à pas lorsqu'il ou elle se trompe.
 
+Essayez de répondre faux,
+puis de répondre juste sous une autre forme, par exemple en inversant les facteurs.
+
+:::
+
 :::example[Un exercice de la plateforme]
 
 <Factor id="accueil" expr="x^2 - 5x + 6" />
 :::
 
-Essayez de répondre faux,
-puis de répondre juste sous une autre forme, par exemple en inversant les facteurs.
+::::
+
+::::div[gap-12 lg:grid lg:grid-cols-2]
+
+:::div[min-w-0]
 
 ## Une conversation plutôt qu'une correction
 
@@ -39,6 +56,10 @@ puis à celle d'avant, jusqu'à la question de départ.
 C'est le cœur de la plateforme,
 présenté dans [Guider l'étudiant·e pas à pas](/doc/remediation).
 
+:::
+
+:::div[min-w-0]
+
 ## À qui s'adresse cette documentation ?
 
 À toute enseignante et tout enseignant qui souhaite ajouter du contenu ou des exercices à la plateforme,
@@ -48,10 +69,16 @@ un format proche d'un simple document texte.
 La programmation n'intervient que pour inventer un nouveau type d'exercice,
 et les pages concernées l'expliquent pas à pas.
 
+:::
+
+::::
+
 ## Parcours
 
 Les pages se lisent dans l'ordre,
 mais les quatre premières suffisent pour rédiger un chapitre et y placer des exercices existants.
+
+:::div[gap-12 lg:columns-2 [&>ol]:my-0 [&_li:first-child]:mt-0]
 
 1. [Installer la plateforme](/doc/setup) sur votre ordinateur.
 2. [Comprendre l'organisation des cours](/doc/structure) : où se trouvent les fichiers, et comment créer une page.
@@ -74,11 +101,15 @@ mais les quatre premières suffisent pour rédiger un chapitre et y placer des e
 18. [Proposer ses modifications](/doc/contributing) pour qu'elles soient publiées.
 19. [Comprendre la conception de la plateforme](/doc/design), pour qui veut savoir comment elle fonctionne ou l'étudier.
 
+:::
+
 Pour présenter la plateforme à des collègues,
 [une présentation](/doc/presentation) en montre les fonctionnalités,
 avec des exercices et des figures qui fonctionnent pendant qu'on la présente.
 
 ## Se faire aider
+
+:::div[gap-12 lg:columns-2 [&>p:first-child]:mt-0 [&>ul]:break-inside-avoid]
 
 L'environnement de développement contient un assistant de programmation, Claude Code,
 qui connaît les conventions de la plateforme grâce au fichier `AGENTS.md` à la racine du projet.
@@ -104,3 +135,5 @@ celles du cours s'appliquent ensuite à toutes ses pages.
 Ce fichier est écrit dans la langue de votre choix ; vous pouvez le lire et le modifier vous-même.
 
 Pour toute autre question, ouvrez une discussion sur [GitHub](https://github.com/ECAM-Brussels/learning/issues).
+
+:::
