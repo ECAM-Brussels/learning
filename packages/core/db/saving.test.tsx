@@ -44,6 +44,8 @@ const { createQuestionBank, defineQuestion } = await import('../src/exercise/ban
 const { createStep } = await import('../src/exercise/base')
 const { Sequence } = await import('../src/exercise/sequence')
 const { SkillContext } = await import('../src/exercise/context')
+const { MyPageProgress } = await import('../src/exercise/progress')
+const { registerPages } = await import('../src/pages')
 
 const Hint = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
@@ -406,5 +408,25 @@ describe('a question of a bank', () => {
     await eventually(async () =>
       expect(await skills()).toEqual(['algebra/expanding', null, 'algebra/expanding']),
     )
+  })
+})
+
+describe("a student's progress", () => {
+  test('counts an exercise as done as soon as the student answers it, without reloading the page', async () => {
+    registerPages({ '/C/sums': { title: 'Sommes', sequences: [{ id: 'sum', exercises: 1 }] } })
+    history.pushState(null, '', '/C/sums')
+    try {
+      render(() => (
+        <>
+          <MyPageProgress url="/C/sums" />
+          <Sum id="sum" a={2} b={3} />
+        </>
+      ))
+      expect(await screen.findByText('0/1')).toBeTruthy()
+      await answer('5')
+      expect(await screen.findByText('1/1', {}, { timeout: 5000 })).toBeTruthy()
+    } finally {
+      history.pushState(null, '', '/')
+    }
   })
 })

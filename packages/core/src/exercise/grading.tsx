@@ -6,15 +6,24 @@ import { TeacherLinks } from './context'
 import {
   applyRegrade,
   canRegrade,
+  countOpenReports,
   fetchAnswers,
   getMyReport,
   getStepReports,
+  listReports,
   rejectReport,
   reportGrading,
   type GradingReport,
   type RegradeScope,
   type StepKey,
 } from './grading.remote'
+
+/** What shows reports once some are closed: the step's own, the count of open ones in the menu, and the list on `/reports`. */
+const closedReports = (scope: RegradeScope) => [
+  getStepReports.keyFor(scope),
+  countOpenReports.key,
+  listReports.key,
+]
 
 /** Grades a saved answer as the step now does, or gives null when the answer is to another question. */
 export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<boolean | null>
@@ -243,7 +252,7 @@ function ReportItem(props: { report: GradingReport; scope: RegradeScope; grade: 
             e.preventDefault()
             const reply = new FormData(e.currentTarget).get('reply')
             await rejectReport(props.report.id, typeof reply === 'string' ? reply : '')
-            revalidate(getStepReports.keyFor(props.scope))
+            revalidate(closedReports(props.scope))
           }}
         >
           <input
@@ -336,7 +345,7 @@ function RegradeAll(props: { scope: RegradeScope; grade: GradeSaved }) {
           : '') +
         `, ${result.closed} signalement${result.closed > 1 ? 's' : ''} fermé${result.closed > 1 ? 's' : ''}.`,
     )
-    revalidate(getStepReports.keyFor(props.scope))
+    revalidate(closedReports(props.scope))
   }
 
   return (
