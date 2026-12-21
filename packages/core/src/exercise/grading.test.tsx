@@ -5,11 +5,13 @@ const { getUser, grading } = await import('./test.mocks')
 const { Step } = await import('./base')
 const { formatAnswer } = await import('./grading')
 const { default: remote } = await import('./context.remote')
+const { default: local } = await import('./context.local')
 
-// A signed-in student's answers go to the server: keep them where the local context reads them.
+// A signed-in student's answers go to the server: keep them where the local context reads them,
+// and refresh what reads them there.
 Object.assign(remote, {
-  fetchSequence: Object.assign(async () => null, { keyFor: () => 'fetchSequence' }),
-  getProgress: Object.assign(async () => null, { keyFor: () => 'getProgress' }),
+  fetchSequence: Object.assign(async () => null, { keyFor: local.fetchSequence.keyFor }),
+  getProgress: Object.assign(async () => null, { keyFor: local.getProgress.keyFor }),
   saveStep: async (
     ctx: { url: string; sequenceId: string; sequencePosition: number; position: number },
     step: unknown,
