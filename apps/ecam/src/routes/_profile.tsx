@@ -86,7 +86,7 @@ export function ProgressView(props: { pages: PageProgress[]; self: boolean }) {
       }
     >
       <Summary pages={pages()} />
-      <div class="grid gap-x-6 lg:grid-cols-2">
+      <div class="grid grid-cols-1 gap-x-6 lg:grid-cols-2">
         <Recent pages={visited()} self={props.self} />
         <ToReview pages={visited()} self={props.self} />
       </div>

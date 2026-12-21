@@ -85,7 +85,7 @@ function SkillHeader(props: { id: SkillId }) {
           Au programme de{' '}: {skill().tracks.join(', ')}
         </p>
       </Show>
-      <div class="grid gap-x-6 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-x-6 md:grid-cols-2">
         <Show when={skill().requires.length > 0}>
           <section>
             <Heading level={2}>Prérequis</Heading>

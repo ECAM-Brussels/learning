@@ -63,6 +63,9 @@ const defaults: RevealConfig = {
   controlsLayout: 'edges',
   transition: 'none',
   backgroundTransition: 'none',
+  // Below 435 pixels, as on a phone, reveal.js would turn the deck into a scrolled column of slides,
+  // which the deck's 16:9 box cuts off and leaves blank: any value but a number keeps the slides scaled down instead.
+  scrollActivationWidth: undefined,
 }
 
 type DeckProps = {

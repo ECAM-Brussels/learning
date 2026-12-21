@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { chromium, type Browser, type Locator, type Page } from 'playwright-core'
+import {
+  chromium,
+  type Browser,
+  type BrowserContextOptions,
+  type Locator,
+  type Page,
+} from 'playwright-core'
 import { artifacts, type Site } from './site'
 import { symapiDown } from './symapi'
 
@@ -60,9 +66,16 @@ export function scenario(name: string, run: () => Promise<void>) {
  * A page in a context of its own, like a private window, signed in as `email` if given.
  * `errors` collects what the page threw or logged as an error.
  * With SymAPI down, as the hydration test has it, its absence is expected.
+ * `device` describes the screen, such as `phone`.
  */
-export async function openPage(browser: Browser, site: Site, email?: string) {
+export async function openPage(
+  browser: Browser,
+  site: Site,
+  email?: string,
+  device: BrowserContextOptions = {},
+) {
   const context = await browser.newContext({
+    ...device,
     baseURL: site.url,
     locale: 'fr-BE',
     // A page's times, such as an exam's, are Brussels's.
