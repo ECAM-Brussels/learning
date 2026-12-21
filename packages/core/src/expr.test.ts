@@ -1057,6 +1057,26 @@ describe('expression', () => {
       result: ['3 \\cdot 2', '3 - \\left(-3\\right)', '\\left(-2\\right)^2', '2a'],
     }),
     define({
+      desc: 'subs: writes coefficients as by hand, 1 left out and their sign before them',
+      promise: () =>
+        [
+          expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: 1, b: -1 }),
+          expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: -1, b: 2 }),
+          expr('a x - b y').subs({ a: 2, b: -3 }),
+          expr('a x + b y').subs({ a: '\\frac{1}{2}', b: '-\\frac{1}{3}' }),
+          expr('2x + 3').subs({ x: -1 }),
+          expr('x + y').subs({ y: -3 }),
+        ].map((e) => e.latex()),
+      result: [
+        '\\mathbf{x} - \\mathbf{y}',
+        '-\\mathbf{x} + 2\\mathbf{y}',
+        '2x + 3y',
+        '\\frac{1}{2}x - \\frac{1}{3}y',
+        '2 \\cdot \\left(-1\\right) + 3',
+        'x + \\left(-3\\right)',
+      ],
+    }),
+    define({
       desc: 'subs: does not substitute the variable of a derivative',
       promise: () => expr('x^2').diff().subs({ x: 3 }).isEqual(6),
       result: true,
@@ -1219,6 +1239,11 @@ describe('expression', () => {
       desc: 'roots: sin x has infinitely many roots',
       promise: () => expr('\\sin x').roots(),
       error: 'Cannot list the roots',
+    },
+    {
+      desc: 'coefficientsIn: dependent vectors give no unique coefficients',
+      promise: () => vector([1, 2]).coefficientsIn([1, 2], [2, 4]),
+      error: 'the coefficients are not unique',
     },
     {
       desc: 'unsupported functions are reported by name',
@@ -1781,6 +1806,49 @@ describe('vector', () => {
         '10 + \\left(-4\\right) + \\left(-3\\right)',
         '3',
       ],
+    }),
+    define({
+      desc: 'dot: with itself, a sum of squares, a negative number in parentheses',
+      promise: async () => {
+        const x = vector([5, -3, 0])
+        const lines = await x.dot(x).steps()
+        return Promise.all(lines.map((line) => line.latex()))
+      },
+      result: ['5^2 + \\left(-3\\right)^2 + 0^2', '25 + 9 + 0', '34'],
+    }),
+    define({
+      desc: 'coefficientsIn: (5, 1) = 2(2, 1) - (-1, 1)',
+      promise: async () =>
+        (await vector([5, 1]).coefficientsIn([2, 1], [-1, 1]))?.map((c) => c.latex()),
+      result: ['2', '-1'],
+    }),
+    define({
+      desc: 'coefficientsIn: exact fractions, not decimals',
+      promise: async () =>
+        (await vector([1, 0]).coefficientsIn([3, 0], [0, 1]))?.map((c) => c.latex()),
+      result: ['\\frac{1}{3}', '0'],
+    }),
+    define({
+      desc: 'coefficientsIn: two vectors of ℝ³, with a pivot to find below the first row',
+      promise: async () =>
+        (await vector([2, 3, 1]).coefficientsIn([0, 1, -1], [1, 1, 1]))?.map((c) => c.N()),
+      result: [1, 2],
+    }),
+    define({
+      desc: 'coefficientsIn: in the plane of two vectors of ℝ³',
+      promise: async () =>
+        (await vector([2, 3, 1]).coefficientsIn([1, 0, 2], [0, 1, -1]))?.map((c) => c.N()),
+      result: [2, 3],
+    }),
+    define({
+      desc: 'coefficientsIn: nothing when the vector is outside the span',
+      promise: () => vector([1, 1, 1]).coefficientsIn([1, 0, 0], [0, 1, 0]),
+      result: undefined,
+    }),
+    define({
+      desc: "transpose: a row, between the notation's delimiters",
+      promise: () => vector([1, -2, 3]).transpose().latex({ matrixDelimiters: 'parentheses' }),
+      result: '\\begin{pmatrix}1 & -2 & 3\\end{pmatrix}',
     }),
     define({
       desc: 'angle: from the values of the dot product and the norms, not their products',

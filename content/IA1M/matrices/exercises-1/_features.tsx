@@ -6,7 +6,6 @@ import { randomInt, range, shuffle } from 'es-toolkit'
 import { For, Show } from 'solid-js'
 import * as v from 'valibot'
 import { VectorAnswer } from '../questions.shared'
-import { writtenDot } from './_vectors'
 
 // Each question's numbers are drawn by the function before it,
 // given in the page as `data={randomFeatureVector}`:
@@ -160,16 +159,13 @@ export const PriceEstimate = createStep({
         fallback={
           <p>
             Not quite: the estimate is not {tex`${ctx.inputs.attempt}`}. Go along the row{' '}
-            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`}
-            at the same time, multiply the components two by two, and add up the results. Try again!
+            {tex`\mathbf{p}^T`} and down the column {tex`\mathbf{x}`} at the same time, multiply the
+            components two by two, and add up the results. Try again!
           </p>
         }
       >
         <p>Indeed:</p>
-        {tex.steps([
-          '\\mathbf{p}^T\\mathbf{x}',
-          ...writtenDot(ctx.data.prices, ctx.data.house).steps(),
-        ])}
+        {tex.steps(['\\mathbf{p}^T\\mathbf{x}', ...ctx.data.prices.dot(ctx.data.house).steps()])}
         <p>So the estimated price is {price()} €.</p>
       </Show>
     )

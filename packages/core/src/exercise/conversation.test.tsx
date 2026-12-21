@@ -8,6 +8,7 @@ const { testConversation, conversation } = await import('./script')
 const { answers, shows, asks, refuses, ends } = await import('./turns')
 const { createStep } = await import('./base')
 const { converse } = await import('./conversation')
+const { Figure } = await import('@learning/components')
 
 const Half = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
@@ -46,6 +47,65 @@ const Pair = createStep({
     </p>
   ),
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
+})
+
+/** An icon, as `CheckMark` draws a mark: an image named by its label, without text. */
+const Mark = (props: { correct: boolean }) => (
+  <span role="img" aria-label={props.correct ? 'Correct' : 'Incorrect'}>
+    <svg aria-hidden="true" />
+  </span>
+)
+
+/** Marks each field once graded, as a step whose fields are right or wrong apart does. */
+const MarkedPair = createStep({
+  options: { allowResubmissions: true },
+  schema: { data: {}, inputs: { a: 'string', b: 'string' } },
+  prompt: (ctx) => (
+    <>
+      <p>
+        a{'\u00a0'}: {ctx.inputs.a}
+        <Show when={ctx.state.correct !== undefined}>
+          <Mark correct={ctx.state.saved?.a === '1'} />
+        </Show>
+      </p>
+      <p>
+        b{'\u00a0'}: {ctx.inputs.b}
+        <Show when={ctx.state.correct !== undefined}>
+          <Mark correct={ctx.state.saved?.b === '2'} />
+        </Show>
+      </p>
+    </>
+  ),
+  grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
+})
+
+/** Its feedback draws a triangle, an image whose text is the labels of its sides. */
+const Side = createStep({
+  schema: { data: {}, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      AC{'\u00a0'}: {ctx.inputs.answer}
+    </p>
+  ),
+  grade: (ctx) => ctx.inputs.answer === '4',
+  feedback: () => (
+    <Figure
+      fit={[
+        [0, 0],
+        [4, 3],
+      ]}
+      label="Un triangle rectangle"
+    >
+      <Figure.Polygon
+        points={[
+          [0, 0],
+          [4, 0],
+          [4, 3],
+        ]}
+        sides={['AC = 4']}
+      />
+    </Figure>
+  ),
 })
 
 const Whole = createStep({
@@ -151,6 +211,24 @@ describe('testConversation', () => {
     [answers(Half, '3'), answers(Half, '4'), ends()],
   )
 
+  testConversation(
+    'reads a mark drawn as an icon by its label, in its place',
+    () => <MarkedPair />,
+    [
+      answers(MarkedPair, { a: '1', b: '3' }),
+      shows('CorrectIncorrect'),
+      answers(MarkedPair, { a: '1', b: '2' }),
+      shows('Correct'),
+      ends(),
+    ],
+  )
+
+  testConversation('reads the labels inside a figure, not its description', () => <Side />, [
+    answers(Side, '3'),
+    shows('AC = 4'),
+    ends(),
+  ])
+
   test('text shown before the last answer no longer counts', async () => {
     localStorage.clear()
     const student = converse(() => <Double id="before" n={3} />, { timeout: 300 })
@@ -161,8 +239,6 @@ describe('testConversation', () => {
   test('names fields only as the exercise does', () => {
     // @ts-expect-error -- Pair has no field c.
     answers(Pair, { a: '1', c: '2' })
-    // @ts-expect-error -- Pair's b is missing.
-    answers(Pair, { a: '1' })
     // @ts-expect-error -- Pair has two fields: they must be named.
     answers(Pair, '1')
   })

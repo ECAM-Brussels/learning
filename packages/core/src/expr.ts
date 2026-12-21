@@ -37,7 +37,13 @@ import {
   unitText,
 } from './physics'
 import symapi from './symapi'
-import { calculationSteps, expansionSteps, type Line, writtenLatex } from './written'
+import {
+  calculationSteps,
+  expansionSteps,
+  type Line,
+  writeCoefficients,
+  writtenLatex,
+} from './written'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -1323,7 +1329,9 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
       }
       const substituted = sanitize(ce.expr(json, { form: 'raw' }).subs(substitutions).json)
       // A value still to be computed, such as a simplification, is displayed once it is.
-      return hasInstructionOp(substituted) ? node(substituted) : writtenNode(substituted)
+      return hasInstructionOp(substituted)
+        ? node(substituted)
+        : writtenNode(writeCoefficients(substituted))
     },
     /**
      * The solutions of the equation in `x`, or the variable given, as a set:
@@ -1990,17 +1998,22 @@ export function vector(rawInput: VectorLike) {
      * The dot product with another vector of the same dimension, written out as products,
      * with the parentheses negative numbers need, for a worked solution:
      * `steps()` computes it, `N()` and `simplify()` give its value, and `isEqual` compares it.
+     * With the same vector, it is a sum of squares, the squared norm.
      *
      * @example
      * const x = vector([5, -1, 3])
      * x.dot([2, 4, -1]) // 5 \cdot 2 + (-1) \cdot 4 + 3 \cdot (-1)
      * x.dot([2, 4, -1]).N() // 3
+     * x.dot(x) // 5^2 + (-1)^2 + 3^2
      */
     dot: (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'dot product')
+      const withItself = components.every((c, i) => isEqual(c.json, other[i]!.json))
       return writtenNode([
         'Add',
-        ...components.map((c, i): MathJsonExpression => ['Multiply', c.json, other[i]!.json]),
+        ...components.map((c, i): MathJsonExpression =>
+          withItself ? ['Power', c.json, 2] : ['Multiply', c.json, other[i]!.json],
+        ),
       ])
     },
     /**
@@ -2082,6 +2095,28 @@ export function vector(rawInput: VectorLike) {
       return spanned === withThis
     },
     /**
+     * The coefficients that write the vector as a linear combination of the others given,
+     * exactly, `[α, β]` for αu + βv, or `undefined` when it is not in their span.
+     * The others must be linearly independent, so that the coefficients are unique.
+     * Only for numbers, as a matrix's `rank`.
+     *
+     * @example
+     * await vector([5, 1]).coefficientsIn([2, 1], [-1, 1]) // [2, -1]: (5, 1) = 2(2, 1) - (-1, 1)
+     * await vector([1, 1, 1]).coefficientsIn([1, 0, 0], [0, 1, 0]) // undefined
+     */
+    coefficientsIn: async (...rawOthers: VectorLike[]) => {
+      if (rawOthers.length === 0)
+        throw new Error('coefficientsIn needs at least one vector to combine')
+      const columns = rawOthers.map((other) =>
+        sameDimension(other, 'coefficients').map(({ json }) => json),
+      )
+      const solution = await solveCombination(
+        columns,
+        components.map(({ json }) => json),
+      )
+      return solution?.map((json) => node(json))
+    },
+    /**
      * Whether the vector is orthogonal to another: their dot product is 0.
      *
      * @example
@@ -2155,6 +2190,13 @@ export function vector(rawInput: VectorLike) {
       return delimitMatrix(c.join('\\\\'), notation)
     },
     /**
+     * The transpose, a row: a matrix of one row, between the delimiters the notation asks for.
+     *
+     * @example
+     * tex`\\mathbf{x}^T=${vector([1, -2]).transpose()}` // \begin{pmatrix}1 & -2\end{pmatrix} in IA1M
+     */
+    transpose: () => matrix([components]),
+    /**
      * The norm, written out as the root of a sum of squares, for a worked solution:
      * `N()` and `simplify()` give its value.
      *
@@ -2162,11 +2204,7 @@ export function vector(rawInput: VectorLike) {
      * vector([3, -4]).norm() // \sqrt{3^2 + (-4)^2}
      * vector([3, -4]).norm().N() // 5
      */
-    norm: () =>
-      writtenNode([
-        'Sqrt',
-        ['Add', ...components.map((c): MathJsonExpression => ['Power', c.json, 2])],
-      ]),
+    norm: () => writtenNode(['Sqrt', self().dot(rawInput).json]),
     /**
      * The vector of the absolute values of its components:
      * the lengths of its projections on the axes, those of the sides of its right triangle in the plane.
@@ -2238,6 +2276,38 @@ function isRationalArithmetic(json: MathJsonExpression): boolean {
 async function isZero(json: MathJsonExpression): Promise<boolean> {
   if (isRationalArithmetic(json)) return ce.expr(json).evaluate().is(0)
   return node(json).isEqual(0)
+}
+
+/**
+ * The coefficients of `target` as a combination of `columns`, which must be independent,
+ * or `undefined` when there are none: Gauss–Jordan elimination, each entry kept exact.
+ */
+async function solveCombination(columns: MathJsonExpression[][], target: MathJsonExpression[]) {
+  const rows = target.map((entry, i) => [...columns.map((column) => column[i]!), entry])
+  const unknowns = columns.length
+  const unknownSymbols = ce.expr(['List', ...rows.flat()], { form: 'raw' }).unknowns
+  if (unknownSymbols.length > 0)
+    throw new Error(`Coefficients are only computed for numbers, not ${unknownSymbols.join(', ')}`)
+  const simplify = (json: MathJsonExpression) => ce.expr(json).simplify().json
+  for (let column = 0; column < unknowns; column++) {
+    const zeros = await Promise.all(rows.slice(column).map((row) => isZero(row[column]!)))
+    const found = zeros.indexOf(false)
+    if (found === -1)
+      throw new Error('The vectors to combine are dependent: the coefficients are not unique')
+    const pivotRow = rows.splice(column + found, 1)[0]!
+    const pivot = pivotRow[column]!
+    const normalized = pivotRow.map((entry) => simplify(['Divide', entry, pivot]))
+    rows.splice(column, 0, normalized)
+    for (let i = 0; i < rows.length; i++) {
+      if (i === column) continue
+      const factor = rows[i]![column]!
+      rows[i] = rows[i]!.map((entry, j) =>
+        simplify(['Subtract', entry, ['Multiply', factor, normalized[j]!]]),
+      )
+    }
+  }
+  const rest = await Promise.all(rows.slice(unknowns).map((row) => isZero(row[unknowns]!)))
+  return rest.every(Boolean) ? rows.slice(0, unknowns).map((row) => row[unknowns]!) : undefined
 }
 
 /**
@@ -2410,6 +2480,21 @@ function extractPrompts(latex: string) {
     opening.lastIndex = end
   }
   return prompts
+}
+
+/**
+ * The vector a vector field gives: its LaTeX, a column with a box for each component,
+ * `\\placeholder[x1]{…}`, as `VectorField` writes it. It is saved as that LaTeX, which the field shows again.
+ * Throws when a box is empty.
+ */
+export function vectorFromField(latex: string) {
+  const prompts = extractPrompts(latex)
+  const components = Object.keys(prompts)
+    .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
+    .map((id) => prompts[id]!)
+  if (components.length === 0 || components.some((c) => !c.trim()))
+    throw new Error(`Incomplete vector: ${latex}`)
+  return Object.assign(vector(components), { toJSON: () => latex })
 }
 
 /**

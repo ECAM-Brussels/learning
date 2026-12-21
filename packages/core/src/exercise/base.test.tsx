@@ -889,6 +889,19 @@ describe('createDerivedStep', () => {
     expect(stored('derived-grade')?.[0]).toMatchObject({ data: { n: 4 }, correct: true })
   })
 
+  test('waits for a field given as a promise, as what the CAS decides', async () => {
+    const Next = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({
+      a: n,
+      b: Promise.resolve(n + 1),
+    }))
+    render(() => <Next id="derived-async" n={4} />)
+    expect(await screen.findByTestId('question')).toHaveTextContent('4 + 5 = ?')
+    answer('9')
+    submit()
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo 4+5')
+    expect(await grade(Next, { n: 4 }, { answer: '9' })).toBe(true)
+  })
+
   test('validates the transformed data against the base schema', async () => {
     const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as never }))
     const error = console.error
@@ -899,6 +912,87 @@ describe('createDerivedStep', () => {
     } finally {
       console.error = error
     }
+  })
+})
+
+describe('a grade for each input', () => {
+  const Pair = createStep({
+    schema: { data: { a: 'number', b: 'number' }, inputs: { sum: 'string', product: 'string' } },
+    prompt: (ctx) => (
+      <>
+        <ctx.Attempt field="sum">
+          <span>sum</span>
+          {ctx.inputs.sum}
+        </ctx.Attempt>
+        <ctx.Attempt field="product">
+          <span>product</span>
+          {ctx.inputs.product}
+        </ctx.Attempt>
+      </>
+    ),
+    grade: (ctx) => ({
+      sum: Number(ctx.inputs.sum) === ctx.data.a + ctx.data.b,
+      product: Number(ctx.inputs.product) === ctx.data.a * ctx.data.b,
+    }),
+  })
+
+  test('marks each line with its own grade, and grades the step with all of them', async () => {
+    render(() => <Pair id="marks" a={2} b={3} />)
+    const [sum, product] = await screen.findAllByRole<HTMLInputElement>('textbox')
+    sum!.value = '5'
+    fireEvent.input(sum!)
+    product!.value = '5'
+    fireEvent.input(product!)
+    submit()
+    const line = (name: string) => screen.getByText(name).parentElement!
+    await waitFor(() => expect(line('product').querySelector('[aria-label]')).not.toBeNull())
+    expect(line('sum').querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Correct')
+    expect(line('product').querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
+      'Incorrect',
+    )
+    expect(stored('marks')?.[0]).toMatchObject({ correct: false })
+    expect(await grade(Pair, { a: 2, b: 3 }, { sum: '5', product: '6' })).toBe(true)
+  })
+
+  test('a grade must judge every input, and a line can only name one of them', () => {
+    const schema = { data: { a: 'number' }, inputs: { sum: 'string', product: 'string' } } as const
+    createStep({
+      schema,
+      // @ts-expect-error -- `product` would go ungraded.
+      grade: (ctx) => ({ sum: ctx.inputs.sum === '' }),
+      prompt: () => null,
+    })
+    createStep({
+      schema,
+      grade: () => true,
+      // @ts-expect-error -- not an input of the step.
+      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.inputs.sum}</ctx.Attempt>,
+    })
+  })
+})
+
+describe('a vector input', () => {
+  const Opposite = createStep({
+    schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
+    prompt: (ctx) => <>{ctx.inputs.y}</>,
+    grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
+  })
+  const field = (a: string, b: string) =>
+    `\\begin{pmatrix}\\placeholder[x1]{${a}}\\\\\\placeholder[x2]{${b}}\\end{pmatrix}`
+
+  test('reads the components that its field gives, a box for each', async () => {
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('-1', '2') })).toBe(true)
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('1', '2') })).toBe(false)
+  })
+
+  test('refuses a vector with a box left empty, or of another dimension', async () => {
+    expect(await grade(Opposite, { x: [1, -2] }, { y: field('-1', '') })).toBeNull()
+    expect(await grade(Opposite, { x: [1, -2] }, { y: ['-1', '2', '0'] })).toBeNull()
+  })
+
+  test('is a field of the right dimension in the prompt', async () => {
+    render(() => <Opposite id="vector-input" x={[1, 2]} />)
+    expect(await screen.findByTestId('vector-field')).toHaveAttribute('data-dimension', '2')
   })
 })
 

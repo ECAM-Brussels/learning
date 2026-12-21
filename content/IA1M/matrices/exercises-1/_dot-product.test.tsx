@@ -82,8 +82,14 @@ describe('MissingComponent', () => {
 
   testConversation(
     'the equation it solves, related to the decision boundary',
-    () => <MissingComponent x={[1, 2, 1]} y={[3, -1]} />,
-    [answers(MissingComponent, '0'), shows('t=-1'), shows('decision boundary'), ends()],
+    () => <MissingComponent x={[1, 2, 1]} y={[3, -1, 't']} />,
+    [
+      answers(MissingComponent, '0'),
+      shows('&= t + 1 = 0'),
+      shows('t=-1'),
+      shows('decision boundary'),
+      ends(),
+    ],
   )
 })
 
@@ -97,8 +103,10 @@ describe('Similarity', () => {
 
   testConversation('a wrong dot product, then tried again', () => <Similarity people={people} />, [
     answers(Similarity, { b: '2', c: '3', d: '0' }),
+    shows('Incorrect'),
     shows('check the dot products marked with a cross'),
     answers(Similarity, { b: '2', c: '-3', d: '0' }),
+    shows('Correct'),
     shows('Indeed!'),
     ends(),
   ])

@@ -128,6 +128,40 @@ function isNumber(json: Json): boolean {
   )
 }
 
+/**
+ * The coefficients of a combination written as by hand once numbers are put in, `x - 3y`,
+ * not `1x + (-3)y`: a number before letters is a coefficient, 1 is left out, and its sign
+ * joins the operation before it. A product of numbers, `2 \cdot (-1)`, is left as it is.
+ */
+export function writeCoefficients(json: Json): Json {
+  const e = bare(json)
+  if (!isMathJsonFunction(e)) return e
+  const [op, ...args] = e as [string, ...Json[]]
+  const inner = args.map(writeCoefficients)
+  if (products.includes(op)) {
+    const [first, ...rest] = inner
+    if (first === undefined || !isNumber(first) || rest.length === 0 || rest.some(isNumber))
+      return [op, ...inner]
+    const magnitude = negative(first) ? (bare(first) as [string, Json])[1] : first
+    const letters: Json = rest.length === 1 ? rest[0]! : [op, ...rest]
+    const term: Json = bare(magnitude) === 1 ? letters : [op, magnitude, ...rest]
+    return negative(first) ? ['Negate', term] : term
+  }
+  // A coefficient's sign joins the operation before it: x + (-3y) is x - 3y, and x - (-3y) is x + 3y.
+  const signed = (term: Json) => isMathJsonFunction(term, 1, ['Negate']) && !isNumber(term)
+  if (op === 'Add')
+    return inner
+      .slice(1)
+      .reduce<Json>(
+        (sum, term) =>
+          signed(term) ? ['Subtract', sum, (term as [string, Json])[1]] : ['Add', sum, term],
+        inner[0]!,
+      )
+  if (op === 'Subtract' && signed(inner[1]!))
+    return ['Add', inner[0]!, (inner[1] as [string, Json])[1]]
+  return [op, ...inner]
+}
+
 const arithmetic = ['Add', 'Subtract', 'Negate', ...products, 'Divide', 'Power', 'Sqrt']
 
 /**

@@ -2,7 +2,7 @@ import { Attempt } from '@learning/components'
 import { createDerivedStep, createStep, matrix, tex, vector } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { randomInt, range, sample } from 'es-toolkit'
-import { Show } from 'solid-js'
+import { createMemo, Show } from 'solid-js'
 import * as v from 'valibot'
 import { ThreeVectors3D } from '../vectors.figures'
 
@@ -43,18 +43,23 @@ export const DependenceFigure3D = createDerivedStep(
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer: matrix.fromColumns(x1, x2, x3).det().N() === 0 ? 'dependent' : 'independent',
+    answer: vector
+      .areDependent(x1, x2, x3)
+      .then((dependent) => (dependent ? 'dependent' : 'independent')),
     shuffle: true,
   }),
   {
     feedback: (ctx) => {
-      const det = () => matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det().N()
+      const dependent = createMemo(
+        () => vector.areDependent(ctx.data.x1, ctx.data.x2, ctx.data.x3),
+        { name: 'dependence-figure-3d' },
+      )
       return (
         <>
           <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
           <p>
             <Show
-              when={det() === 0}
+              when={dependent()}
               fallback={
                 <>
                   The three vectors {tex`\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}`} are not
@@ -85,22 +90,24 @@ export const DependenceThreeVectors = createDerivedStep(
     prompt: (
       <>
         <p>{data.again ? 'Now, are the vectors' : 'Are the vectors'}</p>
-        <div class="flex justify-center">
-          {tex`\mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
-        </div>
+        {tex`
+        \mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
         <p>linearly dependent or linearly independent?</p>
       </>
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
-    answer:
-      matrix.fromColumns(data.x1, data.x2, data.x3).det().N() === 0 ? 'dependent' : 'independent',
+    answer: vector
+      .areDependent(data.x1, data.x2, data.x3)
+      .then((dependent) => (dependent ? 'dependent' : 'independent')),
   }),
   {
     // Determinant allows resubmissions, which this question, asked again, would otherwise inherit.
     options: { allowResubmissions: false },
     feedback: (ctx) => {
-      const dependent = () =>
-        matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det().N() === 0
+      const dependent = createMemo(
+        () => vector.areDependent(ctx.data.x1, ctx.data.x2, ctx.data.x3),
+        { name: 'dependence-three-vectors' },
+      )
       return (
         <Show
           when={ctx.correct || ctx.data.again}
@@ -113,12 +120,10 @@ export const DependenceThreeVectors = createDerivedStep(
           }
         >
           <p>{ctx.correct ? 'Indeed! Their triple product is' : 'Their triple product is'}</p>
-          <div class="flex justify-center">
-            {tex`
-            \mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
-            =${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det()}
-            =${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det().simplify()}`}
-          </div>
+          {tex`
+          \mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})
+          =${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det()}
+          =${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det().simplify()}`}
           <p>
             so the vectors are {dependent() ? 'coplanar' : 'not coplanar'}: they are linearly{' '}
             {dependent() ? 'dependent' : 'independent'}.
@@ -146,15 +151,16 @@ export const CoplanarVectors = createDerivedStep(
     prompt: (
       <>
         <p>Are the vectors</p>
-        <div class="flex justify-center">
-          {tex`\mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
-        </div>
+        {tex`
+        \mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
         <p>coplanar?</p>
       </>
     ),
     choices: { coplanar: 'Coplanar', notCoplanar: 'Not coplanar' },
-    answer:
-      matrix.fromColumns(data.x1, data.x2, data.x3).det().N() === 0 ? 'coplanar' : 'notCoplanar',
+    // Three vectors of ℝ³ are coplanar exactly when they are dependent.
+    answer: vector
+      .areDependent(data.x1, data.x2, data.x3)
+      .then((coplanar) => (coplanar ? 'coplanar' : 'notCoplanar')),
   }),
   {
     feedback: (ctx) => (
@@ -208,9 +214,8 @@ export const Determinant = createStep({
             Not quite: the determinant is not {tex`${ctx.inputs.attempt}`}. Expand it along its
             first row,
           </p>
-          <div class="flex justify-center">
-            {tex`\begin{vmatrix}a & b & c\\d & e & f\\g & h & i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)`}
-          </div>
+          {tex`
+          \begin{vmatrix}a & b & c\\d & e & f\\g & h & i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)`}
           <p>and try again!</p>
         </>
       }

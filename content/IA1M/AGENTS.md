@@ -8,9 +8,9 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 ## Before writing
 
 - Prefer what already exists:
-  `expr`, `vector` and `matrix` from `@learning/core` (`x.add(y)`, `x.dot(y)`, `matrix.fromColumns(x, y, z).det()`, …),
-  and, until `@learning/core` offers them, the helpers of `matrices/exercises-1/_vectors.ts`
-  (`scaleFactorTo(x, y)`, `writtenDot(x, y)`),
+  `expr`, `vector` and `matrix` from `@learning/core` (`x.add(y)`, `x.dot(y)`, `x.transpose()`,
+  `vector.areDependent(x, y, z)`, `x.isParallel(y)`, `x.scaleFactorTo(y)`, `z.isInSpan(x, y)`,
+  `z.coefficientsIn(x, y)`, `matrix.fromColumns(x, y, z).det()`, …),
   the steps `Simple` and `MultipleChoice` (`packages/exercises`),
   es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
   Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
@@ -62,7 +62,7 @@ that the page uses as one line, `<SongRatings />`.
 ### Local computation
 
 Compute a value where it is used, in `prompt`, `grade` or `feedback`,
-with the methods of `vector` and `matrix` (`matrix.fromColumns(x1, x2, x3).det().N() === 0` for dependent vectors),
+with the methods of `vector` and `matrix` (`vector.areDependent(x1, x2, x3)` for dependent vectors),
 never in a helper at the top of the file
 nor in a `v.transform` added to the data only for the feedback:
 a reader then sees the whole calculation in one place.
@@ -72,11 +72,18 @@ Computing the same value in two places, `answer` and `feedback`, is fine.
   and call them in the JSX, so that they read `ctx.data` when it is displayed.
 - When a value takes more than a line and no method of `expr` gives it,
   propose such a method to the teacher (it is shared code) before working around it.
-- Use a `v.transform` in the data schema only for values
-  that depend on each other and that several of `prompt`, `grade` and `feedback` need
+- Questions about vectors are decided exactly, some by SymAPI, so they return a promise:
+  `vector.areDependent`, `isParallel`, `scaleFactorTo`, `isInSpan`, `coefficientsIn`.
+  In the data of `createDerivedStep`, give such a field as a promise,
+  `answer: vector.areDependent(x, y).then((dependent) => (dependent ? 'dependent' : 'independent'))`;
+  in `grade`, `await` it;
+  in `feedback`, read it through `createMemo`, named,
+  `const dependent = createMemo(() => vector.areDependent(ctx.data.x, ctx.data.y), { name: 'dependent' })`.
+- A value that several of `prompt`, `grade` and `feedback` need, found by SymAPI,
+  goes in `compute.asked` of `createStep`, and is read as `ctx.computed`
   (example: `ReadCoefficients` in `matrices/exercises-1/_span.tsx`).
-- To write 1𝐱 as 𝐱 and −1𝐱 as −𝐱, define in the step
-  `const coefficient = (c: number) => (c === 1 ? '' : c === -1 ? '-' : c)`.
+- To write a combination with its numbers, `2𝐱 − 𝐲` rather than `2𝐱 + (−1)𝐲`,
+  substitute them: `expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })`.
 
 ### Prompt
 
@@ -110,7 +117,7 @@ written out with the student's numbers:
 feedback: (ctx) => (
   <>
     <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-    {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...writtenDot(ctx.data.x, ctx.data.y).steps()])}
+    {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
   </>
 ),
 ```
@@ -120,19 +127,21 @@ with the `tex` template starting on its own line;
 a sentence that leads to one ends with a colon, and goes on in a new `<p>` after it.
 Only a formula that names an object (𝐱, ℝ³) stays inline.
 
-`writtenDot(x, y)` writes a dot product out, negative numbers in parentheses,
-and `writtenDot(x, x)` a squared norm as a sum of squares;
+`x.dot(y)` writes a dot product out, negative numbers in parentheses, and `.steps()` works it out;
+`x.dot(x)` writes a squared norm as a sum of squares;
 `matrix.fromColumns(x1, x2, x3).det()` writes the determinant of vectors as a vmatrix whose columns they are,
 and `.simplify()` or `.N()` gives its value.
 
 ### Several inputs
 
-When a step has several input boxes, give each `<Attempt>` its own mark once graded,
-with `correct={isRight(…)}`, so that a student sees which value is wrong:
-compare the saved answer (`ctx.state.saved`) with its own expected value,
-as numbers with `.N()` (a small tolerance for fractions).
+When a step has several input boxes, give each its own mark once graded,
+so that a student sees which value is wrong:
+`grade` returns a verdict for each input, by its name, every input included,
+and each line is `<ctx.Attempt field="…">`, whose `field` must name an input.
 Examples: `Similarity` in `matrices/exercises-1/_dot-product.tsx`
 and `ReadCoefficients` in `matrices/exercises-1/_span.tsx`.
+A vector is one input, `'vector2'` or `'vector3'`, a field with a box for each component
+(`VectorAnswer` in `matrices/questions.shared.tsx`).
 
 ### Type annotations
 

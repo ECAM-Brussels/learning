@@ -8,8 +8,11 @@ export const drawsWholeNumbers = (generators: Record<string, () => object>) => {
     test(`${name}: draws whole numbers, 300 times`, () => {
       for (let i = 0; i < 300; i++) {
         const data = generate()
-        const values = Object.values(data).flat()
-        expect({ data, wholeNumbers: values.every(Number.isInteger) }).toMatchObject({
+        // A letter, such as t in a component, is an unknown that the question names.
+        const numbers = Object.values(data)
+          .flat()
+          .filter((value) => typeof value !== 'string')
+        expect({ data, wholeNumbers: numbers.every(Number.isInteger) }).toMatchObject({
           wholeNumbers: true,
         })
       }
