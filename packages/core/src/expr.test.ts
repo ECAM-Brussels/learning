@@ -1783,6 +1783,15 @@ describe('vector', () => {
       ],
     }),
     define({
+      desc: 'dot: with itself, a sum of squares, a negative number in parentheses',
+      promise: async () => {
+        const x = vector([5, -3, 0])
+        const lines = await x.dot(x).steps()
+        return Promise.all(lines.map((line) => line.latex()))
+      },
+      result: ['5^2 + \\left(-3\\right)^2 + 0^2', '25 + 9 + 0', '34'],
+    }),
+    define({
       desc: 'angle: from the values of the dot product and the norms, not their products',
       promise: () => vector([1, 2]).angle([3, 4]).latex(),
       result: '\\arccos(\\frac{11}{5\\sqrt{5}})',

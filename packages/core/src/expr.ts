@@ -1990,17 +1990,22 @@ export function vector(rawInput: VectorLike) {
      * The dot product with another vector of the same dimension, written out as products,
      * with the parentheses negative numbers need, for a worked solution:
      * `steps()` computes it, `N()` and `simplify()` give its value, and `isEqual` compares it.
+     * With the same vector, it is a sum of squares, the squared norm.
      *
      * @example
      * const x = vector([5, -1, 3])
      * x.dot([2, 4, -1]) // 5 \cdot 2 + (-1) \cdot 4 + 3 \cdot (-1)
      * x.dot([2, 4, -1]).N() // 3
+     * x.dot(x) // 5^2 + (-1)^2 + 3^2
      */
     dot: (rawOther: VectorLike) => {
       const other = sameDimension(rawOther, 'dot product')
+      const withItself = components.every((c, i) => isEqual(c.json, other[i]!.json))
       return writtenNode([
         'Add',
-        ...components.map((c, i): MathJsonExpression => ['Multiply', c.json, other[i]!.json]),
+        ...components.map((c, i): MathJsonExpression =>
+          withItself ? ['Power', c.json, 2] : ['Multiply', c.json, other[i]!.json],
+        ),
       ])
     },
     /**
@@ -2162,11 +2167,7 @@ export function vector(rawInput: VectorLike) {
      * vector([3, -4]).norm() // \sqrt{3^2 + (-4)^2}
      * vector([3, -4]).norm().N() // 5
      */
-    norm: () =>
-      writtenNode([
-        'Sqrt',
-        ['Add', ...components.map((c): MathJsonExpression => ['Power', c.json, 2])],
-      ]),
+    norm: () => writtenNode(['Sqrt', self().dot(rawInput).json]),
     /**
      * The vector of the absolute values of its components:
      * the lengths of its projections on the axes, those of the sides of its right triangle in the plane.
