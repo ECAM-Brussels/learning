@@ -1221,6 +1221,11 @@ describe('expression', () => {
       error: 'Cannot list the roots',
     },
     {
+      desc: 'coefficientsIn: dependent vectors give no unique coefficients',
+      promise: () => vector([1, 2]).coefficientsIn([1, 2], [2, 4]),
+      error: 'the coefficients are not unique',
+    },
+    {
       desc: 'unsupported functions are reported by name',
       promise: () => expr(['Floor', 'x']).isEqual(1),
       error: "Unsupported MathJSON function: 'Floor'",
@@ -1790,6 +1795,40 @@ describe('vector', () => {
         return Promise.all(lines.map((line) => line.latex()))
       },
       result: ['5^2 + \\left(-3\\right)^2 + 0^2', '25 + 9 + 0', '34'],
+    }),
+    define({
+      desc: 'coefficientsIn: (5, 1) = 2(2, 1) - (-1, 1)',
+      promise: async () =>
+        (await vector([5, 1]).coefficientsIn([2, 1], [-1, 1]))?.map((c) => c.latex()),
+      result: ['2', '-1'],
+    }),
+    define({
+      desc: 'coefficientsIn: exact fractions, not decimals',
+      promise: async () =>
+        (await vector([1, 0]).coefficientsIn([3, 0], [0, 1]))?.map((c) => c.latex()),
+      result: ['\\frac{1}{3}', '0'],
+    }),
+    define({
+      desc: 'coefficientsIn: two vectors of ℝ³, with a pivot to find below the first row',
+      promise: async () =>
+        (await vector([2, 3, 1]).coefficientsIn([0, 1, -1], [1, 1, 1]))?.map((c) => c.N()),
+      result: [1, 2],
+    }),
+    define({
+      desc: 'coefficientsIn: in the plane of two vectors of ℝ³',
+      promise: async () =>
+        (await vector([2, 3, 1]).coefficientsIn([1, 0, 2], [0, 1, -1]))?.map((c) => c.N()),
+      result: [2, 3],
+    }),
+    define({
+      desc: 'coefficientsIn: nothing when the vector is outside the span',
+      promise: () => vector([1, 1, 1]).coefficientsIn([1, 0, 0], [0, 1, 0]),
+      result: undefined,
+    }),
+    define({
+      desc: "transpose: a row, between the notation's delimiters",
+      promise: () => vector([1, -2, 3]).transpose().latex({ matrixDelimiters: 'parentheses' }),
+      result: '\\begin{pmatrix}1 & -2 & 3\\end{pmatrix}',
     }),
     define({
       desc: 'angle: from the values of the dot product and the norms, not their products',

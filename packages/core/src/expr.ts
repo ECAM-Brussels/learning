@@ -2087,6 +2087,28 @@ export function vector(rawInput: VectorLike) {
       return spanned === withThis
     },
     /**
+     * The coefficients that write the vector as a linear combination of the others given,
+     * exactly, `[α, β]` for αu + βv, or `undefined` when it is not in their span.
+     * The others must be linearly independent, so that the coefficients are unique.
+     * Only for numbers, as a matrix's `rank`.
+     *
+     * @example
+     * await vector([5, 1]).coefficientsIn([2, 1], [-1, 1]) // [2, -1]: (5, 1) = 2(2, 1) - (-1, 1)
+     * await vector([1, 1, 1]).coefficientsIn([1, 0, 0], [0, 1, 0]) // undefined
+     */
+    coefficientsIn: async (...rawOthers: VectorLike[]) => {
+      if (rawOthers.length === 0)
+        throw new Error('coefficientsIn needs at least one vector to combine')
+      const columns = rawOthers.map((other) =>
+        sameDimension(other, 'coefficients').map(({ json }) => json),
+      )
+      const solution = await solveCombination(
+        columns,
+        components.map(({ json }) => json),
+      )
+      return solution?.map((json) => node(json))
+    },
+    /**
      * Whether the vector is orthogonal to another: their dot product is 0.
      *
      * @example
@@ -2159,6 +2181,13 @@ export function vector(rawInput: VectorLike) {
       )
       return delimitMatrix(c.join('\\\\'), notation)
     },
+    /**
+     * The transpose, a row: a matrix of one row, between the delimiters the notation asks for.
+     *
+     * @example
+     * tex`\\mathbf{x}^T=${vector([1, -2]).transpose()}` // \begin{pmatrix}1 & -2\end{pmatrix} in IA1M
+     */
+    transpose: () => matrix([components]),
     /**
      * The norm, written out as the root of a sum of squares, for a worked solution:
      * `N()` and `simplify()` give its value.
@@ -2239,6 +2268,38 @@ function isRationalArithmetic(json: MathJsonExpression): boolean {
 async function isZero(json: MathJsonExpression): Promise<boolean> {
   if (isRationalArithmetic(json)) return ce.expr(json).evaluate().is(0)
   return node(json).isEqual(0)
+}
+
+/**
+ * The coefficients of `target` as a combination of `columns`, which must be independent,
+ * or `undefined` when there are none: Gauss–Jordan elimination, each entry kept exact.
+ */
+async function solveCombination(columns: MathJsonExpression[][], target: MathJsonExpression[]) {
+  const rows = target.map((entry, i) => [...columns.map((column) => column[i]!), entry])
+  const unknowns = columns.length
+  const unknownSymbols = ce.expr(['List', ...rows.flat()], { form: 'raw' }).unknowns
+  if (unknownSymbols.length > 0)
+    throw new Error(`Coefficients are only computed for numbers, not ${unknownSymbols.join(', ')}`)
+  const simplify = (json: MathJsonExpression) => ce.expr(json).simplify().json
+  for (let column = 0; column < unknowns; column++) {
+    const zeros = await Promise.all(rows.slice(column).map((row) => isZero(row[column]!)))
+    const found = zeros.indexOf(false)
+    if (found === -1)
+      throw new Error('The vectors to combine are dependent: the coefficients are not unique')
+    const pivotRow = rows.splice(column + found, 1)[0]!
+    const pivot = pivotRow[column]!
+    const normalized = pivotRow.map((entry) => simplify(['Divide', entry, pivot]))
+    rows.splice(column, 0, normalized)
+    for (let i = 0; i < rows.length; i++) {
+      if (i === column) continue
+      const factor = rows[i]![column]!
+      rows[i] = rows[i]!.map((entry, j) =>
+        simplify(['Subtract', entry, ['Multiply', factor, normalized[j]!]]),
+      )
+    }
+  }
+  const rest = await Promise.all(rows.slice(unknowns).map((row) => isZero(row[unknowns]!)))
+  return rest.every(Boolean) ? rows.slice(0, unknowns).map((row) => row[unknowns]!) : undefined
 }
 
 /**
