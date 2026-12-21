@@ -1,4 +1,4 @@
-import { Attempt, Board } from '@learning/components'
+import { Board } from '@learning/components'
 import {
   createDerivedStep,
   createStep,
@@ -261,14 +261,14 @@ export const ReadCoefficients = createStep({
         <ThreeVectors2D x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
       </div>
       {/* Once graded, α and β each get their own mark, rather than the grade of both. */}
-      <Attempt field="alpha">
+      <ctx.Attempt field="alpha">
         {tex`\alpha=`}
         {ctx.inputs.alpha}
-      </Attempt>
-      <Attempt field="beta">
+      </ctx.Attempt>
+      <ctx.Attempt field="beta">
         {tex`\beta=`}
         {ctx.inputs.beta}
-      </Attempt>
+      </ctx.Attempt>
     </>
   ),
   grade: (ctx) => ({

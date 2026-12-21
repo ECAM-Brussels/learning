@@ -136,8 +136,8 @@ and `.simplify()` or `.N()` gives its value.
 
 When a step has several input boxes, give each its own mark once graded,
 so that a student sees which value is wrong:
-`grade` returns a verdict for each input, by its name,
-and each line is `<Attempt field="…">`.
+`grade` returns a verdict for each input, by its name, every input included,
+and each line is `<ctx.Attempt field="…">`, whose `field` must name an input.
 Examples: `Similarity` in `matrices/exercises-1/_dot-product.tsx`
 and `ReadCoefficients` in `matrices/exercises-1/_span.tsx`.
 A vector is one input, `'vector2'` or `'vector3'`, a field with a box for each component

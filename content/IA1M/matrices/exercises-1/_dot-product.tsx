@@ -1,4 +1,3 @@
-import { Attempt } from '@learning/components'
 import { createDerivedStep, createStep, schemas, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { Simple } from '@learning/exercises/math/Simple'
@@ -144,10 +143,10 @@ export const Similarity = createStep({
         {/* Each line gets its own mark once graded, rather than the grade of all three. */}
         <For each={['b', 'c', 'd'] as const}>
           {(name, i) => (
-            <Attempt field={name}>
+            <ctx.Attempt field={name}>
               {tex`${letter(0)}^T${letter(i() + 1)}=`}
               {ctx.inputs[name]}
-            </Attempt>
+            </ctx.Attempt>
           )}
         </For>
       </>
