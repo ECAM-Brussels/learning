@@ -1437,3 +1437,42 @@ test('a figure resized just before the student leaves the page reports no error'
     console.error = error
   }
 })
+
+const { RendersWhenNear } = await import('./ClientOnly')
+
+describe('Board in a page', () => {
+  const original = globalThis.IntersectionObserver
+  let reach: () => void = () => {}
+  beforeEach(() => {
+    globalThis.IntersectionObserver = class {
+      constructor(callback: IntersectionObserverCallback) {
+        reach = () =>
+          callback(
+            [{ isIntersecting: true } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          )
+      }
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver
+  })
+  afterEach(() => {
+    globalThis.IntersectionObserver = original
+  })
+
+  test('is drawn once the reader comes near it, so that the page shows without waiting for it', async () => {
+    let point: JXG.Point | undefined
+    render(() => (
+      <RendersWhenNear value={true}>
+        <Board boundingBox={[-10, 10, 10, -10]}>
+          <Board.Point position={[1, 2]}>{(p) => ((point = p), null)}</Board.Point>
+        </Board>
+      </RendersWhenNear>
+    ))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(point).toBeUndefined()
+    reach()
+    await waitFor(() => expect(point).toBeDefined())
+    expect(xy(point!)).toEqual([1, 2])
+  })
+})

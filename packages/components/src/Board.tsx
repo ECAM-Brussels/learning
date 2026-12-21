@@ -18,6 +18,7 @@ import {
   useContext,
 } from 'solid-js'
 import { Boundary } from './Boundary'
+import { useWaitsUntilNear, whenNear } from './ClientOnly'
 
 /* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
 declare global {
@@ -312,6 +313,7 @@ function keepProportions(container: HTMLElement) {
  * An element's `children` can be a function given the element, to build on it, such as a glider on a curve.
  * Elements follow their props: keep what changes in signals, and the figure follows.
  * `onFrame` animates it, and `BoardDefaults` gives defaults to every board inside it.
+ * In a `Page`, it is drawn once it comes within a screen of the viewport, as exercises are.
  *
  * @example
  * <Board axis boundingBox={[-7, 2, 7, -2]} class="h-100 w-150">
@@ -342,17 +344,31 @@ export const Board = Object.assign(
       } satisfies Partial<JXG.BoardAttributes>,
       omit(props, 'children', 'class', 'onFrame'),
     )
+    // In a page, a board is built once it comes near the screen, each in a task of its own:
+    // a page of figures, such as 3D views, then shows, and is reached by a link, without waiting for all of them.
+    const waits = useWaitsUntilNear()
     onSettled(() => {
       keepProportions(container)
-      const board = initBoard(container, { ...snapshot(attrs) }, snapshot(defaults()))
-      // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
-      // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
-      for (const method of ['update', 'fullUpdate'] as const) {
-        const redraw = board[method].bind(board)
-        board[method] = (...args: Parameters<typeof redraw>) => untrack(() => redraw(...args))
+      const [attributes, boardDefaults] = [{ ...snapshot(attrs) }, snapshot(defaults())]
+      let board: JXG.Board | undefined
+      const build = () => {
+        board = initBoard(container, attributes, boardDefaults)
+        // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
+        // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
+        for (const method of ['update', 'fullUpdate'] as const) {
+          const redraw = board[method].bind(board)
+          board[method] = (...args: Parameters<typeof redraw>) => untrack(() => redraw(...args))
+        }
+        setBoard(board)
       }
-      setBoard(board)
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let stop: (() => void) | undefined
+      if (waits) stop = whenNear(container, () => (timer = setTimeout(build)))
+      else build()
       return () => {
+        stop?.()
+        clearTimeout(timer)
+        if (!board) return
         JXG.JSXGraph.freeBoard(board)
         // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
         Object.assign(board, { updateContainerDims: () => board })

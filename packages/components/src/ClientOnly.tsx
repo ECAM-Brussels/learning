@@ -14,6 +14,45 @@ export const RendersWhenNear = createContext(false)
 const NEAR = '100% 0px'
 
 /**
+ * Whether a part waits here for its place to come near the screen, as `whenNear` does:
+ * inside a `Page`, in the browser, unless the address has a hash, which may link to it,
+ * or the page's exercises are being listed (`PageRecorder`). Call it in a component's body.
+ */
+export function useWaitsUntilNear() {
+  return (
+    useContext(RendersWhenNear) &&
+    !useContext(PageRecorder) &&
+    !isServer &&
+    typeof IntersectionObserver !== 'undefined' &&
+    location.hash === ''
+  )
+}
+
+/**
+ * Calls `show` once, when `element` comes within a screen of the viewport, or before printing.
+ * Returns what stops waiting.
+ */
+export function whenNear(element: Element, show: () => void) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) reach()
+    },
+    { rootMargin: NEAR },
+  )
+  const stop = () => {
+    observer.disconnect()
+    removeEventListener('beforeprint', reach)
+  }
+  const reach = () => {
+    stop()
+    show()
+  }
+  observer.observe(element)
+  addEventListener('beforeprint', reach)
+  return stop
+}
+
+/**
  * Renders its children in the browser only.
  * The server renders the fallback, and so does the browser while it hydrates that page,
  * so that both agree; the children replace it once the page has settled.
@@ -32,36 +71,14 @@ export function ClientOnly(props: {
   id?: string | undefined
 }) {
   const [mounted, setMounted] = createSignal(!isServer && !isHydrating(), { name: 'mounted' })
-  const waits =
-    props.whenNear === true &&
-    useContext(RendersWhenNear) &&
-    !useContext(PageRecorder) &&
-    !isServer &&
-    typeof IntersectionObserver !== 'undefined' &&
-    location.hash === ''
+  const waits = props.whenNear === true && useWaitsUntilNear()
   const [near, setNear] = createSignal(!waits, { name: 'near' })
   // A plain variable: while the page hydrates, a ref's write to a signal isn't visible yet.
   let placeholder: HTMLDivElement | undefined
   onSettled(() => {
     setMounted(true)
     if (!waits || !placeholder) return
-    const show = () => {
-      setNear(true)
-      stop()
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) show()
-      },
-      { rootMargin: NEAR },
-    )
-    observer.observe(placeholder)
-    addEventListener('beforeprint', show)
-    const stop = () => {
-      observer.disconnect()
-      removeEventListener('beforeprint', show)
-    }
-    return stop
+    return whenNear(placeholder, () => setNear(true))
   })
   return (
     <Show
