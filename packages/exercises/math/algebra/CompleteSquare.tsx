@@ -33,4 +33,5 @@ export const CompleteSquare = createStep({
     if (ctx.inputs.attempt.count('x') !== 1) return false
     return ctx.data.expr.isEqual(ctx.inputs.attempt)
   },
+  name: 'math/algebra/CompleteSquare',
 })

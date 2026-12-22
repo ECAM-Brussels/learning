@@ -78,7 +78,7 @@ a helper to a `_topic.ts` file in the course folder, or to a package if several 
 - A topic file past about 500 lines is split into smaller topics.
   `content/SA4T` is laid out this way.
 - Moving a step to another file or package keeps its saved answers (its props don't change);
-  anything that saved answers would no longer parse or would read differently waits for `next` ("Exercise steps" in the root `AGENTS.md`).
+  a change that saved answers would no longer parse or would read differently needs a migration ("Exercise steps" in the root `AGENTS.md`).
 - To review a folder against these rules, the teacher runs `/tidy-course CODE` (`.claude/skills/tidy-course/SKILL.md`).
 
 ## New courses

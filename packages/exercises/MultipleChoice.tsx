@@ -39,6 +39,7 @@ const common = {
 }
 
 const _MultipleChoice = createStep({
+  name: 'MultipleChoice',
   // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
   options: { softDelete: true },
   schema: {

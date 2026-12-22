@@ -246,4 +246,5 @@ export const Factor = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/Factor',
 })

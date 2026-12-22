@@ -122,4 +122,5 @@ export const Root = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/Root',
 })

@@ -44,4 +44,5 @@ export const Quotient = createStep({
       <ctx.Self />
     </Show>
   ),
+  name: 'math/algebra/Quotient',
 })

@@ -55,4 +55,5 @@ export const Expand = createStep({
       </Match>
     </Switch>
   ),
+  name: 'math/algebra/Expand',
 })

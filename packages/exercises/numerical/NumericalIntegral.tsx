@@ -51,4 +51,5 @@ export const NumericalIntegral = createDerivedStep(PythonCode, {
     method === 'left' || method === 'right'
       ? 'numerical/integration'
       : `numerical/integration/${method}`,
+  name: 'numerical/NumericalIntegral',
 })

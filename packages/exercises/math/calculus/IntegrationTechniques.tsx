@@ -169,6 +169,7 @@ export const IntegrationTechnique = createStep({
       </Show>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/IntegrationTechnique',
 })
 
 /**
@@ -229,6 +230,7 @@ export const ChooseU = createStep({
     )
   },
   grade: (ctx) => ctx.computed.right?.isEqual(ctx.inputs.u) ?? false,
+  name: 'math/calculus/IntegrationTechniques/ChooseU',
 })
 
 /**
@@ -330,6 +332,7 @@ export const Substitution = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/Substitution',
 })
 
 /**
@@ -405,6 +408,7 @@ export const IntegrationByParts = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/IntegrationByParts',
 })
 
 /** What is right or wrong in a choice of `u` and `v`, for integration by parts. */
@@ -479,6 +483,7 @@ export const PartialFractions = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/PartialFractions',
 })
 
 /**
@@ -533,6 +538,7 @@ export const TrigonometricRewrite = createStep({
       </Match>
     </Switch>
   ),
+  name: 'math/calculus/IntegrationTechniques/TrigonometricRewrite',
 })
 
 /**
@@ -589,6 +595,7 @@ export const CyclicParts = createStep({
       <ctx.Self />
     </Show>
   ),
+  name: 'math/calculus/IntegrationTechniques/CyclicParts',
 })
 
 /** The sign and size of `k`, to write `kI` after another term: `-` and nothing for -1, `-` and `\\frac{9}{4}` for -9/4. */
@@ -754,6 +761,7 @@ export const TrigonometricSubstitution = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/TrigonometricSubstitution',
 })
 
 /**

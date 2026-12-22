@@ -148,6 +148,7 @@ export const VectorFromPoints = createStep({
       )
     },
   }),
+  name: 'math/geometry/VectorComponents/VectorFromPoints',
 })
 
 /** The data of `VectorArrow`: the components of a vector, numbers. */
@@ -221,4 +222,5 @@ export const VectorArrow = createStep({
       </Show>
     )
   },
+  name: 'math/geometry/VectorComponents/VectorArrow',
 })

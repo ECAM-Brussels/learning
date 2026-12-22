@@ -171,6 +171,7 @@ export const ChainRule = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/DerivativeRules/ChainRule',
 })
 
 /**
@@ -243,6 +244,7 @@ export const ProductRule = createStep({
   ),
   grade: (ctx) => ctx.computed.du && ctx.computed.dv,
   feedback: PartsFeedback,
+  name: 'math/calculus/DerivativeRules/ProductRule',
 })
 
 /**
@@ -277,4 +279,5 @@ export const QuotientRule = createStep({
   ),
   grade: (ctx) => ctx.computed.du && ctx.computed.dv,
   feedback: PartsFeedback,
+  name: 'math/calculus/DerivativeRules/QuotientRule',
 })

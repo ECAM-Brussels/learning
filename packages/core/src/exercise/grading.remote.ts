@@ -75,7 +75,13 @@ export const reportGrading = async (rawKey: StepKey, rawComment: string) => {
   const key = v.parse(StepKey, rawKey)
   const comment = v.parse(v.pipe(v.string(), v.trim(), v.maxLength(2000)), rawComment)
   const [answer] = await db
-    .select({ data: steps.data, state: steps.state, correct: steps.correct })
+    .select({
+      stepName: steps.stepName,
+      version: steps.version,
+      data: steps.data,
+      state: steps.state,
+      correct: steps.correct,
+    })
     .from(steps)
     .where(
       and(
@@ -129,6 +135,8 @@ const reportColumns = {
   sequenceId: reports.sequenceId,
   sequencePosition: reports.sequencePosition,
   position: reports.position,
+  stepName: reports.stepName,
+  version: reports.version,
   data: reports.data,
   state: reports.state,
   correct: reports.correct,
@@ -183,6 +191,8 @@ export const fetchAnswers = async (rawScope: RegradeScope) => {
       userEmail: steps.userEmail,
       name: tables.user.name,
       sequencePosition: steps.sequencePosition,
+      stepName: steps.stepName,
+      version: steps.version,
       data: steps.data,
       state: steps.state,
       correct: steps.correct,

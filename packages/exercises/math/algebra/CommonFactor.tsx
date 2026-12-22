@@ -79,4 +79,5 @@ export const CommonFactor = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/CommonFactor',
 })

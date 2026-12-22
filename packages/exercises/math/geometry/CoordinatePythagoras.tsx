@@ -249,6 +249,7 @@ export const AxisLength = createStep({
       </>
     ),
   }),
+  name: 'math/geometry/CoordinatePythagoras/AxisLength',
 })
 
 /** The data of `RightAngleVertex`: two points with numbers as coordinates, not on a parallel to an axis. */
@@ -368,6 +369,7 @@ export const RightAngleVertex = createStep({
       </Show>
     )
   },
+  name: 'math/geometry/CoordinatePythagoras/RightAngleVertex',
 })
 
 /** Along which axis `P` and `Q`, on a parallel to one, differ: 0 for the abscissas, 1 for the ordinates. */
@@ -642,4 +644,5 @@ export const CoordinatePythagoras = createStep({
       </RightTriangleScaffold>
     ),
   }),
+  name: 'math/geometry/CoordinatePythagoras',
 })

@@ -62,4 +62,5 @@ export const Representable = createDerivedStep(MultipleChoice, {
       </>
     )
   },
+  name: 'numerical/Representable',
 })

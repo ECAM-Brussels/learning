@@ -38,4 +38,5 @@ export const Variables = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'python/variables',
+  name: 'python/Variables',
 })

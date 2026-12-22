@@ -193,6 +193,7 @@ export const PythagorasSquare = createStep({
       {ctx.next}
     </Show>
   ),
+  name: 'math/geometry/Pythagoras/PythagorasSquare',
 })
 
 /**
@@ -300,6 +301,7 @@ export const PythagorasEquation = createStep({
       </>
     ),
   }),
+  name: 'math/geometry/Pythagoras/PythagorasEquation',
 })
 
 /**
@@ -434,4 +436,5 @@ export const Pythagoras = createStep({
       </>
     ),
   }),
+  name: 'math/geometry/Pythagoras',
 })

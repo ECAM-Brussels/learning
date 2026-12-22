@@ -381,7 +381,7 @@ describe('Step', () => {
       computed: {},
     })
     expect(stored('correct')).toEqual([
-      { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
+      { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true, version: 1 },
     ])
     // Once correct, the step can no longer be submitted
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
@@ -522,7 +522,9 @@ describe('Step', () => {
     visible = true
     render(() => <SumStep id="visible" />)
     await waitFor(() =>
-      expect(stored('visible')).toEqual([{ data: { a: 2, b: 3 }, state: {}, submitted: false }]),
+      expect(stored('visible')).toEqual([
+        { data: { a: 2, b: 3 }, state: {}, submitted: false, version: 1 },
+      ]),
     )
     expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
   })
@@ -612,7 +614,13 @@ describe('Step', () => {
     submit()
     await waitFor(() =>
       expect(onChange).toHaveBeenLastCalledWith({
-        0: { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
+        0: {
+          data: { a: 2, b: 3 },
+          state: { answer: '5' },
+          submitted: true,
+          correct: true,
+          version: 1,
+        },
       }),
     )
   })
@@ -1075,6 +1083,77 @@ describe('a grade for each input', () => {
       // @ts-expect-error -- not an input of the step.
       prompt: (ctx) => <ctx.Attempt field="summ">{ctx.fields.sum}</ctx.Attempt>,
     })
+  })
+})
+
+describe('a step that changed what it saves', () => {
+  // Its first version saved the answer as `answer`.
+  const Renamed = createStep({
+    name: 'tests/renamed',
+    schema: { data: { a: 'number', b: 'number' }, inputs: { attempt: 'string' } },
+    migrations: [
+      ({ data, state: { answer, ...state } }) => ({ data, state: { ...state, attempt: answer } }),
+    ],
+    prompt: (ctx) => (
+      <>
+        <p data-testid="question">
+          {ctx.data.a} + {ctx.data.b} = ?
+        </p>
+        {ctx.fields.attempt}
+      </>
+    ),
+    grade: (ctx) => Number(ctx.inputs.attempt) === ctx.data.a + ctx.data.b,
+    feedback: (ctx) => (
+      <p data-testid="feedback">
+        {ctx.correct ? 'Bravo' : 'Faux'} ({ctx.inputs.attempt})
+      </p>
+    ),
+  })
+  const seed = (id: string, row: object) =>
+    localStorage.setItem(storageKey(id), JSON.stringify([row]))
+
+  test('shows the student the answer an earlier version saved, read through its migrations', async () => {
+    seed('migrated', {
+      data: { a: 2, b: 3 },
+      state: { answer: '5' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <Renamed id="migrated" a={2} b={3} />)
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo (5)')
+  })
+
+  test('saves its name and version with each answer, for the next version to read it', async () => {
+    localStorage.removeItem(storageKey('versioned'))
+    render(() => <Renamed id="versioned" a={2} b={3} />)
+    await screen.findByRole('textbox')
+    answer('5')
+    submit()
+    await waitFor(() => expect(stored('versioned')?.[0]?.submitted).toBe(true))
+    expect(stored('versioned')?.[0]).toMatchObject({
+      stepName: 'tests/renamed',
+      version: 2,
+      state: { attempt: '5' },
+    })
+  })
+
+  test('asks its own question, rather than show the answer to another exercise a page had in its place', async () => {
+    seed('replaced', {
+      stepName: 'tests/other',
+      data: { a: 2, b: 3 },
+      state: { attempt: '9' },
+      submitted: true,
+      correct: false,
+    })
+    render(() => <Renamed id="replaced" a={2} b={3} />)
+    expect(await screen.findByRole('textbox')).toHaveValue('')
+    expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
+  })
+
+  test('regrades an answer an earlier version saved as the step now grades it', async () => {
+    const { regradeSavedAnswer } = await import('./grade')
+    const saved = { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true }
+    expect(await regradeSavedAnswer(Renamed, saved)).toEqual({ parses: true, correct: true })
   })
 })
 

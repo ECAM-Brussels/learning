@@ -49,4 +49,5 @@ export const Simple = createStep({
     )
   },
   grade: (ctx) => ctx.data.grade(ctx.inputs.attempt),
+  name: 'math/Simple',
 })

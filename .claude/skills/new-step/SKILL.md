@@ -84,10 +84,15 @@ Declare it at module level with `export const`, then use it from the MDX page as
 If students may already have answered it,
 what it saved must still parse with its schema and mean the same.
 A transform that only fills in what follows from the saved data is safe, as `Factor`'s `variable`.
-Renaming, removing or reinterpreting a field or input, making one required,
-or turning a component into a derived step
-goes on the `next` branch, never on `main` or a branch merged into it.
-Say so and ask before making such a change elsewhere.
+Renaming, removing or reinterpreting a field or input, or making one required,
+adds a migration to the step's `migrations`: a pure function from what the previous version saved, as JSON,
+to what the new one saves. Each answer records its version and is migrated whenever it is read.
+Mark one `{ migrate, changesGrade: true }` when it changes what is right,
+and tell the teacher to regrade the step's answers (« Recorriger »).
+A step derived with `createDerivedStep` has its own `name` and `migrations`:
+when its base step's inputs change, it needs a migration too.
+A new step of `packages/exercises` gets a `name`, its path and export (`math/algebra/Factor`), which never changes:
+`names.test.ts` checks every step has its own.
 
 ## 5. Write it
 
@@ -272,7 +277,7 @@ Say so and ask before making such a change elsewhere.
 - Run tests with `--conditions=development` once, to see Solid's diagnostics.
 - Tests ask the SymAPI that is running (`SYMAPI_URL`): run them where it runs, the dev container, or on the host while it does.
 - A package step's tests add the answers they save to `packages/exercises/saved-answers.json`:
-  commit it, so that `saved.test.ts` checks those answers keep their meaning until the database is purged.
+  commit it, so that `saved.test.ts` checks those answers, through the step's migrations, keep their meaning.
 - Name each test after what the student or teacher should see, and check that, from the lesson's point of view:
   a test written from what the code does now protects its bugs.
 

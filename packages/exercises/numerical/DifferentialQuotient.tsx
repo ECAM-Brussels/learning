@@ -68,4 +68,5 @@ export const DifferentialQuotient = createDerivedStep(PythonCode, {
       <DerivativeAtPoint f={ctx.data.f} x={ctx.data.x} />
     </ExerciseOptions>
   ),
+  name: 'numerical/DifferentialQuotient',
 })

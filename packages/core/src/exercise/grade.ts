@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { migrateSaved } from './migrate'
 import { NewAnswerSchema, safeParseAnswer, ShapeSchema, StoredStep, type InferShape } from './shape'
 import type {
   Compute,
@@ -81,12 +82,12 @@ export const grade = <S extends StepSchema, B, A>(
  * A saved answer to a step made by `createStep`, read through its schema as the page reads it,
  * and graded again with its saved question, as a regrade grades it: whether it parses, and its grade now.
  */
-export async function regradeSavedAnswer(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Any step's computed data.
-  step: { config: Pick<StepConfig<StepSchema, any, any>, 'schema' | 'grade' | 'compute'> },
-  saved: StoredStep,
+export async function regradeSavedAnswer<S extends StepSchema, B, A>(
+  step: { config: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute' | 'migrations'> },
+  row: StoredStep,
 ) {
-  if (!savedAnswerParses(step, saved)) return { parses: false }
+  if (!savedAnswerParses(step, row)) return { parses: false }
+  const saved = migrateSaved(step.config.migrations, row)
   return { parses: true, correct: await gradeAnswer(step.config, saved) }
 }
 
@@ -95,9 +96,10 @@ export async function regradeSavedAnswer(
  * without the props its page gives the step, which are left out of what is saved (`omitFromJSON`).
  */
 export function savedAnswerParses(
-  step: { config: Pick<StepConfig<StepSchema>, 'schema'> },
+  step: { config: Pick<StepConfig<StepSchema>, 'schema' | 'migrations'> },
   saved: StoredStep,
 ) {
-  const { schema } = step.config
-  return v.safeParse(StoredStep(schema.data, schema.inputs), saved).success
+  const { schema, migrations } = step.config
+  return v.safeParse(StoredStep(schema.data, schema.inputs), migrateSaved(migrations, saved))
+    .success
 }

@@ -87,14 +87,22 @@ export function useStats(ctx: Pick<ToolsContext<StepSchema>, 'place' | 'exercise
  * Asking for it is recorded, as a wrong attempt on an exercise's first step for mastery.
  */
 export function useHelp<S extends StepSchema>(
-  ctx: Pick<ToolsContext<S>, 'place' | 'saved' | 'exerciseContext'> & { skill: StepSkill },
+  ctx: Pick<ToolsContext<S>, 'place' | 'saved' | 'exerciseContext'> & {
+    skill: StepSkill
+    /** The step's name and version, saved with the record. */
+    identify: () => { stepName?: string; version: number }
+  },
 ) {
   const [helped, setHelped] = createSignal(false, { name: 'step-helped' })
   const askHelp = async () => {
     setHelped(true)
     const before = snapshot(ctx.saved.step)
     const skill = await ctx.skill.findSkill(before.data)
-    await ctx.exerciseContext().recordHelp?.(ctx.place.stepContext(), { data: before.data, skill })
+    await ctx.exerciseContext().recordHelp?.(ctx.place.stepContext(), {
+      data: before.data,
+      skill,
+      ...ctx.identify(),
+    })
   }
   return { helped, askHelp }
 }
