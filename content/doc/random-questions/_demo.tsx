@@ -17,10 +17,10 @@ const powerRule = defineQuestion('doc/power-rule', {
         </p>
       ),
       choices: {
-        right: tex`${a * n}${power(n - 1)}`,
-        exponent: tex`${a}${power(n - 1)}`,
-        coefficient: tex`${a * n}x^{${n}}`,
-        antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
+        right: `$${a * n}${power(n - 1)}$`,
+        exponent: `$${a}${power(n - 1)}$`,
+        coefficient: `$${a * n}x^{${n}}$`,
+        antiderivative: `$\\frac{${a}}{${n + 1}}x^{${n + 1}}$`,
       },
       answer: 'right',
       shuffle: true,
@@ -36,7 +36,6 @@ const powerRuleOnServer = defineQuestion('doc/power-rule-on-server', {
   render: server$((data: { a: number; n: number }) => {
     const { a, n } = data
     return {
-      markdown: true,
       prompt: `Quelle est la dérivée de $${a}x^{${n}}$\u202f?`,
       choices: {
         right: `$${a * n}${power(n - 1)}$`,

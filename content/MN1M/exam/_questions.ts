@@ -1,5 +1,4 @@
-import { tex, type Random } from '@learning/core'
-import type { JSX } from '@solidjs/web'
+import type { Random } from '@learning/core'
 import { range, round, uniq, without } from 'es-toolkit'
 
 // Rounds away binary noise such as 1.5999999999999999, so that keys stay stable.
@@ -15,18 +14,14 @@ export function numbers(answer: number, distractors: number[]) {
 }
 
 export function texChoices(answer: string, distractors: string[]) {
-  return choices(answer, distractors, (key) => tex`${key}`)
+  return choices(answer, distractors, (key) => `$${key}$`)
 }
 
 export function codeChoices(answer: string, distractors: string[]) {
-  return choices(answer, distractors, (key) => (key === 'Une erreur' ? key : <code>{key}</code>))
+  return choices(answer, distractors, (key) => (key === 'Une erreur' ? key : `\`${key}\``))
 }
 
-export function choices(
-  answer: string,
-  distractors: string[],
-  display: (key: string) => JSX.Element,
-) {
+export function choices(answer: string, distractors: string[], display: (key: string) => string) {
   const keys = uniq([answer, ...distractors]).slice(0, 4)
   return {
     answer,

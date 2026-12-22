@@ -110,10 +110,10 @@ export const EditDistance = () => (
         </p>
       }
       choices={{
-        A: tex`O(n + m)`,
-        B: tex`O(nm \min(n, m))`,
-        C: tex`O(3^{n + m})`,
-        D: tex`O(nm)`,
+        A: '$O(n + m)$',
+        B: '$O(nm \\min(n, m))$',
+        C: '$O(3^{n + m})$',
+        D: '$O(nm)$',
       }}
       answer={'D'}
     />

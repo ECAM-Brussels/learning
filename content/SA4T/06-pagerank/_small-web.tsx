@@ -278,7 +278,7 @@ export const SmallWebPractice = () => (
           With {tex`n`} pages, how many operations does one product <code>T @ p</code> take?
         </p>
       }
-      choices={{ A: tex`O(n)`, B: tex`O(n \log n)`, C: tex`O(n^2)`, D: tex`O(n^3)` }}
+      choices={{ A: '$O(n)$', B: '$O(n \\log n)$', C: '$O(n^2)$', D: '$O(n^3)$' }}
       answer={'C'}
     />
   </Sequence>

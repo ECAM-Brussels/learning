@@ -104,10 +104,10 @@ export const FloydWarshall = () => (
         </p>
       }
       choices={{
-        A: tex`O(V \cdot E)`,
-        B: tex`O(V^2)`,
-        C: tex`O(V^2 \cdot E)`,
-        D: tex`O(V^3)`,
+        A: '$O(V \\cdot E)$',
+        B: '$O(V^2)$',
+        C: '$O(V^2 \\cdot E)$',
+        D: '$O(V^3)$',
       }}
       answer={'D'}
     />
@@ -121,10 +121,10 @@ export const FloydWarshall = () => (
         </p>
       }
       choices={{
-        A: tex`O(V \log V)`,
-        B: tex`O(V^2 \log V)`,
-        C: tex`O(V^3)`,
-        D: tex`O(V^3 \log V)`,
+        A: '$O(V \\log V)$',
+        B: '$O(V^2 \\log V)$',
+        C: '$O(V^3)$',
+        D: '$O(V^3 \\log V)$',
       }}
       answer={'B'}
     />
@@ -138,10 +138,10 @@ export const FloydWarshall = () => (
         </p>
       }
       choices={{
-        A: tex`\texttt{dist[v][v]} < 0 \text{ for some vertex } v`,
-        B: tex`\texttt{dist[u][v]} < 0 \text{ for some pair } u, v`,
-        C: tex`\texttt{dist[u][v]} = \infty \text{ for some pair } u, v`,
-        D: tex`\texttt{dist[u][v]} \neq \texttt{dist[v][u]} \text{ for some pair } u, v`,
+        A: '$\\texttt{dist[v][v]} < 0 \\text{ for some vertex } v$',
+        B: '$\\texttt{dist[u][v]} < 0 \\text{ for some pair } u, v$',
+        C: '$\\texttt{dist[u][v]} = \\infty \\text{ for some pair } u, v$',
+        D: '$\\texttt{dist[u][v]} \\neq \\texttt{dist[v][u]} \\text{ for some pair } u, v$',
       }}
       answer={'A'}
     />

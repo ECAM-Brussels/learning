@@ -137,10 +137,10 @@ export const MinPath = () => (
         </p>
       }
       choices={{
-        A: tex`O(m + n)`,
-        B: tex`O(mn(m + n))`,
-        C: tex`O(mn)`,
-        D: tex`O(2^{m + n})`,
+        A: '$O(m + n)$',
+        B: '$O(mn(m + n))$',
+        C: '$O(mn)$',
+        D: '$O(2^{m + n})$',
       }}
       answer={'C'}
     />

@@ -240,7 +240,7 @@ export const Complexity = () => (
           all, over the whole of <code>bfs</code>?
         </p>
       }
-      choices={{ A: tex`E`, B: tex`2E`, C: tex`V \cdot E`, D: tex`V^2` }}
+      choices={{ A: '$E$', B: '$2E$', C: '$V \\cdot E$', D: '$V^2$' }}
       answer={'B'}
     />
     <MultipleChoice
@@ -254,10 +254,10 @@ export const Complexity = () => (
         </p>
       }
       choices={{
-        A: tex`O(V + E)`,
-        B: tex`O(V \log V)`,
-        C: tex`O(V^2)`,
-        D: tex`O(V^2 \cdot E)`,
+        A: '$O(V + E)$',
+        B: '$O(V \\log V)$',
+        C: '$O(V^2)$',
+        D: '$O(V^2 \\cdot E)$',
       }}
       answer={'C'}
     />

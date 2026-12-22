@@ -14,17 +14,17 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: <code>1.0</code>,
-        B: <code>0.0</code>,
-        C: <code>-1.0</code>,
-        D: <code>1e16</code>,
+        A: '`1.0`',
+        B: '`0.0`',
+        C: '`-1.0`',
+        D: '`1e16`',
       }}
       answer="B"
     />
     <MultipleChoice
       skill="python/floating-point"
       prompt={<p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>}
-      choices={{ A: tex`0.1`, B: tex`0.3`, C: tex`\frac 1 3`, D: tex`0.375` }}
+      choices={{ A: '$0.1$', B: '$0.3$', C: '$\\frac 1 3$', D: '$0.375$' }}
       answer="D"
     />
     <MultipleChoice
@@ -44,9 +44,9 @@ export const MockExam = () => (
         </>
       }
       choices={{
-        A: <code>array([1, 4, 9])</code>,
-        B: <code>14</code>,
-        C: <code>array([2, 4, 6])</code>,
+        A: '`array([1, 4, 9])`',
+        B: '`14`',
+        C: '`array([2, 4, 6])`',
         D: 'Une erreur',
       }}
       answer="A"
@@ -60,10 +60,10 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: <code>[0, 0.2, 0.4, 0.6, 0.8]</code>,
-        B: <code>[0.2, 0.4, 0.6, 0.8, 1]</code>,
-        C: <code>[0, 0.25, 0.5, 0.75, 1]</code>,
-        D: <code>[0, 1, 2, 3, 4]</code>,
+        A: '`[0, 0.2, 0.4, 0.6, 0.8]`',
+        B: '`[0.2, 0.4, 0.6, 0.8, 1]`',
+        C: '`[0, 0.25, 0.5, 0.75, 1]`',
+        D: '`[0, 1, 2, 3, 4]`',
       }}
       answer="C"
     />
@@ -83,7 +83,7 @@ export const MockExam = () => (
           />
         </>
       }
-      choices={{ A: <code>9</code>, B: <code>None</code>, C: 'Une erreur' }}
+      choices={{ A: '`9`', B: '`None`', C: 'Une erreur' }}
       answer="B"
     />
     <MultipleChoice
@@ -94,7 +94,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`1`, B: tex`2`, C: tex`3`, D: 'Une infinité' }}
+      choices={{ A: '$1$', B: '$2$', C: '$3$', D: 'Une infinité' }}
       answer="B"
     />
     <MultipleChoice
@@ -105,7 +105,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`2`, B: tex`4`, C: tex`8`, D: tex`6` }}
+      choices={{ A: '$2$', B: '$4$', C: '$8$', D: '$6$' }}
       answer="B"
     />
     <MultipleChoice
@@ -117,7 +117,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`2.1`, B: tex`1.9`, C: tex`2.01`, D: tex`2` }}
+      choices={{ A: '$2.1$', B: '$1.9$', C: '$2.01$', D: '$2$' }}
       answer="D"
     />
     <MultipleChoice
@@ -138,7 +138,7 @@ export const MockExam = () => (
           />
         </>
       }
-      choices={{ A: <code>2.0</code>, B: <code>1.0</code>, C: <code>0.0</code>, D: 'Une erreur' }}
+      choices={{ A: '`2.0`', B: '`1.0`', C: '`0.0`', D: 'Une erreur' }}
       answer="C"
     />
     <MultipleChoice
@@ -149,7 +149,7 @@ export const MockExam = () => (
           le meilleur résultat{'\u202f'}?
         </p>
       }
-      choices={{ A: tex`1`, B: tex`10^{-6}`, C: tex`10^{-20}`, D: tex`10^{-30}` }}
+      choices={{ A: '$1$', B: '$10^{-6}$', C: '$10^{-20}$', D: '$10^{-30}$' }}
       answer="B"
     />
     <MultipleChoice
@@ -160,10 +160,10 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: tex`3 + 5 \epsilon`,
-        B: tex`3 - \epsilon`,
-        C: tex`3 - \epsilon - 2 \epsilon^2`,
-        D: tex`3 + \epsilon`,
+        A: '$3 + 5 \\epsilon$',
+        B: '$3 - \\epsilon$',
+        C: '$3 - \\epsilon - 2 \\epsilon^2$',
+        D: '$3 + \\epsilon$',
       }}
       answer="B"
     />
@@ -176,9 +176,9 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: tex`\sin 3 + (4 \cos 3) \epsilon`,
-        B: tex`\sin 3 + (\cos 3) \epsilon`,
-        C: tex`\sin 3 + (4 \sin 3) \epsilon`,
+        A: '$\\sin 3 + (4 \\cos 3) \\epsilon$',
+        B: '$\\sin 3 + (\\cos 3) \\epsilon$',
+        C: '$\\sin 3 + (4 \\sin 3) \\epsilon$',
       }}
       answer="A"
     />
@@ -192,10 +192,10 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: tex`y = 7(x - 2) + 15`,
-        B: tex`y = 15x + 7`,
-        C: tex`y = 15(x - 2) + 7`,
-        D: tex`y = 7x + 15`,
+        A: '$y = 7(x - 2) + 15$',
+        B: '$y = 15x + 7$',
+        C: '$y = 15(x - 2) + 7$',
+        D: '$y = 7x + 15$',
       }}
       answer="C"
     />
@@ -208,7 +208,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`1.5`, B: tex`1.75`, C: tex`2.25`, D: tex`1` }}
+      choices={{ A: '$1.5$', B: '$1.75$', C: '$2.25$', D: '$1$' }}
       answer="B"
     />
     <MultipleChoice
@@ -220,7 +220,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`3`, B: tex`1`, C: tex`0`, D: tex`6` }}
+      choices={{ A: '$3$', B: '$1$', C: '$0$', D: '$6$' }}
       answer="D"
     />
     <MultipleChoice
@@ -232,7 +232,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`-3`, B: tex`-\frac 5 3`, C: tex`-1.5`, D: tex`1.5` }}
+      choices={{ A: '$-3$', B: '$-\\frac 5 3$', C: '$-1.5$', D: '$1.5$' }}
       answer="C"
     />
     <MultipleChoice
@@ -244,7 +244,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`1.8`, B: tex`2.4`, C: tex`1.6`, D: tex`0` }}
+      choices={{ A: '$1.8$', B: '$2.4$', C: '$1.6$', D: '$0$' }}
       answer="C"
     />
     <MultipleChoice
@@ -256,10 +256,10 @@ export const MockExam = () => (
         </p>
       }
       choices={{
-        A: tex`0 \text{ et } 0.5`,
-        B: tex`0.5 \text{ et } 1`,
-        C: tex`0.25 \text{ et } 0.75`,
-        D: tex`0.5`,
+        A: '$0 \\text{ et } 0.5$',
+        B: '$0.5 \\text{ et } 1$',
+        C: '$0.25 \\text{ et } 0.75$',
+        D: '$0.5$',
       }}
       answer="C"
     />
@@ -272,7 +272,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`2.5`, B: tex`\frac 8 3`, C: tex`2`, D: tex`4` }}
+      choices={{ A: '$2.5$', B: '$\\frac 8 3$', C: '$2$', D: '$4$' }}
       answer="A"
     />
     <MultipleChoice
@@ -284,7 +284,7 @@ export const MockExam = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`2`, B: tex`4`, C: tex`8`, D: tex`\frac 8 3` }}
+      choices={{ A: '$2$', B: '$4$', C: '$8$', D: '$\\frac 8 3$' }}
       answer="B"
     />
   </Sequence>

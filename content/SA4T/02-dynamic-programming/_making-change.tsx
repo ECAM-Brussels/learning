@@ -105,10 +105,10 @@ export const Coins = () => (
         </p>
       }
       choices={{
-        A: tex`O(A)`,
-        B: tex`O(Ak)`,
-        C: tex`O(A^2 k)`,
-        D: tex`O(k^A)`,
+        A: '$O(A)$',
+        B: '$O(Ak)$',
+        C: '$O(A^2 k)$',
+        D: '$O(k^A)$',
       }}
       answer={'B'}
     />

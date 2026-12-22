@@ -105,10 +105,10 @@ export const LargestNumber = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(n!)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(n!)$',
       }}
       answer={'B'}
     />
@@ -191,10 +191,10 @@ export const FractionalKnapsack = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(nW)`,
-        D: tex`O(2^n)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(nW)$',
+        D: '$O(2^n)$',
       }}
       answer={'B'}
     />
@@ -355,10 +355,10 @@ export const ActivitySelection = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(2^n)$',
       }}
       answer={'B'}
     />
@@ -458,10 +458,10 @@ export const JobSequencing = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(2^n)$',
       }}
       answer={'C'}
     />

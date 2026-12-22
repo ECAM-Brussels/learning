@@ -8,6 +8,8 @@ import { VectorAnswer } from '../questions.shared'
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 
+const notation = { lang: 'en', matrixDelimiters: 'parentheses' } as const
+
 export const randomTranspose = () => {
   // The first and last components differ, so that the reversed choices differ from the right ones.
   const [a, c] = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]).slice(0, 2)
@@ -24,12 +26,17 @@ export const Transpose = createDerivedStep(MultipleChoice, {
           What is {tex`\mathbf{x}^T`} for {tex`\mathbf{x}=${props.x}`}?
         </p>
       ),
-      choices: {
-        row: tex`${props.x.transpose()}`,
-        reversedRow: tex`${reversed.transpose()}`,
-        column: tex`${props.x}`,
-        reversedColumn: tex`${reversed}`,
-      },
+      // Markdown can't read the page's notation, as tex does: the course's, from its layout.
+      choices: Promise.all(
+        [props.x.transpose(), reversed.transpose(), props.x, reversed].map((m) =>
+          m.latex(notation),
+        ),
+      ).then(([row, reversedRow, column, reversedColumn]) => ({
+        row: `$${row}$`,
+        reversedRow: `$${reversedRow}$`,
+        column: `$${column}$`,
+        reversedColumn: `$${reversedColumn}$`,
+      })),
       answer: 'row',
       shuffle: true,
     }

@@ -47,10 +47,10 @@ function DiagnosticTest() {
             </>
           }
           choices={{
-            A: tex`\frac{5\sqrt{5}}{2}`,
-            B: tex`\frac{5\sqrt{6}}{2}`,
-            C: tex`5\sqrt{2}`,
-            D: tex`5\sqrt{3}`,
+            A: '$\\frac{5\\sqrt{5}}{2}$',
+            B: '$\\frac{5\\sqrt{6}}{2}$',
+            C: '$5\\sqrt{2}$',
+            D: '$5\\sqrt{3}$',
           }}
           grade={(sel) => sel.equals(['D'])}
         />
@@ -162,11 +162,11 @@ function DiagnosticTest() {
             </>
           }
           choices={{
-            A: tex`\overrightarrow{1_y}`,
-            B: tex`-\overrightarrow{1_y}`,
-            C: tex`1`,
-            D: tex`\vec{0}`,
-            E: <>Cette expression n'a pas de sens</>,
+            A: '$\\overrightarrow{1_y}$',
+            B: '$-\\overrightarrow{1_y}$',
+            C: '$1$',
+            D: '$\\vec{0}$',
+            E: "Cette expression n'a pas de sens",
           }}
           grade={(sel) => sel.equals(['B'])}
         />
@@ -222,11 +222,11 @@ function DiagnosticTest() {
                 </>
               ),
               choices: {
-                A: <>{tex`${b}-a`}</>,
-                B: <>{tex`a-${b}`}</>,
-                C: <>{tex`|a-${b}|`}</>,
-                D: <>{tex`|${b}+a|`}</>,
-                E: <>{tex`|a|-|${b}|`}</>,
+                A: `$${b}-a$`,
+                B: `$a-${b}$`,
+                C: `$|a-${b}|$`,
+                D: `$|${b}+a|$`,
+                E: `$|a|-|${b}|$`,
               },
               grade: (sel) => sel.equals(['C']),
             }
@@ -384,10 +384,10 @@ function DiagnosticTest() {
             </>
           }
           choices={{
-            A: tex`x-3`,
-            B: tex`x+3`,
-            C: tex`\frac{x}{3}`,
-            D: tex`-\frac{x}{3}`,
+            A: '$x-3$',
+            B: '$x+3$',
+            C: '$\\frac{x}{3}$',
+            D: '$-\\frac{x}{3}$',
           }}
           grade={(sel) => sel.equals(['A'])}
         />

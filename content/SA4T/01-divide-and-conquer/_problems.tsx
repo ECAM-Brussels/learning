@@ -64,10 +64,10 @@ export const Maximum = () => (
         </p>
       }
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(n)`,
-        C: tex`O(n \log n)`,
-        D: tex`O(n^2)`,
+        A: '$O(\\log n)$',
+        B: '$O(n)$',
+        C: '$O(n \\log n)$',
+        D: '$O(n^2)$',
       }}
       answer={'B'}
     />
@@ -152,10 +152,10 @@ export const BinarySearch = () => (
         </p>
       }
       choices={{
-        A: tex`O(1)`,
-        B: tex`O(\log n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: '$O(1)$',
+        B: '$O(\\log n)$',
+        C: '$O(n)$',
+        D: '$O(n \\log n)$',
       }}
       answer={'B'}
     />
@@ -235,10 +235,10 @@ export const Power = () => (
         </p>
       }
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(\sqrt n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: '$O(\\log n)$',
+        B: '$O(\\sqrt n)$',
+        C: '$O(n)$',
+        D: '$O(n \\log n)$',
       }}
       answer={'A'}
     />
@@ -251,10 +251,10 @@ export const Power = () => (
         </p>
       }
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(\sqrt n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: '$O(\\log n)$',
+        B: '$O(\\sqrt n)$',
+        C: '$O(n)$',
+        D: '$O(n \\log n)$',
       }}
       answer={'C'}
     />
@@ -360,10 +360,10 @@ export const Inversions = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(2^n)$',
       }}
       answer={'C'}
     />

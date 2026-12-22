@@ -216,10 +216,10 @@ export const Sudoku = () => (
         </p>
       }
       choices={{
-        A: tex`O(k)`,
-        B: tex`O(9k)`,
-        C: tex`O(k^9)`,
-        D: tex`O(9^k)`,
+        A: '$O(k)$',
+        B: '$O(9k)$',
+        C: '$O(k^9)$',
+        D: '$O(9^k)$',
       }}
       answer={'D'}
     />

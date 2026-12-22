@@ -145,10 +145,10 @@ export const BellmanFord = () => (
         </p>
       }
       choices={{
-        A: tex`O(V + E)`,
-        B: tex`O((V + E) \log V)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^3)`,
+        A: '$O(V + E)$',
+        B: '$O((V + E) \\log V)$',
+        C: '$O(V \\cdot E)$',
+        D: '$O(V^3)$',
       }}
       answer={'C'}
     />

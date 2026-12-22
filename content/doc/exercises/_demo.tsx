@@ -14,8 +14,8 @@ export const Factorisation = () => (
 export const ChoixMultiple = () => (
   <MultipleChoice
     id="demo-choix-multiple"
-    prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
-    choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+    prompt="Quelle fonction est égale à sa dérivée ?"
+    choices={{ A: '$x^2$', B: '$e^x$', C: '$\\ln x$', D: '$\\sin x$' }}
     answer="B"
     shuffle
   />
@@ -24,13 +24,8 @@ export const ChoixMultiple = () => (
 export const ChoixSurLeServeur = () => (
   <MultipleChoice
     id="demo-choix-serveur"
-    prompt={
-      <p>
-        Quelle est la dérivée de {tex`x^3`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+    prompt="Quelle est la dérivée de $x^3$ ?"
+    choices={{ A: '$3x^2$', B: '$x^2$', C: '$3x^3$', D: '$\\frac{x^4}{4}$' }}
     answer={server$('A')}
   />
 )
@@ -59,7 +54,7 @@ export const Examen = () => (
           {'\u202f'}?
         </p>
       }
-      choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+      choices={{ A: '$3x^2$', B: '$x^2$', C: '$3x^3$', D: '$\\frac{x^4}{4}$' }}
       answer="A"
     />
   </Exam>

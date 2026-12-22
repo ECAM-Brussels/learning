@@ -45,7 +45,7 @@ export const ChoiceLive = () => (
     <MultipleChoice
       id="presentation-choice"
       prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
-      choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+      choices={{ A: '$x^2$', B: '$e^x$', C: '$\\ln x$', D: '$\\sin x$' }}
       answer="B"
       shuffle
     />

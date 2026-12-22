@@ -106,10 +106,10 @@ export const LCS = () => (
         </p>
       }
       choices={{
-        A: tex`O(n + m)`,
-        B: tex`O(nm)`,
-        C: tex`O(nm(n + m))`,
-        D: tex`O(2^{n + m})`,
+        A: '$O(n + m)$',
+        B: '$O(nm)$',
+        C: '$O(nm(n + m))$',
+        D: '$O(2^{n + m})$',
       }}
       answer={'B'}
     />

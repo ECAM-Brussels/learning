@@ -134,8 +134,8 @@ Ajoutez plutôt les nouveaux exercices à la fin, ou dans une nouvelle séquence
 ```tsx
 <MultipleChoice
   id="derivee-exponentielle"
-  prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
-  choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+  prompt="Quelle fonction est égale à sa dérivée ?"
+  choices={{ A: '$x^2$', B: '$e^x$', C: '$\\ln x$', D: '$\\sin x$' }}
   answer="B"
   shuffle
 />
@@ -146,6 +146,18 @@ Ajoutez plutôt les nouveaux exercices à la fin, ou dans une nouvelle séquence
 Avec une seule bonne réponse, les choix sont des boutons radio ;
 avec plusieurs, écrivez `answer={['A', 'C']}` et les choix deviennent des cases à cocher.
 `shuffle` mélange les choix, dans un ordre propre à chaque étudiant·e.
+
+Les choix sont du texte en Markdown :
+les maths s'écrivent entre `$`,
+le code entre accents graves (``'`print(x)`'``),
+et l'italique entre `*`.
+Dans une chaîne JavaScript,
+une barre oblique inverse s'écrit deux fois : `'$\\frac{1}{2}$'`.
+Sur une page en français,
+les maths écrivent les décimales avec une virgule : `'$0.5$'` affiche 0,5.
+L'énoncé est aussi du Markdown quand c'est du texte,
+ou du JSX pour ce que le Markdown ne montre pas,
+comme une figure ou un bloc de code.
 
 ### Garder la réponse sur le serveur
 
@@ -160,13 +172,8 @@ import { server$ } from '@learning/core'
 
 ;<MultipleChoice
   id="derivee-cube"
-  prompt={
-    <p>
-      Quelle est la dérivée de {tex`x^3`}
-      {'\u202f'}?
-    </p>
-  }
-  choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+  prompt="Quelle est la dérivée de $x^3$ ?"
+  choices={{ A: '$3x^2$', B: '$x^2$', C: '$3x^3$', D: '$\\frac{x^4}{4}$' }}
   answer={server$('A')}
 />
 ```

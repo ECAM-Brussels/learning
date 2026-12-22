@@ -1,5 +1,4 @@
 import { TreeDiagram, type TreeNode } from '@learning/components'
-import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
@@ -28,10 +27,10 @@ export const NaiveComplexity = () => (
       </p>
     }
     choices={{
-      A: tex`O(n)`,
-      B: tex`O(n^2)`,
-      C: tex`O(n \log n)`,
-      D: tex`\text{exponential in } n`,
+      A: '$O(n)$',
+      B: '$O(n^2)$',
+      C: '$O(n \\log n)$',
+      D: '$\\text{exponential in } n$',
     }}
     answer={'D'}
   />
@@ -95,10 +94,10 @@ export const MemoComplexity = () => (
       </p>
     }
     choices={{
-      A: tex`O(1)`,
-      B: tex`O(n)`,
-      C: tex`O(n^2)`,
-      D: tex`\text{exponential in } n`,
+      A: '$O(1)$',
+      B: '$O(n)$',
+      C: '$O(n^2)$',
+      D: '$\\text{exponential in } n$',
     }}
     answer={'B'}
   />

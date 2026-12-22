@@ -108,10 +108,10 @@ export const Knapsack = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(2^n)`,
-        C: tex`O(nW)`,
-        D: tex`O(n^2 W)`,
+        A: '$O(n)$',
+        B: '$O(2^n)$',
+        C: '$O(nW)$',
+        D: '$O(n^2 W)$',
       }}
       answer={'C'}
     />

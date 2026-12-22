@@ -95,10 +95,10 @@ export const PrefixCode = () => (
     id="greedy-prefix-code"
     prompt={<p>Which of these codes is a prefix code, where no code is the start of another?</p>}
     choices={{
-      A: <code>a = 0, b = 01, c = 11</code>,
-      B: <code>a = 0, b = 10, c = 11</code>,
-      C: <code>a = 1, b = 10, c = 0</code>,
-      D: <code>a = 00, b = 0, c = 1</code>,
+      A: '`a = 0, b = 01, c = 11`',
+      B: '`a = 0, b = 10, c = 11`',
+      C: '`a = 1, b = 10, c = 0`',
+      D: '`a = 00, b = 0, c = 1`',
     }}
     answer={'B'}
   />
@@ -116,10 +116,10 @@ export const HuffmanEncode = () => (
       </p>
     }
     choices={{
-      A: <code>1001100</code>,
-      B: <code>1000110</code>,
-      C: <code>0100110</code>,
-      D: <code>100110</code>,
+      A: '`1001100`',
+      B: '`1000110`',
+      C: '`0100110`',
+      D: '`100110`',
     }}
     answer={'B'}
   />
@@ -195,10 +195,10 @@ export const HuffmanComplexity = () => (
         </p>
       }
       choices={{
-        A: tex`\log_2 n`,
-        B: tex`n - 1`,
-        C: tex`n`,
-        D: tex`2n`,
+        A: '$\\log_2 n$',
+        B: '$n - 1$',
+        C: '$n$',
+        D: '$2n$',
       }}
       answer={'B'}
     />
@@ -211,10 +211,10 @@ export const HuffmanComplexity = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(2^n)$',
       }}
       answer={'B'}
     />
@@ -227,10 +227,10 @@ export const HuffmanComplexity = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(n^3)`,
+        A: '$O(n)$',
+        B: '$O(n \\log n)$',
+        C: '$O(n^2)$',
+        D: '$O(n^3)$',
       }}
       answer={'C'}
     />

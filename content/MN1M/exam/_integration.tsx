@@ -106,7 +106,7 @@ export const integrationCode = defineQuestion('integration-code', {
       ...choices(
         String(method),
         ['0', '1', '2'],
-        (key) => ['Règle du point milieu', 'Règle des trapèzes', 'Règle de Simpson'][Number(key)],
+        (key) => ['Règle du point milieu', 'Règle des trapèzes', 'Règle de Simpson'][Number(key)]!,
       ),
     }
   },

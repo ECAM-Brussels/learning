@@ -102,10 +102,10 @@ export const ShortestPaths = () => (
         </p>
       }
       choices={{
-        A: tex`O(V)`,
-        B: tex`O(V + E)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^2)`,
+        A: '$O(V)$',
+        B: '$O(V + E)$',
+        C: '$O(V \\cdot E)$',
+        D: '$O(V^2)$',
       }}
       answer={'B'}
     />
@@ -192,10 +192,10 @@ export const ShortestPaths = () => (
         </p>
       }
       choices={{
-        A: tex`O(1)`,
-        B: tex`O(k)`,
-        C: tex`O(V + E)`,
-        D: tex`O(k^2)`,
+        A: '$O(1)$',
+        B: '$O(k)$',
+        C: '$O(V + E)$',
+        D: '$O(k^2)$',
       }}
       answer={'B'}
     />

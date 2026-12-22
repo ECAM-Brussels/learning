@@ -136,7 +136,7 @@ export const SnakesAndLadders = () => (
           at most?
         </p>
       }
-      choices={{ A: tex`n`, B: tex`6n`, C: tex`n^2`, D: tex`6^n` }}
+      choices={{ A: '$n$', B: '$6n$', C: '$n^2$', D: '$6^n$' }}
       answer={'B'}
     />
     <PythonCode
@@ -206,10 +206,10 @@ export const SnakesAndLadders = () => (
         </p>
       }
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(6^n)`,
+        A: '$O(\\log n)$',
+        B: '$O(n)$',
+        C: '$O(n^2)$',
+        D: '$O(6^n)$',
       }}
       answer={'B'}
     />

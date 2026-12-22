@@ -142,10 +142,10 @@ export const TopologicalSort = () => (
         </p>
       }
       choices={{
-        A: tex`O(V + E)`,
-        B: tex`O(V \log V)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^2)`,
+        A: '$O(V + E)$',
+        B: '$O(V \\log V)$',
+        C: '$O(V \\cdot E)$',
+        D: '$O(V^2)$',
       }}
       answer={'A'}
     />

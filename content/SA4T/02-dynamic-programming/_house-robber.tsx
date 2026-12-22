@@ -98,10 +98,10 @@ export const HouseRobber = () => (
         </p>
       }
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n^2)`,
-        C: tex`O(2^n)`,
-        D: tex`O(n \log n)`,
+        A: '$O(n)$',
+        B: '$O(n^2)$',
+        C: '$O(2^n)$',
+        D: '$O(n \\log n)$',
       }}
       answer={'A'}
     />

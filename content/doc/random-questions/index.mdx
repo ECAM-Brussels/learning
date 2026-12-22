@@ -111,9 +111,9 @@ Avec `server$` autour de `render`,
 la question est tirée sur le serveur,
 qui garde la réponse et corrige lui-même :
 le navigateur ne reçoit que l'énoncé et les choix.
-Leurs textes sont alors du Markdown,
-avec les maths entre `$`,
-puisque seules des données simples quittent le serveur :
+Seules des données simples quittent le serveur :
+l'énoncé y est donc du Markdown, comme les choix,
+avec les maths entre `$` :
 
 ```tsx
 const powerRule = defineQuestion('MA1M/power-rule-on-server', {
@@ -123,7 +123,6 @@ const powerRule = defineQuestion('MA1M/power-rule-on-server', {
   render: server$((data: { a: number; n: number }) => {
     const { a, n } = data
     return {
-      markdown: true,
       prompt: `Quelle est la dérivée de $${a}x^{${n}}$\u202f?`,
       choices: { right: `$${a * n}x^{${n - 1}}$`, exponent: `$${a}x^{${n - 1}}$` },
       answer: 'right',

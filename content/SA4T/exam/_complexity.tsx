@@ -1,5 +1,5 @@
 import { Highlight } from '@learning/components'
-import { defineQuestion, tex } from '@learning/core'
+import { defineQuestion } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import type { SkillId } from '@learning/skills'
 import { dedent } from 'es-toolkit/string'
@@ -15,7 +15,7 @@ type Question = {
 const buildChoices = (question: Question) => ({
   answer: question.answer,
   choices: Object.fromEntries(
-    [question.answer, ...question.distractors].map((key) => [key, tex`${key}`]),
+    [question.answer, ...question.distractors].map((key) => [key, `$${key}$`]),
   ),
   shuffle: true,
 })
