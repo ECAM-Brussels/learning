@@ -40,7 +40,8 @@ export function useRecording<S extends StepSchema, B, A>(
       if (isThenable(found)) found.then(undefined, noop)
       skill = withinContext(isThenable(found) ? undefined : found)
     }
-    recorder.step({ sequenceId, position: place.slot ?? 0, skill })
+    const gradedOnServer = !place.parent?.().position && (props.hides || !!props.grader)
+    recorder.step({ sequenceId, position: place.slot ?? 0, skill, gradedOnServer })
   })
   untrack(() => {
     const solution = props.solution

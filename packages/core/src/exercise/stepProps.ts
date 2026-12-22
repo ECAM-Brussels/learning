@@ -2,6 +2,7 @@ import type { Attempt as AttemptField } from '@learning/components'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web'
 import type { Component, ComponentProps } from 'solid-js'
+import type { Grader } from './hidden'
 import type { Migration } from './migrate'
 import type { Options } from './options'
 import type { InferShape, RawShape, Shape } from './shape'
@@ -59,6 +60,7 @@ export const stepProps = [
   'skill',
   'solution',
   'generate',
+  'grader',
 ] as const
 
 /** The names of a step's data that `createStep` takes as its own props: none, unless by mistake. */
@@ -222,6 +224,31 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
     computed: NoInfer<Merge<B, A>>
   }) => MaybeAsync<Verdicts<InputName<T>>>
   /**
+   * The data fields a page may keep on the server with `server$`, such as a multiple choice's `answer`,
+   * and how the server grades with them.
+   * The rest of the question stays in the browser, which may complete it with what isn't saved (`omitFromJSON`):
+   * so `grade` here reads the hidden fields and the answer only.
+   *
+   * @example
+   * hidden: {
+   *   fields: ['answer'],
+   *   keysOf: 'choices',
+   *   grade: (ctx) => ctx.inputs.choice === ctx.hidden.answer,
+   * }
+   */
+  hidden?: {
+    fields: readonly (keyof T['data'] & string)[]
+    /**
+     * A field whose keys the hidden values name, such as a multiple choice's `choices`:
+     * the build renames them and mixes their order, so that neither tells the answer.
+     */
+    keysOf?: keyof T['data'] & string
+    grade: (ctx: {
+      hidden: { [K in keyof T['data']]?: T['data'][K] }
+      inputs: T['inputs']
+    }) => MaybeAsync<Verdicts<InputName<T>>>
+  }
+  /**
    * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
    * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
    * then `answered` from the data, the saved answer and what `asked` found, once the student answers,
@@ -354,6 +381,10 @@ export type StepInternals<S extends StepSchema> = {
   kind?: string
   /** The earlier answers to the same question in this conversation, which `Self` passes on. */
   attempts?: readonly Attempt<TypesOf<S>['inputs']>[]
+  /** The server function that grades with what the page hides (`server$`), which the build writes. */
+  grader?: Grader
+  /** Whether the page hides some of the data (`server$`), so that the server alone may grade it. */
+  hides?: boolean
 }
 
 export type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<

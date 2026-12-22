@@ -10,6 +10,7 @@ import {
   untrack,
   type Accessor,
 } from 'solid-js'
+import * as v from 'valibot'
 import { isUnchecked, safeParseAnswer, withoutBlanks } from '../answer'
 import type { ExerciseContext } from '../context'
 import { gradeAnswer, gradeParsed } from '../grade'
@@ -19,12 +20,16 @@ import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
 import { answerRecorder, kinds } from '../registry'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
+import { SavedRow } from '../storedStep'
 import type { StepDraft } from './draft'
 import type { StepPlace } from './place'
 import type { Draft, StepBodyProps } from './props'
 import type { SavedStep } from './saved'
 import type { StepSkill } from './skill'
 import type { PreviewTurns } from './turns'
+
+/** A copy as JSON reads it: expressions as their LaTeX, and without what isn't saved (`omitFromJSON`). */
+const toJSON = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
 /** Refetches what an answer changes: the sequence's answers and progress, and the student's when it is graded. */
 export function revalidateAnswers(
@@ -44,7 +49,10 @@ export function revalidateAnswers(
  * An empty answer saves the question without grading it, as when the step is first seen.
  */
 export function useSubmission<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'grade' | 'compute' | 'kind' | 'name' | 'migrations'>,
+  props: Pick<
+    StepBodyProps<S, B, A>,
+    'grade' | 'compute' | 'kind' | 'name' | 'migrations' | 'grader'
+  >,
   ctx: {
     place: StepPlace
     saved: SavedStep<S>
@@ -90,10 +98,32 @@ export function useSubmission<S extends StepSchema, B, A>(
         state = parsed.output
         setStatus('grading')
         affects(saved.step, 'submitted')
-        correct = (await gradeParsed(grading, before.data, parsed.output)).correct
+        if (!props.grader)
+          correct = (await gradeParsed(grading, before.data, parsed.output)).correct
         setStatus('submitting')
       }
       const found = await skill.findSkill(before.data)
+      if (submitted && props.grader) {
+        // The server grades with what the page hides, and saves a signed-in student's answer itself:
+        // a grade sent from the browser would be the student's to choose.
+        const { url, sequenceId, sequencePosition, position } = place.stepContext()
+        const { allowResubmissions, softDelete } = options()
+        const response = await props.grader({
+          place: { url, sequenceId, sequencePosition, position },
+          data: toJSON(before.data),
+          inputs: toJSON(answer),
+          skill: found,
+          stepName: props.name,
+          version: currentVersion(props.migrations),
+          options: { allowResubmissions, softDelete },
+        })
+        correct = response.correct
+        if (exerciseContext().savesGrades) {
+          revalidateAnswers(exerciseContext(), place.sequenceContext, true)
+          setGraded((n) => n + 1)
+          return
+        }
+      }
       const payload = {
         ...before,
         state,
@@ -103,7 +133,7 @@ export function useSubmission<S extends StepSchema, B, A>(
         stepName: props.name,
         version: currentVersion(props.migrations),
       }
-      const toSave = JSON.parse(JSON.stringify(payload)) as typeof payload
+      const toSave = toJSON(payload)
       yield exerciseContext().saveStep(place.stepContext(), toSave, options())
       const self = props.kind ? kinds.get(props.kind) : undefined
       if (submitted && self) answerRecorder.current?.(self, toSave)
@@ -155,7 +185,7 @@ export function useSaveWhenSeen<S extends StepSchema>(ctx: {
 export function createGradeSaved<S extends StepSchema, B, A>(
   props: Pick<
     StepBodyProps<S, B, A>,
-    'schema' | 'grade' | 'compute' | 'data' | 'generate' | 'name' | 'migrations'
+    'schema' | 'grade' | 'compute' | 'data' | 'generate' | 'name' | 'migrations' | 'grader'
   >,
   place: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
@@ -163,6 +193,17 @@ export function createGradeSaved<S extends StepSchema, B, A>(
   return async (row) => {
     if (isAnotherStep(row, props.name)) return null
     const saved = migrateSaved(props.migrations, row)
+    if (props.grader) {
+      const { url, sequenceId, sequencePosition, position } = place.stepContext()
+      const response = await props.grader({
+        place: { url, sequenceId, sequencePosition, position },
+        data: v.parse(SavedRow.entries.data, saved.data),
+        inputs: v.parse(SavedRow.entries.state, saved.state),
+        options: { allowResubmissions: false, softDelete: false },
+        regrade: true,
+      })
+      return response.correct
+    }
     const { generated, position } = place.stepContext()
     const savedQuestion = isDrawn(props) || generated || position > 0
     return gradeAnswer(props, {

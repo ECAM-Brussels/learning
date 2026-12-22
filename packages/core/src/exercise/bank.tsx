@@ -1,15 +1,17 @@
 import { PageRecorder } from '@learning/components'
 import { isWithin, type SkillId } from '@learning/skills'
+import { query } from '@solidjs/router'
 import { dynamic } from '@solidjs/web'
 import { createMemo, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { createRandom, type Random } from '../random'
 import { createDerivedStep } from './createDerivedStep'
 import { createStep, type StepComponent } from './createStep'
+import { findHiddenValue, findRemote, isHidden, type Grader, type Hidden } from './hidden'
 import type { Options } from './options'
 import { Sequence } from './sequence'
 import type { InferShape } from './shape'
-import type { StepSchema } from './stepProps'
+import { listDataNames, type StepSchema } from './stepProps'
 
 type Params = Record<string, number | string | boolean>
 const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()]))
@@ -26,10 +28,17 @@ export type Question<Id extends string, D> = {
   skill: SkillId | ((params: Params) => SkillId)
   step: StepComponent<StepSchema>
   generate: (random: Random) => Params
-  render: (params: Params) => D
+  render: ((params: Params) => D) | Hidden<(params: Params) => D>
 }
 
 type AnyQuestion = Question<string, unknown>
+
+/** A question drawn on the server, as the browser receives it. */
+const Rendered = v.record(v.string(), v.unknown())
+const GradeResponse = v.object({
+  correct: v.boolean(),
+  marks: v.optional(v.record(v.string(), v.boolean())),
+})
 
 /**
  * Defines a kind of question, generated from a few random parameters.
@@ -42,6 +51,8 @@ type AnyQuestion = Question<string, unknown>
  * - `generate`: draws the parameters, only from the `random` it receives, never from `Math.random`;
  * - `render`: turns the parameters into the step's data, and must be pure,
  *   since only the parameters are saved and the question is rebuilt from them.
+ *   Wrapped in `server$`, it runs on the server, which keeps what the step hides (a multiple choice's answer)
+ *   and grades the answers: its data is then plain data, text written in Markdown with maths between `$`.
  *
  * @example
  * export const powerRule = defineQuestion('MA1M/power-rule', {
@@ -66,7 +77,9 @@ export function defineQuestion<const Id extends string, P extends Params, S exte
     skill: SkillId | ((params: NoInfer<P>) => SkillId)
     step: StepComponent<S>
     generate: (random: Random) => P
-    render: (params: P) => InferShape<S['data']>
+    render:
+      | ((params: P) => InferShape<S['data']>)
+      | Hidden<(params: P) => Record<string, unknown> & Partial<InferShape<S['data']>>>
   },
 ): Question<Id, InferShape<S['data']>> {
   // The parameters' type only matters between generate, skill and render, which it has been checked for.
@@ -76,11 +89,40 @@ export function defineQuestion<const Id extends string, P extends Params, S exte
 const resolveSkill = (question: AnyQuestion, params: Params) =>
   typeof question.skill === 'function' ? question.skill(params) : question.skill
 
+/** The server function of a question drawn on the server, which the build wrote from `server$`. */
+const findQuestionServer = (question: AnyQuestion) =>
+  isHidden(question.render) ? findRemote(question.render) : undefined
+
+/** The question's render when the browser has it: always but for one drawn on the server. */
+function findRender(question: AnyQuestion): ((params: Params) => unknown) | undefined {
+  if (!isHidden(question.render)) return question.render
+  return findHiddenValue(question.render)?.value
+}
+
 /** The step that asks a question, whose saved data is the question's id and parameters. */
 function questionStep(question: AnyQuestion) {
+  const server = findQuestionServer(question)
+  // Once for each question: its prompt, grade and skill all read it.
+  const draw =
+    server &&
+    query(
+      async (params: Params) => v.parse(Rendered, await server({ kind: 'render', params })),
+      `question-${question.id}`,
+    )
+  const render = findRender(question)
   const { config } = createDerivedStep(question.step, {
     schema: { kind: v.literal(question.id), params: Params },
-    data: ({ params }) => question.render(params) as Record<string, unknown>,
+    data: ({ params }) => {
+      if (render) return render(params) as Record<string, unknown>
+      if (!draw) throw new Error(`The question ${question.id} has no render`)
+      const drawn = draw(params)
+      return Object.fromEntries(
+        listDataNames(question.step.config.schema.data).map((name) => [
+          name,
+          drawn.then((data) => data[name]),
+        ]),
+      )
+    },
   })
   return createStep({
     ...config,
@@ -145,7 +187,12 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
     throw new Error(`No question of this bank matches ${JSON.stringify(filter)}`)
   }
 
-  const render = (data: Data) => byId.get(data.kind)!.render(data.params) as Rendered
+  const render = (data: Data) => {
+    const draw = findRender(byId.get(data.kind)!)
+    if (!draw)
+      throw new Error(`The question ${data.kind} is drawn on the server, which alone renders it`)
+    return draw(data.params) as Rendered
+  }
 
   /** The skill a question practises, before its step finds a more precise one. */
   const skill = (data: Data) => resolveSkill(byId.get(data.kind)!, data.params)
@@ -170,7 +217,18 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
   // The id is saved with the parameters, so that a saved question is restored with its own step.
   const steps = Object.fromEntries(
     list.map((question) => [question.id, questionStep(question)]),
-  ) as unknown as Record<Id, Component<{ data: Data }>>
+  ) as unknown as Record<Id, Component<{ data: Data; grader?: Grader }>>
+
+  /** The server function that grades a question drawn on the server. */
+  const findGrader = (kind: Id): Grader | undefined => {
+    const server = findQuestionServer(byId.get(kind)!)
+    if (!server) return undefined
+    return async (request) =>
+      v.parse(
+        GradeResponse,
+        await server({ ...request, kind: 'grade', params: request.data.params as Params }),
+      )
+  }
 
   function PracticeQuestion(props: { saved: unknown; filter: Filter }) {
     const fresh = untrack(() =>
@@ -180,8 +238,8 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
       const saved = v.safeParse(Data, props.saved)
       return saved.success ? saved.output : fresh
     })
-    const Step = dynamic((): Component<{ data: Data }> => steps[data().kind])
-    return <Step data={data()} />
+    const Step = dynamic((): Component<{ data: Data; grader?: Grader }> => steps[data().kind])
+    return <Step data={data()} grader={findGrader(data().kind)} />
   }
 
   /**
@@ -193,7 +251,15 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
    */
   function Practice(props: Filter & { id: string; options?: Options }) {
     const recorder = useContext(PageRecorder)
-    untrack(() => recorder?.practice?.({ sequenceId: props.id, skills: listSkills(props) }))
+    untrack(() =>
+      recorder?.practice?.({
+        sequenceId: props.id,
+        skills: listSkills(props),
+        questionsGradedOnServer: list.flatMap((question) =>
+          isHidden(question.render) ? [question.id] : [],
+        ),
+      }),
+    )
     return (
       <Sequence
         id={props.id}

@@ -16,6 +16,8 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
   const sequences = new Map<string, RecordedSequence>()
   const skills = new Map<string, (string | null)[]>()
   const practices = new Map<string, string[]>()
+  const gradedOnServer = new Map<string, Set<number>>()
+  const questionsGradedOnServer = new Map<string, string[]>()
   let changed = Date.now()
   const recorder = {
     meta: (level: number, meta: { title: string; release?: string }) => {
@@ -29,17 +31,29 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
       sequenceId,
       position,
       skill,
+      gradedOnServer: onServer,
     }: {
       sequenceId: string
       position: number
       skill?: string
+      gradedOnServer?: boolean
     }) => {
       const recorded = skills.get(sequenceId) ?? []
       recorded[position] = skill ?? null
       skills.set(sequenceId, recorded)
+      if (onServer) {
+        gradedOnServer.set(sequenceId, (gradedOnServer.get(sequenceId) ?? new Set()).add(position))
+      }
     },
-    practice: (practice: { sequenceId: string; skills: string[] }) => {
+    practice: (practice: {
+      sequenceId: string
+      skills: string[]
+      questionsGradedOnServer?: string[]
+    }) => {
       practices.set(practice.sequenceId, practice.skills)
+      if (practice.questionsGradedOnServer?.length) {
+        questionsGradedOnServer.set(practice.sequenceId, practice.questionsGradedOnServer)
+      }
     },
   }
   const pending = () => [...sequences.values()].filter((s) => s.exercises === undefined)
@@ -67,14 +81,24 @@ async function record(file: string): Promise<{ url: string; page: PageEntry } | 
         const recorded = skills.get(sequence.id)
         const exercises = sequence.exercises!
         const practises = practices.get(sequence.id)
-        if (practises) return { ...sequence, exercises, practises }
-        return recorded?.some(Boolean)
-          ? {
-              ...sequence,
-              exercises,
-              skills: Array.from({ length: exercises }, (_, i) => recorded[i] ?? null),
-            }
-          : { ...sequence, exercises }
+        const onServer = questionsGradedOnServer.get(sequence.id)
+        if (practises) {
+          return {
+            ...sequence,
+            exercises,
+            practises,
+            ...(onServer && { questionsGradedOnServer: onServer }),
+          }
+        }
+        const positions = gradedOnServer.get(sequence.id)
+        return {
+          ...sequence,
+          exercises,
+          ...(recorded?.some(Boolean) && {
+            skills: Array.from({ length: exercises }, (_, i) => recorded[i] ?? null),
+          }),
+          ...(positions && { gradedOnServer: [...positions].sort((a, b) => a - b) }),
+        }
       }),
     },
   }

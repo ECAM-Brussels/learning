@@ -11,6 +11,10 @@ export type PageEntry = {
     skills?: (string | null)[]
     /** The skills that the random questions of a generated sequence practise, without end. */
     practises?: string[]
+    /** The exercises, by position, whose page keeps their answer on the server (`server$`), which alone grades them. */
+    gradedOnServer?: number[]
+    /** The questions of a bank that are drawn on the server (`server$`), which alone grades them. */
+    questionsGradedOnServer?: string[]
   })[]
 }
 
@@ -19,6 +23,22 @@ let pages: Record<string, PageEntry> = {}
 /** Gives the server the exercises of every page, which the app records in `pages.json`. */
 export function registerPages(manifest: Record<string, PageEntry>) {
   pages = manifest
+}
+
+/**
+ * Whether only the server may grade the step at this place, as its page keeps the answer there (`server$`):
+ * a grade sent from a browser is then refused.
+ * A step in an exercise's feedback is graded in the browser, as its answer is in the browser too.
+ */
+export function isGradedOnServer(
+  place: { url: string; sequenceId: string; sequencePosition: number; position: number },
+  data: Record<string, unknown>,
+) {
+  if (place.position > 0) return false
+  const sequence = pages[normalizeUrl(place.url)]?.sequences.find((s) => s.id === place.sequenceId)
+  if (!sequence) return false
+  if (sequence.gradedOnServer?.includes(place.sequencePosition)) return true
+  return typeof data.kind === 'string' && !!sequence.questionsGradedOnServer?.includes(data.kind)
 }
 
 /** The address without its final slashes, but for the root's. */

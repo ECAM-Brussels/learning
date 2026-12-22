@@ -18,6 +18,7 @@ export { createStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
+export { server$, type Hidden } from './src/exercise/hidden'
 export * from './src/exercise/options'
 export { Preview } from './src/exercise/preview'
 export {

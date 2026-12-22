@@ -2,6 +2,7 @@ import type { SkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
 import { allKeyed } from 'es-toolkit'
 import { omit, type Component } from 'solid-js'
+import { isHidden, readHiddenProps, type Grader, type Hidden } from './hidden'
 import { kinds } from './registry'
 import type { InferShape } from './shape'
 import { StepWithInternals } from './step'
@@ -48,6 +49,9 @@ import {
  * // In a page:
  * <Derivative id="derivee-1" f="x^3 - 2x" />
  */
+/** A step's data as a page gives it: a field the step lists in `hidden.fields` may be kept on the server (`server$`). */
+type MaybeHidden<D> = { [K in keyof D]: D[K] | Hidden<D[K]> }
+
 export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
   step: StepConfig<S, B, A> & NoInfer<FreeOfStepProps<S>>,
 ) {
@@ -82,8 +86,10 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
        * The browser's build leaves it out.
        */
       solution?: Solution<S>
+      /** The server function that grades with what the page hides (`server$`): the build writes it, never a page. */
+      grader?: Grader
     } & Pick<StepConfig<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data']> | DataSource<InferShape<S['data']>>)
+      (MaybeHidden<InferShape<S['data']>> | DataSource<InferShape<S['data']>>)
   > = (props) => {
     // No data field can be named generate (`stepProps`): it is always what draws the data.
     const given = props as Partial<DataSource<InferShape<S['data']>>>
@@ -96,9 +102,25 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       get data() {
         if (given.generate) return undefined
         // `in` can't tell the data apart from attributes that might be named data.
-        return ('data' in props ? props.data : omit(props, ...stepProps)) as InferShape<S['data']>
+        const data = ('data' in props ? props.data : omit(props, ...stepProps)) as object
+        return readHiddenProps(data).data as InferShape<S['data']>
       },
     } as DataSource<InferShape<S['data']>>
+    const hides = () => {
+      if (given.generate || 'data' in props) return false
+      const { hides } = readHiddenProps(omit(props, ...stepProps))
+      const allowed: readonly string[] = step.hidden?.fields ?? []
+      const refused = Object.entries(omit(props, ...stepProps)).filter(
+        ([name, value]) => isHidden(value) && !allowed.includes(name),
+      )
+      if (refused.length > 0) {
+        throw new Error(
+          `This step can't keep ${refused.map(([name]) => name).join(', ')} on the server: ` +
+            `server$ is for the fields its hidden.fields name (${allowed.join(', ') || 'none'})`,
+        )
+      }
+      return hides
+    }
     return (
       <StepWithInternals
         {...step}
@@ -107,6 +129,8 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
         kind={kind}
         id={props.id}
         solution={props.solution}
+        grader={props.grader}
+        hides={hides()}
         class={props.class ?? step.class}
         skill={props.skill ?? step.skill}
         feedback={props.feedback ?? step.feedback}

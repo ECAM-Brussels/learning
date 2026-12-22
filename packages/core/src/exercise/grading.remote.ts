@@ -5,7 +5,7 @@ import { and, desc, eq, isNull, type SQL } from 'drizzle-orm'
 import * as v from 'valibot'
 import { findTeachers } from '../pageSources'
 import { ensurePermissions, getRole } from '../permissions'
-import { notifyChange } from './context.remote'
+import { notifyChange } from './saving.server'
 
 const reports = tables.gradingReports
 const steps = tables.steps

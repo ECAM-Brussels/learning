@@ -14,6 +14,7 @@ await mock.module('@learning/components', async () => {
   const { Question } = await import('../../../components/src/Environment')
   const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
+  const { Markdown } = await import('../../../components/src/Markdown')
   const { Table } = await import('../../../components/src/Table')
   const { PageRecorder, useLang } = await import('../../../components/src/Meta')
   const progress = await import('../../../components/src/Progress')
@@ -53,6 +54,7 @@ await mock.module('@learning/components', async () => {
     ...hero,
     ...classHelpers,
     Attempt,
+    Markdown,
     Board,
     CheckMark,
     Question,

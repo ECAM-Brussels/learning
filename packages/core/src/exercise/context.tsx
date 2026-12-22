@@ -81,6 +81,11 @@ export type TeacherLinks = { student: (id: string) => string; course: (course: s
 export const TeacherLinks = createContext<TeacherLinks | null>(null)
 
 export type ExerciseContext = {
+  /**
+   * Whether the server saves what it grades: a signed-in student's answers to a step graded there (`server$`),
+   * which the browser then only refetches.
+   */
+  savesGrades?: boolean
   /** The answers saved in a sequence: null from the server when no one is signed in, whose answers are in their browser. */
   fetchSequence: CachedFunction<(ctx: SequenceKey) => Promise<SavedSequence | null>>
   /** The grade of each exercise of a sequence, null as `fetchSequence` is. */
