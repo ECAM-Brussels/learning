@@ -123,7 +123,7 @@ export const Calculator = createDerivedStep(
                     </tbody>
                   </table>
                   <p>
-                    {props.data.inexact!.length > 0
+                    {props.data.inexact!.length > 1
                       ? 'Ces approximations se propagent'
                       : 'Cette approximation se propage'}{' '}
                     ensuite dans les calculs. Nous verrons cela plus en détail plus tard.
