@@ -2,7 +2,6 @@ import { createDerivedStep } from '@learning/core'
 import { dedent } from 'es-toolkit'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { gives, showsNothing } from '../python/mistakes'
 
 const methods = {
   left: 'f(x)',
@@ -62,41 +61,34 @@ export const NumericalIntegral = createDerivedStep(PythonCode, {
     tests: (expect) => ({
       'Contient "sum"': expect.code.toMatch(/sum/),
       'Contient "linspace"': expect.code.toMatch(/linspace/),
-      'Le résultat est correct': expect
-        .output()
-        .toEqualThatOf(sum(props, props.n, props.method), 1e-10),
-    }),
-    mistakes: (expect) => {
-      const right = sum(props, props.n, props.method)
-      return {
-        [`\`np.linspace(a, b, ${props.n})\` donne ${props.n} points, donc ${props.n - 1} intervalles\u00a0: pour ${props.n} intervalles, il faut ${props.n + 1} points.`]:
-          gives(expect, sum(props, props.n - 1, props.method), 1e-10, right),
-        ...Object.fromEntries(
-          (['left', 'right', 'midpoint', 'trapezoid'] as const)
-            .filter((method) => method !== props.method)
-            .map((method) => [
-              `Ta somme évalue f sur ${evaluated[method]}\u00a0: l’énoncé demande ${evaluated[props.method]}.`,
-              gives(expect, sum(props, props.n, method), 1e-10, right),
-            ]),
-        ),
-        'Il manque la largeur des intervalles\u00a0: chaque terme de la somme est l’aire d’un rectangle, sa hauteur fois `dx`.':
-          gives(expect, sum(props, props.n, props.method, '1'), 1e-10, right),
-        ...(props.average
-          ? {
-              'Tu donnes l’aire sous la courbe\u00a0: la valeur moyenne la divise par la longueur de l’intervalle.':
-                gives(
-                  expect,
+      'Le résultat est correct': expect.output().toEqualThatOf(sum(props, props.n, props.method), {
+        error: 1e-10,
+        mistakes: {
+          [`\`np.linspace(a, b, ${props.n})\` donne ${props.n} points, donc ${props.n - 1} intervalles\u00a0: pour ${props.n} intervalles, il faut ${props.n + 1} points.`]:
+            sum(props, props.n - 1, props.method),
+          ...Object.fromEntries(
+            (['left', 'right', 'midpoint', 'trapezoid'] as const)
+              .filter((method) => method !== props.method)
+              .map((method) => [
+                `Ta somme évalue f sur ${evaluated[method]}\u00a0: l’énoncé demande ${evaluated[props.method]}.`,
+                sum(props, props.n, method),
+              ]),
+          ),
+          'Il manque la largeur des intervalles\u00a0: chaque terme de la somme est l’aire d’un rectangle, sa hauteur fois `dx`.':
+            sum(props, props.n, props.method, '1'),
+          ...(props.average
+            ? {
+                'Tu donnes l’aire sous la courbe\u00a0: la valeur moyenne la divise par la longueur de l’intervalle.':
                   sum({ ...props, average: false }, props.n, props.method),
-                  1e-10,
-                  right,
-                ),
-            }
-          : {}),
-        'Calcule la somme toi-même, avec `np.sum`\u00a0: l’exercice t’apprend la méthode que cette fonction de NumPy ou SciPy cache.':
-          expect.code.toMatch(/trapz|trapezoid|simpson|quad\(/),
-        ...showsNothing(expect),
-      }
-    },
+              }
+            : {}),
+        },
+      }),
+    }),
+    mistakes: (code) => ({
+      'Calcule la somme toi-même, avec `np.sum`\u00a0: l’exercice t’apprend la méthode que cette fonction de NumPy ou SciPy cache.':
+        code.toMatch(/trapz|trapezoid|simpson|quad\(/),
+    }),
   }),
   skill: ({ method }) =>
     method === 'left' || method === 'right'

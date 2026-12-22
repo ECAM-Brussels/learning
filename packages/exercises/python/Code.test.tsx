@@ -142,9 +142,13 @@ describe('What a student reads under a Python exercise', () => {
 
   const square = {
     prompt: <p>Calculez le carré de 7.</p>,
-    tests: (expect: Expect) => ({ 'Résultat final': expect.toShow(49) }),
-    mistakes: (expect: Expect) => ({
-      'Tu as calculé le double de 7\u00a0: le carré multiplie 7 par lui-même.': expect.toShow(14),
+    tests: (expect: Expect) => ({
+      'Résultat final': expect.toShow(49, {
+        mistakes: { 'Tu as calculé le double de 7\u00a0: le carré multiplie 7 par lui-même.': 14 },
+      }),
+    }),
+    mistakes: (code: Expect['code']) => ({
+      'Écris le calcul plutôt que son résultat.': code.toMatch(/^\s*\d+\s*$/),
     }),
   }
 
@@ -177,6 +181,48 @@ describe('What a student reads under a Python exercise', () => {
     )
     expect(text).toContain('Ligne 2')
     expect(text).toContain('math n’est pas encore importé')
+  })
+
+  test('the coach names a cause read in the code before the value it gives', async () => {
+    const text = await showFeedback(
+      'py-mistake-cause',
+      () => <PythonCode id="py-mistake-cause" {...square} />,
+      '14',
+      'résultat',
+    )
+    expect(text).toContain('Écris le calcul plutôt que son résultat.')
+  })
+
+  test('the coach says that code which computes shows nothing', async () => {
+    const text = await showFeedback(
+      'py-mistake-silent',
+      () => <PythonCode id="py-mistake-silent" {...square} />,
+      'carre = 7**2',
+      'ne montre rien',
+    )
+    expect(text).toContain('écris le résultat seul sur la dernière ligne')
+  })
+
+  test('the coach explains an error that a function raises in a call of a test', async () => {
+    const text = await showFeedback(
+      'py-mistake-raised',
+      () => (
+        <PythonCode
+          id="py-mistake-raised"
+          prompt={<p>Définissez pente.</p>}
+          tests={(expect) => ({
+            pente: expect
+              .function('pente')
+              .toBehaveLike('def pente(a, b):\n    return (b[1] - a[1]) / (b[0] - a[0])', [
+                '[0, 0], [1, 4]',
+              ]),
+          })}
+        />
+      ),
+      'def pente(a, b):\n    return (b[2] - a[2]) / (b[1] - a[1])',
+      'Ligne 2',
+    )
+    expect(text).toContain('Ligne 2')
   })
 
   test('the coach says nothing about a right answer', async () => {

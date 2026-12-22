@@ -4,7 +4,6 @@ import { Simple } from '@learning/exercises/math/Simple'
 import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
 import { PythonCode } from '@learning/exercises/python/Code'
 import {
-  all,
   dualMistakes,
   plotMistakes,
   printsInsteadOfReturning,
@@ -123,24 +122,39 @@ export function DerivativeSequence() {
             ...Object.fromEntries(
               [ex.a, (ex.a + ex.b) / 2, ex.b].map((n) => [
                 `${ex.name}(${n}) = f'(${n})`,
-                expect.with(`${ex.name}(${n})`).result().toEqualThatOf(dedent /* python */ `
-                  import numpy as np
+                expect
+                  .with(`${ex.name}(${n})`)
+                  .result()
+                  .toEqualThatOf(
+                    dedent /* python */ `
+                    import numpy as np
 
-                  def f(x):
-                      return ${ex.python ?? expr(ex.latex).python()}
-                  
-                  f(${n} + epsilon).dual
-                `),
+                    def f(x):
+                        return ${ex.python ?? expr(ex.latex).python()}
+
+                    f(${n} + epsilon).dual
+                  `,
+                    {
+                      mistakes: {
+                        [`\`${ex.name}\` renvoie un nombre dual\u00a0: la dérivée est sa partie \`.dual\`.`]: dedent /* python */ `
+                        import numpy as np
+
+                        def f(x):
+                            return ${ex.python ?? expr(ex.latex).python()}
+
+                        f(${n} + epsilon)
+                      `,
+                      },
+                    },
+                  ),
               ]),
             ),
           })}
-          mistakes={(expect) => ({
-            ...printsInsteadOfReturning(expect),
-            ...dualMistakes(expect),
-            [`\`${ex.name}\` renvoie un nombre dual\u00a0: la dérivée est sa partie \`.dual\`.`]:
-              expect.with(`isinstance(${ex.name}(${ex.a}), Dual)`).toReturn(true),
+          mistakes={(code) => ({
+            ...printsInsteadOfReturning(code),
+            ...dualMistakes(code),
             [`\`${ex.name}\` renvoie f(x), sa partie réelle\u00a0: la dérivée est la partie \`.dual\`.`]:
-              expect.code.toMatch(/\.real\b/),
+              code.toMatch(/\.real\b/),
           })}
           solution={{
             code: dedent /* python */ `
@@ -175,13 +189,10 @@ export function DerivativeSequence() {
                     "l'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
                     "l'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
                   })}
-                  mistakes={(expect) => ({
+                  mistakes={(code) => ({
                     [`\`${ex.name}\` prend un nombre, pas un vecteur\u00a0: calcule ses valeurs une à une, \`[${ex.name}(t) for t in x]\`.`]:
-                      all(
-                        expect.toError(),
-                        expect.code.toMatch(new RegExp(`\\b${ex.name}\\(\\s*x\\s*\\)`)),
-                      ),
-                    ...plotMistakes(expect),
+                      code.toMatch(new RegExp(`\\b${ex.name}\\(\\s*x\\s*\\)`)),
+                    ...plotMistakes(code),
                   })}
                   solution={{
                     code: dedent /* python */ `
@@ -246,27 +257,21 @@ export function TangentSequence() {
                 }
                 tests={(expect) => ({
                   'Le graphe de f est tracé': expect.matplotlib.plot(expr(f).python(), ...I),
-                  'La tangente est tracée': expect.matplotlib.plot(tangent(), ...I),
+                  'La tangente est tracée': expect.matplotlib.plot(tangent(), ...I, {
+                    mistakes: {
+                      'Une tangente passe par le point `(a, f(a))`\u00a0: sa droite est `pente * (x - a) + f(a)`.':
+                        expr('m x + y_0').subs({
+                          m: expr(f).diff('x', a),
+                          y_0: expr(f).subs({ x: a }),
+                        }),
+                      'Ta droite a la bonne pente, mais passe par `(a, 0)`\u00a0: ajoute `f(a)`, `pente * (x - a) + f(a)`.':
+                        expr('m (x - x_0)').subs({ m: expr(f).diff('x', a), x_0: a }),
+                    },
+                  }),
                   "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
                   "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
                 })}
-                mistakes={(expect) => ({
-                  'Une tangente passe par le point `(a, f(a))`\u00a0: sa droite est `pente * (x - a) + f(a)`.':
-                    expect.matplotlib.plot(
-                      expr('m x + y_0').subs({
-                        m: expr(f).diff('x', a),
-                        y_0: expr(f).subs({ x: a }),
-                      }),
-                      ...I,
-                    ),
-                  'Ta droite a la bonne pente, mais passe par `(a, 0)`\u00a0: ajoute `f(a)`, `pente * (x - a) + f(a)`.':
-                    expect.matplotlib.plot(
-                      expr('m (x - x_0)').subs({ m: expr(f).diff('x', a), x_0: a }),
-                      ...I,
-                    ),
-                  ...dualMistakes(expect),
-                  ...plotMistakes(expect),
-                })}
+                mistakes={(code) => ({ ...dualMistakes(code), ...plotMistakes(code) })}
                 solution={{
                   code: dedent /* python */ `
                     import numpy as np

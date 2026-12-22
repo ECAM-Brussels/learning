@@ -5,7 +5,7 @@ import { explainError, type ErrorExplanation } from '@learning/repl/python/expla
 import { mapAsync } from 'es-toolkit'
 import { createMemo, createProjection, For, Show } from 'solid-js'
 import * as v from 'valibot'
-import { commonMistakes, type Mistakes } from './mistakes'
+import { commonMistakes, type CodeChecks, type Mistakes } from './mistakes'
 
 /** Older checks answer with a boolean, newer ones with a verdict that can explain a failure. */
 const verdict = (result: boolean | CheckResult): CheckResult =>
@@ -23,21 +23,33 @@ const Tests = v.pipe(
 
 /**
  * What the coach tells a student whose code is wrong:
- * the first of the exercise's frequent mistakes the code makes, then of those of any exercise,
- * or else what the error it raises means. Nothing when none of these explains it.
+ * the first of the exercise's `mistakes` that the code makes, a cause read in the code,
+ * then the frequent mistake that a failing test names, from the value it reads,
+ * then a mistake of any exercise (`^` for a power, `3.14` for π),
+ * or else what the error the code raises means, or that a failing test's call raises.
  */
 export async function findMistake(
   code: string,
   math: boolean,
-  mistakes?: (expect: Expect) => Mistakes,
+  tests: readonly (boolean | CheckResult)[],
+  mistakes?: (code: CodeChecks) => Mistakes,
 ): Promise<ErrorExplanation | undefined> {
-  const expect = python.expect(code, { math })
-  const checks = { ...mistakes?.(expect), ...commonMistakes(expect) }
-  for (const [text, check] of Object.entries(checks)) {
-    if (verdict(await check()).passed) return { text }
+  const checks = python.expect(code, { math }).code
+  const first = async (candidates: Mistakes) => {
+    for (const [text, check] of Object.entries(candidates)) {
+      if (verdict(await check()).passed) return { text }
+    }
+    return undefined
   }
+  const failed = tests.map(verdict).filter((test) => !test.passed)
+  const named = failed.find((test) => test.mistake)?.mistake
+  const mistake =
+    (await first(mistakes?.(checks) ?? {})) ??
+    (named ? { text: named } : await first(commonMistakes(checks)))
+  if (mistake) return mistake
   const { error } = await python.output(code, { math })
-  return error === undefined ? undefined : explainError(error, code)
+  const raised = error ?? failed.find((test) => test.raised)?.raised
+  return raised === undefined ? undefined : explainError(raised, code)
 }
 
 /**
@@ -47,11 +59,14 @@ export async function findMistake(
 export function PythonMistake(props: {
   code: string
   math?: boolean
-  mistakes?: ((expect: Expect) => Mistakes) | undefined
+  /** The verdicts of the exercise's tests, whose `mistake` comes first. */
+  tests?: readonly (boolean | CheckResult)[]
+  mistakes?: ((code: CodeChecks) => Mistakes) | undefined
 }) {
-  const mistake = createMemo(() => findMistake(props.code, props.math ?? false, props.mistakes), {
-    name: 'python-mistake',
-  })
+  const mistake = createMemo(
+    () => findMistake(props.code, props.math ?? false, props.tests ?? [], props.mistakes),
+    { name: 'python-mistake' },
+  )
   return (
     <Show when={mistake()}>
       {(mistake) => (
@@ -119,20 +134,23 @@ export const PythonCode = createStep({
        */
       tests: omitFromJSON(Tests),
       /**
-       * The exercise's frequent mistakes, from the most frequent:
-       * a function given `expect`, returning what the coach says for each, keyed to a check that passes when the code makes it.
-       * A student whose answer is wrong hears about the first the code makes,
-       * then about those of any exercise (`^` for a power, `3.14` for π), or else about the error the code raises.
+       * The frequent mistakes the exercise reads in the code's text, from the most frequent:
+       * a function given `expect.code`, returning what the coach says for each,
+       * keyed to a check that passes when the code makes it.
+       * A mistake that gives a wrong value goes with the test it fails, in its `mistakes`.
+       * A student whose answer is wrong hears about the first of these the code makes, a cause,
+       * then the one a failing test names, then those of any exercise (`^` for a power, `3.14` for π),
+       * or else about the error the code raises.
        * Code in the text goes between backticks. They don't change the grade.
        *
        * @example
-       * mistakes={(expect) => ({
-       *   'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.':
-       *     expect.output().toEqualThatOf('import numpy as np\nnp.arccos(0.5)'),
+       * mistakes={(code) => ({
+       *   '`math.log` calcule le logarithme naturel\u00a0: le logarithme en base 10 s’écrit `math.log10`.':
+       *     code.toCall('math.log'),
        * })}
        */
       mistakes: omitFromJSON(
-        v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
+        v.optional(v.custom<(code: CodeChecks) => Mistakes>((val) => typeof val === 'function')),
       ),
       /**
        * `'automatic'` runs the code as the student types, by default;
@@ -195,7 +213,12 @@ export const PythonCode = createStep({
     return (
       <>
         <Show when={!ctx.correct}>
-          <PythonMistake code={ctx.inputs.code} math={ctx.data.math} mistakes={ctx.data.mistakes} />
+          <PythonMistake
+            code={ctx.inputs.code}
+            math={ctx.data.math}
+            tests={tests}
+            mistakes={ctx.data.mistakes}
+          />
         </Show>
         <details class="not-prose">
           <summary>

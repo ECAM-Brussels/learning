@@ -1,6 +1,5 @@
 import { Code } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { gives } from '@learning/exercises/python/mistakes'
 import { dedent } from 'es-toolkit/string'
 
 export const Square = () => (
@@ -52,12 +51,13 @@ export const Angle = () => (
       import numpy as np
       np.arccos(0.5)
     `}
-    tests={(expect) => ({ 'Résultat final': expect.toShow(60) })}
-    mistakes={(expect) => ({
-      'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.': gives(
-        expect,
-        'import numpy as np\nnp.arccos(0.5)',
-      ),
+    tests={(expect) => ({
+      'Résultat final': expect.toShow(60, {
+        mistakes: {
+          'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.':
+            Math.acos(0.5),
+        },
+      }),
     })}
   />
 )

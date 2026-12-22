@@ -54,12 +54,16 @@ Ask the teacher for whatever the request leaves out.
    and `withInput(…)` feeds `input()`.
    The full list, for teachers, is `content/doc/python/index.mdx`.
    Never the deprecated `Matplotlib` or `PythonFunction`.
-   Give its frequent mistakes, from the most frequent, in `mistakes={(expect) => ({ 'what the coach says': check })}`,
-   a check that passes when the code makes the mistake:
-   most are a wrong program's result, `gives(expect, wrongProgram, error, rightProgram)`,
-   which needs the right program when, for some data, the mistake gives the right answer;
-   the coach names the first the code makes, then those of any exercise (`commonMistakes`), or explains the code's error.
-   A mistake several exercises share goes into `packages/exercises/python/mistakes.ts` (`showsNothing`, `printsInsteadOfReturning`, `plotMistakes`…).
+   Give its frequent mistakes, from the most frequent, each what the coach says keyed to the wrong answer that makes it,
+   in the settings of the check that reads that answer, written as its right answer is:
+   `toEqualThatOf(model, { mistakes: { '…': wrongProgram } })`, `toShow(42, { mistakes: { '…': 24 } })`,
+   `toBehaveLike(model, calls, { mistakes: { '…': wrongModel } })`, `matplotlib.plot(fn, a, b, { mistakes: { '…': wrongFn } })`.
+   A mistake that gives the right answer with the exercise's data is skipped, so no guard is needed.
+   A cause read in the code goes in the step's `mistakes={(code) => ({ '…': code.toCall('math.log') })}`;
+   the coach names it first, then the failing check's, then those of any exercise (`commonMistakes`),
+   or explains the error the code, or a call of a check, raises; a check of the output names code that shows nothing.
+   An error with a cause of its own (lists used as vectors, `math` on an array) is explained in `packages/repl/python/explain.ts`, for every exercise.
+   A cause several exercises share goes into `packages/exercises/python/mistakes.ts` (`printsInsteadOfReturning`, `plotMistakes`…).
    A check several exercises need goes into `packages/repl/python/expect.ts`,
    with its Python side in `checks.py`.
    Give it a model answer, `solution={{ code: dedent /* python */ `…` }}`, written in the attribute,

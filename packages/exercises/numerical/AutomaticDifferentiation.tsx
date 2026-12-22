@@ -5,13 +5,7 @@ import { dedent } from 'es-toolkit/string'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import {
-  all,
-  dualMistakes,
-  gives,
-  printsInsteadOfReturning,
-  showsNothing,
-} from '../python/mistakes'
+import { dualMistakes, printsInsteadOfReturning } from '../python/mistakes'
 
 export const DiffAtPoint = createDerivedStep(PythonCode, {
   schema: { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
@@ -27,31 +21,34 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
       'Epsilon est utilisé': expect.code.toMatch(/epsilon/),
       '`.dual` est utilisé': expect.code.toMatch(/\.dual/),
       "Le code s'execute sans erreur": expect.not().toError(),
-      'Le résultat final est correct': expect.output().toEqualThatOf(dedent /* python */ `
-        import numpy as np
-
-        def f(x):
-            return ${props.expr.python()}
-        
-        f(${props.a} + epsilon).dual
-      `),
-    }),
-    mistakes: (expect) => ({
-      ...dualMistakes(expect),
-      '`.real` donne f(a), la partie réelle\u00a0: la dérivée est la partie `.dual`.': gives(
-        expect,
+      'Le résultat final est correct': expect.output().toEqualThatOf(
         dedent /* python */ `
           import numpy as np
+
           def f(x):
               return ${props.expr.python()}
-          f(${props.a})
+
+          f(${props.a} + epsilon).dual
         `,
+        {
+          mistakes: {
+            '`.real` donne f(a), la partie réelle\u00a0: la dérivée est la partie `.dual`.': dedent /* python */ `
+              import numpy as np
+
+              def f(x):
+                  return ${props.expr.python()}
+
+              f(${props.a})
+            `,
+          },
+        },
       ),
-      '`f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.': all(
-        expect.code.toMatch(/epsilon/),
-        expect.code.not.toMatch(/\.dual/),
+    }),
+    mistakes: (code) => ({
+      ...dualMistakes(code),
+      '`f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.': code.toSatisfy(
+        (text) => text.includes('epsilon') && !text.includes('.dual'),
       ),
-      ...showsNothing(expect),
     }),
   }),
   skill: 'numerical/automatic-differentiation/dual-numbers',
@@ -94,13 +91,13 @@ export const SecondDerivative = createDerivedStep(PythonCode, {
         ]),
       ),
     }),
-    mistakes: (expect) => ({
-      ...printsInsteadOfReturning(expect),
-      ...dualMistakes(expect),
+    mistakes: (code) => ({
+      ...printsInsteadOfReturning(code),
+      ...dualMistakes(code),
       'Dériver deux fois demande deux nombres duaux distincts\u00a0: `x + epsilon + delta`, car `epsilon * epsilon` vaut 0.':
-        expect.code.not.toMatch(/delta/),
+        code.not.toMatch(/delta/),
       '`.dual` une seule fois donne encore un nombre dual\u00a0: la dérivée seconde est la partie `.dual.dual`.':
-        expect.with('isinstance(diff2(1), Dual)').toReturn(true),
+        code.toSatisfy((text) => text.includes('.dual') && !/\.dual\s*\.dual/.test(text)),
     }),
   }),
   skill: 'numerical/automatic-differentiation/second-derivative',

@@ -221,9 +221,11 @@ These rules hold whatever the task:
   and `generate` draws only from the `random` it receives.
 - Python exercises are `PythonCode` steps tested with `expect`;
   `Matplotlib` and `PythonFunction` are deprecated, kept for the answers saved under their names.
-  A wrong answer's feedback names its mistake: give the exercise's frequent ones in `mistakes`,
-  the most frequent first, each what the coach says, keyed to a check that passes when the code makes it
-  (`gives` and the helpers of `packages/exercises/python/mistakes.ts`).
+  A wrong answer's feedback names its mistake: give the exercise's frequent ones, the most frequent first,
+  each what the coach says, keyed to the wrong answer that makes it, written as the right one is,
+  in the `mistakes` of the check of that value (`toEqualThatOf(model, { mistakes })`, `toShow`, `toBehaveLike`, `matplotlib.plot`);
+  a mistake read in the code itself, a cause, goes in the step's `mistakes`, a check of `code`
+  (helpers in `packages/exercises/python/mistakes.ts`).
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
   Code of a single line goes without `dedent`, which needs lines of its own: ``/* python */ `print(42)` ``.

@@ -46,17 +46,17 @@ ou ``/* python */ `…` `` s'il tient sur une ligne :
 VS Code le colore alors comme du Python.
 `bun run lint` signale le code écrit autrement, et le corrige le plus souvent.
 
-| Attribut        | Rôle                                                                                                                       |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`        | L'énoncé                                                                                                                   |
-| `tests`         | Les tests, écrits avec `expect`                                                                                            |
-| `mistakes`      | Les erreurs fréquentes, que le coach nomme quand la réponse est fausse ([les erreurs fréquentes](#les-erreurs-fréquentes)) |
-| `initialCode`   | Le code affiché au départ                                                                                                  |
-| `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                                                    |
-| `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs                                 |
-| `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable                                 |
-| `explainErrors` | `false` n'affiche que le message d'erreur de Python, sans l'explication du coach                                           |
-| `solution`      | Un code juste, que les tests du site corrigent ([tester avec une solution](/doc/exercises#tester-avec-une-solution))       |
+| Attribut        | Rôle                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prompt`        | L'énoncé                                                                                                                                              |
+| `tests`         | Les tests, écrits avec `expect`                                                                                                                       |
+| `mistakes`      | Les erreurs fréquentes qui se lisent dans le code, que le coach nomme quand la réponse est fausse ([les erreurs fréquentes](#les-erreurs-fréquentes)) |
+| `initialCode`   | Le code affiché au départ                                                                                                                             |
+| `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                                                                               |
+| `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs                                                            |
+| `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable                                                            |
+| `explainErrors` | `false` n'affiche que le message d'erreur de Python, sans l'explication du coach                                                                      |
+| `solution`      | Un code juste, que les tests du site corrigent ([tester avec une solution](/doc/exercises#tester-avec-une-solution))                                  |
 
 ## Les vérifications
 
@@ -267,47 +267,64 @@ par exemple dans un exercice qui apprend justement à le lire.
 
 Quand la réponse est fausse,
 le coach dit ce qui ne va pas, en une phrase, au-dessus des tests.
-`mistakes` donne les erreurs que les étudiant·es font le plus dans l'exercice,
-de la plus fréquente à la moins fréquente :
-pour chacune, ce que dit le coach,
-et une vérification écrite avec `expect`, qui passe quand le code fait l'erreur.
-Le code s'écrit entre accents graves dans ce que dit le coach.
-Le coach nomme la première erreur que le code fait,
-puis, si aucune ne convient, celles de tout exercice
-(`^` pour une puissance, `3.14` pour π, `10e-6` pour 10⁻⁶),
-et sinon il explique l'erreur sur laquelle le code s'arrête, comme sous l'éditeur.
+Donnez-lui les erreurs que les étudiant·es font le plus,
+de la plus fréquente à la moins fréquente,
+chacune avec ce que dit le coach,
+où le code s'écrit entre accents graves.
 Les erreurs ne changent pas la note : elles ne font qu'aider à corriger.
 
-Le plus souvent, une erreur se reconnaît à ce qu'elle donne :
-`gives(expect, programme)`, de `@learning/exercises/python/mistakes`,
-passe quand le code donne le résultat d'un programme qui fait l'erreur.
-Avec un quatrième argument, le programme juste,
-elle ne passe que si l'erreur change le résultat :
-pour certaines données, l'erreur donne la bonne réponse, et n'en est pas une.
+Une erreur qui donne une mauvaise valeur va avec la vérification de cette valeur,
+dans son dernier argument : `mistakes`, où chaque erreur s'écrit comme la bonne réponse,
+un programme pour `toEqualThatOf`, un modèle de fonction pour `toBehaveLike`,
+une valeur pour `toShow`, `toReturn` et `toBe`,
+une fonction en `x` pour `matplotlib.plot`.
+Quand la vérification échoue,
+le coach nomme la première erreur dont le code donne la valeur.
+Une erreur qui donne la bonne valeur, comme certaines avec certaines données, n'en est pas une :
+le coach ne la nomme pas.
 
 ```tsx
 <PythonCode
   id="angle"
   math
   prompt={<p>Calculez, en degrés, l'angle dont le cosinus vaut 0,5.</p>}
-  tests={(expect) => ({ 'Résultat final': expect.toShow(60) })}
-  mistakes={(expect) => ({
-    'Ton angle est en radians : convertis-le en degrés avec `np.degrees(…)`.': gives(
-      expect,
-      'import numpy as np\nnp.arccos(0.5)',
-    ),
+  tests={(expect) => ({
+    'Résultat final': expect.toShow(60, {
+      mistakes: {
+        'Ton angle est en radians : convertis-le en degrés avec `np.degrees(…)`.': Math.acos(0.5),
+      },
+    }),
   })}
 />
 ```
 
 <Demo.Angle />
 
-Le même fichier en donne d'autres, que plusieurs exercices partagent :
-`showsNothing`, un code qui calcule sans rien afficher,
+Une erreur qui se lit dans le code, une cause plutôt qu'une valeur,
+va dans l'attribut `mistakes` de l'exercice,
+avec une vérification du code (`code.toMatch`, `code.toCall`, `code.toSatisfy`…)
+qui passe quand le code fait l'erreur :
+
+```tsx
+mistakes={(code) => ({
+  '`math.log` calcule le logarithme naturel : le logarithme en base 10 s’écrit `math.log10`.':
+    code.toCall('math.log'),
+})}
+```
+
+Le coach nomme d'abord la première de ces causes que le code montre,
+puis l'erreur que nomme la première vérification qui échoue,
+puis celles de tout exercice
+(`^` pour une puissance, `3.14` pour π, `10e-6` pour 10⁻⁶),
+et sinon il explique l'erreur sur laquelle le code s'arrête, comme sous l'éditeur,
+ou celle qu'une fonction lève quand une vérification l'appelle.
+Un code qui calcule sans rien afficher ni donner en dernière ligne
+est nommé par la vérification de sa valeur.
+
+`@learning/exercises/python/mistakes` donne les causes que plusieurs exercices partagent :
 `printsInsteadOfReturning`, une fonction qui affiche au lieu de renvoyer,
-`listsAsVectors`, des listes employées comme des vecteurs,
 `plotMistakes`, ce qui rate dans un graphique,
-et `dualMistakes`, ce qui rate avec les nombres duaux.
+et `dualMistakes`, un nombre dual ajouté après avoir appliqué f.
 Les exercices tout faits de `@learning/exercises` ont déjà les leurs :
 `Calculator` reconnaît `math.log` à la place de `math.log10`,
 `NumericalIntegral` une partition de n points au lieu de n intervalles,

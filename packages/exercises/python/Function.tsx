@@ -2,7 +2,7 @@ import { createDerivedStep, omitFromJSON } from '@learning/core'
 import type { Check, python } from '@learning/repl'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
-import type { Mistakes } from './mistakes'
+import type { CodeChecks, Mistakes } from './mistakes'
 
 type Expect = ReturnType<typeof python.expect>
 
@@ -20,9 +20,9 @@ export const PythonFunction = createDerivedStep(PythonCode, {
     tests: omitFromJSON(
       v.custom<(expect: Expect) => Record<string, Check>>((val) => typeof val === 'function'),
     ),
-    /** The frequent mistakes, as `PythonCode`'s. */
+    /** The frequent mistakes read in the code, as `PythonCode`'s. */
     mistakes: omitFromJSON(
-      v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
+      v.optional(v.custom<(code: CodeChecks) => Mistakes>((val) => typeof val === 'function')),
     ),
   },
   data: (props) => ({

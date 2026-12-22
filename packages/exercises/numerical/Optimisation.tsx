@@ -1,7 +1,7 @@
 import { createDerivedStep, tex } from '@learning/core'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { all, showsNothing, stripLiterals } from '../python/mistakes'
+import { writes } from '../python/mistakes'
 
 export const Optimisation = createDerivedStep(PythonCode, {
   schema: {
@@ -33,6 +33,12 @@ export const Optimisation = createDerivedStep(PythonCode, {
             .abs()
             .leq(props.error)
             .then((ok) => ok === true),
+        {
+          mistakes: {
+            'Ta suite s’éloigne du minimum au lieu d’en approcher, jusqu’à l’infini\u00a0: vérifie le signe de la mise à jour de x.':
+              (x) => /nan|inf/i.test(x),
+          },
+        },
       ),
       'Le code emploie une boucle while': expect.code.toUse('while'),
       'Le code emploie la dérivée première': expect.code.toMatch(/epsilon/),
@@ -45,27 +51,18 @@ export const Optimisation = createDerivedStep(PythonCode, {
             "Le code n'emploie pas la dérivée seconde": expect.code.not.toMatch(/delta/),
           }),
     }),
-    mistakes: (expect) => {
-      const code = (test: RegExp) => expect.code.toSatisfy((code) => test.test(stripLiterals(code)))
-      return {
-        'La condition d’arrêt porte sur f′(x)\u00a0: au minimum, c’est la dérivée qui s’annule, pas f.':
-          code(/abs\(\s*f\(\s*x\s*\)\s*\)/),
-        'Sans valeur absolue, la boucle s’arrête dès que f′(x) devient négative\u00a0: compare `abs(…)` à la tolérance.':
-          code(/^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/),
-        ...(props.method === 'newton'
-          ? {
-              'Tu cherches où f s’annule\u00a0: le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).':
-                code(/\bf\(\s*x\s*\)\s*\/(?!\/)/),
-            }
-          : {
-              'Ta boucle ne s’arrête pas\u00a0: avec un pas trop grand, x oscille sans approcher du minimum. Essaie un pas plus petit, comme `0.1`.':
-                expect.error().toMatch(/arrêté après/),
-            }),
-        'Ta suite s’éloigne du minimum au lieu d’en approcher, jusqu’à l’infini\u00a0: vérifie le signe de la mise à jour de x.':
-          all(expect.not().toError(), expect.output().toMatch(/nan|inf/i)),
-        ...showsNothing(expect),
-      }
-    },
+    mistakes: (code) => ({
+      'La condition d’arrêt porte sur f′(x)\u00a0: au minimum, c’est la dérivée qui s’annule, pas f.':
+        writes(code, /abs\(\s*f\(\s*x\s*\)\s*\)/),
+      'Sans valeur absolue, la boucle s’arrête dès que f′(x) devient négative\u00a0: compare `abs(…)` à la tolérance.':
+        writes(code, /^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/),
+      ...(props.method === 'newton'
+        ? {
+            'Tu cherches où f s’annule\u00a0: le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).':
+              writes(code, /\bf\(\s*x\s*\)\s*\/(?!\/)/),
+          }
+        : {}),
+    }),
   }),
   skill: (data) =>
     data.method === 'gradient'

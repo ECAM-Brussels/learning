@@ -33,6 +33,12 @@ export function Derivatives() {
             '(np.sin(x + 0.5) - np.sin(x - 0.5)) / (2 * 0.5)',
             -1,
             1,
+            {
+              mistakes: {
+                'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
+                  '(np.sin(x + 0.5) - np.sin(x - 0.5)) / 0.5',
+              },
+            },
           ),
           'La dérivée approchée par le quotient avant est tracée': expect.matplotlib.plot(
             '(np.sin(x + 0.5) - np.sin(x)) / (0.5)',
@@ -41,10 +47,6 @@ export function Derivatives() {
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
-            expect.matplotlib.plot('(np.sin(x + 0.5) - np.sin(x - 0.5)) / 0.5', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `
@@ -97,6 +99,12 @@ export function Derivatives() {
             '(np.exp(x + 0.5) - np.exp(x - 0.5)) / (2 * 0.5)',
             -1,
             1,
+            {
+              mistakes: {
+                'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
+                  '(np.exp(x + 0.5) - np.exp(x - 0.5)) / 0.5',
+              },
+            },
           ),
           'La dérivée approchée par le quotient avant est tracée': expect.matplotlib.plot(
             '(np.exp(x + 0.5) - np.exp(x)) / (0.5)',
@@ -105,10 +113,6 @@ export function Derivatives() {
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
-            expect.matplotlib.plot('(np.exp(x + 0.5) - np.exp(x - 0.5)) / 0.5', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `
@@ -158,7 +162,12 @@ export function Derivatives() {
           </>
         }
         tests={(expect) => ({
-          'La dérivée de f est tracée': expect.matplotlib.plot('-np.exp(-x)', -1, 1),
+          'La dérivée de f est tracée': expect.matplotlib.plot('-np.exp(-x)', -1, 1, {
+            mistakes: {
+              'La dérivée de `e^(-x)` est `-e^(-x)`\u00a0: n’oublie pas le signe, qui vient de la dérivée de `-x`.':
+                'np.exp(-x)',
+            },
+          }),
           'Le quotient central de pas 1e-6 est tracé': expect.matplotlib.plot(
             '(np.exp(-(x + 1e-6)) - np.exp(-(x - 1e-6))) / (2 * 1e-6)',
             -1,
@@ -171,10 +180,6 @@ export function Derivatives() {
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'La dérivée de `e^(-x)` est `-e^(-x)`\u00a0: n’oublie pas le signe, qui vient de la dérivée de `-x`.':
-            expect.matplotlib.plot('np.exp(-x)', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `
@@ -229,13 +234,15 @@ export function SecondDerivatives() {
             '(np.sin(x + 2e-3) - 2 * np.sin(x) + np.sin(x - 2e-3)) / (2e-3**2)',
             -1,
             1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.sin(x + 1e-3) - np.sin(x - 1e-3)) / 2e-3',
+              },
+            },
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
-            expect.matplotlib.plot('(np.sin(x + 1e-3) - np.sin(x - 1e-3)) / 2e-3', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `
@@ -282,13 +289,15 @@ export function SecondDerivatives() {
             '(np.cos(x + 2e-3) - 2 * np.cos(x) + np.cos(x - 2e-3)) / (2e-3**2)',
             -1,
             1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.cos(x + 1e-3) - np.cos(x - 1e-3)) / 2e-3',
+              },
+            },
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
-            expect.matplotlib.plot('(np.cos(x + 1e-3) - np.cos(x - 1e-3)) / 2e-3', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `
@@ -335,13 +344,15 @@ export function SecondDerivatives() {
             '(np.exp(-(x + 2e-3)) - 2 * np.exp(-(x)) + np.exp(-(x - 2e-3))) / (2e-3**2)',
             -1,
             1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.exp(-(x + 1e-3)) - np.exp(-(x - 1e-3))) / 2e-3',
+              },
+            },
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
-            expect.matplotlib.plot('(np.exp(-(x + 1e-3)) - np.exp(-(x - 1e-3))) / 2e-3', -1, 1),
         })}
         solution={{
           code: dedent /* python */ `

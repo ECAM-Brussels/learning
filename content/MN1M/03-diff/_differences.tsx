@@ -118,6 +118,12 @@ export function Tangents() {
             'np.cos(1) * (x - 1) + np.sin(1)',
             0.5,
             1.5,
+            {
+              mistakes: {
+                'Une tangente passe par le point `(a, f(a))`\u00a0: sa droite est `pente * (x - a) + f(a)`.':
+                  'np.cos(1) * x + np.sin(1)',
+              },
+            },
           ),
           'La tangente approchée par le quotient central est tracée': expect.matplotlib.plot(
             '(np.sin(1 + 0.5) - np.sin(1 - 0.5)) / (2 * 0.5) * (x - 1) + np.sin(1)',
@@ -131,10 +137,6 @@ export function Tangents() {
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Une tangente passe par le point `(a, f(a))`\u00a0: sa droite est `pente * (x - a) + f(a)`.':
-            expect.matplotlib.plot('np.cos(1) * x + np.sin(1)', 0.5, 1.5),
         })}
         solution={{
           code: dedent /* python */ `
@@ -197,13 +199,15 @@ export function Tangents() {
             '(np.exp(0) - np.exp(-0.5)) / 0.5 * x + 1',
             -0.5,
             0.5,
+            {
+              mistakes: {
+                'Le quotient arrière compare f(a) à f(a − h)\u00a0: `(f(a) - f(a - h)) / h`. Ta droite utilise f(a + h).':
+                  '(np.exp(0.5) - np.exp(0)) / 0.5 * x + 1',
+              },
+            },
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'Le quotient arrière compare f(a) à f(a − h)\u00a0: `(f(a) - f(a - h)) / h`. Ta droite utilise f(a + h).':
-            expect.matplotlib.plot('(np.exp(0.5) - np.exp(0)) / 0.5 * x + 1', -0.5, 0.5),
         })}
         solution={{
           code: dedent /* python */ `

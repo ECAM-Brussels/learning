@@ -2,7 +2,6 @@ import { createDerivedStep, schemas, tex } from '@learning/core'
 import { dedent } from 'es-toolkit/string'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { gives, showsNothing } from '../python/mistakes'
 
 /** The model answer, `n` iterations of `step`, which is right when it is `x - f(x) / f'(x)`. */
 const iterate = (f: string, x0: number, n: number, step = 'x - f(x) / f(x + epsilon).dual') =>
@@ -49,55 +48,46 @@ export const NewtonRaphson = createDerivedStep(PythonCode, {
         : {}),
       'Le résultat final est correct': expect
         .output()
-        .toEqualThatOf(iterate(props.expr.python(), props.x0, props.n)),
+        .toEqualThatOf(iterate(props.expr.python(), props.x0, props.n), {
+          mistakes: {
+            ...(props.n > 1
+              ? {
+                  'Chaque itération part du x que la précédente a trouvé\u00a0: ton code repart chaque fois de x₀.':
+                    iterate(props.expr.python(), props.x0, 1),
+                }
+              : {}),
+            ...(props.n > 2
+              ? {
+                  [`Ton code fait une itération de moins que les ${props.n} demandées\u00a0: \`range(${props.n})\` en fait exactement ${props.n}.`]:
+                    iterate(props.expr.python(), props.x0, props.n - 1),
+                }
+              : {}),
+            [`Ton code fait une itération de plus que ${props.n === 1 ? 'celle demandée' : `les ${props.n} demandées`}\u00a0: compte combien de fois x change.`]:
+              iterate(props.expr.python(), props.x0, props.n + 1),
+            'La méthode soustrait `f(x) / f′(x)` à x\u00a0: vérifie le signe.': iterate(
+              props.expr.python(),
+              props.x0,
+              props.n,
+              'x + f(x) / f(x + epsilon).dual',
+            ),
+            'C’est `f(x) / f′(x)` que la méthode soustrait à x, pas son inverse.': iterate(
+              props.expr.python(),
+              props.x0,
+              props.n,
+              'x - f(x + epsilon).dual / f(x)',
+            ),
+          },
+        }),
     }),
-    mistakes: (expect) => {
-      const right = iterate(props.expr.python(), props.x0, props.n)
-      return {
-        ...(props.loop && props.n > 1
-          ? {
-              [`L’énoncé demande ${props.n} itérations\u00a0: écris \`range(${props.n})\`.`]:
-                expect.code.toSatisfy((code) =>
-                  [...code.matchAll(/range\(\s*(\d+)\s*\)/g)].some(
-                    ([, k]) => Number(k) !== props.n,
-                  ),
-                ),
-            }
-          : {}),
-        ...(props.n > 1
-          ? {
-              'Chaque itération part du x que la précédente a trouvé\u00a0: ton code repart chaque fois de x₀.':
-                gives(expect, iterate(props.expr.python(), props.x0, 1), undefined, right),
-            }
-          : {}),
-        ...(props.n > 2
-          ? {
-              [`Ton code fait une itération de moins que les ${props.n} demandées\u00a0: \`range(${props.n})\` en fait exactement ${props.n}.`]:
-                gives(
-                  expect,
-                  iterate(props.expr.python(), props.x0, props.n - 1),
-                  undefined,
-                  right,
-                ),
-            }
-          : {}),
-        [`Ton code fait une itération de plus que ${props.n === 1 ? 'celle demandée' : `les ${props.n} demandées`}\u00a0: compte combien de fois x change.`]:
-          gives(expect, iterate(props.expr.python(), props.x0, props.n + 1), undefined, right),
-        'La méthode soustrait `f(x) / f′(x)` à x\u00a0: vérifie le signe.': gives(
-          expect,
-          iterate(props.expr.python(), props.x0, props.n, 'x + f(x) / f(x + epsilon).dual'),
-          undefined,
-          right,
-        ),
-        'C’est `f(x) / f′(x)` que la méthode soustrait à x, pas son inverse.': gives(
-          expect,
-          iterate(props.expr.python(), props.x0, props.n, 'x - f(x + epsilon).dual / f(x)'),
-          undefined,
-          right,
-        ),
-        ...showsNothing(expect),
-      }
-    },
+    mistakes: (code) =>
+      props.loop && props.n > 1
+        ? {
+            [`L’énoncé demande ${props.n} itérations\u00a0: écris \`range(${props.n})\`.`]:
+              code.toSatisfy((text) =>
+                [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== props.n),
+              ),
+          }
+        : {},
   }),
   skill: 'numerical/newton-raphson',
   name: 'numerical/NewtonRaphson',

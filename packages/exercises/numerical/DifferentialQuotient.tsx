@@ -3,7 +3,6 @@ import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeA
 import { dedent } from 'es-toolkit/string'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { gives, showsNothing } from '../python/mistakes'
 
 const quotients = {
   forward: '(f(x + h) - f(x)) / h',
@@ -79,20 +78,7 @@ export const DifferentialQuotient = createDerivedStep(PythonCode, {
         </p>
       </>
     ),
-    tests: (expect) => ({
-      // The very float Python computes: the exercise shows how a small step loses precision.
-      'La valeur finale est correcte': expect.output().toEqualThatOf(
-        dedent /* python */ `
-          import numpy as np
-          f = lambda x: ${props.f.python()}
-          x = ${props.x.python()}
-          h = ${props.h.python()}
-          ${quotients[props.type ?? 'forward']}
-        `,
-        0,
-      ),
-    }),
-    mistakes: (expect) => {
+    tests: (expect) => {
       const program = (quotient: string) => dedent /* python */ `
         import numpy as np
         f = lambda x: ${props.f.python()}
@@ -100,15 +86,19 @@ export const DifferentialQuotient = createDerivedStep(PythonCode, {
         h = ${props.h.python()}
         ${quotient}
       `
-      const right = program(quotients[props.type ?? 'forward'])
       return {
-        ...Object.fromEntries(
-          Object.entries(wrongQuotients(props.type ?? 'forward')).map(([text, quotient]) => [
-            text,
-            gives(expect, program(quotient), undefined, right),
-          ]),
-        ),
-        ...showsNothing(expect),
+        // The very float Python computes: the exercise shows how a small step loses precision.
+        'La valeur finale est correcte': expect
+          .output()
+          .toEqualThatOf(program(quotients[props.type ?? 'forward']), {
+            error: 0,
+            mistakes: Object.fromEntries(
+              Object.entries(wrongQuotients(props.type ?? 'forward')).map(([text, quotient]) => [
+                text,
+                program(quotient),
+              ]),
+            ),
+          }),
       }
     },
   }),

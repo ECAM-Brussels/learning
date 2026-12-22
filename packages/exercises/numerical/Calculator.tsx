@@ -1,19 +1,23 @@
 import { Attempt, Boundary, CheckMark, Question } from '@learning/components'
 import { createDerivedStep, Exercise, expr, omitFromJSON, tex } from '@learning/core'
-import type { python } from '@learning/repl'
-import { For, Show } from 'solid-js'
+import { python } from '@learning/repl'
+import { createMemo, For, Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode, PythonMistake } from '../python/Code'
-import { stripLiterals, type Mistakes } from '../python/mistakes'
+import { writes, type CodeChecks, type Expect, type Mistakes } from '../python/mistakes'
 
-type Expect = ReturnType<typeof python.expect>
+/** The very float Python computes, returned or printed: the exercise is about how floats are rounded. */
+const result = (
+  expect: Expect,
+  data: { answer: number | string; mistakes?: Record<string, number | string> | undefined },
+) => expect.toShow(data.answer, { error: 0, mistakes: data.mistakes })
 
 /** What students get wrong in typing a calculation, from the data of the question: `prompt`, in LaTeX, and `answer`. */
 const calculatorMistakes = (
   data: { prompt: string; answer: number | string; inexact?: string[]; rounded?: boolean },
-  expect: Expect,
+  checks: CodeChecks,
 ): Mistakes => {
-  const code = (test: RegExp) => expect.code.toSatisfy((code) => test.test(stripLiterals(code)))
+  const code = (regex: RegExp) => writes(checks, regex)
   const complex = typeof data.answer === 'string' && data.answer.includes('j')
   return {
     ...(complex
@@ -38,12 +42,6 @@ const calculatorMistakes = (
       ? {
           'Écris le calcul lui-même\u00a0: c’est Python qui doit le faire, même s’il ne tombe pas juste.':
             code(/^[^-+*/]*$/),
-        }
-      : {}),
-    ...(typeof data.answer === 'number'
-      ? {
-          'Ta valeur est juste à l’arrondi près, mais Python obtient un autre dernier chiffre en faisant le calcul tel qu’il est écrit\u00a0: écris-le comme dans l’énoncé.':
-            expect.toShow(data.answer),
         }
       : {}),
   }
@@ -97,17 +95,15 @@ export const Calculator = createDerivedStep(PythonCode, {
     answer: v.union([v.number(), v.string()]),
     inexact: v.optional(v.array(v.string())),
     rounded: v.optional(v.boolean()),
-    /** The frequent mistakes of this calculation, as `PythonCode`'s, before those of any calculation. */
-    mistakes: omitFromJSON(
-      v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
-    ),
+    /**
+     * The frequent mistakes of this calculation, from the most frequent, before those of any calculation:
+     * what the coach says, keyed to the wrong answer that makes it, written as `answer` is.
+     */
+    mistakes: omitFromJSON(v.optional(v.record(v.string(), v.union([v.number(), v.string()])))),
   },
   data: (props) => ({
     prompt: <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
-    tests: (expect) => ({
-      // The very float Python computes, returned or printed: the exercise is about how floats are rounded.
-      'Résultat final': expect.toShow(props.answer, 0),
-    }),
+    tests: (expect) => ({ 'Résultat final': result(expect, props) }),
   }),
   skill: (data) =>
     data.inexact !== undefined || data.rounded ? 'python/floating-point' : 'python/expressions',
@@ -182,26 +178,29 @@ export const Calculator = createDerivedStep(PythonCode, {
       />
     </Show>
   ),
-  feedback: (ctx) => (
-    <Show
-      when={!ctx.correct}
-      fallback={
+  feedback: (ctx) => {
+    const verdict = createMemo(async () => result(python.expect(ctx.inputs.code), ctx.data)(), {
+      name: 'calculator-verdict',
+    })
+    return (
+      <Show
+        when={!ctx.correct}
+        fallback={
+          <p>
+            Correct{'\u202f'}! <CheckMark value={true} />
+          </p>
+        }
+      >
         <p>
-          Correct{'\u202f'}! <CheckMark value={true} />
+          La réponse est incorrecte. <CheckMark value={false} />
         </p>
-      }
-    >
-      <p>
-        La réponse est incorrecte. <CheckMark value={false} />
-      </p>
-      <PythonMistake
-        code={ctx.inputs.code}
-        mistakes={(expect) => ({
-          ...ctx.data.mistakes?.(expect),
-          ...calculatorMistakes(ctx.data, expect),
-        })}
-      />
-    </Show>
-  ),
+        <PythonMistake
+          code={ctx.inputs.code}
+          tests={[verdict()]}
+          mistakes={(code) => calculatorMistakes(ctx.data, code)}
+        />
+      </Show>
+    )
+  },
   name: 'numerical/Calculator',
 })

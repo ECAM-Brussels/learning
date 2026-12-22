@@ -1,6 +1,5 @@
 import { Sequence } from '@learning/core'
 import { Calculator } from '@learning/exercises/numerical/Calculator'
-import { gives } from '@learning/exercises/python/mistakes'
 import { Print } from '@learning/exercises/python/Print'
 import { dedent } from 'es-toolkit/string'
 
@@ -76,12 +75,11 @@ export const MathLibrary = () => (
     <Calculator
       prompt="\cos {1}"
       answer={Math.cos(1)}
-      mistakes={(expect) => ({
-        'L’angle est en radians\u00a0: `math.cos(1)` le prend tel quel, sans conversion.': gives(
-          expect,
-          'import math\nmath.cos(math.radians(1))',
+      mistakes={{
+        'L’angle est en radians\u00a0: `math.cos(1)` le prend tel quel, sans conversion.': Math.cos(
+          Math.PI / 180,
         ),
-      })}
+      }}
       solution={{
         code: dedent /* python */ `
           import math
@@ -92,12 +90,10 @@ export const MathLibrary = () => (
     <Calculator
       prompt="\sin{\frac \pi 4}"
       answer={Math.sin(Math.PI / 4)}
-      mistakes={(expect) => ({
-        '`math.sin` attend un angle en radians\u00a0: π/4 s’écrit `math.pi / 4`, pas 45.': gives(
-          expect,
-          'import math\nmath.sin(45)',
-        ),
-      })}
+      mistakes={{
+        '`math.sin` attend un angle en radians\u00a0: π/4 s’écrit `math.pi / 4`, pas 45.':
+          Math.sin(45),
+      }}
       solution={{
         code: dedent /* python */ `
           import math
@@ -119,12 +115,7 @@ export const MathLibrary = () => (
     <Calculator
       prompt="-\log_{10} (1.05 \cdot 10^{-5})"
       answer={-Math.log10(1.05 * 10 ** -5)}
-      mistakes={(expect) => ({
-        'Il manque le signe `-` devant le logarithme.': gives(
-          expect,
-          'import math\nmath.log10(1.05e-5)',
-        ),
-      })}
+      mistakes={{ 'Il manque le signe `-` devant le logarithme.': Math.log10(1.05e-5) }}
       solution={{
         code: dedent /* python */ `
           import math

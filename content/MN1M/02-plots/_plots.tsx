@@ -2,8 +2,14 @@
 import { Remark } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
+import type { CodeChecks } from '@learning/exercises/python/mistakes'
 import { dedent } from 'es-toolkit/string'
 import { Code } from './_functions'
+
+const axesMistakes = (code: CodeChecks) => ({
+  'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+    code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+})
 
 export const PiecewiseLinear = () => (
   <Sequence id="piecewise-linear">
@@ -18,11 +24,11 @@ export const PiecewiseLinear = () => (
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([0, 1, 2], [0, 1, 0]),
       })}
-      mistakes={(expect) => ({
+      mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([0, 1, 2], [0, 1, 0])`.':
-          expect.matplotlib.line([0, 0], [1, 1]),
+          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
-          expect.matplotlib.scatter([0, 1, 2], [0, 1, 0]),
+          code.toCall('plt.scatter'),
       })}
       solution={{
         code: dedent /* python */ `
@@ -43,11 +49,11 @@ export const PiecewiseLinear = () => (
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([3, 5, 7], [-2, 7, 3]),
       })}
-      mistakes={(expect) => ({
+      mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([3, 5, 7], [-2, 7, 3])`.':
-          expect.matplotlib.line([3, -2], [5, 7]),
+          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
-          expect.matplotlib.scatter([3, 5, 7], [-2, 7, 3]),
+          code.toCall('plt.scatter'),
       })}
       solution={{
         code: dedent /* python */ `
@@ -68,11 +74,11 @@ export const PiecewiseLinear = () => (
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([-1, 2, 5], [4, 10, -11]),
       })}
-      mistakes={(expect) => ({
+      mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([-1, 2, 5], [4, 10, -11])`.':
-          expect.matplotlib.line([-1, 4], [2, 10]),
+          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
-          expect.matplotlib.scatter([-1, 2, 5], [4, 10, -11]),
+          code.toCall('plt.scatter'),
       })}
       solution={{
         code: dedent /* python */ `
@@ -164,11 +170,12 @@ export const Vectorization = () => (
         </p>
       }
       tests={(expect) => ({
-        'La figure contient la courbe demandée': expect.matplotlib.plot('np.log(x)', 3, 7),
-      })}
-      mistakes={(expect) => ({
-        '`np.log` est le logarithme naturel ln\u00a0: `np.log10` est celui en base 10.':
-          expect.matplotlib.plot('np.log10(x)', 3, 7),
+        'La figure contient la courbe demandée': expect.matplotlib.plot('np.log(x)', 3, 7, {
+          mistakes: {
+            '`np.log` est le logarithme naturel ln\u00a0: `np.log10` est celui en base 10.':
+              'np.log10(x)',
+          },
+        }),
       })}
       solution={{
         code: dedent /* python */ `
@@ -222,10 +229,7 @@ export const PrettyPlots = () => (
         "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
         'La courbe de x³ est tracée': expect.matplotlib.plot('x**3', -1, 1),
       })}
-      mistakes={(expect) => ({
-        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
-          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
-      })}
+      mistakes={axesMistakes}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -257,10 +261,7 @@ export const PrettyPlots = () => (
         "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
         'La courbe de x² est tracée': expect.matplotlib.plot('x**2', -2, 2),
       })}
-      mistakes={(expect) => ({
-        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
-          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
-      })}
+      mistakes={axesMistakes}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -295,10 +296,7 @@ export const PrettyPlots = () => (
         'Le titre de la figure est cos x': expect.matplotlib.title().toMatch(/cos\s*\(?\s*x/i),
         'La courbe de cos x est tracée': expect.matplotlib.plot('np.cos(x)', -Math.PI, Math.PI),
       })}
-      mistakes={(expect) => ({
-        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
-          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
-      })}
+      mistakes={axesMistakes}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -338,22 +336,19 @@ export const MultiplePlots = () => (
         "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
         "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
         'La figure contient la grille': expect.matplotlib.grid(),
-        'La figure contient 5 courbes, axes compris': expect.matplotlib.lineCount().toBe(5),
-        "L'échelle est la même pour les deux axes": expect.matplotlib.sameScale().toBe(true),
+        'La figure contient 5 courbes, axes compris': expect.matplotlib.lineCount().toBe(5, {
+          mistakes: { 'La droite `h(x) = x` se trace aussi\u00a0: `plt.plot(x, x)`.': 4 },
+        }),
+        "L'échelle est la même pour les deux axes": expect.matplotlib.sameScale().toBe(true, {
+          mistakes: {
+            'Pour la même échelle sur les deux axes, appelle `plt.axis("equal")`.': false,
+          },
+        }),
         'La courbe de x² est tracée': expect.matplotlib.plot('x**2', 0, 1),
         'La courbe de x est tracée': expect.matplotlib.plot('x', 0, 1),
         'La courbe de √x est tracée': expect.matplotlib.plot('np.sqrt(x)', 0, 1),
       })}
-      mistakes={(expect) => ({
-        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
-          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
-        'Pour la même échelle sur les deux axes, appelle `plt.axis("equal")`.': expect.matplotlib
-          .sameScale()
-          .toBe(false),
-        'La droite `h(x) = x` se trace aussi\u00a0: `plt.plot(x, x)`.': expect.matplotlib
-          .lineCount()
-          .toBe(4),
-      })}
+      mistakes={axesMistakes}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -407,14 +402,15 @@ export const MultiplePlots = () => (
           'x - x**3/6 + x**5/120',
           -Math.PI,
           Math.PI,
+          {
+            mistakes: {
+              '`x**3 / 6` et `x**5 / 120` sont soustrait et ajouté\u00a0: vérifie les signes de `g`.':
+                'x + x**3/6 + x**5/120',
+            },
+          },
         ),
       })}
-      mistakes={(expect) => ({
-        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
-          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
-        '`x**3 / 6` et `x**5 / 120` sont soustrait et ajouté\u00a0: vérifie les signes de `g`.':
-          expect.matplotlib.plot('x + x**3/6 + x**5/120', -Math.PI, Math.PI),
-      })}
+      mistakes={axesMistakes}
       solution={{
         code: dedent /* python */ `
           import numpy as np

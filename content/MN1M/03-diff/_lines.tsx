@@ -40,19 +40,22 @@ export function Slope() {
                   return (b[1] - a[1]) / (b[0] - a[0])
             `,
           ['[1, 2], [3, 4]', '[0, 0], [1, 4]', '[0, 0], [1, -3]', '[-2, 8], [-1, 5]'],
+          {
+            mistakes: {
+              'Ta pente est l’inverse de la bonne\u00a0: c’est la différence des ordonnées, `y`, qu’on divise par celle des abscisses, `x`.': dedent /* python */ `
+                def pente(a, b):
+                    return (b[0] - a[0]) / (b[1] - a[1])
+              `,
+            },
+          },
         ),
       })}
-      mistakes={(expect) => ({
-        ...printsInsteadOfReturning(expect),
-        'Ta pente est l’inverse de la bonne\u00a0: c’est la différence des ordonnées, `y`, qu’on divise par celle des abscisses, `x`.':
-          expect.with('pente([0, 0], [1, 4])').toReturn(0.25),
+      mistakes={(code) => ({
+        ...printsInsteadOfReturning(code),
         'Une liste commence à la position 0\u00a0: l’abscisse d’un point `a` est `a[0]`, son ordonnée `a[1]`.':
-          expect
-            .with('pente([0, 0], [1, 4])')
-            .error()
-            .toMatch(/IndexError/),
+          code.toMatch(/\[\s*2\s*\]/),
         'Sans parenthèses, `/` ne divise que le dernier terme\u00a0: mets chaque différence entre parenthèses.':
-          expect.code.toMatch(/\]\s*-\s*\w+\[\d\]\s*\//),
+          code.toMatch(/\]\s*-\s*\w+\[\d\]\s*\//),
       })}
       solution={{
         code: dedent /* python */ `
@@ -116,15 +119,16 @@ export function Secant() {
           </p>
         }
         tests={(expect) => ({
-          'La droite est tracée': expect.matplotlib.plot('-2 * (x + 3) - 4', -5, 5),
+          'La droite est tracée': expect.matplotlib.plot('-2 * (x + 3) - 4', -5, 5, {
+            mistakes: {
+              'La droite passe par `(-3, -4)`\u00a0: dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.':
+                '-2 * (x - 3) - 4',
+              'Ta droite a la bonne pente, mais ne passe pas par `(-3, -4)`\u00a0: sa forme est `pente * (x - a) + b`.':
+                '-2 * x - 4',
+            },
+          }),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'La droite passe par `(-3, -4)`\u00a0: dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.':
-            expect.matplotlib.plot('-2 * (x - 3) - 4', -5, 5),
-          'Ta droite a la bonne pente, mais ne passe pas par `(-3, -4)`\u00a0: sa forme est `pente * (x - a) + b`.':
-            expect.matplotlib.plot('-2 * x - 4', -5, 5),
         })}
         solution={{
           code: dedent /* python */ `
@@ -152,17 +156,15 @@ export function Secant() {
             'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2))',
             -Math.PI,
             Math.PI,
+            {
+              mistakes: {
+                'La pente divise par la distance entre les deux abscisses, `2 - (-2)`, soit 4.':
+                  'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 2 * (x + 2)',
+              },
+            },
           ),
           "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
           "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
-        })}
-        mistakes={(expect) => ({
-          'La pente divise par la distance entre les deux abscisses, `2 - (-2)`, soit 4.':
-            expect.matplotlib.plot(
-              'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 2 * (x + 2)',
-              -Math.PI,
-              Math.PI,
-            ),
         })}
         solution={{
           code: dedent /* python */ `
