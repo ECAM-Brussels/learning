@@ -1,0 +1,23 @@
+diff --git a/esm/vs/editor/contrib/hover/browser/resizableContentWidget.js b/esm/vs/editor/contrib/hover/browser/resizableContentWidget.js
+index ecf40c17ef92c35faa07a3f90ca4780a3034563a..38ca4c36b721b3538b5127cc3313332066fc31bb 100644
+--- a/esm/vs/editor/contrib/hover/browser/resizableContentWidget.js
++++ b/esm/vs/editor/contrib/hover/browser/resizableContentWidget.js
+@@ -50,7 +50,8 @@ class ResizableContentWidget extends Disposable {
+         if (!editorDomNode || !mouseBox) {
+             return;
+         }
+-        const editorBox = getDomNodePagePosition(editorDomNode);
++        // Measured in the window, as the room below is: the page's position counts what is scrolled out of view.
++        const editorBox = editorDomNode.getBoundingClientRect();
+         return editorBox.top + mouseBox.top - TOP_HEIGHT;
+     }
+     _availableVerticalSpaceBelow(position) {
+@@ -59,7 +60,7 @@ class ResizableContentWidget extends Disposable {
+         if (!editorDomNode || !mouseBox) {
+             return;
+         }
+-        const editorBox = getDomNodePagePosition(editorDomNode);
++        const editorBox = editorDomNode.getBoundingClientRect();
+         const bodyBox = getClientArea(editorDomNode.ownerDocument.body);
+         const mouseBottom = editorBox.top + mouseBox.top + mouseBox.height;
+         return bodyBox.height - mouseBottom - BOTTOM_HEIGHT;
