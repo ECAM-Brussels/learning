@@ -9,8 +9,9 @@ export const SavedRow = v.object({
   skill: v.nullish(v.string()),
   stepName: v.nullish(v.string()),
   version: v.nullish(v.pipe(v.number(), v.integer(), v.minValue(1))),
-  data: v.record(v.string(), v.unknown()),
-  state: v.record(v.string(), v.unknown()),
+  // Missing from a row saved before the step had data, which its props fill in.
+  data: v.optional(v.record(v.string(), v.unknown()), {}),
+  state: v.optional(v.record(v.string(), v.unknown()), {}),
   submitted: v.optional(v.boolean()),
   correct: v.nullish(v.boolean()),
 })
