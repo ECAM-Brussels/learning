@@ -364,6 +364,22 @@ describe('getCourseProgress', () => {
     ])
   })
 
+  test('shows admins the teachers who worked on the course, with their role', async () => {
+    await insert(alice.email, [{ url: '/C/limits', created: day(4) }])
+    await insert(teacher.email, [{ url: '/C/limits', created: day(3) }])
+    user = admin
+    expect((await getCourseProgress('/C')).students.map(({ student }) => student)).toEqual([
+      { id: alice.email, name: 'Alice', email: alice.email, role: 'student', lastActive: day(4) },
+      {
+        id: teacher.email,
+        name: 'Prof',
+        email: teacher.email,
+        role: 'teacher',
+        lastActive: day(3),
+      },
+    ])
+  })
+
   test('leaves out students who only worked on other courses', async () => {
     await insert(alice.email, [{ url: '/Cx/other', created: day(2) }])
     await insert(bob.email, [{ url: '/C/later', created: day(2) }])

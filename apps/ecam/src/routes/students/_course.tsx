@@ -10,7 +10,7 @@ import {
 import { getCourseProgress, type ClassProgress } from '@learning/core'
 import { createDeferred, createMemo, isPending, Show } from 'solid-js'
 import { paths } from '../../router'
-import { dateFormat } from '../_profile'
+import { dateFormat, roles } from '../_profile'
 
 type Row = ClassProgress['students'][number]
 type Exercises = Row['pages'][number]['exercises']
@@ -33,9 +33,16 @@ export function CourseTable(props: { course: string }) {
       header: 'Nom',
       value: (row) => row.student.name,
       cell: (row) => (
-        <a href={paths.students(row.student.id)} class="text-sky-800 hover:underline">
-          {row.student.name}
-        </a>
+        <span class="flex items-center gap-2">
+          <a href={paths.students(row.student.id)} class="text-sky-800 hover:underline">
+            {row.student.name}
+          </a>
+          <Show when={row.student.role !== 'student'}>
+            <span class="shrink-0 rounded-full bg-sky-100 px-2 text-xs text-sky-800">
+              {roles[row.student.role]}
+            </span>
+          </Show>
+        </span>
       ),
       filter: 'text',
       class: tw`whitespace-nowrap`,

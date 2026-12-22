@@ -197,8 +197,6 @@ export type Student = {
   lastActive?: Date
 }
 
-const isStudent = (student: { email: string }) => findRole(student.email) === 'student'
-
 /**
  * Who the signed-in user may see the progress of, an admin anyone, a teacher only students:
  * a function that gives a user with their role, or undefined.
@@ -258,11 +256,11 @@ export type ClassProgress = {
   title?: string
   /** The course's pages, in the order of their addresses. */
   pages: { url: string; title: string }[]
-  /** Each student who opened one of its exercises, by name, with their progress on every page. */
+  /** Each student who opened one of its exercises, by name, with their progress on every page; for admins, every user. */
   students: { student: Student; pages: PageProgress[] }[]
 }
 
-/** The progress of every student of a course, such as `/MN1M`, for teachers. */
+/** The progress of every student of a course, such as `/MN1M`, for teachers, and for admins of every user. */
 export const getCourseProgress = query(async (course: string): Promise<ClassProgress> => {
   'use server'
   await ensurePermissions(['exercise:read'])
@@ -280,14 +278,16 @@ export const getCourseProgress = query(async (course: string): Promise<ClassProg
     .innerJoin(tables.user, eq(tables.user.email, exercise.userEmail))
     // Only narrows the rows down: `summarize` keeps those of the course's pages.
     .where(like(exercise.url, `${normalizeUrl(course)}%`))
+  const visible = await findVisibleUsers()
   const students = [...Map.groupBy(rows, (row) => row.email).values()]
-    .filter((rows) => isStudent(rows[0]!))
-    .map((rows) => {
+    .flatMap((rows) => {
       const { id, name, email } = rows[0]!
+      const user = visible({ id, name, email })
+      if (!user) return []
       const progress = summarize(rows, pages)
       const times = progress.flatMap((page) => (page.lastActive ? [page.lastActive.getTime()] : []))
       const lastActive = times.length > 0 ? new Date(Math.max(...times)) : undefined
-      return { student: { id, name, email, role: 'student' as const, lastActive }, pages: progress }
+      return [{ student: { ...user, lastActive }, pages: progress }]
     })
     .filter(({ student }) => student.lastActive)
     .toSorted((a, b) => a.student.name.localeCompare(b.student.name, 'fr'))
