@@ -2,7 +2,7 @@ import type { SkillId } from '@learning/skills'
 import { useLocation, type CachedFunction } from '@solidjs/router'
 import { createContext, onSettled, type Accessor } from 'solid-js'
 import type { Options } from './options'
-import type { StoredStep } from './shape'
+import type { StoredStep } from './storedStep'
 
 /** A sequence, by its page and its id there. */
 export type SequenceKey = { url: string; sequenceId: string }

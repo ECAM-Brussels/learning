@@ -8,7 +8,7 @@ import {
   type SequenceKey,
   type SequenceProgress,
 } from './context'
-import type { StoredStep } from './shape'
+import type { StoredStep } from './storedStep'
 import type { Turn } from './turns'
 
 /** What a step's fields hold, as its inputs read them: LaTeX for an expression, keys for choices. */

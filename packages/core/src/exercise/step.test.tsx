@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { flush, Loading, omit, snapshot } from 'solid-js'
 import * as v from 'valibot'
-import type { StoredStep } from './shape'
 import type { MaybeAsync } from './stepProps'
+import type { StoredStep } from './storedStep'
 
 const { hasPermissions } = await import('./test.mocks')
 

@@ -10,7 +10,7 @@ import { ensurePermissions } from '../permissions'
 import type { ExerciseContext, ExerciseStats, SavedSequence } from './context'
 import { exercise } from './exercises'
 import type { Options } from './options'
-import { SavedRow, type StoredStep } from './shape'
+import { SavedRow, type StoredStep } from './storedStep'
 
 function addEmail<T>(ctx: T) {
   const user = getRequestEvent()?.locals.user

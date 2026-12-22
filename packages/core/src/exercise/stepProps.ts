@@ -4,7 +4,8 @@ import type { JSX } from '@solidjs/web'
 import type { Component, ComponentProps } from 'solid-js'
 import type { Migration } from './migrate'
 import type { Options } from './options'
-import type { InferShape, RawShape, Shape, StoredStep } from './shape'
+import type { InferShape, RawShape, Shape } from './shape'
+import type { StoredStep } from './storedStep'
 
 export type MaybeAsync<T> = T | Promise<T>
 

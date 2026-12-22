@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-lib
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
 import { createMemo, flush, untrack, useContext } from 'solid-js'
-import type { StoredStep } from './shape'
+import type { StoredStep } from './storedStep'
 
 const { hasPermissions } = await import('./test.mocks')
 

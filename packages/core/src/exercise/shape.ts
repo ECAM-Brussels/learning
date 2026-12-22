@@ -2,7 +2,6 @@ import { mapValues } from 'es-toolkit'
 import * as v from 'valibot'
 import type { Expression } from '../expr'
 import { CustomSchemas } from './schemas'
-import type { MaybeAsync } from './stepProps'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type ResolveSchema<T> =
@@ -74,7 +73,7 @@ type AnySchema = v.GenericSchema | v.GenericSchemaAsync
 
 export const isAsync = (schema: unknown) => (schema as { async?: boolean }).async === true
 
-function resolveEntries(rawSchema: RawShape) {
+export function resolveEntries(rawSchema: RawShape) {
   return Object.fromEntries(
     Object.entries(rawSchema).map(([key, value]) => [
       key,
@@ -105,7 +104,7 @@ function withoutAsyncChecks(schema: AnySchema): v.GenericSchema {
 }
 
 /** The schema whose shape is that of `rawSchema`, async checks left out (`withoutAsyncChecks`). */
-function RawObjectSchema<T extends RawShape>(rawSchema: T) {
+export function RawObjectSchema<T extends RawShape>(rawSchema: T) {
   const entries = mapValues(resolveEntries(rawSchema), withoutAsyncChecks)
   return v.object(entries as { [K in keyof T]: ResolveSchema<T[K]> })
 }
@@ -147,115 +146,9 @@ export function withVariable<T extends RawShape>(shape: T, field: keyof T & stri
   )
 }
 
-/** The schema of an answer to inputs `I`, every input optional until the student fills it in. */
-export type AnswerSchema<I extends RawShape> =
-  | v.GenericSchema<InferShape<I>, InferShape<I, 'output'>>
-  | v.GenericSchemaAsync<InferShape<I>, InferShape<I, 'output'>>
-
-/**
- * The schema of a new answer, async checks included,
- * whose messages are shown to the student until they hold (`useDraft`).
- * Every input is required, unless its schema is `v.optional`, as for a field a step shows only for some data.
- */
-export function NewAnswerSchema<I extends RawShape>(inputs: I): AnswerSchema<I> {
-  const entries = resolveEntries(inputs)
-  // Built from entries that `resolveEntries` can only type as any schema: `ResolveSchema` types them.
-  return Object.values(entries).some(isAsync)
-    ? v.objectAsync(entries)
-    : v.object(entries as Record<string, v.GenericSchema>)
-}
-
-/** The issue of a check that couldn't run, such as one whose request to SymAPI failed. */
-const uncheckedIssue = (input: unknown) =>
-  ({
-    kind: 'validation',
-    type: 'unchecked',
-    input,
-    expected: null,
-    received: 'unknown',
-    message: "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie.",
-  }) as const satisfies v.BaseIssue<unknown>
-
-/** Whether a check couldn't run, rather than refused the answer. */
-export const isUnchecked = (issue: v.BaseIssue<unknown>) => issue.type === 'unchecked'
-
-/**
- * The answer parsed with the step's schema: at once when no check is async,
- * so that a step without any validates as it is typed.
- * A check that fails to run, such as one whose request to SymAPI fails, refuses the answer with a message,
- * rather than taking the step down while the student types.
- */
-export function safeParseAnswer<I extends RawShape>(
-  schema: AnswerSchema<I>,
-  input: unknown,
-): MaybeAsync<v.SafeParseResult<AnswerSchema<I>>> {
-  if (!schema.async) return v.safeParse(schema, input)
-  return v.safeParseAsync(schema, input).catch((error: unknown) => {
-    console.error(error)
-    return { success: false, typed: false, output: input, issues: [uncheckedIssue(input)] } as const
-  })
-}
-
-/** The input an issue is about, by its name: none for an issue about the whole answer. */
-export function findInputName(issue: v.BaseIssue<unknown>): string | undefined {
-  const key: unknown = issue.path?.[0]?.key
-  return typeof key === 'string' ? key : undefined
-}
-
-/**
- * The answer without the fields left blank, which are missing rather than unreadable:
- * a field emptied after typing holds `''`.
- */
-export function withoutBlanks<T extends Record<string, unknown>>(answer: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(answer).filter(([, value]) => !(typeof value === 'string' && !value.trim())),
-  ) as Partial<T>
-}
-
 export function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
   if (isAsync(shape)) throw new Error('Async checks are for inputs, not data')
   if (isSchema(shape)) return shape
   if (Array.isArray(shape)) return v.union(shape.map(RawObjectSchema))
   return RawObjectSchema(shape as RawShape)
 }
-
-/**
- * A step's saved row as any step saves it, before its own schema reads it (`StoredStep`):
- * what a guest's browser keeps, and what the server accepts from a browser.
- */
-export const SavedRow = v.object({
-  skill: v.nullish(v.string()),
-  stepName: v.nullish(v.string()),
-  version: v.nullish(v.pipe(v.number(), v.integer(), v.minValue(1))),
-  data: v.record(v.string(), v.unknown()),
-  state: v.record(v.string(), v.unknown()),
-  submitted: v.optional(v.boolean()),
-  correct: v.nullish(v.boolean()),
-})
-
-export function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
-  return v.object({
-    skill: v.nullish(v.string(), undefined),
-    data: ShapeSchema(data),
-    state: v.partial(RawObjectSchema(inputs)),
-    submitted: v.optional(v.boolean(), false),
-    correct: v.pipe(
-      v.nullish(v.boolean()),
-      v.transform((value) => (value === null ? undefined : value)),
-    ),
-  })
-}
-
-export type StoredStep<
-  D extends Shape = Record<string, v.UnknownSchema>,
-  I extends RawShape = Record<string, v.UnknownSchema>,
-  U extends 'input' | 'output' = 'input',
-> = U extends 'output'
-  ? v.InferOutput<ReturnType<typeof StoredStep<D, I>>>
-  : v.InferInput<ReturnType<typeof StoredStep<D, I>>> & {
-      // Read before the schema, which leaves them out: they say how to migrate the row (`migrate.ts`).
-      /** The name of the step that saved it (`name`). */
-      stepName?: string | null
-      /** The version of the step that saved it, 1 before versions were (`migrations`). */
-      version?: number | null
-    }

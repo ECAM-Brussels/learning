@@ -1,6 +1,6 @@
 import type { Component } from 'solid-js'
-import type { StoredStep } from './shape'
 import type { StepSchema } from './stepProps'
+import type { StoredStep } from './storedStep'
 
 /**
  * A step made by `createStep`, whatever its data and inputs:

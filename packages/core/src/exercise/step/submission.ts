@@ -10,6 +10,7 @@ import {
   untrack,
   type Accessor,
 } from 'solid-js'
+import { isUnchecked, safeParseAnswer, withoutBlanks } from '../answer'
 import type { ExerciseContext } from '../context'
 import { gradeAnswer, gradeParsed } from '../grade'
 import type { GradeSaved } from '../grading/shared'
@@ -17,7 +18,6 @@ import { currentVersion, isAnotherStep, migrateSaved } from '../migrate'
 import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
 import { answerRecorder, kinds } from '../registry'
-import { isUnchecked, safeParseAnswer, withoutBlanks } from '../shape'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
 import type { StepDraft } from './draft'
 import type { StepPlace } from './place'

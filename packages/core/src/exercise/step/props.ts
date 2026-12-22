@@ -1,5 +1,5 @@
-import type { StoredStep } from '../shape'
 import type { Solution, StepInternals, StepProps, StepSchema, TypesOf } from '../stepProps'
+import type { StoredStep } from '../storedStep'
 
 /** What `Step` takes: a step's props, its `id` on the page, and a model answer for the tests. */
 export type StepBodyProps<S extends StepSchema, B, A> = StepProps<S, B, A> &

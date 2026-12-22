@@ -11,7 +11,7 @@ import {
   type SequenceProgress,
   type StepKey,
 } from './context'
-import { SavedRow, type StoredStep } from './shape'
+import { SavedRow, type StoredStep } from './storedStep'
 
 const storageKey = (ctx: ExerciseKey) => `${ctx.url}:${ctx.sequenceId}:${ctx.sequencePosition}`
 

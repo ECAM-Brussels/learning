@@ -1,6 +1,7 @@
 import * as v from 'valibot'
+import { NewAnswerSchema, safeParseAnswer } from './answer'
 import { migrateSaved } from './migrate'
-import { NewAnswerSchema, safeParseAnswer, ShapeSchema, StoredStep, type InferShape } from './shape'
+import { ShapeSchema, type InferShape } from './shape'
 import type {
   Compute,
   MaybeAsync,
@@ -11,6 +12,7 @@ import type {
   TypesOf,
   Verdicts,
 } from './stepProps'
+import { StoredStep } from './storedStep'
 
 /** The grade of the verdicts, and the mark of each input when there is one for each. */
 export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {

@@ -11,15 +11,9 @@ import {
   type Accessor,
 } from 'solid-js'
 import type * as v from 'valibot'
+import { findInputName, NewAnswerSchema, safeParseAnswer, withoutBlanks } from '../answer'
 import { CustomSchemas } from '../schemas'
-import {
-  findInputName,
-  isAsync,
-  NewAnswerSchema,
-  safeParseAnswer,
-  withoutBlanks,
-  type RawShape,
-} from '../shape'
+import { isAsync, type RawShape } from '../shape'
 import type { StepProps, StepSchema } from '../stepProps'
 import type { Draft, StepBodyProps } from './props'
 import type { SavedStep } from './saved'
