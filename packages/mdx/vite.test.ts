@@ -78,20 +78,8 @@ test('renders every tag a page writes, in Markdown or as JSX, as a component Sol
 describe('what the site would ignore or refuse in a page', () => {
   const page = 'Avant\n\n:::exemple\nUn texte\n:::\n'
 
-  test('fails the build, with its page and line', async () => {
+  test('is a warning, with its page and line, and the page still shows', async () => {
     const plugin = mdx()
-    const configResolved = plugin.configResolved as (config: object) => void
-    configResolved.call({}, { command: 'build', root: '/' })
-    const transform = plugin.transform as (code: string, id: string) => Promise<unknown>
-    await expect(transform.call({}, page, '/routes/page.mdx')).rejects.toThrow(
-      '/routes/page.mdx:3: `:::exemple` is not a box the site knows',
-    )
-  })
-
-  test('is a warning on the dev server, where the page still shows', async () => {
-    const plugin = mdx()
-    const configResolved = plugin.configResolved as (config: object) => void
-    configResolved.call({}, { command: 'serve', root: '/' })
     const warnings: string[] = []
     const transform = plugin.transform as (code: string, id: string) => Promise<{ code: string }>
     const { code } = await transform.call(

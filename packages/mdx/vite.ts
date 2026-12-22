@@ -36,28 +36,18 @@ function findIssues(code: string, id: string) {
  * except those imported with `?raw`, which Vite gives as source:
  * the server reads who may draw on a deck from the page's source (`registerPageSources` in `@learning/core`),
  * and satteri's plugin compiles every `.mdx` id, whatever its query.
- * What the site would ignore or refuse in a page (`issues.js`, which ESLint reports too) fails the build,
- * and is a warning on the dev server, so that a page being written still shows.
+ * What the site would ignore or refuse in a page (`issues.js`) is a warning, with its page and line:
+ * ESLint reports it as an error, which CI refuses.
  */
 export function mdx(): Plugin {
   const plugin = satteri(config)
   const transform = plugin.transform as Extract<Plugin['transform'], (...args: never[]) => unknown>
-  const configResolved = plugin.configResolved as Extract<
-    Plugin['configResolved'],
-    (...args: never[]) => unknown
-  >
-  let building = false
   return {
     ...plugin,
-    configResolved(resolved) {
-      building = resolved.command === 'build'
-      return configResolved.call(this, resolved)
-    },
     async transform(code, id, options) {
       if (/[?&]raw(?:&|$)/.test(id)) return null
       if (!/\.mdx?(?:\?|$)/.test(id)) return null
       const issues = findIssues(code, id.replace(/\?.*$/, ''))
-      if (issues.length > 0 && building) throw new Error(issues.join('\n'))
       // Outside Vite, as the tests compile pages (`apps/ecam/mdx.compile.ts`), there is no `this`.
       const context = this as typeof this | undefined
       for (const issue of issues) {

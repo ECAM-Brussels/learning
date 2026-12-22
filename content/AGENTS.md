@@ -19,8 +19,8 @@ The pipeline renders `$…$` and a `tex` without `${…}` with KaTeX as it build
 so that the browser neither loads KaTeX nor renders them again: only a `tex` with values waits for the browser.
 The pipeline reads code blocks' options (`python run highlight="2"`) with `packages/mdx/fence.js`,
 and directives and decks' brackets with the table of `packages/mdx/directives.js`.
-`packages/mdx/issues.js` lists what it would ignore or refuse, which ESLint reports (`.remarkrc.js`),
-the dev server shows as a warning, and fails the build:
+`packages/mdx/issues.js` lists what it would ignore or refuse, which ESLint reports as an error (`.remarkrc.js`)
+and the compiler as a warning:
 a new option, directive or box goes in those files, so that all stay in step.
 Lay out Markdown with `:::div[…]` and Tailwind classes in its brackets, `::::div[gap-8 lg:grid lg:grid-cols-2]`, rather than a `<div>`.
 Leave a blank line before the `:::` that closes a directive after a list,
