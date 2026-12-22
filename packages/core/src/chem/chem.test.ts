@@ -96,6 +96,9 @@ describe('formula', () => {
     expect(formula('NaCl').diagnose('NaCl(aq)')).toEqual([
       { code: 'state', written: undefined, expected: 'aq' },
     ])
+    expect(formula('NaCl(s)').diagnose('NaCl(aq)')).toEqual([
+      { code: 'state', written: 's', expected: 'aq' },
+    ])
     expect(formula('H2O').diagnose('H₂O')).toEqual([])
   })
 
@@ -191,9 +194,9 @@ describe('reaction', () => {
     ])
     expect(reaction('4Fe + 3O2 -> 2Fe2O3').diagnose(expected)).toEqual([])
     expect(reaction('Ag+ + Cl- -> AgCl').diagnose('Ag+(aq) + Cl-(aq) -> AgCl(s)')).toEqual([
-      { code: 'state', species: 'Ag+(aq)', written: undefined, expected: 'aq' },
-      { code: 'state', species: 'Cl-(aq)', written: undefined, expected: 'aq' },
-      { code: 'state', species: 'AgCl(s)', written: undefined, expected: 's' },
+      { code: 'state', species: 'Ag+', written: undefined, expected: 'aq' },
+      { code: 'state', species: 'Cl-', written: undefined, expected: 'aq' },
+      { code: 'state', species: 'AgCl', written: undefined, expected: 's' },
     ])
   })
 
@@ -264,5 +267,125 @@ describe('feedback', () => {
     expect(describeSyntaxIssue({ code: 'lowercase', text: 'co', suggestions: ['Co', 'CO'] })).toBe(
       "Un symbole d'élément commence par une majuscule : vouliez-vous écrire Co ou CO ?",
     )
+  })
+})
+
+describe('what a student reads', () => {
+  const unreadable = (input: string) => {
+    const parsed = parseFormula(input)
+    return parsed.success ? undefined : describeSyntaxIssue(parsed.issue)
+  }
+  const unreadableReaction = (input: string) => {
+    const parsed = parseReaction(input)
+    return parsed.success ? undefined : describeSyntaxIssue(parsed.issue)
+  }
+  const formulaFeedback = (written: string, expected: string) =>
+    formula(written as 'H2O')
+      .diagnose(expected as 'H2O')
+      .map(describeFormulaIssue)
+  const reactionFeedback = (written: string, expected: string) =>
+    reaction(written as 'H2 -> H2')
+      .diagnose(expected as 'H2 -> H2')
+      .map(describeReactionIssue)
+
+  test('why a formula it typed cannot be read', () => {
+    expect(unreadable('')).toBe('La formule est vide.')
+    expect(unreadable('xq')).toBe(
+      "Un symbole d'élément commence par une majuscule, pas par «\u00a0xq\u00a0».",
+    )
+    expect(unreadable('H2O!')).toBe('Le caractère «\u00a0!\u00a0» est inattendu.')
+    expect(unreadable('Fe2(SO4')).toBe('Les parenthèses ou les crochets ne se referment pas.')
+    expect(unreadable('2H2O')).toBe(
+      "Une formule ne commence pas par un nombre\u00a0: le coefficient appartient à l'équation.",
+    )
+    expect(unreadable('S04^2-')).toBe(
+      "Un nombre d'atomes ne commence pas par 0, le chiffre zéro\u00a0: vouliez-vous écrire la lettre O\u202f?",
+    )
+  })
+
+  test('why a reaction it typed cannot be read', () => {
+    expect(unreadableReaction('H2 + O2')).toBe(
+      'Il faut une seule flèche, ->, entre les réactifs et les produits.',
+    )
+    expect(unreadableReaction(' -> H2O')).toBe('Il manque les réactifs.')
+    expect(unreadableReaction('H2 -> ')).toBe('Il manque les produits.')
+    expect(unreadableReaction('0.5 O2 -> O')).toBe(
+      'Le coefficient de «\u00a00.5 O2\u00a0» doit être un nombre entier positif, ou une fraction.',
+    )
+    expect(unreadableReaction('H2 + Xy -> H2Xy')).toBe(
+      "Dans «\u00a0Xy\u00a0»\u00a0: «\u00a0Xy\u00a0» n'est pas un élément.",
+    )
+  })
+
+  test('what is wrong with a formula, without the expected one', () => {
+    expect(formulaFeedback('Co', 'CO')).toEqual([
+      'Attention aux majuscules et aux minuscules\u00a0: elles changent les éléments.',
+    ])
+    expect(formulaFeedback('Fe3+', 'Fe^3+')).toEqual([
+      'Écrivez la charge après un ^, comme dans Fe^3+\u00a0: sans lui, le nombre est lu comme un indice.',
+    ])
+    expect(formulaFeedback('C2H4O2', 'CH3COOH')).toEqual([
+      "Les atomes sont les bons, mais la formule ne s'écrit pas ainsi.",
+    ])
+    expect(formulaFeedback('NaCl', 'NaClO')).toEqual(["Il manque l'élément oxygène."])
+    expect(formulaFeedback('NaClO', 'NaCl')).toEqual([
+      "L'élément oxygène ne devrait pas y figurer.",
+    ])
+    expect(formulaFeedback('SO4', 'SO4^2-')).toEqual(['Il manque la charge.'])
+    expect(formulaFeedback('SO4^2-', 'SO4')).toEqual(["Cette espèce n'est pas chargée."])
+    expect(formulaFeedback('SO4^3-', 'SO4^2-')).toEqual(["La charge n'est pas la bonne."])
+  })
+
+  test('that the state of a formula is missing or wrong', () => {
+    expect(formulaFeedback('NaCl', 'NaCl(aq)')).toEqual(["Il manque l'état physique, comme (aq)."])
+    expect(formulaFeedback('NaCl(s)', 'NaCl(aq)')).toEqual(["L'état physique n'est pas le bon."])
+  })
+
+  test('what is wrong with a reaction, without the expected one', () => {
+    const rust = '4Fe + 3O2 -> 2Fe2O3'
+    expect(reactionFeedback('Fe -> Fe2O3', rust)).toEqual([
+      'Il manque une espèce parmi les réactifs.',
+    ])
+    expect(reactionFeedback('4Fe + 3O2 + H2O -> 2Fe2O3', rust)).toEqual([
+      'H2O ne participe pas à la réaction.',
+    ])
+    expect(reactionFeedback('2Fe2O3 -> 4Fe + 3O2', rust)).toContain(
+      "Fe2O3 n'est pas du bon côté de la flèche.",
+    )
+    expect(reactionFeedback('Fe + O2 -> FeO2', rust)).toEqual([
+      "On équilibre avec les coefficients, sans changer les formules\u00a0: FeO2 n'est pas la bonne formule.",
+    ])
+    expect(reactionFeedback('C2H4O2 + 2O2 -> 2CO2 + 2H2O', 'CH3COOH + 2O2 -> 2CO2 + 2H2O')).toEqual(
+      ["C2H4O2 contient les bons atomes, mais ne s'écrit pas ainsi."],
+    )
+  })
+
+  test('how its coefficients are wrong', () => {
+    const rust = '4Fe + 3O2 -> 2Fe2O3'
+    expect(reactionFeedback('2Fe + O2 -> Fe2O3', rust)).toEqual([
+      "Il y a 2 atomes d'oxygène à gauche, mais 3 à droite.",
+    ])
+    expect(reactionFeedback('Fe^3+ + 2e- -> Fe^2+', 'Fe^3+ + e- -> Fe^2+')).toEqual([
+      'La charge totale vaut 1 à gauche, mais 2 à droite.',
+    ])
+    expect(reactionFeedback('4H2 + 3O2 -> 2H2O + 2H2O2', '3H2 + 2O2 -> 2H2O + H2O2')).toEqual([
+      "L'équation est équilibrée, mais pas avec les coefficients attendus.",
+    ])
+    expect(reactionFeedback('2Fe + 3/2 O2 -> Fe2O3', rust)).toEqual([
+      'Les coefficients doivent être des nombres entiers.',
+    ])
+    expect(reactionFeedback('8Fe + 6O2 -> 4Fe2O3', rust)).toEqual([
+      'Les coefficients peuvent encore être divisés par 2.',
+    ])
+  })
+
+  test('that the states of a reaction are missing or wrong, without giving them away', () => {
+    const precipitation = 'Ag+(aq) + Cl-(aq) -> AgCl(s)'
+    expect(reactionFeedback('Ag+ + Cl-(aq) -> AgCl(s)', precipitation)).toEqual([
+      "Il manque l'état physique de Ag+.",
+    ])
+    expect(reactionFeedback('Ag+(s) + Cl-(aq) -> AgCl(s)', precipitation)).toEqual([
+      "L'état physique de Ag+(s) n'est pas le bon.",
+    ])
   })
 })
