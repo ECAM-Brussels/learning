@@ -1,4 +1,4 @@
-import { Coach } from '@learning/components'
+import { Coach, Markdown } from '@learning/components'
 import type { Expression, FeedbackProps, Nothing, Vector } from '@learning/core'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web/jsx-runtime'
@@ -37,8 +37,11 @@ export type ScaffoldProps<Data, Inputs, Computed = Nothing> = FeedbackProps<
 
 /** What a mistake that the final question may offer says of itself. */
 type Offered<Data, Inputs, Computed = Nothing> = {
-  /** The choice of the final question, as the student would say what they did: « J'ai oublié la racine carrée ». */
-  label: Text
+  /**
+   * The choice of the final question, as the student would say what they did: « J'ai oublié la racine carrée »,
+   * in Markdown, with maths between `$`, as every choice.
+   */
+  label: string
   /** What the coach says once the student has picked a choice, when the answer came from this mistake. */
   tip?: Text
   /** The scaffold when the answer comes from this mistake, instead of the exercise's. */
@@ -252,7 +255,7 @@ function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
   return (
     <MultipleChoice
       prompt={props.ask}
-      choices={new Map(offered().map((mistake, i) => [String(i), show(mistake.label)]))}
+      choices={new Map(offered().map((mistake, i) => [String(i), mistake.label]))}
       grade={(selection) => [...selection].every((key) => Number(key) < props.found.length)}
       single
       shuffle
@@ -261,7 +264,7 @@ function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
           <Show when={!ctx.correct}>
             <Coach>
               Non, c'était plutôt{' '}: «{' '}
-              {show(source().label)}
+              <Markdown class="" inline value={source().label} />
               {' '}».
             </Coach>
           </Show>

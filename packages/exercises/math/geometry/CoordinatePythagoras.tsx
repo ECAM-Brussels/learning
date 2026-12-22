@@ -525,13 +525,13 @@ export function distanceMistakes<Data, Inputs>(
     dx !== undefined && dy !== undefined && negative !== undefined && signed(dx) + signed(dy) > 0
       ? {
           when: is(expr(signed(dx) + signed(dy)).sqrt()),
-          label: () => <>J'ai calculé {tex`(${negative})^2 = ${-negative * negative}`}</>,
+          label: `J'ai calculé $(${negative})^2 = ${-negative * negative}$`,
           tip: "Dessiner le triangle t'aidera à éviter les erreurs de signe.",
         }
       : undefined
   const origin = (point: string, value: Expression<'output'>): Mistake<Data, Inputs> => ({
     when: is(value),
-    label: () => <>J'ai calculé la distance de l'origine à {tex`${point}`}</>,
+    label: `J'ai calculé la distance de l'origine à $${point}$`,
     tip: () => (
       <>
         Place {tex`A`} et {tex`B`} sur une figure avant de calculer.

@@ -54,7 +54,14 @@ await mock.module('@learning/components', async () => {
     ...hero,
     ...classHelpers,
     Attempt,
-    Markdown,
+    // Its maths as their LaTeX, as `Latex` below shows them, so that a script names a choice as it is written.
+    Markdown: (props: { value?: string; class?: string; inline?: boolean }) => (
+      <Markdown
+        class={props.class}
+        inline={props.inline}
+        value={props.value?.replace(/\$([^$]+)\$/g, (_, latex: string) => `\`${latex}\``)}
+      />
+    ),
     Board,
     CheckMark,
     Question,

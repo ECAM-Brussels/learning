@@ -30,6 +30,8 @@ type Inputs = { attempt: Expression<'output'> }
 
 /** A subexpression of the function, as written. */
 const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWritten()}`}</>
+/** A part's LaTeX in a label, which is Markdown. */
+const part = (json: Json) => expr({ json }).writeAsWritten()
 
 /**
  * What the coach says of each mistake, made at `at`, from the most frequent:
@@ -39,7 +41,7 @@ const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWr
 const MISTAKES: {
   code: DerivativeMistakeCode
   hint: (at: Json, x: string) => JSX.Element
-  label: (at: Json) => JSX.Element
+  label: (at: Json) => string
   tip: () => JSX.Element
 }[] = [
   {
@@ -50,11 +52,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai oublié de multiplier par la dérivée de l'intérieur de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai oublié de multiplier par la dérivée de l'intérieur de $${part(at)}$`,
     tip: () => (
       <>
         On dérive une composée de l'extérieur vers l'intérieur{' '}:{' '}
@@ -70,11 +68,7 @@ const MISTAKES: {
         {' '}: comment dérive-t-on un produit{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai dérivé le produit <Part json={at} /> facteur par facteur
-      </>
-    ),
+    label: (at) => `J'ai dérivé le produit $${part(at)}$ facteur par facteur`,
     tip: () => (
       <>
         La dérivée d'un produit n'est pas le produit des dérivées{' '}: {tex`(uv)' = u'v + uv'`}.
@@ -89,11 +83,7 @@ const MISTAKES: {
         {' '}: combien de termes a la dérivée d'un produit{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai oublié un des deux termes de la dérivée du produit <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai oublié un des deux termes de la dérivée du produit $${part(at)}$`,
     tip: () => (
       <>
         Chaque facteur est dérivé à son tour{' '}: {tex`(uv)' = u'v + uv'`}.
@@ -108,11 +98,7 @@ const MISTAKES: {
         {' '}: dans quel ordre viennent ses termes{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai inversé les termes du numérateur de la dérivée de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai inversé les termes du numérateur de la dérivée de $${part(at)}$`,
     tip: () => (
       <>
         Le terme où l'on dérive le numérateur vient en premier{' '}:{' '}
@@ -127,11 +113,7 @@ const MISTAKES: {
         Regarde le dénominateur de la dérivée de <Part json={at} />.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai oublié le carré au dénominateur de la dérivée de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai oublié le carré au dénominateur de la dérivée de $${part(at)}$`,
     tip: () => (
       <>
         Le dénominateur est élevé au carré{' '}:{' '}
@@ -147,11 +129,8 @@ const MISTAKES: {
         {' '}: comment dérive-t-on un quotient{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai divisé la dérivée du numérateur de <Part json={at} /> par celle de son dénominateur
-      </>
-    ),
+    label: (at) =>
+      `J'ai divisé la dérivée du numérateur de $${part(at)}$ par celle de son dénominateur`,
     tip: () => (
       <>
         La dérivée d'un quotient n'est pas le quotient des dérivées{' '}:{' '}
@@ -166,11 +145,7 @@ const MISTAKES: {
         Regarde l'exposant dans la dérivée de <Part json={at} />.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai gardé l'exposant de <Part json={at} /> au lieu de le diminuer de 1
-      </>
-    ),
+    label: (at) => `J'ai gardé l'exposant de $${part(at)}$ au lieu de le diminuer de 1`,
     tip: () => (
       <>
         L'exposant descend en coefficient et diminue de 1{' '}: {tex`(x^n)' = n x^{n-1}`}.
@@ -184,11 +159,7 @@ const MISTAKES: {
         Dans la dérivée de <Part json={at} />, où est passé l'exposant{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai oublié de multiplier par l'exposant dans la dérivée de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai oublié de multiplier par l'exposant dans la dérivée de $${part(at)}$`,
     tip: () => (
       <>
         L'exposant descend en coefficient{' '}: {tex`(x^n)' = n x^{n-1}`}.
@@ -202,11 +173,7 @@ const MISTAKES: {
         Vérifie le signe de la dérivée de <Part json={at} />.
       </>
     ),
-    label: (at) => (
-      <>
-        Je me suis trompé de signe en dérivant <Part json={at} />
-      </>
-    ),
+    label: (at) => `Je me suis trompé de signe en dérivant $${part(at)}$`,
     tip: () => (
       <>
         Seule la dérivée du cosinus a un signe moins{' '}: {tex`(\sin x)' = \cos x`} et{' '}
@@ -222,11 +189,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai gardé la constante <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai gardé la constante $${part(at)}$`,
     tip: () => <>Une constante ne varie pas{' '}: sa dérivée est nulle.</>,
   },
   {
@@ -238,11 +201,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai dérivé l'exponentielle <Part json={at} /> comme une puissance
-      </>
-    ),
+    label: (at) => `J'ai dérivé l'exponentielle $${part(at)}$ comme une puissance`,
     tip: () => (
       <>
         Une exponentielle n'est pas une puissance de {tex`x`}
@@ -259,11 +218,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai dérivé <Part json={at} /> comme si sa base était {tex`e`}
-      </>
-    ),
+    label: (at) => `J'ai dérivé $${part(at)}$ comme si sa base était $e$`,
     tip: () => (
       <>
         Une autre base que {tex`e`} donne un logarithme{' '}: {tex`(a^x)' = a^x \ln a`}.
@@ -277,11 +232,7 @@ const MISTAKES: {
         Regarde la base du logarithme <Part json={at} />.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai dérivé <Part json={at} /> comme le logarithme népérien
-      </>
-    ),
+    label: (at) => `J'ai dérivé $${part(at)}$ comme le logarithme népérien`,
     tip: () => (
       <>
         Une autre base que {tex`e`} divise par son logarithme{' '}:{' '}
@@ -312,7 +263,7 @@ function listMistakes(data: Data, first: Inputs): Mistake<Data, Inputs>[] {
       {
         when: (inputs: Inputs) => place(inputs) !== undefined,
         hint: () => hint(at, x),
-        label: () => label(at),
+        label: label(at),
         tip,
         scaffold: (props: ScaffoldProps<Data, Inputs>) => (
           <BreakDown

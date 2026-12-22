@@ -328,10 +328,10 @@ function BackToTheorem(props: {
             </>
           }
           choices={{
-            right: tex`${relation(relations.right)}`,
-            hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
-            hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
-            lengths: tex`${relation(relations.lengths)}`,
+            right: `$${relation(relations.right)}$`,
+            hypotenuseA: `$${relation(relations.hypotenuseA)}$`,
+            hypotenuseB: `$${relation(relations.hypotenuseB)}$`,
+            lengths: `$${relation(relations.lengths)}$`,
           }}
           answer="right"
           shuffle

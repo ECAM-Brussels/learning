@@ -160,11 +160,7 @@ function listMistakes(data: Data): Mistake<Data, Inputs>[] {
           ...angle(ratio.inverse, den, num),
         ]),
       ),
-      label: () => (
-        <>
-          J'ai pris le mauvais rapport{'\u00a0'}: {tex`\sin`}, {tex`\cos`} ou {tex`\tan`}
-        </>
-      ),
+      label: "J'ai pris le mauvais rapport\u00a0: $\\sin$, $\\cos$ ou $\\tan$",
       tip: () => (
         <>
           Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse.

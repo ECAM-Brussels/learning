@@ -44,11 +44,7 @@ function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
           Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
         </>
       ),
-      label: () => (
-        <>
-          J'ai soustrait les coordonnées de {tex`B`} de celles de {tex`A`}
-        </>
-      ),
+      label: "J'ai soustrait les coordonnées de $B$ de celles de $A$",
       tip: () => (
         <>
           Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {tex`B`}{' '}
@@ -58,16 +54,12 @@ function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
     },
     {
       when: (inputs) => makeVector(inputs).isEqual(data.A.add(data.B)),
-      label: () => (
-        <>
-          J'ai additionné les coordonnées de {tex`A`} et de {tex`B`}
-        </>
-      ),
+      label: "J'ai additionné les coordonnées de $A$ et de $B$",
       tip: followArrow,
     },
     {
       when: (inputs) => makeVector(inputs).isEqual(data.B),
-      label: () => <>J'ai recopié les coordonnées de {tex`B`}</>,
+      label: "J'ai recopié les coordonnées de $B$",
       tip: followArrow,
     },
   ]

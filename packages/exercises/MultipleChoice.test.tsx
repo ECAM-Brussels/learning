@@ -79,17 +79,18 @@ describe('MultipleChoice with its answer kept on the server', () => {
     await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(2))
   })
 
-  test('shows a question drawn on the server, written in Markdown with maths', async () => {
+  test('shows a prompt and choices written in Markdown, with maths between dollars', async () => {
     render(() => (
       <MultipleChoice
         id="markdown"
-        markdown
         prompt="La dérivée de $x^2$ ?"
         choices={{ a: '$2x$', b: '*rien*' }}
         answer="a"
       />
     ))
-    await waitFor(() => expect(document.querySelectorAll('.katex').length).toBeGreaterThan(1))
+    // The tests show maths as their LaTeX.
+    await waitFor(() => expect(screen.getByLabelText('2x')).toBeInTheDocument())
+    expect(screen.getByText('x^2')).toBeInTheDocument()
     expect(document.querySelector('em')?.textContent).toBe('rien')
   })
 })

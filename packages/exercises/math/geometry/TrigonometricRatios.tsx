@@ -137,7 +137,7 @@ export const OppositeSide = createDerivedStep(MultipleChoice, {
           />
         </>
       ),
-      choices: { a: tex`${sides.a}`, b: tex`${sides.b}`, c: tex`${sides.c}` },
+      choices: { a: `$${sides.a}$`, b: `$${sides.b}$`, c: `$${sides.c}$` },
       answer: (['a', 'b', 'c'] as const)[position]!,
       shuffle: true,
     }
@@ -239,7 +239,7 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
   schema: AngleTriangleData,
   data: (data) => {
     const relation = (fn: string, num: Side, den: Side) =>
-      tex`${fn} ${hat(data.angle)} = \frac{${data.sides[num]}}{${data.sides[den]}}`
+      `$${fn} ${hat(data.angle)} = \\frac{${data.sides[num]}}{${data.sides[den]}}$`
     const { fn, num, den } = data.ratio
     const others = Object.values(ratios).filter((ratio) => ratio.fn !== fn)
     return {

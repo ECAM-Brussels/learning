@@ -26,6 +26,8 @@ type Data = { expr: Expression<'output'>; variable: string }
 type Inputs = { attempt: Expression<'output'> }
 
 const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWritten()}`}</>
+/** A part's LaTeX in a label, which is Markdown. */
+const part = (json: Json) => expr({ json }).writeAsWritten()
 
 /** Whether `attempt` holds a constant of integration, such as `+ C`: a symbol left once the antiderivative in `x` is taken away. */
 const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
@@ -44,7 +46,7 @@ const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: 
 const MISTAKES: {
   code: AntiderivativeMistakeCode
   hint: (at: Json, x: string, factor?: number) => JSX.Element
-  label: (at: Json) => JSX.Element
+  label: (at: Json) => string
   tip: () => JSX.Element
 }[] = [
   {
@@ -55,11 +57,7 @@ const MISTAKES: {
         {' '}: que donne l'intérieur{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai oublié de diviser par la dérivée de l'intérieur de $${part(at)}$`,
     tip: () => (
       <>
         On divise par la dérivée de l'intérieur{' '}:{' '}
@@ -75,11 +73,8 @@ const MISTAKES: {
         {' '}: que donne l'intérieur{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai multiplié par la dérivée de l'intérieur de <Part json={at} /> au lieu de diviser
-      </>
-    ),
+    label: (at) =>
+      `J'ai multiplié par la dérivée de l'intérieur de $${part(at)}$ au lieu de diviser`,
     tip: () => (
       <>
         Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{' '}:{' '}
@@ -96,11 +91,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai augmenté l'exposant de <Part json={at} /> sans diviser par le nouvel exposant
-      </>
-    ),
+    label: (at) => `J'ai augmenté l'exposant de $${part(at)}$ sans diviser par le nouvel exposant`,
     tip: () => (
       <>
         On divise par le nouvel exposant{' '}:{' '}
@@ -116,7 +107,7 @@ const MISTAKES: {
         {' '}: dérive ta réponse pour le vérifier.
       </>
     ),
-    label: () => <>J'ai dérivé au lieu d'intégrer</>,
+    label: () => `J'ai dérivé au lieu d'intégrer`,
     tip: () => (
       <>
         Une primitive {tex`F`} de {tex`f`} vérifie {tex`F' = f`}
@@ -131,11 +122,7 @@ const MISTAKES: {
         Vérifie le signe de ta primitive de <Part json={at} /> en la dérivant.
       </>
     ),
-    label: (at) => (
-      <>
-        Je me suis trompé de signe en intégrant <Part json={at} />
-      </>
-    ),
+    label: (at) => `Je me suis trompé de signe en intégrant $${part(at)}$`,
     tip: () => (
       <>
         Comme {tex`(\cos x)' = -\sin x`}, {tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`}{' '}
@@ -151,11 +138,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai gardé la constante <Part json={at} /> au lieu de l'intégrer
-      </>
-    ),
+    label: (at) => `J'ai gardé la constante $${part(at)}$ au lieu de l'intégrer`,
     tip: () => <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>,
   },
   {
@@ -165,11 +148,7 @@ const MISTAKES: {
         Écris <Part json={at} /> comme une puissance de {tex`${expr({ json: x })}`}.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai intégré <Part json={at} /> avec un logarithme
-      </>
-    ),
+    label: (at) => `J'ai intégré $${part(at)}$ avec un logarithme`,
     tip: () => (
       <>
         Seul {tex`\frac{1}{x}`} donne un logarithme{' '}: {tex`\frac{1}{x^n} = x^{-n}`} s'intègre
@@ -186,11 +165,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai pris le logarithme du dénominateur de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai pris le logarithme du dénominateur de $${part(at)}$`,
     tip: () => (
       <>
         {tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du
@@ -205,11 +180,7 @@ const MISTAKES: {
         <Part json={at} /> est un produit{' '}: dérive ta réponse pour la vérifier.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai intégré le produit <Part json={at} /> facteur par facteur
-      </>
-    ),
+    label: (at) => `J'ai intégré le produit $${part(at)}$ facteur par facteur`,
     tip: () => (
       <>
         La primitive d'un produit n'est pas le produit des primitives{' '}: la dérivée d'un produit
@@ -224,11 +195,7 @@ const MISTAKES: {
         <Part json={at} /> est un quotient{' '}: dérive ta réponse pour la vérifier.
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai divisé les primitives du numérateur et du dénominateur de <Part json={at} />
-      </>
-    ),
+    label: (at) => `J'ai divisé les primitives du numérateur et du dénominateur de $${part(at)}$`,
     tip: () => <>La primitive d'un quotient n'est pas le quotient des primitives.</>,
   },
   {
@@ -240,11 +207,7 @@ const MISTAKES: {
         {' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai intégré l'exponentielle <Part json={at} /> comme une puissance
-      </>
-    ),
+    label: (at) => `J'ai intégré l'exponentielle $${part(at)}$ comme une puissance`,
     tip: () => (
       <>
         {tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et{' '}
@@ -260,11 +223,7 @@ const MISTAKES: {
         {' '}: que donne sa base{' '}?
       </>
     ),
-    label: (at) => (
-      <>
-        J'ai intégré <Part json={at} /> comme si sa base était {tex`e`}
-      </>
-    ),
+    label: (at) => `J'ai intégré $${part(at)}$ comme si sa base était $e$`,
     tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
   },
   {
@@ -274,7 +233,7 @@ const MISTAKES: {
         Dérive ta réponse{' '}: tu obtiens {tex`${factor ?? ''}`} fois la fonction à intégrer.
       </>
     ),
-    label: () => <>Je me suis trompé d'un facteur constant</>,
+    label: () => `Je me suis trompé d'un facteur constant`,
     tip: () => (
       <>Vérifie une primitive en la dérivant{' '}: on doit retrouver la fonction exactement.</>
     ),
@@ -309,7 +268,7 @@ function listMistakes(data: Data, first: Inputs): Mistake<Data, Inputs>[] {
         {
           when: (inputs: Inputs) => find(inputs) !== undefined,
           hint: () => hint(at, x, found?.factor),
-          label: () => label(at),
+          label: label(at),
           tip,
           scaffold: (props: ScaffoldProps<Data, Inputs>) => (
             <Switch fallback={<CheckByDifferentiating {...props} />}>

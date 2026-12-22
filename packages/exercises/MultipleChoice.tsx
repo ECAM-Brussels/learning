@@ -12,32 +12,26 @@ function convertToSet<const T extends string>(selection: T[]) {
 }
 type SpecialSet<T extends string> = ReturnType<typeof convertToSet<T>>
 
+/** Each choice's Markdown, with maths between `$`, by its key, in the order written. */
 function Options<T extends v.GenericSchema<string>>(schema: T) {
   return v.union([
-    v.map(
-      schema,
-      v.custom<JSX.Element>(() => true),
-    ),
+    v.map(schema, v.string()),
     v.pipe(
-      v.record(
-        schema,
-        v.custom<JSX.Element>(() => true),
-      ),
+      v.record(schema, v.string()),
       v.transform((record) => new Map(Object.entries(record))),
     ),
   ])
 }
 
-type Options<K extends string> = Record<K, JSX.Element>
+type Options<K extends string> = Record<K, string>
 
 const common = {
+  /** Markdown, with maths between `$`, or JSX for what Markdown can't show, such as a figure or code. */
   prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),
   choices: omitFromJSON(Options(v.string())),
   shuffle: v.optional(v.boolean(), false),
   /** Whether one choice is picked, with radio buttons: by default, when `answer` is a single key. */
   single: v.optional(v.boolean()),
-  /** Whether the prompt and the choices, given as text, are Markdown, with maths between `$`, as a question drawn on the server gives them. */
-  markdown: v.optional(v.boolean(), false),
 }
 
 const _MultipleChoice = createStep({
@@ -97,14 +91,16 @@ const _MultipleChoice = createStep({
       const seed = `${step?.().sequenceId}:${step?.().sequencePosition}:${entries.map(([k]) => k)}`
       return createRandom(seed).shuffle(entries)
     })
-    const markdown = (content: JSX.Element) =>
-      ctx.data.markdown && typeof content === 'string' ? <Markdown value={content} /> : content
     return (
       <>
-        {markdown(ctx.data.prompt)}
+        {typeof ctx.data.prompt === 'string' ? (
+          <Markdown value={ctx.data.prompt} />
+        ) : (
+          ctx.data.prompt
+        )}
         <Choices
-          entries={(entries() as [string, JSX.Element][]).map(
-            ([key, content]) => [key, markdown(content)] as const,
+          entries={(entries() as [string, string][]).map(
+            ([key, content]) => [key, <Markdown class="" inline value={content} />] as const,
           )}
           single={single()}
           group={group()}
@@ -167,9 +163,9 @@ type MultipleChoiceProps<K extends string> = Omit<
   ComponentProps<typeof _MultipleChoice>,
   'prompt' | 'choices' | 'answer' | 'grade' | 'shuffle'
 > & {
-  /** The question, never empty, even after a coach's message. */
+  /** The question, never empty, even after a coach's message: Markdown, with maths between `$`, or JSX. */
   prompt: JSX.Element
-  /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
+  /** The choices, each named by a key, in Markdown with maths between `$`: `{ A: 'Oui', B: '$e^x$' }`. */
   choices: Options<K>
   /** Whether to mix the choices, in the same order on every visit. */
   shuffle?: boolean
@@ -205,13 +201,13 @@ type MultipleChoiceComponent = {
  * @example
  * <MultipleChoice
  *   id="derivee"
- *   prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
- *   choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x` }}
+ *   prompt="Quelle fonction est égale à sa dérivée ?"
+ *   choices={{ A: '$x^2$', B: '$e^x$', C: '$\\ln x$' }}
  *   answer="B"
  *   shuffle
  * />
  * // Several right choices, as checkboxes:
- * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
- *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
+ * <MultipleChoice id="paires" prompt="Lesquelles sont paires ?"
+ *   choices={{ a: '$x^2$', b: '$x^3$', c: '$\\cos x$' }} answer={['a', 'c']} />
  */
 export const MultipleChoice: MultipleChoiceComponent = _MultipleChoice

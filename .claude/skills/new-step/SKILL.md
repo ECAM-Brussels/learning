@@ -204,8 +204,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     `tip: "Dessiner le triangle t'aidera à éviter les erreurs de signe."`,
     or a check of the result, `sizeCheck` after a square or a negative length.
     Mistakes caught by the same habit share their tip; a mistake without a useful one has none.
-    A string is shown as written, dollars included: math goes in a function,
-    `label: () => <>J'ai calculé {tex`(-3)^2 = -9`}</>`.
+    A tip that is a string is shown as written, dollars included: its math goes in a function, `tip: () => <>…{tex`…`}</>`.
+    A label is a choice of the final question, so Markdown, as every multiple choice's, math between dollars:
+    `` label: `J'ai calculé $(${negative})^2 = ${-negative * negative}$` ``.
   - The scaffold asks for what the answer should come from (the theorem, the formula, the equation)
     and diagnoses that, rather than tell what is wrong with the answer:
     `Pythagoras` asks for the theorem (`PythagorasEquation`), then the square of the side (`PythagorasSquare`).
