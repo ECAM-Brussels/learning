@@ -1,6 +1,6 @@
 // Kept apart from deck.ts, which needs satteri: the server reads decks' teachers with these.
+import { deckBrackets } from './directives.js'
 import { readFrontmatter } from './frontmatter.js'
-import { deckBrackets } from './syntax.js'
 
 /** Splits a list of emails, such as a deck's `teachers`, written with commas or spaces. */
 export const emails = (list: string) =>

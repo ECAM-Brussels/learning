@@ -144,8 +144,9 @@ Une proposition.
 :::info[Une syntaxe vérifiée]
 `bun run lint` signale un encadré dont le type n'existe pas,
 comme `:::exercice`,
-qui s'afficherait sans cadre,
-ainsi qu'une option mal écrite d'un bloc de code.
+ainsi qu'une option mal écrite d'un bloc de code,
+que la page afficherait sans le cadre ou sans l'option.
+Le serveur de développement les signale aussi, en avertissement dans le terminal.
 Il signale aussi un deux-points suivi directement d'une lettre ou d'un chiffre, comme dans `a:b` :
 Markdown le lit comme une directive et la page n'afficherait pas `:b`.
 Écrivez alors `a\:b`.

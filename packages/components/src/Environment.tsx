@@ -8,7 +8,7 @@ import {
   faPencil,
   faScaleBalanced,
 } from '@fortawesome/free-solid-svg-icons'
-import type { EnvironmentType } from '@learning/mdx/syntax'
+import type { EnvironmentType } from '@learning/mdx/directives'
 import type { JSX } from '@solidjs/web'
 import { Show, type ComponentProps } from 'solid-js'
 import { Fa } from './Fa'
@@ -58,7 +58,7 @@ const config = {
     box: tw`border-violet-700/20 border-l-violet-700/40`,
     heading: tw`bg-violet-50 text-violet-900`,
   },
-  // Every box a directive may name (`packages/mdx/syntax.js`, which ESLint checks pages against).
+  // Every box a directive may name (`packages/mdx/directives.js`, which ESLint checks pages against).
 } as const satisfies Record<
   EnvironmentType,
   { label: Record<Lang, string>; icon: IconDefinition; box: string; heading: string }

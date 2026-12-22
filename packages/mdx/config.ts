@@ -1,80 +1,47 @@
 import { defineMdastPlugin } from 'satteri'
+import { jsx, readLabel, readText } from './ast.js'
 import { deck } from './deck.ts'
+import { directives, divClasses } from './directives.js'
+import { readFence } from './fence.js'
 import { isDisplayedTex, renderLatex } from './katex.ts'
-import { divClasses, readFence } from './syntax.js'
 
-function component(
-  name: string,
-  attributes: Record<string, unknown>,
-): {
-  type: 'mdxJsxFlowElement'
-  name: string
-  attributes: {
-    type: 'mdxJsxAttribute'
-    name: string
-    value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }[]
-  children: []
-}
-function component<C extends unknown[]>(
-  name: string,
-  attributes: Record<string, unknown>,
-  children: C,
-): {
-  type: 'mdxJsxFlowElement'
-  name: string
-  attributes: {
-    type: 'mdxJsxAttribute'
-    name: string
-    value: null | { type: 'mdxJsxAttributeValueExpression'; value: string }
-  }[]
-  children: C
-}
-function component(name: string, attributes: Record<string, unknown>, children: unknown[] = []) {
-  return {
-    type: 'mdxJsxFlowElement' as const,
-    name,
-    attributes: Object.entries(attributes)
-      .filter(([, value]) => value !== false && value != null)
-      .map(([name, value]) => ({
-        type: 'mdxJsxAttribute' as const,
-        name,
-        value:
-          value === true
-            ? null
-            : { type: 'mdxJsxAttributeValueExpression' as const, value: JSON.stringify(value) },
-      })),
-    children,
-  }
-}
-
-type TextNode = { value?: string; children?: TextNode[] }
-/** A node's text, including that of links: GFM turns an email, such as an annotator's, into one. */
-const readText = (node: TextNode): string =>
-  node.value ?? node.children?.map(readText).join('') ?? ''
-
-const directives = ({ source }: { source: string }) =>
+/** What each directive becomes, from the table of `directives.js`; a deck becomes its own (`deck.ts`), once the rest has. */
+const directivesPlugin = ({ source }: { source: string }) =>
   defineMdastPlugin({
     name: 'directives',
     options: { position: true },
     containerDirective(node, ctx) {
-      const [labelNode, ...children] = node.children
-      const isLabel = Boolean(
-        (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
-      )
-      const label = isLabel ? readText(labelNode as unknown as TextNode) : undefined
-
-      ctx.setProperty(node, 'children', isLabel ? children : node.children)
-      if (node.name === 'div') {
-        const classes = isLabel ? divClasses(source, labelNode as never) : ''
-        ctx.setProperty(node, 'data', { hName: 'div', hProperties: { class: classes } })
+      const { kind } = Object.hasOwn(directives, node.name) ? directives[node.name]! : {}
+      if (kind === 'deck') return
+      const { label, children } = readLabel(node)
+      // satteri types a directive's children by what Markdown may put there; ours are its own nodes.
+      if (kind === 'div') {
+        ctx.setProperty(node, 'children', children as never)
+        ctx.setProperty(node, 'data', {
+          hName: 'div',
+          hProperties: { class: label ? divClasses(source, label) : '' },
+        })
         return
       }
+      const [list, ...rest] = children
+      // `:::steps` shows the items of its numbered list one by one, each a section.
+      const steps =
+        kind === 'steps' && list?.type === 'list' && list.ordered
+          ? [
+              jsx(
+                'Steps',
+                {},
+                (list.children ?? []).map((item) => jsx('section', {}, item.children)),
+              ),
+              ...rest,
+            ]
+          : children
+      ctx.setProperty(node, 'children', steps as never)
       ctx.setProperty(node, 'data', {
         hName: 'div',
         hProperties: {
           'data-type': node.name,
-          'data-label': label,
+          'data-label': label && readText(label),
           ...node.attributes,
         },
       })
@@ -84,10 +51,10 @@ const directives = ({ source }: { source: string }) =>
 const code = defineMdastPlugin({
   name: 'code-meta',
   code(node) {
-    // What the options of a block don't say is left out: `.remarkrc.js` reports it.
+    // What the options of a block don't say is left out: the checks of the page report it (`issues.js`).
     const fence = readFence(node.lang, node.meta, node.value)
-    if (fence.runs) return component('Code', fence.props)
-    return component('Highlight', {
+    if (fence.runs) return jsx('Code', fence.props as never)
+    return jsx('Highlight', {
       lang: node.lang === 'mdx' ? 'jsx' : node.lang,
       code: node.value,
     })
@@ -108,7 +75,7 @@ export function readStaticTex(expression: string) {
 
 /** Formulas the page writes out are rendered as it is built, so that the browser needn't load KaTeX for them. */
 const formula = (latex: string, displayMode: boolean) =>
-  component('Formula', { html: renderLatex(latex, displayMode) })
+  jsx('Formula', { html: renderLatex(latex, displayMode) })
 
 const math = defineMdastPlugin({
   name: 'math',
@@ -124,34 +91,9 @@ const math = defineMdastPlugin({
   },
 })
 
-const steps = defineMdastPlugin({
-  name: 'steps',
-  containerDirective(node, ctx) {
-    if (node.name !== 'steps') return
-
-    const [labelNode, ...children] = node.children
-    const isLabel = Boolean(
-      (labelNode as { data?: { directiveLabel?: boolean } } | undefined)?.data?.directiveLabel,
-    )
-
-    const list = isLabel ? children[0] : labelNode
-    if (list?.type !== 'list' || !list.ordered) return
-
-    const sections = list.children.map((item) => component('section', {}, [...item.children]))
-    const wrapped = component('Steps', {}, sections)
-
-    const rest = isLabel ? children.slice(1) : node.children.slice(1)
-    if (isLabel && labelNode) {
-      ctx.setProperty(node, 'children', [labelNode, wrapped, ...rest])
-      return
-    }
-    ctx.setProperty(node, 'children', [wrapped, ...rest])
-  },
-})
-
 export default {
   features: { math: true, directive: true },
   mdx: { jsx: true, providerImportSource: '@learning/mdx' },
   // deck last: it moves what the others have turned into components.
-  mdastPlugins: [code, steps, directives, math, deck],
+  mdastPlugins: [code, directivesPlugin, math, deck],
 }

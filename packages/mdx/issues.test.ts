@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { mdxToMdast } from 'satteri'
 import config from './config'
-import { readClasses, readFence, syntaxIssues } from './syntax.js'
+import { readClasses } from './directives.js'
+import { readFence } from './fence.js'
+import { syntaxIssues } from './issues.js'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
 const issues = (source: string) =>
@@ -211,6 +213,13 @@ describe('syntaxIssues', () => {
     expect(messages(':::::deck{title="A"}\n\n:::::')).toEqual([
       'Write a deck\'s title slide in brackets, as `:::::deck[title="…"]`, not in braces',
     ])
+  })
+
+  test('reports a stack inside a section, which is one already', () => {
+    expect(messages(':::::deck\n\n# Un\n\n<Deck.Stack></Deck.Stack>\n\n:::::')).toEqual([
+      'A section is already a stack: `<Deck.Stack>` can only come before the first `#`',
+    ])
+    expect(messages(':::::deck\n\n<Deck.Stack></Deck.Stack>\n\n# Un\n\n:::::')).toEqual([])
   })
 
   test('reports decks that share an id', () => {

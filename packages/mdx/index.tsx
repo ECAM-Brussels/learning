@@ -1,6 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import { createContext, useContext, type Component, type ParentComponent } from 'solid-js'
 
+export { intrinsic } from './intrinsic'
+
 type LowercaseKey = `${Lowercase<string>}${string}`
 export type Components = Partial<
   {
@@ -44,35 +46,6 @@ export const MDXContext = createContext<Components>({
       {...(isFile(props.href) && { rel: 'external' })}
     />
   ),
-  blockquote: (props) => <blockquote {...props} />,
-  code: (props) => <code {...props} />,
-  details: (props) => <details {...props} />,
-  div: (props) => <div {...props} />,
-  em: (props) => <em {...props} />,
-  h1: (props) => <h1 {...props} />,
-  h2: (props) => <h2 {...props} />,
-  h3: (props) => <h3 {...props} />,
-  h4: (props) => <h4 {...props} />,
-  h5: (props) => <h5 {...props} />,
-  h6: (props) => <h6 {...props} />,
-  hr: (props) => <hr {...props} />,
-  img: (props) => <img {...props} />,
-  label: (props) => <label {...props} />,
-  li: (props) => <li {...props} />,
-  ol: (props) => <ol {...props} />,
-  p: (props) => <p {...props} />,
-  pre: (props) => <pre {...props} />,
-  section: (props) => <section {...props} />,
-  strong: (props) => <strong {...props} />,
-  summary: (props) => <summary {...props} />,
-  table: (props) => <table {...props} />,
-  tbody: (props) => <tbody {...props} />,
-  td: (props) => <td {...props} />,
-  tfoot: (props) => <tfoot {...props} />,
-  th: (props) => <th {...props} />,
-  thead: (props) => <thead {...props} />,
-  tr: (props) => <tr {...props} />,
-  ul: (props) => <ul {...props} />,
 })
 
 export const MDXProvider: ParentComponent<{ components: Components }> = (props) => {

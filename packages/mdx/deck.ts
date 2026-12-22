@@ -1,44 +1,11 @@
 import { defineMdastPlugin } from 'satteri'
+import { jsx as element, isDirective, readLabel, readText as text, type Node } from './ast.js'
+import { deckBrackets } from './directives.js'
 import { renderLatex } from './katex.ts'
-import { deckBrackets } from './syntax.js'
-
-type Node = {
-  type: string
-  value?: string
-  depth?: number
-  name?: string | null
-  ordered?: boolean
-  attributes?: Attribute[]
-  children?: Node[]
-  data?: { directiveLabel?: boolean }
-  url?: string
-}
 
 type Attribute =
   | { type: 'mdxJsxAttribute'; name: string; value: null | string | { value: string } }
   | { type: 'mdxJsxExpressionAttribute'; value: string }
-
-type Props = Record<string, string | true | { expression: string }>
-
-function element(name: string, props: Props, children: Node[] = []): Node {
-  return {
-    type: 'mdxJsxFlowElement',
-    name,
-    attributes: Object.entries(props).map(([name, value]) => ({
-      type: 'mdxJsxAttribute',
-      name,
-      value:
-        value === true
-          ? null
-          : typeof value === 'string'
-            ? value
-            : { type: 'mdxJsxAttributeValueExpression', value: value.expression },
-    })),
-    children,
-  }
-}
-
-const text = (node: Node): string => node.value ?? node.children?.map(text).join('') ?? ''
 
 const tags: Record<string, string> = {
   emphasis: 'em',
@@ -76,7 +43,9 @@ function phrasing(nodes: Node[]): string {
         // The math plugin turns inline maths into a flow element too.
         case 'mdxJsxTextElement':
         case 'mdxJsxFlowElement': {
-          const attributes = (node.attributes ?? []).map((a) => ` ${attributeSource(a)}`).join('')
+          const attributes = ((node.attributes as Attribute[] | undefined) ?? [])
+            .map((a) => ` ${attributeSource(a)}`)
+            .join('')
           return `<${node.name}${attributes}>${children()}</${node.name}>`
         }
         default: {
@@ -90,11 +59,7 @@ function phrasing(nodes: Node[]): string {
     .join('')
 }
 
-const withoutLabel = (node: Node) =>
-  (node.children ?? []).filter((child) => !child.data?.directiveLabel)
-
-const isDirective = (node: Node, name: string) =>
-  node.type === 'containerDirective' && node.name === name
+const withoutLabel = (node: Node) => readLabel(node).children
 
 /** Turns the directives meant for slides into components. */
 function block(node: Node): Node[] {
@@ -156,9 +121,7 @@ function toSlides(children: Node[]): Node[] {
   let current: { name: string; title?: Node[]; children: Node[] } | undefined
   const close = () => {
     if (!current) return
-    const props: Props = current.title
-      ? { title: { expression: `<>${phrasing(current.title)}</>` } }
-      : {}
+    const props = current.title ? { title: { expression: `<>${phrasing(current.title)}</>` } } : {}
     ;(section ?? slides).push(element(current.name, props, pauses(current.children)))
     current = undefined
   }
@@ -191,11 +154,6 @@ function toSlides(children: Node[]): Node[] {
       close()
       current = { name: 'Deck.Slide', children: [] }
     } else if (node.type === 'mdxJsxFlowElement' && node.name?.startsWith('Deck.')) {
-      if (node.name === 'Deck.Stack' && section) {
-        throw new Error(
-          'A section is already a stack: `<Deck.Stack>` can only come before the first `#`',
-        )
-      }
       close()
       ;(section ?? slides).push(node)
     } else {
@@ -205,12 +163,6 @@ function toSlides(children: Node[]): Node[] {
   }
   closeSection()
   return slides
-}
-
-/** The text in a deck's brackets, which the directives plugin, run before, keeps as `data-label`. */
-function label(node: Node & { data?: { hProperties?: Record<string, unknown> } }) {
-  const label = node.data?.hProperties?.['data-label']
-  return typeof label === 'string' ? label : undefined
 }
 
 /**
@@ -227,16 +179,13 @@ export const deck = defineMdastPlugin({
   containerDirective(node) {
     if (node.name !== 'deck') return
     const deck = node as unknown as Node
-    if (Object.keys(node.attributes ?? {}).length > 0) {
-      throw new Error('Write a deck\'s title slide in brackets, as `:::::deck[title="…"]`')
-    }
-    const source = label(deck)
-    const fields = source === undefined ? undefined : deckBrackets(source)
+    const { label, children } = readLabel(deck)
+    const fields = label && deckBrackets(text(label))
     // Empty brackets still open on a title slide, made from the page's frontmatter.
     const hasTitle =
       fields !== undefined &&
       (Object.keys(fields.title).length > 0 || Object.keys(fields.deck).length === 0)
     const title = hasTitle ? [element('Deck.Title', fields.title)] : []
-    return element('Deck', fields?.deck ?? {}, [...title, ...toSlides(withoutLabel(deck))]) as never
+    return element('Deck', fields?.deck ?? {}, [...title, ...toSlides(children)]) as never
   },
 })

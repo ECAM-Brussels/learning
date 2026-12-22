@@ -1,4 +1,4 @@
-import { deckTeachers, metaTeachers } from '@learning/mdx/brackets'
+import { deckTeachers, metaTeachers } from '@learning/mdx/teachers'
 import { normalizeUrl as normalize } from './pages'
 
 type Loader = () => Promise<string>

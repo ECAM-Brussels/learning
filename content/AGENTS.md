@@ -17,9 +17,11 @@ the MDX language server reads the braces as expressions,
 and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
 The pipeline renders `$…$` and a `tex` without `${…}` with KaTeX as it builds the page (`Formula`, `packages/mdx/katex.ts`),
 so that the browser neither loads KaTeX nor renders them again: only a `tex` with values waits for the browser.
-The pipeline reads code blocks' options (`python run highlight="2"`), directives and decks' brackets
-with `packages/mdx/syntax.js`, and `.remarkrc.js` reports through ESLint what it would ignore or refuse:
-a new option, directive or box goes there, so that both stay in step.
+The pipeline reads code blocks' options (`python run highlight="2"`) with `packages/mdx/fence.js`,
+and directives and decks' brackets with the table of `packages/mdx/directives.js`.
+`packages/mdx/issues.js` lists what it would ignore or refuse, which ESLint reports as an error (`.remarkrc.js`)
+and the compiler as a warning:
+a new option, directive or box goes in those files, so that all stay in step.
 Lay out Markdown with `:::div[…]` and Tailwind classes in its brackets, `::::div[gap-8 lg:grid lg:grid-cols-2]`, rather than a `<div>`.
 Leave a blank line before the `:::` that closes a directive after a list,
 otherwise Markdown, and Prettier, take it as part of the last item.
@@ -43,7 +45,7 @@ and its fence needs more colons than any directive inside it.
 `teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
 a deck without it takes the `teachers` of the page's frontmatter, or else of the nearest `_layout.tsx`'s `<Meta>`,
 the course's teachers, who also regrade its exercises (`packages/core/src/exercise/AGENTS.md`).
-The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
+The server reads these lists from the sources (`packages/mdx/teachers.ts`, `packages/core/src/pageSources.ts`),
 so they must stay literal strings,
 and each drawable deck on a page needs its own `id="…"`.
 
