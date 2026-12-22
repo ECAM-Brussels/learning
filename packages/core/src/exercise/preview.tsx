@@ -62,8 +62,8 @@ export function createMemoryContext(): ExerciseContext {
     ),
     saveStep: async (ctx, step) => {
       const sequence = ensureSequence(ctx)
-      sequence[ctx.sequencePosition] ??= {}
-      sequence[ctx.sequencePosition]![ctx.position] = structuredClone(step)
+      const exercise = (sequence[ctx.sequencePosition] ??= {})
+      exercise[ctx.position] = structuredClone(step)
     },
     reset: async (ctx) => {
       const sequence = ensureSequence(ctx)
