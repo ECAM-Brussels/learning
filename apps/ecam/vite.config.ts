@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { defineConfig, parseSync, type Plugin } from 'vite'
 import { securityHeaders } from './csp.ts'
 import { pageFolders } from './pageFolders.js'
+import { serverValues } from './serverValues.ts'
 
 const extensions = ['mdx', 'tsx', 'ts']
 
@@ -167,6 +168,7 @@ export default defineConfig({
     sendSecurityHeaders(),
     clientOnlyLoaders(),
     stripSolutions(),
+    serverValues(),
     mdx(),
     solidPlugin({
       ssr: true,
@@ -177,13 +179,15 @@ export default defineConfig({
         middleware: 'src/middleware.ts',
       },
       serverFunctions: {
-        // Not `content`: lessons have no use for a server function, which reaches the database.
+        // `content` only for what `server$` writes: `serverValues` refuses a course's own server functions.
         filter: {
           include: [
             'src/**/*.ts',
             'src/**/*.tsx',
             '../../packages/**/*.ts',
             '../../packages/**/*.tsx',
+            '../../content/**/*.ts',
+            '../../content/**/*.tsx',
           ],
           exclude: ['**/node_modules/**'],
         },

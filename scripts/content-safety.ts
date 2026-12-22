@@ -106,6 +106,10 @@ const names =
 
 const restricted = [
   { selector: "Literal[value='use server']", message: 'defines a server function' },
+  {
+    selector: "CallExpression[callee.name='server$']",
+    message: 'runs on the server what server$ keeps there, which a maintainer reviews',
+  },
   { selector: 'MetaProperty', message: 'uses import.meta' },
   {
     selector: `:not(MethodDefinition) > Identifier[name=${names}]`,

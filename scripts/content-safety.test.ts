@@ -60,6 +60,10 @@ describe("the check refuses a page's code that", () => {
     ['reads them from the build', 'export const a = import.meta.env'],
     ['defines a server function', "export async function f() { 'use server' }"],
     ['makes a file of server functions', "'use server'\nexport async function f() {}"],
+    [
+      'keeps a value on the server, which a maintainer reviews',
+      "export const Q = () => <MultipleChoice answer={server$('b')} />",
+    ],
     ['sends requests', "export const a = fetch('/api')"],
     ['runs code from text', "export const a = eval('1')"],
     ['makes a function from text', "export const a = new Function('1')"],
