@@ -3,7 +3,13 @@ import { createMemo, createRoot, type ComponentProps } from 'solid-js'
 import * as v from 'valibot'
 import { createStep, type StepComponent } from './createStep'
 import { ShapeSchema, type InferShape, type Shape } from './shape'
-import type { FreeOfStepProps, MaybeAsync, StepProps, StepSchema } from './stepProps'
+import {
+  isThenable,
+  type FreeOfStepProps,
+  type MaybeAsync,
+  type StepProps,
+  type StepSchema,
+} from './stepProps'
 
 /**
  * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
@@ -23,10 +29,6 @@ type FieldValue<T, K extends PropertyKey> = T extends unknown
 type MaybeAsyncFields<T, All = T> = T extends unknown
   ? { [K in keyof T]: T[K] | Promise<FieldValue<All, K>> }
   : never
-
-/** Whether a value is a promise, told by its `then`: while a page hydrates, `Promise` is not the global one. */
-const isThenable = <T,>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
-  typeof (value as { then?: unknown } | null)?.then === 'function'
 
 /**
  * Creates a step from an existing one, with data of its own:

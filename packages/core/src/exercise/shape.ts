@@ -2,6 +2,7 @@ import { mapValues } from 'es-toolkit'
 import * as v from 'valibot'
 import type { Expression } from '../expr'
 import { CustomSchemas } from './schemas'
+import type { MaybeAsync } from './stepProps'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
 type ResolveSchema<T> =
@@ -146,42 +147,52 @@ export function withVariable<T extends RawShape>(shape: T, field: keyof T & stri
   )
 }
 
+/** The schema of an answer to inputs `I`, every input optional until the student fills it in. */
+export type AnswerSchema<I extends RawShape> =
+  | v.GenericSchema<Partial<InferShape<I>>, Partial<InferShape<I, 'output'>>>
+  | v.GenericSchemaAsync<Partial<InferShape<I>>, Partial<InferShape<I, 'output'>>>
+
 /**
  * The schema of a new answer, async checks included,
  * whose messages are shown to the student until they hold (`issueMessages`).
  */
-export function NewAnswerSchema(inputs: RawShape) {
+export function NewAnswerSchema<I extends RawShape>(inputs: I): AnswerSchema<I> {
   const entries = resolveEntries(inputs)
+  // Built from entries that `resolveEntries` can only type as any schema: `ResolveSchema` types them.
   return Object.values(entries).some(isAsync)
     ? v.partialAsync(v.objectAsync(entries))
     : v.partial(v.object(entries as Record<string, v.GenericSchema>))
 }
 
-export const uncheckedMessage =
-  "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie."
+/** The issue of a check that couldn't run, such as one whose request to SymAPI failed. */
+const uncheckedIssue = (input: unknown) =>
+  ({
+    kind: 'validation',
+    type: 'unchecked',
+    input,
+    expected: null,
+    received: 'unknown',
+    message: "Ta réponse n'a pas pu être vérifiée\u00a0: complète-la ou réessaie.",
+  }) as const satisfies v.BaseIssue<unknown>
 
-/** Parses at once when no check is async, so that a step without any validates as it is typed. */
+/** Whether a check couldn't run, rather than refused the answer. */
+export const isUnchecked = (issue: v.BaseIssue<unknown>) => issue.type === 'unchecked'
+
 /**
- * The answer parsed with the step's schema.
+ * The answer parsed with the step's schema: at once when no check is async,
+ * so that a step without any validates as it is typed.
  * A check that fails to run, such as one whose request to SymAPI fails, refuses the answer with a message,
  * rather than taking the step down while the student types.
  */
-export function safeParseAnswer(schema: ReturnType<typeof NewAnswerSchema>, input: unknown) {
-  if (!isAsync(schema)) return v.safeParse(schema as v.GenericSchema, input)
-  return v
-    .safeParseAsync(schema, input)
-    .catch((error: unknown): v.SafeParseResult<typeof schema> => {
-      console.error(error)
-      const issue = {
-        kind: 'validation',
-        type: 'check',
-        input,
-        expected: null,
-        received: 'unknown',
-        message: uncheckedMessage,
-      } as const
-      return { success: false, typed: false, output: input, issues: [issue] }
-    })
+export function safeParseAnswer<I extends RawShape>(
+  schema: AnswerSchema<I>,
+  input: unknown,
+): MaybeAsync<v.SafeParseResult<AnswerSchema<I>>> {
+  if (!schema.async) return v.safeParse(schema, input)
+  return v.safeParseAsync(schema, input).catch((error: unknown) => {
+    console.error(error)
+    return { success: false, typed: false, output: input, issues: [uncheckedIssue(input)] } as const
+  })
 }
 
 /** The messages of the checks a step adds to its inputs: those of a field left empty or malformed aren't shown. */

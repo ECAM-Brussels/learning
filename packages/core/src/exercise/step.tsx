@@ -64,11 +64,11 @@ import { CustomSchemas } from './schemas'
 import {
   isAsync,
   issueMessages,
+  isUnchecked,
   NewAnswerSchema,
   safeParseAnswer,
   ShapeSchema,
   StoredStep,
-  uncheckedMessage,
   type InferShape,
   type RawShape,
 } from './shape'
@@ -364,7 +364,7 @@ function StepBody<S extends StepSchema, B, A>(
       if (!parsed.success) {
         // The checks' messages already tell the student why, but not the author of a preview,
         // unless a check couldn't run, whose error is logged already.
-        const unchecked = parsed.issues.every((issue) => issue.message === uncheckedMessage)
+        const unchecked = parsed.issues.every(isUnchecked)
         if (preview && !unchecked) {
           console.error(
             'A preview answer is refused',
@@ -392,7 +392,8 @@ function StepBody<S extends StepSchema, B, A>(
       const payload = { ...before, state, submitted, correct, skill }
       const saved = JSON.parse(JSON.stringify(payload)) as typeof payload
       yield exerciseContext().saveStep(stepContext(), saved, options())
-      if (submitted && props.kind) answerRecorder.current?.(kinds.get(props.kind), saved)
+      const self = props.kind ? kinds.get(props.kind) : undefined
+      if (submitted && self) answerRecorder.current?.(self, saved)
       revalidate([
         exerciseContext().fetchSequence.keyFor(sequenceContext()),
         exerciseContext().getProgress.keyFor(sequenceContext()),

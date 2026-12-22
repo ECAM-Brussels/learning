@@ -1,6 +1,15 @@
 import * as v from 'valibot'
 import { NewAnswerSchema, safeParseAnswer, ShapeSchema, StoredStep, type InferShape } from './shape'
-import type { MaybeAsync, Merge, StepProps, StepSchema, Verdicts } from './stepProps'
+import type {
+  Compute,
+  MaybeAsync,
+  Merge,
+  StepProps,
+  StepSchema,
+  StepTypes,
+  TypesOf,
+  Verdicts,
+} from './stepProps'
 
 /** The grade of the verdicts, and the mark of each input when there is one for each. */
 export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
@@ -20,16 +29,14 @@ export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
 }
 
 /** What `compute` gives for an answer: what it computes once asked, then once answered, merged. */
-export async function computeAnswered<B, A>(
-  compute:
-    { asked?: (ctx: never) => MaybeAsync<B>; answered?: (ctx: never) => MaybeAsync<A> } | undefined,
-  data: unknown,
-  inputs: unknown,
+export async function computeAnswered<T extends StepTypes, B, A>(
+  compute: Compute<T, B, A> | undefined,
+  data: T['data'],
+  inputs: T['inputs'],
 ): Promise<Merge<B, A>> {
-  type Run<R> = (ctx: unknown) => MaybeAsync<R>
-  const found = (await (compute?.asked as Run<B> | undefined)?.({ data })) ?? ({} as B)
-  const more =
-    (await (compute?.answered as Run<A> | undefined)?.({ ...found, data, inputs })) ?? ({} as A)
+  // Without `asked` or `answered`, `B` or `A` is `Nothing`, which an empty object is.
+  const found = compute?.asked ? await compute.asked({ data }) : ({} as B)
+  const more = compute?.answered ? await compute.answered({ ...found, data, inputs }) : ({} as A)
   return { ...found, ...more }
 }
 
@@ -44,12 +51,19 @@ export async function gradeAnswer<S extends StepSchema, B, A>(
   const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
   const state = await safeParseAnswer(NewAnswerSchema(step.schema.inputs), saved.state)
   if (!data.success || !state.success) return null
-  const result = step.grade({
-    data: data.output,
-    inputs: state.output as Partial<InferShape<S['inputs']>>,
-    computed: await computeAnswered(step.compute, data.output, state.output),
-  } as Parameters<typeof step.grade>[0])
-  return (await settleVerdicts(result)).correct
+  // `grade` takes every input, but the answer's schema is partial: an input left empty is missing.
+  const inputs = state.output as InferShape<S['inputs'], 'output'>
+  return (await gradeParsed(step, data.output, inputs)).correct
+}
+
+/** Grades an answer already parsed: what `compute` finds, then `grade`, with the mark of each input when it gives one. */
+export async function gradeParsed<S extends StepSchema, B, A>(
+  step: Pick<StepProps<S, B, A>, 'grade' | 'compute'>,
+  data: TypesOf<S>['data'],
+  inputs: TypesOf<S>['inputs'],
+) {
+  const computed = await computeAnswered(step.compute, data, inputs)
+  return settleVerdicts(step.grade({ data, inputs, computed }))
 }
 
 /**

@@ -26,15 +26,14 @@ import { omitFromJSON } from '../validation'
 const exprSchema = v.union([
   v.pipe(
     v.string(),
-    v.check((latex) => {
+    v.rawTransform(({ dataset, addIssue, NEVER }) => {
       try {
-        expr(latex)
-        return true
+        return expr(dataset.value)
       } catch {
-        return false
+        addIssue()
+        return NEVER
       }
     }),
-    v.transform((latex) => expr(latex)),
   ),
   Expression,
 ])
@@ -151,8 +150,12 @@ export const CustomSchemas = {
   formula: v.union([
     v.pipe(
       v.string(),
-      v.check((text) => parseFormula(text).success),
-      v.transform((text) => (parseFormula(text) as { formula: Formula }).formula),
+      v.rawTransform(({ dataset, addIssue, NEVER }) => {
+        const parsed = parseFormula(dataset.value)
+        if (parsed.success) return parsed.formula
+        addIssue()
+        return NEVER
+      }),
     ),
     v.custom<Formula>(isFormula),
   ]),
@@ -163,8 +166,12 @@ export const CustomSchemas = {
   reaction: v.union([
     v.pipe(
       v.string(),
-      v.check((text) => parseReaction(text).success),
-      v.transform((text) => (parseReaction(text) as { reaction: Reaction }).reaction),
+      v.rawTransform(({ dataset, addIssue, NEVER }) => {
+        const parsed = parseReaction(dataset.value)
+        if (parsed.success) return parsed.reaction
+        addIssue()
+        return NEVER
+      }),
     ),
     v.custom<Reaction>(isReaction),
   ]),

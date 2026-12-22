@@ -2,11 +2,22 @@ import type { Attempt as AttemptField } from '@learning/components'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web'
 import type { Component, ComponentProps } from 'solid-js'
-import type * as v from 'valibot'
 import type { Options } from './options'
-import type { InferShape, RawObjectSchema, RawShape, Shape, ShapeSchema, StoredStep } from './shape'
+import type { InferShape, RawShape, Shape, StoredStep } from './shape'
 
 export type MaybeAsync<T> = T | Promise<T>
+
+/** Whether a value is a promise, told by its `then`: while a page hydrates, `Promise` is not the global one. */
+export const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
+  typeof (value as { then?: unknown } | null)?.then === 'function'
+
+/** Whether a step's data is drawn by a function, rather than written. */
+export const isDrawn = <D>(data: D | (() => MaybeAsync<D>)): data is () => MaybeAsync<D> =>
+  typeof data === 'function'
+
+/** A step's data as written, or drawn by the function given instead. */
+export const resolveData = <D>(data: D | (() => MaybeAsync<D>)): MaybeAsync<D> =>
+  isDrawn(data) ? data() : data
 
 /**
  * What `grade` returns: a verdict, a list of verdicts that must all hold,
@@ -117,17 +128,43 @@ export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
   next: JSX.Element
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
-export type Infer<T, U extends 'input' | 'output' = 'input'> =
-  T extends v.BaseSchema<any, any, any>
-    ? U extends 'output'
-      ? v.InferOutput<T>
-      : v.InferInput<T>
-    : T
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/**
+ * The types of a step's data and answer, read once from its schema:
+ * `data` and `inputs` as `prompt`, `grade` and `feedback` receive them,
+ * `dataInput` as a page gives the data, and `draft` as the fields hold the answer.
+ */
+export type StepTypes = {
+  data: unknown
+  dataInput: unknown
+  inputs: Record<string, unknown>
+  draft: Record<string, unknown>
+  /** The names of the inputs, from the schema: while it is generic, TypeScript can't read them from `inputs`. */
+  inputNames: string
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
-export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothing> = {
+export type TypesOf<S extends StepSchema> = {
+  data: InferShape<S['data'], 'output'>
+  dataInput: InferShape<S['data']>
+  inputs: InferShape<S['inputs'], 'output'>
+  draft: InferShape<S['inputs']>
+  inputNames: keyof S['inputs'] & string
+}
+
+/** The names of a step's inputs, which `Attempt`, `state.set` and a verdict for each input take. */
+type InputName<T extends StepTypes> = T['inputNames']
+
+/**
+ * What a step computes, such as what SymAPI finds: `asked` from the data, `answered` once the student answers.
+ * `B` and `A` are what each returns, inferred from them.
+ */
+export type Compute<T extends StepTypes, B, A> = {
+  asked?: (ctx: { data: T['data'] }) => MaybeAsync<B>
+  answered?: (
+    ctx: Omit<NoInfer<B>, 'data' | 'inputs'> & { data: T['data']; inputs: T['inputs'] },
+  ) => MaybeAsync<A>
+}
+
+export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   /**
    * The skill of the graph (`@learning/skills`) the exercise practises, saved with every answer.
    * A function finds it from the data, such as whether an equation is linear or quadratic;
@@ -137,7 +174,7 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * @example
    * skill: async (data) => ((await data.expr.degree()) === 1 ? 'algebra/linear-equations' : 'algebra/quadratic-equations')
    */
-  skill?: SkillId | ((data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<SkillId | undefined>)
+  skill?: SkillId | ((data: T['data']) => MaybeAsync<SkillId | undefined>)
   /**
    * Which step made by `createStep` this is, which it sets itself:
    * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
@@ -152,7 +189,7 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * A function draws new data, possibly random:
    * it is called once, and the data saved with the first answer is used afterwards.
    */
-  data: Infer<D> | (() => MaybeAsync<Infer<D>>)
+  data: T['dataInput'] | (() => MaybeAsync<T['dataInput']>)
   /**
    * Whether an answer is right, from the data and what the student entered.
    * It returns a boolean, a promise of one, or a list of them, which must all be true,
@@ -164,11 +201,11 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * grade: (ctx) => ({ alpha: ctx.inputs.alpha.isEqual(2), beta: ctx.inputs.beta.isEqual(-1) })
    */
   grade: (ctx: {
-    data: Infer<NoInfer<D>, 'output'>
-    inputs: v.InferOutput<NoInfer<I>>
+    data: T['data']
+    inputs: T['inputs']
     /** {@inheritDoc FeedbackProps.computed} */
     computed: NoInfer<Merge<B, A>>
-  }) => MaybeAsync<Verdicts<keyof NoInfer<I>['entries'] & string>>
+  }) => MaybeAsync<Verdicts<InputName<T>>>
   /**
    * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
    * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
@@ -183,15 +220,7 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    *   answered: async ({ data, inputs, found }) => ({ right: await inputs.u.isEqual(found?.u ?? 0) }),
    * }
    */
-  compute?: {
-    asked?: (ctx: { data: Infer<NoInfer<D>, 'output'> }) => MaybeAsync<B>
-    answered?: (
-      ctx: Omit<NoInfer<B>, 'data' | 'inputs'> & {
-        data: Infer<NoInfer<D>, 'output'>
-        inputs: v.InferOutput<NoInfer<I>>
-      },
-    ) => MaybeAsync<A>
-  }
+  compute?: Compute<T, B, A>
   /**
    * What the student sees: the statement and the fields to answer in.
    * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
@@ -206,10 +235,10 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * )
    */
   prompt: (props: {
-    data: Infer<NoInfer<D>, 'output'>
+    data: T['data']
     /** What `compute.asked` found. */
     computed: NoInfer<B>
-    inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
+    inputs: Record<InputName<T>, JSX.Element>
     /**
      * `Attempt` from `@learning/components`, whose `field` names one of the step's inputs,
      * for a `grade` that gives a verdict for each.
@@ -219,20 +248,18 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
      */
     Attempt: Component<
       Omit<ComponentProps<typeof AttemptField>, 'field'> & {
-        field?: keyof NoInfer<I>['entries'] & string
+        field?: InputName<T>
       }
     >
     /**
      * What the student entered: the saved answer, the current draft, and a function to change it.
      */
     state: {
-      saved?: Partial<v.InferInput<NoInfer<I>>>
-      current: Partial<v.InferInput<NoInfer<I>>>
-      set: <K extends keyof NoInfer<I>['entries']>(
+      saved?: Partial<T['draft']>
+      current: Partial<T['draft']>
+      set: <K extends InputName<T>>(
         key: K,
-        value:
-          | v.InferInput<NoInfer<I>>[K]
-          | ((prev: v.InferInput<NoInfer<I>>[K] | undefined) => v.InferInput<NoInfer<I>>[K]),
+        value: T['draft'][K] | ((prev: T['draft'][K] | undefined) => T['draft'][K]),
       ) => void
       correct?: boolean
       /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
@@ -249,12 +276,12 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * @example
    * help: (ctx) => <Coach>Cherche une fonction dont la dérivée apparaît en facteur dans {tex`${ctx.data.expr}`}.</Coach>
    */
-  help?: (props: { data: Infer<NoInfer<D>, 'output'>; computed: NoInfer<B> }) => JSX.Element
+  help?: (props: { data: T['data']; computed: NoInfer<B> }) => JSX.Element
   /**
    * What the fields hold before the student types, from the data:
    * for instance code to complete, as `PythonCode`'s `initialCode` does.
    */
-  initialState?: (data: Infer<NoInfer<D>, 'output'>) => Partial<v.InferInput<NoInfer<I>>>
+  initialState?: (data: T['data']) => Partial<T['draft']>
   /**
    * What is shown after an answer:
    * `props.correct` tells whether it was right.
@@ -273,19 +300,16 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * )
    */
   feedback?: (
-    props: Omit<
-      FeedbackProps<Infer<NoInfer<D>, 'output'>, v.InferOutput<NoInfer<I>>, NoInfer<Merge<B, A>>>,
-      'Self'
-    > & {
+    props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
       /** {@inheritDoc FeedbackProps.Self} */
-      Self: Component<Partial<StepBaseProps<NoInfer<D>, I, B, A>> & { note?: string }>
+      Self: Component<Partial<StepBaseProps<T, B, A>> & { note?: string }>
     },
   ) => JSX.Element
   /**
    * The earlier answers to the same question in this conversation, which `Self` passes on:
    * never given by hand.
    */
-  attempts?: readonly Attempt<v.InferOutput<NoInfer<I>>>[]
+  attempts?: readonly Attempt<T['inputs']>[]
   /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.
@@ -296,12 +320,7 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    *   {(rootCtx) => <FactorFromRoot root={rootCtx.inputs.root} />}
    * </Root>
    */
-  children?:
-    | JSX.Element
-    | ((props: {
-        data: Infer<NoInfer<D>, 'output'>
-        inputs: v.InferOutput<NoInfer<I>>
-      }) => JSX.Element)
+  children?: JSX.Element | ((props: { data: T['data']; inputs: T['inputs'] }) => JSX.Element)
   /**
    * Called with the saved steps of the exercise whenever they change.
    */
@@ -313,12 +332,11 @@ export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A 
    * @example
    * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
    */
-  options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
+  options?: Options | ((data: T['data']) => MaybeAsync<Options>)
 }
 
 export type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
-  ShapeSchema<NoInfer<S>['data']>,
-  RawObjectSchema<NoInfer<S>['inputs']>,
+  TypesOf<NoInfer<S>>,
   B,
   A
 > & { schema: S }
