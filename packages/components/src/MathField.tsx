@@ -38,6 +38,8 @@ export function MathField(
         {...props}
         value={props.value}
         placeholder={`\\text{${props.placeholder ?? ''}}`}
+        // Students have no use for mathlive's menu: style.css hides its button.
+        onMount={() => (mathfield.menuItems = [])}
         onKeyDown={(event) => {
           if (event.key.startsWith('Arrow')) {
             event.stopPropagation()

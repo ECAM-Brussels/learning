@@ -52,6 +52,30 @@ html {
     overflow-x: auto;
   }
 
+  /*
+    mathlive follows the system's dark theme, whose dark highlight and white brackets hide the page's black formulas:
+    its fields keep the light theme's colours on our light pages.
+  */
+  math-field {
+    --caret-color: hsl(212 40% 49%);
+    --selection-color: #000;
+    --selection-background-color: hsl(212 70% 85%);
+    --text-highlight-background-color: hsl(212 40% 50% / 0.1);
+    --contains-highlight-color: hsl(212 40% 49%);
+    --contains-highlight-background-color: hsl(212 40% 95%);
+    --smart-fence-color: currentColor;
+    --smart-fence-opacity: 0.5;
+  }
+
+  /*
+    Its keyboard shows on its own when a field is focused on a touch screen, so it needs no button,
+    and students have no use for its menu, whose items the fields remove.
+  */
+  math-field::part(virtual-keyboard-toggle),
+  math-field::part(menu-toggle) {
+    display: none;
+  }
+
   @media (width < 48rem) {
     main table {
       display: block;

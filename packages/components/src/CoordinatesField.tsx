@@ -56,6 +56,8 @@ export default function CoordinatesField(props: {
         disabled={props.readonly ?? false}
         style={{ opacity: 1 }}
         onInput={() => props.onInput?.([parseCoordinate(typed()[0]), parseCoordinate(typed()[1])])}
+        // Students have no use for mathlive's menu: style.css hides its button.
+        onMount={() => (mathfield.menuItems = [])}
         onKeyDown={(event) => {
           // Arrows move within the field, never to another slide.
           if (event.key.startsWith('Arrow')) event.stopPropagation()
