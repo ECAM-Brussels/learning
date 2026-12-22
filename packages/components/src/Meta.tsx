@@ -59,6 +59,14 @@ export type RecordedSolution = {
   grade: () => Promise<boolean | null>
   /** The answer to save, once graded right, for what follows it to show. */
   saved: () => Promise<{ data: unknown; state: unknown }>
+  /** The wrong answers the step knows, their grade, the mistake to name and the one its feedback names. */
+  wrongAnswers: () => Promise<
+    {
+      mistake: string
+      grade: () => Promise<boolean | null>
+      named: () => Promise<string | undefined>
+    }[]
+  >
 }
 
 /**

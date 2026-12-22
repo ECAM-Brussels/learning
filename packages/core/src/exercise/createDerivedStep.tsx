@@ -122,6 +122,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
       return <Prompt {...props} data={data()} />
     },
     grade: (ctx) => withData(ctx.data, (data) => step.grade({ ...ctx, data })),
+    wrongAnswers: step.wrongAnswers && ((data) => withData(data, step.wrongAnswers!)),
     skill: (data) => {
       const skill = step.skill
       return typeof skill === 'function' ? withData(data, skill) : skill

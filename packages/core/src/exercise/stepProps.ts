@@ -44,6 +44,13 @@ export type StepSchema = { inputs: RawShape; data: Shape }
  */
 export type Solution<S extends StepSchema> = InferShape<S['inputs']>
 
+/** A wrong answer a step knows: the `mistake` its feedback should name, and what it names (`named`). */
+export type WrongAnswer<D> = {
+  mistake: string
+  answer: D
+  named: () => Promise<string | undefined>
+}
+
 /**
  * The props a step made by `createStep` takes for itself, besides its data:
  * a step's data can't use these names, or the prop would never reach it.
@@ -201,6 +208,12 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    * migrations: [({ data, state: { answer, ...state } }) => ({ data, state: { ...state, attempt: answer } })]
    */
   migrations?: readonly Migration[]
+  /**
+   * The wrong answers the step knows from its data, each with the mistake its feedback names for it,
+   * as `PythonCode` reads them in its checks: the model answers' test (`solutions.test.tsx`)
+   * checks that each is graded wrong, and that the feedback names its mistake.
+   */
+  wrongAnswers?: (data: T['data']) => MaybeAsync<WrongAnswer<T['draft']>[]>
   /**
    * Classes added to the exercise's frame.
    */
