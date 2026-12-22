@@ -35,7 +35,7 @@ type ObjectLikeSchema = v.GenericSchema<Record<string, unknown>, Record<string, 
  */
 export type Shape = RawShape | ObjectLikeSchema | readonly [RawShape, ...RawShape[]]
 
-export type RawObjectSchema<T extends RawShape> = v.ObjectSchema<
+type RawObjectSchema<T extends RawShape> = v.ObjectSchema<
   { [K in keyof T]: ResolveSchema<T[K]> },
   undefined
 >
@@ -105,7 +105,7 @@ function withoutAsyncChecks(schema: AnySchema): v.GenericSchema {
 }
 
 /** The schema whose shape is that of `rawSchema`, async checks left out (`withoutAsyncChecks`). */
-export function RawObjectSchema<T extends RawShape>(rawSchema: T) {
+function RawObjectSchema<T extends RawShape>(rawSchema: T) {
   const entries = mapValues(resolveEntries(rawSchema), withoutAsyncChecks)
   return v.object(entries as { [K in keyof T]: ResolveSchema<T[K]> })
 }

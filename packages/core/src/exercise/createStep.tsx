@@ -86,17 +86,19 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       (InferShape<S['data']> | DataSource<InferShape<S['data']>>)
   > = (props) => {
     // No data field can be named generate (`stepProps`): it is always what draws the data.
-    const { generate } = props as Partial<DataSource<InferShape<S['data']>>>
-    const source: DataSource<InferShape<S['data']>> = generate
-      ? { generate }
-      : {
-          get data() {
-            // `in` can't tell the data apart from attributes that might be named data.
-            return ('data' in props ? props.data : omit(props, ...stepProps)) as InferShape<
-              S['data']
-            >
-          },
-        }
+    const given = props as Partial<DataSource<InferShape<S['data']>>>
+    // Getters, read where the step reads them: its props may change, as a step's in a feedback do.
+    // One of the two is undefined, which the union says, but not an object of getters.
+    const source = {
+      get generate() {
+        return given.generate
+      },
+      get data() {
+        if (given.generate) return undefined
+        // `in` can't tell the data apart from attributes that might be named data.
+        return ('data' in props ? props.data : omit(props, ...stepProps)) as InferShape<S['data']>
+      },
+    } as DataSource<InferShape<S['data']>>
     return (
       <StepWithInternals
         {...step}

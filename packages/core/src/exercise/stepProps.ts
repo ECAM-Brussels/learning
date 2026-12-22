@@ -172,7 +172,7 @@ export type Compute<T extends StepTypes, B, A> = {
   ) => MaybeAsync<A>
 }
 
-export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
+type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   /**
    * The skill of the graph (`@learning/skills`) the exercise practises, saved with every answer.
    * A function finds it from the data, such as whether an equation is linear or quadratic;

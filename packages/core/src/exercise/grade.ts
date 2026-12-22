@@ -29,7 +29,7 @@ export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
 }
 
 /** What `compute` gives for an answer: what it computes once asked, then once answered, merged. */
-export async function computeAnswered<T extends StepTypes, B, A>(
+async function computeAnswered<T extends StepTypes, B, A>(
   compute: Compute<T, B, A> | undefined,
   data: T['data'],
   inputs: T['inputs'],
