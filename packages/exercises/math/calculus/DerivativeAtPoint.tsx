@@ -38,7 +38,7 @@ export const DerivativeAtPoint = createStep({
           \frac{\mathrm d}{\mathrm d ${expr({ json: ctx.data.variable })}}
           \left. \left( ${ctx.data.f} \right) \right|_{${expr({ json: ctx.data.variable })} = ${ctx.data.x}} =
         `}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

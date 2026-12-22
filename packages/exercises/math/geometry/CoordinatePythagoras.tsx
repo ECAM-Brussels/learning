@@ -224,7 +224,7 @@ export const AxisLength = createStep({
         {tex`${ctx.data.names}`}.
       </p>
       <Attempt>
-        {tex`${ctx.data.names} =`} {ctx.inputs.length}
+        {tex`${ctx.data.names} =`} {ctx.fields.length}
       </Attempt>
     </>
   ),
@@ -298,7 +298,7 @@ export const RightAngleVertex = createStep({
     const B = () => ctx.data.B.N() as [number, number]
     const bounds = (i: 0 | 1) => [Math.min(0, A()[i], B()[i]) - 1, Math.max(0, A()[i], B()[i]) + 1]
     const right = () => {
-      const C = ctx.state.current.C
+      const C = ctx.draft.current.C
       return C !== undefined && isRightAngleVertex(A(), B(), C)
     }
     return (
@@ -312,9 +312,9 @@ export const RightAngleVertex = createStep({
             name="C"
             boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
             start={[Math.round((A()[0] + B()[0]) / 2), Math.round((A()[1] + B()[1]) / 2)]}
-            value={ctx.state.current.C}
-            onChange={(C) => ctx.state.set('C', C)}
-            readOnly={ctx.state.readOnly}
+            value={ctx.draft.current.C}
+            onChange={(C) => ctx.draft.set('C', C)}
+            readOnly={ctx.draft.readOnly}
           >
             {(C) => (
               <>
@@ -607,7 +607,7 @@ export const CoordinatePythagoras = createStep({
         />
       </Show>
       <Attempt>
-        {tex`AB =`} {ctx.inputs.length}
+        {tex`AB =`} {ctx.fields.length}
       </Attempt>
     </>
   ),

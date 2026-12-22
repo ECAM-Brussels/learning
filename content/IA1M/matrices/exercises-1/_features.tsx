@@ -140,7 +140,7 @@ export const PriceEstimate = createStep({
       \mathbf{x}=${ctx.data.house}`}
       <Attempt>
         {tex`\mathbf{p}^T\mathbf{x}=`}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

@@ -172,10 +172,10 @@ export const JavaScriptCode = createStep({
           root={ctx.data.root}
           path={folder()}
           server={ctx.data.api}
-          children={ctx.state.current.code ?? ctx.data.initialCode}
-          onChange={ctx.state.set.bind(null, 'code')}
+          children={ctx.draft.current.code ?? ctx.data.initialCode}
+          onChange={ctx.draft.set.bind(null, 'code')}
           html={ctx.data.html}
-          run={ctx.state.saved?.code ?? true}
+          run={ctx.draft.saved?.code ?? true}
           mode={ctx.data.mode}
           layout={ctx.data.layout}
         />

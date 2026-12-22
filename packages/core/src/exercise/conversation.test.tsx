@@ -15,7 +15,7 @@ const Half = createStep({
   prompt: (ctx) => (
     <p>
       La moitié de {ctx.data.n}
-      {'\u202f'}? {ctx.inputs.answer}
+      {'\u202f'}? {ctx.fields.answer}
     </p>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) * 2 === ctx.data.n,
@@ -26,7 +26,7 @@ const Double = createStep({
   prompt: (ctx) => (
     <p>
       Le double de {ctx.data.n}
-      {'\u202f'}? {ctx.inputs.answer}
+      {'\u202f'}? {ctx.fields.answer}
     </p>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.n * 2,
@@ -43,7 +43,7 @@ const Pair = createStep({
   schema: { data: {}, inputs: { a: 'string', b: 'string' } },
   prompt: (ctx) => (
     <p>
-      {ctx.inputs.a} et {ctx.inputs.b}
+      {ctx.fields.a} et {ctx.fields.b}
     </p>
   ),
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
@@ -63,15 +63,15 @@ const MarkedPair = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        a{'\u00a0'}: {ctx.inputs.a}
-        <Show when={ctx.state.correct !== undefined}>
-          <Mark correct={ctx.state.saved?.a === '1'} />
+        a{'\u00a0'}: {ctx.fields.a}
+        <Show when={ctx.draft.correct !== undefined}>
+          <Mark correct={ctx.draft.saved?.a === '1'} />
         </Show>
       </p>
       <p>
-        b{'\u00a0'}: {ctx.inputs.b}
-        <Show when={ctx.state.correct !== undefined}>
-          <Mark correct={ctx.state.saved?.b === '2'} />
+        b{'\u00a0'}: {ctx.fields.b}
+        <Show when={ctx.draft.correct !== undefined}>
+          <Mark correct={ctx.draft.saved?.b === '2'} />
         </Show>
       </p>
     </>
@@ -84,7 +84,7 @@ const Side = createStep({
   schema: { data: {}, inputs: { answer: 'string' } },
   prompt: (ctx) => (
     <p>
-      AC{'\u00a0'}: {ctx.inputs.answer}
+      AC{'\u00a0'}: {ctx.fields.answer}
     </p>
   ),
   grade: (ctx) => ctx.inputs.answer === '4',
@@ -120,7 +120,7 @@ const Whole = createStep({
   },
   prompt: (ctx) => (
     <p>
-      Un entier{'\u00a0'}: {ctx.inputs.answer}
+      Un entier{'\u00a0'}: {ctx.fields.answer}
     </p>
   ),
   grade: (ctx) => ctx.inputs.answer === '2',
@@ -142,7 +142,7 @@ const Pick = createStep({
             name="pick"
             data-field="selection"
             data-choice={key}
-            onChange={() => ctx.state.set('selection', [key!])}
+            onChange={() => ctx.draft.set('selection', [key!])}
           />
           {text}
         </label>

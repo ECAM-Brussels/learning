@@ -23,8 +23,8 @@ export const VectorAnswer = createStep({
       {ctx.data.prompt}
       <Attempt>
         {tex`${ctx.data.label}=`}
-        <Show when={ctx.data.answer.dimension === 3} fallback={ctx.inputs.x2}>
-          {ctx.inputs.x3}
+        <Show when={ctx.data.answer.dimension === 3} fallback={ctx.fields.x2}>
+          {ctx.fields.x3}
         </Show>
       </Attempt>
     </>

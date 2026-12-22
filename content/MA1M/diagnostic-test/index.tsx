@@ -82,7 +82,7 @@ function DiagnosticTest() {
               <p>
                 <Attempt class="justify-start">
                   {tex`x=`}
-                  {ctx.inputs.attempt}
+                  {ctx.fields.attempt}
                 </Attempt>
               </p>
             </>
@@ -118,7 +118,7 @@ function DiagnosticTest() {
                 </p>
                 <p class="mt-4">
                   <Attempt>
-                    {tex`\vec{u} \cdot \vec{v} =`} {ctx.inputs.attempt}
+                    {tex`\vec{u} \cdot \vec{v} =`} {ctx.fields.attempt}
                   </Attempt>
                 </p>
               </>
@@ -187,7 +187,7 @@ function DiagnosticTest() {
                   {tex`${amount()}`} &euro;, combien d'argent lui reste-t-elle{'\u202f'}?
                 </p>
                 <p class="mt-4">
-                  <Attempt>Il lui reste {ctx.inputs.attempt} &euro;.</Attempt>
+                  <Attempt>Il lui reste {ctx.fields.attempt} &euro;.</Attempt>
                 </p>
               </>
             )
@@ -246,7 +246,7 @@ function DiagnosticTest() {
                 <p>Complétez le carré{'\u00a0'}:</p>
                 <p>
                   <Attempt>
-                    {tex`${expression()} = `} {ctx.inputs.attempt}
+                    {tex`${expression()} = `} {ctx.fields.attempt}
                   </Attempt>
                 </p>
               </>
@@ -275,7 +275,7 @@ function DiagnosticTest() {
               </div>
               <p>
                 <Attempt class="justify-start">
-                  {tex`x =`} {ctx.inputs.x}, {tex`y =`} {ctx.inputs.y}
+                  {tex`x =`} {ctx.fields.x}, {tex`y =`} {ctx.fields.y}
                 </Attempt>
               </p>
             </>
@@ -325,7 +325,7 @@ function DiagnosticTest() {
                 </p>
                 <p class="mt-4">
                   <Attempt>
-                    {ctx.inputs.attempt} cm{' '}
+                    {ctx.fields.attempt} cm{' '}
                     <i>(vous pouvez introduire un nombre, ou alors un calcul)</i>
                   </Attempt>
                 </p>
@@ -364,7 +364,7 @@ function DiagnosticTest() {
                   d'équation {tex`${equation()}`}.
                 </p>
                 <p class="mt-4">
-                  <Attempt>{ctx.inputs.attempt}</Attempt>
+                  <Attempt>{ctx.fields.attempt}</Attempt>
                 </p>
               </>
             )

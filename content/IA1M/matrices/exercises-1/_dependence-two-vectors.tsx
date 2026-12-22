@@ -222,7 +222,7 @@ export const FindRatio = createStep({
       </p>
       <Attempt>
         {tex`\alpha =`}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -274,11 +274,11 @@ const DrawTwoVectors = createStep({
         <Drawing
           target={ctx.data}
           drawn={{
-            x: ctx.state.current.x ?? unit(ctx.data.x.dimension, 0),
-            y: ctx.state.current.y ?? unit(ctx.data.x.dimension, 1),
+            x: ctx.draft.current.x ?? unit(ctx.data.x.dimension, 0),
+            y: ctx.draft.current.y ?? unit(ctx.data.x.dimension, 1),
           }}
-          locked={ctx.state.correct === true}
-          onChange={(name, value) => ctx.state.set(name, value)}
+          locked={ctx.draft.correct === true}
+          onChange={(name, value) => ctx.draft.set(name, value)}
         />
       </>
     )

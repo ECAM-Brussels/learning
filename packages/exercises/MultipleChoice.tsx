@@ -94,9 +94,9 @@ const _MultipleChoice = createStep({
           entries={entries() as [string, JSX.Element][]}
           single={single()}
           group={group()}
-          selection={ctx.state.current.selection}
-          readOnly={ctx.state.readOnly}
-          onChange={(selection) => ctx.state.set('selection', selection)}
+          selection={ctx.draft.current.selection}
+          readOnly={ctx.draft.readOnly}
+          onChange={(selection) => ctx.draft.set('selection', selection)}
         />
       </>
     )

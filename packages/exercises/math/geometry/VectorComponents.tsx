@@ -108,7 +108,7 @@ export const VectorFromPoints = createStep({
         />
       </Show>
       <Attempt>
-        {tex`\overrightarrow{AB}`} ( {ctx.inputs.x} ; {ctx.inputs.y} )
+        {tex`\overrightarrow{AB}`} ( {ctx.fields.x} ; {ctx.fields.y} )
       </Attempt>
     </>
   ),
@@ -188,9 +188,9 @@ export const VectorArrow = createStep({
             name="B"
             boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
             start={[1, 1]}
-            value={ctx.state.current.tip}
-            onChange={(tip) => ctx.state.set('tip', tip)}
-            readOnly={ctx.state.readOnly}
+            value={ctx.draft.current.tip}
+            onChange={(tip) => ctx.draft.set('tip', tip)}
+            readOnly={ctx.draft.readOnly}
           >
             {(tip) => <Board.Arrow from={[0, 0]} to={tip} fixed />}
           </PointInput>

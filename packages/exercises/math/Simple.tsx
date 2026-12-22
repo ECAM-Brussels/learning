@@ -43,7 +43,7 @@ export const Simple = createStep({
             when={isTex()}
             fallback={ctx.data.label ?? 'Réponse:'}
           >{tex`${ctx.data.label as string}`}</Show>
-          {ctx.inputs.attempt}
+          {ctx.fields.attempt}
         </Attempt>
       </>
     )

@@ -66,10 +66,10 @@ function SumStep(props: SumProps & { id?: string }) {
           <p data-testid="question">
             {p.data.a} + {p.data.b} = ?
           </p>
-          {p.inputs.answer}
-          <span data-testid="saved">{p.state.saved?.answer ?? ''}</span>
-          <span data-testid="current">{p.state.current.answer ?? ''}</span>
-          <span data-testid="correct">{String(p.state.correct)}</span>
+          {p.fields.answer}
+          <span data-testid="saved">{p.draft.saved?.answer ?? ''}</span>
+          <span data-testid="current">{p.draft.current.answer ?? ''}</span>
+          <span data-testid="correct">{String(p.draft.correct)}</span>
         </div>
       )}
       feedback={(p) => (
@@ -210,9 +210,9 @@ describe('Step', () => {
         data={{}}
         prompt={(p) => (
           <>
-            {p.inputs.attempt}
-            {p.inputs.expression}
-            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+            {p.fields.attempt}
+            {p.fields.expression}
+            <span data-testid="saved">{p.draft.saved ? 'saved' : ''}</span>
           </>
         )}
         grade={() => true}
@@ -242,7 +242,7 @@ describe('Step', () => {
         data={{ e: 'x^2' }}
         prompt={(p) => {
           plain.push(snapshot(p.data.e) === p.data.e)
-          return p.inputs.answer
+          return p.fields.answer
         }}
         grade={() => false}
         feedback={(ctx) => {
@@ -275,8 +275,8 @@ describe('Step', () => {
         data={{}}
         prompt={(p) => (
           <>
-            {p.inputs.attempt}
-            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+            {p.fields.attempt}
+            <span data-testid="saved">{p.draft.saved ? 'saved' : ''}</span>
           </>
         )}
         grade={() => false}
@@ -310,7 +310,7 @@ describe('Step', () => {
           id="async-check-throws"
           schema={{ data: {}, inputs: { attempt: failing } }}
           data={{}}
-          prompt={(p) => <>{p.inputs.attempt}</>}
+          prompt={(p) => <>{p.fields.attempt}</>}
           grade={() => false}
         />
       ))
@@ -764,7 +764,7 @@ describe('createStep', () => {
         <p data-testid="question">
           {p.data.a} + {p.data.b} = ?
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => <div data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</div>,
@@ -829,7 +829,7 @@ describe('compute', () => {
         <p data-testid="question">
           {ctx.data.a} + {ctx.data.b} = ? ({ctx.computed.sum})
         </p>
-        {ctx.inputs.answer}
+        {ctx.fields.answer}
       </>
     ),
     grade: (ctx) => ctx.computed.right,
@@ -881,7 +881,7 @@ describe('createDerivedStep', () => {
         <p data-testid="question">
           {p.data.a} + {p.data.b} = ?
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => (
@@ -949,8 +949,8 @@ describe('every input', () => {
     },
     prompt: (ctx) => (
       <>
-        {ctx.inputs.sum}
-        {ctx.inputs.product}
+        {ctx.fields.sum}
+        {ctx.fields.product}
       </>
     ),
     grade: (ctx) => ctx.inputs.sum === '5' && ctx.inputs.product === '6' && !ctx.inputs.note,
@@ -985,8 +985,8 @@ describe('a value that cannot be read', () => {
     schema: { data: {}, inputs: { e: 'expr', f: 'formula' } },
     prompt: (ctx) => (
       <>
-        {ctx.inputs.e}
-        {ctx.inputs.f}
+        {ctx.fields.e}
+        {ctx.fields.f}
       </>
     ),
     grade: () => true,
@@ -1029,11 +1029,11 @@ describe('a grade for each input', () => {
       <>
         <ctx.Attempt field="sum">
           <span>sum</span>
-          {ctx.inputs.sum}
+          {ctx.fields.sum}
         </ctx.Attempt>
         <ctx.Attempt field="product">
           <span>product</span>
-          {ctx.inputs.product}
+          {ctx.fields.product}
         </ctx.Attempt>
       </>
     ),
@@ -1073,7 +1073,7 @@ describe('a grade for each input', () => {
       schema,
       grade: () => true,
       // @ts-expect-error -- not an input of the step.
-      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.inputs.sum}</ctx.Attempt>,
+      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.fields.sum}</ctx.Attempt>,
     })
   })
 })
@@ -1081,7 +1081,7 @@ describe('a grade for each input', () => {
 describe('a vector input', () => {
   const Opposite = createStep({
     schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
-    prompt: (ctx) => <>{ctx.inputs.y}</>,
+    prompt: (ctx) => <>{ctx.fields.y}</>,
     grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
   })
   const field = (a: string, b: string) =>
@@ -1122,7 +1122,7 @@ describe('union data schemas', () => {
             ? `square ${p.data.side}`
             : `rect ${p.data.width}x${p.data.height}`}
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => <div data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</div>,
@@ -1181,7 +1181,7 @@ describe('union data schemas', () => {
 describe('permissions', () => {
   const Guess = createStep({
     schema: { data: {}, inputs: { answer: 'string' } },
-    prompt: (ctx) => <p>{ctx.inputs.answer}</p>,
+    prompt: (ctx) => <p>{ctx.fields.answer}</p>,
     grade: (ctx) => ctx.inputs.answer === '1',
   })
 

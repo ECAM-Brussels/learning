@@ -220,14 +220,14 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   compute?: Compute<T, B, A>
   /**
    * What the student sees: the statement and the fields to answer in.
-   * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
-   * `props.state` reads and sets what has been entered, for custom fields.
+   * `props.data` is the data, and `props.fields` holds a field for each input, to place in the JSX.
+   * `props.draft` reads and sets what has been entered, for custom fields.
    *
    * @example
    * prompt: (ctx) => (
    *   <>
    *     <p>Calculez la dérivée de {tex`${ctx.data.f}`}.</p>
-   *     <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+   *     <Attempt>{tex`f'(x) =`} {ctx.fields.attempt}</Attempt>
    *   </>
    * )
    */
@@ -235,13 +235,13 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
     data: T['data']
     /** What `compute.asked` found. */
     computed: NoInfer<B>
-    inputs: Record<InputName<T>, JSX.Element>
+    fields: Record<InputName<T>, JSX.Element>
     /**
      * `Attempt` from `@learning/components`, whose `field` names one of the step's inputs,
      * for a `grade` that gives a verdict for each.
      *
      * @example
-     * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</ctx.Attempt>
+     * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.fields.alpha}</ctx.Attempt>
      */
     Attempt: Component<
       Omit<ComponentProps<typeof AttemptField>, 'field'> & {
@@ -251,7 +251,7 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
     /**
      * What the student entered: the saved answer, the current draft, and a function to change it.
      */
-    state: {
+    draft: {
       saved?: Partial<T['draft']>
       current: Partial<T['draft']>
       set: <K extends InputName<T>>(

@@ -152,7 +152,7 @@ Pass values straight to a component as JSX props,
 rather than building a typed object first and spreading it:
 
 ```tsx
-<Draw2D target={ctx.data} locked={ctx.state.correct === true} />
+<Draw2D target={ctx.data} locked={ctx.draft.correct === true} />
 ```
 
 ## Random data

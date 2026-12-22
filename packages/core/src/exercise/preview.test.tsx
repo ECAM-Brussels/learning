@@ -43,7 +43,7 @@ const Sum = createStep({
       <p data-testid="question">
         {ctx.data.a} + {ctx.data.b} = ?
       </p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </div>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
@@ -63,7 +63,7 @@ const Even = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">Lequel est pair ?</p>
-      {ctx.inputs.selection}
+      {ctx.fields.selection}
       {[
         ['a', 'Trois'],
         ['b', 'Quatre'],
@@ -97,7 +97,7 @@ const Four = createStep({
             name="four"
             data-field="number"
             data-choice={key}
-            onChange={() => ctx.state.set('number', number)}
+            onChange={() => ctx.draft.set('number', number)}
           />
           {text}
         </label>
@@ -129,7 +129,7 @@ const LateFour = createStep({
               name="late-four"
               data-field="number"
               data-choice={String(number)}
-              onChange={() => ctx.state.set('number', number)}
+              onChange={() => ctx.draft.set('number', number)}
             />
             <span ref={(span) => (labels[i] = span)} />
           </label>
@@ -147,7 +147,7 @@ const Half = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">La moitié de 4 ?</p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </div>
   ),
   help: () => <Even />,

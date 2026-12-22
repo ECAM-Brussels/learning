@@ -37,7 +37,7 @@ export const Expand = createStep({
         Développe <strong>complètement</strong> l'expression suivante:
       </p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.inputs.attempt}
+        {tex`${ctx.data.expr} =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),

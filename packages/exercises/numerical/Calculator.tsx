@@ -71,7 +71,7 @@ export const Calculator = createDerivedStep(PythonCode, {
           <>
             <p>Quel aurait dû être le résultat{'\u202f'}?</p>
             <Attempt>
-              {tex`${props.data.prompt} =`} {ctx.inputs.attempt}
+              {tex`${props.data.prompt} =`} {ctx.fields.attempt}
             </Attempt>
           </>
         )}

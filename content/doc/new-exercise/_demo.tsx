@@ -29,7 +29,7 @@ export const Slope = createStep({
         {'\u202f'}?
       </p>
       <Attempt>
-        {tex`m =`} {ctx.inputs.attempt}
+        {tex`m =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),

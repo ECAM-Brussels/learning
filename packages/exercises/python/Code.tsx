@@ -150,10 +150,10 @@ export const PythonCode = createStep({
         {ctx.data.prompt}
         <Code
           lang="python"
-          children={ctx.state.current.code ?? ctx.data.initialCode}
-          onChange={ctx.state.set.bind(null, 'code')}
+          children={ctx.draft.current.code ?? ctx.data.initialCode}
+          onChange={ctx.draft.set.bind(null, 'code')}
           math={ctx.data.math}
-          run={ctx.state.saved?.code ?? true}
+          run={ctx.draft.saved?.code ?? true}
           mode={ctx.data.mode}
           layout={ctx.data.layout}
           explainErrors={ctx.data.explainErrors}

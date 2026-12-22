@@ -162,7 +162,7 @@ export function useDraft<S extends StepSchema, B, A>(
     get readOnly() {
       return !canSubmit()
     },
-  } satisfies Parameters<StepProps<S, B, A>['prompt']>[0]['state']
+  } satisfies Parameters<StepProps<S, B, A>['prompt']>[0]['draft']
 
   return {
     state,

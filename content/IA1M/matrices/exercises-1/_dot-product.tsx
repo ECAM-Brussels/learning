@@ -139,7 +139,7 @@ export const Similarity = createStep({
           {(name, i) => (
             <ctx.Attempt field={name}>
               {tex`${letter(0)}^T${letter(i() + 1)}=`}
-              {ctx.inputs[name]}
+              {ctx.fields[name]}
             </ctx.Attempt>
           )}
         </For>

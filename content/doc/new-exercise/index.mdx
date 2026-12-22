@@ -115,7 +115,7 @@ export const Slope = createStep({
         {tex`(${ctx.data.x2}, ${ctx.data.y2})`} ?
       </p>
       <Attempt>
-        {tex`m =`} {ctx.inputs.attempt}
+        {tex`m =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -141,7 +141,7 @@ export const Slope = createStep({
 | Partie     | Rôle                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | `schema`   | Les données de la question (`data`) et les réponses de l'étudiant·e (`inputs`), avec leur type  |
-| `prompt`   | L'énoncé ; `ctx.data` contient les données, et `ctx.inputs.attempt` est le champ de réponse     |
+| `prompt`   | L'énoncé ; `ctx.data` contient les données, et `ctx.fields.attempt` est le champ de réponse     |
 | `grade`    | Renvoie vrai si la réponse est juste ; avec une liste de conditions, toutes doivent être vraies |
 | `feedback` | Facultatif : ce qui s'affiche après la réponse, selon `ctx.correct`                             |
 
@@ -156,8 +156,8 @@ Un nom qui n'est pas celui d'un champ, ou un champ que `grade` oublie, est une e
 ```tsx
 prompt: (ctx) => (
   <>
-    <ctx.Attempt field="alpha">{tex`\alpha =`} {ctx.inputs.alpha}</ctx.Attempt>
-    <ctx.Attempt field="beta">{tex`\beta =`} {ctx.inputs.beta}</ctx.Attempt>
+    <ctx.Attempt field="alpha">{tex`\alpha =`} {ctx.fields.alpha}</ctx.Attempt>
+    <ctx.Attempt field="beta">{tex`\beta =`} {ctx.fields.beta}</ctx.Attempt>
   </>
 ),
 grade: (ctx) => ({

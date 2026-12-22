@@ -60,7 +60,7 @@ export const ByHand = createStep({
       {ctx.data.prompt}
       <Attempt>
         <label class="my-4 block">
-          Answer (e.g. <code>{ctx.data.example}</code>): {ctx.inputs.attempt}
+          Answer (e.g. <code>{ctx.data.example}</code>): {ctx.fields.attempt}
         </label>
       </Attempt>
     </>

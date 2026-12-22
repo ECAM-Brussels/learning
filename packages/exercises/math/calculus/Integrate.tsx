@@ -439,7 +439,7 @@ export const Antiderivative = createStep({
       </p>
       <Attempt>
         {tex.display`\int ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -526,7 +526,7 @@ export const LinearInside = createStep({
       </p>
       <Attempt>
         {tex`\displaystyle \int ${ctx.data.f} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.factor} {tex`\cdot`} {ctx.inputs.primitive} {tex`+ C`}
+        {ctx.fields.factor} {tex`\cdot`} {ctx.fields.primitive} {tex`+ C`}
       </Attempt>
     </>
   ),
@@ -618,7 +618,7 @@ export const Integrate = createStep({
       </p>
       <Attempt>
         {tex.display`\int_{${ctx.data.low}}^{${ctx.data.high}} ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

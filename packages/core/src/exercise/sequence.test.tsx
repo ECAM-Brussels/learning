@@ -165,7 +165,7 @@ function Sum(props: { a: number; b?: number; children?: JSX.Element }) {
         <p data-testid="sum">
           {p.data.a} + {p.data.b} = ?
           <StepPosition />
-          {p.inputs.answer}
+          {p.fields.answer}
         </p>
       )}
       feedback={(p) => <span data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</span>}

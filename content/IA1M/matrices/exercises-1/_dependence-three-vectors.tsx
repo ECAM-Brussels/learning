@@ -187,7 +187,7 @@ export const Determinant = createStep({
       <p>Compute the determinant</p>
       <Attempt>
         {tex`${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det()}=`}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

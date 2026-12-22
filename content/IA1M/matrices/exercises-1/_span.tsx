@@ -257,11 +257,11 @@ export const ReadCoefficients = createStep({
       {/* Once graded, α and β each get their own mark, rather than the grade of both. */}
       <ctx.Attempt field="alpha">
         {tex`\alpha=`}
-        {ctx.inputs.alpha}
+        {ctx.fields.alpha}
       </ctx.Attempt>
       <ctx.Attempt field="beta">
         {tex`\beta=`}
-        {ctx.inputs.beta}
+        {ctx.fields.beta}
       </ctx.Attempt>
     </>
   ),

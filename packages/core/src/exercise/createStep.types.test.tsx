@@ -22,15 +22,15 @@ const Sum = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => {
     expectTypeOf(ctx.data).toEqualTypeOf<{ a: number; b: number }>()
-    expectTypeOf(ctx.inputs).toEqualTypeOf<{ answer: JSX.Element }>()
-    expectTypeOf(ctx.state.current).toEqualTypeOf<{ answer?: string }>()
-    ctx.state.set('answer', 'x')
-    ctx.state.set('answer', (previous) => `${previous ?? ''}x`)
+    expectTypeOf(ctx.fields).toEqualTypeOf<{ answer: JSX.Element }>()
+    expectTypeOf(ctx.draft.current).toEqualTypeOf<{ answer?: string }>()
+    ctx.draft.set('answer', 'x')
+    ctx.draft.set('answer', (previous) => `${previous ?? ''}x`)
     // @ts-expect-error -- not an input of the step.
-    ctx.state.set('answr', 'x')
+    ctx.draft.set('answr', 'x')
     // @ts-expect-error -- an answer is entered as text.
-    ctx.state.set('answer', 1)
-    return ctx.inputs.answer
+    ctx.draft.set('answer', 1)
+    return ctx.fields.answer
   },
   grade: (ctx) => {
     expectTypeOf(ctx.data).toEqualTypeOf<{ a: number; b: number }>()
