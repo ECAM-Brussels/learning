@@ -1,4 +1,12 @@
-import { BreadCrumbs, Heading, Meta, Page, SkillMap } from '@learning/components'
+import {
+  BreadCrumbs,
+  Heading,
+  Hero,
+  Meta,
+  Page,
+  SkillConnections,
+  SkillMap,
+} from '@learning/components'
 import { normalizeUrl } from '@learning/core'
 import {
   ancestors,
@@ -60,45 +68,26 @@ function levels(ids: readonly SkillId[], content: () => JSX.Element): JSX.Elemen
   )
 }
 
-function SkillLinks(props: { ids: readonly SkillId[] }) {
-  return (
-    <ul>
-      <For each={props.ids}>
-        {(id) => (
-          <li>
-            <a href={paths.skills(id)()}>{getSkill(id).label.fr}</a>
-          </li>
-        )}
-      </For>
-    </ul>
-  )
-}
-
 function SkillHeader(props: { id: SkillId }) {
   const skill = () => getSkill(props.id)
-  const needed = () => dependents(props.id)
+  const isConnected = () => skill().requires.length > 0 || dependents(props.id).length > 0
   return (
     <>
-      <Heading level={1}>{skill().label.fr}</Heading>
-      <Show when={skill().tracks.length > 0}>
-        <p>
-          Au programme de{' '}: {skill().tracks.join(', ')}
-        </p>
-      </Show>
-      <div class="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-        <Show when={skill().requires.length > 0}>
-          <section>
-            <Heading level={2}>Prérequis</Heading>
-            <SkillLinks ids={skill().requires} />
-          </section>
+      <Hero
+        label={findDomain(props.id).label.fr}
+        title={skill().label.fr}
+        aside={
+          isConnected() ? (
+            <SkillConnections id={props.id} href={(id) => paths.skills(id)()} />
+          ) : undefined
+        }
+      >
+        <Show when={skill().tracks.length > 0}>
+          <p class="mt-5 text-xl/relaxed">
+            Au programme de{'\u00a0'}: {skill().tracks.join(', ')}
+          </p>
         </Show>
-        <Show when={needed().length > 0}>
-          <section>
-            <Heading level={2}>Nécessaire pour</Heading>
-            <SkillLinks ids={needed()} />
-          </section>
-        </Show>
-      </div>
+      </Hero>
       <Show when={skill().children.length > 0 || skill().requires.length > 0}>
         <Heading level={2}>Comment l'acquérir</Heading>
         <SkillMap

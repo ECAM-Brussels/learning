@@ -2,6 +2,7 @@ import {
   ProgressBar,
   ProgressCount,
   ProgressLegend,
+  Spinner,
   Table,
   tw,
   type TableColumn,
@@ -103,7 +104,7 @@ export function CourseTable(props: { course: string }) {
         </Show>
       </div>
       <div class="absolute inset-x-0 top-8 flex justify-center" hidden={!loading()}>
-        <div class="size-10 animate-spin rounded-full border-4 border-sky-300 border-t-transparent" />
+        <Spinner />
       </div>
     </div>
   )
