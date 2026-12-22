@@ -43,7 +43,7 @@ and its fence needs more colons than any directive inside it.
 `teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);
 a deck without it takes the `teachers` of the page's frontmatter, or else of the nearest `_layout.tsx`'s `<Meta>`,
 the course's teachers, who also regrade its exercises (`packages/core/src/exercise/AGENTS.md`).
-The server reads these lists from the sources (`packages/mdx/brackets.ts`, `packages/core/src/pageSources.ts`),
+The server reads these lists from the sources (`packages/mdx/teachers.ts`, `packages/core/src/pageSources.ts`),
 so they must stay literal strings,
 and each drawable deck on a page needs its own `id="…"`.
 

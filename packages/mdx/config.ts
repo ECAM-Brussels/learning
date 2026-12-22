@@ -1,28 +1,47 @@
 import { defineMdastPlugin } from 'satteri'
 import { jsx, readLabel, readText } from './ast.js'
 import { deck } from './deck.ts'
+import { directives, divClasses } from './directives.js'
+import { readFence } from './fence.js'
 import { isDisplayedTex, renderLatex } from './katex.ts'
-import { divClasses, readFence } from './syntax.js'
 
-const directives = ({ source }: { source: string }) =>
+/** What each directive becomes, from the table of `directives.js`; a deck becomes its own (`deck.ts`), once the rest has. */
+const directivesPlugin = ({ source }: { source: string }) =>
   defineMdastPlugin({
     name: 'directives',
     options: { position: true },
     containerDirective(node, ctx) {
-      const { label: labelNode, children } = readLabel(node)
-      const label = labelNode && readText(labelNode)
-
-      ctx.setProperty(node, 'children', children as never)
-      if (node.name === 'div') {
-        const classes = labelNode ? divClasses(source, labelNode) : ''
-        ctx.setProperty(node, 'data', { hName: 'div', hProperties: { class: classes } })
+      const { kind } = Object.hasOwn(directives, node.name) ? directives[node.name]! : {}
+      if (kind === 'deck') return
+      const { label, children } = readLabel(node)
+      // satteri types a directive's children by what Markdown may put there; ours are its own nodes.
+      if (kind === 'div') {
+        ctx.setProperty(node, 'children', children as never)
+        ctx.setProperty(node, 'data', {
+          hName: 'div',
+          hProperties: { class: label ? divClasses(source, label) : '' },
+        })
         return
       }
+      const [list, ...rest] = children
+      // `:::steps` shows the items of its numbered list one by one, each a section.
+      const steps =
+        kind === 'steps' && list?.type === 'list' && list.ordered
+          ? [
+              jsx(
+                'Steps',
+                {},
+                (list.children ?? []).map((item) => jsx('section', {}, item.children)),
+              ),
+              ...rest,
+            ]
+          : children
+      ctx.setProperty(node, 'children', steps as never)
       ctx.setProperty(node, 'data', {
         hName: 'div',
         hProperties: {
           'data-type': node.name,
-          'data-label': label,
+          'data-label': label && readText(label),
           ...node.attributes,
         },
       })
@@ -72,28 +91,9 @@ const math = defineMdastPlugin({
   },
 })
 
-const steps = defineMdastPlugin({
-  name: 'steps',
-  containerDirective(node, ctx) {
-    if (node.name !== 'steps') return
-
-    const { label, children } = readLabel(node)
-    const [list, ...rest] = children
-    if (list?.type !== 'list' || !list.ordered) return
-
-    const sections = (list.children ?? []).map((item) => jsx('section', {}, item.children))
-    const wrapped = jsx('Steps', {}, sections)
-    if (label) {
-      ctx.setProperty(node, 'children', [label, wrapped, ...rest] as never)
-      return
-    }
-    ctx.setProperty(node, 'children', [wrapped, ...rest] as never)
-  },
-})
-
 export default {
   features: { math: true, directive: true },
   mdx: { jsx: true, providerImportSource: '@learning/mdx' },
   // deck last: it moves what the others have turned into components.
-  mdastPlugins: [code, steps, directives, math, deck],
+  mdastPlugins: [code, directivesPlugin, math, deck],
 }

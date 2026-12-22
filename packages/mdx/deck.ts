@@ -1,7 +1,7 @@
 import { defineMdastPlugin } from 'satteri'
 import { jsx as element, isDirective, readLabel, readText as text, type Node } from './ast.js'
+import { deckBrackets } from './directives.js'
 import { renderLatex } from './katex.ts'
-import { deckBrackets } from './syntax.js'
 
 type Attribute =
   | { type: 'mdxJsxAttribute'; name: string; value: null | string | { value: string } }
@@ -170,12 +170,6 @@ function toSlides(children: Node[]): Node[] {
   return slides
 }
 
-/** The text in a deck's brackets, which the directives plugin, run before, keeps as `data-label`. */
-function label(node: Node) {
-  const label = node.data?.hProperties?.['data-label']
-  return typeof label === 'string' ? label : undefined
-}
-
 /**
  * A `:::::deck` block is a presentation.
  * It opens on a title slide when its brackets give one, as `:::::deck[title="…" author="…"]`,
@@ -193,13 +187,13 @@ export const deck = defineMdastPlugin({
     if (Object.keys(node.attributes ?? {}).length > 0) {
       throw new Error('Write a deck\'s title slide in brackets, as `:::::deck[title="…"]`')
     }
-    const source = label(deck)
-    const fields = source === undefined ? undefined : deckBrackets(source)
+    const { label, children } = readLabel(deck)
+    const fields = label && deckBrackets(text(label))
     // Empty brackets still open on a title slide, made from the page's frontmatter.
     const hasTitle =
       fields !== undefined &&
       (Object.keys(fields.title).length > 0 || Object.keys(fields.deck).length === 0)
     const title = hasTitle ? [element('Deck.Title', fields.title)] : []
-    return element('Deck', fields?.deck ?? {}, [...title, ...toSlides(withoutLabel(deck))]) as never
+    return element('Deck', fields?.deck ?? {}, [...title, ...toSlides(children)]) as never
   },
 })

@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-import { deckTeachers } from './brackets'
+import { deckTeachers } from './teachers'
 import { mdx } from './vite'
 
 const root = await mkdtemp(join(tmpdir(), 'mdx-vite-'))

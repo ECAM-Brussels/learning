@@ -28,10 +28,10 @@
     ".": "./index.tsx",
     "./config": "./config.ts",
     "./katex": "./katex.ts",
-    "./brackets": "./brackets.ts",
+    "./teachers": "./teachers.ts",
     "./vite": "./vite.ts",
     "./frontmatter": "./frontmatter.js",
-    "./syntax": "./syntax.js",
+    "./directives": "./directives.js",
     "./coaches": "./coaches.js"
   }
 }

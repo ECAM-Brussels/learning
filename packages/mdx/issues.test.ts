@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { mdxToMdast } from 'satteri'
 import config from './config'
-import { readClasses, readFence, syntaxIssues } from './syntax.js'
+import { readClasses } from './directives.js'
+import { readFence } from './fence.js'
+import { syntaxIssues } from './issues.js'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
 const issues = (source: string) =>

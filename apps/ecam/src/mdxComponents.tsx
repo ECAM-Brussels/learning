@@ -1,6 +1,6 @@
 import { Boundary, Code, Deck, Environment, Formula, Highlight, Steps } from '@learning/components'
 import type { Components } from '@learning/mdx'
-import { environments } from '@learning/mdx/syntax'
+import { environments } from '@learning/mdx/directives'
 import { Show } from 'solid-js'
 
 const findEnvironment = (type?: string) => environments.find((name) => name === type)

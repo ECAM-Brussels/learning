@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { evaluate } from 'satteri'
-import { deckTeachers, metaTeachers } from './brackets.ts'
 import config from './config'
 import { renderLatex } from './katex.ts'
+import { deckTeachers, metaTeachers } from './teachers.ts'
 
 type Tree = { type: string; [prop: string]: unknown }
 
