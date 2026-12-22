@@ -1,3 +1,4 @@
+import type { ExerciseStatus } from '@learning/components'
 import type { SkillId } from '@learning/skills'
 import { useLocation, type CachedFunction } from '@solidjs/router'
 import { createContext, onSettled, type Accessor } from 'solid-js'
@@ -44,6 +45,23 @@ export const StepContext = createContext<Accessor<StepContext & { claim?: () => 
  */
 export const SkillContext = createContext<SkillId | null>(null)
 
+/** What a student did with an exercise: `todo` is opened without an answer, `started` answered without a grade. */
+export function findStatus(
+  exercise: { correct?: boolean | null; submitted?: boolean } | undefined,
+): ExerciseStatus {
+  if (!exercise?.submitted) return 'todo'
+  if (exercise.correct == null) return 'started'
+  return exercise.correct ? 'correct' : 'incorrect'
+}
+
+/** A student's grades in a sequence, by exercise, as its teachers see them. */
+export type StudentProgress = {
+  id: string
+  email: string
+  name: string
+  progress: { i: number; correct: boolean | null }[]
+}
+
 export type ExerciseStats = {
   students: {
     id: string
@@ -74,14 +92,7 @@ export type ExerciseContext = {
     ctx: StepKey,
     step: { data: Record<string, unknown>; skill?: string; stepName?: string; version?: number },
   ) => Promise<void>
-  getStats?: (ctx: SequenceKey) => Promise<
-    {
-      id: string
-      email: string
-      name: string
-      progress: { i: number; correct: boolean | null }[]
-    }[]
-  >
+  getStats?: (ctx: SequenceKey) => Promise<StudentProgress[]>
   watchStats?: (ctx: ExerciseKey) => AsyncIterable<ExerciseStats>
 }
 

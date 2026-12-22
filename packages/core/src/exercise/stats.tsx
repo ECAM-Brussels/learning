@@ -10,13 +10,15 @@ import {
   type TableColumn,
 } from '@learning/components'
 import { createMemo, Show, useContext } from 'solid-js'
-import { TeacherLinks, type ExerciseContext, type ExerciseStats as Stats } from './context'
+import {
+  findStatus,
+  TeacherLinks,
+  type ExerciseStats as Stats,
+  type StudentProgress,
+} from './context'
 import { linkClass, toolClass } from './grading/shared'
 
-type SequenceProgress = Awaited<ReturnType<NonNullable<ExerciseContext['getStats']>>>
-
 type Student = Stats['students'][number]
-type Status = ExerciseStatus
 
 /** What a status says of a student: `todo` is one who opened the exercise without answering it. */
 const labels = {
@@ -24,14 +26,8 @@ const labels = {
   incorrect: 'Échoué',
   started: 'En cours',
   todo: 'Pas encore répondu',
-} satisfies Record<Status, string>
-const label = (status: Status) => labels[status]
-
-function readStatus(student: Student): Status {
-  if (student.correct === true) return 'correct'
-  if (student.correct === false) return 'incorrect'
-  return student.submitted ? 'started' : 'todo'
-}
+} satisfies Record<ExerciseStatus, string>
+const label = (status: ExerciseStatus) => labels[status]
 
 export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
   return (
@@ -46,7 +42,7 @@ export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
   )
 }
 
-export function SequenceStats(props: { fetch: () => Promise<SequenceProgress> }) {
+export function SequenceStats(props: { fetch: () => Promise<StudentProgress[]> }) {
   return (
     <Modal
       trigger="Montrer la progression des étudiant·es"
@@ -93,7 +89,7 @@ function nameColumn<Row extends { id: string; name: string }>(
   }
 }
 
-function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
+function SequenceTable(props: { fetch: () => Promise<StudentProgress[]> }) {
   const profile = useContext(TeacherLinks)?.student ?? null
   const progress = createMemo(() => props.fetch(), { name: 'sequenceStats' })
   const students = createMemo(() =>
@@ -162,7 +158,7 @@ function SequenceTable(props: { fetch: () => Promise<SequenceProgress> }) {
 
 const studentColumns = (
   profile: ((id: string) => string) | null,
-): TableColumn<Student & { status: Status }>[] => [
+): TableColumn<Student & { status: ExerciseStatus }>[] => [
   nameColumn(profile),
   {
     id: 'email',
@@ -189,7 +185,7 @@ function StatsContent(props: { watch: () => AsyncIterable<Stats> }) {
   const columns = studentColumns(useContext(TeacherLinks)?.student ?? null)
   const stats = createMemo(() => props.watch(), { name: 'exerciseStats' })
   const students = createMemo(() =>
-    stats().students.map((student) => ({ ...student, status: readStatus(student) })),
+    stats().students.map((student) => ({ ...student, status: findStatus(student) })),
   )
   const counts = createMemo(() => countStatuses(students()), { name: 'exerciseStatusCounts' })
   const total = () => students().length

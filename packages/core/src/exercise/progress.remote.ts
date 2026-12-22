@@ -7,6 +7,7 @@ import { and, eq, isNotNull, like, max } from 'drizzle-orm'
 import { normalizeUrl, openPages, type PageEntry } from '../pages'
 import { ensurePermissions, getRole } from '../permissions'
 import { findRole } from '../roles'
+import { findStatus } from './context'
 import { exercise } from './exercises'
 
 export type PageProgress = {
@@ -25,12 +26,6 @@ export type PageProgress = {
 }
 
 type Row = { correct: boolean | null; submitted: boolean; lastActive: Date }
-
-function readStatus(row: Row | undefined): ExerciseStatus {
-  if (!row?.submitted) return 'todo'
-  if (row.correct === null) return 'started'
-  return row.correct ? 'correct' : 'incorrect'
-}
 
 type SavedExercise = Row & { url: string; sequenceId: string; sequencePosition: number }
 
@@ -75,14 +70,14 @@ function summarize(rows: SavedExercise[], pages: [string, PageEntry][]): PagePro
             sequenceId: sequence.id,
             sequencePosition: 0,
             generated: true as const,
-            status: readStatus(last),
+            status: findStatus(last),
           },
         ]
       }
       return Array.from({ length: sequence.exercises }, (_, sequencePosition) => ({
         sequenceId: sequence.id,
         sequencePosition,
-        status: readStatus(counted.find((row) => row.sequencePosition === sequencePosition)),
+        status: findStatus(counted.find((row) => row.sequencePosition === sequencePosition)),
       }))
     })
     return { url, title: page.title, course: page.course, lastActive, exercises }
