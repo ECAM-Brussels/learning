@@ -37,14 +37,14 @@ export const Discretization = () => (
         </p>
       }
       tests={(expect) => ({
-        'La variable x est un vecteur de 100 points': expect
+        'La variable `x` est un vecteur de 100 points': expect
           .with('len(x)')
           .toReturn(100, { mistakes: lengthMistakes(100) }),
-        'La première composante de x est 0': expect.with('x[0]').toReturn(0),
-        'La dernière composante de x est 10': expect
+        'La première composante de `x` est `0`': expect.with('x[0]').toReturn(0),
+        'La dernière composante de `x` est `10`': expect
           .with('x[-1]')
           .toReturn(10, { mistakes: orderMistake(100) }),
-        'Les points de x sont uniformément répartis entre 0 et 10': expect
+        'Les points de `x` sont uniformément répartis entre 0 et 10': expect
           .with(uniform)
           .toReturn(true),
       })}
@@ -69,14 +69,14 @@ export const Discretization = () => (
         </p>
       }
       tests={(expect) => ({
-        'La variable x est un vecteur de 50 points': expect
+        'La variable `x` est un vecteur de 50 points': expect
           .with('len(x)')
           .toReturn(50, { mistakes: lengthMistakes(50) }),
-        'La première composante de x est -pi': expect.with('x[0]').toReturn(-Math.PI),
-        'La dernière composante de x est pi': expect
+        'La première composante de `x` est `-pi`': expect.with('x[0]').toReturn(-Math.PI),
+        'La dernière composante de `x` est `pi`': expect
           .with('x[-1]')
           .toReturn(Math.PI, { mistakes: orderMistake(50) }),
-        'Les points de x sont uniformément répartis': expect.with(uniform).toReturn(true),
+        'Les points de `x` sont uniformément répartis': expect.with(uniform).toReturn(true),
       })}
       mistakes={(code) => ({
         '`np.arange` s’arrête avant la borne de fin\u00a0: `np.linspace` donne des points de -π à π inclus.':
@@ -105,16 +105,16 @@ export const Discretization = () => (
         </>
       }
       tests={(expect) => ({
-        'La variable x a le bon nombre de composantes': expect.with('len(x)').toReturn(11, {
+        'La variable `x` a le bon nombre de composantes': expect.with('len(x)').toReturn(11, {
           mistakes: {
             '`np.arange(10)` s’arrête à 9\u00a0: la borne de fin n’est pas incluse.': 10,
           },
         }),
-        'La première composante de x est 0': expect.with('x[0]').toReturn(0),
-        'La dernière composante de x est 10': expect.with('x[-1]').toReturn(10),
-        'Les points de x sont uniformément répartis': expect.with(uniform).toReturn(true),
+        'La première composante de `x` est `0`': expect.with('x[0]').toReturn(0),
+        'La dernière composante de `x` est `10`': expect.with('x[-1]').toReturn(10),
+        'Les points de `x` sont uniformément répartis': expect.with(uniform).toReturn(true),
         // Once x is right, as the tests above ask, y is the very sequence.
-        'La variable y est la suite géométrique de raison 2 et de premier terme 3': expect
+        'La variable `y` est la suite géométrique de raison 2 et de premier terme 3': expect
           .with('y')
           .result()
           .toEqualThatOf('3 * 2 ** np.arange(11)', {

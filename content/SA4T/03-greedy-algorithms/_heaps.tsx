@@ -101,7 +101,7 @@ export const JobsWithHeap = () => (
           pass
     `}
     tests={(expect) => ({
-      'job_sequencing is correct': expect
+      '`job_sequencing` is correct': expect
         .function('job_sequencing')
         .toBehaveLike(JOBS_HEAP_MODEL, [
           'job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])',

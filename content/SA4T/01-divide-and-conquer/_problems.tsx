@@ -36,7 +36,7 @@ export const Maximum = () => (
             pass
       `}
       tests={(expect) => ({
-        'maximum calls itself': expect.code.toCall('maximum'),
+        '`maximum` calls itself': expect.code.toCall('maximum'),
         'The example': expect
           .function('maximum')
           .toBehaveLike(MAXIMUM_MODEL, ['maximum([3, 8, 1, 5])']),
@@ -115,7 +115,7 @@ export const BinarySearch = () => (
             pass
       `}
       tests={(expect) => ({
-        'contains calls itself': expect.code.toCall('contains'),
+        '`contains` calls itself': expect.code.toCall('contains'),
         'The examples': expect
           .function('contains')
           .toBehaveLike(CONTAINS_MODEL, [
@@ -207,12 +207,12 @@ export const Power = () => (
             pass
       `}
       tests={(expect) => ({
-        'Neither ** nor pow': expect.code.not.toMatch(/\*\*|\bpow\b/),
-        'power calls itself': expect.code.toCall('power'),
+        'Neither `**` nor `pow`': expect.code.not.toMatch(/\*\*|\bpow\b/),
+        '`power` calls itself': expect.code.toCall('power'),
         'The examples': expect
           .function('power')
           .toBehaveLike(POWER_MODEL, ['power(3, 4)', 'power(2, 5)']),
-        'n = 0 and n = 1': expect
+        '`n = 0` and `n = 1`': expect
           .function('power')
           .toBehaveLike(POWER_MODEL, ['power(7, 0)', 'power(7, 1)']),
         'Odd and even exponents': expect
@@ -223,7 +223,7 @@ export const Power = () => (
             'power(-2, 7)',
             'power(1.5, 6)',
           ]),
-        'Fast enough on n = 10¹⁸': expect
+        'Fast enough on `n = 10**18`': expect
           .function('power')
           .toBehaveLike(POWER_MODEL, ['power(1, 10 ** 18)']),
       })}

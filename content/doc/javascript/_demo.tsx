@@ -16,10 +16,10 @@ export const Square = () => (
       }
     `}
     tests={(expect) => ({
-      'carre est correcte': expect
+      '`carre` est correcte': expect
         .function('carre')
         .toBehaveLike('const carre = (x) => x * x', [[3], [-2], [0.5]]),
-      "Pas d'appel à Math.pow": expect.code.not.toCall('Math.pow'),
+      "Pas d'appel à `Math.pow`": expect.code.not.toCall('Math.pow'),
     })}
   />
 )

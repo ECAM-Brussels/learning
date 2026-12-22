@@ -73,7 +73,7 @@ export const MinPath = () => (
           pass
     `}
       tests={(expect) => ({
-        'min_path is correct': expect
+        '`min_path` is correct': expect
           .function('min_path')
           .toBehaveLike(PATH_MODEL, [
             'min_path([[1, 3, 1], [1, 5, 1], [4, 2, 1]])',
@@ -142,7 +142,7 @@ export const MinPath = () => (
           pass
     `}
       tests={(expect) => ({
-        'min_path_cells is defined': expect.function('min_path_cells').toExist(),
+        '`min_path_cells` is defined': expect.function('min_path_cells').toExist(),
         'The example': expect
           .function('min_path_cells')
           .toPass(PATH_CHECK, ['min_path_cells([[1, 3, 1], [1, 5, 1], [4, 2, 1]])']),

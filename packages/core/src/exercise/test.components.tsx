@@ -15,6 +15,7 @@ await mock.module('@learning/components', async () => {
   const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
+  const { InlineCode, TestResults } = await import('../../../components/src/TestResults')
   const { PageRecorder, useLang } = await import('../../../components/src/Meta')
   const progress = await import('../../../components/src/Progress')
   const notation = await import('../../../components/src/MathNotation')
@@ -71,6 +72,8 @@ await mock.module('@learning/components', async () => {
     PageRecorder,
     Scope,
     Table,
+    TestResults,
+    InlineCode,
     useLang,
     MathField: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => (
       <input data-testid="math-field" {...props} />

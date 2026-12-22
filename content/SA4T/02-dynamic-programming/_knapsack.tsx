@@ -66,7 +66,7 @@ export const Knapsack = () => (
           pass
     `}
       tests={(expect) => ({
-        'knapsack is correct': expect
+        '`knapsack` is correct': expect
           .function('knapsack')
           .toBehaveLike(KNAPSACK_MODEL, [
             'knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)',
@@ -130,7 +130,7 @@ export const Knapsack = () => (
           pass
     `}
       tests={(expect) => ({
-        'knapsack_items is defined': expect.function('knapsack_items').toExist(),
+        '`knapsack_items` is defined': expect.function('knapsack_items').toExist(),
         'A small knapsack': expect
           .function('knapsack_items')
           .toPass(KNAPSACK_CHECK, ['knapsack_items([1, 3, 4, 5], [1, 4, 5, 7], 7)']),

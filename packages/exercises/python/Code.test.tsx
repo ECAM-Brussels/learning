@@ -126,6 +126,20 @@ describe('What a student reads under a Python exercise', () => {
     expect(text).toContain('moyenne([1, 2]) renvoie 1, au lieu de 1.5')
   })
 
+  test('that a function computes its answer without returning it', async () => {
+    const code = dedent /* python */ `
+      def moyenne(l):
+          sum(l) / len(l)
+    `
+    const text = await showFeedback(
+      'py-feedback-no-return',
+      () => <PythonCode id="py-feedback-no-return" {...question} />,
+      code,
+      'ne renvoie rien',
+    )
+    expect(text).toContain('termine-la par return, suivi de la valeur à renvoyer')
+  })
+
   test('that every check passes', async () => {
     const code = dedent /* python */ `
       def moyenne(l):

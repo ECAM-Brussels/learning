@@ -65,7 +65,7 @@ export const LCS = () => (
           pass
     `}
       tests={(expect) => ({
-        'lcs is correct': expect
+        '`lcs` is correct': expect
           .function('lcs')
           .toBehaveLike(LCS_MODEL, [
             'lcs("ABCBDAB", "BDCABA")',
@@ -136,8 +136,8 @@ export const LCS = () => (
           pass
     `}
       tests={(expect) => ({
-        'lcs_string is defined': expect.function('lcs_string').toExist(),
-        'A longest common subsequence of ABCBDAB and BDCABA': expect
+        '`lcs_string` is defined': expect.function('lcs_string').toExist(),
+        'A longest common subsequence of `ABCBDAB` and `BDCABA`': expect
           .function('lcs_string')
           .toPass(LCS_CHECK, ['lcs_string("ABCBDAB", "BDCABA")']),
         'An empty string has none': expect

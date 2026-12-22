@@ -176,7 +176,7 @@ export const Sudoku = () => (
             pass
       `}
       tests={(expect) => ({
-        'solve calls itself': expect.code.toCall('solve'),
+        '`solve` calls itself': expect.code.toCall('solve'),
         'The grid of the slides': expect.function('solve').toPass(SUDOKU_CHECK, [[PUZZLE]]),
         'An empty grid': expect
           .function('solve')

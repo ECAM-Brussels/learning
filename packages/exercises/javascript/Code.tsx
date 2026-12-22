@@ -1,8 +1,8 @@
-import { CheckMark, Code } from '@learning/components'
+import { Code, TestResults } from '@learning/components'
 import { createStep, omitFromJSON, StepContext } from '@learning/core'
 import { javascript, type Check, type CheckResult, type JavaScriptApi } from '@learning/repl'
 import { mapAsync } from 'es-toolkit'
-import { createMemo, createProjection, For, Show, useContext } from 'solid-js'
+import { createProjection, useContext } from 'solid-js'
 import * as v from 'valibot'
 
 type Expect = ReturnType<typeof javascript.expect>
@@ -184,28 +184,7 @@ export const JavaScriptCode = createStep({
   },
   feedback: (ctx) => {
     const tests = createProjection(() => run(ctx.data, ctx.inputs.code), [])
-    const passed = createMemo(() => tests.filter((t) => t.passed).length)
-    return (
-      <details class="not-prose">
-        <summary>
-          {passed()} test{passed() !== 1 ? 's' : ''} correct{passed() !== 1 ? 's' : ''} sur{' '}
-          {tests.length}
-          <CheckMark value={tests.every((t) => t.passed)} />
-        </summary>
-        <ul class="list-disc pl-4">
-          <For each={tests}>
-            {(test) => (
-              <li>
-                <code>{test.desc}</code> <CheckMark value={test.passed} />
-                <Show when={test.message}>
-                  <div class="text-sm whitespace-pre-wrap text-red-800">{test.message}</div>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ul>
-      </details>
-    )
+    return <TestResults tests={tests} />
   },
   name: 'javascript/Code/JavaScriptCode',
 })

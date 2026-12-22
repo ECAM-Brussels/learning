@@ -300,6 +300,17 @@ def _function(check):
             ),
             wrong,
         )
+        if (
+            value is None
+            and right is not None
+            and mistake is None
+            and not printed.getvalue().strip()
+            and _returns_nothing(check["code"], name)
+        ):
+            return {
+                **_verdict(False, f"{shown} renvoie None, au lieu de {_short(right)}"),
+                "returns_nothing": True,
+            }
         if value is None and printed.getvalue().strip():
             return _verdict(
                 False,
@@ -312,6 +323,22 @@ def _function(check):
             mistake,
         )
     return _verdict(True)
+
+
+def _returns_nothing(code, name):
+    """Whether the function `name` that `code` defines has no `return` with a value."""
+    try:
+        tree = _ast.parse(code)
+    except SyntaxError:
+        return False
+    for node in _ast.walk(tree):
+        if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name == name:
+            return not any(
+                isinstance(inner, (_ast.Return, _ast.Yield, _ast.YieldFrom))
+                and inner.value is not None
+                for inner in _ast.walk(node)
+            )
+    return False
 
 
 def _raised(message, error):

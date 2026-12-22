@@ -78,7 +78,7 @@ export const Coins = () => (
           pass
     `}
       tests={(expect) => ({
-        'min_coins is correct': expect
+        '`min_coins` is correct': expect
           .function('min_coins')
           .toBehaveLike(COINS_MODEL, [
             'min_coins([1, 3, 4], 6)',
@@ -138,7 +138,7 @@ export const Coins = () => (
           pass
     `}
       tests={(expect) => ({
-        'coins_used is defined': expect.function('coins_used').toExist(),
+        '`coins_used` is defined': expect.function('coins_used').toExist(),
         'Where greedy fails: 6 with 1, 3 and 4': expect
           .function('coins_used')
           .toPass(COINS_CHECK, ['coins_used([1, 3, 4], 6)']),

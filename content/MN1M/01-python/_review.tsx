@@ -43,9 +43,9 @@ export function Review() {
                 'a * np.cross(b, c)',
             },
           }),
-          'numpy est importé': expect.code.toImport('numpy'),
-          'cross est utilisé': expect.code.toCall('np.cross'),
-          'dot ou @ est utilisé': expect.code.toMatch(/dot|@/),
+          '`numpy` est importé': expect.code.toImport('numpy'),
+          '`cross` est utilisé': expect.code.toCall('np.cross'),
+          '`dot` ou `@` est utilisé': expect.code.toMatch(/dot|@/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -76,7 +76,7 @@ export function Review() {
                 'B - A',
             },
           }),
-          'numpy est importé': expect.code.toImport('numpy'),
+          '`numpy` est importé': expect.code.toImport('numpy'),
         })}
         solution={{
           code: dedent /* python */ `
@@ -105,8 +105,8 @@ export function Review() {
                 COSINE,
             },
           }),
-          'numpy est importé': expect.code.toImport('numpy'),
-          'arccos est utilisé': expect.code.toCall('np.arccos'),
+          '`numpy` est importé': expect.code.toImport('numpy'),
+          '`arccos` est utilisé': expect.code.toCall('np.arccos'),
         })}
         mistakes={(code) => ({
           'Sans parenthèses, `/` ne divise que par la première norme\u00a0: écris `/ (np.linalg.norm(a) * np.linalg.norm(b))`.':
@@ -141,9 +141,9 @@ export function Review() {
               'Tu donnes la somme des carrés des coordonnées\u00a0: la norme en est la racine carrée.': /* python */ `9 + 4 + 16 + 81`,
             },
           }),
-          'numpy est importé': expect.code.toImport('numpy'),
-          'sqrt est utilisé': expect.code.toCall('np.sqrt'),
-          "linalg n'est pas utilisé": expect.code.not.toMatch(/linalg/),
+          '`numpy` est importé': expect.code.toImport('numpy'),
+          '`sqrt` est utilisé': expect.code.toCall('np.sqrt'),
+          "`linalg` n'est pas utilisé": expect.code.not.toMatch(/linalg/),
         })}
         mistakes={(code) => ({
           '`np.linalg.norm` est justement ce que l’exercice te demande de refaire\u00a0: calcule la racine de la somme des carrés.':
@@ -178,7 +178,7 @@ export function Review() {
                 '(a @ b) / (a @ a) * a',
             },
           }),
-          'numpy est importé': expect.code.toImport('numpy'),
+          '`numpy` est importé': expect.code.toImport('numpy'),
         })}
         solution={{
           code: dedent /* python */ `

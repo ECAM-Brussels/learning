@@ -34,7 +34,7 @@ export function Slope() {
         </>
       }
       tests={(expect) => ({
-        'pente est correcte': expect.function('pente').toBehaveLike(
+        '`pente` est correcte': expect.function('pente').toBehaveLike(
           dedent /* python */ `
               def pente(a, b):
                   return (b[1] - a[1]) / (b[0] - a[0])

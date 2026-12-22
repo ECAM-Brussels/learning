@@ -1,9 +1,9 @@
-import { CheckMark, Coach, Code } from '@learning/components'
+import { Coach, Code, InlineCode, TestResults } from '@learning/components'
 import { createStep, omitFromJSON } from '@learning/core'
 import { python, type Check, type CheckResult } from '@learning/repl'
 import { explainError, type ErrorExplanation } from '@learning/repl/python/explain'
 import { mapAsync } from 'es-toolkit'
-import { createMemo, createProjection, For, Show } from 'solid-js'
+import { createMemo, createProjection, Show } from 'solid-js'
 import * as v from 'valibot'
 import { commonMistakes, type CodeChecks, type Mistakes } from './mistakes'
 
@@ -73,16 +73,12 @@ export function PythonMistake(props: {
         <Coach>
           <Show when={mistake().line}>
             {(line) => (
-              <strong>
+              <span class="mr-1.5 rounded-md bg-emerald-200/70 px-1.5 py-0.5 text-xs font-semibold text-emerald-900">
                 Ligne {line()}
-                {'\u00a0'}:{' '}
-              </strong>
+              </span>
             )}
           </Show>
-          {/* Code is written between backticks: every other part. */}
-          {mistake()
-            .text.split('`')
-            .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
+          <InlineCode text={mistake().text} />
         </Coach>
       )}
     </Show>
@@ -92,7 +88,7 @@ export function PythonMistake(props: {
 /**
  * A Python exercise: the student writes code in an editor, runs it in the page,
  * and it is corrected by checks written with `expect`.
- * Each check has a description, shown with a check mark or a cross,
+ * Each check has a description, shown with a check mark or a cross, code in it between backticks,
  * and the reason when it fails, such as `moyenne([5]) renvoie 5, au lieu de 5.0`.
  * The answer is right when every check passes.
  * Hover `expect`'s methods in `tests` for their description and an example.
@@ -233,7 +229,6 @@ export const PythonCode = createStep({
         })),
       [],
     )
-    const passed = createMemo(() => tests.filter((t) => t.passed).length)
     return (
       <>
         <Show when={!ctx.correct}>
@@ -244,25 +239,7 @@ export const PythonCode = createStep({
             mistakes={ctx.data.mistakes}
           />
         </Show>
-        <details class="not-prose">
-          <summary>
-            {passed()} test{passed() !== 1 ? 's' : ''} correct{passed() !== 1 ? 's' : ''} sur{' '}
-            {tests.length}
-            <CheckMark value={tests.every((t) => t.passed)} />
-          </summary>
-          <ul class="list-disc pl-4">
-            <For each={tests}>
-              {(test) => (
-                <li>
-                  <code>{test.desc}</code> <CheckMark value={test.passed} />
-                  <Show when={test.message}>
-                    <div class="text-sm whitespace-pre-wrap text-red-800">{test.message}</div>
-                  </Show>
-                </li>
-              )}
-            </For>
-          </ul>
-        </details>
+        <TestResults tests={tests} class="mt-3" />
       </>
     )
   },
