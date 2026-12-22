@@ -1,6 +1,8 @@
 FROM oven/bun:1.4.5 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
+# The fixes `bun install` applies to dependencies (`patchedDependencies`).
+COPY patches/ patches/
 COPY --parents apps/*/package.json packages/*/package.json ./
 RUN bun install --frozen-lockfile --ignore-scripts --filter '@learning/db'
 COPY packages/db/ packages/db/
