@@ -39,7 +39,7 @@ import {
  *   prompt: (ctx) => (
  *     <>
  *       <p>Calculez la dérivée de {tex`f(x) = ${ctx.data.f}`}.</p>
- *       <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+ *       <Attempt>{tex`f'(x) =`} {ctx.fields.attempt}</Attempt>
  *     </>
  *   ),
  *   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.f.diff()),
