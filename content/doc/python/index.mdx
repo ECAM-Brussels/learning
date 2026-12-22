@@ -46,16 +46,17 @@ ou ``/* python */ `…` `` s'il tient sur une ligne :
 VS Code le colore alors comme du Python.
 `bun run lint` signale le code écrit autrement, et le corrige le plus souvent.
 
-| Attribut        | Rôle                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `prompt`        | L'énoncé                                                                                                             |
-| `tests`         | Les tests, écrits avec `expect`                                                                                      |
-| `initialCode`   | Le code affiché au départ                                                                                            |
-| `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                                              |
-| `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs                           |
-| `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable                           |
-| `explainErrors` | `false` n'affiche que le message d'erreur de Python, sans l'explication du coach                                     |
-| `solution`      | Un code juste, que les tests du site corrigent ([tester avec une solution](/doc/exercises#tester-avec-une-solution)) |
+| Attribut        | Rôle                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prompt`        | L'énoncé                                                                                                                                              |
+| `tests`         | Les tests, écrits avec `expect`                                                                                                                       |
+| `mistakes`      | Les erreurs fréquentes qui se lisent dans le code, que le coach nomme quand la réponse est fausse ([les erreurs fréquentes](#les-erreurs-fréquentes)) |
+| `initialCode`   | Le code affiché au départ                                                                                                                             |
+| `math`          | Ajoute NumPy et les nombres duaux, et affiche les graphiques Matplotlib                                                                               |
+| `mode`          | `'manual'` n'exécute le code que lorsque l'étudiant·e clique, utile pour les calculs longs                                                            |
+| `layout`        | `'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable                                                            |
+| `explainErrors` | `false` n'affiche que le message d'erreur de Python, sans l'explication du coach                                                                      |
+| `solution`      | Un code juste, que les tests du site corrigent ([tester avec une solution](/doc/exercises#tester-avec-une-solution))                                  |
 
 ## Les vérifications
 
@@ -262,6 +263,73 @@ Avec `mode='manual'`, les erreurs s'affichent dès que l'étudiant·e lance le c
 `explainErrors={false}` n'affiche que le message de Python,
 par exemple dans un exercice qui apprend justement à le lire.
 
+### Les erreurs fréquentes
+
+Quand la réponse est fausse,
+le coach dit ce qui ne va pas, en une phrase, au-dessus des tests.
+Donnez-lui les erreurs que les étudiant·es font le plus,
+de la plus fréquente à la moins fréquente,
+chacune avec ce que dit le coach,
+où le code s'écrit entre accents graves.
+Les erreurs ne changent pas la note : elles ne font qu'aider à corriger.
+
+Une erreur qui donne une mauvaise valeur va avec la vérification de cette valeur,
+dans son dernier argument : `mistakes`, où chaque erreur s'écrit comme la bonne réponse,
+un programme pour `toEqualThatOf`, un modèle de fonction pour `toBehaveLike`,
+une valeur pour `toShow`, `toReturn` et `toBe`,
+une fonction en `x` pour `matplotlib.plot`.
+Quand la vérification échoue,
+le coach nomme la première erreur dont le code donne la valeur.
+Une erreur qui donne la bonne valeur, comme certaines avec certaines données, n'en est pas une :
+le coach ne la nomme pas.
+
+```tsx
+<PythonCode
+  id="angle"
+  math
+  prompt={<p>Calculez, en degrés, l'angle dont le cosinus vaut 0,5.</p>}
+  tests={(expect) => ({
+    'Résultat final': expect.toShow(60, {
+      mistakes: {
+        'Ton angle est en radians : convertis-le en degrés avec `np.degrees(…)`.': Math.acos(0.5),
+      },
+    }),
+  })}
+/>
+```
+
+<Demo.Angle />
+
+Une erreur qui se lit dans le code, une cause plutôt qu'une valeur,
+va dans l'attribut `mistakes` de l'exercice,
+avec une vérification du code (`code.toMatch`, `code.toCall`, `code.toSatisfy`…)
+qui passe quand le code fait l'erreur :
+
+```tsx
+mistakes={(code) => ({
+  '`math.log` calcule le logarithme naturel : le logarithme en base 10 s’écrit `math.log10`.':
+    code.toCall('math.log'),
+})}
+```
+
+Le coach nomme d'abord la première de ces causes que le code montre,
+puis l'erreur que nomme la première vérification qui échoue,
+puis celles de tout exercice
+(`^` pour une puissance, `3.14` pour π, `10e-6` pour 10⁻⁶),
+et sinon il explique l'erreur sur laquelle le code s'arrête, comme sous l'éditeur,
+ou celle qu'une fonction lève quand une vérification l'appelle.
+Un code qui calcule sans rien afficher ni donner en dernière ligne
+est nommé par la vérification de sa valeur.
+
+`@learning/exercises/python/mistakes` donne les causes que plusieurs exercices partagent :
+`printsInsteadOfReturning`, une fonction qui affiche au lieu de renvoyer,
+`plotMistakes`, ce qui rate dans un graphique,
+et `dualMistakes`, un nombre dual ajouté après avoir appliqué f.
+Les exercices tout faits de `@learning/exercises` ont déjà les leurs :
+`Calculator` reconnaît `math.log` à la place de `math.log10`,
+`NumericalIntegral` une partition de n points au lieu de n intervalles,
+`DifferentialQuotient` un autre quotient que celui demandé, etc.
+
 ## Les graphiques
 
 Avec `math`, les vérifications suivantes portent sur les graphiques Matplotlib de l'étudiant·e :
@@ -271,6 +339,7 @@ Avec `math`, les vérifications suivantes portent sur les graphiques Matplotlib 
 | `expect.matplotlib.plot('np.sin(x)', -3, 3)`                 | Un graphique contient la courbe de $\sin x$ sur $[-3, 3]$          |
 | `expect.matplotlib.plot('np.sin(x)', -3, 3, { points: 20 })` | Pareil, avec au moins $20$ points au lieu de $41$                  |
 | `expect.matplotlib.scatter([1, 2, 3], [1, 4, 9])`            | Un nuage contient ces points, dans n'importe quel ordre            |
+| `expect.matplotlib.line([0, 1, 2], [0, 1, 0])`               | Une courbe relie ces points, dans cet ordre                        |
 | `expect.matplotlib.xLabel().toMatch(/x/)`                    | L'axe horizontal a un nom qui contient « x »                       |
 | `expect.matplotlib.yLabel().toMatch(/y/)`                    | L'axe vertical a un nom qui contient « y »                         |
 | `expect.matplotlib.title().toMatch(/sinus/i)`                | Le titre contient « sinus »                                        |
@@ -368,7 +437,10 @@ pour vérifier que les tests font la différence.
 :::
 
 :::remark[Les anciens exercices]
-Certains anciens exercices utilisent `Matplotlib`, `PythonFunction` ou une liste de tests `{ desc, test, check }`.
-Ces formes sont dépréciées :
-les nouveaux exercices utilisent `PythonCode` et `expect`.
+Certains anciens exercices utilisent `Matplotlib` ou `PythonFunction`,
+qui gardent les réponses enregistrées sous leur nom.
+Leurs tests s'écrivent aussi avec `expect`,
+mais les nouveaux exercices utilisent `PythonCode` :
+avec `math` pour un graphique,
+et `expect.function(nom)` pour une fonction.
 :::

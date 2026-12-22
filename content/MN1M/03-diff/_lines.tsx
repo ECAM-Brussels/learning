@@ -1,9 +1,10 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+/* eslint-disable @typescript-eslint/no-deprecated -- Matplotlib and PythonFunction keep the answers saved under their names. */
 import { CheckMark, Code } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 import { PythonFunction } from '@learning/exercises/python/Function'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
+import { printsInsteadOfReturning } from '@learning/exercises/python/mistakes'
 import { dedent } from 'es-toolkit/string'
 
 export function Slope() {
@@ -32,12 +33,30 @@ export function Slope() {
           </p>
         </>
       }
-      tests={[
-        { input: ['[1, 2]', '[3, 4]'], correct: (output) => output === '1' },
-        { input: ['[0, 0]', '[1, 4]'], correct: (output) => output === '4' },
-        { input: ['[0, 0]', '[1, -3]'], correct: (output) => output === '-3' },
-        { input: ['[-2, 8]', '[-1, 5]'], correct: (output) => output === '-3' },
-      ]}
+      tests={(expect) => ({
+        'pente est correcte': expect.function('pente').toBehaveLike(
+          dedent /* python */ `
+              def pente(a, b):
+                  return (b[1] - a[1]) / (b[0] - a[0])
+            `,
+          ['[1, 2], [3, 4]', '[0, 0], [1, 4]', '[0, 0], [1, -3]', '[-2, 8], [-1, 5]'],
+          {
+            mistakes: {
+              'Ta pente est l’inverse de la bonne\u00a0: c’est la différence des ordonnées, `y`, qu’on divise par celle des abscisses, `x`.': dedent /* python */ `
+                def pente(a, b):
+                    return (b[0] - a[0]) / (b[1] - a[1])
+              `,
+            },
+          },
+        ),
+      })}
+      mistakes={(code) => ({
+        ...printsInsteadOfReturning(code),
+        'Une liste commence à la position 0\u00a0: l’abscisse d’un point `a` est `a[0]`, son ordonnée `a[1]`.':
+          code.toMatch(/\[\s*2\s*\]/),
+        'Sans parenthèses, `/` ne divise que le dernier terme\u00a0: mets chaque différence entre parenthèses.':
+          code.toMatch(/\]\s*-\s*\w+\[\d\]\s*\//),
+      })}
       solution={{
         code: dedent /* python */ `
           def pente(a, b):
@@ -99,10 +118,18 @@ export function Secant() {
             par le point {tex`(-3, -4)`}. Nommez les axes.
           </p>
         }
-        tests={[
-          { type: 'plot', x: [-5, 5], y: '-2 * (x + 3) - 4' },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La droite est tracée': expect.matplotlib.plot('-2 * (x + 3) - 4', -5, 5, {
+            mistakes: {
+              'La droite passe par `(-3, -4)`\u00a0: dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.':
+                '-2 * (x - 3) - 4',
+              'Ta droite a la bonne pente, mais ne passe pas par `(-3, -4)`\u00a0: sa forme est `pente * (x - a) + b`.':
+                '-2 * x - 4',
+            },
+          }),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -123,15 +150,22 @@ export function Secant() {
             qui croise le graphe en {tex`x = -2`} et {tex`x = 2`}. Nommez les axes.
           </p>
         }
-        tests={[
-          { type: 'plot', x: [-Math.PI, Math.PI], y: 'np.sin(x)' },
-          {
-            type: 'plot',
-            x: [-Math.PI, Math.PI],
-            y: 'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2))',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de sin est tracée': expect.matplotlib.plot('np.sin(x)', -Math.PI, Math.PI),
+          'La sécante est tracée': expect.matplotlib.plot(
+            'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2))',
+            -Math.PI,
+            Math.PI,
+            {
+              mistakes: {
+                'La pente divise par la distance entre les deux abscisses, `2 - (-2)`, soit 4.':
+                  'np.sin(-2) + (np.sin(2) - np.sin(-2)) / 2 * (x + 2)',
+              },
+            },
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -161,15 +195,16 @@ export function Secant() {
             croise le graphe en {tex`x = 0`} et {tex`x = 0.01`}. Nommez les axes.
           </p>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: 'np.exp(x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '1 + (np.exp(0.01) - 1) / 0.01 * x',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de exp est tracée': expect.matplotlib.plot('np.exp(x)', -1, 1),
+          'La sécante est tracée': expect.matplotlib.plot(
+            '1 + (np.exp(0.01) - 1) / 0.01 * x',
+            -1,
+            1,
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -200,20 +235,21 @@ export function Secant() {
             {tex`h = 1`} et {tex`h = 0.1`}.
           </p>
         }
-        tests={[
-          { type: 'axisLabels', x: /x/, y: /y/ },
-          { type: 'plot', x: [-1, 3], y: 'np.cos(x)' },
-          {
-            type: 'plot',
-            x: [-1, 3],
-            y: 'np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25)',
-          },
-          {
-            type: 'plot',
-            x: [-1, 3],
-            y: 'np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25)',
-          },
-        ]}
+        tests={(expect) => ({
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'La courbe de cos est tracée': expect.matplotlib.plot('np.cos(x)', -1, 3),
+          'La sécante pour h = 1 est tracée': expect.matplotlib.plot(
+            'np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25)',
+            -1,
+            3,
+          ),
+          'La sécante pour h = 0.1 est tracée': expect.matplotlib.plot(
+            'np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25)',
+            -1,
+            3,
+          ),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np

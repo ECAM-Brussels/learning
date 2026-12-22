@@ -9,6 +9,11 @@ export const Variables = createDerivedStep(PythonCode, {
     answer: v.union([v.number(), v.string()]),
     calculate: omitFromJSON(v.custom<JSX.Element>(() => true)),
     vars: v.record(v.string(), v.number()),
+    /**
+     * The frequent mistakes of this calculation, from the most frequent:
+     * what the coach says, keyed to the wrong answer that makes it, written as `answer` is.
+     */
+    mistakes: omitFromJSON(v.optional(v.record(v.string(), v.union([v.number(), v.string()])))),
   },
   data: (props) => ({
     prompt: (
@@ -34,8 +39,19 @@ export const Variables = createDerivedStep(PythonCode, {
           expect.with(name).toReturn(value),
         ]),
       ),
-      'La réponse finale est correcte': expect.toShow(props.answer),
+      'La réponse finale est correcte': expect.toShow(props.answer, { mistakes: props.mistakes }),
     }),
+    mistakes: (code) =>
+      Object.fromEntries(
+        Object.keys(props.vars).map((name) => [
+          `Python distingue les majuscules\u00a0: la variable s’appelle exactement \`${name}\`.`,
+          code.toSatisfy(
+            (text) =>
+              new RegExp(`^\\s*${name}\\s*=`, 'im').test(text) &&
+              !new RegExp(`^\\s*${name}\\s*=`, 'm').test(text),
+          ),
+        ]),
+      ),
   }),
   skill: 'python/variables',
   name: 'python/Variables',

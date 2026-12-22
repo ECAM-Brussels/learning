@@ -1,10 +1,9 @@
 import { grade } from '@learning/core/testing'
 import type { python } from '@learning/repl'
-import { render, waitFor } from '@solidjs/testing-library'
-import type { JSX } from '@solidjs/web/jsx-runtime'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
 import { PythonCode } from './Code'
+import { showFeedback } from './feedback.testing'
 
 type Expect = ReturnType<typeof python.expect>
 
@@ -79,25 +78,6 @@ describe('PythonCode', () => {
     `
     expect(await grade(PythonCode, withNumpy, { code })).toBe(true)
   })
-
-  test('the older tests, which pages still use, grade as before', async () => {
-    const older = {
-      prompt: <p>Définissez carre(x).</p>,
-      tests: [
-        {
-          desc: 'carre(3) vaut 9',
-          test: 'carre(3)',
-          check: ({ result }: { result?: string }) => result === '9',
-        },
-      ],
-      check: (code: string) => !code.includes('**'),
-    }
-    const loop = 'def carre(x):\n    return x * x'
-    expect(await grade(PythonCode, older, { code: loop })).toBe(true)
-    expect(await grade(PythonCode, older, { code: 'def carre(x):\n    return x + x' })).toBe(false)
-    // The further check refuses a power, though every test passes.
-    expect(await grade(PythonCode, older, { code: 'def carre(x):\n    return x ** 2' })).toBe(false)
-  })
 })
 
 describe('PythonCode with input', () => {
@@ -115,16 +95,6 @@ describe('PythonCode with input', () => {
     expect(await grade(PythonCode, question, { code: concatenates })).toBe(false)
   })
 })
-
-/** What a student who submitted `code` reads under the exercise, once its checks have run. */
-async function showFeedback(id: string, exercise: () => JSX.Element, code: string, until: string) {
-  localStorage.setItem(`/:${id}:0`, JSON.stringify([{ state: { code }, submitted: true }]))
-  const { container, unmount } = render(exercise)
-  await waitFor(() => expect(container.textContent).toContain(until), { timeout: 60_000 })
-  const text = container.textContent
-  unmount()
-  return text
-}
 
 describe('What a student reads under a Python exercise', () => {
   const question = {
@@ -170,25 +140,98 @@ describe('What a student reads under a Python exercise', () => {
     expect(text).toContain('2 tests corrects sur 2')
   })
 
-  test('whether the code is valid, on the older pages that check it', async () => {
-    const older = {
-      prompt: <p>Définissez carre(x).</p>,
-      tests: [
-        {
-          desc: 'carre(3) vaut 9',
-          test: 'carre(3)',
-          check: ({ result }: { result?: string }) => result === '9',
-        },
-      ],
-      check: (code: string) => !code.includes('**'),
-    }
-    const code = 'def carre(x):\n    return x ** 2'
+  const square = {
+    prompt: <p>Calculez le carré de 7.</p>,
+    tests: (expect: Expect) => ({
+      'Résultat final': expect.toShow(49, {
+        mistakes: { 'Tu as calculé le double de 7\u00a0: le carré multiplie 7 par lui-même.': 14 },
+      }),
+    }),
+    mistakes: (code: Expect['code']) => ({
+      'Écris le calcul plutôt que son résultat.': code.toMatch(/^\s*\d+\s*$/),
+    }),
+  }
+
+  test('the coach names the mistake of the exercise the code makes', async () => {
     const text = await showFeedback(
-      'py-feedback-older',
-      () => <PythonCode id="py-feedback-older" {...older} />,
-      code,
-      'Le code est valide',
+      'py-mistake-own',
+      () => <PythonCode id="py-mistake-own" {...square} />,
+      '7 * 2',
+      'le double',
     )
-    expect(text).toContain('1 test correct sur 1')
+    expect(text).toContain('Tu as calculé le double de 7')
+  })
+
+  test('the coach names a mistake of any exercise, a power written with ^', async () => {
+    const text = await showFeedback(
+      'py-mistake-common',
+      () => <PythonCode id="py-mistake-common" {...square} />,
+      '7 ^ 2',
+      'la puissance',
+    )
+    expect(text).toContain('En Python, la puissance s’écrit **')
+  })
+
+  test('the coach explains the error of code that no mistake explains, with its line', async () => {
+    const text = await showFeedback(
+      'py-mistake-error',
+      () => <PythonCode id="py-mistake-error" {...square} />,
+      'x = 7\nmath.pow(x, 2)',
+      'importé',
+    )
+    expect(text).toContain('Ligne 2')
+    expect(text).toContain('math n’est pas encore importé')
+  })
+
+  test('the coach names a cause read in the code before the value it gives', async () => {
+    const text = await showFeedback(
+      'py-mistake-cause',
+      () => <PythonCode id="py-mistake-cause" {...square} />,
+      '14',
+      'résultat',
+    )
+    expect(text).toContain('Écris le calcul plutôt que son résultat.')
+  })
+
+  test('the coach says that code which computes shows nothing', async () => {
+    const text = await showFeedback(
+      'py-mistake-silent',
+      () => <PythonCode id="py-mistake-silent" {...square} />,
+      'carre = 7**2',
+      'ne montre rien',
+    )
+    expect(text).toContain('écris le résultat seul sur la dernière ligne')
+  })
+
+  test('the coach explains an error that a function raises in a call of a test', async () => {
+    const text = await showFeedback(
+      'py-mistake-raised',
+      () => (
+        <PythonCode
+          id="py-mistake-raised"
+          prompt={<p>Définissez pente.</p>}
+          tests={(expect) => ({
+            pente: expect
+              .function('pente')
+              .toBehaveLike('def pente(a, b):\n    return (b[1] - a[1]) / (b[0] - a[0])', [
+                '[0, 0], [1, 4]',
+              ]),
+          })}
+        />
+      ),
+      'def pente(a, b):\n    return (b[2] - a[2]) / (b[1] - a[1])',
+      'Ligne 2',
+    )
+    expect(text).toContain('Ligne 2')
+  })
+
+  test('the coach says nothing about a right answer', async () => {
+    const text = await showFeedback(
+      'py-mistake-right',
+      () => <PythonCode id="py-mistake-right" {...square} />,
+      '7**2',
+      'sur 1',
+    )
+    expect(text).not.toContain('Tu as calculé')
   })
 })

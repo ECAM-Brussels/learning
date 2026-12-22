@@ -38,6 +38,30 @@ export const Average = () => (
   />
 )
 
+export const Angle = () => (
+  <PythonCode
+    id="demo-angle"
+    math
+    prompt={
+      <p>
+        Calculez, en degrés, l'angle dont le cosinus vaut <code>0.5</code>.
+      </p>
+    }
+    initialCode={dedent /* python */ `
+      import numpy as np
+      np.arccos(0.5)
+    `}
+    tests={(expect) => ({
+      'Résultat final': expect.toShow(60, {
+        mistakes: {
+          'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.':
+            Math.acos(0.5),
+        },
+      }),
+    })}
+  />
+)
+
 export const Greeting = () => (
   <PythonCode
     id="demo-bonjour"

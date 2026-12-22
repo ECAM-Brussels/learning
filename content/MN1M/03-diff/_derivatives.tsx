@@ -1,5 +1,5 @@
 import { dedent } from 'es-toolkit/string'
-/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+/* eslint-disable @typescript-eslint/no-deprecated -- Matplotlib keeps the answers saved under its name. */
 import { Sequence, tex } from '@learning/core'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
 
@@ -27,20 +27,27 @@ export function Derivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: 'np.sin(x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.sin(x + 0.5) - np.sin(x - 0.5)) / (2 * 0.5)',
-          },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.sin(x + 0.5) - np.sin(x)) / (0.5)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de f est tracée': expect.matplotlib.plot('np.sin(x)', -1, 1),
+          'La dérivée approchée par le quotient central est tracée': expect.matplotlib.plot(
+            '(np.sin(x + 0.5) - np.sin(x - 0.5)) / (2 * 0.5)',
+            -1,
+            1,
+            {
+              mistakes: {
+                'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
+                  '(np.sin(x + 0.5) - np.sin(x - 0.5)) / 0.5',
+              },
+            },
+          ),
+          'La dérivée approchée par le quotient avant est tracée': expect.matplotlib.plot(
+            '(np.sin(x + 0.5) - np.sin(x)) / (0.5)',
+            -1,
+            1,
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -86,20 +93,27 @@ export function Derivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: 'np.exp(x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.exp(x + 0.5) - np.exp(x - 0.5)) / (2 * 0.5)',
-          },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.exp(x + 0.5) - np.exp(x)) / (0.5)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de f est tracée': expect.matplotlib.plot('np.exp(x)', -1, 1),
+          'La dérivée approchée par le quotient central est tracée': expect.matplotlib.plot(
+            '(np.exp(x + 0.5) - np.exp(x - 0.5)) / (2 * 0.5)',
+            -1,
+            1,
+            {
+              mistakes: {
+                'Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.':
+                  '(np.exp(x + 0.5) - np.exp(x - 0.5)) / 0.5',
+              },
+            },
+          ),
+          'La dérivée approchée par le quotient avant est tracée': expect.matplotlib.plot(
+            '(np.exp(x + 0.5) - np.exp(x)) / (0.5)',
+            -1,
+            1,
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -147,20 +161,26 @@ export function Derivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: '-np.exp(-x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.exp(-(x + 1e-6)) - np.exp(-(x - 1e-6))) / (2 * 1e-6)',
-          },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.exp(-(x + 1e-20)) - np.exp(-(x - 1e-20))) / (2 * 1e-20)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La dérivée de f est tracée': expect.matplotlib.plot('-np.exp(-x)', -1, 1, {
+            mistakes: {
+              'La dérivée de `e^(-x)` est `-e^(-x)`\u00a0: n’oublie pas le signe, qui vient de la dérivée de `-x`.':
+                'np.exp(-x)',
+            },
+          }),
+          'Le quotient central de pas 1e-6 est tracé': expect.matplotlib.plot(
+            '(np.exp(-(x + 1e-6)) - np.exp(-(x - 1e-6))) / (2 * 1e-6)',
+            -1,
+            1,
+          ),
+          'Le quotient central de pas 1e-20 est tracé': expect.matplotlib.plot(
+            '(np.exp(-(x + 1e-20)) - np.exp(-(x - 1e-20))) / (2 * 1e-20)',
+            -1,
+            1,
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -208,15 +228,22 @@ export function SecondDerivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: '-np.sin(x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.sin(x + 2e-3) - 2 * np.sin(x) + np.sin(x - 2e-3)) / (2e-3**2)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La dérivée seconde de f est tracée': expect.matplotlib.plot('-np.sin(x)', -1, 1),
+          'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(
+            '(np.sin(x + 2e-3) - 2 * np.sin(x) + np.sin(x - 2e-3)) / (2e-3**2)',
+            -1,
+            1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.sin(x + 1e-3) - np.sin(x - 1e-3)) / 2e-3',
+              },
+            },
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -256,15 +283,22 @@ export function SecondDerivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: '-np.cos(x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.cos(x + 2e-3) - 2 * np.cos(x) + np.cos(x - 2e-3)) / (2e-3**2)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La dérivée seconde de f est tracée': expect.matplotlib.plot('-np.cos(x)', -1, 1),
+          'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(
+            '(np.cos(x + 2e-3) - 2 * np.cos(x) + np.cos(x - 2e-3)) / (2e-3**2)',
+            -1,
+            1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.cos(x + 1e-3) - np.cos(x - 1e-3)) / 2e-3',
+              },
+            },
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -304,15 +338,22 @@ export function SecondDerivatives() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-1, 1], y: 'np.exp(-x)' },
-          {
-            type: 'plot',
-            x: [-1, 1],
-            y: '(np.exp(-(x + 2e-3)) - 2 * np.exp(-x) + np.exp(-(x - 2e-3))) / (2e-3**2)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La dérivée seconde de f est tracée': expect.matplotlib.plot('np.exp(-x)', -1, 1),
+          'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(
+            '(np.exp(-(x + 2e-3)) - 2 * np.exp(-(x)) + np.exp(-(x - 2e-3))) / (2e-3**2)',
+            -1,
+            1,
+            {
+              mistakes: {
+                'Ton approximation n’applique le quotient central qu’une fois\u00a0: c’est la dérivée première. Applique-le à la dérivée approchée elle-même.':
+                  '(np.exp(-(x + 1e-3)) - np.exp(-(x - 1e-3))) / 2e-3',
+              },
+            },
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np

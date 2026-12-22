@@ -1,5 +1,5 @@
 import { dedent } from 'es-toolkit/string'
-/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+/* eslint-disable @typescript-eslint/no-deprecated -- Matplotlib keeps the answers saved under its name. */
 import { Sequence, tex } from '@learning/core'
 import { DifferentialQuotient } from '@learning/exercises/numerical/DifferentialQuotient'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
@@ -112,21 +112,32 @@ export function Tangents() {
             </p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [0.5, 1.5], y: 'np.sin(x)' },
-          { type: 'plot', x: [0.5, 1.5], y: 'np.cos(1) * (x - 1) + np.sin(1)' },
-          {
-            type: 'plot',
-            x: [0.5, 1.5],
-            y: '(np.sin(1 + 0.5) - np.sin(1 - 0.5)) / (2 * 0.5) * (x - 1) + np.sin(1)',
-          },
-          {
-            type: 'plot',
-            x: [0.5, 1.5],
-            y: '(np.sin(1 + 0.5) - np.sin(1)) / (0.5) * (x - 1) + np.sin(1)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de f est tracée': expect.matplotlib.plot('np.sin(x)', 0.5, 1.5),
+          'La vraie tangente est tracée': expect.matplotlib.plot(
+            'np.cos(1) * (x - 1) + np.sin(1)',
+            0.5,
+            1.5,
+            {
+              mistakes: {
+                'Une tangente passe par le point `(a, f(a))`\u00a0: sa droite est `pente * (x - a) + f(a)`.':
+                  'np.cos(1) * x + np.sin(1)',
+              },
+            },
+          ),
+          'La tangente approchée par le quotient central est tracée': expect.matplotlib.plot(
+            '(np.sin(1 + 0.5) - np.sin(1 - 0.5)) / (2 * 0.5) * (x - 1) + np.sin(1)',
+            0.5,
+            1.5,
+          ),
+          'La tangente approchée par le quotient avant est tracée': expect.matplotlib.plot(
+            '(np.sin(1 + 0.5) - np.sin(1)) / (0.5) * (x - 1) + np.sin(1)',
+            0.5,
+            1.5,
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -176,21 +187,28 @@ export function Tangents() {
             <p>Nommez les axes.</p>
           </>
         }
-        tests={[
-          { type: 'plot', x: [-0.5, 0.5], y: 'np.exp(x)' },
-          { type: 'plot', x: [-0.5, 0.5], y: 'np.exp(0) * (x - 0) + np.exp(0)' },
-          {
-            type: 'plot',
-            x: [-0.5, 0.5],
-            y: '(np.exp(0 + 0.5) - np.exp(0 - 0.5)) / (2 * 0.5) * (x - 0) + np.exp(0)',
-          },
-          {
-            type: 'plot',
-            x: [-0.5, 0.5],
-            y: '(np.exp(0 - 0.5) - np.exp(0)) / (-0.5) * (x - 0) + np.exp(0)',
-          },
-          { type: 'axisLabels', x: /x/, y: /y/ },
-        ]}
+        tests={(expect) => ({
+          'La courbe de f est tracée': expect.matplotlib.plot('np.exp(x)', -0.5, 0.5),
+          'La vraie tangente est tracée': expect.matplotlib.plot('x + 1', -0.5, 0.5),
+          'La tangente approchée par le quotient central est tracée': expect.matplotlib.plot(
+            '(np.exp(0.5) - np.exp(-0.5)) / (2 * 0.5) * x + 1',
+            -0.5,
+            0.5,
+          ),
+          'La tangente approchée par le quotient arrière est tracée': expect.matplotlib.plot(
+            '(np.exp(0) - np.exp(-0.5)) / 0.5 * x + 1',
+            -0.5,
+            0.5,
+            {
+              mistakes: {
+                'Le quotient arrière compare f(a) à f(a − h)\u00a0: `(f(a) - f(a - h)) / h`. Ta droite utilise f(a + h).':
+                  '(np.exp(0.5) - np.exp(0)) / 0.5 * x + 1',
+              },
+            },
+          ),
+          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
+          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np

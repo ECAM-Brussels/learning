@@ -79,15 +79,6 @@ export function createPython(transport: Transport<Options, PythonDone>) {
     throw new Error('No output received')
   }
 
-  async function runPythonTest(
-    code: string,
-    test: string | null,
-    check: (output: FinalOutput) => boolean | Promise<boolean>,
-  ): Promise<FinalOutput & { passed: boolean }> {
-    const out = await output(`${code}${test ? `\n${test}` : ''}`)
-    return { ...out, passed: await check(out) }
-  }
-
   /**
    * The checks of a student's code, as `PythonCode`'s `tests` receive them:
    * each method gives a check, run when the student submits.
@@ -129,8 +120,6 @@ export function createPython(transport: Transport<Options, PythonDone>) {
     complete,
     expect,
     run,
-    /** @deprecated Checks are written with `expect`. */
-    test: runPythonTest,
     output,
   }
 }

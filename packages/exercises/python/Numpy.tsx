@@ -2,6 +2,7 @@ import { createDerivedStep, omitFromJSON, tex, vector } from '@learning/core'
 import { dedent } from 'es-toolkit'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
+import { writes } from './mistakes'
 
 export const LinearCombination = createDerivedStep(PythonCode, {
   schema: {
@@ -28,6 +29,10 @@ export const LinearCombination = createDerivedStep(PythonCode, {
       'Le code comporte une addition ou soustraction': expect.code.toMatch(/[+-]/),
       'Le code comporte au moins deux vecteurs': expect.code.toMatch(/array[\s\S]*array/),
     }),
+    mistakes: (code) => ({
+      'Avec des listes, `*` les répète et `+` les met bout à bout\u00a0: crée les vecteurs avec `np.array([…])`.':
+        code.not.toMatch(/array/),
+    }),
   }),
   skill: 'python/numpy/elementwise',
   name: 'python/Numpy/LinearCombination',
@@ -51,10 +56,27 @@ export const VectorProduct = createDerivedStep(PythonCode, {
       </>
     ),
     tests: (expect) => ({
-      'Résultat final': expect.output().toEqualThatOf(dedent /* python */ `
-        import numpy as np
-        np.${props.type}([${props.v[0].join(',')}], [${props.v[1].join(',')}])
-      `),
+      'Résultat final': expect.output().toEqualThatOf(
+        dedent /* python */ `
+          import numpy as np
+          np.${props.type}([${props.v[0].join(',')}], [${props.v[1].join(',')}])
+        `,
+        {
+          mistakes: {
+            [props.type === 'dot'
+              ? 'Tu as calculé le produit vectoriel\u00a0: le produit scalaire s’écrit `u @ v` ou `np.dot(u, v)`.'
+              : 'Tu as calculé le produit scalaire\u00a0: le produit vectoriel s’écrit `np.cross(u, v)`.']:
+              dedent /* python */ `
+              import numpy as np
+              np.${props.type === 'dot' ? 'cross' : 'dot'}([${props.v[0].join(',')}], [${props.v[1].join(',')}])
+            `,
+            [`\`*\` multiplie les vecteurs composante par composante\u00a0: le produit ${props.type === 'dot' ? 'scalaire s’écrit `u @ v` ou `np.dot(u, v)`' : 'vectoriel s’écrit `np.cross(u, v)`'}.`]: dedent /* python */ `
+              import numpy as np
+              np.array([${props.v[0].join(',')}]) * np.array([${props.v[1].join(',')}])
+            `,
+          },
+        },
+      ),
       'numpy est importé': expect.code.toImport('numpy'),
       [`${props.type} ou @ est utilisé`]: expect.code.toMatch(new RegExp(`${props.type}|@`)),
     }),
@@ -83,14 +105,33 @@ export const Vectorization = createDerivedStep(PythonCode, {
       </>
     ),
     tests: (expect) => ({
-      'Résultat final': expect.output().toEqualThatOf(dedent /* python */ `
-        import numpy as np
-        np.${props.fn}([${props.x.join(',')}])
-      `),
+      'Résultat final': expect.output().toEqualThatOf(
+        dedent /* python */ `
+          import numpy as np
+          np.${props.fn}([${props.x.join(',')}])
+        `,
+        {
+          mistakes:
+            props.fn === 'log'
+              ? {
+                  '`np.log` est le logarithme naturel ln\u00a0: `np.log10` est celui en base 10.': dedent /* python */ `
+                    import numpy as np
+                    np.log10([${props.x.join(',')}])
+                  `,
+                }
+              : {},
+        },
+      ),
       'numpy est importé': expect.code.toImport('numpy'),
       'Le calcul est vectorisé': expect.code.toSatisfy(
         (code) => code.split(props.fn).length < props.x.length,
       ),
+    }),
+    mistakes: (code) => ({
+      [`Les fonctions de \`math\` ne prennent qu’un nombre\u00a0: pour un vecteur, utilise celles de NumPy, \`np.${props.fn}(x)\`.`]:
+        code.toMatch(/\bmath\.\w+\s*\(/),
+      [`Applique \`np.${props.fn}\` une seule fois, au vecteur entier\u00a0: NumPy la calcule pour chaque coordonnée.`]:
+        code.toSatisfy((text) => text.split(props.fn).length >= props.x.length),
     }),
   }),
   skill: 'python/numpy/elementwise',
@@ -113,10 +154,21 @@ export const Norm = createDerivedStep(PythonCode, {
       </>
     ),
     tests: (expect) => ({
-      'Résultat final': expect.output().toEqualThatOf(dedent /* python */ `
-      import numpy as np
-      np.linalg.norm([${props.x.join(',')}])
-    `),
+      'Résultat final': expect.output().toEqualThatOf(
+        dedent /* python */ `
+          import numpy as np
+          np.linalg.norm([${props.x.join(',')}])
+        `,
+        {
+          mistakes: {
+            'Tu donnes la somme des carrés des coordonnées\u00a0: la norme en est la racine carrée.': /* python */ `sum(x**2 for x in [${props.x.join(',')}])`,
+          },
+        },
+      ),
+    }),
+    mistakes: (code) => ({
+      '`**` passe avant le signe `-`\u00a0: `-3**2` vaut −9. Écris `(-3)**2`, ou laisse NumPy élever le vecteur au carré.':
+        writes(code, /(?<![\w)\]])-\s*\d+(\.\d+)?\s*\*\*/),
     }),
   }),
   skill: 'python/numpy/norm',

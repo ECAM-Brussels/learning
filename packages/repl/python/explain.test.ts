@@ -133,6 +133,8 @@ describe('explainError', () => {
     expect(await readExplanation('x = 2(3 + 1)')).toContain('Il manque `*` devant la parenthèse')
     expect(await readExplanation('max = 3\nmax(1, 2)')).toContain('cache la fonction `max`')
     expect(await readExplanation('print(Bonjour)')).toContain('`"Bonjour"`')
+    expect(await readExplanation('print(Vive Python)')).toContain('`print("Vive Python")`')
+    expect(await readExplanation('(3 + 2i)**5')).toContain('`2j`')
     expect(await readExplanation('print(y)')).toContain('`y = …`')
     expect(await readExplanation('prnt(1)')).toBe(
       'Python ne connaît pas `prnt`. Voulais-tu écrire `print`\u202f?',
@@ -147,6 +149,14 @@ describe('explainError', () => {
     expect((await explain('float("deux")'))?.text).toBe(
       "`float(…)` ne convertit que l’écriture d’un nombre, et `'deux'` n’en est pas une.",
     )
+  })
+
+  test('tells to compute with NumPy where lists, math or dual numbers fail', async () => {
+    expect((await explain('[1, 2] - [3, 4]'))?.text).toContain('`np.array(…)`')
+    expect((await explain('2 ** range(3)'))?.text).toContain('`np.array(…)`')
+    expect(
+      (await explain('import math\nimport numpy as np\nmath.sqrt(np.array([1, 4]))'))?.text,
+    ).toContain('Les fonctions de `math` ne prennent qu’un nombre')
   })
 
   test('leaves alone what is no traceback, or an error it does not know', () => {

@@ -1,55 +1,37 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- PythonFunction is itself deprecated and built on the deprecated tests, until it goes on `next`. */
 import { createDerivedStep, omitFromJSON } from '@learning/core'
-import type { FinalOutput } from '@learning/repl'
+import type { Check, python } from '@learning/repl'
 import * as v from 'valibot'
-import { PythonCode, Test } from './Code'
+import { PythonCode } from './Code'
+import type { CodeChecks, Mistakes } from './mistakes'
 
-const StringLike = v.union([
-  v.string(),
-  v.pipe(v.number(), v.toString()),
-  v.pipe(v.boolean(), v.toString()),
-])
+type Expect = ReturnType<typeof python.expect>
 
 /**
- * @deprecated Use `PythonCode` directly, with `expect`
+ * `PythonCode` for a function the student defines, `fnName`, under the name its students' answers were saved with:
+ * a first check says whether the function is defined.
+ *
+ * @deprecated Use `PythonCode` with `expect.function(name)`: this step stays for the answers saved under its name.
  */
 export const PythonFunction = createDerivedStep(PythonCode, {
   schema: {
     prompt: 'jsx',
     fnName: 'string',
+    /** The checks, as `PythonCode`'s. */
     tests: omitFromJSON(
-      v.array(
-        v.union([
-          v.object({
-            input: v.array(StringLike),
-            correct: v.custom<(output?: string) => boolean>(() => true),
-            type: v.optional(v.union([v.literal('stdout'), v.literal('result')]), 'result'),
-          }),
-          Test,
-        ]),
-      ),
+      v.custom<(expect: Expect) => Record<string, Check>>((val) => typeof val === 'function'),
+    ),
+    /** The frequent mistakes read in the code, as `PythonCode`'s. */
+    mistakes: omitFromJSON(
+      v.optional(v.custom<(code: CodeChecks) => Mistakes>((val) => typeof val === 'function')),
     ),
   },
   data: (props) => ({
     prompt: props.prompt,
-    tests: [
-      {
-        desc: `La fonction ${props.fnName} est bien définie`,
-        test: `callable(${props.fnName})`,
-        check: ({ result }) => result?.toLowerCase() === 'true',
-      },
-      ...props.tests.map((test) => {
-        if ('input' in test) {
-          return {
-            test: `${props.fnName}(${test.input.join(', ')})`,
-            check: (output: FinalOutput) => test.correct(output[test.type]?.trim()),
-          }
-        }
-        return test
-      }),
-    ],
+    tests: (expect) => ({
+      [`La fonction ${props.fnName} est bien définie`]: expect.function(props.fnName).toExist(),
+      ...props.tests(expect),
+    }),
+    mistakes: props.mistakes,
   }),
   name: 'python/Function/PythonFunction',
 })
-
-export default PythonFunction

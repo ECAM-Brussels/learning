@@ -230,6 +230,8 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
       const [token = '', number, name] = /^(\d*\.?\d+)([A-Za-z_]\w*)/.exec(line.slice(start)) ?? []
       if (/^\s*=(?!=)/.test(line.slice(start + token.length)))
         return `Un nom de variable ne commence pas par un chiffre : renomme \`${token}\`, par exemple en mettant le chiffre à la fin.`
+      if (name === 'i')
+        return `Si \`${token}\` est un nombre imaginaire, Python l’écrit avec \`j\`, collé au nombre : \`${number}j\`. Sinon, écris la multiplication, \`${number} * i\`.`
       return number
         ? `\`${token}\` colle un nombre à un nom : écris la multiplication, \`${number} * ${name}\`.`
         : 'Un nombre est collé à un nom : écris la multiplication avec `*`, comme dans `2 * x`.'
@@ -245,6 +247,8 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
         return `Il manque un opérateur entre \`${left}\` et \`${right}\`.`
       if (bracket === '(' && call !== 'print' && /^\d/.test(left) && /^[A-Za-z_(]/.test(right))
         return `Il manque \`*\` entre \`${left}\` et \`${right}\` : la multiplication s’écrit toujours.`
+      if (call === 'print' && /^[A-Za-zÀ-ÿ\s]+$/.test(marked))
+        return `Un texte s’écrit entre guillemets : \`print("${marked}")\`. Si ce sont des variables, sépare-les par des virgules.`
       return `Il manque une virgule entre \`${left}\` et \`${right}\` : ${
         bracket === '(' ? `les valeurs données à \`${call}\`` : 'les éléments'
       } se séparent par des virgules.`
@@ -317,6 +321,21 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
     ([, other = ''], source) =>
       `\`+\` met deux listes bout à bout, pas une liste et ${type(other)} : pour ajouter un élément, écris \`liste.append(x)\`.` +
       hint(source.code, other),
+  ],
+  [
+    /^TypeError: unsupported operand type\(s\) for .+?: '(?:list|range)' and '(?:list|range|int|float)'|^TypeError: unsupported operand type\(s\) for .+?: '(?:int|float)' and '(?:list|range)'|^TypeError: can't multiply sequence by non-int of type '(?:float|list)'/,
+    () =>
+      'Python ne calcule pas avec des listes comme avec des vecteurs\u00a0: convertis-les d’abord en vecteurs NumPy, `np.array(…)`.',
+  ],
+  [
+    /^TypeError: only (?:length-1|size-1|0-dimensional) arrays can be converted to Python scalars/,
+    () =>
+      'Les fonctions de `math` ne prennent qu’un nombre\u00a0: pour un vecteur, utilise celles de NumPy, comme `np.sqrt(x)`.',
+  ],
+  [
+    /^TypeError: must be real number, not Dual/,
+    () =>
+      'Les fonctions de `math` ne connaissent pas les nombres duaux\u00a0: utilise celles de NumPy, comme `np.cos`.',
   ],
   [
     /^TypeError: unsupported operand type\(s\) for (.+?): '(.+?)' and '(.+?)'/,

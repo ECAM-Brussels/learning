@@ -1,8 +1,9 @@
-import { dedent } from 'es-toolkit/string'
-/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+/* eslint-disable @typescript-eslint/no-deprecated -- PythonFunction keeps the answers saved under its name. */
 import { Sequence, tex } from '@learning/core'
 import { PythonFunction } from '@learning/exercises/python/Function'
+import { printsInsteadOfReturning } from '@learning/exercises/python/mistakes'
 import { type JSX } from '@solidjs/web'
+import { dedent } from 'es-toolkit/string'
 
 export function Code(props: { children: JSX.Element }) {
   return <code class="font-semibold">{props.children}</code>
@@ -19,18 +20,32 @@ export const FirstFunctions = () => (
           <Code>Vive Python!</Code>. Ensuite, appelez cette fonction <strong>deux fois</strong>.
         </p>
       }
-      tests={[
-        {
-          input: [],
-          correct: (output) => output === 'Vive Python!\n'.repeat(3).trim(),
-          type: 'stdout',
-        },
-        {
-          desc: 'La fonction est bien appelée deux fois',
-          test: null,
-          check: ({ stdout }) => stdout === 'Vive Python!\nVive Python!\n',
-        },
-      ]}
+      tests={(expect) => ({
+        'ma_premiere_fonction() affiche Vive Python!': expect
+          .with('ma_premiere_fonction()')
+          .stdout()
+          .toBe('Vive Python!\nVive Python!\nVive Python!'),
+        'La fonction est bien appelée deux fois': expect
+          .stdout()
+          .toBe('Vive Python!\nVive Python!', {
+            mistakes: {
+              'Définir la fonction ne l’exécute pas\u00a0: appelle-la ensuite, `ma_premiere_fonction()`, hors de la fonction.':
+                '',
+              'La fonction n’est appelée qu’une fois\u00a0: écris son appel, `ma_premiere_fonction()`, sur deux lignes.':
+                'Vive Python!',
+            },
+          }),
+      })}
+      mistakes={(code) => ({
+        'Sans parenthèses, `ma_premiere_fonction` ne fait que nommer la fonction\u00a0: appelle-la avec `ma_premiere_fonction()`.':
+          code.toMatch(/^ma_premiere_fonction\s*$/m),
+        'Le texte affiché doit être exactement `Vive Python!`, majuscules et espaces compris.':
+          code.toSatisfy((text) =>
+            [...text.matchAll(/["']([^"'\n]*)["']/g)].some(
+              ([, shown = '']) => /vive\s*python/i.test(shown) && shown !== 'Vive Python!',
+            ),
+          ),
+      })}
       solution={{
         code: dedent /* python */ `
           def ma_premiere_fonction():
@@ -53,11 +68,25 @@ export const FirstFunctions = () => (
           <Code>test</Code> une seule fois.
         </p>
       }
-      tests={[
-        { test: null, desc: 'Affiche C', check: ({ stdout }) => stdout === 'C\nA\nB\n' },
-        { input: [], correct: (output) => output === 'C\nA\nB\nA\nB', type: 'stdout' },
-        { desc: '3 appels de print', test: (code) => code.match(/print/g)?.length === 3 },
-      ]}
+      tests={(expect) => ({
+        'Affiche C': expect.stdout().toBe('C\nA\nB', {
+          mistakes: {
+            'Python exécute les lignes dans l’ordre\u00a0: affiche `C` avant d’appeler `test()`.':
+              'A\nB\nC',
+            'Définir la fonction ne l’exécute pas\u00a0: appelle-la une fois, `test()`, après avoir affiché `C`.':
+              'C',
+          },
+        }),
+        'test() affiche A puis B': expect.with('test()').stdout().toBe('C\nA\nB\nA\nB'),
+        '3 appels de print': expect.code.toSatisfy((code) => code.match(/print/g)?.length === 3),
+      })}
+      mistakes={(code) => ({
+        '`print("C")` est décalé sous `def`, dans la fonction\u00a0: aligne-le sur `def` pour l’écrire hors de la fonction.':
+          code.toMatch(/^[ \t]+print\([ \t]*['"]C/m),
+        'Affiche `A` et `B` en deux instructions, un `print` pour chacun.': code.toSatisfy(
+          (text) => (text.match(/print/g)?.length ?? 0) < 3 && /\\n|sep\s*=/.test(text),
+        ),
+      })}
       solution={{
         code: dedent /* python */ `
           def test():
@@ -83,11 +112,27 @@ export const Parameters = () => (
           de cette valeur à l'écran. Appelez ensuite cette fonction avec la valeur {tex`3`}.
         </p>
       }
-      tests={[
-        { test: null, desc: 'Affiche 6', check: ({ stdout }) => stdout === '6\n' },
-        { input: [2], correct: (output) => output === '6\n4', type: 'stdout' },
-        { input: [5], correct: (output) => output === '6\n10', type: 'stdout' },
-      ]}
+      tests={(expect) => ({
+        'Affiche 6': expect.stdout().toBe('6', {
+          mistakes: {
+            'Appelle la fonction avec la valeur 3, hors de la fonction\u00a0: `double(3)`.': '',
+          },
+        }),
+        'double(2) affiche 4': expect
+          .with('double(2)')
+          .stdout()
+          .toBe('6\n4', {
+            mistakes: {
+              'La fonction affiche toujours `6`\u00a0: calcule le double de son paramètre, plutôt que de `3`.':
+                '6\n6',
+            },
+          }),
+        'double(5) affiche 10': expect.with('double(5)').stdout().toBe('6\n10'),
+      })}
+      mistakes={(code) => ({
+        '`return` renvoie le double sans l’afficher\u00a0: ici, la fonction l’affiche, avec `print(…)`.':
+          code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text)),
+      })}
       solution={{
         code: dedent /* python */ `
           def double(x):
@@ -106,11 +151,28 @@ export const Parameters = () => (
           produit à l'écran. Appelez ensuite cette fonction avec les valeurs {tex`5`} et {tex`3`}.
         </p>
       }
-      tests={[
-        { test: null, desc: 'Affiche 15', check: ({ stdout }) => stdout === '15\n' },
-        { input: [2, 2], correct: (output) => output === '15\n4', type: 'stdout' },
-        { input: [15, 1], correct: (output) => output === '15\n15', type: 'stdout' },
-      ]}
+      tests={(expect) => ({
+        'Affiche 15': expect.stdout().toBe('15', {
+          mistakes: {
+            'Appelle la fonction avec les valeurs 5 et 3, hors de la fonction\u00a0: `produit(5, 3)`.':
+              '',
+          },
+        }),
+        'produit(2, 2) affiche 4': expect
+          .with('produit(2, 2)')
+          .stdout()
+          .toBe('15\n4', {
+            mistakes: {
+              'La fonction affiche toujours `15`\u00a0: calcule le produit de ses deux paramètres, plutôt que de `5` et `3`.':
+                '15\n15',
+            },
+          }),
+        'produit(15, 1) affiche 15': expect.with('produit(15, 1)').stdout().toBe('15\n15'),
+      })}
+      mistakes={(code) => ({
+        '`return` renvoie le produit sans l’afficher\u00a0: ici, la fonction l’affiche, avec `print(…)`.':
+          code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text)),
+      })}
       solution={{
         code: dedent /* python */ `
           def produit(a, b):
@@ -134,13 +196,25 @@ export const Functions = () => (
           côté d'un carré et qui retourne son périmètre. Appelez-la ensuite avec la valeur {tex`5`}.
         </p>
       }
-      tests={[
-        { test: null, desc: 'Affiche 20', check: ({ result }) => result === '20' },
-        ...[1, 2, 3, 7, 10].map((x) => ({
-          input: [x],
-          correct: (output?: string) => output === (4 * x).toString(),
-        })),
-      ]}
+      tests={(expect) => ({
+        'perimetre_carre(5) vaut 20': expect.result().toBe(20),
+        'perimetre_carre est correcte': expect.function('perimetre_carre').toBehaveLike(
+          dedent /* python */ `
+            def perimetre_carre(c):
+                return 4 * c
+          `,
+          [[1], [2], [3], [7], [10]],
+          {
+            mistakes: {
+              'Tu calcules l’aire du carré\u00a0: son périmètre est la longueur de ses quatre côtés mis bout à bout.': dedent /* python */ `
+                def perimetre_carre(c):
+                    return c**2
+              `,
+            },
+          },
+        ),
+      })}
+      mistakes={printsInsteadOfReturning}
       solution={{
         code: dedent /* python */ `
           def perimetre_carre(cote):
@@ -160,10 +234,36 @@ export const Functions = () => (
           la fonction pour la tester.
         </p>
       }
-      tests={[1, 2, 3, 4, 5].map((x) => ({
-        input: [x],
-        correct: (output) => approx(output ?? 0, (x ** 2 * Math.sin(Math.PI / 3)) / 2),
-      }))}
+      tests={(expect) => ({
+        'aire_triangle est correcte': expect.function('aire_triangle').toBehaveLike(
+          dedent /* python */ `
+            import math
+            def aire_triangle(c):
+                return c**2 * math.sin(math.pi / 3) / 2
+          `,
+          [[1], [2], [3], [4], [5]],
+          {
+            error: 1e-6,
+            mistakes: {
+              '`math.sin` attend un angle en radians\u00a0: 60° s’écrit `math.pi / 3`.': dedent /* python */ `
+                import math
+                def aire_triangle(c):
+                    return c**2 * math.sin(60) / 2
+              `,
+              'Tu as calculé la base fois la hauteur\u00a0: l’aire d’un triangle en est la moitié.': dedent /* python */ `
+                import math
+                def aire_triangle(c):
+                    return c**2 * math.sqrt(3) / 2
+              `,
+              'Tu as pris la hauteur égale au côté\u00a0: dans un triangle équilatéral, elle est plus courte que le côté.': dedent /* python */ `
+                def aire_triangle(c):
+                    return c**2 / 2
+              `,
+            },
+          },
+        ),
+      })}
+      mistakes={printsInsteadOfReturning}
       solution={{
         code: dedent /* python */ `
           import math
@@ -183,24 +283,27 @@ export const Functions = () => (
           pouvez appeler la fonction pour la tester.
         </p>
       }
-      tests={[
-        {
-          input: ['[1, 0]', '[0, 1]'],
-          correct: (output) => output === '90',
-        },
-        {
-          input: ['[1, 0]', '[1, 0]'],
-          correct: (output) => output === '0',
-        },
-        {
-          input: ['[0, 1]', '[0, 1]'],
-          correct: (output) => output === '0',
-        },
-        {
-          input: ['[1, 0]', '[-1, 0]'],
-          correct: (output) => output === '180',
-        },
-      ]}
+      tests={(expect) => ({
+        'angle_vecteurs est correcte': expect.function('angle_vecteurs').toBehaveLike(
+          dedent /* python */ `
+            import numpy as np
+            def angle_vecteurs(u, v):
+                return np.degrees(np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))))
+          `,
+          ['[1, 0], [0, 1]', '[1, 0], [1, 0]', '[0, 1], [0, 1]', '[1, 0], [-1, 0]'],
+          {
+            error: 1e-6,
+            mistakes: {
+              'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.': dedent /* python */ `
+                import numpy as np
+                def angle_vecteurs(u, v):
+                    return np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v)))
+              `,
+            },
+          },
+        ),
+      })}
+      mistakes={printsInsteadOfReturning}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -223,20 +326,26 @@ export const Functions = () => (
           fonction pour la tester.
         </p>
       }
-      tests={[
-        {
-          input: ['[0, 0]', '[1, 1]'],
-          correct: (output) => output === Math.sqrt(2).toString(),
-        },
-        {
-          input: ['[1, 2]', '[4, 6]'],
-          correct: (output) => output === '5',
-        },
-        {
-          input: ['[0, 0]', '[0, 0]'],
-          correct: (output) => output === '0',
-        },
-      ]}
+      tests={(expect) => ({
+        'distance est correcte': expect.function('distance').toBehaveLike(
+          dedent /* python */ `
+            import math
+            def distance(a, b):
+                return math.dist(a, b)
+          `,
+          ['[0, 0], [1, 1]', '[1, 2], [4, 6]', '[0, 0], [0, 0]'],
+          {
+            mistakes: {
+              'Tu donnes le carré de la distance\u00a0: il manque la racine carrée.': dedent /* python */ `
+                import math
+                def distance(a, b):
+                    return math.dist(a, b)**2
+              `,
+            },
+          },
+        ),
+      })}
+      mistakes={printsInsteadOfReturning}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -248,8 +357,3 @@ export const Functions = () => (
     />
   </Sequence>
 )
-
-function approx(a: string | number, b: number, error = 1e-6) {
-  const parse = (x: string | number) => (typeof x === 'string' ? Number.parseFloat(x) : x)
-  return Math.abs(parse(a) - parse(b)) < error
-}

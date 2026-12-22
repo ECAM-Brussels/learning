@@ -144,11 +144,26 @@ export const PartitionSequence = () => {
           </p>
         }
         tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf(dedent /* python */ `
+          'Le vecteur donné est correct': expect.output().toEqualThatOf(
+            dedent /* python */ `
             import numpy as np
             x = np.linspace(-2, 2, 51)
             (x[:-1] + x[1:]) / 2
-          `),
+          `,
+            {
+              mistakes: {
+                'Pour 50 intervalles, il faut 51 points\u00a0: `np.linspace(-2, 2, 50)` n’en fait que 49.': dedent /* python */ `
+                    import numpy as np
+                    x = np.linspace(-2, 2, 50)
+                    (x[:-1] + x[1:]) / 2
+                  `,
+                'Tu donnes les bornes des intervalles\u00a0: le milieu de chacun est la moyenne de ses deux bornes.': dedent /* python */ `
+                    import numpy as np
+                    np.linspace(-2, 2, 51)
+                  `,
+              },
+            },
+          ),
         })}
         solution={{
           code: dedent /* python */ `
@@ -168,11 +183,29 @@ export const PartitionSequence = () => {
           </p>
         }
         tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf(dedent /* python */ `
+          'Le vecteur donné est correct': expect.output().toEqualThatOf(
+            dedent /* python */ `
             import numpy as np
             x = np.linspace(-3, 1, 71)
             x[1:]
-          `),
+          `,
+            {
+              mistakes: {
+                '`x[:-1]` donne les bornes gauches\u00a0: les bornes droites commencent au deuxième point, `x[1:]`.': dedent /* python */ `
+                    import numpy as np
+                    np.linspace(-3, 1, 71)[:-1]
+                  `,
+                'Pour 70 intervalles, il faut 71 points\u00a0: `np.linspace(-3, 1, 70)` n’en fait que 69.': dedent /* python */ `
+                    import numpy as np
+                    np.linspace(-3, 1, 70)[1:]
+                  `,
+                'Tu donnes tous les points de la partition\u00a0: les bornes droites laissent de côté le premier.': dedent /* python */ `
+                    import numpy as np
+                    np.linspace(-3, 1, 71)
+                  `,
+              },
+            },
+          ),
         })}
         solution={{
           code: dedent /* python */ `
@@ -192,11 +225,25 @@ export const PartitionSequence = () => {
           </p>
         }
         tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf(dedent /* python */ `
+          'Le vecteur donné est correct': expect.output().toEqualThatOf(
+            dedent /* python */ `
             import numpy as np
 
             (2 * np.pi) / 40
-          `),
+          `,
+            {
+              mistakes: {
+                'Avec 40 points, `np.linspace` fait 39 intervalles\u00a0: pour 40 intervalles, il faut 41 points.': dedent /* python */ `
+                    import numpy as np
+                    2 * np.pi / 39
+                  `,
+                'L’intervalle [−π, π] a une longueur de 2π, pas π.': dedent /* python */ `
+                    import numpy as np
+                    np.pi / 40
+                  `,
+              },
+            },
+          ),
         })}
         solution={{
           code: dedent /* python */ `
