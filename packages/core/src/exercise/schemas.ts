@@ -41,17 +41,34 @@ const exprSchema = v.union(
   'Cette expression est incomplète ou mal écrite.',
 )
 
+/** A vector given as the list of its components, or already read. */
+const vectorValueOptions = [
+  v.pipe(
+    v.array(exprSchema),
+    v.minLength(1, 'Give at least one component'),
+    v.transform((components) => vector(components)),
+  ),
+  // A vector already read, as a step's data passed on to another step.
+  v.custom<Vector>(
+    (value) =>
+      typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+  ),
+] as const
+
 const vectorSchema = v.union(
   [
+    ...vectorValueOptions,
+    // As a teacher writes it in a page, `x="(1, -2)"`.
     v.pipe(
-      v.array(exprSchema),
-      v.minLength(1, 'Give at least one component'),
-      v.transform((components) => vector(components)),
-    ),
-    // A vector already read, as a step's data passed on to another step.
-    v.custom<Vector>(
-      (value) =>
-        typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+      v.string(),
+      v.rawTransform(({ dataset, addIssue, NEVER }) => {
+        try {
+          return vector.fromLatex(dataset.value)
+        } catch {
+          addIssue()
+          return NEVER
+        }
+      }),
     ),
   ],
   'Ce vecteur est incomplet ou mal écrit.',
@@ -75,8 +92,9 @@ const vectorInput = (dimension: number) =>
         }, 'Remplis chaque composante du vecteur.'),
         v.transform(vectorFromField),
       ),
+      // Not written whole: a field's LaTeX with a box left empty would read as a vector of it.
       v.pipe(
-        vectorSchema,
+        v.union(vectorValueOptions),
         v.check((x) => x.dimension === dimension, `Il faut ${dimension} composantes.`),
       ),
     ],
@@ -115,7 +133,8 @@ export const CustomSchemas = {
     v.check((value) => value.isExact(), "Donne la valeur exacte, sans l'arrondir."),
   ),
   /**
-   * A vector, or the coordinates of a point, given as the list of its components in LaTeX, `['1', '-2']`:
+   * A vector, or the coordinates of a point, given as the list of its components in LaTeX, `['1', '-2']`,
+   * or written whole, `'(1, -2)'` or `'\\begin{pmatrix}1\\\\-2\\end{pmatrix}'`:
    * a vector of `expr`, with `components`, `norm`, `coordinates`…
    */
   vector: vectorSchema,

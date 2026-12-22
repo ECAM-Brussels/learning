@@ -1097,6 +1097,12 @@ describe('a vector input', () => {
     expect(await grade(Opposite, { x: [1, -2] }, { y: ['-1', '2', '0'] })).toBeNull()
   })
 
+  test('takes its data written whole, as a teacher writes a vector in a page', async () => {
+    expect(await grade(Opposite, { x: '(1, -2)' }, { y: field('-1', '2') })).toBe(true)
+    const column = '\\begin{pmatrix}1\\\\-2\\end{pmatrix}'
+    expect(await grade(Opposite, { x: column }, { y: field('-1', '2') })).toBe(true)
+  })
+
   test('is a field of the right dimension in the prompt', async () => {
     render(() => <Opposite id="vector-input" x={[1, 2]} />)
     expect(await screen.findByTestId('vector-field')).toHaveAttribute('data-dimension', '2')

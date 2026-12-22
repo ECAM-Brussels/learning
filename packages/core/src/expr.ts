@@ -2487,6 +2487,58 @@ function extractPrompts(latex: string) {
  * `\\placeholder[x1]{…}`, as `VectorField` writes it. It is saved as that LaTeX, which the field shows again.
  * Throws when a box is empty.
  */
+/**
+ * Splits LaTeX at each `separator` outside braces, brackets and parentheses:
+ * `f(1, 2), 3` at `,` gives `f(1, 2)` and `3`.
+ */
+function splitAtTopLevel(latex: string, separator: string) {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < latex.length; i++) {
+    const char = latex[i]!
+    if (latex.startsWith(separator, i) && depth === 0) {
+      parts.push(latex.slice(start, i))
+      i += separator.length - 1
+      start = i + 1
+    } else if (char === '\\') {
+      // An escaped delimiter, `\{`, opens nothing; `\\` is skipped whole.
+      i++
+    } else if ('{(['.includes(char)) depth++
+    else if ('})]'.includes(char)) depth--
+  }
+  return [...parts, latex.slice(start)].map((part) => part.trim())
+}
+
+/**
+ * A vector written as one piece of LaTeX, as a teacher gives it:
+ * its components between parentheses or brackets, `(1, -2)`,
+ * or a column or a row of a matrix environment, `\begin{pmatrix}1\\-2\end{pmatrix}`.
+ * It is saved as written.
+ *
+ * @example
+ * vector.fromLatex('(1, -2)').components // [1, -2]
+ */
+vector.fromLatex = (latex: string) => {
+  const text = latex.trim()
+  const environment = /^\\begin\{([pbv]?matrix)\}([\s\S]*)\\end\{\1\}$/.exec(text)
+  const delimited = /^(?:\\left)?([([])([\s\S]*?)(?:\\right)?[)\]]$/.exec(text)
+  let components: string[]
+  if (environment) {
+    const body = environment[2]!
+    const rows = splitAtTopLevel(body, '\\\\').filter((row, i, all) => row || i < all.length - 1)
+    const columns = splitAtTopLevel(body, '&')
+    if (rows.length > 1 && columns.length > 1) throw new Error(`A matrix, not a vector: ${latex}`)
+    components = rows.length > 1 ? rows : columns
+  } else if (delimited) {
+    components = splitAtTopLevel(delimited[2]!, ',')
+  } else {
+    throw new Error(`Not a vector: ${latex}`)
+  }
+  if (components.some((component) => !component)) throw new Error(`Incomplete vector: ${latex}`)
+  return Object.assign(vector(components), { toJSON: () => latex })
+}
+
 export function vectorFromField(latex: string) {
   const prompts = extractPrompts(latex)
   const components = Object.keys(prompts)

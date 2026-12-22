@@ -65,6 +65,18 @@ describe('createStep', () => {
     })
   })
 
+  test('takes a vector as its components, or written whole', () => {
+    const Opposite = createStep({
+      schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
+      prompt: (ctx) => ctx.fields.y,
+      grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
+    })
+    accepts(() => <Opposite id="opposite" x={['1', '-2']} />)
+    accepts(() => <Opposite id="opposite" x="(1, -2)" />)
+    // @ts-expect-error -- a vector, not a number.
+    accepts(() => <Opposite id="opposite" x={1} />)
+  })
+
   test('takes its data as attributes, or as a whole, or drawn by generate', () => {
     accepts(() => <Sum id="sum" a={1} b={2} />)
     accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} />)
