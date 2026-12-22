@@ -24,7 +24,11 @@ export const Maclaurin = createDerivedStep(PythonCode, {
             )}
           </For>
         </ul>
-        <p>Nommez les axes</p>
+        <p>
+          Calculez chaque polynôme avec la dérivation automatique, comme dans l'exemple{'\u00a0'}:
+          les dérivées avec <code>eps</code>, puis la somme des termes avec <code>sum</code> et{' '}
+          <code>math.factorial</code>. Nommez les axes.
+        </p>
       </>
     ),
     tests: (expect) => ({
