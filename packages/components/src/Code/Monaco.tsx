@@ -1,13 +1,12 @@
 import type { JavaScriptFramework } from '@learning/repl'
 import { shikiToMonaco } from '@shikijs/monaco'
 import 'client-only'
-import { debounce } from 'es-toolkit'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import { CODE_PADDING, highlightedLine, LINE_NUMBERS } from './frame'
 import { CODE_THEME, loadHighlighter, loadLanguage } from './highlighter'
 import type { CodeLang, EditorProps } from './index'
-import { findSignature, registerPython } from './python'
+import { followSignature, registerPython } from './python'
 import { lintPython } from './pythonLint'
 import {
   apiFiles,
@@ -125,18 +124,15 @@ export default function Code(props: EditorProps) {
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined
   let lint: monaco.IDisposable | undefined
-  let asked = 0
-  const showSignature = debounce(async () => {
+  const signatures = followSignature((signature) => props.onSignature?.(signature))
+  function showSignature() {
     const position = editor?.getPosition()
-    const ask = ++asked
-    if (!editor?.hasTextFocus() || !position) return props.onSignature?.(undefined)
-    const signature = await findSignature(
-      editor.getValue(),
-      position.lineNumber,
-      position.column - 1,
+    signatures.follow(
+      editor?.hasTextFocus() && position
+        ? { code: editor.getValue(), line: position.lineNumber, column: position.column - 1 }
+        : undefined,
     )
-    if (ask === asked) props.onSignature?.(signature)
-  }, 100)
+  }
   const [value, setValue] = createSignal(() => props.children)
 
   createEffect(value, (value) => {
@@ -287,8 +283,7 @@ export default function Code(props: EditorProps) {
     const model = editor?.getModel()
     lint?.dispose()
     lint = undefined
-    showSignature.cancel()
-    asked++
+    signatures.stop()
     editor?.dispose()
     model?.dispose()
     editor = undefined

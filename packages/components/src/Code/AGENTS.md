@@ -14,6 +14,6 @@ Both editors help with Python the same way, Jedi's completions (`Code/python.ts`
 these do the work, and each editor only adapts them (`codeMirrorPython.ts` for CodeMirror).
 Monaco opens its boxes above the line, over the question on the first lines:
 a name's help opens below it (`hover.above`), and a call's signature shows in a bar above the code (`Code/index.tsx`),
-whose height stays when it is empty, rather than in Monaco's box.
+whose height stays when it is empty, rather than in Monaco's box; CodeMirror shows it there too (`followSignature`).
 `patches/monaco-editor@*.patch` fixes how Monaco measures the room below a line on a scrolled page,
 which it always found too small: carry it over, or drop it once fixed upstream, when Monaco is upgraded.

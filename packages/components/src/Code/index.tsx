@@ -51,7 +51,7 @@ export type EditorProps = {
   start?: CodePosition | undefined
   /** Called once the editor shows the code, which can then replace its highlighted copy. */
   onReady?: () => void
-  /** Python in Monaco: called with the signature of the call the cursor is in, or `undefined` outside one. */
+  /** Python: called with the signature of the call the cursor is in, or `undefined` outside one. */
   onSignature?: (signature: SignatureParts | undefined) => void
 }
 
@@ -159,12 +159,12 @@ export const Code: Component<Props> = (rawProps) => {
       >
         <div class="group/editor flex min-w-0 flex-col">
           {/* Its height kept even when empty, so that the code doesn't move as it fills. */}
-          <Show when={props.lang === 'python' && props.backend === 'monaco' && !readOnly()}>
+          <Show when={props.lang === 'python' && !readOnly()}>
             <p class="not-prose h-5 truncate px-1 font-mono text-xs/5 text-slate-500 print:hidden">
               <Show
                 when={signature()}
                 fallback={
-                  <span class="hidden font-sans text-slate-400 group-focus-within/editor:pointer-fine:inline">
+                  <span class="hidden font-sans text-slate-400 group-focus-within/editor:inline">
                     Tapez ( après le nom d'une fonction pour voir ses paramètres
                   </span>
                 }

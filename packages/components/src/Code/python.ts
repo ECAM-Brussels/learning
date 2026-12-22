@@ -1,6 +1,7 @@
 import { python } from '@learning/repl'
+import { debounce } from 'es-toolkit'
 import type * as Monaco from 'monaco-editor'
-import { splitSignature } from './signature'
+import { splitSignature, type SignatureParts } from './signature'
 
 let registered = false
 
@@ -14,14 +15,30 @@ export async function completePython(code: string, line: number, column: number)
   return items.filter((item) => !item.name.startsWith('_learning'))
 }
 
+/** A place in the code, its line counted from 1 and its column from 0. */
+type Place = { code: string; line: number; column: number }
+
 /**
- * The signature of the call around a place in the code, its line counted from 1 and its column from 0, if any.
- * The editor shows it in a bar above the code (`Code/index.tsx`) rather than in Monaco's box,
- * which opens above the line, over the question.
+ * Gives `onSignature` the signature of the call around each place the cursor reaches, from Jedi,
+ * a moment after it stops there, or `undefined` outside a call or the editor (`follow()`).
+ * Both editors show it in a bar above the code (`Code/index.tsx`), rather than in a box over the lines above.
  */
-export async function findSignature(code: string, line: number, column: number) {
-  const [signature] = await python.complete(code, 'signatures', line, column)
-  return signature && splitSignature(signature)
+export function followSignature(onSignature: (signature: SignatureParts | undefined) => void) {
+  let asked = 0
+  const follow = debounce(async (place?: Place) => {
+    const ask = ++asked
+    if (!place) return onSignature(undefined)
+    const [signature] = await python.complete(place.code, 'signatures', place.line, place.column)
+    // An answer to a place the cursor has since left is dropped.
+    if (ask === asked) onSignature(signature && splitSignature(signature))
+  }, 100)
+  return {
+    follow,
+    stop() {
+      follow.cancel()
+      asked++
+    },
+  }
 }
 
 /**

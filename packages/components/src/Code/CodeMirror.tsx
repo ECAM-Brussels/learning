@@ -8,6 +8,7 @@ import { createEffect, createSignal, onSettled } from 'solid-js'
 import { pythonTools } from './codeMirrorPython'
 import { githubLight } from './githubLight'
 import type { EditorProps } from './index'
+import { followSignature } from './python'
 
 const compartment = new Compartment()
 
@@ -33,6 +34,7 @@ export default function CodeMirror(props: EditorProps) {
     },
   )
 
+  const signatures = followSignature((signature) => props.onSignature?.(signature))
   onSettled(() => {
     if (container) {
       let cursorLine = 0
@@ -44,6 +46,18 @@ export default function CodeMirror(props: EditorProps) {
         if (line !== cursorLine) {
           cursorLine = line
           props.onCursorLine?.(line)
+        }
+        if (
+          props.onSignature &&
+          (update.docChanged || update.selectionSet || update.focusChanged)
+        ) {
+          const head = update.state.selection.main.head
+          const at = update.state.doc.lineAt(head)
+          signatures.follow(
+            update.view.hasFocus
+              ? { code: update.state.doc.toString(), line: at.number, column: head - at.from }
+              : undefined,
+          )
         }
       })
       editor = new EditorView({
@@ -75,7 +89,10 @@ export default function CodeMirror(props: EditorProps) {
       }
       props.onReady?.()
     }
-    return () => editor?.destroy()
+    return () => {
+      signatures.stop()
+      editor?.destroy()
+    }
   })
 
   return <div ref={container} class={props.class ?? 'my-0 shadow-sm'} />
