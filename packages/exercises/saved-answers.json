@@ -2407,6 +2407,61 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{1 + x^2}}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{1 + x^2}}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{x^2 - 1}}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{x^2 - 1}}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{x(x+1)}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#PartialFractions",
     "data": {
       "expr": "\\frac{1}{x(x+1)}"
@@ -2537,6 +2592,17 @@
     "correct": false
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sin^2 x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricRewrite",
     "data": {
       "expr": "\\sin^2 x"
@@ -2620,6 +2686,39 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x\\sqrt{1 + x^2} + \\ln(x + \\sqrt{1 + x^2})}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
     "data": {
       "expr": "\\sqrt{4 - t^2}",
@@ -2668,6 +2767,17 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{4 - x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
     "data": {
       "expr": "\\sqrt{4 - x^2}"
@@ -2697,6 +2807,39 @@
     "state": {
       "substitution": "2\\sin\\theta",
       "integral": "4\\cos^2\\theta"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x\\sqrt{x^2 - 1} - \\ln(x + \\sqrt{x^2 - 1})}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
     },
     "correct": true
   },
@@ -3183,6 +3326,17 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "e^x \\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
     "data": {
       "expr": "e^x \\sin x",
@@ -3401,6 +3555,17 @@
       "technique": "parts"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x e^x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
@@ -3953,6 +4118,17 @@
     "correct": false
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x^3",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
       "expr": "x^3"
@@ -4130,6 +4306,20 @@
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
     "data": {
       "expr": {
+        "json": ["Power", ["Add", -1, ["Power", "x", 2]], ["Rational", 1, 2]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "substitution": "\\frac{1}{\\cos\\theta}",
+      "integral": "\\frac{\\sin^2\\theta}{\\cos^3\\theta}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": {
         "json": ["Power", ["Add", 1, ["Multiply", -1, ["Power", "x", 2]]], ["Rational", 1, 2]]
       },
       "variable": "x"
@@ -4150,6 +4340,20 @@
     "state": {
       "substitution": "\\sin\\theta",
       "integral": "\\cos^2\\theta"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": {
+        "json": ["Power", ["Add", 1, ["Power", "x", 2]], ["Rational", 1, 2]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "substitution": "\\tan\\theta",
+      "integral": "\\frac{1}{\\cos^3\\theta}"
     },
     "correct": true
   },
@@ -5891,5 +6095,55 @@
       "factor": "x^2-4"
     },
     "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{1}{10}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": true
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{1}{10}"
+    },
+    "state": {
+      "selection": ["true"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{3}{4}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{6}{8}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{6}{8}"
+    },
+    "state": {
+      "selection": ["true"]
+    },
+    "correct": true
   }
 ]

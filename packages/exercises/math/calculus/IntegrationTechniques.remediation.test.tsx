@@ -31,6 +31,24 @@ describe('IntegrationTechnique', () => {
   )
 })
 
+describe('IntegrationTechnique, what the coach says of each technique a student missed', () => {
+  const missed = [
+    ['x^3', 'Les fonctions de la table suffisent'],
+    ['x e^x', 'Une intégration par parties'],
+    ['e^x \\sin x', 'Deux intégrations par parties'],
+    ['\\frac{1}{x(x+1)}', 'Une décomposition en fractions simples'],
+    ['\\sin^2 x', 'Une formule de trigonométrie ramène'],
+    ['\\sqrt{4 - x^2}', 'Une substitution trigonométrique'],
+  ] as const
+
+  for (const [f, says] of missed)
+    testConversation(
+      `∫${f} taken for a substitution: ${says}`,
+      () => <IntegrationTechnique expr={f} />,
+      [answers(IntegrationTechnique, 'substitution'), shows(says), ends()],
+    )
+})
+
 describe('Substitution', () => {
   testConversation('u and the integral in u', () => <Substitution expr="x\cos(x^2)" />, [
     answers(Substitution, { u: 'x^2', integral: '\\frac{\\cos u}{2}' }),
@@ -284,6 +302,32 @@ describe("Antiderivative's help for the cyclic case and a trigonometric substitu
       ends(),
     ],
   )
+})
+
+describe('The triangle that takes a trigonometric substitution back to x', () => {
+  testConversation('for x = tan θ', () => <Antiderivative expr="\sqrt{1 + x^2}" />, [
+    answers(Antiderivative, 'x + C'),
+    answers(IntegrationTechnique, 'trigonometric-substitution'),
+    answers(TrigonometricSubstitution, {
+      substitution: '\\tan\\theta',
+      integral: '\\frac{1}{\\cos^3\\theta}',
+    }),
+    shows('reviens à x'),
+    answers(Antiderivative, '\\frac{x\\sqrt{1 + x^2} + \\ln(x + \\sqrt{1 + x^2})}{2} + C'),
+    ends(),
+  ])
+
+  testConversation('for x = 1 / cos θ', () => <Antiderivative expr="\sqrt{x^2 - 1}" />, [
+    answers(Antiderivative, 'x + C'),
+    answers(IntegrationTechnique, 'trigonometric-substitution'),
+    answers(TrigonometricSubstitution, {
+      substitution: '\\frac{1}{\\cos\\theta}',
+      integral: '\\frac{\\sin^2\\theta}{\\cos^3\\theta}',
+    }),
+    shows('reviens à x'),
+    answers(Antiderivative, '\\frac{x\\sqrt{x^2 - 1} - \\ln(x + \\sqrt{x^2 - 1})}{2} + C'),
+    ends(),
+  ])
 })
 
 describe('Integration techniques in another variable', () => {

@@ -1,4 +1,5 @@
 import { grade } from '@learning/core/testing'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { Calculator, getRep } from './Calculator'
 
@@ -40,5 +41,63 @@ describe('getRep, the number a float really holds, shown after an inexact calcul
     ['0', '0'],
   ])('%p is %p, as Python’s Decimal writes it', (number, rep) => {
     expect(getRep(number)).toBe(rep)
+  })
+})
+
+type Question = { prompt: string; answer: number; inexact?: string[]; rounded?: boolean }
+
+/**
+ * What a student reads once Python computed the expected float, after typing `exact` as what the result should have been.
+ * The Python code is taken as submitted and graded: the follow-up question is what is tested.
+ */
+async function answerFollowUp(id: string, question: Question, exact: string) {
+  localStorage.setItem(
+    `/:${id}:0`,
+    JSON.stringify([{ state: { code: 'x' }, submitted: true, correct: true }]),
+  )
+  const { container, unmount } = render(() => <Calculator id={id} {...question} />)
+  await waitFor(() => expect(container.textContent).toContain('Quel aurait dû être le résultat'))
+  const field = container.querySelector<HTMLInputElement>('input[name="attempt"]')!
+  field.value = exact
+  fireEvent.input(field)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
+  await waitFor(() => expect(container.textContent).toContain('Pourquoi la réponse de Python'), {
+    timeout: 10_000,
+  })
+  const text = container.textContent
+  unmount()
+  return text
+}
+
+describe('What a student reads after a calculation Python gets slightly wrong', () => {
+  test('the number Python really used for a decimal it cannot store, in the singular for one', async () => {
+    const text = await answerFollowUp(
+      'calculator-inexact',
+      { prompt: '0.1 \\cdot 0.1', answer: 0.1 * 0.1, inexact: ['0.1'] },
+      '0.01',
+    )
+    expect(text).toContain('certains des nombres du code ont été remplacés par des approximations')
+    expect(text).toContain('0.1000000000000000055511151231257827021181583404541015625')
+    expect(text).toContain('Cette approximation se propage')
+  })
+
+  test('in the plural for several, and the exact value when the student gets it wrong', async () => {
+    const text = await answerFollowUp(
+      'calculator-several',
+      { prompt: '0.1 + 0.2', answer: 0.1 + 0.2, inexact: ['0.1', '0.2'] },
+      '0.4',
+    )
+    expect(text).toContain('On vérifie que')
+    expect(text).toContain('Ces approximations se propagent')
+  })
+
+  test('that Python keeps about 15 significant figures, for a result it rounds', async () => {
+    const text = await answerFollowUp(
+      'calculator-rounded',
+      { prompt: '\\frac{1}{3} \\cdot 3', answer: (1 / 3) * 3, rounded: true },
+      '1',
+    )
+    expect(text).toContain('15 chiffres significatifs')
+    expect(text).not.toContain('On vérifie que')
   })
 })

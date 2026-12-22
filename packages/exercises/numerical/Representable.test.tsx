@@ -1,4 +1,4 @@
-import { grade } from '@learning/core/testing'
+import { answers, ends, grade, shows, testConversation } from '@learning/core/testing'
 import { describe, expect, test } from 'bun:test'
 import { Representable } from './Representable'
 
@@ -15,5 +15,28 @@ describe('Representable', () => {
       expect(await grade(Representable, { x }, { selection: [right] })).toBe(true)
       expect(await grade(Representable, { x }, { selection: [wrong] })).toBe(false)
     },
+  )
+})
+
+describe('What a student reads after answering whether a number is representable', () => {
+  testConversation(
+    'a right answer: the fraction in lowest terms, whose denominator is a power of 2',
+    () => <Representable x="\frac{6}{8}" />,
+    [
+      answers(Representable, 'Vrai'),
+      shows('Correct'),
+      shows('on obtient \\frac{3}{4}, et le dénominateur 4 est une puissance de 2'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a wrong answer: why its denominator rules it out',
+    () => <Representable x="\frac{1}{10}" />,
+    [
+      answers(Representable, 'Vrai'),
+      shows("le dénominateur 10 n'est pas une puissance de 2"),
+      shows("n'est pas représentable avec un nombre fini de bits"),
+    ],
   )
 })
