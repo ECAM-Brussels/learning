@@ -48,7 +48,7 @@ function findOffset(doc: Text, position: { line: number; column: number }) {
 /**
  * Completions from Jedi, in the Python worker, and Ruff's underlines, as Monaco has them
  * (`python.ts`, `pythonLint.ts`): a student on a tablet gets the same help.
- * Hover and signature help are left out: a finger doesn't hover.
+ * Hover is left out, since a finger doesn't hover; a call's signature shows above the code, as in Monaco (`followSignature`).
  */
 export function pythonTools(options: { math?: boolean | undefined }) {
   return [

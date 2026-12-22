@@ -1,6 +1,7 @@
 import { python } from '@learning/repl'
-import { noop } from 'es-toolkit'
+import { debounce } from 'es-toolkit'
 import type * as Monaco from 'monaco-editor'
+import { splitSignature, type SignatureParts } from './signature'
 
 let registered = false
 
@@ -14,8 +15,34 @@ export async function completePython(code: string, line: number, column: number)
   return items.filter((item) => !item.name.startsWith('_learning'))
 }
 
+/** A place in the code, its line counted from 1 and its column from 0. */
+type Place = { code: string; line: number; column: number }
+
 /**
- * Completions, signature help and documentation on hover for Python editors, from Jedi in the Python worker:
+ * Gives `onSignature` the signature of the call around each place the cursor reaches, from Jedi,
+ * a moment after it stops there, or `undefined` outside a call or the editor (`follow()`).
+ * Both editors show it in a bar above the code (`Code/index.tsx`), rather than in a box over the lines above.
+ */
+export function followSignature(onSignature: (signature: SignatureParts | undefined) => void) {
+  let asked = 0
+  const follow = debounce(async (place?: Place) => {
+    const ask = ++asked
+    if (!place) return onSignature(undefined)
+    const [signature] = await python.complete(place.code, 'signatures', place.line, place.column)
+    // An answer to a place the cursor has since left is dropped.
+    if (ask === asked) onSignature(signature && splitSignature(signature))
+  }, 100)
+  return {
+    follow,
+    stop() {
+      follow.cancel()
+      asked++
+    },
+  }
+}
+
+/**
+ * Completions and documentation on hover for Python editors, from Jedi in the Python worker:
  * the standard library, NumPy, SymPy and whatever else the code imports, and what the last run computed.
  * Registered once for the page, the first time a Python editor is shown.
  */
@@ -59,28 +86,6 @@ export function registerPython(monaco: typeof Monaco) {
           range,
           sortText: String(index).padStart(4, '0'),
         })),
-      }
-    },
-  })
-
-  monaco.languages.registerSignatureHelpProvider('python', {
-    signatureHelpTriggerCharacters: ['(', ','],
-    signatureHelpRetriggerCharacters: [')'],
-    async provideSignatureHelp(model, position) {
-      const [code, line, column] = at(model, position)
-      const signatures = await python.complete(code, 'signatures', line, column)
-      if (signatures.length === 0) return null
-      return {
-        value: {
-          signatures: signatures.map((signature) => ({
-            label: signature.label,
-            documentation: signature.doc,
-            parameters: signature.params.map((label) => ({ label })),
-          })),
-          activeSignature: 0,
-          activeParameter: signatures[0]!.index ?? 0,
-        },
-        dispose: noop,
       }
     },
   })

@@ -1,6 +1,8 @@
 FROM oven/bun:1.4.5 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
+# The fixes `bun install` applies to dependencies (`patchedDependencies`).
+COPY patches/ patches/
 COPY --parents apps/*/package.json content/package.json packages/*/package.json ./
 RUN bun install --frozen-lockfile --ignore-scripts --filter '@learning/ecam' --filter '@learning/content'
 
@@ -25,6 +27,8 @@ RUN bun run --filter '@learning/ecam' build
 FROM oven/bun:1.4.5 AS prod-deps
 WORKDIR /app
 COPY package.json bun.lock ./
+# The fixes `bun install` applies to dependencies (`patchedDependencies`).
+COPY patches/ patches/
 COPY --parents apps/*/package.json content/package.json packages/*/package.json ./
 RUN bun install --frozen-lockfile --ignore-scripts --production --omit=peer --filter '@learning/ecam'
 

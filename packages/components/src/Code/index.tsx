@@ -21,6 +21,7 @@ import { Fa } from '../Fa'
 import { FormState } from '../Form'
 import { CodeLines } from '../Highlight'
 import { codeFrame, editableFrame, readOnlyFrame } from './frame'
+import type { SignatureParts } from './signature'
 
 const Monaco = clientOnly(() => import('./Monaco'), { lazy: true })
 const CodeMirror = clientOnly(() => import('./CodeMirror'), { lazy: true })
@@ -50,6 +51,8 @@ export type EditorProps = {
   start?: CodePosition | undefined
   /** Called once the editor shows the code, which can then replace its highlighted copy. */
   onReady?: () => void
+  /** Python: called with the signature of the call the cursor is in, or `undefined` outside one. */
+  onSignature?: (signature: SignatureParts | undefined) => void
 }
 
 /** A place in the code, its line and column counted from 1. */
@@ -132,6 +135,9 @@ export const Code: Component<Props> = (rawProps) => {
   // While the student types, the line they are on is unfinished rather than wrong:
   // its errors wait until they pause or move to another line.
   const [cursorLine, setCursorLine] = createSignal(1, { name: 'cursor-line' })
+  const [signature, setSignature] = createSignal<SignatureParts | undefined>(undefined, {
+    name: 'signature',
+  })
   const [typing, setTyping] = createSignal(false, { name: 'typing' })
   let pause: ReturnType<typeof setTimeout> | undefined
   const typed = () => {
@@ -151,7 +157,30 @@ export const Code: Component<Props> = (rawProps) => {
             : 'flex flex-col gap-2',
         ]}
       >
-        <div class="flex min-w-0 flex-col">
+        <div class="group/editor flex min-w-0 flex-col">
+          {/* Its height kept even when empty, so that the code doesn't move as it fills. */}
+          <Show when={props.lang === 'python' && !readOnly()}>
+            <p class="not-prose h-5 truncate px-1 font-mono text-xs/5 text-slate-500 print:hidden">
+              <Show
+                when={signature()}
+                fallback={
+                  <span class="hidden font-sans text-slate-400 group-focus-within/editor:inline">
+                    Tapez ( après le nom d'une fonction pour voir ses paramètres
+                  </span>
+                }
+              >
+                {(signature) => (
+                  <>
+                    {signature().before}
+                    <strong class="rounded-xs bg-sky-100 px-0.5 font-semibold text-slate-800">
+                      {signature().argument}
+                    </strong>
+                    {signature().after}
+                  </>
+                )}
+              </Show>
+            </p>
+          </Show>
           <div class="flex items-end gap-4">
             <Show when={props.mode === 'manual'}>
               <button
@@ -195,6 +224,7 @@ export const Code: Component<Props> = (rawProps) => {
                         props.onChange?.(newValue)
                       }}
                       onCursorLine={setCursorLine}
+                      onSignature={setSignature}
                       readOnly={readOnly()}
                     />
                   </Loading>
