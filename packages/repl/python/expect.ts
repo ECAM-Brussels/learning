@@ -3,18 +3,43 @@ import type { Expression } from '../../core'
 import type { FinalOutput } from '../types'
 import { formatError } from './execute'
 
-/** The verdict of a check, with what went wrong for the student when it fails. */
-export type CheckResult = { passed: boolean; message?: string }
+/**
+ * The verdict of a check, with what went wrong for the student when it fails,
+ * the exercise's frequent mistake that the code makes, if one of the check's does,
+ * and the traceback of an error raised in a call the check made, such as a function's.
+ */
+export type CheckResult = { passed: boolean; message?: string; mistake?: string; raised?: string }
 
 /** A check of a student's code: older checks answer with a boolean. */
 export type Check = () => boolean | CheckResult | Promise<boolean | CheckResult>
 
 export type Value = string | number | boolean
 export type Source = 'result' | 'stdout' | 'error' | 'output'
-type State = { negate?: boolean; math?: boolean; stdin?: string[] }
+/** `called`: the code was followed by a call (`with`), whose silence is the function's, not the program's. */
+type State = { negate?: boolean; math?: boolean; stdin?: string[]; called?: boolean }
 
 /** An error only goes with a number: `toBe(42, 0.01)` compiles, `toBe('bonjour', 0.01)` doesn't. */
 export type ErrorFor<E> = E extends number ? [error?: number] : []
+
+/**
+ * How a check that compares values reads them:
+ * the `error` allowed on numbers, and the exercise's frequent `mistakes`, from the most frequent,
+ * each what the coach says, keyed to the wrong answer that makes it, written as the right one is,
+ * a program for a model, a value for a value.
+ * A mistake that gives the right answer, as some can with some data, is no mistake.
+ * They are compared within `error`, but never more strictly than by default,
+ * so that a check that asks for the very float still recognizes a mistake written another way.
+ * They don't change whether the check passes.
+ */
+export type Settings<M> = { error?: number; mistakes?: Record<string, M> }
+
+/** A check's settings, or the error alone; an error only goes with a number. */
+export type SettingsFor<E> = E extends number
+  ? [settings?: number | Settings<Value>]
+  : [settings?: Omit<Settings<Value>, 'error'>]
+
+const read = <M>(settings: number | Settings<M> | undefined): Settings<M> =>
+  typeof settings === 'number' ? { error: settings } : (settings ?? {})
 
 /** The constructs `code.toUse` recognises. */
 export type Construct =
@@ -28,6 +53,9 @@ export type PlotOptions = {
   /** How far the curve's values may be from the function's; NumPy's `allclose` by default. */
   error?: number
 }
+
+/** A function a curve is drawn from: NumPy code in `x`, or an expression of `expr`. */
+type Fn = string | Expression<'output'>
 
 /**
  * Whether two numbers are equal within `error`, or by default up to a relative error of 1e-9,
@@ -62,6 +90,14 @@ export function candidates(out: FinalOutput, source: Source): string[] {
   )
 }
 
+/** The mistake of code that reads values, when it neither prints nor ends on one. */
+export const SHOWS_NOTHING =
+  'Ton code calcule, mais ne montre rien\u00a0: écris le résultat seul sur la dernière ligne, ou affiche-le avec `print(…)`.'
+
+/** The code ran fine, but gave nothing to read: no result, nothing printed. */
+const quiet = (out: FinalOutput) =>
+  out.error === undefined && !out.result?.trim() && !out.stdout?.trim()
+
 /** The name of the exception a traceback ends with, such as `ValueError`. */
 const raised = (error: string) =>
   error
@@ -81,6 +117,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       ...extra,
     })
     const run = (source = code) => output(source, options())
+    const silent = (out: FinalOutput) => !state.called && quiet(out)
 
     /** Runs a check of `checks.py` on the code; `imports` is other code it runs, such as a model answer. */
     async function verdict(
@@ -91,13 +128,30 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       const negated = negate !== flipped
       const program = `_learning_check(${JSON.stringify(JSON.stringify({ code, stdin: state.stdin, ...check }))})`
       const out = await output(program, options({ source: code, imports }))
-      const result: { passed: boolean; message?: string | null; error?: string | null } = out.error
+      type Answer = {
+        passed: boolean
+        message?: string | null
+        error?: string | null
+        mistake?: string | null
+        silent?: boolean
+        raised?: string | null
+      }
+      const result: Answer = out.error
         ? { passed: false, error: out.error }
-        : (JSON.parse(out.result ?? '') as { passed: boolean; message?: string | null })
+        : (JSON.parse(out.result ?? '') as Answer)
       if (result.passed !== negated) return { passed: true }
       if (negated) return { passed: false }
       const message = result.error ? formatError(result.error, code) : result.message
-      return { passed: false, ...(message ? { message } : {}) }
+      return {
+        passed: false,
+        ...(message ? { message } : {}),
+        ...(result.mistake
+          ? { mistake: result.mistake }
+          : result.silent && !state.called
+            ? { mistake: SHOWS_NOTHING }
+            : {}),
+        ...(result.raised ? { raised: result.raised } : {}),
+      }
     }
 
     /** Checks of a text the code gives: its result, what it printed, its error, or the first two. */
@@ -111,24 +165,42 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * and numbers up to a relative error of 1e-9, or within `error` if given.
          * With `output()`, what the student printed counts too.
          * For `stdout()` and `error()`, the texts are compared.
+         * The exercise's frequent mistakes are wrong programs, compared in the same way (`Settings`).
          *
          * @example
          * 'Résultat final': expect.output().toEqualThatOf('import numpy as np\nnp.linalg.norm([3, 4])')
          * 'diff2(1) est correct': expect.with('diff2(1)').result().toEqualThatOf('f(1 + epsilon + delta).dual.dual')
+         * 'Résultat final': expect.output().toEqualThatOf('import numpy as np\nnp.degrees(np.arccos(0.5))', {
+         *   mistakes: { 'Ton angle est en radians…': 'import numpy as np\nnp.arccos(0.5)' },
+         * })
          */
-        toEqualThatOf(model: string, error?: number): Check {
+        toEqualThatOf(model: string, settings?: number | Settings<string>): Check {
+          const { error, mistakes } = read(settings)
           if (source === 'result' || source === 'output') {
-            return () => verdict({ kind: 'equal-that-of', model, source, error }, model)
+            return () => verdict({ kind: 'equal-that-of', model, source, error, mistakes }, model)
           }
           return async () => {
             const [student, reference] = await Promise.all([run(), run(model)])
-            const expected = (candidates(reference, source)[0] ?? '').trim()
-            const equal = (value: string) => {
+            const text = async (program: string) => {
+              const out = program === model ? reference : await run(program)
+              return (candidates(out, source)[0] ?? '').trim()
+            }
+            const equal = (value: string, expected: string, within = error) => {
               const [x, y] = [toNumber(value), toNumber(expected)]
-              if (!Number.isNaN(x) && !Number.isNaN(y)) return close(x, y, error)
+              if (!Number.isNaN(x) && !Number.isNaN(y)) return close(x, y, within)
               return value.trim() === expected
             }
-            return candidates(student, source).some(equal) === !negate
+            const expected = await text(model)
+            const values = candidates(student, source)
+            if (values.some((value) => equal(value, expected)) !== negate) return true
+            if (negate) return false
+            for (const [mistake, program] of Object.entries(mistakes ?? {})) {
+              const wrong = await text(program)
+              const loose = error === 0 ? undefined : error
+              if (!equal(wrong, expected) && values.some((value) => equal(value, wrong, loose)))
+                return { passed: false, mistake }
+            }
+            return silent(student) ? { passed: false, mistake: SHOWS_NOTHING } : false
           }
         },
         /**
@@ -137,17 +209,33 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * `error = 0` asks for the very float Python computes, as when teaching how floats are rounded.
          * An error can only be given with a number.
          * `True` and `False` match `true` and `false`, and texts must be equal.
+         * The exercise's frequent mistakes are wrong values, compared in the same way (`Settings`).
          *
          * @example
          * 'Le résultat vaut 42': expect.result().toBe(42)
          * '0.1 · 0.1 en Python': expect.output().toBe(0.1 * 0.1, 0)
          * 'Le code affiche Bonjour': expect.stdout().toBe('Bonjour')
+         * 'Résultat final': expect.output().toBe(64, { mistakes: { 'Tu calcules 4 × 3…': 12 } })
          */
         toBe:
-          <E extends T>(expected: E, ...[error]: ErrorFor<E>): Check =>
+          <E extends T>(expected: E, ...[settings]: SettingsFor<E>): Check =>
           async () => {
-            const values = candidates(await run(), source)
-            return values.some((value) => same(value.trim(), expected, error)) === !negate
+            const { error, mistakes } = read<Value>(settings)
+            const out = await run()
+            const values = candidates(out, source).map((value) => value.trim())
+            const gives = (answer: Value) => values.some((value) => same(value, answer, error))
+            if (gives(expected) !== negate) return true
+            if (negate) return false
+            const loose = error === 0 ? undefined : error
+            const mistake = Object.entries(mistakes ?? {}).find(
+              ([, wrong]) =>
+                !same(String(wrong), expected, error) &&
+                values.some((value) => same(value, wrong, loose)),
+            )?.[0]
+            if (mistake !== undefined) return { passed: false, mistake }
+            return source !== 'error' && silent(out)
+              ? { passed: false, mistake: SHOWS_NOTHING }
+              : false
           },
         /**
          * The text matches a regular expression.
@@ -165,16 +253,26 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           },
         /**
          * The text passes a check of your own, a function given the text.
+         * The exercise's frequent mistakes are checks of the same kind, that pass on a wrong text (`Settings`).
          *
          * @example
          * 'Le résultat est positif': expect.result().toSatisfy((text) => Number(text) > 0)
          */
         toSatisfy:
-          (check: (result: string) => boolean | Promise<boolean>): Check =>
+          (
+            check: (result: string) => boolean | Promise<boolean>,
+            settings: Omit<Settings<(result: string) => boolean>, 'error'> = {},
+          ): Check =>
           async () => {
             const values = candidates(await run(), source)
-            const results = await Promise.all(values.map((value) => Promise.resolve(check(value))))
-            return results.some(Boolean) === !negate
+            const passes = async (test: (result: string) => boolean | Promise<boolean>) =>
+              (await Promise.all(values.map(async (value) => test(value)))).some(Boolean)
+            if ((await passes(check)) !== negate) return true
+            if (negate) return false
+            for (const [mistake, wrong] of Object.entries(settings.mistakes ?? {})) {
+              if (await passes(wrong)) return { passed: false, mistake }
+            }
+            return false
           },
       }
     }
@@ -247,7 +345,10 @@ export function createExpect(output: (code: string, options?: Options) => Promis
 
     /** Checks of the open figure, read as a property of the axes at `index`. */
     const figure = (property: string, index = 0) =>
-      expect(`${code}\n_learning_figure(${JSON.stringify(property)}, ${index})`, state)
+      expect(`${code}\n_learning_figure(${JSON.stringify(property)}, ${index})`, {
+        ...state,
+        called: true,
+      })
 
     return {
       /**
@@ -311,17 +412,24 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * Values are compared as in `toEqualThatOf`, numbers within `error` if given.
          * On failure, the student sees which call failed:
          * a wrong value, a value printed rather than returned, or an error.
+         * The exercise's frequent mistakes are wrong models, defining the same function (`Settings`):
+         * the coach names one when the calls made up to the one that fails give what it gives.
          *
          * @example
          * 'moyenne est correcte': expect.function('moyenne').toBehaveLike(
          *   'def moyenne(l):\n    return sum(l) / len(l)',
          *   [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
+         *   { mistakes: { 'Divise par le nombre de notes…': 'def moyenne(l):\n    return sum(l) / 2' } },
          * )
          */
         toBehaveLike:
-          (model: string, calls: (string | readonly unknown[])[], error?: number): Check =>
+          (
+            model: string,
+            calls: (string | readonly unknown[])[],
+            settings?: number | Settings<string>,
+          ): Check =>
           () =>
-            verdict({ kind: 'function-behaves', name, model, calls, error }, model),
+            verdict({ kind: 'function-behaves', name, model, calls, ...read(settings) }, model),
         /**
          * The function passes a check of your own, for each call: for answers with several right forms,
          * such as any shortest path, or any order that respects the constraints.
@@ -351,7 +459,8 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * A curve of the function, on any axes: its first and last points at `a` and `b`,
          * at least 41 points by default, and its values those of `fn`.
          * `fn` is NumPy code in `x`, such as `'np.sin(x)'`, or an expression of `expr`.
-         * `settings` changes the number of points, the axes to read (counted from 0), or the error allowed on values.
+         * `settings` changes the number of points, the axes to read (counted from 0), or the error allowed on values,
+         * and gives the exercise's frequent mistakes, wrong functions whose curve the student may draw instead (`Settings`).
          * On failure, the student sees why: no curve, wrong ends, too few points, or other values.
          *
          * @example
@@ -360,17 +469,31 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          */
         plot:
           (
-            fn: string | Expression<'output'>,
+            fn: Fn,
             a: number,
             b: number,
-            settings: number | PlotOptions = {},
+            settings: number | (PlotOptions & Pick<Settings<Fn>, 'mistakes'>) = {},
           ): Check =>
           async () => {
             // A number of points was once the count to exceed.
-            const { points = 41, ...rest } =
-              typeof settings === 'number' ? { points: settings + 1 } : settings
-            const source = typeof fn === 'string' ? fn : await fn.python(true)
-            return verdict({ kind: 'plot', fn: source, a, b, points, ...rest })
+            const {
+              points = 41,
+              mistakes = {},
+              ...rest
+            } = typeof settings === 'number' ? { points: settings + 1 } : settings
+            const python = (f: Fn) => (typeof f === 'string' ? f : f.python(true))
+            const wrong = await Promise.all(
+              Object.entries(mistakes).map(async ([text, f]) => [text, await python(f)] as const),
+            )
+            return verdict({
+              kind: 'plot',
+              fn: await python(fn),
+              a,
+              b,
+              points,
+              mistakes: Object.fromEntries(wrong),
+              ...rest,
+            })
           },
         /**
          * A scatter plot with these points, in any order:
@@ -492,14 +615,15 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       /**
        * The value of the code's last line is `expected`, Python source compared as a Python value:
        * lists, dictionaries, sets and NumPy arrays by their content, numbers within `error` if given.
+       * The exercise's frequent mistakes are wrong values, in Python source too (`Settings`).
        *
        * @example
        * 'La liste est triée': expect.with('trier([3, 1, 2])').toEqual('[1, 2, 3]')
        */
       toEqual:
-        (expected: string, error?: number): Check =>
+        (expected: string, settings?: number | Settings<string>): Check =>
         () =>
-          verdict({ kind: 'equal', expected, error }),
+          verdict({ kind: 'equal', expected, ...read(settings) }),
       /**
        * The code raises an error.
        *
@@ -543,10 +667,10 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * 'carre(3) vaut 9': expect.with('carre(3)').toReturn(9)
        */
-      toReturn: <E extends Value>(expected: E, ...error: ErrorFor<E>) =>
+      toReturn: <E extends Value>(expected: E, ...settings: SettingsFor<E>) =>
         expect(code, state)
           .result<E>()
-          .toBe(expected, ...error),
+          .toBe(expected, ...settings),
       /**
        * The code returns or prints `expected`, even after other lines: as `output().toBe`.
        * Students often print their answer: prefer it to `toReturn` for a final answer.
@@ -555,10 +679,10 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * 'La réponse est 42': expect.toShow(42)
        * '0.1 · 0.1 en Python': expect.toShow(0.1 * 0.1, 0)
        */
-      toShow: <E extends Value>(expected: E, ...error: ErrorFor<E>) =>
+      toShow: <E extends Value>(expected: E, ...settings: SettingsFor<E>) =>
         expect(code, state)
           .output<E>()
-          .toBe(expected, ...error),
+          .toBe(expected, ...settings),
       /**
        * The code's result passes a check of your own: as `result().toSatisfy`.
        *
@@ -573,7 +697,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
        * @example
        * 'carre(3) vaut 9': expect.with('carre(3)').toReturn(9)
        */
-      with: (more: string) => expect(`${code}\n${more}`, state),
+      with: (more: string) => expect(`${code}\n${more}`, { ...state, called: true }),
       /**
        * Runs the code with these lines for `input()`, read in order.
        * As in a terminal, `input()` prints its prompt and the line read:

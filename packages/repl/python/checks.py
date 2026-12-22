@@ -2,6 +2,9 @@
 
 Each check returns a JSON verdict, `{"passed": bool, "message": str | None, "error": str | None}`:
 `error` is the traceback of the student's code when it fails, which TypeScript shortens.
+A check that compares values may be given the exercise's frequent `mistakes`, each what the coach says,
+keyed to the wrong program, or value, that makes it: a failing verdict then names, as `mistake`,
+the first the student's code gives, among those that differ from the right answer.
 Messages are shown to students, in French.
 """
 
@@ -126,8 +129,47 @@ def _same(a, b, error=None):
     )
 
 
-def _verdict(passed, message=None):
-    return {"passed": bool(passed), "message": None if passed else message}
+def _verdict(passed, message=None, mistake=None):
+    if passed:
+        return {"passed": True, "message": None}
+    return {"passed": False, "message": message, "mistake": mistake}
+
+
+def _mistake(check, gives, right):
+    """The first of the check's mistakes the student's code makes: `gives(wrong)` holds,
+    for a wrong answer, from `right(source)`, that differs from the right one.
+    Mistakes are compared within the check's error, but never more strictly than by default:
+    a check that asks for the very float still recognizes a mistake written another way."""
+    for text, source in (check.get("mistakes") or {}).items():
+        try:
+            wrong = right(source)
+        except Exception:
+            continue
+        if wrong is not _NOTHING and gives(wrong):
+            return text
+    return None
+
+
+_NOTHING = object()
+
+
+def _expected(run):
+    """The answer a model program gives: its value, or else the number or text it printed."""
+    return run.value if run.value is not None else _number(run.printed.strip())
+
+
+def _gives(student, expected, error, source):
+    """The student's value, or for `output` also what they printed last, is `expected`."""
+    candidates = [student.value]
+    printed = student.printed.strip()
+    texts = []
+    if source == "output" and printed:
+        texts = [printed, printed.splitlines()[-1]]
+        candidates += [_number(text) for text in texts]
+    if any(_same(candidate, expected, error) for candidate in candidates):
+        return True
+    # A printed array or list reads as the model answer's, as Python writes it.
+    return str(expected).strip() in texts
 
 
 def _equal_that_of(check):
@@ -135,23 +177,33 @@ def _equal_that_of(check):
     student = _Run(check["code"], check.get("stdin"))
     model = _Run(check["model"], check.get("stdin"))
     error = check.get("error")
-    expected = model.value if model.value is not None else _number(model.printed.strip())
-    candidates = [student.value]
+    expected = _expected(model)
+    if _gives(student, expected, error, check["source"]):
+        return _verdict(True)
+
+    def wrong(source):
+        value = _expected(_Run(source, check.get("stdin")))
+        return _NOTHING if _same(value, expected, error) else value
+
+    loose = error or None
+    mistake = _mistake(
+        check, lambda value: _gives(student, value, loose, check["source"]), wrong
+    )
     printed = student.printed.strip()
-    texts = []
-    if check["source"] == "output" and printed:
-        texts = [printed, printed.splitlines()[-1]]
-        candidates += [_number(text) for text in texts]
-    if any(_same(candidate, expected, error) for candidate in candidates):
-        return _verdict(True)
-    # A printed array or list reads as the model answer's, as Python writes it.
-    if str(expected).strip() in texts:
-        return _verdict(True)
+    if mistake is None and student.value is None and not printed:
+        # TypeScript names it: the code neither prints nor ends on a value.
+        return {**_verdict(False, "le code ne donne aucune valeur"), "silent": True}
     if student.value is None and printed:
         return _verdict(
-            False, f"le code affiche {printed!r} au lieu de donner sa valeur en dernière ligne"
+            False,
+            f"le code affiche {printed!r} au lieu de donner sa valeur en dernière ligne",
+            mistake,
         )
-    return _verdict(False, f"le résultat est {_short(student.value)}, au lieu de {_short(expected)}")
+    return _verdict(
+        False,
+        f"le résultat est {_short(student.value)}, au lieu de {_short(expected)}",
+        mistake,
+    )
 
 
 def _number(text):
@@ -175,10 +227,21 @@ def _evaluate(source, namespace=None):
 def _to_equal(check):
     student = _Run(check["code"], check.get("stdin"))
     expected = _evaluate(check["expected"])
-    if _same(student.value, expected, check.get("error")):
+    error = check.get("error")
+    if _same(student.value, expected, error):
         return _verdict(True)
+
+    def wrong(source):
+        value = _evaluate(source)
+        return _NOTHING if _same(value, expected, error) else value
+
+    mistake = _mistake(
+        check, lambda value: _same(student.value, value, error or None), wrong
+    )
     return _verdict(
-        False, f"le résultat est {_short(student.value)}, au lieu de {_short(expected)}"
+        False,
+        f"le résultat est {_short(student.value)}, au lieu de {_short(expected)}",
+        mistake,
     )
 
 
@@ -202,29 +265,71 @@ def _function(check):
     if check["kind"] == "function-passes":
         return _passes(name, function, check)
 
-    model = _Run(check["model"], check.get("stdin"))
-    reference = model.namespace[name]
-    for call in check["calls"]:
-        arguments = _arguments(call)
+    calls = [_arguments(call) for call in check["calls"]]
+    error = check.get("error")
+    expected = _returns(name, check["model"], calls, check.get("stdin"))
+    returned = []
+    for arguments, right in zip(calls, expected):
         shown = f"{name}({arguments})"
-        expected = _evaluate(f"_reference({arguments})", {**model.namespace, "_reference": reference})
         printed = _io.StringIO()
         try:
             with _contextlib.redirect_stdout(printed):
-                value = _evaluate(f"_function({arguments})", {**student.namespace, "_function": function})
-        except Exception as error:
-            return _verdict(
-                False, f"{shown} provoque {type(error).__name__}: {error}"
+                value = _evaluate(
+                    f"_function({arguments})",
+                    {**student.namespace, "_function": function},
+                )
+        except Exception as exception:
+            return _raised(
+                f"{shown} provoque {type(exception).__name__}: {exception}", exception
             )
-        if _same(value, expected, check.get("error")):
+        returned.append(value)
+        if _same(value, right, error):
             continue
+
+        def wrong(source):
+            values = _returns(name, source, calls, check.get("stdin"))
+            if all(_same(a, b, error) for a, b in zip(values, expected)):
+                return _NOTHING
+            return values
+
+        # The calls made so far: a mistake gives the same values, the one that fails included.
+        mistake = _mistake(
+            check,
+            lambda values: all(
+                _same(a, b, error or None) for a, b in zip(returned, values)
+            ),
+            wrong,
+        )
         if value is None and printed.getvalue().strip():
             return _verdict(
                 False,
                 f"{shown} affiche {printed.getvalue().strip()!r} au lieu de le renvoyer avec return",
+                mistake,
             )
-        return _verdict(False, f"{shown} renvoie {_short(value)}, au lieu de {_short(expected)}")
+        return _verdict(
+            False,
+            f"{shown} renvoie {_short(value)}, au lieu de {_short(right)}",
+            mistake,
+        )
     return _verdict(True)
+
+
+def _raised(message, error):
+    """A call that raised `error`: its traceback goes along, for the coach to explain."""
+    return {
+        **_verdict(False, message),
+        "raised": "".join(_traceback.format_exception(error)),
+    }
+
+
+def _returns(name, source, calls, stdin):
+    """What the function `name` that `source` defines returns for each call."""
+    namespace = _Run(source, stdin).namespace
+    reference = namespace[name]
+    return [
+        _evaluate(f"_reference({arguments})", {**namespace, "_reference": reference})
+        for arguments in calls
+    ]
 
 
 def _passes(name, function, check):
@@ -235,9 +340,14 @@ def _passes(name, function, check):
         printed = _io.StringIO()
         try:
             with _contextlib.redirect_stdout(printed):
-                message = _evaluate(f"check(_function, {arguments})", {**namespace, "_function": function})
+                message = _evaluate(
+                    f"check(_function, {arguments})",
+                    {**namespace, "_function": function},
+                )
         except Exception as error:
-            return _verdict(False, f"{name}({arguments}) provoque {type(error).__name__}: {error}")
+            return _raised(
+                f"{name}({arguments}) provoque {type(error).__name__}: {error}", error
+            )
         if message is not None:
             return _verdict(False, str(message))
     return _verdict(True)
@@ -353,33 +463,69 @@ def _plot(check):
         lines = [line for ax in axes for line in ax.get_lines()]
         if not lines:
             return _verdict(False, "aucune courbe n'a été tracée")
-        a, b, points, error = check["a"], check["b"], check["points"], check.get("error")
+        a, b, points, error = (
+            check["a"],
+            check["b"],
+            check["points"],
+            check.get("error"),
+        )
         reasons = []
+        drawn = []
+
+        def values(fn, x):
+            with np.errstate(all="ignore"):
+                return np.broadcast_to(
+                    np.asarray(
+                        _evaluate(fn, {**student.namespace, "x": x}), dtype=float
+                    ),
+                    x.shape,
+                )
+
+        def close(y, expected, within):
+            if within is None:
+                return bool(np.allclose(y, expected, equal_nan=True))
+            return bool(np.allclose(y, expected, rtol=0, atol=within, equal_nan=True))
+
         for line in lines:
             x = np.asarray(line.get_xdata(), dtype=float)
             y = np.asarray(line.get_ydata(), dtype=float)
             if len(x) == 0:
                 reasons.append("une courbe est vide")
                 continue
-            if not (np.isclose(x[0], a, rtol=1e-9, atol=1e-12) and np.isclose(x[-1], b, rtol=1e-9, atol=1e-12)):
-                reasons.append(f"une courbe va de x = {x[0]:g} à {x[-1]:g}, au lieu de {a:g} à {b:g}")
+            if not (
+                np.isclose(x[0], a, rtol=1e-9, atol=1e-12)
+                and np.isclose(x[-1], b, rtol=1e-9, atol=1e-12)
+            ):
+                reasons.append(
+                    f"une courbe va de x = {x[0]:g} à {x[-1]:g}, au lieu de {a:g} à {b:g}"
+                )
                 continue
             if len(x) < points:
-                reasons.append(f"une courbe n'a que {len(x)} points, au lieu d'au moins {points}")
-                continue
-            with np.errstate(all="ignore"):
-                expected = np.broadcast_to(
-                    np.asarray(_evaluate(check["fn"], {**student.namespace, "x": x}), dtype=float),
-                    x.shape,
+                reasons.append(
+                    f"une courbe n'a que {len(x)} points, au lieu d'au moins {points}"
                 )
-            if error is None:
-                same = np.allclose(y, expected, equal_nan=True)
-            else:
-                same = np.allclose(y, expected, rtol=0, atol=error, equal_nan=True)
-            if same:
+                continue
+            expected = values(check["fn"], x)
+            if close(y, expected, error):
                 return _verdict(True)
+            drawn.append((x, y, expected))
             reasons.append(f"une courbe ne correspond pas à {check['fn']}")
-        return _verdict(False, " ; ".join(dict.fromkeys(reasons)))
+
+        def wrong(fn):
+            # A function that gives the right curve where the student drew is no mistake there.
+            if all(
+                close(values(fn, x), expected, error or None)
+                for x, _, expected in drawn
+            ):
+                return _NOTHING
+            return fn
+
+        mistake = _mistake(
+            check,
+            lambda fn: any(close(y, values(fn, x), error or None) for x, y, _ in drawn),
+            wrong,
+        )
+        return _verdict(False, " ; ".join(dict.fromkeys(reasons)), mistake)
     finally:
         plt.close("all")
 

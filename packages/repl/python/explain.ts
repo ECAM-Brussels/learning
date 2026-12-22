@@ -323,6 +323,21 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
       hint(source.code, other),
   ],
   [
+    /^TypeError: unsupported operand type\(s\) for .+?: '(?:list|range)' and '(?:list|range|int|float)'|^TypeError: unsupported operand type\(s\) for .+?: '(?:int|float)' and '(?:list|range)'|^TypeError: can't multiply sequence by non-int of type '(?:float|list)'/,
+    () =>
+      'Python ne calcule pas avec des listes comme avec des vecteurs\u00a0: convertis-les d’abord en vecteurs NumPy, `np.array(…)`.',
+  ],
+  [
+    /^TypeError: only (?:length-1|size-1|0-dimensional) arrays can be converted to Python scalars/,
+    () =>
+      'Les fonctions de `math` ne prennent qu’un nombre\u00a0: pour un vecteur, utilise celles de NumPy, comme `np.sqrt(x)`.',
+  ],
+  [
+    /^TypeError: must be real number, not Dual/,
+    () =>
+      'Les fonctions de `math` ne connaissent pas les nombres duaux\u00a0: utilise celles de NumPy, comme `np.cos`.',
+  ],
+  [
     /^TypeError: unsupported operand type\(s\) for (.+?): '(.+?)' and '(.+?)'/,
     ([, op, a = '', b = ''], source) =>
       `\`${op}\` ne s’applique pas à ${type(a)} et ${type(b)}.` + hint(source.code, a, b),

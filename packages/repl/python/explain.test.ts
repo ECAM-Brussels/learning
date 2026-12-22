@@ -151,6 +151,14 @@ describe('explainError', () => {
     )
   })
 
+  test('tells to compute with NumPy where lists, math or dual numbers fail', async () => {
+    expect((await explain('[1, 2] - [3, 4]'))?.text).toContain('`np.array(…)`')
+    expect((await explain('2 ** range(3)'))?.text).toContain('`np.array(…)`')
+    expect(
+      (await explain('import math\nimport numpy as np\nmath.sqrt(np.array([1, 4]))'))?.text,
+    ).toContain('Les fonctions de `math` ne prennent qu’un nombre')
+  })
+
   test('leaves alone what is no traceback, or an error it does not know', () => {
     expect(explainError('Le code a été arrêté après 10 secondes')).toBeUndefined()
     expect(

@@ -3,7 +3,7 @@ import { dedent } from 'es-toolkit/string'
 import type { Options } from '.'
 import type { Output } from '../types'
 import { createExecutor, formatError } from './execute'
-import type { Check } from './expect'
+import { SHOWS_NOTHING, type Check } from './expect'
 import { createTestPython, helpers, loadTestPyodide } from './testing'
 
 setDefaultTimeout(120_000)
@@ -604,6 +604,90 @@ describe('functions', () => {
     expect(message).toContain('File "<exec>", line 3')
     expect(message).toContain("NameError: name 'undefined_name' is not defined")
     expect(message).not.toContain('checks.py')
+  })
+})
+
+describe('mistakes', () => {
+  const right = 'import numpy as np\nnp.degrees(np.arccos(0.5))'
+  const radians = 'Ton angle est en radians.'
+  const mistakes = { [radians]: 'import numpy as np\nnp.arccos(0.5)' }
+
+  test('a failing check names the frequent mistake whose wrong answer the code gives', async () => {
+    const check = (code: string) =>
+      python.expect(code, { math: true }).output().toEqualThatOf(right, { mistakes })()
+    expect(await check('import numpy as np\nnp.arccos(0.5)')).toMatchObject({
+      passed: false,
+      mistake: radians,
+    })
+    expect(await check('import numpy as np\nprint(np.arccos(0.5))')).toMatchObject({
+      mistake: radians,
+    })
+    expect(await check('42')).not.toHaveProperty('mistake')
+    expect(await passes(python.expect('60.0').output().toEqualThatOf('60', { mistakes }))).toBe(
+      true,
+    )
+  })
+
+  test('a mistake that gives the right answer with these data is no mistake', async () => {
+    const check = python
+      .expect('2 + 2')
+      .output()
+      .toEqualThatOf('2 * 2 + 1', { mistakes: { 'Tu additionnes.': '2 * 2' } })
+    expect(await check()).toMatchObject({ passed: false, mistake: 'Tu additionnes.' })
+    const same = python
+      .expect('2 + 2')
+      .output()
+      .toEqualThatOf('2 * 2', { mistakes: { 'Tu additionnes.': '2 + 2' } })
+    expect(await passes(same)).toBe(true)
+  })
+
+  test('a check of a value takes its mistakes as values, within the default precision', async () => {
+    const check = (code: string) =>
+      python
+        .expect(code)
+        .toShow(0.1 * 0.1, { error: 0, mistakes: { 'Tu tapes le résultat.': 0.01 } })()
+    expect(await check('0.01')).toMatchObject({ passed: false, mistake: 'Tu tapes le résultat.' })
+    expect(await check('0.1 * 0.1')).toBe(true)
+  })
+
+  test('a function that gives the values of a wrong model names its mistake', async () => {
+    const check = python
+      .expect('def moyenne(l):\n    return sum(l) / 2')
+      .function('moyenne')
+      .toBehaveLike('def moyenne(l):\n    return sum(l) / len(l)', [[[1, 3]], [[2, 4, 6]]], {
+        mistakes: { 'Tu divises par 2.': 'def moyenne(l):\n    return sum(l) / 2' },
+      })
+    expect(await check()).toMatchObject({ passed: false, mistake: 'Tu divises par 2.' })
+  })
+
+  test('a curve of a wrong function names its mistake', async () => {
+    const check = python
+      .expect(
+        'import numpy as np\nimport matplotlib.pyplot as plt\nx = np.linspace(3, 7, 100)\nplt.plot(x, np.log10(x))',
+        { math: true },
+      )
+      .matplotlib.plot('np.log(x)', 3, 7, { mistakes: { 'C’est log10.': 'np.log10(x)' } })
+    expect(await check()).toMatchObject({ passed: false, mistake: 'C’est log10.' })
+  })
+
+  test('code that shows nothing is named by a check of its output, but not by one of a call', async () => {
+    expect(await python.expect('x = 42').toShow(42)()).toMatchObject({
+      passed: false,
+      mistake: SHOWS_NOTHING,
+    })
+    expect(await python.expect('x = 42').output().toEqualThatOf('42')()).toMatchObject({
+      mistake: SHOWS_NOTHING,
+    })
+    expect(await python.expect('def f():\n    x = 1').with('f()').toReturn(1)()).toBe(false)
+  })
+
+  test('an error raised in a call of a check goes with its verdict', async () => {
+    const check = python
+      .expect('def f(l):\n    return l[2]')
+      .function('f')
+      .toBehaveLike('def f(l):\n    return l[1]', [[[1, 2]]])
+    const result = await check()
+    expect(typeof result === 'boolean' ? undefined : result.raised).toContain('IndexError')
   })
 })
 
