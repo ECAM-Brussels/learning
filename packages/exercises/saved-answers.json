@@ -1217,6 +1217,46 @@
       "C": ["2", "2"],
       "AC": 3,
       "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "C": ["2", "2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "C": ["2", "2"],
+      "AC": 3,
+      "BC": 4,
       "AB": 5
     },
     "state": {
@@ -1241,6 +1281,46 @@
       "length": "6"
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "triangle": true,
+      "legs": false,
+      "figure": true,
+      "from": ["-1", "2"],
+      "to": ["2", "6"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "\\sqrt{40}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": true,
+      "triangle": true,
+      "legs": false,
+      "from": ["-1", "2"],
+      "to": ["2", "6"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
@@ -1439,6 +1519,46 @@
       "C": ["4", "-2"],
       "AC": 3,
       "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
       "AB": 5
     },
     "state": {
@@ -1474,6 +1594,86 @@
       "C": [4, -2]
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "7"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
@@ -1546,6 +1746,46 @@
       "length": "7"
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "triangle": true,
+      "legs": false,
+      "figure": true,
+      "C": ["1", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": false,
+      "C": ["1", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
@@ -1804,6 +2044,44 @@
       "from": ["0", "0"],
       "to": ["-2", "5"],
       "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "norm": {
         "json": ["Sqrt", 29]
       },
       "name": "\\vec v"
@@ -1829,6 +2107,44 @@
     },
     "state": {
       "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "3"
     },
     "correct": false
   },
@@ -1889,6 +2205,44 @@
       "tip": [5, -2]
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["-3", "4"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-3", "4"],
+      "norm": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
@@ -2024,6 +2378,17 @@
   {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
+      "expr": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "3\\sin(3x) + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
       "expr": "\\cos(3x)"
     },
     "state": {
@@ -2038,6 +2403,61 @@
     },
     "state": {
       "attempt": "\\sin(3x) + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{1 + x^2}}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{1 + x^2}}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{x^2 - 1}}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{\\sqrt{x^2 - 1}}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\frac{1}{x(x+1)}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
     },
     "correct": false
   },
@@ -2062,6 +2482,94 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-\\frac{1}{x} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln(x^2)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{x^2+1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\arctan(x) + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{1}{x^2+1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\ln(x^2+1)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{x^2}{e^x}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-(x^2 + 2x + 2)e^{-x} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\frac{x^2}{e^x}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x^3}{3e^x} + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-\\cos x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\cos x + C"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricRewrite",
     "data": {
       "expr": "\\sin^2 x",
@@ -2080,6 +2588,17 @@
     },
     "state": {
       "rewritten": "1 - \\cos^2 x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sin^2 x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
     },
     "correct": false
   },
@@ -2160,6 +2679,39 @@
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
     "data": {
       "expr": "\\sqrt{1 - x^2}"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x\\sqrt{1 + x^2} + \\ln(x + \\sqrt{1 + x^2})}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{1 + x^2}",
+      "variable": "x"
     },
     "state": {
       "technique": "trigonometric-substitution"
@@ -2215,6 +2767,17 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{4 - x^2}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
     "data": {
       "expr": "\\sqrt{4 - x^2}"
@@ -2248,6 +2811,61 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x\\sqrt{x^2 - 1} - \\ln(x + \\sqrt{x^2 - 1})}{2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "\\sqrt{x^2 - 1}",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "trigonometric-substitution"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "2^x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{2^x}{\\ln 2} + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "2^x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2^x + C"
+    },
+    "correct": false
+  },
+  {
     "step": "math/algebra/Root.tsx#Root",
     "data": {
       "expr": "2x^2 - 3x + 1",
@@ -2266,6 +2884,28 @@
     },
     "state": {
       "root": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "3x^2 + \\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^3 - \\cos x + C"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "3x^2 + \\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^3 + \\cos x + C"
     },
     "correct": false
   },
@@ -2440,6 +3080,19 @@
     },
     "state": {
       "attempt": "8"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "3x^2",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "9"
     },
     "correct": false
   },
@@ -2673,6 +3326,17 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "e^x \\sin x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
     "data": {
       "expr": "e^x \\sin x",
@@ -2746,6 +3410,28 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "e^x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{e^{x+1}}{x+1}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "e^x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "e^x + C"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
     "data": {
       "expr": "t e^t",
@@ -2778,6 +3464,28 @@
     "state": {
       "u": "u^2",
       "integral": "\\frac{\\cos t}{2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x + 3",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x^2}{2} + 3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x + 3",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x^2}{2} + 3x + C"
     },
     "correct": true
   },
@@ -2822,6 +3530,17 @@
       "variable": "x"
     },
     "state": {
+      "attempt": "\\frac{x^2}{2} e^x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x e^x",
+      "variable": "x"
+    },
+    "state": {
       "attempt": "x^2 e^x + C"
     },
     "correct": false
@@ -2836,6 +3555,17 @@
       "technique": "parts"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x e^x",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/IntegrationTechniques.tsx#IntegrationByParts",
@@ -3361,7 +4091,40 @@
       "variable": "x"
     },
     "state": {
+      "attempt": "3x^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x^3",
+      "variable": "x"
+    },
+    "state": {
       "attempt": "x^2 + x + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "x^3",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^4 + C"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#IntegrationTechnique",
+    "data": {
+      "expr": "x^3",
+      "variable": "x"
+    },
+    "state": {
+      "technique": "substitution"
     },
     "correct": false
   },
@@ -3384,6 +4147,19 @@
       "attempt": "x^2 + x + C"
     },
     "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": {
+        "json": ["Cos", "x"]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\sin(x) + C"
+    },
+    "correct": true
   },
   {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
@@ -3530,6 +4306,20 @@
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
     "data": {
       "expr": {
+        "json": ["Power", ["Add", -1, ["Power", "x", 2]], ["Rational", 1, 2]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "substitution": "\\frac{1}{\\cos\\theta}",
+      "integral": "\\frac{\\sin^2\\theta}{\\cos^3\\theta}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": {
         "json": ["Power", ["Add", 1, ["Multiply", -1, ["Power", "x", 2]]], ["Rational", 1, 2]]
       },
       "variable": "x"
@@ -3554,6 +4344,20 @@
     "correct": true
   },
   {
+    "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricSubstitution",
+    "data": {
+      "expr": {
+        "json": ["Power", ["Add", 1, ["Power", "x", 2]], ["Rational", 1, 2]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "substitution": "\\tan\\theta",
+      "integral": "\\frac{1}{\\cos^3\\theta}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/DerivativeRules.tsx#ChainRule",
     "data": {
       "f": "(x^2+1)^5",
@@ -3589,6 +4393,39 @@
       "inner": "2x"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\cos x + C",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-\\sin x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x",
+      "inside": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "slope": {
+        "json": ["Multiply", 3, 1]
+      },
+      "outer": {
+        "json": ["Cos", "x"]
+      }
+    },
+    "state": {
+      "factor": "\\frac{1}{3}",
+      "primitive": "-\\sin(3x)"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/Integrate.tsx#LinearInside",
@@ -3733,6 +4570,18 @@
       "variable": "x"
     },
     "state": {
+      "attempt": "\\frac{1}{x+1}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\frac{x}{x+1}",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
       "attempt": "\\frac{x - (x+1)}{(x+1)^2}"
     },
     "correct": false
@@ -3795,6 +4644,54 @@
       "dv": "1"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\frac{x^2}{x+1}",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{x^2 + 2x}{(x+1)^2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\frac{x^2}{x+1}",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\log(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{1}{x \\ln 10}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\log(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{1}{x}"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/DerivativeRules.tsx#ChainRule",
@@ -4052,6 +4949,78 @@
     "state": {
       "outer": "\\cos(x)",
       "inner": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\sqrt{x}\\cos(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{\\cos x}{2\\sqrt{x}} - \\sqrt{x}\\sin x"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "\\sqrt{x}\\cos(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{\\cos x}{2\\sqrt{x}} + \\sqrt{x}\\sin x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "2^x",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2^x \\ln 2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "2^x",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2^x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "5\\sin(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "5\\cos(x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "5\\sin(x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x"
     },
     "correct": false
   },
@@ -4066,6 +5035,30 @@
       "attempt": "2at"
     },
     "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "e^{x^2}",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x e^{x^2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "e^{x^2}",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^2 e^{x^2 - 1} \\cdot 2x"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -4090,6 +5083,30 @@
       "attempt": "2t\\sin(3t) + t^2\\cos(3t)"
     },
     "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^2 + 3",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x + 3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^2 + 3",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x"
+    },
+    "correct": true
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -4221,6 +5238,18 @@
     },
     "state": {
       "attempt": "2x\\sin(3x) + x^2\\cos(3x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^2\\sin(3x)",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x\\sin(3x)"
     },
     "correct": false
   },
@@ -4331,6 +5360,30 @@
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": "x^3 - 2x",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^3 - 2x",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^2 - 2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^3 - 2x",
       "notation": "prime"
     },
     "state": {
@@ -4348,6 +5401,18 @@
       "attempt": "3x^3 - 2"
     },
     "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": "x^3 + \\cos x + C",
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "3x^2 - \\sin x"
+    },
+    "correct": true
   },
   {
     "step": "math/calculus/Derivative.tsx#Derivative",
@@ -4555,6 +5620,34 @@
     "step": "math/calculus/Derivative.tsx#Derivative",
     "data": {
       "f": {
+        "json": ["InvisibleOperator", 2, "x"]
+      },
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": {
+        "json": ["InvisibleOperator", 2, "x"]
+      },
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": {
         "json": ["InvisibleOperator", 3, "x"]
       },
       "notation": "prime",
@@ -4575,6 +5668,20 @@
     },
     "state": {
       "attempt": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Derivative.tsx#Derivative",
+    "data": {
+      "f": {
+        "json": ["Power", "x", 3]
+      },
+      "notation": "prime",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "3x^2"
     },
     "correct": true
   },
@@ -4988,5 +6095,55 @@
       "factor": "x^2-4"
     },
     "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{1}{10}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": true
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{1}{10}"
+    },
+    "state": {
+      "selection": ["true"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{3}{4}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{6}{8}"
+    },
+    "state": {
+      "selection": ["false"]
+    },
+    "correct": false
+  },
+  {
+    "step": "numerical/Representable.tsx#Representable",
+    "data": {
+      "x": "\\frac{6}{8}"
+    },
+    "state": {
+      "selection": ["true"]
+    },
+    "correct": true
   }
 ]

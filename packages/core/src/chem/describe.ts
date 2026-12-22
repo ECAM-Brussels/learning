@@ -115,6 +115,8 @@ export function describeReactionIssue(issue: ReactionIssue): string {
     case 'not-simplest':
       return `Les coefficients peuvent encore être divisés par ${issue.factor}.`
     case 'state':
-      return `L'état physique de ${issue.species} n'est pas le bon.`
+      return issue.written === undefined
+        ? `Il manque l'état physique de ${issue.species}.`
+        : `L'état physique de ${issue.species} n'est pas le bon.`
   }
 }

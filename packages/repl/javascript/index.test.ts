@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
 import { Window } from 'happy-dom'
-import { createJavaScript, type Options } from '.'
 import type { Check } from '../python/expect'
-import type { Output, Transport } from '../types'
+import type { Output } from '../types'
 import { compile } from './compile'
 import { equal } from './expect'
 import { createRuntime, type Done, type Message } from './frame'
 import { createRequest } from './iframe'
+import { createTestJavaScript } from './testing'
 
 const timeoutError = (milliseconds: number) => `Arrêté après ${milliseconds} ms`
 
@@ -21,35 +21,7 @@ const modules: Record<string, unknown> = {
 const load = (url: string) =>
   url in modules ? Promise.resolve(modules[url]) : Promise.reject(new Error('introuvable'))
 
-/** Runs the code here, each run with a page of its own, rather than in an iframe as the page does. */
-const transport: Transport<Options, Done> = (input, onOutput) => {
-  onOutput({ id: input.id, status: 'loading' })
-  const compiled = compile(input.code, input.options?.lang)
-  if ('error' in compiled) {
-    onOutput({ id: input.id, status: 'done', error: compiled.error, stdout: '' })
-    return () => {}
-  }
-  const window = new Window()
-  window.document.body.innerHTML = input.options?.html ?? ''
-  const runtime = createRuntime(
-    {
-      setTimeout,
-      clearTimeout,
-      setInterval,
-      clearInterval,
-      window,
-      document: window.document as unknown as Document,
-    },
-    load,
-  )
-  void runtime
-    .run(createRequest(input, compiled, timeoutError), (message) => {
-      if ('id' in message) onOutput(message)
-    })
-    .finally(() => void window.happyDOM.close())
-  return () => {}
-}
-const javascript = createJavaScript(transport)
+const javascript = createTestJavaScript(load)
 
 const passes = async (check: Check) => {
   const result = await check()

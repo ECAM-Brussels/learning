@@ -141,3 +141,87 @@ describe("Derivative's remediation", () => {
     ],
   )
 })
+
+describe('Each frequent mistake of a derivative', () => {
+  const hints = [
+    [
+      'x^2\\sin(3x)',
+      '2x\\sin(3x)',
+      'combien de termes a la dérivée',
+      '2x\\sin(3x) + 3x^2\\cos(3x)',
+    ],
+    [
+      '\\frac{x}{x+1}',
+      '\\frac{1}{x+1}',
+      'Regarde le dénominateur de la dérivée de',
+      '\\frac{1}{(x+1)^2}',
+    ],
+    ['\\frac{x^2}{x+1}', '2x', 'comment dérive-t-on un quotient', '\\frac{x^2 + 2x}{(x+1)^2}'],
+    ['x^3 - 2x', 'x^2 - 2', "où est passé l'exposant", '3x^2 - 2'],
+    [
+      '\\sqrt{x}\\cos(x)',
+      '\\frac{\\cos x}{2\\sqrt{x}} + \\sqrt{x}\\sin x',
+      'Vérifie le signe de la dérivée de',
+      '\\frac{\\cos x}{2\\sqrt{x}} - \\sqrt{x}\\sin x',
+    ],
+    ['x^2 + 3', '2x + 3', 'Que vaut la dérivée de 3', '2x'],
+    ['e^{x^2}', 'x^2 e^{x^2 - 1} \\cdot 2x', "la variable est dans l'exposant", '2x e^{x^2}'],
+    ['2^x', '2^x', 'Regarde la base de', '2^x \\ln 2'],
+    ['\\log(x)', '\\frac{1}{x}', 'Regarde la base du logarithme', '\\frac{1}{x \\ln 10}'],
+  ] as const
+
+  for (const [f, wrong, hint, right] of hints)
+    testConversation(
+      `(${f})' = ${wrong}: a hint at where the mistake is, then the right answer`,
+      () => <Derivative f={f} />,
+      [answers(Derivative, wrong), shows(hint), answers(Derivative, right), ends()],
+    )
+})
+
+describe('The help on a derivative made of parts', () => {
+  testConversation(
+    'a sum answered with no frequent mistake: the derivative of each term, then the sum, and no question on a mistake it was not',
+    () => <Derivative f="x^3 - 2x" />,
+    [
+      answers(Derivative, 'x'),
+      shows("Dérivons d'abord les parties de x^3 - 2x"),
+      asks(Derivative, 'Calcule la dérivée de x^3'),
+      answers(Derivative, '3x^2'),
+      asks(Derivative, 'Calcule la dérivée de 2x'),
+      answers(Derivative, '2'),
+      shows('On additionne les dérivées des termes'),
+      answers(Derivative, '3x^2 - 2'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'a constant factor: the derivative of what it multiplies, then the constant kept in front',
+    () => <Derivative f="5\sin(x)" />,
+    [
+      answers(Derivative, 'x'),
+      asks(Derivative, 'Calcule la dérivée de \\sin(x)'),
+      answers(Derivative, '\\cos(x)'),
+      shows('Une constante en facteur reste en facteur'),
+      answers(Derivative, '5\\cos(x)'),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'the exponent kept twice: the power on its own, from the table, then the whole function',
+    () => <Derivative f="x^3 - 2x" />,
+    [
+      answers(Derivative, '3x^3 - 2'),
+      answers(Derivative, '3x^3 - 2'),
+      shows('Retrouve la dérivée de x^3 dans le tableau des dérivées usuelles'),
+      asks(Derivative, 'Calcule la dérivée de x^3'),
+      answers(Derivative, '3x^2'),
+      asks(Derivative, 'Calcule la dérivée de x^3 - 2x'),
+      answers(Derivative, '3x^2 - 2'),
+      answers(MultipleChoice, "J'ai gardé l'exposant de x^3 au lieu de le diminuer de 1"),
+      shows("L'exposant descend en coefficient et diminue de 1"),
+      ends(),
+    ],
+  )
+})

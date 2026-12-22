@@ -1,5 +1,7 @@
 import { grade } from '@learning/core/testing'
 import type { python } from '@learning/repl'
+import { render, waitFor } from '@solidjs/testing-library'
+import type { JSX } from '@solidjs/web/jsx-runtime'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
 import { PythonCode } from './Code'
@@ -111,5 +113,82 @@ describe('PythonCode with input', () => {
     const concatenates = 'a = input()\nb = input()\nprint(a + b)'
     expect(await grade(PythonCode, question, { code: right })).toBe(true)
     expect(await grade(PythonCode, question, { code: concatenates })).toBe(false)
+  })
+})
+
+/** What a student who submitted `code` reads under the exercise, once its checks have run. */
+async function showFeedback(id: string, exercise: () => JSX.Element, code: string, until: string) {
+  localStorage.setItem(`/:${id}:0`, JSON.stringify([{ state: { code }, submitted: true }]))
+  const { container, unmount } = render(exercise)
+  await waitFor(() => expect(container.textContent).toContain(until), { timeout: 60_000 })
+  const text = container.textContent
+  unmount()
+  return text
+}
+
+describe('What a student reads under a Python exercise', () => {
+  const question = {
+    prompt: <p>Définissez une fonction moyenne(l).</p>,
+    tests: (expect: Expect) => ({
+      'moyenne est correcte': expect.function('moyenne').toBehaveLike(
+        dedent /* python */ `
+          def moyenne(l):
+              return sum(l) / len(l)
+        `,
+        [[[2, 4, 6]], [[1, 2]]],
+      ),
+      "statistics n'est pas utilisé": expect.code.not.toImport('statistics'),
+    }),
+  }
+
+  test('how many checks pass, and why the others fail', async () => {
+    const code = dedent /* python */ `
+      def moyenne(l):
+          return sum(l) // len(l)
+    `
+    const text = await showFeedback(
+      'py-feedback-wrong',
+      () => <PythonCode id="py-feedback-wrong" {...question} />,
+      code,
+      'au lieu de',
+    )
+    expect(text).toContain('1 test correct sur 2')
+    expect(text).toContain('moyenne([1, 2]) renvoie 1, au lieu de 1.5')
+  })
+
+  test('that every check passes', async () => {
+    const code = dedent /* python */ `
+      def moyenne(l):
+          return sum(l) / len(l)
+    `
+    const text = await showFeedback(
+      'py-feedback-right',
+      () => <PythonCode id="py-feedback-right" {...question} />,
+      code,
+      'sur 2',
+    )
+    expect(text).toContain('2 tests corrects sur 2')
+  })
+
+  test('whether the code is valid, on the older pages that check it', async () => {
+    const older = {
+      prompt: <p>Définissez carre(x).</p>,
+      tests: [
+        {
+          desc: 'carre(3) vaut 9',
+          test: 'carre(3)',
+          check: ({ result }: { result?: string }) => result === '9',
+        },
+      ],
+      check: (code: string) => !code.includes('**'),
+    }
+    const code = 'def carre(x):\n    return x ** 2'
+    const text = await showFeedback(
+      'py-feedback-older',
+      () => <PythonCode id="py-feedback-older" {...older} />,
+      code,
+      'Le code est valide',
+    )
+    expect(text).toContain('1 test correct sur 1')
   })
 })

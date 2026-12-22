@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { constant } from './constants'
 import { expr, quantity } from './expr'
-import { describeDimensionIssue, describeNumericIssue, diagnoseNumber, unitText } from './physics'
+import {
+  describeDimensionIssue,
+  describeNumericIssue,
+  describeRounding,
+  diagnoseNumber,
+  unitText,
+} from './physics'
 
 const symbols = {
   g: 'm/s^2',
@@ -176,5 +182,105 @@ describe('feedback', () => {
     expect(describeDimensionIssue({ code: 'unknown-symbol', symbol: 'F' })).toBe(
       "La grandeur F ne figure pas dans l'énoncé.",
     )
+  })
+})
+
+describe('what a student reads', () => {
+  const dimensionFeedback = (latex: string) =>
+    expr(latex).dimension(symbols).issues.map(describeDimensionIssue)
+
+  test('accepts roots, absolute values, floors and constants with their dimension', () => {
+    expect(expr('\\sqrt[3]{x^3}').dimension(symbols).dimension?.text).toBe('m')
+    expect(expr('|-v|').dimension(symbols).dimension?.text).toBe('m/s')
+    expect(expr('\\lfloor x \\rfloor').dimension(symbols).dimension?.text).toBe('m')
+    expect(expr('\\pi x^{-1}').dimension(symbols).dimension?.text).toBe('1/m')
+    expect(expr('\\ln(\\frac{x}{L})').dimension(symbols).dimension?.isDimensionless).toBe(true)
+    expect(expr('v = \\frac{x}{t}').dimension(symbols).dimension?.text).toBe('m/s')
+  })
+
+  test('that an exponent or a root must have no unit', () => {
+    const message = 'Un exposant doit être un nombre sans unité.'
+    expect(dimensionFeedback('x^t')).toEqual([message])
+    expect(dimensionFeedback('e^{t}')).toEqual([message])
+    expect(dimensionFeedback('\\sqrt[t]{x}')).toEqual([message])
+  })
+
+  test('that a function such as sin takes a number without unit', () => {
+    expect(dimensionFeedback('\\sin(x)')).toEqual([
+      "L'argument d'une fonction comme sin doit être sans unité, pas en m.",
+    ])
+  })
+
+  test('that both sides of an equation must measure the same thing', () => {
+    expect(dimensionFeedback('v = x')).toEqual([
+      'Les deux membres ne se mesurent pas dans la même unité\u00a0: m/s et m.',
+    ])
+  })
+
+  test('that quantities measured in different units cannot be added', () => {
+    expect(dimensionFeedback('x + t')).toEqual([
+      'On ne peut pas additionner ni soustraire des grandeurs qui ne se mesurent pas dans la même unité\u00a0: m, s.',
+    ])
+  })
+
+  test('which symbol is not in the statement', () => {
+    expect(dimensionFeedback('Fm')).toEqual(["La grandeur F ne figure pas dans l'énoncé."])
+  })
+
+  test('when the expression holds an operation of unknown dimension', () => {
+    expect(describeDimensionIssue({ code: 'unsupported', operator: 'Integrate' })).toBe(
+      "L'expression contient une opération dont on ne connaît pas la dimension.",
+    )
+  })
+
+  test('how a wrong number relates to the right one', () => {
+    const feedback = (written: number, expected: number) => {
+      const issue = diagnoseNumber(written, expected)
+      return issue && describeNumericIssue(issue)
+    }
+    expect(feedback(-4.9, 4.9)).toBe("Le résultat n'a pas le bon signe.")
+    expect(feedback(0.012, 1.2)).toBe(
+      "Le résultat est 100 fois trop petit\u00a0: vérifiez les conversions d'unités.",
+    )
+    expect(feedback(2 * Math.PI, 2)).toBe('Le résultat est π fois trop grand.')
+    expect(feedback(1, 2 * Math.PI)).toBe('Le résultat est 2π fois trop petit.')
+    expect(feedback(0.25, 1)).toBe('Le résultat est 4 fois trop petit.')
+    expect(feedback(144, 12)).toBe(
+      'Le résultat est le carré de la valeur attendue\u00a0: une puissance est de trop.',
+    )
+    expect(feedback(3, 9)).toBe(
+      'Le résultat est la racine carrée de la valeur attendue\u00a0: il manque une puissance.',
+    )
+    expect(feedback(57.3, 1)).toBe("Le résultat semble en degrés, alors qu'on l'attend en radians.")
+    expect(feedback(1 / 57.3, 1)).toBe(
+      "Le résultat semble en radians, alors qu'on l'attend en degrés.",
+    )
+    expect(feedback(0.5, 0)).toBe("Le résultat n'est pas le bon.")
+    expect(feedback(0, 0)).toBeUndefined()
+  })
+
+  test('the name of a suspect that the exercise does not describe', () => {
+    expect(describeNumericIssue({ code: 'suspect', name: 'friction' })).toBe('friction')
+  })
+
+  test('that a right quantity has the wrong unit, dimension or precision', () => {
+    expect(describeNumericIssue({ code: 'dimension', written: 'm/s', expected: 'm' })).toBe(
+      "Le résultat se mesure en m/s, alors qu'on attend une grandeur en m.",
+    )
+    expect(describeNumericIssue({ code: 'unit', expected: 'km' })).toBe(
+      "Le résultat est juste, mais il faut l'exprimer en km.",
+    )
+    expect(describeNumericIssue({ code: 'significant-figures', written: 2, expected: 3 })).toBe(
+      "Le résultat est juste, mais il faut l'écrire avec 3 chiffres significatifs.",
+    )
+  })
+
+  test('to how many decimals to round, as a statement says it', () => {
+    expect([0, 1, 2, 3].map(describeRounding)).toEqual([
+      "à l'unité",
+      'au dixième',
+      'au centième',
+      'à 3 décimales',
+    ])
   })
 })

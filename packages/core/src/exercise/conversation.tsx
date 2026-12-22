@@ -122,10 +122,13 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
       const keys = field.choices.map((choice) => choice.dataset.choice).join(', ')
       throw new Error(`No choice ${missing.join(', ')} among ${keys}`)
     }
+    // Clicked one at a time, as a student does, each click seeing the selection the one before left.
+    // happy-dom keeps the `checked` Solid sets on an unticked box, undefined, where a browser reads false.
     for (const choice of field.choices) {
-      if (choice.checked === ticked.includes(choice.dataset.choice ?? '')) continue
-      choice.checked = !choice.checked
-      fireEvent.change(choice)
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion -- typed boolean, but undefined at first.
+      if (Boolean(choice.checked) === ticked.includes(choice.dataset.choice ?? '')) continue
+      fireEvent.click(choice)
+      flush()
     }
   }
   const button = (form: HTMLFormElement): HTMLButtonElement | undefined =>
