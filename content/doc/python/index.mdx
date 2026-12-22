@@ -70,24 +70,35 @@ par exemple `moyenne([5]) renvoie 5, au lieu de 5.0`.
 
 ### Les valeurs
 
-| Vérification                                                      | Vrai si…                                                                     |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `expect.toShow(42)`                                               | Le code renvoie ou affiche `42`                                              |
-| `expect.with('f(2)').toReturn(4)`                                 | Après le code de l'étudiant·e, `f(2)` vaut `4`                               |
-| `expect.toEqual('[1, 2, 3]')`                                     | Le résultat est la liste `[1, 2, 3]`, comparée en Python                     |
-| `expect.output().toEqualThatOf('import numpy as np\nnp.sqrt(2)')` | Le résultat, ou ce qui est affiché, est celui du code donné                  |
-| `expect.result().toEqualThatOf(code, 1e-6)`                       | Le résultat est celui du code donné, à `1e-6` près                           |
-| `expect.result().toBe(0.1 * 0.1, 0)`                              | Le résultat est exactement le nombre que Python calcule pour $0.1 \cdot 0.1$ |
-| `expect.stdout().toBe('Bonjour')`                                 | Le code affiche `Bonjour`                                                    |
-| `expect.stdout().toMatch(/bonjour/i)`                             | Ce qui est affiché contient « bonjour », en majuscules ou non                |
-| `expect.with('racine(-1)').toRaise('ValueError')`                 | `racine(-1)` lève une `ValueError`                                           |
-| `expect.not().toError()`                                          | Le code s'exécute sans erreur                                                |
+| Vérification                                                      | Vrai si…                                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `expect.toShow(42)`                                               | Le code renvoie ou affiche `42`                                            |
+| `expect.with('f(2)').toReturn(4)`                                 | Après le code de l'étudiant·e, `f(2)` vaut `4`                             |
+| `expect.toEqual('[1, 2, 3]')`                                     | Le résultat est la liste `[1, 2, 3]`, comparée en Python                   |
+| `expect.output().toEqualThatOf('import numpy as np\nnp.sqrt(2)')` | Le résultat, ou ce qui est affiché, est celui du code donné                |
+| `expect.result().toEqualThatOf(code, 1e-6)`                       | Le résultat est celui du code donné, à `1e-6` près                         |
+| `expect.toShow(0.1 * 0.1, 0)`                                     | Le code donne exactement le nombre que Python calcule pour $0.1 \cdot 0.1$ |
+| `expect.stdout().toBe('Bonjour')`                                 | Le code affiche `Bonjour`                                                  |
+| `expect.stdout().toMatch(/bonjour/i)`                             | Ce qui est affiché contient « bonjour », en majuscules ou non              |
+| `expect.with('racine(-1)').toRaise('ValueError')`                 | `racine(-1)` lève une `ValueError`                                         |
+| `expect.not().toError()`                                          | Le code s'exécute sans erreur                                              |
 
 `toShow` et `output()` acceptent la réponse renvoyée comme la réponse affichée,
 même après d'autres lignes :
 les étudiant·es affichent souvent leur réponse avec `print` au lieu de la donner en dernière ligne.
 Préférez-les à `toReturn` et `result()`,
 sauf si l'exercice porte justement sur la valeur renvoyée.
+Chaque cas a sa vérification dans ce tableau :
+`toShow`, `toReturn` et `toPrint` abrègent `output().toBe`, `result().toBe` et `stdout().toBe`.
+
+Ne vérifiez que ce que l'énoncé demande.
+Un test comme « numpy est importé » ou « Le code s'exécute sans erreur » n'aide pas
+quand la valeur est déjà vérifiée :
+le coach explique l'erreur sur laquelle le code s'arrête,
+et un tel test refuse des réponses justes,
+comme `from numpy import sqrt` ou un calcul écrit sans le mot attendu.
+Vérifiez le code lui-même seulement quand l'exercice l'impose,
+par exemple pour interdire `np.linalg.norm` quand il demande de la refaire.
 
 `toEqualThatOf` est le plus pratique :
 au lieu de calculer la réponse vous-même, écrivez le code qui la calcule.
@@ -116,18 +127,18 @@ tests={(expect) => ({
       def moyenne(l):
           return sum(l) / len(l)
     `,
-    [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
+    ['moyenne([2, 4, 6])', 'moyenne([1, 2])', 'moyenne([-1, 1])'],
   ),
 })}
 ```
 
-Chaque entrée est la liste des arguments d'un appel :
-`[[2, 4, 6]]` appelle `moyenne([2, 4, 6])`.
+Chaque appel s'écrit en Python, comme l'énoncé le montrerait.
 Choisissez des entrées qui départagent les erreurs courantes :
 les nombres sont comparés par leur valeur, `5` valant `5.0`,
-si bien que seule `[[1, 2]]` refuse ici `sum(l) // len(l)`.
-Un appel peut aussi s'écrire en Python, comme `'np.array([3, 4]), 2'`,
-par exemple pour des tableaux NumPy.
+si bien que seul `moyenne([1, 2])` refuse ici `sum(l) // len(l)`.
+Quand les arguments sont des données JavaScript de la page, comme un graphe déjà dessiné,
+un appel peut aussi être la liste de ses arguments :
+`[graphe, 'A']` appelle la fonction sur ce graphe et `'A'`.
 Si la fonction donne une autre réponse, affiche son résultat au lieu de le renvoyer, ou lève une erreur,
 le message dit pour quel appel.
 Comme ailleurs, une erreur peut être donnée en dernier argument pour comparer les nombres.
@@ -163,11 +174,12 @@ Une erreur levée par la fonction est signalée avec l'appel qui l'a provoquée.
 | `expect.code.toUse('for')`              | Le code contient une boucle `for`, ou une liste en compréhension        |
 | `expect.code.toImport('numpy')`         | Le code importe `numpy`                                                 |
 | `expect.code.toDefine('carre')`         | Le code définit une fonction ou une variable `carre`                    |
-| `expect.code.toMatch(/epsilon/)`        | Le texte du code contient « epsilon »                                   |
+| `expect.code.toMatch(/epsilon/)`        | Le code, sans ses commentaires ni ses textes, contient « epsilon »      |
 
 Préférez `toCall`, `toUse`, `toImport` et `toDefine` à `toMatch` :
-ils lisent la structure du code,
-si bien qu'un commentaire ou un texte entre guillemets qui contient le mot ne compte pas.
+ils lisent la structure du code.
+Pour tous, un commentaire ou un texte entre guillemets qui contient le mot ne compte pas ;
+`toSatisfy` lit le texte du code en entier, quand c'est justement celui d'un texte qui compte.
 `toUse` reconnaît `for`, `while`, `if`, `def`, `lambda`, `return`, `import`, `try`, `with` et `class`.
 Le texte entre barres obliques, comme `/epsilon/`, est un motif de recherche :
 `i` à la fin ignore les majuscules.
@@ -283,6 +295,33 @@ le coach nomme la première erreur dont le code donne la valeur.
 Une erreur qui donne la bonne valeur, comme certaines avec certaines données, n'en est pas une :
 le coach ne la nomme pas.
 
+Quand le modèle et ses erreurs commencent par le même code, comme les données de l'énoncé,
+écrivez-le une seule fois dans `given`,
+et chaque programme ne garde que ce qui le distingue :
+
+```tsx
+'Résultat final': expect.output().toEqualThatOf('(a @ b) / (b @ b) * b', {
+  given: dedent /* python */ `
+    import numpy as np
+    a = np.array([4, -3, 2, 9])
+    b = np.array([-6, 1, 13, -4])
+  `,
+  mistakes: {
+    'Tu as projeté b sur a : ici, c’est a qu’on projette sur b.': '(a @ b) / (a @ a) * a',
+  },
+}),
+```
+
+Chaque erreur écrite comme un programme entier (`toEqualThatOf`, `toBehaveLike`),
+précédé de `given`, est une réponse qu'un·e étudiant·e pourrait donner.
+`bun run test:solutions` dans `apps/ecam` la soumet donc comme telle
+et échoue si le coach en nomme une autre,
+par exemple parce qu'une cause lue dans le code passe avant elle.
+Une erreur qui, avec les données de la page, donne la bonne réponse ou la valeur d'une erreur précédente
+est laissée de côté : rien ne les distingue.
+Le modèle d'une fonction (`toBehaveLike`) n'étant pas toujours une réponse entière,
+seule sa vérification doit alors nommer l'erreur.
+
 ```tsx
 <PythonCode
   id="angle"
@@ -340,8 +379,9 @@ Avec `math`, les vérifications suivantes portent sur les graphiques Matplotlib 
 | `expect.matplotlib.plot('np.sin(x)', -3, 3, { points: 20 })` | Pareil, avec au moins $20$ points au lieu de $41$                  |
 | `expect.matplotlib.scatter([1, 2, 3], [1, 4, 9])`            | Un nuage contient ces points, dans n'importe quel ordre            |
 | `expect.matplotlib.line([0, 1, 2], [0, 1, 0])`               | Une courbe relie ces points, dans cet ordre                        |
+| `expect.matplotlib.axesNamed()`                              | Les deux axes ont un nom                                           |
+| `expect.matplotlib.axesNamed(/t/, /v/)`                      | L'axe horizontal a un nom qui contient « t », le vertical « v »    |
 | `expect.matplotlib.xLabel().toMatch(/x/)`                    | L'axe horizontal a un nom qui contient « x »                       |
-| `expect.matplotlib.yLabel().toMatch(/y/)`                    | L'axe vertical a un nom qui contient « y »                         |
 | `expect.matplotlib.title().toMatch(/sinus/i)`                | Le titre contient « sinus »                                        |
 | `expect.matplotlib.legend().toMatch(/sinus/i)`               | La légende contient « sinus »                                      |
 | `expect.matplotlib.grid()`                                   | La grille est affichée                                             |
@@ -356,6 +396,7 @@ Ses extrémités doivent être celles données,
 et ses valeurs celles de la fonction, écrite en NumPy avec la variable `x`.
 Les autres vérifications lisent le premier graphique,
 ou un autre si on donne son numéro, comme `xLabel(1)`.
+`axesNamed` dit à l'étudiant·e quel axe n'a pas de nom.
 
 ```tsx
 <PythonCode
@@ -364,8 +405,7 @@ ou un autre si on donne son numéro, comme `xLabel(1)`.
   prompt={<p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
   tests={(expect) => ({
     'La courbe est tracée': expect.matplotlib.plot('np.sin(x)', -3, 3),
-    "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-    "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+    'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
   })}
 />
 ```

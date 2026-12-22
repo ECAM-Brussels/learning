@@ -225,7 +225,9 @@ These rules hold whatever the task:
   each what the coach says, keyed to the wrong answer that makes it, written as the right one is,
   in the `mistakes` of the check of that value (`toEqualThatOf(model, { mistakes })`, `toShow`, `toBehaveLike`, `matplotlib.plot`);
   a mistake read in the code itself, a cause, goes in the step's `mistakes`, a check of `code`
-  (helpers in `packages/exercises/python/mistakes.ts`).
+  (helpers in `packages/exercises/python/mistakes.ts`): `code.toMatch` leaves out comments and strings.
+  The code a model and its mistakes start with goes once in `given`, and a call to `toBehaveLike` is written as Python.
+  `bun run test:solutions` gives each wrong program as the student's code, and fails unless the coach names its mistake.
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
   Code of a single line goes without `dedent`, which needs lines of its own: ``/* python */ `print(42)` ``.
