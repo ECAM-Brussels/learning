@@ -350,6 +350,11 @@ function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: ()
      */
     asWritten: () => build({ rawInput: json, json }, () => written ?? writtenLatex(json, ce)),
     /**
+     * The LaTeX of `asWritten`, at once, for text that can't wait for `latex()`, such as a choice in Markdown:
+     * `` `J'ai dérivé $${part.writeAsWritten()}$` ``.
+     */
+    writeAsWritten: () => written ?? writtenLatex(json, ce),
+    /**
      * The absolute value, as a new expression:
      * for a complex number, its modulus.
      * It is displayed as written, `|-3|`: compare it, or get its value with `N`.
