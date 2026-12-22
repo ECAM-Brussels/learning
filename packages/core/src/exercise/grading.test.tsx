@@ -5,7 +5,7 @@ import { createMemo, flush } from 'solid-js'
 
 const { countOpenReports, getUser, grading } = await import('./test.mocks')
 const { Step } = await import('./step')
-const { formatAnswer } = await import('./grading')
+const { formatAnswer } = await import('./grading/shared')
 const { default: remote } = await import('./context.remote')
 const { default: local } = await import('./context.local')
 

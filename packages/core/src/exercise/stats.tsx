@@ -11,7 +11,7 @@ import {
 } from '@learning/components'
 import { createMemo, Show, useContext } from 'solid-js'
 import { TeacherLinks, type ExerciseContext, type ExerciseStats as Stats } from './context'
-import { linkClass, toolClass } from './grading'
+import { linkClass, toolClass } from './grading/shared'
 
 type SequenceProgress = Awaited<ReturnType<NonNullable<ExerciseContext['getStats']>>>
 

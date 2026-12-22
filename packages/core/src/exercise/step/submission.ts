@@ -12,7 +12,7 @@ import {
 } from 'solid-js'
 import type { ExerciseContext } from '../context'
 import { gradeAnswer, gradeParsed } from '../grade'
-import type { GradeSaved } from '../grading'
+import type { GradeSaved } from '../grading/shared'
 import { currentVersion, isAnotherStep, migrateSaved } from '../migrate'
 import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
