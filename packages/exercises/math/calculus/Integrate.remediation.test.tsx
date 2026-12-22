@@ -144,3 +144,73 @@ describe("Integrate's remediation", () => {
     ],
   )
 })
+
+describe('Each frequent mistake of an antiderivative', () => {
+  const hints = [
+    ['\\cos(3x)', '3\\sin(3x) + C', "que donne l'intérieur", '\\frac{1}{3}\\sin(3x) + C'],
+    ['x^3', 'x^4 + C', 'retrouves-tu x^3', '\\frac{x^4}{4} + C'],
+    ['x^3', '3x^2', 'On cherche une fonction dont la dérivée est x^3', '\\frac{x^4}{4} + C'],
+    ['x + 3', '\\frac{x^2}{2} + 3', 'Quelle fonction a pour dérivée 3', '\\frac{x^2}{2} + 3x + C'],
+    ['\\frac{1}{x^2}', '\\ln(x^2)', 'comme une puissance de x', '-\\frac{1}{x} + C'],
+    ['\\frac{1}{x^2+1}', '\\ln(x^2+1)', 'Dérive le logarithme que tu as écrit', '\\arctan(x) + C'],
+    ['x e^x', '\\frac{x^2}{2} e^x', 'est un produit', '(x - 1)e^x + C'],
+    ['\\frac{x^2}{e^x}', '\\frac{x^3}{3e^x} + C', 'est un quotient', '-(x^2 + 2x + 2)e^{-x} + C'],
+    ['e^x', '\\frac{e^{x+1}}{x+1}', "la variable est dans l'exposant", 'e^x + C'],
+    ['2^x', '2^x + C', 'que donne sa base', '\\frac{2^x}{\\ln 2} + C'],
+  ] as const
+
+  for (const [f, wrong, hint, right] of hints)
+    testConversation(
+      `∫${f} = ${wrong}: a hint at where the mistake is, then the right answer`,
+      () => <Antiderivative expr={f} />,
+      [answers(Antiderivative, wrong), shows(hint), answers(Antiderivative, right), ends()],
+    )
+})
+
+describe('The help on an antiderivative after the same mistake twice', () => {
+  testConversation(
+    'a sign wrong twice, which is also the derivative: the answer checked by differentiating it, then the sign is a right pick, with its own tip',
+    () => <Antiderivative expr="3x^2 + \sin x" />,
+    [
+      answers(Antiderivative, 'x^3 + \\cos x + C'),
+      shows('On cherche une fonction dont la dérivée est \\sin(x)'),
+      answers(Antiderivative, 'x^3 + \\cos x + C'),
+      shows('Vérifions ta réponse en la dérivant'),
+      answers(Derivative, '3x^2 - \\sin x'),
+      shows('Compare avec 3x^2 + \\sin x'),
+      answers(Antiderivative, 'x^3 - \\cos x + C'),
+      answers(MultipleChoice, 'Je me suis trompé de signe en intégrant \\sin(x)'),
+      shows("Comme (\\cos x)' = -\\sin x"),
+      ends(),
+    ],
+  )
+})
+
+describe('LinearInside, when the outside is wrong', () => {
+  testConversation(
+    'the outside integrated alone, then the inside put back',
+    () => <LinearInside f="\cos(3x)" />,
+    [
+      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '-\\sin(3x)' }),
+      shows("Intégrons l'extérieur seul"),
+      asks(Antiderivative, '\\cos(x)'),
+      answers(Antiderivative, '\\sin(x) + C'),
+      shows('Remplace x par 3x dans cette primitive'),
+      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '\\sin(3x)' }),
+      ends(),
+    ],
+  )
+})
+
+describe("Integrate's remediation, when F(a) is added", () => {
+  testConversation(
+    'the coach says at once that F(a) is subtracted',
+    () => <Integrate expr="3x^2" low="1" high="2" />,
+    [
+      answers(Integrate, '9'),
+      shows("On soustrait F(a), on ne l'additionne pas"),
+      answers(Integrate, '7'),
+      ends(),
+    ],
+  )
+})
