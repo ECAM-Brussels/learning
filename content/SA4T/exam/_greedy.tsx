@@ -85,42 +85,24 @@ export const GreedyPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The examples': expect.function('satisfied').toBehaveLike(SATISFIED, [
-          [
-            [1, 2, 3],
-            [1, 1],
-          ],
-          [
-            [1, 2],
-            [1, 2, 3],
-          ],
-        ]),
-        'No cookie, or no child': expect.function('satisfied').toBehaveLike(SATISFIED, [
-          [[1, 2], []],
-          [[], [3]],
-        ]),
-        'Unsorted lists': expect.function('satisfied').toBehaveLike(SATISFIED, [
-          [
-            [4, 1, 3, 2],
-            [3, 1, 2],
-          ],
-          [
-            [5, 5, 1],
-            [4, 6, 2, 1],
-          ],
-        ]),
-        'A large cookie should not go to a small appetite': expect
+        'The examples': expect
           .function('satisfied')
           .toBehaveLike(SATISFIED, [
-            [
-              [1, 3],
-              [3, 1],
-            ],
-            [
-              [2, 1],
-              [1, 5],
-            ],
+            'satisfied([1, 2, 3], [1, 1])',
+            'satisfied([1, 2], [1, 2, 3])',
           ]),
+        'No cookie, or no child': expect
+          .function('satisfied')
+          .toBehaveLike(SATISFIED, ['satisfied([1, 2], [])', 'satisfied([], [3])']),
+        'Unsorted lists': expect
+          .function('satisfied')
+          .toBehaveLike(SATISFIED, [
+            'satisfied([4, 1, 3, 2], [3, 1, 2])',
+            'satisfied([5, 5, 1], [4, 6, 2, 1])',
+          ]),
+        'A large cookie should not go to a small appetite': expect
+          .function('satisfied')
+          .toBehaveLike(SATISFIED, ['satisfied([1, 3], [3, 1])', 'satisfied([2, 1], [1, 5])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -156,54 +138,22 @@ export const GreedyPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('min_arrows').toBehaveLike(MIN_ARROWS, [
-          [
-            [
-              [1, 6],
-              [2, 8],
-              [7, 12],
-              [10, 16],
-            ],
-          ],
-        ]),
+        'The example': expect
+          .function('min_arrows')
+          .toBehaveLike(MIN_ARROWS, ['min_arrows([[1, 6], [2, 8], [7, 12], [10, 16]])']),
         'No balloon, one balloon': expect
           .function('min_arrows')
-          .toBehaveLike(MIN_ARROWS, [[[]], [[[3, 4]]]]),
-        'Touching balloons share an arrow': expect.function('min_arrows').toBehaveLike(MIN_ARROWS, [
-          [
-            [
-              [1, 2],
-              [2, 3],
-              [3, 4],
-              [4, 5],
-            ],
-          ],
-        ]),
-        'Apart, nested, unsorted': expect.function('min_arrows').toBehaveLike(MIN_ARROWS, [
-          [
-            [
-              [1, 2],
-              [5, 6],
-              [9, 10],
-            ],
-          ],
-          [
-            [
-              [1, 10],
-              [2, 3],
-              [4, 5],
-              [6, 7],
-            ],
-          ],
-          [
-            [
-              [10, 16],
-              [2, 8],
-              [1, 6],
-              [7, 12],
-            ],
-          ],
-        ]),
+          .toBehaveLike(MIN_ARROWS, ['min_arrows([])', 'min_arrows([[3, 4]])']),
+        'Touching balloons share an arrow': expect
+          .function('min_arrows')
+          .toBehaveLike(MIN_ARROWS, ['min_arrows([[1, 2], [2, 3], [3, 4], [4, 5]])']),
+        'Apart, nested, unsorted': expect
+          .function('min_arrows')
+          .toBehaveLike(MIN_ARROWS, [
+            'min_arrows([[1, 2], [5, 6], [9, 10]])',
+            'min_arrows([[1, 10], [2, 3], [4, 5], [6, 7]])',
+            'min_arrows([[10, 16], [2, 8], [1, 6], [7, 12]])',
+          ]),
       })}
       solution={{
         code: dedent /* python */ `
@@ -236,17 +186,17 @@ export const GreedyPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('boats').toBehaveLike(BOATS, [[[3, 2, 2, 1], 3]]),
-        'Nobody, one person': expect.function('boats').toBehaveLike(BOATS, [
-          [[], 5],
-          [[4], 5],
-        ]),
-        'Everyone in pairs': expect.function('boats').toBehaveLike(BOATS, [[[1, 2, 3, 4], 5]]),
-        'Everyone alone': expect.function('boats').toBehaveLike(BOATS, [[[4, 5, 4], 6]]),
-        'Not the two lightest together': expect.function('boats').toBehaveLike(BOATS, [
-          [[1, 2, 4, 5], 6],
-          [[3, 5, 3, 4, 1, 2], 6],
-        ]),
+        'The example': expect.function('boats').toBehaveLike(BOATS, ['boats([3, 2, 2, 1], 3)']),
+        'Nobody, one person': expect
+          .function('boats')
+          .toBehaveLike(BOATS, ['boats([], 5)', 'boats([4], 5)']),
+        'Everyone in pairs': expect
+          .function('boats')
+          .toBehaveLike(BOATS, ['boats([1, 2, 3, 4], 5)']),
+        'Everyone alone': expect.function('boats').toBehaveLike(BOATS, ['boats([4, 5, 4], 6)']),
+        'Not the two lightest together': expect
+          .function('boats')
+          .toBehaveLike(BOATS, ['boats([1, 2, 4, 5], 6)', 'boats([3, 5, 3, 4, 1, 2], 6)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -286,15 +236,21 @@ export const GreedyPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('join_ropes').toBehaveLike(JOIN_ROPES, [[[4, 3, 2, 6]]]),
-        'Nothing to join': expect.function('join_ropes').toBehaveLike(JOIN_ROPES, [[[]], [[7]]]),
-        'Equal ropes': expect.function('join_ropes').toBehaveLike(JOIN_ROPES, [[[1, 1, 1, 1]]]),
+        'The example': expect
+          .function('join_ropes')
+          .toBehaveLike(JOIN_ROPES, ['join_ropes([4, 3, 2, 6])']),
+        'Nothing to join': expect
+          .function('join_ropes')
+          .toBehaveLike(JOIN_ROPES, ['join_ropes([])', 'join_ropes([7])']),
+        'Equal ropes': expect
+          .function('join_ropes')
+          .toBehaveLike(JOIN_ROPES, ['join_ropes([1, 1, 1, 1])']),
         'Short ropes first': expect
           .function('join_ropes')
-          .toBehaveLike(JOIN_ROPES, [[[20, 4, 8, 2]], [[5, 2, 1, 9, 3]]]),
+          .toBehaveLike(JOIN_ROPES, ['join_ropes([20, 4, 8, 2])', 'join_ropes([5, 2, 1, 9, 3])']),
         'Fast enough on 20 000 ropes (a heap?)': expect
           .function('join_ropes')
-          .toBehaveLike(JOIN_ROPES, ['[(i * 7919) % 1000 + 1 for i in range(20_000)]']),
+          .toBehaveLike(JOIN_ROPES, ['join_ropes([(i * 7919) % 1000 + 1 for i in range(20_000)])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -333,21 +289,25 @@ export const GreedyPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('min_jumps').toBehaveLike(MIN_JUMPS, [[[2, 3, 1, 1, 4]]]),
-        'Already there': expect.function('min_jumps').toBehaveLike(MIN_JUMPS, [[[0]], [[5]]]),
+        'The example': expect
+          .function('min_jumps')
+          .toBehaveLike(MIN_JUMPS, ['min_jumps([2, 3, 1, 1, 4])']),
+        'Already there': expect
+          .function('min_jumps')
+          .toBehaveLike(MIN_JUMPS, ['min_jumps([0])', 'min_jumps([5])']),
         'One square at a time': expect
           .function('min_jumps')
-          .toBehaveLike(MIN_JUMPS, [[[1, 1, 1, 1]]]),
+          .toBehaveLike(MIN_JUMPS, ['min_jumps([1, 1, 1, 1])']),
         'The longest jump is not always the best': expect
           .function('min_jumps')
           .toBehaveLike(MIN_JUMPS, [
-            [[3, 4, 1, 1, 1, 1]],
-            [[2, 1, 2, 1, 1]],
-            [[4, 1, 1, 3, 1, 1, 1]],
+            'min_jumps([3, 4, 1, 1, 1, 1])',
+            'min_jumps([2, 1, 2, 1, 1])',
+            'min_jumps([4, 1, 1, 3, 1, 1, 1])',
           ]),
         'A long board': expect
           .function('min_jumps')
-          .toBehaveLike(MIN_JUMPS, ['[(i * 7919) % 5 + 1 for i in range(20_000)]']),
+          .toBehaveLike(MIN_JUMPS, ['min_jumps([(i * 7919) % 5 + 1 for i in range(20_000)])']),
       })}
       solution={{
         code: dedent /* python */ `

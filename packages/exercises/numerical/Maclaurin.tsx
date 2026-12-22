@@ -28,8 +28,7 @@ export const Maclaurin = createDerivedStep(PythonCode, {
       </>
     ),
     tests: (expect) => ({
-      "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-      "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+      'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
       'Le code emploie la fonction sum': expect.code.toMatch(/sum\(/),
       'Le code emploie des nombres duaux': expect.code.toCall('eps'),
       'Le code utilise la factorielle': expect.code.toCall('math.factorial'),

@@ -78,21 +78,25 @@ export const DivideAndConquerPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('first_index')
-          .toBehaveLike(FIRST_INDEX, [[[1, 2, 2, 2, 5], 2]]),
-        'Missing numbers': expect.function('first_index').toBehaveLike(FIRST_INDEX, [
-          [[1, 3, 5], 4],
-          [[1, 3, 5], 0],
-          [[1, 3, 5], 6],
-          [[], 1],
-        ]),
-        'At either end': expect.function('first_index').toBehaveLike(FIRST_INDEX, [
-          [[2, 2, 2], 2],
-          [[1, 2, 3], 3],
-          [[1, 1, 2, 3, 3, 3], 3],
-        ]),
+          .toBehaveLike(FIRST_INDEX, ['first_index([1, 2, 2, 2, 5], 2)']),
+        'Missing numbers': expect
+          .function('first_index')
+          .toBehaveLike(FIRST_INDEX, [
+            'first_index([1, 3, 5], 4)',
+            'first_index([1, 3, 5], 0)',
+            'first_index([1, 3, 5], 6)',
+            'first_index([], 1)',
+          ]),
+        'At either end': expect
+          .function('first_index')
+          .toBehaveLike(FIRST_INDEX, [
+            'first_index([2, 2, 2], 2)',
+            'first_index([1, 2, 3], 3)',
+            'first_index([1, 1, 2, 3, 3, 3], 3)',
+          ]),
         'A long list': expect
           .function('first_index')
-          .toBehaveLike(FIRST_INDEX, ['[i // 3 for i in range(30_000)], 4321']),
+          .toBehaveLike(FIRST_INDEX, ['first_index([i // 3 for i in range(30_000)], 4321)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -130,17 +134,22 @@ export const DivideAndConquerPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('max_subarray')
-          .toBehaveLike(MAX_SUBARRAY, [[[2, -5, 3, -1, 4, -2]]]),
-        'One number': expect.function('max_subarray').toBehaveLike(MAX_SUBARRAY, [[[7]], [[-3]]]),
+          .toBehaveLike(MAX_SUBARRAY, ['max_subarray([2, -5, 3, -1, 4, -2])']),
+        'One number': expect
+          .function('max_subarray')
+          .toBehaveLike(MAX_SUBARRAY, ['max_subarray([7])', 'max_subarray([-3])']),
         'Only negative numbers': expect
           .function('max_subarray')
-          .toBehaveLike(MAX_SUBARRAY, [[[-4, -1, -7]]]),
+          .toBehaveLike(MAX_SUBARRAY, ['max_subarray([-4, -1, -7])']),
         'Across the middle': expect
           .function('max_subarray')
-          .toBehaveLike(MAX_SUBARRAY, [[[-9, 1, 2, 3, 4, -9]], [[5, -1, -1, 5]]]),
+          .toBehaveLike(MAX_SUBARRAY, [
+            'max_subarray([-9, 1, 2, 3, 4, -9])',
+            'max_subarray([5, -1, -1, 5])',
+          ]),
         'Fast enough on 20 000 numbers (not every slice)': expect
           .function('max_subarray')
-          .toBehaveLike(MAX_SUBARRAY, [LONG_SLICES]),
+          .toBehaveLike(MAX_SUBARRAY, [`max_subarray(${LONG_SLICES})`]),
       })}
       solution={{
         code: dedent /* python */ `
@@ -183,10 +192,21 @@ export const DivideAndConquerPractice = () => (
       tests={(expect) => ({
         'Small numbers': expect
           .function('isqrt')
-          .toBehaveLike(ISQRT, [[0], [1], [2], [15], [16], [17]]),
+          .toBehaveLike(ISQRT, [
+            'isqrt(0)',
+            'isqrt(1)',
+            'isqrt(2)',
+            'isqrt(15)',
+            'isqrt(16)',
+            'isqrt(17)',
+          ]),
         'Large numbers': expect
           .function('isqrt')
-          .toBehaveLike(ISQRT, ['10**30 + 12345', '(10**20 + 7)**2 - 1', '(10**20 + 7)**2']),
+          .toBehaveLike(ISQRT, [
+            'isqrt(10**30 + 12345)',
+            'isqrt((10**20 + 7)**2 - 1)',
+            'isqrt((10**20 + 7)**2)',
+          ]),
         'math is not used': expect.code.not.toImport('math'),
       })}
       solution={{
@@ -222,9 +242,13 @@ export const DivideAndConquerPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('rotated_min')
-          .toBehaveLike(ROTATED_MIN, [[[5, 6, 1, 2, 3, 4]]]),
-        'Not rotated': expect.function('rotated_min').toBehaveLike(ROTATED_MIN, [[[1, 2, 3]]]),
-        'Short lists': expect.function('rotated_min').toBehaveLike(ROTATED_MIN, [[[4]], [[2, 1]]]),
+          .toBehaveLike(ROTATED_MIN, ['rotated_min([5, 6, 1, 2, 3, 4])']),
+        'Not rotated': expect
+          .function('rotated_min')
+          .toBehaveLike(ROTATED_MIN, ['rotated_min([1, 2, 3])']),
+        'Short lists': expect
+          .function('rotated_min')
+          .toBehaveLike(ROTATED_MIN, ['rotated_min([4])', 'rotated_min([2, 1])']),
         'Every rotation': expect.function('rotated_min').toBehaveLike(
           ROTATED_MIN,
           Array.from({ length: 7 }, (_, k) => [
@@ -267,14 +291,20 @@ export const DivideAndConquerPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('peak').toPass(PEAK_CHECK, [[[1, 3, 2, 5, 4]]]),
-        'Short lists': expect.function('peak').toPass(PEAK_CHECK, [[[7]], [[1, 2]], [[2, 1]]]),
+        'The example': expect.function('peak').toPass(PEAK_CHECK, ['peak([1, 3, 2, 5, 4])']),
+        'Short lists': expect
+          .function('peak')
+          .toPass(PEAK_CHECK, ['peak([7])', 'peak([1, 2])', 'peak([2, 1])']),
         'Increasing, then decreasing': expect
           .function('peak')
-          .toPass(PEAK_CHECK, [[[1, 2, 3, 4, 5]], [[5, 4, 3, 2, 1]], [[1, 4, 9, 7, 2]]]),
+          .toPass(PEAK_CHECK, [
+            'peak([1, 2, 3, 4, 5])',
+            'peak([5, 4, 3, 2, 1])',
+            'peak([1, 4, 9, 7, 2])',
+          ]),
         'A long list': expect
           .function('peak')
-          .toPass(PEAK_CHECK, ['[(i * 7919) % 10_007 for i in range(30_000)]']),
+          .toPass(PEAK_CHECK, ['peak([(i * 7919) % 10_007 for i in range(30_000)])']),
       })}
       solution={{
         code: dedent /* python */ `

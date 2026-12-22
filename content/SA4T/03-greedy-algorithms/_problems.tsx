@@ -61,22 +61,25 @@ export const LargestNumber = () => (
       tests={(expect) => ({
         'The example': expect
           .function('largest_number')
-          .toBehaveLike(LARGEST_MODEL, [[[3, 30, 34, 5, 9]]]),
+          .toBehaveLike(LARGEST_MODEL, ['largest_number([3, 30, 34, 5, 9])']),
         'Not the largest first: 10 and 2': expect
           .function('largest_number')
-          .toBehaveLike(LARGEST_MODEL, [[[10, 2]]]),
+          .toBehaveLike(LARGEST_MODEL, ['largest_number([10, 2])']),
         'Not the strings in decreasing order: 824 and 8247': expect
           .function('largest_number')
-          .toBehaveLike(LARGEST_MODEL, [[[824, 8247]], [[121, 12]]]),
+          .toBehaveLike(LARGEST_MODEL, [
+            'largest_number([824, 8247])',
+            'largest_number([121, 12])',
+          ]),
         'Only zeros make "0"': expect
           .function('largest_number')
-          .toBehaveLike(LARGEST_MODEL, [[[0, 0]], [[0]]]),
+          .toBehaveLike(LARGEST_MODEL, ['largest_number([0, 0])', 'largest_number([0])']),
         'Longer lists': expect
           .function('largest_number')
           .toBehaveLike(LARGEST_MODEL, [
-            [[1, 20, 23, 4, 8]],
-            [[34323, 3432]],
-            [[999999998, 999999997, 999999999]],
+            'largest_number([1, 20, 23, 4, 8])',
+            'largest_number([34323, 3432])',
+            'largest_number([999999998, 999999997, 999999999])',
           ]),
       })}
       solution={{
@@ -152,21 +155,23 @@ export const FractionalKnapsack = () => (
       tests={(expect) => ({
         'The example': expect
           .function('fractional_knapsack')
-          .toBehaveLike(FRACTIONAL_MODEL, [[[10, 20, 30], [60, 100, 120], 50]]),
+          .toBehaveLike(FRACTIONAL_MODEL, [
+            'fractional_knapsack([10, 20, 30], [60, 100, 120], 50)',
+          ]),
         'Everything fits': expect
           .function('fractional_knapsack')
-          .toBehaveLike(FRACTIONAL_MODEL, [[[5, 10], [10, 5], 100]]),
+          .toBehaveLike(FRACTIONAL_MODEL, ['fractional_knapsack([5, 10], [10, 5], 100)']),
         'Part of a single item': expect
           .function('fractional_knapsack')
-          .toBehaveLike(FRACTIONAL_MODEL, [[[4], [10], 2]]),
+          .toBehaveLike(FRACTIONAL_MODEL, ['fractional_knapsack([4], [10], 2)']),
         'No items': expect
           .function('fractional_knapsack')
-          .toBehaveLike(FRACTIONAL_MODEL, [[[], [], 10]]),
+          .toBehaveLike(FRACTIONAL_MODEL, ['fractional_knapsack([], [], 10)']),
         'Not the most valuable item first': expect
           .function('fractional_knapsack')
           .toBehaveLike(FRACTIONAL_MODEL, [
-            [[1, 3, 4, 5], [1, 4, 5, 7], 7],
-            [[30, 5, 10], [90, 40, 20], 20],
+            'fractional_knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)',
+            'fractional_knapsack([30, 5, 10], [90, 40, 20], 20)',
           ]),
       })}
       solution={{
@@ -301,38 +306,18 @@ export const ActivitySelection = () => (
         'The example': expect
           .function('select_activities')
           .toPass(ACTIVITIES_CHECK, [[ACTIVITIES]]),
-        'No activities': expect.function('select_activities').toPass(ACTIVITIES_CHECK, [[[]]]),
+        'No activities': expect
+          .function('select_activities')
+          .toPass(ACTIVITIES_CHECK, ['select_activities([])']),
         'Not the one that starts first': expect
           .function('select_activities')
-          .toPass(ACTIVITIES_CHECK, [
-            [
-              [
-                [0, 10],
-                [1, 2],
-                [3, 4],
-              ],
-            ],
-          ]),
-        'Not the shortest': expect.function('select_activities').toPass(ACTIVITIES_CHECK, [
-          [
-            [
-              [0, 5],
-              [4, 7],
-              [6, 11],
-            ],
-          ],
-        ]),
+          .toPass(ACTIVITIES_CHECK, ['select_activities([[0, 10], [1, 2], [3, 4]])']),
+        'Not the shortest': expect
+          .function('select_activities')
+          .toPass(ACTIVITIES_CHECK, ['select_activities([[0, 5], [4, 7], [6, 11]])']),
         'One ends when the next starts': expect
           .function('select_activities')
-          .toPass(ACTIVITIES_CHECK, [
-            [
-              [
-                [2, 3],
-                [1, 2],
-                [3, 4],
-              ],
-            ],
-          ]),
+          .toPass(ACTIVITIES_CHECK, ['select_activities([[2, 3], [1, 2], [3, 4]])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -404,34 +389,26 @@ export const JobSequencing = () => (
           pass
     `}
       tests={(expect) => ({
-        'The example': expect.function('job_sequencing').toBehaveLike(JOBS_MODEL, [
-          [
-            [2, 1, 2, 1, 3],
-            [100, 19, 27, 25, 15],
-          ],
-        ]),
-        'No jobs': expect.function('job_sequencing').toBehaveLike(JOBS_MODEL, [[[], []]]),
+        'The example': expect
+          .function('job_sequencing')
+          .toBehaveLike(JOBS_MODEL, ['job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])']),
+        'No jobs': expect
+          .function('job_sequencing')
+          .toBehaveLike(JOBS_MODEL, ['job_sequencing([], [])']),
         'A deadline beyond the number of jobs': expect
           .function('job_sequencing')
-          .toBehaveLike(JOBS_MODEL, [[[5], [10]]]),
+          .toBehaveLike(JOBS_MODEL, ['job_sequencing([5], [10])']),
         'Only one job fits in the first slot': expect
           .function('job_sequencing')
           .toBehaveLike(JOBS_MODEL, [
-            [
-              [1, 1, 1],
-              [5, 10, 3],
-            ],
-            [
-              [4, 1, 1, 1],
-              [20, 10, 40, 30],
-            ],
+            'job_sequencing([1, 1, 1], [5, 10, 3])',
+            'job_sequencing([4, 1, 1, 1], [20, 10, 40, 30])',
           ]),
-        'More jobs': expect.function('job_sequencing').toBehaveLike(JOBS_MODEL, [
-          [
-            [3, 1, 2, 4, 2, 3, 1, 5, 4, 2],
-            [35, 30, 25, 20, 15, 12, 10, 8, 5, 3],
-          ],
-        ]),
+        'More jobs': expect
+          .function('job_sequencing')
+          .toBehaveLike(JOBS_MODEL, [
+            'job_sequencing([3, 1, 2, 4, 2, 3, 1, 5, 4, 2], [35, 30, 25, 20, 15, 12, 10, 8, 5, 3])',
+          ]),
       })}
       solution={{
         code: dedent /* python */ `

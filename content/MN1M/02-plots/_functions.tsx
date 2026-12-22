@@ -82,7 +82,8 @@ export const FirstFunctions = () => (
       })}
       mistakes={(code) => ({
         '`print("C")` est décalé sous `def`, dans la fonction\u00a0: aligne-le sur `def` pour l’écrire hors de la fonction.':
-          code.toMatch(/^[ \t]+print\([ \t]*['"]C/m),
+          // The text of the string counts, which `toMatch` leaves out.
+          code.toSatisfy((text) => /^[ \t]+print\([ \t]*['"]C/m.test(text)),
         'Affiche `A` et `B` en deux instructions, un `print` pour chacun.': code.toSatisfy(
           (text) => (text.match(/print/g)?.length ?? 0) < 3 && /\\n|sep\s*=/.test(text),
         ),
@@ -203,7 +204,13 @@ export const Functions = () => (
             def perimetre_carre(c):
                 return 4 * c
           `,
-          [[1], [2], [3], [7], [10]],
+          [
+            'perimetre_carre(1)',
+            'perimetre_carre(2)',
+            'perimetre_carre(3)',
+            'perimetre_carre(7)',
+            'perimetre_carre(10)',
+          ],
           {
             mistakes: {
               'Tu calcules l’aire du carré\u00a0: son périmètre est la longueur de ses quatre côtés mis bout à bout.': dedent /* python */ `
@@ -241,7 +248,13 @@ export const Functions = () => (
             def aire_triangle(c):
                 return c**2 * math.sin(math.pi / 3) / 2
           `,
-          [[1], [2], [3], [4], [5]],
+          [
+            'aire_triangle(1)',
+            'aire_triangle(2)',
+            'aire_triangle(3)',
+            'aire_triangle(4)',
+            'aire_triangle(5)',
+          ],
           {
             error: 1e-6,
             mistakes: {
@@ -290,7 +303,12 @@ export const Functions = () => (
             def angle_vecteurs(u, v):
                 return np.degrees(np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))))
           `,
-          ['[1, 0], [0, 1]', '[1, 0], [1, 0]', '[0, 1], [0, 1]', '[1, 0], [-1, 0]'],
+          [
+            'angle_vecteurs([1, 0], [0, 1])',
+            'angle_vecteurs([1, 0], [1, 0])',
+            'angle_vecteurs([0, 1], [0, 1])',
+            'angle_vecteurs([1, 0], [-1, 0])',
+          ],
           {
             error: 1e-6,
             mistakes: {
@@ -333,7 +351,7 @@ export const Functions = () => (
             def distance(a, b):
                 return math.dist(a, b)
           `,
-          ['[0, 0], [1, 1]', '[1, 2], [4, 6]', '[0, 0], [0, 0]'],
+          ['distance([0, 0], [1, 1])', 'distance([1, 2], [4, 6])', 'distance([0, 0], [0, 0])'],
           {
             mistakes: {
               'Tu donnes le carré de la distance\u00a0: il manque la racine carrée.': dedent /* python */ `

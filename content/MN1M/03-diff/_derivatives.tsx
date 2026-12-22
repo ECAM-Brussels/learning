@@ -45,8 +45,7 @@ export function Derivatives() {
             -1,
             1,
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -111,8 +110,7 @@ export function Derivatives() {
             -1,
             1,
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -178,8 +176,7 @@ export function Derivatives() {
             -1,
             1,
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -241,8 +238,7 @@ export function SecondDerivatives() {
               },
             },
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -296,8 +292,7 @@ export function SecondDerivatives() {
               },
             },
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -351,8 +346,7 @@ export function SecondDerivatives() {
               },
             },
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `

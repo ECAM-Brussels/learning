@@ -162,18 +162,24 @@ export const SnakesAndLadders = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('min_throws').toBehaveLike(THROWS_MODEL, [BOARD]),
+        'The example': expect
+          .function('min_throws')
+          .toBehaveLike(THROWS_MODEL, [`min_throws(${BOARD})`]),
         'No snakes nor ladders': expect
           .function('min_throws')
-          .toBehaveLike(THROWS_MODEL, ['100, {}', '7, {}', '1, {}']),
+          .toBehaveLike(THROWS_MODEL, [
+            'min_throws(100, {})',
+            'min_throws(7, {})',
+            'min_throws(1, {})',
+          ]),
         'A larger board': expect
           .function('min_throws')
           .toBehaveLike(THROWS_MODEL, [
-            '100, {2: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 99, 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78}',
+            'min_throws(100, {2: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 99, 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78})',
           ]),
         'Six snakes in a row': expect
           .function('min_throws')
-          .toBehaveLike(THROWS_MODEL, ['20, {i: 1 for i in range(8, 14)}']),
+          .toBehaveLike(THROWS_MODEL, ['min_throws(20, {i: 1 for i in range(8, 14)})']),
       })}
       solution={{
         code: dedent /* python */ `

@@ -65,19 +65,18 @@ export const LCS = () => (
           pass
     `}
       tests={(expect) => ({
-        'lcs is correct': expect.function('lcs').toBehaveLike(LCS_MODEL, [
-          ['ABCBDAB', 'BDCABA'],
-          ['', 'ABC'],
-          ['ABC', 'ABC'],
-          ['AGGTAB', 'GXTXAYB'],
-        ]),
+        'lcs is correct': expect
+          .function('lcs')
+          .toBehaveLike(LCS_MODEL, [
+            'lcs("ABCBDAB", "BDCABA")',
+            'lcs("", "ABC")',
+            'lcs("ABC", "ABC")',
+            'lcs("AGGTAB", "GXTXAYB")',
+          ]),
         [fast]: expect
           .function('lcs')
           .toBehaveLike(LCS_MODEL, [
-            [
-              'AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA',
-              'TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT',
-            ],
+            'lcs("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")',
           ]),
       })}
       solution={{
@@ -140,15 +139,14 @@ export const LCS = () => (
         'lcs_string is defined': expect.function('lcs_string').toExist(),
         'A longest common subsequence of ABCBDAB and BDCABA': expect
           .function('lcs_string')
-          .toPass(LCS_CHECK, [['ABCBDAB', 'BDCABA']]),
-        'An empty string has none': expect.function('lcs_string').toPass(LCS_CHECK, [['', 'ABC']]),
+          .toPass(LCS_CHECK, ['lcs_string("ABCBDAB", "BDCABA")']),
+        'An empty string has none': expect
+          .function('lcs_string')
+          .toPass(LCS_CHECK, ['lcs_string("", "ABC")']),
         'On long strings': expect
           .function('lcs_string')
           .toPass(LCS_CHECK, [
-            [
-              'AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA',
-              'TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT',
-            ],
+            'lcs_string("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")',
           ]),
       })}
       solution={{

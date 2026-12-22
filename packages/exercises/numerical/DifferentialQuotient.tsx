@@ -78,29 +78,21 @@ export const DifferentialQuotient = createDerivedStep(PythonCode, {
         </p>
       </>
     ),
-    tests: (expect) => {
-      const program = (quotient: string) => dedent /* python */ `
-        import numpy as np
-        f = lambda x: ${props.f.python()}
-        x = ${props.x.python()}
-        h = ${props.h.python()}
-        ${quotient}
-      `
-      return {
-        // The very float Python computes: the exercise shows how a small step loses precision.
-        'La valeur finale est correcte': expect
-          .output()
-          .toEqualThatOf(program(quotients[props.type ?? 'forward']), {
-            error: 0,
-            mistakes: Object.fromEntries(
-              Object.entries(wrongQuotients(props.type ?? 'forward')).map(([text, quotient]) => [
-                text,
-                program(quotient),
-              ]),
-            ),
-          }),
-      }
-    },
+    tests: (expect) => ({
+      // The very float Python computes: the exercise shows how a small step loses precision.
+      'La valeur finale est correcte': expect
+        .output()
+        .toEqualThatOf(quotients[props.type ?? 'forward'], {
+          error: 0,
+          given: dedent /* python */ `
+            import numpy as np
+            f = lambda x: ${props.f.python()}
+            x = ${props.x.python()}
+            h = ${props.h.python()}
+          `,
+          mistakes: wrongQuotients(props.type ?? 'forward'),
+        }),
+    }),
   }),
   skill: 'numerical/finite-differences/difference-quotient',
   children: (ctx) => (

@@ -119,21 +119,23 @@ export const GraphPractice = () => (
         'A square and a triangle': expect
           .function('is_bipartite')
           .toBehaveLike(IS_BIPARTITE, [
-            [{ A: ['B', 'D'], B: ['A', 'C'], C: ['B', 'D'], D: ['A', 'C'] }],
-            [{ A: ['B', 'C'], B: ['A', 'C'], C: ['A', 'B'] }],
+            'is_bipartite({"A": ["B", "D"], "B": ["A", "C"], "C": ["B", "D"], "D": ["A", "C"]})',
+            'is_bipartite({"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]})',
           ]),
-        'No edge': expect.function('is_bipartite').toBehaveLike(IS_BIPARTITE, [[{ A: [], B: [] }]]),
+        'No edge': expect
+          .function('is_bipartite')
+          .toBehaveLike(IS_BIPARTITE, ['is_bipartite({"A": [], "B": []})']),
         'A long cycle': expect
           .function('is_bipartite')
           .toBehaveLike(IS_BIPARTITE, [
-            '{i: [(i - 1) % 9, (i + 1) % 9] for i in range(9)}',
-            '{i: [(i - 1) % 10, (i + 1) % 10] for i in range(10)}',
+            'is_bipartite({i: [(i - 1) % 9, (i + 1) % 9] for i in range(9)})',
+            'is_bipartite({i: [(i - 1) % 10, (i + 1) % 10] for i in range(10)})',
           ]),
         'In several pieces': expect
           .function('is_bipartite')
           .toBehaveLike(IS_BIPARTITE, [
-            [{ A: ['B'], B: ['A'], C: ['D', 'E'], D: ['C', 'E'], E: ['C', 'D'] }],
-            [{ A: ['B'], B: ['A'], C: ['D'], D: ['C', 'E'], E: ['D'] }],
+            'is_bipartite({"A": ["B"], "B": ["A"], "C": ["D", "E"], "D": ["C", "E"], "E": ["C", "D"]})',
+            'is_bipartite({"A": ["B"], "B": ["A"], "C": ["D"], "D": ["C", "E"], "E": ["D"]})',
           ]),
       })}
       solution={{
@@ -177,20 +179,20 @@ export const GraphPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('maze').toBehaveLike(MAZE, [[['..#', '#..', '#..']]]),
-        'One cell': expect.function('maze').toBehaveLike(MAZE, [[['.']]]),
+        'The example': expect.function('maze').toBehaveLike(MAZE, ['maze(["..#", "#..", "#.."])']),
+        'One cell': expect.function('maze').toBehaveLike(MAZE, ['maze(["."])']),
         'No way through': expect
           .function('maze')
-          .toBehaveLike(MAZE, [[['.#', '#.']], [['...', '###', '...']]]),
+          .toBehaveLike(MAZE, ['maze([".#", "#."])', 'maze(["...", "###", "..."])']),
         'A winding path': expect
           .function('maze')
-          .toBehaveLike(MAZE, [[['.....', '####.', '.....', '.####', '.....']]]),
+          .toBehaveLike(MAZE, ['maze([".....", "####.", ".....", ".####", "....."])']),
         'The shortest of several ways': expect
           .function('maze')
-          .toBehaveLike(MAZE, [[['......', '.####.', '.#....', '.#.##.', '......']]]),
+          .toBehaveLike(MAZE, ['maze(["......", ".####.", ".#....", ".#.##.", "......"])']),
         'Fast enough on a large open grid': expect
           .function('maze')
-          .toBehaveLike(MAZE, ['["." * 40] * 40']),
+          .toBehaveLike(MAZE, ['maze(["." * 40] * 40)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -239,25 +241,17 @@ export const GraphPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('delay')
-          .toBehaveLike(DELAY, [[{ A: { B: 1, C: 4 }, B: { C: 2 }, C: {} }, 'A']]),
-        Alone: expect.function('delay').toBehaveLike(DELAY, [[{ A: {} }, 'A']]),
+          .toBehaveLike(DELAY, ['delay({"A": {"B": 1, "C": 4}, "B": {"C": 2}, "C": {}}, "A")']),
+        Alone: expect.function('delay').toBehaveLike(DELAY, ['delay({"A": {}}, "A")']),
         Unreachable: expect
           .function('delay')
-          .toBehaveLike(DELAY, [[{ A: { B: 1 }, B: {}, C: { A: 1 } }, 'A']]),
-        'Several paths': expect.function('delay').toBehaveLike(DELAY, [
-          [
-            {
-              A: { B: 7, C: 3 },
-              B: { D: 4 },
-              C: { B: 2, D: 8, E: 4 },
-              D: { E: 1, F: 5 },
-              E: { D: 1, F: 9 },
-              F: {},
-            },
-            'A',
-          ],
-          [{ A: { B: 2 }, B: { C: 2 }, C: { A: 1 } }, 'B'],
-        ]),
+          .toBehaveLike(DELAY, ['delay({"A": {"B": 1}, "B": {}, "C": {"A": 1}}, "A")']),
+        'Several paths': expect
+          .function('delay')
+          .toBehaveLike(DELAY, [
+            'delay({"A": {"B": 7, "C": 3}, "B": {"D": 4}, "C": {"B": 2, "D": 8, "E": 4}, "D": {"E": 1, "F": 5}, "E": {"D": 1, "F": 9}, "F": {}}, "A")',
+            'delay({"A": {"B": 2}, "B": {"C": 2}, "C": {"A": 1}}, "B")',
+          ]),
       })}
       solution={{
         code: dedent /* python */ `
@@ -299,20 +293,20 @@ export const GraphPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('islands')
-          .toBehaveLike(ISLANDS, [[['##..', '#..#', '..##', '#...']]]),
+          .toBehaveLike(ISLANDS, ['islands(["##..", "#..#", "..##", "#..."])']),
         'All water, all land': expect
           .function('islands')
-          .toBehaveLike(ISLANDS, [[['...', '...']], [['###', '###']]]),
+          .toBehaveLike(ISLANDS, ['islands(["...", "..."])', 'islands(["###", "###"])']),
         'Diagonals do not touch': expect
           .function('islands')
-          .toBehaveLike(ISLANDS, [[['#.#', '.#.', '#.#']]]),
+          .toBehaveLike(ISLANDS, ['islands(["#.#", ".#.", "#.#"])']),
         'A winding island': expect
           .function('islands')
-          .toBehaveLike(ISLANDS, [[['#####', '....#', '###.#', '#...#', '#####']]]),
+          .toBehaveLike(ISLANDS, ['islands(["#####", "....#", "###.#", "#...#", "#####"])']),
         'A large map': expect
           .function('islands')
           .toBehaveLike(ISLANDS, [
-            '["".join("#" if (i * j + i) % 3 else "." for j in range(60)) for i in range(60)]',
+            'islands(["".join("#" if (i * j + i) % 3 else "." for j in range(60)) for i in range(60)])',
           ]),
       })}
       solution={{
@@ -357,15 +351,19 @@ export const GraphPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('longest_path')
-          .toBehaveLike(LONGEST_PATH, [[{ A: ['B', 'C'], B: ['C'], C: [] }]]),
-        'No edge': expect.function('longest_path').toBehaveLike(LONGEST_PATH, [[{ A: [], B: [] }]]),
+          .toBehaveLike(LONGEST_PATH, ['longest_path({"A": ["B", "C"], "B": ["C"], "C": []})']),
+        'No edge': expect
+          .function('longest_path')
+          .toBehaveLike(LONGEST_PATH, ['longest_path({"A": [], "B": []})']),
         'Not from the first vertex': expect
           .function('longest_path')
-          .toBehaveLike(LONGEST_PATH, [[{ A: ['B'], B: [], C: ['D'], D: ['E'], E: ['B'] }]]),
+          .toBehaveLike(LONGEST_PATH, [
+            'longest_path({"A": ["B"], "B": [], "C": ["D"], "D": ["E"], "E": ["B"]})',
+          ]),
         'Fast enough with many paths (is it memoized?)': expect
           .function('longest_path')
           .toBehaveLike(LONGEST_PATH, [
-            '{i: [j for j in (i + 1, i + 2) if j < 80] for i in range(80)}',
+            'longest_path({i: [j for j in (i + 1, i + 2) if j < 80] for i in range(80)})',
           ]),
       })}
       solution={{

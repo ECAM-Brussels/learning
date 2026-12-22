@@ -4,7 +4,7 @@ import { python } from '@learning/repl'
 import { createMemo, For, Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode, PythonMistake } from '../python/Code'
-import { writes, type CodeChecks, type Expect, type Mistakes } from '../python/mistakes'
+import type { CodeChecks, Expect, Mistakes } from '../python/mistakes'
 
 /** The very float Python computes, returned or printed: the exercise is about how floats are rounded. */
 const result = (
@@ -17,7 +17,7 @@ const calculatorMistakes = (
   data: { prompt: string; answer: number | string; inexact?: string[]; rounded?: boolean },
   checks: CodeChecks,
 ): Mistakes => {
-  const code = (regex: RegExp) => writes(checks, regex)
+  const code = (regex: RegExp) => checks.toMatch(regex)
   const complex = typeof data.answer === 'string' && data.answer.includes('j')
   return {
     ...(complex

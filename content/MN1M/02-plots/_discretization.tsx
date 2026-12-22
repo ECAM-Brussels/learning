@@ -117,24 +117,15 @@ export const Discretization = () => (
         'La variable y est la suite géométrique de raison 2 et de premier terme 3': expect
           .with('y')
           .result()
-          .toEqualThatOf(
-            dedent /* python */ `
-              import numpy as np
-              3 * 2 ** np.arange(11)
-            `,
-            {
-              mistakes: {
-                'Ta suite multiplie chaque terme par 3\u00a0: ici, chaque terme est le double du précédent.': dedent /* python */ `
-                  import numpy as np
-                  3 * 3 ** np.arange(11)
-                `,
-                'Ta suite commence à 6\u00a0: son premier terme, pour `x = 0`, est 3.': dedent /* python */ `
-                  import numpy as np
-                  6 * 2 ** np.arange(11)
-                `,
-              },
+          .toEqualThatOf('3 * 2 ** np.arange(11)', {
+            given: 'import numpy as np',
+            mistakes: {
+              'Ta suite multiplie chaque terme par 3\u00a0: ici, chaque terme est le double du précédent.':
+                '3 * 3 ** np.arange(11)',
+              'Ta suite commence à 6\u00a0: son premier terme, pour `x = 0`, est 3.':
+                '6 * 2 ** np.arange(11)',
             },
-          ),
+          }),
       })}
       solution={{
         code: dedent /* python */ `

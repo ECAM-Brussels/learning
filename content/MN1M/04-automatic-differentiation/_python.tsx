@@ -186,8 +186,7 @@ export function DerivativeSequence() {
                   tests={(expect) => ({
                     'graphe de f': expect.matplotlib.plot(expr(ex.latex).python(), ex.a, ex.b),
                     'graphe de la dérivée': expect.matplotlib.plot(derivative(), ex.a, ex.b),
-                    "l'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-                    "l'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+                    'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
                   })}
                   mistakes={(code) => ({
                     [`\`${ex.name}\` prend un nombre, pas un vecteur\u00a0: calcule ses valeurs une à une, \`[${ex.name}(t) for t in x]\`.`]:
@@ -268,8 +267,7 @@ export function TangentSequence() {
                         expr('m (x - x_0)').subs({ m: expr(f).diff('x', a), x_0: a }),
                     },
                   }),
-                  "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-                  "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+                  'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
                 })}
                 mistakes={(code) => ({ ...dualMistakes(code), ...plotMistakes(code) })}
                 solution={{

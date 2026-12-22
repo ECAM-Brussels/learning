@@ -159,7 +159,7 @@ export const Prim = () => (
         'The graph of Dijkstra': expect.function('prim').toBehaveLike(PRIM_MODEL, [[WEIGHTED]]),
         'Ties and a single vertex': expect
           .function('prim')
-          .toBehaveLike(PRIM_MODEL, [[SQUARE], [{ A: {} }]]),
+          .toBehaveLike(PRIM_MODEL, [[SQUARE], 'prim({"A": {}})']),
         'Negative weights': expect.function('prim').toBehaveLike(PRIM_MODEL, [[NEGATIVE]]),
       })}
       solution={{

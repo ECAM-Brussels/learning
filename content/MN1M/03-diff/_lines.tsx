@@ -39,7 +39,12 @@ export function Slope() {
               def pente(a, b):
                   return (b[1] - a[1]) / (b[0] - a[0])
             `,
-          ['[1, 2], [3, 4]', '[0, 0], [1, 4]', '[0, 0], [1, -3]', '[-2, 8], [-1, 5]'],
+          [
+            'pente([1, 2], [3, 4])',
+            'pente([0, 0], [1, 4])',
+            'pente([0, 0], [1, -3])',
+            'pente([-2, 8], [-1, 5])',
+          ],
           {
             mistakes: {
               'Ta pente est l’inverse de la bonne\u00a0: c’est la différence des ordonnées, `y`, qu’on divise par celle des abscisses, `x`.': dedent /* python */ `
@@ -127,8 +132,7 @@ export function Secant() {
                 '-2 * x - 4',
             },
           }),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -163,8 +167,7 @@ export function Secant() {
               },
             },
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -202,8 +205,7 @@ export function Secant() {
             -1,
             1,
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -236,8 +238,7 @@ export function Secant() {
           </p>
         }
         tests={(expect) => ({
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
           'La courbe de cos est tracée': expect.matplotlib.plot('np.cos(x)', -1, 3),
           'La sécante pour h = 1 est tracée': expect.matplotlib.plot(
             'np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25)',

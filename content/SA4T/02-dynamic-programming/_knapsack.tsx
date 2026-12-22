@@ -66,26 +66,18 @@ export const Knapsack = () => (
           pass
     `}
       tests={(expect) => ({
-        'knapsack is correct': expect.function('knapsack').toBehaveLike(KNAPSACK_MODEL, [
-          [[1, 3, 4, 5], [1, 4, 5, 7], 7],
-          [[10, 20, 30], [60, 100, 120], 50],
-          [[5], [10], 4],
-          [[], [], 10],
-        ]),
+        'knapsack is correct': expect
+          .function('knapsack')
+          .toBehaveLike(KNAPSACK_MODEL, [
+            'knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)',
+            'knapsack([10, 20, 30], [60, 100, 120], 50)',
+            'knapsack([5], [10], 4)',
+            'knapsack([], [], 10)',
+          ]),
         [fast]: expect
           .function('knapsack')
           .toBehaveLike(KNAPSACK_MODEL, [
-            [
-              [
-                40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14,
-                33, 5, 10, 5, 33, 39, 10, 17, 20,
-              ],
-              [
-                25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85,
-                26, 86, 98, 74, 47, 20, 63, 95, 30,
-              ],
-              400,
-            ],
+            'knapsack([40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5, 33, 39, 10, 17, 20], [25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98, 74, 47, 20, 63, 95, 30], 400)',
           ]),
       })}
       solution={{
@@ -141,24 +133,14 @@ export const Knapsack = () => (
         'knapsack_items is defined': expect.function('knapsack_items').toExist(),
         'A small knapsack': expect
           .function('knapsack_items')
-          .toPass(KNAPSACK_CHECK, [[[1, 3, 4, 5], [1, 4, 5, 7], 7]]),
+          .toPass(KNAPSACK_CHECK, ['knapsack_items([1, 3, 4, 5], [1, 4, 5, 7], 7)']),
         'The best value is not the most valuable item first': expect
           .function('knapsack_items')
-          .toPass(KNAPSACK_CHECK, [[[10, 20, 30], [60, 100, 120], 50]]),
+          .toPass(KNAPSACK_CHECK, ['knapsack_items([10, 20, 30], [60, 100, 120], 50)']),
         'Thirty items': expect
           .function('knapsack_items')
           .toPass(KNAPSACK_CHECK, [
-            [
-              [
-                40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14,
-                33, 5, 10, 5, 33, 39, 10, 17, 20,
-              ],
-              [
-                25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85,
-                26, 86, 98, 74, 47, 20, 63, 95, 30,
-              ],
-              400,
-            ],
+            'knapsack_items([40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5, 33, 39, 10, 17, 20], [25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98, 74, 47, 20, 63, 95, 30], 400)',
           ]),
       })}
       solution={{

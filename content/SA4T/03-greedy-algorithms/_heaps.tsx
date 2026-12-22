@@ -101,25 +101,18 @@ export const JobsWithHeap = () => (
           pass
     `}
     tests={(expect) => ({
-      'job_sequencing is correct': expect.function('job_sequencing').toBehaveLike(JOBS_HEAP_MODEL, [
-        [
-          [2, 1, 2, 1, 3],
-          [100, 19, 27, 25, 15],
-        ],
-        [[], []],
-        [[5], [10]],
-        [
-          [4, 1, 1, 1],
-          [20, 10, 40, 30],
-        ],
-        [
-          [3, 1, 2, 4, 2, 3, 1, 5, 4, 2],
-          [35, 30, 25, 20, 15, 12, 10, 8, 5, 3],
-        ],
-      ]),
+      'job_sequencing is correct': expect
+        .function('job_sequencing')
+        .toBehaveLike(JOBS_HEAP_MODEL, [
+          'job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])',
+          'job_sequencing([], [])',
+          'job_sequencing([5], [10])',
+          'job_sequencing([4, 1, 1, 1], [20, 10, 40, 30])',
+          'job_sequencing([3, 1, 2, 4, 2, 3, 1, 5, 4, 2], [35, 30, 25, 20, 15, 12, 10, 8, 5, 3])',
+        ]),
       'Fast enough on 100 000 jobs (does it use a heap?)': expect
         .function('job_sequencing')
-        .toBehaveLike(JOBS_HEAP_MODEL, [MANY_JOBS]),
+        .toBehaveLike(JOBS_HEAP_MODEL, [`job_sequencing(${MANY_JOBS})`]),
     })}
     solution={{
       code: dedent /* python */ `

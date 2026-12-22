@@ -2,7 +2,6 @@ import { createDerivedStep, omitFromJSON, tex, vector } from '@learning/core'
 import { dedent } from 'es-toolkit'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
-import { writes } from './mistakes'
 
 export const LinearCombination = createDerivedStep(PythonCode, {
   schema: {
@@ -168,7 +167,7 @@ export const Norm = createDerivedStep(PythonCode, {
     }),
     mistakes: (code) => ({
       '`**` passe avant le signe `-`\u00a0: `-3**2` vaut −9. Écris `(-3)**2`, ou laisse NumPy élever le vecteur au carré.':
-        writes(code, /(?<![\w)\]])-\s*\d+(\.\d+)?\s*\*\*/),
+        code.toMatch(/(?<![\w)\]])-\s*\d+(\.\d+)?\s*\*\*/),
     }),
   }),
   skill: 'python/numpy/norm',

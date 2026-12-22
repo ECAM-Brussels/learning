@@ -106,10 +106,12 @@ export const TopologicalSort = () => (
       tests={(expect) => ({
         'topological_sort is defined': expect.function('topological_sort').toExist(),
         'The example': expect.function('topological_sort').toPass(TOPOLOGICAL_CHECK, [[CLOTHES]]),
-        'An empty graph': expect.function('topological_sort').toPass(TOPOLOGICAL_CHECK, [[{}]]),
+        'An empty graph': expect
+          .function('topological_sort')
+          .toPass(TOPOLOGICAL_CHECK, ['topological_sort({})']),
         'The first vertex is not the start': expect
           .function('topological_sort')
-          .toPass(TOPOLOGICAL_CHECK, [[{ a: [], b: ['a'], c: ['b'] }]]),
+          .toPass(TOPOLOGICAL_CHECK, ['topological_sort({"a": [], "b": ["a"], "c": ["b"]})']),
         'Several paths to the same vertex': expect
           .function('topological_sort')
           .toPass(TOPOLOGICAL_CHECK, [[DIRECTED]]),

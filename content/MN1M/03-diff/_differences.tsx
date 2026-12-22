@@ -135,8 +135,7 @@ export function Tangents() {
             0.5,
             1.5,
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `
@@ -206,8 +205,7 @@ export function Tangents() {
               },
             },
           ),
-          "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-          "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+          'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
         })}
         solution={{
           code: dedent /* python */ `

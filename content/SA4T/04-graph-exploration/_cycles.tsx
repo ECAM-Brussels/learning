@@ -62,18 +62,20 @@ export const Cycles = () => (
         'The examples': expect
           .function('has_cycle')
           .toBehaveLike(CYCLE_MODEL, [
-            [{ a: ['b'], b: ['c'], c: ['a'] }],
-            [{ a: ['b', 'c'], b: ['d'], c: ['d'], d: [] }],
+            'has_cycle({"a": ["b"], "b": ["c"], "c": ["a"]})',
+            'has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []})',
           ]),
         'An edge to itself': expect
           .function('has_cycle')
-          .toBehaveLike(CYCLE_MODEL, [[{ a: ['a'] }]]),
+          .toBehaveLike(CYCLE_MODEL, ['has_cycle({"a": ["a"]})']),
         'The cycle is far from the first vertex': expect
           .function('has_cycle')
-          .toBehaveLike(CYCLE_MODEL, [[{ a: [], b: ['c'], c: ['d'], d: ['e'], e: ['c'] }]]),
+          .toBehaveLike(CYCLE_MODEL, [
+            'has_cycle({"a": [], "b": ["c"], "c": ["d"], "d": ["e"], "e": ["c"]})',
+          ]),
         'No cycles': expect
           .function('has_cycle')
-          .toBehaveLike(CYCLE_MODEL, [[CLOTHES], [DIRECTED], [{}]]),
+          .toBehaveLike(CYCLE_MODEL, [[CLOTHES], [DIRECTED], 'has_cycle({})']),
       })}
       solution={{
         code: dedent /* python */ `

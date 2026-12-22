@@ -20,7 +20,6 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
     tests: (expect) => ({
       'Epsilon est utilisé': expect.code.toMatch(/epsilon/),
       '`.dual` est utilisé': expect.code.toMatch(/\.dual/),
-      "Le code s'execute sans erreur": expect.not().toError(),
       'Le résultat final est correct': expect.output().toEqualThatOf(
         dedent /* python */ `
           import numpy as np
@@ -30,22 +29,12 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
 
           f(${props.a} + epsilon).dual
         `,
-        {
-          mistakes: {
-            '`.real` donne f(a), la partie réelle\u00a0: la dérivée est la partie `.dual`.': dedent /* python */ `
-              import numpy as np
-
-              def f(x):
-                  return ${props.expr.python()}
-
-              f(${props.a})
-            `,
-          },
-        },
       ),
     }),
     mistakes: (code) => ({
       ...dualMistakes(code),
+      '`.real` donne f(a), la partie réelle\u00a0: la dérivée est la partie `.dual`.':
+        code.toMatch(/\.real\b/),
       '`f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.': code.toSatisfy(
         (text) => text.includes('epsilon') && !text.includes('.dual'),
       ),
