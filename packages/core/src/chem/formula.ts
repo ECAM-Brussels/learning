@@ -381,7 +381,8 @@ export type FormulaIssue =
   | { code: 'state'; written: State | undefined; expected: State }
 
 function diagnose(written: AnyFormula, expected: AnyFormula): FormulaIssue[] {
-  if (written.isEqual(expected)) {
+  // Compared without their states, which isEqual ignores only when one of them has none.
+  if (written.toString() === expected.toString()) {
     return expected.state && written.state !== expected.state
       ? [{ code: 'state', written: written.state, expected: expected.state }]
       : []

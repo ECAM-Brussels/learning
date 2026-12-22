@@ -351,7 +351,8 @@ function build(rawInput: string): AnyReaction {
       if (state && term.formula.state !== state)
         issues.push({
           code: 'state',
-          species: match.species,
+          // As the student wrote it: the expected one would give the state away.
+          species: term.species,
           written: term.formula.state,
           expected: state,
         })
