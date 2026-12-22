@@ -3,8 +3,8 @@
 preload = [
   "../core/test.setup.ts",
   "../core/src/exercise/test.mocks.tsx",
-  "./python.setup.ts",
+  "./repl.setup.ts",
   # Records the answers the tests save (saved.ts).
   "./saved.setup.ts",
 ]
-coveragePathIgnorePatterns = ["**/symapi.testing.ts", "**/test.setup.ts", "saved*.ts", "python.setup.ts"]
+coveragePathIgnorePatterns = ["**/symapi.testing.ts", "**/test.setup.ts", "saved*.ts", "repl.setup.ts"]
