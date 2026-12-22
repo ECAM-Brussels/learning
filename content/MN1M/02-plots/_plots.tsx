@@ -26,7 +26,7 @@ export const PiecewiseLinear = () => (
       })}
       mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([0, 1, 2], [0, 1, 0])`.':
-          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
+          code.toMatch(/plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
           code.toCall('plt.scatter'),
       })}
@@ -51,7 +51,7 @@ export const PiecewiseLinear = () => (
       })}
       mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([3, 5, 7], [-2, 7, 3])`.':
-          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
+          code.toMatch(/plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
           code.toCall('plt.scatter'),
       })}
@@ -76,7 +76,7 @@ export const PiecewiseLinear = () => (
       })}
       mistakes={(code) => ({
         '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([-1, 2, 5], [4, 10, -11])`.':
-          code.toMatch(/plt\.plot\(\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[[^[\]]*,[^[\]]*\]\s*,\s*\[/),
+          code.toMatch(/plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/),
         '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
           code.toCall('plt.scatter'),
       })}
@@ -293,7 +293,7 @@ export const PrettyPlots = () => (
         "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
         "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
         'La figure contient la grille': expect.matplotlib.grid(),
-        'Le titre de la figure est cos x': expect.matplotlib.title().toMatch(/cos\s*\(?\s*x/i),
+        'Le titre de la figure est cos x': expect.matplotlib.title().toMatch(/cos[\s(]*x/i),
         'La courbe de cos x est tracée': expect.matplotlib.plot('np.cos(x)', -Math.PI, Math.PI),
       })}
       mistakes={axesMistakes}

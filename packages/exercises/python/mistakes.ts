@@ -16,7 +16,7 @@ export type Mistakes = Record<string, Check>
 /** The code without its comments and the contents of its strings, whose characters aren't Python's operators. */
 export const stripLiterals = (code: string) =>
   code.replaceAll(
-    /#.*$|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
+    /#.*$|"""(?:[^"]|"(?!""))*"""|'''(?:[^']|'(?!''))*'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
     (match) => (match.startsWith('#') ? '' : match.slice(0, 1).repeat(2)),
   )
 

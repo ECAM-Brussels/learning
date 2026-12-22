@@ -82,7 +82,7 @@ export const FirstFunctions = () => (
       })}
       mistakes={(code) => ({
         '`print("C")` est décalé sous `def`, dans la fonction\u00a0: aligne-le sur `def` pour l’écrire hors de la fonction.':
-          code.toMatch(/^\s+print\(\s*['"]C/m),
+          code.toMatch(/^[ \t]+print\([ \t]*['"]C/m),
         'Affiche `A` et `B` en deux instructions, un `print` pour chacun.': code.toSatisfy(
           (text) => (text.match(/print/g)?.length ?? 0) < 3 && /\\n|sep\s*=/.test(text),
         ),

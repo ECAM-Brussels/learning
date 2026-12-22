@@ -38,7 +38,7 @@ const wrongQuotients = (type: keyof typeof quotients) => ({
   'Il manque la division par `h`\u00a0: le quotient divise la différence des images par le pas.':
     quotients[type].replace(/ \/ .*$/, ''),
   'Sans parenthèses, `/` ne divise que le dernier terme\u00a0: mets la différence entre parenthèses avant de la diviser.':
-    quotients[type].replaceAll(/^\(|\)(?= \/)/g, ''),
+    quotients[type].replaceAll(/(?:^\()|(?:\)(?= \/))/g, ''),
 })
 
 const translations = {
