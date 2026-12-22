@@ -11,7 +11,10 @@ export function intrinsic(tags: Record<string, string>) {
   return Object.fromEntries(
     Object.entries(tags).map(([name, tag]) => {
       let component = components.get(tag)
-      if (!component) components.set(tag, (component = dynamic(() => tag) as Component))
+      // Static: a dynamic source creates a memo, which takes a hydration key, and the server creates this one
+      // once for all its requests, but the browser at each load: they would number the page's elements differently.
+      if (!component)
+        components.set(tag, (component = dynamic(() => tag, { static: true }) as Component))
       return [name, component]
     }),
   )
