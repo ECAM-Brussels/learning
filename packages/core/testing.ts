@@ -5,4 +5,5 @@
 export { testConversation } from './src/exercise/script'
 export { answers, asks, asksHelp, ends, refuses, shows, typedVector } from './src/exercise/turns'
 
-export { answerRecorder, grade, regradeSavedAnswer, savedAnswerParses } from './src/exercise/base'
+export { grade, regradeSavedAnswer, savedAnswerParses } from './src/exercise/grade'
+export { answerRecorder } from './src/exercise/registry'

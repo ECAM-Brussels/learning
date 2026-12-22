@@ -4,15 +4,12 @@ import { dynamic } from '@solidjs/web'
 import { createMemo, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { createRandom, type Random } from '../random'
-import {
-  createDerivedStep,
-  createStep,
-  type InferShape,
-  type StepComponent,
-  type StepSchema,
-} from './base'
+import { createDerivedStep } from './createDerivedStep'
+import { createStep, type StepComponent } from './createStep'
 import type { Options } from './options'
 import { Sequence } from './sequence'
+import type { InferShape } from './shape'
+import type { StepSchema } from './stepProps'
 
 type Params = Record<string, number | string | boolean>
 const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()]))

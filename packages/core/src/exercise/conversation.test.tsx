@@ -6,7 +6,7 @@ import * as v from 'valibot'
 await import('./test.mocks')
 const { testConversation, conversation } = await import('./script')
 const { answers, shows, asks, refuses, ends } = await import('./turns')
-const { createStep } = await import('./base')
+const { createStep } = await import('./createStep')
 const { converse } = await import('./conversation')
 const { Figure } = await import('@learning/components')
 

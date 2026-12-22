@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { Loading, snapshot } from 'solid-js'
 import * as v from 'valibot'
-import type { StoredStep } from './base'
+import type { StoredStep } from './shape'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -26,7 +26,11 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
-const { Step, createStep, createDerivedStep, grade, schemas } = await import('./base')
+const { Step } = await import('./step')
+const { createStep } = await import('./createStep')
+const { createDerivedStep } = await import('./createDerivedStep')
+const { grade } = await import('./grade')
+const { schemas } = await import('./schemas')
 const { exerciseAnchor, StepContext } = await import('./context')
 const { default: local } = await import('./context.local')
 const { ExerciseOptions } = await import('./options')

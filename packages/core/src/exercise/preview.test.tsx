@@ -28,7 +28,7 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
-const { createStep } = await import('./base')
+const { createStep } = await import('./createStep')
 const { Preview, PreviewContext } = await import('./preview')
 const { answers, asks, asksHelp, ends, shows } = await import('./turns')
 

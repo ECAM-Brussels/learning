@@ -12,18 +12,9 @@ export {
   type DerivativeRule,
 } from './src/derivatives'
 export * from './src/exercise/bank'
-export {
-  Step as Exercise,
-  Step,
-  createDerivedStep,
-  createStep,
-  schemas,
-  withVariable,
-  type Attempt,
-  type FeedbackProps,
-  type Nothing,
-} from './src/exercise/base'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
+export { createDerivedStep } from './src/exercise/createDerivedStep'
+export { createStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { formatAnswer } from './src/exercise/grading'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
@@ -46,7 +37,11 @@ export {
   type PageProgress,
   type Student,
 } from './src/exercise/progress.remote'
+export { schemas } from './src/exercise/schemas'
 export { Sequence, preloadSequences } from './src/exercise/sequence'
+export { withVariable } from './src/exercise/shape'
+export { Step as Exercise, Step } from './src/exercise/step'
+export type { Attempt, FeedbackProps, Nothing } from './src/exercise/stepProps'
 export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/exercise/turns'
 export {
   Expression,

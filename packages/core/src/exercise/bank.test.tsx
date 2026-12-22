@@ -16,7 +16,7 @@ if (!('IntersectionObserver' in globalThis))
   })
 
 const { createQuestionBank, defineQuestion } = await import('./bank')
-const { createStep } = await import('./base')
+const { createStep } = await import('./createStep')
 const { createRandom } = await import('../random')
 
 const Sum = createStep({

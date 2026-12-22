@@ -31,14 +31,14 @@ et qu'un assistant de programmation puisse aider.
 
 ## Vue d'ensemble
 
-| Couche                  | Rôle                                                                              | Où dans le code                            |
-| ----------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ |
-| Pages                   | Du texte en Markdown, avec des composants : exercices, figures, présentations     | `content`                                  |
-| Étapes                  | Une question, sa correction et ce qui suit ; elles s'emboîtent en conversation    | `packages/core/src/exercise/base.tsx`      |
-| Banques de questions    | Des questions générées au hasard, reproductibles                                  | `packages/core/src/exercise/bank.tsx`      |
-| Expressions             | Le calcul formel, dans le navigateur ou sur le serveur                            | `packages/core/src/expr.ts`, `apps/symapi` |
-| Exercices réutilisables | Factoriser, dériver, programmer en Python…, utilisables dans n'importe quel cours | `packages/exercises`                       |
-| Enregistrement          | Les réponses, dans le navigateur ou dans la base de données                       | `packages/core/src/exercise/context.*.ts`  |
+| Couche                  | Rôle                                                                              | Où dans le code                             |
+| ----------------------- | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| Pages                   | Du texte en Markdown, avec des composants : exercices, figures, présentations     | `content`                                   |
+| Étapes                  | Une question, sa correction et ce qui suit ; elles s'emboîtent en conversation    | `packages/core/src/exercise/createStep.tsx` |
+| Banques de questions    | Des questions générées au hasard, reproductibles                                  | `packages/core/src/exercise/bank.tsx`       |
+| Expressions             | Le calcul formel, dans le navigateur ou sur le serveur                            | `packages/core/src/expr.ts`, `apps/symapi`  |
+| Exercices réutilisables | Factoriser, dériver, programmer en Python…, utilisables dans n'importe quel cours | `packages/exercises`                        |
+| Enregistrement          | Les réponses, dans le navigateur ou dans la base de données                       | `packages/core/src/exercise/context.*.ts`   |
 
 Une page de cours est un fichier `.mdx` :
 du texte, des formules, et des balises comme `<Factor expr="x^2 - 5x + 6" />`.
@@ -554,7 +554,7 @@ La façon dont les enseignant·es vivent ce choix est une question ouverte, qui 
   l'enseignant·e dit ce qui suit chaque réponse, jamais comment faire avancer la conversation.
 
 Les fichiers à lire en premier :
-`packages/core/src/exercise/base.tsx` (`createStep` et `createDerivedStep`),
+`packages/core/src/exercise/createStep.tsx` (`createStep`), `createDerivedStep.tsx` (`createDerivedStep`),
 `packages/core/src/expr.ts` (`expr`),
 `packages/core/src/exercise/bank.tsx` (les banques de questions)
 et `packages/exercises/math/algebra/Factor.tsx` (un exemple complet).

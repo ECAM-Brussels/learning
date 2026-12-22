@@ -2,8 +2,8 @@
 import { query } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { createContext, createMemo, createSignal } from 'solid-js'
-import type { StoredStep } from './base'
 import type { ExerciseContext, StepContext } from './context'
+import type { StoredStep } from './shape'
 import type { Turn } from './turns'
 
 /** What a step's fields hold, as its inputs read them: LaTeX for an expression, keys for choices. */

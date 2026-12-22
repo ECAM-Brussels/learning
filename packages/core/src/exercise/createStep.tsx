@@ -1,0 +1,128 @@
+import type { SkillId } from '@learning/skills'
+import { query } from '@solidjs/router'
+import { allKeyed } from 'es-toolkit'
+import { omit, type Component } from 'solid-js'
+import { kinds } from './registry'
+import type { InferShape } from './shape'
+import { Step } from './step'
+import {
+  listDataNames,
+  stepProps,
+  type FreeOfStepProps,
+  type Nothing,
+  type Solution,
+  type StepProps,
+  type StepSchema,
+} from './stepProps'
+
+/**
+ * Creates a step: a question, its correction, and what follows each answer.
+ * Steps are the building blocks of exercises:
+ * placed in a page as a tag, its data given as attributes, and placed in other steps' `feedback` to guide a student.
+ * Answers are saved with the step's data, its skill and what the student entered.
+ *
+ * - `schema.data` declares the data of the question, such as the polynomial to factor;
+ * - `schema.inputs` declares what the student enters, such as `{ attempt: 'expr' }`;
+ * - `prompt` shows the question, `grade` corrects it, and `feedback` says what follows each answer.
+ *
+ * The step becomes a component, whose attributes are its data, plus:
+ * `id` to save the answers (required for an exercise of its own, not inside a `Sequence`),
+ * `options`, `feedback` to replace the step's for one page, `children` for what follows a right answer, `class`,
+ * and `skill` to fix the skill it practises on this page.
+ * Declare steps at module level, never inside a component.
+ *
+ * @example
+ * export const Derivative = createStep({
+ *   skill: 'analysis/derivatives',
+ *   schema: { data: { f: 'expr' }, inputs: { attempt: 'expr' } },
+ *   prompt: (ctx) => (
+ *     <>
+ *       <p>Calculez la dérivée de {tex`f(x) = ${ctx.data.f}`}.</p>
+ *       <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+ *     </>
+ *   ),
+ *   grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.f.diff()),
+ * })
+ *
+ * // In a page:
+ * <Derivative id="derivee-1" f="x^3 - 2x" />
+ */
+export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
+  step: Omit<StepProps<S, B, A>, 'data'> & NoInfer<FreeOfStepProps<S>>,
+) {
+  const taken = stepProps.filter((name) => listDataNames(step.schema.data).includes(name))
+  if (taken.length > 0) {
+    throw new Error(
+      `A step's data can't be named ${taken.join(', ')}: createStep takes these props`,
+    )
+  }
+  const kind = `step-${kinds.size + 1}`
+  // Once for the same data and answer: grading computes it, then the feedback once the answer is saved,
+  // and `Self` asking the question again. The key is their JSON, an expression's as written.
+  const compute =
+    step.compute &&
+    ({
+      asked: step.compute.asked && query(step.compute.asked, `${kind}-asked`),
+      answered: step.compute.answered && query(step.compute.answered, `${kind}-answered`),
+    } as typeof step.compute)
+  const StepComponent: Component<
+    {
+      /**
+       * Names the exercise on its page, to save its answers: required for an exercise of its own,
+       * not for one in a `Sequence` or in another step's feedback.
+       * Saved with the answers: never change it once students have answered.
+       */
+      id?: string
+      /** The skill the exercise practises here, instead of the one its step finds. */
+      skill?: SkillId
+      /**
+       * A model answer, such as `{ code }` for `PythonCode`, that a test checks the step accepts:
+       * it fails when the grading, or what the page computes for it, goes wrong.
+       * The browser's build leaves it out.
+       */
+      solution?: Solution<S>
+    } & Pick<StepProps<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
+      (InferShape<S['data']> | { data: StepProps<S, B, A>['data'] })
+  > = (props) => {
+    const data = omit(props, ...stepProps) as InferShape<S['data']> | undefined
+    return (
+      <Step
+        {...step}
+        compute={compute}
+        kind={kind}
+        id={props.id}
+        solution={props.solution}
+        class={props.class ?? step.class}
+        skill={props.skill ?? step.skill}
+        feedback={props.feedback ?? step.feedback}
+        children={props.children ?? step.children}
+        // `in` can't tell the data apart from attributes that might be named data.
+        data={('data' in props ? props.data : data) as StepProps<S, B, A>['data']}
+        options={async (data) => {
+          async function getOptions(opt: typeof props.options) {
+            if (!opt) return {}
+            return typeof opt === 'function' ? await opt(data) : opt
+          }
+          const { inherited, options } = await allKeyed({
+            inherited: getOptions(step.options),
+            options: getOptions(props.options),
+          })
+          return { ...inherited, ...options }
+        }}
+        onChange={props.onChange ?? step.onChange}
+      />
+    )
+  }
+  const component = Object.assign(StepComponent, { config: step })
+  kinds.set(kind, component)
+  return component
+}
+
+/**
+ * A step made by `createStep`, to be used as a tag or in another step's feedback.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any -- Any computed data: with unknown, a step's feedback, which reads it, no longer fits. */
+export type StepComponent<S extends StepSchema, B = any, A = any> = ReturnType<
+  typeof createStep<S, B, A>
+>
+/* eslint-enable @typescript-eslint/no-explicit-any */

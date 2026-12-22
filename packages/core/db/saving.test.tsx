@@ -41,7 +41,7 @@ globalThis.IntersectionObserver = class {
 } as unknown as typeof IntersectionObserver
 
 const { createQuestionBank, defineQuestion } = await import('../src/exercise/bank')
-const { createStep } = await import('../src/exercise/base')
+const { createStep } = await import('../src/exercise/createStep')
 const { Sequence } = await import('../src/exercise/sequence')
 const { SkillContext } = await import('../src/exercise/context')
 const { MyPageProgress } = await import('../src/exercise/progress')

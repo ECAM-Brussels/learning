@@ -1,8 +1,8 @@
 import type { SkillId } from '@learning/skills'
 import { useLocation, type CachedFunction } from '@solidjs/router'
 import { createContext, onSettled, type Accessor } from 'solid-js'
-import type { StoredStep } from './base'
 import type { Options } from './options'
+import type { StoredStep } from './shape'
 
 export type StepContext = {
   url: string

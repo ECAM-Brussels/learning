@@ -4,7 +4,7 @@ import { createMemo, Loading, useContext } from 'solid-js'
 import * as v from 'valibot'
 
 const { hasPermissions, getUser } = await import('./test.mocks')
-const { Step } = await import('./base')
+const { Step } = await import('./step')
 const { Exam } = await import('./exam')
 const { Options: OptionsSchema, OptionsContext } = await import('./options')
 

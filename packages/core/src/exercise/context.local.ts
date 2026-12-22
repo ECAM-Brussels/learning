@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/require-await -- The async interface of context.remote, over localStorage. */
 import { query } from '@solidjs/router'
 import { isServer } from '@solidjs/web'
-import type { StoredStep } from './base'
 import type { ExerciseContext, StepContext } from './context'
+import type { StoredStep } from './shape'
 
 const getStorageId = (ctx: Omit<StepContext, 'position'>) =>
   `${ctx.url}:${ctx.sequenceId}:${ctx.sequencePosition}`

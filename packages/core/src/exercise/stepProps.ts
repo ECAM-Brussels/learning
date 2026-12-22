@@ -1,0 +1,324 @@
+import type { Attempt as AttemptField } from '@learning/components'
+import type { SkillId } from '@learning/skills'
+import type { JSX } from '@solidjs/web'
+import type { Component, ComponentProps } from 'solid-js'
+import type * as v from 'valibot'
+import type { Options } from './options'
+import type { InferShape, RawObjectSchema, RawShape, Shape, ShapeSchema, StoredStep } from './shape'
+
+export type MaybeAsync<T> = T | Promise<T>
+
+/**
+ * What `grade` returns: a verdict, a list of verdicts that must all hold,
+ * or a verdict for each input, which the `Attempt` of that input marks (`<ctx.Attempt field="b">`).
+ */
+export type Verdicts<K extends string> =
+  MaybeAsync<boolean> | MaybeAsync<boolean>[] | Record<K, MaybeAsync<boolean>>
+
+export type StepSchema = { inputs: RawShape; data: Shape }
+
+/**
+ * A step's model answer, as its inputs take it, such as `{ code }` for `PythonCode`.
+ * A test grades it on every page that gives one (`apps/ecam/solutions.test.tsx`);
+ * the browser's build leaves it out, so that students can't read it.
+ */
+export type Solution<S extends StepSchema> = InferShape<S['inputs']>
+
+/**
+ * The props a step made by `createStep` takes for itself, besides its data:
+ * a step's data can't use these names, or the prop would never reach it.
+ */
+export const stepProps = [
+  'id',
+  'class',
+  'feedback',
+  'data',
+  'children',
+  'options',
+  'onChange',
+  'skill',
+  'solution',
+] as const
+
+/** The names of a step's data that `createStep` takes as its own props: none, unless by mistake. */
+type TakenNames<S extends StepSchema> = Extract<
+  S['data'] extends readonly RawShape[]
+    ? S['data'][number] extends infer U
+      ? U extends RawShape
+        ? keyof U
+        : never
+      : never
+    : S['data'] extends RawShape
+      ? keyof S['data']
+      : never,
+  (typeof stepProps)[number]
+>
+
+/** The names of a step's data: its fields, a valibot object's entries, or those of each shape of a list. */
+export function listDataNames(shape: Shape): string[] {
+  if (Array.isArray(shape)) return (shape as RawShape[]).flatMap(listDataNames)
+  if ('kind' in shape && shape.kind === 'schema') {
+    return 'entries' in shape ? Object.keys(shape.entries as object) : []
+  }
+  return Object.keys(shape)
+}
+
+/** Fails to compile a step whose data takes a name of `stepProps`, naming the field. */
+export type FreeOfStepProps<S extends StepSchema> = [TakenNames<S>] extends [never]
+  ? unknown
+  : Record<
+      `Rename the data field ${TakenNames<S>}: createStep takes it as a prop of every step`,
+      never
+    >
+
+/**
+ * An earlier answer to the same question in a conversation, as `feedback` remembers it (`ctx.attempts`):
+ * what the student entered, whether it was right,
+ * and `note`, a word the feedback gave it when asking again, `<ctx.Self note="near" />`, such as how it was remediated.
+ */
+export type Attempt<Inputs = Record<string, unknown>> = {
+  inputs: Inputs
+  correct: boolean
+  note?: string
+}
+
+/** What a step computes when it has no `compute`: no key, so that `computed` merges with what it computes. */
+// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- An object without keys is what it means.
+export type Nothing = Record<never, never>
+
+/** `A` over `B`, as `{ ...b, ...a }` merges them: what `compute` gives once answered. */
+export type Merge<B, A> = Omit<B, keyof A> & A
+
+/**
+ * What `feedback` receives, for a step whose data and answer are `Data` and `Inputs` (as parsed),
+ * so that a helper can write a step's feedback, as `remediation` does in `@learning/exercises`.
+ */
+export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
+  data: Data
+  /** What the step computes once asked and once answered (`compute`), such as what SymAPI finds, merged. */
+  computed: Computed
+  inputs: Inputs
+  correct: boolean
+  /** The earlier answers to the same question in this conversation, the first first: each `Self` remembers the one before it. */
+  attempts: readonly Attempt<Inputs>[]
+  /**
+   * The same question again, with the same data: place it at the end of a remediation.
+   * Its props replace the step's, `data` included:
+   * `<ctx.Self data={{ expr: factor }}>` asks the same question about other data,
+   * as `Factor` does to have a factor of the answer factored first,
+   * and its children follow once that is answered, such as `<ctx.Self />` to come back.
+   * `note` is remembered with this answer, for the feedback of the next one (`attempts`).
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- The step's own props, which a helper can't name.
+  Self: Component<{ note?: string; children?: JSX.Element; data?: any }>
+  /**
+   * What follows the step once answered correctly, its `children`, to show it elsewhere, such as after a wrong answer.
+   */
+  next: JSX.Element
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
+export type Infer<T, U extends 'input' | 'output' = 'input'> =
+  T extends v.BaseSchema<any, any, any>
+    ? U extends 'output'
+      ? v.InferOutput<T>
+      : v.InferInput<T>
+    : T
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- As above: the keys of the inputs.
+export type StepBaseProps<D, I extends v.ObjectSchema<any, any>, B = Nothing, A = Nothing> = {
+  /**
+   * The skill of the graph (`@learning/skills`) the exercise practises, saved with every answer.
+   * A function finds it from the data, such as whether an equation is linear or quadratic;
+   * it may ask the CAS, and it runs in the browser when an answer is saved.
+   * A fixed skill wins over a `SkillContext` around the step, a function's answer only when it is within it.
+   *
+   * @example
+   * skill: async (data) => ((await data.expr.degree()) === 1 ? 'algebra/linear-equations' : 'algebra/quadratic-equations')
+   */
+  skill?: SkillId | ((data: Infer<NoInfer<D>, 'output'>) => MaybeAsync<SkillId | undefined>)
+  /**
+   * Which step made by `createStep` this is, which it sets itself:
+   * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
+   */
+  kind?: string
+  /**
+   * Classes added to the exercise's frame.
+   */
+  class?: string
+  /**
+   * The exercise's data, as the schema's `data` describes it.
+   * A function draws new data, possibly random:
+   * it is called once, and the data saved with the first answer is used afterwards.
+   */
+  data: Infer<D> | (() => MaybeAsync<Infer<D>>)
+  /**
+   * Whether an answer is right, from the data and what the student entered.
+   * It returns a boolean, a promise of one, or a list of them, which must all be true,
+   * or one for each input, by its name, every input given one: each `<ctx.Attempt field="…">` then shows its own mark.
+   *
+   * @example
+   * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
+   * grade: (ctx) => [ctx.inputs.attempt.isEqual(ctx.data.expr), ctx.inputs.attempt.isFactored()]
+   * grade: (ctx) => ({ alpha: ctx.inputs.alpha.isEqual(2), beta: ctx.inputs.beta.isEqual(-1) })
+   */
+  grade: (ctx: {
+    data: Infer<NoInfer<D>, 'output'>
+    inputs: v.InferOutput<NoInfer<I>>
+    /** {@inheritDoc FeedbackProps.computed} */
+    computed: NoInfer<Merge<B, A>>
+  }) => MaybeAsync<Verdicts<keyof NoInfer<I>['entries'] & string>>
+  /**
+   * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
+   * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
+   * then `answered` from the data, the saved answer and what `asked` found, once the student answers,
+   * given with it to `grade` and `feedback`, which then share one computation.
+   * Each returns an object, `answered`'s keys over `asked`'s; a regrade computes both again.
+   * Place it right after `schema`: TypeScript infers its types before the functions that read them.
+   *
+   * @example
+   * compute: {
+   *   asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
+   *   answered: async ({ data, inputs, found }) => ({ right: await inputs.u.isEqual(found?.u ?? 0) }),
+   * }
+   */
+  compute?: {
+    asked?: (ctx: { data: Infer<NoInfer<D>, 'output'> }) => MaybeAsync<B>
+    answered?: (
+      ctx: Omit<NoInfer<B>, 'data' | 'inputs'> & {
+        data: Infer<NoInfer<D>, 'output'>
+        inputs: v.InferOutput<NoInfer<I>>
+      },
+    ) => MaybeAsync<A>
+  }
+  /**
+   * What the student sees: the statement and the fields to answer in.
+   * `props.data` is the data, and `props.inputs` holds a field for each input, to place in the JSX.
+   * `props.state` reads and sets what has been entered, for custom fields.
+   *
+   * @example
+   * prompt: (ctx) => (
+   *   <>
+   *     <p>Calculez la dérivée de {tex`${ctx.data.f}`}.</p>
+   *     <Attempt>{tex`f'(x) =`} {ctx.inputs.attempt}</Attempt>
+   *   </>
+   * )
+   */
+  prompt: (props: {
+    data: Infer<NoInfer<D>, 'output'>
+    /** What `compute.asked` found. */
+    computed: NoInfer<B>
+    inputs: { [K in keyof NoInfer<I>['entries']]: JSX.Element }
+    /**
+     * `Attempt` from `@learning/components`, whose `field` names one of the step's inputs,
+     * for a `grade` that gives a verdict for each.
+     *
+     * @example
+     * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.inputs.alpha}</ctx.Attempt>
+     */
+    Attempt: Component<
+      Omit<ComponentProps<typeof AttemptField>, 'field'> & {
+        field?: keyof NoInfer<I>['entries'] & string
+      }
+    >
+    /**
+     * What the student entered: the saved answer, the current draft, and a function to change it.
+     */
+    state: {
+      saved?: Partial<v.InferInput<NoInfer<I>>>
+      current: Partial<v.InferInput<NoInfer<I>>>
+      set: <K extends keyof NoInfer<I>['entries']>(
+        key: K,
+        value:
+          | v.InferInput<NoInfer<I>>[K]
+          | ((prev: v.InferInput<NoInfer<I>>[K] | undefined) => v.InferInput<NoInfer<I>>[K]),
+      ) => void
+      correct?: boolean
+      /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
+      readOnly: boolean
+    }
+  }) => JSX.Element
+  /**
+   * Help the student may ask for while the step awaits an answer, with the button « Aide »,
+   * shown under the step: the choices for `u` of a substitution, a reminder of the rule.
+   * Asking for it counts as a wrong attempt on an exercise's first step, for mastery (`getMyMastery`),
+   * as the teachers decided: the help gives part of the answer away.
+   * It may hold other steps, but no `Self`.
+   *
+   * @example
+   * help: (ctx) => <Coach>Cherche une fonction dont la dérivée apparaît en facteur dans {tex`${ctx.data.expr}`}.</Coach>
+   */
+  help?: (props: { data: Infer<NoInfer<D>, 'output'>; computed: NoInfer<B> }) => JSX.Element
+  /**
+   * What the fields hold before the student types, from the data:
+   * for instance code to complete, as `PythonCode`'s `initialCode` does.
+   */
+  initialState?: (data: Infer<NoInfer<D>, 'output'>) => Partial<v.InferInput<NoInfer<I>>>
+  /**
+   * What is shown after an answer:
+   * `props.correct` tells whether it was right.
+   * It can contain anything, other steps included, which makes the exercise a conversation:
+   * after a wrong answer, ask simpler questions, then the same one again with `props.Self`.
+   * By default, a check mark tells whether the answer was right.
+   *
+   * @example
+   * feedback: (ctx) => (
+   *   <Show when={!ctx.correct}>
+   *     <Coach>Commence par factoriser le numérateur.</Coach>
+   *     <Factor expr={ctx.data.numerator}>
+   *       <ctx.Self />
+   *     </Factor>
+   *   </Show>
+   * )
+   */
+  feedback?: (
+    props: Omit<
+      FeedbackProps<Infer<NoInfer<D>, 'output'>, v.InferOutput<NoInfer<I>>, NoInfer<Merge<B, A>>>,
+      'Self'
+    > & {
+      /** {@inheritDoc FeedbackProps.Self} */
+      Self: Component<Partial<StepBaseProps<NoInfer<D>, I, B, A>> & { note?: string }>
+    },
+  ) => JSX.Element
+  /**
+   * The earlier answers to the same question in this conversation, which `Self` passes on:
+   * never given by hand.
+   */
+  attempts?: readonly Attempt<v.InferOutput<NoInfer<I>>>[]
+  /**
+   * What follows the step, shown only once it is answered correctly:
+   * for instance the next step of a conversation.
+   * A function receives the data and the student's answer, to pass them on.
+   *
+   * @example
+   * <Root expr={ctx.data.expr}>
+   *   {(rootCtx) => <FactorFromRoot root={rootCtx.inputs.root} />}
+   * </Root>
+   */
+  children?:
+    | JSX.Element
+    | ((props: {
+        data: Infer<NoInfer<D>, 'output'>
+        inputs: v.InferOutput<NoInfer<I>>
+      }) => JSX.Element)
+  /**
+   * Called with the saved steps of the exercise whenever they change.
+   */
+  onChange?: (exercise: Record<number, StoredStep | null | undefined>) => void
+  /**
+   * Options of the exercise, such as `allowResubmissions` or `readOnly`, or a function of the data giving them.
+   * Those of `ExerciseOptions` around it apply too.
+   *
+   * @example
+   * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
+   */
+  options?: Options | ((data: Infer<D, 'output'>) => MaybeAsync<Options>)
+}
+
+export type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
+  ShapeSchema<NoInfer<S>['data']>,
+  RawObjectSchema<NoInfer<S>['inputs']>,
+  B,
+  A
+> & { schema: S }

@@ -7,10 +7,10 @@ import { and, eq, gte, sql } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
-import type { StoredStep } from './base'
 import type { ExerciseContext, ExerciseStats } from './context'
 import { exercise } from './exercises'
 import type { Options } from './options'
+import type { StoredStep } from './shape'
 
 function addEmail<T>(ctx: T) {
   const user = getRequestEvent()?.locals.user

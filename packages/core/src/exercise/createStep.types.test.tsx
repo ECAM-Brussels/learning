@@ -8,7 +8,11 @@ import * as v from 'valibot'
 import type { Expression, Vector } from '../expr'
 
 await import('./test.mocks')
-const { createDerivedStep, createStep, grade, schemas, withVariable } = await import('./base')
+const { createStep } = await import('./createStep')
+const { createDerivedStep } = await import('./createDerivedStep')
+const { grade } = await import('./grade')
+const { schemas } = await import('./schemas')
+const { withVariable } = await import('./shape')
 
 /** Type-checks an element without rendering it. */
 const accepts = (element: () => JSX.Element) => element

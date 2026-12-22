@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-lib
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
 import { createMemo, untrack, useContext } from 'solid-js'
-import type { StoredStep } from './base'
+import type { StoredStep } from './shape'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -19,7 +19,7 @@ if (!('IntersectionObserver' in globalThis))
   })
 
 const { Sequence } = await import('./sequence')
-const { Step } = await import('./base')
+const { Step } = await import('./step')
 const { StepContext } = await import('./context')
 
 const schema = { data: { n: 'number' }, inputs: { answer: 'string' } } as const
