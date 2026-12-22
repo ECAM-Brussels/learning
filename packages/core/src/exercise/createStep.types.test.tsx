@@ -13,6 +13,7 @@ const { createDerivedStep } = await import('./createDerivedStep')
 const { grade } = await import('./grade')
 const { schemas } = await import('./schemas')
 const { withVariable } = await import('./shape')
+const { Step } = await import('./step')
 
 /** Type-checks an element without rendering it. */
 const accepts = (element: () => JSX.Element) => element
@@ -184,5 +185,20 @@ describe('createDerivedStep', () => {
         return null
       },
     })
+  })
+})
+
+describe('Step', () => {
+  test('takes neither the kind nor the earlier answers, which only the platform gives', () => {
+    const schema = { data: { a: 'number' }, inputs: { answer: 'string' } } as const
+    const grade = () => true
+    const prompt = () => null
+    accepts(() => <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} />)
+    // @ts-expect-error -- `createStep` sets the kind.
+    accepts(() => <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} kind="sum" />)
+    accepts(() => (
+      // @ts-expect-error -- `Self` passes on the earlier answers.
+      <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} attempts={[]} />
+    ))
   })
 })

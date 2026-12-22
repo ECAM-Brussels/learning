@@ -4,7 +4,7 @@ import { allKeyed } from 'es-toolkit'
 import { omit, type Component } from 'solid-js'
 import { kinds } from './registry'
 import type { InferShape } from './shape'
-import { Step } from './step'
+import { StepWithInternals } from './step'
 import {
   listDataNames,
   stepProps,
@@ -98,7 +98,7 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
           },
         }
     return (
-      <Step
+      <StepWithInternals
         {...step}
         {...source}
         compute={compute}

@@ -52,6 +52,13 @@ function useExerciseContext() {
 export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
   props: StepProps<S, B, A> & { id?: string; solution?: Solution<S> },
 ) {
+  return <StepWithInternals {...props} />
+}
+
+/** A step, with what only `createStep` and `Self` give it. */
+export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing>(
+  props: StepBodyProps<S, B, A>,
+) {
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
   // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
@@ -144,7 +151,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
     attrs: Partial<StepConfig<S, B, A>> & { data?: TypesOf<S>['dataInput']; note?: string },
   ) => (
     <ExerciseOptions depth={options().depth}>
-      <Step
+      <StepWithInternals
         {...omit(props, 'data', 'generate')}
         {...omit(attrs, 'note', 'data')}
         // As read, unless given: a schema reads what it produced, as a step's data passed on to another step.

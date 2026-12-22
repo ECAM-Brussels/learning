@@ -184,11 +184,6 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    */
   skill?: SkillId | ((data: T['data']) => MaybeAsync<SkillId | undefined>)
   /**
-   * Which step made by `createStep` this is, which it sets itself:
-   * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
-   */
-  kind?: string
-  /**
    * Classes added to the exercise's frame.
    */
   class?: string
@@ -308,11 +303,6 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
     },
   ) => JSX.Element
   /**
-   * The earlier answers to the same question in this conversation, which `Self` passes on:
-   * never given by hand.
-   */
-  attempts?: readonly Attempt<T['inputs']>[]
-  /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.
    * A function receives the data and the student's answer, to pass them on.
@@ -335,6 +325,17 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    * options={{ allowResubmissions: true, showFeedback: new Date('2026-12-15') }}
    */
   options?: Options | ((data: T['data']) => MaybeAsync<Options>)
+}
+
+/** What only the platform gives a step, never a page. */
+export type StepInternals<S extends StepSchema> = {
+  /**
+   * Which step made by `createStep` this is, which it sets itself:
+   * the page marks it with `data-step`, for tests that check which step comes next (`converse`).
+   */
+  kind?: string
+  /** The earlier answers to the same question in this conversation, which `Self` passes on. */
+  attempts?: readonly Attempt<TypesOf<S>['inputs']>[]
 }
 
 export type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
