@@ -79,6 +79,8 @@ describe('saveStep', () => {
       0: {
         0: {
           skill: null,
+          stepName: null,
+          version: null,
           data: { expr: 'x^2 - 1' },
           state: { attempt: '(x-1)(x+1)' },
           submitted: true,

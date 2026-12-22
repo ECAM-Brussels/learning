@@ -238,4 +238,10 @@ export type StoredStep<
   U extends 'input' | 'output' = 'input',
 > = U extends 'output'
   ? v.InferOutput<ReturnType<typeof StoredStep<D, I>>>
-  : v.InferInput<ReturnType<typeof StoredStep<D, I>>>
+  : v.InferInput<ReturnType<typeof StoredStep<D, I>>> & {
+      // Read before the schema, which leaves them out: they say how to migrate the row (`migrate.ts`).
+      /** The name of the step that saved it (`name`). */
+      stepName?: string | null
+      /** The version of the step that saved it, 1 before versions were (`migrations`). */
+      version?: number | null
+    }

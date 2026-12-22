@@ -2,6 +2,7 @@ import type { Attempt as AttemptField } from '@learning/components'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web'
 import type { Component, ComponentProps } from 'solid-js'
+import type { Migration } from './migrate'
 import type { Options } from './options'
 import type { InferShape, RawShape, Shape, StoredStep } from './shape'
 
@@ -183,6 +184,22 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    * skill: async (data) => ((await data.expr.degree()) === 1 ? 'algebra/linear-equations' : 'algebra/quadratic-equations')
    */
   skill?: SkillId | ((data: T['data']) => MaybeAsync<SkillId | undefined>)
+  /**
+   * The step's name, saved with its answers, such as `math/algebra/Factor`: never change it.
+   * An answer saved under another name is to another exercise, which a page put in its place:
+   * the student finds the new question, and the old answer is kept apart.
+   */
+  name?: string
+  /**
+   * How to read what earlier versions of the step saved, one migration from each version to the next:
+   * add one to rename, remove or reinterpret a field of the data or of the answer.
+   * Each answer is saved with the version that saved it, and migrated whenever it is read.
+   *
+   * @example
+   * // Version 2 renamed the input `answer` to `attempt`.
+   * migrations: [({ data, state: { answer, ...state } }) => ({ data, state: { ...state, attempt: answer } })]
+   */
+  migrations?: readonly Migration[]
   /**
    * Classes added to the exercise's frame.
    */

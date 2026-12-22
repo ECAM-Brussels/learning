@@ -13,6 +13,7 @@ import {
 import type { ExerciseContext } from '../context'
 import { gradeAnswer, gradeParsed } from '../grade'
 import type { GradeSaved } from '../grading'
+import { currentVersion, isAnotherStep, migrateSaved } from '../migrate'
 import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
 import { answerRecorder, kinds } from '../registry'
@@ -43,7 +44,7 @@ export function revalidateAnswers(
  * An empty answer saves the question without grading it, as when the step is first seen.
  */
 export function useSubmission<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'grade' | 'compute' | 'kind'>,
+  props: Pick<StepBodyProps<S, B, A>, 'grade' | 'compute' | 'kind' | 'name' | 'migrations'>,
   ctx: {
     place: StepPlace
     saved: SavedStep<S>
@@ -93,7 +94,15 @@ export function useSubmission<S extends StepSchema, B, A>(
         setStatus('submitting')
       }
       const found = await skill.findSkill(before.data)
-      const payload = { ...before, state, submitted, correct, skill: found }
+      const payload = {
+        ...before,
+        state,
+        submitted,
+        correct,
+        skill: found,
+        stepName: props.name,
+        version: currentVersion(props.migrations),
+      }
       const toSave = JSON.parse(JSON.stringify(payload)) as typeof payload
       yield exerciseContext().saveStep(place.stepContext(), toSave, options())
       const self = props.kind ? kinds.get(props.kind) : undefined
@@ -144,11 +153,16 @@ export function useSaveWhenSeen<S extends StepSchema>(ctx: {
  * its data comes from the answer before it, which the source doesn't hold.
  */
 export function createGradeSaved<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'grade' | 'compute' | 'data' | 'generate'>,
+  props: Pick<
+    StepBodyProps<S, B, A>,
+    'schema' | 'grade' | 'compute' | 'data' | 'generate' | 'name' | 'migrations'
+  >,
   place: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
 ): GradeSaved {
-  return async (saved) => {
+  return async (row) => {
+    if (isAnotherStep(row, props.name)) return null
+    const saved = migrateSaved(props.migrations, row)
     const { generated, position } = place.stepContext()
     const savedQuestion = isDrawn(props) || generated || position > 0
     return gradeAnswer(props, {

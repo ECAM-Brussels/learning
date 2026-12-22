@@ -44,7 +44,9 @@ type MaybeAsyncFields<T, All = T> = T extends unknown
  * It takes the existing step, then:
  * - `schema`: the new data;
  * - `data`: from the new data to the existing step's;
- * - any prop of the existing step to replace, such as `feedback`.
+ * - any prop of the existing step to replace, such as `feedback`,
+ *   and its own `name` and `migrations`, which it doesn't take from the existing step:
+ *   when that step's inputs change, the derived step needs a migration of its own.
  *
  * @example
  * export const Evaluation = createDerivedStep(Simple, {
@@ -102,6 +104,9 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
   type Derived = { data: R; inputs: S['inputs'] }
   const config: StepConfig<Derived, B, A> = {
     ...step,
+    // Its own: what it saves is its data, which the base step's migrations don't read.
+    name: undefined,
+    migrations: undefined,
     schema: { data: schema, inputs: step.schema.inputs },
     compute: step.compute && {
       asked:

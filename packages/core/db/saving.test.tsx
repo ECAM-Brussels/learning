@@ -254,6 +254,53 @@ const Product = createStep({
 
 const skills = async () => (await rows()).map((row) => row.skill)
 
+describe('an exercise that a page replaced with another', () => {
+  /** Sum, named, as the exercise the page now has where it had another. */
+  const NamedSum = createStep({ ...Sum.config, name: 'tests/sum' })
+
+  test("keeps the former exercise's answer apart, and saves the new one with its name and version", async () => {
+    await database.db.insert(tables.steps).values({
+      userEmail: student.email,
+      url: '/',
+      sequenceId: 'replaced',
+      stepName: 'tests/product',
+      data: { a: 2, b: 3 },
+      state: { answer: '6' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <NamedSum id="replaced" a={2} b={3} />)
+    expect(await screen.findByRole('textbox')).toHaveValue('')
+    await answer('5')
+    await eventually(async () =>
+      expect(await rows()).toMatchObject([
+        { stepName: 'tests/product', state: { answer: '6' }, deleted: true },
+        {
+          stepName: 'tests/sum',
+          version: 1,
+          state: { answer: '5' },
+          correct: true,
+          deleted: false,
+        },
+      ]),
+    )
+  })
+
+  test('reads an answer saved before steps had names as its own', async () => {
+    await database.db.insert(tables.steps).values({
+      userEmail: student.email,
+      url: '/',
+      sequenceId: 'unnamed',
+      data: { a: 2, b: 3 },
+      state: { answer: '5' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <NamedSum id="unnamed" a={2} b={3} />)
+    await eventually(() => expect(screen.getByRole('textbox')).toHaveValue('5'))
+  })
+})
+
 describe('the help of a step', () => {
   test('shows, and is saved as a wrong attempt kept deleted, which the answer after it leaves', async () => {
     render(() => <HelpedSum id="helped" a={2} b={3} />)

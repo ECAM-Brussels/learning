@@ -8,6 +8,7 @@ import {
 import * as v from 'valibot'
 import local, { readSequence } from '../context.local'
 import { fetchSequence as fetchRemoteSequence } from '../context.remote'
+import { isAnotherStep, migrateSaved } from '../migrate'
 import { PreviewContext } from '../preview'
 import { StoredStep } from '../shape'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
@@ -22,7 +23,10 @@ const sameJSON = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
  * layered over its props, which may hold what can't be saved, such as JSX.
  */
 export function useSavedStep<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'data' | 'generate' | 'onChange'>,
+  props: Pick<
+    StepBodyProps<S, B, A>,
+    'schema' | 'data' | 'generate' | 'onChange' | 'name' | 'migrations'
+  >,
   { sequenceContext, stepContext }: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
 ) {
@@ -38,8 +42,18 @@ export function useSavedStep<S extends StepSchema, B, A>(
     },
     { name: 'all' },
   )
+  /**
+   * The saved row, as the step's current version saves it,
+   * or none when it is an answer to another exercise, which a page put in this one's place.
+   */
   const fetched = createMemo(
-    () => all()[stepContext().sequencePosition]?.[stepContext().position] ?? null,
+    () => {
+      const row = all()[stepContext().sequencePosition]?.[stepContext().position]
+      if (!row || isAnotherStep(row, props.name)) return null
+      return migrateSaved(props.migrations, row)
+    },
+    // Migrating makes a new object: the same content keeps the previous one, which the store and the draft are built from.
+    { name: 'step-fetched', equals: sameJSON },
   )
   /**
    * Whether the question shown is the one saved with the answer:
@@ -54,7 +68,7 @@ export function useSavedStep<S extends StepSchema, B, A>(
       ...(fetched() ?? {}),
       data: {
         ...exerciseData(),
-        ...(isGenerated() ? fetched()?.data : {}),
+        ...(isGenerated() ? (fetched()?.data as object | undefined) : {}),
       },
     })
   const [step, setStep] = createOptimisticStore(parseStored, {} as never)

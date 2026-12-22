@@ -26,7 +26,12 @@ const closedReports = (scope: RegradeScope) => [
 ]
 
 /** Grades a saved answer as the step now does, or gives null when the answer is to another question. */
-export type GradeSaved = (saved: { data: unknown; state: unknown }) => Promise<boolean | null>
+export type GradeSaved = (saved: {
+  data: unknown
+  state: unknown
+  stepName?: string | null
+  version?: number | null
+}) => Promise<boolean | null>
 
 /** A quiet text button. */
 export const linkClass = tw`cursor-pointer rounded-lg px-3 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-700`

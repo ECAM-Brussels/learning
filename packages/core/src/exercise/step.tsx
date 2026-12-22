@@ -7,6 +7,7 @@ import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote from './context.remote'
 import { GradingTools, toolClass } from './grading'
+import { currentVersion } from './migrate'
 import { ExerciseOptions } from './options'
 import { ExercisePlaceholder } from './placeholder'
 import { createMemoryContext, PreviewContext } from './preview'
@@ -125,7 +126,13 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
   const watchStats = useStats({ place, exerciseContext })
   const gradeSaved = createGradeSaved(props, place, exerciseData)
   const { asked, answered, marks } = useComputed(props, saved)
-  const { helped, askHelp } = useHelp({ place, saved, exerciseContext, skill })
+  const { helped, askHelp } = useHelp({
+    place,
+    saved,
+    exerciseContext,
+    skill,
+    identify: () => ({ stepName: props.name, version: currentVersion(props.migrations) }),
+  })
   usePlayTurns({
     turns,
     // After what the step computes once asked, such as choices that the turn may name.

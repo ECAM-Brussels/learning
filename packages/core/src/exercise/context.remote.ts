@@ -3,7 +3,7 @@ import { isSkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
-import { and, eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gte, isNotNull, ne, sql } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
@@ -87,6 +87,8 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
   const rows = await db.query.steps.findMany({
     columns: {
       skill: true,
+      stepName: true,
+      version: true,
       data: true,
       state: true,
       correct: true,
@@ -134,7 +136,8 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
   const { data, state, submitted, correct } = step
   // The browser finds the skill: one the graph doesn't know isn't saved.
   const skill = isSkillId(step.skill) ? step.skill : null
-  const row = { skill, data, state, submitted, correct }
+  const stepName = step.stepName ?? null
+  const row = { skill, stepName, version: step.version ?? null, data, state, submitted, correct }
   const currentExercise = and(
     eq(tables.steps.userEmail, ctx.userEmail),
     eq(tables.steps.url, ctx.url),
@@ -142,6 +145,21 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
     eq(tables.steps.sequencePosition, ctx.sequencePosition),
   )
   await db.transaction(async (tx) => {
+    if (stepName) {
+      // An answer to another exercise, which a page put in this one's place, is kept apart, as `softDelete` keeps one.
+      await tx
+        .update(tables.steps)
+        .set({ deleted: true })
+        .where(
+          and(
+            currentExercise,
+            eq(tables.steps.position, ctx.position),
+            eq(tables.steps.deleted, false),
+            isNotNull(tables.steps.stepName),
+            ne(tables.steps.stepName, stepName),
+          ),
+        )
+    }
     if (options.allowResubmissions) {
       const condition = and(
         currentExercise,
@@ -278,13 +296,18 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
  * on an exercise's first step, it keeps the exercise from counting as right at the first attempt (`getMyMastery`),
  * and its state, `{ help: true }`, which no step's inputs read, leaves it out of regrades.
  */
-const recordHelp = async (rawCtx: StepContext, step: { data: unknown; skill?: string }) => {
+const recordHelp = async (
+  rawCtx: StepContext,
+  step: { data: unknown; skill?: string; stepName?: string; version?: number },
+) => {
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
   const ctx = v.parse(StepContext, rawCtx)
   await db.insert(tables.steps).values({
     ...ctx,
     skill: isSkillId(step.skill) ? step.skill : null,
+    stepName: step.stepName ?? null,
+    version: step.version ?? null,
     data: step.data,
     state: { help: true },
     submitted: true,
