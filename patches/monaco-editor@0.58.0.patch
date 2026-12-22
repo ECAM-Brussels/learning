@@ -21,3 +21,17 @@ index ecf40c17ef92c35faa07a3f90ca4780a3034563a..38ca4c36b721b3538b5127cc33133320
          const bodyBox = getClientArea(editorDomNode.ownerDocument.body);
          const mouseBottom = editorBox.top + mouseBox.top + mouseBox.height;
          return bodyBox.height - mouseBottom - BOTTOM_HEIGHT;
+diff --git a/esm/vs/editor/contrib/suggest/browser/suggestWidget.js b/esm/vs/editor/contrib/suggest/browser/suggestWidget.js
+index a3fb0ab73ac652cd35985d422aac057b18edc002..4b71725ba963c3a8ee293fa7271c264c2e9d48df 100644
+--- a/esm/vs/editor/contrib/suggest/browser/suggestWidget.js
++++ b/esm/vs/editor/contrib/suggest/browser/suggestWidget.js
+@@ -744,7 +744,8 @@ let SuggestWidget = class SuggestWidget {
+             // height math
+             const fullHeight = info.statusBarHeight + this._list.contentHeight + info.borderHeight;
+             const minHeight = info.itemHeight + info.statusBarHeight;
+-            const editorBox = getDomNodePagePosition(this.editor.getDomNode());
++            // Measured in the window, as the room below is: the page's position counts what is scrolled out of view.
++            const editorBox = this.editor.getDomNode().getBoundingClientRect();
+             const cursorBox = this.editor.getScrolledVisiblePosition(this.editor.getPosition());
+             const cursorBottom = editorBox.top + cursorBox.top + cursorBox.height;
+             const maxHeightBelow = Math.min(bodyBox.height - cursorBottom - info.verticalPadding, fullHeight);
