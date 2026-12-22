@@ -238,7 +238,8 @@ async function diagnose<Data, Inputs, Computed = Nothing>(
  * the mistakes it comes from first, then others, four in all;
  * knowing how to solve it, they compare rather than guess.
  * Every mistake the answer comes from is right, as several can give the same answer.
- * After a wrong pick, the coach says which it was; after either, its tip, then what follows, its children.
+ * After a wrong pick, the coach says which it was and gives its tip; after a right one, the tip of the mistake picked;
+ * then what follows, its children.
  */
 function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
   ask: JSX.Element
@@ -264,7 +265,9 @@ function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
               {' '}».
             </Coach>
           </Show>
-          <Show when={source().tip}>{(tip) => <Coach>{show(tip())}</Coach>}</Show>
+          <Show when={(ctx.correct ? offered()[Number(ctx.inputs.selection[0])] : source())?.tip}>
+            {(tip) => <Coach>{show(tip())}</Coach>}
+          </Show>
           <Show when={!ctx.correct}>{ctx.next}</Show>
         </>
       )}
