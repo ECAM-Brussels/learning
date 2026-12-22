@@ -37,6 +37,7 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
       <DerivativeAtPoint f={props.data.expr} x={props.data.a} />
     </Show>
   ),
+  name: 'numerical/AutomaticDifferentiation/DiffAtPoint',
 })
 
 export const SecondDerivative = createDerivedStep(PythonCode, {
@@ -71,4 +72,5 @@ export const SecondDerivative = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'numerical/automatic-differentiation/second-derivative',
+  name: 'numerical/AutomaticDifferentiation/SecondDerivative',
 })

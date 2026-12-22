@@ -207,4 +207,5 @@ export const JavaScriptCode = createStep({
       </details>
     )
   },
+  name: 'javascript/Code/JavaScriptCode',
 })

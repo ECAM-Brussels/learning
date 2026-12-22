@@ -66,4 +66,5 @@ export const DerivativeAtPoint = createStep({
       </Derivative>
     </Show>
   ),
+  name: 'math/calculus/DerivativeAtPoint',
 })

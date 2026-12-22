@@ -230,4 +230,5 @@ export const RemarkableIdentity = createStep({
       </Switch>
     )
   },
+  name: 'math/algebra/RemarkableIdentity',
 })

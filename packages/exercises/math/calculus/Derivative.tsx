@@ -482,4 +482,5 @@ export const Derivative = createStep({
       />
     ),
   }),
+  name: 'math/calculus/Derivative',
 })

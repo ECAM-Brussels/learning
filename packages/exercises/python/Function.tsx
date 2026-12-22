@@ -49,6 +49,7 @@ export const PythonFunction = createDerivedStep(PythonCode, {
       }),
     ],
   }),
+  name: 'python/Function/PythonFunction',
 })
 
 export default PythonFunction

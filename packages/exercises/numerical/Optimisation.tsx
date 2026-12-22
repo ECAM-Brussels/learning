@@ -46,4 +46,5 @@ export const Optimisation = createDerivedStep(PythonCode, {
     data.method === 'gradient'
       ? 'numerical/optimisation/gradient-descent'
       : 'numerical/optimisation/newton-raphson',
+  name: 'numerical/Optimisation',
 })

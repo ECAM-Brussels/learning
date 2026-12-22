@@ -30,6 +30,7 @@ export const LinearCombination = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'python/numpy/elementwise',
+  name: 'python/Numpy/LinearCombination',
 })
 
 export const VectorProduct = createDerivedStep(PythonCode, {
@@ -59,6 +60,7 @@ export const VectorProduct = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'python/numpy/products',
+  name: 'python/Numpy/VectorProduct',
 })
 
 export const Vectorization = createDerivedStep(PythonCode, {
@@ -92,6 +94,7 @@ export const Vectorization = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'python/numpy/elementwise',
+  name: 'python/Numpy/Vectorization',
 })
 
 export const Norm = createDerivedStep(PythonCode, {
@@ -117,4 +120,5 @@ export const Norm = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'python/numpy/norm',
+  name: 'python/Numpy/Norm',
 })

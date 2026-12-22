@@ -204,4 +204,5 @@ export const PythonCode = createStep({
       </details>
     )
   },
+  name: 'python/Code/PythonCode',
 })

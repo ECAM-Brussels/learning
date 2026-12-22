@@ -84,4 +84,5 @@ export const FactorFromRoot = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/FactorFromRoot',
 })

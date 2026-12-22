@@ -42,4 +42,5 @@ export const Maclaurin = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'numerical/taylor',
+  name: 'numerical/Maclaurin',
 })

@@ -171,6 +171,7 @@ export const OppositeSide = createDerivedStep(MultipleChoice, {
       </Show>
     )
   },
+  name: 'math/geometry/TrigonometricRatios/OppositeSide',
 })
 
 /**
@@ -278,4 +279,5 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
       </SidesOfAngle>
     </Show>
   ),
+  name: 'math/geometry/TrigonometricRatios/AngleRelation',
 })

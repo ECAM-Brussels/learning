@@ -147,4 +147,5 @@ export const Calculator = createDerivedStep(PythonCode, {
       </p>
     </Show>
   ),
+  name: 'numerical/Calculator',
 })

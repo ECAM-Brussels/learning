@@ -46,4 +46,5 @@ export const NewtonRaphson = createDerivedStep(PythonCode, {
     }),
   }),
   skill: 'numerical/newton-raphson',
+  name: 'numerical/NewtonRaphson',
 })

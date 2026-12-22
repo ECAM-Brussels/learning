@@ -9,6 +9,7 @@ export const DualMultiplication = createDerivedStep(Simple, {
     grade: (attempt) => props.z1.multiply(props.z2).taylor('\\epsilon', 0, 1).isEqual(attempt),
   }),
   skill: 'numerical/automatic-differentiation/dual-numbers',
+  name: 'numerical/DualNumbers/DualMultiplication',
 })
 
 const display = (a: number, b: number) =>
@@ -34,4 +35,5 @@ export const FunctionExtension = createDerivedStep(Simple, {
     },
   }),
   skill: 'numerical/automatic-differentiation/dual-numbers',
+  name: 'numerical/DualNumbers/FunctionExtension',
 })

@@ -207,4 +207,5 @@ export const VectorNorm = createStep({
       )
     },
   }),
+  name: 'math/geometry/VectorNorm',
 })
