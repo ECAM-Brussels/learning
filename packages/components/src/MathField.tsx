@@ -3,6 +3,8 @@ import 'client-only'
 import 'mathlive'
 import type { MathfieldElement, MathfieldElementAttributes } from 'mathlive'
 import { createEffect } from 'solid-js'
+import { cn } from './classes'
+import { fieldHandlers } from './fieldHandlers'
 
 declare module '@solidjs/web' {
   namespace JSX {
@@ -16,8 +18,8 @@ declare module '@solidjs/web' {
 }
 
 export function MathField(
-  props: Omit<JSX.HTMLAttributes<MathfieldElement>, 'value'> &
-    Partial<MathfieldElementAttributes> & { value: string },
+  props: Omit<JSX.HTMLAttributes<MathfieldElement>, 'value' | 'class'> &
+    Partial<MathfieldElementAttributes> & { value: string; class?: string },
 ) {
   let field!: HTMLSpanElement
   let mathfield!: MathfieldElement
@@ -36,10 +38,11 @@ export function MathField(
       <math-field
         ref={mathfield}
         {...props}
+        // Wide enough, empty, to be seen and clicked.
+        class={cn('min-w-32', props.class)}
         value={props.value}
         placeholder={`\\text{${props.placeholder ?? ''}}`}
-        // Students have no use for mathlive's menu: style.css hides its button.
-        onMount={() => (mathfield.menuItems = [])}
+        {...fieldHandlers}
         onKeyDown={(event) => {
           if (event.key.startsWith('Arrow')) {
             event.stopPropagation()

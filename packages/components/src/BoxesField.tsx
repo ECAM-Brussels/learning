@@ -2,6 +2,7 @@ import 'client-only'
 import 'mathlive'
 import type { MathfieldElement } from 'mathlive'
 import { createEffect } from 'solid-js'
+import { fieldHandlers } from './fieldHandlers'
 
 /**
  * One math field where only named boxes can be edited, laid out by `latex`, such as a quantity's
@@ -53,8 +54,7 @@ export function BoxesField(props: {
         disabled={props.readonly ?? false}
         style={{ opacity: 1 }}
         onInput={() => props.onInput?.({ currentTarget: { value: current() } })}
-        // Students have no use for mathlive's menu: style.css hides its button.
-        onMount={() => (mathfield.menuItems = [])}
+        {...fieldHandlers}
         onKeyDown={(event) => {
           // Arrows move within the field, never to another slide.
           if (event.key.startsWith('Arrow')) event.stopPropagation()

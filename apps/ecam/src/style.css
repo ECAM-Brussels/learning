@@ -68,8 +68,8 @@ html {
   }
 
   /*
-    Its keyboard shows on its own when a field is focused on a touch screen, so it needs no button,
-    and students have no use for its menu, whose items the fields remove.
+    Its keyboard opens when a field is focused, so it needs no button,
+    and students have no use for its menu, whose items the fields remove (fieldHandlers.ts).
   */
   math-field::part(virtual-keyboard-toggle),
   math-field::part(menu-toggle) {
