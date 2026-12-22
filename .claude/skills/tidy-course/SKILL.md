@@ -26,7 +26,7 @@ Look for:
 - **Long files**: past about 500 lines, with the sections of the page they could be split along.
 - **Imports from another course's folder**.
 - **Dead code**: exports nothing imports, pages nothing links to.
-- **Deprecated or forbidden patterns**: `Matplotlib`, `PythonFunction`, `{ desc, test, check }` tests,
+- **Deprecated or forbidden patterns**: `Matplotlib`, `PythonFunction` in a new exercise,
   a function component that takes props and passes them to a step, a step declared inside a component,
   Python written as a string with `\n` rather than in `dedent`.
 

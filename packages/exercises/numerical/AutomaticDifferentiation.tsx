@@ -5,6 +5,13 @@ import { dedent } from 'es-toolkit/string'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
+import {
+  all,
+  dualMistakes,
+  gives,
+  printsInsteadOfReturning,
+  showsNothing,
+} from '../python/mistakes'
 
 export const DiffAtPoint = createDerivedStep(PythonCode, {
   schema: { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
@@ -28,6 +35,23 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
         
         f(${props.a} + epsilon).dual
       `),
+    }),
+    mistakes: (expect) => ({
+      ...dualMistakes(expect),
+      '`.real` donne f(a), la partie réelle\u00a0: la dérivée est la partie `.dual`.': gives(
+        expect,
+        dedent /* python */ `
+          import numpy as np
+          def f(x):
+              return ${props.expr.python()}
+          f(${props.a})
+        `,
+      ),
+      '`f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.': all(
+        expect.code.toMatch(/epsilon/),
+        expect.code.not.toMatch(/\.dual/),
+      ),
+      ...showsNothing(expect),
     }),
   }),
   skill: 'numerical/automatic-differentiation/dual-numbers',
@@ -69,6 +93,14 @@ export const SecondDerivative = createDerivedStep(PythonCode, {
         `),
         ]),
       ),
+    }),
+    mistakes: (expect) => ({
+      ...printsInsteadOfReturning(expect),
+      ...dualMistakes(expect),
+      'Dériver deux fois demande deux nombres duaux distincts\u00a0: `x + epsilon + delta`, car `epsilon * epsilon` vaut 0.':
+        expect.code.not.toMatch(/delta/),
+      '`.dual` une seule fois donne encore un nombre dual\u00a0: la dérivée seconde est la partie `.dual.dual`.':
+        expect.with('isinstance(diff2(1), Dual)').toReturn(true),
     }),
   }),
   skill: 'numerical/automatic-differentiation/second-derivative',

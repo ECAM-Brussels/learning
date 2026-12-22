@@ -53,7 +53,13 @@ Ask the teacher for whatever the request leaves out.
    `code.toCall`/`toUse`/`toImport` read the syntax rather than the text,
    and `withInput(…)` feeds `input()`.
    The full list, for teachers, is `content/doc/python/index.mdx`.
-   Never the deprecated `{ desc, test, check }` array, `Matplotlib` or `PythonFunction`.
+   Never the deprecated `Matplotlib` or `PythonFunction`.
+   Give its frequent mistakes, from the most frequent, in `mistakes={(expect) => ({ 'what the coach says': check })}`,
+   a check that passes when the code makes the mistake:
+   most are a wrong program's result, `gives(expect, wrongProgram, error, rightProgram)`,
+   which needs the right program when, for some data, the mistake gives the right answer;
+   the coach names the first the code makes, then those of any exercise (`commonMistakes`), or explains the code's error.
+   A mistake several exercises share goes into `packages/exercises/python/mistakes.ts` (`showsNothing`, `printsInsteadOfReturning`, `plotMistakes`…).
    A check several exercises need goes into `packages/repl/python/expect.ts`,
    with its Python side in `checks.py`.
    Give it a model answer, `solution={{ code: dedent /* python */ `…` }}`, written in the attribute,

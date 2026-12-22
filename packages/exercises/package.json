@@ -36,6 +36,7 @@
     "./python/Code": "./python/Code.tsx",
     "./python/Function": "./python/Function.tsx",
     "./python/Matplotlib": "./python/Matplotlib.tsx",
+    "./python/mistakes": "./python/mistakes.ts",
     "./python/Numpy": "./python/Numpy.tsx",
     "./python/Print": "./python/Print.tsx",
     "./python/Variables": "./python/Variables.tsx",

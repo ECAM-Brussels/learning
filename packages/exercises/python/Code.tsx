@@ -1,66 +1,78 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- Runs the deprecated `{ desc, test, check }` tests until steps that use them move to `expect` on `next`. */
-import { CheckMark, Code } from '@learning/components'
+import { CheckMark, Coach, Code } from '@learning/components'
 import { createStep, omitFromJSON } from '@learning/core'
 import { python, type Check, type CheckResult } from '@learning/repl'
-import { allKeyed, mapAsync } from 'es-toolkit'
+import { explainError, type ErrorExplanation } from '@learning/repl/python/explain'
+import { mapAsync } from 'es-toolkit'
 import { createMemo, createProjection, For, Show } from 'solid-js'
 import * as v from 'valibot'
+import { commonMistakes, type Mistakes } from './mistakes'
 
 /** Older checks answer with a boolean, newer ones with a verdict that can explain a failure. */
 const verdict = (result: boolean | CheckResult): CheckResult =>
   typeof result === 'boolean' ? { passed: result } : result
 
-type TestCase = { desc?: string; fn: Check }
-/** Both test formats, as one list. */
-const listTests = (tests: readonly TestCase[]) => tests
+type Expect = ReturnType<typeof python.expect>
 
-// Old test format, deprecated
-export const Test = v.union([
-  v.pipe(
-    v.object({
-      desc: v.optional(v.string()),
-      test: v.union([v.string(), v.null()]),
-      check: v.custom<Parameters<typeof python.test>[2]>(() => true),
-    }),
-    v.transform((test) => {
-      return {
-        desc: test.desc,
-        test: (code: string) => python.test(code, test.test, test.check).then((res) => res.passed),
-      }
-    }),
-  ),
-  v.object({
-    desc: v.optional(v.string()),
-    test: v.custom<(code: string) => boolean | Promise<boolean>>(
-      (val) => typeof val === 'function',
-    ),
+const Tests = v.pipe(
+  v.custom<(expect: Expect) => Record<string, Check>>((val) => typeof val === 'function'),
+  v.transform((generator) => (code: string, options?: { math: boolean }) => {
+    const expect = python.expect(code, options)
+    return Object.entries(generator(expect)).map(([desc, fn]) => ({ desc, fn }))
   }),
-])
+)
 
-export const Tests = v.union([
-  v.pipe(
-    v.array(Test),
-    v.transform((tests) => {
-      return (code: string) => {
-        return tests.map((t) => ({
-          desc: t.desc,
-          fn: () => t.test(code),
-        }))
-      }
-    }),
-  ),
-  v.pipe(
-    v.custom<(expect: ReturnType<typeof python.expect>) => Record<string, Check>>(
-      (val) => typeof val === 'function',
-    ),
-    v.transform((generator) => {
-      return (code: string, options?: { math: boolean }) => {
-        const expect = python.expect(code, options)
-        return Object.entries(generator(expect)).map(([desc, fn]) => ({ desc, fn }))
-      }
-    }),
-  ),
-])
+/**
+ * What the coach tells a student whose code is wrong:
+ * the first of the exercise's frequent mistakes the code makes, then of those of any exercise,
+ * or else what the error it raises means. Nothing when none of these explains it.
+ */
+export async function findMistake(
+  code: string,
+  math: boolean,
+  mistakes?: (expect: Expect) => Mistakes,
+): Promise<ErrorExplanation | undefined> {
+  const expect = python.expect(code, { math })
+  const checks = { ...mistakes?.(expect), ...commonMistakes(expect) }
+  for (const [text, check] of Object.entries(checks)) {
+    if (verdict(await check()).passed) return { text }
+  }
+  const { error } = await python.output(code, { math })
+  return error === undefined ? undefined : explainError(error, code)
+}
+
+/**
+ * The coach's word on a wrong answer to a Python exercise, from `findMistake`,
+ * for a step derived from `PythonCode` that writes its own feedback.
+ */
+export function PythonMistake(props: {
+  code: string
+  math?: boolean
+  mistakes?: ((expect: Expect) => Mistakes) | undefined
+}) {
+  const mistake = createMemo(() => findMistake(props.code, props.math ?? false, props.mistakes), {
+    name: 'python-mistake',
+  })
+  return (
+    <Show when={mistake()}>
+      {(mistake) => (
+        <Coach>
+          <Show when={mistake().line}>
+            {(line) => (
+              <strong>
+                Ligne {line()}
+                {'\u00a0'}:{' '}
+              </strong>
+            )}
+          </Show>
+          {/* Code is written between backticks: every other part. */}
+          {mistake()
+            .text.split('`')
+            .map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}
+        </Coach>
+      )}
+    </Show>
+  )
+}
 
 /**
  * A Python exercise: the student writes code in an editor, runs it in the page,
@@ -106,9 +118,21 @@ export const PythonCode = createStep({
        * })}
        */
       tests: omitFromJSON(Tests),
-      /** @deprecated A further check of the code: write it with `expect.code.toSatisfy`. */
-      check: omitFromJSON(
-        v.optional(v.custom<(code: string) => boolean | Promise<boolean>>(() => true)),
+      /**
+       * The exercise's frequent mistakes, from the most frequent:
+       * a function given `expect`, returning what the coach says for each, keyed to a check that passes when the code makes it.
+       * A student whose answer is wrong hears about the first the code makes,
+       * then about those of any exercise (`^` for a power, `3.14` for π), or else about the error the code raises.
+       * Code in the text goes between backticks. They don't change the grade.
+       *
+       * @example
+       * mistakes={(expect) => ({
+       *   'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.':
+       *     expect.output().toEqualThatOf('import numpy as np\nnp.arccos(0.5)'),
+       * })}
+       */
+      mistakes: omitFromJSON(
+        v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
       ),
       /**
        * `'automatic'` runs the code as the student types, by default;
@@ -134,14 +158,11 @@ export const PythonCode = createStep({
     inputs: { code: v.string() },
   },
   grade: async (ctx) => {
-    const { tests, codeCheck } = await allKeyed({
-      tests: mapAsync(
-        listTests(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
-        async (t) => t.fn(),
-      ),
-      codeCheck: ctx.data.check?.(ctx.inputs.code),
-    })
-    return tests.every((test) => verdict(test).passed) && codeCheck !== false
+    const tests = await mapAsync(
+      ctx.data.tests(ctx.inputs.code, { math: ctx.data.math }),
+      async (t) => t.fn(),
+    )
+    return tests.every((test) => verdict(test).passed)
   },
   initialState: (data) => ({ code: data.initialCode }),
   prompt: (ctx) => {
@@ -164,44 +185,38 @@ export const PythonCode = createStep({
   feedback: (ctx) => {
     const tests = createProjection(
       () =>
-        mapAsync(
-          listTests(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math })),
-          async (t) => ({
-            desc: t.desc,
-            ...verdict(await t.fn()),
-          }),
-        ),
+        mapAsync(ctx.data.tests(ctx.inputs.code, { math: ctx.data.math }), async (t) => ({
+          desc: t.desc,
+          ...verdict(await t.fn()),
+        })),
       [],
     )
     const passed = createMemo(() => tests.filter((t) => t.passed).length)
-    const valid = createMemo(() => ctx.data.check?.(ctx.inputs.code))
     return (
-      <details class="not-prose">
-        <summary>
-          {passed()} test{passed() !== 1 ? 's' : ''} correct{passed() !== 1 ? 's' : ''} sur{' '}
-          {tests.length}
-          <CheckMark value={tests.every((t) => t.passed) && valid() !== false} />
-        </summary>
-        <ul class="list-disc pl-4">
-          <For each={tests}>
-            {(test) => (
-              <li>
-                <code>{test.desc ?? 'Résultat final'}</code> <CheckMark value={test.passed} />
-                <Show when={test.message}>
-                  <div class="text-sm whitespace-pre-wrap text-red-800">{test.message}</div>
-                </Show>
-              </li>
-            )}
-          </For>
-          <Show when={valid() !== undefined}>
-            {
-              <li>
-                Le code est valide <CheckMark value={valid()} />
-              </li>
-            }
-          </Show>
-        </ul>
-      </details>
+      <>
+        <Show when={!ctx.correct}>
+          <PythonMistake code={ctx.inputs.code} math={ctx.data.math} mistakes={ctx.data.mistakes} />
+        </Show>
+        <details class="not-prose">
+          <summary>
+            {passed()} test{passed() !== 1 ? 's' : ''} correct{passed() !== 1 ? 's' : ''} sur{' '}
+            {tests.length}
+            <CheckMark value={tests.every((t) => t.passed)} />
+          </summary>
+          <ul class="list-disc pl-4">
+            <For each={tests}>
+              {(test) => (
+                <li>
+                  <code>{test.desc}</code> <CheckMark value={test.passed} />
+                  <Show when={test.message}>
+                    <div class="text-sm whitespace-pre-wrap text-red-800">{test.message}</div>
+                  </Show>
+                </li>
+              )}
+            </For>
+          </ul>
+        </details>
+      </>
     )
   },
   name: 'python/Code/PythonCode',

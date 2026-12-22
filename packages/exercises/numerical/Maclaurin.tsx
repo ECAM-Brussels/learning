@@ -2,6 +2,7 @@ import { createDerivedStep, tex } from '@learning/core'
 import { For } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
+import { all, plotMistakes } from '../python/mistakes'
 
 export const Maclaurin = createDerivedStep(PythonCode, {
   schema: { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
@@ -39,6 +40,30 @@ export const Maclaurin = createDerivedStep(PythonCode, {
           expect.matplotlib.plot(props.f.taylor('x', 0, m).simplify(), props.I[0], props.I[1]),
         ]),
       ),
+    }),
+    mistakes: (expect) => ({
+      'Le polynôme d’ordre N va jusqu’au terme en x^N\u00a0: `range(N)` s’arrête à N − 1, il faut `range(N + 1)`.':
+        all(
+          ...props.N.map((m) =>
+            expect.matplotlib.plot(
+              props.f.taylor('x', 0, m - 1).simplify(),
+              props.I[0],
+              props.I[1],
+            ),
+          ),
+          expect
+            .not()
+            .matplotlib.plot(
+              props.f.taylor('x', 0, props.N[0]!).simplify(),
+              props.I[0],
+              props.I[1],
+            ),
+        ),
+      'Chaque terme du polynôme se divise par k!\u00a0: `math.factorial(k)`.':
+        expect.code.not.toCall('math.factorial'),
+      'La k-ième dérivée demande k nombres duaux distincts\u00a0: `eps(k)` les donne, comme dans `diff(n - 1, x + eps(n))`.':
+        expect.code.not.toCall('eps'),
+      ...plotMistakes(expect),
     }),
   }),
   skill: 'numerical/taylor',

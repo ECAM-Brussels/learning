@@ -1,5 +1,6 @@
 import { createDerivedStep, Sequence, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
+import { all, plotMistakes } from '@learning/exercises/python/mistakes'
 import * as v from 'valibot'
 
 const Antiderivative = createDerivedStep(PythonCode, {
@@ -24,6 +25,11 @@ const Antiderivative = createDerivedStep(PythonCode, {
       'Graphe de la dérivée de F': expect.matplotlib.plot(props.f, ...props.domain),
       "Calcul d'intégrale indéfinie": expect.code.toMatch(/^\s+.*\bsum\b.*$/m),
       'Vectorisation de F': expect.code.toMatch(/vectorize/),
+    }),
+    mistakes: (expect) => ({
+      '`F` calcule une somme pour un seul x à la fois\u00a0: `np.vectorize(F)` en fait une fonction qui accepte un vecteur.':
+        all(expect.toError(), expect.code.not.toMatch(/vectorize/)),
+      ...plotMistakes(expect),
     }),
   }),
   skill: 'numerical/integration/antiderivative',

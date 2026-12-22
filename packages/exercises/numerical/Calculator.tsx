@@ -1,8 +1,53 @@
 import { Attempt, Boundary, CheckMark, Question } from '@learning/components'
-import { createDerivedStep, Exercise, expr, tex } from '@learning/core'
+import { createDerivedStep, Exercise, expr, omitFromJSON, tex } from '@learning/core'
+import type { python } from '@learning/repl'
 import { For, Show } from 'solid-js'
 import * as v from 'valibot'
-import { PythonCode } from '../python/Code'
+import { PythonCode, PythonMistake } from '../python/Code'
+import { stripLiterals, type Mistakes } from '../python/mistakes'
+
+type Expect = ReturnType<typeof python.expect>
+
+/** What students get wrong in typing a calculation, from the data of the question: `prompt`, in LaTeX, and `answer`. */
+const calculatorMistakes = (
+  data: { prompt: string; answer: number | string; inexact?: string[]; rounded?: boolean },
+  expect: Expect,
+): Mistakes => {
+  const code = (test: RegExp) => expect.code.toSatisfy((code) => test.test(stripLiterals(code)))
+  const complex = typeof data.answer === 'string' && data.answer.includes('j')
+  return {
+    ...(complex
+      ? {
+          'Le nombre imaginaire `i` s’écrit `1j` en Python, le chiffre collé à `j`\u00a0: `2j` pour 2i.':
+            code(/(?<![\w.])(\d+(\.\d+)?)?i(?![\w(])|(?<![\w.])j(?![\w(])/),
+          'Fais faire le calcul à Python avec le nombre imaginaire, qui s’écrit `1j`.':
+            code(/^[^j]*$/),
+          'Sans parenthèses, `**` ne s’applique qu’au dernier terme\u00a0: mets la somme entre parenthèses, `(3 + 2j)**5`.':
+            code(/[\dj]\s*[-+]\s*[\d.]*j\s*\*\*/),
+        }
+      : {}),
+    '`**` passe avant `/`\u00a0: `5**1/3` calcule 5¹ ÷ 3. Mets l’exposant entre parenthèses, `5**(1/3)`.':
+      code(/\*\*\s*1\s*\/\s*\d/),
+    ...(data.prompt.includes('log_{10}')
+      ? {
+          '`math.log` calcule le logarithme naturel ln\u00a0: le logarithme en base 10 s’écrit `math.log10`.':
+            code(/\blog\s*\(/),
+        }
+      : {}),
+    ...(data.inexact !== undefined || data.rounded
+      ? {
+          'Écris le calcul lui-même\u00a0: c’est Python qui doit le faire, même s’il ne tombe pas juste.':
+            code(/^[^-+*/]*$/),
+        }
+      : {}),
+    ...(typeof data.answer === 'number'
+      ? {
+          'Ta valeur est juste à l’arrondi près, mais Python obtient un autre dernier chiffre en faisant le calcul tel qu’il est écrit\u00a0: écris-le comme dans l’énoncé.':
+            expect.toShow(data.answer),
+        }
+      : {}),
+  }
+}
 
 /**
  * Exact decimal value of the double closest to `number`,
@@ -52,6 +97,10 @@ export const Calculator = createDerivedStep(PythonCode, {
     answer: v.union([v.number(), v.string()]),
     inexact: v.optional(v.array(v.string())),
     rounded: v.optional(v.boolean()),
+    /** The frequent mistakes of this calculation, as `PythonCode`'s, before those of any calculation. */
+    mistakes: omitFromJSON(
+      v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
+    ),
   },
   data: (props) => ({
     prompt: <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
@@ -145,6 +194,13 @@ export const Calculator = createDerivedStep(PythonCode, {
       <p>
         La réponse est incorrecte. <CheckMark value={false} />
       </p>
+      <PythonMistake
+        code={ctx.inputs.code}
+        mistakes={(expect) => ({
+          ...ctx.data.mistakes?.(expect),
+          ...calculatorMistakes(ctx.data, expect),
+        })}
+      />
     </Show>
   ),
   name: 'numerical/Calculator',

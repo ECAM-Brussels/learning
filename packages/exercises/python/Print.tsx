@@ -2,7 +2,8 @@ import { CheckMark, Highlight } from '@learning/components'
 import { createDerivedStep, schemas } from '@learning/core'
 import { createSignal, Show } from 'solid-js'
 import * as v from 'valibot'
-import { PythonCode } from './Code'
+import { PythonCode, PythonMistake } from './Code'
+import { stripLiterals } from './mistakes'
 
 /** A program that prints a message, which the student writes or corrects. */
 export const Print = createDerivedStep(PythonCode, {
@@ -39,6 +40,19 @@ export const Print = createDerivedStep(PythonCode, {
           </p>
         }
       >
+        <PythonMistake
+          code={ctx.inputs.code}
+          mistakes={(expect) => ({
+            [`Un texte s’écrit entre guillemets\u00a0: \`print('${ctx.data.message}')\`.`]:
+              expect.code.toSatisfy((code) =>
+                stripLiterals(code).includes(ctx.data.message.split(' ')[0] ?? ''),
+              ),
+            [`Le programme affiche encore le texte de départ\u00a0: remplace-le par \`${ctx.data.message}\`.`]:
+              expect.code.toSatisfy((code) => code.trim() === ctx.data.initialCode?.trim()),
+            [`Le texte affiché doit contenir \`${ctx.data.message}\`\u00a0: vérifie chaque lettre et chaque espace.`]:
+              expect.stdout().toMatch(/\S/),
+          })}
+        />
         <p>
           Malheureusement, la réponse est incorrecte. Pour afficher le message{' '}
           <input

@@ -1,14 +1,22 @@
 import { createDerivedStep, omitFromJSON } from '@learning/core'
+import type { python } from '@learning/repl'
 import { type JSX } from '@solidjs/web'
 import { For } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
+import { showsNothing, type Mistakes } from './mistakes'
+
+type Expect = ReturnType<typeof python.expect>
 
 export const Variables = createDerivedStep(PythonCode, {
   schema: {
     answer: v.union([v.number(), v.string()]),
     calculate: omitFromJSON(v.custom<JSX.Element>(() => true)),
     vars: v.record(v.string(), v.number()),
+    /** The frequent mistakes of this calculation, as `PythonCode`'s, before forgetting to show the answer. */
+    mistakes: omitFromJSON(
+      v.optional(v.custom<(expect: Expect) => Mistakes>((val) => typeof val === 'function')),
+    ),
   },
   data: (props) => ({
     prompt: (
@@ -35,6 +43,20 @@ export const Variables = createDerivedStep(PythonCode, {
         ]),
       ),
       'La réponse finale est correcte': expect.toShow(props.answer),
+    }),
+    mistakes: (expect) => ({
+      ...props.mistakes?.(expect),
+      ...Object.fromEntries(
+        Object.keys(props.vars).map((name) => [
+          `Python distingue les majuscules\u00a0: la variable s’appelle exactement \`${name}\`.`,
+          expect.code.toSatisfy(
+            (code) =>
+              new RegExp(`^\\s*${name}\\s*=`, 'im').test(code) &&
+              !new RegExp(`^\\s*${name}\\s*=`, 'm').test(code),
+          ),
+        ]),
+      ),
+      ...showsNothing(expect),
     }),
   }),
   skill: 'python/variables',

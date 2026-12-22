@@ -1,5 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
+import { gives, listsAsVectors, showsNothing } from '@learning/exercises/python/mistakes'
 import { dedent } from 'es-toolkit'
 
 export function Review() {
@@ -25,6 +26,15 @@ export function Review() {
           'numpy est importé': expect.code.toImport('numpy'),
           'cross est utilisé': expect.code.toCall('np.cross'),
           'dot ou @ est utilisé': expect.code.toMatch(/dot|@/),
+        })}
+        mistakes={(expect) => ({
+          'Le volume est un nombre\u00a0: `*` multiplie composante par composante, le produit scalaire s’écrit `@` ou `np.dot`.':
+            gives(
+              expect,
+              'import numpy as np\nnp.array([1, -2, 3]) * np.cross([4, 5, -6], [7, 8, -9])',
+            ),
+          ...listsAsVectors(expect),
+          ...showsNothing(expect),
         })}
         solution={{
           code: dedent /* python */ `
@@ -53,6 +63,14 @@ export function Review() {
             np.linalg.norm(A - B)
           `),
           'numpy est importé': expect.code.toImport('numpy'),
+        })}
+        mistakes={(expect) => ({
+          'La distance est la norme de la différence `B - A`\u00a0: tu as additionné les points.':
+            gives(expect, 'import numpy as np\nnp.linalg.norm(np.array([3, -10, -14]))'),
+          'Tu donnes le vecteur `B - A`\u00a0: la distance est sa norme, `np.linalg.norm(…)`.':
+            gives(expect, 'import numpy as np\nnp.array([5, -24, 2])'),
+          ...listsAsVectors(expect),
+          ...showsNothing(expect),
         })}
         solution={{
           code: dedent /* python */ `
@@ -83,6 +101,31 @@ export function Review() {
           `),
           'numpy est importé': expect.code.toImport('numpy'),
           'arccos est utilisé': expect.code.toCall('np.arccos'),
+        })}
+        mistakes={(expect) => ({
+          'Ton angle est en radians\u00a0: convertis-le en degrés avec `np.degrees(…)`.': gives(
+            expect,
+            dedent /* python */ `
+              import numpy as np
+              a = np.array([4, -3, 2, 9])
+              b = np.array([-6, 1, 13, -4])
+              np.arccos(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+            `,
+          ),
+          'Tu donnes le cosinus de l’angle\u00a0: l’angle lui-même s’obtient avec `np.arccos`.':
+            gives(
+              expect,
+              dedent /* python */ `
+              import numpy as np
+              a = np.array([4, -3, 2, 9])
+              b = np.array([-6, 1, 13, -4])
+              np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+            `,
+            ),
+          'Sans parenthèses, `/` ne divise que par la première norme\u00a0: écris `/ (np.linalg.norm(a) * np.linalg.norm(b))`.':
+            expect.code.toMatch(/\/\s*np\.linalg\.norm\(\w+\)\s*\*\s*np\.linalg\.norm/),
+          ...listsAsVectors(expect),
+          ...showsNothing(expect),
         })}
         solution={{
           code: dedent /* python */ `
@@ -115,6 +158,14 @@ export function Review() {
           'sqrt est utilisé': expect.code.toCall('np.sqrt'),
           "linalg n'est pas utilisé": expect.code.not.toMatch(/linalg/),
         })}
+        mistakes={(expect) => ({
+          'Tu donnes la somme des carrés des coordonnées\u00a0: la norme en est la racine carrée.':
+            gives(expect, '9 + 4 + 16 + 81'),
+          '`np.linalg.norm` est justement ce que l’exercice te demande de refaire\u00a0: calcule la racine de la somme des carrés.':
+            expect.code.toMatch(/linalg/),
+          ...listsAsVectors(expect),
+          ...showsNothing(expect),
+        })}
         solution={{
           code: dedent /* python */ `
             import numpy as np
@@ -140,6 +191,31 @@ export function Review() {
             (np.dot(a, b) / np.dot(b, b)) * b
           `),
           'numpy est importé': expect.code.toImport('numpy'),
+        })}
+        mistakes={(expect) => ({
+          'Tu donnes la projection scalaire, un nombre\u00a0: la projection vectorielle est un vecteur, parallèle à b.':
+            expect.output().toSatisfy((text) => !Number.isNaN(Number(text))),
+          'Tu as divisé par la norme de b\u00a0: pour la projection vectorielle, il faut diviser par son carré, `b @ b`.':
+            gives(
+              expect,
+              dedent /* python */ `
+                import numpy as np
+                a = np.array([4, -3, 2, 9])
+                b = np.array([-6, 1, 13, -4])
+                (a @ b) / np.linalg.norm(b) * b
+              `,
+            ),
+          'Tu as projeté b sur a\u00a0: ici, c’est a qu’on projette sur b.': gives(
+            expect,
+            dedent /* python */ `
+              import numpy as np
+              a = np.array([4, -3, 2, 9])
+              b = np.array([-6, 1, 13, -4])
+              (a @ b) / (a @ a) * a
+            `,
+          ),
+          ...listsAsVectors(expect),
+          ...showsNothing(expect),
         })}
         solution={{
           code: dedent /* python */ `

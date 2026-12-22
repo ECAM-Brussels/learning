@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- Replacing these steps with PythonCode changes what they save: it waits for `next`. */
+/* eslint-disable @typescript-eslint/no-deprecated -- Matplotlib keeps the answers saved under its name. */
 import { Remark } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
-import { PythonCode } from '@learning/exercises/python/Code'
 import { Matplotlib } from '@learning/exercises/python/Matplotlib'
 import { dedent } from 'es-toolkit/string'
 import { Code } from './_functions'
@@ -16,7 +15,15 @@ export const PiecewiseLinear = () => (
           , {tex`(1, 1)`}, et {tex`(2, 0)`}.
         </p>
       }
-      tests={[{ type: 'points', x: [0, 1, 2], y: [0, 1, 0] }]}
+      tests={(expect) => ({
+        'La figure contient les points demandés': expect.matplotlib.line([0, 1, 2], [0, 1, 0]),
+      })}
+      mistakes={(expect) => ({
+        '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([0, 1, 2], [0, 1, 0])`.':
+          expect.matplotlib.line([0, 0], [1, 1]),
+        '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
+          expect.matplotlib.scatter([0, 1, 2], [0, 1, 0]),
+      })}
       solution={{
         code: dedent /* python */ `
           import matplotlib.pyplot as plt
@@ -33,7 +40,15 @@ export const PiecewiseLinear = () => (
           {tex`(3, -2)`}, {tex`(5, 7)`}, et {tex`(7, 3)`}.
         </p>
       }
-      tests={[{ type: 'points', x: [3, 5, 7], y: [-2, 7, 3] }]}
+      tests={(expect) => ({
+        'La figure contient les points demandés': expect.matplotlib.line([3, 5, 7], [-2, 7, 3]),
+      })}
+      mistakes={(expect) => ({
+        '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([3, 5, 7], [-2, 7, 3])`.':
+          expect.matplotlib.line([3, -2], [5, 7]),
+        '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
+          expect.matplotlib.scatter([3, 5, 7], [-2, 7, 3]),
+      })}
       solution={{
         code: dedent /* python */ `
           import matplotlib.pyplot as plt
@@ -50,155 +65,20 @@ export const PiecewiseLinear = () => (
           {tex`(-1, 4)`}, {tex`(2, 10)`}, et {tex`(5, -11)`}.
         </p>
       }
-      tests={[{ type: 'points', x: [-1, 2, 5], y: [4, 10, -11] }]}
+      tests={(expect) => ({
+        'La figure contient les points demandés': expect.matplotlib.line([-1, 2, 5], [4, 10, -11]),
+      })}
+      mistakes={(expect) => ({
+        '`plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées\u00a0: `plt.plot([-1, 2, 5], [4, 10, -11])`.':
+          expect.matplotlib.line([-1, 4], [2, 10]),
+        '`plt.scatter` place des points isolés\u00a0: `plt.plot` les relie par des segments.':
+          expect.matplotlib.scatter([-1, 2, 5], [4, 10, -11]),
+      })}
       solution={{
         code: dedent /* python */ `
           import matplotlib.pyplot as plt
 
           plt.plot([-1, 2, 5], [4, 10, -11])
-        `,
-      }}
-    />
-  </Sequence>
-)
-
-export const Discretization = () => (
-  <Sequence id="discretization">
-    <PythonCode
-      skill="python/numpy/linspace"
-      prompt={
-        <p>
-          Créez une variable <Code>x</Code> contenant {tex`100`} points uniformément répartis entre{' '}
-          {tex`0`} et {tex`10`}.
-        </p>
-      }
-      tests={[
-        {
-          desc: 'La variable x est un vecteur de 100 points',
-          test: 'len(x)',
-          check: (output) => output.result === '100',
-        },
-        {
-          desc: 'La première composante de x est 0',
-          test: 'x[0]',
-          check: (output) => output.result === '0',
-        },
-        {
-          desc: 'La dernière composante de x est 10',
-          test: 'x[-1]',
-          check: (output) => output.result === '10',
-        },
-        {
-          desc: 'Les points de x sont uniformément répartis entre 0 et 10',
-          test: dedent /* python */ `
-            import numpy as np
-            np.allclose(np.diff(x), np.diff(x)[0])
-          `,
-          check: (output) => output.result?.toLowerCase() === 'true',
-        },
-      ]}
-      solution={{
-        code: dedent /* python */ `
-          import numpy as np
-
-          x = np.linspace(0, 10, 100)
-        `,
-      }}
-    />
-    <PythonCode
-      skill="python/numpy/linspace"
-      prompt={
-        <p>
-          Définissez un vecteur <Code>x</Code> contenant {tex`50`} points uniformément répartis
-          entre {tex`-\pi`} et {tex`\pi`}.
-        </p>
-      }
-      tests={[
-        {
-          desc: 'La variable x est un vecteur de 50 points',
-          test: 'len(x)',
-          check: (output) => output.result === '50',
-        },
-        {
-          desc: 'La première composante de x est -pi',
-          test: 'x[0]',
-          check: (output) => output.result === (-Math.PI).toString(),
-        },
-        {
-          desc: 'La dernière composante de x est pi',
-          test: 'x[-1]',
-          check: (output) => output.result === Math.PI.toString(),
-        },
-        {
-          desc: 'Les points de x sont uniformément répartis',
-          test: dedent /* python */ `
-            import numpy as np
-            np.allclose(np.diff(x), np.diff(x)[0])
-          `,
-          check: (output) => output.result?.toLowerCase() === 'true',
-        },
-      ]}
-      solution={{
-        code: dedent /* python */ `
-          import numpy as np
-
-          x = np.linspace(-np.pi, np.pi, 50)
-        `,
-      }}
-    />
-    <PythonCode
-      skill="python/numpy/linspace"
-      prompt={
-        <>
-          <p>
-            Définissez un vecteur <Code>x</Code> contenant les nombres entiers naturels de {tex`0`}{' '}
-            à {tex`10`}. Ensuite, utilisez <Code>x</Code> pour définir un vecteur <Code>y</Code>{' '}
-            contenant les 11 premiers termes de la suite géométrique {tex`3, 6, 12, \dots`}.
-          </p>
-          <p>
-            <em>Indication</em>: l'exponentielle est bien vectorisée également.
-          </p>
-        </>
-      }
-      tests={[
-        {
-          desc: 'La variable x a le bon nombre de composantes',
-          test: 'len(x)',
-          check: (output) => output.result === '11',
-        },
-        {
-          desc: 'La première composante de x est 0',
-          test: 'x[0]',
-          check: (output) => output.result === '0',
-        },
-        {
-          desc: 'La dernière composante de x est 10',
-          test: 'x[-1]',
-          check: (output) => output.result === '10',
-        },
-        {
-          desc: 'Les points de x sont uniformément répartis',
-          test: dedent /* python */ `
-            import numpy as np
-            np.allclose(np.diff(x), np.diff(x)[0])
-          `,
-          check: (output) => output.result?.toLowerCase() === 'true',
-        },
-        {
-          desc: 'La variable y est la suite géométrique de raison 2 et de premier terme 3',
-          test: dedent /* python */ `
-            import numpy as np
-            np.allclose(y, 3 * 2 ** x)
-          `,
-          check: (output) => output.result?.toLowerCase() === 'true',
-        },
-      ]}
-      solution={{
-        code: dedent /* python */ `
-          import numpy as np
-
-          x = np.arange(11)
-          y = 3 * 2**x
         `,
       }}
     />
@@ -214,7 +94,9 @@ export const Polynomials = () => (
           Tracez le graphe de {tex`f(x) = x^2 - 5x + 3`} sur {tex`[-4, 4]`}.
         </p>
       }
-      tests={[{ type: 'plot', x: [-4, 4], y: 'x**2 - 5*x + 3', n: 40 }]}
+      tests={(expect) => ({
+        'La figure contient la courbe demandée': expect.matplotlib.plot('x**2 - 5*x + 3', -4, 4),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -232,7 +114,9 @@ export const Polynomials = () => (
           Tracez le graphe de {tex`f(x) = 1 / (x^2 + 1)`} sur {tex`[-1, 1]`}.
         </p>
       }
-      tests={[{ type: 'plot', x: [-1, 1], y: '1 / (x**2 + 1)', n: 40 }]}
+      tests={(expect) => ({
+        'La figure contient la courbe demandée': expect.matplotlib.plot('1 / (x**2 + 1)', -1, 1),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -250,7 +134,13 @@ export const Polynomials = () => (
           Tracez le graphe de {tex`f(x) = x^3 - 3x^2 + 5x - 1`} sur {tex`[0, 7]`}.
         </p>
       }
-      tests={[{ type: 'plot', x: [0, 7], y: 'x**3 - 3*x**2 + 5*x - 1', n: 40 }]}
+      tests={(expect) => ({
+        'La figure contient la courbe demandée': expect.matplotlib.plot(
+          'x**3 - 3*x**2 + 5*x - 1',
+          0,
+          7,
+        ),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -273,7 +163,13 @@ export const Vectorization = () => (
           Tracez le graphe de {tex`f(x) = \ln x`} sur {tex`[3, 7]`}.
         </p>
       }
-      tests={[{ type: 'plot', x: [3, 7], y: 'np.log(x)', n: 40 }]}
+      tests={(expect) => ({
+        'La figure contient la courbe demandée': expect.matplotlib.plot('np.log(x)', 3, 7),
+      })}
+      mistakes={(expect) => ({
+        '`np.log` est le logarithme naturel ln\u00a0: `np.log10` est celui en base 10.':
+          expect.matplotlib.plot('np.log10(x)', 3, 7),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -291,7 +187,9 @@ export const Vectorization = () => (
           Tracez le graphe de {tex`f(x) = \sqrt x`} sur {tex`[0, 9]`}.
         </p>
       }
-      tests={[{ type: 'plot', x: [0, 9], y: 'np.sqrt(x)', n: 40 }]}
+      tests={(expect) => ({
+        'La figure contient la courbe demandée': expect.matplotlib.plot('np.sqrt(x)', 0, 9),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -315,11 +213,19 @@ export const PrettyPlots = () => (
           affichés et correctement nommés.
         </p>
       }
-      tests={[
-        { type: 'axes', value: 'both' },
-        { type: 'axisLabels', x: /x/i, y: /y/i },
-        { type: 'plot', x: [-1, 1], y: 'x**3', n: 40 },
-      ]}
+      tests={(expect) => ({
+        'La figure contient les axes demandés': expect.code.toSatisfy(
+          (code) =>
+            /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+        ),
+        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
+        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'La courbe de x³ est tracée': expect.matplotlib.plot('x**3', -1, 1),
+      })}
+      mistakes={(expect) => ({
+        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -342,11 +248,19 @@ export const PrettyPlots = () => (
           affichés et correctement nommés.
         </p>
       }
-      tests={[
-        { type: 'axes', value: 'both' },
-        { type: 'axisLabels', x: /x/i, y: /y/i },
-        { type: 'plot', x: [-2, 2], y: 'x**2', n: 40 },
-      ]}
+      tests={(expect) => ({
+        'La figure contient les axes demandés': expect.code.toSatisfy(
+          (code) =>
+            /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+        ),
+        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
+        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'La courbe de x² est tracée': expect.matplotlib.plot('x**2', -2, 2),
+      })}
+      mistakes={(expect) => ({
+        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -370,13 +284,21 @@ export const PrettyPlots = () => (
           doit être {tex`\cos x`}.
         </p>
       }
-      tests={[
-        { type: 'axes', value: 'both' },
-        { type: 'axisLabels', x: /x/i, y: /y/i },
-        { type: 'grid', value: true },
-        { type: 'title', pattern: /cos x/i },
-        { type: 'plot', x: [-Math.PI, Math.PI], y: `np.cos(x)`, n: 40 },
-      ]}
+      tests={(expect) => ({
+        'La figure contient les axes demandés': expect.code.toSatisfy(
+          (code) =>
+            /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+        ),
+        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
+        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'La figure contient la grille': expect.matplotlib.grid(),
+        'Le titre de la figure est cos x': expect.matplotlib.title().toMatch(/cos\s*\(?\s*x/i),
+        'La courbe de cos x est tracée': expect.matplotlib.plot('np.cos(x)', -Math.PI, Math.PI),
+      })}
+      mistakes={(expect) => ({
+        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -408,16 +330,30 @@ export const MultiplePlots = () => (
           {tex`y`}.
         </p>
       }
-      tests={[
-        { type: 'axes', value: 'both' },
-        { type: 'axisLabels', x: /x/i, y: /y/i },
-        { type: 'grid', value: true },
-        { type: 'lineCount', value: 5 },
-        { type: 'sameScale' },
-        { type: 'plot', x: [0, 1], y: 'x**2', n: 40 },
-        { type: 'plot', x: [0, 1], y: 'x', n: 40 },
-        { type: 'plot', x: [0, 1], y: 'np.sqrt(x)', n: 40 },
-      ]}
+      tests={(expect) => ({
+        'La figure contient les axes demandés': expect.code.toSatisfy(
+          (code) =>
+            /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+        ),
+        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
+        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'La figure contient la grille': expect.matplotlib.grid(),
+        'La figure contient 5 courbes, axes compris': expect.matplotlib.lineCount().toBe(5),
+        "L'échelle est la même pour les deux axes": expect.matplotlib.sameScale().toBe(true),
+        'La courbe de x² est tracée': expect.matplotlib.plot('x**2', 0, 1),
+        'La courbe de x est tracée': expect.matplotlib.plot('x', 0, 1),
+        'La courbe de √x est tracée': expect.matplotlib.plot('np.sqrt(x)', 0, 1),
+      })}
+      mistakes={(expect) => ({
+        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+        'Pour la même échelle sur les deux axes, appelle `plt.axis("equal")`.': expect.matplotlib
+          .sameScale()
+          .toBe(false),
+        'La droite `h(x) = x` se trace aussi\u00a0: `plt.plot(x, x)`.': expect.matplotlib
+          .lineCount()
+          .toBe(4),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np
@@ -454,15 +390,31 @@ export const MultiplePlots = () => (
           doit être <Code>Approximation polynomiale</Code>.
         </p>
       }
-      tests={[
-        { type: 'axes', value: 'both' },
-        { type: 'axisLabels', x: /x/i, y: /y/i },
-        { type: 'grid', value: true },
-        { type: 'lineCount', value: 4 },
-        { type: 'title', pattern: /Approximation polynomiale/i },
-        { type: 'plot', x: [-Math.PI, Math.PI], y: `np.sin(x)`, n: 40 },
-        { type: 'plot', x: [-Math.PI, Math.PI], y: `x - x**3/6 + x**5/120`, n: 40 },
-      ]}
+      tests={(expect) => ({
+        'La figure contient les axes demandés': expect.code.toSatisfy(
+          (code) =>
+            /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+        ),
+        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
+        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'La figure contient la grille': expect.matplotlib.grid(),
+        'La figure contient 4 courbes, axes compris': expect.matplotlib.lineCount().toBe(4),
+        'Le titre de la figure est Approximation polynomiale': expect.matplotlib
+          .title()
+          .toMatch(/Approximation polynomiale/i),
+        'La courbe de sin x est tracée': expect.matplotlib.plot('np.sin(x)', -Math.PI, Math.PI),
+        'La courbe de g est tracée': expect.matplotlib.plot(
+          'x - x**3/6 + x**5/120',
+          -Math.PI,
+          Math.PI,
+        ),
+      })}
+      mistakes={(expect) => ({
+        'Tracer les axes, c’est tracer les droites `y = 0` et `x = 0`\u00a0: `plt.axhline(0)` et `plt.axvline(0)`.':
+          expect.code.not.toMatch(/\bax[hv]line\s*\(\s*0\s*[,)]/),
+        '`x**3 / 6` et `x**5 / 120` sont soustrait et ajouté\u00a0: vérifie les signes de `g`.':
+          expect.matplotlib.plot('x + x**3/6 + x**5/120', -Math.PI, Math.PI),
+      })}
       solution={{
         code: dedent /* python */ `
           import numpy as np

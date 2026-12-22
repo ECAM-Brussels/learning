@@ -220,7 +220,10 @@ These rules hold whatever the task:
   `createDerivedStep`'s data function and a bank question's `render` are pure,
   and `generate` draws only from the `random` it receives.
 - Python exercises are `PythonCode` steps tested with `expect`;
-  the `{ desc, test, check }` tests, `Matplotlib` and `PythonFunction` are deprecated.
+  `Matplotlib` and `PythonFunction` are deprecated, kept for the answers saved under their names.
+  A wrong answer's feedback names its mistake: give the exercise's frequent ones in `mistakes`,
+  the most frequent first, each what the coach says, keyed to a check that passes when the code makes it
+  (`gives` and the helpers of `packages/exercises/python/mistakes.ts`).
   Write their Python, models and starting code included, as ``dedent /* python */ `…` `` (`dedent` from `es-toolkit/string`),
   not as a string with `\n`: VS Code then highlights it as Python.
   Code of a single line goes without `dedent`, which needs lines of its own: ``/* python */ `print(42)` ``.
