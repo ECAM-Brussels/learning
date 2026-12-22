@@ -1,4 +1,4 @@
-import { Heading, Meta, SkillMap } from '@learning/components'
+import { Meta, SkillMap } from '@learning/components'
 import { getDomain, isSkillId } from '@learning/skills'
 import { useParams } from '@solidjs/router'
 import { Match, Switch } from 'solid-js'
@@ -18,7 +18,6 @@ export default function SkillPage() {
       <Match when={getDomain(params.id)}>
         {(domain) => (
           <Meta href={paths.skills(domain().id)()} title={domain().label.fr} toc={false}>
-            <Heading level={1}>{domain().label.fr}</Heading>
             <SkillMap view={domain().view} href={(id) => paths.skills(id)()} />
           </Meta>
         )}
