@@ -62,16 +62,16 @@ export const LargestNumber = () => (
         'The example': expect
           .function('largest_number')
           .toBehaveLike(LARGEST_MODEL, ['largest_number([3, 30, 34, 5, 9])']),
-        'Not the largest first: 10 and 2': expect
+        'Not the largest first: `10` and `2`': expect
           .function('largest_number')
           .toBehaveLike(LARGEST_MODEL, ['largest_number([10, 2])']),
-        'Not the strings in decreasing order: 824 and 8247': expect
+        'Not the strings in decreasing order: `824` and `8247`': expect
           .function('largest_number')
           .toBehaveLike(LARGEST_MODEL, [
             'largest_number([824, 8247])',
             'largest_number([121, 12])',
           ]),
-        'Only zeros make "0"': expect
+        'Only zeros make `"0"`': expect
           .function('largest_number')
           .toBehaveLike(LARGEST_MODEL, ['largest_number([0, 0])', 'largest_number([0])']),
         'Longer lists': expect
@@ -302,7 +302,7 @@ export const ActivitySelection = () => (
           pass
     `}
       tests={(expect) => ({
-        'select_activities is defined': expect.function('select_activities').toExist(),
+        '`select_activities` is defined': expect.function('select_activities').toExist(),
         'The example': expect
           .function('select_activities')
           .toPass(ACTIVITIES_CHECK, [[ACTIVITIES]]),

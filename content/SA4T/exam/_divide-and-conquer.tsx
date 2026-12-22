@@ -207,7 +207,7 @@ export const DivideAndConquerPractice = () => (
             'isqrt((10**20 + 7)**2 - 1)',
             'isqrt((10**20 + 7)**2)',
           ]),
-        'math is not used': expect.code.not.toImport('math'),
+        '`math` is not used': expect.code.not.toImport('math'),
       })}
       solution={{
         code: dedent /* python */ `
@@ -255,7 +255,7 @@ export const DivideAndConquerPractice = () => (
             [3, 8, 9, 12, 20, 31, 40].map((_, i, xs) => xs[(i + k) % 7]),
           ]),
         ),
-        'min is not used': expect.code.not.toCall('min'),
+        '`min` is not used': expect.code.not.toCall('min'),
       })}
       solution={{
         code: dedent /* python */ `

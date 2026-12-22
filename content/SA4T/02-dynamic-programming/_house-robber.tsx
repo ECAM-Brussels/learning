@@ -59,7 +59,7 @@ export const HouseRobber = () => (
           pass
     `}
       tests={(expect) => ({
-        'max_loot is correct': expect
+        '`max_loot` is correct': expect
           .function('max_loot')
           .toBehaveLike(LOOT_MODEL, [
             'max_loot([2, 7, 9, 3, 1])',
@@ -125,7 +125,7 @@ export const HouseRobber = () => (
           pass
     `}
       tests={(expect) => ({
-        'loot_houses is defined': expect.function('loot_houses').toExist(),
+        '`loot_houses` is defined': expect.function('loot_houses').toExist(),
         'The example': expect
           .function('loot_houses')
           .toPass(LOOT_CHECK, ['loot_houses([2, 7, 9, 3, 1])']),

@@ -73,10 +73,10 @@ export const PythonLive = () => (
             return total
       `}
       tests={(expect) => ({
-        'somme(1) vaut 1': expect.with('somme(1)').toReturn(1),
-        'somme(4) vaut 10': expect.with('somme(4)').toReturn(10),
-        'somme(100) vaut 5050': expect.with('somme(100)').toReturn(5050),
-        "Le code n'utilise pas sum": expect.code.not.toMatch(/sum\(/),
+        '`somme(1)` vaut `1`': expect.with('somme(1)').toReturn(1),
+        '`somme(4)` vaut `10`': expect.with('somme(4)').toReturn(10),
+        '`somme(100)` vaut `5050`': expect.with('somme(100)').toReturn(5050),
+        "Le code n'utilise pas `sum`": expect.code.not.toMatch(/sum\(/),
       })}
     />
   </Panel>

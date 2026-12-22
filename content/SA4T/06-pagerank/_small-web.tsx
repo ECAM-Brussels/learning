@@ -97,7 +97,7 @@ export const SmallWebPractice = () => (
         'Each column sums to 1': expect
           .with('[sum(row[j] for row in T) for j in range(5)]')
           .toEqual('[1, 1, 1, 1, 1]', 1e-9),
-        'T is the transition matrix': expect.with('T').toEqual(MATRIX, 1e-9),
+        '`T` is the transition matrix': expect.with('T').toEqual(MATRIX, 1e-9),
       })}
       solution={{
         code: dedent /* python */ `
@@ -130,7 +130,7 @@ export const SmallWebPractice = () => (
         p = [1/5] * 5
       `}
       tests={(expect) => ({
-        'step multiplies T by p': expect.function('step').toBehaveLike(
+        '`step` multiplies `T` by `p`': expect.function('step').toBehaveLike(
           STEP_MODEL,
           [
             [SLIDES_T, [1, 0, 0, 0]],

@@ -56,7 +56,7 @@ export const LIS = () => (
           pass
     `}
       tests={(expect) => ({
-        'lis is correct': expect
+        '`lis` is correct': expect
           .function('lis')
           .toBehaveLike(LIS_MODEL, [
             'lis([10, 9, 2, 5, 3, 7, 101, 18])',
@@ -125,7 +125,7 @@ export const LIS = () => (
           pass
     `}
       tests={(expect) => ({
-        'lis_sequence is defined': expect.function('lis_sequence').toExist(),
+        '`lis_sequence` is defined': expect.function('lis_sequence').toExist(),
         'The example': expect
           .function('lis_sequence')
           .toPass(LIS_CHECK, ['lis_sequence([10, 9, 2, 5, 3, 7, 101, 18])']),

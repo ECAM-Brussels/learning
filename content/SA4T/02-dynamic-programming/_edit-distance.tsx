@@ -70,7 +70,7 @@ export const EditDistance = () => (
           pass
     `}
       tests={(expect) => ({
-        'edit_distance is correct': expect
+        '`edit_distance` is correct': expect
           .function('edit_distance')
           .toBehaveLike(EDIT_MODEL, [
             'edit_distance("kitten", "sitting")',
@@ -142,7 +142,7 @@ export const EditDistance = () => (
           pass
     `}
       tests={(expect) => ({
-        'edit_path is defined': expect.function('edit_path').toExist(),
+        '`edit_path` is defined': expect.function('edit_path').toExist(),
         'From kitten to sitting': expect
           .function('edit_path')
           .toPass(EDIT_CHECK, ['edit_path("kitten", "sitting")']),

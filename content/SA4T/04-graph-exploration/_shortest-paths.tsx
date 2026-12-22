@@ -148,7 +148,7 @@ export const ShortestPaths = () => (
             pass
       `}
       tests={(expect) => ({
-        'shortest_path is defined': expect.function('shortest_path').toExist(),
+        '`shortest_path` is defined': expect.function('shortest_path').toExist(),
         'The example': expect.function('shortest_path').toPass(PATH_CHECK, [[GRAPH, 'A', 'G']]),
         'Several shortest paths': expect
           .function('shortest_path')

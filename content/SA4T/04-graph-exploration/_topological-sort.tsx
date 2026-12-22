@@ -104,7 +104,7 @@ export const TopologicalSort = () => (
             pass
       `}
       tests={(expect) => ({
-        'topological_sort is defined': expect.function('topological_sort').toExist(),
+        '`topological_sort` is defined': expect.function('topological_sort').toExist(),
         'The example': expect.function('topological_sort').toPass(TOPOLOGICAL_CHECK, [[CLOTHES]]),
         'An empty graph': expect
           .function('topological_sort')
