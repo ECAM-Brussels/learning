@@ -7,7 +7,7 @@ import {
   type TableColumn,
 } from '@learning/components'
 import { getCourseProgress, type ClassProgress } from '@learning/core'
-import { createMemo, Show } from 'solid-js'
+import { createDeferred, createMemo, isPending, Show } from 'solid-js'
 import { paths } from '../../router'
 import { dateFormat } from '../_profile'
 
@@ -22,7 +22,10 @@ const correct = (exercises: Exercises) =>
  * Nothing is summed up over the class: anyone who opened an exercise counts, visitors from other classes too.
  */
 export function CourseTable(props: { course: string }) {
-  const progress = createMemo(() => getCourseProgress(props.course), { name: 'course-table' })
+  // Deferred, so that choosing another course doesn't hold the navigation:
+  // the previous course's table stays, dimmed under a spinner, until the new one arrives.
+  const progress = createDeferred(() => getCourseProgress(props.course), { name: 'course-table' })
+  const loading = createMemo(() => isPending(progress), { name: 'course-table-loading' })
   const columns = createMemo((): TableColumn<Row>[] => [
     {
       id: 'name',
@@ -78,21 +81,30 @@ export function CourseTable(props: { course: string }) {
     ) ?? 0
 
   return (
-    <Show
-      when={progress().students.length > 0}
-      fallback={
-        <p class="text-gray-500">Aucun·e étudiant·e n'a encore ouvert d'exercice de ce cours.</p>
-      }
-    >
-      <ProgressLegend class="mb-3" />
-      <div class="overflow-x-auto">
-        <Table
-          rows={progress().students}
-          columns={columns()}
-          key={(row) => row.student.id}
-          exportName={`progression-${props.course.replace(/^\//, '')}`}
-        />
+    <div class="relative min-h-24" aria-busy={loading() ? 'true' : 'false'}>
+      <div class={{ 'opacity-40': loading() }}>
+        <Show
+          when={progress().students.length > 0}
+          fallback={
+            <p class="text-gray-500">
+              Aucun·e étudiant·e n'a encore ouvert d'exercice de ce cours.
+            </p>
+          }
+        >
+          <ProgressLegend class="mb-3" />
+          <div class="overflow-x-auto">
+            <Table
+              rows={progress().students}
+              columns={columns()}
+              key={(row) => row.student.id}
+              exportName={`progression-${props.course.replace(/^\//, '')}`}
+            />
+          </div>
+        </Show>
       </div>
-    </Show>
+      <div class="absolute inset-x-0 top-8 flex justify-center" hidden={!loading()}>
+        <div class="size-10 animate-spin rounded-full border-4 border-sky-300 border-t-transparent" />
+      </div>
+    </div>
   )
 }
