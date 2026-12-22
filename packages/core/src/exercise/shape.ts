@@ -149,19 +149,20 @@ export function withVariable<T extends RawShape>(shape: T, field: keyof T & stri
 
 /** The schema of an answer to inputs `I`, every input optional until the student fills it in. */
 export type AnswerSchema<I extends RawShape> =
-  | v.GenericSchema<Partial<InferShape<I>>, Partial<InferShape<I, 'output'>>>
-  | v.GenericSchemaAsync<Partial<InferShape<I>>, Partial<InferShape<I, 'output'>>>
+  | v.GenericSchema<InferShape<I>, InferShape<I, 'output'>>
+  | v.GenericSchemaAsync<InferShape<I>, InferShape<I, 'output'>>
 
 /**
  * The schema of a new answer, async checks included,
  * whose messages are shown to the student until they hold (`issueMessages`).
+ * Every input is required, unless its schema is `v.optional`, as for a field a step shows only for some data.
  */
 export function NewAnswerSchema<I extends RawShape>(inputs: I): AnswerSchema<I> {
   const entries = resolveEntries(inputs)
   // Built from entries that `resolveEntries` can only type as any schema: `ResolveSchema` types them.
   return Object.values(entries).some(isAsync)
-    ? v.partialAsync(v.objectAsync(entries))
-    : v.partial(v.object(entries as Record<string, v.GenericSchema>))
+    ? v.objectAsync(entries)
+    : v.object(entries as Record<string, v.GenericSchema>)
 }
 
 /** The issue of a check that couldn't run, such as one whose request to SymAPI failed. */

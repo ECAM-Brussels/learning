@@ -112,6 +112,19 @@ describe('createStep', () => {
     })
   })
 
+  test('gives an optional input to grade as possibly missing', () => {
+    createStep({
+      schema: { data: {}, inputs: { x2: v.optional(schemas.vector2), y: 'string' } },
+      prompt: () => null,
+      grade: (ctx) => {
+        expectTypeOf(ctx.inputs.x2).toExtend<Vector | undefined>()
+        expectTypeOf<undefined>().toExtend<typeof ctx.inputs.x2>()
+        expectTypeOf(ctx.inputs.y).toEqualTypeOf<string>()
+        return true
+      },
+    })
+  })
+
   test('narrows a union of data on each member', () => {
     createStep({
       schema: {

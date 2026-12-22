@@ -3,7 +3,7 @@ import { dynamic, type JSX } from '@solidjs/web'
 import { mapValues } from 'es-toolkit'
 import { createMemo, createStore, isPending, snapshot, type Accessor } from 'solid-js'
 import { CustomSchemas } from '../schemas'
-import { isAsync, NewAnswerSchema, safeParseAnswer, type RawShape } from '../shape'
+import { isAsync, issueMessages, NewAnswerSchema, safeParseAnswer, type RawShape } from '../shape'
 import type { StepProps, StepSchema } from '../stepProps'
 import type { Draft, StepBodyProps } from './props'
 import type { SavedStep } from './saved'
@@ -17,6 +17,7 @@ function findFieldKind(schema: RawShape[string]): FieldKind {
   if (schema === CustomSchemas.quantity) return 'quantity'
   if (schema === CustomSchemas.vector2) return 'vector2'
   if (schema === CustomSchemas.vector3) return 'vector3'
+  if ('wrapped' in schema) return findFieldKind(schema.wrapped as RawShape[string])
   const base = 'pipe' in schema ? (schema.pipe as readonly unknown[])[0] : undefined
   return base ? findFieldKind(base as RawShape[string]) : 'text'
 }
@@ -123,6 +124,8 @@ export function useDraft<S extends StepSchema, B, A>(
     answerSchema,
     validation,
     isValid: () => validation().success,
+    /** The messages of the checks the draft fails, which the student sees until they hold. */
+    checkMessages: () => issueMessages(validation().issues),
     /** Whether a check that asks the CAS is still running on the draft. */
     isChecking: () => isAsync(answerSchema()) && isPending(validation),
     fields,

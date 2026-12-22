@@ -181,7 +181,10 @@ describe('Preview', () => {
     const input = screen.getAllByRole<HTMLInputElement>('textbox')[1]!
     input.value = '5'
     fireEvent.input(input)
-    fireEvent.click(await screen.findByRole('button', { name: 'Soumettre' }))
+    // Enabled once the answer, now complete, is validated.
+    const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Soumettre' })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
     await waitFor(() => expect(feedbacks()).toEqual(['Faux', 'Bravo']), { timeout: 3000 })
     expect(localStorage.length).toBe(0)
   })

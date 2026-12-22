@@ -10,7 +10,6 @@ import { GradingTools, toolClass } from './grading'
 import { ExerciseOptions } from './options'
 import { ExercisePlaceholder } from './placeholder'
 import { createMemoryContext, PreviewContext } from './preview'
-import { issueMessages } from './shape'
 import { ExerciseStats } from './stats'
 import { useComputed } from './step/computed'
 import { useDraft } from './step/draft'
@@ -203,12 +202,13 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
               <Loading>
                 <Show when={canSubmit() && !resetting()}>
-                  <CheckMessages messages={issueMessages(draft.validation().issues)} />
+                  <CheckMessages messages={draft.checkMessages()} />
                 </Show>
-                <Show when={canSubmit() && !resetting() && draft.isValid()}>
+                {/* A check's message takes its place; with a field left empty, it waits, disabled. */}
+                <Show when={canSubmit() && !resetting() && draft.checkMessages().length === 0}>
                   <SubmitButton
                     status={status()}
-                    disabled={status() !== 'ready' || draft.isChecking()}
+                    disabled={status() !== 'ready' || draft.isChecking() || !draft.isValid()}
                   />
                 </Show>
               </Loading>

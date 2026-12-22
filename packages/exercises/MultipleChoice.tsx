@@ -66,6 +66,8 @@ const _MultipleChoice = createStep({
     ),
     inputs: { selection: v.array(v.string()) },
   },
+  // Nothing ticked is an answer too, which the student can submit.
+  initialState: () => ({ selection: [] }),
   grade(ctx) {
     const selection = convertToSet(ctx.inputs.selection)
     const { answer, grade } = ctx.data

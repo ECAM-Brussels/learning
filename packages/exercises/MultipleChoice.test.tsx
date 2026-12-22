@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 
 await import('../core/src/exercise/test.mocks')
 
@@ -21,7 +21,11 @@ const { Choices, MultipleChoice } = await import('./MultipleChoice')
 const stored = (id: string) =>
   (JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as { state: unknown }[] | null)?.[0]
 const choose = (label: string) => fireEvent.click(screen.getByLabelText(label))
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+// The draft's last write shows once flushed, as the form's own submit does.
+const submit = () => {
+  flush()
+  fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+}
 const labels = () => screen.getAllByRole('radio').map((el) => el.parentElement?.textContent)
 
 const choices = { a: 'Alpha', b: 'Beta', c: 'Gamma', d: 'Delta' }

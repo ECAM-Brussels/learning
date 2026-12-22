@@ -51,9 +51,7 @@ export async function gradeAnswer<S extends StepSchema, B, A>(
   const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
   const state = await safeParseAnswer(NewAnswerSchema(step.schema.inputs), saved.state)
   if (!data.success || !state.success) return null
-  // `grade` takes every input, but the answer's schema is partial: an input left empty is missing.
-  const inputs = state.output as InferShape<S['inputs'], 'output'>
-  return (await gradeParsed(step, data.output, inputs)).correct
+  return (await gradeParsed(step, data.output, state.output)).correct
 }
 
 /** Grades an answer already parsed: what `compute` finds, then `grade`, with the mark of each input when it gives one. */

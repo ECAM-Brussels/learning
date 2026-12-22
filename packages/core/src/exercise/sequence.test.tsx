@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
-import { createMemo, untrack, useContext } from 'solid-js'
+import { createMemo, flush, untrack, useContext } from 'solid-js'
 import type { StoredStep } from './shape'
 
 const { hasPermissions } = await import('./test.mocks')
@@ -194,6 +194,7 @@ const answerIn = (el: HTMLElement, value: string) => {
   const input = within(findPage(el)).getAllByRole('textbox').at(-1) as HTMLInputElement
   input.value = value
   fireEvent.input(input)
+  flush()
   fireEvent.click(within(findPage(el)).getByRole('button', { name: 'Soumettre' }))
 }
 const pageButton = (n: number) => screen.getByRole('button', { name: String(n) })

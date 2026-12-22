@@ -99,8 +99,11 @@ async function answer(value: string, index = 0) {
   const input = (await screen.findAllByRole('textbox'))[index] as HTMLInputElement
   input.value = value
   fireEvent.input(input)
-  const buttons = screen.getAllByRole('button', { name: 'Soumettre' })
-  fireEvent.click(buttons[buttons.length - 1]!)
+  const buttons = screen.getAllByRole<HTMLButtonElement>('button', { name: 'Soumettre' })
+  const button = buttons[buttons.length - 1]!
+  // Enabled once the answer, now complete, is validated.
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
 }
 
 const eventually = (assertion: () => unknown) => waitFor(assertion, { timeout: 5000 })

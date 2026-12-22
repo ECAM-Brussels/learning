@@ -96,8 +96,9 @@ export function useSavedStep<S extends StepSchema, B, A>(
     /** The question's data, parsed. */
     data: () => (isGenerated() ? stored().data : sourceData()),
     /**
-     * The saved answer, parsed, as `grade` and `feedback` take it:
-     * every input, though one the student left empty is missing (the answer's schema is partial).
+     * The saved answer, parsed, as `feedback` and what follows the step take it once it is submitted.
+     * Its schema is partial, since a step is saved unanswered when seen,
+     * but a submitted answer gives every input its step requires.
      */
     answer: () => stored().state as TypesOf<S>['inputs'],
   }

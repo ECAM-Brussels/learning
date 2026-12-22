@@ -171,6 +171,16 @@ une colonne avec une case par composante,
 entre les délimiteurs du cours (`MathNotation`) ;
 la réponse se lit comme un `'vector'`, avec `isEqual`.
 
+Chaque champ doit être rempli :
+le bouton « Soumettre » reste grisé tant qu'un champ est vide.
+Un champ que l'exercice ne montre que pour certaines données est facultatif,
+avec `v.optional` :
+`grade` le reçoit alors peut-être vide (`undefined`).
+
+```tsx
+inputs: { x2: v.optional(schemas.vector2), x3: v.optional(schemas.vector3) },
+```
+
 ### Refuser une réponse qui n'a pas la bonne forme
 
 Une réponse qui ne peut pas être corrigée,

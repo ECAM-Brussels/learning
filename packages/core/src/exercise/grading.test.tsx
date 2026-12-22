@@ -1,7 +1,7 @@
 import { Boundary } from '@learning/components'
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { createMemo } from 'solid-js'
+import { createMemo, flush } from 'solid-js'
 
 const { countOpenReports, getUser, grading } = await import('./test.mocks')
 const { Step } = await import('./step')
@@ -48,6 +48,7 @@ const answer = (value: string) => {
   const input = screen.getByRole<HTMLInputElement>('textbox')
   input.value = value
   fireEvent.input(input)
+  flush()
   fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
 }
 

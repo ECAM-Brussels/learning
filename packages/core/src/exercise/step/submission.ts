@@ -67,28 +67,28 @@ export function useSubmission<S extends StepSchema, B, A>(
       // a step saved as soon as it is seen may still be loading, which `data()` would wait for.
       const before = snapshot(saved.step)
       const grading = { grade: props.grade, compute: props.compute }
-      const parsed = await safeParseAnswer(draft.answerSchema(), newState)
-      if (!parsed.success) {
-        // The checks' messages already tell the student why, but not the author of a preview,
-        // unless a check couldn't run, whose error is logged already.
-        if (ctx.inPreview && !parsed.issues.every(isUnchecked)) {
-          console.error(
-            'A preview answer is refused',
-            newState,
-            parsed.issues.map((issue) => issue.message),
-          )
-        }
-        return
-      }
-      const state = parsed.output
-      const submitted = Object.keys(state).length > 0
+      // An empty answer saves the question as seen, ungraded: the answer's schema would refuse it.
+      const submitted = Object.keys(newState).length > 0
+      let state: Partial<TypesOf<S>['inputs']> = {}
       let correct: boolean | undefined = undefined
       if (submitted) {
+        const parsed = await safeParseAnswer(draft.answerSchema(), newState)
+        if (!parsed.success) {
+          // The checks' messages already tell the student why, but not the author of a preview,
+          // unless a check couldn't run, whose error is logged already.
+          if (ctx.inPreview && !parsed.issues.every(isUnchecked)) {
+            console.error(
+              'A preview answer is refused',
+              newState,
+              parsed.issues.map((issue) => issue.message),
+            )
+          }
+          return
+        }
+        state = parsed.output
         setStatus('grading')
         affects(saved.step, 'submitted')
-        // `grade` takes every input, but the answer's schema is partial: an input left empty is missing.
-        const inputs = state as TypesOf<S>['inputs']
-        correct = (await gradeParsed(grading, before.data, inputs)).correct
+        correct = (await gradeParsed(grading, before.data, parsed.output)).correct
         setStatus('submitting')
       }
       const found = await skill.findSkill(before.data)

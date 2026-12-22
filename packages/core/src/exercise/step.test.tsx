@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { Loading, snapshot } from 'solid-js'
+import { flush, Loading, snapshot } from 'solid-js'
 import * as v from 'valibot'
 import type { StoredStep } from './shape'
 
@@ -82,7 +82,11 @@ const answer = (value: string) => {
   input.value = value
   fireEvent.input(input)
 }
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+// The draft's last write shows once flushed, as the form's own submit does.
+const submit = () => {
+  flush()
+  fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+}
 
 beforeEach(() => {
   visible = false
@@ -411,6 +415,7 @@ describe('Step', () => {
     const type = (i: number, value: string) => {
       field(i).value = value
       fireEvent.input(field(i))
+      flush()
       fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     }
     await screen.findByRole('textbox')
@@ -618,6 +623,7 @@ describe('Step', () => {
     const inputs = screen.getAllByRole<HTMLInputElement>('textbox')
     inputs[1]!.value = '2'
     fireEvent.input(inputs[1]!)
+    flush()
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     await waitFor(() => expect(stored('nested')).toHaveLength(2))
     expect(stored('nested')?.[1]).toMatchObject({
@@ -916,6 +922,45 @@ describe('createDerivedStep', () => {
     } finally {
       console.error = error
     }
+  })
+})
+
+describe('every input', () => {
+  const Pair = createStep({
+    schema: {
+      data: {},
+      inputs: { sum: 'string', product: 'string', note: v.optional(v.string()) },
+    },
+    prompt: (ctx) => (
+      <>
+        {ctx.inputs.sum}
+        {ctx.inputs.product}
+      </>
+    ),
+    grade: (ctx) => ctx.inputs.sum === '5' && ctx.inputs.product === '6' && !ctx.inputs.note,
+  })
+  const fill = (field: HTMLInputElement, value: string) => {
+    field.value = value
+    fireEvent.input(field)
+  }
+
+  test('must be filled before the answer can be submitted, unless it is optional', async () => {
+    render(() => <Pair id="every-input" />)
+    const [sum, product] = await screen.findAllByRole<HTMLInputElement>('textbox')
+    const button = screen.getByRole('button', { name: 'Soumettre' })
+    expect(button).toBeDisabled()
+    fill(sum!, '5')
+    flush()
+    expect(button).toBeDisabled()
+    fill(product!, '6')
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    await waitFor(() => expect(stored('every-input')?.[0]).toMatchObject({ correct: true }))
+  })
+
+  test('is graded only once all are given', async () => {
+    expect(await grade(Pair, {}, { sum: '5' } as never)).toBeNull()
+    expect(await grade(Pair, {}, { sum: '5', product: '6' })).toBe(true)
   })
 })
 
