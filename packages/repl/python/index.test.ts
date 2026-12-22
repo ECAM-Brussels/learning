@@ -3,7 +3,7 @@ import { dedent } from 'es-toolkit/string'
 import type { Options } from '.'
 import type { Output } from '../types'
 import { createExecutor, formatError } from './execute'
-import { SHOWS_NOTHING, type Check } from './expect'
+import { RETURNS_NOTHING, SHOWS_NOTHING, type Check } from './expect'
 import { createTestPython, helpers, loadTestPyodide } from './testing'
 
 setDefaultTimeout(120_000)
@@ -569,6 +569,20 @@ describe('functions', () => {
       passed: false,
       message: "la fonction moyenne n'est pas définie",
     })
+  })
+
+  test('names a function that computes its answer without returning it', async () => {
+    const check = (code: string) =>
+      runCheck(python.expect(code).function('moyenne').toBehaveLike(model, calls))
+    expect(await check('def moyenne(l):\n    sum(l) / len(l)')).toEqual({
+      passed: false,
+      message: 'moyenne([2, 4, 6]) renvoie None, au lieu de 4.0',
+      mistake: RETURNS_NOTHING,
+    })
+    // A function that returns, but None on this call, has another mistake.
+    expect(
+      await check('def moyenne(l):\n    if len(l) > 5:\n        return sum(l) / len(l)'),
+    ).not.toHaveProperty('mistake')
   })
 
   test("toPass runs the teacher's check on each call, and shows its message", async () => {

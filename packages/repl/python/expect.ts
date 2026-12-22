@@ -148,6 +148,9 @@ export function candidates(out: FinalOutput, source: Source): string[] {
 export const SHOWS_NOTHING =
   'Ton code calcule, mais ne montre rien\u00a0: écris le résultat seul sur la dernière ligne, ou affiche-le avec `print(…)`.'
 
+export const RETURNS_NOTHING =
+  'Ta fonction calcule, mais ne renvoie rien, donc `None`\u00a0: termine-la par `return`, suivi de la valeur à renvoyer.'
+
 /** The code ran fine, but gave nothing to read: no result, nothing printed. */
 const quiet = (out: FinalOutput) =>
   out.error === undefined && !out.result?.trim() && !out.stdout?.trim()
@@ -195,6 +198,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
         error?: string | null
         mistake?: string | null
         silent?: boolean
+        returns_nothing?: boolean
         raised?: string | null
       }
       const result: Answer = out.error
@@ -210,7 +214,9 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           ? { mistake: result.mistake }
           : result.silent && !state.called
             ? { mistake: SHOWS_NOTHING }
-            : {}),
+            : result.returns_nothing
+              ? { mistake: RETURNS_NOTHING }
+              : {}),
         ...(result.raised ? { raised: result.raised } : {}),
       }
     }
