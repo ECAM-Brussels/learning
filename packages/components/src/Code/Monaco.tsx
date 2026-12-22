@@ -1,12 +1,13 @@
 import type { JavaScriptFramework } from '@learning/repl'
 import { shikiToMonaco } from '@shikijs/monaco'
 import 'client-only'
+import { debounce } from 'es-toolkit'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import { CODE_PADDING, highlightedLine, LINE_NUMBERS } from './frame'
 import { CODE_THEME, loadHighlighter, loadLanguage } from './highlighter'
 import type { CodeLang, EditorProps } from './index'
-import { registerPython } from './python'
+import { findSignature, registerPython } from './python'
 import { lintPython } from './pythonLint'
 import {
   apiFiles,
@@ -124,6 +125,18 @@ export default function Code(props: EditorProps) {
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined
   let lint: monaco.IDisposable | undefined
+  let asked = 0
+  const showSignature = debounce(async () => {
+    const position = editor?.getPosition()
+    const ask = ++asked
+    if (!editor?.hasTextFocus() || !position) return props.onSignature?.(undefined)
+    const signature = await findSignature(
+      editor.getValue(),
+      position.lineNumber,
+      position.column - 1,
+    )
+    if (ask === asked) props.onSignature?.(signature)
+  }, 100)
   const [value, setValue] = createSignal(() => props.children)
 
   createEffect(value, (value) => {
@@ -226,6 +239,10 @@ export default function Code(props: EditorProps) {
       renderLineHighlightOnlyWhenFocus: true,
       // The box is narrower than a suggestion's details.
       fixedOverflowWidgets: true,
+      // Above the line, as Monaco puts them, they cover the question on the first lines:
+      // a name's help opens below it, and a call's signature shows in a bar above the code.
+      hover: { above: false },
+      parameterHints: { enabled: false },
       automaticLayout: true,
       minimap: { enabled: false },
       scrollbar: {
@@ -244,6 +261,11 @@ export default function Code(props: EditorProps) {
       cursorLine = position.lineNumber
       props.onCursorLine?.(cursorLine)
     })
+    if (props.onSignature) {
+      editor.onDidChangeCursorPosition(showSignature)
+      editor.onDidFocusEditorText(showSignature)
+      editor.onDidBlurEditorText(showSignature)
+    }
     editor.updateOptions({ scrollBeyondLastLine: false })
     editor.onDidContentSizeChange(({ contentHeight }) => {
       container.style.height = `${contentHeight}px`
@@ -265,6 +287,8 @@ export default function Code(props: EditorProps) {
     const model = editor?.getModel()
     lint?.dispose()
     lint = undefined
+    showSignature.cancel()
+    asked++
     editor?.dispose()
     model?.dispose()
     editor = undefined

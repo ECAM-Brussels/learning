@@ -1,6 +1,6 @@
 import { python } from '@learning/repl'
-import { noop } from 'es-toolkit'
 import type * as Monaco from 'monaco-editor'
+import { splitSignature } from './signature'
 
 let registered = false
 
@@ -15,7 +15,17 @@ export async function completePython(code: string, line: number, column: number)
 }
 
 /**
- * Completions, signature help and documentation on hover for Python editors, from Jedi in the Python worker:
+ * The signature of the call around a place in the code, its line counted from 1 and its column from 0, if any.
+ * The editor shows it in a bar above the code (`Code/index.tsx`) rather than in Monaco's box,
+ * which opens above the line, over the question.
+ */
+export async function findSignature(code: string, line: number, column: number) {
+  const [signature] = await python.complete(code, 'signatures', line, column)
+  return signature && splitSignature(signature)
+}
+
+/**
+ * Completions and documentation on hover for Python editors, from Jedi in the Python worker:
  * the standard library, NumPy, SymPy and whatever else the code imports, and what the last run computed.
  * Registered once for the page, the first time a Python editor is shown.
  */
@@ -59,28 +69,6 @@ export function registerPython(monaco: typeof Monaco) {
           range,
           sortText: String(index).padStart(4, '0'),
         })),
-      }
-    },
-  })
-
-  monaco.languages.registerSignatureHelpProvider('python', {
-    signatureHelpTriggerCharacters: ['(', ','],
-    signatureHelpRetriggerCharacters: [')'],
-    async provideSignatureHelp(model, position) {
-      const [code, line, column] = at(model, position)
-      const signatures = await python.complete(code, 'signatures', line, column)
-      if (signatures.length === 0) return null
-      return {
-        value: {
-          signatures: signatures.map((signature) => ({
-            label: signature.label,
-            documentation: signature.doc,
-            parameters: signature.params.map((label) => ({ label })),
-          })),
-          activeSignature: 0,
-          activeParameter: signatures[0]!.index ?? 0,
-        },
-        dispose: noop,
       }
     },
   })
