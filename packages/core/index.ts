@@ -38,7 +38,8 @@ export {
   type Student,
 } from './src/exercise/progress.remote'
 export { schemas } from './src/exercise/schemas'
-export { Sequence, preloadSequences } from './src/exercise/sequence'
+export { Sequence } from './src/exercise/sequence'
+export { preloadSequences } from './src/exercise/sequenceAnswers'
 export { withVariable } from './src/exercise/shape'
 export { Step as Exercise, Step } from './src/exercise/step'
 export type { Attempt, FeedbackProps, Nothing } from './src/exercise/stepProps'

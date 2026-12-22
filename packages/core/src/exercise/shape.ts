@@ -219,6 +219,20 @@ export function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {
   return RawObjectSchema(shape as RawShape)
 }
 
+/**
+ * A step's saved row as any step saves it, before its own schema reads it (`StoredStep`):
+ * what a guest's browser keeps, and what the server accepts from a browser.
+ */
+export const SavedRow = v.object({
+  skill: v.nullish(v.string()),
+  stepName: v.nullish(v.string()),
+  version: v.nullish(v.pipe(v.number(), v.integer(), v.minValue(1))),
+  data: v.record(v.string(), v.unknown()),
+  state: v.record(v.string(), v.unknown()),
+  submitted: v.optional(v.boolean()),
+  correct: v.nullish(v.boolean()),
+})
+
 export function StoredStep<D extends Shape, I extends RawShape>(data: D, inputs: I) {
   return v.object({
     skill: v.nullish(v.string(), undefined),

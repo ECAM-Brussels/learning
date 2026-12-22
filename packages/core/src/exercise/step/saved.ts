@@ -6,10 +6,9 @@ import {
   type Accessor,
 } from 'solid-js'
 import * as v from 'valibot'
-import local, { readSequence } from '../context.local'
-import { fetchSequence as fetchRemoteSequence } from '../context.remote'
 import { isAnotherStep, migrateSaved } from '../migrate'
 import { PreviewContext } from '../preview'
+import { fetchSavedSequence } from '../sequenceAnswers'
 import { StoredStep } from '../shape'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
 import type { StepPlace } from './place'
@@ -35,10 +34,8 @@ export function useSavedStep<S extends StepSchema, B, A>(
   const all = createMemo(
     async () => {
       const seq = sequenceContext()
-      if (preview) return preview.context.fetchSequence(seq)
-      const remoteSequence = fetchRemoteSequence(seq)
-      const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? { ...(await localSequence), ...readSequence(seq) }
+      if (preview) return (await preview.context.fetchSequence(seq)) ?? {}
+      return fetchSavedSequence(seq)
     },
     { name: 'all' },
   )

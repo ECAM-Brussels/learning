@@ -34,8 +34,8 @@ export const steps = snakeCase.table(
     stepName: text(),
     /** The version of the step that saved it (`migrations`): null before versions were, which reads as 1. */
     version: integer(),
-    data: jsonb().notNull(),
-    state: jsonb().notNull(),
+    data: jsonb().$type<Record<string, unknown>>().notNull(),
+    state: jsonb().$type<Record<string, unknown>>().notNull(),
     submitted: boolean().notNull().default(false),
     correct: boolean(),
 
@@ -131,8 +131,8 @@ export const gradingReports = snakeCase.table(
     // A copy rather than a reference: resetting or resubmitting an exercise deletes its rows.
     stepName: text(),
     version: integer(),
-    data: jsonb().notNull(),
-    state: jsonb().notNull(),
+    data: jsonb().$type<Record<string, unknown>>().notNull(),
+    state: jsonb().$type<Record<string, unknown>>().notNull(),
     correct: boolean(),
     comment: text().notNull().default(''),
     status: text({ enum: ['open', 'regraded', 'rejected'] })

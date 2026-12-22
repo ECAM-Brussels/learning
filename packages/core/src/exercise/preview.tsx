@@ -2,7 +2,12 @@
 import { query } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { createContext, createMemo, createSignal } from 'solid-js'
-import type { ExerciseContext, StepContext } from './context'
+import {
+  gradeExercise,
+  type ExerciseContext,
+  type SequenceKey,
+  type SequenceProgress,
+} from './context'
 import type { StoredStep } from './shape'
 import type { Turn } from './turns'
 
@@ -42,21 +47,19 @@ export function createMemoryContext(): ExerciseContext {
   }
   return {
     fetchSequence: query(
-      async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) =>
-        structuredClone(sequences.get(makeKey(ctx)) ?? {}),
+      async (ctx: SequenceKey) => structuredClone(sequences.get(makeKey(ctx)) ?? {}),
       `${name}-sequence`,
     ),
-    getProgress: query(async (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => {
-      const progress: Record<number, boolean | null> = {}
-      for (const [position, steps] of Object.entries(sequences.get(makeKey(ctx)) ?? {})) {
-        const answered = Object.values(steps).filter((step) => step.submitted)
-        if (answered.length === 0) progress[+position] = null
-        else if (answered.some((step) => step.correct === false)) progress[+position] = false
-        else if (answered.some((step) => step.correct == null)) progress[+position] = null
-        else progress[+position] = true
-      }
-      return progress
-    }, `${name}-progress`),
+    getProgress: query(
+      async (ctx: SequenceKey): Promise<SequenceProgress> =>
+        Object.fromEntries(
+          Object.entries(sequences.get(makeKey(ctx)) ?? {}).map(([position, steps]) => [
+            position,
+            gradeExercise(Object.values(steps)),
+          ]),
+        ),
+      `${name}-progress`,
+    ),
     saveStep: async (ctx, step) => {
       const sequence = ensureSequence(ctx)
       sequence[ctx.sequencePosition] ??= {}

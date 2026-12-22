@@ -4,12 +4,28 @@ import { createContext, onSettled, type Accessor } from 'solid-js'
 import type { Options } from './options'
 import type { StoredStep } from './shape'
 
-export type StepContext = {
-  url: string
-  sequenceId: string
-  sequencePosition: number
-  position: number
-  generated?: boolean
+/** A sequence, by its page and its id there. */
+export type SequenceKey = { url: string; sequenceId: string }
+/** An exercise of a sequence, at its position in it. */
+export type ExerciseKey = SequenceKey & { sequencePosition: number }
+/** A step of an exercise: 0 is the exercise, and each step its feedback asks follows. */
+export type StepKey = ExerciseKey & { position: number }
+/** Where a step is, and whether its sequence draws its exercises (`next`), whose saved data then comes back. */
+export type StepContext = StepKey & { generated?: boolean }
+
+/** A sequence's saved steps, by exercise, then by step. */
+export type SavedSequence = Record<number, Record<number, StoredStep | null | undefined>>
+/** Each exercise of a sequence: right, wrong, or answered without a grade (null). */
+export type SequenceProgress = Record<number, boolean | null | undefined>
+
+/**
+ * An exercise's grade from its steps, as the server sums them up (`exercises.ts`):
+ * wrong if a step is, ungraded (null) while a step is, right otherwise.
+ */
+export function gradeExercise(steps: readonly StoredStep[]): boolean | null {
+  if (steps.some((step) => step.correct === false)) return false
+  if (steps.some((step) => step.correct == null)) return null
+  return true
 }
 
 export const StepContext = createContext<Accessor<StepContext & { claim?: () => number }> | null>(
@@ -47,24 +63,18 @@ export type TeacherLinks = { student: (id: string) => string; course: (course: s
 export const TeacherLinks = createContext<TeacherLinks | null>(null)
 
 export type ExerciseContext = {
-  fetchSequence: CachedFunction<
-    (
-      ctx: Omit<StepContext, 'position' | 'sequencePosition'>,
-    ) => Promise<Record<number, Record<number, StoredStep | undefined | null>>>
-  >
-  getProgress: CachedFunction<
-    (
-      ctx: Omit<StepContext, 'position' | 'sequencePosition'>,
-    ) => Promise<Record<number, boolean | null | undefined>>
-  >
-  saveStep: (ctx: StepContext, step: StoredStep, options: Options) => Promise<void>
-  reset: (ctx: Omit<StepContext, 'position'>, options: Options) => Promise<void>
+  /** The answers saved in a sequence: null from the server when no one is signed in, whose answers are in their browser. */
+  fetchSequence: CachedFunction<(ctx: SequenceKey) => Promise<SavedSequence | null>>
+  /** The grade of each exercise of a sequence, null as `fetchSequence` is. */
+  getProgress: CachedFunction<(ctx: SequenceKey) => Promise<SequenceProgress | null>>
+  saveStep: (ctx: StepKey, step: StoredStep, options: Options) => Promise<void>
+  reset: (ctx: ExerciseKey, options: Options) => Promise<void>
   /** Records that the student asked for a step's help; only for a signed-in student, whose mastery it counts against. */
   recordHelp?: (
-    ctx: StepContext,
-    step: { data: unknown; skill?: string; stepName?: string; version?: number },
+    ctx: StepKey,
+    step: { data: Record<string, unknown>; skill?: string; stepName?: string; version?: number },
   ) => Promise<void>
-  getStats?: (ctx: Omit<StepContext, 'position' | 'sequencePosition'>) => Promise<
+  getStats?: (ctx: SequenceKey) => Promise<
     {
       id: string
       email: string
@@ -72,7 +82,7 @@ export type ExerciseContext = {
       progress: { i: number; correct: boolean | null }[]
     }[]
   >
-  watchStats?: (ctx: Omit<StepContext, 'position'>) => AsyncIterable<ExerciseStats>
+  watchStats?: (ctx: ExerciseKey) => AsyncIterable<ExerciseStats>
 }
 
 /** The id of the element around an exercise or a sequence on its page, to link to it from elsewhere. */
