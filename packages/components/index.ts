@@ -45,6 +45,7 @@ export * from './src/SkillMap'
 export * from './src/Spinner'
 export * from './src/SymbolicRepresentation'
 export * from './src/Table'
+export * from './src/TestResults'
 export * from './src/Video'
 export * from './src/Youtube'
 

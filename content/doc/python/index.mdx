@@ -28,9 +28,9 @@ import { dedent } from 'es-toolkit/string'
         pass
   `}
   tests={(expect) => ({
-    'carre(3) vaut 9': expect.with('carre(3)').toReturn(9),
-    'carre(-2) vaut 4': expect.with('carre(-2)').toReturn(4),
-    'carre(0.5) vaut 0.25': expect.with('carre(0.5)').toReturn(0.25),
+    '`carre(3)` vaut `9`': expect.with('carre(3)').toReturn(9),
+    '`carre(-2)` vaut `4`': expect.with('carre(-2)').toReturn(4),
+    '`carre(0.5)` vaut `0.25`': expect.with('carre(0.5)').toReturn(0.25),
   })}
 />
 ```
@@ -39,6 +39,9 @@ import { dedent } from 'es-toolkit/string'
 
 Chaque test a une description, affichée à l'étudiant·e avec une coche ou une croix,
 et une vérification écrite avec `expect`.
+Le code d'une description s'écrit entre accents graves,
+comme dans ``'`carre(3)` vaut `9`'``,
+et le reste comme du texte.
 La réponse est juste quand tous les tests passent.
 
 Écrivez le Python avec ``dedent /* python */ `…` `` (`dedent` vient de `es-toolkit/string`),
@@ -121,8 +124,8 @@ en l'appelant sur plusieurs entrées et en comparant ses réponses à celles de 
 
 ```tsx
 tests={(expect) => ({
-  'moyenne est définie': expect.function('moyenne').toExist(),
-  'moyenne est correcte': expect.function('moyenne').toBehaveLike(
+  '`moyenne` est définie': expect.function('moyenne').toExist(),
+  '`moyenne` est correcte': expect.function('moyenne').toBehaveLike(
     dedent /* python */ `
       def moyenne(l):
           return sum(l) / len(l)
