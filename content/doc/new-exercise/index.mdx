@@ -289,7 +289,17 @@ Vérifiez ensuite l'exercice dans le navigateur, en répondant juste puis faux.
   il a sa place dans le dossier `packages/exercises`, rangé par matière :
   parlez-en à l'équipe.
 - Une fois qu'un exercice a reçu des réponses d'étudiant·es,
-  ne changez plus ses données ni leur type pendant l'année académique,
-  car les réponses sont sauvegardées avec elles.
-  Les modifications de ce genre se font sur la branche `next`,
-  publiée au début de chaque année, quand les réponses sont effacées.
+  ses réponses sont sauvegardées avec ses données, son nom (`name`) et sa version.
+  Ne changez jamais son nom.
+  Pour renommer, retirer ou réinterpréter une de ses données ou de ses réponses,
+  ajoutez une migration à `migrations` :
+  une fonction qui transforme ce que la version précédente sauvegardait en ce que la nouvelle sauvegarde.
+  Les réponses déjà données sont migrées chaque fois qu'elles sont lues :
+
+  ```tsx
+  // La version 2 renomme la réponse `answer` en `attempt`.
+  migrations: [({ data, state: { answer, ...state } }) => ({ data, state: { ...state, attempt: answer } })],
+  ```
+
+  Si la migration change ce qui est juste, écrivez-la `{ migrate, changesGrade: true }`,
+  puis recorrigez les réponses de l'exercice (« Recorriger »).

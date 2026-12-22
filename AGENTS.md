@@ -197,19 +197,24 @@ These rules hold whatever the task:
   rather than the derivative of `3x` first.
   It goes down to a part only after the student gets that part wrong.
 - Students' answers are saved with each step's data as its schema reads it (its props, except those wrapped in `omitFromJSON`), skill and inputs,
-  and every saved row is read through the step's current schema again.
-  The database is purged at the start of each academic year, when the `next` branch is merged into `main`.
-  Until then, on `main` and branches merged into it, what an existing step saved must still parse with its schema and mean the same.
+  and every saved row is read through the step's current schema again,
+  with the step's `name` and version (`packages/core/src/exercise/migrate.ts`).
   A transform that only fills in what follows from the saved data is safe, as `Factor`'s and `Root`'s `variable`:
   an old row reads as a new one.
-  Renaming, removing or reinterpreting a field, making one required, or reshaping a step's props,
-  even to follow these rules
-  (turning a function component into a derived step, or replacing `Matplotlib` with `PythonCode`),
-  waits for `next`.
-  `packages/exercises/saved.test.ts` checks it: outside CI, each run of the package's tests adds the answers they save
-  to `saved-answers.json` (commit it with the change), and every answer there must still parse and get the same grade.
-  Its rows are never removed on `main`; on `next`, remove those of a step whose answers change meaning.
+  Renaming, removing or reinterpreting a field or an input, or making one required,
+  adds a migration to the step's `migrations`, a pure function from what the previous version saved to what this one saves:
+  each row records its version, and is migrated whenever it is read.
+  A migration that changes what is right is marked `changesGrade`, and the course's teachers regrade the answers (« Recorriger »).
+  A derived step has its own `name` and `migrations`: one whose base step's inputs change needs a migration too.
+  Every step of `packages/exercises` has a `name`, its path and export (`math/algebra/Factor`), saved with its answers:
+  never change it. An answer saved under another name is to another exercise, which a page put in its place:
+  the student finds the new question, and the old answer is kept apart, deleted.
+  A course's own step may have one too, `<course>/<file>/<export>`.
+  `packages/exercises/saved.test.ts` checks the migrations: outside CI, each run of the package's tests adds the answers they save
+  to `saved-answers.json` (commit it with the change), with their version, and every answer there must still parse
+  and get the same grade, unless a migration since changes what is right. Its rows are never removed.
   An answer whose question its page completes (props in `omitFromJSON`, such as a multiple choice's choices) is left out.
+  The database is still purged at the start of each academic year.
 - A skill's id in `packages/skills` and a question's id in a bank (`defineQuestion`) are saved with answers: never change them, and namespace new ones.
 - What is saved must reproduce the question:
   `createDerivedStep`'s data function and a bank question's `render` are pure,
