@@ -2,13 +2,12 @@ import { createDerivedStep, Sequence, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
 import * as v from 'valibot'
 
-const Antiderivative = createDerivedStep(
-  PythonCode,
-  {
+const Antiderivative = createDerivedStep(PythonCode, {
+  schema: {
     f: 'expr',
     domain: v.tuple([v.number(), v.number()]),
   },
-  (props) => ({
+  data: (props) => ({
     math: true,
     prompt: (
       <p>
@@ -27,8 +26,8 @@ const Antiderivative = createDerivedStep(
       'Vectorisation de F': expect.code.toMatch(/vectorize/),
     }),
   }),
-  { skill: 'numerical/integration/antiderivative' },
-)
+  skill: 'numerical/integration/antiderivative',
+})
 
 export const FundamentalTheorem = () => (
   <Sequence id="fundamental-theorem">

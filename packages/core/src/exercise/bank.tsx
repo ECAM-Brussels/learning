@@ -78,11 +78,10 @@ const resolveSkill = (question: AnyQuestion, params: Params) =>
 
 /** The step that asks a question, whose saved data is the question's id and parameters. */
 function questionStep(question: AnyQuestion) {
-  const { config } = createDerivedStep(
-    question.step,
-    { kind: v.literal(question.id), params: Params },
-    ({ params }) => question.render(params) as Record<string, unknown>,
-  )
+  const { config } = createDerivedStep(question.step, {
+    schema: { kind: v.literal(question.id), params: Params },
+    data: ({ params }) => question.render(params) as Record<string, unknown>,
+  })
   return createStep({
     ...config,
     // Part of the step rather than a SkillContext around it, which a retry in its feedback wouldn't inherit.

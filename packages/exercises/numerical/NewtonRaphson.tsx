@@ -3,16 +3,15 @@ import { dedent } from 'es-toolkit/string'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
 
-export const NewtonRaphson = createDerivedStep(
-  PythonCode,
-  {
+export const NewtonRaphson = createDerivedStep(PythonCode, {
+  schema: {
     expr: 'expr',
     x0: 'number',
     n: 'number',
     loop: v.optional(v.boolean(), true),
     prompt: v.optional(schemas.jsx),
   },
-  (props) => ({
+  data: (props) => ({
     math: true,
     prompt: props.prompt ?? (
       <p>
@@ -46,5 +45,5 @@ export const NewtonRaphson = createDerivedStep(
       `),
     }),
   }),
-  { skill: 'numerical/newton-raphson' },
-)
+  skill: 'numerical/newton-raphson',
+})

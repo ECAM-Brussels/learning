@@ -27,10 +27,9 @@ import { DependenceTwoVectors } from './_dependence-two-vectors'
  * Whether x3 is in span(x1, x2), for x1 and x2 independent, whose span is a plane.
  * A wrong answer asks for the triple product, which tells whether the three vectors are coplanar.
  */
-export const InSpan = createDerivedStep(
-  MultipleChoice,
-  { x1: 'vector', x2: 'vector', x3: 'vector' },
-  (data) => ({
+export const InSpan = createDerivedStep(MultipleChoice, {
+  schema: { x1: 'vector', x2: 'vector', x3: 'vector' },
+  data: (data) => ({
     prompt: (
       <>
         {tex`
@@ -43,65 +42,62 @@ export const InSpan = createDerivedStep(
     choices: { yes: 'Yes', no: 'No' },
     answer: data.x3.isInSpan(data.x1, data.x2).then((inSpan) => (inSpan ? 'yes' : 'no')),
   }),
-  {
-    feedback: (ctx) => {
-      const inSpan = createMemo(() => ctx.data.x3.isInSpan(ctx.data.x1, ctx.data.x2), {
-        name: 'in-span',
-      })
-      const conclusion = () => (
-        <>
-          <p>
-            <Show
-              when={inSpan()}
-              fallback={
-                <>
-                  Their triple product is not 0: the three vectors are not coplanar, so{' '}
-                  {tex`\mathbf{x_3}`} is not in the plane{' '}
-                  {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
-                </>
-              }
-            >
-              Their triple product is 0: the three vectors are coplanar, so {tex`\mathbf{x_3}`} is
-              in the plane {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
-            </Show>
-          </p>
-          <div class="flex justify-center">
-            <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} plane={[0, 1]} />
-          </div>
-        </>
-      )
-      return (
-        <Show
-          when={ctx.correct}
-          fallback={
-            <>
-              <p>
-                {tex`\mathbf{x_3}`} is in {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`} exactly
-                when the three vectors are coplanar, that is when their triple product is 0.
-              </p>
-              <Determinant x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
-                {conclusion()}
-              </Determinant>
-            </>
-          }
-        >
-          <p>Indeed!</p>
-          {conclusion()}
-        </Show>
-      )
-    },
+  feedback: (ctx) => {
+    const inSpan = createMemo(() => ctx.data.x3.isInSpan(ctx.data.x1, ctx.data.x2), {
+      name: 'in-span',
+    })
+    const conclusion = () => (
+      <>
+        <p>
+          <Show
+            when={inSpan()}
+            fallback={
+              <>
+                Their triple product is not 0: the three vectors are not coplanar, so{' '}
+                {tex`\mathbf{x_3}`} is not in the plane{' '}
+                {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+              </>
+            }
+          >
+            Their triple product is 0: the three vectors are coplanar, so {tex`\mathbf{x_3}`} is in
+            the plane {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`}.
+          </Show>
+        </p>
+        <div class="flex justify-center">
+          <ThreeVectors3D x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3} plane={[0, 1]} />
+        </div>
+      </>
+    )
+    return (
+      <Show
+        when={ctx.correct}
+        fallback={
+          <>
+            <p>
+              {tex`\mathbf{x_3}`} is in {tex`\mathrm{span}(\mathbf{x_1},\mathbf{x_2})`} exactly when
+              the three vectors are coplanar, that is when their triple product is 0.
+            </p>
+            <Determinant x1={ctx.data.x1} x2={ctx.data.x2} x3={ctx.data.x3}>
+              {conclusion()}
+            </Determinant>
+          </>
+        }
+      >
+        <p>Indeed!</p>
+        {conclusion()}
+      </Show>
+    )
   },
-)
+})
 
 /**
  * Whether vectors form a basis of ℝ² or ℝ³: as many as the dimension, and independent.
  * A wrong answer about as many vectors as the dimension asks whether they are dependent,
  * then concludes.
  */
-export const Basis = createDerivedStep(
-  MultipleChoice,
-  { vectors: v.array(schemas.vector) },
-  (data) => {
+export const Basis = createDerivedStep(MultipleChoice, {
+  schema: { vectors: v.array(schemas.vector) },
+  data: (data) => {
     const [first] = data.vectors
     const n = first!.dimension
     return {
@@ -120,71 +116,69 @@ export const Basis = createDerivedStep(
         .then((dependent) => (data.vectors.length === n && !dependent ? 'yes' : 'no')),
     }
   },
-  {
-    feedback: (ctx) => {
-      const n = () => ctx.data.vectors[0]!.dimension
-      const count = () => ctx.data.vectors.length
-      const dependent = createMemo(() => vector.areDependent(...ctx.data.vectors), {
-        name: 'basis-dependent',
-      })
-      const independent = () => !dependent()
-      const conclusion = () => (
-        <p>
-          So these vectors {independent() ? 'form' : "don't form"} a basis of{' '}
-          {tex`\mathbb{R}^${n()}`}.
-        </p>
-      )
-      return (
-        <Switch
-          fallback={
-            <>
-              <p>{ctx.correct ? 'Indeed!' : 'Not quite.'}</p>
-              <p>
-                <Switch>
-                  <Match when={count() !== n()}>
-                    A basis of {tex`\mathbb{R}^${n()}`} has exactly {n()} vectors, the dimension of
-                    the space, so {count()} vectors can't form a basis.
-                  </Match>
-                  <Match when={!independent()}>
-                    These vectors are linearly dependent: they don't span {tex`\mathbb{R}^${n()}`},
-                    so they don't form a basis.
-                  </Match>
-                  <Match when={count() === n() && independent()}>
-                    These are {n()} linearly independent vectors of {tex`\mathbb{R}^${n()}`}: they
-                    span {tex`\mathbb{R}^${n()}`}, so they form a basis.
-                  </Match>
-                </Switch>
-              </p>
-            </>
-          }
-        >
-          <Match when={!ctx.correct && count() === n()}>
+  feedback: (ctx) => {
+    const n = () => ctx.data.vectors[0]!.dimension
+    const count = () => ctx.data.vectors.length
+    const dependent = createMemo(() => vector.areDependent(...ctx.data.vectors), {
+      name: 'basis-dependent',
+    })
+    const independent = () => !dependent()
+    const conclusion = () => (
+      <p>
+        So these vectors {independent() ? 'form' : "don't form"} a basis of {tex`\mathbb{R}^${n()}`}
+        .
+      </p>
+    )
+    return (
+      <Switch
+        fallback={
+          <>
+            <p>{ctx.correct ? 'Indeed!' : 'Not quite.'}</p>
             <p>
-              Not quite. {count() === 2 ? 'Two' : 'Three'} vectors of {tex`\mathbb{R}^${n()}`} form
-              a basis exactly when they are linearly independent:
+              <Switch>
+                <Match when={count() !== n()}>
+                  A basis of {tex`\mathbb{R}^${n()}`} has exactly {n()} vectors, the dimension of
+                  the space, so {count()} vectors can't form a basis.
+                </Match>
+                <Match when={!independent()}>
+                  These vectors are linearly dependent: they don't span {tex`\mathbb{R}^${n()}`}, so
+                  they don't form a basis.
+                </Match>
+                <Match when={count() === n() && independent()}>
+                  These are {n()} linearly independent vectors of {tex`\mathbb{R}^${n()}`}: they
+                  span {tex`\mathbb{R}^${n()}`}, so they form a basis.
+                </Match>
+              </Switch>
             </p>
-            <Show
-              when={n() === 3}
-              fallback={
-                <DependenceTwoVectors x={ctx.data.vectors[0]!} y={ctx.data.vectors[1]!}>
-                  {conclusion()}
-                </DependenceTwoVectors>
-              }
-            >
-              <DependenceThreeVectors
-                x1={ctx.data.vectors[0]!}
-                x2={ctx.data.vectors[1]!}
-                x3={ctx.data.vectors[2]!}
-              >
+          </>
+        }
+      >
+        <Match when={!ctx.correct && count() === n()}>
+          <p>
+            Not quite. {count() === 2 ? 'Two' : 'Three'} vectors of {tex`\mathbb{R}^${n()}`} form a
+            basis exactly when they are linearly independent:
+          </p>
+          <Show
+            when={n() === 3}
+            fallback={
+              <DependenceTwoVectors x={ctx.data.vectors[0]!} y={ctx.data.vectors[1]!}>
                 {conclusion()}
-              </DependenceThreeVectors>
-            </Show>
-          </Match>
-        </Switch>
-      )
-    },
+              </DependenceTwoVectors>
+            }
+          >
+            <DependenceThreeVectors
+              x1={ctx.data.vectors[0]!}
+              x2={ctx.data.vectors[1]!}
+              x3={ctx.data.vectors[2]!}
+            >
+              {conclusion()}
+            </DependenceThreeVectors>
+          </Show>
+        </Match>
+      </Switch>
+    )
   },
-)
+})
 
 /**
  * x, y and z on a grid. Given α and β, also the parallelogram that gives them:
@@ -325,10 +319,9 @@ export const ReadCoefficients = createStep({
  * A right answer goes on to read α and β such that z = αx + βy;
  * a wrong one first asks whether x and y are dependent, then recalls that they span the plane.
  */
-export const InSpanFigure = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector', z: 'vector' },
-  (data) => ({
+export const InSpanFigure = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector', z: 'vector' },
+  data: (data) => ({
     prompt: (
       <>
         <div class="flex justify-center">
@@ -342,33 +335,31 @@ export const InSpanFigure = createDerivedStep(
     choices: { yes: 'Yes', no: 'No' },
     answer: 'yes',
   }),
-  {
-    feedback: (ctx) => (
-      <Show
-        when={ctx.correct}
-        fallback={
-          <>
+  feedback: (ctx) => (
+    <Show
+      when={ctx.correct}
+      fallback={
+        <>
+          <p>
+            Not quite. First, look at {tex`\mathbf{x}`} and {tex`\mathbf{y}`}:
+          </p>
+          <DependenceTwoVectors x={ctx.data.x} y={ctx.data.y}>
             <p>
-              Not quite. First, look at {tex`\mathbf{x}`} and {tex`\mathbf{y}`}:
+              Two linearly independent vectors of {tex`\mathbb{R}^2`} span the whole plane: so{' '}
+              {tex`\mathbf{z}`} is in {tex`\mathrm{span}(\mathbf{x},\mathbf{y})`}, and there is a
+              linear combination of {tex`\mathbf{x}`} and {tex`\mathbf{y}`} equal to{' '}
+              {tex`\mathbf{z}`}.
             </p>
-            <DependenceTwoVectors x={ctx.data.x} y={ctx.data.y}>
-              <p>
-                Two linearly independent vectors of {tex`\mathbb{R}^2`} span the whole plane: so{' '}
-                {tex`\mathbf{z}`} is in {tex`\mathrm{span}(\mathbf{x},\mathbf{y})`}, and there is a
-                linear combination of {tex`\mathbf{x}`} and {tex`\mathbf{y}`} equal to{' '}
-                {tex`\mathbf{z}`}.
-              </p>
-              <ReadCoefficients x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
-            </DependenceTwoVectors>
-          </>
-        }
-      >
-        <p>
-          Right! So there is a linear combination of {tex`\mathbf{x}`} and {tex`\mathbf{y}`} equal
-          to {tex`\mathbf{z}`}:
-        </p>
-        <ReadCoefficients x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
-      </Show>
-    ),
-  },
-)
+            <ReadCoefficients x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
+          </DependenceTwoVectors>
+        </>
+      }
+    >
+      <p>
+        Right! So there is a linear combination of {tex`\mathbf{x}`} and {tex`\mathbf{y}`} equal to{' '}
+        {tex`\mathbf{z}`}:
+      </p>
+      <ReadCoefficients x={ctx.data.x} y={ctx.data.y} z={ctx.data.z} />
+    </Show>
+  ),
+})

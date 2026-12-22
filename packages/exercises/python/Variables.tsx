@@ -4,14 +4,13 @@ import { For } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
 
-export const Variables = createDerivedStep(
-  PythonCode,
-  {
+export const Variables = createDerivedStep(PythonCode, {
+  schema: {
     answer: v.union([v.number(), v.string()]),
     calculate: omitFromJSON(v.custom<JSX.Element>(() => true)),
     vars: v.record(v.string(), v.number()),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: (
       <>
         <p>Définissez{'\u00a0'}:</p>
@@ -38,5 +37,5 @@ export const Variables = createDerivedStep(
       'La réponse finale est correcte': expect.toShow(props.answer),
     }),
   }),
-  { skill: 'python/variables' },
-)
+  skill: 'python/variables',
+})

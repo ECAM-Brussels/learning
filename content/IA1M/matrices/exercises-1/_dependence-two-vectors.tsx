@@ -24,14 +24,13 @@ export const randomDependenceFigure2D = () => {
   }
 }
 
-export const DependenceFigure2D = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector' },
-  ({ x, y }) => ({
+export const DependenceFigure2D = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (props) => ({
     prompt: (
       <>
         <div class="flex justify-center">
-          <TwoVectors x={x} y={y} />
+          <TwoVectors x={props.x} y={props.y} />
         </div>
         <p>
           Are {tex`\mathbf{x}`} and {tex`\mathbf{y}`} linearly dependent or linearly independent?
@@ -40,38 +39,36 @@ export const DependenceFigure2D = createDerivedStep(
     ),
     choices: { dependent: 'Linearly dependent', independent: 'Linearly independent' },
     answer: vector
-      .areDependent(x, y)
+      .areDependent(props.x, props.y)
       .then((dependent) => (dependent ? 'dependent' : 'independent')),
     shuffle: true,
   }),
-  {
-    feedback: (ctx) => {
-      // The α such that y = αx, if there is one: x is never zero.
-      const ratio = createMemo(() => ctx.data.x.scaleFactorTo(ctx.data.y), {
-        name: 'dependence-figure-ratio',
-      })
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <Show
-            when={ratio() !== undefined}
-            fallback={
-              <p>
-                The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
-                {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
-              </p>
-            }
-          >
-            <p>The arrows are on the same line through the origin:</p>
-            {tex`
+  feedback: (ctx) => {
+    // The α such that y = αx, if there is one: x is never zero.
+    const ratio = createMemo(() => ctx.data.x.scaleFactorTo(ctx.data.y), {
+      name: 'dependence-figure-ratio',
+    })
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <Show
+          when={ratio() !== undefined}
+          fallback={
+            <p>
+              The arrows are not on the same line through the origin: no {tex`\alpha`} gives{' '}
+              {tex`\mathbf{y}=\alpha\mathbf{x}`}, so they are linearly independent.
+            </p>
+          }
+        >
+          <p>The arrows are on the same line through the origin:</p>
+          {tex`
             \mathbf{y}=${expr('a\\mathbf{x}').subs({ a: ratio()! })}`}
-            <p>So they are linearly dependent.</p>
-          </Show>
-        </>
-      )
-    },
+          <p>So they are linearly dependent.</p>
+        </Show>
+      </>
+    )
   },
-)
+})
 
 type Pair = { x: number[]; y: number[] }
 type Name = keyof Pair
@@ -84,10 +81,9 @@ const COLORS = { x: X1_COLOR, y: X2_COLOR }
  * the ratio. A pair with the zero vector is explained instead, since no ratio may exist.
  * Its children follow a right answer, or the end of that remediation.
  */
-export const DependenceTwoVectors = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector' },
-  (data) => ({
+export const DependenceTwoVectors = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (data) => ({
     prompt: (
       <>
         <p>Are the vectors</p>
@@ -101,71 +97,68 @@ export const DependenceTwoVectors = createDerivedStep(
       .areDependent(data.x, data.y)
       .then((dependent) => (dependent ? 'dependent' : 'independent')),
   }),
-  {
-    feedback: (ctx) => {
-      // Two vectors are dependent exactly when they are parallel.
-      const dependent = createMemo(() => vector.areDependent(ctx.data.x, ctx.data.y), {
-        name: 'dependence-two-vectors',
-      })
-      return (
-        <Switch>
-          <Match when={ctx.data.x.norm().N() === 0 || ctx.data.y.norm().N() === 0}>
-            <p>
-              {ctx.correct ? 'Indeed! ' : 'Not quite. '}
-              One of the vectors is the zero vector, which is a multiple of any vector: a set that
-              contains the zero vector is always linearly dependent.
-            </p>
-            <Show when={!ctx.correct}>{ctx.next}</Show>
-          </Match>
-          <Match when={dependent() && ctx.correct}>
-            <FindRatio x={ctx.data.x} y={ctx.data.y} />
-          </Match>
-          <Match when={!ctx.correct}>
-            <ParallelVectors x={ctx.data.x} y={ctx.data.y}>
-              <Show
-                when={dependent()}
-                fallback={
-                  <>
-                    <p>
-                      Remember that two vectors that are not parallel are linearly independent:
-                      neither is a multiple of the other.
-                    </p>
-                    <ctx.Self />
-                  </>
-                }
-              >
-                <p>
-                  Remember that two parallel vectors are always linearly dependent: one of them is a
-                  multiple of the other.
-                </p>
-                <FindRatio x={ctx.data.x} y={ctx.data.y}>
-                  {ctx.next}
-                </FindRatio>
-              </Show>
-            </ParallelVectors>
-          </Match>
-          <Match when={ctx.correct}>
-            <p>
-              Indeed! There is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}: the
-              vectors are linearly independent.
-            </p>
-            <TwoVectors x={ctx.data.x} y={ctx.data.y} />
-          </Match>
-        </Switch>
-      )
-    },
+  feedback: (ctx) => {
+    // Two vectors are dependent exactly when they are parallel.
+    const dependent = createMemo(() => vector.areDependent(ctx.data.x, ctx.data.y), {
+      name: 'dependence-two-vectors',
+    })
+    return (
+      <Switch>
+        <Match when={ctx.data.x.norm().N() === 0 || ctx.data.y.norm().N() === 0}>
+          <p>
+            {ctx.correct ? 'Indeed! ' : 'Not quite. '}
+            One of the vectors is the zero vector, which is a multiple of any vector: a set that
+            contains the zero vector is always linearly dependent.
+          </p>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
+        </Match>
+        <Match when={dependent() && ctx.correct}>
+          <FindRatio x={ctx.data.x} y={ctx.data.y} />
+        </Match>
+        <Match when={!ctx.correct}>
+          <ParallelVectors x={ctx.data.x} y={ctx.data.y}>
+            <Show
+              when={dependent()}
+              fallback={
+                <>
+                  <p>
+                    Remember that two vectors that are not parallel are linearly independent:
+                    neither is a multiple of the other.
+                  </p>
+                  <ctx.Self />
+                </>
+              }
+            >
+              <p>
+                Remember that two parallel vectors are always linearly dependent: one of them is a
+                multiple of the other.
+              </p>
+              <FindRatio x={ctx.data.x} y={ctx.data.y}>
+                {ctx.next}
+              </FindRatio>
+            </Show>
+          </ParallelVectors>
+        </Match>
+        <Match when={ctx.correct}>
+          <p>
+            Indeed! There is no {tex`\alpha`} such that {tex`\mathbf{y}=\alpha\mathbf{x}`}: the
+            vectors are linearly independent.
+          </p>
+          <TwoVectors x={ctx.data.x} y={ctx.data.y} />
+        </Match>
+      </Switch>
+    )
   },
-)
+})
 
 /**
  * Asks whether two vectors are parallel. The first wrong answer makes the student draw them,
  * then asks again; a second wrong answer is explained, so the exercise always ends.
  * Its children follow a right answer, or the explanation.
  */
-export const ParallelVectors = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector', afterDrawing: v.optional(v.boolean(), false) },
-  (data) => ({
+export const ParallelVectors = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector', afterDrawing: v.optional(v.boolean(), false) },
+  data: (data) => ({
     prompt: (
       <>
         <p>{data.afterDrawing ? 'Look at your drawing: are the vectors' : 'Are the vectors'}</p>
@@ -177,43 +170,40 @@ export const ParallelVectors = createDerivedStep(
     choices: { parallel: 'Parallel', notParallel: 'Not parallel' },
     answer: data.x.isParallel(data.y).then((parallel) => (parallel ? 'parallel' : 'notParallel')),
   }),
-  {
-    // Drawing allows resubmissions, which this question would otherwise inherit.
-    options: { allowResubmissions: false },
-    feedback: (ctx) => {
-      const parallel = createMemo(() => ctx.data.x.isParallel(ctx.data.y), {
-        name: 'parallel-vectors',
-      })
-      return (
-        <Switch>
-          <Match when={!ctx.correct && !ctx.data.afterDrawing}>
-            <DrawTwoVectors x={ctx.data.x} y={ctx.data.y}>
-              <ParallelVectors x={ctx.data.x} y={ctx.data.y} afterDrawing>
-                {ctx.next}
-              </ParallelVectors>
-            </DrawTwoVectors>
-          </Match>
-          <Match when={parallel()}>
-            <p>
-              {ctx.correct ? 'Right! ' : 'Not quite. '}
-              Both arrows lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
-              {tex`\mathbf{y}`} are parallel: one of them is a multiple of the other.
-            </p>
-            <Show when={!ctx.correct}>{ctx.next}</Show>
-          </Match>
-          <Match when={!parallel()}>
-            <p>
-              {ctx.correct ? 'Right! ' : 'Not quite. '}
-              The arrows don't lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
-              {tex`\mathbf{y}`} are not parallel: neither is a multiple of the other.
-            </p>
-            <Show when={!ctx.correct}>{ctx.next}</Show>
-          </Match>
-        </Switch>
-      )
-    },
+  options: { allowResubmissions: false },
+  feedback: (ctx) => {
+    const parallel = createMemo(() => ctx.data.x.isParallel(ctx.data.y), {
+      name: 'parallel-vectors',
+    })
+    return (
+      <Switch>
+        <Match when={!ctx.correct && !ctx.data.afterDrawing}>
+          <DrawTwoVectors x={ctx.data.x} y={ctx.data.y}>
+            <ParallelVectors x={ctx.data.x} y={ctx.data.y} afterDrawing>
+              {ctx.next}
+            </ParallelVectors>
+          </DrawTwoVectors>
+        </Match>
+        <Match when={parallel()}>
+          <p>
+            {ctx.correct ? 'Right! ' : 'Not quite. '}
+            Both arrows lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
+            {tex`\mathbf{y}`} are parallel: one of them is a multiple of the other.
+          </p>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
+        </Match>
+        <Match when={!parallel()}>
+          <p>
+            {ctx.correct ? 'Right! ' : 'Not quite. '}
+            The arrows don't lie on the same line through the origin, so {tex`\mathbf{x}`} and{' '}
+            {tex`\mathbf{y}`} are not parallel: neither is a multiple of the other.
+          </p>
+          <Show when={!ctx.correct}>{ctx.next}</Show>
+        </Match>
+      </Switch>
+    )
   },
-)
+})
 
 /** For parallel vectors, x not zero: the α such that y = αx, which the student may retry. */
 export const FindRatio = createStep({

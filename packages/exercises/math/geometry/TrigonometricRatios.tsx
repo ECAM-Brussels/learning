@@ -102,9 +102,8 @@ function findOpposite(data: { vertices?: string; names?: string; vertex?: string
  * <OppositeSide a="4" b="3" vertices="ABC" vertex="A" />
  * <OppositeSide a="3" b="4" names="pqr" />
  */
-export const OppositeSide = createDerivedStep(
-  MultipleChoice,
-  v.union([
+export const OppositeSide = createDerivedStep(MultipleChoice, {
+  schema: v.union([
     v.pipe(
       v.object({
         ...vertexTriangleEntries,
@@ -115,7 +114,7 @@ export const OppositeSide = createDerivedStep(
     ),
     v.object({ ...namedTriangleEntries, vertex: v.optional(v.undefined()) }),
   ]),
-  (data) => {
+  data: (data) => {
     const { sides, position } = findOpposite(data)
     return {
       prompt: (
@@ -143,38 +142,36 @@ export const OppositeSide = createDerivedStep(
       shuffle: true,
     }
   },
-  {
-    skill: (data) =>
-      data.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios',
-    feedback: (ctx) => {
-      const opposite = () => findOpposite(ctx.data)
-      const picked = () => opposite().sides[(ctx.inputs.selection[0] ?? 'a') as Side]
-      return (
-        <Show when={!ctx.correct}>
-          <Coach>
-            <Show
-              when={ctx.data.vertices}
-              fallback={
-                <>
-                  Non{'\u00a0'}: {tex`${picked()}`} est un côté de l'angle droit.
-                </>
-              }
-            >
-              {(vertices) => (
-                <>
-                  Non{'\u00a0'}: c'est{' '}
-                  {tex`${opposite().sides[(['a', 'b', 'c'] as const)[opposite().position]!]}`}, le
-                  seul côté qui ne passe pas par {tex`${ctx.data.vertex ?? vertices()[2]}`}.
-                </>
-              )}
-            </Show>
-          </Coach>
-          {ctx.next}
-        </Show>
-      )
-    },
+  skill: (data) =>
+    data.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios',
+  feedback: (ctx) => {
+    const opposite = () => findOpposite(ctx.data)
+    const picked = () => opposite().sides[(ctx.inputs.selection[0] ?? 'a') as Side]
+    return (
+      <Show when={!ctx.correct}>
+        <Coach>
+          <Show
+            when={ctx.data.vertices}
+            fallback={
+              <>
+                Non{'\u00a0'}: {tex`${picked()}`} est un côté de l'angle droit.
+              </>
+            }
+          >
+            {(vertices) => (
+              <>
+                Non{'\u00a0'}: c'est{' '}
+                {tex`${opposite().sides[(['a', 'b', 'c'] as const)[opposite().position]!]}`}, le
+                seul côté qui ne passe pas par {tex`${ctx.data.vertex ?? vertices()[2]}`}.
+              </>
+            )}
+          </Show>
+        </Coach>
+        {ctx.next}
+      </Show>
+    )
   },
-)
+})
 
 /**
  * The sides of a right triangle seen from its acute angle:
@@ -237,10 +234,9 @@ export const AngleTriangleData = v.pipe(
  * @example
  * <AngleRelation a="4" b="3" angle="A" />
  */
-export const AngleRelation = createDerivedStep(
-  MultipleChoice,
-  AngleTriangleData,
-  (data) => {
+export const AngleRelation = createDerivedStep(MultipleChoice, {
+  schema: AngleTriangleData,
+  data: (data) => {
     const relation = (fn: string, num: Side, den: Side) =>
       tex`${fn} ${hat(data.angle)} = \frac{${data.sides[num]}}{${data.sides[den]}}`
     const { fn, num, den } = data.ratio
@@ -272,16 +268,14 @@ export const AngleRelation = createDerivedStep(
       shuffle: true,
     }
   },
-  {
-    skill: 'geometry/trigonometry/ratios',
-    feedback: (ctx) => (
-      <Show when={!ctx.correct}>
-        <Coach>Repérons d'abord les côtés vus de l'angle {tex`${hat(ctx.data.angle)}`}.</Coach>
-        <SidesOfAngle triangle={ctx.data}>
-          <Coach>Avec ces côtés, choisis à nouveau l'égalité.</Coach>
-          <ctx.Self />
-        </SidesOfAngle>
-      </Show>
-    ),
-  },
-)
+  skill: 'geometry/trigonometry/ratios',
+  feedback: (ctx) => (
+    <Show when={!ctx.correct}>
+      <Coach>Repérons d'abord les côtés vus de l'angle {tex`${hat(ctx.data.angle)}`}.</Coach>
+      <SidesOfAngle triangle={ctx.data}>
+        <Coach>Avec ces côtés, choisis à nouveau l'égalité.</Coach>
+        <ctx.Self />
+      </SidesOfAngle>
+    </Show>
+  ),
+})

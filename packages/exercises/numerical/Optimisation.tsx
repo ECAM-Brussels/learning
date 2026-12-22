@@ -2,14 +2,13 @@ import { createDerivedStep, tex } from '@learning/core'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
 
-export const Optimisation = createDerivedStep(
-  PythonCode,
-  {
+export const Optimisation = createDerivedStep(PythonCode, {
+  schema: {
     f: 'expr',
     error: 'expr',
     method: v.optional(v.union([v.literal('newton'), v.literal('gradient')]), 'newton'),
   },
-  (props) => ({
+  data: (props) => ({
     math: true,
     mode: 'manual' as const,
     prompt: (
@@ -43,10 +42,8 @@ export const Optimisation = createDerivedStep(
           }),
     }),
   }),
-  {
-    skill: (data) =>
-      data.method === 'gradient'
-        ? 'numerical/optimisation/gradient-descent'
-        : 'numerical/optimisation/newton-raphson',
-  },
-)
+  skill: (data) =>
+    data.method === 'gradient'
+      ? 'numerical/optimisation/gradient-descent'
+      : 'numerical/optimisation/newton-raphson',
+})

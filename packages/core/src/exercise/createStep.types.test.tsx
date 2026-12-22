@@ -167,19 +167,24 @@ describe('createStep', () => {
 
 describe('createDerivedStep', () => {
   test("takes its own data, and builds the base step's from it", () => {
-    const Double = createDerivedStep(Sum, { n: 'number' }, ({ n }) => {
-      expectTypeOf(n).toEqualTypeOf<number>()
-      return { a: n, b: Promise.resolve(n) }
+    const Double = createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => {
+        expectTypeOf(n).toEqualTypeOf<number>()
+        return { a: n, b: Promise.resolve(n) }
+      },
     })
     accepts(() => <Double id="double" n={2} />)
     // @ts-expect-error -- the base step's data isn't the derived step's.
     accepts(() => <Double id="double" a={2} b={2} />)
     // @ts-expect-error -- `b` is missing from the base step's data.
-    createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n }))
+    createDerivedStep(Sum, { schema: { n: 'number' }, data: ({ n }) => ({ a: n }) })
   })
 
   test('gives a patch the derived data', () => {
-    createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: n }), {
+    createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => ({ a: n, b: n }),
       feedback: (ctx) => {
         expectTypeOf(ctx.data).toEqualTypeOf<{ n: number }>()
         return null

@@ -3,10 +3,9 @@ import { For } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
 
-export const Maclaurin = createDerivedStep(
-  PythonCode,
-  { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
-  (props) => ({
+export const Maclaurin = createDerivedStep(PythonCode, {
+  schema: { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
+  data: (props) => ({
     math: true,
     prompt: (
       <>
@@ -42,5 +41,5 @@ export const Maclaurin = createDerivedStep(
       ),
     }),
   }),
-  { skill: 'numerical/taylor' },
-)
+  skill: 'numerical/taylor',
+})

@@ -396,10 +396,9 @@ function DiagnosticTest() {
   )
 }
 
-const TrueOrFalse = createDerivedStep(
-  MultipleChoice,
-  { prompt: 'jsx', answer: v.boolean() },
-  (props) => ({
+const TrueOrFalse = createDerivedStep(MultipleChoice, {
+  schema: { prompt: 'jsx', answer: v.boolean() },
+  data: (props) => ({
     prompt: (
       <div>
         <p>Vrai ou faux{'\u00a0'}:</p>
@@ -412,7 +411,7 @@ const TrueOrFalse = createDerivedStep(
     ]),
     answer: props.answer ? 'A' : 'B',
   }),
-)
+})
 
 export default function DiagnosticTestPage() {
   const [params] = useSearchParams(paths.MA1M['diagnostic-test'])

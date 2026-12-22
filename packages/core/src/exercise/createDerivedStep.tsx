@@ -32,37 +32,45 @@ type MaybeAsyncFields<T, All = T> = T extends unknown
 
 /**
  * Creates a step from an existing one, with data of its own:
- * `transform` builds the existing step's data from the new data,
+ * `data` builds the existing step's data from the new data,
  * and its prompt, correction and remediation are reused as they are.
  * Use it to adapt an exercise to another context,
  * such as asking for the value of a function at a point with the `Simple` step.
- * `transform` must be pure: what is saved, the new data, must give the same question again.
+ * `data` must be pure: what is saved, the new data, must give the same question again.
  * A field it returns may be a promise, as what the CAS decides:
  * `answer: vector.areDependent(x, y).then((dependent) => (dependent ? 'yes' : 'no'))`;
  * the question then shows once it is settled.
  *
- * - `component`: the existing step;
+ * It takes the existing step, then:
  * - `schema`: the new data;
- * - `transform`: from the new data to the existing step's;
- * - `patch`: props of the existing step to replace, such as `feedback`.
+ * - `data`: from the new data to the existing step's;
+ * - any prop of the existing step to replace, such as `feedback`.
  *
  * @example
- * export const Evaluation = createDerivedStep(Simple, { f: 'expr', a: 'expr' }, (data) => ({
- *   prompt: <p>Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.</p>,
- *   label: tex`f(${data.a}) =`,
- *   grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
- * }))
+ * export const Evaluation = createDerivedStep(Simple, {
+ *   schema: { f: 'expr', a: 'expr' },
+ *   data: (data) => ({
+ *     prompt: <p>Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.</p>,
+ *     label: tex`f(${data.a}) =`,
+ *     grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
+ *   }),
+ * })
  *
  * // In a page:
  * <Evaluation id="valeur" f="x^2 + 1" a="3" />
  */
 export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
   component: StepComponent<S, B, A>,
-  schema: R,
-  transform: (
-    data: InferShape<NoInfer<R>, 'output'>,
-  ) => Contextual<MaybeAsyncFields<InferShape<NoInfer<S>['data']>>>,
-  patch: Partial<StepConfig<{ data: R; inputs: S['inputs'] }, B, A>> = {},
+  {
+    schema,
+    data: transform,
+    ...patch
+  }: {
+    schema: R
+    data: (
+      data: InferShape<NoInfer<R>, 'output'>,
+    ) => Contextual<MaybeAsyncFields<InferShape<NoInfer<S>['data']>>>
+  } & Partial<Omit<StepConfig<{ data: R; inputs: S['inputs'] }, B, A>, 'schema'>>,
 ) {
   const step = component.config
   type Data = InferShape<S['data'], 'output'>

@@ -20,10 +20,9 @@ export const randomDotProduct = () => {
   return { x: range(n).map(() => randomInt(-6, 7)), y: range(n).map(() => randomInt(-6, 7)) }
 }
 
-export const DotProduct = createDerivedStep(
-  Simple,
-  { x: 'vector', y: 'vector' },
-  (data) => ({
+export const DotProduct = createDerivedStep(Simple, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (data) => ({
     prompt: (
       <p>
         Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
@@ -32,15 +31,13 @@ export const DotProduct = createDerivedStep(
     label: '\\mathbf{x}^T\\mathbf{y} =',
     grade: (attempt) => attempt.isEqual(data.x.dot(data.y)),
   }),
-  {
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
-      </>
-    ),
-  },
-)
+  feedback: (ctx) => (
+    <>
+      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+      {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
+    </>
+  ),
+})
 
 export const randomSimilaritySign = () => {
   const sign = sample([-1, 0, 1])
@@ -58,16 +55,15 @@ export const randomSimilaritySign = () => {
   }
 }
 
-export const SimilaritySign = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector' },
-  ({ x, y }) => {
-    const value = x.dot(y).N()
+export const SimilaritySign = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (props) => {
+    const value = props.x.dot(props.y).N()
     return {
       prompt: (
         <>
           <div class="flex justify-center">
-            <TwoVectors x={x} y={y} />
+            <TwoVectors x={props.x} y={props.y} />
           </div>
           <p>Without computing it, what is the sign of {tex`\mathbf{x}^T\mathbf{y}`}?</p>
         </>
@@ -77,26 +73,24 @@ export const SimilaritySign = createDerivedStep(
       shuffle: true,
     }
   },
-  {
-    feedback: (ctx) => {
-      const value = () => ctx.data.x.dot(ctx.data.y).N()
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
-            {value() > 0
-              ? 'smaller than 90°, so the dot product is positive'
-              : value() < 0
-                ? 'larger than 90°, so the dot product is negative'
-                : 'exactly 90°, so the dot product is zero'}
-            .
-          </p>
-        </>
-      )
-    },
+  feedback: (ctx) => {
+    const value = () => ctx.data.x.dot(ctx.data.y).N()
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          The angle between {tex`\mathbf{x}`} and {tex`\mathbf{y}`} is{' '}
+          {value() > 0
+            ? 'smaller than 90°, so the dot product is positive'
+            : value() < 0
+              ? 'larger than 90°, so the dot product is negative'
+              : 'exactly 90°, so the dot product is zero'}
+          .
+        </p>
+      </>
+    )
   },
-)
+})
 
 /** The dot products of the first person's ratings with those of the three others. */
 export const Similarity = createStep({
@@ -218,32 +212,29 @@ export const randomOrthogonal = () => {
   }
 }
 
-export const Orthogonal = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector' },
-  ({ x, y }) => ({
+export const Orthogonal = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (props) => ({
     prompt: (
       <p>
-        Are {tex`\mathbf{x}=${x}`} and {tex`\mathbf{y}=${y}`} orthogonal?
+        Are {tex`\mathbf{x}=${props.x}`} and {tex`\mathbf{y}=${props.y}`} orthogonal?
       </p>
     ),
     choices: { orthogonal: 'Orthogonal', notOrthogonal: 'Not orthogonal' },
-    answer: x.dot(y).N() === 0 ? 'orthogonal' : 'notOrthogonal',
+    answer: props.x.dot(props.y).N() === 0 ? 'orthogonal' : 'notOrthogonal',
     shuffle: true,
   }),
-  {
-    feedback: (ctx) => {
-      const value = () => ctx.data.x.dot(ctx.data.y).N()
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
-          <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
-        </>
-      )
-    },
+  feedback: (ctx) => {
+    const value = () => ctx.data.x.dot(ctx.data.y).N()
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
+        <p>So the vectors are {value() === 0 ? 'orthogonal' : 'not orthogonal'}.</p>
+      </>
+    )
   },
-)
+})
 
 export const randomMissingComponent = () => {
   for (;;) {
@@ -255,10 +246,9 @@ export const randomMissingComponent = () => {
 }
 
 /** x, and y whose last component is t: the t that makes them orthogonal. */
-export const MissingComponent = createDerivedStep(
-  Simple,
-  { x: 'vector', y: 'vector' },
-  (data) => ({
+export const MissingComponent = createDerivedStep(Simple, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (data) => ({
     prompt: (
       <p>
         For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}{' '}
@@ -271,62 +261,56 @@ export const MissingComponent = createDerivedStep(
       return attempt.isEqual(t!)
     },
   }),
-  {
-    feedback: (ctx) => {
-      const t = createMemo(async () => (await ctx.data.x.dot(ctx.data.y).roots())[0]!, {
-        name: 'missing-component-t',
-      })
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>They are orthogonal when</p>
-          {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()], '= 0')}
-          <p>that is when</p>
-          {tex`
+  feedback: (ctx) => {
+    const t = createMemo(async () => (await ctx.data.x.dot(ctx.data.y).roots())[0]!, {
+      name: 'missing-component-t',
+    })
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>They are orthogonal when</p>
+        {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()], '= 0')}
+        <p>that is when</p>
+        {tex`
           t=${t()}`}
-          <p>
-            Setting a dot product to zero gives an equation: in the chapters on linear models and
-            classification, {tex`\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0`} is such an equation,
-            whose solutions form the decision boundary.
-          </p>
-        </>
-      )
-    },
+        <p>
+          Setting a dot product to zero gives an equation: in the chapters on linear models and
+          classification, {tex`\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0`} is such an equation, whose
+          solutions form the decision boundary.
+        </p>
+      </>
+    )
   },
-)
+})
 
 export const randomSquaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)) })
 
-export const SquaredNorm = createDerivedStep(
-  Simple,
-  { x: 'vector' },
-  (data) => ({
+export const SquaredNorm = createDerivedStep(Simple, {
+  schema: { x: 'vector' },
+  data: (data) => ({
     prompt: <p>Compute the squared norm of {tex`\mathbf{x}=${data.x}`}.</p>,
     label: '||\\mathbf{x}||^2 =',
     grade: (attempt) => attempt.isEqual(data.x.dot(data.x)),
   }),
-  {
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        {tex.steps([
-          '||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}',
-          ...ctx.data.x.dot(ctx.data.x).steps(),
-        ])}
-      </>
-    ),
-  },
-)
+  feedback: (ctx) => (
+    <>
+      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+      {tex.steps([
+        '||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}',
+        ...ctx.data.x.dot(ctx.data.x).steps(),
+      ])}
+    </>
+  ),
+})
 
 export const randomSquaredDistance = () => ({
   x: range(3).map(() => randomInt(-6, 7)),
   y: range(3).map(() => randomInt(-6, 7)),
 })
 
-export const SquaredDistance = createDerivedStep(
-  Simple,
-  { x: 'vector', y: 'vector' },
-  (data) => ({
+export const SquaredDistance = createDerivedStep(Simple, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (data) => ({
     prompt: (
       <p>
         Compute the squared distance between {tex`\mathbf{x}=${data.x}`} and{' '}
@@ -339,18 +323,14 @@ export const SquaredDistance = createDerivedStep(
       return attempt.isEqual(difference.dot(difference))
     },
   }),
-  {
-    feedback: (ctx) => {
-      const difference = () => ctx.data.x.subtract(ctx.data.y)
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            The difference is {tex`\mathbf{x}-\mathbf{y}=${difference()}`}, and its squared norm
-          </p>
-          {tex.steps(['||\\mathbf{x}-\\mathbf{y}||^2', ...difference().dot(difference()).steps()])}
-        </>
-      )
-    },
+  feedback: (ctx) => {
+    const difference = () => ctx.data.x.subtract(ctx.data.y)
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>The difference is {tex`\mathbf{x}-\mathbf{y}=${difference()}`}, and its squared norm</p>
+        {tex.steps(['||\\mathbf{x}-\\mathbf{y}||^2', ...difference().dot(difference()).steps()])}
+      </>
+    )
   },
-)
+})

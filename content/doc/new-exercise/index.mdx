@@ -33,22 +33,25 @@ il suffit de lui dire comment construire l'énoncé et la correction à partir d
 import { createDerivedStep, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 
-export const Evaluation = createDerivedStep(Simple, { f: 'expr', a: 'expr' }, (data) => ({
-  prompt: (
-    <p>
-      Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.
-    </p>
-  ),
-  label: tex`f(${data.a}) =`,
-  grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
-}))
+export const Evaluation = createDerivedStep(Simple, {
+  schema: { f: 'expr', a: 'expr' },
+  data: (data) => ({
+    prompt: (
+      <p>
+        Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.
+      </p>
+    ),
+    label: tex`f(${data.a}) =`,
+    grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
+  }),
+})
 ```
 
-`createDerivedStep` reçoit trois choses :
+`createDerivedStep` reçoit l'exercice de départ, ici `Simple`,
+puis :
 
-1. l'exercice de départ, ici `Simple` ;
-2. les données du nouvel exercice et leur type, ici deux expressions `f` et `a` ;
-3. une fonction qui, à partir de ces données, donne les attributs de l'exercice de départ.
+1. `schema`, les données du nouvel exercice et leur type, ici deux expressions `f` et `a` ;
+2. `data`, une fonction qui, à partir de ces données, donne les attributs de l'exercice de départ.
 
 Le nouvel exercice s'utilise ensuite avec ses propres données :
 
@@ -75,19 +78,18 @@ quand c'est le calcul formel qui le décide :
 la question s'affiche alors dès qu'il a répondu.
 
 ```tsx
-export const Dependence = createDerivedStep(
-  MultipleChoice,
-  { x: 'vector', y: 'vector' },
-  (data) => ({
+export const Dependence = createDerivedStep(MultipleChoice, {
+  schema: { x: 'vector', y: 'vector' },
+  data: (data) => ({
     prompt: <p>Ces vecteurs sont-ils linéairement dépendants{'\u202f'}?</p>,
     choices: { yes: 'Oui', no: 'Non' },
     answer: vector.areDependent(data.x, data.y).then((dependent) => (dependent ? 'yes' : 'no')),
   }),
-)
+})
 ```
 
 On peut aussi remplacer la correction détaillée de l'exercice de départ,
-en ajoutant `{ feedback: … }` comme quatrième argument.
+en ajoutant `feedback: …` à côté de `schema` et `data`.
 Adaptez un exercice quand il convient déjà, pas parce que c'est possible :
 s'il faut en remplacer plusieurs parties pour l'adapter,
 il est souvent plus clair d'en construire un nouveau.

@@ -3,15 +3,18 @@ import { createDerivedStep, createStep, expr, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
 import { Show } from 'solid-js'
 
-export const Evaluation = createDerivedStep(Simple, { f: 'expr', a: 'expr' }, (data) => ({
-  prompt: (
-    <p>
-      Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.
-    </p>
-  ),
-  label: tex`f(${data.a}) =`,
-  grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
-}))
+export const Evaluation = createDerivedStep(Simple, {
+  schema: { f: 'expr', a: 'expr' },
+  data: (data) => ({
+    prompt: (
+      <p>
+        Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.
+      </p>
+    ),
+    label: tex`f(${data.a}) =`,
+    grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
+  }),
+})
 
 export const Slope = createStep({
   schema: {

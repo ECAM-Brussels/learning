@@ -890,7 +890,10 @@ describe('createDerivedStep', () => {
       </div>
     ),
   })
-  const Double = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: n }))
+  const Double = createDerivedStep(Sum, {
+    schema: { n: 'number' },
+    data: ({ n }) => ({ a: n, b: n }),
+  })
 
   test('transforms its data into the base step data', async () => {
     render(() => <Double id="derived" n={4} />)
@@ -907,10 +910,13 @@ describe('createDerivedStep', () => {
   })
 
   test('waits for a field given as a promise, as what the CAS decides', async () => {
-    const Next = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({
-      a: n,
-      b: Promise.resolve(n + 1),
-    }))
+    const Next = createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => ({
+        a: n,
+        b: Promise.resolve(n + 1),
+      }),
+    })
     render(() => <Next id="derived-async" n={4} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('4 + 5 = ?')
     answer('9')
@@ -920,7 +926,10 @@ describe('createDerivedStep', () => {
   })
 
   test('validates the transformed data against the base schema', async () => {
-    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as never }))
+    const Broken = createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => ({ a: n, b: 'x' as never }),
+    })
     const error = console.error
     console.error = () => {}
     try {
@@ -1157,14 +1166,13 @@ describe('union data schemas', () => {
   })
 
   test('a derived step can take a union as its own data schema', async () => {
-    const Area = createDerivedStep(
-      Shape,
-      [{ square: 'number' }, { w: 'number', h: 'number' }],
-      (data) =>
+    const Area = createDerivedStep(Shape, {
+      schema: [{ square: 'number' }, { w: 'number', h: 'number' }],
+      data: (data) =>
         'square' in data
           ? { kind: 'square' as const, side: data.square }
           : { kind: 'rect' as const, width: data.w, height: data.h },
-    )
+    })
     render(() => <Area id="union-derived" w={3} h={4} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('rect 3x4')
   })

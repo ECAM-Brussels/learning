@@ -23,10 +23,10 @@ Ask the teacher for whatever the request leaves out.
 ## 2. Choose how to build it
 
 1. **An existing step fits** (`Simple`, `MultipleChoice`, `Factor`, `PythonCode`, …):
-   derive it with `createDerivedStep(Base, dataSchema, (data) => baseProps, overrides?)`.
-   The data function maps the new step's props to the base step's;
+   derive it with `createDerivedStep(Base, { schema, data: (data) => baseProps, ...overrides })`.
+   `data` maps the new step's props to the base step's;
    only the new props are saved, so it must be pure.
-   The fourth argument replaces parts of the base, such as `feedback` or `children`.
+   Any other prop given beside them replaces that part of the base, such as `feedback` or `children`.
    Example: `content/doc/new-exercise/_demo.tsx`.
    Derive because it fits, not because it can be done:
    if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
