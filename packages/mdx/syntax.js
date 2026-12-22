@@ -230,18 +230,7 @@ export function deckBrackets(source) {
   return { title, deck }
 }
 
-/**
- * @typedef {object} Node
- * @property {string} type
- * @property {string} [name]
- * @property {string | null} [lang]
- * @property {string | null} [meta]
- * @property {string} [value]
- * @property {Record<string, unknown> | null} [attributes]
- * @property {{ directiveLabel?: boolean }} [data]
- * @property {{ start: { offset?: number }; end: { offset?: number } }} [position]
- * @property {Node[]} [children]
- */
+/** @typedef {import('./ast.js').Node} Node */
 
 /** @typedef {{ message: string; node: Node; rule: 'code' | 'directive' }} Issue */
 
@@ -313,7 +302,7 @@ export function syntaxIssues(tree) {
     // A div's brackets hold classes, whose colons are no directives.
     const label = isContainer && node.name === 'div' ? findLabel(node) : undefined
     for (const child of node.children ?? []) {
-      if (child !== label) visit(child, inside, isContainer ? node.name : undefined)
+      if (child !== label) visit(child, inside, isContainer ? (node.name ?? undefined) : undefined)
     }
   }
 
