@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { describe, expect, mock, test } from 'bun:test'
-import { createMemo, untrack, useContext } from 'solid-js'
-import type { StoredStep } from './base'
+import { createMemo, flush, untrack, useContext } from 'solid-js'
+import type { StoredStep } from './storedStep'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -19,7 +19,7 @@ if (!('IntersectionObserver' in globalThis))
   })
 
 const { Sequence } = await import('./sequence')
-const { Step } = await import('./base')
+const { Step } = await import('./step')
 const { StepContext } = await import('./context')
 
 const schema = { data: { n: 'number' }, inputs: { answer: 'string' } } as const
@@ -165,7 +165,7 @@ function Sum(props: { a: number; b?: number; children?: JSX.Element }) {
         <p data-testid="sum">
           {p.data.a} + {p.data.b} = ?
           <StepPosition />
-          {p.inputs.answer}
+          {p.fields.answer}
         </p>
       )}
       feedback={(p) => <span data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</span>}
@@ -194,6 +194,7 @@ const answerIn = (el: HTMLElement, value: string) => {
   const input = within(findPage(el)).getAllByRole('textbox').at(-1) as HTMLInputElement
   input.value = value
   fireEvent.input(input)
+  flush()
   fireEvent.click(within(findPage(el)).getByRole('button', { name: 'Soumettre' }))
 }
 const pageButton = (n: number) => screen.getByRole('button', { name: String(n) })

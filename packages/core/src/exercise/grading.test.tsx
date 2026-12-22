@@ -1,11 +1,11 @@
 import { Boundary } from '@learning/components'
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { createMemo } from 'solid-js'
+import { createMemo, flush } from 'solid-js'
 
 const { countOpenReports, getUser, grading } = await import('./test.mocks')
-const { Step } = await import('./base')
-const { formatAnswer } = await import('./grading')
+const { Step } = await import('./step')
+const { formatAnswer } = await import('./grading/shared')
 const { default: remote } = await import('./context.remote')
 const { default: local } = await import('./context.local')
 
@@ -28,16 +28,16 @@ Object.assign(remote, {
 const schema = { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } } as const
 
 /** "a + b = ?", graded as the fixed grading now does. */
-function Sum(props: { data?: { a: number; b: number } | (() => { a: number; b: number }) }) {
+function Sum(props: { generate?: () => { a: number; b: number } }) {
   return (
     <Step
       id="sum"
       schema={schema}
-      data={props.data ?? { a: 2, b: 3 }}
+      {...(props.generate ? { generate: props.generate } : { data: { a: 2, b: 3 } })}
       grade={({ data, inputs }) => Number(inputs.answer) === data.a + data.b}
       prompt={(p) => (
         <p>
-          {p.data.a} + {p.data.b} = ? {p.inputs.answer}
+          {p.data.a} + {p.data.b} = ? {p.fields.answer}
         </p>
       )}
     />
@@ -48,6 +48,7 @@ const answer = (value: string) => {
   const input = screen.getByRole<HTMLInputElement>('textbox')
   input.value = value
   fireEvent.input(input)
+  flush()
   fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
 }
 
@@ -248,7 +249,7 @@ describe('regrading', () => {
     expect(await screen.findByText(/1 inchangée\(s\), 0 à changer/)).toBeTruthy()
     unmount()
 
-    render(() => <Sum data={() => ({ a: 7, b: 7 })} />)
+    render(() => <Sum generate={() => ({ a: 7, b: 7 })} />)
     await regrade()
     expect(await screen.findByText(/0 inchangée\(s\), 1 à changer/)).toBeTruthy()
   })

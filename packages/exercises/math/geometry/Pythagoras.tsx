@@ -176,7 +176,7 @@ export const PythagorasSquare = createStep({
       </p>
       <TriangleOf triangle={ctx.data} />
       <Attempt>
-        {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} {ctx.inputs.square}
+        {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} {ctx.fields.square}
       </Attempt>
     </>
   ),
@@ -193,6 +193,7 @@ export const PythagorasSquare = createStep({
       {ctx.next}
     </Show>
   ),
+  name: 'math/geometry/Pythagoras/PythagorasSquare',
 })
 
 /**
@@ -238,7 +239,7 @@ export const PythagorasEquation = createStep({
     <>
       <p>Écris le théorème de Pythagore dans ce triangle.</p>
       <TriangleOf triangle={ctx.data} />
-      <Attempt>{ctx.inputs.equation}</Attempt>
+      <Attempt>{ctx.fields.equation}</Attempt>
     </>
   ),
   grade: (ctx) => [
@@ -300,6 +301,7 @@ export const PythagorasEquation = createStep({
       </>
     ),
   }),
+  name: 'math/geometry/Pythagoras/PythagorasEquation',
 })
 
 /**
@@ -407,7 +409,7 @@ export const Pythagoras = createStep({
       </p>
       <TriangleOf triangle={ctx.data} />
       <Attempt>
-        {tex`${ctx.data.sides[ctx.data.missing]} =`} {ctx.inputs.length}
+        {tex`${ctx.data.sides[ctx.data.missing]} =`} {ctx.fields.length}
       </Attempt>
     </>
   ),
@@ -434,4 +436,5 @@ export const Pythagoras = createStep({
       </>
     ),
   }),
+  name: 'math/geometry/Pythagoras',
 })

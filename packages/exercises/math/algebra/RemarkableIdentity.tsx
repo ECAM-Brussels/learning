@@ -138,7 +138,7 @@ export const RemarkableIdentity = createStep({
           {tex`${ctx.data.expr} = ${identityFor(ctx.data.identity, ctx.data.expr)}`}.
         </p>
         <Attempt>
-          {tex`${letters()[0]} =`} {ctx.inputs.a}, {tex`${letters()[1]} =`} {ctx.inputs.b}
+          {tex`${letters()[0]} =`} {ctx.fields.a}, {tex`${letters()[1]} =`} {ctx.fields.b}
         </Attempt>
       </>
     )
@@ -230,4 +230,5 @@ export const RemarkableIdentity = createStep({
       </Switch>
     )
   },
+  name: 'math/algebra/RemarkableIdentity',
 })

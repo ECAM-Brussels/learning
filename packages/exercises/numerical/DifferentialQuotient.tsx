@@ -26,9 +26,8 @@ const translations = {
  * @example
  * <DifferentialQuotient id="quotient" f="\sin x" x="1" h="0.01" type="central" />
  */
-export const DifferentialQuotient = createDerivedStep(
-  PythonCode,
-  {
+export const DifferentialQuotient = createDerivedStep(PythonCode, {
+  schema: {
     /** The function of `x`, in LaTeX. */
     f: 'expr',
     /** The point, in LaTeX. */
@@ -38,7 +37,7 @@ export const DifferentialQuotient = createDerivedStep(
     /** `'forward'` (the default), `'backward'` or `'central'`. */
     type: v.optional(v.union([v.literal('forward'), v.literal('backward'), v.literal('central')])),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: (
       <>
         <p>
@@ -62,13 +61,12 @@ export const DifferentialQuotient = createDerivedStep(
       ),
     }),
   }),
-  {
-    skill: 'numerical/finite-differences/difference-quotient',
-    children: (ctx) => (
-      <ExerciseOptions allowResubmissions={false}>
-        <p>Comparons cela au résultat théorique.</p>
-        <DerivativeAtPoint f={ctx.data.f} x={ctx.data.x} />
-      </ExerciseOptions>
-    ),
-  },
-)
+  skill: 'numerical/finite-differences/difference-quotient',
+  children: (ctx) => (
+    <ExerciseOptions allowResubmissions={false}>
+      <p>Comparons cela au résultat théorique.</p>
+      <DerivativeAtPoint f={ctx.data.f} x={ctx.data.x} />
+    </ExerciseOptions>
+  ),
+  name: 'numerical/DifferentialQuotient',
+})

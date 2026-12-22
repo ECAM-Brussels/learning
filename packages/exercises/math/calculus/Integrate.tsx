@@ -439,7 +439,7 @@ export const Antiderivative = createStep({
       </p>
       <Attempt>
         {tex.display`\int ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -461,6 +461,7 @@ export const Antiderivative = createStep({
     ),
     scaffold: (props) => <BreakDown {...props} />,
   }),
+  name: 'math/calculus/Integrate/Antiderivative',
 })
 
 /** The data of `LinearInside`: a function of the table at a linear inside, and its variable, then, filled in once, its inside and slope, and its outside as a function of the variable. */
@@ -526,7 +527,7 @@ export const LinearInside = createStep({
       </p>
       <Attempt>
         {tex`\displaystyle \int ${ctx.data.f} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.factor} {tex`\cdot`} {ctx.inputs.primitive} {tex`+ C`}
+        {ctx.fields.factor} {tex`\cdot`} {ctx.fields.primitive} {tex`+ C`}
       </Attempt>
     </>
   ),
@@ -564,6 +565,7 @@ export const LinearInside = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/Integrate/LinearInside',
 })
 
 /** Which box holds the factor `1/a`: `factor`, as asked, `primitive`, the two swapped, or neither. */
@@ -618,7 +620,7 @@ export const Integrate = createStep({
       </p>
       <Attempt>
         {tex.display`\int_{${ctx.data.low}}^{${ctx.data.high}} ${ctx.data.expr} \, \mathrm{d}${expr({ json: ctx.data.variable })} =`}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -659,4 +661,5 @@ export const Integrate = createStep({
       </Antiderivative>
     ),
   }),
+  name: 'math/calculus/Integrate',
 })

@@ -129,7 +129,7 @@ export const Limit = createStep({
       <p>Calculez la limite suivante.</p>
       <Attempt>
         {tex`\lim_{x \to ${ctx.data.a}} \frac{${ctx.data.numerator}}{${ctx.data.denominator}} =`}{' '}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

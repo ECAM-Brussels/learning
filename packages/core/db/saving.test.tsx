@@ -41,7 +41,7 @@ globalThis.IntersectionObserver = class {
 } as unknown as typeof IntersectionObserver
 
 const { createQuestionBank, defineQuestion } = await import('../src/exercise/bank')
-const { createStep } = await import('../src/exercise/base')
+const { createStep } = await import('../src/exercise/createStep')
 const { Sequence } = await import('../src/exercise/sequence')
 const { SkillContext } = await import('../src/exercise/context')
 const { MyPageProgress } = await import('../src/exercise/progress')
@@ -52,7 +52,7 @@ const Hint = createStep({
   prompt: (ctx) => (
     <>
       <p data-testid="hint">{ctx.data.n} + 0 = ?</p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.n,
@@ -66,7 +66,7 @@ const Sum = createStep({
       <p data-testid="question">
         {ctx.data.a} + {ctx.data.b} = ?
       </p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
@@ -99,8 +99,11 @@ async function answer(value: string, index = 0) {
   const input = (await screen.findAllByRole('textbox'))[index] as HTMLInputElement
   input.value = value
   fireEvent.input(input)
-  const buttons = screen.getAllByRole('button', { name: 'Soumettre' })
-  fireEvent.click(buttons[buttons.length - 1]!)
+  const buttons = screen.getAllByRole<HTMLButtonElement>('button', { name: 'Soumettre' })
+  const button = buttons[buttons.length - 1]!
+  // Enabled once the answer, now complete, is validated.
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
 }
 
 const eventually = (assertion: () => unknown) => waitFor(assertion, { timeout: 5000 })
@@ -243,13 +246,60 @@ const Product = createStep({
       <p>
         {ctx.data.a} × {ctx.data.b} = ?
       </p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a * ctx.data.b,
 })
 
 const skills = async () => (await rows()).map((row) => row.skill)
+
+describe('an exercise that a page replaced with another', () => {
+  /** Sum, named, as the exercise the page now has where it had another. */
+  const NamedSum = createStep({ ...Sum.config, name: 'tests/sum' })
+
+  test("keeps the former exercise's answer apart, and saves the new one with its name and version", async () => {
+    await database.db.insert(tables.steps).values({
+      userEmail: student.email,
+      url: '/',
+      sequenceId: 'replaced',
+      stepName: 'tests/product',
+      data: { a: 2, b: 3 },
+      state: { answer: '6' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <NamedSum id="replaced" a={2} b={3} />)
+    expect(await screen.findByRole('textbox')).toHaveValue('')
+    await answer('5')
+    await eventually(async () =>
+      expect(await rows()).toMatchObject([
+        { stepName: 'tests/product', state: { answer: '6' }, deleted: true },
+        {
+          stepName: 'tests/sum',
+          version: 1,
+          state: { answer: '5' },
+          correct: true,
+          deleted: false,
+        },
+      ]),
+    )
+  })
+
+  test('reads an answer saved before steps had names as its own', async () => {
+    await database.db.insert(tables.steps).values({
+      userEmail: student.email,
+      url: '/',
+      sequenceId: 'unnamed',
+      data: { a: 2, b: 3 },
+      state: { answer: '5' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <NamedSum id="unnamed" a={2} b={3} />)
+    await eventually(() => expect(screen.getByRole('textbox')).toHaveValue('5'))
+  })
+})
 
 describe('the help of a step', () => {
   test('shows, and is saved as a wrong attempt kept deleted, which the answer after it leaves', async () => {

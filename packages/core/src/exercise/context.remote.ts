@@ -3,14 +3,14 @@ import { isSkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
 import { getRequestEvent } from '@solidjs/web'
 import { live } from '@solidjs/web/server-functions'
-import { and, eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gte, isNotNull, ne, sql } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
 import { ensurePermissions } from '../permissions'
-import type { StoredStep } from './base'
-import type { ExerciseContext, ExerciseStats } from './context'
+import type { ExerciseContext, ExerciseStats, SavedSequence } from './context'
 import { exercise } from './exercises'
 import type { Options } from './options'
+import { SavedRow, type StoredStep } from './storedStep'
 
 function addEmail<T>(ctx: T) {
   const user = getRequestEvent()?.locals.user
@@ -23,10 +23,10 @@ const RawSequence = v.object({
   sequenceId: v.string(),
 })
 
-const SequenceContext = v.pipe(RawSequence, v.transform(addEmail))
-type SequenceContext = v.InferInput<typeof SequenceContext>
+const SequenceKey = v.pipe(RawSequence, v.transform(addEmail))
+type SequenceKey = v.InferInput<typeof SequenceKey>
 
-const StepContext = v.pipe(
+const StepKey = v.pipe(
   v.object({
     ...RawSequence.entries,
     sequencePosition: v.number(),
@@ -34,7 +34,7 @@ const StepContext = v.pipe(
   }),
   v.transform(addEmail),
 )
-type StepContext = v.InferInput<typeof StepContext>
+type StepKey = v.InferInput<typeof StepKey>
 
 const ExerciseKey = v.object({
   ...RawSequence.entries,
@@ -80,13 +80,15 @@ async function* watchChanges(ctx: ExerciseKey, signal?: AbortSignal) {
   }
 }
 
-export const fetchSequence = query(async (rawCtx: SequenceContext) => {
+export const fetchSequence = query(async (rawCtx: SequenceKey) => {
   'use server'
   if (!getRequestEvent()?.locals.user) return null
   await ensurePermissions(['exercise:readOwn'])
   const rows = await db.query.steps.findMany({
     columns: {
       skill: true,
+      stepName: true,
+      version: true,
       data: true,
       state: true,
       correct: true,
@@ -94,23 +96,20 @@ export const fetchSequence = query(async (rawCtx: SequenceContext) => {
       position: true,
       sequencePosition: true,
     },
-    where: v.parse(SequenceContext, rawCtx),
+    where: v.parse(SequenceKey, rawCtx),
   })
-  return rows.reduce<Record<number, Record<number, StoredStep | undefined | null>>>(
-    (result, { position, sequencePosition, ...step }) => {
-      result[sequencePosition] ??= {}
-      result[sequencePosition][position] = step as StoredStep
-      return result
-    },
-    {},
-  )
+  return rows.reduce<SavedSequence>((result, { position, sequencePosition, ...step }) => {
+    result[sequencePosition] ??= {}
+    result[sequencePosition][position] = step
+    return result
+  }, {})
 }, 'fetchSequence')
 
-export const getProgress = query(async (rawSequence: SequenceContext) => {
+export const getProgress = query(async (rawSequence: SequenceKey) => {
   'use server'
   if (!getRequestEvent()?.locals.user) return null
   await ensurePermissions(['exercise:readOwn'])
-  const sequence = v.parse(SequenceContext, rawSequence)
+  const sequence = v.parse(SequenceKey, rawSequence)
   const rows = await db
     .select({ i: exercise.sequencePosition, correct: exercise.correct })
     .from(exercise)
@@ -127,14 +126,15 @@ export const getProgress = query(async (rawSequence: SequenceContext) => {
   )
 }, 'getProgress')
 
-export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: Options) => {
+export const saveStep = async (rawCtx: StepKey, step: StoredStep, options: Options) => {
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
-  const ctx = v.parse(StepContext, rawCtx)
-  const { data, state, submitted, correct } = step
+  const ctx = v.parse(StepKey, rawCtx)
+  const { data, state, submitted, correct, ...saved } = v.parse(SavedRow, step)
   // The browser finds the skill: one the graph doesn't know isn't saved.
-  const skill = isSkillId(step.skill) ? step.skill : null
-  const row = { skill, data, state, submitted, correct }
+  const skill = isSkillId(saved.skill) ? saved.skill : null
+  const stepName = saved.stepName ?? null
+  const row = { skill, stepName, version: saved.version ?? null, data, state, submitted, correct }
   const currentExercise = and(
     eq(tables.steps.userEmail, ctx.userEmail),
     eq(tables.steps.url, ctx.url),
@@ -142,6 +142,21 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
     eq(tables.steps.sequencePosition, ctx.sequencePosition),
   )
   await db.transaction(async (tx) => {
+    if (stepName) {
+      // An answer to another exercise, which a page put in this one's place, is kept apart, as `softDelete` keeps one.
+      await tx
+        .update(tables.steps)
+        .set({ deleted: true })
+        .where(
+          and(
+            currentExercise,
+            eq(tables.steps.position, ctx.position),
+            eq(tables.steps.deleted, false),
+            isNotNull(tables.steps.stepName),
+            ne(tables.steps.stepName, stepName),
+          ),
+        )
+    }
     if (options.allowResubmissions) {
       const condition = and(
         currentExercise,
@@ -175,7 +190,7 @@ export const saveStep = async (rawCtx: StepContext, step: StoredStep, options: O
   notifyChange(ctx)
 }
 
-export const reset = async (rawCtx: Omit<StepContext, 'position'>, options: Options) => {
+export const reset = async (rawCtx: ExerciseKey, options: Options) => {
   'use server'
   await ensurePermissions(['exercise:deleteOwn'])
   const ctx = v.parse(
@@ -216,10 +231,10 @@ export const reset = async (rawCtx: Omit<StepContext, 'position'>, options: Opti
   notifyChange(ctx)
 }
 
-export const getStats = query(async (rawSequence: SequenceContext) => {
+export const getStats = query(async (rawSequence: SequenceKey) => {
   'use server'
   await ensurePermissions(['exercise:read'])
-  const sequence = v.parse(SequenceContext, rawSequence)
+  const sequence = v.parse(SequenceKey, rawSequence)
   return await db
     .select({
       id: tables.user.id,
@@ -278,13 +293,19 @@ export const watchStats = live(async function* (rawCtx: ExerciseKey) {
  * on an exercise's first step, it keeps the exercise from counting as right at the first attempt (`getMyMastery`),
  * and its state, `{ help: true }`, which no step's inputs read, leaves it out of regrades.
  */
-const recordHelp = async (rawCtx: StepContext, step: { data: unknown; skill?: string }) => {
+const recordHelp = async (
+  rawCtx: StepKey,
+  rawStep: { data: Record<string, unknown>; skill?: string; stepName?: string; version?: number },
+) => {
   'use server'
   await ensurePermissions(['exercise:answerOwn'])
-  const ctx = v.parse(StepContext, rawCtx)
+  const ctx = v.parse(StepKey, rawCtx)
+  const step = v.parse(v.pick(SavedRow, ['data', 'skill', 'stepName', 'version']), rawStep)
   await db.insert(tables.steps).values({
     ...ctx,
     skill: isSkillId(step.skill) ? step.skill : null,
+    stepName: step.stepName ?? null,
+    version: step.version ?? null,
     data: step.data,
     state: { help: true },
     submitted: true,
@@ -301,4 +322,4 @@ export default {
   reset,
   getStats,
   watchStats,
-} as ExerciseContext
+} satisfies ExerciseContext

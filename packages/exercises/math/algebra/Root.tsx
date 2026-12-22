@@ -70,7 +70,7 @@ export const Root = createStep({
     <>
       <p>Détermine une racine de {tex`${ctx.data.expr}`}.</p>
       <Attempt>
-        {tex`${ctx.data.variable} =`} {ctx.inputs.root}
+        {tex`${ctx.data.variable} =`} {ctx.fields.root}
       </Attempt>
     </>
   ),
@@ -122,4 +122,5 @@ export const Root = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/Root',
 })

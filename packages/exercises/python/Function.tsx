@@ -13,9 +13,8 @@ const StringLike = v.union([
 /**
  * @deprecated Use `PythonCode` directly, with `expect`
  */
-export const PythonFunction = createDerivedStep(
-  PythonCode,
-  {
+export const PythonFunction = createDerivedStep(PythonCode, {
+  schema: {
     prompt: 'jsx',
     fnName: 'string',
     tests: omitFromJSON(
@@ -31,7 +30,7 @@ export const PythonFunction = createDerivedStep(
       ),
     ),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: props.prompt,
     tests: [
       {
@@ -50,6 +49,7 @@ export const PythonFunction = createDerivedStep(
       }),
     ],
   }),
-)
+  name: 'python/Function/PythonFunction',
+})
 
 export default PythonFunction

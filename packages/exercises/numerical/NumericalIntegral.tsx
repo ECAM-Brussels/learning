@@ -11,9 +11,8 @@ const methods = {
   simpson: '(f(x) + 4 * f(x + dx / 2) + f(x + dx)) / 6',
 }
 
-export const NumericalIntegral = createDerivedStep(
-  PythonCode,
-  {
+export const NumericalIntegral = createDerivedStep(PythonCode, {
+  schema: {
     prompt: 'jsx',
     average: v.optional(v.boolean(), false),
     f: 'expr',
@@ -28,7 +27,7 @@ export const NumericalIntegral = createDerivedStep(
       v.literal('simpson'),
     ]),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: props.prompt,
     tests: (expect) => ({
       'Contient "sum"': expect.code.toMatch(/sum/),
@@ -48,10 +47,9 @@ export const NumericalIntegral = createDerivedStep(
       ),
     }),
   }),
-  {
-    skill: ({ method }) =>
-      method === 'left' || method === 'right'
-        ? 'numerical/integration'
-        : `numerical/integration/${method}`,
-  },
-)
+  skill: ({ method }) =>
+    method === 'left' || method === 'right'
+      ? 'numerical/integration'
+      : `numerical/integration/${method}`,
+  name: 'numerical/NumericalIntegral',
+})

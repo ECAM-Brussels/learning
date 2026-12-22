@@ -39,6 +39,7 @@ const common = {
 }
 
 const _MultipleChoice = createStep({
+  name: 'MultipleChoice',
   // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
   options: { softDelete: true },
   schema: {
@@ -66,6 +67,8 @@ const _MultipleChoice = createStep({
     ),
     inputs: { selection: v.array(v.string()) },
   },
+  // Nothing ticked is an answer too, which the student can submit.
+  initialState: () => ({ selection: [] }),
   grade(ctx) {
     const selection = convertToSet(ctx.inputs.selection)
     const { answer, grade } = ctx.data
@@ -92,9 +95,9 @@ const _MultipleChoice = createStep({
           entries={entries() as [string, JSX.Element][]}
           single={single()}
           group={group()}
-          selection={ctx.state.current.selection}
-          readOnly={ctx.state.readOnly}
-          onChange={(selection) => ctx.state.set('selection', selection)}
+          selection={ctx.draft.current.selection}
+          readOnly={ctx.draft.readOnly}
+          onChange={(selection) => ctx.draft.set('selection', selection)}
         />
       </>
     )

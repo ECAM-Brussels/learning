@@ -148,7 +148,7 @@ export const VectorNorm = createStep({
         />
       </Show>
       <Attempt>
-        {tex`\|${ctx.data.name}\| =`} {ctx.inputs.norm}
+        {tex`\|${ctx.data.name}\| =`} {ctx.fields.norm}
       </Attempt>
     </>
   ),
@@ -207,4 +207,5 @@ export const VectorNorm = createStep({
       )
     },
   }),
+  name: 'math/geometry/VectorNorm',
 })

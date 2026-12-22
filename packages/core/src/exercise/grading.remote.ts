@@ -34,7 +34,8 @@ function currentUser() {
   return getRequestEvent()?.locals.user ?? null
 }
 
-const fail = (error: string, status: number): never => {
+// A declaration, not an arrow: TypeScript narrows after a call only to a function declared to return never.
+function fail(error: string, status: number): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid's response helpers are thrown to end the request.
   throw respond({ error }, { status })
 }
@@ -51,9 +52,13 @@ async function isTeacherOf(url: string) {
   return teachers.includes(user.email.toLowerCase())
 }
 
+/** The email of the user, who must be a teacher of the page, or an admin. */
 async function ensureTeacherOf(url: string) {
-  if (!(await isTeacherOf(url))) fail('Seul·es les enseignant·es du cours peuvent recorriger', 403)
-  return currentUser()!.email
+  const user = currentUser()
+  if (!user || !(await isTeacherOf(url))) {
+    fail('Seul·es les enseignant·es du cours peuvent recorriger', 403)
+  }
+  return user.email
 }
 
 const matchScope = (table: typeof steps | typeof reports, scope: RegradeScope): SQL[] => [
@@ -75,7 +80,13 @@ export const reportGrading = async (rawKey: StepKey, rawComment: string) => {
   const key = v.parse(StepKey, rawKey)
   const comment = v.parse(v.pipe(v.string(), v.trim(), v.maxLength(2000)), rawComment)
   const [answer] = await db
-    .select({ data: steps.data, state: steps.state, correct: steps.correct })
+    .select({
+      stepName: steps.stepName,
+      version: steps.version,
+      data: steps.data,
+      state: steps.state,
+      correct: steps.correct,
+    })
     .from(steps)
     .where(
       and(
@@ -88,7 +99,7 @@ export const reportGrading = async (rawKey: StepKey, rawComment: string) => {
   if (!answer) fail('Aucune réponse soumise à signaler', 400)
   await db
     .insert(reports)
-    .values({ ...key, userEmail: email, ...answer!, comment })
+    .values({ ...key, userEmail: email, ...answer, comment })
     .onConflictDoNothing()
 }
 
@@ -129,6 +140,8 @@ const reportColumns = {
   sequenceId: reports.sequenceId,
   sequencePosition: reports.sequencePosition,
   position: reports.position,
+  stepName: reports.stepName,
+  version: reports.version,
   data: reports.data,
   state: reports.state,
   correct: reports.correct,
@@ -183,6 +196,8 @@ export const fetchAnswers = async (rawScope: RegradeScope) => {
       userEmail: steps.userEmail,
       name: tables.user.name,
       sequencePosition: steps.sequencePosition,
+      stepName: steps.stepName,
+      version: steps.version,
       data: steps.data,
       state: steps.state,
       correct: steps.correct,
@@ -237,6 +252,7 @@ export const applyRegrade = async (
       .insert(tables.regrades)
       .values({ ...scope, teacherEmail: email, changes: applied })
       .returning({ id: tables.regrades.id })
+    if (!regrade) throw new Error('The regrade was not recorded')
     const grades = new Map(graded.map((g) => [answerKey(g), g.correct]))
     for (const change of applied) grades.set(answerKey(change), change.to)
     const open = await tx
@@ -254,7 +270,7 @@ export const applyRegrade = async (
         .set({
           status: 'regraded',
           regradedTo: grades.get(answerKey(report)),
-          regradeId: regrade!.id,
+          regradeId: regrade.id,
           resolvedBy: email,
           resolved: new Date(),
         })
@@ -278,7 +294,7 @@ export const rejectReport = async (rawId: string, rawReply: string) => {
   const reply = v.parse(v.pipe(v.string(), v.trim(), v.maxLength(2000)), rawReply)
   const [report] = await db.select({ url: reports.url }).from(reports).where(eq(reports.id, id))
   if (!report) fail('Signalement introuvable', 404)
-  const email = await ensureTeacherOf(report!.url)
+  const email = await ensureTeacherOf(report.url)
   await db
     .update(reports)
     .set({ status: 'rejected', reply, resolvedBy: email, resolved: new Date() })

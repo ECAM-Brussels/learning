@@ -2601,6 +2601,37 @@ describe('grading the form of an answer', () => {
   })
 })
 
+describe('vector.fromLatex', () => {
+  const read = (latex: string) => vector.fromLatex(latex).components.map((c) => c.rawInput)
+
+  test('reads components between parentheses or brackets, as a teacher writes them', () => {
+    expect(read('(1, -2)')).toEqual(['1', '-2'])
+    expect(read('[1,-2,3]')).toEqual(['1', '-2', '3'])
+    expect(read('\\left(1, -2\\right)')).toEqual(['1', '-2'])
+  })
+
+  test('splits only between components: a fraction or a function of two arguments stays whole', () => {
+    expect(read('(\\frac{1}{2}, f(1, 2))')).toHaveLength(2)
+  })
+
+  test('reads a column or a row of a matrix environment', () => {
+    expect(read('\\begin{pmatrix}1\\\\-2\\end{pmatrix}')).toEqual(['1', '-2'])
+    expect(read('\\begin{bmatrix}1 & -2 & 0\\end{bmatrix}')).toEqual(['1', '-2', '0'])
+    expect(read('\\begin{pmatrix}1\\\\-2\\\\\\end{pmatrix}')).toEqual(['1', '-2'])
+  })
+
+  test('refuses a component left empty, a matrix, or components without delimiters', () => {
+    expect(() => vector.fromLatex('(1, )')).toThrow()
+    expect(() => vector.fromLatex('()')).toThrow()
+    expect(() => vector.fromLatex('\\begin{pmatrix}1 & 2\\\\3 & 4\\end{pmatrix}')).toThrow()
+    expect(() => vector.fromLatex('1, 2')).toThrow()
+  })
+
+  test('is saved as written, so that it reads the same again', () => {
+    expect(JSON.stringify(vector.fromLatex('(1, -2)'))).toBe('"(1, -2)"')
+  })
+})
+
 describe('vector methods for grading', () => {
   const u = vector(['1', '2'])
   test.each<Test>([

@@ -6,10 +6,9 @@ import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
 
-export const DiffAtPoint = createDerivedStep(
-  PythonCode,
-  { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
-  (props) => ({
+export const DiffAtPoint = createDerivedStep(PythonCode, {
+  schema: { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
+  data: (props) => ({
     math: true,
     prompt: (
       <p>
@@ -31,21 +30,19 @@ export const DiffAtPoint = createDerivedStep(
       `),
     }),
   }),
-  {
-    skill: 'numerical/automatic-differentiation/dual-numbers',
-    children: (props) => (
-      <Show when={props.data.check}>
-        <p>Vérifions que cela correspond au résultat théorique.</p>
-        <DerivativeAtPoint f={props.data.expr} x={props.data.a} />
-      </Show>
-    ),
-  },
-)
+  skill: 'numerical/automatic-differentiation/dual-numbers',
+  children: (props) => (
+    <Show when={props.data.check}>
+      <p>Vérifions que cela correspond au résultat théorique.</p>
+      <DerivativeAtPoint f={props.data.expr} x={props.data.a} />
+    </Show>
+  ),
+  name: 'numerical/AutomaticDifferentiation/DiffAtPoint',
+})
 
-export const SecondDerivative = createDerivedStep(
-  PythonCode,
-  { f: 'expr' },
-  (props) => ({
+export const SecondDerivative = createDerivedStep(PythonCode, {
+  schema: { f: 'expr' },
+  data: (props) => ({
     math: true,
     prompt: (
       <>
@@ -74,5 +71,6 @@ export const SecondDerivative = createDerivedStep(
       ),
     }),
   }),
-  { skill: 'numerical/automatic-differentiation/second-derivative' },
-)
+  skill: 'numerical/automatic-differentiation/second-derivative',
+  name: 'numerical/AutomaticDifferentiation/SecondDerivative',
+})

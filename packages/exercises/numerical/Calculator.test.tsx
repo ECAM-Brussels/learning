@@ -60,7 +60,10 @@ async function answerFollowUp(id: string, question: Question, exact: string) {
   const field = container.querySelector<HTMLInputElement>('input[name="attempt"]')!
   field.value = exact
   fireEvent.input(field)
-  fireEvent.click(screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!)
+  const submit = screen.getAllByRole('button', { name: 'Soumettre' }).at(-1)!
+  // Enabled once the answer, now complete, is validated.
+  await waitFor(() => expect(submit).toBeEnabled())
+  fireEvent.click(submit)
   await waitFor(() => expect(container.textContent).toContain('Pourquoi la réponse de Python'), {
     timeout: 10_000,
   })

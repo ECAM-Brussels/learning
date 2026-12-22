@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { Loading, snapshot } from 'solid-js'
+import { flush, Loading, omit, snapshot } from 'solid-js'
 import * as v from 'valibot'
-import type { StoredStep } from './base'
+import type { MaybeAsync } from './stepProps'
+import type { StoredStep } from './storedStep'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -26,7 +27,11 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
-const { Step, createStep, createDerivedStep, grade, schemas } = await import('./base')
+const { Step } = await import('./step')
+const { createStep } = await import('./createStep')
+const { createDerivedStep } = await import('./createDerivedStep')
+const { grade } = await import('./grade')
+const { schemas } = await import('./schemas')
 const { exerciseAnchor, StepContext } = await import('./context')
 const { default: local } = await import('./context.local')
 const { ExerciseOptions } = await import('./options')
@@ -41,7 +46,11 @@ const schema = {
   inputs: { answer: 'string' },
 } as const
 
-type SumProps = Partial<Parameters<typeof Step<typeof schema>>[0]>
+type Sum = { a: number; b: number }
+type SumProps = Partial<Omit<Parameters<typeof Step<typeof schema>>[0], 'data' | 'generate'>> & {
+  data?: Sum
+  generate?: () => MaybeAsync<Sum>
+}
 
 /**
  * A simple "a + b = ?" step. The prompt exposes its state through the DOM so tests can drive it.
@@ -50,17 +59,17 @@ function SumStep(props: SumProps & { id?: string }) {
   return (
     <Step
       schema={schema}
-      data={{ a: 2, b: 3 }}
+      {...(props.generate ? { generate: props.generate } : { data: props.data ?? { a: 2, b: 3 } })}
       grade={({ data, inputs }) => Number(inputs.answer) === data.a + data.b}
       prompt={(p) => (
         <div>
           <p data-testid="question">
             {p.data.a} + {p.data.b} = ?
           </p>
-          {p.inputs.answer}
-          <span data-testid="saved">{p.state.saved?.answer ?? ''}</span>
-          <span data-testid="current">{p.state.current.answer ?? ''}</span>
-          <span data-testid="correct">{String(p.state.correct)}</span>
+          {p.fields.answer}
+          <span data-testid="saved">{p.draft.saved?.answer ?? ''}</span>
+          <span data-testid="current">{p.draft.current.answer ?? ''}</span>
+          <span data-testid="correct">{String(p.draft.correct)}</span>
         </div>
       )}
       feedback={(p) => (
@@ -68,7 +77,7 @@ function SumStep(props: SumProps & { id?: string }) {
           {p.correct ? 'Bravo' : 'Faux'} ({p.inputs.answer})
         </div>
       )}
-      {...props}
+      {...omit(props, 'data', 'generate')}
     />
   )
 }
@@ -78,7 +87,11 @@ const answer = (value: string) => {
   input.value = value
   fireEvent.input(input)
 }
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+// The draft's last write shows once flushed, as the form's own submit does.
+const submit = () => {
+  flush()
+  fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
+}
 
 beforeEach(() => {
   visible = false
@@ -197,9 +210,9 @@ describe('Step', () => {
         data={{}}
         prompt={(p) => (
           <>
-            {p.inputs.attempt}
-            {p.inputs.expression}
-            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+            {p.fields.attempt}
+            {p.fields.expression}
+            <span data-testid="saved">{p.draft.saved ? 'saved' : ''}</span>
           </>
         )}
         grade={() => true}
@@ -229,7 +242,7 @@ describe('Step', () => {
         data={{ e: 'x^2' }}
         prompt={(p) => {
           plain.push(snapshot(p.data.e) === p.data.e)
-          return p.inputs.answer
+          return p.fields.answer
         }}
         grade={() => false}
         feedback={(ctx) => {
@@ -262,8 +275,8 @@ describe('Step', () => {
         data={{}}
         prompt={(p) => (
           <>
-            {p.inputs.attempt}
-            <span data-testid="saved">{p.state.saved ? 'saved' : ''}</span>
+            {p.fields.attempt}
+            <span data-testid="saved">{p.draft.saved ? 'saved' : ''}</span>
           </>
         )}
         grade={() => false}
@@ -297,7 +310,7 @@ describe('Step', () => {
           id="async-check-throws"
           schema={{ data: {}, inputs: { attempt: failing } }}
           data={{}}
-          prompt={(p) => <>{p.inputs.attempt}</>}
+          prompt={(p) => <>{p.fields.attempt}</>}
           grade={() => false}
         />
       ))
@@ -314,6 +327,8 @@ describe('Step', () => {
       localStorage.removeItem(storageKey('async-check'))
       const { unmount } = render(() => <CheckedStep checked={false} />)
       fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      // Its checks are async: the answer can be submitted once they hold.
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Soumettre' })).toBeEnabled())
       submit()
       await waitFor(() => expect(stored('async-check')?.[0]?.submitted).toBe(true))
       unmount()
@@ -332,7 +347,7 @@ describe('Step', () => {
   })
 
   test('accepts data from a (possibly async) generator', async () => {
-    render(() => <SumStep id="generator" data={async () => ({ a: 10, b: 20 })} />)
+    render(() => <SumStep id="generator" generate={async () => ({ a: 10, b: 20 })} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('10 + 20 = ?')
   })
 
@@ -366,7 +381,7 @@ describe('Step', () => {
       computed: {},
     })
     expect(stored('correct')).toEqual([
-      { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
+      { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true, version: 1 },
     ])
     // Once correct, the step can no longer be submitted
     expect(screen.queryByRole('button', { name: 'Soumettre' })).not.toBeInTheDocument()
@@ -407,6 +422,7 @@ describe('Step', () => {
     const type = (i: number, value: string) => {
       field(i).value = value
       fireEvent.input(field(i))
+      flush()
       fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     }
     await screen.findByRole('textbox')
@@ -492,7 +508,7 @@ describe('Step', () => {
     localStorage.setItem(storageKey('static-saved'), JSON.stringify(saved))
     render(() => (
       <>
-        <SumStep id="gen-saved" data={() => ({ a: 1, b: 1 })} />
+        <SumStep id="gen-saved" generate={() => ({ a: 1, b: 1 })} />
         <SumStep id="static-saved" />
       </>
     ))
@@ -506,7 +522,9 @@ describe('Step', () => {
     visible = true
     render(() => <SumStep id="visible" />)
     await waitFor(() =>
-      expect(stored('visible')).toEqual([{ data: { a: 2, b: 3 }, state: {}, submitted: false }]),
+      expect(stored('visible')).toEqual([
+        { data: { a: 2, b: 3 }, state: {}, submitted: false, version: 1 },
+      ]),
     )
     expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
   })
@@ -596,7 +614,13 @@ describe('Step', () => {
     submit()
     await waitFor(() =>
       expect(onChange).toHaveBeenLastCalledWith({
-        0: { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
+        0: {
+          data: { a: 2, b: 3 },
+          state: { answer: '5' },
+          submitted: true,
+          correct: true,
+          version: 1,
+        },
       }),
     )
   })
@@ -614,6 +638,7 @@ describe('Step', () => {
     const inputs = screen.getAllByRole<HTMLInputElement>('textbox')
     inputs[1]!.value = '2'
     fireEvent.input(inputs[1]!)
+    flush()
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }))
     await waitFor(() => expect(stored('nested')).toHaveLength(2))
     expect(stored('nested')?.[1]).toMatchObject({
@@ -747,7 +772,7 @@ describe('createStep', () => {
         <p data-testid="question">
           {p.data.a} + {p.data.b} = ?
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => <div data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</div>,
@@ -764,7 +789,7 @@ describe('createStep', () => {
   })
 
   test('takes data through the data prop', async () => {
-    render(() => <Sum id="create-data" data={() => ({ a: 6, b: 7 })} />)
+    render(() => <Sum id="create-data" generate={() => ({ a: 6, b: 7 })} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('6 + 7 = ?')
   })
 
@@ -812,7 +837,7 @@ describe('compute', () => {
         <p data-testid="question">
           {ctx.data.a} + {ctx.data.b} = ? ({ctx.computed.sum})
         </p>
-        {ctx.inputs.answer}
+        {ctx.fields.answer}
       </>
     ),
     grade: (ctx) => ctx.computed.right,
@@ -864,7 +889,7 @@ describe('createDerivedStep', () => {
         <p data-testid="question">
           {p.data.a} + {p.data.b} = ?
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => (
@@ -873,7 +898,10 @@ describe('createDerivedStep', () => {
       </div>
     ),
   })
-  const Double = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: n }))
+  const Double = createDerivedStep(Sum, {
+    schema: { n: 'number' },
+    data: ({ n }) => ({ a: n, b: n }),
+  })
 
   test('transforms its data into the base step data', async () => {
     render(() => <Double id="derived" n={4} />)
@@ -890,10 +918,13 @@ describe('createDerivedStep', () => {
   })
 
   test('waits for a field given as a promise, as what the CAS decides', async () => {
-    const Next = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({
-      a: n,
-      b: Promise.resolve(n + 1),
-    }))
+    const Next = createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => ({
+        a: n,
+        b: Promise.resolve(n + 1),
+      }),
+    })
     render(() => <Next id="derived-async" n={4} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('4 + 5 = ?')
     answer('9')
@@ -903,7 +934,10 @@ describe('createDerivedStep', () => {
   })
 
   test('validates the transformed data against the base schema', async () => {
-    const Broken = createDerivedStep(Sum, { n: 'number' }, ({ n }) => ({ a: n, b: 'x' as never }))
+    const Broken = createDerivedStep(Sum, {
+      schema: { n: 'number' },
+      data: ({ n }) => ({ a: n, b: 'x' as never }),
+    })
     const error = console.error
     console.error = () => {}
     try {
@@ -915,6 +949,87 @@ describe('createDerivedStep', () => {
   })
 })
 
+describe('every input', () => {
+  const Pair = createStep({
+    schema: {
+      data: {},
+      inputs: { sum: 'string', product: 'string', note: v.optional(v.string()) },
+    },
+    prompt: (ctx) => (
+      <>
+        {ctx.fields.sum}
+        {ctx.fields.product}
+      </>
+    ),
+    grade: (ctx) => ctx.inputs.sum === '5' && ctx.inputs.product === '6' && !ctx.inputs.note,
+  })
+  const fill = (field: HTMLInputElement, value: string) => {
+    field.value = value
+    fireEvent.input(field)
+  }
+
+  test('must be filled before the answer can be submitted, unless it is optional', async () => {
+    render(() => <Pair id="every-input" />)
+    const [sum, product] = await screen.findAllByRole<HTMLInputElement>('textbox')
+    const button = screen.getByRole('button', { name: 'Soumettre' })
+    expect(button).toBeDisabled()
+    fill(sum!, '5')
+    flush()
+    expect(button).toBeDisabled()
+    fill(product!, '6')
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    await waitFor(() => expect(stored('every-input')?.[0]).toMatchObject({ correct: true }))
+  })
+
+  test('is graded only once all are given', async () => {
+    expect(await grade(Pair, {}, { sum: '5' } as never)).toBeNull()
+    expect(await grade(Pair, {}, { sum: '5', product: '6' })).toBe(true)
+  })
+})
+
+describe('a value that cannot be read', () => {
+  const Unreadable = createStep({
+    schema: { data: {}, inputs: { e: 'expr', f: 'formula' } },
+    prompt: (ctx) => (
+      <>
+        {ctx.fields.e}
+        {ctx.fields.f}
+      </>
+    ),
+    grade: () => true,
+  })
+
+  test('is pointed out alike in every field, once the student leaves it', async () => {
+    render(() => <Unreadable id="unreadable" />)
+    const math = await screen.findByTestId('math-field')
+    const text = document.querySelector<HTMLInputElement>('input[name="f"]')!
+    fireEvent.input(math, { target: { value: '\\frac{' } })
+    fireEvent.input(text, { target: { value: 'Fe((' } })
+    flush()
+    expect(screen.queryByText('Cette expression est incomplète ou mal écrite.')).toBeNull()
+    fireEvent.focusOut(math)
+    fireEvent.focusOut(text)
+    expect(
+      await screen.findByText('Cette expression est incomplète ou mal écrite.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Cette formule chimique est mal écrite.')).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-invalid]')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Soumettre' })).toBeNull()
+  })
+
+  test('is not one when the field is emptied: the answer just waits for it', async () => {
+    render(() => <Unreadable id="emptied" />)
+    const math = await screen.findByTestId('math-field')
+    fireEvent.input(math, { target: { value: 'x' } })
+    fireEvent.input(math, { target: { value: '' } })
+    fireEvent.focusOut(math)
+    flush()
+    expect(screen.getByRole('button', { name: 'Soumettre' })).toBeDisabled()
+    expect(document.querySelectorAll('[data-invalid], [data-check-message]')).toHaveLength(0)
+  })
+})
+
 describe('a grade for each input', () => {
   const Pair = createStep({
     schema: { data: { a: 'number', b: 'number' }, inputs: { sum: 'string', product: 'string' } },
@@ -922,11 +1037,11 @@ describe('a grade for each input', () => {
       <>
         <ctx.Attempt field="sum">
           <span>sum</span>
-          {ctx.inputs.sum}
+          {ctx.fields.sum}
         </ctx.Attempt>
         <ctx.Attempt field="product">
           <span>product</span>
-          {ctx.inputs.product}
+          {ctx.fields.product}
         </ctx.Attempt>
       </>
     ),
@@ -966,15 +1081,86 @@ describe('a grade for each input', () => {
       schema,
       grade: () => true,
       // @ts-expect-error -- not an input of the step.
-      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.inputs.sum}</ctx.Attempt>,
+      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.fields.sum}</ctx.Attempt>,
     })
+  })
+})
+
+describe('a step that changed what it saves', () => {
+  // Its first version saved the answer as `answer`.
+  const Renamed = createStep({
+    name: 'tests/renamed',
+    schema: { data: { a: 'number', b: 'number' }, inputs: { attempt: 'string' } },
+    migrations: [
+      ({ data, state: { answer, ...state } }) => ({ data, state: { ...state, attempt: answer } }),
+    ],
+    prompt: (ctx) => (
+      <>
+        <p data-testid="question">
+          {ctx.data.a} + {ctx.data.b} = ?
+        </p>
+        {ctx.fields.attempt}
+      </>
+    ),
+    grade: (ctx) => Number(ctx.inputs.attempt) === ctx.data.a + ctx.data.b,
+    feedback: (ctx) => (
+      <p data-testid="feedback">
+        {ctx.correct ? 'Bravo' : 'Faux'} ({ctx.inputs.attempt})
+      </p>
+    ),
+  })
+  const seed = (id: string, row: object) =>
+    localStorage.setItem(storageKey(id), JSON.stringify([row]))
+
+  test('shows the student the answer an earlier version saved, read through its migrations', async () => {
+    seed('migrated', {
+      data: { a: 2, b: 3 },
+      state: { answer: '5' },
+      submitted: true,
+      correct: true,
+    })
+    render(() => <Renamed id="migrated" a={2} b={3} />)
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo (5)')
+  })
+
+  test('saves its name and version with each answer, for the next version to read it', async () => {
+    localStorage.removeItem(storageKey('versioned'))
+    render(() => <Renamed id="versioned" a={2} b={3} />)
+    await screen.findByRole('textbox')
+    answer('5')
+    submit()
+    await waitFor(() => expect(stored('versioned')?.[0]?.submitted).toBe(true))
+    expect(stored('versioned')?.[0]).toMatchObject({
+      stepName: 'tests/renamed',
+      version: 2,
+      state: { attempt: '5' },
+    })
+  })
+
+  test('asks its own question, rather than show the answer to another exercise a page had in its place', async () => {
+    seed('replaced', {
+      stepName: 'tests/other',
+      data: { a: 2, b: 3 },
+      state: { attempt: '9' },
+      submitted: true,
+      correct: false,
+    })
+    render(() => <Renamed id="replaced" a={2} b={3} />)
+    expect(await screen.findByRole('textbox')).toHaveValue('')
+    expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
+  })
+
+  test('regrades an answer an earlier version saved as the step now grades it', async () => {
+    const { regradeSavedAnswer } = await import('./grade')
+    const saved = { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true }
+    expect(await regradeSavedAnswer(Renamed, saved)).toEqual({ parses: true, correct: true })
   })
 })
 
 describe('a vector input', () => {
   const Opposite = createStep({
     schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
-    prompt: (ctx) => <>{ctx.inputs.y}</>,
+    prompt: (ctx) => <>{ctx.fields.y}</>,
     grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
   })
   const field = (a: string, b: string) =>
@@ -988,6 +1174,12 @@ describe('a vector input', () => {
   test('refuses a vector with a box left empty, or of another dimension', async () => {
     expect(await grade(Opposite, { x: [1, -2] }, { y: field('-1', '') })).toBeNull()
     expect(await grade(Opposite, { x: [1, -2] }, { y: ['-1', '2', '0'] })).toBeNull()
+  })
+
+  test('takes its data written whole, as a teacher writes a vector in a page', async () => {
+    expect(await grade(Opposite, { x: '(1, -2)' }, { y: field('-1', '2') })).toBe(true)
+    const column = '\\begin{pmatrix}1\\\\-2\\end{pmatrix}'
+    expect(await grade(Opposite, { x: column }, { y: field('-1', '2') })).toBe(true)
   })
 
   test('is a field of the right dimension in the prompt', async () => {
@@ -1015,7 +1207,7 @@ describe('union data schemas', () => {
             ? `square ${p.data.side}`
             : `rect ${p.data.width}x${p.data.height}`}
         </p>
-        {p.inputs.answer}
+        {p.fields.answer}
       </div>
     ),
     feedback: (p) => <div data-testid="feedback">{p.correct ? 'Bravo' : 'Faux'}</div>,
@@ -1059,14 +1251,13 @@ describe('union data schemas', () => {
   })
 
   test('a derived step can take a union as its own data schema', async () => {
-    const Area = createDerivedStep(
-      Shape,
-      [{ square: 'number' }, { w: 'number', h: 'number' }],
-      (data) =>
+    const Area = createDerivedStep(Shape, {
+      schema: [{ square: 'number' }, { w: 'number', h: 'number' }],
+      data: (data) =>
         'square' in data
           ? { kind: 'square' as const, side: data.square }
           : { kind: 'rect' as const, width: data.w, height: data.h },
-    )
+    })
     render(() => <Area id="union-derived" w={3} h={4} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('rect 3x4')
   })
@@ -1075,7 +1266,7 @@ describe('union data schemas', () => {
 describe('permissions', () => {
   const Guess = createStep({
     schema: { data: {}, inputs: { answer: 'string' } },
-    prompt: (ctx) => <p>{ctx.inputs.answer}</p>,
+    prompt: (ctx) => <p>{ctx.fields.answer}</p>,
     grade: (ctx) => ctx.inputs.answer === '1',
   })
 

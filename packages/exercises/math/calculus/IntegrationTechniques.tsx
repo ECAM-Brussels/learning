@@ -104,9 +104,9 @@ export const IntegrationTechnique = createStep({
           single
           group={group()}
           field="technique"
-          selection={ctx.state.current.technique ? [ctx.state.current.technique] : []}
-          readOnly={ctx.state.readOnly}
-          onChange={([technique]) => ctx.state.set('technique', technique as Technique)}
+          selection={ctx.draft.current.technique ? [ctx.draft.current.technique] : []}
+          readOnly={ctx.draft.readOnly}
+          onChange={([technique]) => ctx.draft.set('technique', technique as Technique)}
         />
       </>
     )
@@ -169,6 +169,7 @@ export const IntegrationTechnique = createStep({
       </Show>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/IntegrationTechnique',
 })
 
 /**
@@ -207,7 +208,7 @@ export const ChooseU = createStep({
         .map((u) => [JSON.stringify(u.json), tex`${letter()} = ${u.asWritten()}`] as const)
         .toSorted(([a], [b]) => a.localeCompare(b))
     const selected = () => {
-      const u = ctx.state.current.u
+      const u = ctx.draft.current.u
       if (u === undefined) return []
       return [typeof u === 'object' && 'json' in u ? JSON.stringify(u.json) : JSON.stringify(u)]
     }
@@ -222,13 +223,14 @@ export const ChooseU = createStep({
           group={group()}
           field="u"
           selection={selected()}
-          readOnly={ctx.state.readOnly}
-          onChange={([u]) => ctx.state.set('u', { json: JSON.parse(u!) as Json })}
+          readOnly={ctx.draft.readOnly}
+          onChange={([u]) => ctx.draft.set('u', { json: JSON.parse(u!) as Json })}
         />
       </>
     )
   },
   grade: (ctx) => ctx.computed.right?.isEqual(ctx.inputs.u) ?? false,
+  name: 'math/calculus/IntegrationTechniques/ChooseU',
 })
 
 /**
@@ -280,9 +282,9 @@ export const Substitution = createStep({
           Choisis {tex`${u()}`}, puis écris l'intégrale avec {tex`${u()}`} seul{' '}:
         </p>
         <Attempt>
-          {tex`${u()} =`} {ctx.inputs.u}
+          {tex`${u()} =`} {ctx.fields.u}
           {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
-          {tex`\displaystyle = \int`} {ctx.inputs.integral} {tex`\,\mathrm{d}${u()}`}
+          {tex`\displaystyle = \int`} {ctx.fields.integral} {tex`\,\mathrm{d}${u()}`}
         </Attempt>
       </>
     )
@@ -330,6 +332,7 @@ export const Substitution = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/Substitution',
 })
 
 /**
@@ -370,7 +373,7 @@ export const IntegrationByParts = createStep({
       <Attempt>
         <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
         {tex`\displaystyle = u v - \int v \, u' \, \mathrm{d}${symbol(ctx.data.variable)}`}
-        {tex`\qquad u =`} {ctx.inputs.u} {tex`\qquad v =`} {ctx.inputs.v}
+        {tex`\qquad u =`} {ctx.fields.u} {tex`\qquad v =`} {ctx.fields.v}
       </Attempt>
     </>
   ),
@@ -405,6 +408,7 @@ export const IntegrationByParts = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/IntegrationByParts',
 })
 
 /** What is right or wrong in a choice of `u` and `v`, for integration by parts. */
@@ -454,7 +458,7 @@ export const PartialFractions = createStep({
     <>
       <p>Décompose en fractions simples{' '}:</p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.inputs.decomposition}
+        {tex`${ctx.data.expr} =`} {ctx.fields.decomposition}
       </Attempt>
     </>
   ),
@@ -479,6 +483,7 @@ export const PartialFractions = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/PartialFractions',
 })
 
 /**
@@ -507,7 +512,7 @@ export const TrigonometricRewrite = createStep({
         de cosinus{' '}:
       </p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.inputs.rewritten}
+        {tex`${ctx.data.expr} =`} {ctx.fields.rewritten}
       </Attempt>
     </>
   ),
@@ -533,6 +538,7 @@ export const TrigonometricRewrite = createStep({
       </Match>
     </Switch>
   ),
+  name: 'math/calculus/IntegrationTechniques/TrigonometricRewrite',
 })
 
 /**
@@ -574,7 +580,7 @@ export const CyclicParts = createStep({
           )}
         </Show>
         <Attempt>
-          {tex`I =`} {ctx.inputs.attempt} {tex`+ C`}
+          {tex`I =`} {ctx.fields.attempt} {tex`+ C`}
         </Attempt>
       </>
     )
@@ -589,6 +595,7 @@ export const CyclicParts = createStep({
       <ctx.Self />
     </Show>
   ),
+  name: 'math/calculus/IntegrationTechniques/CyclicParts',
 })
 
 /** The sign and size of `k`, to write `kI` after another term: `-` and nothing for -1, `-` and `\\frac{9}{4}` for -9/4. */
@@ -719,9 +726,9 @@ export const TrigonometricSubstitution = createStep({
           {'\u00a0'}:
         </p>
         <Attempt>
-          {tex`${x()} =`} {ctx.inputs.substitution}
+          {tex`${x()} =`} {ctx.fields.substitution}
           {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
-          {tex`\displaystyle = \int`} {ctx.inputs.integral} {tex`\,\mathrm{d}${angle()}`}
+          {tex`\displaystyle = \int`} {ctx.fields.integral} {tex`\,\mathrm{d}${angle()}`}
         </Attempt>
       </>
     )
@@ -754,6 +761,7 @@ export const TrigonometricSubstitution = createStep({
       </Switch>
     )
   },
+  name: 'math/calculus/IntegrationTechniques/TrigonometricSubstitution',
 })
 
 /**

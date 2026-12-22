@@ -114,6 +114,27 @@ Faites défiler une dizaine de questions pour vérifier qu'elles sont toutes cor
 | `random.shuffle([1, 2, 3])` | La liste dans un ordre aléatoire                     |
 | `random.float()`            | Un nombre entre $0$ et $1$                           |
 
+## Une seule question tirée au hasard
+
+Un exercice seul peut aussi tirer ses données,
+sans banque de questions,
+avec `generate` à la place de ses données,
+ici avec `sample` d'`es-toolkit` :
+la fonction est appelée une fois,
+et les données sauvegardées avec la première réponse servent ensuite.
+
+```tsx
+<Exercise
+  schema={{ data: { a: 'expr' }, inputs: { attempt: 'expr' } }}
+  generate={() => ({ a: sample([21, 22, 23, 24]) })}
+  …
+/>
+```
+
+Une banque reste préférable :
+ses questions sont reproductibles,
+et chacune pratique sa propre compétence.
+
 ## Les règles à respecter
 
 - Seules les données tirées par `generate` sont sauvegardées avec la réponse :

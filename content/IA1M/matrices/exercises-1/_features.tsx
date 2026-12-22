@@ -8,7 +8,7 @@ import * as v from 'valibot'
 import { VectorAnswer } from '../questions.shared'
 
 // Each question's numbers are drawn by the function before it,
-// given in the page as `data={randomFeatureVector}`:
+// given in the page as `generate={randomFeatureVector}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 
@@ -19,16 +19,15 @@ export const randomFeatureVector = () => ({
   house: randomInt(0, 3),
 })
 
-export const FeatureVector = createDerivedStep(
-  VectorAnswer,
-  {
+export const FeatureVector = createDerivedStep(VectorAnswer, {
+  schema: {
     areas: v.array(v.number()),
     rooms: v.array(v.number()),
     ages: v.array(v.number()),
     house: v.number(),
   },
-  ({ areas, rooms, ages, house }) => {
-    const answer = [areas[house]!, rooms[house]!, ages[house]!]
+  data: (props) => {
+    const answer = [props.areas[props.house]!, props.rooms[props.house]!, props.ages[props.house]!]
     return {
       prompt: (
         <>
@@ -47,17 +46,17 @@ export const FeatureVector = createDerivedStep(
                 {(i) => (
                   <tr>
                     <td class="px-3 text-center">{i + 1}</td>
-                    <td class="px-3 text-center">{areas[i]}</td>
-                    <td class="px-3 text-center">{rooms[i]}</td>
-                    <td class="px-3 text-center">{ages[i]}</td>
+                    <td class="px-3 text-center">{props.areas[i]}</td>
+                    <td class="px-3 text-center">{props.rooms[i]}</td>
+                    <td class="px-3 text-center">{props.ages[i]}</td>
                   </tr>
                 )}
               </For>
             </tbody>
           </table>
           <p>
-            Write house {house + 1} as a feature vector {tex`\mathbf{x}`}, with its features in the
-            order of the table.
+            Write house {props.house + 1} as a feature vector {tex`\mathbf{x}`}, with its features
+            in the order of the table.
           </p>
         </>
       ),
@@ -65,23 +64,21 @@ export const FeatureVector = createDerivedStep(
       answer,
     }
   },
-  {
-    feedback: (ctx) => {
-      const house = () => ctx.data.house
-      return (
-        <>
-          <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-          <p>
-            House {house() + 1} has an area of {ctx.data.areas[house()]} m²,{' '}
-            {ctx.data.rooms[house()]} rooms and is {ctx.data.ages[house()]} years old:
-          </p>
-          {tex`
+  feedback: (ctx) => {
+    const house = () => ctx.data.house
+    return (
+      <>
+        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+        <p>
+          House {house() + 1} has an area of {ctx.data.areas[house()]} m², {ctx.data.rooms[house()]}{' '}
+          rooms and is {ctx.data.ages[house()]} years old:
+        </p>
+        {tex`
           \mathbf{x}=${vector([ctx.data.areas[house()]!, ctx.data.rooms[house()]!, ctx.data.ages[house()]!])}`}
-        </>
-      )
-    },
+      </>
+    )
   },
-)
+})
 
 const FEATURES = [
   'Its area (m²)',
@@ -96,10 +93,9 @@ export const randomNotAFeature = () => ({
   features: shuffle(range(FEATURES.length)).slice(0, 3),
 })
 
-export const NotAFeature = createDerivedStep(
-  MultipleChoice,
-  { features: v.array(v.number()) },
-  ({ features }) => ({
+export const NotAFeature = createDerivedStep(MultipleChoice, {
+  schema: { features: v.array(v.number()) },
+  data: (props) => ({
     prompt: (
       <p>
         A model predicts the selling price of a house from a vector of features. Which of these is{' '}
@@ -107,24 +103,22 @@ export const NotAFeature = createDerivedStep(
       </p>
     ),
     choices: {
-      ...Object.fromEntries(features.map((i) => [`feature${i}`, FEATURES[i]])),
+      ...Object.fromEntries(props.features.map((i) => [`feature${i}`, FEATURES[i]])),
       price: 'Its selling price',
     },
     answer: 'price',
     shuffle: true,
   }),
-  {
-    feedback: (ctx) => (
-      <>
-        <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-        <p>
-          The selling price is what the model predicts: its output, not one of its inputs. The
-          features are the measurable properties that describe the house.
-        </p>
-      </>
-    ),
-  },
-)
+  feedback: (ctx) => (
+    <>
+      <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
+      <p>
+        The selling price is what the model predicts: its output, not one of its inputs. The
+        features are the measurable properties that describe the house.
+      </p>
+    </>
+  ),
+})
 
 /** The price of a house estimated as a dot product: prices per unit times features. */
 export const PriceEstimate = createStep({
@@ -146,7 +140,7 @@ export const PriceEstimate = createStep({
       \mathbf{x}=${ctx.data.house}`}
       <Attempt>
         {tex`\mathbf{p}^T\mathbf{x}=`}
-        {ctx.inputs.attempt}
+        {ctx.fields.attempt}
       </Attempt>
     </>
   ),

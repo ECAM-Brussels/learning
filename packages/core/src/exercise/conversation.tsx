@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import type { JSX } from '@solidjs/web'
 import { flush, Loading } from 'solid-js'
 import { symapiIdle } from '../../symapi.testing'
-import { findStep } from './base'
+import { findStep } from './registry'
 import { squeeze } from './turns'
 
 /** An answer's values: one per field, in order, or by the names of the step's inputs. */

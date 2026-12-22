@@ -35,7 +35,7 @@ export const CommonFactor = createStep({
   prompt: (ctx) => (
     <>
       <p>Quel est le plus grand facteur commun à tous les termes de {tex`${ctx.data.expr}`} ?</p>
-      <Attempt>{ctx.inputs.factor}</Attempt>
+      <Attempt>{ctx.fields.factor}</Attempt>
     </>
   ),
   async grade(ctx) {
@@ -79,4 +79,5 @@ export const CommonFactor = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/CommonFactor',
 })

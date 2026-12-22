@@ -62,7 +62,7 @@ export const DijkstraByHand = createStep({
       <Attempt>
         <div class="my-4 max-w-full min-w-0 space-y-4">
           <label class="block">
-            Order (e.g. <code>A, B, C, D, E, F</code>): {ctx.inputs.order}
+            Order (e.g. <code>A, B, C, D, E, F</code>): {ctx.fields.order}
           </label>
           <table class="border-collapse text-center">
             <tbody>
@@ -81,11 +81,11 @@ export const DijkstraByHand = createStep({
                         class="w-14 rounded-sm border border-gray-200 text-center"
                         inputmode="numeric"
                         aria-label={`Distance to ${vertex}`}
-                        disabled={ctx.state.readOnly}
-                        value={ctx.state.saved?.distances?.[vertex] ?? ''}
+                        disabled={ctx.draft.readOnly}
+                        value={ctx.draft.saved?.distances?.[vertex] ?? ''}
                         onInput={(event) => {
                           const value = event.currentTarget.value
-                          ctx.state.set('distances', (previous) => ({
+                          ctx.draft.set('distances', (previous) => ({
                             ...previous,
                             [vertex]: value,
                           }))

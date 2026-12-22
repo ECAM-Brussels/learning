@@ -8,14 +8,28 @@ import stringify from 'safe-stable-stringify'
  */
 const savedFile = `${import.meta.dir}/saved-answers.json`
 
-/** An answer as the database keeps it, with the step that saved it, `module#export`, such as `MultipleChoice.tsx#MultipleChoice`. */
-export type SavedAnswer = { step: string; data: unknown; state: unknown; correct: boolean | null }
+/**
+ * An answer as the database keeps it, with the step that saved it, `module#export`, such as `MultipleChoice.tsx#MultipleChoice`,
+ * and the step's version then, left out for version 1.
+ */
+export type SavedAnswer = {
+  step: string
+  version?: number
+  data: unknown
+  state: unknown
+  correct: boolean | null
+}
 
 export const readSaved = () =>
   existsSync(savedFile) ? (JSON.parse(readFileSync(savedFile, 'utf8')) as SavedAnswer[]) : []
 
 export const keyOf = (answer: SavedAnswer) =>
-  stringify({ step: answer.step, data: answer.data, state: answer.state }) ?? ''
+  stringify({
+    step: answer.step,
+    version: answer.version,
+    data: answer.data,
+    state: answer.state,
+  }) ?? ''
 
 export function writeSaved(answers: SavedAnswer[]) {
   const sorted = answers.toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)))

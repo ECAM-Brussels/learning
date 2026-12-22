@@ -16,7 +16,7 @@ if (!('IntersectionObserver' in globalThis))
   })
 
 const { createQuestionBank, defineQuestion } = await import('./bank')
-const { createStep } = await import('./base')
+const { createStep } = await import('./createStep')
 const { createRandom } = await import('../random')
 
 const Sum = createStep({
@@ -24,7 +24,7 @@ const Sum = createStep({
   grade: ({ data, inputs }) => Number(inputs.answer) === data.a + data.b,
   prompt: (p) => (
     <p data-testid="sum">
-      {p.data.a} + {p.data.b} = ?{p.inputs.answer}
+      {p.data.a} + {p.data.b} = ?{p.fields.answer}
     </p>
   ),
 })
@@ -34,7 +34,7 @@ const Product = createStep({
   grade: ({ data, inputs }) => Number(inputs.answer) === data.x * data.y,
   prompt: (p) => (
     <p data-testid="product">
-      {p.data.x} × {p.data.y} = ?{p.inputs.answer}
+      {p.data.x} × {p.data.y} = ?{p.fields.answer}
     </p>
   ),
 })

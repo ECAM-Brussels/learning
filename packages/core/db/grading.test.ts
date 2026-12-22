@@ -101,6 +101,16 @@ describe('reportGrading', () => {
     expect(await grading.getMyReport(at())).toMatchObject({ status: 'open', correct: false })
   })
 
+  test('copies the name and version of the step that saved the answer, for its migrations to read it', async () => {
+    await remote.saveStep(
+      at(),
+      { ...answer('(x-1)(x+1)', false), stepName: 'math/algebra/Factor', version: 2 },
+      options,
+    )
+    await grading.reportGrading(at(), 'Factorisé')
+    expect(await reports()).toMatchObject([{ stepName: 'math/algebra/Factor', version: 2 }])
+  })
+
   test('keeps a single open report per answer', async () => {
     await remote.saveStep(at(), answer('a', false), options)
     await grading.reportGrading(at(), 'Une fois')

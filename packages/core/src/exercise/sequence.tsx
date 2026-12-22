@@ -2,27 +2,35 @@ import { Boundary, ClientOnly, PageRecorder, Pagination, Scope } from '@learning
 import { useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { range } from 'es-toolkit'
-import { createMemo, onSettled, refresh, Show, untrack, useContext, type Component } from 'solid-js'
+import {
+  createMemo,
+  onSettled,
+  refresh,
+  Show,
+  untrack,
+  useContext,
+  type Accessor,
+  type Component,
+} from 'solid-js'
 import * as v from 'valibot'
 import { hasPermissions } from '../permissions'
-import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
-import local, { readProgress, readSequence } from './context.local'
 import {
-  fetchSequence as fetchRemoteSequence,
-  getProgress as getRemoteProgress,
-  getStats as getRemoteStats,
-} from './context.remote'
+  exerciseAnchor,
+  StepContext,
+  useScrollWhenLinked,
+  type SequenceKey,
+  type SequenceProgress,
+} from './context'
+import { getStats as getRemoteStats } from './context.remote'
 import { Options, OptionsContext } from './options'
 import { ExercisePlaceholder } from './placeholder'
+import { fetchSavedSequence, fetchSequenceProgress } from './sequenceAnswers'
 import { SequenceStats } from './stats'
 
-type Prettify<T> = {
-  [K in keyof T]: T[K]
-} & {}
-
+/** What a sequence gives the function or component that makes each of its exercises. */
 type NextProps = {
   position: number
-  progress: Record<number, boolean | null | undefined>
+  progress: SequenceProgress
   /**
    * The data saved for this position, if it was already generated.
    * Use it to choose which exercise to restore, since the saved data only reaches the step once it is rendered.
@@ -30,22 +38,19 @@ type NextProps = {
   saved: unknown
 }
 
-type Props<T extends object> = Prettify<
-  {
-    options?: Options
-  } & (
-    | {
-        exercise: Component<T>
-        next: (props: NextProps) => Promise<T> | T
-      }
-    | {
-        next: Component<NextProps>
-      }
-    | {
-        children: JSX.Element
-      }
-  )
->
+/** Exercises written in advance. */
+type WrittenExercises = { children: JSX.Element }
+/** Each exercise made in turn by a component. */
+type MadeExercises = { next: Component<NextProps> }
+/** Each exercise's data drawn in turn, for `exercise` to ask. */
+type DrawnExercises<T extends object> = {
+  exercise: Component<T>
+  next: (props: NextProps) => Promise<T> | T
+}
+
+type SequenceProps<T extends object> = { id: string; options?: Options } & (
+  WrittenExercises | MadeExercises | DrawnExercises<T>
+)
 
 /**
  * A series of exercises, shown one page at a time, with a bar of each exercise's progress.
@@ -61,6 +66,7 @@ type Props<T extends object> = Prettify<
  *    or a function giving only the exercise's data, the exercise being `exercise`.
  *
  * `options` apply to every exercise of the series.
+ * It renders in the browser only, as its steps do (see `Step`).
  *
  * @example
  * <Sequence id="predefined">
@@ -93,8 +99,7 @@ type Props<T extends object> = Prettify<
  *   }}
  * />
  */
-/** Rendered in the browser only, as its steps are (see `Step`). */
-export function Sequence<T extends object>(props: Props<T> & { id: string }) {
+export function Sequence<T extends object>(props: SequenceProps<T>) {
   return (
     <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={exerciseAnchor(props.id)}>
       <SequenceBody {...props} />
@@ -102,18 +107,18 @@ export function Sequence<T extends object>(props: Props<T> & { id: string }) {
   )
 }
 
-function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
+function SequenceBody<T extends object>(props: SequenceProps<T>) {
   const optionsContext = useContext(OptionsContext)
   const rawOptions = createMemo(() => ({ ...optionsContext(), ...props.options }))
   const options = createMemo(() => v.parse(Options, rawOptions()))
+  // A date given as `showFeedback` or `readOnly` takes effect once it passes: parsed again each second, it does.
   onSettled(() => {
-    const interval = setInterval(() => {
-      void refresh(options)
-    }, 1000)
+    const interval = setInterval(() => void refresh(options), 1000)
     return () => clearInterval(interval)
   })
 
   const recorder = useContext(PageRecorder)
+  // Read once: whether a sequence is written or generated is how its page writes it.
   untrack(() => {
     recorder?.sequence(
       'children' in props ? { id: props.id } : { id: props.id, exercises: 1, generated: true },
@@ -124,79 +129,31 @@ function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
     () => props.id,
     () => anchor,
   )
-  const sequence = createMemo(() => ({ url: useLocation().pathname, sequenceId: props.id }))
-  const progress = createMemo(
-    async () => {
-      const seq = sequence()
-      const remoteProgress = getRemoteProgress(seq)
-      const localProgress = local.getProgress(seq)
-      return (await remoteProgress) ?? { ...(await localProgress), ...readProgress(seq) }
-    },
-    { name: 'progress' },
-  )
-  const savedSteps = createMemo(
-    async () => {
-      const seq = sequence()
-      const remoteSequence = fetchRemoteSequence(seq)
-      const localSequence = local.fetchSequence(seq)
-      return (await remoteSequence) ?? { ...(await localSequence), ...readSequence(seq) }
-    },
-    { name: 'saved-steps' },
-  )
-  const saved = (position: number) => savedSteps()[position]?.[0]?.data
-  const filteredProgress = createMemo(() =>
-    Object.fromEntries(
-      Object.entries(progress()).filter(([_pos, value]) => typeof value === 'boolean'),
-    ),
-  )
-  const stepContext = (sequencePosition = 0) => ({
-    ...sequence(),
-    sequencePosition,
-    position: 0,
-  })
-  const length = createMemo(() => Object.keys(filteredProgress()).length + 1)
+  const sequence = createMemo((): SequenceKey => ({
+    url: useLocation().pathname,
+    sequenceId: props.id,
+  }))
+  const progress = createMemo(() => fetchSequenceProgress(sequence()), { name: 'progress' })
   const canSeeStats = createMemo(() => hasPermissions(['exercise:read']), { name: 'canSeeStats' })
-  const pages: (() => JSX.Element)[] = []
   return (
     <OptionsContext value={rawOptions}>
       <div ref={anchor} id={exerciseAnchor(props.id)} class="scroll-mt-4">
         <Boundary fallback="Chargement des exercices...">
           {'children' in props ? (
-            <StaticPages
-              context={stepContext()}
+            <WrittenPages
+              sequence={sequence()}
               progress={progress()}
               showFeedback={options().showFeedback}
             >
               {props.children}
-            </StaticPages>
+            </WrittenPages>
           ) : (
-            <Pagination progress={progress()} showFeedback={options().showFeedback}>
-              {range(length()).map(
-                (i) =>
-                  (pages[i] ??= () => (
-                    <StepContext value={() => ({ ...stepContext(i), generated: true })}>
-                      <Boundary fallback="Chargement de l'exercice...">
-                        {'exercise' in props ? (
-                          <Scope>
-                            {() => {
-                              const next = createMemo(() =>
-                                props.next({ position: i, progress: progress(), saved: saved(i) }),
-                              )
-                              const Exercise = dynamic(() => props.exercise)
-                              return <Exercise {...next()} />
-                            }}
-                          </Scope>
-                        ) : (
-                          (() => {
-                            const Next = dynamic(() => props.next)
-                            return <Next position={i} progress={progress()} saved={saved(i)} />
-                          })()
-                        )}
-                      </Boundary>
-                    </StepContext>
-                  )),
-              )}
-            </Pagination>
+            <MadePages
+              sequence={sequence}
+              progress={progress}
+              showFeedback={options().showFeedback}
+              exercises={props}
+            />
           )}
         </Boundary>
         <Boundary>
@@ -209,45 +166,122 @@ function SequenceBody<T extends object>(props: Props<T> & { id: string }) {
   )
 }
 
-function StaticPages(props: {
+/** The pages of exercises written in advance, one each: each exercise claims its position as it renders. */
+function WrittenPages(props: {
   children: JSX.Element
-  context: StepContext
-  progress: Record<number, boolean | null | undefined>
+  sequence: SequenceKey
+  progress: SequenceProgress
   showFeedback: boolean
 }) {
-  const recorder = useContext(PageRecorder)
   let next = 0
   const claim = () => next++
   return (
-    <StepContext value={() => ({ ...props.context, claim })}>
-      {(() => {
-        const pages = createMemo(
-          () => {
-            next = 0
-            const children = props.children
-            return (Array.isArray(children) ? children : [children]).map((child) => () => child)
-          },
-          { name: 'sequence-children' },
-        )
-        onSettled(() => {
-          recorder?.sequence({ id: props.context.sequenceId, exercises: pages().length })
-        })
-        return (
-          <Pagination progress={props.progress} showFeedback={props.showFeedback}>
-            {pages()}
-          </Pagination>
-        )
-      })()}
+    <StepContext value={() => ({ ...props.sequence, sequencePosition: 0, position: 0, claim })}>
+      <ClaimedPages
+        sequenceId={props.sequence.sequenceId}
+        progress={props.progress}
+        showFeedback={props.showFeedback}
+        restart={() => (next = 0)}
+      >
+        {props.children}
+      </ClaimedPages>
     </StepContext>
   )
 }
 
-export function preloadSequences(url: string, sequenceIds: readonly string[]) {
-  for (const sequenceId of sequenceIds) {
-    const seq = { url, sequenceId }
-    void fetchRemoteSequence(seq)
-    void local.fetchSequence(seq)
-    void getRemoteProgress(seq)
-    void local.getProgress(seq)
+/** Renders its children inside the `StepContext` that hands out their positions, starting again when they change. */
+function ClaimedPages(props: {
+  children: JSX.Element
+  sequenceId: string
+  progress: SequenceProgress
+  showFeedback: boolean
+  restart: () => void
+}) {
+  const recorder = useContext(PageRecorder)
+  const pages = createMemo(
+    () => {
+      props.restart()
+      const children = props.children
+      return (Array.isArray(children) ? children : [children]).map((child) => () => child)
+    },
+    { name: 'sequence-children' },
+  )
+  onSettled(() => {
+    recorder?.sequence({ id: props.sequenceId, exercises: pages().length })
+  })
+  return (
+    <Pagination progress={props.progress} showFeedback={props.showFeedback}>
+      {pages()}
+    </Pagination>
+  )
+}
+
+/** The pages of exercises made in turn: one per exercise answered, and the next one. */
+function MadePages<T extends object>(props: {
+  sequence: Accessor<SequenceKey>
+  progress: Accessor<SequenceProgress>
+  showFeedback: boolean
+  exercises: MadeExercises | DrawnExercises<T>
+}) {
+  const savedSteps = createMemo(() => fetchSavedSequence(props.sequence()), {
+    name: 'saved-steps',
+  })
+  const answered = createMemo(
+    () => Object.values(props.progress()).filter((grade) => typeof grade === 'boolean').length,
+  )
+  /** Kept by position: a page made again when one more is answered would draw its exercise again. */
+  const pages: (() => JSX.Element)[] = []
+  const page = (position: number) => () => {
+    const next: NextProps = {
+      position,
+      get progress() {
+        return props.progress()
+      },
+      get saved() {
+        return savedSteps()[position]?.[0]?.data
+      },
+    }
+    return (
+      <StepContext
+        value={() => ({
+          ...props.sequence(),
+          sequencePosition: position,
+          position: 0,
+          generated: true,
+        })}
+      >
+        <Boundary fallback="Chargement de l'exercice...">
+          {'exercise' in props.exercises ? (
+            <DrawnExercise exercises={props.exercises} next={next} />
+          ) : (
+            <MadeExercise make={props.exercises.next} next={next} />
+          )}
+        </Boundary>
+      </StepContext>
+    )
   }
+  return (
+    <Pagination progress={props.progress()} showFeedback={props.showFeedback}>
+      {range(answered() + 1).map((position) => (pages[position] ??= page(position)))}
+    </Pagination>
+  )
+}
+
+/** An exercise its sequence's `next` makes. */
+function MadeExercise(props: { make: Component<NextProps>; next: NextProps }) {
+  const Next = dynamic(() => props.make)
+  return <Next {...props.next} />
+}
+
+/** An exercise whose data its sequence's `next` draws, for `exercise` to ask. */
+function DrawnExercise<T extends object>(props: { exercises: DrawnExercises<T>; next: NextProps }) {
+  return (
+    <Scope>
+      {() => {
+        const data = createMemo(() => props.exercises.next(props.next))
+        const Exercise = dynamic(() => props.exercises.exercise)
+        return <Exercise {...data()} />
+      }}
+    </Scope>
+  )
 }

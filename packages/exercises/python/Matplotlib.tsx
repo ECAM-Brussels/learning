@@ -49,10 +49,13 @@ const Test = v.variant('type', [
 /**
  * @deprecated Use `PythonCode` directly, with `expect`
  */
-export const Matplotlib = createDerivedStep(
-  PythonCode,
-  { prompt: 'jsx', tests: omitFromJSON(v.array(Test)), initialCode: v.optional(v.string(), '') },
-  (props) => ({
+export const Matplotlib = createDerivedStep(PythonCode, {
+  schema: {
+    prompt: 'jsx',
+    tests: omitFromJSON(v.array(Test)),
+    initialCode: v.optional(v.string(), ''),
+  },
+  data: (props) => ({
     math: true,
     initialCode: props.initialCode,
     prompt: props.prompt,
@@ -189,4 +192,5 @@ export const Matplotlib = createDerivedStep(
       }
     }),
   }),
-)
+  name: 'python/Matplotlib',
+})

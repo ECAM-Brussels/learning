@@ -8,6 +8,7 @@ import {
   useLang,
 } from '@learning/components'
 import { useLocation } from '@solidjs/router'
+import { maxBy } from 'es-toolkit'
 import { createMemo, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
 import { normalizeUrl } from '../pages'
@@ -109,9 +110,10 @@ export const isAnswered = (page: PageProgress) => page.exercises.some((e) => e.s
 
 /** The page whose exercises the reader answered last. */
 export const findLastPage = (pages: readonly PageProgress[]): PageProgress | undefined =>
-  pages
-    .filter((page) => page.lastActive && isAnswered(page))
-    .toSorted((a, b) => b.lastActive!.getTime() - a.lastActive!.getTime())[0]
+  maxBy(
+    pages.filter((page) => page.lastActive && isAnswered(page)),
+    (page) => page.lastActive?.getTime() ?? 0,
+  )
 
 const continueLabels = {
   fr: { start: 'Commencer', resume: 'Continuer' },

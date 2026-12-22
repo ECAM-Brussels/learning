@@ -105,7 +105,11 @@ Pendant l'année académique, sur la branche `main` :
 - n'insérez ni ne déplacez d'exercice dans une séquence déjà utilisée :
   ajoutez-les à la fin ;
 - ne changez pas l'identifiant d'une compétence, ni celui d'une question d'une banque ;
-- ne changez pas les données d'un type d'exercice déjà utilisé.
+- ne changez pas le nom (`name`) d'un type d'exercice.
+
+Pour changer les données ou les réponses d'un type d'exercice déjà utilisé,
+ajoutez-lui une migration (voir [Créer un exercice](/doc/new-exercise)) :
+les réponses déjà sauvegardées sont alors lues comme le type d'exercice les sauvegarde maintenant.
 
 Les réponses sont effacées au début de chaque année académique.
 Les modifications qui ne respectent pas ces règles se préparent sur la branche `next`,

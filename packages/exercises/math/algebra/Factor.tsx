@@ -116,7 +116,7 @@ export const Factor = createStep({
         Factorise <strong>complètement</strong> l'expression suivante{' '}:
       </p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.inputs.attempt}
+        {tex`${ctx.data.expr} =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -246,4 +246,5 @@ export const Factor = createStep({
       </Show>
     )
   },
+  name: 'math/algebra/Factor',
 })

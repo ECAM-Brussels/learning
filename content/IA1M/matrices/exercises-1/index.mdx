@@ -62,15 +62,15 @@ Each question has its own numbers,
 drawn at random for you.
 
 <Sequence id="IA1M-session-1-prerequisites">
-  <VectorSum data={randomVectorSum} />
-  <VectorDifference data={randomVectorDifference} />
-  <ScalarMultiple data={randomScalarMultiple} />
-  <LinearCombination data={randomLinearCombination2D} />
-  <LinearCombination data={randomLinearCombination3D} />
-  <DotProduct data={randomDotProduct2D} />
-  <DotProduct data={randomDotProduct} />
-  <Orthogonal data={randomOrthogonal} />
-  <SquaredNorm data={randomSquaredNorm} />
+  <VectorSum generate={randomVectorSum} />
+  <VectorDifference generate={randomVectorDifference} />
+  <ScalarMultiple generate={randomScalarMultiple} />
+  <LinearCombination generate={randomLinearCombination2D} />
+  <LinearCombination generate={randomLinearCombination3D} />
+  <DotProduct generate={randomDotProduct2D} />
+  <DotProduct generate={randomDotProduct} />
+  <Orthogonal generate={randomOrthogonal} />
+  <SquaredNorm generate={randomSquaredNorm} />
 </Sequence>
 
 ## Preparation Vectors
@@ -81,14 +81,14 @@ each question has its own numbers,
 drawn at random for you.
 
 <Sequence id="IA1M-session-1-preparation">
-  <FeatureVector data={randomFeatureVector} />
-  <NotAFeature data={randomNotAFeature} />
-  <Transpose data={randomTranspose} />
-  <SimilaritySign data={randomSimilaritySign} />
-  <SquaredDistance data={randomSquaredDistance} />
-  <MissingComponent data={randomMissingComponent} />
-  <DependenceFigure2D data={randomDependenceFigure2D} />
-  <DependenceFigure3D data={randomDependenceFigure3D} />
+  <FeatureVector generate={randomFeatureVector} />
+  <NotAFeature generate={randomNotAFeature} />
+  <Transpose generate={randomTranspose} />
+  <SimilaritySign generate={randomSimilaritySign} />
+  <SquaredDistance generate={randomSquaredDistance} />
+  <MissingComponent generate={randomMissingComponent} />
+  <DependenceFigure2D generate={randomDependenceFigure2D} />
+  <DependenceFigure3D generate={randomDependenceFigure3D} />
   <DependenceTwoVectors x={[1, 2]} y={[3, 6]} />
   <DependenceTwoVectors x={[2, -1]} y={[4, 1]} />
   <DependenceTwoVectors x={[1, 2, -1]} y={[2, 4, 1]} />

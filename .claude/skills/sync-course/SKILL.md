@@ -75,7 +75,7 @@ Make the offer once, in a sentence without code, saying what changes for student
 "La plateforme sait maintenant écrire les produits scalaires : je peux simplifier votre cours, sans rien changer pour les étudiant·es. Je le fais ?"
 Without a yes, change nothing.
 Make the replacement a commit of its own, delete the helper it makes useless,
-and check that the exercises show and grade the same; what would change saved answers waits for `next`.
+and check that the exercises show and grade the same; what would change saved answers needs a migration (`migrations`).
 
 Don't look for other improvements while pulling: a teacher who asks for the latest version expects their course unchanged.
 To review the whole folder, they run `/tidy-course CODE`.

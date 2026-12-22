@@ -28,7 +28,7 @@ globalThis.IntersectionObserver = class {
   }
 } as unknown as typeof IntersectionObserver
 
-const { createStep } = await import('./base')
+const { createStep } = await import('./createStep')
 const { Preview, PreviewContext } = await import('./preview')
 const { answers, asks, asksHelp, ends, shows } = await import('./turns')
 
@@ -43,7 +43,7 @@ const Sum = createStep({
       <p data-testid="question">
         {ctx.data.a} + {ctx.data.b} = ?
       </p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </div>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
@@ -63,7 +63,7 @@ const Even = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">Lequel est pair ?</p>
-      {ctx.inputs.selection}
+      {ctx.fields.selection}
       {[
         ['a', 'Trois'],
         ['b', 'Quatre'],
@@ -97,7 +97,7 @@ const Four = createStep({
             name="four"
             data-field="number"
             data-choice={key}
-            onChange={() => ctx.state.set('number', number)}
+            onChange={() => ctx.draft.set('number', number)}
           />
           {text}
         </label>
@@ -129,7 +129,7 @@ const LateFour = createStep({
               name="late-four"
               data-field="number"
               data-choice={String(number)}
-              onChange={() => ctx.state.set('number', number)}
+              onChange={() => ctx.draft.set('number', number)}
             />
             <span ref={(span) => (labels[i] = span)} />
           </label>
@@ -147,7 +147,7 @@ const Half = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">La moitié de 4 ?</p>
-      {ctx.inputs.answer}
+      {ctx.fields.answer}
     </div>
   ),
   help: () => <Even />,
@@ -181,7 +181,10 @@ describe('Preview', () => {
     const input = screen.getAllByRole<HTMLInputElement>('textbox')[1]!
     input.value = '5'
     fireEvent.input(input)
-    fireEvent.click(await screen.findByRole('button', { name: 'Soumettre' }))
+    // Enabled once the answer, now complete, is validated.
+    const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Soumettre' })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
     await waitFor(() => expect(feedbacks()).toEqual(['Faux', 'Bravo']), { timeout: 3000 })
     expect(localStorage.length).toBe(0)
   })

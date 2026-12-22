@@ -43,10 +43,11 @@ export const Simple = createStep({
             when={isTex()}
             fallback={ctx.data.label ?? 'Réponse:'}
           >{tex`${ctx.data.label as string}`}</Show>
-          {ctx.inputs.attempt}
+          {ctx.fields.attempt}
         </Attempt>
       </>
     )
   },
   grade: (ctx) => ctx.data.grade(ctx.inputs.attempt),
+  name: 'math/Simple',
 })

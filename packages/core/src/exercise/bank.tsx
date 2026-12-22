@@ -4,15 +4,12 @@ import { dynamic } from '@solidjs/web'
 import { createMemo, untrack, useContext, type Component } from 'solid-js'
 import * as v from 'valibot'
 import { createRandom, type Random } from '../random'
-import {
-  createDerivedStep,
-  createStep,
-  type InferShape,
-  type StepComponent,
-  type StepSchema,
-} from './base'
+import { createDerivedStep } from './createDerivedStep'
+import { createStep, type StepComponent } from './createStep'
 import type { Options } from './options'
 import { Sequence } from './sequence'
+import type { InferShape } from './shape'
+import type { StepSchema } from './stepProps'
 
 type Params = Record<string, number | string | boolean>
 const Params = v.record(v.string(), v.union([v.number(), v.string(), v.boolean()]))
@@ -81,11 +78,10 @@ const resolveSkill = (question: AnyQuestion, params: Params) =>
 
 /** The step that asks a question, whose saved data is the question's id and parameters. */
 function questionStep(question: AnyQuestion) {
-  const { config } = createDerivedStep(
-    question.step,
-    { kind: v.literal(question.id), params: Params },
-    ({ params }) => question.render(params) as Record<string, unknown>,
-  )
+  const { config } = createDerivedStep(question.step, {
+    schema: { kind: v.literal(question.id), params: Params },
+    data: ({ params }) => question.render(params) as Record<string, unknown>,
+  })
   return createStep({
     ...config,
     // Part of the step rather than a SkillContext around it, which a retry in its feedback wouldn't inherit.

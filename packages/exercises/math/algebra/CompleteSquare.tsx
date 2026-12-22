@@ -25,7 +25,7 @@ export const CompleteSquare = createStep({
     <>
       <p>Complétez le carré:</p>
       <Attempt>
-        {tex`${ctx.data.expr.expand()} =`} {ctx.inputs.attempt}
+        {tex`${ctx.data.expr.expand()} =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -33,4 +33,5 @@ export const CompleteSquare = createStep({
     if (ctx.inputs.attempt.count('x') !== 1) return false
     return ctx.data.expr.isEqual(ctx.inputs.attempt)
   },
+  name: 'math/algebra/CompleteSquare',
 })

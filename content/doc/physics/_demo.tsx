@@ -13,7 +13,7 @@ export const FallSpeed = createStep({
         vitesse au sol en fonction de {tex`g`}, {tex`h`} et {tex`m`} s'il le faut{'\u00a0'}:
       </p>
       <Attempt>
-        {tex`v =`} {ctx.inputs.attempt}
+        {tex`v =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -51,7 +51,7 @@ export const AverageSpeed = createStep({
     <>
       <p>Une voiture parcourt 120 km en 1 h 30. Quelle est sa vitesse moyenne, en m/s{'\u202f'}?</p>
       <Attempt>
-        {tex`v =`} {ctx.inputs.attempt}
+        {tex`v =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),
@@ -79,7 +79,7 @@ export const TrainDistance = createStep({
     <>
       <p>Un train roule à 90 km/h pendant 20 minutes. Quelle distance parcourt-il{'\u202f'}?</p>
       <Attempt>
-        {tex`d =`} {ctx.inputs.attempt}
+        {tex`d =`} {ctx.fields.attempt}
       </Attempt>
     </>
   ),

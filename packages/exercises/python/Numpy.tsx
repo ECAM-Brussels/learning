@@ -3,13 +3,12 @@ import { dedent } from 'es-toolkit'
 import * as v from 'valibot'
 import { PythonCode } from './Code'
 
-export const LinearCombination = createDerivedStep(
-  PythonCode,
-  {
+export const LinearCombination = createDerivedStep(PythonCode, {
+  schema: {
     c: v.tuple([v.number(), v.number()]),
     v: v.tuple([v.array(v.number()), v.array(v.number())]),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: (
       <>
         <p>
@@ -30,16 +29,16 @@ export const LinearCombination = createDerivedStep(
       'Le code comporte au moins deux vecteurs': expect.code.toMatch(/array[\s\S]*array/),
     }),
   }),
-  { skill: 'python/numpy/elementwise' },
-)
+  skill: 'python/numpy/elementwise',
+  name: 'python/Numpy/LinearCombination',
+})
 
-export const VectorProduct = createDerivedStep(
-  PythonCode,
-  {
+export const VectorProduct = createDerivedStep(PythonCode, {
+  schema: {
     type: v.picklist(['dot', 'cross']),
     v: v.tuple([v.array(v.number()), v.array(v.number())]),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: (
       <>
         <p>
@@ -60,17 +59,17 @@ export const VectorProduct = createDerivedStep(
       [`${props.type} ou @ est utilisé`]: expect.code.toMatch(new RegExp(`${props.type}|@`)),
     }),
   }),
-  { skill: 'python/numpy/products' },
-)
+  skill: 'python/numpy/products',
+  name: 'python/Numpy/VectorProduct',
+})
 
-export const Vectorization = createDerivedStep(
-  PythonCode,
-  {
+export const Vectorization = createDerivedStep(PythonCode, {
+  schema: {
     x: v.array(v.string()),
     fn: v.string(),
     latex: omitFromJSON(v.custom<(x: string) => string>(() => true)),
   },
-  (props) => ({
+  data: (props) => ({
     prompt: (
       <>
         <p>
@@ -94,13 +93,13 @@ export const Vectorization = createDerivedStep(
       ),
     }),
   }),
-  { skill: 'python/numpy/elementwise' },
-)
+  skill: 'python/numpy/elementwise',
+  name: 'python/Numpy/Vectorization',
+})
 
-export const Norm = createDerivedStep(
-  PythonCode,
-  { x: v.array(v.number()) },
-  (props) => ({
+export const Norm = createDerivedStep(PythonCode, {
+  schema: { x: v.array(v.number()) },
+  data: (props) => ({
     prompt: (
       <>
         <p>
@@ -120,5 +119,6 @@ export const Norm = createDerivedStep(
     `),
     }),
   }),
-  { skill: 'python/numpy/norm' },
-)
+  skill: 'python/numpy/norm',
+  name: 'python/Numpy/Norm',
+})
