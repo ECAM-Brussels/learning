@@ -5,7 +5,7 @@ import {
   faDiagramProject,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
-import { AnnotationsContext, Boundary, Fa, Meta, tw } from '@learning/components'
+import { AnnotationsContext, Boundary, Fa, Meta, Spinner, tw } from '@learning/components'
 import {
   annotations,
   countOpenReports,
@@ -202,7 +202,7 @@ export const Layout: ParentComponent = (props) => {
         </div>
         <Portal>
           <div class="fixed inset-0 z-50 flex items-center justify-center bg-white/60">
-            <div class="size-16 animate-spin rounded-full border-4 border-sky-300 border-t-transparent" />
+            <Spinner class="size-16" />
           </div>
         </Portal>
       </Show>

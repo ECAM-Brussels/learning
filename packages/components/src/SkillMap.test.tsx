@@ -1,5 +1,5 @@
 import { defineView, domains } from '@learning/skills'
-import { configure, fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { expect, mock, setDefaultTimeout, test } from 'bun:test'
 
 // Laying out the first graph can take over a second, the default, on a busy machine such as CI's.
@@ -11,7 +11,7 @@ await mock.module('@solidjs/router', () => ({
 }))
 
 const { Meta } = await import('./Meta')
-const { SkillDomains, SkillMap } = await import('./SkillMap')
+const { SkillConnections, SkillDomains, SkillMap } = await import('./SkillMap')
 
 test("the skill map is in the page's language", async () => {
   const view = defineView({ skills: ['algebra/factoring'] })
@@ -55,4 +55,38 @@ test('each domain has a card, with its number of skills', async () => {
     expect(card?.textContent).toContain(label.en)
     expect(card?.textContent).toContain(`${view.size} skill${view.size > 1 ? 's' : ''}`)
   }
+})
+
+test('a spinner holds the place of the skill map until it is drawn', async () => {
+  render(() => (
+    <Meta href="/" title="Test" lang="en">
+      <SkillMap
+        view={defineView({ skills: ['algebra/factoring'] })}
+        href={(id) => `/skills/${id}`}
+      />
+    </Meta>
+  ))
+  expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
+  await screen.findByRole('group', { name: 'Skill graph' })
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test("a skill's connections link to its prerequisites and to the skills that need it", async () => {
+  const { container } = render(() => (
+    <Meta href="/" title="Test" lang="en">
+      <SkillConnections id="algebra/factoring" href={(id) => `/skills/${id}`} />
+    </Meta>
+  ))
+  await screen.findByRole('group', { name: 'Skill graph' })
+  const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a'), (a) =>
+    a.getAttribute('href'),
+  )
+  expect(links.toSorted()).toEqual(['/skills/algebra/expanding', '/skills/algebra/factoring'])
+  cleanup()
+  const { container: identities } = render(() => (
+    <Meta href="/" title="Test" lang="en">
+      <SkillConnections id="algebra/remarkable-identities" href={(id) => `/skills/${id}`} />
+    </Meta>
+  ))
+  await waitFor(() => expect(identities.querySelectorAll('a').length).toBe(4))
 })

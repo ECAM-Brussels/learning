@@ -1,7 +1,8 @@
 import type { MasteryState } from '@learning/skills'
+import type { JSX } from '@solidjs/web'
 import 'client-only'
 import ELK, { type ElkExtendedEdge, type ElkNode } from 'elkjs/lib/elk.bundled.js'
-import { createMemo, createSignal, For, Show } from 'solid-js'
+import { createMemo, createSignal, For, Loading, Show } from 'solid-js'
 import { MasteryMark } from './MasteryMark'
 import { useLang } from './Meta'
 import { cn, tw } from './classes'
@@ -35,6 +36,8 @@ export type SkillGraphProps = {
   /** Draws dots, whose labels appear on hover. */
   compact?: boolean
   class?: string
+  /** What shows while the graph is laid out, such as a spinner as large as the caller's fallback. */
+  placeholder?: JSX.Element
 }
 
 const elk = new ELK()
@@ -290,247 +293,251 @@ export default function SkillGraph(props: SkillGraphProps) {
       : undefined
   const motion = tw`motion-safe:transition-all motion-safe:duration-300`
 
+  // A boundary of its own, which shows its placeholder for the first layout:
+  // the caller's has already shown `clientOnly`'s fallback, and would only hold it.
   return (
-    <div class={cn('not-prose', !drawn().compact && 'overflow-x-auto', props.class)}>
-      <svg
-        viewBox={`-4 -4 ${drawn().width + 8} ${drawn().height + 8}`}
-        // Labelled, it scrolls when wider than its page rather than shrink its text.
-        style={{
-          width: `${drawn().width + 8}px`,
-          'max-width': drawn().compact ? '100%' : 'none',
-        }}
-        class="mx-auto block overflow-visible"
-        role="group"
-        aria-label={lang() === 'en' ? 'Skill graph' : 'Graphe des compétences'}
-      >
-        <For each={drawn().nodes.filter((p) => p.node.expanded)} keyed={(p) => p.node.id}>
-          {(container) => (
-            <rect
-              x={container().x}
-              y={container().y}
-              width={container().width}
-              height={container().height}
-              rx="16"
-              fill={container().node.color ?? DEFAULT_COLOR}
-              fill-opacity="0.07"
-              stroke={container().node.color ?? DEFAULT_COLOR}
-              stroke-opacity="0.35"
-              class={motion}
-            />
-          )}
-        </For>
-        <For each={drawn().edges} keyed={(edge) => edge.id}>
-          {(edge) => {
-            const lit = () => path()?.has(edge().id) ?? false
-            const stroke = () => (lit() ? findColor(edge().to) : LINE)
-            return (
-              <g class={motion}>
-                <path
-                  d={edge().path}
-                  fill="none"
-                  stroke={stroke()}
-                  stroke-width={lit() ? 2.5 : 1.75}
-                  stroke-linecap="round"
-                />
-                <path
-                  d={`M ${edge().end.x} ${edge().end.y} l -8 -4.5 v 9 z`}
-                  fill={stroke()}
-                  stroke={stroke()}
-                  stroke-linejoin="round"
-                />
-              </g>
-            )
+    <Loading fallback={props.placeholder}>
+      <div class={cn('not-prose', !drawn().compact && 'overflow-x-auto', props.class)}>
+        <svg
+          viewBox={`-4 -4 ${drawn().width + 8} ${drawn().height + 8}`}
+          // Labelled, it scrolls when wider than its page rather than shrink its text.
+          style={{
+            width: `${drawn().width + 8}px`,
+            'max-width': drawn().compact ? '100%' : 'none',
           }}
-        </For>
-        <For each={drawn().nodes} keyed={(p) => p.node.id}>
-          {(p) => {
-            const node = () => p().node
-            const color = () => node().color ?? DEFAULT_COLOR
-            const isActive = () => active() === node().id
-            const name = () => {
-              const mastery = node().mastery
-              return mastery
-                ? `${node().label}, ${stateLabels[lang()][mastery.state]}`
-                : node().label
-            }
-            const outline = () => {
-              if (isActive() || node().next) return color()
-              return node().boundary ? '#94a3b8' : '#d5dde7'
-            }
-            return (
-              <g
+          class="mx-auto block overflow-visible"
+          role="group"
+          aria-label={lang() === 'en' ? 'Skill graph' : 'Graphe des compétences'}
+        >
+          <For each={drawn().nodes.filter((p) => p.node.expanded)} keyed={(p) => p.node.id}>
+            {(container) => (
+              <rect
+                x={container().x}
+                y={container().y}
+                width={container().width}
+                height={container().height}
+                rx="16"
+                fill={container().node.color ?? DEFAULT_COLOR}
+                fill-opacity="0.07"
+                stroke={container().node.color ?? DEFAULT_COLOR}
+                stroke-opacity="0.35"
                 class={motion}
-                style={{ transform: `translate(${p().x}px, ${p().y}px)` }}
-                onPointerEnter={() => setActive(node().id)}
-                onPointerLeave={() => setActive(undefined)}
-                onFocusIn={() => setActive(node().id)}
-                onFocusOut={() => setActive(undefined)}
-              >
-                <a href={node().href} aria-label={name()} class="outline-none">
-                  <Show
-                    when={drawn().compact && !node().expanded}
-                    fallback={
-                      <>
-                        <Show when={!node().expanded}>
-                          <rect
-                            width={p().width}
-                            height={p().height}
-                            rx="12"
-                            fill={node().boundary ? '#f8fafc' : 'white'}
-                            stroke={outline()}
-                            stroke-width={isActive() || node().next ? 2 : 1.25}
-                            stroke-dasharray={node().boundary ? '5 4' : undefined}
-                            class={{ 'drop-shadow-sm': !node().boundary }}
-                          />
-                        </Show>
-                        <Show
-                          when={node().mastery}
-                          fallback={
-                            <circle
-                              cx="17"
-                              cy={labelHeight(node()) / 2}
-                              r="4.5"
-                              fill={node().boundary ? 'white' : color()}
-                              stroke={color()}
-                              stroke-width="1.5"
-                            />
-                          }
-                        >
-                          {(mastery) => (
-                            <g transform={`translate(17, ${labelHeight(node()) / 2})`}>
-                              <MasteryMark state={mastery().state} color={color()} />
-                            </g>
-                          )}
-                        </Show>
-                        <text
-                          font-size={String(FONT_SIZE)}
-                          font-weight={node().expanded ? 'bold' : undefined}
-                          fill={node().boundary ? MUTED : INK}
-                        >
-                          <For each={wrap(node().label)}>
-                            {(line, i) => (
-                              <tspan x="30" y={cardHeight / 2 + 5 + i() * LINE_HEIGHT}>
-                                {line}
-                              </tspan>
-                            )}
-                          </For>
-                        </text>
-                      </>
-                    }
-                  >
-                    <rect width={p().width} height={p().height} fill="transparent" />
-                    <Show when={node().size}>
-                      <circle
-                        cx={p().width / 2}
-                        cy={p().height / 2}
-                        r={radius(node()) + 7}
-                        fill={color()}
-                        fill-opacity="0.18"
-                      />
-                    </Show>
+              />
+            )}
+          </For>
+          <For each={drawn().edges} keyed={(edge) => edge.id}>
+            {(edge) => {
+              const lit = () => path()?.has(edge().id) ?? false
+              const stroke = () => (lit() ? findColor(edge().to) : LINE)
+              return (
+                <g class={motion}>
+                  <path
+                    d={edge().path}
+                    fill="none"
+                    stroke={stroke()}
+                    stroke-width={lit() ? 2.5 : 1.75}
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d={`M ${edge().end.x} ${edge().end.y} l -8 -4.5 v 9 z`}
+                    fill={stroke()}
+                    stroke={stroke()}
+                    stroke-linejoin="round"
+                  />
+                </g>
+              )
+            }}
+          </For>
+          <For each={drawn().nodes} keyed={(p) => p.node.id}>
+            {(p) => {
+              const node = () => p().node
+              const color = () => node().color ?? DEFAULT_COLOR
+              const isActive = () => active() === node().id
+              const name = () => {
+                const mastery = node().mastery
+                return mastery
+                  ? `${node().label}, ${stateLabels[lang()][mastery.state]}`
+                  : node().label
+              }
+              const outline = () => {
+                if (isActive() || node().next) return color()
+                return node().boundary ? '#94a3b8' : '#d5dde7'
+              }
+              return (
+                <g
+                  class={motion}
+                  style={{ transform: `translate(${p().x}px, ${p().y}px)` }}
+                  onPointerEnter={() => setActive(node().id)}
+                  onPointerLeave={() => setActive(undefined)}
+                  onFocusIn={() => setActive(node().id)}
+                  onFocusOut={() => setActive(undefined)}
+                >
+                  <a href={node().href} aria-label={name()} class="outline-none">
                     <Show
-                      when={node().mastery}
+                      when={drawn().compact && !node().expanded}
                       fallback={
+                        <>
+                          <Show when={!node().expanded}>
+                            <rect
+                              width={p().width}
+                              height={p().height}
+                              rx="12"
+                              fill={node().boundary ? '#f8fafc' : 'white'}
+                              stroke={outline()}
+                              stroke-width={isActive() || node().next ? 2 : 1.25}
+                              stroke-dasharray={node().boundary ? '5 4' : undefined}
+                              class={{ 'drop-shadow-sm': !node().boundary }}
+                            />
+                          </Show>
+                          <Show
+                            when={node().mastery}
+                            fallback={
+                              <circle
+                                cx="17"
+                                cy={labelHeight(node()) / 2}
+                                r="4.5"
+                                fill={node().boundary ? 'white' : color()}
+                                stroke={color()}
+                                stroke-width="1.5"
+                              />
+                            }
+                          >
+                            {(mastery) => (
+                              <g transform={`translate(17, ${labelHeight(node()) / 2})`}>
+                                <MasteryMark state={mastery().state} color={color()} />
+                              </g>
+                            )}
+                          </Show>
+                          <text
+                            font-size={String(FONT_SIZE)}
+                            font-weight={node().expanded ? 'bold' : undefined}
+                            fill={node().boundary ? MUTED : INK}
+                          >
+                            <For each={wrap(node().label)}>
+                              {(line, i) => (
+                                <tspan x="30" y={cardHeight / 2 + 5 + i() * LINE_HEIGHT}>
+                                  {line}
+                                </tspan>
+                              )}
+                            </For>
+                          </text>
+                        </>
+                      }
+                    >
+                      <rect width={p().width} height={p().height} fill="transparent" />
+                      <Show when={node().size}>
                         <circle
                           cx={p().width / 2}
                           cy={p().height / 2}
-                          r={radius(node()) + (isActive() ? 2 : 0)}
-                          fill={node().boundary ? 'white' : color()}
-                          stroke={node().boundary ? color() : 'white'}
-                          stroke-width="2"
-                          class={motion}
+                          r={radius(node()) + 7}
+                          fill={color()}
+                          fill-opacity="0.18"
                         />
-                      }
-                    >
-                      {(mastery) => (
-                        <g transform={`translate(${p().width / 2}, ${p().height / 2})`}>
-                          <MasteryMark
-                            state={mastery().state}
-                            color={color()}
-                            radius={radius(node()) + (isActive() ? 2 : 0)}
+                      </Show>
+                      <Show
+                        when={node().mastery}
+                        fallback={
+                          <circle
+                            cx={p().width / 2}
+                            cy={p().height / 2}
+                            r={radius(node()) + (isActive() ? 2 : 0)}
+                            fill={node().boundary ? 'white' : color()}
+                            stroke={node().boundary ? color() : 'white'}
+                            stroke-width="2"
+                            class={motion}
                           />
-                        </g>
-                      )}
+                        }
+                      >
+                        {(mastery) => (
+                          <g transform={`translate(${p().width / 2}, ${p().height / 2})`}>
+                            <MasteryMark
+                              state={mastery().state}
+                              color={color()}
+                              radius={radius(node()) + (isActive() ? 2 : 0)}
+                            />
+                          </g>
+                        )}
+                      </Show>
                     </Show>
-                  </Show>
-                </a>
-                <Show
-                  when={
-                    node().expandable && props.onToggle && (!drawn().compact || node().expanded)
-                  }
-                >
-                  <g
-                    role="button"
-                    tabindex="0"
-                    aria-expanded={node().expanded ? 'true' : 'false'}
-                    aria-label={`${toggleLabel(node().expanded)} ${node().label}`}
-                    class="group cursor-pointer outline-none"
-                    style={{
-                      transform: `translate(${p().width - toggleWidth(node()) - 8}px, ${labelHeight(node()) / 2 - 12}px)`,
-                    }}
-                    onClick={() => props.onToggle?.(node().id)}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Enter' && e.key !== ' ') return
-                      e.preventDefault()
-                      props.onToggle?.(node().id)
-                    }}
+                  </a>
+                  <Show
+                    when={
+                      node().expandable && props.onToggle && (!drawn().compact || node().expanded)
+                    }
                   >
-                    <rect
-                      width={toggleWidth(node())}
-                      height="24"
-                      rx="12"
-                      fill={color()}
-                      class="[fill-opacity:0.12] group-hover:[fill-opacity:0.25] group-focus-visible:[fill-opacity:0.35]"
-                    />
-                    <text
-                      x={(toggleWidth(node()) - 12) / 2}
-                      y="17"
-                      text-anchor="middle"
-                      font-size="13"
-                      fill={INK}
+                    <g
+                      role="button"
+                      tabindex="0"
+                      aria-expanded={node().expanded ? 'true' : 'false'}
+                      aria-label={`${toggleLabel(node().expanded)} ${node().label}`}
+                      class="group cursor-pointer outline-none"
+                      style={{
+                        transform: `translate(${p().width - toggleWidth(node()) - 8}px, ${labelHeight(node()) / 2 - 12}px)`,
+                      }}
+                      onClick={() => props.onToggle?.(node().id)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return
+                        e.preventDefault()
+                        props.onToggle?.(node().id)
+                      }}
                     >
-                      {count(node())}
-                    </text>
-                    <path
-                      d={node().expanded ? 'M -16 10 l 4 4 l 4 -4' : 'M -14 8 l 4 4 l -4 4'}
-                      transform={`translate(${toggleWidth(node())}, 0)`}
-                      fill="none"
-                      stroke={INK}
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </g>
-                </Show>
-              </g>
-            )
-          }}
-        </For>
-        <Show when={hovered()}>
-          {(p) => {
-            const width = () => textWidth(p().node.label) + 20
-            return (
-              <g
-                class="pointer-events-none"
-                style={{
-                  transform: `translate(${p().x + p().width / 2 - width() / 2}px, ${p().y - 30}px)`,
-                }}
-              >
-                <rect width={width()} height="28" rx="8" fill={INK} />
-                <text
-                  x={width() / 2}
-                  y="19"
-                  text-anchor="middle"
-                  font-size={String(FONT_SIZE)}
-                  fill="white"
+                      <rect
+                        width={toggleWidth(node())}
+                        height="24"
+                        rx="12"
+                        fill={color()}
+                        class="[fill-opacity:0.12] group-hover:[fill-opacity:0.25] group-focus-visible:[fill-opacity:0.35]"
+                      />
+                      <text
+                        x={(toggleWidth(node()) - 12) / 2}
+                        y="17"
+                        text-anchor="middle"
+                        font-size="13"
+                        fill={INK}
+                      >
+                        {count(node())}
+                      </text>
+                      <path
+                        d={node().expanded ? 'M -16 10 l 4 4 l 4 -4' : 'M -14 8 l 4 4 l -4 4'}
+                        transform={`translate(${toggleWidth(node())}, 0)`}
+                        fill="none"
+                        stroke={INK}
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </Show>
+                </g>
+              )
+            }}
+          </For>
+          <Show when={hovered()}>
+            {(p) => {
+              const width = () => textWidth(p().node.label) + 20
+              return (
+                <g
+                  class="pointer-events-none"
+                  style={{
+                    transform: `translate(${p().x + p().width / 2 - width() / 2}px, ${p().y - 30}px)`,
+                  }}
                 >
-                  {p().node.label}
-                </text>
-              </g>
-            )
-          }}
-        </Show>
-      </svg>
-    </div>
+                  <rect width={width()} height="28" rx="8" fill={INK} />
+                  <text
+                    x={width() / 2}
+                    y="19"
+                    text-anchor="middle"
+                    font-size={String(FONT_SIZE)}
+                    fill="white"
+                  >
+                    {p().node.label}
+                  </text>
+                </g>
+              )
+            }}
+          </Show>
+        </svg>
+      </div>
+    </Loading>
   )
 }
