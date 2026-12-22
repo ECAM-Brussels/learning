@@ -45,7 +45,7 @@ export type StepSchema = { inputs: RawShape; data: Shape }
 export type Solution<S extends StepSchema> = InferShape<S['inputs']>
 
 /** A wrong answer a step knows: the `mistake` its feedback should name, and what it names (`named`). */
-export type WrongAnswer<D> = {
+type WrongAnswer<D> = {
   mistake: string
   answer: D
   named: () => Promise<string | undefined>
