@@ -9,9 +9,8 @@ import '../src/exercise/test.components'
 const database = await createTestDatabase()
 setDefaultTimeout(20_000)
 
-/** Who is logged in, and whether they teach the page: the server functions act for them. */
+/** Who is logged in: the server functions act for them. */
 let user: { email: string; name: string } | null = null
-let teaches = false
 
 await mock.module('@learning/db', () => ({ db: database.db, tables }))
 await mock.module('@solidjs/web', () => ({
@@ -21,17 +20,20 @@ await mock.module('@solidjs/web', () => ({
 await mock.module('@solidjs/web/server-functions', () => ({ live: <T,>(fn: T) => fn }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [] } }))
 await mock.module('../src/auth', () => ({ getUser: async () => user }))
-const grading = await import('../src/exercise/grading.remote')
-await mock.module('../src/exercise/grading.remote', () => ({
-  ...grading,
-  canRegrade: async () => teaches,
-}))
-
 const { createStep } = await import('../src/exercise/createStep')
 const { server$ } = await import('../src/exercise/hidden')
 const { gradeRequest, serveQuestion } = await import('../src/exercise/gradeRequest')
 const { default: remote } = await import('../src/exercise/context.remote')
 const { registerPages } = await import('../src/pages')
+const { registerPageSources } = await import('../src/pageSources')
+
+registerPageSources(
+  {
+    'cours/_layout.tsx': async () => '<Meta href={paths.C} title="Cours" teachers="prof@ecam.be">',
+    'cours/capitales.mdx': async () => '# Capitales\n',
+  },
+  (file) => `/${file.replace(/\.mdx$/, '')}`,
+)
 
 /** A question whose answer a page may keep on the server. */
 const Secret = createStep({
@@ -84,7 +86,6 @@ beforeEach(async () => {
   await database.clear()
   await database.addUser(student.email, student.name)
   user = student
-  teaches = false
   localStorage.clear()
   registerPages({})
 })
@@ -138,9 +139,14 @@ describe('an answer the page keeps on the server', () => {
   })
 
   test("a teacher's regrade is graded and saves nothing; a student can't regrade", async () => {
-    const regrade = { ...request('Bruxelles'), regrade: true }
+    await database.addUser('prof@ecam.be', 'Prof')
+    const regrade = {
+      ...request('Bruxelles'),
+      place: { ...place, url: '/cours/capitales' },
+      regrade: true,
+    }
     await expect(gradeRequest(Secret, regrade, { answer: 'Bruxelles' })).rejects.toThrow('teachers')
-    teaches = true
+    user = { email: 'prof@ecam.be', name: 'Prof' }
     expect(await gradeRequest(Secret, regrade, { answer: 'Bruxelles' })).toEqual({ correct: true })
     expect(await rows()).toEqual([])
   })

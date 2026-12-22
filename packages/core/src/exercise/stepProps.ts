@@ -77,13 +77,26 @@ type TakenNames<S extends StepSchema> = Extract<
   (typeof stepProps)[number]
 >
 
-/** The names of a step's data: its fields, a valibot object's entries, or those of each shape of a list. */
+/**
+ * The names of a step's data: its fields, a valibot object's entries, or those of each shape of a list,
+ * through a pipe to the schema it starts with, and of every option of a union.
+ */
 export function listDataNames(shape: Shape): string[] {
   if (Array.isArray(shape)) return (shape as RawShape[]).flatMap(listDataNames)
-  if ('kind' in shape && shape.kind === 'schema') {
-    return 'entries' in shape ? Object.keys(shape.entries as object) : []
-  }
+  if ('kind' in shape && shape.kind === 'schema') return listSchemaNames(shape)
   return Object.keys(shape)
+}
+
+function listSchemaNames(schema: object): string[] {
+  if ('entries' in schema) return Object.keys(schema.entries as object)
+  if ('options' in schema && Array.isArray(schema.options)) {
+    return [...new Set((schema.options as object[]).flatMap(listSchemaNames))]
+  }
+  if ('pipe' in schema && Array.isArray(schema.pipe)) {
+    const [first] = schema.pipe as object[]
+    return first && first !== schema ? listSchemaNames(first) : []
+  }
+  return []
 }
 
 /** Fails to compile a step whose data takes a name of `stepProps`, naming the field. */

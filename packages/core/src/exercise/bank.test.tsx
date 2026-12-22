@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
+import * as v from 'valibot'
 
 await import('./test.mocks')
 
@@ -18,6 +19,7 @@ if (!('IntersectionObserver' in globalThis))
 const { createQuestionBank, defineQuestion } = await import('./bank')
 const { createStep } = await import('./createStep')
 const { createRandom } = await import('../random')
+const { server$ } = await import('./hidden')
 
 const Sum = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } } as const,
@@ -217,5 +219,39 @@ describe('defineQuestion', () => {
     expect(() => createQuestionBank(small, product, small)).toThrow(
       'The question id "small" is defined twice',
     )
+  })
+})
+
+describe('a question drawn on the server', () => {
+  // Data that is one of several forms, as a multiple choice's, through a pipe around a union.
+  const Shown = createStep({
+    schema: {
+      data: v.pipe(
+        v.union([
+          v.object({ text: v.string(), answer: v.string() }),
+          v.object({ text: v.string(), answer: v.array(v.string()) }),
+        ]),
+      ),
+      inputs: { attempt: 'string' },
+    },
+    hidden: { fields: ['answer'], grade: () => true },
+    grade: () => true,
+    prompt: (ctx) => <p data-testid="drawn">{ctx.data.text}</p>,
+  })
+  // What the build makes of `render: server$(…)`: the server sends the question without its answer.
+  const drawn = defineQuestion('drawn', {
+    skill: 'algebra/expanding',
+    step: Shown,
+    generate: (random) => ({ n: random.int(2, 10) }),
+    render: server$.remote(async (request) => ({
+      text: `Question ${String(request.params.n)}`,
+      answer: '',
+    })),
+  })
+  const remoteBank = createQuestionBank(drawn)
+
+  test('shows the question the server sends, whatever the form of its data', async () => {
+    render(() => <remoteBank.Practice id="practice-drawn" />)
+    await waitFor(() => expect(screen.getByTestId('drawn')).toHaveTextContent(/^Question \d+$/))
   })
 })
