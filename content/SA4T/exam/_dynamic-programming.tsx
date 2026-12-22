@@ -156,8 +156,15 @@ export const DynamicProgrammingPractice = () => (
       tests={(expect) => ({
         'Small staircases': expect
           .function('stairs')
-          .toBehaveLike(STAIRS, [[0], [1], [2], [3], [4], [10]]),
-        [fast]: expect.function('stairs').toBehaveLike(STAIRS, [[300]]),
+          .toBehaveLike(STAIRS, [
+            'stairs(0)',
+            'stairs(1)',
+            'stairs(2)',
+            'stairs(3)',
+            'stairs(4)',
+            'stairs(10)',
+          ]),
+        [fast]: expect.function('stairs').toBehaveLike(STAIRS, ['stairs(300)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -211,45 +218,30 @@ export const DynamicProgrammingPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('grid_paths').toBehaveLike(GRID_PATHS, [
-          [
-            [
-              [0, 0, 0],
-              [0, 1, 0],
-              [0, 0, 0],
-            ],
-          ],
-        ]),
+        'The example': expect
+          .function('grid_paths')
+          .toBehaveLike(GRID_PATHS, ['grid_paths([[0, 0, 0], [0, 1, 0], [0, 0, 0]])']),
         'One cell, one row, one column': expect
           .function('grid_paths')
-          .toBehaveLike(GRID_PATHS, [[[[0]]], [[[0, 0, 0, 0]]], [[[0], [0], [0]]]]),
-        'No way through': expect.function('grid_paths').toBehaveLike(GRID_PATHS, [
-          [
-            [
-              [0, 1],
-              [1, 0],
-            ],
-          ],
-          [
-            [
-              [0, 0],
-              [0, 1],
-            ],
-          ],
-        ]),
-        Walls: expect.function('grid_paths').toBehaveLike(GRID_PATHS, [
-          [
-            [
-              [0, 0, 0, 0],
-              [0, 1, 0, 1],
-              [0, 0, 0, 0],
-              [1, 0, 1, 0],
-            ],
-          ],
-        ]),
+          .toBehaveLike(GRID_PATHS, [
+            'grid_paths([[0]])',
+            'grid_paths([[0, 0, 0, 0]])',
+            'grid_paths([[0], [0], [0]])',
+          ]),
+        'No way through': expect
+          .function('grid_paths')
+          .toBehaveLike(GRID_PATHS, [
+            'grid_paths([[0, 1], [1, 0]])',
+            'grid_paths([[0, 0], [0, 1]])',
+          ]),
+        Walls: expect
+          .function('grid_paths')
+          .toBehaveLike(GRID_PATHS, [
+            'grid_paths([[0, 0, 0, 0], [0, 1, 0, 1], [0, 0, 0, 0], [1, 0, 1, 0]])',
+          ]),
         [fast]: expect
           .function('grid_paths')
-          .toBehaveLike(GRID_PATHS, ['[[0] * 16 for _ in range(16)]']),
+          .toBehaveLike(GRID_PATHS, ['grid_paths([[0] * 16 for _ in range(16)])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -321,19 +313,24 @@ export const DynamicProgrammingPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('count_change').toBehaveLike(COUNT_CHANGE, [[5, [1, 2, 5]]]),
-        'Nothing to pay': expect.function('count_change').toBehaveLike(COUNT_CHANGE, [[0, [2, 3]]]),
-        Impossible: expect.function('count_change').toBehaveLike(COUNT_CHANGE, [
-          [3, [2]],
-          [7, []],
-        ]),
-        'Order does not count': expect.function('count_change').toBehaveLike(COUNT_CHANGE, [
-          [10, [5, 2, 1]],
-          [12, [3, 4, 6]],
-        ]),
+        'The example': expect
+          .function('count_change')
+          .toBehaveLike(COUNT_CHANGE, ['count_change(5, [1, 2, 5])']),
+        'Nothing to pay': expect
+          .function('count_change')
+          .toBehaveLike(COUNT_CHANGE, ['count_change(0, [2, 3])']),
+        Impossible: expect
+          .function('count_change')
+          .toBehaveLike(COUNT_CHANGE, ['count_change(3, [2])', 'count_change(7, [])']),
+        'Order does not count': expect
+          .function('count_change')
+          .toBehaveLike(COUNT_CHANGE, [
+            'count_change(10, [5, 2, 1])',
+            'count_change(12, [3, 4, 6])',
+          ]),
         [fast]: expect
           .function('count_change')
-          .toBehaveLike(COUNT_CHANGE, [[300, [1, 2, 5, 10, 20, 50, 100, 200]]]),
+          .toBehaveLike(COUNT_CHANGE, ['count_change(300, [1, 2, 5, 10, 20, 50, 100, 200])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -393,17 +390,21 @@ export const DynamicProgrammingPractice = () => (
             pass
       `}
       tests={(expect) => ({
-        'The example': expect.function('can_split').toBehaveLike(CAN_SPLIT, [[[3, 1, 4, 2, 2]]]),
-        'An odd total': expect.function('can_split').toBehaveLike(CAN_SPLIT, [[[1, 2, 4]]]),
+        'The example': expect
+          .function('can_split')
+          .toBehaveLike(CAN_SPLIT, ['can_split([3, 1, 4, 2, 2])']),
+        'An odd total': expect
+          .function('can_split')
+          .toBehaveLike(CAN_SPLIT, ['can_split([1, 2, 4])']),
         'An even total, but no split': expect
           .function('can_split')
-          .toBehaveLike(CAN_SPLIT, [[[2, 10]], [[1, 1, 1, 7]]]),
+          .toBehaveLike(CAN_SPLIT, ['can_split([2, 10])', 'can_split([1, 1, 1, 7])']),
         'Short lists': expect
           .function('can_split')
-          .toBehaveLike(CAN_SPLIT, [[[]], [[5]], [[5, 5]]]),
+          .toBehaveLike(CAN_SPLIT, ['can_split([])', 'can_split([5])', 'can_split([5, 5])']),
         [fast]: expect
           .function('can_split')
-          .toBehaveLike(CAN_SPLIT, ['list(range(1, 31)) + [1001]']),
+          .toBehaveLike(CAN_SPLIT, ['can_split(list(range(1, 31)) + [1001])']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -472,17 +473,27 @@ export const DynamicProgrammingPractice = () => (
       tests={(expect) => ({
         'The example': expect
           .function('longest_palindrome')
-          .toBehaveLike(LONGEST_PALINDROME, [['character']]),
+          .toBehaveLike(LONGEST_PALINDROME, ['longest_palindrome("character")']),
         'Short words': expect
           .function('longest_palindrome')
-          .toBehaveLike(LONGEST_PALINDROME, [['a'], ['ab'], ['aa'], ['kayak'], ['abcde']]),
+          .toBehaveLike(LONGEST_PALINDROME, [
+            'longest_palindrome("a")',
+            'longest_palindrome("ab")',
+            'longest_palindrome("aa")',
+            'longest_palindrome("kayak")',
+            'longest_palindrome("abcde")',
+          ]),
         'Letters far apart': expect
           .function('longest_palindrome')
-          .toBehaveLike(LONGEST_PALINDROME, [['bbbab'], ['agbdba'], ['algorithm']]),
+          .toBehaveLike(LONGEST_PALINDROME, [
+            'longest_palindrome("bbbab")',
+            'longest_palindrome("agbdba")',
+            'longest_palindrome("algorithm")',
+          ]),
         [fast]: expect
           .function('longest_palindrome')
           .toBehaveLike(LONGEST_PALINDROME, [
-            '"".join("abcd"[(i * 7919) % 31 % 4] for i in range(60))',
+            'longest_palindrome("".join("abcd"[(i * 7919) % 31 % 4] for i in range(60)))',
           ]),
       })}
       solution={{

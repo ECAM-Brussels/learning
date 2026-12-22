@@ -37,12 +37,19 @@ export const Maximum = () => (
       `}
       tests={(expect) => ({
         'maximum calls itself': expect.code.toCall('maximum'),
-        'The example': expect.function('maximum').toBehaveLike(MAXIMUM_MODEL, [[[3, 8, 1, 5]]]),
-        'A single number': expect.function('maximum').toBehaveLike(MAXIMUM_MODEL, [[[7]]]),
+        'The example': expect
+          .function('maximum')
+          .toBehaveLike(MAXIMUM_MODEL, ['maximum([3, 8, 1, 5])']),
+        'A single number': expect.function('maximum').toBehaveLike(MAXIMUM_MODEL, ['maximum([7])']),
         'Negative numbers and odd lengths': expect
           .function('maximum')
-          .toBehaveLike(MAXIMUM_MODEL, [[[-4, -2, -9]], [[5, 3, 8, 8, 2, 7, 1, 0, 6]]]),
-        'A list of 10 000 numbers': expect.function('maximum').toBehaveLike(MAXIMUM_MODEL, [LONG]),
+          .toBehaveLike(MAXIMUM_MODEL, [
+            'maximum([-4, -2, -9])',
+            'maximum([5, 3, 8, 8, 2, 7, 1, 0, 6])',
+          ]),
+        'A list of 10 000 numbers': expect
+          .function('maximum')
+          .toBehaveLike(MAXIMUM_MODEL, [`maximum(${LONG})`]),
       })}
       solution={{
         code: dedent /* python */ `
@@ -109,22 +116,28 @@ export const BinarySearch = () => (
       `}
       tests={(expect) => ({
         'contains calls itself': expect.code.toCall('contains'),
-        'The examples': expect.function('contains').toBehaveLike(CONTAINS_MODEL, [
-          [[1, 3, 4, 8, 9], 8],
-          [[1, 3, 4, 8, 9], 5],
-        ]),
-        'An empty list': expect.function('contains').toBehaveLike(CONTAINS_MODEL, [[[], 3]]),
-        'The first and the last': expect.function('contains').toBehaveLike(CONTAINS_MODEL, [
-          [[2, 4, 6, 8, 10, 12], 2],
-          [[2, 4, 6, 8, 10, 12], 12],
-          [[2, 4, 6, 8, 10, 12], 13],
-          [[2, 4, 6, 8, 10, 12], 1],
-        ]),
+        'The examples': expect
+          .function('contains')
+          .toBehaveLike(CONTAINS_MODEL, [
+            'contains([1, 3, 4, 8, 9], 8)',
+            'contains([1, 3, 4, 8, 9], 5)',
+          ]),
+        'An empty list': expect
+          .function('contains')
+          .toBehaveLike(CONTAINS_MODEL, ['contains([], 3)']),
+        'The first and the last': expect
+          .function('contains')
+          .toBehaveLike(CONTAINS_MODEL, [
+            'contains([2, 4, 6, 8, 10, 12], 2)',
+            'contains([2, 4, 6, 8, 10, 12], 12)',
+            'contains([2, 4, 6, 8, 10, 12], 13)',
+            'contains([2, 4, 6, 8, 10, 12], 1)',
+          ]),
         'A list of 10 000 numbers': expect
           .function('contains')
           .toBehaveLike(CONTAINS_MODEL, [
-            'list(range(0, 20_000, 2)), 13_578',
-            'list(range(0, 20_000, 2)), 13_579',
+            'contains(list(range(0, 20_000, 2)), 13_578)',
+            'contains(list(range(0, 20_000, 2)), 13_579)',
           ]),
       })}
       solution={{
@@ -196,23 +209,23 @@ export const Power = () => (
       tests={(expect) => ({
         'Neither ** nor pow': expect.code.not.toMatch(/\*\*|\bpow\b/),
         'power calls itself': expect.code.toCall('power'),
-        'The examples': expect.function('power').toBehaveLike(POWER_MODEL, [
-          [3, 4],
-          [2, 5],
-        ]),
-        'n = 0 and n = 1': expect.function('power').toBehaveLike(POWER_MODEL, [
-          [7, 0],
-          [7, 1],
-        ]),
-        'Odd and even exponents': expect.function('power').toBehaveLike(POWER_MODEL, [
-          [2, 10],
-          [3, 13],
-          [-2, 7],
-          [1.5, 6],
-        ]),
+        'The examples': expect
+          .function('power')
+          .toBehaveLike(POWER_MODEL, ['power(3, 4)', 'power(2, 5)']),
+        'n = 0 and n = 1': expect
+          .function('power')
+          .toBehaveLike(POWER_MODEL, ['power(7, 0)', 'power(7, 1)']),
+        'Odd and even exponents': expect
+          .function('power')
+          .toBehaveLike(POWER_MODEL, [
+            'power(2, 10)',
+            'power(3, 13)',
+            'power(-2, 7)',
+            'power(1.5, 6)',
+          ]),
         'Fast enough on n = 10¹⁸': expect
           .function('power')
-          .toBehaveLike(POWER_MODEL, ['1, 10 ** 18']),
+          .toBehaveLike(POWER_MODEL, ['power(1, 10 ** 18)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -306,25 +319,33 @@ export const Inversions = () => (
       tests={(expect) => ({
         'The example': expect
           .function('count_inversions')
-          .toBehaveLike(INVERSIONS_MODEL, [[[3, 1, 2]]]),
+          .toBehaveLike(INVERSIONS_MODEL, ['count_inversions([3, 1, 2])']),
         'Sorted, and in reverse': expect
           .function('count_inversions')
-          .toBehaveLike(INVERSIONS_MODEL, [[[1, 2, 3, 4, 5]], [[5, 4, 3, 2, 1]]]),
+          .toBehaveLike(INVERSIONS_MODEL, [
+            'count_inversions([1, 2, 3, 4, 5])',
+            'count_inversions([5, 4, 3, 2, 1])',
+          ]),
         'Empty, and a single number': expect
           .function('count_inversions')
-          .toBehaveLike(INVERSIONS_MODEL, [[[]], [[4]]]),
+          .toBehaveLike(INVERSIONS_MODEL, ['count_inversions([])', 'count_inversions([4])']),
         'Equal numbers are not inversions': expect
           .function('count_inversions')
-          .toBehaveLike(INVERSIONS_MODEL, [[[2, 2, 2]], [[3, 1, 3, 1]]]),
+          .toBehaveLike(INVERSIONS_MODEL, [
+            'count_inversions([2, 2, 2])',
+            'count_inversions([3, 1, 3, 1])',
+          ]),
         'Longer lists': expect
           .function('count_inversions')
           .toBehaveLike(INVERSIONS_MODEL, [
-            [[5, 2, 4, 7, 1, 3, 2, 6]],
-            [[8, 1, 9, 3, 3, 7, 0, 2, 6, 5]],
+            'count_inversions([5, 2, 4, 7, 1, 3, 2, 6])',
+            'count_inversions([8, 1, 9, 3, 3, 7, 0, 2, 6, 5])',
           ]),
         'Fast enough on 30 000 numbers': expect
           .function('count_inversions')
-          .toBehaveLike(INVERSIONS_MODEL, ['[i * 7919 % 30_011 for i in range(30_000)]']),
+          .toBehaveLike(INVERSIONS_MODEL, [
+            'count_inversions([i * 7919 % 30_011 for i in range(30_000)])',
+          ]),
       })}
       solution={{
         code: dedent /* python */ `

@@ -53,6 +53,16 @@ export function useRecording<S extends StepSchema, B, A>(
       position,
       grade: async () => gradeAnswer(props, { data: await data(), state: solution }),
       saved: async () => ({ data: await data(), state: solution }),
+      wrongAnswers: async () => {
+        if (!props.wrongAnswers) return []
+        const parsed = v.parse(ShapeSchema(props.schema.data), await data())
+        const known = await props.wrongAnswers(parsed)
+        return known.map(({ mistake, answer, named }) => ({
+          mistake,
+          named,
+          grade: async () => gradeAnswer(props, { data: await data(), state: answer }),
+        }))
+      },
     })
   })
 }

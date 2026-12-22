@@ -1,4 +1,5 @@
 import type { Check, python } from '@learning/repl'
+export { stripLiterals } from '@learning/repl'
 
 /** The checks a step's `tests` receive. */
 export type Expect = ReturnType<typeof python.expect>
@@ -13,29 +14,14 @@ export type CodeChecks = Expect['code']
  */
 export type Mistakes = Record<string, Check>
 
-/** The code without its comments and the contents of its strings, whose characters aren't Python's operators. */
-export const stripLiterals = (code: string) =>
-  code.replaceAll(
-    /#.*$|"""(?:[^"]|"(?!""))*"""|'''(?:[^']|'(?!''))*'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
-    (match) => (match.startsWith('#') ? '' : match.slice(0, 1).repeat(2)),
-  )
-
-/** A check that the code, without its comments and strings, matches `regex`. */
-export const writes = (code: CodeChecks, regex: RegExp) =>
-  code.toSatisfy((text) => regex.test(stripLiterals(text)))
-
 /** The mistakes any exercise looks for once its own have found nothing: they are mistakes whatever is asked. */
 export const commonMistakes = (code: CodeChecks): Mistakes => ({
   'En Python, la puissance s’écrit `**`\u00a0: `^` est un tout autre opérateur, qui compare les bits.':
-    writes(code, /\^/),
-  'Écris `math.pi` ou `np.pi` plutôt que `3.14`\u00a0: π a bien plus de décimales.': writes(
-    code,
-    /(?<![\d.])3\.14/,
-  ),
-  'En Python, `1e-6` vaut 10⁻⁶\u00a0: `10e-6` vaut dix fois plus, 10 × 10⁻⁶.': writes(
-    code,
-    /(?<![\w.])10e[-+]?\d/,
-  ),
+    code.toMatch(/\^/),
+  'Écris `math.pi` ou `np.pi` plutôt que `3.14`\u00a0: π a bien plus de décimales.':
+    code.toMatch(/(?<![\d.])3\.14/),
+  'En Python, `1e-6` vaut 10⁻⁶\u00a0: `10e-6` vaut dix fois plus, 10 × 10⁻⁶.':
+    code.toMatch(/(?<![\w.])10e[-+]?\d/),
 })
 
 /**

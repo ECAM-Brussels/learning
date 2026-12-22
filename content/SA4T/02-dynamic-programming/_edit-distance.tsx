@@ -70,17 +70,19 @@ export const EditDistance = () => (
           pass
     `}
       tests={(expect) => ({
-        'edit_distance is correct': expect.function('edit_distance').toBehaveLike(EDIT_MODEL, [
-          ['kitten', 'sitting'],
-          ['', 'abc'],
-          ['abc', ''],
-          ['flaw', 'lawn'],
-          ['intention', 'execution'],
-        ]),
+        'edit_distance is correct': expect
+          .function('edit_distance')
+          .toBehaveLike(EDIT_MODEL, [
+            'edit_distance("kitten", "sitting")',
+            'edit_distance("", "abc")',
+            'edit_distance("abc", "")',
+            'edit_distance("flaw", "lawn")',
+            'edit_distance("intention", "execution")',
+          ]),
         [fast]: expect
           .function('edit_distance')
           .toBehaveLike(EDIT_MODEL, [
-            ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'],
+            'edit_distance("bcddbbdaadaaccaadccdcaddbbbdcd", "badabbaadbdabbbbbdcddadcbcbcdd")',
           ]),
       })}
       solution={{
@@ -143,13 +145,17 @@ export const EditDistance = () => (
         'edit_path is defined': expect.function('edit_path').toExist(),
         'From kitten to sitting': expect
           .function('edit_path')
-          .toPass(EDIT_CHECK, [['kitten', 'sitting']]),
-        'From an empty string': expect.function('edit_path').toPass(EDIT_CHECK, [['', 'abc']]),
-        'To an empty string': expect.function('edit_path').toPass(EDIT_CHECK, [['abc', '']]),
+          .toPass(EDIT_CHECK, ['edit_path("kitten", "sitting")']),
+        'From an empty string': expect
+          .function('edit_path')
+          .toPass(EDIT_CHECK, ['edit_path("", "abc")']),
+        'To an empty string': expect
+          .function('edit_path')
+          .toPass(EDIT_CHECK, ['edit_path("abc", "")']),
         'Long strings': expect
           .function('edit_path')
           .toPass(EDIT_CHECK, [
-            ['bcddbbdaadaaccaadccdcaddbbbdcd', 'badabbaadbdabbbbbdcddadcbcbcdd'],
+            'edit_path("bcddbbdaadaaccaadccdcaddbbbdcd", "badabbaadbdabbbbbdcddadcbcbcdd")',
           ]),
       })}
       solution={{

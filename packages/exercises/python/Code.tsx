@@ -182,6 +182,30 @@ export const PythonCode = createStep({
     )
     return tests.every((test) => verdict(test).passed)
   },
+  // Each wrong program a check knows, as `toEqualThatOf`'s and `toBehaveLike`'s mistakes give them.
+  wrongAnswers: (data) =>
+    data.tests('', { math: data.math }).flatMap(({ fn }, index) => {
+      const examples = Object.entries(fn.examples ?? {})
+      return examples.map(([mistake, code]) => ({
+        mistake,
+        answer: { code },
+        named: async () => {
+          const tests = data.tests(code, { math: data.math })
+          const named = fn.partial
+            ? verdict(await tests[index]!.fn()).mistake
+            : (
+                await findMistake(
+                  code,
+                  data.math,
+                  await mapAsync(tests, async (t) => t.fn()),
+                  data.mistakes,
+                )
+              )?.text
+          // Another mistake of the same check gives the same value with these data, which tell them apart no more.
+          return examples.some(([text]) => text === named) ? mistake : named
+        },
+      }))
+    }),
   initialState: (data) => ({ code: data.initialCode }),
   prompt: (ctx) => {
     return (

@@ -9,6 +9,9 @@ import { basename, dirname, join } from 'node:path'
  * a step that refuses its own model answer is broken, by its grading or by what its page computes for it.
  * The model answers graded right are saved and the page is rendered again,
  * so that the next questions of a sequence, and the steps that follow an answer, show and are graded in turn.
+ * The wrong answers each step knows (`wrongAnswers`), such as a Python check's mistakes, are graded too:
+ * each graded wrong must be named by its feedback;
+ * one graded right gives the right answer with the page's data, and the coach leaves it out.
  */
 
 // Python is graded in the test's own process, with Pyodide.
@@ -35,10 +38,14 @@ const name = (s: RecordedSolution) =>
   `${s.sequenceId}, question ${s.sequencePosition + 1}` +
   (s.position > 0 ? `, step ${s.position + 1}` : '')
 
-/** Each model answer of the page by the name of its step, and its grade: `null` when it doesn't parse. */
+/**
+ * Each model answer of the page by the name of its step, and its grade: `null` when it doesn't parse;
+ * and what goes wrong with the wrong answers the steps know: graded right, or another mistake named.
+ */
 async function gradeSolutions(file: string) {
   savedAnswers.clear()
   const grades = new Map<string, boolean | null>()
+  const wrong: string[] = []
   for (;;) {
     const found = new Map<string, RecordedSolution>()
     let changed = Date.now()
@@ -63,6 +70,15 @@ async function gradeSolutions(file: string) {
         if (grades.has(key)) continue
         const correct = await solution.grade()
         grades.set(key, correct)
+        for (const answer of await solution.wrongAnswers()) {
+          const grade = await answer.grade()
+          // Graded right, the mistake gives the right answer with these data: the coach leaves it out.
+          if (grade === true) continue
+          const named = await answer.named()
+          if (grade === null) wrong.push(`${key}: « ${answer.mistake} » does not parse`)
+          else if (named !== answer.mistake)
+            wrong.push(`${key}: « ${answer.mistake} » is named « ${named ?? 'nothing'} »`)
+        }
         graded++
         if (!correct) continue
         const sequence = savedAnswers.get(solution.sequenceId) ?? {}
@@ -73,7 +89,7 @@ async function gradeSolutions(file: string) {
         savedAnswers.set(solution.sequenceId, sequence)
       }
     })
-    if (graded === 0) return grades
+    if (graded === 0) return { grades, wrong }
   }
 }
 
@@ -81,18 +97,19 @@ const pages = files.filter(
   (file) => isPage(file) && (!only || file.includes(only)) && writesSolutions(file),
 )
 
-describe('every model answer is graded right', () => {
+describe('every model answer is graded right, and every known wrong answer named', () => {
   for (const file of pages) {
     test(
       file,
       async () => {
-        const grades = await gradeSolutions(file)
+        const { grades, wrong } = await gradeSolutions(file)
         console.info(`${file}: ${grades.size} model answers`)
         expect(grades.size).toBeGreaterThan(0)
         const refused = [...grades]
           .filter(([, correct]) => correct !== true)
           .map(([step, correct]) => `${step}: ${correct === null ? 'does not parse' : 'refused'}`)
         expect(refused).toEqual([])
+        expect(wrong).toEqual([])
       },
       600_000,
     )

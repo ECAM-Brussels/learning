@@ -78,13 +78,17 @@ export const Coins = () => (
           pass
     `}
       tests={(expect) => ({
-        'min_coins is correct': expect.function('min_coins').toBehaveLike(COINS_MODEL, [
-          [[1, 3, 4], 6],
-          [[1, 5, 10, 25], 63],
-          [[1, 7, 10], 14],
-          [[1, 2, 5], 0],
-        ]),
-        [fast]: expect.function('min_coins').toBehaveLike(COINS_MODEL, [[[1, 5, 6, 9], 150]]),
+        'min_coins is correct': expect
+          .function('min_coins')
+          .toBehaveLike(COINS_MODEL, [
+            'min_coins([1, 3, 4], 6)',
+            'min_coins([1, 5, 10, 25], 63)',
+            'min_coins([1, 7, 10], 14)',
+            'min_coins([1, 2, 5], 0)',
+          ]),
+        [fast]: expect
+          .function('min_coins')
+          .toBehaveLike(COINS_MODEL, ['min_coins([1, 5, 6, 9], 150)']),
       })}
       solution={{
         code: dedent /* python */ `
@@ -137,11 +141,13 @@ export const Coins = () => (
         'coins_used is defined': expect.function('coins_used').toExist(),
         'Where greedy fails: 6 with 1, 3 and 4': expect
           .function('coins_used')
-          .toPass(COINS_CHECK, [[[1, 3, 4], 6]]),
+          .toPass(COINS_CHECK, ['coins_used([1, 3, 4], 6)']),
         'Where greedy fails: 14 with 1, 7 and 10': expect
           .function('coins_used')
-          .toPass(COINS_CHECK, [[[1, 7, 10], 14]]),
-        'A larger amount': expect.function('coins_used').toPass(COINS_CHECK, [[[1, 5, 6, 9], 150]]),
+          .toPass(COINS_CHECK, ['coins_used([1, 7, 10], 14)']),
+        'A larger amount': expect
+          .function('coins_used')
+          .toPass(COINS_CHECK, ['coins_used([1, 5, 6, 9], 150)']),
       })}
       solution={{
         code: dedent /* python */ `

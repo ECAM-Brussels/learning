@@ -11,7 +11,18 @@ import { formatError } from './execute'
 export type CheckResult = { passed: boolean; message?: string; mistake?: string; raised?: string }
 
 /** A check of a student's code: older checks answer with a boolean. */
-export type Check = () => boolean | CheckResult | Promise<boolean | CheckResult>
+export type Check = (() => boolean | CheckResult | Promise<boolean | CheckResult>) & {
+  /**
+   * The wrong programs the check knows, each a whole answer a student might give,
+   * keyed to the mistake it names for it: the tests check that it does.
+   */
+  examples?: Record<string, string>
+  /**
+   * Whether the examples are only what the check reads, a function for `toBehaveLike`,
+   * rather than whole answers: the tests then ask this check alone to name them.
+   */
+  partial?: boolean
+}
 
 export type Value = string | number | boolean
 export type Source = 'result' | 'stdout' | 'error' | 'output'
@@ -33,6 +44,12 @@ export type ErrorFor<E> = E extends number ? [error?: number] : []
  */
 export type Settings<M> = { error?: number; mistakes?: Record<string, M> }
 
+/**
+ * The settings of a check against a model program:
+ * `given` is the code that the model and every mistake start with, such as the data, written once.
+ */
+export type ModelSettings = Settings<string> & { given?: string }
+
 /** A check's settings, or the error alone; an error only goes with a number. */
 export type SettingsFor<E> = E extends number
   ? [settings?: number | Settings<Value>]
@@ -40,6 +57,43 @@ export type SettingsFor<E> = E extends number
 
 const read = <M>(settings: number | Settings<M> | undefined): Settings<M> =>
   typeof settings === 'number' ? { error: settings } : (settings ?? {})
+
+/** The code without its comments and the contents of its strings, whose characters aren't Python's. */
+export const stripLiterals = (code: string) =>
+  code.replaceAll(
+    /#.*$|"""(?:[^"]|"(?!""))*"""|'''(?:[^']|'(?!''))*'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
+    (match) => (match.startsWith('#') ? '' : match.slice(0, 1).repeat(2)),
+  )
+
+/**
+ * A call written as Python, `'moyenne([2, 4, 6])'`, to its arguments, `'[2, 4, 6]'`;
+ * the arguments themselves, as source or a list of values, are kept.
+ */
+function readCall(name: string, call: string | readonly unknown[]) {
+  if (typeof call !== 'string' || !call.startsWith(`${name}(`) || !call.endsWith(')')) return call
+  const inner = call.slice(name.length + 1, -1)
+  let depth = 0
+  // Brackets inside a string argument, `f(")")`, don't count.
+  for (const char of stripLiterals(inner)) {
+    depth += '([{'.includes(char) ? 1 : ')]}'.includes(char) ? -1 : 0
+    // `f(1) + f(2)`: the first parenthesis closes before the end, so this is no single call.
+    if (depth < 0) return call
+  }
+  return inner
+}
+
+/** A check that knows its wrong programs, for the tests. */
+const passes = (result: boolean | CheckResult) =>
+  typeof result === 'boolean' ? result : result.passed
+
+const withExamples = (
+  check: Check,
+  examples: Record<string, string> | undefined,
+  partial = false,
+): Check =>
+  examples && Object.keys(examples).length > 0
+    ? Object.assign(check, { examples, ...(partial ? { partial } : {}) })
+    : check
 
 /** The constructs `code.toUse` recognises. */
 export type Construct =
@@ -117,6 +171,13 @@ export function createExpect(output: (code: string, options?: Options) => Promis
       ...extra,
     })
     const run = (source = code) => output(source, options())
+    /** A model program, after the code it is given. */
+    const model = (source: string, given?: string) => (given ? `${given}\n${source}` : source)
+    const models = (mistakes: Record<string, string> | undefined, given?: string) =>
+      mistakes &&
+      Object.fromEntries(
+        Object.entries(mistakes).map(([text, wrong]) => [text, model(wrong, given)]),
+      )
     const silent = (out: FinalOutput) => !state.called && quiet(out)
 
     /** Runs a check of `checks.py` on the code; `imports` is other code it runs, such as a model answer. */
@@ -165,24 +226,35 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * and numbers up to a relative error of 1e-9, or within `error` if given.
          * With `output()`, what the student printed counts too.
          * For `stdout()` and `error()`, the texts are compared.
-         * The exercise's frequent mistakes are wrong programs, compared in the same way (`Settings`).
+         * The exercise's frequent mistakes are wrong programs, compared in the same way (`Settings`),
+         * and `given` the code they and the model start with, such as the data.
+         * The tests of the model answers check that each mistake, given as the student's code, is named.
          *
          * @example
          * 'Résultat final': expect.output().toEqualThatOf('import numpy as np\nnp.linalg.norm([3, 4])')
          * 'diff2(1) est correct': expect.with('diff2(1)').result().toEqualThatOf('f(1 + epsilon + delta).dual.dual')
-         * 'Résultat final': expect.output().toEqualThatOf('import numpy as np\nnp.degrees(np.arccos(0.5))', {
-         *   mistakes: { 'Ton angle est en radians…': 'import numpy as np\nnp.arccos(0.5)' },
+         * 'Résultat final': expect.output().toEqualThatOf('np.degrees(np.arccos(a @ b))', {
+         *   given: 'import numpy as np\na = np.array([1, 0])\nb = np.array([0.5, 0.8])',
+         *   mistakes: { 'Ton angle est en radians…': 'np.arccos(a @ b)' },
          * })
          */
-        toEqualThatOf(model: string, settings?: number | Settings<string>): Check {
-          const { error, mistakes } = read(settings)
+        toEqualThatOf(right: string, settings?: number | ModelSettings): Check {
+          const { error, given } = read<string>(settings) as ModelSettings
+          const reference = model(right, given)
+          const mistakes = models(read(settings).mistakes, given)
           if (source === 'result' || source === 'output') {
-            return () => verdict({ kind: 'equal-that-of', model, source, error, mistakes }, model)
+            const check = () =>
+              verdict(
+                { kind: 'equal-that-of', model: reference, source, error, mistakes },
+                reference,
+              )
+            // A model after a call (`with`) isn't an answer a student would give.
+            return state.called ? check : withExamples(check, mistakes)
           }
           return async () => {
-            const [student, reference] = await Promise.all([run(), run(model)])
+            const [student, ran] = await Promise.all([run(), run(reference)])
             const text = async (program: string) => {
-              const out = program === model ? reference : await run(program)
+              const out = program === reference ? ran : await run(program)
               return (candidates(out, source)[0] ?? '').trim()
             }
             const equal = (value: string, expected: string, within = error) => {
@@ -190,7 +262,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
               if (!Number.isNaN(x) && !Number.isNaN(y)) return close(x, y, within)
               return value.trim() === expected
             }
-            const expected = await text(model)
+            const expected = await text(reference)
             const values = candidates(student, source)
             if (values.some((value) => equal(value, expected)) !== negate) return true
             if (negate) return false
@@ -285,9 +357,9 @@ export function createExpect(output: (code: string, options?: Options) => Promis
           verdict({ kind: 'code', check, name }, undefined, negated)
       return {
         /**
-         * The code's text matches a regular expression.
-         * A comment or a string that contains the text counts too:
-         * prefer `toCall`, `toUse`, `toImport` or `toDefine` when one fits.
+         * The code matches a regular expression, without its comments and the contents of its strings:
+         * `# epsilon` or `print("^")` don't count. Prefer `toCall`, `toUse`, `toImport` or `toDefine` when one fits,
+         * and `toSatisfy` to read the text of a string.
          *
          * @example
          * 'Le code utilise epsilon': expect.code.toMatch(/epsilon/)
@@ -296,7 +368,7 @@ export function createExpect(output: (code: string, options?: Options) => Promis
         toMatch:
           (regex: RegExp): Check =>
           () =>
-            regex.test(code) !== (negate !== negated),
+            regex.test(stripLiterals(code)) !== (negate !== negated),
         /**
          * The code's text passes a check of your own, a function given the code.
          *
@@ -407,29 +479,44 @@ export function createExpect(output: (code: string, options?: Options) => Promis
         toExist: (): Check => () => verdict({ kind: 'function-exists', name }),
         /**
          * The function returns what the model answer's function of the same name does, for each call.
-         * Each call is the list of its arguments, `[[2, 4, 6]]` for `moyenne([2, 4, 6])`,
-         * or Python source, `'np.array([3, 4]), 2'`.
+         * Each call is written as Python, `'moyenne([2, 4, 6])'`;
+         * the list of its arguments, `[[2, 4, 6]]`, is kept for arguments that JavaScript holds, such as a graph.
          * Values are compared as in `toEqualThatOf`, numbers within `error` if given.
          * On failure, the student sees which call failed:
          * a wrong value, a value printed rather than returned, or an error.
          * The exercise's frequent mistakes are wrong models, defining the same function (`Settings`):
          * the coach names one when the calls made up to the one that fails give what it gives.
+         * `given` is the code the model and every mistake start with.
          *
          * @example
          * 'moyenne est correcte': expect.function('moyenne').toBehaveLike(
          *   'def moyenne(l):\n    return sum(l) / len(l)',
-         *   [[[2, 4, 6]], [[1, 2]], [[-1, 1]]],
+         *   ['moyenne([2, 4, 6])', 'moyenne([1, 2])', 'moyenne([-1, 1])'],
          *   { mistakes: { 'Divise par le nombre de notes…': 'def moyenne(l):\n    return sum(l) / 2' } },
          * )
          */
-        toBehaveLike:
-          (
-            model: string,
-            calls: (string | readonly unknown[])[],
-            settings?: number | Settings<string>,
-          ): Check =>
-          () =>
-            verdict({ kind: 'function-behaves', name, model, calls, ...read(settings) }, model),
+        toBehaveLike: (
+          right: string,
+          calls: (string | readonly unknown[])[],
+          settings?: number | ModelSettings,
+        ): Check => {
+          const { error, given, mistakes } = read<string>(settings) as ModelSettings
+          const reference = model(right, given)
+          const wrong = models(mistakes, given)
+          const check = () =>
+            verdict(
+              {
+                kind: 'function-behaves',
+                name,
+                model: reference,
+                calls: calls.map((call) => readCall(name, call)),
+                error,
+                mistakes: wrong,
+              },
+              reference,
+            )
+          return state.called ? check : withExamples(check, wrong, true)
+        },
         /**
          * The function passes a check of your own, for each call: for answers with several right forms,
          * such as any shortest path, or any order that respects the constraints.
@@ -441,13 +528,21 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * @example
          * 'tri renvoie une liste triée': expect.function('tri').toPass(
          *   'def check(tri, l):\n    if tri(l) != sorted(l):\n        return f"tri({l}) ne trie pas"',
-         *   [[[3, 1, 2]], [[]]],
+         *   ['tri([3, 1, 2])', 'tri([])'],
          * )
          */
         toPass:
           (checker: string, calls: (string | readonly unknown[])[]): Check =>
           () =>
-            verdict({ kind: 'function-passes', name, checker, calls }, checker),
+            verdict(
+              {
+                kind: 'function-passes',
+                name,
+                checker,
+                calls: calls.map((call) => readCall(name, call)),
+              },
+              checker,
+            ),
       }),
 
       /**
@@ -546,6 +641,30 @@ export function createExpect(output: (code: string, options?: Options) => Promis
          * 'La grille est affichée': expect.matplotlib.grid()
          */
         grid: (index = 0) => figure('grid', index).result<boolean>().toBe(true),
+        /**
+         * Both axes are named, on the first axes or those at `index`: their names match `x` and `y`, any name by default.
+         * On failure, the student sees which axis has no name, or another one.
+         *
+         * @example
+         * 'Les axes sont nommés': expect.matplotlib.axesNamed()
+         * 'Les axes sont nommés t et v': expect.matplotlib.axesNamed(/t/, /v/)
+         */
+        axesNamed:
+          (x = /\S/, y = /\S/, index = 0): Check =>
+          async () => {
+            const named = async (axis: 'x' | 'y', regex: RegExp) =>
+              passes(await figure(`${axis}label`, index).result().toMatch(regex)())
+            const [xNamed, yNamed] = await Promise.all([named('x', x), named('y', y)])
+            if (xNamed && yNamed) return true
+            const axes = [xNamed ? '' : 'x', yNamed ? '' : 'y'].filter(Boolean)
+            return {
+              passed: false,
+              message:
+                axes.length === 2
+                  ? `les axes x et y n'ont pas le nom demandé`
+                  : `l'axe ${axes[0]} n'a pas le nom demandé`,
+            }
+          },
         /**
          * Checks of the legend's texts, one per line.
          *

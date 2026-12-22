@@ -1,7 +1,6 @@
 import { createDerivedStep, tex } from '@learning/core'
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { writes } from '../python/mistakes'
 
 export const Optimisation = createDerivedStep(PythonCode, {
   schema: {
@@ -53,13 +52,13 @@ export const Optimisation = createDerivedStep(PythonCode, {
     }),
     mistakes: (code) => ({
       'La condition d’arrêt porte sur f′(x)\u00a0: au minimum, c’est la dérivée qui s’annule, pas f.':
-        writes(code, /abs\(\s*f\(\s*x\s*\)\s*\)/),
+        code.toMatch(/abs\(\s*f\(\s*x\s*\)\s*\)/),
       'Sans valeur absolue, la boucle s’arrête dès que f′(x) devient négative\u00a0: compare `abs(…)` à la tolérance.':
-        writes(code, /^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/),
+        code.toMatch(/^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/),
       ...(props.method === 'newton'
         ? {
             'Tu cherches où f s’annule\u00a0: le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).':
-              writes(code, /\bf\(\s*x\s*\)\s*\/(?!\/)/),
+              code.toMatch(/\bf\(\s*x\s*\)\s*\/(?!\/)/),
           }
         : {}),
     }),

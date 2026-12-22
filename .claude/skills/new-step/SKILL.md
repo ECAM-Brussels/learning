@@ -48,10 +48,14 @@ Ask the teacher for whatever the request leaves out.
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
    A backslash of the Python is written twice (`print("a\\nb")`): `dedent` processes escapes.
    Prefer what students can't trip on: `toShow` and `output()` accept a printed answer,
-   `function(name).toBehaveLike(model, calls)` tests a function on several inputs,
+   `function(name).toBehaveLike(model, calls)` tests a function on several inputs, each call written as Python (`'moyenne([2, 4, 6])'`),
+   a list of arguments only for data JavaScript holds (a graph),
    `function(name).toPass(checker, calls)` when several answers are right (any shortest path, any valid order),
-   `code.toCall`/`toUse`/`toImport` read the syntax rather than the text,
+   `code.toCall`/`toUse`/`toImport` read the syntax, and `code.toMatch` the code without its comments and strings,
+   `matplotlib.axesNamed()` both axes' names,
    and `withInput(…)` feeds `input()`.
+   Test only what the prompt asks: no « numpy est importé » or « s'exécute sans erreur » beside a check of the value,
+   which the coach already explains and which refuses right answers (`from numpy import sqrt`).
    The full list, for teachers, is `content/doc/python/index.mdx`.
    Never the deprecated `Matplotlib` or `PythonFunction`.
    Give its frequent mistakes, from the most frequent, each what the coach says keyed to the wrong answer that makes it,
@@ -59,6 +63,10 @@ Ask the teacher for whatever the request leaves out.
    `toEqualThatOf(model, { mistakes: { '…': wrongProgram } })`, `toShow(42, { mistakes: { '…': 24 } })`,
    `toBehaveLike(model, calls, { mistakes: { '…': wrongModel } })`, `matplotlib.plot(fn, a, b, { mistakes: { '…': wrongFn } })`.
    A mistake that gives the right answer with the exercise's data is skipped, so no guard is needed.
+   The code a model and its mistakes start with, such as the data, goes once in `given`: `toEqualThatOf('a @ b', { given, mistakes })`.
+   `test:solutions` gives each wrong program (`toEqualThatOf`, `toBehaveLike`) as the student's code,
+   and fails when the coach names another (a cause read in the code first, a check before it):
+   write each as a student would, `range(5)` and all, not as the shortest program that gives the value.
    A cause read in the code goes in the step's `mistakes={(code) => ({ '…': code.toCall('math.log') })}`;
    the coach names it first, then the failing check's, then those of any exercise (`commonMistakes`),
    or explains the error the code, or a call of a check, raises; a check of the output names code that shows nothing.

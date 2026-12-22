@@ -225,8 +225,7 @@ export const PrettyPlots = () => (
           (code) =>
             /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
         ),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
         'La courbe de x³ est tracée': expect.matplotlib.plot('x**3', -1, 1),
       })}
       mistakes={axesMistakes}
@@ -257,8 +256,7 @@ export const PrettyPlots = () => (
           (code) =>
             /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
         ),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
         'La courbe de x² est tracée': expect.matplotlib.plot('x**2', -2, 2),
       })}
       mistakes={axesMistakes}
@@ -290,8 +288,7 @@ export const PrettyPlots = () => (
           (code) =>
             /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
         ),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
         'La figure contient la grille': expect.matplotlib.grid(),
         'Le titre de la figure est cos x': expect.matplotlib.title().toMatch(/cos[\s(]*x/i),
         'La courbe de cos x est tracée': expect.matplotlib.plot('np.cos(x)', -Math.PI, Math.PI),
@@ -333,8 +330,7 @@ export const MultiplePlots = () => (
           (code) =>
             /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
         ),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
         'La figure contient la grille': expect.matplotlib.grid(),
         'La figure contient 5 courbes, axes compris': expect.matplotlib.lineCount().toBe(5, {
           mistakes: { 'La droite `h(x) = x` se trace aussi\u00a0: `plt.plot(x, x)`.': 4 },
@@ -390,8 +386,7 @@ export const MultiplePlots = () => (
           (code) =>
             /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
         ),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/i),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/i),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/i, /y/i),
         'La figure contient la grille': expect.matplotlib.grid(),
         'La figure contient 4 courbes, axes compris': expect.matplotlib.lineCount().toBe(4),
         'Le titre de la figure est Approximation polynomiale': expect.matplotlib

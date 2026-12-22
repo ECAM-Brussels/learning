@@ -22,19 +22,14 @@ const evaluated = {
 
 type Method = keyof typeof methods
 
-/** The sum a method gives with `n` intervals: an average once divided by the interval's length. */
+/** The sum a method gives with `n` intervals, once `f` is defined: an average once divided by the interval's length. */
 const sum = (
-  data: { f: { python(): string }; a: number; b: number; average: boolean },
+  data: { a: number; b: number; average: boolean },
   n: number,
   method: Method,
   dx = 'dx',
 ) =>
   dedent /* python */ `
-    import numpy as np
-
-    def f(x):
-      return ${data.f.python()}
-
     x, dx = np.linspace(${data.a}, ${data.b}, ${n}, endpoint=False, retstep=True)
     y = ${methods[method]}
     np.sum(y * ${dx}) ${data.average ? `/ (${data.b - data.a})` : ``}
@@ -63,6 +58,12 @@ export const NumericalIntegral = createDerivedStep(PythonCode, {
       'Contient "linspace"': expect.code.toMatch(/linspace/),
       'Le résultat est correct': expect.output().toEqualThatOf(sum(props, props.n, props.method), {
         error: 1e-10,
+        given: dedent /* python */ `
+          import numpy as np
+
+          def f(x):
+            return ${props.f.python()}
+        `,
         mistakes: {
           [`\`np.linspace(a, b, ${props.n})\` donne ${props.n} points, donc ${props.n - 1} intervalles\u00a0: pour ${props.n} intervalles, il faut ${props.n + 1} points.`]:
             sum(props, props.n - 1, props.method),

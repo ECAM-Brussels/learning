@@ -97,8 +97,7 @@ export const PythonPlotLive = () => (
       `}
       tests={(expect) => ({
         'La courbe est tracée': expect.matplotlib.plot('np.sin(x)', -3, 3),
-        "L'axe x est nommé": expect.matplotlib.xLabel().toMatch(/x/),
-        "L'axe y est nommé": expect.matplotlib.yLabel().toMatch(/y/),
+        'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
       })}
     />
   </Panel>

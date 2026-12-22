@@ -18,6 +18,14 @@ export {
   type Options as PythonOptions,
   type WidgetValues,
 } from './python'
-export type { Check, CheckResult, Construct, PlotOptions, Settings } from './python/expect'
+export { stripLiterals } from './python/expect'
+export type {
+  Check,
+  CheckResult,
+  Construct,
+  ModelSettings,
+  PlotOptions,
+  Settings,
+} from './python/expect'
 export { createWorkerTransport, stream } from './transport'
 export type { FinalOutput, Input, Output, Transport } from './types'

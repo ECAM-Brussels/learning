@@ -408,6 +408,18 @@ describe('expect', () => {
     expect(await passes(check.matplotlib.lineCount().toBe(1))).toBe(true)
   })
 
+  test('a plot whose axis has no name says which', async () => {
+    const plot = (labels: string) =>
+      python.expect(`import matplotlib.pyplot as plt\nplt.plot([0, 1], [0, 1])\n${labels}`)
+    expect(await plot('plt.xlabel("t")\nplt.ylabel("v")').matplotlib.axesNamed()()).toBe(true)
+    const unnamed = await plot('plt.xlabel("t")').matplotlib.axesNamed()()
+    expect(unnamed).toMatchObject({ passed: false })
+    expect(typeof unnamed === 'object' && unnamed.message).toContain('axe y')
+    expect(
+      await passes(plot('plt.xlabel("t")\nplt.ylabel("v")').matplotlib.axesNamed(/x/, /v/)),
+    ).toBe(false)
+  })
+
   test('a check that fails midway leaves no curve behind for the next run', async () => {
     const code = 'import matplotlib.pyplot as plt\nplt.plot([0, 1], [0, 1])\nNone'
     const check = python.expect(code, { math: true })
@@ -901,5 +913,51 @@ describe('complete', () => {
   test('documents the name under the cursor', async () => {
     const [help] = await python.complete('import math\nmath.sqrt(2)', 'help', 2, 7)
     expect(help?.doc).toContain('square root')
+  })
+})
+
+describe('writing tests', () => {
+  test('a call is written as Python, as the prompt shows it', async () => {
+    const model = 'def moyenne(l):\n    return sum(l) / len(l)'
+    const check = (code: string) =>
+      python
+        .expect(code)
+        .function('moyenne')
+        .toBehaveLike(model, ['moyenne([2, 4, 6])', 'moyenne([")", 1][1:])'])
+    expect(await passes(check(model))).toBe(true)
+    const wrong = await check('def moyenne(l):\n    return sum(l) / 2')()
+    expect(wrong).toMatchObject({ passed: false })
+    expect(typeof wrong === 'object' && wrong.message).toContain('moyenne([2, 4, 6])')
+  })
+
+  test('the model and its mistakes start with the code they are given', async () => {
+    const check = (code: string) =>
+      python
+        .expect(code)
+        .output()
+        .toEqualThatOf('a * b', {
+          given: 'a = 6\nb = 7',
+          mistakes: { 'Tu additionnes.': 'a + b' },
+        })
+    expect(await passes(check('42'))).toBe(true)
+    expect(await check('13')()).toMatchObject({ passed: false, mistake: 'Tu additionnes.' })
+    expect(check('').examples).toEqual({ 'Tu additionnes.': 'a = 6\nb = 7\na + b' })
+  })
+
+  test('a check after a call has no wrong answer to try as the student’s code', () => {
+    const check = python
+      .expect('')
+      .with('f(2)')
+      .result()
+      .toEqualThatOf('4', { mistakes: { 'Tu additionnes.': '2 + 3' } })
+    expect(check.examples).toBeUndefined()
+  })
+
+  test('a check of what the code writes ignores its comments and strings', async () => {
+    const writes = (code: string) => passes(python.expect(code).code.toMatch(/epsilon/))
+    expect(await writes('f(1 + epsilon)')).toBe(true)
+    expect(await writes('# epsilon\nf(1)')).toBe(false)
+    expect(await writes('print("epsilon")')).toBe(false)
+    expect(await passes(python.expect('# epsilon').code.not.toMatch(/epsilon/))).toBe(true)
   })
 })
