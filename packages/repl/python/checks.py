@@ -412,6 +412,32 @@ def _scatter(check):
         plt.close("all")
 
 
+def _line(check):
+    """A curve whose points are these, in this order: what `plt.plot(x, y)` draws."""
+    import matplotlib.pyplot as plt
+
+    np = _numpy()
+    student = _Run(check["code"], check.get("stdin"))
+    try:
+        expected = [np.asarray(_evaluate(source, student.namespace), dtype=float) for source in (check["x"], check["y"])]
+        lines = [line for ax in _axes(check.get("axes")) for line in ax.get_lines()]
+        if not lines:
+            return _verdict(False, "aucune courbe n'a été tracée")
+        error = check.get("error")
+        for line in lines:
+            points = [np.asarray(data, dtype=float) for data in (line.get_xdata(), line.get_ydata())]
+            if any(p.shape != e.shape for p, e in zip(points, expected)):
+                continue
+            if all(
+                np.allclose(p, e) if error is None else np.allclose(p, e, rtol=0, atol=error)
+                for p, e in zip(points, expected)
+            ):
+                return _verdict(True)
+        return _verdict(False, "aucune courbe ne relie les points demandés, dans cet ordre")
+    finally:
+        plt.close("all")
+
+
 _CHECKS = {
     "equal-that-of": _equal_that_of,
     "equal": _to_equal,
@@ -421,6 +447,7 @@ _CHECKS = {
     "code": _code,
     "plot": _plot,
     "scatter": _scatter,
+    "line": _line,
 }
 
 

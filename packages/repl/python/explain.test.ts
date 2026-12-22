@@ -133,6 +133,8 @@ describe('explainError', () => {
     expect(await readExplanation('x = 2(3 + 1)')).toContain('Il manque `*` devant la parenthèse')
     expect(await readExplanation('max = 3\nmax(1, 2)')).toContain('cache la fonction `max`')
     expect(await readExplanation('print(Bonjour)')).toContain('`"Bonjour"`')
+    expect(await readExplanation('print(Vive Python)')).toContain('`print("Vive Python")`')
+    expect(await readExplanation('(3 + 2i)**5')).toContain('`2j`')
     expect(await readExplanation('print(y)')).toContain('`y = …`')
     expect(await readExplanation('prnt(1)')).toBe(
       'Python ne connaît pas `prnt`. Voulais-tu écrire `print`\u202f?',

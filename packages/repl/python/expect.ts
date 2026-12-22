@@ -391,6 +391,25 @@ export function createExpect(output: (code: string, options?: Options) => Promis
             return verdict({ kind: 'scatter', x: source(x), y: source(y), ...settings })
           },
         /**
+         * A curve through these points, in this order, as `plt.plot(x, y)` draws it:
+         * the coordinates as lists of numbers, or Python source.
+         * For a function known only at some points; a curve of a formula is `plot`.
+         *
+         * @example
+         * 'La ligne brisée est tracée': expect.matplotlib.line([0, 1, 2], [0, 1, 0])
+         */
+        line:
+          (
+            x: string | readonly number[],
+            y: string | readonly number[],
+            settings: Omit<PlotOptions, 'points'> = {},
+          ): Check =>
+          () => {
+            const source = (values: string | readonly number[]) =>
+              typeof values === 'string' ? values : JSON.stringify(values)
+            return verdict({ kind: 'line', x: source(x), y: source(y), ...settings })
+          },
+        /**
          * Checks of the number of axes in the figures, as made by `plt.subplots`.
          *
          * @example

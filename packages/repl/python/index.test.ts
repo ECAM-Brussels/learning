@@ -706,6 +706,21 @@ describe('plots', () => {
       message: "aucune courbe n'a été tracée",
     })
   })
+
+  test('line finds a curve through the points, in their order only', async () => {
+    const broken = python.expect(
+      'import matplotlib.pyplot as plt\nplt.plot([0, 1, 2], [0, 1, 0])',
+      {
+        math: true,
+      },
+    )
+    expect(await passes(broken.matplotlib.line([0, 1, 2], [0, 1, 0]))).toBe(true)
+    expect(await passes(broken.matplotlib.line('[2, 1, 0]', '[0, 1, 0]'))).toBe(false)
+    expect(await runCheck(broken.matplotlib.line([0, 1, 2], [0, 2, 0]))).toEqual({
+      passed: false,
+      message: 'aucune courbe ne relie les points demandés, dans cet ordre',
+    })
+  })
 })
 
 describe('helpers', () => {

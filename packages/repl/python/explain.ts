@@ -230,6 +230,8 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
       const [token = '', number, name] = /^(\d*\.?\d+)([A-Za-z_]\w*)/.exec(line.slice(start)) ?? []
       if (/^\s*=(?!=)/.test(line.slice(start + token.length)))
         return `Un nom de variable ne commence pas par un chiffre : renomme \`${token}\`, par exemple en mettant le chiffre à la fin.`
+      if (name === 'i')
+        return `Si \`${token}\` est un nombre imaginaire, Python l’écrit avec \`j\`, collé au nombre : \`${number}j\`. Sinon, écris la multiplication, \`${number} * i\`.`
       return number
         ? `\`${token}\` colle un nombre à un nom : écris la multiplication, \`${number} * ${name}\`.`
         : 'Un nombre est collé à un nom : écris la multiplication avec `*`, comme dans `2 * x`.'
@@ -245,6 +247,8 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
         return `Il manque un opérateur entre \`${left}\` et \`${right}\`.`
       if (bracket === '(' && call !== 'print' && /^\d/.test(left) && /^[A-Za-z_(]/.test(right))
         return `Il manque \`*\` entre \`${left}\` et \`${right}\` : la multiplication s’écrit toujours.`
+      if (call === 'print' && /^[A-Za-zÀ-ÿ\s]+$/.test(marked))
+        return `Un texte s’écrit entre guillemets : \`print("${marked}")\`. Si ce sont des variables, sépare-les par des virgules.`
       return `Il manque une virgule entre \`${left}\` et \`${right}\` : ${
         bracket === '(' ? `les valeurs données à \`${call}\`` : 'les éléments'
       } se séparent par des virgules.`
