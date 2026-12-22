@@ -160,6 +160,11 @@ elle s'affiche avec la table des matières,
 sur les pages qui ont des exercices :
 `content/MN1M/_layout.tsx` en est un exemple.
 
+De même, `<Page hero={<Hero title="…" />}>` ouvre chaque page du layout sur un bandeau,
+sur toute la largeur de la page, au-dessus du texte et de la table des matières :
+les pages des compétences en ont un (`apps/ecam/src/routes/skills/_layout.tsx`).
+La page d'accueil a le sien, celui de `CourseHome` ou de `LandingPage`.
+
 Un·e enseignant·e y voit ses propres résultats, utiles pour tester les exercices,
 et `MyProgress` lui donne un lien vers les résultats de chaque étudiant·e du cours :
 un tableau avec une colonne par page, qu'on peut trier, filtrer et exporter vers Excel.
