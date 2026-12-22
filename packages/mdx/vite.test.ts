@@ -64,6 +64,17 @@ test.each([
   ).toEqual(['MDXBody'])
 })
 
+test('renders every tag a page writes, in Markdown or as JSX, as a component Solid can call', async () => {
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const page =
+    '~~barré~~ et une note[^1]\n\n<details>\n<summary>Voir</summary>\n</details>\n\n[^1]: La note.\n'
+  const { code } = await transform(page, '/routes/page.mdx')
+  const tags = /_components = Object\.assign\(_intrinsic\(\{([^}]*)\}\)/.exec(code)?.[1]
+  for (const tag of ['del', 'sup', 'details', 'summary', 'p'])
+    expect(tags).toContain(`${tag}: "${tag}"`)
+  expect(code).toContain("import { intrinsic as _intrinsic } from '@learning/mdx'")
+})
+
 describe('what the site would ignore or refuse in a page', () => {
   const page = 'Avant\n\n:::exemple\nUn texte\n:::\n'
 

@@ -72,7 +72,20 @@ export function mdx(): Plugin {
       // which it neither registers nor counts as a dependency: editing the text would show nothing until a reload.
       // satteri gives no source map, so renaming moves no position.
       if (!result) return result
-      return { ...result, code: result.code.replaceAll(/\b_createMdxContent\b/g, 'MDXBody') }
+      const compiled = result.code
+        .replaceAll(/\b_createMdxContent\b/g, 'MDXBody')
+        // The tags the page renders, by their names, become components (`intrinsic.ts`).
+        .replaceAll(
+          /\b_components = Object\.assign\(\{([^{}]*)\}/g,
+          '_components = Object.assign(_intrinsic({$1})',
+        )
+      return {
+        ...result,
+        // At the end, so that the page's lines stay where they are: imports apply to the whole module.
+        code: compiled.includes('_intrinsic(')
+          ? `${compiled}\nimport { intrinsic as _intrinsic } from '@learning/mdx'\n`
+          : compiled,
+      }
     },
   }
 }
