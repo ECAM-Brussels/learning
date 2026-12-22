@@ -322,6 +322,8 @@ describe('Step', () => {
       localStorage.removeItem(storageKey('async-check'))
       const { unmount } = render(() => <CheckedStep checked={false} />)
       fireEvent.input(await screen.findByTestId('math-field'), { target: { value: '1/2' } })
+      // Its checks are async: the answer can be submitted once they hold.
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Soumettre' })).toBeEnabled())
       submit()
       await waitFor(() => expect(stored('async-check')?.[0]?.submitted).toBe(true))
       unmount()
@@ -961,6 +963,48 @@ describe('every input', () => {
   test('is graded only once all are given', async () => {
     expect(await grade(Pair, {}, { sum: '5' } as never)).toBeNull()
     expect(await grade(Pair, {}, { sum: '5', product: '6' })).toBe(true)
+  })
+})
+
+describe('a value that cannot be read', () => {
+  const Unreadable = createStep({
+    schema: { data: {}, inputs: { e: 'expr', f: 'formula' } },
+    prompt: (ctx) => (
+      <>
+        {ctx.inputs.e}
+        {ctx.inputs.f}
+      </>
+    ),
+    grade: () => true,
+  })
+
+  test('is pointed out alike in every field, once the student leaves it', async () => {
+    render(() => <Unreadable id="unreadable" />)
+    const math = await screen.findByTestId('math-field')
+    const text = document.querySelector<HTMLInputElement>('input[name="f"]')!
+    fireEvent.input(math, { target: { value: '\\frac{' } })
+    fireEvent.input(text, { target: { value: 'Fe((' } })
+    flush()
+    expect(screen.queryByText('Cette expression est incomplète ou mal écrite.')).toBeNull()
+    fireEvent.focusOut(math)
+    fireEvent.focusOut(text)
+    expect(
+      await screen.findByText('Cette expression est incomplète ou mal écrite.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Cette formule chimique est mal écrite.')).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-invalid]')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Soumettre' })).toBeNull()
+  })
+
+  test('is not one when the field is emptied: the answer just waits for it', async () => {
+    render(() => <Unreadable id="emptied" />)
+    const math = await screen.findByTestId('math-field')
+    fireEvent.input(math, { target: { value: 'x' } })
+    fireEvent.input(math, { target: { value: '' } })
+    fireEvent.focusOut(math)
+    flush()
+    expect(screen.getByRole('button', { name: 'Soumettre' })).toBeDisabled()
+    expect(document.querySelectorAll('[data-invalid], [data-check-message]')).toHaveLength(0)
   })
 })
 

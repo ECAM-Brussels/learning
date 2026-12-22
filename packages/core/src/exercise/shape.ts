@@ -154,7 +154,7 @@ export type AnswerSchema<I extends RawShape> =
 
 /**
  * The schema of a new answer, async checks included,
- * whose messages are shown to the student until they hold (`issueMessages`).
+ * whose messages are shown to the student until they hold (`useDraft`).
  * Every input is required, unless its schema is `v.optional`, as for a field a step shows only for some data.
  */
 export function NewAnswerSchema<I extends RawShape>(inputs: I): AnswerSchema<I> {
@@ -196,9 +196,20 @@ export function safeParseAnswer<I extends RawShape>(
   })
 }
 
-/** The messages of the checks a step adds to its inputs: those of a field left empty or malformed aren't shown. */
-export function issueMessages(issues: readonly v.BaseIssue<unknown>[] | undefined) {
-  return [...new Set((issues ?? []).filter((i) => i.kind === 'validation').map((i) => i.message))]
+/** The input an issue is about, by its name: none for an issue about the whole answer. */
+export function findInputName(issue: v.BaseIssue<unknown>): string | undefined {
+  const key: unknown = issue.path?.[0]?.key
+  return typeof key === 'string' ? key : undefined
+}
+
+/**
+ * The answer without the fields left blank, which are missing rather than unreadable:
+ * a field emptied after typing holds `''`.
+ */
+export function withoutBlanks<T extends Record<string, unknown>>(answer: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(answer).filter(([, value]) => !(typeof value === 'string' && !value.trim())),
+  ) as Partial<T>
 }
 
 export function ShapeSchema<T extends Shape>(shape: T): ShapeSchema<T> {

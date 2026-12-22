@@ -1,9 +1,25 @@
-import { Boundary, MathField, QuantityField, VectorField } from '@learning/components'
+import { Boundary, cn, MathField, QuantityField, VectorField } from '@learning/components'
 import { dynamic, type JSX } from '@solidjs/web'
 import { mapValues } from 'es-toolkit'
-import { createMemo, createStore, isPending, snapshot, type Accessor } from 'solid-js'
+import {
+  createMemo,
+  createSignal,
+  createStore,
+  isPending,
+  latest,
+  snapshot,
+  type Accessor,
+} from 'solid-js'
+import type * as v from 'valibot'
 import { CustomSchemas } from '../schemas'
-import { isAsync, issueMessages, NewAnswerSchema, safeParseAnswer, type RawShape } from '../shape'
+import {
+  findInputName,
+  isAsync,
+  NewAnswerSchema,
+  safeParseAnswer,
+  withoutBlanks,
+  type RawShape,
+} from '../shape'
 import type { StepProps, StepSchema } from '../stepProps'
 import type { Draft, StepBodyProps } from './props'
 import type { SavedStep } from './saved'
@@ -66,11 +82,33 @@ export function useDraft<S extends StepSchema, B, A>(
   const validation = createMemo(
     () => {
       // A copy, read before parsing: async checks run after an await, where the store isn't tracked.
-      const draft: unknown = JSON.parse(JSON.stringify(state))
-      return safeParseAnswer(answerSchema(), draft)
+      const draft = JSON.parse(JSON.stringify(state)) as Record<string, unknown>
+      return safeParseAnswer(answerSchema(), withoutBlanks(draft))
     },
     { name: 'step-validation' },
   )
+
+  /** The fields the student has left, or every field once they try to submit: only then is an unreadable value pointed out. */
+  const [left, setLeft] = createSignal<ReadonlySet<string>>(new Set(), {
+    name: 'step-fields-left',
+  })
+  /**
+   * Whether the student is told of an issue: a check the step adds to an input, as soon as it fails,
+   * or a value that can't be read, such as an expression left incomplete, once they leave its field.
+   * A field left empty only keeps the answer from being submitted.
+   */
+  const isShown = (issue: v.BaseIssue<unknown>) => {
+    if (issue.kind === 'validation') return true
+    const name = findInputName(issue)
+    return name !== undefined && issue.input !== undefined && left().has(name)
+  }
+  const shownIssues = () => (validation().issues ?? []).filter(isShown)
+  /**
+   * Whether a field is pointed out, while the step waits for an answer.
+   * As the issues last settled: reading them as checks ask the CAS would hide the field the student types in.
+   */
+  const isInvalid = (name: string) =>
+    canSubmit() && latest(shownIssues).some((issue) => findInputName(issue) === name)
 
   const fields = createMemo(() =>
     mapValues<S['inputs'], keyof S['inputs'] & string, JSX.Element>(
@@ -80,19 +118,26 @@ export function useDraft<S extends StepSchema, B, A>(
         const Field = dynamic(() => fieldComponents[kind])
         return (
           <Boundary>
-            <Field
-              dimension={fieldDimensions[kind]}
-              class="rounded-md border border-slate-300 bg-white"
-              name={name}
-              value={savedForm(saved.answer()[name])}
-              onInput={(e: { currentTarget: { value: string } }) => {
-                setState((s) => {
-                  // A field built from the schema holds text, which its input's schema reads.
-                  ;(s as Record<string, unknown>)[name] = e.currentTarget.value
-                })
-              }}
-              readonly={!canSubmit()}
-            />
+            {/* Every field built from the schema is pointed out alike when its value can't be read. */}
+            <span
+              class={cn('inline-block rounded-md', isInvalid(name) && 'ring-2 ring-amber-400')}
+              data-invalid={isInvalid(name) || undefined}
+              onFocusOut={() => setLeft((names) => new Set(names).add(name))}
+            >
+              <Field
+                dimension={fieldDimensions[kind]}
+                class="rounded-md border border-slate-300 bg-white"
+                name={name}
+                value={savedForm(saved.answer()[name])}
+                onInput={(e: { currentTarget: { value: string } }) => {
+                  setState((s) => {
+                    // A field built from the schema holds text, which its input's schema reads.
+                    ;(s as Record<string, unknown>)[name] = e.currentTarget.value
+                  })
+                }}
+                readonly={!canSubmit()}
+              />
+            </span>
           </Boundary>
         )
       },
@@ -125,7 +170,9 @@ export function useDraft<S extends StepSchema, B, A>(
     validation,
     isValid: () => validation().success,
     /** The messages of the checks the draft fails, which the student sees until they hold. */
-    checkMessages: () => issueMessages(validation().issues),
+    messages: () => [...new Set(shownIssues().map((issue) => issue.message))],
+    /** Points out every unreadable value, as when the student tries to submit. */
+    leaveAll: () => setLeft(new Set(Object.keys(props.schema.inputs))),
     /** Whether a check that asks the CAS is still running on the draft. */
     isChecking: () => isAsync(answerSchema()) && isPending(validation),
     fields,

@@ -176,6 +176,12 @@ le bouton « Soumettre » reste grisé tant qu'un champ est vide.
 Un champ que l'exercice ne montre que pour certaines données est facultatif,
 avec `v.optional` :
 `grade` le reçoit alors peut-être vide (`undefined`).
+Une valeur que le champ ne peut pas lire,
+comme une expression inachevée ou une formule chimique mal écrite,
+est signalée de la même façon dans chaque champ,
+dès que l'étudiant·e le quitte ou tente de soumettre :
+le champ est entouré,
+et un message dit ce qui ne va pas à la place du bouton.
 
 ```tsx
 inputs: { x2: v.optional(schemas.vector2), x3: v.optional(schemas.vector3) },

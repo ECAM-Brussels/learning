@@ -188,6 +188,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               e.preventDefault()
               // A field may write its value and submit in one handler, as on Enter: the draft shows that write once flushed.
               flush()
+              draft.leaveAll()
               submit(draft.state)
             }}
           >
@@ -202,10 +203,10 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
               <Loading>
                 <Show when={canSubmit() && !resetting()}>
-                  <CheckMessages messages={draft.checkMessages()} />
+                  <CheckMessages messages={draft.messages()} />
                 </Show>
                 {/* A check's message takes its place; with a field left empty, it waits, disabled. */}
-                <Show when={canSubmit() && !resetting() && draft.checkMessages().length === 0}>
+                <Show when={canSubmit() && !resetting() && draft.messages().length === 0}>
                   <SubmitButton
                     status={status()}
                     disabled={status() !== 'ready' || draft.isChecking() || !draft.isValid()}

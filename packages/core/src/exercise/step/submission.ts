@@ -16,7 +16,7 @@ import type { GradeSaved } from '../grading'
 import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
 import { answerRecorder, kinds } from '../registry'
-import { isUnchecked, safeParseAnswer } from '../shape'
+import { isUnchecked, safeParseAnswer, withoutBlanks } from '../shape'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
 import type { StepDraft } from './draft'
 import type { StepPlace } from './place'
@@ -68,11 +68,12 @@ export function useSubmission<S extends StepSchema, B, A>(
       const before = snapshot(saved.step)
       const grading = { grade: props.grade, compute: props.compute }
       // An empty answer saves the question as seen, ungraded: the answer's schema would refuse it.
-      const submitted = Object.keys(newState).length > 0
+      const answer = withoutBlanks(newState)
+      const submitted = Object.keys(answer).length > 0
       let state: Partial<TypesOf<S>['inputs']> = {}
       let correct: boolean | undefined = undefined
       if (submitted) {
-        const parsed = await safeParseAnswer(draft.answerSchema(), newState)
+        const parsed = await safeParseAnswer(draft.answerSchema(), answer)
         if (!parsed.success) {
           // The checks' messages already tell the student why, but not the author of a preview,
           // unless a check couldn't run, whose error is logged already.

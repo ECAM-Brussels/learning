@@ -23,56 +23,65 @@ import { omitFromJSON } from '../validation'
  * A mathematical expression, given as LaTeX:
  * in `grade` and `feedback`, it is an expression of `expr`, with `isEqual`, `diff`…
  */
-const exprSchema = v.union([
-  v.pipe(
-    v.string(),
-    v.rawTransform(({ dataset, addIssue, NEVER }) => {
-      try {
-        return expr(dataset.value)
-      } catch {
-        addIssue()
-        return NEVER
-      }
-    }),
-  ),
-  Expression,
-])
+const exprSchema = v.union(
+  [
+    v.pipe(
+      v.string(),
+      v.rawTransform(({ dataset, addIssue, NEVER }) => {
+        try {
+          return expr(dataset.value)
+        } catch {
+          addIssue()
+          return NEVER
+        }
+      }),
+    ),
+    Expression,
+  ],
+  'Cette expression est incomplète ou mal écrite.',
+)
 
-const vectorSchema = v.union([
-  v.pipe(
-    v.array(exprSchema),
-    v.minLength(1, 'Give at least one component'),
-    v.transform((components) => vector(components)),
-  ),
-  // A vector already read, as a step's data passed on to another step.
-  v.custom<Vector>(
-    (value) =>
-      typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
-  ),
-])
+const vectorSchema = v.union(
+  [
+    v.pipe(
+      v.array(exprSchema),
+      v.minLength(1, 'Give at least one component'),
+      v.transform((components) => vector(components)),
+    ),
+    // A vector already read, as a step's data passed on to another step.
+    v.custom<Vector>(
+      (value) =>
+        typeof value === 'object' && value !== null && 'components' in value && 'norm' in value,
+    ),
+  ],
+  'Ce vecteur est incomplet ou mal écrit.',
+)
 
 /**
  * A vector of `dimension` components, which a student enters in one field, a box for each,
  * or given as the list of its components.
  */
 const vectorInput = (dimension: number) =>
-  v.union([
-    v.pipe(
-      v.string(),
-      v.check((latex) => {
-        try {
-          return vectorFromField(latex).dimension === dimension
-        } catch {
-          return false
-        }
-      }, 'Remplis chaque composante du vecteur.'),
-      v.transform(vectorFromField),
-    ),
-    v.pipe(
-      vectorSchema,
-      v.check((x) => x.dimension === dimension, `Il faut ${dimension} composantes.`),
-    ),
-  ])
+  v.union(
+    [
+      v.pipe(
+        v.string(),
+        v.check((latex) => {
+          try {
+            return vectorFromField(latex).dimension === dimension
+          } catch {
+            return false
+          }
+        }, 'Remplis chaque composante du vecteur.'),
+        v.transform(vectorFromField),
+      ),
+      v.pipe(
+        vectorSchema,
+        v.check((x) => x.dimension === dimension, `Il faut ${dimension} composantes.`),
+      ),
+    ],
+    'Remplis chaque composante du vecteur.',
+  )
 
 export const CustomSchemas = {
   /**
@@ -140,41 +149,47 @@ export const CustomSchemas = {
       } catch {
         return false
       }
-    }),
+    }, 'Donne une valeur suivie de son unité.'),
     v.transform((value) => quantity(value)),
   ),
   /**
    * A chemical formula, given as text such as `'Fe2(SO4)3'` or `'SO4^2-'`:
    * in `grade` and `feedback`, it is a formula of `formula`, with `isEqual`, `diagnose`…
    */
-  formula: v.union([
-    v.pipe(
-      v.string(),
-      v.rawTransform(({ dataset, addIssue, NEVER }) => {
-        const parsed = parseFormula(dataset.value)
-        if (parsed.success) return parsed.formula
-        addIssue()
-        return NEVER
-      }),
-    ),
-    v.custom<Formula>(isFormula),
-  ]),
+  formula: v.union(
+    [
+      v.pipe(
+        v.string(),
+        v.rawTransform(({ dataset, addIssue, NEVER }) => {
+          const parsed = parseFormula(dataset.value)
+          if (parsed.success) return parsed.formula
+          addIssue()
+          return NEVER
+        }),
+      ),
+      v.custom<Formula>(isFormula),
+    ],
+    'Cette formule chimique est mal écrite.',
+  ),
   /**
    * A chemical reaction, given as text such as `'2H2 + O2 -> 2H2O'`:
    * in `grade` and `feedback`, it is a reaction of `reaction`, with `isBalanced`, `diagnose`…
    */
-  reaction: v.union([
-    v.pipe(
-      v.string(),
-      v.rawTransform(({ dataset, addIssue, NEVER }) => {
-        const parsed = parseReaction(dataset.value)
-        if (parsed.success) return parsed.reaction
-        addIssue()
-        return NEVER
-      }),
-    ),
-    v.custom<Reaction>(isReaction),
-  ]),
+  reaction: v.union(
+    [
+      v.pipe(
+        v.string(),
+        v.rawTransform(({ dataset, addIssue, NEVER }) => {
+          const parsed = parseReaction(dataset.value)
+          if (parsed.success) return parsed.reaction
+          addIssue()
+          return NEVER
+        }),
+      ),
+      v.custom<Reaction>(isReaction),
+    ],
+    'Cette équation chimique est mal écrite.',
+  ),
   /**
    * Text or JSX, such as a statement: JSX is not saved with the answers, text is.
    */
@@ -186,7 +201,7 @@ export const CustomSchemas = {
   /**
    * A JavaScript number.
    */
-  number: v.number(),
+  number: v.number('Donne un nombre.'),
 } as const
 export type CustomSchemas = typeof CustomSchemas
 
