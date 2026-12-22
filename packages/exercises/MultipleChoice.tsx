@@ -1,5 +1,5 @@
-import { Attempt } from '@learning/components'
-import { createRandom, createStep, omitFromJSON, StepContext } from '@learning/core'
+import { Attempt, Markdown } from '@learning/components'
+import { createRandom, createStep, omitFromJSON, StepContext, type Hidden } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, For, useContext, type ComponentProps } from 'solid-js'
 import * as v from 'valibot'
@@ -36,6 +36,8 @@ const common = {
   shuffle: v.optional(v.boolean(), false),
   /** Whether one choice is picked, with radio buttons: by default, when `answer` is a single key. */
   single: v.optional(v.boolean()),
+  /** Whether the prompt and the choices, given as text, are Markdown, with maths between `$`, as a question drawn on the server gives them. */
+  markdown: v.optional(v.boolean(), false),
 }
 
 const _MultipleChoice = createStep({
@@ -69,6 +71,13 @@ const _MultipleChoice = createStep({
   },
   // Nothing ticked is an answer too, which the student can submit.
   initialState: () => ({ selection: [] }),
+  // `answer={server$('b')}` keeps the answer on the server, which grades the answers:
+  // the build renames the choices' keys and mixes their order, so that neither tells it.
+  hidden: {
+    fields: ['answer'],
+    keysOf: 'choices',
+    grade: (ctx) => convertToSet(ctx.inputs.selection).equals([ctx.hidden.answer ?? []].flat()),
+  },
   grade(ctx) {
     const selection = convertToSet(ctx.inputs.selection)
     const { answer, grade } = ctx.data
@@ -88,11 +97,15 @@ const _MultipleChoice = createStep({
       const seed = `${step?.().sequenceId}:${step?.().sequencePosition}:${entries.map(([k]) => k)}`
       return createRandom(seed).shuffle(entries)
     })
+    const markdown = (content: JSX.Element) =>
+      ctx.data.markdown && typeof content === 'string' ? <Markdown value={content} /> : content
     return (
       <>
-        {ctx.data.prompt}
+        {markdown(ctx.data.prompt)}
         <Choices
-          entries={entries() as [string, JSX.Element][]}
+          entries={(entries() as [string, JSX.Element][]).map(
+            ([key, content]) => [key, markdown(content)] as const,
+          )}
           single={single()}
           group={group()}
           selection={ctx.draft.current.selection}
@@ -162,8 +175,11 @@ type MultipleChoiceProps<K extends string> = Omit<
   shuffle?: boolean
 } & (
     | {
-        /** The key of the right choice, or the keys of all right choices. */
-        answer: K | K[]
+        /**
+         * The key of the right choice, or the keys of all right choices.
+         * `server$` keeps it on the server, which then grades the answers: `answer={server$('B')}`.
+         */
+        answer: K | K[] | Hidden<K | K[]>
         grade?: undefined
       }
     | {

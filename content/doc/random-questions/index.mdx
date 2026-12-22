@@ -105,6 +105,35 @@ elles donnent les mauvais choix d'un choix multiple.
 Faites défiler une dizaine de questions pour vérifier qu'elles sont toutes correctes.
 :::
 
+## Garder la réponse sur le serveur
+
+Avec `server$` autour de `render`,
+la question est tirée sur le serveur,
+qui garde la réponse et corrige lui-même :
+le navigateur ne reçoit que l'énoncé et les choix.
+Leurs textes sont alors du Markdown,
+avec les maths entre `$`,
+puisque seules des données simples quittent le serveur :
+
+```tsx
+const powerRule = defineQuestion('MA1M/power-rule-on-server', {
+  skill: 'analysis/derivatives',
+  step: MultipleChoice,
+  generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
+  render: server$((data: { a: number; n: number }) => {
+    const { a, n } = data
+    return {
+      markdown: true,
+      prompt: `Quelle est la dérivée de $${a}x^{${n}}$\u202f?`,
+      choices: { right: `$${a * n}x^{${n - 1}}$`, exponent: `$${a}x^{${n - 1}}$` },
+      answer: 'right',
+    }
+  }),
+})
+```
+
+<Demo.PracticeOnServer id="demo-entrainement-serveur" />
+
 ## Tirer au hasard
 
 | Fonction                    | Résultat                                             |

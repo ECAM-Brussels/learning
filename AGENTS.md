@@ -240,6 +240,12 @@ These rules hold whatever the task:
   Since `createStep` passes its data as props, a data field can't take the name of one of its own props
   (`id`, `class`, `feedback`, `data`, `children`, `options`, `onChange`, `skill`, `solution`):
   the type and `createStep` both refuse it.
+- A page keeps a step's answer on the server with `server$` (`answer={server$('b')}`), for the fields the step lists in `hidden`,
+  and a question bank keeps its `render` there (`render: server$(…)`), whose data is then plain data, text in Markdown.
+  The build (`apps/ecam/serverValues.ts`) moves the value into a server function that grades with it (`gradeRequest`)
+  and saves a signed-in student's answer itself; `saveStep` then refuses a grade from the browser (`gradedOnServer` in `pages.json`).
+  In the tests, which run without the build, `server$` is the value itself.
+  Courses may use it, which the scope check reports for a maintainer to review, but write no `'use server'` of their own.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
   `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,

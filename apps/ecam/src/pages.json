@@ -1099,6 +1099,13 @@
         "exercises": 1
       },
       {
+        "id": "demo-choix-serveur",
+        "exercises": 1,
+        "gradedOnServer": [
+          0
+        ]
+      },
+      {
         "id": "demo-reponse-libre",
         "exercises": 1
       },
@@ -1246,6 +1253,17 @@
         "generated": true,
         "practises": [
           "analysis/derivatives"
+        ]
+      },
+      {
+        "id": "demo-entrainement-serveur",
+        "exercises": 1,
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ],
+        "questionsGradedOnServer": [
+          "doc/power-rule-on-server"
         ]
       }
     ]

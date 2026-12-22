@@ -147,6 +147,45 @@ Avec une seule bonne réponse, les choix sont des boutons radio ;
 avec plusieurs, écrivez `answer={['A', 'C']}` et les choix deviennent des cases à cocher.
 `shuffle` mélange les choix, dans un ordre propre à chaque étudiant·e.
 
+### Garder la réponse sur le serveur
+
+La page est envoyée au navigateur,
+où un·e étudiant·e qui en lit le code trouve `answer`.
+Pour un test,
+gardez la réponse sur le serveur avec `server$`,
+qui corrige alors lui-même les réponses :
+
+```tsx
+import { server$ } from '@learning/core'
+
+;<MultipleChoice
+  id="derivee-cube"
+  prompt={
+    <p>
+      Quelle est la dérivée de {tex`x^3`}
+      {'\u202f'}?
+    </p>
+  }
+  choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+  answer={server$('A')}
+/>
+```
+
+<Demo.ChoixSurLeServeur />
+
+Le navigateur ne reçoit ni la réponse,
+ni les noms des choix,
+remplacés par des noms tirés de ce que chacun affiche,
+ni leur ordre d'écriture :
+les choix suivent l'ordre de ces noms.
+La réponse s'écrit telle quelle dans `server$`,
+pas dans une variable,
+et l'exercice dans un fichier `_` que la page importe :
+dans un fichier MDX,
+la plateforme refuse `server$`.
+Le code qui tourne sur le serveur est relu :
+une pull request qui utilise `server$` attend l'accord d'un·e mainteneur·euse.
+
 ## Les réponses libres
 
 `Simple` pose une question dont la réponse est une expression,

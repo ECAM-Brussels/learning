@@ -1,4 +1,4 @@
-import { Exam, Sequence, tex } from '@learning/core'
+import { Exam, Sequence, server$, tex } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 import { Simple } from '@learning/exercises/math/Simple'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
@@ -18,6 +18,20 @@ export const ChoixMultiple = () => (
     choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
     answer="B"
     shuffle
+  />
+)
+
+export const ChoixSurLeServeur = () => (
+  <MultipleChoice
+    id="demo-choix-serveur"
+    prompt={
+      <p>
+        Quelle est la dérivée de {tex`x^3`}
+        {'\u202f'}?
+      </p>
+    }
+    choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+    answer={server$('A')}
   />
 )
 

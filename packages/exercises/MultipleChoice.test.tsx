@@ -53,6 +53,47 @@ describe('MultipleChoice with an answer', () => {
   })
 })
 
+describe('MultipleChoice with its answer kept on the server', () => {
+  test('grades as written in the tests, which run without the build', async () => {
+    const { server$ } = await import('@learning/core')
+    render(() => (
+      <MultipleChoice id="hidden" prompt={<p>?</p>} choices={choices} answer={server$('b')} />
+    ))
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(4))
+    choose('Beta')
+    submit()
+    await waitFor(() => expect(stored('hidden')).toMatchObject({ correct: true }))
+  })
+
+  test("shows the browser's choices, whose keys tell nothing, as radio buttons for one key", async () => {
+    const { server$ } = await import('@learning/core')
+    // What the build gives the browser: the answer's form, without the answer.
+    render(() => (
+      <MultipleChoice
+        id="redacted"
+        prompt={<p>?</p>}
+        choices={{ c1: 'Alpha', c2: 'Beta' }}
+        answer={server$.redacted('')}
+      />
+    ))
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(2))
+  })
+
+  test('shows a question drawn on the server, written in Markdown with maths', async () => {
+    render(() => (
+      <MultipleChoice
+        id="markdown"
+        markdown
+        prompt="La dérivée de $x^2$ ?"
+        choices={{ a: '$2x$', b: '*rien*' }}
+        answer="a"
+      />
+    ))
+    await waitFor(() => expect(document.querySelectorAll('.katex').length).toBeGreaterThan(1))
+    expect(document.querySelector('em')?.textContent).toBe('rien')
+  })
+})
+
 describe('Choices', () => {
   test('keep their buttons when the question is read again, with the focus', async () => {
     const [entries, setEntries] = createSignal<[string, string][]>([
