@@ -90,19 +90,27 @@ export function syntaxIssues(tree) {
         )
       }
       if (around.includes('deck')) report('A deck cannot be inside another deck', node)
-      try {
-        const id = deckBrackets(label ? readText(label) : '').deck.id ?? ''
-        if (deckIds.has(id)) {
+      const brackets = deckBrackets(label ? readText(label) : '')
+      for (const message of brackets.issues) report(message, label ?? node)
+      const id = brackets.deck.id ?? ''
+      if (deckIds.has(id)) {
+        report(
+          id
+            ? `Another deck of this page has the id "${id}"`
+            : 'Give each deck of this page its own `id="…"` in its brackets: their drawings would mix',
+          node,
+        )
+      }
+      deckIds.set(id, node)
+      const children = readLabel(node).children
+      const section = children.findIndex((child) => child.type === 'heading' && child.depth === 1)
+      for (const child of children.slice(section === -1 ? children.length : section)) {
+        if (child.type === 'mdxJsxFlowElement' && child.name === 'Deck.Stack') {
           report(
-            id
-              ? `Another deck of this page has the id "${id}"`
-              : 'Give each deck of this page its own `id="…"` in its brackets: their drawings would mix',
-            node,
+            'A section is already a stack: `<Deck.Stack>` can only come before the first `#`',
+            child,
           )
         }
-        deckIds.set(id, node)
-      } catch (error) {
-        report(/** @type {Error} */ (error).message, label ?? node)
       }
       return
     }

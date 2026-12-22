@@ -154,11 +154,6 @@ function toSlides(children: Node[]): Node[] {
       close()
       current = { name: 'Deck.Slide', children: [] }
     } else if (node.type === 'mdxJsxFlowElement' && node.name?.startsWith('Deck.')) {
-      if (node.name === 'Deck.Stack' && section) {
-        throw new Error(
-          'A section is already a stack: `<Deck.Stack>` can only come before the first `#`',
-        )
-      }
       close()
       ;(section ?? slides).push(node)
     } else {
@@ -184,9 +179,6 @@ export const deck = defineMdastPlugin({
   containerDirective(node) {
     if (node.name !== 'deck') return
     const deck = node as unknown as Node
-    if (Object.keys(node.attributes ?? {}).length > 0) {
-      throw new Error('Write a deck\'s title slide in brackets, as `:::::deck[title="…"]`')
-    }
     const { label, children } = readLabel(deck)
     const fields = label && deckBrackets(text(label))
     // Empty brackets still open on a title slide, made from the page's frontmatter.

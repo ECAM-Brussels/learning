@@ -85,11 +85,9 @@ describe('the deck directive', () => {
     ])
   })
 
-  test("refuses what is not one of the title slide's fields", () => {
-    expect(() => compile(':::::deck[title="Rappels" autor="Moi"]\n\n:::::')).toThrow(
-      'Unexpected `autor="Moi"` in the deck\'s brackets',
-    )
-    expect(() => compile(':::::deck[Rappels]\n\n:::::')).toThrow('Unexpected `Rappels`')
+  test("leaves out what is not one of the title slide's fields, which the checks of the page report", () => {
+    const tree = compile(':::::deck[title="Rappels" autor="Moi"]\n\n:::::').tree
+    expect(children(tree)).toEqual([{ type: 'Deck.Title', title: 'Rappels' }])
   })
 
   test('passes who may draw on it to the deck, without a title slide unless given one', () => {
@@ -100,10 +98,6 @@ describe('the deck directive', () => {
     expect(children(tree)).toEqual([{ type: 'Deck.Slide', title: fragment('Un') }])
     const titled = compile(':::::deck[title="Rappels" teachers="a@ecam.be"]\n\n## Un\n\n:::::').tree
     expect(children(titled)[0]).toEqual({ type: 'Deck.Title', title: 'Rappels' })
-  })
-
-  test('refuses attributes in braces', () => {
-    expect(() => compile(':::::deck{title="Rappels"}\n\n## Un\n\n:::::')).toThrow('in brackets')
   })
 
   test("can use the page's exports", () => {
@@ -197,10 +191,6 @@ describe('slides', () => {
       { type: 'Deck.Standout', children: 'Questions?' },
       { type: 'Deck.Standout', children: 'Thank you' },
     ])
-  })
-
-  test('refuses a stack inside a section', () => {
-    expect(() => deck('# Un\n\n<Deck.Stack></Deck.Stack>')).toThrow('A section is already a stack')
   })
 
   test('a thematic break opens a slide without title', () => {

@@ -51,7 +51,7 @@ const directivesPlugin = ({ source }: { source: string }) =>
 const code = defineMdastPlugin({
   name: 'code-meta',
   code(node) {
-    // What the options of a block don't say is left out: `.remarkrc.js` reports it.
+    // What the options of a block don't say is left out: the checks of the page report it (`issues.js`).
     const fence = readFence(node.lang, node.meta, node.value)
     if (fence.runs) return jsx('Code', fence.props as never)
     return jsx('Highlight', {

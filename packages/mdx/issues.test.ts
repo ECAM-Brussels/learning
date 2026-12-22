@@ -215,6 +215,13 @@ describe('syntaxIssues', () => {
     ])
   })
 
+  test('reports a stack inside a section, which is one already', () => {
+    expect(messages(':::::deck\n\n# Un\n\n<Deck.Stack></Deck.Stack>\n\n:::::')).toEqual([
+      'A section is already a stack: `<Deck.Stack>` can only come before the first `#`',
+    ])
+    expect(messages(':::::deck\n\n<Deck.Stack></Deck.Stack>\n\n# Un\n\n:::::')).toEqual([])
+  })
+
   test('reports decks that share an id', () => {
     expect(messages(':::::deck\n\n:::::\n\n:::::deck\n\n:::::')).toEqual([
       expect.stringContaining('its own `id="…"`') as unknown as string,

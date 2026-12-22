@@ -47,20 +47,24 @@ export function deckBrackets(source) {
   const title = {}
   /** @type {{ teachers?: string; id?: string }} */
   const deck = {}
+  /** @type {string[]} */
+  const issues = []
   while (pair.lastIndex < source.length) {
     const start = pair.lastIndex
     const [, field, value = ''] = pair.exec(source) ?? []
     if (field && titleFields.includes(field)) title[field] = value
     else if (field === 'teachers' || field === 'id') deck[field] = value
     else {
-      throw new Error(
+      // What follows is left out: the checks of the page report it (`issues.js`).
+      issues.push(
         `Unexpected \`${source.slice(start).trim()}\` in the deck's brackets: ` +
           `write its title slide as ${titleFields.map((name) => `${name}="…"`).join(', ')}, ` +
           `and who may draw on it as ${deckFields.map((name) => `${name}="…"`).join(', ')}`,
       )
+      break
     }
   }
-  return { title, deck }
+  return { title, deck, issues }
 }
 
 /**

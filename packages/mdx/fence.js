@@ -24,7 +24,7 @@ const options = /** @type {Record<'python' | 'js', Record<string, true | string>
  * @typedef {object} Fence
  * @property {boolean} runs Whether the block is an editor that runs, rather than highlighted code.
  * @property {Record<string, unknown>} props The props of `Code`, for a block that runs.
- * @property {string[]} issues What is wrong with its options, which the pipeline ignores.
+ * @property {string[]} issues What is wrong with its options, which the pipeline leaves out and `issues.js` reports.
  */
 
 /**
