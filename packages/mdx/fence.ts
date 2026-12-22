@@ -1,45 +1,39 @@
-// @ts-check
-// JavaScript rather than TypeScript: ESLint imports it (`.remarkrc.js`, through `issues.js`), in whichever Node the editor runs.
-
 /** The fences of a framework's component, and the language `Code` takes for each. */
-const jsLangs = /** @type {Record<string, string>} */ ({
+const jsLangs: Record<string, string> = {
   tsx: 'tsx',
   jsx: 'jsx',
   ts: 'typescript',
   typescript: 'typescript',
   js: 'javascript',
   javascript: 'javascript',
-})
+}
 
 /**
  * The options a code block takes after its language, `true` for a word and `string` for `name="value"`.
  * `run` is the word that makes a Python block run; a JavaScript block runs with `framework`.
  */
-const options = /** @type {Record<'python' | 'js', Record<string, true | string>>} */ ({
+const options: Record<'python' | 'js', Record<string, true | string>> = {
   python: { run: true, math: true, highlight: '', manual: true, side: true },
   js: { framework: '', root: '', highlight: '', manual: true, side: true },
-})
+}
 
-/**
- * @typedef {object} Fence
- * @property {boolean} runs Whether the block is an editor that runs, rather than highlighted code.
- * @property {Record<string, unknown>} props The props of `Code`, for a block that runs.
- * @property {string[]} issues What is wrong with its options, which the pipeline leaves out and `issues.js` reports.
- */
+type Fence = {
+  /** Whether the block is an editor that runs, rather than highlighted code. */
+  runs: boolean
+  /** The props of `Code`, for a block that runs. */
+  props: Record<string, unknown>
+  /** What is wrong with its options, which the pipeline leaves out and `issues.ts` reports. */
+  issues: string[]
+}
 
-/**
- * What a code block's options (its `meta`, after the language) ask for.
- *
- * @param {string | null | undefined} lang
- * @param {string | null | undefined} meta
- * @param {string} value The code
- * @returns {Fence}
- */
-export function readFence(lang, meta, value) {
-  /** @type {string[]} */
-  const issues = []
-  /** @type {Map<string, string | true>} */
-  const given = new Map()
+/** What a code block's options (its `meta`, after the language) ask for, from its language and its code. */
+export function readFence(
+  lang: string | null | undefined,
+  meta: string | null | undefined,
+  value: string,
+): Fence {
+  const issues: string[] = []
+  const given = new Map<string, string | true>()
   const pair = /\s*([A-Za-z][\w-]*)(?:="([^"]*)")?\s*/y
   const source = meta ?? ''
   while (pair.lastIndex < source.length) {
@@ -57,8 +51,7 @@ export function readFence(lang, meta, value) {
   }
 
   const kind = lang === 'python' ? 'python' : lang && lang in jsLangs ? 'js' : undefined
-  /** @type {Record<string, true | string>} */
-  const allowed = kind ? options[kind] : {}
+  const allowed: Record<string, true | string> = kind ? options[kind] : {}
   for (const [name, value] of given) {
     if (!(name in allowed)) {
       if (name === 'run' && kind === 'js') {
@@ -83,8 +76,8 @@ export function readFence(lang, meta, value) {
     }
   }
 
-  const flag = (/** @type {string} */ name) => given.get(name) === true
-  const text = (/** @type {string} */ name) => {
+  const flag = (name: string) => given.get(name) === true
+  const text = (name: string) => {
     const value = given.get(name)
     return typeof value === 'string' ? value : undefined
   }
@@ -147,16 +140,9 @@ export function readFence(lang, meta, value) {
   }
 }
 
-/**
- * The lines `highlight="1,4-6"` lists, each between 1 and `count`.
- *
- * @param {string} list
- * @param {number} count
- * @param {string[]} issues
- */
-function readLines(list, count, issues) {
-  /** @type {number[]} */
-  const lines = []
+/** The lines `highlight="1,4-6"` lists, each between 1 and `count`. */
+function readLines(list: string, count: number, issues: string[]) {
+  const lines: number[] = []
   if (!list.trim()) return lines
   for (const item of list.split(',')) {
     const [, from, to] = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(item) ?? []

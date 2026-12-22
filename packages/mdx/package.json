@@ -30,8 +30,8 @@
     "./katex": "./katex.ts",
     "./teachers": "./teachers.ts",
     "./vite": "./vite.ts",
-    "./frontmatter": "./frontmatter.js",
-    "./directives": "./directives.js",
-    "./coaches": "./coaches.js"
+    "./frontmatter": "./frontmatter.ts",
+    "./directives": "./directives.ts",
+    "./coaches": "./coaches.ts"
   }
 }

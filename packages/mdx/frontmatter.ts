@@ -1,10 +1,8 @@
-// @ts-check
-// JavaScript rather than TypeScript: ESLint imports it (`eslint/page-meta.js`), in whichever Node the editor runs.
 import * as v from 'valibot'
 import { isMap, isNode, isScalar, parseDocument } from 'yaml'
-import { coachNames } from './coaches.js'
+import { coachNames } from './coaches.ts'
 
-const text = (/** @type {string} */ key) => v.string(`\`${key}\` is text: put it in quotes`)
+const text = (key: string) => v.string(`\`${key}\` is text: put it in quotes`)
 
 /**
  * What a page may say of itself, as the frontmatter of an MDX page or the props of `<Meta>`.
@@ -54,30 +52,27 @@ export const pageMeta = v.strictObject({
   date: v.optional(text('date')),
 })
 
-/** @typedef {v.InferOutput<typeof pageMeta>} PageMeta */
+export type PageMeta = v.InferOutput<typeof pageMeta>
 
-/**
- * @typedef {object} Frontmatter
- * @property {number} end Where the block ends in the source, after its closing `---` and the line break that follows.
- * @property {PageMeta | undefined} meta What it says, if it is valid.
- * @property {{ message: string; start: number; end: number }[]} issues Where it is not, in the source.
- */
+type Frontmatter = {
+  /** Where the block ends in the source, after its closing `---` and the line break that follows. */
+  end: number
+  /** What it says, if it is valid. */
+  meta: PageMeta | undefined
+  /** Where it is not, in the source. */
+  issues: { message: string; start: number; end: number }[]
+}
 
 const block = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
 
-/**
- * The YAML frontmatter that opens an MDX page, `---` lines around it, as satteri finds it.
- *
- * @param {string} source
- * @returns {Frontmatter | undefined}
- */
-export function readFrontmatter(source) {
+/** The YAML frontmatter that opens an MDX page, `---` lines around it, as satteri finds it. */
+export function readFrontmatter(source: string): Frontmatter | undefined {
   const match = block.exec(source)
   if (!match) return undefined
   const yaml = match[1] ?? ''
   const offset = match[0].indexOf('\n') + 1
   const end = match[0].length
-  const at = (/** @type {string} */ message, /** @type {number[] | null | undefined} */ range) => ({
+  const at = (message: string, range: number[] | null | undefined) => ({
     message,
     start: offset + (range?.[0] ?? 0),
     end: offset + (range?.[1] ?? yaml.length),
@@ -87,7 +82,7 @@ export function readFrontmatter(source) {
   if (document.errors.length > 0) {
     const issues = document.errors.map((error) =>
       at(
-        `${error.message.replace(/ at line \d+, column \d+:?[\s\S]*/, '')}` +
+        error.message.replace(/ at line \d+, column \d+:?[\s\S]*/, '') +
           ' (a text with a colon goes in quotes, `title: "Séance 3: Dérivées"`)',
         error.pos,
       ),

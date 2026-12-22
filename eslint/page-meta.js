@@ -1,4 +1,4 @@
-import { readFrontmatter } from '../packages/mdx/frontmatter.js'
+import { readFrontmatter } from '../packages/mdx/frontmatter.ts'
 
 /**
  * Checks an MDX page's frontmatter against what `Meta` takes, as the build does,

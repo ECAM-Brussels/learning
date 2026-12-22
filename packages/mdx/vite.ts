@@ -2,8 +2,8 @@ import { markdownToMdast, mdxToMdast } from 'satteri'
 import type { Plugin } from 'vite'
 import satteri from 'vite-plugin-satteri'
 import config from './config'
-import { readFrontmatter } from './frontmatter.js'
-import { syntaxIssues } from './issues.js'
+import { readFrontmatter } from './frontmatter.ts'
+import { syntaxIssues } from './issues.ts'
 
 /**
  * Gives a page's frontmatter to `defineMeta`, as the layout that MDX wraps the page in,
@@ -36,7 +36,7 @@ function findIssues(code: string, id: string) {
  * except those imported with `?raw`, which Vite gives as source:
  * the server reads who may draw on a deck from the page's source (`registerPageSources` in `@learning/core`),
  * and satteri's plugin compiles every `.mdx` id, whatever its query.
- * What the site would ignore or refuse in a page (`issues.js`) is a warning, with its page and line:
+ * What the site would ignore or refuse in a page (`issues.ts`) is a warning, with its page and line:
  * ESLint reports it as an error, which CI refuses.
  */
 export function mdx(): Plugin {

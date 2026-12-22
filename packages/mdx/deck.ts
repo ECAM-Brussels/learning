@@ -1,6 +1,6 @@
 import { defineMdastPlugin } from 'satteri'
-import { jsx as element, isDirective, readLabel, readText as text, type Node } from './ast.js'
-import { deckBrackets } from './directives.js'
+import { jsx as element, isDirective, readLabel, readText as text, type Node } from './ast.ts'
+import { deckBrackets } from './directives.ts'
 import { renderLatex } from './katex.ts'
 
 type Attribute =
