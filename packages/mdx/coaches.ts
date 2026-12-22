@@ -1,8 +1,7 @@
-// @ts-check
-// Apart from `frontmatter.js`, so that the browser doesn't load YAML and valibot for them.
+// Apart from `frontmatter.ts`, so that the browser doesn't load YAML and valibot for them.
 
 /** The coaches of the remediations, whose faces are in `packages/components/src/Coach.tsx`. */
-export const coachNames = /** @type {const} */ ([
+export const coachNames = [
   'amina',
   'thomas',
   'lea',
@@ -11,4 +10,4 @@ export const coachNames = /** @type {const} */ ([
   'kofi',
   'ines',
   'marc',
-])
+] as const

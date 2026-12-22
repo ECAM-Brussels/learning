@@ -3,7 +3,7 @@
 // without remark-math, braces in $\frac{a}{b}$ would be parsed as JSX expressions.
 
 import { closestAddress, internalAddress, pageAddresses } from './eslint/routes.js'
-import { syntaxIssues } from './packages/mdx/issues.js'
+import { syntaxIssues } from './packages/mdx/issues.ts'
 
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
 

@@ -58,7 +58,7 @@ const config = {
     box: tw`border-violet-700/20 border-l-violet-700/40`,
     heading: tw`bg-violet-50 text-violet-900`,
   },
-  // Every box a directive may name (`packages/mdx/directives.js`, which ESLint checks pages against).
+  // Every box a directive may name (`packages/mdx/directives.ts`, which ESLint checks pages against).
 } as const satisfies Record<
   EnvironmentType,
   { label: Record<Lang, string>; icon: IconDefinition; box: string; heading: string }

@@ -1,11 +1,11 @@
 import { defineMdastPlugin } from 'satteri'
-import { jsx, readLabel, readText } from './ast.js'
+import { jsx, readLabel, readText } from './ast.ts'
 import { deck } from './deck.ts'
-import { directives, divClasses } from './directives.js'
-import { readFence } from './fence.js'
+import { directives, divClasses } from './directives.ts'
+import { readFence } from './fence.ts'
 import { isDisplayedTex, renderLatex } from './katex.ts'
 
-/** What each directive becomes, from the table of `directives.js`; a deck becomes its own (`deck.ts`), once the rest has. */
+/** What each directive becomes, from the table of `directives.ts`; a deck becomes its own (`deck.ts`), once the rest has. */
 const directivesPlugin = ({ source }: { source: string }) =>
   defineMdastPlugin({
     name: 'directives',
@@ -51,7 +51,7 @@ const directivesPlugin = ({ source }: { source: string }) =>
 const code = defineMdastPlugin({
   name: 'code-meta',
   code(node) {
-    // What the options of a block don't say is left out: the checks of the page report it (`issues.js`).
+    // What the options of a block don't say is left out: the checks of the page report it (`issues.ts`).
     const fence = readFence(node.lang, node.meta, node.value)
     if (fence.runs) return jsx('Code', fence.props as never)
     return jsx('Highlight', {

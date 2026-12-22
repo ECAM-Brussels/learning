@@ -17,9 +17,9 @@ the MDX language server reads the braces as expressions,
 and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).
 The pipeline renders `$…$` and a `tex` without `${…}` with KaTeX as it builds the page (`Formula`, `packages/mdx/katex.ts`),
 so that the browser neither loads KaTeX nor renders them again: only a `tex` with values waits for the browser.
-The pipeline reads code blocks' options (`python run highlight="2"`) with `packages/mdx/fence.js`,
-and directives and decks' brackets with the table of `packages/mdx/directives.js`.
-`packages/mdx/issues.js` lists what it would ignore or refuse, which ESLint reports as an error (`.remarkrc.js`)
+The pipeline reads code blocks' options (`python run highlight="2"`) with `packages/mdx/fence.ts`,
+and directives and decks' brackets with the table of `packages/mdx/directives.ts`.
+`packages/mdx/issues.ts` lists what it would ignore or refuse, which ESLint reports as an error (`.remarkrc.js`)
 and the compiler as a warning:
 a new option, directive or box goes in those files, so that all stay in step.
 Lay out Markdown with `:::div[…]` and Tailwind classes in its brackets, `::::div[gap-8 lg:grid lg:grid-cols-2]`, rather than a `<div>`.
@@ -33,7 +33,7 @@ or that names the site's own address (`https://learning-next.ecam.be/doc/setup`)
 Give every page a `title`, in the YAML frontmatter of an MDX page or with `<Meta>` in TSX (`eslint/page-title.js` reports one without):
 only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
 An MDX page's metadata is its frontmatter, never `defineMeta`:
-`pageMeta` in `packages/mdx/frontmatter.js` lists what it takes, `eslint/page-meta.js` and the build check it,
+`pageMeta` in `packages/mdx/frontmatter.ts` lists what it takes, `eslint/page-meta.js` and the build check it,
 and the build gives it to `defineMeta` as the page's layout (`packages/mdx/vite.ts`).
 A new field of `Meta` that a page could give as text goes in `pageMeta`, from which `Meta` takes its type.
 Quote a value that holds a colon, `title: "Séance 3: Dérivées"`.

@@ -1,4 +1,4 @@
-import { readFrontmatter } from '../packages/mdx/frontmatter.js'
+import { readFrontmatter } from '../packages/mdx/frontmatter.ts'
 import { needsTitle } from './routes.js'
 
 const isTitle = (property) =>

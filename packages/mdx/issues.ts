@@ -1,37 +1,25 @@
-// @ts-check
-// JavaScript rather than TypeScript: ESLint imports it (`.remarkrc.js`), in whichever Node the editor runs.
-// The pipeline compiles pages with the same functions, so that what ESLint accepts is what the site understands.
-import { readLabel, readText } from './ast.js'
-import { deckBrackets, directives, environments } from './directives.js'
-import { readFence } from './fence.js'
+// ESLint imports it (`.remarkrc.js`), and the pipeline compiles pages with the same functions,
+// so that what ESLint accepts is what the site understands.
+import { readLabel, readText, type Node } from './ast.ts'
+import { deckBrackets, directives, environments } from './directives.ts'
+import { readFence } from './fence.ts'
 
-/** @typedef {import('./ast.js').Node} Node */
-
-/** @typedef {{ message: string; node: Node; rule: 'code' | 'directive' }} Issue */
+type Issue = { message: string; node: Node; rule: 'code' | 'directive' }
 
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
 
 /**
  * What the pipeline would ignore or refuse in a page's Markdown tree, parsed with its directives:
  * a code block's options, and directives it doesn't know or that are out of place.
- *
- * @param {Node} tree
- * @returns {Issue[]}
  */
-export function syntaxIssues(tree) {
-  /** @type {Issue[]} */
-  const issues = []
-  /** @type {Map<string, Node>} */
-  const deckIds = new Map()
-  const report = (/** @type {string} */ message, /** @type {Node} */ node) =>
+export function syntaxIssues(tree: Node): Issue[] {
+  const issues: Issue[] = []
+  const deckIds = new Map<string, Node>()
+  const report = (message: string, node: Node) =>
     issues.push({ message, node, rule: node.type === 'code' ? 'code' : 'directive' })
 
-  /**
-   * @param {Node} node
-   * @param {string[]} around the names of the directives around it
-   * @param {string | undefined} parent the name of the directive it is directly in
-   */
-  const visit = (node, around, parent) => {
+  /** Visits `node`, `around` naming the directives around it and `parent` the one it is directly in. */
+  const visit = (node: Node, around: string[], parent: string | undefined) => {
     if (node.type === 'code') {
       for (const message of readFence(node.lang, node.meta, node.value ?? '').issues)
         report(message, node)
@@ -46,8 +34,7 @@ export function syntaxIssues(tree) {
     }
   }
 
-  /** @param {Node} node @param {string[]} around @param {string | undefined} parent */
-  const checkDirective = (node, around, parent) => {
+  const checkDirective = (node: Node, around: string[], parent: string | undefined) => {
     const name = node.name ?? ''
     if (node.type !== 'containerDirective') {
       const written = node.type === 'textDirective' ? `:${name}` : `::${name}`
@@ -129,7 +116,7 @@ export function syntaxIssues(tree) {
     }
     if (name === 'steps') {
       const first = node.children?.find((child) => child !== label)
-      if (first?.type !== 'list' || !(/** @type {{ ordered?: boolean }} */ (first).ordered)) {
+      if (first?.type !== 'list' || !first.ordered) {
         report(
           '`:::steps` starts with a numbered list, `1. …`, whose items it shows one by one',
           node,
