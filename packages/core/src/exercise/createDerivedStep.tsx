@@ -7,7 +7,7 @@ import {
   isThenable,
   type FreeOfStepProps,
   type MaybeAsync,
-  type StepProps,
+  type StepConfig,
   type StepSchema,
 } from './stepProps'
 
@@ -62,7 +62,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
   transform: (
     data: InferShape<NoInfer<R>, 'output'>,
   ) => Contextual<MaybeAsyncFields<InferShape<NoInfer<S>['data']>>>,
-  patch: Partial<StepProps<{ data: R; inputs: S['inputs'] }, B, A>> = {},
+  patch: Partial<StepConfig<{ data: R; inputs: S['inputs'] }, B, A>> = {},
 ) {
   const step = component.config
   type Data = InferShape<S['data'], 'output'>
@@ -92,7 +92,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     return isThenable(computed) ? computed.then(use) : use(computed)
   }
   type Derived = { data: R; inputs: S['inputs'] }
-  const config: Omit<StepProps<Derived, B, A>, 'data'> = {
+  const config: StepConfig<Derived, B, A> = {
     ...step,
     schema: { data: schema, inputs: step.schema.inputs },
     compute: step.compute && {

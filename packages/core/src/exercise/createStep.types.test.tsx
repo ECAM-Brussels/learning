@@ -64,11 +64,15 @@ describe('createStep', () => {
     })
   })
 
-  test('takes its data as attributes, or as a whole, or drawn by a function', () => {
+  test('takes its data as attributes, or as a whole, or drawn by generate', () => {
     accepts(() => <Sum id="sum" a={1} b={2} />)
     accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} />)
+    accepts(() => <Sum id="sum" generate={() => ({ a: 1, b: 2 })} />)
+    accepts(() => <Sum id="sum" generate={async () => ({ a: 1, b: 2 })} />)
+    // @ts-expect-error -- data drawn by `generate` can't be written too.
+    accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} generate={() => ({ a: 1, b: 2 })} />)
+    // @ts-expect-error -- data is written, or drawn by `generate`, not given as a function.
     accepts(() => <Sum id="sum" data={() => ({ a: 1, b: 2 })} />)
-    accepts(() => <Sum id="sum" data={async () => ({ a: 1, b: 2 })} />)
     // @ts-expect-error -- `a` is a number.
     accepts(() => <Sum id="sum" a="1" b={2} />)
     // @ts-expect-error -- `b` is missing.

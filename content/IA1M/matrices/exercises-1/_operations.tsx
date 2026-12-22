@@ -4,7 +4,7 @@ import { randomInt, range, sample, shuffle } from 'es-toolkit'
 import { VectorAnswer } from '../questions.shared'
 
 // Each question's numbers are drawn by the function before it,
-// given in the page as `data={randomTranspose}`:
+// given in the page as `generate={randomTranspose}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 

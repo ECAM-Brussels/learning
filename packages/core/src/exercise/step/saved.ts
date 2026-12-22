@@ -22,7 +22,7 @@ const sameJSON = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
  * layered over its props, which may hold what can't be saved, such as JSX.
  */
 export function useSavedStep<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'data' | 'onChange'>,
+  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'data' | 'generate' | 'onChange'>,
   { sequenceContext, stepContext }: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
 ) {
@@ -47,7 +47,7 @@ export function useSavedStep<S extends StepSchema, B, A>(
    * Data written in the source comes from it instead, so that a fix to it shows.
    */
   const isGenerated = () =>
-    isDrawn(props.data) || (stepContext().generated && stepContext().position === 0)
+    isDrawn(props) || (stepContext().generated && stepContext().position === 0)
   const parseStored = (): ParsedStep<S> =>
     v.parse(schema(), {
       state: {},

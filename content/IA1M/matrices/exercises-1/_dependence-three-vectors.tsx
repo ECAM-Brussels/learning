@@ -7,7 +7,7 @@ import * as v from 'valibot'
 import { ThreeVectors3D } from '../vectors.figures'
 
 // Each question's numbers are drawn by the function before it,
-// given in the page as `data={randomDependenceFigure3D}`:
+// given in the page as `generate={randomDependenceFigure3D}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 

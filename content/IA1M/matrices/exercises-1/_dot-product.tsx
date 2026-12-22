@@ -7,7 +7,7 @@ import * as v from 'valibot'
 import { TwoVectors } from '../vectors.figures'
 
 // Each question's numbers are drawn by the function before it,
-// given in the page as `data={randomDotProduct2D}`:
+// given in the page as `generate={randomDotProduct2D}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 

@@ -31,7 +31,7 @@ holding its steps, the functions that draw their numbers, and their figures.
 Its tests are beside it, in `_dot-product.test.tsx`.
 The page imports the steps by name
 and writes each `<Sequence>` with one step per line,
-`<DotProduct data={randomDotProduct} />`.
+`<DotProduct generate={randomDotProduct} />`.
 A step written inline over several lines
 (a `<Similarity>` followed by a `<MultipleChoice>`)
 becomes a component without props in its topic file,

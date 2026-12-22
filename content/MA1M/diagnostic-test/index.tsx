@@ -56,7 +56,7 @@ function DiagnosticTest() {
         />
         <Exercise
           schema={{ data: { equation: 'expr' }, inputs: { attempt: 'expr' } }}
-          data={() => {
+          generate={() => {
             const a = sample([-3, -2, -1, 2, 3])
             const b = sample([
               `\\frac{\\pi}{3}`,
@@ -103,7 +103,7 @@ function DiagnosticTest() {
         />
         <Exercise
           schema={{ data: { u: 'expr', v: 'expr', a: 'expr' }, inputs: { attempt: 'expr' } }}
-          data={() => ({
+          generate={() => ({
             u: sample([2, 3, 4, 5, 6]),
             v: sample([2, 3, 4, 5, 6]),
             a: sample([30, 45, 60, 120, 135, 150]),
@@ -175,7 +175,7 @@ function DiagnosticTest() {
       <Sequence id="diagnostic-test-algebra">
         <Exercise
           schema={{ data: { a: 'expr' }, inputs: { attempt: 'expr' } }}
-          data={() => ({ a: sample([21, 22, 23, 24]) })}
+          generate={() => ({ a: sample([21, 22, 23, 24]) })}
           prompt={(ctx) => {
             const amount = () => expr(`9 a`).subs(ctx.data).simplify()
             return (
@@ -209,7 +209,7 @@ function DiagnosticTest() {
           answer={false}
         />
         <MultipleChoice
-          data={() => {
+          generate={() => {
             const b = sample([3, 4, 5, 6, 7, 8])
             return {
               prompt: (
@@ -234,7 +234,7 @@ function DiagnosticTest() {
         />
         <Exercise
           schema={{ data: { a: 'expr', b: 'expr', c: 'expr' }, inputs: { attempt: 'expr' } }}
-          data={() => ({
+          generate={() => ({
             a: sample([-3, -2, 2, 3]),
             b: sample([-3, -4, -5, -6, 3, 4, 5, 6]),
             c: sample([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
@@ -262,7 +262,7 @@ function DiagnosticTest() {
             data: { equation1: 'expr', equation2: 'expr' },
             inputs: { x: 'expr', y: 'expr' },
           }}
-          data={() =>
+          generate={() =>
             params.group === 'A'
               ? { equation1: '-4x + 3y = 20', equation2: '-x + y = 6' }
               : { equation1: '2x - 3y = 5', equation2: 'x - y = 4' }
@@ -309,7 +309,7 @@ function DiagnosticTest() {
       <Sequence id="diagnostic-test-geometry">
         <Exercise
           schema={{ data: { u: 'expr', v: 'expr', w: 'expr' }, inputs: { attempt: 'expr' } }}
-          data={() => ({
+          generate={() => ({
             u: sample([3]),
             v: sample([4]),
             w: sample([12]),
@@ -341,7 +341,7 @@ function DiagnosticTest() {
             data: { a: 'expr', b: 'expr', c: 'expr', x1: 'expr', y1: 'expr' },
             inputs: { attempt: 'expr' },
           }}
-          data={() => {
+          generate={() => {
             const [a, b] = sampleSize([-8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8], 2) as [
               number,
               number,

@@ -8,10 +8,11 @@ import { Step } from './step'
 import {
   listDataNames,
   stepProps,
+  type DataSource,
   type FreeOfStepProps,
   type Nothing,
   type Solution,
-  type StepProps,
+  type StepConfig,
   type StepSchema,
 } from './stepProps'
 
@@ -48,7 +49,7 @@ import {
  * <Derivative id="derivee-1" f="x^3 - 2x" />
  */
 export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
-  step: Omit<StepProps<S, B, A>, 'data'> & NoInfer<FreeOfStepProps<S>>,
+  step: StepConfig<S, B, A> & NoInfer<FreeOfStepProps<S>>,
 ) {
   const taken = stepProps.filter((name) => listDataNames(step.schema.data).includes(name))
   if (taken.length > 0) {
@@ -81,13 +82,25 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
        * The browser's build leaves it out.
        */
       solution?: Solution<S>
-    } & Pick<StepProps<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data']> | { data: StepProps<S, B, A>['data'] })
+    } & Pick<StepConfig<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
+      (InferShape<S['data']> | DataSource<InferShape<S['data']>>)
   > = (props) => {
-    const data = omit(props, ...stepProps) as InferShape<S['data']> | undefined
+    // No data field can be named generate (`stepProps`): it is always what draws the data.
+    const { generate } = props as Partial<DataSource<InferShape<S['data']>>>
+    const source: DataSource<InferShape<S['data']>> = generate
+      ? { generate }
+      : {
+          get data() {
+            // `in` can't tell the data apart from attributes that might be named data.
+            return ('data' in props ? props.data : omit(props, ...stepProps)) as InferShape<
+              S['data']
+            >
+          },
+        }
     return (
       <Step
         {...step}
+        {...source}
         compute={compute}
         kind={kind}
         id={props.id}
@@ -96,8 +109,6 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
         skill={props.skill ?? step.skill}
         feedback={props.feedback ?? step.feedback}
         children={props.children ?? step.children}
-        // `in` can't tell the data apart from attributes that might be named data.
-        data={('data' in props ? props.data : data) as StepProps<S, B, A>['data']}
         options={async (data) => {
           async function getOptions(opt: typeof props.options) {
             if (!opt) return {}

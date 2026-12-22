@@ -27,8 +27,10 @@ import {
   resolveData,
   type Nothing,
   type Solution,
+  type StepConfig,
   type StepProps,
   type StepSchema,
+  type TypesOf,
 } from './stepProps'
 import { StepVideo } from './video'
 
@@ -75,7 +77,7 @@ export function Step<S extends StepSchema, B = Nothing, A = Nothing>(
 }
 
 function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
-  const exerciseData = createMemo(() => resolveData(props.data))
+  const exerciseData = createMemo(() => resolveData<TypesOf<S>['dataInput']>(props))
   const place = useStepPlace(props)
   const skill = useSkill(props)
   useRecording(props, place, skill)
@@ -138,12 +140,15 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
     marks,
   }
   /** The same question again, as `feedback` asks it (`ctx.Self`), remembering this answer. */
-  const Self = (attrs: Partial<StepProps<S, B, A>> & { note?: string }) => (
+  const Self = (
+    attrs: Partial<StepConfig<S, B, A>> & { data?: TypesOf<S>['dataInput']; note?: string },
+  ) => (
     <ExerciseOptions depth={options().depth}>
       <Step
-        {...props}
-        data={saved.data()}
-        {...omit(attrs, 'note')}
+        {...omit(props, 'data', 'generate')}
+        {...omit(attrs, 'note', 'data')}
+        // As read, unless given: a schema reads what it produced, as a step's data passed on to another step.
+        data={attrs.data ?? saved.data()}
         attempts={[
           ...(props.attempts ?? []),
           { inputs: saved.answer(), correct: step.correct ?? false, note: attrs.note },

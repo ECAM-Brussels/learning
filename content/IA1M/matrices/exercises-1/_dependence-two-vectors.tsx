@@ -8,7 +8,7 @@ import * as v from 'valibot'
 import { squareRange, TwoVectors, View3D, X1_COLOR, X2_COLOR } from '../vectors.figures'
 
 // Each question's numbers are drawn by the function before it,
-// given in the page as `data={randomDependenceFigure2D}`:
+// given in the page as `generate={randomDependenceFigure2D}`:
 // they are saved with the answer, and restored on the next visit.
 // `randomInt(a, b)` draws an integer from a to b - 1.
 

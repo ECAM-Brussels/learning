@@ -144,13 +144,13 @@ export function useSaveWhenSeen<S extends StepSchema>(ctx: {
  * its data comes from the answer before it, which the source doesn't hold.
  */
 export function createGradeSaved<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'grade' | 'compute' | 'data'>,
+  props: Pick<StepBodyProps<S, B, A>, 'schema' | 'grade' | 'compute' | 'data' | 'generate'>,
   place: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
 ): GradeSaved {
   return async (saved) => {
     const { generated, position } = place.stepContext()
-    const savedQuestion = isDrawn(props.data) || generated || position > 0
+    const savedQuestion = isDrawn(props) || generated || position > 0
     return gradeAnswer(props, {
       data: { ...exerciseData(), ...(savedQuestion ? (saved.data as object) : {}) },
       state: saved.state,

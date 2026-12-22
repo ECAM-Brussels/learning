@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import { gradeAnswer } from '../grade'
 import { PreviewContext } from '../preview'
 import { ShapeSchema } from '../shape'
-import { isThenable, resolveData, type StepSchema } from '../stepProps'
+import { isDrawn, isThenable, resolveData, type StepSchema } from '../stepProps'
 import type { StepPlace } from './place'
 import type { StepBodyProps } from './props'
 import type { StepSkill } from './skill'
@@ -33,10 +33,9 @@ export function useRecording<S extends StepSchema, B, A>(
     if (typeof props.skill === 'string') skill = props.skill
     else {
       // What the CAS finds is left out: the list of exercises can't depend on whether SymAPI is running.
-      const data = props.data
       const found =
-        props.skill && typeof data !== 'function'
-          ? props.skill(v.parse(ShapeSchema(props.schema.data), data))
+        props.skill && !isDrawn(props)
+          ? props.skill(v.parse(ShapeSchema(props.schema.data), props.data))
           : undefined
       if (isThenable(found)) found.then(undefined, noop)
       skill = withinContext(isThenable(found) ? undefined : found)
@@ -47,7 +46,7 @@ export function useRecording<S extends StepSchema, B, A>(
     const solution = props.solution
     if (!solution || !recorder?.solution) return
     const { sequenceId, sequencePosition, position } = place.stepContext()
-    const data = async () => resolveData(props.data)
+    const data = async () => resolveData(props)
     recorder.solution({
       sequenceId,
       sequencePosition,

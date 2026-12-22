@@ -11,13 +11,20 @@ export type MaybeAsync<T> = T | Promise<T>
 export const isThenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
   typeof (value as { then?: unknown } | null)?.then === 'function'
 
-/** Whether a step's data is drawn by a function, rather than written. */
-export const isDrawn = <D>(data: D | (() => MaybeAsync<D>)): data is () => MaybeAsync<D> =>
-  typeof data === 'function'
+/**
+ * Where a step's data comes from: `data`, as the schema's `data` describes it,
+ * or `generate`, which draws it, possibly at random:
+ * it is called once, and the data saved with the first answer is used afterwards.
+ */
+export type DataSource<D> =
+  { data: D; generate?: undefined } | { generate: () => MaybeAsync<D>; data?: undefined }
 
-/** A step's data as written, or drawn by the function given instead. */
-export const resolveData = <D>(data: D | (() => MaybeAsync<D>)): MaybeAsync<D> =>
-  isDrawn(data) ? data() : data
+/** Whether a step's data is drawn by `generate`, rather than written. */
+export const isDrawn = (source: { generate?: unknown }) => source.generate !== undefined
+
+/** A step's data as written, or drawn by `generate`. */
+export const resolveData = <D>(source: DataSource<D>): MaybeAsync<D> =>
+  source.generate ? source.generate() : source.data
 
 /**
  * What `grade` returns: a verdict, a list of verdicts that must all hold,
@@ -49,6 +56,7 @@ export const stepProps = [
   'onChange',
   'skill',
   'solution',
+  'generate',
 ] as const
 
 /** The names of a step's data that `createStep` takes as its own props: none, unless by mistake. */
@@ -185,12 +193,6 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    */
   class?: string
   /**
-   * The exercise's data, as the schema's `data` describes it.
-   * A function draws new data, possibly random:
-   * it is called once, and the data saved with the first answer is used afterwards.
-   */
-  data: T['dataInput'] | (() => MaybeAsync<T['dataInput']>)
-  /**
    * Whether an answer is right, from the data and what the student entered.
    * It returns a boolean, a promise of one, or a list of them, which must all be true,
    * or one for each input, by its name, every input given one: each `<ctx.Attempt field="…">` then shows its own mark.
@@ -302,7 +304,7 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   feedback?: (
     props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
       /** {@inheritDoc FeedbackProps.Self} */
-      Self: Component<Partial<StepBaseProps<T, B, A>> & { note?: string }>
+      Self: Component<Partial<StepBaseProps<T, B, A>> & { data?: T['dataInput']; note?: string }>
     },
   ) => JSX.Element
   /**
@@ -336,6 +338,14 @@ export type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
 }
 
 export type StepProps<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
+  TypesOf<NoInfer<S>>,
+  B,
+  A
+> &
+  DataSource<TypesOf<NoInfer<S>>['dataInput']> & { schema: S }
+
+/** What `createStep` takes: a step's props, but its data, which each use gives. */
+export type StepConfig<S extends StepSchema, B = Nothing, A = Nothing> = StepBaseProps<
   TypesOf<NoInfer<S>>,
   B,
   A

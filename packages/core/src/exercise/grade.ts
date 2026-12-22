@@ -4,7 +4,7 @@ import type {
   Compute,
   MaybeAsync,
   Merge,
-  StepProps,
+  StepConfig,
   StepSchema,
   StepTypes,
   TypesOf,
@@ -45,7 +45,7 @@ export async function computeAnswered<T extends StepTypes, B, A>(
  * `null` when the question or the answer no longer parses with the step's schema.
  */
 export async function gradeAnswer<S extends StepSchema, B, A>(
-  step: Pick<StepProps<S, B, A>, 'schema' | 'grade' | 'compute'>,
+  step: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute'>,
   saved: { data: unknown; state: unknown },
 ) {
   const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
@@ -56,7 +56,7 @@ export async function gradeAnswer<S extends StepSchema, B, A>(
 
 /** Grades an answer already parsed: what `compute` finds, then `grade`, with the mark of each input when it gives one. */
 export async function gradeParsed<S extends StepSchema, B, A>(
-  step: Pick<StepProps<S, B, A>, 'grade' | 'compute'>,
+  step: Pick<StepConfig<S, B, A>, 'grade' | 'compute'>,
   data: TypesOf<S>['data'],
   inputs: TypesOf<S>['inputs'],
 ) {
@@ -72,7 +72,7 @@ export async function gradeParsed<S extends StepSchema, B, A>(
  * expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)
  */
 export const grade = <S extends StepSchema, B, A>(
-  step: { config: Pick<StepProps<S, B, A>, 'schema' | 'grade' | 'compute'> },
+  step: { config: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute'> },
   data: InferShape<S['data']>,
   inputs: InferShape<S['inputs']>,
 ) => gradeAnswer(step.config, { data, state: inputs })
@@ -83,7 +83,7 @@ export const grade = <S extends StepSchema, B, A>(
  */
 export async function regradeSavedAnswer(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Any step's computed data.
-  step: { config: Pick<StepProps<StepSchema, any, any>, 'schema' | 'grade' | 'compute'> },
+  step: { config: Pick<StepConfig<StepSchema, any, any>, 'schema' | 'grade' | 'compute'> },
   saved: StoredStep,
 ) {
   if (!savedAnswerParses(step, saved)) return { parses: false }
@@ -95,7 +95,7 @@ export async function regradeSavedAnswer(
  * without the props its page gives the step, which are left out of what is saved (`omitFromJSON`).
  */
 export function savedAnswerParses(
-  step: { config: Pick<StepProps<StepSchema>, 'schema'> },
+  step: { config: Pick<StepConfig<StepSchema>, 'schema'> },
   saved: StoredStep,
 ) {
   const { schema } = step.config

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { flush, Loading, snapshot } from 'solid-js'
+import { flush, Loading, omit, snapshot } from 'solid-js'
 import * as v from 'valibot'
 import type { StoredStep } from './shape'
+import type { MaybeAsync } from './stepProps'
 
 const { hasPermissions } = await import('./test.mocks')
 
@@ -45,7 +46,11 @@ const schema = {
   inputs: { answer: 'string' },
 } as const
 
-type SumProps = Partial<Parameters<typeof Step<typeof schema>>[0]>
+type Sum = { a: number; b: number }
+type SumProps = Partial<Omit<Parameters<typeof Step<typeof schema>>[0], 'data' | 'generate'>> & {
+  data?: Sum
+  generate?: () => MaybeAsync<Sum>
+}
 
 /**
  * A simple "a + b = ?" step. The prompt exposes its state through the DOM so tests can drive it.
@@ -54,7 +59,7 @@ function SumStep(props: SumProps & { id?: string }) {
   return (
     <Step
       schema={schema}
-      data={{ a: 2, b: 3 }}
+      {...(props.generate ? { generate: props.generate } : { data: props.data ?? { a: 2, b: 3 } })}
       grade={({ data, inputs }) => Number(inputs.answer) === data.a + data.b}
       prompt={(p) => (
         <div>
@@ -72,7 +77,7 @@ function SumStep(props: SumProps & { id?: string }) {
           {p.correct ? 'Bravo' : 'Faux'} ({p.inputs.answer})
         </div>
       )}
-      {...props}
+      {...omit(props, 'data', 'generate')}
     />
   )
 }
@@ -342,7 +347,7 @@ describe('Step', () => {
   })
 
   test('accepts data from a (possibly async) generator', async () => {
-    render(() => <SumStep id="generator" data={async () => ({ a: 10, b: 20 })} />)
+    render(() => <SumStep id="generator" generate={async () => ({ a: 10, b: 20 })} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('10 + 20 = ?')
   })
 
@@ -503,7 +508,7 @@ describe('Step', () => {
     localStorage.setItem(storageKey('static-saved'), JSON.stringify(saved))
     render(() => (
       <>
-        <SumStep id="gen-saved" data={() => ({ a: 1, b: 1 })} />
+        <SumStep id="gen-saved" generate={() => ({ a: 1, b: 1 })} />
         <SumStep id="static-saved" />
       </>
     ))
@@ -776,7 +781,7 @@ describe('createStep', () => {
   })
 
   test('takes data through the data prop', async () => {
-    render(() => <Sum id="create-data" data={() => ({ a: 6, b: 7 })} />)
+    render(() => <Sum id="create-data" generate={() => ({ a: 6, b: 7 })} />)
     expect(await screen.findByTestId('question')).toHaveTextContent('6 + 7 = ?')
   })
 
