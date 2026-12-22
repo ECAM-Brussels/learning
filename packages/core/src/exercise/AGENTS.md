@@ -10,4 +10,5 @@ and saves only `correct`, recording each change in `regrades`:
 an exercise written in the page is graded against its data in the source, so that a fix to its data applies,
 any other step against the saved data, skipping answers that don't parse with its schema.
 In a generated sequence it covers every position, so a bank's questions must stay told apart by their saved data (`kind`).
-Nothing a step saves changes, so this works on `main`.
+An answer saved by an earlier version of the step is migrated first (`migrate.ts`),
+and one saved under another step's `name` is to another question, left out.
