@@ -533,7 +533,7 @@ export function ThreeVectors3D(props: {
   ]
   return (
     <Board boundingBox={[-8, 8, 8, -8]} class="size-120">
-      <View3D range={range()}>
+      <View3D range={range()} walls={false}>
         <ClippedPlane u={vectors()[plane()[0]]!} v={vectors()[plane()[1]]!} bounds={box()} />
         <SpanLabel3D
           position={spanLabel()}
@@ -554,14 +554,14 @@ export function ThreeVectors3D(props: {
 // az and el are JSXGraph's camera angles (in radians); 1 and 0.3 are its defaults.
 export function View3D(props: {
   range?: number
+  // The shaded rear planes are most of a view's cost: about 3 times to build, 7 times to update.
+  walls?: boolean
   zRange?: [number, number]
   camera?: { az: number; el: number }
   children: JSX.Element
 }) {
   const r = () => props.range ?? 3
-  // Without JSXGraph's shaded rear planes, which are most of a view's cost:
-  // each step of a rotation redraws in 7 ms rather than 16.
-  const walls = { visible: false }
+  const walls = () => (props.walls === false ? { visible: false } : { fillOpacity: 0.1 })
   return (
     <Board.View3D
       position={[-6, -3]}
@@ -573,9 +573,9 @@ export function View3D(props: {
       xAxis={{ name: '1' }}
       yAxis={{ name: '2' }}
       zAxis={{ name: '3' }}
-      xPlaneRear={walls}
-      yPlaneRear={walls}
-      zPlaneRear={walls}
+      xPlaneRear={walls()}
+      yPlaneRear={walls()}
+      zPlaneRear={walls()}
     >
       {props.children}
     </Board.View3D>
