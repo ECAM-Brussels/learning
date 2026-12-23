@@ -1,7 +1,7 @@
 import { Attempt } from '@learning/components'
 import { createRandom, createStep, omitFromJSON, StepContext } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import { createMemo, For, useContext, type ComponentProps } from 'solid-js'
+import { createMemo, For, useContext } from 'solid-js'
 import * as v from 'valibot'
 
 function convertToSet<const T extends string>(selection: T[]) {
@@ -38,7 +38,7 @@ const common = {
   single: v.optional(v.boolean()),
 }
 
-const _MultipleChoice = createStep({
+const step = createStep({
   name: 'MultipleChoice',
   // Trying every choice ends on the right one: the wrong ones are kept, so that mastery (`getMyMastery`) can tell.
   options: { softDelete: true },
@@ -63,6 +63,10 @@ const _MultipleChoice = createStep({
         ({ prompt }) =>
           prompt !== null && prompt !== undefined && typeof prompt !== 'boolean' && prompt !== '',
         'A multiple choice needs its question in prompt, even after a message of the coach',
+      ),
+      v.check(
+        ({ answer, choices }) => [answer ?? []].flat().every((key) => choices.has(key)),
+        'Each key of answer must name one of the choices',
       ),
     ),
     inputs: { selection: v.array(v.string()) },
@@ -103,6 +107,53 @@ const _MultipleChoice = createStep({
     )
   },
 })
+
+/**
+ * A multiple choice question.
+ * `choices` names each choice with a key, and `answer` gives the right key:
+ * a single key shows radio buttons, a list shows checkboxes, all of which must be ticked.
+ * `shuffle` mixes the choices, in the same order on every visit.
+ * `single` shows radio buttons when `grade` decides, as when several choices are right but one is picked.
+ * Prefer `answer` over `grade`: tests can check the answer without rendering.
+ *
+ * @example
+ * <MultipleChoice
+ *   id="derivee"
+ *   prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
+ *   choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x` }}
+ *   answer="B"
+ *   shuffle
+ * />
+ * // Several right choices, as checkboxes:
+ * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
+ *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
+ */
+export const MultipleChoice = Object.assign(
+  step.patchProps(
+    <K extends string>(
+      props: {
+        /** The question, never empty, even after a coach's message. */
+        prompt: JSX.Element
+        /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
+        choices: Options<K> | Map<K, JSX.Element>
+        /** Whether to mix the choices, in the same order on every visit. */
+        shuffle?: boolean
+      } & (
+        | {
+            /** The key of the right choice, or the keys of all right choices. */
+            answer: NoInfer<K> | NoInfer<K>[]
+            grade?: undefined
+          }
+        | {
+            answer?: undefined
+            /** Whether the selection, a set of keys with `equals`, is right, for a correction `answer` can't express. */
+            grade: (sel: SpecialSet<NoInfer<K>>) => boolean
+          }
+      ),
+    ) => props,
+  ),
+  { config: step.config },
+)
 
 /**
  * Choices to pick, as buttons, inside a step's `Attempt`: one with radio buttons when `single`, else any.
@@ -149,53 +200,3 @@ export function Choices(props: {
     </div>
   )
 }
-
-type MultipleChoiceProps<K extends string> = Omit<
-  ComponentProps<typeof _MultipleChoice>,
-  'prompt' | 'choices' | 'answer' | 'grade' | 'shuffle'
-> & {
-  /** The question, never empty, even after a coach's message. */
-  prompt: JSX.Element
-  /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
-  choices: Options<K>
-  /** Whether to mix the choices, in the same order on every visit. */
-  shuffle?: boolean
-} & (
-    | {
-        /** The key of the right choice, or the keys of all right choices. */
-        answer: K | K[]
-        grade?: undefined
-      }
-    | {
-        answer?: undefined
-        /** Whether the selection, a set of keys with `equals`, is right, for a correction `answer` can't express. */
-        grade: (sel: SpecialSet<K>) => boolean
-      }
-  )
-
-type MultipleChoiceComponent = {
-  <K extends string>(props: MultipleChoiceProps<K>): JSX.Element
-  (props: ComponentProps<typeof _MultipleChoice>): JSX.Element
-} & Pick<typeof _MultipleChoice, 'config'>
-
-/**
- * A multiple choice question.
- * `choices` names each choice with a key, and `answer` gives the right key:
- * a single key shows radio buttons, a list shows checkboxes, all of which must be ticked.
- * `shuffle` mixes the choices, in the same order on every visit.
- * `single` shows radio buttons when `grade` decides, as when several choices are right but one is picked.
- * Prefer `answer` over `grade`: tests can check the answer without rendering.
- *
- * @example
- * <MultipleChoice
- *   id="derivee"
- *   prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
- *   choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x` }}
- *   answer="B"
- *   shuffle
- * />
- * // Several right choices, as checkboxes:
- * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
- *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
- */
-export const MultipleChoice: MultipleChoiceComponent = _MultipleChoice
