@@ -55,7 +55,7 @@ export const HeapSwaps = () => (
   <MultipleChoice
     skill="algorithms/heap"
     id="greedy-heap-swaps"
-    prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
+    prompt={() => <p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
     choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
     answer={'B'}
   />
@@ -80,7 +80,7 @@ export const JobsWithHeap = () => (
   <PythonCode
     skill="algorithms/heap"
     id="greedy-jobs-heap"
-    prompt={
+    prompt={() => (
       <>
         <p>
           <strong>Job sequencing, faster.</strong> Write{' '}
@@ -94,7 +94,7 @@ export const JobsWithHeap = () => (
           <code>job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])</code> is still 142.
         </p>
       </>
-    }
+    )}
     initialCode={dedent /* python */ `
       from heapq import heappop, heappush
       def job_sequencing(deadlines, profits):

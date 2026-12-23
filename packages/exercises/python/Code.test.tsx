@@ -11,7 +11,7 @@ setDefaultTimeout(120_000)
 
 describe('PythonCode', () => {
   const question = {
-    prompt: <p>Définissez une fonction moyenne(l).</p>,
+    prompt: () => <p>Définissez une fonction moyenne(l).</p>,
     tests: (expect: Expect) => ({
       'moyenne est correcte': expect.function('moyenne').toBehaveLike(
         dedent /* python */ `
@@ -67,7 +67,7 @@ describe('PythonCode', () => {
 
   test('with math, a student can use NumPy as on the page', async () => {
     const withNumpy = {
-      prompt: <p>Calculez la norme de (3, 4).</p>,
+      prompt: () => <p>Calculez la norme de (3, 4).</p>,
       math: true,
       tests: (expect: Expect) => ({ 'La norme est 5': expect.toShow(5.0) }),
     }
@@ -83,7 +83,7 @@ describe('PythonCode', () => {
 describe('PythonCode with input', () => {
   test('a student who reads two numbers and prints their sum is right', async () => {
     const question = {
-      prompt: <p>Lisez deux nombres et affichez leur somme.</p>,
+      prompt: () => <p>Lisez deux nombres et affichez leur somme.</p>,
       tests: (expect: Expect) => ({
         'Somme de 3 et 4': expect.withInput('3', '4').toShow(7),
         'Somme de -1 et 1': expect.withInput('-1', '1').toShow(0),
@@ -98,7 +98,7 @@ describe('PythonCode with input', () => {
 
 describe('What a student reads under a Python exercise', () => {
   const question = {
-    prompt: <p>Définissez une fonction moyenne(l).</p>,
+    prompt: () => <p>Définissez une fonction moyenne(l).</p>,
     tests: (expect: Expect) => ({
       'moyenne est correcte': expect.function('moyenne').toBehaveLike(
         dedent /* python */ `
@@ -155,7 +155,7 @@ describe('What a student reads under a Python exercise', () => {
   })
 
   const square = {
-    prompt: <p>Calculez le carré de 7.</p>,
+    prompt: () => <p>Calculez le carré de 7.</p>,
     tests: (expect: Expect) => ({
       'Résultat final': expect.toShow(49, {
         mistakes: { 'Tu as calculé le double de 7\u00a0: le carré multiplie 7 par lui-même.': 14 },
@@ -223,7 +223,7 @@ describe('What a student reads under a Python exercise', () => {
       () => (
         <PythonCode
           id="py-mistake-raised"
-          prompt={<p>Définissez pente.</p>}
+          prompt={() => <p>Définissez pente.</p>}
           tests={(expect) => ({
             pente: expect
               .function('pente')

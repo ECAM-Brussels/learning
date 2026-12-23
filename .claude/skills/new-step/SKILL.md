@@ -143,6 +143,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - A feedback remembers the earlier answers to the same question in the conversation, `ctx.attempts`,
   the first first, each with its `inputs`, `correct`, and the `note` the feedback gave it when asking again,
   `<ctx.Self note="near" />`: write « the second time… » from it, never with a context of your own.
+- A field is a component, placed where the prompt shows it: `<ctx.fields.attempt />`.
+  Data that holds JSX, such as a statement or a choice, is text or a component (`prompt={() => <p>…</p>}`, the `jsx` schema),
+  in a page as in a derived step's `data`; the step shows it with `<Content of={ctx.data.prompt} />`.
+  The server renders a page's first step, which the browser then hydrates: JSX given as such would be created out of order.
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:

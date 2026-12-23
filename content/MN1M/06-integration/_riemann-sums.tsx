@@ -137,12 +137,12 @@ export const PartitionSequence = () => {
     <Sequence id="partition">
       <PythonCode
         skill="numerical/integration/partition"
-        prompt={
+        prompt={() => (
           <p>
             Donnez le <strong>vecteur des points milieux</strong> d'une partition de l'intervalle{' '}
             {tex`[-2, 2]`} en {tex`50`} intervalles.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Le vecteur donné est correct': expect.output().toEqualThatOf(
             dedent /* python */ `
@@ -173,12 +173,12 @@ export const PartitionSequence = () => {
       />
       <PythonCode
         skill="numerical/integration/partition"
-        prompt={
+        prompt={() => (
           <p>
             Donnez les <strong>bornes droites</strong> d'une partition de l'intervalle{' '}
             {tex`[-3, 1]`} en {tex`70`} intervalles.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Le vecteur donné est correct': expect.output().toEqualThatOf(
             dedent /* python */ `
@@ -209,12 +209,12 @@ export const PartitionSequence = () => {
       />
       <PythonCode
         skill="numerical/integration/partition"
-        prompt={
+        prompt={() => (
           <p>
             Donnez le <strong>pas</strong> d'une partition de l'intervalle {tex`[-\pi, \pi]`}
             en {tex`40`} intervalles.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Le vecteur donné est correct': expect.output().toEqualThatOf('(2 * np.pi) / 40', {
             given: 'import numpy as np',
@@ -241,13 +241,13 @@ export const PartitionSequence = () => {
 export const AverageExample = () => (
   <Sequence id="average-example">
     <NumericalIntegral
-      prompt={
+      prompt={() => (
         <p>
           Estimez la valeur moyenne de la fonction {tex`f(x) = \sqrt{x}`} sur l'intervalle{' '}
           {tex`[0, 3]`} en utilisant les <strong>points milieux</strong> d'une partition de{' '}
           {tex`200`} intervalles.
         </p>
-      }
+      )}
       f="\sqrt{x}"
       a={0}
       b={3}
@@ -269,13 +269,13 @@ export const AverageExample = () => (
       }}
     />
     <NumericalIntegral
-      prompt={
+      prompt={() => (
         <p>
           Estimez la valeur moyenne de la fonction {tex`f(x) = \sin(x^2)`} sur l'intervalle{' '}
           {tex`[0, 2 \pi]`} en utilisant les <strong>points milieux</strong> d'une partition de{' '}
           {tex`150`} intervalles.
         </p>
-      }
+      )}
       f="\sin(x^2)"
       a={0}
       b={2 * Math.PI}
@@ -302,14 +302,14 @@ export const AverageExample = () => (
 export const KinematicsExample = () => (
   <Sequence id="kinematics-example">
     <NumericalIntegral
-      prompt={
+      prompt={() => (
         <p>
           Estimez le déplacement net d'un objet dont la vitesse est donnée par{' '}
           {tex`v(t) = 3t^2 + 2t + 1`} sur l'intervalle {tex`[0, 5]`} en utilisant les{' '}
           <strong>bornes droites</strong> (et non pas les points milieux) d'une partition de{' '}
           {tex`100`} intervalles.
         </p>
-      }
+      )}
       f="3x^2 + 2x + 1"
       a={0}
       b={5}
@@ -330,13 +330,13 @@ export const KinematicsExample = () => (
       }}
     />
     <NumericalIntegral
-      prompt={
+      prompt={() => (
         <p>
           Estimez le déplacement net d'un objet dont la vitesse est donnée par {tex`v(t) = \sin t`}{' '}
           sur l'intervalle {tex`[0, \pi]`} en utilisant les <strong>bornes droites</strong> (et non
           pas les points milieux) d'une partition de {tex`200`} intervalles.
         </p>
-      }
+      )}
       f="\sin(x)"
       a={0}
       b={Math.PI}

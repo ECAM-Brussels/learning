@@ -19,7 +19,7 @@ export const exactBinary = defineQuestion('exact-binary', {
 
     const inexact = ['0.1', '0.2', '0.3', '0.6', '0.7', '0.9']
     return {
-      prompt: <p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>,
+      prompt: () => <p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>,
       ...texChoices(
         fmt((numerator % 2 ** power) / 2 ** power),
         [...inexact.slice(seed), ...inexact.slice(0, seed)].filter((_, i) => i % 2 === 0),
@@ -40,7 +40,7 @@ export const vectorPower = defineQuestion('vector-power', {
   render: (data) => {
     const { a, b, c, k } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Que vaut{' '}
           <code>
@@ -73,7 +73,7 @@ export const norm = defineQuestion('norm', {
   render: (data) => {
     const { a, b } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Que vaut <code>np.linalg.norm({list([a, b])})</code>
           {'\u202f'}?
@@ -98,7 +98,7 @@ export const linspace = defineQuestion('linspace', {
     const stop = start + step * (n - 1)
     const points = (count: number, dx: number) => range(count).map((i) => start + i * dx)
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Que vaut <code>np.linspace({`${start}, ${fmt(stop)}, ${n}`})</code>
           {'\u202f'}?
@@ -127,7 +127,7 @@ export const missingReturn = defineQuestion('missing-return', {
 
     const value = a * x + b
     return {
-      prompt: (
+      prompt: () => (
         <>
           <p>Quel est le résultat du programme suivant{'\u202f'}?</p>
           <Highlight
@@ -157,7 +157,7 @@ export const segments = defineQuestion('segments', {
   render: (data) => {
     const { n } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Combien de segments de droite sont tracés par <code>plt.plot(x, y)</code> si{' '}
           <code>x</code> et <code>y</code> contiennent {tex`${n}`} valeurs{'\u202f'}?

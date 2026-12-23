@@ -9,13 +9,13 @@ export const HelloWorld = () => (
     message="Vive Python"
     initialCode={/* python */ `print('Hello world')`}
     solution={{ code: /* python */ `print('Vive Python')` }}
-    prompt={
+    prompt={() => (
       <p>
         Modifiez le code pour afficher le message <code>Vive Python</code> à la place de{' '}
         <code>Hello world</code>. Ensuite, cliquez sur le bouton <strong>Soumettre</strong> pour
         vérifier votre réponse.
       </p>
-    }
+    )}
   />
 )
 

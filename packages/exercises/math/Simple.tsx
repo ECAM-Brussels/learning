@@ -1,5 +1,5 @@
 import { Attempt } from '@learning/components'
-import { createStep, schemas, tex, type Expression } from '@learning/core'
+import { Content, createStep, schemas, tex, type Expression } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 
@@ -11,7 +11,7 @@ import * as v from 'valibot'
  * @example
  * <Simple
  *   id="integrale"
- *   prompt={<p>Que vaut {tex`\int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
+ *   prompt={() => <p>Que vaut {tex`\int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
  *   label="\int_0^1 x^2 \, \mathrm{d}x ="
  *   grade={(attempt) => attempt.isEqual('\frac{1}{3}')}
  * />
@@ -19,9 +19,9 @@ import * as v from 'valibot'
 export const Simple = createStep({
   schema: {
     data: {
-      /** The statement: text or JSX. */
+      /** The statement: text, or JSX as a component. */
       prompt: 'jsx',
-      /** What precedes the field, `Réponse:` by default: LaTeX when it contains `=`, or text or JSX. */
+      /** What precedes the field, `Réponse:` by default: LaTeX when it contains `=`, or text, or JSX as a component. */
       label: v.optional(schemas.jsx),
       /** Whether `label` is LaTeX, when the presence of `=` doesn't tell. */
       tex: v.optional(v.boolean()),
@@ -37,13 +37,14 @@ export const Simple = createStep({
     }
     return (
       <>
-        <div>{ctx.data.prompt}</div>
+        <div>
+          <Content of={ctx.data.prompt} />
+        </div>
         <Attempt>
-          <Show
-            when={isTex()}
-            fallback={ctx.data.label ?? 'Réponse:'}
-          >{tex`${ctx.data.label as string}`}</Show>
-          {ctx.fields.attempt}
+          <Show when={isTex()} fallback={<Content of={ctx.data.label ?? 'Réponse:'} />}>
+            {tex`${ctx.data.label as string}`}
+          </Show>
+          <ctx.fields.attempt />
         </Attempt>
       </>
     )

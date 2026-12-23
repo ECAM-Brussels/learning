@@ -86,13 +86,13 @@ export const Sudoku = () => (
   <Sequence id="graphs-sudoku">
     <MultipleChoice
       skill="algorithms/graphs/dfs"
-      prompt={
+      prompt={() => (
         <p>
           The vertices of the graph are the grids, partly filled, and an edge goes from a grid to
           each grid with one more digit, allowed by the rules. The solved grids are those without
           empty cells. Which exploration should look for them?
         </p>
-      }
+      )}
       choices={{
         A: 'BFS, since it finds the closest solved grid',
         B: 'DFS, since every solved grid lies at the same depth, and it only remembers the grids on its way',
@@ -103,7 +103,7 @@ export const Sudoku = () => (
     />
     <PythonCode
       skill="algorithms/graphs/dfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A grid is a list of 9 rows, each a list of 9 digits, 0 for an empty cell. Write{' '}
@@ -117,7 +117,7 @@ export const Sudoku = () => (
             <code>allowed(grid, 0, 2, 9)</code> is <code>False</code>, since 9 is in the box.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def allowed(grid, r, c, d):
             pass
@@ -154,7 +154,7 @@ export const Sudoku = () => (
     />
     <PythonCode
       skill="algorithms/graphs/dfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>solve(grid)</code>, which fills <code>grid</code> by DFS and returns{' '}
@@ -167,7 +167,7 @@ export const Sudoku = () => (
             first row becomes <code>[5, 3, 4, 6, 7, 8, 9, 1, 2]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def allowed(grid, r, c, d):
             pass
@@ -210,27 +210,27 @@ export const Sudoku = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           With {tex`k`} empty cells, how many grids can <code>solve</code> try, in the worst case?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(k)`,
-        B: tex`O(9k)`,
-        C: tex`O(k^9)`,
-        D: tex`O(9^k)`,
+        A: () => tex`O(k)`,
+        B: () => tex`O(9k)`,
+        C: () => tex`O(k^9)`,
+        D: () => tex`O(9^k)`,
       }}
       answer={'D'}
     />
     <MultipleChoice
       skill="algorithms/graphs/dfs"
-      prompt={
+      prompt={() => (
         <p>
           Python stops a recursion deeper than about 1000 calls. How deep can the calls of{' '}
           <code>solve</code> go?
         </p>
-      }
+      )}
       choices={{
         A: 'As deep as the number of empty cells, at most 81',
         B: 'As deep as the number of grids tried',

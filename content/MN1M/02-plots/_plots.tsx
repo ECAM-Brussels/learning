@@ -15,12 +15,12 @@ export const PiecewiseLinear = () => (
   <Sequence id="piecewise-linear">
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points {tex`(0, 0)`}
           , {tex`(1, 1)`}, et {tex`(2, 0)`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([0, 1, 2], [0, 1, 0]),
       })}
@@ -40,12 +40,12 @@ export const PiecewiseLinear = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points{' '}
           {tex`(3, -2)`}, {tex`(5, 7)`}, et {tex`(7, 3)`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([3, 5, 7], [-2, 7, 3]),
       })}
@@ -65,12 +65,12 @@ export const PiecewiseLinear = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe d'une fonction linéaire par morceaux passant par les points{' '}
           {tex`(-1, 4)`}, {tex`(2, 10)`}, et {tex`(5, -11)`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les points demandés': expect.matplotlib.line([-1, 2, 5], [4, 10, -11]),
       })}
@@ -95,11 +95,11 @@ export const Polynomials = () => (
   <Sequence id="polynomials">
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = x^2 - 5x + 3`} sur {tex`[-4, 4]`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient la courbe demandée': expect.matplotlib.plot('x**2 - 5*x + 3', -4, 4),
       })}
@@ -115,11 +115,11 @@ export const Polynomials = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = 1 / (x^2 + 1)`} sur {tex`[-1, 1]`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient la courbe demandée': expect.matplotlib.plot('1 / (x**2 + 1)', -1, 1),
       })}
@@ -135,11 +135,11 @@ export const Polynomials = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = x^3 - 3x^2 + 5x - 1`} sur {tex`[0, 7]`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient la courbe demandée': expect.matplotlib.plot(
           'x**3 - 3*x**2 + 5*x - 1',
@@ -164,11 +164,11 @@ export const Vectorization = () => (
   <Sequence id="vectorization">
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = \ln x`} sur {tex`[3, 7]`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient la courbe demandée': expect.matplotlib.plot('np.log(x)', 3, 7, {
           mistakes: {
@@ -189,11 +189,11 @@ export const Vectorization = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = \sqrt x`} sur {tex`[0, 9]`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient la courbe demandée': expect.matplotlib.plot('np.sqrt(x)', 0, 9),
       })}
@@ -214,12 +214,12 @@ export const PrettyPlots = () => (
   <Sequence id="pretty-plots">
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = x^3`} sur {tex`[-1, 1]`}. Assurez-vous que les axes sont
           affichés et correctement nommés.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les axes demandés': expect.code.toSatisfy(
           (code) =>
@@ -245,12 +245,12 @@ export const PrettyPlots = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = x^2`} sur {tex`[-2, 2]`}. Assurez-vous que les axes sont
           affichés et correctement nommés.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les axes demandés': expect.code.toSatisfy(
           (code) =>
@@ -276,13 +276,13 @@ export const PrettyPlots = () => (
     />
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez le graphe de {tex`f(x) = \cos x`} sur {tex`[-\pi, \pi]`}. Assurez-vous que les axes
           sont affichés, correctement nommés et que la grille est affichée. Le titre de la figure
           doit être {tex`\cos x`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les axes demandés': expect.code.toSatisfy(
           (code) =>
@@ -317,14 +317,14 @@ export const MultiplePlots = () => (
   <Sequence id="multiple-plots">
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez les graphes de {tex`f(x) = x^2`}, {tex`g(x) = \sqrt x`} et {tex`h(x) = x`} sur{' '}
           {tex`[0, 1]`}. Assurez-vous que les axes sont affichés, correctement nommés, que la grille
           est affichée, et que vous employez la <strong>même échelle</strong> pour {tex`x`} et{' '}
           {tex`y`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les axes demandés': expect.code.toSatisfy(
           (code) =>
@@ -373,14 +373,14 @@ export const MultiplePlots = () => (
     </Matplotlib>
     <Matplotlib
       skill="python/plotting"
-      prompt={
+      prompt={() => (
         <p>
           Tracez les graphes de {tex`f(x) = \sin x`} et{' '}
           {tex`g(x) = x - \frac{x^3} 6 + \frac{x^5} {120}`} sur {tex`[-\pi, \pi]`}. Assurez-vous que
           les axes sont correctement nommés et que la grille est affichée. Le titre de la figure
           doit être <Code>Approximation polynomiale</Code>.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La figure contient les axes demandés': expect.code.toSatisfy(
           (code) =>

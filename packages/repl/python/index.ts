@@ -87,7 +87,7 @@ export function createPython(transport: Transport<Options, PythonDone>) {
    * @example
    * <PythonCode
    *   id="carre"
-   *   prompt={<p>Définissez une fonction <code>carre</code>.</p>}
+   *   prompt={() => <p>Définissez une fonction <code>carre</code>.</p>}
    *   tests={(expect) => ({
    *     'carre est correcte': expect.function('carre').toBehaveLike('def carre(x):\n    return x * x', [[3], [-2], [0.5]]),
    *     "Pas d'appel à pow": expect.code.not.toCall('pow'),

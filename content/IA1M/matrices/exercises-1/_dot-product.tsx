@@ -23,7 +23,7 @@ export const randomDotProduct = () => {
 export const DotProduct = createDerivedStep(Simple, {
   schema: { x: 'vector', y: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
       </p>
@@ -60,7 +60,7 @@ export const SimilaritySign = createDerivedStep(MultipleChoice, {
   data: (props) => {
     const value = props.x.dot(props.y).N()
     return {
-      prompt: (
+      prompt: () => (
         <>
           <div class="flex justify-center">
             <TwoVectors x={props.x} y={props.y} />
@@ -136,12 +136,15 @@ export const Similarity = createStep({
         </p>
         {/* Each line gets its own mark once graded, rather than the grade of all three. */}
         <For each={['b', 'c', 'd'] as const}>
-          {(name, i) => (
-            <ctx.Attempt field={name}>
-              {tex`${letter(0)}^T${letter(i() + 1)}=`}
-              {ctx.fields[name]}
-            </ctx.Attempt>
-          )}
+          {(name, i) => {
+            const Field = ctx.fields[name]
+            return (
+              <ctx.Attempt field={name}>
+                {tex`${letter(0)}^T${letter(i() + 1)}=`}
+                <Field />
+              </ctx.Attempt>
+            )
+          }}
         </For>
       </>
     )
@@ -181,7 +184,7 @@ const SONGS = [
 export const SongRatings = () => (
   <Similarity people={SONGS}>
     <MultipleChoice
-      prompt={<p>Whose tastes are the most similar to Elise's?</p>}
+      prompt={() => <p>Whose tastes are the most similar to Elise's?</p>}
       choices={{ Farid: 'Farid', Gaia: 'Gaia', Hugo: 'Hugo' }}
       answer="Farid"
       shuffle
@@ -215,7 +218,7 @@ export const randomOrthogonal = () => {
 export const Orthogonal = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector' },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Are {tex`\mathbf{x}=${props.x}`} and {tex`\mathbf{y}=${props.y}`} orthogonal?
       </p>
@@ -249,7 +252,7 @@ export const randomMissingComponent = () => {
 export const MissingComponent = createDerivedStep(Simple, {
   schema: { x: 'vector', y: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <p>
         For which {tex`t`} are {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}{' '}
         orthogonal?
@@ -288,7 +291,7 @@ export const randomSquaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)
 export const SquaredNorm = createDerivedStep(Simple, {
   schema: { x: 'vector' },
   data: (data) => ({
-    prompt: <p>Compute the squared norm of {tex`\mathbf{x}=${data.x}`}.</p>,
+    prompt: () => <p>Compute the squared norm of {tex`\mathbf{x}=${data.x}`}.</p>,
     label: '||\\mathbf{x}||^2 =',
     grade: (attempt) => attempt.isEqual(data.x.dot(data.x)),
   }),
@@ -311,7 +314,7 @@ export const randomSquaredDistance = () => ({
 export const SquaredDistance = createDerivedStep(Simple, {
   schema: { x: 'vector', y: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Compute the squared distance between {tex`\mathbf{x}=${data.x}`} and{' '}
         {tex`\mathbf{y}=${data.y}`}.

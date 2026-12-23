@@ -210,9 +210,18 @@ export const CustomSchemas = {
     'Cette équation chimique est mal écrite.',
   ),
   /**
-   * Text or JSX, such as a statement: JSX is not saved with the answers, text is.
+   * Text, or JSX written as a component (`() => <p>…</p>`), such as a statement, which the step shows with `Content`:
+   * a component is not saved with the answers, text is.
    */
-  jsx: v.union([v.string(), omitFromJSON(v.custom<JSX.Element>(() => true))]),
+  jsx: v.union([
+    v.string(),
+    omitFromJSON(
+      v.custom<() => JSX.Element>(
+        (value) => typeof value === 'function',
+        'Écrivez le JSX comme un composant : () => <p>…</p>',
+      ),
+    ),
+  ]),
   /**
    * Text, such as the code a student writes.
    */

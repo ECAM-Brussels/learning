@@ -17,11 +17,13 @@ export const Print = createDerivedStep(PythonCode, {
     initialCode: v.optional(v.string()),
   },
   data: (data) => ({
-    prompt: data.prompt ?? (
-      <p>
-        Écrivez un programme Python qui affiche <code>{data.message}</code>
-      </p>
-    ),
+    prompt:
+      data.prompt ??
+      (() => (
+        <p>
+          Écrivez un programme Python qui affiche <code>{data.message}</code>
+        </p>
+      )),
     initialCode: data.initialCode,
     tests: (expect) => ({
       [`affiche "${data.message}"`]: expect

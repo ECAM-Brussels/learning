@@ -151,7 +151,7 @@ export function remediation<Data, Inputs, Computed = Nothing>(
           >
             {(found) => (
               <FinalQuestion
-                ask={
+                ask={() =>
                   spec.ask?.({ data: ctx.data, first }) ?? (
                     <p>D'où venait ta première réponse{' '}?</p>
                   )
@@ -242,7 +242,7 @@ async function diagnose<Data, Inputs, Computed = Nothing>(
  * then what follows, its children.
  */
 function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
-  ask: JSX.Element
+  ask: Text
   found: Offered<Data, Inputs, Computed>[]
   others: Offered<Data, Inputs, Computed>[]
   children?: JSX.Element
@@ -252,7 +252,7 @@ function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
   return (
     <MultipleChoice
       prompt={props.ask}
-      choices={new Map(offered().map((mistake, i) => [String(i), show(mistake.label)]))}
+      choices={new Map(offered().map((mistake, i) => [String(i), mistake.label]))}
       grade={(selection) => [...selection].every((key) => Number(key) < props.found.length)}
       single
       shuffle

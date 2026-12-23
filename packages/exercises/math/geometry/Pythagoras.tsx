@@ -176,7 +176,7 @@ export const PythagorasSquare = createStep({
       </p>
       <TriangleOf triangle={ctx.data} />
       <Attempt>
-        {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} {ctx.fields.square}
+        {tex`${ctx.data.sides[ctx.data.missing]}^2 =`} <ctx.fields.square />
       </Attempt>
     </>
   ),
@@ -239,7 +239,9 @@ export const PythagorasEquation = createStep({
     <>
       <p>Écris le théorème de Pythagore dans ce triangle.</p>
       <TriangleOf triangle={ctx.data} />
-      <Attempt>{ctx.fields.equation}</Attempt>
+      <Attempt>
+        <ctx.fields.equation />
+      </Attempt>
     </>
   ),
   grade: (ctx) => [
@@ -321,17 +323,17 @@ function BackToTheorem(props: {
       when={props.triangle.vertices === undefined && props.triangle.names}
       fallback={
         <MultipleChoice
-          prompt={
+          prompt={() => (
             <>
               <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
               <TriangleOf triangle={props.triangle} />
             </>
-          }
+          )}
           choices={{
-            right: tex`${relation(relations.right)}`,
-            hypotenuseA: tex`${relation(relations.hypotenuseA)}`,
-            hypotenuseB: tex`${relation(relations.hypotenuseB)}`,
-            lengths: tex`${relation(relations.lengths)}`,
+            right: () => tex`${relation(relations.right)}`,
+            hypotenuseA: () => tex`${relation(relations.hypotenuseA)}`,
+            hypotenuseB: () => tex`${relation(relations.hypotenuseB)}`,
+            lengths: () => tex`${relation(relations.lengths)}`,
           }}
           answer="right"
           shuffle
@@ -409,7 +411,7 @@ export const Pythagoras = createStep({
       </p>
       <TriangleOf triangle={ctx.data} />
       <Attempt>
-        {tex`${ctx.data.sides[ctx.data.missing]} =`} {ctx.fields.length}
+        {tex`${ctx.data.sides[ctx.data.missing]} =`} <ctx.fields.length />
       </Attempt>
     </>
   ),

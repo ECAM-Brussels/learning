@@ -16,7 +16,7 @@ export const Variables = createDerivedStep(PythonCode, {
     mistakes: omitFromJSON(v.optional(v.record(v.string(), v.union([v.number(), v.string()])))),
   },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>Définissez{'\u00a0'}:</p>
         <ul class="list-disc pl-8">

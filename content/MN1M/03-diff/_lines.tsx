@@ -13,7 +13,7 @@ export function Slope() {
       skill="numerical/finite-differences/secant"
       id="slope"
       fnName="pente"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Définissez une fonction <code>pente</code> qui prend deux listes en argument
@@ -32,7 +32,7 @@ export function Slope() {
             complétion de la première.
           </p>
         </>
-      }
+      )}
       tests={(expect) => ({
         '`pente` est correcte': expect.function('pente').toBehaveLike(
           dedent /* python */ `
@@ -91,11 +91,11 @@ export function Slope() {
           />
           <Simple
             skill="numerical/finite-differences/secant"
-            prompt={
+            prompt={() => (
               <p>
                 Quel aurait dû être la réponse{'\u202f'}? Calculez la <strong>pente réelle</strong>.
               </p>
-            }
+            )}
             grade={(attempt) => attempt.isEqual(`\\frac{1}{10}`)}
           >
             <p>
@@ -117,12 +117,12 @@ export function Secant() {
     <Sequence id="secant">
       <Matplotlib
         skill="python/plotting"
-        prompt={
+        prompt={() => (
           <p>
             Sur {tex`[-5, 5]`}, tracez le graphe de la droite ayant pour pente {tex`-2`} et passant
             par le point {tex`(-3, -4)`}. Nommez les axes.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'La droite est tracée': expect.matplotlib.plot('-2 * (x + 3) - 4', -5, 5, {
             mistakes: {
@@ -148,12 +148,12 @@ export function Secant() {
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
-        prompt={
+        prompt={() => (
           <p>
             Tracez le graphe de {tex`f(x) = \sin x`} sur {tex`[-\pi, \pi]`}, ainsi que de la droite
             qui croise le graphe en {tex`x = -2`} et {tex`x = 2`}. Nommez les axes.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de sin est tracée': expect.matplotlib.plot('np.sin(x)', -Math.PI, Math.PI),
           'La sécante est tracée': expect.matplotlib.plot(
@@ -192,12 +192,12 @@ export function Secant() {
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
-        prompt={
+        prompt={() => (
           <p>
             Tracez le graphe de {tex`f(x) = e^x`} sur {tex`[-1, 1]`}, ainsi que de la droite qui
             croise le graphe en {tex`x = 0`} et {tex`x = 0.01`}. Nommez les axes.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de exp est tracée': expect.matplotlib.plot('np.exp(x)', -1, 1),
           'La sécante est tracée': expect.matplotlib.plot(
@@ -230,13 +230,13 @@ export function Secant() {
       />
       <Matplotlib
         skill="numerical/finite-differences/secant"
-        prompt={
+        prompt={() => (
           <p>
             Tracez le graphe de {tex`f(x) = \cos x`} sur {tex`[-1, 3]`}. Nommez les axes. Ensuite,
             tracez les séquentes qui passent par {tex`a = 0.25`} et {tex`b = 0.25 + h`} pour{' '}
             {tex`h = 1`} et {tex`h = 0.1`}.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
           'La courbe de cos est tracée': expect.matplotlib.plot('np.cos(x)', -1, 3),

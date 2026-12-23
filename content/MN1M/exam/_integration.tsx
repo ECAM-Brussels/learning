@@ -19,7 +19,7 @@ export const midpoints = defineQuestion('midpoints', {
 
     const left = range(n).map((i) => a + i * dx)
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Quels sont les points milieux d'une partition de {tex`[${a}, ${fmt(a + n * dx)}]`} en{' '}
           {tex`${n}`} sous-intervalles{'\u202f'}?
@@ -53,7 +53,7 @@ export const integrationRule = defineQuestion('integration-rule', {
     const midpoint = sum((x) => f(x + dx / 2))
     const trapezes = sum((x) => (f(x) + f(x + dx)) / 2)
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Avec la {trapezoid ? 'règle des trapèzes' : 'méthode du point milieu'} et {tex`${n}`}{' '}
           sous-intervalle{n > 1 ? 's' : ''}, que vaut l'approximation de{' '}
@@ -90,7 +90,7 @@ export const integrationCode = defineQuestion('integration-code', {
       '(f(x) + 4 * f(x + dx / 2) + f(x + dx)) / 6',
     ][method]
     return {
-      prompt: (
+      prompt: () => (
         <>
           <p>Quelle méthode d'intégration est utilisée dans le code suivant{'\u202f'}?</p>
           <Highlight

@@ -1,5 +1,12 @@
 import { Attempt } from '@learning/components'
-import { createRandom, createStep, omitFromJSON, StepContext } from '@learning/core'
+import {
+  Content,
+  createRandom,
+  createStep,
+  omitFromJSON,
+  schemas,
+  StepContext,
+} from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, For, useContext, type ComponentProps } from 'solid-js'
 import * as v from 'valibot'
@@ -14,24 +21,19 @@ type SpecialSet<T extends string> = ReturnType<typeof convertToSet<T>>
 
 function Options<T extends v.GenericSchema<string>>(schema: T) {
   return v.union([
-    v.map(
-      schema,
-      v.custom<JSX.Element>(() => true),
-    ),
+    v.map(schema, schemas.jsx),
     v.pipe(
-      v.record(
-        schema,
-        v.custom<JSX.Element>(() => true),
-      ),
+      v.record(schema, schemas.jsx),
       v.transform((record) => new Map(Object.entries(record))),
     ),
   ])
 }
 
-type Options<K extends string> = Record<K, JSX.Element>
+type Options<K extends string> = Record<K, Content>
 
 const common = {
-  prompt: omitFromJSON(v.custom<JSX.Element>(() => true)),
+  // Missing, it is refused below, with a message the union's own would hide.
+  prompt: omitFromJSON(v.nullish(schemas.jsx)),
   choices: omitFromJSON(Options(v.string())),
   shuffle: v.optional(v.boolean(), false),
   /** Whether one choice is picked, with radio buttons: by default, when `answer` is a single key. */
@@ -60,8 +62,7 @@ const _MultipleChoice = createStep({
         }),
       ]),
       v.check(
-        ({ prompt }) =>
-          prompt !== null && prompt !== undefined && typeof prompt !== 'boolean' && prompt !== '',
+        ({ prompt }) => prompt !== null && prompt !== undefined && prompt !== '',
         'A multiple choice needs its question in prompt, even after a message of the coach',
       ),
     ),
@@ -90,9 +91,9 @@ const _MultipleChoice = createStep({
     })
     return (
       <>
-        {ctx.data.prompt}
+        <Content of={ctx.data.prompt} />
         <Choices
-          entries={entries() as [string, JSX.Element][]}
+          entries={entries() as [string, Content][]}
           single={single()}
           group={group()}
           selection={ctx.draft.current.selection}
@@ -109,7 +110,7 @@ const _MultipleChoice = createStep({
  * Their input is `data-field` `field`, `selection` by default, whose value is the keys picked.
  */
 export function Choices(props: {
-  entries: readonly (readonly [string, JSX.Element])[]
+  entries: readonly (readonly [string, Content])[]
   single: boolean
   /** The radio buttons' name, the same for every copy of a step so that they read as one question. */
   group: string
@@ -141,7 +142,7 @@ export function Choices(props: {
                   props.onChange(Array.from(previous))
                 }}
               />
-              {entry()[1]}
+              <Content of={entry()[1]} />
             </label>
           )}
         </For>
@@ -155,8 +156,8 @@ type MultipleChoiceProps<K extends string> = Omit<
   'prompt' | 'choices' | 'answer' | 'grade' | 'shuffle'
 > & {
   /** The question, never empty, even after a coach's message. */
-  prompt: JSX.Element
-  /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
+  prompt: Content
+  /** The choices, each named by a key, and shown as text or a component, such as `{ A: 'Oui', B: 'Non' }`. */
   choices: Options<K>
   /** Whether to mix the choices, in the same order on every visit. */
   shuffle?: boolean
@@ -189,13 +190,13 @@ type MultipleChoiceComponent = {
  * @example
  * <MultipleChoice
  *   id="derivee"
- *   prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
- *   choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x` }}
+ *   prompt={() => <p>Quelle fonction est égale à sa dérivée ?</p>}
+ *   choices={{ A: () => tex`x^2`, B: () => tex`e^x`, C: () => tex`\ln x` }}
  *   answer="B"
  *   shuffle
  * />
  * // Several right choices, as checkboxes:
- * <MultipleChoice id="paires" prompt={<p>Lesquelles sont paires ?</p>}
- *   choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\cos x` }} answer={['a', 'c']} />
+ * <MultipleChoice id="paires" prompt={() => <p>Lesquelles sont paires ?</p>}
+ *   choices={{ a: () => tex`x^2`, b: () => tex`x^3`, c: () => tex`\cos x` }} answer={['a', 'c']} />
  */
 export const MultipleChoice: MultipleChoiceComponent = _MultipleChoice

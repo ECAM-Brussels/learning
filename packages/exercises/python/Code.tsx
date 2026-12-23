@@ -1,5 +1,5 @@
 import { Coach, Code, InlineCode, TestResults } from '@learning/components'
-import { createStep, omitFromJSON } from '@learning/core'
+import { Content, createStep, omitFromJSON } from '@learning/core'
 import { python, type Check, type CheckResult } from '@learning/repl'
 import { explainError, type ErrorExplanation } from '@learning/repl/python/explain'
 import { mapAsync } from 'es-toolkit'
@@ -96,7 +96,7 @@ export function PythonMistake(props: {
  * @example
  * <PythonCode
  *   id="moyenne"
- *   prompt={<p>Définissez une fonction <code>moyenne(l)</code> qui renvoie la moyenne d'une liste.</p>}
+ *   prompt={() => <p>Définissez une fonction <code>moyenne(l)</code> qui renvoie la moyenne d'une liste.</p>}
  *   initialCode={'def moyenne(l):\n    '}
  *   tests={(expect) => ({
  *     'moyenne est correcte': expect.function('moyenne').toBehaveLike(
@@ -110,7 +110,7 @@ export function PythonMistake(props: {
  * <PythonCode
  *   id="sinus"
  *   math
- *   prompt={<p>Tracez le graphe de la fonction sinus sur [-3, 3].</p>}
+ *   prompt={() => <p>Tracez le graphe de la fonction sinus sur [-3, 3].</p>}
  *   tests={(expect) => ({ 'La courbe est tracée': expect.matplotlib.plot('np.sin(x)', -3, 3) })}
  * />
  */
@@ -206,7 +206,7 @@ export const PythonCode = createStep({
   prompt: (ctx) => {
     return (
       <>
-        {ctx.data.prompt}
+        <Content of={ctx.data.prompt} />
         <Code
           lang="python"
           children={ctx.draft.current.code ?? ctx.data.initialCode}

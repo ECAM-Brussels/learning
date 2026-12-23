@@ -11,7 +11,7 @@ import { cn } from './classes'
  * prompt: (ctx) => (
  *   <>
  *     <p>Calculez la dérivée de {tex`${ctx.data.f}`}.</p>
- *     <Attempt>{tex`f'(x) =`} {ctx.fields.attempt}</Attempt>
+ *     <Attempt>{tex`f'(x) =`} <ctx.fields.attempt /></Attempt>
  *   </>
  * )
  */
@@ -24,7 +24,7 @@ export const Attempt: ParentComponent<{
    * Use the prompt's `ctx.Attempt`, whose `field` can only name one of the step's inputs.
    *
    * @example
-   * <ctx.Attempt field="alpha">{tex`\alpha=`}{ctx.fields.alpha}</ctx.Attempt>
+   * <ctx.Attempt field="alpha">{tex`\alpha=`}<ctx.fields.alpha /></ctx.Attempt>
    */
   field?: string
 }> = (props) => {

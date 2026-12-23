@@ -93,12 +93,14 @@ export const PrefixCode = () => (
   <MultipleChoice
     skill="algorithms/greedy/huffman"
     id="greedy-prefix-code"
-    prompt={<p>Which of these codes is a prefix code, where no code is the start of another?</p>}
+    prompt={() => (
+      <p>Which of these codes is a prefix code, where no code is the start of another?</p>
+    )}
     choices={{
-      A: <code>a = 0, b = 01, c = 11</code>,
-      B: <code>a = 0, b = 10, c = 11</code>,
-      C: <code>a = 1, b = 10, c = 0</code>,
-      D: <code>a = 00, b = 0, c = 1</code>,
+      A: () => <code>a = 0, b = 01, c = 11</code>,
+      B: () => <code>a = 0, b = 10, c = 11</code>,
+      C: () => <code>a = 1, b = 10, c = 0</code>,
+      D: () => <code>a = 00, b = 0, c = 1</code>,
     }}
     answer={'B'}
   />
@@ -108,18 +110,18 @@ export const HuffmanEncode = () => (
   <MultipleChoice
     skill="algorithms/greedy/huffman"
     id="greedy-huffman-encode"
-    prompt={
+    prompt={() => (
       <p>
         With the code of <code>abracadabra</code>, <code>a = 0</code>, <code>c = 100</code>,{' '}
         <code>d = 101</code>, <code>b = 110</code> and <code>r = 111</code>, how is <code>cab</code>{' '}
         written?
       </p>
-    }
+    )}
     choices={{
-      A: <code>1001100</code>,
-      B: <code>1000110</code>,
-      C: <code>0100110</code>,
-      D: <code>100110</code>,
+      A: () => <code>1001100</code>,
+      B: () => <code>1000110</code>,
+      C: () => <code>0100110</code>,
+      D: () => <code>100110</code>,
     }}
     answer={'B'}
   />
@@ -129,11 +131,11 @@ export const HuffmanDecode = () => (
   <MultipleChoice
     skill="algorithms/greedy/huffman"
     id="greedy-huffman-decode"
-    prompt={
+    prompt={() => (
       <p>
         With the same code, which word is <code>1100111101</code>?
       </p>
-    }
+    )}
     choices={{ A: 'brad', B: 'bard', C: 'abra', D: 'drab' }}
     answer={'B'}
   />
@@ -143,12 +145,12 @@ export const HuffmanMississippi = () => (
   <MultipleChoice
     skill="algorithms/greedy/huffman"
     id="greedy-huffman-mississippi"
-    prompt={
+    prompt={() => (
       <p>
         On paper, build Huffman's tree for <code>mississippi</code>. How many bits does the text
         take with its code?
       </p>
-    }
+    )}
     choices={{ A: '11', B: '18', C: '21', D: '22' }}
     answer={'C'}
   />
@@ -158,7 +160,7 @@ export const HuffmanFrequencies = () => (
   <MultipleChoice
     skill="algorithms/greedy/huffman"
     id="greedy-huffman-frequencies"
-    prompt={
+    prompt={() => (
       <>
         <p>On paper, build Huffman's tree for a text of 20 letters, with these frequencies:</p>
         <table class="mx-auto">
@@ -177,7 +179,7 @@ export const HuffmanFrequencies = () => (
         </table>
         <p>How many bits does the text take with its code?</p>
       </>
-    }
+    )}
     choices={{ A: '40', B: '43', C: '47', D: '60' }}
     answer={'B'}
   />
@@ -188,49 +190,49 @@ export const HuffmanComplexity = () => (
   <Sequence id="greedy-huffman-complexity">
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           With {tex`n`} distinct letters, how many times does the <code>while</code> loop of{' '}
           <code>huffman</code> run?
         </p>
-      }
+      )}
       choices={{
-        A: tex`\log_2 n`,
-        B: tex`n - 1`,
-        C: tex`n`,
-        D: tex`2n`,
+        A: () => tex`\log_2 n`,
+        B: () => tex`n - 1`,
+        C: () => tex`n`,
+        D: () => tex`2n`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>huffman</code> grow with the number {tex`n`} of
           distinct letters, leaving out the counting of the letters?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           Without a heap, the "letters" are kept in an ordinary list, and the two least frequent are
           found by going through it. How does the running time grow then?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(n^3)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(n^3)`,
       }}
       answer={'C'}
     />

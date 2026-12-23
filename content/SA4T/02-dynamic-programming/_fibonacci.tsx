@@ -22,16 +22,16 @@ export const NaiveComplexity = () => (
   <MultipleChoice
     skill="algorithms/complexity/dynamic-programming"
     id="dp-naive-complexity"
-    prompt={
+    prompt={() => (
       <p>
         How does the running time of the naive <code>fib(n)</code> grow with <code>n</code>?
       </p>
-    }
+    )}
     choices={{
-      A: tex`O(n)`,
-      B: tex`O(n^2)`,
-      C: tex`O(n \log n)`,
-      D: tex`\text{exponential in } n`,
+      A: () => tex`O(n)`,
+      B: () => tex`O(n^2)`,
+      C: () => tex`O(n \log n)`,
+      D: () => tex`\text{exponential in } n`,
     }}
     answer={'D'}
   />
@@ -41,7 +41,7 @@ export const FibCalls = () => (
   <PythonCode
     skill="algorithms/dynamic-programming/memoization"
     id="dp-fib-calls"
-    prompt={
+    prompt={() => (
       <>
         <p>
           The naive <code>fib</code> calls itself again and again. Add a global counter{' '}
@@ -54,7 +54,7 @@ export const FibCalls = () => (
           <code>fib(2)</code>, <code>fib(1)</code> twice and <code>fib(0)</code>.
         </p>
       </>
-    }
+    )}
     initialCode={dedent /* python */ `
     calls = 0
 
@@ -88,17 +88,17 @@ export const MemoComplexity = () => (
   <MultipleChoice
     skill="algorithms/complexity/dynamic-programming"
     id="dp-memo-complexity"
-    prompt={
+    prompt={() => (
       <p>
         With memoization, how does the running time of <code>fib(n)</code> grow, counting additions
         as constant time?
       </p>
-    }
+    )}
     choices={{
-      A: tex`O(1)`,
-      B: tex`O(n)`,
-      C: tex`O(n^2)`,
-      D: tex`\text{exponential in } n`,
+      A: () => tex`O(1)`,
+      B: () => tex`O(n)`,
+      C: () => tex`O(n^2)`,
+      D: () => tex`\text{exponential in } n`,
     }}
     answer={'B'}
   />

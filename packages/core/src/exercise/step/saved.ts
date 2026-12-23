@@ -2,6 +2,9 @@ import {
   createEffect,
   createMemo,
   createOptimisticStore,
+  isHydrating,
+  onSettled,
+  refresh,
   useContext,
   type Accessor,
 } from 'solid-js'
@@ -39,6 +42,12 @@ export function useSavedStep<S extends StepSchema, B, A>(
     },
     { name: 'all' },
   )
+  // A step the server rendered hydrates with the answers the server found, without a guest's, which their browser holds:
+  // read them again once hydrated. Registered on both sides: on the server, `onSettled` takes a hydration key.
+  const hydrating = isHydrating()
+  onSettled(() => {
+    if (hydrating) void refresh(all)
+  })
   /**
    * The saved row, as the step's current version saves it,
    * or none when it is an answer to another exercise, which a page put in this one's place.

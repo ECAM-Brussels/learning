@@ -108,7 +108,7 @@ export const VectorFromPoints = createStep({
         />
       </Show>
       <Attempt>
-        {tex`\overrightarrow{AB}`} ( {ctx.fields.x} ; {ctx.fields.y} )
+        {tex`\overrightarrow{AB}`} ( <ctx.fields.x /> ; <ctx.fields.y /> )
       </Attempt>
     </>
   ),

@@ -38,7 +38,7 @@ export const DerivativeAtPoint = createStep({
           \frac{\mathrm d}{\mathrm d ${expr({ json: ctx.data.variable })}}
           \left. \left( ${ctx.data.f} \right) \right|_{${expr({ json: ctx.data.variable })} = ${ctx.data.x}} =
         `}{' '}
-        {ctx.fields.attempt}
+        <ctx.fields.attempt />
       </Attempt>
     </>
   ),
@@ -49,12 +49,12 @@ export const DerivativeAtPoint = createStep({
         {(derivativeCtx) => (
           <>
             <Simple
-              prompt={
+              prompt={() => (
                 <p>
                   Maintenant, évaluez {tex`${derivativeCtx.inputs.attempt}`} en{' '}
                   {tex`${expr({ json: ctx.data.variable })} = ${ctx.data.x}`}
                 </p>
-              }
+              )}
               grade={(attempt) =>
                 derivativeCtx.inputs.attempt
                   .subs({ [ctx.data.variable]: ctx.data.x })

@@ -129,7 +129,7 @@ export const ChainRule = createStep({
       </p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
-        {ctx.fields.outer} {tex`\cdot`} {ctx.fields.inner}
+        <ctx.fields.outer /> {tex`\cdot`} <ctx.fields.inner />
       </Attempt>
     </>
   ),
@@ -236,8 +236,8 @@ export const ProductRule = createStep({
       </p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
-        <Show when={ctx.data.constant}>{(k) => <>{tex`${k()} \Big(`}</>}</Show> {ctx.fields.du}{' '}
-        {tex`\cdot ${ctx.data.v} + ${ctx.data.u} \cdot`} {ctx.fields.dv}{' '}
+        <Show when={ctx.data.constant}>{(k) => <>{tex`${k()} \Big(`}</>}</Show> <ctx.fields.du />{' '}
+        {tex`\cdot ${ctx.data.v} + ${ctx.data.u} \cdot`} <ctx.fields.dv />{' '}
         <Show when={ctx.data.constant}>{tex`\Big)`}</Show>
       </Attempt>
     </>
@@ -271,8 +271,8 @@ export const QuotientRule = createStep({
       </p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
-        {tex`\frac{1}{\left(${ctx.data.v}\right)^2} \Big(`} {ctx.fields.du}{' '}
-        {tex`\cdot \left(${ctx.data.v}\right) - \left(${ctx.data.u}\right) \cdot`} {ctx.fields.dv}{' '}
+        {tex`\frac{1}{\left(${ctx.data.v}\right)^2} \Big(`} <ctx.fields.du />{' '}
+        {tex`\cdot \left(${ctx.data.v}\right) - \left(${ctx.data.u}\right) \cdot`} <ctx.fields.dv />{' '}
         {tex`\Big)`}
       </Attempt>
     </>

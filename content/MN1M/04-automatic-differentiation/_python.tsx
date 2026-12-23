@@ -18,12 +18,12 @@ export const SinSquaredImage = () => (
     id="sin-x2-image-at-1"
     label="f(1) ="
     tex
-    prompt={
+    prompt={() => (
       <p>
         Que vaut {tex`f(1)`}
         {'\u202f'}?
       </p>
-    }
+    )}
     grade={(attempt) => attempt.isEqual(0.8414709848078965)}
   />
 )
@@ -34,12 +34,12 @@ export const SinSquaredDerivative = () => (
     id="sin-x2-derivative-at-1"
     label="f'(1) ="
     tex
-    prompt={
+    prompt={() => (
       <p>
         Que vaut {tex`f'(1)`}
         {'\u202f'}?
       </p>
-    }
+    )}
     grade={(attempt) => attempt.isEqual(1.0806046117362795)}
   />
 )
@@ -112,12 +112,12 @@ export function DerivativeSequence() {
         <PythonCode
           skill="numerical/automatic-differentiation/dual-numbers"
           math
-          prompt={
+          prompt={() => (
             <p>
               Définir la fonction <code>{ex.name}</code> qui correspond à la dérivée de{' '}
               {tex`\displaystyle f(x) = ${ex.latex}`} en Python.
             </p>
-          }
+          )}
           tests={(expect) => ({
             ...Object.fromEntries(
               [ex.a, (ex.a + ex.b) / 2, ex.b].map((n) => [
@@ -176,13 +176,13 @@ export function DerivativeSequence() {
                   skill="python/plotting"
                   math
                   initialCode={ctx.inputs.code}
-                  prompt={
+                  prompt={() => (
                     <p>
                       Modifiez maintenant votre code pour afficher le graphe de{' '}
                       {tex`\displaystyle f(x) = ${ex.latex}`} et de sa dérivée sur l'intervalle{' '}
                       {tex`[${ex.a}, ${ex.b}]`}. Nommez les axes.
                     </p>
-                  }
+                  )}
                   tests={(expect) => ({
                     'graphe de f': expect.matplotlib.plot(expr(ex.latex).python(), ex.a, ex.b),
                     'graphe de la dérivée': expect.matplotlib.plot(derivative(), ex.a, ex.b),
@@ -247,13 +247,13 @@ export function TangentSequence() {
               <PythonCode
                 skill="numerical/automatic-differentiation/tangent"
                 math
-                prompt={
+                prompt={() => (
                   <p>
                     En utilisant la <strong>dérivation automatique</strong>, tracez le graphe de la
                     fonction {tex`\displaystyle f(x) = ${f}`} et de sa tangente en {tex`x = ${a}`}{' '}
                     sur l'intervalle {tex`[${I[0]}, ${I[1]}]`}. Nommez correctement les axes.
                   </p>
-                }
+                )}
                 tests={(expect) => ({
                   'Le graphe de f est tracé': expect.matplotlib.plot(expr(f).python(), ...I),
                   'La tangente est tracée': expect.matplotlib.plot(tangent(), ...I, {

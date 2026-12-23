@@ -44,7 +44,9 @@ export const FactorFromRoot = createStep({
         <strong>{tex`${ctx.data.root}`}</strong>
         {' '}?
       </p>
-      <Attempt>{ctx.fields.factor}</Attempt>
+      <Attempt>
+        <ctx.fields.factor />
+      </Attempt>
     </>
   ),
   feedback: (ctx) => {

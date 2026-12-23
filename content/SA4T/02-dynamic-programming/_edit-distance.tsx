@@ -50,7 +50,7 @@ export const EditDistance = () => (
   <Sequence id="dp-edit-distance">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             An edit inserts, deletes or replaces one character. Write{' '}
@@ -62,7 +62,7 @@ export const EditDistance = () => (
             k by s, replace e by i, and insert g.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -105,23 +105,23 @@ export const EditDistance = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>edit_distance(a, b)</code> grow with
           the lengths {tex`n`} and {tex`m`} of <code>a</code> and <code>b</code>?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n + m)`,
-        B: tex`O(nm \min(n, m))`,
-        C: tex`O(3^{n + m})`,
-        D: tex`O(nm)`,
+        A: () => tex`O(n + m)`,
+        B: () => tex`O(nm \min(n, m))`,
+        C: () => tex`O(3^{n + m})`,
+        D: () => tex`O(nm)`,
       }}
       answer={'D'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write <code>edit_path(a, b)</code>, which returns the
@@ -134,7 +134,7 @@ export const EditDistance = () => (
             <code>["kitten", "sitten", "sittin", "sitting"]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

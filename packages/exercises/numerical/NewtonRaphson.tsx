@@ -43,12 +43,14 @@ export const NewtonRaphson = createDerivedStep(PythonCode, {
   },
   data: (props) => ({
     math: true,
-    prompt: props.prompt ?? (
-      <p>
-        Appliquez {props.n} itération{props.n > 1 ? 's' : ''} de la méthode de Newton-Raphson à la
-        fonction {tex`f(x) = ${props.expr}`} en partant de {tex`x = ${props.x0}`}.
-      </p>
-    ),
+    prompt:
+      props.prompt ??
+      (() => (
+        <p>
+          Appliquez {props.n} itération{props.n > 1 ? 's' : ''} de la méthode de Newton-Raphson à la
+          fonction {tex`f(x) = ${props.expr}`} en partant de {tex`x = ${props.x0}`}.
+        </p>
+      )),
     tests: (expect) => {
       const counted = !(props.loop && props.n > 1)
       return {

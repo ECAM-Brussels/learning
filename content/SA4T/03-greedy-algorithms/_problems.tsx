@@ -7,12 +7,12 @@ export const GreedyCoins = () => (
   <MultipleChoice
     skill="algorithms/greedy/design"
     id="greedy-coins-30"
-    prompt={
+    prompt={() => (
       <p>
         With coins of 1, 10 and 25 cents, a greedy cashier gives 30 cents. How many coins does it
         give, and is it the fewest?
       </p>
-    }
+    )}
     choices={{
       A: '3 coins, the fewest',
       B: '6 coins, the fewest',
@@ -37,7 +37,7 @@ export const LargestNumber = () => (
   <Sequence id="greedy-largest-number">
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>largest_number(nums)</code>, which puts the non-negative integers of{' '}
@@ -52,7 +52,7 @@ export const LargestNumber = () => (
             <strong>Hint</strong>: look up <code>functools.cmp_to_key</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cmp_to_key
       def largest_number(nums):
@@ -101,17 +101,17 @@ export const LargestNumber = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>largest_number</code> grow with the number {tex`n`} of
           integers, counting the comparison of two of them as constant time?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(n!)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(n!)`,
       }}
       answer={'B'}
     />
@@ -133,7 +133,7 @@ export const FractionalKnapsack = () => (
   <Sequence id="greedy-fractional-knapsack">
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Item <code>i</code> weighs <code>weights[i]</code> and is worth <code>values[i]</code>,
@@ -147,7 +147,7 @@ export const FractionalKnapsack = () => (
             items whole, worth 60 + 100, then two thirds of the third, worth 80.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       def fractional_knapsack(weights, values, capacity):
           pass
@@ -189,29 +189,29 @@ export const FractionalKnapsack = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>fractional_knapsack</code> grow with the number of
           items {tex`n`} and the capacity {tex`W`}?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(nW)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(nW)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <p>
           The same rule, the best value per kilogram first, on the 0/1 knapsack of session 2, where
           each item is taken whole or not at all: with weights 10, 20, 30, values 60, 100, 120 and a
           capacity of 50, what does it give?
         </p>
-      }
+      )}
       choices={{
         A: '220, the best',
         B: '160, but 220 is possible',
@@ -262,12 +262,12 @@ export const ActivitySelection = () => (
   <Sequence id="greedy-activity-selection">
     <MultipleChoice
       skill="algorithms/greedy/activity-selection"
-      prompt={
+      prompt={() => (
         <p>
           A room hosts activities, each from a start time to an end time, one at a time. Which
           greedy rule always fits the most activities in the room?
         </p>
-      }
+      )}
       choices={{
         A: 'The shortest activity first',
         B: 'The activity that starts first',
@@ -278,7 +278,7 @@ export const ActivitySelection = () => (
     />
     <PythonCode
       skill="algorithms/greedy/activity-selection"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Each activity is a pair <code>(start, end)</code>, and an activity that ends at time{' '}
@@ -296,7 +296,7 @@ export const ActivitySelection = () => (
             don't overlap are right, in any order.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       def select_activities(activities):
           pass
@@ -333,17 +333,17 @@ export const ActivitySelection = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>select_activities</code> grow with the number {tex`n`}{' '}
           of activities?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'B'}
     />
@@ -368,7 +368,7 @@ export const JobSequencing = () => (
   <Sequence id="greedy-job-sequencing">
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Job <code>i</code> takes one unit of time, must be done by the time{' '}
@@ -383,7 +383,7 @@ export const JobSequencing = () => (
             profits 27, 100 and 15 in the slots 1, 2 and 3.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       def job_sequencing(deadlines, profits):
           pass
@@ -427,18 +427,18 @@ export const JobSequencing = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           When each job looks for its slot by going back one slot at a time from its deadline, how
           does the running time of <code>job_sequencing</code> grow, in the worst case, with the
           number {tex`n`} of jobs?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'C'}
     />

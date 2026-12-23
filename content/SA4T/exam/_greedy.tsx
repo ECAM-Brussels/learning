@@ -67,7 +67,7 @@ export const GreedyPractice = () => (
   <Sequence id="sa4t-exam-greedy">
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Child <code>i</code> is happy with a cookie of size at least <code>greed[i]</code>, and
@@ -79,7 +79,7 @@ export const GreedyPractice = () => (
             <code>satisfied([1, 2], [1, 2, 3])</code> is 2.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def satisfied(greed, sizes):
             pass
@@ -119,7 +119,7 @@ export const GreedyPractice = () => (
     />
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Balloon <code>(start, end)</code> spans the positions from <code>start</code> to{' '}
@@ -132,7 +132,7 @@ export const GreedyPractice = () => (
             is 2: at 6 and at 12, say.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def min_arrows(balloons):
             pass
@@ -169,7 +169,7 @@ export const GreedyPractice = () => (
     />
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A boat carries at most two people, whose weights add up to at most <code>limit</code>;
@@ -180,7 +180,7 @@ export const GreedyPractice = () => (
             <strong>Example</strong>: <code>boats([3, 2, 2, 1], 3)</code> is 3: (3), (2, 1) and (2).
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def boats(weights, limit):
             pass
@@ -215,7 +215,7 @@ export const GreedyPractice = () => (
     />
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Joining two ropes of lengths {tex`a`} and {tex`b`} costs {tex`a + b`}, and gives a rope
@@ -228,7 +228,7 @@ export const GreedyPractice = () => (
             = 9, then 6 + 9 = 15.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from heapq import heapify, heappop, heappush
 
@@ -270,7 +270,7 @@ export const GreedyPractice = () => (
     />
     <PythonCode
       skill="algorithms/greedy/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             From square <code>i</code> of a board, you may jump forward by at most{' '}
@@ -283,7 +283,7 @@ export const GreedyPractice = () => (
             1, then to 4.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def min_jumps(jumps):
             pass

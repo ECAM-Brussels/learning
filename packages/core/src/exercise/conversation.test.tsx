@@ -15,7 +15,7 @@ const Half = createStep({
   prompt: (ctx) => (
     <p>
       La moitié de {ctx.data.n}
-      {'\u202f'}? {ctx.fields.answer}
+      {'\u202f'}? <ctx.fields.answer />
     </p>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) * 2 === ctx.data.n,
@@ -26,7 +26,7 @@ const Double = createStep({
   prompt: (ctx) => (
     <p>
       Le double de {ctx.data.n}
-      {'\u202f'}? {ctx.fields.answer}
+      {'\u202f'}? <ctx.fields.answer />
     </p>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.n * 2,
@@ -43,7 +43,7 @@ const Pair = createStep({
   schema: { data: {}, inputs: { a: 'string', b: 'string' } },
   prompt: (ctx) => (
     <p>
-      {ctx.fields.a} et {ctx.fields.b}
+      <ctx.fields.a /> et <ctx.fields.b />
     </p>
   ),
   grade: (ctx) => ctx.inputs.a === '1' && ctx.inputs.b === '2',
@@ -63,13 +63,13 @@ const MarkedPair = createStep({
   prompt: (ctx) => (
     <>
       <p>
-        a{'\u00a0'}: {ctx.fields.a}
+        a{'\u00a0'}: <ctx.fields.a />
         <Show when={ctx.draft.correct !== undefined}>
           <Mark correct={ctx.draft.saved?.a === '1'} />
         </Show>
       </p>
       <p>
-        b{'\u00a0'}: {ctx.fields.b}
+        b{'\u00a0'}: <ctx.fields.b />
         <Show when={ctx.draft.correct !== undefined}>
           <Mark correct={ctx.draft.saved?.b === '2'} />
         </Show>
@@ -84,7 +84,7 @@ const Side = createStep({
   schema: { data: {}, inputs: { answer: 'string' } },
   prompt: (ctx) => (
     <p>
-      AC{'\u00a0'}: {ctx.fields.answer}
+      AC{'\u00a0'}: <ctx.fields.answer />
     </p>
   ),
   grade: (ctx) => ctx.inputs.answer === '4',
@@ -120,7 +120,7 @@ const Whole = createStep({
   },
   prompt: (ctx) => (
     <p>
-      Un entier{'\u00a0'}: {ctx.fields.answer}
+      Un entier{'\u00a0'}: <ctx.fields.answer />
     </p>
   ),
   grade: (ctx) => ctx.inputs.answer === '2',

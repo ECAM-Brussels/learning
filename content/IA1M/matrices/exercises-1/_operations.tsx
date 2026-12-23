@@ -19,16 +19,16 @@ export const Transpose = createDerivedStep(MultipleChoice, {
   data: (props) => {
     const reversed = vector([...props.x.components].reverse())
     return {
-      prompt: (
+      prompt: () => (
         <p>
           What is {tex`\mathbf{x}^T`} for {tex`\mathbf{x}=${props.x}`}?
         </p>
       ),
       choices: {
-        row: tex`${props.x.transpose()}`,
-        reversedRow: tex`${reversed.transpose()}`,
-        column: tex`${props.x}`,
-        reversedColumn: tex`${reversed}`,
+        row: () => tex`${props.x.transpose()}`,
+        reversedRow: () => tex`${reversed.transpose()}`,
+        column: () => tex`${props.x}`,
+        reversedColumn: () => tex`${reversed}`,
       },
       answer: 'row',
       shuffle: true,
@@ -52,7 +52,7 @@ export const randomVectorSum = () => ({
 export const VectorSum = createDerivedStep(VectorAnswer, {
   schema: { x: 'vector', y: 'vector' },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Compute the sum of {tex`\mathbf{x}=${props.x}`} and {tex`\mathbf{y}=${props.y}`}.
       </p>
@@ -77,7 +77,7 @@ export const randomVectorDifference = () => ({
 export const VectorDifference = createDerivedStep(VectorAnswer, {
   schema: { x: 'vector', y: 'vector' },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Compute the difference of {tex`\mathbf{x}=${props.x}`} and {tex`\mathbf{y}=${props.y}`}.
       </p>
@@ -104,7 +104,7 @@ export const ScalarMultiple = createDerivedStep(VectorAnswer, {
   data: (props) => {
     const multiple = expr('a\\mathbf{x}').subs({ a: props.alpha })
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Compute {tex`${multiple}`} for {tex`\mathbf{x}=${props.x}`}.
         </p>
@@ -141,7 +141,7 @@ export const LinearCombination = createDerivedStep(VectorAnswer, {
   data: (props) => {
     const combination = expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: props.alpha, b: props.beta })
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Compute {tex`${combination}`} for {tex`\mathbf{x}=${props.x}`} and{' '}
           {tex`\mathbf{y}=${props.y}`}.

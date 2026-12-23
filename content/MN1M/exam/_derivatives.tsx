@@ -13,7 +13,7 @@ export const secant = defineQuestion('secant', {
   render: (data) => {
     const { a, b } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = ${a}`} et {tex`x = ${b}`}
           {'\u202f'}?
@@ -35,7 +35,7 @@ export const differenceQuotient = defineQuestion('difference-quotient', {
   render: (data) => {
     const { a, h, central } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Pour {tex`f(x) = x^2`}, {tex`a = ${a}`} et {tex`h = ${h}`}, que vaut le quotient
           différentiel {central ? 'central' : 'avant'}{' '}
@@ -67,7 +67,7 @@ export const dualProduct = defineQuestion('dual-product', {
   render: (data) => {
     const { a, b, c, d } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Que vaut {tex`(${dual(a, b)})(${dual(c, d)})`} après simplification{'\u202f'}?
         </p>
@@ -92,7 +92,7 @@ export const tangent = defineQuestion('tangent', {
   render: (data) => {
     const { a, value, slope } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Le code <code>f({a} + epsilon)</code> affiche <code>{dual(value, slope, 'ε')}</code>.
           Quelle est l'équation de la tangente au graphe de {tex`f`} en {tex`x = ${a}`}
@@ -117,7 +117,7 @@ export const newtonRoot = defineQuestion('newton-root', {
 
     const step = (x0 ** 2 - c) / (2 * x0)
     return {
-      prompt: (
+      prompt: () => (
         <p>
           En appliquant une itération de Newton-Raphson à {tex`f(x) = x^2 - ${c}`} en partant de{' '}
           {tex`x_0 = ${x0}`}, que vaut {tex`x_1`}

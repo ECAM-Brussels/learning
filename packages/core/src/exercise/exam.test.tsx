@@ -18,7 +18,11 @@ const Question = (props: { id: string }) => (
     schema={{ data: {}, inputs: { answer: 'string' } }}
     data={{}}
     grade={({ inputs }) => inputs.answer === '5'}
-    prompt={(p) => <div>{p.fields.answer}</div>}
+    prompt={(p) => (
+      <div>
+        <p.fields.answer />
+      </div>
+    )}
   />
 )
 

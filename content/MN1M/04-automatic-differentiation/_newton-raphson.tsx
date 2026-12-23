@@ -58,14 +58,14 @@ export function NewtonRaphsonAnimation(props: { twoIterations?: boolean }) {
 
 export const NewtonRaphsonSqrt3 = () => (
   <NewtonRaphson
-    prompt={
+    prompt={() => (
       <>
         <p>
           Déterminez une racine approchée de {tex`f(x) = x^2 - 3`} en utilisant une approximation de{' '}
           {tex`f(x)`} par sa tangente en {tex`x_0 = 1.5`}.
         </p>
       </>
-    }
+    )}
     id="newton-raphson-sqrt3"
     expr="x^2 - 3"
     x0={1.5}

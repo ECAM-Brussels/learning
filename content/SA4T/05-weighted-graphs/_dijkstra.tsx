@@ -62,7 +62,7 @@ export const DijkstraByHand = createStep({
       <Attempt>
         <div class="my-4 max-w-full min-w-0 space-y-4">
           <label class="block">
-            Order (e.g. <code>A, B, C, D, E, F</code>): {ctx.fields.order}
+            Order (e.g. <code>A, B, C, D, E, F</code>): <ctx.fields.order />
           </label>
           <table class="border-collapse text-center">
             <tbody>

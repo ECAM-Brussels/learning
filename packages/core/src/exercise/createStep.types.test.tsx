@@ -22,7 +22,7 @@ const Sum = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => {
     expectTypeOf(ctx.data).toEqualTypeOf<{ a: number; b: number }>()
-    expectTypeOf(ctx.fields).toEqualTypeOf<{ answer: JSX.Element }>()
+    expectTypeOf(ctx.fields).toEqualTypeOf<{ answer: () => JSX.Element }>()
     expectTypeOf(ctx.draft.current).toEqualTypeOf<{ answer?: string }>()
     ctx.draft.set('answer', 'x')
     ctx.draft.set('answer', (previous) => `${previous ?? ''}x`)
@@ -30,7 +30,7 @@ const Sum = createStep({
     ctx.draft.set('answr', 'x')
     // @ts-expect-error -- an answer is entered as text.
     ctx.draft.set('answer', 1)
-    return ctx.fields.answer
+    return <ctx.fields.answer />
   },
   grade: (ctx) => {
     expectTypeOf(ctx.data).toEqualTypeOf<{ a: number; b: number }>()
@@ -54,7 +54,7 @@ describe('createStep', () => {
       prompt: (ctx) => {
         expectTypeOf(ctx.data.f).toEqualTypeOf<Expression<'output'>>()
         expectTypeOf(ctx.data.u).toExtend<Vector>()
-        expectTypeOf(ctx.data.prompt).toEqualTypeOf<string | JSX.Element>()
+        expectTypeOf(ctx.data.prompt).toEqualTypeOf<string | (() => JSX.Element) | undefined>()
         return null
       },
       grade: (ctx) => {
@@ -68,7 +68,7 @@ describe('createStep', () => {
   test('takes a vector as its components, or written whole', () => {
     const Opposite = createStep({
       schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
-      prompt: (ctx) => ctx.fields.y,
+      prompt: (ctx) => <ctx.fields.y />,
       grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
     })
     accepts(() => <Opposite id="opposite" x={['1', '-2']} />)

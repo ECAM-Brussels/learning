@@ -1,5 +1,5 @@
 import { Attempt, Heading, Meta } from '@learning/components'
-import { createDerivedStep, Exam, Exercise, expr, Sequence, tex } from '@learning/core'
+import { Content, createDerivedStep, Exam, Exercise, expr, Sequence, tex } from '@learning/core'
 import { paths } from '@learning/ecam/router'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
@@ -28,11 +28,13 @@ function DiagnosticTest() {
       <Heading level={2}>Trigonométrie</Heading>
       <Sequence id="diagnostic-test-trigonometry">
         <TrueOrFalse
-          prompt={params.group === 'A' ? tex`\sin(\pi-x) = -\sin x` : tex`\cos(\pi-x) = \cos x`}
+          prompt={() =>
+            params.group === 'A' ? tex`\sin(\pi-x) = -\sin x` : tex`\cos(\pi-x) = \cos x`
+          }
           answer={false}
         />
         <MultipleChoice
-          prompt={
+          prompt={() => (
             <>
               <p>On considère le triangle isocèle suivant, où le coté {tex`AB`} mesure 5 cm.</p>
               <img
@@ -45,12 +47,12 @@ function DiagnosticTest() {
                 {'\u202f'}?
               </p>
             </>
-          }
+          )}
           choices={{
-            A: tex`\frac{5\sqrt{5}}{2}`,
-            B: tex`\frac{5\sqrt{6}}{2}`,
-            C: tex`5\sqrt{2}`,
-            D: tex`5\sqrt{3}`,
+            A: () => tex`\frac{5\sqrt{5}}{2}`,
+            B: () => tex`\frac{5\sqrt{6}}{2}`,
+            C: () => tex`5\sqrt{2}`,
+            D: () => tex`5\sqrt{3}`,
           }}
           grade={(sel) => sel.equals(['D'])}
         />
@@ -82,7 +84,7 @@ function DiagnosticTest() {
               <p>
                 <Attempt class="justify-start">
                   {tex`x=`}
-                  {ctx.fields.attempt}
+                  <ctx.fields.attempt />
                 </Attempt>
               </p>
             </>
@@ -93,12 +95,12 @@ function DiagnosticTest() {
       <Heading level={2}>Vecteurs</Heading>
       <Sequence id="diagnostic-test-vectors">
         <TrueOrFalse
-          prompt={
+          prompt={() => (
             <p>
               pour tous vecteurs {tex`\vec{a}`} et {tex`\vec{b}`}, on a{' '}
               {tex`\left\lVert\vec{a} + \vec{b}\right\rVert = \lVert\vec{a}\rVert + \lVert\vec{b}\rVert`}
             </p>
-          }
+          )}
           answer={false}
         />
         <Exercise
@@ -118,7 +120,7 @@ function DiagnosticTest() {
                 </p>
                 <p class="mt-4">
                   <Attempt>
-                    {tex`\vec{u} \cdot \vec{v} =`} {ctx.fields.attempt}
+                    {tex`\vec{u} \cdot \vec{v} =`} <ctx.fields.attempt />
                   </Attempt>
                 </p>
               </>
@@ -143,16 +145,16 @@ function DiagnosticTest() {
           )}
         />
         <TrueOrFalse
-          prompt={
+          prompt={() => (
             <p>
               si {tex`\vec{u} \times \vec{v} = \vec{0}`}, alors {tex`\vec{u} = \vec{0}`} ou{' '}
               {tex`\vec{v} = \vec{0}`}
             </p>
-          }
+          )}
           answer={false}
         />
         <MultipleChoice
-          prompt={
+          prompt={() => (
             <>
               <p>En utilisant les propriétés, calculez{'\u00a0'}:</p>
               <div class="flex justify-center">
@@ -160,13 +162,13 @@ function DiagnosticTest() {
               </div>
               <p>Cochez la bonne réponse{'\u00a0'}:</p>
             </>
-          }
+          )}
           choices={{
-            A: tex`\overrightarrow{1_y}`,
-            B: tex`-\overrightarrow{1_y}`,
-            C: tex`1`,
-            D: tex`\vec{0}`,
-            E: <>Cette expression n'a pas de sens</>,
+            A: () => tex`\overrightarrow{1_y}`,
+            B: () => tex`-\overrightarrow{1_y}`,
+            C: () => tex`1`,
+            D: () => tex`\vec{0}`,
+            E: () => <>Cette expression n'a pas de sens</>,
           }}
           grade={(sel) => sel.equals(['B'])}
         />
@@ -187,7 +189,9 @@ function DiagnosticTest() {
                   {tex`${amount()}`} &euro;, combien d'argent lui reste-t-elle{'\u202f'}?
                 </p>
                 <p class="mt-4">
-                  <Attempt>Il lui reste {ctx.fields.attempt} &euro;.</Attempt>
+                  <Attempt>
+                    Il lui reste <ctx.fields.attempt /> &euro;.
+                  </Attempt>
                 </p>
               </>
             )
@@ -195,7 +199,7 @@ function DiagnosticTest() {
           grade={(ctx) => ctx.inputs.attempt.isEqual(ctx.data.a)}
         />
         <TrueOrFalse
-          prompt={
+          prompt={() =>
             params.group === 'A' ? (
               <p>
                 {tex`\sqrt{x^2-16} = x-4`} pour tout réel {tex`x`}
@@ -212,7 +216,7 @@ function DiagnosticTest() {
           generate={() => {
             const b = sample([3, 4, 5, 6, 7, 8])
             return {
-              prompt: (
+              prompt: () => (
                 <>
                   <p>
                     Pour un nombre {tex`a\in \mathbb{R}`}, quelle est la distance entre {tex`a`} et{' '}
@@ -222,11 +226,11 @@ function DiagnosticTest() {
                 </>
               ),
               choices: {
-                A: <>{tex`${b}-a`}</>,
-                B: <>{tex`a-${b}`}</>,
-                C: <>{tex`|a-${b}|`}</>,
-                D: <>{tex`|${b}+a|`}</>,
-                E: <>{tex`|a|-|${b}|`}</>,
+                A: () => <>{tex`${b}-a`}</>,
+                B: () => <>{tex`a-${b}`}</>,
+                C: () => <>{tex`|a-${b}|`}</>,
+                D: () => <>{tex`|${b}+a|`}</>,
+                E: () => <>{tex`|a|-|${b}|`}</>,
               },
               grade: (sel) => sel.equals(['C']),
             }
@@ -246,7 +250,7 @@ function DiagnosticTest() {
                 <p>Complétez le carré{'\u00a0'}:</p>
                 <p>
                   <Attempt>
-                    {tex`${expression()} = `} {ctx.fields.attempt}
+                    {tex`${expression()} = `} <ctx.fields.attempt />
                   </Attempt>
                 </p>
               </>
@@ -275,7 +279,7 @@ function DiagnosticTest() {
               </div>
               <p>
                 <Attempt class="justify-start">
-                  {tex`x =`} {ctx.fields.x}, {tex`y =`} {ctx.fields.y}
+                  {tex`x =`} <ctx.fields.x />, {tex`y =`} <ctx.fields.y />
                 </Attempt>
               </p>
             </>
@@ -289,7 +293,7 @@ function DiagnosticTest() {
           }}
         />
         <TrueOrFalse
-          prompt={
+          prompt={() => (
             <p>
               Lors de la résolution d'un système linéaire à trois équations et trois inconnues,
               supposons qu'on obtient par la méthode de Gauss la forme réduite suivante{'\u00a0'}:
@@ -301,7 +305,7 @@ function DiagnosticTest() {
               \end{array} \right.`}
               Cela veut dire que {tex`z = 0`}.
             </p>
-          }
+          )}
           answer={false}
         />
       </Sequence>
@@ -325,7 +329,7 @@ function DiagnosticTest() {
                 </p>
                 <p class="mt-4">
                   <Attempt>
-                    {ctx.fields.attempt} cm{' '}
+                    <ctx.fields.attempt /> cm{' '}
                     <i>(vous pouvez introduire un nombre, ou alors un calcul)</i>
                   </Attempt>
                 </p>
@@ -364,7 +368,9 @@ function DiagnosticTest() {
                   d'équation {tex`${equation()}`}.
                 </p>
                 <p class="mt-4">
-                  <Attempt>{ctx.fields.attempt}</Attempt>
+                  <Attempt>
+                    <ctx.fields.attempt />
+                  </Attempt>
                 </p>
               </>
             )
@@ -376,18 +382,18 @@ function DiagnosticTest() {
           }
         />
         <MultipleChoice
-          prompt={
+          prompt={() => (
             <>
               <p>
                 Pour translater une conique de 3 vers la droite, on remplace {tex`x`} par{'\u00a0'}:
               </p>
             </>
-          }
+          )}
           choices={{
-            A: tex`x-3`,
-            B: tex`x+3`,
-            C: tex`\frac{x}{3}`,
-            D: tex`-\frac{x}{3}`,
+            A: () => tex`x-3`,
+            B: () => tex`x+3`,
+            C: () => tex`\frac{x}{3}`,
+            D: () => tex`-\frac{x}{3}`,
           }}
           grade={(sel) => sel.equals(['A'])}
         />
@@ -399,10 +405,12 @@ function DiagnosticTest() {
 const TrueOrFalse = createDerivedStep(MultipleChoice, {
   schema: { prompt: 'jsx', answer: v.boolean() },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <div>
         <p>Vrai ou faux{'\u00a0'}:</p>
-        <p>{props.prompt}</p>
+        <p>
+          <Content of={props.prompt} />
+        </p>
       </div>
     ),
     choices: new Map([

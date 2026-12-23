@@ -39,7 +39,7 @@ export const HouseRobber = () => (
   <Sequence id="dp-house-robber">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A burglar visits a street of houses, <code>houses[i]</code> being the loot in house{' '}
@@ -51,7 +51,7 @@ export const HouseRobber = () => (
             houses 0, 2 and 4: 2 + 9 + 1.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -89,23 +89,23 @@ export const HouseRobber = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>max_loot</code> grow with the number
           of houses {tex`n`}?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n^2)`,
-        C: tex`O(2^n)`,
-        D: tex`O(n \log n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n^2)`,
+        C: () => tex`O(2^n)`,
+        D: () => tex`O(n \log n)`,
       }}
       answer={'A'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write <code>loot_houses(houses)</code>, which returns
@@ -117,7 +117,7 @@ export const HouseRobber = () => (
             <code>[0, 2, 4]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

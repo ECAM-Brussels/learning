@@ -8,7 +8,7 @@ export function Derivatives() {
     <Sequence id="derivatives">
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -26,7 +26,7 @@ export function Derivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de f est tracée': expect.matplotlib.plot('np.sin(x)', -1, 1),
           'La dérivée approchée par le quotient central est tracée': expect.matplotlib.plot(
@@ -73,7 +73,7 @@ export function Derivatives() {
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -91,7 +91,7 @@ export function Derivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de f est tracée': expect.matplotlib.plot('np.exp(x)', -1, 1),
           'La dérivée approchée par le quotient central est tracée': expect.matplotlib.plot(
@@ -138,7 +138,7 @@ export function Derivatives() {
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -158,7 +158,7 @@ export function Derivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La dérivée de f est tracée': expect.matplotlib.plot('-np.exp(-x)', -1, 1, {
             mistakes: {
@@ -208,7 +208,7 @@ export function SecondDerivatives() {
     <Sequence id="second-derivatives">
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -224,7 +224,7 @@ export function SecondDerivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La dérivée seconde de f est tracée': expect.matplotlib.plot('-np.sin(x)', -1, 1),
           'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(
@@ -262,7 +262,7 @@ export function SecondDerivatives() {
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -278,7 +278,7 @@ export function SecondDerivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La dérivée seconde de f est tracée': expect.matplotlib.plot('-np.cos(x)', -1, 1),
           'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(
@@ -316,7 +316,7 @@ export function SecondDerivatives() {
       />
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-1, 1]`}, tracez les courbes suivantes{'\u00a0'}:
@@ -332,7 +332,7 @@ export function SecondDerivatives() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La dérivée seconde de f est tracée': expect.matplotlib.plot('np.exp(-x)', -1, 1),
           'Son approximation par deux quotients centraux est tracée': expect.matplotlib.plot(

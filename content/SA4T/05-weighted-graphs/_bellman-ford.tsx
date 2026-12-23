@@ -66,7 +66,7 @@ export const BellmanFord = () => (
   <Sequence id="weighted-bellman-ford">
     <PythonCode
       skill="algorithms/graphs/bellman-ford"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>bellman_ford(graph, start)</code>, which returns a dictionary of the
@@ -82,7 +82,7 @@ export const BellmanFord = () => (
             .
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def bellman_ford(graph, start):
             pass
@@ -138,29 +138,29 @@ export const BellmanFord = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>bellman_ford</code> grow, with {tex`V`} vertices and{' '}
           {tex`E`} edges?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(V + E)`,
-        B: tex`O((V + E) \log V)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^3)`,
+        A: () => tex`O(V + E)`,
+        B: () => tex`O((V + E) \log V)`,
+        C: () => tex`O(V \cdot E)`,
+        D: () => tex`O(V^3)`,
       }}
       answer={'C'}
     />
     <PythonCode
       skill="algorithms/graphs/bellman-ford"
-      prompt={
+      prompt={() => (
         <p>
           <strong>Bonus.</strong> Write <code>has_negative_cycle(graph, start)</code>, which tells
           whether a negative cycle can be reached from <code>start</code>. After {tex`V - 1`}{' '}
           rounds, what would one more round do?
         </p>
-      }
+      )}
       initialCode={dedent /* python */ `
         def has_negative_cycle(graph, start):
             pass

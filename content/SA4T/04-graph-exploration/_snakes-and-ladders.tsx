@@ -128,20 +128,20 @@ export const SnakesAndLadders = () => (
   <Sequence id="graphs-snakes-and-ladders">
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           On a board of {tex`n`} squares, a throw of a die moves a token from 1 to 6 squares
           forward, then up a ladder or down a snake if it lands at its foot or on its head. As a
           graph, with the squares as vertices and an edge for each throw, how many edges are there,
           at most?
         </p>
-      }
-      choices={{ A: tex`n`, B: tex`6n`, C: tex`n^2`, D: tex`6^n` }}
+      )}
+      choices={{ A: () => tex`n`, B: () => tex`6n`, C: () => tex`n^2`, D: () => tex`6^n` }}
       answer={'B'}
     />
     <PythonCode
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             The squares are numbered from 1 to <code>n</code>, and <code>jumps</code> sends the foot
@@ -156,7 +156,7 @@ export const SnakesAndLadders = () => (
             22, then to 28 and 30.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def min_throws(n, jumps):
             pass
@@ -205,28 +205,28 @@ export const SnakesAndLadders = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>min_throws</code> grow with the number {tex`n`} of
           squares?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(6^n)`,
+        A: () => tex`O(\log n)`,
+        B: () => tex`O(n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(6^n)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <p>
           A player who chooses the number on the die always takes the one that leads furthest, after
           the snake or the ladder. Does that give the fewest throws?
         </p>
-      }
+      )}
       choices={{
         A: 'Yes, going further can only help',
         B: 'Yes, but only without snakes',

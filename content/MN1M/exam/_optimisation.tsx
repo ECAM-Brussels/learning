@@ -10,7 +10,7 @@ export const secondDerivativeDual = defineQuestion('second-derivative-dual', {
   render: (data) => {
     const { a, n } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
           {tex`\epsilon\delta`} dans {tex`(${a} + \epsilon + \delta)^${n}`}
@@ -39,7 +39,7 @@ export const newtonMinimum = defineQuestion('newton-minimum', {
   render: (data) => {
     const { a, b, c, x0 } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           En appliquant une itération de Newton-Raphson pour minimiser{' '}
           {tex`f(x) = ${a === 1 ? '' : a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}x + ${c}`} en
@@ -63,7 +63,7 @@ export const gradientDescent = defineQuestion('gradient-descent', {
   render: (data) => {
     const { a, x0, eta } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           En appliquant une itération de la descente de gradient à{' '}
           {tex`f(x) = ${a === 1 ? '' : a}x^2`} avec {tex`x_0 = ${x0}`} et {tex`\eta = ${eta}`}, que
@@ -87,7 +87,7 @@ export const gradientDirection = defineQuestion('gradient-direction', {
   render: (data) => {
     const { positive } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Lors d'une descente de gradient, si {tex`f'(x_n) ${positive ? '>' : '<'} 0`}, où se situe{' '}
           {tex`x_{n+1}`} par rapport à {tex`x_n`}

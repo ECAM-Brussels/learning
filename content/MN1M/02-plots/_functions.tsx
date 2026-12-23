@@ -14,12 +14,12 @@ export const FirstFunctions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="ma_premiere_fonction"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>ma_premiere_fonction</Code> qui affiche le texte{' '}
           <Code>Vive Python!</Code>. Ensuite, appelez cette fonction <strong>deux fois</strong>.
         </p>
-      }
+      )}
       tests={(expect) => ({
         '`ma_premiere_fonction()` affiche `Vive Python!`': expect
           .with('ma_premiere_fonction()')
@@ -59,7 +59,7 @@ export const FirstFunctions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="test"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>test</Code> qui affiche le texte <Code>A</Code>, puis{' '}
           <Code>B</Code> à la ligne suivante, en deux instructions. N'appelez{' '}
@@ -67,7 +67,7 @@ export const FirstFunctions = () => (
           l'écran, <strong>hors de la fonction</strong>. Enfin, appelez la fonction{' '}
           <Code>test</Code> une seule fois.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'Affiche `C`': expect.stdout().toBe('C\nA\nB', {
           mistakes: {
@@ -107,12 +107,12 @@ export const Parameters = () => (
     <PythonFunction
       skill="python/functions"
       fnName="double"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>double</Code>, qui prend un paramètre et affiche le double
           de cette valeur à l'écran. Appelez ensuite cette fonction avec la valeur {tex`3`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'Affiche `6`': expect.stdout().toBe('6', {
           mistakes: {
@@ -146,12 +146,12 @@ export const Parameters = () => (
     <PythonFunction
       skill="python/functions"
       fnName="produit"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>produit</Code>, qui prend deux paramètres et affiche leur
           produit à l'écran. Appelez ensuite cette fonction avec les valeurs {tex`5`} et {tex`3`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'Affiche `15`': expect.stdout().toBe('15', {
           mistakes: {
@@ -191,12 +191,12 @@ export const Functions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="perimetre_carre"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>perimetre_carre</Code> qui prend en entrée la longueur du
           côté d'un carré et qui retourne son périmètre. Appelez-la ensuite avec la valeur {tex`5`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         '`perimetre_carre(5)` vaut `20`': expect.result().toBe(20),
         '`perimetre_carre` est correcte': expect.function('perimetre_carre').toBehaveLike(
@@ -234,13 +234,13 @@ export const Functions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="aire_triangle"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>aire_triangle</Code> qui prend en entrée la longueur du côté
           d'un <strong>triangle équilatéral</strong> et qui retourne son aire. Vous pouvez appeler
           la fonction pour la tester.
         </p>
-      }
+      )}
       tests={(expect) => ({
         '`aire_triangle` est correcte': expect.function('aire_triangle').toBehaveLike(
           dedent /* python */ `
@@ -289,13 +289,13 @@ export const Functions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="angle_vecteurs"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>angle_vecteurs</Code> qui prend en entrée deux listes et qui
           retourne l'angle <strong>en degrés</strong> entre les vecteurs associés à ces listes. Vous
           pouvez appeler la fonction pour la tester.
         </p>
-      }
+      )}
       tests={(expect) => ({
         '`angle_vecteurs` est correcte': expect.function('angle_vecteurs').toBehaveLike(
           dedent /* python */ `
@@ -337,13 +337,13 @@ export const Functions = () => (
     <PythonFunction
       skill="python/functions"
       fnName="distance"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <Code>distance</Code> qui prend en entrée deux listes et qui
           retourne la distance entre les points associés à ces listes. Vous pouvez appeler la
           fonction pour la tester.
         </p>
-      }
+      )}
       tests={(expect) => ({
         '`distance` est correcte': expect.function('distance').toBehaveLike(
           dedent /* python */ `

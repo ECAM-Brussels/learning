@@ -128,7 +128,7 @@ export const bfsOrder = defineQuestion('algorithms/exam/bfs', {
   ...seeded(
     (random) => ({ graph: randomGraph(random), start: random.sample(VERTICES) }),
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Highlight lang="python" code={`${BFS_CODE}\n\n${pythonGraph(data.graph)}`} />
@@ -151,7 +151,7 @@ export const dfsOrder = defineQuestion('algorithms/exam/dfs', {
   ...seeded(
     (random) => ({ graph: randomGraph(random), start: random.sample(VERTICES) }),
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Highlight lang="python" code={`${DFS_CODE}\n\n${pythonGraph(data.graph)}`} />
@@ -221,7 +221,7 @@ export const primByHand = defineQuestion('algorithms/exam/prim', {
     (data) => {
       const graph = weighted(data.edges, data.weights)
       return {
-        prompt: (
+        prompt: () => (
           <>
             <GraphDiagram graph={graph} positions={positions} class="w-full max-w-md" />
             <p>
@@ -285,7 +285,7 @@ export const pagerankClick = defineQuestion('algorithms/exam/pagerank', {
       return { web, twelfths: PAGES.map((_, i) => cuts[i + 1]! - cuts[i]!) }
     },
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <GraphDiagram
             graph={data.web}

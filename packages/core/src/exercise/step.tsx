@@ -6,19 +6,8 @@ import {
   Form,
   useServerRendered,
 } from '@learning/components'
-import { dynamic, isServer } from '@solidjs/web'
-import {
-  createMemo,
-  createSignal,
-  Errored,
-  flush,
-  isHydrating,
-  Loading,
-  NoHydration,
-  omit,
-  Show,
-  useContext,
-} from 'solid-js'
+import { dynamic } from '@solidjs/web'
+import { createMemo, createSignal, Errored, flush, Loading, omit, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
 import { createIsVisible } from '../visibility'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
@@ -58,10 +47,11 @@ import { StepVideo } from './video'
 function useExerciseContext() {
   const preview = useContext(PreviewContext)
   if (preview) return () => preview.context
-  return createMemo(async () => {
-    const user = await getUser()
-    return user ? remote : local
-  }, {})
+  // Its name, which the server sends to the browser that hydrates the step, rather than the context, whose functions it can't send.
+  const where = createMemo(async () => ((await getUser()) ? 'remote' : 'local'), {
+    name: 'exercise-context',
+  })
+  return () => (where() === 'remote' ? remote : local)
 }
 
 /**
@@ -85,29 +75,14 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
   // In a page, each waits until it nears the screen, so that a long page shows before all its exercises have rendered.
   const inherited = useContext(StepContext)
   const anchor = () => (!inherited && props.id ? exerciseAnchor(props.id) : undefined)
-  // The server renders a page's first exercise as a snapshot, which hydration leaves as it is (`NoHydration`):
-  // its prompt shows before the page's scripts have run, and the step the browser renders replaces it, a guest's answer included.
-  // Hydrating the step instead would have the browser create its data, JSX included, as the server did, which it doesn't.
-  const snapshot = !inherited && useServerRendered() && (isServer || isHydrating())
+  // The server renders a page's first exercise, which the browser hydrates, so that its prompt shows before the page's scripts have run.
+  const serverRendered = !inherited && useServerRendered(props.id)
   return (
     <ClientOnly
-      fallback={
-        snapshot ? (
-          <NoHydration>
-            {/* The browser renders the step anyway, and shows its error: the snapshot only gives way to the placeholder. */}
-            <Errored fallback={<ExercisePlaceholder />}>
-              <Loading fallback={<ExercisePlaceholder />}>
-                <StepBody {...props} />
-              </Loading>
-            </Errored>
-          </NoHydration>
-        ) : (
-          <ExercisePlaceholder />
-        )
-      }
+      fallback={<ExercisePlaceholder />}
       whenNear
-      // The snapshot carries the anchor itself.
-      id={snapshot ? undefined : anchor()}
+      id={anchor()}
+      serverRendered={serverRendered}
     >
       <Errored fallback={(err) => <ErrorFallback error={err()} />}>
         {/*
@@ -256,7 +231,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               <Prompt
                 data={saved.data()}
                 computed={asked()}
-                fields={draft.fields()}
+                fields={draft.fields}
                 Attempt={Attempt}
                 draft={draft.promptState}
               />

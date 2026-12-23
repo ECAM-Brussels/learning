@@ -36,7 +36,7 @@ export const LIS = () => (
   <Sequence id="dp-lis">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A subsequence of a list keeps some of its elements, in their order. Write{' '}
@@ -48,7 +48,7 @@ export const LIS = () => (
             <code>[2, 3, 7, 18]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -88,23 +88,23 @@ export const LIS = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>lis(a)</code> grow with the length{' '}
           {tex`n`} of <code>a</code>?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'C'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write <code>lis_sequence(a)</code>, which returns a
@@ -117,7 +117,7 @@ export const LIS = () => (
             return <code>[2, 3, 7, 18]</code> or <code>[2, 5, 7, 101]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

@@ -29,7 +29,7 @@ export const randomDependenceFigure3D = () => {
 export const DependenceFigure3D = createDerivedStep(MultipleChoice, {
   schema: { x1: 'vector', x2: 'vector', x3: 'vector' },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <div class="flex justify-center">
           <ThreeVectors3D x1={props.x1} x2={props.x2} x3={props.x3} />
@@ -82,7 +82,7 @@ export const DependenceFigure3D = createDerivedStep(MultipleChoice, {
 export const DependenceThreeVectors = createDerivedStep(MultipleChoice, {
   schema: { x1: 'vector', x2: 'vector', x3: 'vector', again: v.optional(v.boolean(), false) },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>{data.again ? 'Now, are the vectors' : 'Are the vectors'}</p>
         {tex`
@@ -138,7 +138,7 @@ export const DependenceThreeVectors = createDerivedStep(MultipleChoice, {
 export const CoplanarVectors = createDerivedStep(MultipleChoice, {
   schema: { x1: 'vector', x2: 'vector', x3: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>Are the vectors</p>
         {tex`
@@ -187,7 +187,7 @@ export const Determinant = createStep({
       <p>Compute the determinant</p>
       <Attempt>
         {tex`${matrix.fromColumns(ctx.data.x1, ctx.data.x2, ctx.data.x3).det()}=`}
-        {ctx.fields.attempt}
+        <ctx.fields.attempt />
       </Attempt>
     </>
   ),

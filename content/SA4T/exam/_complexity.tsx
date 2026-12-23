@@ -15,7 +15,7 @@ type Question = {
 const buildChoices = (question: Question) => ({
   answer: question.answer,
   choices: Object.fromEntries(
-    [question.answer, ...question.distractors].map((key) => [key, tex`${key}`]),
+    [question.answer, ...question.distractors].map((key) => [key, () => tex`${key}`]),
   ),
   shuffle: true,
 })
@@ -31,7 +31,7 @@ const complexityQuestion = <const Id extends string>(
     step: MultipleChoice,
     generate: (random) => ({ question: random.int(0, questions.length) }),
     render: (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <Highlight lang="python" code={questions[data.question]!.code} />
           <p>How does the running time grow with {questions[data.question]!.of}?</p>

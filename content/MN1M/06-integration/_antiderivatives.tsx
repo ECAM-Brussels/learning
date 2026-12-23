@@ -10,7 +10,7 @@ const Antiderivative = createDerivedStep(PythonCode, {
   },
   data: (props) => ({
     math: true,
-    prompt: (
+    prompt: () => (
       <p>
         Soit la fonction {tex`f(x) = ${props.f}`}. Calculez {tex`F(x)`}, l'intégrale{' '}
         <strong>indéfinie</strong> de {tex`f(x)`}. Ensuite, tracez {tex`F'(x)`} (calculée

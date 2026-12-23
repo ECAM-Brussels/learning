@@ -224,7 +224,7 @@ export const AxisLength = createStep({
         {tex`${ctx.data.names}`}.
       </p>
       <Attempt>
-        {tex`${ctx.data.names} =`} {ctx.fields.length}
+        {tex`${ctx.data.names} =`} <ctx.fields.length />
       </Attempt>
     </>
   ),
@@ -609,7 +609,7 @@ export const CoordinatePythagoras = createStep({
         />
       </Show>
       <Attempt>
-        {tex`AB =`} {ctx.fields.length}
+        {tex`AB =`} <ctx.fields.length />
       </Attempt>
     </>
   ),

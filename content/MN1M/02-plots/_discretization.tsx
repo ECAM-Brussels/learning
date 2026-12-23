@@ -30,12 +30,12 @@ export const Discretization = () => (
   <Sequence id="discretization">
     <PythonCode
       skill="python/numpy/linspace"
-      prompt={
+      prompt={() => (
         <p>
           Créez une variable <Code>x</Code> contenant {tex`100`} points uniformément répartis entre{' '}
           {tex`0`} et {tex`10`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La variable `x` est un vecteur de 100 points': expect
           .with('len(x)')
@@ -62,12 +62,12 @@ export const Discretization = () => (
     />
     <PythonCode
       skill="python/numpy/linspace"
-      prompt={
+      prompt={() => (
         <p>
           Définissez un vecteur <Code>x</Code> contenant {tex`50`} points uniformément répartis
           entre {tex`-\pi`} et {tex`\pi`}.
         </p>
-      }
+      )}
       tests={(expect) => ({
         'La variable `x` est un vecteur de 50 points': expect
           .with('len(x)')
@@ -92,7 +92,7 @@ export const Discretization = () => (
     />
     <PythonCode
       skill="python/numpy/linspace"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Définissez un vecteur <Code>x</Code> contenant les nombres entiers naturels de {tex`0`}{' '}
@@ -103,7 +103,7 @@ export const Discretization = () => (
             <em>Indication</em>: l'exponentielle est bien vectorisée également.
           </p>
         </>
-      }
+      )}
       tests={(expect) => ({
         'La variable `x` a le bon nombre de composantes': expect.with('len(x)').toReturn(11, {
           mistakes: {

@@ -10,17 +10,17 @@ const powerRule = defineQuestion('doc/power-rule', {
   render: (data) => {
     const { a, n } = data
     return {
-      prompt: (
+      prompt: () => (
         <p>
           Quelle est la dérivée de {tex`${a}x^{${n}}`}
           {'\u202f'}?
         </p>
       ),
       choices: {
-        right: tex`${a * n}${power(n - 1)}`,
-        exponent: tex`${a}${power(n - 1)}`,
-        coefficient: tex`${a * n}x^{${n}}`,
-        antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
+        right: () => tex`${a * n}${power(n - 1)}`,
+        exponent: () => tex`${a}${power(n - 1)}`,
+        coefficient: () => tex`${a * n}x^{${n}}`,
+        antiderivative: () => tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
       },
       answer: 'right',
       shuffle: true,

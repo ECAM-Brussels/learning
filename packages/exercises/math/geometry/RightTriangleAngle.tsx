@@ -268,7 +268,7 @@ export const RightTriangleAngle = createStep({
         rotation={ctx.data.rotation}
       />
       <Attempt>
-        {tex`\widehat{${ctx.data.angle}} =`} {ctx.fields.angle}
+        {tex`\widehat{${ctx.data.angle}} =`} <ctx.fields.angle />
         {ctx.data.unit === 'degrees' ? tex`^\circ` : tex`\,\text{rad}`}
       </Attempt>
     </>

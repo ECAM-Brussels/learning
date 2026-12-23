@@ -207,7 +207,9 @@ export const Balance = createStep({
   prompt: (ctx) => (
     <>
       <p>Équilibrez l'équation {tex`${ctx.data.reaction.latex()}`}.</p>
-      <Attempt>{ctx.fields.attempt}</Attempt>
+      <Attempt>
+        <ctx.fields.attempt />
+      </Attempt>
     </>
   ),
   grade: (ctx) => ctx.inputs.attempt.diagnose(ctx.data.reaction.balance()).length === 0,

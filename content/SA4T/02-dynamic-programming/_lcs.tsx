@@ -45,7 +45,7 @@ export const LCS = () => (
   <Sequence id="dp-lcs">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A subsequence of a string keeps some of its characters, in their order, but not
@@ -57,7 +57,7 @@ export const LCS = () => (
             subsequence <code>"BCBA"</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -98,23 +98,23 @@ export const LCS = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>lcs(a, b)</code> grow with the
           lengths {tex`n`} and {tex`m`} of <code>a</code> and <code>b</code>?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n + m)`,
-        B: tex`O(nm)`,
-        C: tex`O(nm(n + m))`,
-        D: tex`O(2^{n + m})`,
+        A: () => tex`O(n + m)`,
+        B: () => tex`O(nm)`,
+        C: () => tex`O(nm(n + m))`,
+        D: () => tex`O(2^{n + m})`,
       }}
       answer={'B'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write <code>lcs_string(a, b)</code>, which returns a
@@ -128,7 +128,7 @@ export const LCS = () => (
             <code>"BCBA"</code> or <code>"BDAB"</code>: any common subsequence of length 4 is right.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

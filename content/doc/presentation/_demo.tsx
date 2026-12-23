@@ -44,8 +44,8 @@ export const ChoiceLive = () => (
   <Panel>
     <MultipleChoice
       id="presentation-choice"
-      prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
-      choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+      prompt={() => <p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
+      choices={{ A: () => tex`x^2`, B: () => tex`e^x`, C: () => tex`\ln x`, D: () => tex`\sin x` }}
       answer="B"
       shuffle
     />
@@ -62,11 +62,11 @@ export const PythonLive = () => (
   <Panel>
     <PythonCode
       id="presentation-python"
-      prompt={
+      prompt={() => (
         <p>
           Définissez une fonction <code>somme(n)</code> qui renvoie la somme des entiers de 1 à n.
         </p>
-      }
+      )}
       initialCode={dedent /* python */ `
         def somme(n):
             total = 0
@@ -87,7 +87,7 @@ export const PythonPlotLive = () => (
     <PythonCode
       id="presentation-python-plot"
       math
-      prompt={<p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
+      prompt={() => <p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
       initialCode={dedent /* python */ `
         import numpy as np
         import matplotlib.pyplot as plt

@@ -29,7 +29,7 @@ export const FeatureVector = createDerivedStep(VectorAnswer, {
   data: (props) => {
     const answer = [props.areas[props.house]!, props.rooms[props.house]!, props.ages[props.house]!]
     return {
-      prompt: (
+      prompt: () => (
         <>
           <p>Three houses are described by their area, their number of rooms and their age:</p>
           <table class="mx-auto my-4">
@@ -96,7 +96,7 @@ export const randomNotAFeature = () => ({
 export const NotAFeature = createDerivedStep(MultipleChoice, {
   schema: { features: v.array(v.number()) },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <p>
         A model predicts the selling price of a house from a vector of features. Which of these is{' '}
         <strong>not</strong> one of its features?
@@ -140,7 +140,7 @@ export const PriceEstimate = createStep({
       \mathbf{x}=${ctx.data.house}`}
       <Attempt>
         {tex`\mathbf{p}^T\mathbf{x}=`}
-        {ctx.fields.attempt}
+        <ctx.fields.attempt />
       </Attempt>
     </>
   ),
@@ -170,7 +170,7 @@ export const PriceEstimate = createStep({
 export const HousesDotProduct = () => (
   <Simple
     options={{ allowResubmissions: true }}
-    prompt={
+    prompt={() => (
       <>
         <p>Two houses are described by their area (m²), their number of rooms and their age:</p>
         <p>
@@ -180,7 +180,7 @@ export const HousesDotProduct = () => (
           Compute their dot product.
         </p>
       </>
-    }
+    )}
     label="\mathbf{x}^T\mathbf{y} ="
     grade={(attempt) => attempt.isEqual(14500)}
     feedback={(ctx) => (
@@ -192,7 +192,7 @@ export const HousesDotProduct = () => (
     )}
   >
     <MultipleChoice
-      prompt={<p>Which feature contributes the most to this dot product, and why?</p>}
+      prompt={() => <p>Which feature contributes the most to this dot product, and why?</p>}
       choices={{
         important: 'The area, because it is the most important feature of a house',
         units: 'The area, because it is measured in m², which gives much larger numbers',

@@ -5,11 +5,11 @@ import { dedent } from 'es-toolkit/string'
 export const Square = () => (
   <PythonCode
     id="demo-carre"
-    prompt={
+    prompt={() => (
       <p>
         Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
       </p>
-    }
+    )}
     initialCode={dedent /* python */ `
       def carre(x):
           pass
@@ -25,11 +25,11 @@ export const Square = () => (
 export const Average = () => (
   <PythonCode
     id="demo-moyenne"
-    prompt={
+    prompt={() => (
       <p>
         Corrigez le programme, qui doit afficher la moyenne des <code>notes</code>.
       </p>
-    }
+    )}
     initialCode={dedent /* python */ `
       notes = [12, 15, 9]
       print(sum(notes) / len(note))
@@ -42,11 +42,11 @@ export const Angle = () => (
   <PythonCode
     id="demo-angle"
     math
-    prompt={
+    prompt={() => (
       <p>
         Calculez, en degrés, l'angle dont le cosinus vaut <code>0.5</code>.
       </p>
-    }
+    )}
     initialCode={dedent /* python */ `
       import numpy as np
       np.arccos(0.5)
@@ -65,12 +65,12 @@ export const Angle = () => (
 export const Greeting = () => (
   <PythonCode
     id="demo-bonjour"
-    prompt={
+    prompt={() => (
       <p>
         Écrivez un programme qui demande un nom avec <code>input</code>, puis affiche{' '}
         <code>Bonjour</code> suivi de ce nom.
       </p>
-    }
+    )}
     initialCode={/* python */ `nom = input("Votre nom ? ")`}
     tests={(expect) => ({
       'Bonjour Alice': expect.withInput('Alice').toShow('Bonjour Alice'),

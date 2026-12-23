@@ -18,11 +18,11 @@ import { dedent } from 'es-toolkit/string'
 
 ;<PythonCode
   id="carre"
-  prompt={
+  prompt={() => (
     <p>
       Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
     </p>
-  }
+  )}
   initialCode={dedent /* python */ `
     def carre(x):
         pass
@@ -329,7 +329,7 @@ seule sa vérification doit alors nommer l'erreur.
 <PythonCode
   id="angle"
   math
-  prompt={<p>Calculez, en degrés, l'angle dont le cosinus vaut 0,5.</p>}
+  prompt={() => <p>Calculez, en degrés, l'angle dont le cosinus vaut 0,5.</p>}
   tests={(expect) => ({
     'Résultat final': expect.toShow(60, {
       mistakes: {
@@ -405,7 +405,7 @@ ou un autre si on donne son numéro, comme `xLabel(1)`.
 <PythonCode
   id="sinus"
   math
-  prompt={<p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
+  prompt={() => <p>Tracez le graphe de la fonction sinus sur [-3, 3], et nommez les axes.</p>}
   tests={(expect) => ({
     'La courbe est tracée': expect.matplotlib.plot('np.sin(x)', -3, 3),
     'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),

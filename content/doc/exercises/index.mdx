@@ -134,14 +134,19 @@ Ajoutez plutôt les nouveaux exercices à la fin, ou dans une nouvelle séquence
 ```tsx
 <MultipleChoice
   id="derivee-exponentielle"
-  prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
-  choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+  prompt={() => <p>Quelle fonction est égale à sa dérivée ?</p>}
+  choices={{ A: () => tex`x^2`, B: () => tex`e^x`, C: () => tex`\ln x`, D: () => tex`\sin x` }}
   answer="B"
   shuffle
 />
 ```
 
 <Demo.ChoixMultiple />
+
+Un énoncé ou un choix est du texte (`'Oui'`),
+ou du JSX précédé de `() =>`, comme ci-dessus :
+l'exercice le crée là où il l'affiche,
+sur le serveur comme dans le navigateur, qui reprend alors la page telle quelle.
 
 Avec une seule bonne réponse, les choix sont des boutons radio ;
 avec plusieurs, écrivez `answer={['A', 'C']}` et les choix deviennent des cases à cocher.
@@ -155,7 +160,7 @@ et `grade` décide si la réponse est juste :
 ```tsx
 <Simple
   id="integrale"
-  prompt={<p>Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
+  prompt={() => <p>Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
   label="\int_0^1 x^2 \, \mathrm{d}x ="
   grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
 />

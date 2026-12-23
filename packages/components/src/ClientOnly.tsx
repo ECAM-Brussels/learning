@@ -1,4 +1,4 @@
-import { isServer, type JSX } from '@solidjs/web'
+import { getRequestEvent, isServer, type JSX } from '@solidjs/web'
 import { createContext, createSignal, isHydrating, onSettled, Show, useContext } from 'solid-js'
 import { PageRecorder } from './Meta'
 
@@ -10,18 +10,24 @@ import { PageRecorder } from './Meta'
  */
 export const RendersWhenNear = createContext(false)
 
-/**
- * How many of a page's exercises the server renders as a snapshot, the first ones created:
- * `Page` provides one, so that its first prompt shows before its scripts have run.
- */
-export const ServerRendered = createContext<{ left: number }>({ left: 0 })
+/** Whether the exercises within may be rendered by the server, which `Page` allows for its first one. */
+export const ServerRendered = createContext(false)
 
-/** Whether the exercise that calls it is one the server renders: call it once, in its component's body, on both sides. */
-export function useServerRendered() {
-  const counter = useContext(ServerRendered)
-  if (counter.left <= 0 || useContext(PageRecorder)) return false
-  counter.left--
-  return true
+/** The exercise the server renders, by its id: per request on the server, for the hydration in the browser. */
+const claims = new WeakMap<object, string>()
+const browser = {}
+
+/**
+ * Whether the exercise `id` is the one the server renders, and the browser hydrates: the first that asks.
+ * Its id rather than an order: while it waits for data, the server renders a page again, `Page` included.
+ */
+export function useServerRendered(id: string | undefined) {
+  if (id === undefined || !useContext(ServerRendered) || useContext(PageRecorder)) return false
+  if (!isServer && !isHydrating()) return false
+  const key = isServer ? getRequestEvent() : browser
+  if (!key) return false
+  if (!claims.has(key)) claims.set(key, id)
+  return claims.get(key) === id
 }
 
 /** How far beyond the screen, above and below, a `whenNear` part starts rendering. */
@@ -83,9 +89,14 @@ export function ClientOnly(props: {
   whenNear?: boolean
   /** The id of the element the children render, given to the fallback of `whenNear`, so that links and tests find it. */
   id?: string | undefined
+  /** Renders the children on the server too, which the browser then hydrates, as a page's first exercise (`useServerRendered`). */
+  serverRendered?: boolean
 }) {
-  const [mounted, setMounted] = createSignal(!isServer && !isHydrating(), { name: 'mounted' })
-  const waits = props.whenNear === true && useWaitsUntilNear()
+  const [mounted, setMounted] = createSignal(
+    props.serverRendered === true || (!isServer && !isHydrating()),
+    { name: 'mounted' },
+  )
+  const waits = props.whenNear === true && props.serverRendered !== true && useWaitsUntilNear()
   const [near, setNear] = createSignal(!waits, { name: 'near' })
   // A plain variable: while the page hydrates, a ref's write to a signal isn't visible yet.
   let placeholder: HTMLDivElement | undefined

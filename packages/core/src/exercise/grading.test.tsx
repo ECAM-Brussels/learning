@@ -37,7 +37,7 @@ function Sum(props: { generate?: () => { a: number; b: number } }) {
       grade={({ data, inputs }) => Number(inputs.answer) === data.a + data.b}
       prompt={(p) => (
         <p>
-          {p.data.a} + {p.data.b} = ? {p.fields.answer}
+          {p.data.a} + {p.data.b} = ? <p.fields.answer />
         </p>
       )}
     />

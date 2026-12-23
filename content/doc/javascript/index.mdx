@@ -20,11 +20,11 @@ import { JavaScriptCode } from '@learning/exercises/javascript/Code'
 
 ;<JavaScriptCode
   id="carre"
-  prompt={
+  prompt={() => (
     <p>
       Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
     </p>
-  }
+  )}
   initialCode={dedent /* javascript */ `
     function carre(x) {
     }
@@ -254,11 +254,11 @@ et ses vérifications peuvent cliquer et écrire dans le composant avant de rega
   id="compteur"
   framework="solid"
   lang="typescript"
-  prompt={
+  prompt={() => (
     <p>
       Écrivez un composant <code>App</code> : un bouton qui affiche le nombre de clics.
     </p>
-  }
+  )}
   tests={(expect) => ({
     'Le bouton affiche 0': expect.dom('button').toHaveText('0'),
     'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),

@@ -35,7 +35,9 @@ export const WriteFormula = createStep({
         Écrivez la formule de {ctx.data.name}
         {'\u00a0'}:
       </p>
-      <Attempt>{ctx.fields.attempt}</Attempt>
+      <Attempt>
+        <ctx.fields.attempt />
+      </Attempt>
       <SyntaxHint text={ctx.draft.current.attempt} kind="formula" />
     </>
   ),
@@ -61,7 +63,9 @@ export const Balance = createStep({
         Équilibrez l'équation {tex`${ctx.data.reaction.latex()}`}, avec les plus petits coefficients
         entiers{'\u00a0'}:
       </p>
-      <Attempt>{ctx.fields.attempt}</Attempt>
+      <Attempt>
+        <ctx.fields.attempt />
+      </Attempt>
       <SyntaxHint text={ctx.draft.current.attempt} kind="reaction" />
     </>
   ),

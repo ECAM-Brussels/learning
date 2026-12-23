@@ -30,7 +30,7 @@ export function choices(
   const keys = uniq([answer, ...distractors]).slice(0, 4)
   return {
     answer,
-    choices: Object.fromEntries(keys.map((key) => [key, display(key)])),
+    choices: Object.fromEntries(keys.map((key) => [key, () => display(key)])),
     shuffle: true,
   }
 }

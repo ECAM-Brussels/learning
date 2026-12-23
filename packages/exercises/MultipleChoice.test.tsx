@@ -32,7 +32,9 @@ const choices = { a: 'Alpha', b: 'Beta', c: 'Gamma', d: 'Delta' }
 
 describe('MultipleChoice with an answer', () => {
   test('a single answer renders radio buttons and grades the selection', async () => {
-    render(() => <MultipleChoice id="single" prompt={<p>?</p>} choices={choices} answer="b" />)
+    render(() => (
+      <MultipleChoice id="single" prompt={() => <p>?</p>} choices={choices} answer="b" />
+    ))
     await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(4))
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     choose('Alpha')
@@ -44,7 +46,7 @@ describe('MultipleChoice with an answer', () => {
 
   test('several answers render checkboxes and require all of them', async () => {
     render(() => (
-      <MultipleChoice id="several" prompt={<p>?</p>} choices={choices} answer={['a', 'c']} />
+      <MultipleChoice id="several" prompt={() => <p>?</p>} choices={choices} answer={['a', 'c']} />
     ))
     await waitFor(() => expect(screen.getAllByRole('checkbox')).toHaveLength(4))
     choose('Alpha')
@@ -87,7 +89,7 @@ describe('MultipleChoice with a grade function', () => {
     render(() => (
       <MultipleChoice
         id="grade"
-        prompt={<p>?</p>}
+        prompt={() => <p>?</p>}
         choices={choices}
         grade={(sel) => sel.equals(['d'])}
       />
@@ -102,7 +104,13 @@ describe('MultipleChoice with a grade function', () => {
 describe('MultipleChoice with shuffle', () => {
   const order = async (id: string, shuffle: boolean) => {
     const { unmount } = render(() => (
-      <MultipleChoice id={id} prompt={<p>?</p>} choices={choices} answer="a" shuffle={shuffle} />
+      <MultipleChoice
+        id={id}
+        prompt={() => <p>?</p>}
+        choices={choices}
+        answer="a"
+        shuffle={shuffle}
+      />
     ))
     await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(4))
     const result = labels()
@@ -130,7 +138,7 @@ describe('MultipleChoice after a wrong answer', () => {
     render(() => (
       <MultipleChoice
         id={id}
-        prompt={<p>?</p>}
+        prompt={() => <p>?</p>}
         choices={choices}
         answer="b"
         options={{ allowResubmissions }}

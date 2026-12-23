@@ -20,7 +20,7 @@ export const Maximum = () => (
   <Sequence id="dc-maximum">
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>maximum(nums)</code>, the largest number of the non-empty list{' '}
@@ -30,7 +30,7 @@ export const Maximum = () => (
             <strong>Example</strong>: <code>maximum([3, 8, 1, 5])</code> is 8.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def maximum(nums):
             pass
@@ -64,17 +64,17 @@ export const Maximum = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>maximum</code> grow with the number {tex`n`} of
           numbers, neglecting the copies made by the slices?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(n)`,
-        C: tex`O(n \log n)`,
-        D: tex`O(n^2)`,
+        A: () => tex`O(\log n)`,
+        B: () => tex`O(n)`,
+        C: () => tex`O(n \log n)`,
+        D: () => tex`O(n^2)`,
       }}
       answer={'B'}
     />
@@ -98,7 +98,7 @@ export const BinarySearch = () => (
   <Sequence id="dc-binary-search">
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <code>nums</code> is sorted in increasing order. Write <code>contains(nums, x)</code>,
@@ -109,7 +109,7 @@ export const BinarySearch = () => (
             , and <code>contains([1, 3, 4, 8, 9], 5)</code> is <code>False</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def contains(nums, x):
             pass
@@ -158,17 +158,17 @@ export const BinarySearch = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>contains</code> grow with the number {tex`n`} of
           numbers, in the worst case, neglecting the copies made by the slices?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(1)`,
-        B: tex`O(\log n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: () => tex`O(1)`,
+        B: () => tex`O(\log n)`,
+        C: () => tex`O(n)`,
+        D: () => tex`O(n \log n)`,
       }}
       answer={'B'}
     />
@@ -190,7 +190,7 @@ export const Power = () => (
   <Sequence id="dc-power">
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>power(x, n)</code>, {tex`x^n`} for an integer {tex`n \geq 0`}, without{' '}
@@ -201,7 +201,7 @@ export const Power = () => (
             is 32.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def power(x, n):
             pass
@@ -241,33 +241,33 @@ export const Power = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>power(x, n)</code> grow with {tex`n`}, counting each
           multiplication as constant time?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(\sqrt n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: () => tex`O(\log n)`,
+        B: () => tex`O(\sqrt n)`,
+        C: () => tex`O(n)`,
+        D: () => tex`O(n \log n)`,
       }}
       answer={'A'}
     />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
-      prompt={
+      prompt={() => (
         <p>
           Written <code>power(x, n // 2) * power(x, n // 2)</code> instead, with two calls, how does
           it grow?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(\log n)`,
-        B: tex`O(\sqrt n)`,
-        C: tex`O(n)`,
-        D: tex`O(n \log n)`,
+        A: () => tex`O(\log n)`,
+        B: () => tex`O(\sqrt n)`,
+        C: () => tex`O(n)`,
+        D: () => tex`O(n \log n)`,
       }}
       answer={'C'}
     />
@@ -299,7 +299,7 @@ export const Inversions = () => (
   <Sequence id="dc-inversions">
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             An <strong>inversion</strong> of <code>nums</code> is a pair of positions {tex`i < j`}{' '}
@@ -311,7 +311,7 @@ export const Inversions = () => (
             1 and before 2.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def count_inversions(nums):
             pass
@@ -374,17 +374,17 @@ export const Inversions = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           Comparing every pair of positions also counts the inversions. How does its running time
           grow with the number {tex`n`} of numbers?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(n \log n)`,
-        C: tex`O(n^2)`,
-        D: tex`O(2^n)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(2^n)`,
       }}
       answer={'C'}
     />

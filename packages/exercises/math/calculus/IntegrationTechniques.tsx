@@ -205,7 +205,7 @@ export const ChooseU = createStep({
     const choices = () =>
       [ctx.computed.right, ...ctx.computed.others]
         .filter((u) => u !== null)
-        .map((u) => [JSON.stringify(u.json), tex`${letter()} = ${u.asWritten()}`] as const)
+        .map((u) => [JSON.stringify(u.json), () => tex`${letter()} = ${u.asWritten()}`] as const)
         .toSorted(([a], [b]) => a.localeCompare(b))
     const selected = () => {
       const u = ctx.draft.current.u
@@ -282,9 +282,9 @@ export const Substitution = createStep({
           Choisis {tex`${u()}`}, puis écris l'intégrale avec {tex`${u()}`} seul{' '}:
         </p>
         <Attempt>
-          {tex`${u()} =`} {ctx.fields.u}
+          {tex`${u()} =`} <ctx.fields.u />
           {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
-          {tex`\displaystyle = \int`} {ctx.fields.integral} {tex`\,\mathrm{d}${u()}`}
+          {tex`\displaystyle = \int`} <ctx.fields.integral /> {tex`\,\mathrm{d}${u()}`}
         </Attempt>
       </>
     )
@@ -373,7 +373,7 @@ export const IntegrationByParts = createStep({
       <Attempt>
         <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
         {tex`\displaystyle = u v - \int v \, u' \, \mathrm{d}${symbol(ctx.data.variable)}`}
-        {tex`\qquad u =`} {ctx.fields.u} {tex`\qquad v =`} {ctx.fields.v}
+        {tex`\qquad u =`} <ctx.fields.u /> {tex`\qquad v =`} <ctx.fields.v />
       </Attempt>
     </>
   ),
@@ -458,7 +458,7 @@ export const PartialFractions = createStep({
     <>
       <p>Décompose en fractions simples{' '}:</p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.fields.decomposition}
+        {tex`${ctx.data.expr} =`} <ctx.fields.decomposition />
       </Attempt>
     </>
   ),
@@ -512,7 +512,7 @@ export const TrigonometricRewrite = createStep({
         de cosinus{' '}:
       </p>
       <Attempt>
-        {tex`${ctx.data.expr} =`} {ctx.fields.rewritten}
+        {tex`${ctx.data.expr} =`} <ctx.fields.rewritten />
       </Attempt>
     </>
   ),
@@ -580,7 +580,7 @@ export const CyclicParts = createStep({
           )}
         </Show>
         <Attempt>
-          {tex`I =`} {ctx.fields.attempt} {tex`+ C`}
+          {tex`I =`} <ctx.fields.attempt /> {tex`+ C`}
         </Attempt>
       </>
     )
@@ -726,9 +726,9 @@ export const TrigonometricSubstitution = createStep({
           {'\u00a0'}:
         </p>
         <Attempt>
-          {tex`${x()} =`} {ctx.fields.substitution}
+          {tex`${x()} =`} <ctx.fields.substitution />
           {tex`\qquad`} <Integral f={ctx.data.expr} d={ctx.data.variable} />{' '}
-          {tex`\displaystyle = \int`} {ctx.fields.integral} {tex`\,\mathrm{d}${angle()}`}
+          {tex`\displaystyle = \int`} <ctx.fields.integral /> {tex`\,\mathrm{d}${angle()}`}
         </Attempt>
       </>
     )

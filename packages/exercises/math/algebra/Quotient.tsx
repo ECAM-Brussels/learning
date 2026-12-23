@@ -28,7 +28,7 @@ export const Quotient = createStep({
     <>
       <p>Complète la factorisation{'\u00a0'}:</p>
       <Attempt>
-        {tex`${ctx.data.expr} = ${ctx.data.factor.asFactor()} \cdot \Big(`} {ctx.fields.quotient}{' '}
+        {tex`${ctx.data.expr} = ${ctx.data.factor.asFactor()} \cdot \Big(`} <ctx.fields.quotient />{' '}
         {tex`\Big)`}
       </Attempt>
     </>

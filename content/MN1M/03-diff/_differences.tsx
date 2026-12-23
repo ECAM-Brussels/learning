@@ -84,7 +84,7 @@ export function Tangents() {
     <Sequence id="tangents">
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[0.5, 1.5]`}, tracez le graphe des fonctions suivantes{'\u00a0'}
@@ -111,7 +111,7 @@ export function Tangents() {
               <code>plt.legend()</code> pour afficher la légende.
             </p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de f est tracée': expect.matplotlib.plot('np.sin(x)', 0.5, 1.5),
           'La vraie tangente est tracée': expect.matplotlib.plot(
@@ -163,7 +163,7 @@ export function Tangents() {
       </Matplotlib>
       <Matplotlib
         skill="numerical/finite-differences/difference-quotient"
-        prompt={
+        prompt={() => (
           <>
             <p>
               Sur l'intervalle {tex`[-0.5, 0.5]`}, tracez le graphe des fonctions suivantes
@@ -185,7 +185,7 @@ export function Tangents() {
             </ul>
             <p>Nommez les axes.</p>
           </>
-        }
+        )}
         tests={(expect) => ({
           'La courbe de f est tracée': expect.matplotlib.plot('np.exp(x)', -0.5, 0.5),
           'La vraie tangente est tracée': expect.matplotlib.plot('x + 1', -0.5, 0.5),

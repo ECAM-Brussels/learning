@@ -1,5 +1,5 @@
 import { Code, TestResults } from '@learning/components'
-import { createStep, omitFromJSON, StepContext } from '@learning/core'
+import { Content, createStep, omitFromJSON, StepContext } from '@learning/core'
 import { javascript, type Check, type CheckResult, type JavaScriptApi } from '@learning/repl'
 import { mapAsync } from 'es-toolkit'
 import { createProjection, useContext } from 'solid-js'
@@ -50,7 +50,7 @@ const run = (data: Data, code: string) =>
  * @example
  * <JavaScriptCode
  *   id="carre"
- *   prompt={<p>Définissez une fonction <code>carre</code>.</p>}
+ *   prompt={() => <p>Définissez une fonction <code>carre</code>.</p>}
  *   initialCode="const carre = (x) => "
  *   tests={(expect) => ({
  *     'carre est correcte': expect.function('carre').toBehaveLike('const carre = (x) => x * x', [[3], [-2], [0.5]]),
@@ -61,7 +61,7 @@ const run = (data: Data, code: string) =>
  * <JavaScriptCode
  *   id="titre"
  *   html={'<h1 id="titre"></h1>'}
- *   prompt={<p>Écrivez « Bonjour » dans le titre.</p>}
+ *   prompt={() => <p>Écrivez « Bonjour » dans le titre.</p>}
  *   tests={(expect) => ({ 'Le titre dit bonjour': expect.dom('#titre').toHaveText('Bonjour') })}
  * />
  * // A Solid component, `App`, clicked by the checks:
@@ -69,7 +69,7 @@ const run = (data: Data, code: string) =>
  *   id="compteur"
  *   framework="solid"
  *   lang="typescript"
- *   prompt={<p>Écrivez un composant <code>App</code> : un bouton qui compte ses clics.</p>}
+ *   prompt={() => <p>Écrivez un composant <code>App</code> : un bouton qui compte ses clics.</p>}
  *   tests={(expect) => ({
  *     'Le bouton affiche 0': expect.dom('button').toHaveText('0'),
  *     'Deux clics donnent 2': expect.click('button').click('button').dom('button').toHaveText('2'),
@@ -165,7 +165,7 @@ export const JavaScriptCode = createStep({
     }
     return (
       <>
-        {ctx.data.prompt}
+        <Content of={ctx.data.prompt} />
         <Code
           lang={chooseLang(ctx.data)}
           framework={ctx.data.framework}

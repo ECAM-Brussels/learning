@@ -12,6 +12,7 @@ export {
   type DerivativeRule,
 } from './src/derivatives'
 export * from './src/exercise/bank'
+export { Content } from './src/exercise/content'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep } from './src/exercise/createStep'

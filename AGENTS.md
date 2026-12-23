@@ -365,9 +365,11 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
   and, in a `Page`, only once their placeholder comes within a screen of the viewport (`whenNear`),
   as do the outputs of runnable code: a long page would otherwise build all of them before it shows anything.
   The placeholder carries the exercise's anchor id; an address with a hash, printing and `PageRecorder` render them all at once.
-  Only a page's first step (`ServerRendered`) has the server render it in place of the placeholder, so that its prompt shows at once,
-  as a snapshot that hydration leaves alone (`NoHydration`) until the browser's step replaces it:
-  a step doesn't hydrate, since the browser doesn't create its data, JSX included, as the server did.
+  Only a page's first step (`useServerRendered`, by its id) has the server render it in place of the placeholder,
+  so that its prompt shows at once, and the browser hydrates it.
+  So a step creates nothing it doesn't show, on either side: a field is a component (`<ctx.fields.attempt />`),
+  and JSX in a step's data is a component too (`prompt={() => <p>…</p>}`, the `jsx` schema), which the step shows with `Content`:
+  JSX given as such is created by whatever reads it, in an order that differs on the server and in the browser.
 - Whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive) renders there only: wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
@@ -377,7 +379,7 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
   the browser's build fails on it, naming the module that imported it.
   Use it only inside `'use server'` functions: the browser's build then leaves out its import.
   Outside Vite, in the tests and scripts, both markers are an empty module (`paths` in `tsconfig.json`).
-- A prop that may hold JSX, such as a title with a formula, is read once:
+- A prop that may hold JSX, such as a title with a formula, is read once (a step's data takes a component instead):
   each read creates its JSX anew, in whichever component reads it.
   Read it with `Show`'s callback (`<Show when={props.title}>{(title) => <h2>{title()}</h2>}</Show>`),
   or `children(() => props.title)` when several places need it.

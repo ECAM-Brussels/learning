@@ -8,6 +8,7 @@ import {
   isPending,
   latest,
   snapshot,
+  untrack,
   type Accessor,
 } from 'solid-js'
 import type * as v from 'valibot'
@@ -104,39 +105,41 @@ export function useDraft<S extends StepSchema, B, A>(
   const isInvalid = (name: string) =>
     canSubmit() && latest(shownIssues).some((issue) => findInputName(issue) === name)
 
-  const fields = createMemo(() =>
-    mapValues<S['inputs'], keyof S['inputs'] & string, JSX.Element>(
-      props.schema.inputs,
-      (schema, name) => {
-        const kind = findFieldKind(schema)
-        const Field = dynamic(() => fieldComponents[kind])
-        return (
-          <Boundary>
-            {/* Every field built from the schema is pointed out alike when its value can't be read. */}
-            <span
-              class={cn('inline-block rounded-md', isInvalid(name) && 'ring-2 ring-amber-400')}
-              data-invalid={isInvalid(name) || undefined}
-              onFocusOut={() => setLeft((names) => new Set(names).add(name))}
-            >
-              <Field
-                dimension={fieldDimensions[kind]}
-                class="rounded-md border border-slate-300 bg-white"
-                name={name}
-                value={savedForm(saved.answer()[name])}
-                onInput={(e: { currentTarget: { value: string } }) => {
-                  setState((s) => {
-                    // A field built from the schema holds text, which its input's schema reads.
-                    ;(s as Record<string, unknown>)[name] = e.currentTarget.value
-                  })
-                }}
-                readonly={!canSubmit()}
-              />
-            </span>
-          </Boundary>
-        )
-      },
-    ),
-  )
+  // Components, created only where the prompt shows them:
+  // a field it leaves out, such as Python's code, would be created on the server without being sent,
+  // and the browser that hydrates the step would then look for it in the page.
+  // Read once: a step's inputs are those of its schema, which never changes.
+  const fields = mapValues(
+    untrack(() => props.schema.inputs),
+    (schema, name) => () => {
+      const kind = findFieldKind(schema)
+      const Field = dynamic(() => fieldComponents[kind])
+      return (
+        <Boundary>
+          {/* Every field built from the schema is pointed out alike when its value can't be read. */}
+          <span
+            class={cn('inline-block rounded-md', isInvalid(name) && 'ring-2 ring-amber-400')}
+            data-invalid={isInvalid(name) || undefined}
+            onFocusOut={() => setLeft((names) => new Set(names).add(name))}
+          >
+            <Field
+              dimension={fieldDimensions[kind]}
+              class="rounded-md border border-slate-300 bg-white"
+              name={name}
+              value={savedForm(saved.answer()[name])}
+              onInput={(e: { currentTarget: { value: string } }) => {
+                setState((s) => {
+                  // A field built from the schema holds text, which its input's schema reads.
+                  ;(s as Record<string, unknown>)[name] = e.currentTarget.value
+                })
+              }}
+              readonly={!canSubmit()}
+            />
+          </span>
+        </Boundary>
+      )
+    },
+  ) as Record<keyof S['inputs'] & string, () => JSX.Element>
 
   const promptState = {
     get saved() {

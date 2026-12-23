@@ -59,7 +59,7 @@ export const DivideAndConquerPractice = () => (
   <Sequence id="sa4t-exam-divide-and-conquer">
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>first_index(xs, x)</code>, the index of the first occurrence of{' '}
@@ -70,7 +70,7 @@ export const DivideAndConquerPractice = () => (
             <strong>Example</strong>: <code>first_index([1, 2, 2, 2, 5], 2)</code> is 1.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def first_index(xs, x):
             pass
@@ -114,7 +114,7 @@ export const DivideAndConquerPractice = () => (
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>max_subarray(xs)</code>, the largest sum of a slice <code>xs[i:j]</code> of
@@ -126,7 +126,7 @@ export const DivideAndConquerPractice = () => (
             of <code>[3, -1, 4]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def max_subarray(xs):
             pass
@@ -173,7 +173,7 @@ export const DivideAndConquerPractice = () => (
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>isqrt(n)</code>, the largest whole number whose square is at most{' '}
@@ -184,7 +184,7 @@ export const DivideAndConquerPractice = () => (
             <strong>Example</strong>: <code>isqrt(17)</code> is 4.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def isqrt(n):
             pass
@@ -225,7 +225,7 @@ export const DivideAndConquerPractice = () => (
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/binary-search"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A sorted list of distinct numbers was rotated: its end was moved to the front, as in{' '}
@@ -234,7 +234,7 @@ export const DivideAndConquerPractice = () => (
             the smallest?
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def rotated_min(xs):
             pass
@@ -273,7 +273,7 @@ export const DivideAndConquerPractice = () => (
     />
     <PythonCode
       skill="algorithms/divide-and-conquer/design"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A <strong>peak</strong> of a list is an index <code>i</code> where <code>xs[i]</code> is
@@ -285,7 +285,7 @@ export const DivideAndConquerPractice = () => (
             <strong>Example</strong>: <code>peak([1, 3, 2, 5, 4])</code> may return 1 or 3.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def peak(xs):
             pass

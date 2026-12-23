@@ -30,7 +30,7 @@ import { DependenceTwoVectors } from './_dependence-two-vectors'
 export const InSpan = createDerivedStep(MultipleChoice, {
   schema: { x1: 'vector', x2: 'vector', x3: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         {tex`
         \mathbf{x_1}=${data.x1},\qquad\mathbf{x_2}=${data.x2},\qquad\mathbf{x_3}=${data.x3}`}
@@ -101,7 +101,7 @@ export const Basis = createDerivedStep(MultipleChoice, {
     const [first] = data.vectors
     const n = first!.dimension
     return {
-      prompt: (
+      prompt: () => (
         <>
           <div class="flex justify-center gap-8">
             <For each={data.vectors}>{(x, i) => <>{tex`\mathbf{x_${i() + 1}}=${x}`}</>}</For>
@@ -257,11 +257,11 @@ export const ReadCoefficients = createStep({
       {/* Once graded, α and β each get their own mark, rather than the grade of both. */}
       <ctx.Attempt field="alpha">
         {tex`\alpha=`}
-        {ctx.fields.alpha}
+        <ctx.fields.alpha />
       </ctx.Attempt>
       <ctx.Attempt field="beta">
         {tex`\beta=`}
-        {ctx.fields.beta}
+        <ctx.fields.beta />
       </ctx.Attempt>
     </>
   ),
@@ -322,7 +322,7 @@ export const ReadCoefficients = createStep({
 export const InSpanFigure = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector', z: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         <div class="flex justify-center">
           <ThreeVectors2D x={data.x} y={data.y} z={data.z} />

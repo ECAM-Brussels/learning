@@ -42,7 +42,7 @@ export const ShortestPaths = () => (
   <Sequence id="graphs-shortest-paths">
     <PythonCode
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>distances(graph, start)</code>, which returns a dictionary of the distance,
@@ -57,7 +57,7 @@ export const ShortestPaths = () => (
             .
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def distances(graph, start):
             pass
@@ -95,28 +95,28 @@ export const ShortestPaths = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>distances</code> grow, with {tex`V`} vertices and{' '}
           {tex`E`} edges?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(V)`,
-        B: tex`O(V + E)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^2)`,
+        A: () => tex`O(V)`,
+        B: () => tex`O(V + E)`,
+        C: () => tex`O(V \cdot E)`,
+        D: () => tex`O(V^2)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <p>
           Why would a DFS, giving each vertex the distance of the vertex that discovered it plus 1,
           not give the distances?
         </p>
-      }
+      )}
       choices={{
         A: 'It does give them, in another order',
         B: 'It can reach a vertex by a long path before a short one, and never comes back to it',
@@ -127,7 +127,7 @@ export const ShortestPaths = () => (
     />
     <PythonCode
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Bonus.</strong> Write <code>shortest_path(graph, start, end)</code>, which
@@ -142,7 +142,7 @@ export const ShortestPaths = () => (
             there are several shortest paths, any of them is right.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def shortest_path(graph, start, end):
             pass
@@ -185,17 +185,17 @@ export const ShortestPaths = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           Once the parents are known, how long does walking back from <code>end</code> take, with a
           path of {tex`k`} edges?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(1)`,
-        B: tex`O(k)`,
-        C: tex`O(V + E)`,
-        D: tex`O(k^2)`,
+        A: () => tex`O(1)`,
+        B: () => tex`O(k)`,
+        C: () => tex`O(V + E)`,
+        D: () => tex`O(k^2)`,
       }}
       answer={'B'}
     />

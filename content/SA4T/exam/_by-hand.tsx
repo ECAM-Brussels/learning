@@ -1,5 +1,5 @@
 import { Attempt } from '@learning/components'
-import { createStep } from '@learning/core'
+import { Content, createStep } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 
@@ -57,10 +57,10 @@ export const ByHand = createStep({
   },
   prompt: (ctx) => (
     <>
-      {ctx.data.prompt}
+      <Content of={ctx.data.prompt} />
       <Attempt>
         <label class="my-4 block">
-          Answer (e.g. <code>{ctx.data.example}</code>): {ctx.fields.attempt}
+          Answer (e.g. <code>{ctx.data.example}</code>): <ctx.fields.attempt />
         </label>
       </Attempt>
     </>

@@ -124,7 +124,7 @@ export const Prim = () => (
   <Sequence id="weighted-prim">
     <PythonCode
       skill="algorithms/graphs/prim"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>prim(graph)</code>, which returns the total weight of a minimum spanning
@@ -136,7 +136,7 @@ export const Prim = () => (
             <code>15</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from heapq import heappop, heappush
 
@@ -185,23 +185,23 @@ export const Prim = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>prim</code> grow, with {tex`V`} vertices and {tex`E`}{' '}
           edges?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(V + E)`,
-        B: tex`O((V + E) \log V)`,
-        C: tex`O(V \cdot E)`,
-        D: tex`O(V^2 \log V)`,
+        A: () => tex`O(V + E)`,
+        B: () => tex`O((V + E) \log V)`,
+        C: () => tex`O(V \cdot E)`,
+        D: () => tex`O(V^2 \log V)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/graphs/prim"
-      prompt={<p>Some weights are negative. What does Prim's algorithm do?</p>}
+      prompt={() => <p>Some weights are negative. What does Prim's algorithm do?</p>}
       choices={{
         A: 'It still finds a minimum spanning tree',
         B: 'It can give a wrong tree, as Dijkstra can give a wrong distance',

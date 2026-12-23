@@ -18,7 +18,7 @@ async function showFeedback(id: string, exercise: () => JSX.Element, code: strin
 }
 
 const square = {
-  prompt: <p>Définissez une fonction carre.</p>,
+  prompt: () => <p>Définissez une fonction carre.</p>,
   tests: (expect: Expect) => ({
     'carre est correcte': expect
       .function('carre')
@@ -48,7 +48,7 @@ describe('JavaScriptCode', () => {
 
   test('a student whose code builds the page as asked is right', async () => {
     const question = {
-      prompt: <p>Ajoutez un titre « Bonjour » dans la page.</p>,
+      prompt: () => <p>Ajoutez un titre « Bonjour » dans la page.</p>,
       html: '<main></main>',
       tests: (expect: Expect) => ({
         'Le titre est dans la page': expect.dom('main h1').toHaveText('Bonjour'),

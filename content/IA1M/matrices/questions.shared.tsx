@@ -1,5 +1,5 @@
 import { Attempt } from '@learning/components'
-import { createStep, schemas, tex } from '@learning/core'
+import { Content, createStep, schemas, tex } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 
@@ -20,11 +20,11 @@ export const VectorAnswer = createStep({
   },
   prompt: (ctx) => (
     <>
-      {ctx.data.prompt}
+      <Content of={ctx.data.prompt} />
       <Attempt>
         {tex`${ctx.data.label}=`}
-        <Show when={ctx.data.answer.dimension === 3} fallback={ctx.fields.x2}>
-          {ctx.fields.x3}
+        <Show when={ctx.data.answer.dimension === 3} fallback={<ctx.fields.x2 />}>
+          <ctx.fields.x3 />
         </Show>
       </Attempt>
     </>

@@ -116,7 +116,7 @@ export const DynamicProgrammingPractice = () => (
   <Sequence id="sa4t-exam-dynamic-programming">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             You climb a staircase of <code>n</code> steps, 1, 2 or 3 steps at a time. Write{' '}
@@ -146,7 +146,7 @@ export const DynamicProgrammingPractice = () => (
             }
           />
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 
@@ -178,7 +178,7 @@ export const DynamicProgrammingPractice = () => (
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A robot crosses a grid from its top left cell to its bottom right one, moving one cell
@@ -210,7 +210,7 @@ export const DynamicProgrammingPractice = () => (
             }
           />
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 
@@ -262,7 +262,7 @@ export const DynamicProgrammingPractice = () => (
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>count_change(amount, coins)</code>, the number of ways to pay{' '}
@@ -305,7 +305,7 @@ export const DynamicProgrammingPractice = () => (
             }
           />
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 
@@ -345,7 +345,7 @@ export const DynamicProgrammingPractice = () => (
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>can_split(xs)</code>, which tells whether the positive whole numbers of{' '}
@@ -382,7 +382,7 @@ export const DynamicProgrammingPractice = () => (
             }
           />
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 
@@ -421,7 +421,7 @@ export const DynamicProgrammingPractice = () => (
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A <strong>palindrome</strong> reads the same both ways, as <code>"kayak"</code>. Write{' '}
@@ -463,7 +463,7 @@ export const DynamicProgrammingPractice = () => (
             }
           />
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 

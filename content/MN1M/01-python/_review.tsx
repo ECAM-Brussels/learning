@@ -28,13 +28,13 @@ export function Review() {
     <Sequence id="final-exercises">
       <PythonCode
         skill="python/numpy/products"
-        prompt={
+        prompt={() => (
           <p>
             Avec l'aide de <code>numpy</code>, calculez le volume du parallélépipède engendré par
             les vecteurs {tex`\vec a = (1, -2, 3)`}, {tex`\vec b = (4, 5, -6)`} et{' '}
             {tex`\vec c = (7, 8, -9)`}.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Résultat final': expect.output().toEqualThatOf('np.abs(np.dot(a, np.cross(b, c)))', {
             given: VOLUME,
@@ -60,12 +60,12 @@ export function Review() {
       />
       <PythonCode
         skill="python/numpy/norm"
-        prompt={
+        prompt={() => (
           <p>
             Avec l'aide de <code>numpy</code>, calculez la distance entre les points{' '}
             {tex`A(-1, 7, -8)`} et {tex`B(4, -17, -6)`}.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Résultat final': expect.output().toEqualThatOf('np.linalg.norm(B - A)', {
             given: DISTANCE,
@@ -90,12 +90,12 @@ export function Review() {
       />
       <PythonCode
         skill="python/numpy/products"
-        prompt={
+        prompt={() => (
           <p>
             Avec l'aide de <code>numpy</code>, calculez l'angle <strong>en degrés</strong> entre les
             vecteurs {tex`\vec a = (4, -3, 2, 9)`} et {tex`\vec b = (-6, 1, 13, -4)`}.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Résultat final': expect.output().toEqualThatOf(`np.degrees(np.arccos(${COSINE}))`, {
             given: TWO_VECTORS,
@@ -125,7 +125,7 @@ export function Review() {
       />
       <PythonCode
         skill="python/numpy/norm"
-        prompt={
+        prompt={() => (
           <p>
             À l'aide de <code>numpy</code>, calculez la <strong>norme</strong> du vecteur{' '}
             {tex`\vec v = (3, -2, -4, 9)`},{' '}
@@ -133,7 +133,7 @@ export function Review() {
               sans utiliser <code>linalg.norm</code>.
             </em>
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Résultat final': expect.output().toEqualThatOf('np.linalg.norm([3, -2, -4, 9])', {
             given: 'import numpy as np',
@@ -160,12 +160,12 @@ export function Review() {
       />
       <PythonCode
         skill="python/numpy/products"
-        prompt={
+        prompt={() => (
           <p>
             À l'aide de <code>numpy</code>, calculez la <strong>projection vectorielle</strong> du
             vecteur {tex`\vec a = (4, -3, 2, 9)`} sur le vecteur {tex`\vec b = (-6, 1, 13, -4)`}.
           </p>
-        }
+        )}
         tests={(expect) => ({
           'Résultat final': expect.output().toEqualThatOf('(a @ b) / (b @ b) * b', {
             given: TWO_VECTORS,

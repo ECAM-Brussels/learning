@@ -11,13 +11,13 @@ export function FirstExample() {
       {(ctx) => (
         <Simple
           skill="numerical/automatic-differentiation/dual-numbers"
-          prompt={
+          prompt={() => (
             <p>
               Excellent{'\u202f'}! Maintenant, imaginons que l'on soit dans un monde où{' '}
               {tex`\epsilon \neq 0`}, mais {tex`\epsilon^2 = 0`}. Pouvez-vous encore simplifier
               l'expression{'\u202f'}?
             </p>
-          }
+          )}
           label="(x + \epsilon)^2 ="
           grade={(attempt) => ctx.data.expr.taylor('\\epsilon', 0, 1).isEqual(attempt)}
         >

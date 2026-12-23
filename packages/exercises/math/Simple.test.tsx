@@ -4,7 +4,7 @@ import { Simple } from './Simple'
 
 describe('Simple', () => {
   const question = {
-    prompt: <p>Que vaut l'intégrale de x² entre 0 et 1 ?</p>,
+    prompt: () => <p>Que vaut l'intégrale de x² entre 0 et 1 ?</p>,
     label: '\\int_0^1 x^2 \\, \\mathrm{d}x =',
     grade: (attempt: { isEqual: (other: string) => Promise<boolean> | boolean }) =>
       attempt.isEqual('\\frac{1}{3}'),

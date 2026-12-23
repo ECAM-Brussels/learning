@@ -46,7 +46,7 @@ export const Knapsack = () => (
   <Sequence id="dp-knapsack">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Item <code>i</code> weighs <code>weights[i]</code> and is worth <code>values[i]</code>.
@@ -58,7 +58,7 @@ export const Knapsack = () => (
             items of weights 3 and 4 weigh 7 and are worth 4 + 5.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -93,23 +93,23 @@ export const Knapsack = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>knapsack</code> grow with the number
           of items {tex`n`} and the capacity {tex`W`}?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(n)`,
-        B: tex`O(2^n)`,
-        C: tex`O(nW)`,
-        D: tex`O(n^2 W)`,
+        A: () => tex`O(n)`,
+        B: () => tex`O(2^n)`,
+        C: () => tex`O(nW)`,
+        D: () => tex`O(n^2 W)`,
       }}
       answer={'C'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write{' '}
@@ -122,7 +122,7 @@ export const Knapsack = () => (
             returns <code>[1, 2]</code>, the items of weights 3 and 4, in any order.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

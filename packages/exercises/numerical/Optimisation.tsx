@@ -11,7 +11,7 @@ export const Optimisation = createDerivedStep(PythonCode, {
   data: (props) => ({
     math: true,
     mode: 'manual' as const,
-    prompt: (
+    prompt: () => (
       <>
         <p>
           À l'aide de la{' '}

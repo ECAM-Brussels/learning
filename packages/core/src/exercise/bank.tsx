@@ -52,8 +52,8 @@ type AnyQuestion = Question<string, unknown>
  *     // Destructured here, not in the parameters, which solid/no-destructure takes for a component's props.
  *     const { a, n } = data
  *     return {
- *       prompt: <p>Dérivez {tex`${a}x^${n}`}</p>,
- *       choices: { right: tex`${a * n}x^${n - 1}`, exponent: tex`${a}x^${n - 1}` },
+ *       prompt: () => <p>Dérivez {tex`${a}x^${n}`}</p>,
+ *       choices: { right: () => tex`${a * n}x^${n - 1}`, exponent: () => tex`${a}x^${n - 1}` },
  *       answer: 'right',
  *       shuffle: true,
  *     }

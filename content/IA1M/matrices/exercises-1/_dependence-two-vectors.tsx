@@ -27,7 +27,7 @@ export const randomDependenceFigure2D = () => {
 export const DependenceFigure2D = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector' },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <div class="flex justify-center">
           <TwoVectors x={props.x} y={props.y} />
@@ -84,7 +84,7 @@ const COLORS = { x: X1_COLOR, y: X2_COLOR }
 export const DependenceTwoVectors = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>Are the vectors</p>
         {tex`
@@ -159,7 +159,7 @@ export const DependenceTwoVectors = createDerivedStep(MultipleChoice, {
 export const ParallelVectors = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector', afterDrawing: v.optional(v.boolean(), false) },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>{data.afterDrawing ? 'Look at your drawing: are the vectors' : 'Are the vectors'}</p>
         {tex`
@@ -222,7 +222,7 @@ export const FindRatio = createStep({
       </p>
       <Attempt>
         {tex`\alpha =`}
-        {ctx.fields.attempt}
+        <ctx.fields.attempt />
       </Attempt>
     </>
   ),

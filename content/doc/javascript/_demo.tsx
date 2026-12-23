@@ -6,11 +6,11 @@ import source from './_courses-api.ts?raw'
 export const Square = () => (
   <JavaScriptCode
     id="demo-js-carre"
-    prompt={
+    prompt={() => (
       <p>
         Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
       </p>
-    }
+    )}
     initialCode={dedent /* javascript */ `
       function carre(x) {
       }
@@ -27,12 +27,12 @@ export const Square = () => (
 export const Greeting = () => (
   <JavaScriptCode
     id="demo-js-bonjour"
-    prompt={
+    prompt={() => (
       <p>
         Écrivez un programme qui demande un nom avec <code>prompt</code>, puis affiche{' '}
         <code>Bonjour</code> suivi de ce nom avec <code>console.log</code>.
       </p>
-    }
+    )}
     initialCode={'const nom = prompt("Votre nom ?")\n'}
     tests={(expect) => ({
       'Bonjour Alice': expect.withInput('Alice').toShow('Bonjour Alice'),
@@ -46,12 +46,12 @@ export const List = () => (
     id="demo-js-liste"
     lang="typescript"
     html={'<ul id="fruits"></ul>'}
-    prompt={
+    prompt={() => (
       <p>
         Ajoutez à la liste <code>#fruits</code> un élément <code>li</code> pour chaque fruit du
         tableau.
       </p>
-    }
+    )}
     initialCode={dedent /* typescript */ `
       const fruits: string[] = ['pomme', 'poire', 'kiwi']
       const liste = document.querySelector('#fruits')!
@@ -69,12 +69,12 @@ export const Counter = () => (
     framework="solid"
     layout="side"
     lang="typescript"
-    prompt={
+    prompt={() => (
       <p>
         Écrivez un composant <code>App</code>
         {'\u00a0'}: un bouton qui affiche le nombre de clics.
       </p>
-    }
+    )}
     initialCode={dedent /* tsx */ `
       import { createSignal } from 'solid-js'
 
@@ -96,7 +96,7 @@ export const Shop = () => (
     layout="side"
     lang="typescript"
     api={{ create: createApi, source }}
-    prompt={
+    prompt={() => (
       <>
         <p>
           Le serveur de la liste de courses s'importe avec{' '}
@@ -128,7 +128,7 @@ export const Shop = () => (
           </li>
         </ul>
       </>
-    }
+    )}
     initialCode={dedent /* tsx */ `
       import { createSignal, Loading } from 'solid-js'
       import { api } from './api'

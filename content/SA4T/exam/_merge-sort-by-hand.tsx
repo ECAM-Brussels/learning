@@ -40,7 +40,7 @@ export const mergeSortByHand = defineQuestion('algorithms/exam/merge-sort', {
       const prints = mergePrints(data.nums)
       const index = Math.min(data.line, prints.length) - 1
       return {
-        prompt: (
+        prompt: () => (
           <>
             <Highlight
               lang="python"

@@ -52,7 +52,7 @@ export const MinPath = () => (
   <Sequence id="dp-min-path">
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A robot crosses a grid from the top-left cell to the bottom-right cell, moving one cell
@@ -65,7 +65,7 @@ export const MinPath = () => (
             going right, right, down, down: 1 + 3 + 1 + 1 + 1.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 
@@ -105,23 +105,23 @@ export const MinPath = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
-      prompt={
+      prompt={() => (
         <p>
           With memoization, how does the running time of <code>min_path</code> grow with the number
           of rows {tex`m`} and of columns {tex`n`} of the grid?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(m + n)`,
-        B: tex`O(mn(m + n))`,
-        C: tex`O(mn)`,
-        D: tex`O(2^{m + n})`,
+        A: () => tex`O(m + n)`,
+        B: () => tex`O(mn(m + n))`,
+        C: () => tex`O(mn)`,
+        D: () => tex`O(2^{m + n})`,
       }}
       answer={'C'}
     />
     <PythonCode
       skill="algorithms/dynamic-programming/parent-pointers"
-      prompt={
+      prompt={() => (
         <>
           <p>
             <strong>Parent pointers.</strong> Write <code>min_path_cells(grid)</code>, which returns
@@ -134,7 +134,7 @@ export const MinPath = () => (
             returns <code>[(0, 0), (0, 1), (0, 2), (1, 2), (2, 2)]</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
       from functools import cache
 

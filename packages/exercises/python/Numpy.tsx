@@ -9,7 +9,7 @@ export const LinearCombination = createDerivedStep(PythonCode, {
     v: v.tuple([v.array(v.number()), v.array(v.number())]),
   },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Calculez la combinaison linéaire suivante avec <code>numpy</code>:
@@ -43,7 +43,7 @@ export const VectorProduct = createDerivedStep(PythonCode, {
     v: v.tuple([v.array(v.number()), v.array(v.number())]),
   },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Avec l'aide de <code>numpy</code>, calculez le produit{' '}
@@ -91,7 +91,7 @@ export const Vectorization = createDerivedStep(PythonCode, {
     latex: omitFromJSON(v.custom<(x: string) => string>(() => true)),
   },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Avec l'aide de <code>numpy</code>, calculez les coordonnées du vecteur
@@ -140,7 +140,7 @@ export const Vectorization = createDerivedStep(PythonCode, {
 export const Norm = createDerivedStep(PythonCode, {
   schema: { x: v.array(v.number()) },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Avec l'aide de <code>numpy</code>, calculez la norme du vecteur

@@ -102,7 +102,7 @@ export const Calculator = createDerivedStep(PythonCode, {
     mistakes: omitFromJSON(v.optional(v.record(v.string(), v.union([v.number(), v.string()])))),
   },
   data: (props) => ({
-    prompt: <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
+    prompt: () => <p>Utilisez Python pour calculer {tex`${props.prompt}`}</p>,
     tests: (expect) => ({ 'Résultat final': result(expect, props) }),
   }),
   skill: (data) =>
@@ -116,7 +116,7 @@ export const Calculator = createDerivedStep(PythonCode, {
           <>
             <p>Quel aurait dû être le résultat{'\u202f'}?</p>
             <Attempt>
-              {tex`${props.data.prompt} =`} {ctx.fields.attempt}
+              {tex`${props.data.prompt} =`} <ctx.fields.attempt />
             </Attempt>
           </>
         )}

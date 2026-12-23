@@ -117,7 +117,7 @@ export const OppositeSide = createDerivedStep(MultipleChoice, {
   data: (data) => {
     const { sides, position } = findOpposite(data)
     return {
-      prompt: (
+      prompt: () => (
         <>
           <p>
             Quel côté est opposé à{' '}
@@ -137,7 +137,7 @@ export const OppositeSide = createDerivedStep(MultipleChoice, {
           />
         </>
       ),
-      choices: { a: tex`${sides.a}`, b: tex`${sides.b}`, c: tex`${sides.c}` },
+      choices: { a: () => tex`${sides.a}`, b: () => tex`${sides.b}`, c: () => tex`${sides.c}` },
       answer: (['a', 'b', 'c'] as const)[position]!,
       shuffle: true,
     }
@@ -243,7 +243,7 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
     const { fn, num, den } = data.ratio
     const others = Object.values(ratios).filter((ratio) => ratio.fn !== fn)
     return {
-      prompt: (
+      prompt: () => (
         <>
           <p>
             Quelle égalité relie l'angle {tex`${hat(data.angle)}`} aux deux côtés connus{' '}?
@@ -260,10 +260,10 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
         </>
       ),
       choices: {
-        right: relation(fn, num, den),
-        swapped: relation(fn, den, num),
-        other: relation(others[0]!.fn, num, den),
-        another: relation(others[1]!.fn, num, den),
+        right: () => relation(fn, num, den),
+        swapped: () => relation(fn, den, num),
+        other: () => relation(others[0]!.fn, num, den),
+        another: () => relation(others[1]!.fn, num, den),
       },
       answer: 'right',
       shuffle: true,

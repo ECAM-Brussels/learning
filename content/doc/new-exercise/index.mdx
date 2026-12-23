@@ -36,12 +36,12 @@ import { Simple } from '@learning/exercises/math/Simple'
 export const Evaluation = createDerivedStep(Simple, {
   schema: { f: 'expr', a: 'expr' },
   data: (data) => ({
-    prompt: (
+    prompt: () => (
       <p>
         Calculez {tex`f(${data.a})`} pour {tex`f(x) = ${data.f}`}.
       </p>
     ),
-    label: tex`f(${data.a}) =`,
+    label: () => tex`f(${data.a}) =`,
     grade: (attempt) => data.f.subs({ x: data.a }).isEqual(attempt),
   }),
 })
@@ -82,7 +82,7 @@ la question s'affiche alors dès qu'il a répondu.
 export const Dependence = createDerivedStep(MultipleChoice, {
   schema: { x: 'vector', y: 'vector' },
   data: (data) => ({
-    prompt: <p>Ces vecteurs sont-ils linéairement dépendants{'\u202f'}?</p>,
+    prompt: () => <p>Ces vecteurs sont-ils linéairement dépendants{'\u202f'}?</p>,
     choices: { yes: 'Oui', no: 'Non' },
     answer: vector.areDependent(data.x, data.y).then((dependent) => (dependent ? 'yes' : 'no')),
   }),
@@ -116,7 +116,7 @@ export const Slope = createStep({
         {tex`(${ctx.data.x2}, ${ctx.data.y2})`} ?
       </p>
       <Attempt>
-        {tex`m =`} {ctx.fields.attempt}
+        {tex`m =`} <ctx.fields.attempt />
       </Attempt>
     </>
   ),
@@ -142,7 +142,7 @@ export const Slope = createStep({
 | Partie     | Rôle                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | `schema`   | Les données de la question (`data`) et les réponses de l'étudiant·e (`inputs`), avec leur type  |
-| `prompt`   | L'énoncé ; `ctx.data` contient les données, et `ctx.fields.attempt` est le champ de réponse     |
+| `prompt`   | L'énoncé ; `ctx.data` contient les données, et `<ctx.fields.attempt />` est le champ de réponse |
 | `grade`    | Renvoie vrai si la réponse est juste ; avec une liste de conditions, toutes doivent être vraies |
 | `feedback` | Facultatif : ce qui s'affiche après la réponse, selon `ctx.correct`                             |
 
@@ -157,8 +157,8 @@ Un nom qui n'est pas celui d'un champ, ou un champ que `grade` oublie, est une e
 ```tsx
 prompt: (ctx) => (
   <>
-    <ctx.Attempt field="alpha">{tex`\alpha =`} {ctx.fields.alpha}</ctx.Attempt>
-    <ctx.Attempt field="beta">{tex`\beta =`} {ctx.fields.beta}</ctx.Attempt>
+    <ctx.Attempt field="alpha">{tex`\alpha =`} <ctx.fields.alpha /></ctx.Attempt>
+    <ctx.Attempt field="beta">{tex`\beta =`} <ctx.fields.beta /></ctx.Attempt>
   </>
 ),
 grade: (ctx) => ({

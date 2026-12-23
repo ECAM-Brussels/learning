@@ -460,7 +460,7 @@ export const Derivative = createStep({
       <p>Calcule la dérivée de {tex`${ctx.data.f}`}</p>
       <Attempt>
         <DerivativeOf f={ctx.data.f} variable={ctx.data.variable} notation={ctx.data.notation} />{' '}
-        {ctx.fields.attempt}
+        <ctx.fields.attempt />
       </Attempt>
     </>
   ),

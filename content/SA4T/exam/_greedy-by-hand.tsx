@@ -31,7 +31,7 @@ export const huffmanByHand = defineQuestion('algorithms/exam/huffman', {
       frequencies: Array.from({ length: random.int(5, 7) }, () => random.int(1, 21)),
     }),
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <p>A text contains these letters, as many times as shown:</p>
           <table class="my-4 border-collapse text-center">
@@ -103,7 +103,7 @@ export const heapByHand = defineQuestion('algorithms/exam/heap', {
       pops: random.int(0, 3),
     }),
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <Highlight
             lang="python"
@@ -154,7 +154,7 @@ export const activitiesByHand = defineQuestion('algorithms/exam/activity-selecti
       }
     },
     (data) => ({
-      prompt: (
+      prompt: () => (
         <>
           <p>
             Each activity takes the room from its start to its end, and the next may start when it

@@ -33,7 +33,7 @@ export const FloydWarshall = () => (
   <Sequence id="weighted-floyd-warshall">
     <PythonCode
       skill="algorithms/graphs/floyd-warshall"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>floyd_warshall(graph)</code>, which returns a dictionary of dictionaries:{' '}
@@ -50,7 +50,7 @@ export const FloydWarshall = () => (
             , and <code>floyd_warshall(graph)["T"]["S"]</code> is <code>math.inf</code>.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         import math
 
@@ -97,51 +97,51 @@ export const FloydWarshall = () => (
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           How does the running time of <code>floyd_warshall</code> grow, with {tex`V`} vertices and{' '}
           {tex`E`} edges?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(V \cdot E)`,
-        B: tex`O(V^2)`,
-        C: tex`O(V^2 \cdot E)`,
-        D: tex`O(V^3)`,
+        A: () => tex`O(V \cdot E)`,
+        B: () => tex`O(V^2)`,
+        C: () => tex`O(V^2 \cdot E)`,
+        D: () => tex`O(V^3)`,
       }}
       answer={'D'}
     />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
-      prompt={
+      prompt={() => (
         <p>
           The weights are positive and the graph is sparse: {tex`E`} is about {tex`V`}, as in a road
           network. How long does running Dijkstra from every vertex take, to find the distances
           between all pairs?
         </p>
-      }
+      )}
       choices={{
-        A: tex`O(V \log V)`,
-        B: tex`O(V^2 \log V)`,
-        C: tex`O(V^3)`,
-        D: tex`O(V^3 \log V)`,
+        A: () => tex`O(V \log V)`,
+        B: () => tex`O(V^2 \log V)`,
+        C: () => tex`O(V^3)`,
+        D: () => tex`O(V^3 \log V)`,
       }}
       answer={'B'}
     />
     <MultipleChoice
       skill="algorithms/graphs/floyd-warshall"
-      prompt={
+      prompt={() => (
         <p>
           <strong>Bonus.</strong> Run on a graph that has a negative cycle,{' '}
           <code>floyd_warshall</code> returns wrong distances. How can its result tell that there is
           such a cycle?
         </p>
-      }
+      )}
       choices={{
-        A: tex`\texttt{dist[v][v]} < 0 \text{ for some vertex } v`,
-        B: tex`\texttt{dist[u][v]} < 0 \text{ for some pair } u, v`,
-        C: tex`\texttt{dist[u][v]} = \infty \text{ for some pair } u, v`,
-        D: tex`\texttt{dist[u][v]} \neq \texttt{dist[v][u]} \text{ for some pair } u, v`,
+        A: () => tex`\texttt{dist[v][v]} < 0 \text{ for some vertex } v`,
+        B: () => tex`\texttt{dist[u][v]} < 0 \text{ for some pair } u, v`,
+        C: () => tex`\texttt{dist[u][v]} = \infty \text{ for some pair } u, v`,
+        D: () => tex`\texttt{dist[u][v]} \neq \texttt{dist[v][u]} \text{ for some pair } u, v`,
       }}
       answer={'A'}
     />

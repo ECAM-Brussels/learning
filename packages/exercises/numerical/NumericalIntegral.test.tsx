@@ -7,7 +7,9 @@ setDefaultTimeout(120_000)
 
 describe('NumericalIntegral', () => {
   const trapezoid = {
-    prompt: <p>Estimez l'aire sous sin x sur [0, π] par les trapèzes, avec 50 intervalles.</p>,
+    prompt: () => (
+      <p>Estimez l'aire sous sin x sur [0, π] par les trapèzes, avec 50 intervalles.</p>
+    ),
     f: '\\sin(x)',
     a: 0,
     b: Math.PI,
@@ -53,7 +55,7 @@ describe('NumericalIntegral', () => {
 
   test('for an average, a student must divide by the length of the interval', async () => {
     const question = {
-      prompt: <p>Approximez la valeur moyenne de 1/x sur [2, 5].</p>,
+      prompt: () => <p>Approximez la valeur moyenne de 1/x sur [2, 5].</p>,
       f: '\\frac{1}{x}',
       a: 2,
       b: 5,

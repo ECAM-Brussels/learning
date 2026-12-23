@@ -52,7 +52,7 @@ const Hint = createStep({
   prompt: (ctx) => (
     <>
       <p data-testid="hint">{ctx.data.n} + 0 = ?</p>
-      {ctx.fields.answer}
+      <ctx.fields.answer />
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.n,
@@ -66,7 +66,7 @@ const Sum = createStep({
       <p data-testid="question">
         {ctx.data.a} + {ctx.data.b} = ?
       </p>
-      {ctx.fields.answer}
+      <ctx.fields.answer />
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
@@ -246,7 +246,7 @@ const Product = createStep({
       <p>
         {ctx.data.a} × {ctx.data.b} = ?
       </p>
-      {ctx.fields.answer}
+      <ctx.fields.answer />
     </>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a * ctx.data.b,

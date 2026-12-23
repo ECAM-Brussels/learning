@@ -74,7 +74,7 @@ export const SmallWebPractice = () => (
   <Sequence id="pagerank-small-web">
     <PythonCode
       skill="algorithms/graphs/pagerank"
-      prompt={
+      prompt={() => (
         <>
           <SmallWeb />
           <p>
@@ -83,7 +83,7 @@ export const SmallWebPractice = () => (
             1.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         T = [
             [0, 0, 0, 0, 0],
@@ -111,7 +111,7 @@ export const SmallWebPractice = () => (
     />
     <PythonCode
       skill="algorithms/graphs/pagerank"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>step(T, p)</code>, which returns the list {tex`T \vec p`}, with loops: the
@@ -120,7 +120,7 @@ export const SmallWebPractice = () => (
             {tex`\vec p_3`}.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         ${T}
 
@@ -171,7 +171,7 @@ export const SmallWebPractice = () => (
     <PythonCode
       skill="algorithms/graphs/pagerank"
       math
-      prompt={
+      prompt={() => (
         <>
           <p>
             NumPy does the same in one line: with <code>T = np.array(T)</code> and{' '}
@@ -179,7 +179,7 @@ export const SmallWebPractice = () => (
             {tex`\vec p_{50}`}, starting from {tex`\vec p_0`} as before.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         import numpy as np
 
@@ -223,7 +223,7 @@ export const SmallWebPractice = () => (
     <PythonCode
       skill="algorithms/graphs/pagerank"
       math
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>pagerank(T)</code>, which starts from equal probabilities and multiplies by{' '}
@@ -232,7 +232,7 @@ export const SmallWebPractice = () => (
             an array first.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         import numpy as np
 
@@ -267,18 +267,23 @@ export const SmallWebPractice = () => (
     />
     <MultipleChoice
       skill="algorithms/graphs/pagerank"
-      prompt={<p>Which page of the small web has the lowest PageRank?</p>}
+      prompt={() => <p>Which page of the small web has the lowest PageRank?</p>}
       choices={{ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' }}
       answer={'4'}
     />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
-      prompt={
+      prompt={() => (
         <p>
           With {tex`n`} pages, how many operations does one product <code>T @ p</code> take?
         </p>
-      }
-      choices={{ A: tex`O(n)`, B: tex`O(n \log n)`, C: tex`O(n^2)`, D: tex`O(n^3)` }}
+      )}
+      choices={{
+        A: () => tex`O(n)`,
+        B: () => tex`O(n \log n)`,
+        C: () => tex`O(n^2)`,
+        D: () => tex`O(n^3)`,
+      }}
       answer={'C'}
     />
   </Sequence>

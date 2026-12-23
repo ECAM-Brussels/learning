@@ -43,7 +43,7 @@ const Sum = createStep({
       <p data-testid="question">
         {ctx.data.a} + {ctx.data.b} = ?
       </p>
-      {ctx.fields.answer}
+      <ctx.fields.answer />
     </div>
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
@@ -63,7 +63,7 @@ const Even = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">Lequel est pair ?</p>
-      {ctx.fields.selection}
+      <ctx.fields.selection />
       {[
         ['a', 'Trois'],
         ['b', 'Quatre'],
@@ -147,7 +147,7 @@ const Half = createStep({
   prompt: (ctx) => (
     <div>
       <p data-testid="question">La moitié de 4 ?</p>
-      {ctx.fields.answer}
+      <ctx.fields.answer />
     </div>
   ),
   help: () => <Even />,

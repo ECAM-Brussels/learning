@@ -94,7 +94,7 @@ export const GraphPractice = () => (
   <Sequence id="sa4t-exam-graphs">
     <PythonCode
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A graph is <strong>bipartite</strong> when its vertices can be coloured in two colours,
@@ -106,7 +106,7 @@ export const GraphPractice = () => (
             <strong>Example</strong>: a square is bipartite, a triangle isn't.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def is_bipartite(graph):
             pass
@@ -159,7 +159,7 @@ export const GraphPractice = () => (
     />
     <PythonCode
       skill="algorithms/graphs/bfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A maze is a list of strings, where <code>"#"</code> is a wall and <code>"."</code> is
@@ -171,7 +171,7 @@ export const GraphPractice = () => (
             <strong>Example</strong>: <code>maze(["..#", "#..", "#.."])</code> is 4.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from collections import deque
 
@@ -217,7 +217,7 @@ export const GraphPractice = () => (
     />
     <PythonCode
       skill="algorithms/graphs/dijkstra"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A message leaves the server <code>start</code> of a network and travels along its links;{' '}
@@ -231,7 +231,7 @@ export const GraphPractice = () => (
             at time 3, through B: <code>delay(graph, "A")</code> is 3.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from heapq import heappop, heappush
 
@@ -274,7 +274,7 @@ export const GraphPractice = () => (
     />
     <PythonCode
       skill="algorithms/graphs/dfs"
-      prompt={
+      prompt={() => (
         <>
           <p>
             A map is a list of strings, where <code>"#"</code> is land and <code>"."</code> is
@@ -285,7 +285,7 @@ export const GraphPractice = () => (
             <strong>Example</strong>: <code>islands(["##..", "#..#", "..##", "#..."])</code> is 3.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         def islands(grid):
             pass
@@ -329,7 +329,7 @@ export const GraphPractice = () => (
     />
     <PythonCode
       skill="algorithms/dynamic-programming/recurrence"
-      prompt={
+      prompt={() => (
         <>
           <p>
             Write <code>longest_path(graph)</code>, the number of edges of the longest path of a
@@ -341,7 +341,7 @@ export const GraphPractice = () => (
             <code>{'longest_path({"A": ["B", "C"], "B": ["C"], "C": []})'}</code> is 2: A → B → C.
           </p>
         </>
-      }
+      )}
       initialCode={dedent /* python */ `
         from functools import cache
 

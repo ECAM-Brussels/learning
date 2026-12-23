@@ -185,7 +185,7 @@ export const Page: ParentComponent<{
           >
             <TOCContext value={context}>
               <RendersWhenNear value={true}>
-                <ServerRendered value={{ left: 1 }}>
+                <ServerRendered value={true}>
                   <Boundary fallback={label().loading}>{props.children}</Boundary>
                 </ServerRendered>
               </RendersWhenNear>

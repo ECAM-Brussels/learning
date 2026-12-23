@@ -69,7 +69,7 @@ export const DifferentialQuotient = createDerivedStep(PythonCode, {
     type: v.optional(v.union([v.literal('forward'), v.literal('backward'), v.literal('central')])),
   },
   data: (props) => ({
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Avec l'aide de Python, calculez le{' '}

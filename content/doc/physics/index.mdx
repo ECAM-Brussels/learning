@@ -80,7 +80,7 @@ export const TrainDistance = createStep({
     <>
       <p>Un train roule à 90 km/h pendant 20 minutes. Quelle distance parcourt-il ?</p>
       <Attempt>
-        {tex`d =`} {ctx.fields.attempt}
+        {tex`d =`} <ctx.fields.attempt />
       </Attempt>
     </>
   ),

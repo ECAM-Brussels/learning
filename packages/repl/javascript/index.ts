@@ -87,7 +87,7 @@ export function createJavaScript(transport: Transport<Options, Done>) {
    * @example
    * <JavaScriptCode
    *   id="carre"
-   *   prompt={<p>Définissez une fonction <code>carre</code>.</p>}
+   *   prompt={() => <p>Définissez une fonction <code>carre</code>.</p>}
    *   tests={(expect) => ({
    *     'carre est correcte': expect.function('carre').toBehaveLike('const carre = (x) => x * x', [[3], [-2], [0.5]]),
    *     "Pas d'appel à Math.pow": expect.code.not.toCall('Math.pow'),

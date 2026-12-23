@@ -8,7 +8,7 @@ export const Maclaurin = createDerivedStep(PythonCode, {
   schema: { f: 'expr', N: v.array(v.number()), I: v.tuple([v.number(), v.number()]) },
   data: (props) => ({
     math: true,
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Sur l'intervalle {tex`[${props.I[0]}, ${props.I[1]}]`}, tracez les graphes suivants

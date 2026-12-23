@@ -11,7 +11,7 @@ export const DiffAtPoint = createDerivedStep(PythonCode, {
   schema: { expr: 'expr', a: 'number', check: v.optional(v.boolean()) },
   data: (props) => ({
     math: true,
-    prompt: (
+    prompt: () => (
       <p>
         Calculez la dérivée de {tex`\displaystyle f(x) = ${props.expr}`} en{' '}
         {tex`\displaystyle x = ${props.a}`} avec la <strong>dérivation automatique</strong>.
@@ -54,7 +54,7 @@ export const SecondDerivative = createDerivedStep(PythonCode, {
   schema: { f: 'expr' },
   data: (props) => ({
     math: true,
-    prompt: (
+    prompt: () => (
       <>
         <p>
           Définissez la fonction <code>diff2(x)</code> qui correspond à la dérivée seconde de{' '}

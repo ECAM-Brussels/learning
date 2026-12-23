@@ -14,8 +14,8 @@ export const Factorisation = () => (
 export const ChoixMultiple = () => (
   <MultipleChoice
     id="demo-choix-multiple"
-    prompt={<p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
-    choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
+    prompt={() => <p>Quelle fonction est égale à sa dérivée{'\u202f'}?</p>}
+    choices={{ A: () => tex`x^2`, B: () => tex`e^x`, C: () => tex`\ln x`, D: () => tex`\sin x` }}
     answer="B"
     shuffle
   />
@@ -24,12 +24,12 @@ export const ChoixMultiple = () => (
 export const ReponseLibre = () => (
   <Simple
     id="demo-reponse-libre"
-    prompt={
+    prompt={() => (
       <p>
         Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`}
         {'\u202f'}?
       </p>
-    }
+    )}
     label="\int_0^1 x^2 \, \mathrm{d}x ="
     grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
   />
@@ -39,13 +39,18 @@ export const Examen = () => (
   <Exam start="2026-12-01 08:00" end="2026-12-01 09:00">
     <MultipleChoice
       id="demo-examen"
-      prompt={
+      prompt={() => (
         <p>
           Quelle est la dérivée de {tex`x^3`}
           {'\u202f'}?
         </p>
-      }
-      choices={{ A: tex`3x^2`, B: tex`x^2`, C: tex`3x^3`, D: tex`\frac{x^4}{4}` }}
+      )}
+      choices={{
+        A: () => tex`3x^2`,
+        B: () => tex`x^2`,
+        C: () => tex`3x^3`,
+        D: () => tex`\frac{x^4}{4}`,
+      }}
       answer="A"
     />
   </Exam>
