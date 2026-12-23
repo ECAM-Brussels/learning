@@ -1,4 +1,5 @@
 import { clientOnly } from '@solidjs/web'
+import { once } from 'es-toolkit'
 
 export * from './src/Annotations'
 export * from './src/Attempt'
@@ -52,5 +53,12 @@ export * from './src/Youtube'
 export const MathField = clientOnly(() => import('./src/MathField'), { lazy: true })
 export const QuantityField = clientOnly(() => import('./src/QuantityField'), { lazy: true })
 export const VectorField = clientOnly(() => import('./src/VectorField'), { lazy: true })
+
+/**
+ * Starts loading MathLive, which every math field needs, before a field is shown:
+ * a step calls it as soon as it is created, so that MathLive downloads while the page hydrates.
+ * A `clientOnly` that isn't lazy loads at once, and the server's build leaves its import out.
+ */
+export const preloadMathLive = once(() => void clientOnly(() => import('./src/MathField')))
 export const Python = clientOnly(() => import('./src/Python'), { lazy: true })
 export const JavaScript = clientOnly(() => import('./src/JavaScript'), { lazy: true })

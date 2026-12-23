@@ -1,6 +1,16 @@
 import { Attempt, ClientOnly, cn, ErrorFallback, Form } from '@learning/components'
-import { dynamic } from '@solidjs/web'
-import { createMemo, createSignal, Errored, flush, Loading, omit, Show, useContext } from 'solid-js'
+import { dynamic, isServer } from '@solidjs/web'
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  flush,
+  Loading,
+  omit,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js'
 import { getUser } from '../auth'
 import { createIsVisible } from '../visibility'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
@@ -14,7 +24,7 @@ import { ExercisePlaceholder } from './placeholder'
 import { createMemoryContext, PreviewContext } from './preview'
 import { ExerciseStats } from './stats'
 import { useComputed } from './step/computed'
-import { useDraft } from './step/draft'
+import { preloadFields, useDraft } from './step/draft'
 import { useStepOptions } from './step/options'
 import { CheckMessages, HelpButton, Next, StepBoundary, SubmitButton } from './step/parts'
 import { useStepPlace } from './step/place'
@@ -66,6 +76,9 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
   // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
   // In a page, each waits until it nears the screen, so that a long page shows before all its exercises have rendered.
   const inherited = useContext(StepContext)
+  // Before the step waits to near the screen, and for its data: MathLive then downloads while the page hydrates.
+  // The step's schema is fixed (createStep's), read once.
+  if (!isServer) preloadFields(untrack(() => props.schema.inputs))
   const anchor = () => (!inherited && props.id ? exerciseAnchor(props.id) : undefined)
   return (
     <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={anchor()}>
