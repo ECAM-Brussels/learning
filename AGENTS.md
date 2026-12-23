@@ -365,6 +365,9 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
   and, in a `Page`, only once their placeholder comes within a screen of the viewport (`whenNear`),
   as do the outputs of runnable code: a long page would otherwise build all of them before it shows anything.
   The placeholder carries the exercise's anchor id; an address with a hash, printing and `PageRecorder` render them all at once.
+  Only a page's first step (`ServerRendered`) has the server render it in place of the placeholder, so that its prompt shows at once,
+  as a snapshot that hydration leaves alone (`NoHydration`) until the browser's step replaces it:
+  a step doesn't hydrate, since the browser doesn't create its data, JSX included, as the server did.
 - Whatever needs a browser (Pyodide, Monaco, CodeMirror, MathLive) renders there only: wrap a module of its own in `clientOnly` from `@solidjs/web`,
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),

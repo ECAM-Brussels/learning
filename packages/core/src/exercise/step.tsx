@@ -1,6 +1,24 @@
-import { Attempt, ClientOnly, cn, ErrorFallback, Form } from '@learning/components'
-import { dynamic } from '@solidjs/web'
-import { createMemo, createSignal, Errored, flush, Loading, omit, Show, useContext } from 'solid-js'
+import {
+  Attempt,
+  ClientOnly,
+  cn,
+  ErrorFallback,
+  Form,
+  useServerRendered,
+} from '@learning/components'
+import { dynamic, isServer } from '@solidjs/web'
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  flush,
+  isHydrating,
+  Loading,
+  NoHydration,
+  omit,
+  Show,
+  useContext,
+} from 'solid-js'
 import { getUser } from '../auth'
 import { createIsVisible } from '../visibility'
 import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
@@ -63,12 +81,34 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
 ) {
   // The body's effects are owned here, outside the step's own boundaries:
   // without this one, an error they read, such as a missing id, would replace the whole page.
-  // Steps render in the browser only: what they compute, CAS expressions included, can't be sent from the server.
+  // Steps render in the browser: what they compute, CAS expressions included, can't be sent from the server.
   // In a page, each waits until it nears the screen, so that a long page shows before all its exercises have rendered.
   const inherited = useContext(StepContext)
   const anchor = () => (!inherited && props.id ? exerciseAnchor(props.id) : undefined)
+  // The server renders a page's first exercise as a snapshot, which hydration leaves as it is (`NoHydration`):
+  // its prompt shows before the page's scripts have run, and the step the browser renders replaces it, a guest's answer included.
+  // Hydrating the step instead would have the browser create its data, JSX included, as the server did, which it doesn't.
+  const snapshot = !inherited && useServerRendered() && (isServer || isHydrating())
   return (
-    <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={anchor()}>
+    <ClientOnly
+      fallback={
+        snapshot ? (
+          <NoHydration>
+            {/* The browser renders the step anyway, and shows its error: the snapshot only gives way to the placeholder. */}
+            <Errored fallback={<ExercisePlaceholder />}>
+              <Loading fallback={<ExercisePlaceholder />}>
+                <StepBody {...props} />
+              </Loading>
+            </Errored>
+          </NoHydration>
+        ) : (
+          <ExercisePlaceholder />
+        )
+      }
+      whenNear
+      // The snapshot carries the anchor itself.
+      id={snapshot ? undefined : anchor()}
+    >
       <Errored fallback={(err) => <ErrorFallback error={err()} />}>
         {/*
           What the body reads outside the step's own boundaries, such as whether to show its tools, waits here, not the page.

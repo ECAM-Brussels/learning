@@ -15,7 +15,7 @@ import {
 } from 'solid-js'
 import { Boundary } from './Boundary'
 import { cn } from './classes'
-import { RendersWhenNear } from './ClientOnly'
+import { RendersWhenNear, ServerRendered } from './ClientOnly'
 import { Fa } from './Fa'
 import { Heading } from './Heading'
 import { useCrumbs, useLang, useShowsTOC, type Lang } from './Meta'
@@ -185,7 +185,9 @@ export const Page: ParentComponent<{
           >
             <TOCContext value={context}>
               <RendersWhenNear value={true}>
-                <Boundary fallback={label().loading}>{props.children}</Boundary>
+                <ServerRendered value={{ left: 1 }}>
+                  <Boundary fallback={label().loading}>{props.children}</Boundary>
+                </ServerRendered>
               </RendersWhenNear>
             </TOCContext>
           </MDXProvider>

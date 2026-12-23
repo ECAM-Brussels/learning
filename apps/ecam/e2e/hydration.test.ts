@@ -30,12 +30,13 @@ afterAll(async () => {
   if (Bun.env.HYDRATION_LOG) writeFileSync(Bun.env.HYDRATION_LOG, site.log.join('\n'))
 })
 
-/** What the server printed while rendering a page that tells of a problem, SymAPI's absence apart. */
+/** What the server printed while rendering a page that tells of a problem, apart from SymAPI's absence and what Solid only measures. */
 const serverProblems = (lines: string[]) =>
   lines
     .filter((line) => /error|SSR_|cannot be (parsed|serialized)/i.test(line))
     .filter((line) => !/^\s+(at|in) |what it means|agent repair/.test(line))
     .filter((line) => !line.includes(symapiDown))
+    .filter((line) => !measured.has(/\[([A-Z_]+)\]/.exec(line)?.[1] ?? ''))
 
 test('the server renders every page without errors', async () => {
   const problems: string[] = []

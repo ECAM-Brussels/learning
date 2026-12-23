@@ -10,6 +10,20 @@ import { PageRecorder } from './Meta'
  */
 export const RendersWhenNear = createContext(false)
 
+/**
+ * How many of a page's exercises the server renders as a snapshot, the first ones created:
+ * `Page` provides one, so that its first prompt shows before its scripts have run.
+ */
+export const ServerRendered = createContext<{ left: number }>({ left: 0 })
+
+/** Whether the exercise that calls it is one the server renders: call it once, in its component's body, on both sides. */
+export function useServerRendered() {
+  const counter = useContext(ServerRendered)
+  if (counter.left <= 0 || useContext(PageRecorder)) return false
+  counter.left--
+  return true
+}
+
 /** How far beyond the screen, above and below, a `whenNear` part starts rendering. */
 const NEAR = '100% 0px'
 
