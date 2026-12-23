@@ -8,6 +8,8 @@ import { drag } from './jsxgraphStubs'
 const { PointInput } = await import('./PointInput')
 const { coordinatesFieldLatex } = await import('./CoordinatesField')
 const { Board } = await import('./Board')
+// Boards load JSXGraph when first built, which defines `JXG`: these tests read its boards from the start.
+await import('./jsxgraph')
 
 const boards = () => JXG.boards as Record<string, JXG.Board>
 const board = () => Object.values(boards()).at(-1)!
