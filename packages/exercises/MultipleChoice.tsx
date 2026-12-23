@@ -38,6 +38,27 @@ const common = {
   single: v.optional(v.boolean()),
 }
 
+/** What a page gives a multiple choice: `answer` and `grade` name keys of its `choices`. */
+type MultipleChoiceProps<K extends string> = {
+  /** The question, never empty, even after a coach's message. */
+  prompt: JSX.Element
+  /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
+  choices: Options<K> | Map<K, JSX.Element>
+  /** Whether to mix the choices, in the same order on every visit. */
+  shuffle?: boolean
+} & (
+  | {
+      /** The key of the right choice, or the keys of all right choices. */
+      answer: NoInfer<K> | NoInfer<K>[]
+      grade?: undefined
+    }
+  | {
+      answer?: undefined
+      /** Whether the selection, a set of keys with `equals`, is right, for a correction `answer` can't express. */
+      grade: (sel: SpecialSet<NoInfer<K>>) => boolean
+    }
+)
+
 /**
  * A multiple choice question.
  * `choices` names each choice with a key, and `answer` gives the right key:
@@ -128,30 +149,7 @@ export const MultipleChoice = patchStep(
       )
     },
   }),
-  (step) =>
-    step.patchProps(
-      <K extends string>(
-        props: {
-          /** The question, never empty, even after a coach's message. */
-          prompt: JSX.Element
-          /** The choices, each named by a key, and shown as text or JSX, such as `{ A: 'Oui', B: 'Non' }`. */
-          choices: Options<K> | Map<K, JSX.Element>
-          /** Whether to mix the choices, in the same order on every visit. */
-          shuffle?: boolean
-        } & (
-          | {
-              /** The key of the right choice, or the keys of all right choices. */
-              answer: NoInfer<K> | NoInfer<K>[]
-              grade?: undefined
-            }
-          | {
-              answer?: undefined
-              /** Whether the selection, a set of keys with `equals`, is right, for a correction `answer` can't express. */
-              grade: (sel: SpecialSet<NoInfer<K>>) => boolean
-            }
-        ),
-      ) => props,
-    ),
+  (patch) => patch(<K extends string>(props: MultipleChoiceProps<K>) => props),
 )
 
 /**
