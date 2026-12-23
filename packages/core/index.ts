@@ -14,7 +14,7 @@ export {
 export * from './src/exercise/bank'
 export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
 export { createDerivedStep } from './src/exercise/createDerivedStep'
-export { createStep } from './src/exercise/createStep'
+export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'

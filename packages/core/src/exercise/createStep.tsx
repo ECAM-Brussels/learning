@@ -135,13 +135,11 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
      * so that they may relate through a type parameter, as `MultipleChoice`'s `answer` names keys of its `choices`.
      * A patch can only narrow what the step accepts, never widen it.
      * The result is typed as a bare component, the only type through which TypeScript keeps the patch's type parameter:
-     * add `config` back to it.
+     * call it inside `patchStep`, which adds `config` back.
      *
      * @example
-     * const step = createStep({ ... })
-     * export const MultipleChoice = Object.assign(
+     * export const MultipleChoice = patchStep(createStep({ ... }), (step) =>
      *   step.patchProps(<K extends string>(props: { choices: Record<K, JSX.Element>; answer: NoInfer<K> }) => props),
-     *   { config: step.config },
      * )
      */
     patchProps<Patch>(
@@ -152,6 +150,18 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
   })
   kinds.set(kind, component)
   return component
+}
+
+/**
+ * A step whose props `narrow` patches with `step.patchProps`, as one definition.
+ * `narrow` receives the step, so that its type follows from the first argument;
+ * the result keeps the patched props, type parameters included, and the step's `config`.
+ */
+export function patchStep<Step extends { config: unknown }, Patched>(
+  step: Step,
+  narrow: (step: Step) => Patched,
+): Patched & Pick<Step, 'config'> {
+  return narrow(step) as Patched & Pick<Step, 'config'>
 }
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
