@@ -24,7 +24,7 @@ export type Question<Id extends string, D> = {
   /** Saved with the answers, so it must not change once students have answered. */
   id: Id
   skill: SkillId | ((params: Params) => SkillId)
-  step: StepComponent<StepSchema>
+  step: Pick<StepComponent<StepSchema>, 'config'>
   generate: (random: Random) => Params
   render: (params: Params) => D
 }
@@ -64,7 +64,7 @@ export function defineQuestion<const Id extends string, P extends Params, S exte
   id: Id,
   question: {
     skill: SkillId | ((params: NoInfer<P>) => SkillId)
-    step: StepComponent<S>
+    step: Pick<StepComponent<S>, 'config'>
     generate: (random: Random) => P
     render: (params: P) => InferShape<S['data']>
   },

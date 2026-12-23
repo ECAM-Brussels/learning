@@ -62,7 +62,8 @@ type MaybeAsyncFields<T, All = T> = T extends unknown
  * <Evaluation id="valeur" f="x^2 + 1" a="3" />
  */
 export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
-  component: StepComponent<S, B, A>,
+  // Its config only, so that a step whose props are patched (`patchProps`) still derives.
+  component: Pick<StepComponent<S, B, A>, 'config'>,
   {
     schema,
     data: transform,
