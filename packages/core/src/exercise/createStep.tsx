@@ -1,5 +1,6 @@
 import type { SkillId } from '@learning/skills'
 import { query } from '@solidjs/router'
+import type { JSX } from '@solidjs/web'
 import { allKeyed } from 'es-toolkit'
 import { omit, type Component } from 'solid-js'
 import { kinds } from './registry'
@@ -130,6 +131,49 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
   kinds.set(kind, component)
   return component
 }
+
+/**
+ * A step whose props are narrowed by a patch, so that they may relate through a type parameter,
+ * as `MultipleChoice`'s `answer` names keys of its `choices`.
+ * The patch is the props it replaces, typed as the parameter of a function that returns it,
+ * given to `patch`; it can only narrow what the step accepts, never widen it, and leaves `data` and `generate` alone.
+ *
+ * TypeScript keeps a patch's type parameter only through a call that returns a bare component:
+ * `patch` is that call, and `patchStep` adds the step's `config` to what it returns.
+ *
+ * @example
+ * type Props<K extends string> = { choices: Record<K, JSX.Element>; answer: NoInfer<K> }
+ *
+ * export const MultipleChoice = patchStep(createStep({ ... }), (patch) =>
+ *   patch(<K extends string>(props: Props<K>) => props),
+ * )
+ */
+export function patchStep<Step extends Component<never> & { config: unknown }, Patched>(
+  step: Step,
+  narrow: (
+    patch: <Patch>(patch: (props: Patch) => Patch) => PatchedStep<Parameters<Step>[0], Patch>,
+  ) => Patched,
+): Patched & Pick<Step, 'config'> {
+  // `patch` returns the step itself, `config` included: only the types change.
+  return narrow(() => step as never) as never
+}
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+type AllKeys<T> = T extends unknown ? keyof T : never
+type ValueAt<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? T[K]
+    : never
+  : never
+/** Every prop a step accepts, at the type it accepts it: a patch can narrow a prop, never widen it. */
+type Accepted<P> = { [K in AllKeys<P>]?: ValueAt<P, K> }
+
+/** A patched step's props: the patch applies to data given as props, not to `data` or `generate`. */
+type PatchedStep<P, Patch> = (
+  props:
+    | (DistributiveOmit<P, keyof Patch> & Patch & Accepted<P>)
+    | Extract<P, { data: unknown } | { generate: unknown }>,
+) => JSX.Element
 
 /**
  * A step made by `createStep`, to be used as a tag or in another step's feedback.

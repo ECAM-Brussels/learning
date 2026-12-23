@@ -166,3 +166,17 @@ describe('MultipleChoice without a question', () => {
     )
   })
 })
+
+describe('MultipleChoice whose answer names no choice', () => {
+  test('tells the teacher, rather than ask a question nobody can answer', async () => {
+    render(() => (
+      // @ts-expect-error The types refuse it too, for data written in the page.
+      <MultipleChoice id="no-such-choice" prompt="Laquelle ?" choices={choices} answer="z" />
+    ))
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Each key of answer must name one of the choices',
+      ),
+    )
+  })
+})
