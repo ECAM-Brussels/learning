@@ -131,18 +131,35 @@ const deepArray = <T,>(value: T): T =>
  */
 const redraw = (draw: () => void) => untrack(draw)
 
+const pendingUpdates = new WeakSet<JXG.Board>()
+const freedBoards = new WeakSet<JXG.Board>()
+
+/**
+ * Redraws the board once the effects of a change have all run.
+ * Each element that follows a signal would otherwise redraw the whole board itself:
+ * a dragged 3D vector, with its arrow, its plane and its label, redrew it five times per move.
+ */
+function update(board: JXG.Board) {
+  if (pendingUpdates.has(board)) return
+  pendingUpdates.add(board)
+  queueMicrotask(() => {
+    pendingUpdates.delete(board)
+    if (!freedBoards.has(board)) board.update()
+  })
+}
+
 /**
  * A parent given as a point is the element's own defining point, already where it should be:
  * moving it to itself would set its coordinates to NaN. Only coordinates are moved to.
  */
 function moveTo(point: JXG.CoordsElement, where: unknown) {
-  if (Array.isArray(where)) redraw(() => point.moveTo(where))
+  if (!Array.isArray(where)) return
+  redraw(() => point.setPosition(JXG.COORDS_BY_USER, where as number[]))
+  update(point.board)
 }
 
 /** Redraws after a change that JSXGraph picks up through the functions it was given. */
-const refresh = (el: { board: JXG.Board }) => {
-  redraw(() => el.board.update())
-}
+const refresh = (el: { board: JXG.Board }) => update(el.board)
 
 /** JSXGraph's types omit the `label` that these elements accept. */
 type WithLabel<T> = T & { label?: JXG.LabelOptions }
@@ -371,6 +388,7 @@ export const Board = Object.assign(
         clearTimeout(timer)
         if (!board) return
         JXG.JSXGraph.freeBoard(board)
+        freedBoards.add(board)
         // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
         Object.assign(board, { updateContainerDims: () => board })
       }
@@ -667,11 +685,11 @@ export const Board = Object.assign(
               () => [props.curve, ...props.domain] as const,
               ([curve, a, b]) => {
                 redraw(() => {
-                  integral.curveLeft.moveTo([a, curve.Y(a, false)])
-                  integral.curveRight.moveTo([b, curve.Y(b, false)])
+                  integral.curveLeft.setPosition(JXG.COORDS_BY_USER, [a, curve.Y(a, false)])
+                  integral.curveRight.setPosition(JXG.COORDS_BY_USER, [b, curve.Y(b, false)])
                   integral.update()
                   integral.updateRenderer()
-                  integral.board.update()
+                  update(integral.board)
                 })
               },
             )
@@ -857,7 +875,7 @@ export const Board = Object.assign(
               () => {
                 riemannsum.update()
                 riemannsum.updateRenderer()
-                riemannsum.board.update()
+                update(riemannsum.board)
               },
             )
             return props.children?.(riemannsum)
@@ -1261,7 +1279,7 @@ export const Board = Object.assign(
               () => deepArray(props.bounds),
               (bounds) => {
                 Reflect.set(view, 'bbox3D', bounds)
-                view.board.update()
+                update(view.board)
               },
             )
             return <View3DContext value={() => view}>{props.children}</View3DContext>
@@ -1311,7 +1329,7 @@ export const Board = Object.assign(
               () => deepArray(props.position),
               (position) => {
                 point.setPosition(position)
-                point.board.update()
+                update(point.board)
               },
             )
             return props.children?.(point)
@@ -1338,7 +1356,7 @@ export const Board = Object.assign(
               ([from, to]) => {
                 if (Array.isArray(from)) point1.setPosition(from)
                 if (Array.isArray(to)) point2.setPosition(to)
-                vector.board.update()
+                update(vector.board)
               },
             )
             return props.children?.(vector)
@@ -1533,7 +1551,7 @@ export const Board = Object.assign(
                   const point = points[i]!
                   if (Array.isArray(point)) vertices[i]!.setPosition(point)
                 }
-                polygon.board.update()
+                update(polygon.board)
               },
             )
             return props.children?.(polygon)
