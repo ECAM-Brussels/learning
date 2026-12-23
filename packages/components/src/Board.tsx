@@ -1,7 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import JXG, { JSXGraph } from 'jsxgraph'
-import katex from 'katex'
-import 'katex/dist/katex.min.css'
+import type JXG from 'jsxgraph'
 import {
   createContext,
   createEffect,
@@ -254,6 +252,7 @@ let themes = 0
  * initBoard merges a theme into the board's options before it creates anything (e.g. its axes).
  */
 function initBoard(
+  { JXG, JSXGraph }: typeof import('./jsxgraph'),
   container: HTMLDivElement,
   attributes: Partial<JXG.BoardAttributes>,
   defaults: BoardOptions,
@@ -272,26 +271,12 @@ function initBoard(
   }
 }
 
-Reflect.set(globalThis, 'katex', katex)
-JXG.Options.text.useKatex = true
-
-// JSXGraph places every label with autoPosition at each update, even empty labels of hidden points,
-// such as the dozens a 3D view creates: each tries 12 places against every element of the board.
-type TextInternals = JXG.Text & {
-  plaintext: string
-  element?: { visPropCalc: { visible: boolean } }
-  visPropCalc: { visible: boolean }
-  updateRenderer(): JXG.Text
-  updateRendererGeneric(method: string): JXG.Text
-}
-const textPrototype = (JXG as unknown as { Text: { prototype: TextInternals } }).Text.prototype
-// eslint-disable-next-line @typescript-eslint/unbound-method -- Called with the text as `this` below.
-const updateTextRenderer = textPrototype.updateRenderer
-textPrototype.updateRenderer = function (this: TextInternals) {
-  const shown =
-    this.visPropCalc.visible && this.element?.visPropCalc.visible !== false && this.plaintext !== ''
-  return shown ? updateTextRenderer.call(this) : this.updateRendererGeneric('updateText')
-}
+/**
+ * JSXGraph, with KaTeX for its labels, loaded when the first board is built:
+ * a page then shows, and its exercises work, before these arrive.
+ */
+let jsxgraph: typeof import('./jsxgraph') | undefined
+const loadJSXGraph = () => import('./jsxgraph').then((module) => (jsxgraph = module))
 
 /**
  * Gives a figure wider than the page, as on a phone, the height that keeps its proportions:
@@ -352,8 +337,11 @@ export const Board = Object.assign(
       keepProportions(container)
       const [attributes, boardDefaults] = [{ ...snapshot(attrs) }, snapshot(defaults())]
       let board: JXG.Board | undefined
+      let disposed = false
       const build = () => {
-        board = initBoard(container, attributes, boardDefaults)
+        // Once JSXGraph is loaded, a board is built at once, as tests and slides expect.
+        if (!jsxgraph) return void loadJSXGraph().then(() => disposed || build())
+        board = initBoard(jsxgraph, container, attributes, boardDefaults)
         // A redraw calls the functions elements were given, which read props and signals when JSXGraph needs their values.
         // Redraws run inside effects, which would take those reads for dependencies: effects that need them track them.
         for (const method of ['update', 'fullUpdate'] as const) {
@@ -367,10 +355,11 @@ export const Board = Object.assign(
       if (waits) stop = whenNear(container, () => (timer = setTimeout(build)))
       else build()
       return () => {
+        disposed = true
         stop?.()
         clearTimeout(timer)
-        if (!board) return
-        JXG.JSXGraph.freeBoard(board)
+        if (!board || !jsxgraph) return
+        jsxgraph.JSXGraph.freeBoard(board)
         // JSXGraph resizes a board a moment after its container, by when the board may have been freed.
         Object.assign(board, { updateContainerDims: () => board })
       }

@@ -1,4 +1,11 @@
-import { Boundary, cn, MathField, QuantityField, VectorField } from '@learning/components'
+import {
+  Boundary,
+  cn,
+  MathField,
+  preloadMathLive,
+  QuantityField,
+  VectorField,
+} from '@learning/components'
 import { dynamic, type JSX } from '@solidjs/web'
 import { mapValues } from 'es-toolkit'
 import {
@@ -39,6 +46,11 @@ const fieldComponents = {
   vector3: VectorField,
   text: 'input',
 } as const satisfies Record<FieldKind, unknown>
+
+/** Starts loading MathLive if the step's inputs are entered in math fields, before its prompt shows them. */
+export function preloadFields(inputs: RawShape) {
+  if (Object.values(inputs).some((schema) => findFieldKind(schema) !== 'text')) preloadMathLive()
+}
 
 const fieldDimensions: Partial<Record<FieldKind, number>> = { vector2: 2, vector3: 3 }
 
