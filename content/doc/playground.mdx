@@ -44,14 +44,36 @@ Tapez `<` dans l'éditeur pour les voir,
 ou choisissez-en un dans le menu « Insérer » :
 il s'ajoute avec un exemple de ses données.
 
-Le bac à sable n'exécute aucun programme :
-le JavaScript d'une page (`{…}`, `export`) est refusé,
-les valeurs de ses attributs doivent être écrites telles quelles,
-comme `expr="x^2 - 1"` ou `points={[[0, 0], [4, 0]]}`,
-et un bloc `python run` est seulement affiché.
-Une erreur est soulignée dans l'éditeur et rappelée au-dessus de la page,
+Une page peut aussi calculer,
+comme dans un cours :
+`expr`, `vector`, `matrix`, `tex`, `createStep` et les autres outils de `@learning/core`
+s'utilisent sans les importer.
+
+```mdx playground
+export const f = expr('x^2 - 4')
+
+La dérivée de $f(x) = x^2 - 4$ vaut {tex`${f.diff()}`}.
+
+<Factor id="f" expr={f} />
+```
+
+L'éditeur complète ce que l'on tape et montre la documentation de chaque fonction au survol.
+Il souligne :
+
+- en rouge, ce que TypeScript refuse : un nom inconnu, une donnée qu'un exercice ne prend pas, un calcul impossible ;
+- en jaune, ce que les règles des cours signalent :
+  l'espace avant `?` ou `:`, l'écriture inclusive, une variable jamais utilisée.
+
+Une erreur est rappelée au-dessus de la page,
 avec sa ligne ;
 la page garde son dernier état lisible jusqu'à ce qu'elle soit corrigée.
+Un bloc `python run` est seulement affiché.
+
+Le code d'une page s'exécute à part,
+dans un cadre isolé du site :
+il ne voit ni la session de la personne qui l'ouvre,
+ni ses autres pages,
+même ouvert depuis un lien partagé.
 
 ## Dans la documentation
 

@@ -144,7 +144,8 @@ whose vertices and nodes keep their place from one step of an algorithm to the n
 
 ## The playground
 
-`/playground` and the documentation's `mdx playground` blocks show a page that a visitor writes, and run none of it:
+`/playground` and the documentation's `mdx playground` blocks show a page that a visitor writes,
+whose code runs in a sandboxed frame of an opaque origin, never on the site's:
 its rules are in `packages/playground/AGENTS.md`.
 
 ## Narrated videos

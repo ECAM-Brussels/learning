@@ -2,36 +2,63 @@
 
 `/playground` lets anyone write a page in MDX and see it beside its source,
 and a `mdx playground` block puts one in a page of the documentation (`Example.tsx`).
-Its pages are a visitor's, written by whoever opens a link:
-they run no code, and save nothing on the server.
+Its pages are a visitor's, written by whoever opens a link,
+so their code runs, as a course page's does, but never on the site's origin.
 
-## Nothing of a page runs
+## Where a page runs
 
-- The server reads the source with the site's pipeline (`parse.remote.ts`), and returns a tree.
-  It compiles nothing and runs nothing:
-  satteri's build for the browser needs shared memory, which the site's headers don't give.
-- The browser builds the page from that tree (`Render.tsx`), and this is where the page is trusted or not:
-  tags and attributes from lists, addresses `http`, `https`, `mailto` or relative,
-  no `on…`, `ref` or `style`, and components from `components.ts` only.
-- An attribute is a value written as it is (`literal.ts`), read with acorn, never evaluated.
-  `` tex`…` `` without `${…}` is the only tagged template.
-- `check.ts` only says why, in the editor: what it reports, the renderer refuses on its own.
+- The server compiles the source with the site's pipeline (`compile.server.ts`, through `parse.remote.ts`):
+  satteri, then Solid's compiler, then `module.ts`, which makes the module the body of a function,
+  its imports calls to `__import` and its exports what it returns.
+  It runs none of it.
+- The browser runs that function in a frame (`Frame.tsx`, at `/playground/frame`)
+  that the site serves with `Content-Security-Policy: sandbox allow-scripts allow-forms` (`apps/ecam/csp.ts`),
+  and that `Preview.tsx` opens with the same `sandbox`:
+  its origin is opaque, so it has no cookie, no `localStorage` and no access to the page around it.
+  The middleware treats a request for it as a guest's, and the layout leaves out the navigation bar.
+  Static files are served with `Access-Control-Allow-Origin: *`,
+  since an opaque origin loads module scripts in CORS mode, and the dev server allows the origin `null`.
+- The frame and the page around it talk through a `MessageChannel` (`protocol.ts`):
+  the page sends what to run and the answers saved, the frame sends its height, its errors, the answers to save,
+  and its calls to server functions, which the page sends without cookies (`credentials: 'omit'`),
+  as anyone's.
+  The page checks that a message comes from its frame, and saves only under the address it gave it.
+- A page has without an import what `globals.ts` exports (`expr`, `tex`, `createStep`…),
+  and the components of `components.ts`;
+  it may import `@learning/core`, `@learning/components`, `solid-js` and the modules of those components (`check.ts`).
+  A component that needs something the frame can't do (a cookie, the site's storage) has no place there.
 
 ## What a page may use
 
-`components.ts` lists them, each with its module, its props and the snippet the editor inserts.
-Leave out whatever runs code in the visitor's origin (Python, JavaScript, Pyodide's worker),
-saves on the server (annotations on a deck), or loads another site than those the CSP lists.
+`components.ts` lists the components, each with its module, its props and the snippet the editor inserts.
+Leave out whatever saves on the server (annotations on a deck) or loads another site than those the CSP lists.
+Code blocks are only shown: Pyodide's worker isn't for a visitor's page.
 A step added there needs its snippet to be read without a mistake: `templates.test.ts` checks it.
+
+## The editor
+
+- Monaco checks a page's code with TypeScript, against the platform's own types:
+  `types.vite.ts` serves `virtual:playground-types`, the source files that `globals.ts` and `components.ts` reach,
+  those of the database, auth and editors stubbed.
+  The dev server reads them once: restart it to see a change to a step's types.
+- `shadow.ts` copies a page's code (`export` blocks, `{…}` and the opening tags of components) into a TSX file,
+  with a map from each place of the shadow to the page;
+  `typescript.ts` asks TypeScript about it for errors, completion, hover and signatures.
+- `lint.ts` runs ESLint's JavaScript and Solid rules on the shadow,
+  and the site's prose rules on the rest (`eslint/prose.js`, which `eslint/french-typography.js` and `eslint/inclusive-writing.js` share).
+  Change those rules there, so that the playground says what the site's lint says.
+  ESLint's build for the browser reads `process` (`process.ts`) and `require`s `esquery` (the alias in `apps/ecam/vite.config.ts`).
 
 ## Where answers go
 
-`AnswerStorage` (`@learning/core`) keeps a page's answers in `localStorage`,
-under `/playground/<page id>`, even for whoever is signed in;
+`createStoreContext` (`@learning/core`) keeps a page's answers in an `AnswerStore`:
+the frame's holds them in memory and sends each change to the page around it,
+which keeps them in `localStorage` under `/playground/<page id>`, even for whoever is signed in;
 the documentation's examples keep theirs in memory.
 Its exercises are no page's of the site's: `PageRecorder` is hidden from them.
 
 ## Tests
 
-`parse.testing.ts` reads a page in a process of its own:
+`parse.testing.ts` compiles a page in a process of its own:
 under `--conditions=browser`, the tests would load satteri's build for the browser.
+`Frame.test.tsx` runs what it compiles as the frame does.

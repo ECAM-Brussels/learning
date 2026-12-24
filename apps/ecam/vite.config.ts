@@ -1,4 +1,5 @@
 import { mdx } from '@learning/mdx/vite'
+import { playgroundTypes } from '@learning/playground/types.vite'
 import { video } from '@learning/video/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
@@ -170,6 +171,7 @@ export default defineConfig({
     clientOnlyLoaders(),
     stripSolutions(),
     mdx(),
+    playgroundTypes(),
     solidPlugin({
       ssr: true,
       diagnostics: true,
@@ -210,6 +212,12 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+  },
+  resolve: {
+    alias: [
+      // ESLint, which the playground runs in the browser, `require`s it: its ES module has a default export only.
+      { find: /^esquery$/, replacement: 'esquery/dist/esquery.min.js' },
+    ],
   },
   ssr: {
     // The server's image installs only what the server bundle leaves out, without optional peers (Dockerfile):

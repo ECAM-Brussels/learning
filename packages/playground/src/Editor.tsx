@@ -7,6 +7,7 @@ import * as monaco from 'monaco-editor'
 import { createEffect, onSettled, untrack } from 'solid-js'
 import { allowed } from './components'
 import type { Issue } from './tree'
+import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
 
 setUpMonaco()
 const colours = colourMonaco(['mdx'])
@@ -51,6 +52,12 @@ async function replaceMdxSettings() {
   })
 }
 
+/** Each editor's TypeScript, by the address of its model. */
+const pageTypes = new Map<string, PageTypes>()
+
+/** How long TypeScript waits once the page stops changing before checking it again, in milliseconds. */
+const CHECK_DELAY = 400
+
 let configured = false
 /**
  * Sets Monaco up for the playground's MDX, once:
@@ -60,9 +67,21 @@ function configureMdx() {
   if (configured) return
   configured = true
   monaco.languages.onLanguageEncountered('mdx', () => void replaceMdxSettings())
+  monaco.languages.registerHoverProvider('mdx', {
+    provideHover: (model, position) => pageTypes.get(model.uri.toString())?.hover(model, position),
+  })
+  monaco.languages.registerSignatureHelpProvider('mdx', {
+    signatureHelpTriggerCharacters: ['(', ','],
+    provideSignatureHelp: (model, position) =>
+      pageTypes.get(model.uri.toString())?.signature(model, position),
+  })
   monaco.languages.registerCompletionItemProvider('mdx', {
-    triggerCharacters: ['<', ' '],
+    triggerCharacters: ['<', ' ', '.'],
+    resolveCompletionItem: resolveCompletion,
     async provideCompletionItems(model, position) {
+      // In the page's code, TypeScript's.
+      const code = await pageTypes.get(model.uri.toString())?.complete(model, position)
+      if (code) return code
       const before = model.getValueInRange({
         startLineNumber: position.lineNumber,
         startColumn: 1,
@@ -137,6 +156,46 @@ export default function Editor(props: {
 }) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
+  const types = createPageTypes(untrack(() => props.value))
+  void loadTypes()
+  let checking: ReturnType<typeof setTimeout> | undefined
+  /** TypeScript's mistakes, a moment after the page stops changing. */
+  const check = () => {
+    clearTimeout(checking)
+    checking = setTimeout(() => {
+      const model = editor?.getModel()
+      if (!model) return
+      void types.diagnose(model).then((markers) => {
+        if (!model.isDisposed()) monaco.editor.setModelMarkers(model, 'typescript', markers)
+      })
+      // ESLint and the prose rules, loaded with the first check, once ESLint finds the `process` it reads.
+      void import('./process')
+        .then(() => import('./lint'))
+        .then(({ lintCode, lintProse }) => {
+          if (model.isDisposed()) return
+          const shadow = types.shadow()
+          monaco.editor.setModelMarkers(
+            model,
+            'eslint',
+            [...lintCode(shadow), ...lintProse(model.getValue(), shadow)].map((report) => {
+              const start = model.getPositionAt(report.start)
+              const end = model.getPositionAt(report.end)
+              return {
+                message: report.message,
+                severity:
+                  report.severity === 'error'
+                    ? monaco.MarkerSeverity.Error
+                    : monaco.MarkerSeverity.Warning,
+                startLineNumber: start.lineNumber,
+                startColumn: start.column,
+                endLineNumber: end.lineNumber,
+                endColumn: end.column,
+              }
+            }),
+          )
+        })
+    }, CHECK_DELAY)
+  }
 
   createEffect(
     () => props.value,
@@ -196,7 +255,14 @@ export default function Editor(props: {
         // French typography puts them before `:`, `?` and `!`.
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
-      editor.onDidChangeModelContent(() => props.onChange(editor!.getValue()))
+      pageTypes.set(editor.getModel()!.uri.toString(), types)
+      editor.onDidChangeModelContent(() => {
+        const value = editor!.getValue()
+        types.update(value)
+        check()
+        props.onChange(value)
+      })
+      check()
       // Those found while Monaco loaded: the effect above marks the next ones.
       mark(untrack(() => props.issues ?? []))
       if (untrack(() => props.grow)) {
@@ -225,7 +291,10 @@ export default function Editor(props: {
     })
     return () => {
       disposed = true
+      clearTimeout(checking)
       const model = editor?.getModel()
+      if (model) pageTypes.delete(model.uri.toString())
+      types.dispose()
       editor?.dispose()
       model?.dispose()
       editor = undefined
