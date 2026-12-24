@@ -10,8 +10,9 @@ if (!isServer && import.meta.env.DEV && window.parent !== window) {
     const target = event.target as Element | null
     if (target?.closest('input, textarea, select, button, a, math-field, [contenteditable]')) return
     const line = Number(target?.closest('[data-line]')?.getAttribute('data-line'))
-    // Only a line and the page's address, which the frame's parent, VS Code's webview, already knows.
-    if (line)
-      window.parent.postMessage({ type: 'learning:source', line, path: location.pathname }, '*')
+    // Only to VS Code's webview, whose origin changes with each panel.
+    const parent = location.ancestorOrigins[0]
+    if (line && parent?.startsWith('vscode-webview://'))
+      window.parent.postMessage({ type: 'learning:source', line, path: location.pathname }, parent)
   })
 }

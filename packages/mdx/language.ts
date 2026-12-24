@@ -202,7 +202,7 @@ export function diagnose(source: string): Diagnostic[] {
 export function outline(source: string): PageSymbol[] {
   const text = blankCode(source)
   const flat: PageSymbol[] = []
-  const headings = [...text.matchAll(/^(#{1,6})[ \t]+(.+)$/gm)]
+  const headings = [...text.matchAll(/^(#{1,6})[ \t]+(\S.*)$/gm)]
   headings.forEach((match, index) => {
     const level = match[1]!.length
     const next = headings.slice(index + 1).find((other) => other[1]!.length <= level)
