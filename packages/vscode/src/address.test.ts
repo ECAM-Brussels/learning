@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { findAddress, findHeading } from './address'
+import { findAddress } from './address'
 
 describe('the page a file previews', () => {
   test("is the page's own address", () => {
@@ -20,31 +20,5 @@ describe('the page a file previews', () => {
     expect(findAddress('packages/components/src/Page.tsx')).toBeUndefined()
     expect(findAddress('content/MN1M/banner.png')).toBeUndefined()
     expect(findAddress('apps/ecam/src/routes/students/[id].tsx')).toBeUndefined()
-  })
-})
-
-describe('the heading the preview scrolls to', () => {
-  const page = [
-    '---',
-    'title: Limites',
-    '---',
-    '# Limites',
-    'Texte',
-    '```python',
-    '# un commentaire',
-    '```',
-    '## Définition',
-    '#### Détail',
-    'Texte',
-  ].join('\n')
-
-  test('is none above the first heading', () => {
-    expect(findHeading(page, 1)).toBeUndefined()
-  })
-
-  test("is numbered as the page numbers its headings, without code's comments or level 4", () => {
-    expect(findHeading(page, 4)).toBe(0)
-    expect(findHeading(page, 7)).toBe(0)
-    expect(findHeading(page, 10)).toBe(1)
   })
 })

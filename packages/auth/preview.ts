@@ -115,7 +115,16 @@ export const previewSignIn = () =>
               { method: 'preview' },
             ))
           const session = await adapter.createSession(user.id)
-          await setSessionCookie(ctx, { session, user })
+          // Signed in inside a frame, as VS Code's preview shows a page in its own (`packages/vscode`):
+          // the cookie must reach the frame, which the browser counts as another site's.
+          // Only this sign-in, which production lacks; `Secure` holds on http://localhost too.
+          const framed = ctx.headers?.get('sec-fetch-dest') === 'iframe'
+          await setSessionCookie(
+            ctx,
+            { session, user },
+            false,
+            framed ? { sameSite: 'none', secure: true } : undefined,
+          )
           throw ctx.redirect(callbackURL)
         },
       ),

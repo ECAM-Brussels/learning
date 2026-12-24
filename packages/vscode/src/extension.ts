@@ -1,8 +1,18 @@
-import { directives } from '@learning/mdx/directives'
 import { findFormula } from '@learning/mdx/formulas'
 import { findLatexError } from '@learning/mdx/katex'
+import {
+  addImport,
+  complete,
+  describe,
+  diagnose,
+  findHeading,
+  fold,
+  outline,
+  type PageSymbol,
+  type Span,
+} from '@learning/mdx/language'
 import * as vscode from 'vscode'
-import { findAddress, findHeading } from './address'
+import { findAddress } from './address'
 import { renderFormula } from './render'
 
 const languages = ['mdx', 'typescript', 'typescriptreact', 'javascript', 'javascriptreact']
@@ -10,6 +20,9 @@ const languages = ['mdx', 'typescript', 'typescriptreact', 'javascript', 'javasc
 /** A file's path from the repository's root, whatever folder VS Code opened. */
 const findRepositoryPath = (uri: vscode.Uri) =>
   /(?:^|\/)((?:content|apps\/ecam\/src\/routes)\/.*)$/.exec(uri.path)?.[1] ?? ''
+
+const toRange = (document: vscode.TextDocument, span: Span) =>
+  new vscode.Range(document.positionAt(span.start), document.positionAt(span.end))
 
 const formulaColor = () =>
   [vscode.ColorThemeKind.Dark, vscode.ColorThemeKind.HighContrast].includes(
@@ -22,15 +35,12 @@ const formulaColor = () =>
  * The formula under the mouse, drawn,
  * or why the site can't show it, as KaTeX says, since MathJax, which draws it here, accepts more.
  */
-const hover: vscode.HoverProvider = {
+const formulaHover: vscode.HoverProvider = {
   provideHover(document, position) {
     const source = document.getText()
     const formula = findFormula(source, document.offsetAt(position), document.languageId === 'mdx')
     if (!formula?.latex) return undefined
-    const range = new vscode.Range(
-      document.positionAt(formula.start),
-      document.positionAt(formula.end),
-    )
+    const range = toRange(document, formula)
     const error = findLatexError(formula.latex, formula.display)
     if (error)
       return new vscode.Hover(new vscode.MarkdownString('$(error) ', true).appendText(error), range)
@@ -40,28 +50,119 @@ const hover: vscode.HoverProvider = {
   },
 }
 
-/** The site's directives after the colons that open one, `:::`, with what each is. */
-const directiveCompletion: vscode.CompletionItemProvider = {
+/** A skill's name in `skill="…"` (`@learning/mdx/language`). */
+const skillHover: vscode.HoverProvider = {
+  provideHover(document, position) {
+    const described = describe(document.getText(), document.offsetAt(position))
+    if (!described) return undefined
+    return new vscode.Hover(new vscode.MarkdownString(described.text), toRange(document, described))
+  },
+}
+
+const completionKinds = {
+  component: vscode.CompletionItemKind.Snippet,
+  directive: vscode.CompletionItemKind.Keyword,
+  skill: vscode.CompletionItemKind.Value,
+}
+
+/** Components with the import a course's page needs, the site's directives, and skills with their names. */
+const completion: vscode.CompletionItemProvider = {
   provideCompletionItems(document, position) {
-    const before = document.lineAt(position).text.slice(0, position.character)
-    if (!/^\s*:{3,}[a-z]*$/.test(before)) return undefined
-    return Object.entries(directives).map(([name, { kind, in: parents }]) => {
-      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Keyword)
-      item.detail = parents ? `${kind}, dans ${parents.join(', ')}` : kind
+    const source = document.getText()
+    return complete(source, document.offsetAt(position))?.map((offered) => {
+      const item = new vscode.CompletionItem(offered.label, completionKinds[offered.kind])
+      item.detail = offered.detail
+      item.insertText = new vscode.SnippetString(offered.snippet)
+      item.range = toRange(document, offered.range)
+      item.filterText = offered.filter
+      const edit = offered.import && addImport(source, offered.import)
+      if (edit)
+        item.additionalTextEdits = [vscode.TextEdit.replace(toRange(document, edit), edit.text)]
       return item
     })
   },
 }
 
+const symbolKinds = {
+  heading: vscode.SymbolKind.String,
+  directive: vscode.SymbolKind.Namespace,
+  exercise: vscode.SymbolKind.Function,
+}
+
+/** The outline of a page, for VS Code's outline, breadcrumbs and `Ctrl+Shift+O`. */
+const symbols: vscode.DocumentSymbolProvider = {
+  provideDocumentSymbols(document) {
+    const toSymbol = (symbol: PageSymbol): vscode.DocumentSymbol => {
+      const converted = new vscode.DocumentSymbol(
+        symbol.name,
+        '',
+        symbolKinds[symbol.kind],
+        toRange(document, symbol),
+        toRange(document, symbol.selection),
+      )
+      converted.children = symbol.children.map(toSymbol)
+      return converted
+    }
+    return outline(document.getText()).map(toSymbol)
+  },
+}
+
+const folding: vscode.FoldingRangeProvider = {
+  provideFoldingRanges: (document) =>
+    fold(document.getText()).map(({ start, end }) => new vscode.FoldingRange(start, end)),
+}
+
+/** What is wrong in the MDX pages open, a moment after each change: unknown skills, ids used twice. */
+function watchDiagnostics(context: vscode.ExtensionContext) {
+  const collection = vscode.languages.createDiagnosticCollection('learning')
+  const timers = new Map<string, ReturnType<typeof setTimeout>>()
+  const check = (document: vscode.TextDocument) => {
+    if (document.languageId !== 'mdx') return
+    const key = document.uri.toString()
+    clearTimeout(timers.get(key))
+    timers.set(
+      key,
+      setTimeout(() => {
+        collection.set(
+          document.uri,
+          diagnose(document.getText()).map((found) => {
+            const diagnostic = new vscode.Diagnostic(
+              toRange(document, found),
+              found.message,
+              found.severity === 'error'
+                ? vscode.DiagnosticSeverity.Error
+                : vscode.DiagnosticSeverity.Warning,
+            )
+            diagnostic.source = 'learning'
+            return diagnostic
+          }),
+        )
+      }, 300),
+    )
+  }
+  vscode.workspace.textDocuments.forEach(check)
+  context.subscriptions.push(
+    collection,
+    vscode.workspace.onDidOpenTextDocument(check),
+    vscode.workspace.onDidChangeTextDocument(({ document }) => check(document)),
+    vscode.workspace.onDidCloseTextDocument((document) => collection.delete(document.uri)),
+  )
+}
+
+/** What the preview's webview tells the extension. */
+type FromWebview = { type: 'source'; line: number; path: string } | { type: 'open'; url: string }
+
 /**
  * A page beside its source, as the development server shows it:
  * it follows the file being edited, and in a page's prose the heading being read.
- * Vite's hot reload brings each change saved.
+ * Vite's hot reload brings each change saved; a double click on the page opens the line it comes from.
  */
 class Preview {
   panel: vscode.WebviewPanel | undefined
   address: string | undefined
   heading: number | undefined
+  /** Where the source opens, the column of the editor it follows. */
+  column = vscode.ViewColumn.One
 
   show() {
     if (this.panel) {
@@ -77,6 +178,10 @@ class Preview {
         this.panel = undefined
         this.address = undefined
       })
+      this.panel.webview.onDidReceiveMessage((message: FromWebview) => {
+        if (message.type === 'source') void this.openSource(message.path, message.line)
+        else void vscode.env.openExternal(vscode.Uri.parse(message.url))
+      })
     }
     void this.follow(vscode.window.activeTextEditor)
   }
@@ -85,6 +190,7 @@ class Preview {
     if (!this.panel || !editor) return
     const address = findAddress(findRepositoryPath(editor.document.uri))
     if (!address) return
+    if (editor.viewColumn) this.column = editor.viewColumn
     const heading =
       editor.document.languageId === 'mdx'
         ? findHeading(editor.document.getText(), editor.visibleRanges[0]?.start.line ?? 0)
@@ -100,6 +206,22 @@ class Preview {
     // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
     if (first) this.panel.webview.html = renderPreview(url.origin, await checkSite(siteUrl()))
     void this.panel.webview.postMessage({ url: url.href })
+  }
+
+  /** The MDX page at an address of the site, opened at a line, counted from 1. */
+  async openSource(path: string, line: number) {
+    const base = path === '/' ? '' : path.replace(/\/$/, '')
+    const [uri] = await vscode.workspace.findFiles(
+      `{content,apps/ecam/src/routes}{${base}.mdx,${base}/index.mdx}`,
+      '**/node_modules/**',
+      1,
+    )
+    if (!uri) return
+    const position = new vscode.Position(line - 1, 0)
+    await vscode.window.showTextDocument(uri, {
+      viewColumn: this.column,
+      selection: new vscode.Range(position, position),
+    })
   }
 }
 
@@ -120,8 +242,10 @@ const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 /**
- * The webview: a frame for the page, whose address the extension sends.
+ * The webview: a bar of buttons above a frame for the page, whose address the extension sends.
  * A change of heading only changes the hash, which scrolls without reloading the page.
+ * The page tells it the line of what is double-clicked (`apps/ecam/src/sourceLines.ts`), which it hands on.
+ * Signing in goes through the development server's sign-in, which lets the frame keep its session.
  */
 function renderPreview(origin: string, problem: string | undefined) {
   const nonce = crypto.randomUUID()
@@ -131,17 +255,52 @@ function renderPreview(origin: string, problem: string | undefined) {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${origin}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-  iframe { border: 0; width: 100%; height: 100%; background: white; }
-  p { padding: 1rem; font-family: var(--vscode-font-family); }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+  body { display: flex; flex-direction: column; }
+  nav { display: flex; gap: .25rem; align-items: center; padding: .25rem .5rem; border-bottom: 1px solid var(--vscode-panel-border); }
+  nav span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vscode-descriptionForeground); }
+  button { cursor: pointer; border: 0; border-radius: 2px; padding: .2rem .5rem; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
+  button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+  iframe { flex: 1; border: 0; width: 100%; background: white; }
+  p { padding: 1rem; }
 </style>
 </head>
 <body>
-${problem ? `<p>${escape(problem)}</p>` : '<iframe title="Aperçu"></iframe>'}
+${
+  problem
+    ? `<p>${escape(problem)}</p>`
+    : `<nav>
+  <span title="Double-cliquez sur la page pour ouvrir la ligne d'où elle vient."></span>
+  <button data-action="reload" title="Recharger la page">Recharger</button>
+  <button data-action="sign-in" title="Voir la page comme un·e étudiant·e ou un·e enseignant·e">Se connecter…</button>
+  <button data-action="open" title="Ouvrir la page dans le navigateur">Navigateur</button>
+</nav>
+<iframe title="Aperçu"></iframe>`
+}
 <script nonce="${nonce}">
+  const vscode = acquireVsCodeApi()
   const frame = document.querySelector('iframe')
-  window.addEventListener('message', ({ data }) => {
-    if (frame && frame.src !== data.url) frame.src = data.url
+  const address = document.querySelector('nav span')
+  const origin = ${JSON.stringify(origin)}
+  let current = ''
+  window.addEventListener('message', ({ data, origin: from }) => {
+    if (from === origin) {
+      if (data?.type === 'learning:source') vscode.postMessage({ type: 'source', line: data.line, path: data.path })
+      return
+    }
+    if (frame && data?.url && data.url !== current) {
+      current = data.url
+      frame.src = data.url
+      address.textContent = new URL(data.url).pathname
+    }
+  })
+  document.querySelector('nav')?.addEventListener('click', ({ target }) => {
+    const action = target.closest('button')?.dataset.action
+    const path = new URL(current).pathname
+    if (action === 'reload') frame.src = current
+    else if (action === 'open') vscode.postMessage({ type: 'open', url: current })
+    else if (action === 'sign-in')
+      frame.src = origin + '/api/auth/preview-sign-in?callbackURL=' + encodeURIComponent(path)
   })
 </script>
 </body>
@@ -151,9 +310,13 @@ ${problem ? `<p>${escape(problem)}</p>` : '<iframe title="Aperçu"></iframe>'}
 export function activate(context: vscode.ExtensionContext) {
   const preview = new Preview()
   let scrolling: ReturnType<typeof setTimeout> | undefined
+  watchDiagnostics(context)
   context.subscriptions.push(
-    vscode.languages.registerHoverProvider(languages, hover),
-    vscode.languages.registerCompletionItemProvider('mdx', directiveCompletion, ':'),
+    vscode.languages.registerHoverProvider(languages, formulaHover),
+    vscode.languages.registerHoverProvider('mdx', skillHover),
+    vscode.languages.registerCompletionItemProvider('mdx', completion, '<', ':', '"', '/'),
+    vscode.languages.registerDocumentSymbolProvider('mdx', symbols),
+    vscode.languages.registerFoldingRangeProvider('mdx', folding),
     vscode.commands.registerCommand('learning.preview', () => preview.show()),
     vscode.window.onDidChangeActiveTextEditor((editor) => void preview.follow(editor)),
     vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {

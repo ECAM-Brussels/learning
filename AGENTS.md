@@ -128,7 +128,11 @@ How code shows and is edited (Shiki, Monaco, CodeMirror) is in `packages/compone
 it highlights MDX's formulas and directives and `` tex`…` `` with the site's grammars,
 shows a formula on hover (MathJax draws it, KaTeX says whether the site can), and previews a page beside its source from the dev server.
 It takes from `@learning/mdx` the directives, the macros of formulas and how to find a formula in a file,
-which the playground's editor shows on hover too, and needs rebuilding when they change.
+and what both it and the playground's editor know of a page (`@learning/mdx/language`:
+completions, skills on hover, unknown skills and ids used twice, outline, folding)
+and of its components (`@learning/mdx/snippets`, which the playground's `components.ts` reads too):
+put what an editor should know of a page there, never in one editor alone.
+It needs rebuilding when they change, and `bun run test:vscode` in `packages/vscode` runs it in VS Code itself.
 
 ## Visualizations with JSXGraph
 

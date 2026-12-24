@@ -20,29 +20,3 @@ export function findAddress(path: string): string | undefined {
   if (segments.at(-1) === 'index') segments.pop()
   return `/${segments.join('/')}`
 }
-
-/**
- * The id of the heading a line of a page is under, as the site numbers them, or none above it:
- * the page gives its headings of levels 1 to 3 their place among them, from 0 (`Page`).
- * Headings in code blocks, in the frontmatter or in a component's JSX don't count.
- */
-export function findHeading(source: string, line: number): number | undefined {
-  const lines = source.split('\n')
-  let index = -1
-  let fence: string | undefined
-  let start = 0
-  if (lines[0]?.trim() === '---') {
-    const end = lines.findIndex((text, i) => i > 0 && text.trim() === '---')
-    if (end > 0) start = end + 1
-  }
-  for (let i = start; i <= line && i < lines.length; i++) {
-    const text = lines[i]!
-    const marker = /^\s*(`{3,}|~{3,})/.exec(text)?.[1]
-    if (marker && (!fence || marker.startsWith(fence))) {
-      fence = fence ? undefined : marker
-      continue
-    }
-    if (!fence && /^#{1,3}\s/.test(text)) index++
-  }
-  return index >= 0 ? index : undefined
-}

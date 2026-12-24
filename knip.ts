@@ -77,8 +77,8 @@ export default {
       ],
     },
     'packages/vscode': {
-      // VS Code loads its build, `dist/extension.js` (build.ts).
-      entry: ['src/extension.ts'],
+      // VS Code loads their builds, `dist/extension.js` and the tests' `dist/suite.js` (build.ts).
+      entry: ['src/extension.ts', 'e2e/suite.ts'],
     },
     'packages/playground': {
       // The tests run it in a process of its own (`parse.testing.ts`).

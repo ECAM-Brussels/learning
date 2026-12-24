@@ -1,6 +1,8 @@
 // The extension as one CommonJS file, as VS Code loads it, with all it imports but VS Code's API.
+// And the tests that VS Code runs (`e2e/run.ts`), which the package leaves out.
 const result = await Bun.build({
-  entrypoints: ['./src/extension.ts'],
+  entrypoints: ['./src/extension.ts', './e2e/suite.ts'],
+  naming: { entry: '[name].js' },
   outdir: './dist',
   target: 'node',
   format: 'cjs',
