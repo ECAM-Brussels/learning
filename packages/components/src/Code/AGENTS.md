@@ -10,6 +10,9 @@ All three look alike, as one theme, GitHub Light:
 Monaco takes Shiki's grammars and colours (`Code/highlighter.ts`), CodeMirror the same colours (`Code/githubLight.ts`),
 and all take their box, font, padding and line numbers from `Code/frame.ts`.
 Change how code looks there, for all three, and compare them in Chrome.
+What the site's MDX adds to MDX's grammar (formulas, directives) and LaTeX in `` tex`…` `` are injected grammars (`Code/grammars.ts`),
+which the VS Code extension takes too (`packages/vscode`, built by its `build.ts`):
+change them there, for both.
 Both editors help with Python the same way, Jedi's completions (`Code/python.ts`) and Ruff's underlines (`Code/pythonLint.ts`):
 these do the work, and each editor only adapts them (`codeMirrorPython.ts` for CodeMirror).
 Monaco opens its boxes above the line, over the question on the first lines:

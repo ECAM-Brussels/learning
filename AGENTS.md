@@ -124,6 +124,11 @@ update these pages and their live examples (each page's `_demo.tsx`) in the same
 
 How code shows and is edited (Shiki, Monaco, CodeMirror) is in `packages/components/src/Code/AGENTS.md`.
 
+`packages/vscode` is the repository's VS Code extension, which the dev container installs:
+it highlights MDX's formulas and directives and `` tex`…` `` with the site's grammars,
+shows a formula on hover, and previews a page beside its source from the dev server.
+It takes the directives and the macros of formulas from `@learning/mdx`, and needs rebuilding when they change.
+
 ## Visualizations with JSXGraph
 
 First ask whether a fixed figure is enough:

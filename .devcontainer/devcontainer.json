@@ -13,6 +13,9 @@
   "hostRequirements": { "cpus": 4, "memory": "12gb" },
   "remoteUser": "vscode",
   "updateContentCommand": ".devcontainer/update-content.sh",
+  // The repository's own extension (packages/vscode), which no marketplace lists:
+  // VS Code's server, there once VS Code is attached, installs it when it changed.
+  "postAttachCommand": "cd packages/vscode && bun run install-extension",
   "remoteEnv": {
     "PATH": "/home/vscode/.venvs/symapi/bin:${containerEnv:PATH}"
   },
@@ -27,6 +30,7 @@
   "customizations": {
     "vscode": {
       // Keep with .vscode/extensions.json, whose settings.json holds the editor's settings.
+      // The repository's own, packages/vscode, is installed by postAttachCommand.
       "extensions": [
         "anthropic.claude-code",
         "bierner.comment-tagged-templates",

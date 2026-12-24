@@ -1,0 +1,23 @@
+// The extension as one CommonJS file, as VS Code loads it, with all it imports but VS Code's API.
+const result = await Bun.build({
+  entrypoints: ['./src/extension.ts'],
+  outdir: './dist',
+  target: 'node',
+  format: 'cjs',
+  external: ['vscode'],
+  minify: true,
+})
+if (!result.success) {
+  for (const log of result.logs) console.error(log)
+  process.exit(1)
+}
+
+// The grammars, from those the site's highlighter injects into MDX.
+const grammars = await import('@learning/components/src/Code/grammars')
+const files = {
+  'mdx-math': grammars.mdxMath,
+  'mdx-directives': grammars.mdxDirectives,
+  'tex-template': grammars.texTemplate,
+}
+for (const [file, { name, injectTo, ...grammar }] of Object.entries(files))
+  await Bun.write(`./syntaxes/${file}.json`, JSON.stringify(grammar, null, 2))

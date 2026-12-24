@@ -1,4 +1,5 @@
 import katex from 'katex'
+import { macros } from './macros.ts'
 
 /**
  * A formula's HTML, as KaTeX renders it for the site:
@@ -10,11 +11,8 @@ export function renderLatex(latex: string, displayMode = false) {
     strict: false,
     throwOnError: false,
     output: 'html',
-    macros: {
-      '\\placeholder': '',
-      '\\exponentialE': 'e',
-      '\\imaginaryI': 'i',
-    },
+    // KaTeX adds the macros a formula defines to the object it is given.
+    macros: { ...macros },
   })
 }
 

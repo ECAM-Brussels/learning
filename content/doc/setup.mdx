@@ -55,3 +55,22 @@ Pour arrêter la plateforme, cliquez dans le terminal et tapez `Ctrl+C`.
 :::remark[Si une page ne se met pas à jour]
 Arrêtez la plateforme avec `Ctrl+C`, puis relancez `bun dev`.
 :::
+
+## Écrire dans Visual Studio Code
+
+Le conteneur installe une extension propre à la plateforme,
+qui aide à écrire les pages comme l'éditeur du [bac à sable](/doc/playground) :
+
+- les formules, `$…$` et `$$…$$`, et les `` tex`…` `` sont colorées comme du LaTeX,
+  et les directives, `:::definition[…]`, comme des balises ;
+- la souris sur une formule la montre rendue,
+  une erreur de LaTeX en rouge ;
+- `:::` propose les directives de la plateforme ;
+- **Learning : Aperçu de la page**, dans la palette de commandes,
+  ou le bouton en haut à droite de l'éditeur,
+  montre la page à côté de son code, telle que la plateforme la montre une fois lancée.
+  L'aperçu suit le fichier ouvert et le titre que vous lisez,
+  et se met à jour à chaque enregistrement.
+
+Les classes Tailwind d'une page, dans `class="…"` comme dans `:::div[…]`,
+sont complétées et expliquées au survol.

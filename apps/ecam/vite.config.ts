@@ -8,7 +8,7 @@ import { fileRoutes } from 'filesystem-routing/vite'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, parseSync, type Plugin } from 'vite'
-import { findSecurityHeaders } from './csp.ts'
+import { findDevelopmentHeaders } from './csp.ts'
 import { pageFolders } from './pageFolders.js'
 
 const extensions = ['mdx', 'tsx', 'ts']
@@ -79,7 +79,8 @@ const watchPageFolders = (): Plugin => ({
 })
 
 /**
- * The headers of production (`server.ts`), so that what the policy blocks shows while a page is written.
+ * The headers of production (`server.ts`), so that what the policy blocks shows while a page is written,
+ * but for VS Code's preview, which shows pages in a frame.
  * Vite's `server.headers` leaves out the pages that the server renders.
  */
 const sendSecurityHeaders = (): Plugin => ({
@@ -87,7 +88,7 @@ const sendSecurityHeaders = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       const path = new URL(request.url ?? '/', 'http://localhost').pathname
-      for (const [name, value] of Object.entries(findSecurityHeaders(path)))
+      for (const [name, value] of Object.entries(findDevelopmentHeaders(path)))
         response.setHeader(name, value)
       next()
     })

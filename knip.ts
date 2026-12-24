@@ -74,6 +74,10 @@ export default {
         '@solidjs/diagnostics',
       ],
     },
+    'packages/vscode': {
+      // VS Code loads its build, `dist/extension.js` (build.ts).
+      entry: ['src/extension.ts'],
+    },
     'packages/playground': {
       // The tests run it in a process of its own (`parse.testing.ts`).
       entry: ['src/parse.cli.ts'],
