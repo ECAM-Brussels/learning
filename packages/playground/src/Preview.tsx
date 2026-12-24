@@ -173,6 +173,8 @@ export function PagePreview(props: {
   const [height, setHeight] = createSignal(0, { name: 'playground-frame-height' })
   // The frame shows the last page that ran until the next one has: a spinner covers it only before the first,
   // and a label says when it is behind its source.
+  // The effect that sends a run numbers it, and the label reads the number: a plain count, and a signal of it.
+  let runs = 0
   const [sent, setSent] = createSignal(0, { name: 'playground-run-sent' })
   const [shownRun, setShownRun] = createSignal(0, { name: 'playground-run-shown' })
   const shown = () => shownRun() > 0
@@ -180,13 +182,15 @@ export function PagePreview(props: {
     name: 'playground-behind',
   })
   // Only past a moment: a page that keeps up shows no label.
-  const [late, setLate] = createSignal(false, { name: 'playground-late' })
-  createEffect(behind, (waiting) => {
-    if (!waiting) {
-      setLate(false)
-      return
-    }
-    const timer = setTimeout(() => setLate(true), LATE)
+  // Each wait is an object of its own, which the timer marks late: the label shows while it is the current one.
+  const wait = createMemo(() => (behind() ? {} : undefined), { name: 'playground-wait' })
+  const [lateWait, setLateWait] = createSignal<object | undefined>(undefined, {
+    name: 'playground-late-wait',
+  })
+  const late = () => wait() !== undefined && lateWait() === wait()
+  createEffect(wait, (current) => {
+    if (!current) return
+    const timer = setTimeout(() => setLateWait(current), LATE)
     return () => clearTimeout(timer)
   })
   const errors = createMemo(
@@ -236,7 +240,7 @@ export function PagePreview(props: {
           .filter((key) => key.startsWith(prefix))
           .map((key) => [key, props.store.getItem(key) ?? '']),
       )
-      const id = sent() + 1
+      const id = ++runs
       setSent(id)
       const message: ToFrame = { type: 'run', id, page, url: props.url, answers }
       opened.postMessage(message)
