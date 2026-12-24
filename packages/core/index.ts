@@ -12,14 +12,21 @@ export {
   type DerivativeRule,
 } from './src/derivatives'
 export * from './src/exercise/bank'
-export { SkillContext, StepContext, TeacherLinks, exerciseAnchor } from './src/exercise/context'
+export {
+  AnswerStorage,
+  SkillContext,
+  StepContext,
+  TeacherLinks,
+  exerciseAnchor,
+} from './src/exercise/context'
+export { default as localAnswers } from './src/exercise/context.local'
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
 export * from './src/exercise/options'
-export { Preview } from './src/exercise/preview'
+export { Preview, createMemoryContext } from './src/exercise/preview'
 export {
   ContinueLink,
   MyPageProgress,
@@ -42,6 +49,7 @@ export { Sequence } from './src/exercise/sequence'
 export { preloadSequences } from './src/exercise/sequenceAnswers'
 export { withVariable } from './src/exercise/shape'
 export { Step as Exercise, Step } from './src/exercise/step'
+export { listDataNames } from './src/exercise/stepProps'
 export type { Attempt, FeedbackProps, Nothing } from './src/exercise/stepProps'
 export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/exercise/turns'
 export {
