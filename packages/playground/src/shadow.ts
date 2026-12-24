@@ -94,7 +94,7 @@ function skipTag(source: string, start: number) {
 const isComment = (code: string) =>
   code
     .replaceAll(/\/\*[\s\S]*?\*\//g, '')
-    .replaceAll(/\/\/.*$/gm, '')
+    .replaceAll(/\/\/[^\n]*/g, '')
     .trim() === ''
 
 export function buildShadow(source: string): Shadow {

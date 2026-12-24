@@ -88,7 +88,7 @@ function* findCode(node: CodeNode): Generator<CodeNode> {
 /** satteri's errors start with where they are, `3:7: Unexpected…`. */
 function readError(error: unknown): Issue {
   const message = error instanceof Error ? error.message : String(error)
-  const [, line = '1', column = '1', rest = message] = /^(\d+):(\d+):\s*(.*)$/s.exec(message) ?? []
+  const [, line = '1', column = '1', rest = message] = /^(\d+):(\d+):\s?([^]*)/.exec(message) ?? []
   const at = { line: Number(line), column: Number(column) }
   return {
     message: `La page ne peut pas être lue\u00a0: ${rest}`,

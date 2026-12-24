@@ -117,11 +117,8 @@ export default function Playground() {
   return (
     <div class="flex h-[calc(100dvh-3.5rem-1px)] flex-col bg-white">
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 sm:px-4">
-        <label class="sr-only" for="playground-page">
-          Page
-        </label>
         <select
-          id="playground-page"
+          aria-label="Page"
           class={select}
           value={playground.current().id}
           onChange={(e) => playground.select(e.currentTarget.value)}
