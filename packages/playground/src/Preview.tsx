@@ -1,55 +1,26 @@
-import { AnnotationsContext, Boundary, cn, PageRecorder } from '@learning/components'
-import { AnswerStorage } from '@learning/core'
-import { createEffect, createMemo, createSignal, For, Show, untrack } from 'solid-js'
-import { checkPage, checkProps } from './check'
-import { parsePage } from './parse.remote'
-import { createRenderer } from './Render'
-import { wholeFirstLine, type Issue, type Node, type Parsed } from './tree'
+import { cn } from '@learning/components'
+import type { AnswerStore } from '@learning/core'
+import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
+import { checkPage } from './check'
+import type { FunctionBody } from './module'
+import { compilePage } from './parse.remote'
+import {
+  FRAME_PATH,
+  listHeaders,
+  SERVER_FUNCTIONS,
+  type FromFrame,
+  type ServerAnswer,
+  type ServerCall,
+  type ToFrame,
+} from './protocol'
+import { wholeFirstLine, type Compiled, type Issue, type Node } from './tree'
 
-/** How long the page waits once its source stops changing before reading it again, in milliseconds. */
+/** How long the page waits once its source stops changing before compiling it again, in milliseconds. */
 const DELAY = 300
 
-/** A node without its place in the source: moved by an edit above it, it is the same node. */
-function withoutPosition(node: Node): Node {
-  if (node.type === 'text') return node
-  const { position: _, ...rest } = node
-  if (rest.type === 'element' || rest.type === 'component') {
-    return { ...rest, children: rest.children.map(withoutPosition) }
-  }
-  return rest
-}
-
-/**
- * The page's nodes, the same objects as before for those whose content hasn't changed,
- * so that what they show, such as an exercise being answered, stays as it is while the rest is edited.
- */
-function createStableNodes(nodes: () => readonly Node[]) {
-  let kept = new Map<string, Node>()
-  return createMemo(
-    () => {
-      const seen = new Map<string, number>()
-      const next = new Map<string, Node>()
-      const stable = nodes()
-        .filter((node) => node.type !== 'text' || node.value.trim() !== '')
-        .map((node) => {
-          const bare = withoutPosition(node)
-          const json = JSON.stringify(bare)
-          const count = seen.get(json) ?? 0
-          seen.set(json, count + 1)
-          const key = `${count}:${json}`
-          const same = kept.get(key) ?? bare
-          next.set(key, same)
-          return same
-        })
-      kept = next
-      return stable
-    },
-    { name: 'playground-stable-nodes' },
-  )
-}
-
-const failure = (error: unknown): Parsed => ({
+const failure = (error: unknown): Compiled => ({
   nodes: null,
+  page: null,
   issues: [
     {
       message: `Le serveur n'a pas pu lire la page\u00a0: ${error instanceof Error ? error.message : String(error)}`,
@@ -59,19 +30,21 @@ const failure = (error: unknown): Parsed => ({
   ],
 })
 
-/** A page's source as the playground reads it, a moment after each change: what it shows, and what is wrong in it. */
+/** A page's source as the playground reads it, a moment after each change: what it runs, and what is wrong in it. */
 export type PageReading = {
   /** Whether the page has been read once. */
   ready: () => boolean
-  /** The nodes of the last source that could be read, the same objects for those that didn't change. */
+  /** The code of the last source that compiled, the same object until the code changes. */
+  page: () => FunctionBody | undefined
+  /** The tree of the last source that could be read. */
   nodes: () => readonly Node[]
   issues: () => Issue[]
 }
 
 /**
- * Reads a page's source with the server's parser, again a moment after it stops changing,
- * and checks what it holds against what the playground allows (`check.ts`).
- * The editor underlines its issues, and the preview shows its nodes.
+ * Compiles a page's source on the server, again a moment after it stops changing,
+ * and checks what the compiler doesn't (`check.ts`).
+ * The editor underlines its issues, and the preview runs its code.
  */
 export function readPage(source: () => string): PageReading {
   // The first source is read at once; the effect below follows the next ones.
@@ -81,17 +54,17 @@ export function readPage(source: () => string): PageReading {
     return () => clearTimeout(timer)
   })
 
-  const [parsed, setParsed] = createSignal<Parsed | undefined>(undefined, {
-    name: 'playground-parsed',
+  const [compiled, setCompiled] = createSignal<Compiled | undefined>(undefined, {
+    name: 'playground-compiled',
   })
   createEffect(settled, (text) => {
     let current = true
-    parsePage(text).then(
+    compilePage(text).then(
       (result) => {
-        if (current) setParsed(result)
+        if (current) setCompiled(result)
       },
       (error: unknown) => {
-        if (current) setParsed(failure(error))
+        if (current) setCompiled(failure(error))
       },
     )
     return () => {
@@ -99,83 +72,165 @@ export function readPage(source: () => string): PageReading {
     }
   })
 
-  const lastNodes = createMemo((previous: Node[] | undefined) => parsed()?.nodes ?? previous, {
-    name: 'playground-last-nodes',
-  })
-  const nodes = createStableNodes(() => lastNodes() ?? [])
-
-  // Which props a component takes is known once it has loaded.
-  const [propIssues, setPropIssues] = createSignal<Issue[]>([], { name: 'playground-prop-issues' })
-  createEffect(
-    () => parsed()?.nodes,
-    (read) => {
-      let current = true
-      if (read) {
-        void checkProps(read).then((found) => {
-          if (current) setPropIssues(found)
-        })
-      }
-      return () => {
-        current = false
-      }
+  const page = createMemo(
+    (previous: FunctionBody | undefined) => {
+      const next = compiled()?.page
+      return next && next.body !== previous?.body ? next : previous
     },
+    { name: 'playground-page' },
   )
+  const nodes = createMemo((previous: Node[] | undefined) => compiled()?.nodes ?? previous, {
+    name: 'playground-nodes',
+  })
   const issues = createMemo(
     () => {
-      const page = parsed()
-      if (!page) return []
-      return [...page.issues, ...(page.nodes ? checkPage(page.nodes) : []), ...propIssues()]
+      const read = compiled()
+      if (!read) return []
+      return [...read.issues, ...(read.nodes ? checkPage(read.nodes) : [])]
     },
     { name: 'playground-issues' },
   )
-  return { ready: () => parsed() !== undefined, nodes, issues }
+  return { ready: () => compiled() !== undefined, page, nodes: () => nodes() ?? [], issues }
+}
+
+/** Answers kept in a map, until the page is left: those of the documentation's examples. */
+export function createMemoryStore(): AnswerStore {
+  const items = new Map<string, string>()
+  return {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => void items.set(key, value),
+    keys: () => [...items.keys()],
+  }
+}
+
+/** Answers kept in the browser's `localStorage`: those of the playground's pages. */
+export const browserStore: AnswerStore = {
+  getItem: (key) => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+  keys: () => Object.keys(localStorage),
 }
 
 /**
- * A page of the playground as its source describes it:
- * the last page that could be read stays until the next one can, with what is wrong above it.
- * Its exercises keep their answers where `storage` says, and nothing reaches the server but the CAS and the parser.
+ * Sends one of the frame's requests to the site's server functions, without cookies:
+ * the server answers the page's code as it would anyone who isn't signed in.
  */
-export function PagePreview(props: { page: PageReading; storage: AnswerStorage; class?: string }) {
+async function sendCall(call: ServerCall): Promise<ServerAnswer | { error: string }> {
+  const url = new URL(call.url, location.origin)
+  if (url.origin !== location.origin || !url.pathname.startsWith(SERVER_FUNCTIONS))
+    return { error: `Le bac à sable n'envoie rien à ${call.url}.` }
+  try {
+    const response = await fetch(url, {
+      method: call.method,
+      headers: call.headers,
+      body: call.body,
+      credentials: 'omit',
+    })
+    return {
+      status: response.status,
+      headers: listHeaders(response.headers),
+      body: await response.arrayBuffer(),
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/**
+ * A page of the playground, running in a frame of its own (`Frame.tsx`):
+ * the last page that compiled stays until the next one does, with what is wrong above it.
+ * Its exercises keep their answers in `store`, under `url`; the frame's code reaches nothing else.
+ * It fills the box it is in, or grows with the page (`grow`), as an example of the documentation does.
+ */
+export function PagePreview(props: {
+  page: PageReading
+  store: AnswerStore
+  url: string
+  grow?: boolean
+  class?: string
+}) {
+  let frame!: HTMLIFrameElement
+  const [port, setPort] = createSignal<MessagePort | undefined>(undefined, {
+    name: 'playground-frame-port',
+  })
+  const [height, setHeight] = createSignal(0, { name: 'playground-frame-height' })
   const errors = createMemo(
     () => props.page.issues().filter((issue) => issue.severity === 'error'),
     { name: 'playground-errors' },
   )
-  const renderNode = createRenderer()
+
+  onSettled(() => {
+    const listen = (event: MessageEvent<{ type?: string }>) => {
+      // The sandbox gives the frame an opaque origin, which its messages carry as "null".
+      if (event.source !== frame.contentWindow || event.origin !== 'null') return
+      if (event.data.type !== 'ready' || !event.ports[0]) return
+      const opened = event.ports[0]
+      opened.onmessage = (message: MessageEvent<FromFrame>) => {
+        const data = message.data
+        if (data.type === 'size') setHeight(data.height)
+        // Only under the page's address: the frame's code could name the key of another page's answers, or of the pages.
+        else if (data.type === 'save' && data.key.startsWith(`${props.url}:`))
+          props.store.setItem(data.key, data.value)
+        else if (data.type === 'call') {
+          void sendCall(data.call).then((answer) => {
+            const reply: ToFrame = { type: 'answer', id: data.id, answer }
+            opened.postMessage(reply, 'body' in answer ? [answer.body] : [])
+          })
+        }
+      }
+      setPort(opened)
+    }
+    window.addEventListener('message', listen)
+    return () => {
+      window.removeEventListener('message', listen)
+      port()?.close()
+    }
+  })
+
+  createEffect(
+    () => [port(), props.page.page()] as const,
+    ([opened, page]) => {
+      if (!opened || !page) return
+      const prefix = `${props.url}:`
+      const answers = Object.fromEntries(
+        props.store
+          .keys()
+          .filter((key) => key.startsWith(prefix))
+          .map((key) => [key, props.store.getItem(key) ?? '']),
+      )
+      const message: ToFrame = { type: 'run', page, url: props.url, answers }
+      opened.postMessage(message)
+    },
+  )
+
   return (
-    <AnswerStorage value={props.storage}>
-      {/* Drawing on a deck saves strokes on the server. */}
-      <AnnotationsContext value={null}>
-        {/* Its exercises are no page's of the site's (`pages.json`), even in the documentation. */}
-        <PageRecorder value={null}>
-          <div class={cn('prose max-w-none', props.class)}>
-            <Show when={errors().length > 0}>
-              <ul
-                role="alert"
-                class="not-prose sticky top-0 z-10 mb-4 space-y-1 rounded-lg bg-red-50 p-3 text-sm text-red-800 shadow-sm ring-1 ring-red-200"
-              >
-                {/* Read anew at each edit: the same message at the same place is the same row. */}
-                <For each={errors()} keyed={(issue) => `${issue.position.line}:${issue.message}`}>
-                  {(issue) => (
-                    <li>
-                      Ligne {issue().position.line}
-                      {'\u00a0'}: {issue().message}
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </Show>
-            <Show
-              when={props.page.ready()}
-              fallback={<p class="text-slate-500">Lecture de la page…</p>}
-            >
-              <For each={props.page.nodes()}>
-                {(node) => <Boundary>{renderNode(node)}</Boundary>}
-              </For>
-            </Show>
-          </div>
-        </PageRecorder>
-      </AnnotationsContext>
-    </AnswerStorage>
+    <div class={cn('flex min-h-0 flex-col', props.class)}>
+      <Show when={errors().length > 0}>
+        <ul
+          role="alert"
+          class="mx-4 mt-4 space-y-1 rounded-lg bg-red-50 p-3 text-sm text-red-800 shadow-sm ring-1 ring-red-200"
+        >
+          {/* Read anew at each edit: the same message at the same place is the same row. */}
+          <For each={errors()} keyed={(issue) => `${issue.position.line}:${issue.message}`}>
+            {(issue) => (
+              <li>
+                Ligne {issue().position.line}
+                {'\u00a0'}: {issue().message}
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+      <Show when={!props.page.ready()}>
+        <p class="p-4 text-slate-500">Lecture de la page…</p>
+      </Show>
+      <iframe
+        ref={frame}
+        src={FRAME_PATH}
+        title="Aperçu de la page"
+        sandbox="allow-scripts allow-forms"
+        class={cn('w-full border-0', props.grow ? 'min-h-24' : 'min-h-0 flex-1')}
+        style={props.grow ? { height: `${height()}px` } : undefined}
+      />
+    </div>
   )
 }

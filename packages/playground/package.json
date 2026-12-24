@@ -8,7 +8,8 @@
   ],
   "exports": {
     "./Playground": "./src/Playground.tsx",
-    "./Example": "./src/Example.tsx"
+    "./Example": "./src/Example.tsx",
+    "./Frame": "./src/Frame.tsx"
   },
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",
@@ -27,6 +28,7 @@
     "@learning/core": "workspace:*",
     "@learning/exercises": "workspace:*",
     "@learning/mdx": "workspace:*",
+    "@solidjs/compiler": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "acorn": "catalog:",

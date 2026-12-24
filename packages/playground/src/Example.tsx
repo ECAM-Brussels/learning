@@ -1,8 +1,7 @@
-import { createMemoryContext } from '@learning/core'
 import 'client-only'
 import { createSignal, untrack } from 'solid-js'
 import Editor from './Editor'
-import { PagePreview, readPage } from './Preview'
+import { createMemoryStore, PagePreview, readPage } from './Preview'
 import { encodeSource } from './share'
 
 /**
@@ -22,14 +21,14 @@ export default function PlaygroundExample(props: {
     },
   )
   const page = readPage(source)
-  const storage = { context: createMemoryContext(), url: '/playground/example' }
+  const store = createMemoryStore()
   return (
     <div class="not-prose my-6 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
       <div class="grid grid-cols-1 lg:grid-cols-2">
         <div class="min-w-0 border-b border-slate-200 lg:border-r lg:border-b-0">
           <Editor value={source()} onChange={setSource} issues={page.issues()} grow />
         </div>
-        <PagePreview page={page} storage={storage} class="min-w-0 p-4 text-base" />
+        <PagePreview page={page} store={store} url="/playground/example" grow class="min-w-0" />
       </div>
       <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-3 py-1.5">
         <button

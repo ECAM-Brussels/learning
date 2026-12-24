@@ -1,4 +1,4 @@
-import { Deck, Figure, Geogebra, Steps, Youtube } from '@learning/components'
+import { Figure, Geogebra, Steps, Youtube } from '@learning/components'
 import { listDataNames, Sequence } from '@learning/core'
 import { lazy, type Component } from 'solid-js'
 
@@ -13,6 +13,8 @@ export type Allowed = {
   /** A step saves answers, and needs an `id` unless a `Sequence` gives one. */
   step?: boolean
   component: AnyComponent & { preload?: () => Promise<unknown> }
+  /** What it is exported as, loaded: what a page's code meets under its name, a step as a step. */
+  load: () => Promise<unknown>
   /**
    * The props it takes: for a step, those of its data, besides `id`, `skill` and `options`,
    * or none listed when its data is one of several shapes, which its schema checks.
@@ -40,6 +42,7 @@ function step<M extends Record<string, unknown>>(
     export: name,
     step: true,
     component,
+    load: async () => (await load())[name],
     props: async () => {
       const loaded = (await load())[name] as { config?: { schema: { data: never } } }
       const data = loaded.config ? listDataNames(loaded.config.schema.data) : []
@@ -65,6 +68,7 @@ function part(
     module,
     export: name.split('.')[0]!,
     component: component as AnyComponent,
+    load: () => Promise.resolve(component),
     props: () => Promise.resolve(props),
     children,
     snippet,
@@ -72,9 +76,8 @@ function part(
 }
 
 /**
- * The components a playground page may use, its exercises, figures and embeds:
- * none runs code of its own, or reaches the server beyond the CAS.
- * Each takes only values written as they are (`literal.ts`), never a function.
+ * The components a playground page has without an import, its exercises, figures and embeds:
+ * none reaches the server beyond the CAS, or needs what the sandboxed frame lacks.
  */
 export const allowed: Record<string, Allowed> = {
   Expand: step(
@@ -171,6 +174,7 @@ export const allowed: Record<string, Allowed> = {
     module: '@learning/core',
     export: 'Sequence',
     component: Sequence as unknown as AnyComponent,
+    load: () => Promise.resolve(Sequence),
     props: () => Promise.resolve(['id', 'options']),
     children: true,
     snippet:
@@ -302,9 +306,3 @@ const deckParts = [
 
 export const isDeckPart = (name: string) =>
   name.startsWith('Deck.') && (deckParts as readonly string[]).includes(name.slice('Deck.'.length))
-
-/** The component of a part of a deck, `Deck.Slide` for `'Deck.Slide'`. */
-export const findDeckPart = (name: string) =>
-  isDeckPart(name)
-    ? (Deck[name.slice('Deck.'.length) as (typeof deckParts)[number]] as unknown as AnyComponent)
-    : undefined

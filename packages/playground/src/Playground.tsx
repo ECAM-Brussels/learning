@@ -1,5 +1,4 @@
 import { tw } from '@learning/components'
-import { localAnswers } from '@learning/core'
 import { useLocation, useNavigate } from '@solidjs/router'
 import 'client-only'
 import { createEffect, createMemo, createSignal, For, Show, untrack } from 'solid-js'
@@ -16,7 +15,7 @@ import {
   writePages,
   type PlaygroundPage,
 } from './pages'
-import { PagePreview, readPage } from './Preview'
+import { browserStore, PagePreview, readPage } from './Preview'
 import { decodeSource, encodeSource } from './share'
 import { markdownSnippets, templates } from './templates'
 
@@ -116,7 +115,7 @@ export default function Playground() {
   ]
 
   return (
-    <div class="flex h-[calc(100dvh-3.5rem)] flex-col bg-white">
+    <div class="flex h-[calc(100dvh-3.5rem-1px)] flex-col bg-white">
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 sm:px-4">
         <label class="sr-only" for="playground-page">
           Page
@@ -244,19 +243,15 @@ export default function Playground() {
                     ref={(handle) => (editor = handle)}
                   />
                 </div>
-                <div
-                  class={[
-                    'min-h-0 min-w-0 overflow-auto lg:block',
-                    tab() === 'page' ? 'block' : 'hidden',
-                  ]}
-                >
+                <div class={['min-h-0 min-w-0 lg:block', tab() === 'page' ? 'block' : 'hidden']}>
                   {/* Shown again once its answers are deleted, its exercises from nothing. */}
                   <Show when={run() + 1} keyed>
                     {(_cleared) => (
                       <PagePreview
                         page={page}
-                        storage={{ context: localAnswers, url: answersAddress(id) }}
-                        class="px-4 py-6 sm:px-8"
+                        store={browserStore}
+                        url={answersAddress(id)}
+                        class="h-full"
                       />
                     )}
                   </Show>

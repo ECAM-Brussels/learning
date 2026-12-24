@@ -20,6 +20,7 @@ import { MDXProvider } from '@learning/mdx'
 import { useIsRouting, useLocation, type PathEnd } from '@solidjs/router'
 import { Portal } from '@solidjs/web'
 import { createMemo, Show, type ParentComponent } from 'solid-js'
+import { PLAYGROUND_FRAME } from '../csp'
 import { courses } from './courses'
 import logo from './icons/favicon.svg?no-inline'
 import { mdxComponents } from './mdxComponents'
@@ -197,35 +198,39 @@ function Navbar() {
 
 export const Layout: ParentComponent = (props) => {
   const routing = useIsRouting()
+  const location = useLocation()
   return (
     <MDXProvider components={mdxComponents}>
-      <Navbar />
-      <Show when={routing()}>
-        <div class="sticky top-(--sticky-navbar) z-40 h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
-          <div class="h-full w-1/3 animate-loading-progress rounded-full bg-sky-300" />
-        </div>
-        <Portal>
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-white/60">
-            <Spinner class="size-16" />
+      {/* A visitor's page runs there: the frame shows it alone, without the bar that names who is signed in. */}
+      <Show when={location.pathname !== PLAYGROUND_FRAME} fallback={props.children}>
+        <Navbar />
+        <Show when={routing()}>
+          <div class="sticky top-(--sticky-navbar) z-40 h-0.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div class="h-full w-1/3 animate-loading-progress rounded-full bg-sky-300" />
           </div>
-        </Portal>
+          <Portal>
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-white/60">
+              <Spinner class="size-16" />
+            </div>
+          </Portal>
+        </Show>
+        <div class="container mx-auto">
+          <Boundary>
+            <AnnotationsContext value={annotations}>
+              <TeacherLinks value={teacherLinks}>
+                <Meta
+                  href={paths()}
+                  title="Accueil"
+                  prefix="Learning - "
+                  canSeeUnreleased={() => hasPermissions(['draft:read'])}
+                >
+                  <div>{props.children}</div>
+                </Meta>
+              </TeacherLinks>
+            </AnnotationsContext>
+          </Boundary>
+        </div>
       </Show>
-      <div class="container mx-auto">
-        <Boundary>
-          <AnnotationsContext value={annotations}>
-            <TeacherLinks value={teacherLinks}>
-              <Meta
-                href={paths()}
-                title="Accueil"
-                prefix="Learning - "
-                canSeeUnreleased={() => hasPermissions(['draft:read'])}
-              >
-                <div>{props.children}</div>
-              </Meta>
-            </TeacherLinks>
-          </AnnotationsContext>
-        </Boundary>
-      </div>
     </MDXProvider>
   )
 }

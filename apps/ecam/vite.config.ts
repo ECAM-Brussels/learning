@@ -7,7 +7,7 @@ import { fileRoutes } from 'filesystem-routing/vite'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, parseSync, type Plugin } from 'vite'
-import { securityHeaders } from './csp.ts'
+import { findSecurityHeaders } from './csp.ts'
 import { pageFolders } from './pageFolders.js'
 
 const extensions = ['mdx', 'tsx', 'ts']
@@ -84,8 +84,10 @@ const watchPageFolders = (): Plugin => ({
 const sendSecurityHeaders = (): Plugin => ({
   name: 'security-headers',
   configureServer(server) {
-    server.middlewares.use((_request, response, next) => {
-      for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value)
+    server.middlewares.use((request, response, next) => {
+      const path = new URL(request.url ?? '/', 'http://localhost').pathname
+      for (const [name, value] of Object.entries(findSecurityHeaders(path)))
+        response.setHeader(name, value)
       next()
     })
   },
@@ -201,6 +203,10 @@ export default defineConfig({
     port: 3000,
     // The dev container sets it to 0.0.0.0, so that its published port reaches Vite.
     host: process.env.DEV_HOST,
+    // The playground's frame loads the modules from an opaque origin, which it sends as `null`.
+    cors: {
+      origin: [/^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/, 'null'],
+    },
   },
   build: {
     target: 'esnext',

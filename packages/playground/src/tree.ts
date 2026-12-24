@@ -1,11 +1,9 @@
+import type { FunctionBody } from './module'
+
 /** Where a node is written in the page's source, from 1, as Monaco counts lines and columns. */
 export type Position = { line: number; column: number; endLine: number; endColumn: number }
 
-/**
- * An attribute of a JSX element, `name="text"` or `name={expression}`,
- * whose expression the browser reads as a literal (`literal.ts`): it is never run.
- * `{...spread}` has no name.
- */
+/** An attribute of a JSX element, `name="text"` or `name={expression}`; `{...spread}` has no name. */
 export type Attribute = { name?: string; text?: string; expression?: string }
 
 /**
@@ -30,7 +28,7 @@ export type Node =
       children: Node[]
       position?: Position
     }
-  /** `{…}` in the text, which the playground refuses, unless the pipeline made it a formula. */
+  /** `{…}` in the text, unless the pipeline made it a formula. */
   | { type: 'expression'; value: string; position?: Position }
   /** An `import` or `export` line. */
   | { type: 'esm'; value: string; position?: Position }
@@ -39,6 +37,9 @@ export type Issue = { message: string; position: Position; severity: 'error' | '
 
 /** A page as the server reads it: its tree, or none when it can't be read, and what is wrong in it. */
 export type Parsed = { nodes: Node[] | null; issues: Issue[] }
+
+/** A page as the server compiles it: also the code that the frame runs, unless it has an error. */
+export type Compiled = Parsed & { page: FunctionBody | null }
 
 export const wholeFirstLine: Position = { line: 1, column: 1, endLine: 1, endColumn: 1000 }
 

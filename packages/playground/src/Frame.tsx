@@ -1,0 +1,248 @@
+import * as components from '@learning/components'
+import {
+  AnnotationsContext,
+  Deck,
+  Formula,
+  Highlight,
+  PageRecorder,
+  Steps,
+} from '@learning/components'
+import * as core from '@learning/core'
+import { AnswerStorage, createStoreContext, type AnswerStore } from '@learning/core'
+import * as mdx from '@learning/mdx'
+import { MDXProvider } from '@learning/mdx'
+import * as web from '@solidjs/web'
+import { configureServerFunctionsClient } from '@solidjs/web/server-functions'
+import 'client-only'
+import * as solid from 'solid-js'
+import { createSignal, Errored, Loading, onSettled, Show, type Component } from 'solid-js'
+import { allowed } from './components'
+import * as globals from './globals'
+import type { FunctionBody } from './module'
+import {
+  listHeaders,
+  type FromFrame,
+  type ServerAnswer,
+  type ServerCall,
+  type ToFrame,
+} from './protocol'
+
+/** The modules a page has without loading them: those the compiler's code imports, and the platform's. */
+const modules: Record<string, unknown> = {
+  '@solidjs/web': web,
+  '@learning/mdx': mdx,
+  'solid-js': solid,
+  '@learning/core': core,
+  '@learning/components': components,
+}
+
+/**
+ * What the pipeline makes of formulas, code blocks, steps and decks, which the frame has of its own:
+ * code blocks only show their code.
+ */
+const shownCode: mdx.Components = {
+  Formula,
+  Highlight,
+  Steps,
+  Deck,
+  Code: (props: { lang?: string; children?: string; code?: string }) => (
+    <Highlight lang={props.lang} code={props.children ?? props.code ?? ''} />
+  ),
+  Playground: (props: { code: string }) => <Highlight lang="jsx" code={props.code} />,
+}
+
+/** The answers of the page, kept in memory from those the page around the frame saved, each change sent to it. */
+export function createStore(answers: Record<string, string>, send: (message: FromFrame) => void) {
+  const items = new Map(Object.entries(answers))
+  const store: AnswerStore = {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => {
+      items.set(key, value)
+      send({ type: 'save', key, value })
+    },
+    keys: () => [...items.keys()],
+  }
+  return store
+}
+
+let runs = 0
+
+/**
+ * Runs a compiled page: its imports and the components its code names are loaded first,
+ * so that it meets them as they are, a step as a step, rather than as a component that loads.
+ */
+export async function runPage(page: FunctionBody) {
+  const loaded = new Map<string, unknown>()
+  const names = Object.keys(allowed).filter(
+    (name) => !name.includes('.') && new RegExp(`\\b${name}\\b`).test(page.body),
+  )
+  await Promise.all(names.map(async (name) => loaded.set(name, await allowed[name]!.load())))
+  const imported: Record<string, Record<string, unknown>> = {}
+  for (const [name, entry] of Object.entries(allowed)) {
+    if (name.includes('.') || !page.imports.includes(entry.module)) continue
+    imported[entry.module] ??= {}
+    imported[entry.module]![entry.export] = await entry.load()
+  }
+  const unknown = page.imports.find((module) => !(module in modules) && !(module in imported))
+  if (unknown) throw new Error(`Le module ${unknown} n'est pas disponible dans le bac à sable.`)
+
+  const given: Record<string, unknown> = { ...globals }
+  for (const [name, entry] of Object.entries(allowed)) {
+    if (!name.includes('.')) given[name] = loaded.get(name) ?? entry.component
+  }
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- The page's code, which runs here only: the frame is sandboxed.
+  const run = new Function('__import', ...Object.keys(given), page.body) as (
+    ...args: unknown[]
+  ) => Record<string, unknown>
+  const exports = run(
+    (module: string) => modules[module] ?? imported[module],
+    ...Object.values(given),
+  )
+  const provided = Object.fromEntries(
+    Object.keys(allowed)
+      .filter((name) => !name.includes('.'))
+      .map((name) => [name, given[name]]),
+  ) as mdx.Components
+  return { Page: exports.default as Component, components: { ...provided, ...shownCode } }
+}
+
+/**
+ * The page where the playground runs what a visitor writes, at `/playground/frame`, in an iframe of the playground:
+ * the server sends it sandboxed (`apps/ecam/csp.ts`), its origin opaque,
+ * so that the page's code reaches neither the site's cookies nor its storage, nor the page around it.
+ * It takes what to run from that page, through the port it gives it, and sends it the answers to save,
+ * its height, and the requests to the site's server functions, which that page sends without cookies.
+ */
+export default function Frame() {
+  const [shownPage, setShownPage] = createSignal<
+    | { Page: Component; components: mdx.Components; store: AnswerStore; url: string; run: number }
+    | { error: string }
+    | null
+  >(null, { name: 'playground-frame-page' })
+  let send: (message: FromFrame) => void = () => undefined
+
+  onSettled(() => {
+    const channel = new MessageChannel()
+    const port = channel.port1
+    send = (message) => port.postMessage(message)
+    const calls = new Map<number, (answer: ServerAnswer | { error: string }) => void>()
+    let nextCall = 0
+
+    configureServerFunctionsClient({
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+        const request = new Request(input, init)
+        const call: ServerCall = {
+          url: new URL(request.url).pathname + new URL(request.url).search,
+          method: request.method,
+          headers: listHeaders(request.headers),
+          body: request.method === 'GET' ? undefined : await request.arrayBuffer(),
+        }
+        const id = nextCall++
+        const answer = await new Promise<ServerAnswer | { error: string }>((resolve) => {
+          calls.set(id, resolve)
+          send({ type: 'call', id, call })
+        })
+        if ('error' in answer) throw new Error(answer.error)
+        return new Response(answer.body, { status: answer.status, headers: answer.headers })
+      },
+    })
+
+    port.onmessage = (event: MessageEvent<ToFrame>) => {
+      const message = event.data
+      if (message.type === 'answer') {
+        calls.get(message.id)?.(message.answer)
+        calls.delete(message.id)
+        return
+      }
+      runPage(message.page).then(
+        ({ Page, components }) =>
+          setShownPage({
+            Page,
+            components,
+            store: createStore(message.answers, send),
+            url: message.url,
+            run: ++runs,
+          }),
+        (error: unknown) => {
+          const text = error instanceof Error ? error.message : String(error)
+          setShownPage({ error: text })
+          send({ type: 'error', message: text })
+        },
+      )
+    }
+
+    const observer = new ResizeObserver(() =>
+      send({ type: 'size', height: document.documentElement.scrollHeight }),
+    )
+    observer.observe(document.body)
+    // The page around it can't name the frame's origin, opaque: the frame names the page's, which serves it.
+    window.parent.postMessage({ type: 'ready' }, new URL(location.href).origin, [channel.port2])
+    return () => {
+      observer.disconnect()
+      port.close()
+    }
+  })
+
+  return (
+    <div class="prose max-w-none px-4 py-6 sm:px-8">
+      <Show when={shownPage()} keyed>
+        {(shown) =>
+          'error' in shown ? (
+            <p role="alert" class="text-red-800">
+              {shown.error}
+            </p>
+          ) : (
+            <ShownPage {...shown} onError={(message) => send({ type: 'error', message })} />
+          )
+        }
+      </Show>
+    </div>
+  )
+}
+
+/**
+ * A compiled page as the frame shows it, its answers kept in `store` under `url`:
+ * what its code throws as it shows is shown in its place, and handed to `onError`.
+ */
+export function ShownPage(props: {
+  Page: Component
+  components: mdx.Components
+  store: AnswerStore
+  url: string
+  run: number
+  onError?: (message: string) => void
+}) {
+  return (
+    <AnswerStorage
+      value={{
+        context: createStoreContext(props.store, `playground-${props.run}`),
+        url: props.url,
+      }}
+    >
+      {/* Drawing on a deck saves strokes on the server. */}
+      <AnnotationsContext value={null}>
+        {/* Its exercises are no page's of the site's (`pages.json`). */}
+        <PageRecorder value={null}>
+          <MDXProvider components={props.components}>
+            <Errored
+              fallback={(error) => {
+                const thrown = error()
+                const text = thrown instanceof Error ? thrown.message : String(thrown)
+                props.onError?.(text)
+                return (
+                  <p role="alert" class="text-red-800">
+                    {text}
+                  </p>
+                )
+              }}
+            >
+              <Loading>
+                <props.Page />
+              </Loading>
+            </Errored>
+          </MDXProvider>
+        </PageRecorder>
+      </AnnotationsContext>
+    </AnswerStorage>
+  )
+}

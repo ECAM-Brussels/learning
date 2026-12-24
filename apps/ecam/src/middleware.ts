@@ -3,6 +3,7 @@ import { getRole, registerPages, registerPageSources } from '@learning/core'
 import type { RequestEvent } from '@solidjs/web'
 import { routePathFromFile } from 'filesystem-routing'
 import 'server-only'
+import { PLAYGROUND_FRAME } from '../csp'
 import pages from './pages.json'
 
 // Who may draw on a deck is written in its page or its layouts: the server reads them rather than trust the browser.
@@ -38,7 +39,8 @@ export default async (event: RequestEvent, next: () => Promise<Response>) => {
   const pathname = new URL(request.url, 'http://localhost').pathname
 
   if (pathname.startsWith('/api/auth')) return getAuth().handler(request)
-  if (!request.headers.get('cookie')) {
+  // A visitor's page runs there, and reads whatever the server writes into it: nothing of who is signed in.
+  if (!request.headers.get('cookie') || pathname === PLAYGROUND_FRAME) {
     locals.user = null
     locals.role = 'guest'
     return next()

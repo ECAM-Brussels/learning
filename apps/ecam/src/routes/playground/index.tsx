@@ -1,6 +1,6 @@
 import { Meta } from '@learning/components'
 import { clientOnly } from '@solidjs/web'
-import { paths } from '../router'
+import { paths } from '../../router'
 
 // Monaco, and pages kept in the browser: nothing for the server to render.
 const Playground = clientOnly(() => import('@learning/playground/Playground'), { lazy: true })

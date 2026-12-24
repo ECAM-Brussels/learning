@@ -1,5 +1,3 @@
-import { localAnswers } from '@learning/core'
-import { revalidate } from '@solidjs/router'
 import * as v from 'valibot'
 
 /** A page written in the playground, kept in the browser that wrote it. */
@@ -43,8 +41,6 @@ export function deleteAnswers(id: string) {
   for (const key of Object.keys(localStorage)) {
     if (key.startsWith(prefix)) localStorage.removeItem(key)
   }
-  // The router's queries still hold what they read before: steps read them, not the storage.
-  revalidate([localAnswers.fetchSequence.key, localAnswers.getProgress.key])
 }
 
 /** A page's name, as its source gives it: the title of its frontmatter or of its deck, else its first heading. */
