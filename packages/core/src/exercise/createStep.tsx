@@ -18,7 +18,7 @@ import {
 } from './stepProps'
 
 /** The attributes every step takes beside its data. */
-export type StepAttributes<S extends StepSchema, B = Nothing, A = Nothing> = {
+type StepAttributes<S extends StepSchema, B = Nothing, A = Nothing> = {
   /**
    * Names the exercise on its page, to save its answers: required for an exercise of its own,
    * not for one in a `Sequence` or in another step's feedback.
