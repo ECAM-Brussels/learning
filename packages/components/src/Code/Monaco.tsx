@@ -1,11 +1,11 @@
 import type { JavaScriptFramework } from '@learning/repl'
-import { shikiToMonaco } from '@shikijs/monaco'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, deep, onSettled } from 'solid-js'
 import { CODE_PADDING, highlightedLine, LINE_NUMBERS } from './frame'
-import { CODE_THEME, loadHighlighter, loadLanguage } from './highlighter'
+import { CODE_THEME } from './highlighter'
 import type { CodeLang, EditorProps } from './index'
+import { colourMonaco, setUpMonaco } from './monacoSetup'
 import { followSignature, registerPython } from './python'
 import { lintPython } from './pythonLint'
 import {
@@ -16,35 +16,7 @@ import {
   JSX_IMPORT_SOURCE,
 } from './types'
 
-self.MonacoEnvironment = {
-  getWorker: async function (workerId, label) {
-    let worker
-
-    switch (label) {
-      case 'json':
-        worker = await import('monaco-editor/language/json/json.worker?worker')
-        break
-      case 'css':
-      case 'scss':
-      case 'less':
-        worker = await import('monaco-editor/language/css/css.worker?worker')
-        break
-      case 'html':
-      case 'handlebars':
-      case 'razor':
-        worker = await import('monaco-editor/language/html/html.worker?worker')
-        break
-      case 'typescript':
-      case 'javascript':
-        worker = await import('monaco-editor/language/typescript/ts.worker?worker')
-        break
-      default:
-        worker = await import('monaco-editor/editor/editor.worker?worker')
-    }
-
-    return new worker.default()
-  },
-}
+setUpMonaco()
 
 // Each editor of a page is a file of its own, as a module, rather than a script sharing names with the others:
 // two exercises can then both define `carre`, and top-level `await` is allowed.
@@ -69,9 +41,7 @@ for (const defaults of DEFAULTS) {
 }
 
 // Shiki colours the code, as it does the code shown highlighted, rather than Monaco's own grammars.
-const colours = Promise.all(['python', 'javascript', 'typescript'].map(loadLanguage))
-  .then(loadHighlighter)
-  .then((highlighter) => shikiToMonaco(highlighter, monaco))
+const colours = colourMonaco(['python', 'javascript', 'typescript'])
 
 const typesLoaded = new Set<JavaScriptFramework>()
 /**
