@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "*.remote.ts"
   ],
   "exports": {
     "./Playground": "./src/Playground.tsx",

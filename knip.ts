@@ -65,8 +65,10 @@ export default {
         'mdx.compile.ts',
       ],
       ignoreDependencies: [
-        // The server's image installs only the app's dependencies, for what its bundle leaves out (Dockerfile).
+        // The server's image installs only the app's dependencies, for what its bundle leaves out (Dockerfile):
+        // the playground compiles pages with satteri.
         'es-toolkit',
+        'satteri',
         // Named in vite.config.ts: optimizeDeps, ssr.noExternal, and the Solid plugin's `diagnostics`.
         'better-auth',
         '@solidjs/diagnostics',
