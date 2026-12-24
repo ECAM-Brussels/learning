@@ -6,6 +6,7 @@ import {
   type Accessor,
 } from 'solid-js'
 import * as v from 'valibot'
+import { AnswerStorage } from '../context'
 import { isAnotherStep, migrateSaved } from '../migrate'
 import { PreviewContext } from '../preview'
 import { fetchSavedSequence } from '../sequenceAnswers'
@@ -30,11 +31,13 @@ export function useSavedStep<S extends StepSchema, B, A>(
   exerciseData: Accessor<TypesOf<S>['dataInput']>,
 ) {
   const preview = useContext(PreviewContext)
+  const storage = useContext(AnswerStorage)
   const schema = () => StoredStep<S['data'], S['inputs']>(props.schema.data, props.schema.inputs)
   const all = createMemo(
     async () => {
       const seq = sequenceContext()
-      if (preview) return (await preview.context.fetchSequence(seq)) ?? {}
+      const isolated = preview?.context ?? storage?.context
+      if (isolated) return (await isolated.fetchSequence(seq)) ?? {}
       return fetchSavedSequence(seq)
     },
     { name: 'all' },

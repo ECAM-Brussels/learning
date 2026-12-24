@@ -15,6 +15,7 @@ import {
 import * as v from 'valibot'
 import { hasPermissions } from '../permissions'
 import {
+  AnswerStorage,
   exerciseAnchor,
   StepContext,
   useScrollWhenLinked,
@@ -129,12 +130,18 @@ function SequenceBody<T extends object>(props: SequenceProps<T>) {
     () => props.id,
     () => anchor,
   )
+  const storage = useContext(AnswerStorage)
+  const location = useLocation()
   const sequence = createMemo((): SequenceKey => ({
-    url: useLocation().pathname,
+    url: storage?.url ?? location.pathname,
     sequenceId: props.id,
   }))
-  const progress = createMemo(() => fetchSequenceProgress(sequence()), { name: 'progress' })
-  const canSeeStats = createMemo(() => hasPermissions(['exercise:read']), { name: 'canSeeStats' })
+  const progress = createMemo(() => fetchSequenceProgress(sequence(), storage?.context), {
+    name: 'progress',
+  })
+  const canSeeStats = createMemo(async () => !storage && hasPermissions(['exercise:read']), {
+    name: 'canSeeStats',
+  })
   return (
     <OptionsContext value={rawOptions}>
       <div ref={anchor} id={exerciseAnchor(props.id)} class="scroll-mt-4">
@@ -223,7 +230,8 @@ function MadePages<T extends object>(props: {
   showFeedback: boolean
   exercises: MadeExercises | DrawnExercises<T>
 }) {
-  const savedSteps = createMemo(() => fetchSavedSequence(props.sequence()), {
+  const storage = useContext(AnswerStorage)
+  const savedSteps = createMemo(() => fetchSavedSequence(props.sequence(), storage?.context), {
     name: 'saved-steps',
   })
   const answered = createMemo(

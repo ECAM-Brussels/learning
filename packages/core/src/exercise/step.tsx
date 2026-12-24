@@ -13,7 +13,7 @@ import {
 } from 'solid-js'
 import { getUser } from '../auth'
 import { createIsVisible } from '../visibility'
-import { exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
+import { AnswerStorage, exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote from './context.remote'
 import { GradingTools } from './grading'
@@ -46,10 +46,15 @@ import {
 } from './stepProps'
 import { StepVideo } from './video'
 
-/** Where the step saves its answers: in memory for a preview, in the database for a signed-in student, else in `localStorage`. */
+/**
+ * Where the step saves its answers: in memory for a preview, where `AnswerStorage` says,
+ * else in the database for a signed-in student, and in `localStorage` for a guest.
+ */
 function useExerciseContext() {
   const preview = useContext(PreviewContext)
   if (preview) return () => preview.context
+  const storage = useContext(AnswerStorage)
+  if (storage) return () => storage.context
   return createMemo(async () => {
     const user = await getUser()
     return user ? remote : local
@@ -104,6 +109,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
   const skill = useSkill(props)
   useRecording(props, place, skill)
   const exerciseContext = useExerciseContext()
+  const storage = useContext(AnswerStorage)
   const { raw: rawOptions, options } = useStepOptions(props, exerciseData)
   const saved = useSavedStep(props, place, exerciseData)
   const { step } = saved
@@ -278,7 +284,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               Recommencer l'exercice
             </button>
           </Show>
-          <Show when={!preview}>
+          <Show when={!preview && !storage}>
             <GradingTools
               step={place.stepContext()}
               scope={{

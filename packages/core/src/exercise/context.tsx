@@ -34,6 +34,21 @@ export const StepContext = createContext<Accessor<StepContext & { claim?: () => 
 )
 
 /**
+ * Where the exercises inside keep their answers, whoever is signed in, and so ask the server nothing:
+ * neither the database nor the teachers' tools (statistics, regrading, reports), which read it.
+ * Without it, a signed-in user's answers go to the database, a guest's to their browser.
+ * `url` stands for the page's address in the answers' keys,
+ * so that several documents shown at one address, as in the playground, keep their answers apart.
+ *
+ * @example
+ * <AnswerStorage value={{ context: localAnswers, url: '/playground/abc' }}>
+ *   <Factor id="factor" expr="x^2 - 1" />
+ * </AnswerStorage>
+ */
+export type AnswerStorage = { context: ExerciseContext; url?: string }
+export const AnswerStorage = createContext<AnswerStorage | null>(null)
+
+/**
  * The skill the exercises inside practise, unless a step's own `skill` says otherwise.
  * A step whose classifier finds a skill within this one keeps its more precise answer.
  * Steps in an exercise's feedback don't inherit it: a remediation practises skills of its own.

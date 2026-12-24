@@ -5,7 +5,7 @@ import * as v from 'valibot'
 import type { MaybeAsync } from './stepProps'
 import type { StoredStep } from './storedStep'
 
-const { hasPermissions } = await import('./test.mocks')
+const { getUser, hasPermissions } = await import('./test.mocks')
 
 /**
  * Controllable IntersectionObserver: nothing is visible unless a test opts in.
@@ -32,7 +32,7 @@ const { createStep } = await import('./createStep')
 const { createDerivedStep } = await import('./createDerivedStep')
 const { grade } = await import('./grade')
 const { schemas } = await import('./schemas')
-const { exerciseAnchor, StepContext } = await import('./context')
+const { AnswerStorage, exerciseAnchor, StepContext } = await import('./context')
 const { default: local } = await import('./context.local')
 const { ExerciseOptions } = await import('./options')
 
@@ -1278,5 +1278,54 @@ describe('permissions', () => {
     expect(hasPermissions).not.toHaveBeenCalled()
     await student.answer('2')
     expect(hasPermissions).toHaveBeenCalledWith(['exercise:deleteOwn'])
+  })
+})
+
+describe('Within an AnswerStorage', () => {
+  test("a signed-in student's answer is kept where it says, under its address, and the server is asked nothing", async () => {
+    getUser.mockClear()
+    getUser.mockImplementation(async () => ({ id: 'student' }))
+    try {
+      render(() => (
+        <AnswerStorage value={{ context: local, url: '/playground/one' }}>
+          <SumStep id="isolated" />
+        </AnswerStorage>
+      ))
+      await screen.findByRole('textbox')
+      answer('5')
+      submit()
+
+      expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo (5)')
+      expect(JSON.parse(localStorage.getItem('/playground/one:isolated:0') ?? 'null')).toEqual([
+        {
+          data: { a: 2, b: 3 },
+          state: { answer: '5' },
+          submitted: true,
+          correct: true,
+          version: 1,
+        },
+      ])
+      expect(getUser).not.toHaveBeenCalled()
+      expect(hasPermissions).not.toHaveBeenCalled()
+    } finally {
+      getUser.mockImplementation(async () => null)
+    }
+  })
+
+  test('two documents with the same exercise keep their answers apart', async () => {
+    localStorage.setItem(
+      '/playground/one:shared:0',
+      JSON.stringify([
+        { data: { a: 2, b: 3 }, state: { answer: '5' }, submitted: true, correct: true },
+      ]),
+    )
+    render(() => (
+      <AnswerStorage value={{ context: local, url: '/playground/two' }}>
+        <SumStep id="shared" />
+      </AnswerStorage>
+    ))
+    await screen.findByRole('textbox')
+    expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Soumettre' })).toBeInTheDocument()
   })
 })
