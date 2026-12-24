@@ -1,7 +1,12 @@
 import { Boundary, Code, Deck, Environment, Formula, Highlight, Steps } from '@learning/components'
 import type { Components } from '@learning/mdx'
 import { environments } from '@learning/mdx/directives'
+import { clientOnly } from '@solidjs/web'
 import { Show } from 'solid-js'
+import { paths } from './router'
+
+// Monaco and the page it writes need a browser: the server shows the example's code.
+const PlaygroundExample = clientOnly(() => import('@learning/playground/Example'), { lazy: true })
 
 const findEnvironment = (type?: string) => environments.find((name) => name === type)
 
@@ -35,6 +40,17 @@ export const mdxComponents: Components = {
   ),
   Formula,
   Deck,
+  Playground: (attrs) => (
+    <PlaygroundExample
+      code={attrs.code}
+      playground={paths.playground()}
+      fallback={
+        <Boundary>
+          <Highlight lang="jsx" code={attrs.code} />
+        </Boundary>
+      }
+    />
+  ),
   Steps: (attrs) => (
     <Boundary>
       <Steps {...attrs} />

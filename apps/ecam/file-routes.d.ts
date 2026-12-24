@@ -47,6 +47,12 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/index"), Extract<"route", keyof typeof import("./src/routes/index")>>>;
     },
     {
+      path: "/playground";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/playground"), Extract<"default", keyof typeof import("./src/routes/playground")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/profile";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/profile"), Extract<"default", keyof typeof import("./src/routes/profile")>>>;
@@ -389,6 +395,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/playground";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/presentation/";
       page: true;
       $component: FileRouteLazyRef;
@@ -646,6 +658,14 @@ declare module "virtual:file-routes" {
         {
           path: "/exercises/";
           id: "/exercises/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/playground";
+          id: "/playground";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -1073,6 +1093,14 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/students/index"), Extract<"default", keyof typeof import("./src/routes/students/index")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/students/index"), Extract<"route", keyof typeof import("./src/routes/students/index")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/playground";
+      id: "/playground";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/playground"), Extract<"default", keyof typeof import("./src/routes/playground")>>>;
+      $$route?: undefined;
       children?: undefined;
     },
     {

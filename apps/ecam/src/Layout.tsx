@@ -3,6 +3,7 @@ import {
   faBook,
   faChevronDown,
   faDiagramProject,
+  faPenRuler,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { AnnotationsContext, Boundary, Fa, Meta, Spinner, tw } from '@learning/components'
@@ -151,6 +152,9 @@ function Navbar() {
         <ul class="flex items-center gap-1">
           <li>
             <NavLink href={paths.skills} icon={faDiagramProject} label="Compétences" />
+          </li>
+          <li>
+            <NavLink href={paths.playground} icon={faPenRuler} label="Bac à sable" />
           </li>
           <li>
             <NavLink href={paths.doc} icon={faBook} label="Documentation" />

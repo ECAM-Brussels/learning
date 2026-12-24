@@ -26,6 +26,7 @@
     "@learning/core": "workspace:*",
     "@learning/db": "workspace:*",
     "@learning/mdx": "workspace:*",
+    "@learning/playground": "workspace:*",
     "@learning/repl": "workspace:*",
     "@learning/skills": "workspace:*",
     "@learning/video": "workspace:*",
