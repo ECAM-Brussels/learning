@@ -58,6 +58,11 @@ La dérivée de $f(x) = x^2 - 4$ vaut {tex`${f.diff()}`}.
 ```
 
 L'éditeur complète ce que l'on tape et montre la documentation de chaque fonction au survol.
+Un exercice survolé montre ses données,
+`Step<{ expr: ExprInput }>` pour `Factor`,
+puis un exemple et sa documentation.
+`ExprInput` y désigne ce qui se donne comme expression :
+du LaTeX tel que `"x^2 - 1"`, un nombre ou une expression de `expr`.
 Il propose les exercices et les composants après `<`, avec leurs données,
 les directives après `:::`,
 et les compétences dans `skill="…"`, dont il donne le nom au survol.
@@ -70,6 +75,11 @@ Il souligne :
   et l'`id` d'un exercice qu'un autre de la page porte déjà ;
 - en jaune, ce que les règles des cours signalent :
   l'espace avant `?` ou `:`, l'écriture inclusive, une variable jamais utilisée.
+
+Les erreurs les plus fréquentes sont dites en français,
+comme `« exp » n'est pas un attribut de Factor.`
+ou `Il manque à Factor son attribut « expr ».` ;
+les autres gardent les mots de TypeScript.
 
 L'ampoule, ou `Ctrl+.`, corrige ce qui peut l'être d'elle-même,
 comme l'espace avant `?`.
