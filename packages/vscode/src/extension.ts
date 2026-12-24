@@ -5,7 +5,6 @@ import {
   complete,
   describe,
   diagnose,
-  findHeading,
   fold,
   outline,
   type PageSymbol,
@@ -154,13 +153,12 @@ type FromWebview = { type: 'source'; line: number; path: string } | { type: 'ope
 
 /**
  * A page beside its source, as the development server shows it:
- * it follows the file being edited, and in a page's prose the heading being read.
+ * it follows the file being edited, and an MDX page scrolls with its editor, line by line.
  * Vite's hot reload brings each change saved; a double click on the page opens the line it comes from.
  */
 class Preview {
   panel: vscode.WebviewPanel | undefined
   address: string | undefined
-  heading: number | undefined
   /** Where the source opens, the column of the editor it follows. */
   column = vscode.ViewColumn.One
 
@@ -191,21 +189,25 @@ class Preview {
     const address = findAddress(findRepositoryPath(editor.document.uri))
     if (!address) return
     if (editor.viewColumn) this.column = editor.viewColumn
-    const heading =
-      editor.document.languageId === 'mdx'
-        ? findHeading(editor.document.getText(), editor.visibleRanges[0]?.start.line ?? 0)
-        : undefined
-    if (address === this.address && heading === this.heading) return
-    const first = this.address === undefined
-    this.address = address
-    this.heading = heading
-    this.panel.title = `Aperçu ${address}`
-    const site = (await vscode.env.asExternalUri(vscode.Uri.parse(siteUrl()))).toString()
-    const url = new URL(address, site)
-    if (heading !== undefined) url.hash = String(heading)
-    // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
-    if (first) this.panel.webview.html = renderPreview(url.origin, await checkSite(siteUrl()))
-    void this.panel.webview.postMessage({ url: url.href })
+    if (address !== this.address) {
+      const first = this.address === undefined
+      this.address = address
+      this.panel.title = `Aperçu ${address}`
+      const site = (await vscode.env.asExternalUri(vscode.Uri.parse(siteUrl()))).toString()
+      const url = new URL(address, site)
+      // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
+      if (first) this.panel.webview.html = renderPreview(url.origin, await checkSite(siteUrl()))
+      void this.panel.webview.postMessage({ url: url.href })
+    }
+    this.scroll(editor)
+  }
+
+  /** The line at the top of an MDX page's editor, counted from 1, for the page to scroll to. */
+  scroll(editor: vscode.TextEditor) {
+    if (!this.panel || editor.document.languageId !== 'mdx') return
+    if (findAddress(findRepositoryPath(editor.document.uri)) !== this.address) return
+    const line = (editor.visibleRanges[0]?.start.line ?? 0) + 1
+    void this.panel.webview.postMessage({ scroll: { line, lines: editor.document.lineCount } })
   }
 
   /** The MDX page at an address of the site, opened at a line, counted from 1. */
@@ -243,8 +245,8 @@ const escape = (text: string) =>
 
 /**
  * The webview: a bar of buttons above a frame for the page, whose address the extension sends.
- * A change of heading only changes the hash, which scrolls without reloading the page.
- * The page tells it the line of what is double-clicked (`apps/ecam/src/sourceLines.ts`), which it hands on.
+ * It hands the page the line to scroll to, again when the page has loaded,
+ * and the extension the line of what is double-clicked (`apps/ecam/src/sourceLines.ts`).
  * Signing in goes through the development server's sign-in, which lets the frame keep its session.
  */
 function renderPreview(origin: string, problem: string | undefined) {
@@ -283,10 +285,19 @@ ${
   const address = document.querySelector('nav span')
   const origin = ${JSON.stringify(origin)}
   let current = ''
+  let scroll
+  const sendScroll = () => {
+    if (frame && scroll) frame.contentWindow.postMessage({ type: 'learning:scroll', ...scroll }, origin)
+  }
   window.addEventListener('message', ({ data, origin: from }) => {
     if (from === origin) {
       if (data?.type === 'learning:source') vscode.postMessage({ type: 'source', line: data.line, path: data.path })
+      if (data?.type === 'learning:ready') sendScroll()
       return
+    }
+    if (data?.scroll) {
+      scroll = data.scroll
+      sendScroll()
     }
     if (frame && data?.url && data.url !== current) {
       current = data.url
@@ -309,7 +320,9 @@ ${
 
 export function activate(context: vscode.ExtensionContext) {
   const preview = new Preview()
-  let scrolling: ReturnType<typeof setTimeout> | undefined
+  // At most every 50 ms while the editor scrolls, and once it stops.
+  let waiting: ReturnType<typeof setTimeout> | undefined
+  let latest: vscode.TextEditor | undefined
   watchDiagnostics(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
@@ -320,8 +333,11 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('learning.preview', () => preview.show()),
     vscode.window.onDidChangeActiveTextEditor((editor) => void preview.follow(editor)),
     vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
-      clearTimeout(scrolling)
-      scrolling = setTimeout(() => void preview.follow(textEditor), 200)
+      latest = textEditor
+      waiting ??= setTimeout(() => {
+        waiting = undefined
+        if (latest) preview.scroll(latest)
+      }, 50)
     }),
   )
 }
