@@ -1,28 +1,15 @@
 import { escapes } from './jsx-no-break-space.js'
+import {
+  describeSpace as describe,
+  expectedSpace,
+  frenchSpace,
+  spaceNames as names,
+  NARROW,
+  NBSP,
+} from './prose.js'
 import { pageLang } from './routes.js'
 
-const NARROW = ' '
-const NBSP = ' '
-
-// Only the space before the mark is checked, and only when the mark ends a word (followed by a
-// space or the end of the text), so that URLs, times and `a:b` in JSX text are left alone.
-const pattern = /([\p{L}\p{N}).»*_]?)([ \t\n\u00A0\u202F]*)([?!;:])(?=\s|$)/gu
-
 const CODE = new Set(['code', 'Code', 'pre', 'kbd', 'samp'])
-
-const names = {
-  [NBSP]: 'no-break space (U+00A0)',
-  [NARROW]: 'narrow no-break space (U+202F)',
-}
-
-const describe = (space) =>
-  !space
-    ? 'no space'
-    : space === NBSP
-      ? 'a no-break space'
-      : space === NARROW
-        ? 'a narrow no-break space'
-        : 'a normal space'
 
 const previousString = (node) => {
   const siblings = node.parent?.children ?? []
@@ -57,9 +44,9 @@ export default {
       }
       // The raw text, not `node.value`, so that offsets match the source despite entities.
       const text = context.sourceCode.getText(node)
-      for (const match of text.matchAll(pattern)) {
+      for (const match of text.matchAll(frenchSpace())) {
         const [, before, space, mark] = match
-        const expected = mark === ':' ? NBSP : NARROW
+        const expected = expectedSpace(mark)
         // A space written as an expression, `x{'\u202f'}?`, as Solid's compiler drops a literal one
         // in JSX text. Prettier may put the mark on the next line: JSX drops that line break.
         const previous = !before && match.index === 0 ? previousString(node)?.at(-1) : undefined
