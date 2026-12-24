@@ -1,6 +1,14 @@
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { allowed } from './components'
+import {
+  explainMistake,
+  fillSnippet,
+  findDocumentation,
+  findPlace,
+  shortenType,
+  type MessageChain,
+} from './explain'
 import { buildShadow, CHILDREN, toShadowOffset, toSourceOffset, type Shadow } from './shadow'
 
 type DisplayPart = { text: string }
@@ -13,18 +21,25 @@ type Worker = monaco.typescript.TypeScriptWorker
  */
 let ready: Promise<void> | undefined
 
-/** What a page has without importing it, as TypeScript knows it. */
-async function declareGlobals() {
+/**
+ * What a page has without importing it, as TypeScript knows it,
+ * each with its documentation, which a global declared from its module's type lacks.
+ */
+async function declareGlobals(files: Record<string, string>) {
   const globals = Object.keys(await import('./globals'))
+  const document = (name: string, module: string) =>
+    (findDocumentation(files, name, module) ?? '').replaceAll(/^\s*/gm, '  ')
   const lines = [
     "import type * as globals from './packages/playground/src/globals'",
     'declare global {',
-    ...globals.map((name) => `  const ${name}: typeof globals.${name}`),
+    ...globals.map(
+      (name) => `${document(name, '@learning/core')}\n  const ${name}: typeof globals.${name}`,
+    ),
     ...Object.entries(allowed)
       .filter(([name]) => !name.includes('.'))
       .map(
         ([name, entry]) =>
-          `  const ${name}: typeof import(${JSON.stringify(entry.module)}).${entry.export}`,
+          `${document(entry.export, entry.module)}\n  const ${name}: typeof import(${JSON.stringify(entry.module)}).${entry.export}`,
       ),
     "  const Deck: typeof import('@learning/components').Deck",
     '}',
@@ -35,10 +50,8 @@ async function declareGlobals() {
 
 export function loadTypes() {
   ready ??= (async () => {
-    const [{ default: types }, globals] = await Promise.all([
-      import('virtual:playground-types'),
-      declareGlobals(),
-    ])
+    const { default: types } = await import('virtual:playground-types')
+    const globals = await declareGlobals(types.files)
     const defaults = monaco.typescript.typescriptDefaults
     defaults.setCompilerOptions({
       target: monaco.typescript.ScriptTarget.ESNext,
@@ -76,9 +89,6 @@ let shadows = 0
  * Written above the page's code: Monaco's worker resolves the module that JSX's types come from
  * only once a file imports it, though `jsxImportSource` names it.
  */
-/** A message of TypeScript as it writes them: each cause indented under what it explains. */
-type MessageChain = { messageText: string; next?: MessageChain[] }
-
 /** The whole of a message of TypeScript, its causes included, as VS Code shows it. */
 function flattenMessage(message: string | MessageChain, depth = 0): string {
   if (typeof message === 'string') return message
@@ -176,8 +186,16 @@ export function createPageTypes(source: string): PageTypes {
       }
       const markers: monaco.editor.IMarkerData[] = []
       for (const diagnostic of found) {
-        const message = flattenMessage(diagnostic.messageText)
         if (diagnostic.start === undefined) continue
+        const chain =
+          typeof diagnostic.messageText === 'string'
+            ? { messageText: diagnostic.messageText, code: diagnostic.code }
+            : diagnostic.messageText
+        const message =
+          explainMistake(
+            chain,
+            findPlace(model.getValue(), diagnostic.start, diagnostic.length ?? 1),
+          ) ?? flattenMessage(chain)
         const at = diagnostic.start - PRELUDE.length
         const start = toSourceOffset(current, at)
         const end = toSourceOffset(current, at + (diagnostic.length ?? 1))
@@ -229,9 +247,13 @@ export function createPageTypes(source: string): PageTypes {
       const info = (await ts.getQuickInfoAtPosition(file, offset)) as
         { displayParts?: DisplayPart[]; documentation?: DisplayPart[] } | undefined
       if (!info) return undefined
+      const example = allowed[page.getWordAtPosition(position)?.word ?? '']?.snippet
       return {
         contents: [
-          { value: `\`\`\`typescript\n${text(info.displayParts)}\n\`\`\`` },
+          { value: `\`\`\`typescript\n${shortenType(text(info.displayParts))}\n\`\`\`` },
+          ...(example
+            ? [{ value: `Exemple\u00a0:\n\`\`\`mdx\n${fillSnippet(example)}\n\`\`\`` }]
+            : []),
           { value: text(info.documentation) },
         ],
       }
