@@ -2,6 +2,7 @@ import { cn } from '@learning/components'
 import type { AnswerStore } from '@learning/core'
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
 import { checkPage } from './check'
+import { PageSpinner } from './Loading'
 import type { FunctionBody } from './module'
 import { compilePage } from './parse.remote'
 import {
@@ -153,6 +154,8 @@ export function PagePreview(props: {
     name: 'playground-frame-port',
   })
   const [height, setHeight] = createSignal(0, { name: 'playground-frame-height' })
+  // The frame shows the last page that ran until the next one has: a spinner covers it only before the first.
+  const [shown, setShown] = createSignal(false, { name: 'playground-frame-shown' })
   const errors = createMemo(
     () => props.page.issues().filter((issue) => issue.severity === 'error'),
     { name: 'playground-errors' },
@@ -167,6 +170,7 @@ export function PagePreview(props: {
       opened.onmessage = (message: MessageEvent<FromFrame>) => {
         const data = message.data
         if (data.type === 'size') setHeight(data.height)
+        else if (data.type === 'shown' || data.type === 'error') setShown(true)
         // Only under the page's address: the frame's code could name the key of another page's answers, or of the pages.
         else if (data.type === 'save' && data.key.startsWith(`${props.url}:`))
           props.store.setItem(data.key, data.value)
@@ -220,17 +224,20 @@ export function PagePreview(props: {
           </For>
         </ul>
       </Show>
-      <Show when={!props.page.ready()}>
-        <p class="p-4 text-slate-500">Lecture de la page…</p>
-      </Show>
-      <iframe
-        ref={frame}
-        src={FRAME_PATH}
-        title="Aperçu de la page"
-        sandbox="allow-scripts allow-forms"
-        class={cn('w-full border-0', props.grow ? 'min-h-24' : 'min-h-0 flex-1')}
-        style={props.grow ? { height: `${height()}px` } : undefined}
-      />
+      <div class={cn('relative', !props.grow && 'flex min-h-0 flex-1 flex-col')}>
+        <iframe
+          ref={frame}
+          src={FRAME_PATH}
+          title="Aperçu de la page"
+          sandbox="allow-scripts allow-forms"
+          class={cn('w-full border-0', props.grow ? 'min-h-24' : 'min-h-0 flex-1')}
+          style={props.grow ? { height: `${height()}px` } : undefined}
+        />
+        {/* A page whose source doesn't compile shows no page, but what is wrong above. */}
+        <Show when={!shown() && !(props.page.ready() && !props.page.page())}>
+          <PageSpinner label="Préparation de la page…" class="absolute inset-0 bg-slate-50" />
+        </Show>
+      </div>
     </div>
   )
 }

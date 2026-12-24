@@ -11,7 +11,8 @@
     "./Playground": "./src/Playground.tsx",
     "./Example": "./src/Example.tsx",
     "./Frame": "./src/Frame.tsx",
-    "./types.vite": "./types.vite.ts"
+    "./types.vite": "./types.vite.ts",
+    "./Loading": "./src/Loading.tsx"
   },
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",

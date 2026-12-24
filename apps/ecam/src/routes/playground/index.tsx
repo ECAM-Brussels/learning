@@ -1,4 +1,5 @@
 import { Meta } from '@learning/components'
+import { PlaygroundLoading } from '@learning/playground/Loading'
 import { clientOnly } from '@solidjs/web'
 import { paths } from '../../router'
 
@@ -8,7 +9,7 @@ const Playground = clientOnly(() => import('@learning/playground/Playground'), {
 export default function PlaygroundPage() {
   return (
     <Meta href={paths.playground} title="Bac à sable">
-      <Playground fallback={<p class="p-8 text-slate-500">Chargement du bac à sable…</p>} />
+      <Playground fallback={<PlaygroundLoading />} />
     </Meta>
   )
 }

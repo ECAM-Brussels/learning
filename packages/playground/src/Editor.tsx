@@ -4,8 +4,9 @@ import { CODE_THEME } from '@learning/components/src/Code/highlighter'
 import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
 import 'client-only'
 import * as monaco from 'monaco-editor'
-import { createEffect, onSettled, untrack } from 'solid-js'
+import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
 import { allowed } from './components'
+import { CodeSkeleton } from './Loading'
 import type { Issue } from './tree'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
 
@@ -222,6 +223,8 @@ export default function Editor(props: {
   }
   createEffect(() => props.issues ?? [], mark)
 
+  const [loaded, setLoaded] = createSignal(false, { name: 'playground-editor-loaded' })
+
   onSettled(() => {
     let disposed = false
     void colours.then(() => {
@@ -255,6 +258,7 @@ export default function Editor(props: {
         // French typography puts them before `:`, `?` and `!`.
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
+      setLoaded(true)
       pageTypes.set(editor.getModel()!.uri.toString(), types)
       editor.onDidChangeModelContent(() => {
         const value = editor!.getValue()
@@ -310,6 +314,11 @@ export default function Editor(props: {
         props.grow ? 'min-h-24' : 'h-full',
         props.class,
       )}
-    />
+    >
+      {/* Until Monaco is there, which then adds its own elements beside it. */}
+      <Show when={!loaded()}>
+        <CodeSkeleton class={props.grow ? 'space-y-2 py-3' : undefined} />
+      </Show>
+    </div>
   )
 }

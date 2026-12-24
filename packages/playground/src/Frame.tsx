@@ -192,12 +192,22 @@ export default function Frame() {
               {shown.error}
             </p>
           ) : (
-            <ShownPage {...shown} onError={(message) => send({ type: 'error', message })} />
+            <ShownPage
+              {...shown}
+              onError={(message) => send({ type: 'error', message })}
+              onShown={() => send({ type: 'shown' })}
+            />
           )
         }
       </Show>
     </div>
   )
+}
+
+/** Calls `then` once what is beside it, under the same `Loading`, has settled. */
+function Settled(props: { then: () => void }) {
+  onSettled(() => props.then())
+  return null
 }
 
 /**
@@ -211,6 +221,8 @@ export function ShownPage(props: {
   url: string
   run: number
   onError?: (message: string) => void
+  /** Once the page has shown, what it waits for loaded. */
+  onShown?: () => void
 }) {
   return (
     <AnswerStorage
@@ -238,6 +250,7 @@ export function ShownPage(props: {
             >
               <Loading>
                 <props.Page />
+                <Settled then={() => props.onShown?.()} />
               </Loading>
             </Errored>
           </MDXProvider>
