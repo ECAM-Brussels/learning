@@ -6,14 +6,29 @@ import { macros } from './macros.ts'
  * in the browser for `Latex`, and when building a page for the formulas its source writes out (`Formula`).
  */
 export function renderLatex(latex: string, displayMode = false) {
-  return katex.renderToString(latex, {
-    displayMode,
-    strict: false,
-    throwOnError: false,
-    output: 'html',
-    // KaTeX adds the macros a formula defines to the object it is given.
-    macros: { ...macros },
-  })
+  return katex.renderToString(latex, { ...readOptions(displayMode), throwOnError: false })
+}
+
+const readOptions = (displayMode: boolean) => ({
+  displayMode,
+  strict: false,
+  output: 'html' as const,
+  // KaTeX adds the macros a formula defines to the object it is given.
+  macros: { ...macros },
+})
+
+/**
+ * Why the site can't show a formula, as KaTeX says it, or nothing:
+ * for an editor whose drawing of it isn't KaTeX's (`packages/vscode`).
+ */
+export function findLatexError(latex: string, displayMode = false) {
+  try {
+    katex.renderToString(latex, { ...readOptions(displayMode), throwOnError: true })
+    return undefined
+  } catch (error) {
+    if (error instanceof katex.ParseError) return error.message
+    throw error
+  }
 }
 
 /**

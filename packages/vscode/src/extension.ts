@@ -1,8 +1,9 @@
 import { directives } from '@learning/mdx/directives'
 import { findFormula } from '@learning/mdx/formulas'
+import { findLatexError } from '@learning/mdx/katex'
 import * as vscode from 'vscode'
 import { findAddress, findHeading } from './address'
-import { loadKatex, renderFormula } from './render'
+import { renderFormula } from './render'
 
 const languages = ['mdx', 'typescript', 'typescriptreact', 'javascript', 'javascriptreact']
 
@@ -17,24 +18,26 @@ const formulaColor = () =>
     ? '#e6e6e6'
     : '#1f1f1f'
 
-/** The hover of a formula, which draws it as the site does, with KaTeX's files the build copies (`build.ts`). */
-function createHover(folder: string): vscode.HoverProvider {
-  let katex: ReturnType<typeof loadKatex> | undefined
-  return {
-    provideHover(document, position) {
-      const source = document.getText()
-      const offset = document.offsetAt(position)
-      const formula = findFormula(source, offset, document.languageId === 'mdx')
-      if (!formula?.latex) return undefined
-      katex ??= loadKatex(folder)
-      const svg = renderFormula(katex, formula.latex, formula.display, formulaColor())
-      const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
-      return new vscode.Hover(
-        new vscode.MarkdownString(`![](${image})`),
-        new vscode.Range(document.positionAt(formula.start), document.positionAt(formula.end)),
-      )
-    },
-  }
+/**
+ * The formula under the mouse, drawn,
+ * or why the site can't show it, as KaTeX says, since MathJax, which draws it here, accepts more.
+ */
+const hover: vscode.HoverProvider = {
+  provideHover(document, position) {
+    const source = document.getText()
+    const formula = findFormula(source, document.offsetAt(position), document.languageId === 'mdx')
+    if (!formula?.latex) return undefined
+    const range = new vscode.Range(
+      document.positionAt(formula.start),
+      document.positionAt(formula.end),
+    )
+    const error = findLatexError(formula.latex, formula.display)
+    if (error)
+      return new vscode.Hover(new vscode.MarkdownString('$(error) ', true).appendText(error), range)
+    const svg = renderFormula(formula.latex, formula.display, formulaColor())
+    const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+    return new vscode.Hover(new vscode.MarkdownString(`![](${image})`), range)
+  },
 }
 
 /** The site's directives after the colons that open one, `:::`, with what each is. */
@@ -149,10 +152,7 @@ export function activate(context: vscode.ExtensionContext) {
   const preview = new Preview()
   let scrolling: ReturnType<typeof setTimeout> | undefined
   context.subscriptions.push(
-    vscode.languages.registerHoverProvider(
-      languages,
-      createHover(context.asAbsolutePath('dist/katex')),
-    ),
+    vscode.languages.registerHoverProvider(languages, hover),
     vscode.languages.registerCompletionItemProvider('mdx', directiveCompletion, ':'),
     vscode.commands.registerCommand('learning.preview', () => preview.show()),
     vscode.window.onDidChangeActiveTextEditor((editor) => void preview.follow(editor)),

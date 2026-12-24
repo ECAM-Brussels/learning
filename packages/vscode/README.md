@@ -7,7 +7,8 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
 - les formules, `$…$` et `$$…$$`, et les gabarits `` tex`…` `` colorés comme du LaTeX ;
 - les directives, `:::definition[Titre]`, colorées comme des balises,
   et proposées après `:::` ;
-- la formule sous la souris, rendue dans une infobulle comme la page la rend (KaTeX) ;
+- la formule sous la souris, rendue dans une infobulle,
+  ou l'erreur qui empêche la page de la montrer ;
 - l'aperçu d'une page à côté de son code
   (« Learning : Aperçu de la page », <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd>),
   tel que le serveur de développement la montre,
