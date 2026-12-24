@@ -101,6 +101,7 @@
     "@types/bun": "catalog:",
     "@types/vscode": "1.100.0",
     "@vscode/vsce": "^3.6.2",
+    "katex": "catalog:",
     "mathjax-full": "^3.2.2"
   }
 }

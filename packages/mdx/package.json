@@ -35,6 +35,7 @@
     "./fence": "./fence.ts",
     "./directives": "./directives.ts",
     "./coaches": "./coaches.ts",
-    "./macros": "./macros.ts"
+    "./macros": "./macros.ts",
+    "./formulas": "./formulas.ts"
   }
 }

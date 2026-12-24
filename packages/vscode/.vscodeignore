@@ -1,5 +1,6 @@
 **
 !dist/extension.js
+!dist/katex/**
 !syntaxes/**
 !package.json
 !README.md

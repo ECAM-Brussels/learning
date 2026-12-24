@@ -6,6 +6,7 @@ import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
 import { allowed } from './components'
+import { showFormulas } from './formulaHover'
 import { CodeSkeleton } from './Loading'
 import type { Issue } from './tree'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
@@ -144,7 +145,7 @@ export type EditorHandle = {
 
 /**
  * The source of a page of the playground, in Monaco, as MDX:
- * what is wrong in it is underlined, and `<` completes the components it may use.
+ * what is wrong in it is underlined, `<` completes the components it may use, and a formula shows above itself.
  * It fills the box it is in, or grows with its text (`grow`), as an example of the documentation does.
  */
 export default function Editor(props: {
@@ -259,6 +260,7 @@ export default function Editor(props: {
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
       setLoaded(true)
+      showFormulas(editor)
       pageTypes.set(editor.getModel()!.uri.toString(), types)
       editor.onDidChangeModelContent(() => {
         const value = editor!.getValue()
