@@ -19,7 +19,11 @@ export {
   TeacherLinks,
   exerciseAnchor,
 } from './src/exercise/context'
-export { default as localAnswers } from './src/exercise/context.local'
+export {
+  createStoreContext,
+  default as localAnswers,
+  type AnswerStore,
+} from './src/exercise/context.local'
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
