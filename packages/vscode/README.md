@@ -18,7 +18,9 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
   tel que le serveur de développement la montre,
   qui suit le fichier ouvert et défile avec lui, ligne à ligne et dans les deux sens ;
   un double clic sur la page ouvre la ligne d'où elle vient,
-  et « Se connecter… » la montre à qui l'on veut.
+  et « Se connecter… » la montre à qui l'on veut ;
+  le serveur éteint, « Lancer le serveur » lance la tâche « Development server » (ou `learning.serverCommand`),
+  et l'aperçu montre la page dès qu'il répond.
 
 L'éditeur du bac à sable fait de même :
 tous deux tiennent ce qu'ils savent d'une page de `@learning/mdx/language`,

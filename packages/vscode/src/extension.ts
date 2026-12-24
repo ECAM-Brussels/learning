@@ -10,6 +10,7 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
+import { createConnection } from 'node:net'
 import * as vscode from 'vscode'
 import { findAddress } from './address'
 import { renderFormula } from './render'
@@ -153,6 +154,7 @@ type FromWebview =
   | { type: 'source'; line: number; path: string }
   | { type: 'scrolled'; line: number }
   | { type: 'open'; url: string }
+  | { type: 'start' }
 
 /**
  * A page beside its source, as the development server shows it:
@@ -178,10 +180,13 @@ class Preview {
       this.panel.onDidDispose(() => {
         this.panel = undefined
         this.address = undefined
+        this.listening = undefined
       })
+      void this.watchSite(this.panel)
       this.panel.webview.onDidReceiveMessage((message: FromWebview) => {
         if (message.type === 'source') void this.openSource(message.path, message.line)
         else if (message.type === 'scrolled') this.reveal(message.line)
+        else if (message.type === 'start') void startServer()
         else void vscode.env.openExternal(vscode.Uri.parse(message.url))
       })
     }
@@ -200,8 +205,8 @@ class Preview {
       const site = (await vscode.env.asExternalUri(vscode.Uri.parse(siteUrl()))).toString()
       const url = new URL(address, site)
       // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
-      if (first) this.panel.webview.html = renderPreview(url.origin, await checkSite(siteUrl()))
-      void this.panel.webview.postMessage({ url: url.href })
+      if (first) this.panel.webview.html = renderPreview(url.origin)
+      void this.panel.webview.postMessage({ url: url.href, site: this.listening })
     }
     this.scroll(editor)
   }
@@ -214,6 +219,27 @@ class Preview {
     if (Date.now() < this.followingPage) return
     const line = (editor.visibleRanges[0]?.start.line ?? 0) + 1
     void this.panel.webview.postMessage({ scroll: { line, lines: editor.document.lineCount } })
+  }
+
+  /** Whether the development server accepts connections, as last checked. */
+  listening: boolean | undefined
+
+  /**
+   * Whether the development server answers, every 2 seconds while the preview is open:
+   * the webview shows the page as soon as it does, and else a button to start it.
+   */
+  async watchSite(panel: vscode.WebviewPanel) {
+    let listening: boolean | undefined
+    // Until this panel closes, even if another opens meanwhile, which watches the server itself.
+    while (this.panel === panel) {
+      const now = await isListening(siteUrl())
+      if (now !== listening && this.panel === panel) {
+        listening = now
+        this.listening = now
+        void panel.webview.postMessage({ site: now })
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+    }
   }
 
   /** Until when the editor follows the page, which whoever reads it scrolls. */
@@ -252,15 +278,62 @@ class Preview {
 const siteUrl = () =>
   vscode.workspace.getConfiguration('learning').get<string>('siteUrl') ?? 'http://localhost:3000'
 
-/** Whether the development server answers, or what to tell whoever previews a page. */
-async function checkSite(site: string) {
-  try {
-    await fetch(site, { method: 'HEAD', signal: AbortSignal.timeout(3000) })
-    return undefined
-  } catch {
-    return `Le serveur de développement ne répond pas à ${site}\u00a0: lancez \`bun run dev\`, puis rouvrez l'aperçu.`
-  }
+/**
+ * Whether the development server accepts connections: only its port, which answers at once,
+ * when the first page it renders takes seconds, as long as Vite compiles what it needs.
+ */
+function isListening(site: string) {
+  const url = new URL(site)
+  const port = Number(url.port || (url.protocol === 'https:' ? 443 : 80))
+  return new Promise<boolean>((resolve) => {
+    // Either address: `localhost` may be IPv6 first, and Vite listen on IPv4 only.
+    const socket = createConnection({ host: url.hostname, port, autoSelectFamily: true })
+    const settle = (listening: boolean) => {
+      socket.destroy()
+      resolve(listening)
+    }
+    socket.setTimeout(1000, () => settle(false))
+    socket.once('connect', () => settle(true))
+    socket.once('error', () => settle(false))
+  })
 }
+
+/**
+ * The development server: the repository's task that VS Code runs as the folder opens (`.vscode/tasks.json`),
+ * or `learning.serverCommand` in a terminal of its own; shown if it runs already.
+ */
+async function startServer() {
+  const command = vscode.workspace.getConfiguration('learning').get<string>('serverCommand')
+  if (!command) {
+    const running = vscode.tasks.taskExecutions.find(
+      (execution) => execution.task.name === serverTask,
+    )
+    const task = running
+      ? undefined
+      : (await vscode.tasks.fetchTasks({ type: 'shell' })).find(
+          (found) => found.name === serverTask,
+        )
+    if (task) await vscode.tasks.executeTask(task)
+    if (running || task) {
+      vscode.window.terminals.find((terminal) => terminal.name.includes(serverTask))?.show(true)
+      return
+    }
+  }
+  const name = 'Serveur de développement'
+  const existing = vscode.window.terminals.find((terminal) => terminal.name === name)
+  if (existing && existing.exitStatus === undefined) {
+    existing.show(true)
+    return
+  }
+  const terminal = vscode.window.createTerminal({
+    name,
+    cwd: vscode.workspace.workspaceFolders?.[0]?.uri,
+  })
+  terminal.show(true)
+  terminal.sendText(command || 'bun run dev')
+}
+
+const serverTask = 'Development server'
 
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -271,8 +344,9 @@ const escape = (text: string) =>
  * and the extension the line of what is double-clicked and the line the page shows at its top
  * once whoever reads it scrolls it (`apps/ecam/src/sourceLines.ts`).
  * Signing in goes through the development server's sign-in, which lets the frame keep its session.
+ * While the server doesn't answer, it offers to start it, and loads the page once it does.
  */
-function renderPreview(origin: string, problem: string | undefined) {
+function renderPreview(origin: string) {
   const nonce = crypto.randomUUID()
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -287,28 +361,43 @@ function renderPreview(origin: string, problem: string | undefined) {
   button { cursor: pointer; border: 0; border-radius: 2px; padding: .2rem .5rem; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
   button:hover { background: var(--vscode-button-secondaryHoverBackground); }
   iframe { flex: 1; border: 0; width: 100%; background: white; }
-  p { padding: 1rem; }
+  iframe[hidden] { display: none; }
+  section { padding: 1rem; }
+  button.primary { padding: .4rem .8rem; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+  button.primary:hover { background: var(--vscode-button-hoverBackground); }
 </style>
 </head>
 <body>
-${
-  problem
-    ? `<p>${escape(problem)}</p>`
-    : `<nav>
+<nav>
   <span title="Double-cliquez sur la page pour ouvrir la ligne d'où elle vient."></span>
   <button data-action="reload" title="Recharger la page">Recharger</button>
   <button data-action="sign-in" title="Voir la page comme un·e étudiant·e ou un·e enseignant·e">Se connecter…</button>
   <button data-action="open" title="Ouvrir la page dans le navigateur">Navigateur</button>
 </nav>
-<iframe title="Aperçu"></iframe>`
-}
+<section hidden>
+  <p>Le serveur de développement ne répond pas à ${escape(origin)}.</p>
+  <p><button data-action="start" class="primary">Lancer le serveur</button></p>
+  <p>La page s'affichera dès qu'il répondra.</p>
+</section>
+<iframe title="Aperçu"></iframe>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi()
   const frame = document.querySelector('iframe')
   const address = document.querySelector('nav span')
   const origin = ${JSON.stringify(origin)}
+  const status = document.querySelector('section')
   let current = ''
+  /** The address the frame shows, which it loads again once the server answers. */
+  let loaded = ''
   let scroll
+  const load = (url) => {
+    loaded = url
+    frame.src = url
+    address.textContent = 'Chargement de ' + new URL(url).pathname + '…'
+  }
+  frame.addEventListener('load', () => {
+    if (current) address.textContent = new URL(current).pathname
+  })
   const sendScroll = () => {
     if (frame && scroll) frame.contentWindow.postMessage({ type: 'learning:scroll', ...scroll }, origin)
   }
@@ -326,19 +415,24 @@ ${
       scroll = data.scroll
       sendScroll()
     }
-    if (frame && data?.url && data.url !== current) {
-      current = data.url
-      frame.src = data.url
-      address.textContent = new URL(data.url).pathname
+    if (data?.url) current = data.url
+    if (data?.site === false) {
+      status.hidden = false
+      frame.hidden = true
+      loaded = ''
+    } else if (data?.site === true) {
+      status.hidden = true
+      frame.hidden = false
     }
+    if (data?.site !== false && current && current !== loaded && !frame.hidden) load(current)
   })
-  document.querySelector('nav')?.addEventListener('click', ({ target }) => {
+  document.body.addEventListener('click', ({ target }) => {
     const action = target.closest('button')?.dataset.action
-    const path = new URL(current).pathname
-    if (action === 'reload') frame.src = current
+    if (action === 'reload') load(current)
+    else if (action === 'start') vscode.postMessage({ type: 'start' })
     else if (action === 'open') vscode.postMessage({ type: 'open', url: current })
     else if (action === 'sign-in')
-      frame.src = origin + '/api/auth/preview-sign-in?callbackURL=' + encodeURIComponent(path)
+      frame.src = origin + '/api/auth/preview-sign-in?callbackURL=' + encodeURIComponent(new URL(current).pathname)
   })
 </script>
 </body>
