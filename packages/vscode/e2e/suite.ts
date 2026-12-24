@@ -104,16 +104,15 @@ const tests: Record<string, () => Promise<void>> = {
       'vscode.executeDocumentSymbolProvider',
       document.uri,
     )
+    // The MDX extension adds its own headings, before or after ours: ours nest what each heading holds.
     const names = (list: vscode.DocumentSymbol[]): string[] =>
       list.flatMap((symbol) => [symbol.name, ...names(symbol.children)])
-    // The MDX extension adds its own headings, `# Factoriser`.
-    const ours = names(symbols).filter((name) => !name.startsWith('#'))
-    assert.deepEqual(ours.slice(-5), [
-      'Factoriser',
-      'definition · Racine',
-      'Factor #f',
-      'Encore',
-      'Expand #f',
+    const findChildren = (name: string) =>
+      symbols
+        .filter((symbol) => symbol.name === name && symbol.children.length > 0)
+        .map((symbol) => names(symbol.children))
+    assert.deepEqual(findChildren('Factoriser'), [
+      ['definition · Racine', 'Factor #f', 'Encore', 'Expand #f'],
     ])
     const ranges = await vscode.commands.executeCommand<vscode.FoldingRange[]>(
       'vscode.executeFoldingRangeProvider',
