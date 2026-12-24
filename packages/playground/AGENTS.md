@@ -45,8 +45,9 @@ A step added there needs its snippet to be read without a mistake: `templates.te
   with a map from each place of the shadow to the page;
   `typescript.ts` asks TypeScript about it for errors, completion, hover and signatures.
 - `lint.ts` runs ESLint's JavaScript and Solid rules on the shadow,
-  and the site's prose rules on the rest (`eslint/prose.js`, which `eslint/french-typography.js` and `eslint/inclusive-writing.js` share).
-  Change those rules there, so that the playground says what the site's lint says.
+  and the site's prose rules on the rest (`prose.js`, which `eslint/french-typography.js` and `eslint/inclusive-writing.js` import).
+  Change those rules there, so that the playground says what the site's lint says;
+  it stays in this package, which the site's image copies, unlike `eslint/`.
   ESLint's build for the browser reads `process` (`process.ts`) and `require`s `esquery` (the alias in `apps/ecam/vite.config.ts`).
 
 ## Where answers go

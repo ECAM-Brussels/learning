@@ -1,4 +1,3 @@
-import { escapes } from './jsx-no-break-space.js'
 import {
   describeSpace as describe,
   expectedSpace,
@@ -6,7 +5,8 @@ import {
   spaceNames as names,
   NARROW,
   NBSP,
-} from './prose.js'
+} from '../packages/playground/src/prose.js'
+import { escapes } from './jsx-no-break-space.js'
 import { pageLang } from './routes.js'
 
 const CODE = new Set(['code', 'Code', 'pre', 'kbd', 'samp'])

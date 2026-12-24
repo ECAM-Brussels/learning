@@ -1,9 +1,9 @@
 import js from '@eslint/js'
 import solid from 'eslint-plugin-solid/configs/v2-strict'
 import { Linter } from 'eslint/universal'
-import { expectedSpace, findMasculine, frenchSpace, NARROW, NBSP } from '../../../eslint/prose.js'
 import { allowed } from './components'
 import * as globals from './globals'
+import { expectedSpace, findMasculine, frenchSpace, NARROW, NBSP } from './prose.js'
 import { maskProse, toSourceOffset, type Shadow } from './shadow'
 
 // A folder of its own: in the browser, ESLint has no process to ask it of.

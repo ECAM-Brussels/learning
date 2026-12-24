@@ -1,4 +1,4 @@
-import { findMasculine } from './prose.js'
+import { findMasculine } from '../packages/playground/src/prose.js'
 import { pageLang } from './routes.js'
 
 /** @type {import('eslint').Rule.RuleModule} */

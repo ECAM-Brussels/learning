@@ -1,5 +1,5 @@
 // What the prose rules look for in French text, apart from ESLint, Node and the site's files:
-// the playground's editor checks a page's text with them too (`packages/playground/src/lint.ts`).
+// the playground's editor checks a page's text with them too (`lint.ts`), and the site's image copies them with this package.
 
 export const NARROW = '\u202F'
 export const NBSP = '\u00A0'
@@ -29,17 +29,17 @@ export const describeSpace = (space) =>
  * The words for people that French text on the site names most, and their inclusive ending.
  * Words that also name a thing or a set phrase, such as `lecteur` (a player) or `nom d'utilisateur`, are left out.
  */
-export const endings = { étudiant: 'e', enseignant: 'e', professeur: 'e', administrateur: 'rice' }
+const endings = { étudiant: 'e', enseignant: 'e', professeur: 'e', administrateur: 'rice' }
 
 // Followed by a middle dot, the word is inclusive already; by `@`, it is an address.
-export const masculineWord = () =>
+const masculineWord = () =>
   new RegExp(
     `(?<![\\p{L}\\p{N}_@#./-])(${Object.keys(endings).join('|')})(s?)(?![\\p{L}\\p{N}_·@])`,
     'giu',
   )
 
 /** The feminine beside the masculine, as in `une enseignante ou un enseignant`, is inclusive too. */
-export const feminine = {
+const feminine = {
   étudiant: /étudiantes?/i,
   enseignant: /enseignantes?/i,
   professeur: /professeures?/i,
