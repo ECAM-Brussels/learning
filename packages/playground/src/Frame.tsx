@@ -68,6 +68,25 @@ export function createStore(answers: Record<string, string>, send: (message: Fro
 let runs = 0
 
 /**
+ * MathLive's keyboard, in the frame itself.
+ * In a frame, MathLive talks to the top window's keyboard through a proxy, which it makes as soon as
+ * `mathVirtualKeyboard` is read, and which addresses the top window with the frame's own origin:
+ * the sandbox makes it opaque, so `postMessage` throws, and the fields never take the focus.
+ * This placeholder, set before MathLive loads (lazily, `MathField`), keeps it from making the proxy;
+ * `initVirtualKeyboardInCurrentBrowsingContext` then puts the keyboard in its place.
+ */
+Object.defineProperty(window, 'mathVirtualKeyboard', {
+  configurable: true,
+  writable: true,
+  value: undefined,
+})
+let keyboard: Promise<void> | undefined
+const mountKeyboard = () =>
+  (keyboard ??= import('mathlive').then((mathlive) =>
+    mathlive.initVirtualKeyboardInCurrentBrowsingContext(),
+  ))
+
+/**
  * Runs a compiled page: its imports and the components its code names are loaded first,
  * so that it meets them as they are, a step as a step, rather than as a component that loads.
  */
@@ -154,8 +173,8 @@ export default function Frame() {
         calls.delete(message.id)
         return
       }
-      runPage(message.page).then(
-        ({ Page, components }) =>
+      Promise.all([runPage(message.page), mountKeyboard()]).then(
+        ([{ Page, components }]) =>
           setShownPage({
             Page,
             components,

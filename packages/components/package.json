@@ -48,7 +48,7 @@
     "es-toolkit": "catalog:",
     "jsxgraph": "^1.14.4",
     "katex": "catalog:",
-    "mathlive": "^0.111.4",
+    "mathlive": "catalog:",
     "micromark": "^4.0.2",
     "micromark-extension-math": "^3.1.0",
     "monaco-editor": "catalog:",
