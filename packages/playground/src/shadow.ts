@@ -73,6 +73,9 @@ function skipTemplate(source: string, start: number): number {
   return i + 1
 }
 
+/** What the shadow writes for a component's children, which TypeScript takes as whatever the component asks for. */
+export const CHILDREN = '__children'
+
 /** Where an opening tag that starts at `<` ends, after its `>`, and whether it closes itself. */
 function skipTag(source: string, start: number) {
   let i = start + 1
@@ -188,7 +191,8 @@ export function buildShadow(source: string): Shadow {
         i += 1
         continue
       }
-      copy(i, tag.end, ';(', `${tag.selfClosing ? '' : `</${name}>`});\n`)
+      // Its children are the page's next lines, Markdown or components of their own: `CHILDREN` stands in for them.
+      copy(i, tag.end, ';(', `${tag.selfClosing ? '' : `{${CHILDREN}}</${name}>`});\n`)
       hide(i, tag.end)
       i = tag.end
       continue

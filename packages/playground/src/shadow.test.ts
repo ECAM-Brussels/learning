@@ -50,7 +50,7 @@ describe('The code of a page that the editor checks', () => {
 
   test('closes a component that has children, which are Markdown', () => {
     const shadow = buildShadow('<Sequence id="s">\n  <Expand expr="x" />\n</Sequence>')
-    expect(shadow.text).toContain('<Sequence id="s"></Sequence>')
+    expect(shadow.text).toContain('<Sequence id="s">{__children}</Sequence>')
     expect(shadow.text).toContain('<Expand expr="x" />')
   })
 

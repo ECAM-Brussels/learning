@@ -1,7 +1,7 @@
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { allowed } from './components'
-import { buildShadow, toShadowOffset, toSourceOffset, type Shadow } from './shadow'
+import { buildShadow, CHILDREN, toShadowOffset, toSourceOffset, type Shadow } from './shadow'
 
 type DisplayPart = { text: string }
 type Worker = monaco.typescript.TypeScriptWorker
@@ -76,7 +76,19 @@ let shadows = 0
  * Written above the page's code: Monaco's worker resolves the module that JSX's types come from
  * only once a file imports it, though `jsxImportSource` names it.
  */
-const PRELUDE = "import type {} from '@solidjs/web/jsx-runtime'\n"
+/** A message of TypeScript as it writes them: each cause indented under what it explains. */
+type MessageChain = { messageText: string; next?: MessageChain[] }
+
+/** The whole of a message of TypeScript, its causes included, as VS Code shows it. */
+function flattenMessage(message: string | MessageChain, depth = 0): string {
+  if (typeof message === 'string') return message
+  return [
+    '  '.repeat(depth) + message.messageText,
+    ...(message.next ?? []).map((cause) => flattenMessage(cause, depth + 1)),
+  ].join('\n')
+}
+
+const PRELUDE = `import type {} from '@solidjs/web/jsx-runtime'\ndeclare const ${CHILDREN}: never\n`
 
 /** The code of a page, followed in a model of TypeScript's, and what TypeScript says of it at a place of the page. */
 export type PageTypes = {
@@ -151,18 +163,21 @@ export function createPageTypes(source: string): PageTypes {
     async diagnose(page) {
       const ts = await worker()
       const current = shadow
-      const found = [
-        ...(await ts.getSyntacticDiagnostics(file)),
-        ...(await ts.getSemanticDiagnostics(file)),
-      ]
+      let found
+      try {
+        found = [
+          ...(await ts.getSyntacticDiagnostics(file)),
+          ...(await ts.getSemanticDiagnostics(file)),
+        ]
+      } catch (error) {
+        // The page was closed meanwhile, and its model with it.
+        if (model.isDisposed()) return []
+        throw error
+      }
       const markers: monaco.editor.IMarkerData[] = []
       for (const diagnostic of found) {
-        const message =
-          typeof diagnostic.messageText === 'string'
-            ? diagnostic.messageText
-            : diagnostic.messageText.messageText
-        // What the shadow leaves out: a component's children, written in Markdown.
-        if (message.includes("'children'") || diagnostic.start === undefined) continue
+        const message = flattenMessage(diagnostic.messageText)
+        if (diagnostic.start === undefined) continue
         const at = diagnostic.start - PRELUDE.length
         const start = toSourceOffset(current, at)
         const end = toSourceOffset(current, at + (diagnostic.length ?? 1))
