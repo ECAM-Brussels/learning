@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { lintCode, lintProse } from './lint'
 import { buildShadow } from './shadow'
+import { templates } from './templates'
 
 /** What the editor underlines in a page, each report with the text it underlines. */
 function lint(source: string) {
@@ -59,9 +60,24 @@ describe('The code of a page', () => {
     ])
   })
 
+  test('may give a component children written in Markdown', () => {
+    expect(
+      lint('<Figure fit={[[0, 0], [4, 3]]} label="Un triangle">\n  <Figure.Grid />\n</Figure>'),
+    ).toEqual([])
+  })
+
   test('may use what the platform gives a page without an import', () => {
     expect(
       lint('export const f = expr(\'x^2\')\n\n<Factor id="a" expr={f} />\n\n{tex`${f}`}'),
     ).toEqual([])
   })
+})
+
+describe('A template of the playground', () => {
+  test.each(templates.map((template) => [template.name, template.source]))(
+    '« %s » starts without a warning',
+    (_, source) => {
+      expect(lint(source)).toEqual([])
+    },
+  )
 })

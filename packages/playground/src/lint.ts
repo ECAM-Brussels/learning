@@ -41,6 +41,8 @@ const config: Linter.Config[] = [
       'solid/prefer-for': 'off',
       // A component the page writes is the platform's, not one it imports.
       'solid/jsx-no-undef': 'off',
+      // The shadow leaves out a component's children, written in Markdown: every tag would look empty.
+      'solid/self-closing-comp': 'off',
     },
   },
 ]
