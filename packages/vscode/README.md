@@ -16,7 +16,7 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
 - l'aperçu d'une page à côté de son code
   (« Learning : Aperçu de la page », <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd>),
   tel que le serveur de développement la montre,
-  qui suit le fichier ouvert et le titre en cours de lecture ;
+  qui suit le fichier ouvert et défile avec lui, ligne à ligne et dans les deux sens ;
   un double clic sur la page ouvre la ligne d'où elle vient,
   et « Se connecter… » la montre à qui l'on veut.
 
