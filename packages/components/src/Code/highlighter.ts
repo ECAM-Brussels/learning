@@ -29,7 +29,9 @@ const mdxMath: LanguageRegistration = {
   name: 'mdx-math',
   scopeName: 'text.mdx.math',
   injectTo: ['source.mdx'],
-  injectionSelector: 'L:source.mdx -markup.raw -markup.code -meta.embedded -string -comment',
+  // Not inside a formula, where it would take the closing `$$` for an opening one.
+  injectionSelector:
+    'L:source.mdx -markup.math -markup.raw -markup.code -meta.embedded -string -comment',
   repository: {},
   patterns: (
     [
