@@ -17,6 +17,36 @@ import {
   type StepSchema,
 } from './stepProps'
 
+/** The attributes every step takes beside its data. */
+type StepAttributes<S extends StepSchema, B = Nothing, A = Nothing> = {
+  /**
+   * Names the exercise on its page, to save its answers: required for an exercise of its own,
+   * not for one in a `Sequence` or in another step's feedback.
+   * Saved with the answers: never change it once students have answered.
+   */
+  id?: string
+  /** The skill the exercise practises here, instead of the one its step finds. */
+  skill?: SkillId
+  /**
+   * A model answer, such as `{ code }` for `PythonCode`, that a test checks the step accepts:
+   * it fails when the grading, or what the page computes for it, goes wrong.
+   * The browser's build leaves it out.
+   */
+  solution?: Solution<S>
+} & Pick<StepConfig<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'>
+
+/**
+ * A step, as a page places it: `<Factor id="…" expr="x^2 - 1" />`.
+ * Its attributes are its data, `Data`, and those of every step (`StepAttributes`).
+ * Named, so that an editor shows `Step<{ expr: ExprInput }>` rather than how its attributes are built.
+ */
+// An interface, which TypeScript names where a type alias of it is written out.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export interface Step<Data, S extends StepSchema = StepSchema, B = Nothing, A = Nothing> {
+  (props: StepAttributes<S, B, A> & (Data | DataSource<Data>)): JSX.Element
+  config: StepConfig<S, B, A> & NoInfer<FreeOfStepProps<S>>
+}
+
 /**
  * Creates a step: a question, its correction, and what follows each answer.
  * Steps are the building blocks of exercises:
@@ -67,25 +97,7 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       asked: step.compute.asked && query(step.compute.asked, `${kind}-asked`),
       answered: step.compute.answered && query(step.compute.answered, `${kind}-answered`),
     } as typeof step.compute)
-  const StepComponent: Component<
-    {
-      /**
-       * Names the exercise on its page, to save its answers: required for an exercise of its own,
-       * not for one in a `Sequence` or in another step's feedback.
-       * Saved with the answers: never change it once students have answered.
-       */
-      id?: string
-      /** The skill the exercise practises here, instead of the one its step finds. */
-      skill?: SkillId
-      /**
-       * A model answer, such as `{ code }` for `PythonCode`, that a test checks the step accepts:
-       * it fails when the grading, or what the page computes for it, goes wrong.
-       * The browser's build leaves it out.
-       */
-      solution?: Solution<S>
-    } & Pick<StepConfig<S, B, A>, 'class' | 'feedback' | 'children' | 'options' | 'onChange'> &
-      (InferShape<S['data']> | DataSource<InferShape<S['data']>>)
-  > = (props) => {
+  const StepComponent = (props: Parameters<Step<InferShape<S['data']>, S, B, A>>[0]) => {
     // No data field can be named generate (`stepProps`): it is always what draws the data.
     const given = props as Partial<DataSource<InferShape<S['data']>>>
     // Getters, read where the step reads them: its props may change, as a step's in a feedback do.
@@ -127,7 +139,9 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       />
     )
   }
-  const component = Object.assign(StepComponent, { config: step })
+  const component: Step<InferShape<S['data']>, S, B, A> = Object.assign(StepComponent, {
+    config: step,
+  })
   kinds.set(kind, component)
   return component
 }

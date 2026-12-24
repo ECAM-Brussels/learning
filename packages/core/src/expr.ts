@@ -151,7 +151,20 @@ const MathInput = v.union([
     })),
   ),
 ])
-type MathInput = v.InferInput<typeof MathInput>
+/**
+ * What can be given where an expression is expected:
+ * LaTeX such as `'x^2 - 1'`, a number, an expression of `expr` (whose `rawInput` and `json` it reads), or MathJSON.
+ * Named, so that an editor shows its name rather than every form of MathJSON.
+ */
+export type ExprInput =
+  | string
+  | number
+  | [string, ...MathJsonExpression[]]
+  | { rawInput?: RawInput; json: MathJsonExpression }
+type MathInput = ExprInput
+type Equals<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+// The name says what the schema reads, no more and no less.
+true satisfies Equals<v.InferInput<typeof MathInput>, ExprInput>
 
 const undecided = <T>(result: Promise<T | null>) => result.then((r) => r ?? undefined)
 
@@ -216,14 +229,13 @@ const integrateParams = v.union([
   ),
 ])
 
-export const Expression = v.union([
+export const Expression: v.GenericSchema<ExprInput, Expr> = v.union([
   v.pipe(
     MathInput,
     v.transform((s) => expression(s)),
   ),
-  v.custom<ReturnType<typeof expression>>(
-    (value): value is ReturnType<typeof expression> =>
-      typeof value === 'object' && value !== null && brand in value,
+  v.custom<Expr>(
+    (value): value is Expr => typeof value === 'object' && value !== null && brand in value,
   ),
 ])
 
@@ -237,9 +249,14 @@ export const Expression = v.union([
  */
 export type Expression<T extends 'input' | 'output' = 'input'> = T extends 'input'
   ? v.InferInput<typeof Expression>
-  : ReturnType<typeof expression>
+  : Expr
 
-function expression(input: MathInput) {
+/** What `expr` makes, named so that an editor shows its name rather than its 90 operations. */
+// An interface, which TypeScript names where a type alias of it is written out.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-empty-object-type
+export interface Expr extends ReturnType<typeof buildExpression> {}
+
+function expression(input: MathInput): Expr {
   return build(v.parse(MathInput, input))
 }
 
@@ -253,7 +270,14 @@ const writtenNode = (json: MathJsonExpression) =>
 /** A line of a calculation, displayed as `steps` writes it. */
 const lineNode = ({ json, latex }: Line) => build({ rawInput: json, json }, () => latex)
 
-function build({ rawInput, json }: v.InferOutput<typeof MathInput>, display?: () => string) {
+function build(input: v.InferOutput<typeof MathInput>, display?: () => string): Expr {
+  return buildExpression(input, display)
+}
+
+function buildExpression(
+  { rawInput, json }: v.InferOutput<typeof MathInput>,
+  display?: () => string,
+) {
   const compare = (comparison: 'gt' | 'geq' | 'lt' | 'leq') => (other: MathInput) =>
     undecided(symapi.expr.compare({ expr1: json, expr2: readJson(other), comparison }))
 
@@ -1582,7 +1606,11 @@ function siUnit(dimension: DimensionVector): MathJsonExpression {
   return ['Divide', numerator.length === 0 ? 1 : product(numerator), product(denominator)]
 }
 
-function createQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
+function createQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>): Quantity {
+  return buildQuantity(...rawQuantity)
+}
+
+function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
   const result = v.safeParse(QuantityArgs, rawQuantity)
   if (!result.success)
     throw new Error(
@@ -1936,7 +1964,11 @@ const canonical = (json: MathJsonExpression) => ce.expr(json).json
  * u.norm() // \sqrt{1^2 + 2^2 + 0^2}, whose value N() or simplify() gives
  * await u.scale(2).isEqual(['2', '4', '0']) // true
  */
-export function vector(rawInput: VectorLike) {
+export function vector(rawInput: VectorLike): Vector {
+  return buildVector(rawInput)
+}
+
+function buildVector(rawInput: VectorLike) {
   const components = v.parse(VectorValue, rawInput)
   const self = () => vector(rawInput)
   const fromJson = (jsons: MathJsonExpression[]) =>
@@ -2240,7 +2272,10 @@ export function vector(rawInput: VectorLike) {
   }
 }
 
-export type Vector = ReturnType<typeof vector>
+/** A vector, as `vector` makes it, named so that an editor shows its name rather than its operations. */
+// An interface, which TypeScript names where a type alias of it is written out.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-empty-object-type
+export interface Vector extends ReturnType<typeof buildVector> {}
 
 /**
  * The vector from point `a` to point `b`, each given by its coordinates.
@@ -2321,7 +2356,11 @@ async function solveCombination(columns: MathJsonExpression[][], target: MathJso
  * await A.rank() // 2
  * await matrix.fromColumns(['1', '2'], ['2', '4']).isInvertible() // false
  */
-export function matrix(rawRows: VectorLike[]) {
+export function matrix(rawRows: VectorLike[]): Matrix {
+  return buildMatrix(rawRows)
+}
+
+function buildMatrix(rawRows: VectorLike[]) {
   const rows = rawRows.map((row) => v.parse(VectorValue, row).map(({ json }) => json))
   const columnCount = rows[0]?.length ?? 0
   if (columnCount === 0) throw new Error('A matrix needs at least one row and one column')
@@ -2422,7 +2461,10 @@ export function matrix(rawRows: VectorLike[]) {
   }
 }
 
-export type Matrix = ReturnType<typeof matrix>
+/** A matrix, as `matrix` makes it, named so that an editor shows its name rather than its operations. */
+// An interface, which TypeScript names where a type alias of it is written out.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-empty-object-type
+export interface Matrix extends ReturnType<typeof buildMatrix> {}
 
 /**
  * The matrix whose rows are the vectors given, as `matrix` reads them.
@@ -2463,7 +2505,10 @@ vector.areDependent = async (...vectors: VectorLike[]) => {
   return (await matrix.fromColumns(...vectors).rank()) < vectors.length
 }
 
-export type Quantity = ReturnType<typeof createQuantity>
+/** A physical quantity, as `quantity` makes it, named so that an editor shows its name rather than its operations. */
+// An interface, which TypeScript names where a type alias of it is written out.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions, @typescript-eslint/no-empty-object-type
+export interface Quantity extends ReturnType<typeof buildQuantity> {}
 
 /** The content of each `\placeholder[id]{…}` of a math field's LaTeX, by id. */
 function extractPrompts(latex: string) {

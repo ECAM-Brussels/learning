@@ -12,9 +12,14 @@ export * from './mastery'
 const trees = [algebra, analysis, geometry, numerical, python, algorithms] as const
 
 type Domain = (typeof trees)[number]
-export type SkillId = Domain extends infer D ? (D extends unknown ? IdsOf<D> : never) : never
+type Ids = Domain extends infer D ? (D extends unknown ? IdsOf<D> : never) : never
+/**
+ * The id of a skill, such as `'algebra/factoring'`.
+ * Through `Exclude`, which changes nothing, an editor names it rather than writing out the whole tree of skills.
+ */
+export type SkillId = Exclude<Ids, never>
 type Prerequisite = Domain extends infer D ? (D extends unknown ? RequiresOf<D> : never) : never
-type UnknownPrerequisite = Exclude<Prerequisite, SkillId>
+type UnknownPrerequisite = Exclude<Prerequisite, Ids>
 // A prerequisite that names no skill fails here, its id in the error.
 export const prerequisitesExist: [UnknownPrerequisite] extends [never]
   ? true
