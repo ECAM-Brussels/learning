@@ -1,4 +1,4 @@
-import { Attempt, ClientOnly, cn, ErrorFallback, Form } from '@learning/components'
+import { Attempt, ClientOnly, cn, ErrorFallback, Form, tw } from '@learning/components'
 import { dynamic, isServer } from '@solidjs/web'
 import {
   createMemo,
@@ -26,7 +26,14 @@ import { ExerciseStats } from './stats'
 import { useComputed } from './step/computed'
 import { preloadFields, useDraft } from './step/draft'
 import { useStepOptions } from './step/options'
-import { CheckMessages, HelpButton, Next, StepBoundary, SubmitButton } from './step/parts'
+import {
+  CheckMessages,
+  HelpButton,
+  Next,
+  StepBoundary,
+  SubmitButton,
+  VerdictBadge,
+} from './step/parts'
 import { useStepPlace } from './step/place'
 import type { StepBodyProps } from './step/props'
 import { useRecording } from './step/recording'
@@ -103,6 +110,13 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
   )
 }
 
+const stateClass = {
+  awaiting: tw`border-l-sky-500 bg-white shadow-md ring-sky-200`,
+  correct: tw`border-l-emerald-500 bg-emerald-50/40 shadow-sm ring-emerald-200`,
+  wrong: tw`border-l-rose-400 bg-rose-50/40 shadow-sm ring-rose-200`,
+  answered: tw`border-l-slate-300 bg-slate-50 shadow-sm ring-slate-200`,
+}
+
 function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
   const exerciseData = createMemo(() => resolveData<TypesOf<S>['dataInput']>(props))
   const place = useStepPlace(props)
@@ -166,6 +180,14 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
     kind: () => props.kind,
   })
 
+  const verdict = createMemo(() =>
+    step.submitted && options().showFeedback && step.correct !== undefined
+      ? step.correct
+        ? 'correct'
+        : 'wrong'
+      : undefined,
+  )
+  const stepState = () => (canSubmit() ? 'awaiting' : (verdict() ?? 'answered'))
   const boundary = {
     stepContext: place.stepContext,
     rawOptions,
@@ -209,11 +231,10 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
         <StepBoundary step={boundary} fallback="Chargement de l'exercice...">
           <Form
             class={[
-              'mb-4 rounded-2xl p-5 ring-1 transition-shadow',
-              // The step awaiting an answer stands out from those answered above it.
-              canSubmit()
-                ? 'bg-white shadow-md ring-sky-200'
-                : 'bg-slate-50 shadow-sm ring-slate-200',
+              'relative mb-4 rounded-2xl border-l-4 p-5 pl-6 ring-1 transition-shadow',
+              // The step awaiting an answer stands out from those answered above it,
+              // and an answered one says by its colour whether it was right.
+              stateClass[stepState()],
               {
                 'ml-6': options().depth === 1,
                 'ml-12': options().depth === 2,
@@ -231,6 +252,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
               submit(draft.state)
             }}
           >
+            <Show when={!canSubmit() && verdict()}>{(v) => <VerdictBadge verdict={v()} />}</Show>
             <div class="grow">
               <Prompt
                 data={saved.data()}

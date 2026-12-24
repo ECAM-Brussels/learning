@@ -132,3 +132,20 @@ export function HelpButton(props: { onClick: () => void }) {
     </div>
   )
 }
+
+/** In the corner of an answered step, whether it was right, for whoever scrolls back through a page. */
+export function VerdictBadge(props: { verdict: 'correct' | 'wrong' }) {
+  return (
+    <span
+      class={[
+        'absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
+        props.verdict === 'correct'
+          ? 'bg-emerald-100 text-emerald-800 ring-emerald-200'
+          : 'bg-rose-100 text-rose-800 ring-rose-200',
+      ]}
+      data-verdict={props.verdict}
+    >
+      {props.verdict === 'correct' ? '✓ Réussi' : '✗ À revoir'}
+    </span>
+  )
+}
