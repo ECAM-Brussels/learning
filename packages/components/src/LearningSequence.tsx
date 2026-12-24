@@ -34,54 +34,71 @@ export function LearningSequence(props: { children: JSX.Element[] }) {
 
 export function Steps(props: { children: JSX.Element[] }) {
   const [step, setStep] = createSignal(0)
-  const increment = (inc: number) => () => document.startViewTransition(() => setStep(step() + inc))
+  const go = (target: number) => document.startViewTransition(() => setStep(target))
   const resolved = children(() => props.children)
+  const count = () => resolved.toArray().length
   return (
-    <div class="not-prose my-6 rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-      <h3 class="flex justify-center gap-4 rounded-t-xl bg-gray-100 px-4 py-1 text-sm font-bold text-gray-600">
-        <button
-          class="rounded-sm px-4 enabled:cursor-pointer enabled:hover:bg-gray-200 disabled:text-gray-300"
-          onClick={increment(-1)}
-          disabled={step() === 0}
-        >
-          ←
-        </button>
-        <span>
-          Étape {step() + 1}/{resolved.toArray().length}
-        </span>
-        <button
-          class="rounded-sm px-4 enabled:cursor-pointer enabled:hover:bg-gray-200 disabled:text-gray-300"
-          onClick={increment(1)}
-          disabled={step() === resolved.toArray().length - 1}
-        >
-          →
-        </button>
-      </h3>
-      <div class="p-4">
+    <div class="not-prose my-6 rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" data-steps>
+      {/* Above, each step by its number, to jump to it; below, the buttons that a reader reaches once a step is read. */}
+      <ol class="flex flex-wrap items-center justify-center gap-y-2 border-b border-slate-100 px-4 py-3">
+        <Repeat count={count()}>
+          {(i) => (
+            <li class="flex items-center">
+              <Show when={i > 0}>
+                <span
+                  class={[
+                    'h-0.5 w-6 transition-colors sm:w-10',
+                    i <= step() ? 'bg-sky-500' : 'bg-slate-200',
+                  ]}
+                />
+              </Show>
+              <button
+                type="button"
+                class={[
+                  'flex size-8 cursor-pointer items-center justify-center rounded-full text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+                  i === step()
+                    ? 'bg-sky-600 text-white shadow-sm'
+                    : i < step()
+                      ? 'bg-sky-100 text-sky-800 hover:bg-sky-200'
+                      : 'bg-slate-100 text-slate-500 hover:bg-slate-200',
+                ]}
+                aria-label={`Étape ${i + 1}`}
+                aria-current={i === step() ? 'step' : undefined}
+                onClick={() => go(i)}
+              >
+                {i + 1}
+              </button>
+            </li>
+          )}
+        </Repeat>
+      </ol>
+      <div class="px-6 py-5">
         {/* Every step is rendered, the others hidden: the server sends them all, so the page hydrates. */}
-        <Repeat count={resolved.toArray().length}>
+        <Repeat count={count()}>
           {(i) => <div hidden={i !== step()}>{resolved.toArray()[i]}</div>}
         </Repeat>
       </div>
-      <h3 class="flex justify-center gap-4 rounded-b-xl bg-gray-100 px-4 py-1 text-sm font-bold text-gray-600">
+      <div class="flex items-center justify-between gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50 px-4 py-2.5">
         <button
-          class="rounded-sm px-4 enabled:cursor-pointer enabled:hover:bg-gray-200 disabled:text-gray-300"
-          onClick={increment(-1)}
+          type="button"
+          class="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-200 disabled:invisible"
+          onClick={() => go(step() - 1)}
           disabled={step() === 0}
         >
-          ←
+          ← Précédent
         </button>
-        <span>
-          Étape {step() + 1}/{resolved.toArray().length}
+        <span class="text-xs text-slate-500">
+          Étape {step() + 1} sur {count()}
         </span>
         <button
-          class="rounded-sm px-4 enabled:cursor-pointer enabled:hover:bg-gray-200 disabled:text-gray-300"
-          onClick={increment(1)}
-          disabled={step() === resolved.toArray().length - 1}
+          type="button"
+          class="cursor-pointer rounded-lg bg-sky-700 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-600 disabled:invisible"
+          onClick={() => go(step() + 1)}
+          disabled={step() === count() - 1}
         >
-          →
+          Suivant →
         </button>
-      </h3>
+      </div>
     </div>
   )
 }

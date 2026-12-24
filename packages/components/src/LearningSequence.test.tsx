@@ -143,11 +143,12 @@ describe('LearningSequence', () => {
 })
 
 describe('Steps', () => {
-  const counters = () => screen.getAllByText(/^Étape/).map((el) => el.textContent)
-  const next = () => screen.getAllByRole('button', { name: '→' })
-  const previous = () => screen.getAllByRole('button', { name: '←' })
+  const counter = () => screen.getByText(/^Étape \d/).textContent
+  const next = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Suivant →' })
+  const previous = () => screen.getByRole<HTMLButtonElement>('button', { name: '← Précédent' })
+  const numbered = (n: number) => screen.getByRole('button', { name: `Étape ${n}` })
 
-  test('shows one step at a time, with a counter above and below', () => {
+  test('shows one step at a time, with where the reader is', () => {
     render(() => (
       <Steps>
         <p>Un</p>
@@ -156,11 +157,12 @@ describe('Steps', () => {
       </Steps>
     ))
     expect(shown('Un', 'Deux', 'Trois')).toEqual(['Un'])
-    expect(counters()).toEqual(['Étape 1/3', 'Étape 1/3'])
-    expect(previous().every((b) => (b as HTMLButtonElement).disabled)).toBe(true)
+    expect(counter()).toBe('Étape 1 sur 3')
+    expect(numbered(1).getAttribute('aria-current')).toBe('step')
+    expect(previous().disabled).toBe(true)
   })
 
-  test('moves with either pair of buttons and stops at both ends', () => {
+  test('moves with its buttons and stops at both ends', () => {
     render(() => (
       <Steps>
         <p>Un</p>
@@ -168,17 +170,31 @@ describe('Steps', () => {
         <p>Trois</p>
       </Steps>
     ))
-    fireEvent.click(next()[0]!)
+    fireEvent.click(next())
     flush()
     expect(shown('Un', 'Deux', 'Trois')).toEqual(['Deux'])
-    fireEvent.click(next()[1]!)
+    fireEvent.click(next())
     flush()
     expect(shown('Un', 'Deux', 'Trois')).toEqual(['Trois'])
-    expect(counters()).toEqual(['Étape 3/3', 'Étape 3/3'])
-    expect(next().every((b) => (b as HTMLButtonElement).disabled)).toBe(true)
-    fireEvent.click(previous()[1]!)
+    expect(counter()).toBe('Étape 3 sur 3')
+    expect(next().disabled).toBe(true)
+    fireEvent.click(previous())
     flush()
     expect(shown('Un', 'Deux', 'Trois')).toEqual(['Deux'])
+  })
+
+  test('jumps to a step by its number', () => {
+    render(() => (
+      <Steps>
+        <p>Un</p>
+        <p>Deux</p>
+        <p>Trois</p>
+      </Steps>
+    ))
+    fireEvent.click(numbered(3))
+    flush()
+    expect(shown('Un', 'Deux', 'Trois')).toEqual(['Trois'])
+    expect(numbered(3).getAttribute('aria-current')).toBe('step')
   })
 
   test('follows steps that are added', () => {
@@ -189,9 +205,9 @@ describe('Steps', () => {
         {extra() ? <p>Deux</p> : []}
       </Steps>
     ))
-    expect(counters()[0]).toBe('Étape 1/1')
+    expect(counter()).toBe('Étape 1 sur 1')
     setExtra(true)
     flush()
-    expect(counters()[0]).toBe('Étape 1/2')
+    expect(counter()).toBe('Étape 1 sur 2')
   })
 })
