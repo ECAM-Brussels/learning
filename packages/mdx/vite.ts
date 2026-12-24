@@ -1,7 +1,7 @@
 import { markdownToMdast, mdxToMdast } from 'satteri'
 import type { Plugin } from 'vite'
 import satteri from 'vite-plugin-satteri'
-import config from './config'
+import config, { sourceLines } from './config'
 import { readFrontmatter } from './frontmatter.ts'
 import { syntaxIssues } from './issues.ts'
 
@@ -38,13 +38,23 @@ function findIssues(code: string, id: string) {
  * and satteri's plugin compiles every `.mdx` id, whatever its query.
  * What the site would ignore or refuse in a page (`issues.ts`) is a warning, with its page and line:
  * ESLint reports it as an error, which CI refuses.
+ * The development server marks each block of Markdown with its line (`sourceLines`), the build doesn't.
  */
 export function mdx(): Plugin {
   const plugin = satteri(config)
-  const transform = plugin.transform as Extract<Plugin['transform'], (...args: never[]) => unknown>
+  // The development server marks each block with its line, for VS Code's preview (`sourceLines`).
+  const withLines = satteri({ ...config, mdastPlugins: [sourceLines, ...config.mdastPlugins] })
+  type Hook<K extends keyof Plugin> = Extract<Plugin[K], (...args: never[]) => unknown>
+  let serving = false
   return {
     ...plugin,
+    configResolved(resolved) {
+      serving = resolved.command === 'serve'
+      for (const each of [plugin, withLines])
+        void (each.configResolved as Hook<'configResolved'>).call(this, resolved)
+    },
     async transform(code, id, options) {
+      const transform = (serving ? withLines : plugin).transform as Hook<'transform'>
       if (/[?&]raw(?:&|$)/.test(id)) return null
       if (!/\.mdx?(?:\?|$)/.test(id)) return null
       const issues = findIssues(code, id.replace(/\?.*$/, ''))

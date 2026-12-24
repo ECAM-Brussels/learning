@@ -1,4 +1,4 @@
-import config from '@learning/mdx/config'
+import config, { sourceLines } from '@learning/mdx/config'
 import { readFrontmatter } from '@learning/mdx/frontmatter'
 import { transform } from '@solidjs/compiler'
 import { mdxToJs } from 'satteri'
@@ -26,7 +26,8 @@ export function compilePageSource(source: string): Compiled {
   try {
     const { code } = mdxToJs(blankFrontmatter(source), {
       features: config.features,
-      mdastPlugins: config.mdastPlugins,
+      // Each block with its line, which a double click in the frame leads the editor to.
+      mdastPlugins: [sourceLines, ...config.mdastPlugins],
       ...config.mdx,
     }) as { code: string }
     // The tags the page renders, by their names, become components (`intrinsic.ts`), as in `vite.ts`.

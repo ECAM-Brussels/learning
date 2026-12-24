@@ -16,6 +16,7 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@learning/skills": "workspace:*",
     "@solidjs/web": "catalog:",
     "katex": "catalog:",
     "satteri": "catalog:",
@@ -36,6 +37,8 @@
     "./directives": "./directives.ts",
     "./coaches": "./coaches.ts",
     "./macros": "./macros.ts",
-    "./formulas": "./formulas.ts"
+    "./formulas": "./formulas.ts",
+    "./snippets": "./snippets.ts",
+    "./language": "./language.ts"
   }
 }

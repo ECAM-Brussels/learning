@@ -171,6 +171,10 @@ export default function Frame() {
         calls.delete(message.id)
         return
       }
+      if (message.type === 'scroll') {
+        document.querySelectorAll('h1, h2, h3')[message.heading]?.scrollIntoView({ block: 'start' })
+        return
+      }
       Promise.all([runPage(message.page), mountKeyboard()]).then(
         ([{ Page, components }]) =>
           setShownPage({
@@ -188,6 +192,15 @@ export default function Frame() {
       )
     }
 
+    // What a block of the page starts on in its source (`sourceLines`), unless the click is the student's, in a field.
+    const showSource = (event: MouseEvent) => {
+      const target = event.target as Element | null
+      if (target?.closest('input, textarea, select, button, a, math-field, [contenteditable]'))
+        return
+      const line = Number(target?.closest('[data-line]')?.getAttribute('data-line'))
+      if (line) send({ type: 'source', line })
+    }
+    document.addEventListener('dblclick', showSource)
     const observer = new ResizeObserver(() =>
       send({ type: 'size', height: document.documentElement.scrollHeight }),
     )
@@ -195,6 +208,7 @@ export default function Frame() {
     // The page around it can't name the frame's origin, opaque: the frame names the page's, which serves it.
     window.parent.postMessage({ type: 'ready' }, new URL(location.href).origin, [channel.port2])
     return () => {
+      document.removeEventListener('dblclick', showSource)
       observer.disconnect()
       port.close()
     }

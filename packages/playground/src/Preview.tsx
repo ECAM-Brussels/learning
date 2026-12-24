@@ -165,6 +165,10 @@ export function PagePreview(props: {
   url: string
   grow?: boolean
   class?: string
+  /** The heading to show, by its place among those of levels 1 to 3, as the editor follows it. */
+  heading?: number | undefined
+  /** A double click on the page, at what starts on this line of its source, counted from 1. */
+  onSource?: (line: number) => void
 }) {
   let frame!: HTMLIFrameElement
   const [port, setPort] = createSignal<MessagePort | undefined>(undefined, {
@@ -208,6 +212,7 @@ export function PagePreview(props: {
         const data = message.data
         if (data.type === 'size') setHeight(data.height)
         else if (data.type === 'shown') setShownRun((last) => Math.max(last, data.id))
+        else if (data.type === 'source') props.onSource?.(data.line)
         // An error is what the run shows, until the next.
         else if (data.type === 'error') setShownRun(sent())
         // Only under the page's address: the frame's code could name the key of another page's answers, or of the pages.
@@ -228,6 +233,15 @@ export function PagePreview(props: {
       port()?.close()
     }
   })
+
+  createEffect(
+    () => [port(), props.heading, shown()] as const,
+    ([opened, heading, ready]) => {
+      if (!opened || heading === undefined || !ready) return
+      const message: ToFrame = { type: 'scroll', heading }
+      opened.postMessage(message)
+    },
+  )
 
   createEffect(
     () => [port(), props.page.page()] as const,

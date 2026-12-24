@@ -37,6 +37,19 @@ describe('The prose of a page', () => {
     ])
   })
 
+  test('is offered a fix for each space and each word, which the editor applies', () => {
+    const source = 'Que vaut x ? Les étudiants répondent:'
+    const shadow = buildShadow(source)
+    const fixes = lintProse(source, shadow)
+      .flatMap((report) => (report.fix ? [report.fix] : []))
+      .toSorted((a, b) => b.start - a.start)
+    const fixed = fixes.reduce(
+      (text, fix) => text.slice(0, fix.start) + fix.text + text.slice(fix.end),
+      source,
+    )
+    expect(fixed).toBe('Que vaut x\u202f? Les étudiant·es répondent\u00a0:')
+  })
+
   test('is right with the spaces the site asks for', () => {
     expect(lint('Que vaut x\u202f? Le programme suivant\u00a0: les étudiant·es.')).toEqual([])
   })

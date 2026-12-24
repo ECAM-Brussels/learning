@@ -2,11 +2,20 @@ import { cn } from '@learning/components'
 import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
 import { CODE_THEME } from '@learning/components/src/Code/highlighter'
 import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
+import {
+  complete,
+  describe,
+  diagnose,
+  fold,
+  outline,
+  type PageSymbol,
+} from '@learning/mdx/language'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
 import { allowed } from './components'
 import { showFormulas } from './formulaHover'
+import type { Report } from './lint'
 import { CodeSkeleton } from './Loading'
 import type { Issue } from './tree'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
@@ -16,8 +25,11 @@ const colours = colourMonaco(['mdx'])
 
 /** The component whose opening tag the cursor is in, as `<Factor expr="x" |`, and the text before it. */
 const OPENING_TAG = /<([A-Z][\w.]*)\s[^<>]*$/
-/** A component's name being typed, `<Fac|`. */
-const TAG_NAME = /<([A-Z][\w.]*)?$/
+const suggestionKinds = {
+  component: monaco.languages.CompletionItemKind.Snippet,
+  directive: monaco.languages.CompletionItemKind.Keyword,
+  skill: monaco.languages.CompletionItemKind.Value,
+}
 
 /**
  * Monaco's own settings for MDX indent after any tag, even `<Factor … />`, and close `_`, `**` and `'`,
@@ -54,6 +66,15 @@ async function replaceMdxSettings() {
   })
 }
 
+/** The reports of each editor that a fix goes with, by the address of its model, for its quick fixes. */
+const fixes = new Map<string, Report[]>()
+
+const symbolKinds = {
+  heading: monaco.languages.SymbolKind.String,
+  directive: monaco.languages.SymbolKind.Namespace,
+  exercise: monaco.languages.SymbolKind.Function,
+}
+
 /** Each editor's TypeScript, by the address of its model. */
 const pageTypes = new Map<string, PageTypes>()
 
@@ -72,13 +93,80 @@ function configureMdx() {
   monaco.languages.registerHoverProvider('mdx', {
     provideHover: (model, position) => pageTypes.get(model.uri.toString())?.hover(model, position),
   })
+  monaco.languages.registerHoverProvider('mdx', {
+    provideHover(model, position) {
+      const described = describe(model.getValue(), model.getOffsetAt(position))
+      if (!described) return undefined
+      return {
+        contents: [{ value: described.text }],
+        range: monaco.Range.fromPositions(
+          model.getPositionAt(described.start),
+          model.getPositionAt(described.end),
+        ),
+      }
+    },
+  })
+  monaco.languages.registerDocumentSymbolProvider('mdx', {
+    provideDocumentSymbols: (model) => {
+      const toRange = (span: { start: number; end: number }) =>
+        monaco.Range.fromPositions(model.getPositionAt(span.start), model.getPositionAt(span.end))
+      const toSymbol = (symbol: PageSymbol): monaco.languages.DocumentSymbol => ({
+        name: symbol.name,
+        detail: '',
+        kind: symbolKinds[symbol.kind],
+        tags: [],
+        range: toRange(symbol),
+        selectionRange: toRange(symbol.selection),
+        children: symbol.children.map(toSymbol),
+      })
+      return outline(model.getValue()).map(toSymbol)
+    },
+  })
+  monaco.languages.registerFoldingRangeProvider('mdx', {
+    provideFoldingRanges: (model) =>
+      fold(model.getValue()).map(({ start, end }) => ({ start: start + 1, end: end + 1 })),
+  })
+  monaco.languages.registerCodeActionProvider('mdx', {
+    provideCodeActions(model, range) {
+      const actions = (fixes.get(model.uri.toString()) ?? [])
+        .filter((report) => {
+          const reported = monaco.Range.fromPositions(
+            model.getPositionAt(report.start),
+            model.getPositionAt(report.end),
+          )
+          return monaco.Range.areIntersectingOrTouching(reported, range)
+        })
+        .map((report) => ({
+          title: `Corriger\u00a0: ${report.message}`,
+          kind: 'quickfix',
+          isPreferred: true,
+          edit: {
+            edits: [
+              {
+                resource: model.uri,
+                versionId: model.getVersionId(),
+                textEdit: {
+                  range: monaco.Range.fromPositions(
+                    model.getPositionAt(report.fix!.start),
+                    model.getPositionAt(report.fix!.end),
+                  ),
+                  text: report.fix!.text,
+                },
+              },
+            ],
+          },
+        }))
+      // Nothing to release: the actions hold only text.
+      return { actions, dispose: () => undefined }
+    },
+  })
   monaco.languages.registerSignatureHelpProvider('mdx', {
     signatureHelpTriggerCharacters: ['(', ','],
     provideSignatureHelp: (model, position) =>
       pageTypes.get(model.uri.toString())?.signature(model, position),
   })
   monaco.languages.registerCompletionItemProvider('mdx', {
-    triggerCharacters: ['<', ' ', '.'],
+    triggerCharacters: ['<', ' ', '.', ':', '"', '/'],
     resolveCompletionItem: resolveCompletion,
     async provideCompletionItems(model, position) {
       // In the page's code, TypeScript's.
@@ -90,28 +178,23 @@ function configureMdx() {
         endLineNumber: position.lineNumber,
         endColumn: position.column,
       })
-      const name = TAG_NAME.exec(before)
-      if (name) {
-        const start = position.column - name[0].length
-        const range = new monaco.Range(
-          position.lineNumber,
-          start,
-          position.lineNumber,
-          position.column,
-        )
+      // Components, the site's directives and skills (`@learning/mdx/language`): a page here imports nothing.
+      const offered = complete(model.getValue(), model.getOffsetAt(position))
+      if (offered) {
         return {
-          suggestions: Object.entries(allowed)
-            .filter(([, entry]) => entry.snippet)
-            .map(([label, entry]) => ({
-              label,
-              // What it replaces starts with `<`, which Monaco filters the suggestions by.
-              filterText: `<${label}`,
-              kind: monaco.languages.CompletionItemKind.Snippet,
-              detail: entry.module,
-              insertText: entry.snippet,
+          suggestions: offered.map((item) => {
+            const start = model.getPositionAt(item.range.start)
+            const end = model.getPositionAt(item.range.end)
+            return {
+              label: item.label,
+              filterText: item.filter,
+              kind: suggestionKinds[item.kind],
+              detail: item.detail,
+              insertText: item.snippet,
               insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-              range,
-            })),
+              range: monaco.Range.fromPositions(start, end),
+            }
+          }),
         }
       }
       const tag = OPENING_TAG.exec(before)
@@ -141,6 +224,8 @@ function configureMdx() {
 export type EditorHandle = {
   /** Writes a snippet where the cursor is, `$1` being where it goes next. */
   insert: (snippet: string) => void
+  /** Shows a line, counted from 1, near the top, the cursor at its start. */
+  reveal: (line: number) => void
 }
 
 /**
@@ -155,6 +240,8 @@ export default function Editor(props: {
   grow?: boolean
   class?: string
   ref?: (handle: EditorHandle) => void
+  /** The line at the top of the editor, counted from 0, as it scrolls. */
+  onTopLine?: (line: number) => void
 }) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
@@ -176,10 +263,19 @@ export default function Editor(props: {
         .then(({ lintCode, lintProse }) => {
           if (model.isDisposed()) return
           const shadow = types.shadow()
+          const reports = [
+            ...lintCode(shadow),
+            ...lintProse(model.getValue(), shadow),
+            ...diagnose(model.getValue()),
+          ]
+          fixes.set(
+            model.uri.toString(),
+            reports.filter((report): report is Report => 'fix' in report && !!report.fix),
+          )
           monaco.editor.setModelMarkers(
             model,
             'eslint',
-            [...lintCode(shadow), ...lintProse(model.getValue(), shadow)].map((report) => {
+            reports.map((report) => {
               const start = model.getPositionAt(report.start)
               const end = model.getPositionAt(report.end)
               return {
@@ -263,6 +359,8 @@ export default function Editor(props: {
       showFormulas(editor)
       pageTypes.set(editor.getModel()!.uri.toString(), types)
       editor.onDidChangeModelContent(() => {
+        // Their places are those of the text before: the next check finds them again.
+        fixes.delete(editor!.getModel()!.uri.toString())
         const value = editor!.getValue()
         types.update(value)
         check()
@@ -279,7 +377,16 @@ export default function Editor(props: {
         editor.onDidContentSizeChange(fit)
         fit()
       }
+      const showTop = () =>
+        props.onTopLine?.((editor!.getVisibleRanges()[0]?.startLineNumber ?? 1) - 1)
+      editor.onDidScrollChange(showTop)
+      showTop()
       props.ref?.({
+        reveal: (line) => {
+          editor!.revealLineNearTop(line)
+          editor!.setPosition({ lineNumber: line, column: 1 })
+          editor!.focus()
+        },
         insert: (snippet) => {
           const model = editor!.getModel()!
           const { lineNumber } = editor!.getPosition()!
@@ -299,7 +406,10 @@ export default function Editor(props: {
       disposed = true
       clearTimeout(checking)
       const model = editor?.getModel()
-      if (model) pageTypes.delete(model.uri.toString())
+      if (model) {
+        pageTypes.delete(model.uri.toString())
+        fixes.delete(model.uri.toString())
+      }
       types.dispose()
       editor?.dispose()
       model?.dispose()

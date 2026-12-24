@@ -47,8 +47,14 @@ const config: Linter.Config[] = [
   },
 ]
 
-/** A report on a page, between two places of its source. */
-export type Report = { start: number; end: number; message: string; severity: 'error' | 'warning' }
+/** A report on a page, between two places of its source, and the text that fixes it there, if one does. */
+export type Report = {
+  start: number
+  end: number
+  message: string
+  severity: 'error' | 'warning'
+  fix?: { start: number; end: number; text: string }
+}
 
 const describeSpace = (space: string) =>
   space === NBSP
@@ -77,14 +83,25 @@ export function lintCode(shadow: Shadow): Report[] {
       ),
     )
     if (start === undefined || end === undefined) return []
-    return [
-      {
-        start,
-        end,
-        message: `${message.message} (${message.ruleId})`,
-        severity: message.severity === 2 ? 'error' : 'warning',
-      },
-    ]
+    const report: Report = {
+      start,
+      end,
+      message: `${message.message} (${message.ruleId})`,
+      severity: message.severity === 2 ? 'error' : 'warning',
+    }
+    // ESLint's fix, only where the shadow copied the page's text: elsewhere it stands in for it.
+    const [from = 0, to = 0] = message.fix?.range ?? []
+    const copied = shadow.segments.some(
+      (segment) => from >= segment.shadow && to <= segment.shadow + segment.length,
+    )
+    if (message.fix && copied) {
+      report.fix = {
+        start: toSourceOffset(shadow, from)!,
+        end: toSourceOffset(shadow, to)!,
+        text: message.fix.text,
+      }
+    }
+    return [report]
   })
 }
 
@@ -107,6 +124,7 @@ export function lintProse(source: string, shadow: Shadow): Report[] {
       end: start + space.length + 1,
       message: `Mettez ${describeSpace(expected)} avant «\u00a0${punctuation}\u00a0»${space ? `, pas ${describeSpace(space)}` : ''}.`,
       severity: 'warning',
+      fix: { start, end: start + space.length, text: expected },
     })
   }
   for (const { index, found, inclusive } of findMasculine(text)) {
@@ -115,6 +133,7 @@ export function lintProse(source: string, shadow: Shadow): Report[] {
       end: index + found.length,
       message: `Écrivez «\u00a0${inclusive}\u00a0» plutôt que «\u00a0${found}\u00a0», et accordez les mots qui s'y rapportent.`,
       severity: 'warning',
+      fix: { start: index, end: index + found.length, text: inclusive },
     })
   }
   return reports

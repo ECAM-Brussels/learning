@@ -1,4 +1,4 @@
-import { defineMdastPlugin } from 'satteri'
+import { defineMdastPlugin, type MdastTarget, type MdastVisitorFn } from 'satteri'
 import { jsx, readLabel, readText } from './ast.ts'
 import { deck } from './deck.ts'
 import { directives, divClasses } from './directives.ts'
@@ -90,6 +90,31 @@ const math = defineMdastPlugin({
     const tex = readStaticTex(node.value)
     if (tex) return formula(tex.latex, tex.displayMode)
   },
+})
+
+const markLine: MdastVisitorFn<MdastTarget> = (node, ctx) => {
+  const line = node.position?.start.line
+  if (!line) return
+  const data = node.data as { hProperties?: object } | undefined
+  ctx.setProperty(node, 'data', {
+    ...data,
+    hProperties: { ...data?.hProperties, 'data-line': String(line) },
+  })
+}
+
+/**
+ * Marks each block of Markdown with the line of the source it starts on, `data-line`,
+ * where an editor beside the page leads a double click on it (`packages/vscode`, the playground's frame).
+ * Only where an editor shows the page: the development server and the playground.
+ */
+export const sourceLines = defineMdastPlugin({
+  name: 'source-lines',
+  options: { position: true },
+  paragraph: markLine,
+  heading: markLine,
+  list: markLine,
+  blockquote: markLine,
+  table: markLine,
 })
 
 export default {

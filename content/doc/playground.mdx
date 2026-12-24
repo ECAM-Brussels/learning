@@ -58,13 +58,29 @@ La dérivée de $f(x) = x^2 - 4$ vaut {tex`${f.diff()}`}.
 ```
 
 L'éditeur complète ce que l'on tape et montre la documentation de chaque fonction au survol.
+Il propose les exercices et les composants après `<`, avec leurs données,
+les directives après `:::`,
+et les compétences dans `skill="…"`, dont il donne le nom au survol.
 Une formule survolée, `$…$`, `$$…$$` ou `` tex`…` ``,
 s'affiche au-dessus d'elle telle que la page la montre.
 Il souligne :
 
-- en rouge, ce que TypeScript refuse : un nom inconnu, une donnée qu'un exercice ne prend pas, un calcul impossible ;
+- en rouge, ce que TypeScript refuse : un nom inconnu, une donnée qu'un exercice ne prend pas, un calcul impossible,
+  ainsi qu'une compétence inconnue
+  et l'`id` d'un exercice qu'un autre de la page porte déjà ;
 - en jaune, ce que les règles des cours signalent :
   l'espace avant `?` ou `:`, l'écriture inclusive, une variable jamais utilisée.
+
+L'ampoule, ou `Ctrl+.`, corrige ce qui peut l'être d'elle-même,
+comme l'espace avant `?`.
+Le plan de la page (`Ctrl+Maj+O`) liste ses titres, ses directives et ses exercices,
+que la marge permet de replier.
+
+La page suit le titre que l'on lit dans l'éditeur ;
+un double clic sur un paragraphe, un titre ou une liste de la page
+place le curseur sur sa ligne.
+« Télécharger » enregistre la page dans un fichier `.mdx`,
+à copier dans le dossier d'un cours.
 
 Une erreur est rappelée au-dessus de la page,
 avec sa ligne ;

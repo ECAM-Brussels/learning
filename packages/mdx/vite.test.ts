@@ -39,6 +39,21 @@ test('gives the source of a page imported with ?raw, as the server reads teacher
   }
 })
 
+test.each([
+  ['serve', true],
+  ['build', false],
+] as const)(
+  "marks each block with its line for VS Code's preview when the command is %s: %p",
+  async (command, marked) => {
+    const plugin = mdx()
+    const resolve = plugin.configResolved as (config: object) => void
+    resolve({ command, root, build: {}, plugins: [], env: {} })
+    const transform = plugin.transform as (code: string, id: string) => Promise<{ code: string }>
+    const { code } = await transform('# Title\n\nSome text\n', '/routes/page.mdx')
+    expect(code.includes('data-line="3"')).toBe(marked)
+  },
+)
+
 test('still compiles a page imported without ?raw', async () => {
   const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
   expect((await transform('# Slide\n', '/routes/page.mdx')).code).toContain('MDXContent')
