@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { findScrollTop } from './scrollToLine'
+import { findLineAt, findScrollTop } from './scrollToLine'
 
 describe("the place of VS Code's preview, as the editor scrolls", () => {
   const blocks = [
@@ -44,5 +44,32 @@ describe("the place of VS Code's preview, as the editor scrolls", () => {
     ]
     expect(findScrollTop(moved, 5, end)).toBe(200)
     expect(findScrollTop(moved, 7.5, end)).toBe(450)
+  })
+})
+
+describe('the line of the editor, as the preview scrolls', () => {
+  const blocks = [
+    { line: 3, top: 100 },
+    { line: 5, top: 200 },
+    { line: 10, top: 700 },
+  ]
+  const end = { line: 21, top: 1800 }
+
+  test("is a block's line when the page starts at its top", () => {
+    expect(findLineAt(blocks, 200, end)).toBe(5)
+  })
+
+  test('moves on between two blocks, a whole line at a time', () => {
+    expect(findLineAt(blocks, 450, end)).toBe(7)
+  })
+
+  test('is the first line at the top of the page, and the last at its bottom', () => {
+    expect(findLineAt(blocks, 0, end)).toBe(1)
+    expect(findLineAt(blocks, 1800, end)).toBe(20)
+  })
+
+  test('comes back to the line the preview scrolled to', () => {
+    for (const line of [3, 4, 8, 15])
+      expect(findLineAt(blocks, findScrollTop(blocks, line, end), end)).toBe(line)
   })
 })

@@ -149,11 +149,14 @@ function watchDiagnostics(context: vscode.ExtensionContext) {
 }
 
 /** What the preview's webview tells the extension. */
-type FromWebview = { type: 'source'; line: number; path: string } | { type: 'open'; url: string }
+type FromWebview =
+  | { type: 'source'; line: number; path: string }
+  | { type: 'scrolled'; line: number }
+  | { type: 'open'; url: string }
 
 /**
  * A page beside its source, as the development server shows it:
- * it follows the file being edited, and an MDX page scrolls with its editor, line by line.
+ * it follows the file being edited, and an MDX page and its editor scroll together, line by line, either way.
  * Vite's hot reload brings each change saved; a double click on the page opens the line it comes from.
  */
 class Preview {
@@ -178,6 +181,7 @@ class Preview {
       })
       this.panel.webview.onDidReceiveMessage((message: FromWebview) => {
         if (message.type === 'source') void this.openSource(message.path, message.line)
+        else if (message.type === 'scrolled') this.reveal(message.line)
         else void vscode.env.openExternal(vscode.Uri.parse(message.url))
       })
     }
@@ -206,8 +210,26 @@ class Preview {
   scroll(editor: vscode.TextEditor) {
     if (!this.panel || editor.document.languageId !== 'mdx') return
     if (findAddress(findRepositoryPath(editor.document.uri)) !== this.address) return
+    // The editor scrolls because the page did: sent back, the line would pull the page under the reader.
+    if (Date.now() < this.followingPage) return
     const line = (editor.visibleRanges[0]?.start.line ?? 0) + 1
     void this.panel.webview.postMessage({ scroll: { line, lines: editor.document.lineCount } })
+  }
+
+  /** Until when the editor follows the page, which whoever reads it scrolls. */
+  followingPage = 0
+
+  /** The editor of the page previewed, scrolled to the line at the top of the page, counted from 1. */
+  reveal(line: number) {
+    const editor = vscode.window.visibleTextEditors.find(
+      (shown) =>
+        shown.document.languageId === 'mdx' &&
+        findAddress(findRepositoryPath(shown.document.uri)) === this.address,
+    )
+    if (!editor) return
+    this.followingPage = Date.now() + 200
+    const position = new vscode.Position(line - 1, 0)
+    editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.AtTop)
   }
 
   /** The MDX page at an address of the site, opened at a line, counted from 1. */
@@ -246,7 +268,8 @@ const escape = (text: string) =>
 /**
  * The webview: a bar of buttons above a frame for the page, whose address the extension sends.
  * It hands the page the line to scroll to, again when the page has loaded,
- * and the extension the line of what is double-clicked (`apps/ecam/src/sourceLines.ts`).
+ * and the extension the line of what is double-clicked and the line the page shows at its top
+ * once whoever reads it scrolls it (`apps/ecam/src/sourceLines.ts`).
  * Signing in goes through the development server's sign-in, which lets the frame keep its session.
  */
 function renderPreview(origin: string, problem: string | undefined) {
@@ -292,6 +315,10 @@ ${
   window.addEventListener('message', ({ data, origin: from }) => {
     if (from === origin) {
       if (data?.type === 'learning:source') vscode.postMessage({ type: 'source', line: data.line, path: data.path })
+      if (data?.type === 'learning:scrolled') {
+        vscode.postMessage({ type: 'scrolled', line: data.line })
+        if (scroll) scroll = { ...scroll, line: data.line }
+      }
       if (data?.type === 'learning:ready') sendScroll()
       return
     }

@@ -9,17 +9,35 @@ export type Block = { line: number; top: number }
  * A block out of the order of its line, such as one a layout moves elsewhere, is left out.
  */
 export function findScrollTop(blocks: Block[], line: number, end: Block) {
-  // The first of the blocks of a line, a list before its first item.
-  const sorted = blocks
-    .filter((block) => block.line > 1 && block.line < end.line)
-    .sort((a, b) => a.line - b.line || a.top - b.top)
-    .filter((block, index, all) => all[index - 1]?.line !== block.line)
-  const descending = [{ line: 1, top: 0 }, ...findLongestDescent(sorted), end]
+  const descending = orderBlocks(blocks, end)
   const after = descending.findIndex((block) => block.line > line)
   if (after <= 0) return end.top
   const from = descending[after - 1]!
   const to = descending[after]!
   return from.top + ((to.top - from.top) * (line - from.line)) / (to.line - from.line)
+}
+
+/**
+ * The source line at a place of the page, the other way round,
+ * as the editor follows the page that whoever reads it scrolls: rounded down to a whole line.
+ */
+export function findLineAt(blocks: Block[], top: number, end: Block) {
+  const descending = orderBlocks(blocks, end)
+  const after = descending.findIndex((block) => block.top > top)
+  if (after <= 0) return after === 0 ? 1 : end.line - 1
+  const from = descending[after - 1]!
+  const to = descending[after]!
+  return Math.floor(from.line + ((to.line - from.line) * (top - from.top)) / (to.top - from.top))
+}
+
+/** The blocks to place lines by, from the top of the page to `end`, its bottom, in the order of their lines. */
+function orderBlocks(blocks: Block[], end: Block) {
+  // The first of the blocks of a line, a list before its first item.
+  const sorted = blocks
+    .filter((block) => block.line > 1 && block.line < end.line)
+    .sort((a, b) => a.line - b.line || a.top - b.top)
+    .filter((block, index, all) => all[index - 1]?.line !== block.line)
+  return [{ line: 1, top: 0 }, ...findLongestDescent(sorted), end]
 }
 
 /**
