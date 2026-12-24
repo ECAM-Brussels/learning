@@ -1,0 +1,48 @@
+{
+  "name": "@learning/playground",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "private": true,
+  "sideEffects": [
+    "*.css",
+    "*.remote.ts"
+  ],
+  "exports": {
+    "./Playground": "./src/Playground.tsx",
+    "./Example": "./src/Example.tsx",
+    "./Frame": "./src/Frame.tsx",
+    "./types.vite": "./types.vite.ts",
+    "./Loading": "./src/Loading.tsx"
+  },
+  "scripts": {
+    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",
+    "test:diagnostics": "bun test --conditions=development --conditions=browser",
+    "test:watch": "bun test --conditions=browser --watch"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "@learning/components": "workspace:*",
+    "@learning/core": "workspace:*",
+    "@learning/exercises": "workspace:*",
+    "@learning/mdx": "workspace:*",
+    "@solidjs/compiler": "catalog:",
+    "@solidjs/router": "catalog:",
+    "@solidjs/web": "catalog:",
+    "acorn": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-solid": "catalog:",
+    "mathlive": "catalog:",
+    "monaco-editor": "catalog:",
+    "satteri": "catalog:",
+    "solid-js": "catalog:",
+    "valibot": "catalog:"
+  }
+}

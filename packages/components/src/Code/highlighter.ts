@@ -1,4 +1,4 @@
-import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
+import { createHighlighterCore, type HighlighterCore, type LanguageRegistration } from 'shiki/core'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import { bundledLanguages } from 'shiki/langs'
 import { bundledThemes } from 'shiki/themes'
@@ -22,9 +22,37 @@ export function loadHighlighter() {
 }
 
 /**
+ * Formulas in MDX, `$…$` and `$$…$$`, read as LaTeX:
+ * MDX's grammar doesn't know them, and would read their braces as code.
+ */
+const mdxMath: LanguageRegistration = {
+  name: 'mdx-math',
+  scopeName: 'text.mdx.math',
+  injectTo: ['source.mdx'],
+  // Not inside a formula, where it would take the closing `$$` for an opening one.
+  injectionSelector:
+    'L:source.mdx -markup.math -markup.raw -markup.code -meta.embedded -string -comment',
+  repository: {},
+  patterns: (
+    [
+      ['\\$\\$', '\\$\\$', 'block'],
+      ['(?<![\\\\$])\\$(?!\\$)', '\\$', 'inline'],
+    ] as const
+  ).map(([begin, end, kind]) => ({
+    begin,
+    end,
+    name: `markup.math.${kind}.mdx`,
+    beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+    endCaptures: { 0: { name: 'constant.character.math.tex' } },
+    patterns: [{ include: 'text.tex.latex' }],
+  })),
+}
+
+/**
  * Loads a language's grammar and returns the name it has in the highlighter, `text` for one Shiki doesn't know.
  * TypeScript is read with TSX's grammar, which Monaco then also uses: Monaco has one language for both.
  * JavaScript's grammar already reads JSX.
+ * MDX's needs those of the code and the formulas it holds: without them, they show as plain text.
  */
 export async function loadLanguage(lang: string) {
   const name = ['ts', 'typescript', 'tsx'].includes(lang)
@@ -34,7 +62,10 @@ export async function loadLanguage(lang: string) {
       : lang
   const shiki = await loadHighlighter()
   if (shiki.getLoadedLanguages().includes(name)) return name
-  if (name === 'typescript') {
+  if (name === 'mdx') {
+    await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
+    await shiki.loadLanguage(bundledLanguages.mdx, mdxMath)
+  } else if (name === 'typescript') {
     const { default: tsx } = await bundledLanguages.tsx()
     await shiki.loadLanguage(tsx.map((grammar) => ({ ...grammar, name: 'typescript' })))
   } else if (name in bundledLanguages) {

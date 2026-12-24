@@ -1,0 +1,324 @@
+import { cn } from '@learning/components'
+import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
+import { CODE_THEME } from '@learning/components/src/Code/highlighter'
+import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
+import 'client-only'
+import * as monaco from 'monaco-editor'
+import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
+import { allowed } from './components'
+import { CodeSkeleton } from './Loading'
+import type { Issue } from './tree'
+import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
+
+setUpMonaco()
+const colours = colourMonaco(['mdx'])
+
+/** The component whose opening tag the cursor is in, as `<Factor expr="x" |`, and the text before it. */
+const OPENING_TAG = /<([A-Z][\w.]*)\s[^<>]*$/
+/** A component's name being typed, `<Fac|`. */
+const TAG_NAME = /<([A-Z][\w.]*)?$/
+
+/**
+ * Monaco's own settings for MDX indent after any tag, even `<Factor … />`, and close `_`, `**` and `'`,
+ * which LaTeX (`x_1`) and French (`l'expression`) type alone.
+ * It sets them once it meets the language and has loaded them: these replace them afterwards.
+ */
+async function replaceMdxSettings() {
+  await import('monaco-editor/languages/definitions/mdx/mdx')
+  await new Promise((resolve) => setTimeout(resolve))
+  monaco.languages.setLanguageConfiguration('mdx', {
+    autoClosingPairs: [
+      { open: '"', close: '"' },
+      { open: '`', close: '`' },
+      { open: '{', close: '}' },
+      { open: '(', close: ')' },
+      { open: '[', close: ']' },
+    ],
+    onEnterRules: [
+      ...['-', '+', '*'].map((marker) => ({
+        beforeText: new RegExp(`^\\s*\\${marker} .+`),
+        action: { indentAction: monaco.languages.IndentAction.None, appendText: `${marker} ` },
+      })),
+      // An opening tag alone on its line, its children below.
+      {
+        beforeText: /^\s*<[\w.]+(\s[^>]*)?(?<!\/)>\s*$/,
+        afterText: /^<\/[\w.]+>/,
+        action: { indentAction: monaco.languages.IndentAction.IndentOutdent },
+      },
+      {
+        beforeText: /^\s*<[\w.]+(\s[^>]*)?(?<!\/)>\s*$/,
+        action: { indentAction: monaco.languages.IndentAction.Indent },
+      },
+    ],
+  })
+}
+
+/** Each editor's TypeScript, by the address of its model. */
+const pageTypes = new Map<string, PageTypes>()
+
+/** How long TypeScript waits once the page stops changing before checking it again, in milliseconds. */
+const CHECK_DELAY = 400
+
+let configured = false
+/**
+ * Sets Monaco up for the playground's MDX, once:
+ * completes the components a page may use, with their usual props, and then their props.
+ */
+function configureMdx() {
+  if (configured) return
+  configured = true
+  monaco.languages.onLanguageEncountered('mdx', () => void replaceMdxSettings())
+  monaco.languages.registerHoverProvider('mdx', {
+    provideHover: (model, position) => pageTypes.get(model.uri.toString())?.hover(model, position),
+  })
+  monaco.languages.registerSignatureHelpProvider('mdx', {
+    signatureHelpTriggerCharacters: ['(', ','],
+    provideSignatureHelp: (model, position) =>
+      pageTypes.get(model.uri.toString())?.signature(model, position),
+  })
+  monaco.languages.registerCompletionItemProvider('mdx', {
+    triggerCharacters: ['<', ' ', '.'],
+    resolveCompletionItem: resolveCompletion,
+    async provideCompletionItems(model, position) {
+      // In the page's code, TypeScript's.
+      const code = await pageTypes.get(model.uri.toString())?.complete(model, position)
+      if (code) return code
+      const before = model.getValueInRange({
+        startLineNumber: position.lineNumber,
+        startColumn: 1,
+        endLineNumber: position.lineNumber,
+        endColumn: position.column,
+      })
+      const name = TAG_NAME.exec(before)
+      if (name) {
+        const start = position.column - name[0].length
+        const range = new monaco.Range(
+          position.lineNumber,
+          start,
+          position.lineNumber,
+          position.column,
+        )
+        return {
+          suggestions: Object.entries(allowed)
+            .filter(([, entry]) => entry.snippet)
+            .map(([label, entry]) => ({
+              label,
+              // What it replaces starts with `<`, which Monaco filters the suggestions by.
+              filterText: `<${label}`,
+              kind: monaco.languages.CompletionItemKind.Snippet,
+              detail: entry.module,
+              insertText: entry.snippet,
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            })),
+        }
+      }
+      const tag = OPENING_TAG.exec(before)
+      const entry = tag && Object.hasOwn(allowed, tag[1]!) ? allowed[tag[1]!] : undefined
+      const props = (await entry?.props()) ?? []
+      const word = model.getWordUntilPosition(position)
+      const range = new monaco.Range(
+        position.lineNumber,
+        word.startColumn,
+        position.lineNumber,
+        word.endColumn,
+      )
+      return {
+        suggestions: props.map((prop) => ({
+          label: prop,
+          kind: monaco.languages.CompletionItemKind.Property,
+          insertText: `${prop}="$1"`,
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range,
+        })),
+      }
+    },
+  })
+}
+
+/** What the page around the editor may ask it. */
+export type EditorHandle = {
+  /** Writes a snippet where the cursor is, `$1` being where it goes next. */
+  insert: (snippet: string) => void
+}
+
+/**
+ * The source of a page of the playground, in Monaco, as MDX:
+ * what is wrong in it is underlined, and `<` completes the components it may use.
+ * It fills the box it is in, or grows with its text (`grow`), as an example of the documentation does.
+ */
+export default function Editor(props: {
+  value: string
+  onChange: (value: string) => void
+  issues?: Issue[]
+  grow?: boolean
+  class?: string
+  ref?: (handle: EditorHandle) => void
+}) {
+  let container!: HTMLDivElement
+  let editor: monaco.editor.IStandaloneCodeEditor | undefined
+  const types = createPageTypes(untrack(() => props.value))
+  void loadTypes()
+  let checking: ReturnType<typeof setTimeout> | undefined
+  /** TypeScript's mistakes, a moment after the page stops changing. */
+  const check = () => {
+    clearTimeout(checking)
+    checking = setTimeout(() => {
+      const model = editor?.getModel()
+      if (!model) return
+      void types.diagnose(model).then((markers) => {
+        if (!model.isDisposed()) monaco.editor.setModelMarkers(model, 'typescript', markers)
+      })
+      // ESLint and the prose rules, loaded with the first check, once ESLint finds the `process` it reads.
+      void import('./process')
+        .then(() => import('./lint'))
+        .then(({ lintCode, lintProse }) => {
+          if (model.isDisposed()) return
+          const shadow = types.shadow()
+          monaco.editor.setModelMarkers(
+            model,
+            'eslint',
+            [...lintCode(shadow), ...lintProse(model.getValue(), shadow)].map((report) => {
+              const start = model.getPositionAt(report.start)
+              const end = model.getPositionAt(report.end)
+              return {
+                message: report.message,
+                severity:
+                  report.severity === 'error'
+                    ? monaco.MarkerSeverity.Error
+                    : monaco.MarkerSeverity.Warning,
+                startLineNumber: start.lineNumber,
+                startColumn: start.column,
+                endLineNumber: end.lineNumber,
+                endColumn: end.column,
+              }
+            }),
+          )
+        })
+    }, CHECK_DELAY)
+  }
+
+  createEffect(
+    () => props.value,
+    (value) => {
+      if (editor && editor.getValue() !== value) editor.setValue(value)
+    },
+  )
+  const mark = (issues: readonly Issue[]) => {
+    const model = editor?.getModel()
+    if (!model) return
+    monaco.editor.setModelMarkers(
+      model,
+      'playground',
+      issues.map((issue) => ({
+        message: issue.message,
+        severity:
+          issue.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+        startLineNumber: issue.position.line,
+        startColumn: issue.position.column,
+        endLineNumber: issue.position.endLine,
+        endColumn: issue.position.endColumn,
+      })),
+    )
+  }
+  createEffect(() => props.issues ?? [], mark)
+
+  const [loaded, setLoaded] = createSignal(false, { name: 'playground-editor-loaded' })
+
+  onSettled(() => {
+    let disposed = false
+    void colours.then(() => {
+      if (disposed) return
+      configureMdx()
+      const font = getComputedStyle(container)
+      editor = monaco.editor.create(container, {
+        // The source as it is now: the effect above follows it from here.
+        value: untrack(() => props.value),
+        language: 'mdx',
+        theme: CODE_THEME,
+        fontFamily: font.fontFamily,
+        fontSize: Number.parseFloat(font.fontSize),
+        lineHeight: Number.parseFloat(font.lineHeight),
+        padding: { top: CODE_PADDING, bottom: CODE_PADDING },
+        lineNumbersMinChars: LINE_NUMBERS.minDigits,
+        lineDecorationsWidth: LINE_NUMBERS.gap,
+        glyphMargin: false,
+        folding: false,
+        wordWrap: 'on',
+        minimap: { enabled: false },
+        automaticLayout: true,
+        fixedOverflowWidgets: true,
+        scrollBeyondLastLine: false,
+        renderLineHighlightOnlyWhenFocus: true,
+        overviewRulerLanes: 0,
+        hover: { above: false },
+        scrollbar: { alwaysConsumeMouseWheel: !untrack(() => props.grow) },
+        // Words of the page would only repeat its text.
+        wordBasedSuggestions: 'off',
+        // French typography puts them before `:`, `?` and `!`.
+        unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
+      })
+      setLoaded(true)
+      pageTypes.set(editor.getModel()!.uri.toString(), types)
+      editor.onDidChangeModelContent(() => {
+        const value = editor!.getValue()
+        types.update(value)
+        check()
+        props.onChange(value)
+      })
+      check()
+      // Those found while Monaco loaded: the effect above marks the next ones.
+      mark(untrack(() => props.issues ?? []))
+      if (untrack(() => props.grow)) {
+        const fit = () => {
+          container.style.height = `${editor!.getContentHeight()}px`
+          editor!.layout()
+        }
+        editor.onDidContentSizeChange(fit)
+        fit()
+      }
+      props.ref?.({
+        insert: (snippet) => {
+          const model = editor!.getModel()!
+          const { lineNumber } = editor!.getPosition()!
+          // A block, on lines of its own: after the line the cursor is on, unless it is empty.
+          const empty = model.getLineContent(lineNumber).trim() === ''
+          const end = model.getLineMaxColumn(lineNumber)
+          editor!.setPosition({ lineNumber, column: empty ? 1 : end })
+          editor!.focus()
+          const controller = editor!.getContribution('snippetController2') as {
+            insert: (template: string) => void
+          } | null
+          controller?.insert(empty ? `${snippet}\n` : `\n\n${snippet}\n`)
+        },
+      })
+    })
+    return () => {
+      disposed = true
+      clearTimeout(checking)
+      const model = editor?.getModel()
+      if (model) pageTypes.delete(model.uri.toString())
+      types.dispose()
+      editor?.dispose()
+      model?.dispose()
+      editor = undefined
+    }
+  })
+
+  return (
+    <div
+      ref={container}
+      class={cn(
+        'bg-white font-mono text-sm/normal',
+        '[&_.monaco-editor]:[--vscode-editor-background:var(--color-white)]! [&_.monaco-editor]:[--vscode-editorGutter-background:var(--color-white)]!',
+        props.grow ? 'min-h-24' : 'h-full',
+        props.class,
+      )}
+    >
+      {/* Until Monaco is there, which then adds its own elements beside it. */}
+      <Show when={!loaded()}>
+        <CodeSkeleton class={props.grow ? 'space-y-2 py-3' : undefined} />
+      </Show>
+    </div>
+  )
+}

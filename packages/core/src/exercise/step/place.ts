@@ -1,6 +1,6 @@
 import { useLocation } from '@solidjs/router'
 import { createMemo, untrack, useContext } from 'solid-js'
-import { exerciseAnchor, StepContext } from '../context'
+import { AnswerStorage, exerciseAnchor, StepContext } from '../context'
 
 /**
  * Where a step's answers are saved: under the page and its sequence's id, at its position.
@@ -12,6 +12,7 @@ export function useStepPlace(props: { id?: string }) {
   /** The position a generated sequence gives this question, which it claims once. */
   const slot = untrack(() => inherited?.().claim?.())
   const location = useLocation()
+  const storage = useContext(AnswerStorage)
   const sequenceContext = createMemo(() => {
     const sequenceId = props.id ?? inherited?.().sequenceId
     // Answers are saved under the page and this id: steps without one would share, and overwrite, each other's.
@@ -20,7 +21,7 @@ export function useStepPlace(props: { id?: string }) {
         'An exercise needs an id, given to it or to the Sequence around it, to save its answers',
       )
     }
-    return { url: location.pathname, sequenceId }
+    return { url: storage?.url ?? location.pathname, sequenceId }
   })
   const stepContext = createMemo(() => ({
     ...sequenceContext(),

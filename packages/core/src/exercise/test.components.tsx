@@ -48,6 +48,10 @@ await mock.module('@learning/components', async () => {
     },
   }))
   const { PointInput } = await import('../../../components/src/PointInput')
+  const { Geogebra } = await import('../../../components/src/Geogebra')
+  const { Formula } = await import('../../../components/src/Formula')
+  const { Steps } = await import('../../../components/src/LearningSequence')
+  const { createContext } = await import('solid-js')
   return {
     ...progress,
     ...notation,
@@ -86,6 +90,12 @@ await mock.module('@learning/components', async () => {
     ),
     preloadMathLive: () => {},
     Youtube: (props: { src: string }) => <div data-testid="video" data-src={props.src} />,
+    Geogebra,
+    Formula,
+    Steps,
+    // reveal.js needs a real browser; drawing on a deck, a server.
+    Deck: (props: { children?: JSX.Element }) => <div data-testid="deck">{props.children}</div>,
+    AnnotationsContext: createContext(null),
     Highlight: (props: { code: string }) => <pre>{props.code}</pre>,
     Latex: (props: { value: string }) => <span>{props.value}</span>,
     Python: () => null,

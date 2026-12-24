@@ -29,6 +29,7 @@ const components = {
   Code: named('Code'),
   Formula: named('Formula'),
   Highlight: named('Highlight'),
+  Playground: named('Playground'),
   Steps: named('Steps'),
 }
 const page = (source: string) => compile(source, components).tree
@@ -78,6 +79,13 @@ describe('what a teacher writes becomes', () => {
       code: 'print(1)',
     })
     expect(page('```mdx\n# Titre\n```')).toMatchObject({ type: 'Highlight', lang: 'jsx' })
+  })
+
+  test('a playground for an MDX block marked playground, whose page shows beside it', () => {
+    expect(page('```mdx playground\n# Titre\n```')).toEqual({
+      type: 'Playground',
+      code: '# Titre',
+    })
   })
 
   test('formulas, rendered as the page is built', () => {

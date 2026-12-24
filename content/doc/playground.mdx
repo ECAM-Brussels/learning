@@ -1,0 +1,99 @@
+---
+title: Le bac à sable
+---
+
+# Le bac à sable
+
+Le [bac à sable](/playground) laisse écrire une page et la voir aussitôt,
+sans rien installer ni se connecter :
+le code à gauche,
+la page à droite.
+Il sert à découvrir la plateforme,
+par exemple pendant une présentation à des collègues ou à des étudiant·es,
+et à essayer un exercice avant de l'ajouter à un cours.
+
+## Ce qu'il garde
+
+Les pages et les réponses restent dans le navigateur qui les a écrites :
+rien n'est envoyé à la base de données,
+même pour une personne connectée,
+et personne d'autre ne les voit.
+Elles disparaissent si l'on efface les données du site.
+Chaque page garde ses réponses à part,
+et « Effacer les réponses » les supprime pour recommencer ses exercices.
+
+« Partager » copie un lien qui contient toute la page :
+la personne qui l'ouvre en reçoit une copie,
+qu'elle peut modifier sans changer l'originale.
+
+## Ce qu'il accepte
+
+Une page du bac à sable s'écrit comme une [page de cours](/doc/writing) :
+texte en Markdown,
+formules,
+encadrés,
+étapes,
+présentations
+et code coloré.
+Ses composants sont choisis à l'avance :
+des exercices de mathématiques (`Factor`, `Expand`, `Derivative`, `MultipleChoice`…),
+`Sequence`,
+les figures (`Figure`),
+`Geogebra` et `Youtube`.
+Tapez `<` dans l'éditeur pour les voir,
+ou choisissez-en un dans le menu « Insérer » :
+il s'ajoute avec un exemple de ses données.
+
+Une page peut aussi calculer,
+comme dans un cours :
+`expr`, `vector`, `matrix`, `tex`, `createStep` et les autres outils de `@learning/core`
+s'utilisent sans les importer.
+
+```mdx playground
+export const f = expr('x^2 - 4')
+
+La dérivée de $f(x) = x^2 - 4$ vaut {tex`${f.diff()}`}.
+
+<Factor id="f" expr={f} />
+```
+
+L'éditeur complète ce que l'on tape et montre la documentation de chaque fonction au survol.
+Il souligne :
+
+- en rouge, ce que TypeScript refuse : un nom inconnu, une donnée qu'un exercice ne prend pas, un calcul impossible ;
+- en jaune, ce que les règles des cours signalent :
+  l'espace avant `?` ou `:`, l'écriture inclusive, une variable jamais utilisée.
+
+Une erreur est rappelée au-dessus de la page,
+avec sa ligne ;
+la page garde son dernier état lisible jusqu'à ce qu'elle soit corrigée.
+Quand la page tarde à suivre ce que l'on écrit,
+« Mise à jour… » s'affiche dans son coin.
+Un bloc `python run` est seulement affiché.
+
+Le code d'une page s'exécute à part,
+dans un cadre isolé du site :
+il ne voit ni la session de la personne qui l'ouvre,
+ni ses autres pages,
+même ouvert depuis un lien partagé.
+
+## Dans la documentation
+
+Un bloc `mdx playground` montre un bac à sable dans une page :
+le lecteur ou la lectrice modifie l'exemple et voit le résultat,
+et « Ouvrir dans le bac à sable » l'emporte dans une page à soi.
+Les réponses de cet exemple ne sont gardées que tant que la page est ouverte.
+
+````md
+```mdx playground
+Factorisez :
+
+<Factor id="exemple" expr="x^2 - 4" />
+```
+````
+
+```mdx playground
+Factorisez :
+
+<Factor id="exemple" expr="x^2 - 4" />
+```

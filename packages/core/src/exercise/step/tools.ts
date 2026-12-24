@@ -4,10 +4,11 @@ import {
   createOptimistic,
   createSignal,
   snapshot,
+  useContext,
   type Accessor,
 } from 'solid-js'
 import { hasPermissions } from '../../permissions'
-import type { ExerciseContext } from '../context'
+import { AnswerStorage, type ExerciseContext } from '../context'
 import type { Options } from '../options'
 import type { StepSchema } from '../stepProps'
 import type { StepPlace } from './place'
@@ -29,12 +30,14 @@ type ToolsContext<S extends StepSchema> = {
  */
 export function useReset<S extends StepSchema>(ctx: ToolsContext<S>) {
   const { place, saved, options, canSubmit, exerciseContext } = ctx
+  // Answers kept apart from the server are the reader's own to delete.
+  const isolated = useContext(AnswerStorage) !== null
   /**
    * The permission, apart from what decides whether it matters, and asked only once it does (lazy):
    * an async memo reading a memo that waits on the options' makes Solid's dev build take it for
    * a read after its await, and error.
    */
-  const canDeleteOwn = createMemo(async () => hasPermissions(['exercise:deleteOwn']), {
+  const canDeleteOwn = createMemo(async () => isolated || hasPermissions(['exercise:deleteOwn']), {
     name: 'step-can-delete-own',
     lazy: true,
   })
@@ -67,6 +70,7 @@ export function useReset<S extends StepSchema>(ctx: ToolsContext<S>) {
 
 /** The answers of the class to the exercise, live, for whoever may read them: on its first step only. */
 export function useStats(ctx: Pick<ToolsContext<StepSchema>, 'place' | 'exerciseContext'>) {
+  const isolated = useContext(AnswerStorage) !== null
   // Lazy, as `canDeleteOwn` in `useReset`.
   const canReadStats = createMemo(async () => hasPermissions(['exercise:read']), {
     name: 'step-can-read-stats',
@@ -75,7 +79,7 @@ export function useStats(ctx: Pick<ToolsContext<StepSchema>, 'place' | 'exercise
   return createMemo(
     () => {
       const watch = ctx.exerciseContext().watchStats
-      if (!watch || ctx.place.stepContext().position !== 0) return null
+      if (isolated || !watch || ctx.place.stepContext().position !== 0) return null
       return canReadStats() ? watch : null
     },
     { name: 'step-watch-stats' },

@@ -22,7 +22,7 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "acorn": "^8.19.0",
+    "acorn": "catalog:",
     "es-toolkit": "catalog:",
     "pyodide": "^314.0.8",
     "sucrase": "^3.35.1"

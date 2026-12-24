@@ -18,7 +18,7 @@
   "dependencies": {
     "@solidjs/web": "catalog:",
     "katex": "catalog:",
-    "satteri": "^0.11.7",
+    "satteri": "catalog:",
     "solid-js": "catalog:",
     "valibot": "catalog:",
     "vite-plugin-satteri": "^0.3.13",
@@ -31,6 +31,8 @@
     "./teachers": "./teachers.ts",
     "./vite": "./vite.ts",
     "./frontmatter": "./frontmatter.ts",
+    "./issues": "./issues.ts",
+    "./fence": "./fence.ts",
     "./directives": "./directives.ts",
     "./coaches": "./coaches.ts"
   }

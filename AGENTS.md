@@ -142,6 +142,12 @@ following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`
 Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
 whose vertices and nodes keep their place from one step of an algorithm to the next.
 
+## The playground
+
+`/playground` and the documentation's `mdx playground` blocks show a page that a visitor writes,
+whose code runs in a sandboxed frame of an opaque origin, never on the site's:
+its rules are in `packages/playground/AGENTS.md`.
+
 ## Narrated videos
 
 A narrated video is a `.video.ts` script beside its page: follow the `narrated-video` skill (`.claude/skills/narrated-video/SKILL.md`).
@@ -369,6 +375,11 @@ and Solid reports it in the browser console (`Hydration key miss`, `INVALID_HTML
   `clientOnly(() => import('./Monaco'))`, and start that module with `import 'client-only'`.
   The server's build leaves out what `clientOnly` loads (`clientOnlyLoaders` in `apps/ecam/vite.config.ts`),
   and fails on a module marked `client-only` that it still reaches.
+- The server's build registers a module's server functions (`'use server'`) by importing it for its side effects:
+  a package that lists its `sideEffects` lists `*.remote.ts` there,
+  or a module that only the browser imports, such as the playground's, answers as unknown in production only.
+  What the server's bundle leaves out, such as a native module (satteri), is a dependency of `apps/ecam`,
+  the only one whose dependencies the server's image installs.
 - A module that holds the database, the secrets or the server's requests
   (`@learning/db`, `@learning/auth`'s `auth.ts`, `roles.ts`, the middleware) starts with `import 'server-only'`:
   the browser's build fails on it, naming the module that imported it.

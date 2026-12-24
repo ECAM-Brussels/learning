@@ -75,6 +75,7 @@ describe('readFence', () => {
     ['tsx', 'framework="vue"', '`framework` is "solid" or "react"'],
     ['tsx', 'side', '`side` only applies to a block that runs, with `framework="…"`'],
     ['bash', 'run', 'a code block in `bash`, which takes none'],
+    ['mdx', 'run', '`run` is not an option of a code block in `mdx`: it takes `playground`'],
   ])('%s %s', (lang, meta, message) => {
     expect(readFence(lang, meta, 'a\nb').issues.join('\n')).toContain(message)
   })

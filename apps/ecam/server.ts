@@ -2,7 +2,7 @@
 import type { Serve } from 'bun'
 import { promisify } from 'node:util'
 import { gzip as gzipAsync } from 'node:zlib'
-import { securityHeaders } from './csp'
+import { findSecurityHeaders, publicFileHeaders } from './csp'
 
 // The server bundle (entry: `virtual:solid-ssr-handler`) only exists after `vite build`,
 // so it is imported through a non-literal specifier and typed from the plugin's declarations.
@@ -72,8 +72,9 @@ async function respond(request: Request) {
     const file = Bun.file(`./dist/client${path}`)
     if (await file.exists()) {
       const type = MIME[ext] ?? 'application/octet-stream'
-      if (!compressible.has(ext)) return new Response(file, { headers: { 'Content-Type': type } })
-      const headers = { 'Content-Type': type, Vary: 'Accept-Encoding' }
+      if (!compressible.has(ext))
+        return new Response(file, { headers: { 'Content-Type': type, ...publicFileHeaders } })
+      const headers = { 'Content-Type': type, Vary: 'Accept-Encoding', ...publicFileHeaders }
       if (!/\bgzip\b/.test(request.headers.get('Accept-Encoding') ?? ''))
         return new Response(file, { headers })
       return new Response(await gzip(path, file), {
@@ -101,7 +102,9 @@ export default {
     } catch {
       response = new Response(response.body, response)
     }
-    for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value)
+    const path = new URL(request.url).pathname
+    for (const [name, value] of Object.entries(findSecurityHeaders(path)))
+      response.headers.set(name, value)
     return response
   },
 } satisfies Serve.Options<undefined>
