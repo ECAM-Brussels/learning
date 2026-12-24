@@ -12,14 +12,18 @@ const jsLangs: Record<string, string> = {
  * The options a code block takes after its language, `true` for a word and `string` for `name="value"`.
  * `run` is the word that makes a Python block run; a JavaScript block runs with `framework`.
  */
-const options: Record<'python' | 'js', Record<string, true | string>> = {
+const options: Record<'python' | 'js' | 'mdx', Record<string, true | string>> = {
   python: { run: true, math: true, highlight: '', manual: true, side: true },
   js: { framework: '', root: '', highlight: '', manual: true, side: true },
+  // An example that the reader edits, and sees as a page beside it (`@learning/playground`).
+  mdx: { playground: true },
 }
 
 type Fence = {
   /** Whether the block is an editor that runs, rather than highlighted code. */
   runs: boolean
+  /** Whether the block, in MDX, is a playground: an editor beside the page it writes. */
+  playground?: boolean
   /** The props of `Code`, for a block that runs. */
   props: Record<string, unknown>
   /** What is wrong with its options, which the pipeline leaves out and `issues.ts` reports. */
@@ -50,7 +54,14 @@ export function readFence(
     given.set(name, value ?? true)
   }
 
-  const kind = lang === 'python' ? 'python' : lang && lang in jsLangs ? 'js' : undefined
+  const kind =
+    lang === 'python'
+      ? 'python'
+      : lang === 'mdx'
+        ? 'mdx'
+        : lang && lang in jsLangs
+          ? 'js'
+          : undefined
   const allowed: Record<string, true | string> = kind ? options[kind] : {}
   for (const [name, value] of given) {
     if (!(name in allowed)) {
@@ -89,7 +100,7 @@ export function readFence(
     kind === 'python'
       ? flag('run')
       : kind === 'js' && (framework === 'solid' || framework === 'react')
-  if (kind && !runs) {
+  if (kind && kind !== 'mdx' && !runs) {
     const needs = kind === 'python' ? '`run`' : '`framework="…"`'
     for (const name of ['math', 'root', 'highlight', 'manual', 'side'].filter((n) =>
       given.has(n),
@@ -109,6 +120,8 @@ export function readFence(
   const hidden = marker === -1 ? undefined : lines.slice(marker + 1).join('\n')
 
   const highlight = readLines(text('highlight') ?? '', shown.split('\n').length, issues)
+  if (kind === 'mdx' && flag('playground'))
+    return { runs: false, playground: true, props: {}, issues }
   if (!runs) return { runs: false, props: {}, issues }
   const root = text('root')
   const shared = {

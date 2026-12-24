@@ -21,6 +21,8 @@ export type Components = Partial<
       lang?: string
       code: string
     }>
+    /** An `mdx playground` block: an editor of MDX beside the page it writes. */
+    Playground: Component<{ code: string }>
     /** A formula KaTeX rendered as the page was built. */
     Formula: Component<{ html: string }>
     Steps: Component<{

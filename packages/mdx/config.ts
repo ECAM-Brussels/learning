@@ -54,6 +54,7 @@ const code = defineMdastPlugin({
     // What the options of a block don't say is left out: the checks of the page report it (`issues.ts`).
     const fence = readFence(node.lang, node.meta, node.value)
     if (fence.runs) return jsx('Code', fence.props as never)
+    if (fence.playground) return jsx('Playground', { code: node.value })
     return jsx('Highlight', {
       lang: node.lang === 'mdx' ? 'jsx' : node.lang,
       code: node.value,
