@@ -72,5 +72,9 @@ export default {
         '@solidjs/diagnostics',
       ],
     },
+    'packages/playground': {
+      // The tests run it in a process of its own (`parse.testing.ts`).
+      entry: ['src/parse.cli.ts'],
+    },
   },
 } satisfies KnipConfig

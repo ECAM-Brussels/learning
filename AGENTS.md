@@ -142,6 +142,11 @@ following the `jsxgraph-figure` skill (`.claude/skills/jsxgraph-figure/SKILL.md`
 Draw a graph or a tree, as in algorithms, with `GraphDiagram` and `TreeDiagram` (`packages/components/src/Diagrams.tsx`),
 whose vertices and nodes keep their place from one step of an algorithm to the next.
 
+## The playground
+
+`/playground` and the documentation's `mdx playground` blocks show a page that a visitor writes, and run none of it:
+its rules are in `packages/playground/AGENTS.md`.
+
 ## Narrated videos
 
 A narrated video is a `.video.ts` script beside its page: follow the `narrated-video` skill (`.claude/skills/narrated-video/SKILL.md`).

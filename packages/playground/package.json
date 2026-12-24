@@ -1,0 +1,38 @@
+{
+  "name": "@learning/playground",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./Playground": "./src/Playground.tsx",
+    "./Example": "./src/Example.tsx"
+  },
+  "scripts": {
+    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",
+    "test:diagnostics": "bun test --conditions=development --conditions=browser",
+    "test:watch": "bun test --conditions=browser --watch"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "catalog:",
+    "@types/bun": "catalog:"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@learning/components": "workspace:*",
+    "@learning/core": "workspace:*",
+    "@learning/exercises": "workspace:*",
+    "@learning/mdx": "workspace:*",
+    "@solidjs/router": "catalog:",
+    "@solidjs/web": "catalog:",
+    "acorn": "catalog:",
+    "monaco-editor": "catalog:",
+    "satteri": "catalog:",
+    "solid-js": "catalog:",
+    "valibot": "catalog:"
+  }
+}

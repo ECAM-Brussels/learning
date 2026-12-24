@@ -1,0 +1,152 @@
+/** The pages the playground starts from, as « Nouvelle page » offers them. */
+export const templates = [
+  {
+    name: 'Découvrir le bac à sable',
+    source: `---
+title: Bienvenue dans le bac à sable
+---
+
+# Bienvenue dans le bac à sable
+
+Écrivez à gauche,
+la page s'affiche à droite.
+Le texte s'écrit en **Markdown**,
+les formules entre dollars, comme $f(x) = x^2$,
+ou sur une ligne à part :
+
+$$
+\\int_0^1 x^2 \\, \\mathrm{d}x = \\frac{1}{3}
+$$
+
+:::definition[Dérivée]
+La dérivée de $f$ en $a$ est la limite de son taux d'accroissement,
+si elle existe.
+:::
+
+## Un exercice
+
+Chaque exercice a un \`id\`, qui nomme ses réponses dans la page.
+Répondez-y : votre réponse reste dans ce navigateur.
+
+<Factor id="factoriser" expr="x^2 - 5x + 6" />
+
+## Une figure
+
+<Figure fit={[[0, 0], [4, 3]]} margin={1} wholeUnits label="Un triangle rectangle">
+  <Figure.Grid />
+  <Figure.Polygon points={[[0, 0], [4, 0], [4, 3]]} names={["A", "B", "C"]} />
+  <Figure.RightAngle at={[4, 0]} towards={[[0, 0], [4, 3]]} />
+</Figure>
+
+Tapez \`<\` pour voir les composants disponibles,
+ou choisissez-en un dans le menu « Insérer ».
+`,
+  },
+  {
+    name: "Une série d'exercices",
+    source: `---
+title: Factoriser
+---
+
+# Factoriser un trinôme
+
+Une série se fait dans l'ordre,
+un exercice à la fois.
+
+<Sequence id="factorisations">
+  <Factor expr="x^2 - 9" />
+  <Factor expr="x^2 + 6x + 9" />
+  <Factor expr="x^2 - 5x + 6" />
+</Sequence>
+
+:::info[Après une erreur]
+L'exercice guide l'étudiant·e selon son erreur,
+puis lui repose la question.
+:::
+`,
+  },
+  {
+    name: 'Une présentation',
+    source: `:::::deck[title="Les dérivées" subtitle="Analyse 1"]
+
+# Définition
+
+## Taux d'accroissement
+
+La dérivée de $f$ en $a$ est la limite
+
+$$
+f'(a) = \\lim_{h \\to 0} \\frac{f(a + h) - f(a)}{h}
+$$
+
+. . .
+
+si cette limite existe.
+
+# Exercice
+
+## À vous
+
+<Derivative id="derivee" f="x^3 - 2x" />
+
+<Deck.Standout>Des questions ?</Deck.Standout>
+
+:::::
+`,
+  },
+  {
+    name: 'Une page vide',
+    source: `# Nouvelle page
+
+`,
+  },
+]
+
+/**
+ * What « Insérer » writes besides the components, in Monaco's snippet syntax:
+ * `$1` is where the cursor goes, and a dollar of the page is written `\\$`.
+ */
+export const markdownSnippets = [
+  {
+    name: 'Une formule',
+    snippet: `\\$\\$
+\${1:x^2}
+\\$\\$
+`,
+  },
+  {
+    name: 'Une définition',
+    snippet: `:::definition[\${1:Titre}]
+\${2:La définition.}
+:::
+`,
+  },
+  {
+    name: 'Un exemple',
+    snippet: `:::example[\${1:Titre}]
+\${2:L'exemple.}
+:::
+`,
+  },
+  {
+    name: 'Deux colonnes',
+    snippet: `:::div[grid grid-cols-1 gap-8 md:grid-cols-2]
+
+\${1:À gauche.}
+
+\${2:À droite.}
+
+:::
+`,
+  },
+  {
+    name: 'Des étapes, une à la fois',
+    snippet: `:::steps
+
+1. \${1:Première étape.}
+2. \${2:Deuxième étape.}
+
+:::
+`,
+  },
+]
