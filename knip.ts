@@ -69,10 +69,16 @@ export default {
         // the playground compiles pages with satteri.
         'es-toolkit',
         'satteri',
-        // Named in vite.config.ts: optimizeDeps, ssr.noExternal, and the Solid plugin's `diagnostics`.
+        // Named in vite.config.ts: optimizeDeps, ssr.noExternal, the Solid plugin's `diagnostics`,
+        // and the browser's `path` for ESLint.
         'better-auth',
         '@solidjs/diagnostics',
+        'pathe',
       ],
+    },
+    'packages/vscode': {
+      // VS Code loads their builds, `dist/extension.js` and the tests' `dist/suite.js` (build.ts).
+      entry: ['src/extension.ts', 'e2e/suite.ts'],
     },
     'packages/playground': {
       // The tests run it in a process of its own (`parse.testing.ts`).

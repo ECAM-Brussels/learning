@@ -61,6 +61,21 @@ export const findSecurityHeaders = (path: string) =>
   path === PLAYGROUND_FRAME ? frameHeaders : securityHeaders
 
 /**
+ * The development server's headers, which let VS Code's preview of a page (`packages/vscode`)
+ * show it in a frame of its webview, inside VS Code's window: the site's own pages stay out of others'.
+ */
+export function findDevelopmentHeaders(path: string) {
+  const headers = findSecurityHeaders(path)
+  return {
+    ...headers,
+    'Content-Security-Policy': headers['Content-Security-Policy'].replace(
+      "frame-ancestors 'self'",
+      "frame-ancestors 'self' vscode-webview: vscode-file:",
+    ),
+  }
+}
+
+/**
  * Sent with the site's files, its scripts, styles and fonts, which hold no one's data:
  * the playground's frame loads them, and the browser counts its opaque origin as another site's.
  */

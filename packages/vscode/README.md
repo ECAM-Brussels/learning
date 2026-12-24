@@ -1,0 +1,32 @@
+# Learning : pages MDX
+
+Ce que VS Code ajoute, pour ce dépôt,
+aux pages MDX et au code des cours,
+comme le fait l'éditeur du bac à sable (`/playground`) :
+
+- les formules, `$…$` et `$$…$$`, et les gabarits `` tex`…` `` colorés comme du LaTeX ;
+- les directives, `:::definition[Titre]`, colorées comme des balises ;
+- la formule sous la souris, rendue dans une infobulle,
+  ou l'erreur qui empêche la page de la montrer ;
+- la complétion des directives après `:::`,
+  des exercices et des composants après `<`, avec l'`import` qui leur manque,
+  et des compétences dans `skill="…"`, dont la souris donne le nom ;
+- une compétence inconnue et un `id` d'exercice déjà pris, soulignés ;
+- le plan de la page et ses replis : titres, directives, exercices ;
+- l'aperçu d'une page à côté de son code
+  (« Learning : Aperçu de la page », <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd>),
+  tel que le serveur de développement la montre,
+  qui suit le fichier ouvert et le titre en cours de lecture ;
+  un double clic sur la page ouvre la ligne d'où elle vient,
+  et « Se connecter… » la montre à qui l'on veut.
+
+L'éditeur du bac à sable fait de même :
+tous deux tiennent ce qu'ils savent d'une page de `@learning/mdx/language`,
+et leurs composants de `@learning/mdx/snippets`.
+
+`bun run install-extension` dans `packages/vscode` la construit et l'installe ;
+le conteneur de développement l'installe à chaque ouverture.
+
+`bun run test:vscode` ouvre une page de cours dans VS Code lui-même, sans fenêtre (`e2e/`),
+comme le fait la CI ;
+`VSCODE_EXECUTABLE` y désigne un VS Code installé, qui évite d'en télécharger un.

@@ -39,6 +39,7 @@
     "acorn": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-solid": "catalog:",
+    "katex": "catalog:",
     "mathlive": "catalog:",
     "monaco-editor": "catalog:",
     "satteri": "catalog:",

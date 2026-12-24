@@ -6,9 +6,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { normalizePath, PageFileSystemRouter, routePathFromFile } from 'filesystem-routing'
 import { fileRoutes } from 'filesystem-routing/vite'
 import { readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { defineConfig, parseSync, type Plugin } from 'vite'
-import { findSecurityHeaders } from './csp.ts'
+import { findDevelopmentHeaders } from './csp.ts'
 import { pageFolders } from './pageFolders.js'
 
 const extensions = ['mdx', 'tsx', 'ts']
@@ -79,7 +80,8 @@ const watchPageFolders = (): Plugin => ({
 })
 
 /**
- * The headers of production (`server.ts`), so that what the policy blocks shows while a page is written.
+ * The headers of production (`server.ts`), so that what the policy blocks shows while a page is written,
+ * but for VS Code's preview, which shows pages in a frame.
  * Vite's `server.headers` leaves out the pages that the server renders.
  */
 const sendSecurityHeaders = (): Plugin => ({
@@ -87,7 +89,7 @@ const sendSecurityHeaders = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       const path = new URL(request.url ?? '/', 'http://localhost').pathname
-      for (const [name, value] of Object.entries(findSecurityHeaders(path)))
+      for (const [name, value] of Object.entries(findDevelopmentHeaders(path)))
         response.setHeader(name, value)
       next()
     })
@@ -165,8 +167,20 @@ const workerBoundaryMarkers = (): Plugin => ({
   load: (id) => (id === '\0client-only' ? 'export {}' : null),
 })
 
+/**
+ * ESLint, which the playground runs in the browser, reads Node's `path`: there it gets pathe's, which works the same,
+ * rather than Vite's empty stand-in, which warns at each read. The server keeps Node's.
+ */
+const pathe = createRequire(import.meta.url).resolve('pathe')
+const browserPath = {
+  name: 'browser-path',
+  resolveId: (source: string, importer?: string) =>
+    /^(?:node:)?path$/.test(source) && importer?.includes('/eslint/') ? pathe : undefined,
+}
+
 export default defineConfig({
   plugins: [
+    { ...browserPath, enforce: 'pre', applyToEnvironment: (env) => env.name === 'client' },
     sendSecurityHeaders(),
     clientOnlyLoaders(),
     stripSolutions(),
@@ -201,6 +215,8 @@ export default defineConfig({
   worker: {
     plugins: () => [workerBoundaryMarkers()],
   },
+  // Dependencies are bundled apart, as the browser loads them while developing.
+  environments: { client: { optimizeDeps: { rolldownOptions: { plugins: [browserPath] } } } },
   server: {
     port: 3000,
     // The dev container sets it to 0.0.0.0, so that its published port reaches Vite.

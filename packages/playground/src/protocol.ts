@@ -14,6 +14,8 @@ export type ToFrame =
   /** Runs a compiled page, its answers kept under `url`, starting from those already saved. */
   | { type: 'run'; id: number; page: FunctionBody; url: string; answers: Record<string, string> }
   | { type: 'answer'; id: number; answer: ServerAnswer | { error: string } }
+  /** Scrolls to a heading of levels 1 to 3, by its place among them, from 0: the one the editor shows. */
+  | { type: 'scroll'; heading: number }
 
 /** What the frame sends the page around it. */
 export type FromFrame =
@@ -24,6 +26,8 @@ export type FromFrame =
   | { type: 'error'; message: string }
   /** The run `id` has shown, what it waits for loaded. */
   | { type: 'shown'; id: number }
+  /** A double click on what starts on this line of the source, counted from 1, for the editor to go there. */
+  | { type: 'source'; line: number }
 
 /** The address of the frame, which the server sends sandboxed (`apps/ecam/csp.ts`). */
 export const FRAME_PATH = '/playground/frame'

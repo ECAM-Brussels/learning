@@ -1,4 +1,5 @@
 import { tw } from '@learning/components'
+import { findHeading } from '@learning/mdx/language'
 import { useLocation, useNavigate } from '@solidjs/router'
 import 'client-only'
 import { createEffect, createMemo, createSignal, For, Show, untrack } from 'solid-js'
@@ -97,6 +98,25 @@ export default function Playground() {
     },
   )
 
+  // The line the editor shows at its top, whose heading the preview shows.
+  const [topLine, setTopLine] = createSignal(0, { name: 'playground-top-line' })
+
+  /** The page's source as a file, to start a course's page from. */
+  const download = () => {
+    const { source } = playground.current()
+    const name = findTitle(source)
+      .normalize('NFD')
+      .replaceAll(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, '-')
+      .replaceAll(/^-|-$/g, '')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([source], { type: 'text/markdown' }))
+    link.download = `${name || 'page'}.mdx`
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
+
   const share = async () => {
     const link = `${window.location.origin}${location.pathname}#${await encodeSource(playground.current().source)}`
     try {
@@ -171,6 +191,9 @@ export default function Playground() {
           <button type="button" class={button} onClick={() => void share()}>
             Partager
           </button>
+          <button type="button" class={button} onClick={download}>
+            Télécharger
+          </button>
           <button
             type="button"
             class={button}
@@ -225,6 +248,9 @@ export default function Playground() {
         <Show when={playground.current().id} keyed>
           {(id) => {
             const page = readPage(() => playground.current().source)
+            const heading = createMemo(() => findHeading(playground.current().source, topLine()), {
+              name: 'playground-heading',
+            })
             return (
               <>
                 <div
@@ -238,6 +264,7 @@ export default function Playground() {
                     onChange={(source) => playground.edit(source)}
                     issues={page.issues()}
                     ref={(handle) => (editor = handle)}
+                    onTopLine={setTopLine}
                   />
                 </div>
                 <div class={['min-h-0 min-w-0 lg:block', tab() === 'page' ? 'block' : 'hidden']}>
@@ -248,6 +275,11 @@ export default function Playground() {
                         page={page}
                         store={browserStore}
                         url={answersAddress(id)}
+                        heading={heading()}
+                        onSource={(line) => {
+                          setTab('code')
+                          editor?.reveal(line)
+                        }}
                         class="h-full"
                       />
                     )}
