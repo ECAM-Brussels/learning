@@ -96,6 +96,11 @@
           "type": "string",
           "default": "http://localhost:3000",
           "description": "L'adresse du serveur de développement (`bun run dev`), dont l'aperçu montre les pages."
+        },
+        "learning.serverCommand": {
+          "type": "string",
+          "default": "",
+          "description": "La commande que « Lancer le serveur », dans l'aperçu, exécute à la racine du dépôt. Vide, il lance la tâche « Development server » du dépôt, que VS Code lance déjà à l'ouverture du dossier."
         }
       }
     }
