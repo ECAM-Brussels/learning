@@ -65,8 +65,6 @@ export function createStore(answers: Record<string, string>, send: (message: Fro
   return store
 }
 
-let runs = 0
-
 /**
  * MathLive's keyboard, in the frame itself.
  * In a frame, MathLive talks to the top window's keyboard through a proxy, which it makes as soon as
@@ -180,7 +178,7 @@ export default function Frame() {
             components,
             store: createStore(message.answers, send),
             url: message.url,
-            run: ++runs,
+            run: message.id,
           }),
         (error: unknown) => {
           const text = error instanceof Error ? error.message : String(error)
@@ -214,7 +212,7 @@ export default function Frame() {
             <ShownPage
               {...shown}
               onError={(message) => send({ type: 'error', message })}
-              onShown={() => send({ type: 'shown' })}
+              onShown={() => send({ type: 'shown', id: shown.run })}
             />
           )
         }

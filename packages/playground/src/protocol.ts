@@ -12,7 +12,7 @@ export type ServerAnswer = { status: number; headers: [string, string][]; body: 
 /** What the page around the frame sends it, through the port the frame gives it. */
 export type ToFrame =
   /** Runs a compiled page, its answers kept under `url`, starting from those already saved. */
-  | { type: 'run'; page: FunctionBody; url: string; answers: Record<string, string> }
+  | { type: 'run'; id: number; page: FunctionBody; url: string; answers: Record<string, string> }
   | { type: 'answer'; id: number; answer: ServerAnswer | { error: string } }
 
 /** What the frame sends the page around it. */
@@ -22,7 +22,8 @@ export type FromFrame =
   | { type: 'call'; id: number; call: ServerCall }
   /** The page's code failed: it throws as it runs, or as it shows. */
   | { type: 'error'; message: string }
-  | { type: 'shown' }
+  /** The run `id` has shown, what it waits for loaded. */
+  | { type: 'shown'; id: number }
 
 /** The address of the frame, which the server sends sandboxed (`apps/ecam/csp.ts`). */
 export const FRAME_PATH = '/playground/frame'

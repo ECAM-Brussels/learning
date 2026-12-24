@@ -1,4 +1,4 @@
-import { cn } from '@learning/components'
+import { cn, Spinner } from '@learning/components'
 import type { AnswerStore } from '@learning/core'
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
 import { checkPage } from './check'
@@ -18,6 +18,8 @@ import { wholeFirstLine, type Compiled, type Issue, type Node } from './tree'
 
 /** How long the page waits once its source stops changing before compiling it again, in milliseconds. */
 const DELAY = 300
+/** How long the preview may lag behind its source before it says so, in milliseconds. */
+const LATE = 300
 
 const failure = (error: unknown): Compiled => ({
   nodes: null,
@@ -35,6 +37,8 @@ const failure = (error: unknown): Compiled => ({
 export type PageReading = {
   /** Whether the page has been read once. */
   ready: () => boolean
+  /** Whether the source, since it last stopped changing, waits to be read by the server. */
+  reading: () => boolean
   /** The code of the last source that compiled, the same object until the code changes. */
   page: () => FunctionBody | undefined
   /** The tree of the last source that could be read. */
@@ -58,14 +62,21 @@ export function readPage(source: () => string): PageReading {
   const [compiled, setCompiled] = createSignal<Compiled | undefined>(undefined, {
     name: 'playground-compiled',
   })
+  const [read, setRead] = createSignal<string | undefined>(undefined, {
+    name: 'playground-read-source',
+  })
   createEffect(settled, (text) => {
     let current = true
     compilePage(text).then(
       (result) => {
-        if (current) setCompiled(result)
+        if (!current) return
+        setCompiled(result)
+        setRead(text)
       },
       (error: unknown) => {
-        if (current) setCompiled(failure(error))
+        if (!current) return
+        setCompiled(failure(error))
+        setRead(text)
       },
     )
     return () => {
@@ -91,7 +102,13 @@ export function readPage(source: () => string): PageReading {
     },
     { name: 'playground-issues' },
   )
-  return { ready: () => compiled() !== undefined, page, nodes: () => nodes() ?? [], issues }
+  return {
+    ready: () => compiled() !== undefined,
+    reading: () => read() !== settled(),
+    page,
+    nodes: () => nodes() ?? [],
+    issues,
+  }
 }
 
 /** Answers kept in a map, until the page is left: those of the documentation's examples. */
@@ -154,8 +171,24 @@ export function PagePreview(props: {
     name: 'playground-frame-port',
   })
   const [height, setHeight] = createSignal(0, { name: 'playground-frame-height' })
-  // The frame shows the last page that ran until the next one has: a spinner covers it only before the first.
-  const [shown, setShown] = createSignal(false, { name: 'playground-frame-shown' })
+  // The frame shows the last page that ran until the next one has: a spinner covers it only before the first,
+  // and a label says when it is behind its source.
+  const [sent, setSent] = createSignal(0, { name: 'playground-run-sent' })
+  const [shownRun, setShownRun] = createSignal(0, { name: 'playground-run-shown' })
+  const shown = () => shownRun() > 0
+  const behind = createMemo(() => props.page.reading() || shownRun() < sent(), {
+    name: 'playground-behind',
+  })
+  // Only past a moment: a page that keeps up shows no label.
+  const [late, setLate] = createSignal(false, { name: 'playground-late' })
+  createEffect(behind, (waiting) => {
+    if (!waiting) {
+      setLate(false)
+      return
+    }
+    const timer = setTimeout(() => setLate(true), LATE)
+    return () => clearTimeout(timer)
+  })
   const errors = createMemo(
     () => props.page.issues().filter((issue) => issue.severity === 'error'),
     { name: 'playground-errors' },
@@ -170,7 +203,9 @@ export function PagePreview(props: {
       opened.onmessage = (message: MessageEvent<FromFrame>) => {
         const data = message.data
         if (data.type === 'size') setHeight(data.height)
-        else if (data.type === 'shown' || data.type === 'error') setShown(true)
+        else if (data.type === 'shown') setShownRun((last) => Math.max(last, data.id))
+        // An error is what the run shows, until the next.
+        else if (data.type === 'error') setShownRun(sent())
         // Only under the page's address: the frame's code could name the key of another page's answers, or of the pages.
         else if (data.type === 'save' && data.key.startsWith(`${props.url}:`))
           props.store.setItem(data.key, data.value)
@@ -201,7 +236,9 @@ export function PagePreview(props: {
           .filter((key) => key.startsWith(prefix))
           .map((key) => [key, props.store.getItem(key) ?? '']),
       )
-      const message: ToFrame = { type: 'run', page, url: props.url, answers }
+      const id = sent() + 1
+      setSent(id)
+      const message: ToFrame = { type: 'run', id, page, url: props.url, answers }
       opened.postMessage(message)
     },
   )
@@ -234,6 +271,15 @@ export function PagePreview(props: {
           style={props.grow ? { height: `${height()}px` } : undefined}
         />
         {/* A page whose source doesn't compile shows no page, but what is wrong above. */}
+        <Show when={shown() && late()}>
+          <div
+            role="status"
+            class="absolute top-3 right-5 flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-sm text-slate-600 shadow-sm ring-1 ring-slate-300/60"
+          >
+            <Spinner class="size-3.5 border-2" />
+            Mise à jour…
+          </div>
+        </Show>
         <Show when={!shown() && !(props.page.ready() && !props.page.page())}>
           <PageSpinner label="Préparation de la page…" class="absolute inset-0 bg-slate-50" />
         </Show>
