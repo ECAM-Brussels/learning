@@ -237,13 +237,12 @@ export const ReadCoefficients = createStep({
     data: { x: 'vector', y: 'vector', z: 'vector' },
     inputs: { alpha: 'expr', beta: 'expr' },
   },
-  compute: {
-    // x and y are independent: z = αx + βy for exactly one α and one β.
-    asked: async ({ data }) => {
-      const [alpha, beta] = (await data.z.coefficientsIn(data.x, data.y))!
+  // x and y are independent: z = αx + βy for exactly one α and one β.
+  compute: (v) =>
+    v.asked('coefficients', async ({ x, y, z }) => {
+      const [alpha, beta] = (await z.coefficientsIn(x, y))!
       return { alpha: alpha!, beta: beta! }
-    },
-  },
+    }),
   prompt: (ctx) => (
     <>
       <p>
@@ -266,8 +265,8 @@ export const ReadCoefficients = createStep({
     </>
   ),
   grade: (ctx) => ({
-    alpha: ctx.inputs.alpha.isEqual(ctx.computed.alpha),
-    beta: ctx.inputs.beta.isEqual(ctx.computed.beta),
+    alpha: ctx.inputs.alpha.isEqual(ctx.computed.coefficients.alpha),
+    beta: ctx.inputs.beta.isEqual(ctx.computed.coefficients.beta),
   }),
   feedback: (ctx) => (
     <Show
@@ -287,8 +286,8 @@ export const ReadCoefficients = createStep({
               x={ctx.data.x}
               y={ctx.data.y}
               z={ctx.data.z}
-              alpha={ctx.computed.alpha}
-              beta={ctx.computed.beta}
+              alpha={ctx.computed.coefficients.alpha}
+              beta={ctx.computed.coefficients.beta}
             />
           </div>
         </>
@@ -300,14 +299,14 @@ export const ReadCoefficients = createStep({
         to the other vector, and {tex`\mathbf{z}`} is the diagonal of the parallelogram they form:
       </p>
       {tex`
-        \mathbf{z}=${expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: ctx.computed.alpha, b: ctx.computed.beta })}`}
+        \mathbf{z}=${expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: ctx.computed.coefficients.alpha, b: ctx.computed.coefficients.beta })}`}
       <div class="flex justify-center">
         <ThreeVectors2D
           x={ctx.data.x}
           y={ctx.data.y}
           z={ctx.data.z}
-          alpha={ctx.computed.alpha}
-          beta={ctx.computed.beta}
+          alpha={ctx.computed.coefficients.alpha}
+          beta={ctx.computed.coefficients.beta}
         />
       </div>
     </Show>

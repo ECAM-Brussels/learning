@@ -1,7 +1,6 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
 import type { SkillId } from '@learning/skills'
-import { allKeyed } from 'es-toolkit'
 import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { CommonFactor } from './CommonFactor'
@@ -103,10 +102,10 @@ export const Factor = createStep({
     data: FactorData,
     inputs: { attempt: 'polynomial' },
   },
-  compute: {
-    answered: ({ data, inputs }) =>
-      allKeyed({ equal: inputs.attempt.isEqual(data.expr), factored: inputs.attempt.isFactored() }),
-  },
+  compute: (v) =>
+    v
+      .answered('equal', ({ expr, attempt }) => attempt.isEqual(expr))
+      .answered('factored', ({ attempt }) => attempt.isFactored()),
   options: {
     video: 'https://youtube.com/embed/32u4Pr0-XDk',
   },

@@ -1,6 +1,5 @@
 import { Attempt, Coach } from '@learning/components'
 import { createStep, tex } from '@learning/core'
-import { allKeyed } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 
@@ -25,18 +24,17 @@ export const FactorFromRoot = createStep({
     },
     inputs: { factor: 'polynomial' },
   },
-  compute: {
-    answered: ({ data, inputs }) =>
-      allKeyed({
-        degree: inputs.factor.degree(data.variable).then(
+  compute: (v) =>
+    v
+      .answered('degree', ({ factor, variable }) =>
+        factor.degree(variable).then(
           (d) => d,
           // Not a polynomial in the variable.
           () => null,
         ),
-        root: inputs.factor.checkRoot(data.root, data.variable),
-      }),
-  },
-  grade: (ctx) => ctx.computed.degree === 1 && ctx.computed.root,
+      )
+      .answered('vanishes', ({ factor, root, variable }) => factor.checkRoot(root, variable)),
+  grade: (ctx) => ctx.computed.degree === 1 && ctx.computed.vanishes,
   prompt: (ctx) => (
     <>
       <p>

@@ -124,15 +124,21 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
-- What a step computes, above all what it asks SymAPI, is `compute: { asked, answered }`, each returning an object:
-  `asked: async ({ data }) => …` as soon as the question shows, read as `ctx.computed` in `prompt` and `help`,
-  and `answered: async ({ data, inputs, ...asked }) => …` once there is an answer, which it always has,
-  read with what `asked` found in `grade`, `feedback` and `remediation`'s `mistakes`.
-  Give only the one a step needs.
-  What `grade` and `feedback` both need is computed in `answered` once, never in `grade` and again in a memo of the feedback.
+- What a step computes, above all what it asks SymAPI, is `compute`, a chain of named values:
+  `compute: (v) => v.asked('found', ({ expr }) => …).answered('equal', ({ expr, attempt }) => …)`.
+  Each function receives one flat scope: the data's fields, the inputs for `answered`, and the values declared before it.
+  `asked` values read the data, as soon as the question shows, and `prompt`, `help` and `skill` read them as `ctx.computed`;
+  `answered` values also read the answer, which they always have, and `grade`, `feedback` and `remediation`'s `mistakes` read them all.
+  The types refuse a value that reads one declared after it, the answer in an `asked` value,
+  and a name already in the scope (a data field, an input, an earlier value): rename the value, never a saved field.
+  Values that read nothing of each other are computed at once; one that fails, fails the others that read it:
+  a value that may fail says so itself, `.then((d) => d, () => null)`, and its type shows `null`.
+  What `grade` and `feedback` both need is computed once as a value, never in `grade` and again in a memo of the feedback.
   The types are exact: never `!` or `?.` on `ctx.computed`, which would hide a mistake.
-  Place `compute` right after `schema`: TypeScript infers its types before the functions that read them.
-  `createStep` caches each (`query`), so the grade and the feedback compute them once.
+  Place `compute` right after `schema`, and write `prompt`, `grade` and `feedback` in place, as arrows or calls:
+  a function declared elsewhere goes through an arrow, `feedback: (ctx) => PartsFeedback(ctx)`,
+  or TypeScript checks it before it knows the values, and finds none.
+  `createStep` caches each moment (`query`), so the grade and the feedback compute them once.
   What only a wrong answer's remediation needs stays a memo in the feedback: `answered` runs for right answers too.
   A multiple choice whose choices come from the data computes them in `asked` and saves the chosen value
   (an expression), not its place among them (`ChooseU`).

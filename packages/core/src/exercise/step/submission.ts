@@ -44,7 +44,10 @@ export function revalidateAnswers(
  * An empty answer saves the question without grading it, as when the step is first seen.
  */
 export function useSubmission<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'grade' | 'compute' | 'kind' | 'name' | 'migrations'>,
+  props: Pick<
+    StepBodyProps<S, B, A>,
+    'grade' | 'compute' | 'compiled' | 'kind' | 'name' | 'migrations'
+  >,
   ctx: {
     place: StepPlace
     saved: SavedStep<S>
@@ -67,7 +70,7 @@ export function useSubmission<S extends StepSchema, B, A>(
       // Read before the first await, where the store can't be read, and from the store rather than `data()`:
       // a step saved as soon as it is seen may still be loading, which `data()` would wait for.
       const before = snapshot(saved.step)
-      const grading = { grade: props.grade, compute: props.compute }
+      const grading = { grade: props.grade, compute: props.compute, compiled: props.compiled }
       // An empty answer saves the question as seen, ungraded: the answer's schema would refuse it.
       const answer = withoutBlanks(newState)
       const submitted = Object.keys(answer).length > 0
@@ -155,7 +158,7 @@ export function useSaveWhenSeen<S extends StepSchema>(ctx: {
 export function createGradeSaved<S extends StepSchema, B, A>(
   props: Pick<
     StepBodyProps<S, B, A>,
-    'schema' | 'grade' | 'compute' | 'data' | 'generate' | 'name' | 'migrations'
+    'schema' | 'grade' | 'compute' | 'compiled' | 'data' | 'generate' | 'name' | 'migrations'
   >,
   place: StepPlace,
   exerciseData: Accessor<TypesOf<S>['dataInput']>,

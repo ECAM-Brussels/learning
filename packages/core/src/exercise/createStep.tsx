@@ -16,6 +16,7 @@ import {
   type StepConfig,
   type StepSchema,
 } from './stepProps'
+import { compileValues } from './values'
 
 /** The attributes every step takes beside its data. */
 type StepAttributes<S extends StepSchema, B = Nothing, A = Nothing> = {
@@ -91,12 +92,14 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
   const kind = `step-${kinds.size + 1}`
   // Once for the same data and answer: grading computes it, then the feedback once the answer is saved,
   // and `Self` asking the question again. The key is their JSON, an expression's as written.
-  const compute =
-    step.compute &&
+  const values = step.compute && compileValues(step.compute)
+  // `query` returns what each moment returns; only its type says otherwise.
+  const compiled =
+    values &&
     ({
-      asked: step.compute.asked && query(step.compute.asked, `${kind}-asked`),
-      answered: step.compute.answered && query(step.compute.answered, `${kind}-answered`),
-    } as typeof step.compute)
+      asked: values.asked && query(values.asked, `${kind}-asked`),
+      answered: values.answered && query(values.answered, `${kind}-answered`),
+    } as typeof values)
   const StepComponent = (props: Parameters<Step<InferShape<S['data']>, S, B, A>>[0]) => {
     // No data field can be named generate (`stepProps`): it is always what draws the data.
     const given = props as Partial<DataSource<InferShape<S['data']>>>
@@ -116,7 +119,7 @@ export function createStep<S extends StepSchema, B = Nothing, A = Nothing>(
       <StepWithInternals
         {...step}
         {...source}
-        compute={compute}
+        compiled={compiled}
         kind={kind}
         id={props.id}
         solution={props.solution}

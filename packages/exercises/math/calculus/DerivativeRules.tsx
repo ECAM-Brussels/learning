@@ -55,7 +55,7 @@ function ruleData(rule: 'chain' | 'product' | 'quotient', example: string) {
         ...value,
         u: expr({ json: u }),
         v: json(w),
-        outer: json(found.outer),
+        outside: json(found.outer),
         constant: json(found.constant),
       }
     }),
@@ -65,7 +65,7 @@ function ruleData(rule: 'chain' | 'product' | 'quotient', example: string) {
 /** The data of `ChainRule`: the composition, its inside `u` and its outside `outer`, a function of its variable, such that `f = outer(u)`. */
 export const ChainRuleData = v.pipe(
   ruleData('chain', '\\sin(3x)'),
-  v.check((data) => data.outer !== undefined, 'The chain rule needs a composition of one inside'),
+  v.check((data) => data.outside !== undefined, 'The chain rule needs a composition of one inside'),
 )
 
 /**
@@ -104,22 +104,22 @@ export const ChainRule = createStep({
     data: ChainRuleData,
     inputs: { outer: 'expr', inner: 'expr' },
   },
-  compute: {
-    answered: async ({ data, inputs }) => {
-      const x = data.variable
-      const innerBox = await findInnerBox(data.u, x, inputs)
-      // The other box, which holds the derivative of the outside.
-      const outer = innerBox === 'outer' ? inputs.inner : inputs.outer
-      return {
-        innerBox,
-        ...(await allKeyed({
-          right: innerBox ? outer.isEqual(data.outer!.diff(x, data.u)) : Promise.resolve(false),
-          lumped: inputs.outer.multiply(inputs.inner).isEqual(data.f.diff(x)),
-          outerAtX: outer.isEqual(data.outer!.diff(x)),
-        })),
-      }
-    },
-  },
+  compute: (v) =>
+    v
+      .answered('innerBox', ({ u, variable, outer, inner }) =>
+        findInnerBox(u, variable, { outer, inner }),
+      )
+      // The box that holds the derivative of the outside, the other one.
+      .answered('outerBox', ({ innerBox, outer, inner }) => (innerBox === 'outer' ? inner : outer))
+      .answered('right', ({ innerBox, outerBox, outside, u, variable }) =>
+        innerBox ? outerBox.isEqual(outside!.diff(variable, u)) : false,
+      )
+      .answered('lumped', ({ outer, inner, f, variable }) =>
+        outer.multiply(inner).isEqual(f.diff(variable)),
+      )
+      .answered('outerAtX', ({ outerBox, outside, variable }) =>
+        outerBox.isEqual(outside!.diff(variable)),
+      ),
   prompt: (ctx) => (
     <>
       <p>
@@ -160,7 +160,11 @@ export const ChainRule = createStep({
         </Match>
         <Match when={!ctx.correct}>
           <Coach>Dérivons l'extérieur seul.</Coach>
-          <Derivative f={ctx.data.outer!} variable={ctx.data.variable} notation={ctx.data.notation}>
+          <Derivative
+            f={ctx.data.outside!}
+            variable={ctx.data.variable}
+            notation={ctx.data.notation}
+          >
             <Coach>
               Remplace {tex`${expr({ json: ctx.data.variable })}`} par {tex`${ctx.data.u}`} dans
               cette dérivée.
@@ -182,12 +186,12 @@ function PartsFeedback(
   ctx: FeedbackProps<
     { u: Expression<'output'>; v?: Expression<'output'>; variable: string; notation: Notation },
     { du: Expression<'output'>; dv: Expression<'output'> },
-    Awaited<ReturnType<typeof judgeParts>>
+    { duRight: boolean; dvRight: boolean }
   >,
 ) {
   return (
     <Switch>
-      <Match when={!ctx.correct && !ctx.computed.du}>
+      <Match when={!ctx.correct && !ctx.computed.duRight}>
         <Coach>Ta dérivée de {tex`${ctx.data.u}`} ne convient pas.</Coach>
         <Derivative f={ctx.data.u} variable={ctx.data.variable} notation={ctx.data.notation}>
           <ctx.Self />
@@ -203,16 +207,6 @@ function PartsFeedback(
   )
 }
 
-/** Whether each box of the product or quotient rule holds the derivative of its part. */
-const judgeParts = (ctx: {
-  data: { u: Expression<'output'>; v?: Expression<'output'>; variable: string }
-  inputs: { du: Expression<'output'>; dv: Expression<'output'> }
-}) =>
-  allKeyed({
-    du: ctx.inputs.du.isEqual(ctx.data.u.diff(ctx.data.variable)),
-    dv: ctx.inputs.dv.isEqual(ctx.data.v!.diff(ctx.data.variable)),
-  })
-
 /**
  * Asks for the derivative of a product in one step, the product rule written out, `u'v + uv'`,
  * with a box for each factor's derivative, and the constant factors in front.
@@ -227,7 +221,11 @@ export const ProductRule = createStep({
     data: ruleData('product', 'x^2\\sin x'),
     inputs: { du: 'expr', dv: 'expr' },
   },
-  compute: { answered: judgeParts },
+  // Named `values`, as the data has a part `v`.
+  compute: (values) =>
+    values
+      .answered('duRight', ({ du, u, variable }) => du.isEqual(u.diff(variable)))
+      .answered('dvRight', ({ dv, v, variable }) => dv.isEqual(v!.diff(variable))),
   prompt: (ctx) => (
     <>
       <p>
@@ -242,8 +240,8 @@ export const ProductRule = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.computed.du && ctx.computed.dv,
-  feedback: PartsFeedback,
+  grade: (ctx) => ctx.computed.duRight && ctx.computed.dvRight,
+  feedback: (ctx) => PartsFeedback(ctx),
   name: 'math/calculus/DerivativeRules/ProductRule',
 })
 
@@ -261,7 +259,11 @@ export const QuotientRule = createStep({
     data: ruleData('quotient', '\\frac{x}{x+1}'),
     inputs: { du: 'expr', dv: 'expr' },
   },
-  compute: { answered: judgeParts },
+  // Named `values`, as the data has a part `v`.
+  compute: (values) =>
+    values
+      .answered('duRight', ({ du, u, variable }) => du.isEqual(u.diff(variable)))
+      .answered('dvRight', ({ dv, v, variable }) => dv.isEqual(v!.diff(variable))),
   prompt: (ctx) => (
     <>
       <p>
@@ -277,7 +279,7 @@ export const QuotientRule = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.computed.du && ctx.computed.dv,
-  feedback: PartsFeedback,
+  grade: (ctx) => ctx.computed.duRight && ctx.computed.dvRight,
+  feedback: (ctx) => PartsFeedback(ctx),
   name: 'math/calculus/DerivativeRules/QuotientRule',
 })

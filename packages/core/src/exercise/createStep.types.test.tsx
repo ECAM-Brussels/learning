@@ -106,28 +106,62 @@ describe('createStep', () => {
     ).toThrow("A step's data can't be named id")
   })
 
-  test('types what it computes: what it finds once answered over what it finds once asked', () => {
+  test('types each value by what it returns, in a flat scope of the data, the inputs and the values before it', () => {
     createStep({
       schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
-      compute: {
-        asked: ({ data }) => ({ double: data.a * 2, note: 'asked' }),
-        answered: ({ inputs, double }) => ({ note: inputs.answer.length === double }),
-      },
+      compute: (v) =>
+        v
+          .asked('double', ({ a }) => a * 2)
+          .asked('label', async ({ double }) => `${double}`)
+          .answered('right', ({ answer, double }) => answer.length === double),
       prompt: (ctx) => {
-        expectTypeOf(ctx.computed).toEqualTypeOf<{ double: number; note: string }>()
+        expectTypeOf(ctx.computed).toEqualTypeOf<{ double: number; label: string }>()
         return null
       },
       grade: (ctx) => {
-        expectTypeOf(ctx.computed.double).toEqualTypeOf<number>()
-        expectTypeOf(ctx.computed.note).toEqualTypeOf<boolean>()
-        return ctx.computed.note
+        expectTypeOf(ctx.computed.label).toEqualTypeOf<string>()
+        expectTypeOf(ctx.computed.right).toEqualTypeOf<boolean>()
+        return ctx.computed.right
       },
       feedback: (ctx) => {
-        expectTypeOf(ctx.computed.note).toEqualTypeOf<boolean>()
+        expectTypeOf(ctx.computed.right).toEqualTypeOf<boolean>()
         return null
       },
     })
   })
+
+  /* eslint-disable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- The values these tests expect TypeScript to refuse have no type. */
+  test('refuses a value that reads what it comes before, or that takes a name already in its scope', () => {
+    createStep({
+      schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
+      compute: (v) =>
+        v
+          // @ts-expect-error -- Before an answer, there is none to read.
+          .asked('length', ({ answer }) => answer.length)
+          // @ts-expect-error -- `later` comes after it.
+          .asked('early', ({ later }) => later)
+          .asked('later', () => 1)
+          // @ts-expect-error -- The data has a field `a` already.
+          .asked('a', () => 2)
+          // @ts-expect-error -- The step has an input `answer` already.
+          .answered('answer', () => 3)
+          // @ts-expect-error -- `later` is declared already.
+          .answered('later', () => 4),
+      prompt: () => null,
+      grade: () => true,
+    })
+  })
+
+  test('refuses a data field and an input of the same name, which values read side by side', () => {
+    createStep({
+      schema: { data: { x: 'number' }, inputs: { x: 'string' } },
+      // @ts-expect-error -- `x` is both a data field and an input.
+      compute: (v) => v.asked('double', ({ x }) => x * 2),
+      prompt: () => null,
+      grade: () => true,
+    })
+  })
+  /* eslint-enable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 
   test('gives an optional input to grade as possibly missing', () => {
     createStep({

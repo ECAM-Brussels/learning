@@ -508,17 +508,16 @@ export const LinearInside = createStep({
     data: LinearInsideData,
     inputs: { factor: 'expr', primitive: 'expr' },
   },
-  compute: {
-    answered: async ({ data, inputs }) => {
-      const box = await findFactorBox(data.slope, inputs)
-      // The other box, which holds the antiderivative of the outside.
-      const G = box === 'factor' ? inputs.primitive : inputs.factor
-      return {
-        box,
-        right: box ? await G.diff(data.variable).isEqual(data.f.multiply(data.slope)) : false,
-      }
-    },
-  },
+  compute: (v) =>
+    v
+      .answered('box', ({ slope, factor, primitive }) =>
+        findFactorBox(slope, { factor, primitive }),
+      )
+      .answered('right', ({ box, factor, primitive, f, slope, variable }) => {
+        // The other box, which holds the antiderivative of the outside.
+        const G = box === 'factor' ? primitive : factor
+        return box ? G.diff(variable).isEqual(f.multiply(slope)) : false
+      }),
   prompt: (ctx) => (
     <>
       <p>

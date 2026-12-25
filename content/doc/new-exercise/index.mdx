@@ -236,25 +236,33 @@ La page [Guider l'étudiant·e pas à pas](/doc/remediation) montre comment cons
 ### Calculer une fois ce que la question et la réponse demandent
 
 Ce que l'exercice calcule, souvent en interrogeant le calcul formel,
-se calcule une seule fois dans `compute`, en deux temps :
-`asked`, à partir des données, dès que la question s'affiche,
-et `answered`, à partir des données, de la réponse et de ce qu'a trouvé `asked`, dès que l'élève répond.
-L'énoncé et l'aide lisent ce qu'a trouvé `asked` dans `ctx.computed`,
-`grade` et la correction ce qu'ont trouvé les deux :
+se calcule une seule fois dans `compute`,
+une suite de valeurs nommées, chacune avec ce dont elle dépend :
+`asked` à partir des données, dès que la question s'affiche,
+et `answered` à partir des données et de la réponse, dès que l'étudiant·e répond.
+Chaque valeur lit les champs des données, les réponses pour `answered`, et les valeurs déclarées avant elle, par leur nom :
 
 ```tsx
-compute: {
-  asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
-  answered: async ({ data, inputs }) => ({ equal: await inputs.attempt.isEqual(data.expr) }),
-},
-grade: (ctx) => ctx.computed.equal,
+compute: (v) =>
+  v
+    .asked('found', ({ expr }) => expr.findIntegrationTechnique())
+    .answered('equal', ({ expr, attempt }) => attempt.isEqual(expr))
+    .answered('factored', ({ attempt }) => attempt.isFactored()),
+grade: (ctx) => ctx.computed.equal && ctx.computed.factored,
 ```
 
-Un exercice n'en donne souvent qu'un des deux.
-L'éditeur sait ce que chacun peut lire :
-`answered` a toujours une réponse, et l'énoncé ne voit pas ce qu'elle a donné.
+L'énoncé et l'aide lisent les valeurs `asked` dans `ctx.computed`,
+`grade` et la correction toutes les valeurs.
+Les valeurs qui ne dépendent pas l'une de l'autre se calculent en même temps.
+L'éditeur sait ce que chacune peut lire :
+une valeur `asked` ne voit pas la réponse, l'énoncé ne voit pas les valeurs `answered`,
+et une valeur ne peut pas lire celles qui la suivent.
+Une valeur ne peut pas non plus prendre le nom d'un champ des données, d'une réponse ou d'une valeur précédente,
+pour qu'un nom désigne toujours la même chose.
 `compute` se place juste après `schema`,
-pour que l'éditeur connaisse son type dans ce qui suit.
+pour que l'éditeur connaisse son type dans ce qui suit :
+une correction écrite ailleurs s'y passe par une fonction, `feedback: (ctx) => PartsFeedback(ctx)`,
+sans quoi l'éditeur la lit avant de connaître les valeurs.
 Ce qui ne sert qu'à aider après une mauvaise réponse reste dans la correction :
 `answered` calcule aussi pour une bonne réponse.
 Les choix d'une question à choix multiple peuvent ainsi venir des données,
