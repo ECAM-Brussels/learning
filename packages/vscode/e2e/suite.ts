@@ -38,6 +38,11 @@ const readContent = (part: unknown) => (part instanceof vscode.MarkdownString ? 
 const label = (item: vscode.CompletionItem) =>
   typeof item.label === 'string' ? item.label : item.label.label
 
+const findPreviewTab = () =>
+  vscode.window.tabGroups.all
+    .flatMap((group) => group.tabs)
+    .find((each) => each.label.startsWith('Aperçu'))
+
 const tests: Record<string, () => Promise<void>> = {
   async 'colours formulas as LaTeX and directives as tags'() {
     const { document } = await open('content/demo/index.mdx')
@@ -126,16 +131,23 @@ const tests: Record<string, () => Promise<void>> = {
     )
   },
 
+  async 'opens the preview with an MDX page, and not again once closed'() {
+    await open('content/demo/index.mdx')
+    const tab = await until(findPreviewTab, Boolean)
+    assert.equal(tab?.label, 'Aperçu /demo')
+    await vscode.window.tabGroups.close(tab)
+    await vscode.window.showTextDocument(
+      await vscode.workspace.openTextDocument({ language: 'mdx', content: '# Autre' }),
+    )
+    await open('content/demo/index.mdx')
+    await wait(1000)
+    assert.equal(findPreviewTab(), undefined)
+  },
+
   async 'opens the preview of the page being edited, at its address'() {
     await open('content/demo/index.mdx')
     await vscode.commands.executeCommand('learning.preview')
-    const tab = await until(
-      () =>
-        vscode.window.tabGroups.all
-          .flatMap((group) => group.tabs)
-          .find((each) => each.label.startsWith('Aperçu')),
-      Boolean,
-    )
+    const tab = await until(findPreviewTab, Boolean)
     assert.equal(tab?.label, 'Aperçu /demo')
   },
 }

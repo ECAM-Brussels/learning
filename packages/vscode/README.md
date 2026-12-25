@@ -16,8 +16,10 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
 - l'aperçu d'une page à côté de son code
   (« Learning : Aperçu de la page », <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd>),
   tel que le serveur de développement la montre,
+  qui s'ouvre de lui-même avec une page MDX, sauf une fois fermé ou si `learning.openPreviewAutomatically` est désactivé,
+  revient quand la fenêtre se recharge,
   qui suit le fichier ouvert et défile avec lui, ligne à ligne et dans les deux sens ;
-  un double clic sur la page ouvre la ligne d'où elle vient,
+  un double clic sur la page ouvre la ligne d'où elle vient, un lien suivi le fichier de la page où il mène,
   et « Se connecter… » la montre à qui l'on veut ;
   le serveur éteint, « Lancer le serveur » lance la tâche « Development server » (ou `learning.serverCommand`),
   et l'aperçu montre la page dès qu'il répond.

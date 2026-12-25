@@ -74,12 +74,17 @@ qui aide à écrire les pages comme l'éditeur du [bac à sable](/doc/playground
 - **Learning : Aperçu de la page**, dans la palette de commandes,
   ou le bouton en haut à droite de l'éditeur,
   montre la page à côté de son code, telle que la plateforme la montre une fois lancée.
+  Il s'ouvre de lui-même avec une page MDX ;
+  fermé, il ne revient qu'une fois rouvert ainsi,
+  et le réglage `learning.openPreviewAutomatically` l'en empêche tout à fait.
+  Il reste ouvert quand VS Code redémarre.
   L'aperçu suit le fichier ouvert et défile avec lui, ligne à ligne et dans les deux sens,
   et se met à jour à chaque enregistrement.
   Si la plateforme n'est pas lancée,
   **Lancer le serveur** exécute `bun dev`, comme VS Code à l'ouverture du dossier,
   et la page s'affiche dès qu'elle répond, sans rouvrir l'aperçu.
-  Un double clic sur un paragraphe, un titre ou une liste de la page ouvre la ligne d'où il vient.
+  Un double clic sur un paragraphe, un titre ou une liste de la page ouvre la ligne d'où il vient,
+  et un lien suivi dans l'aperçu ouvre le fichier de la page où il mène.
   **Se connecter…**, au-dessus de l'aperçu,
   montre la page à un·e étudiant·e ou à un·e enseignant·e ;
   **Navigateur** l'ouvre dans votre navigateur.

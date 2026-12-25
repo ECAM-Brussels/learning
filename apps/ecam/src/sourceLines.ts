@@ -7,7 +7,8 @@ import { findLineAt, findScrollTop } from './scrollToLine'
  * - a double click on a block tells VS Code its line, unless the click is in a field, as a student's would be;
  * - the page scrolls to the line at the top of the editor, which VS Code sends as it scrolls,
  *   and asks for it again once loaded, as after a change saved;
- * - scrolled by whoever reads it, it sends the line at its top, for the editor to follow.
+ * - scrolled by whoever reads it, it sends the line at its top, for the editor to follow;
+ * - a link followed in it sends the new address, for VS Code to open its source.
  * Only with VS Code's webview, whose origin changes with each panel.
  */
 const parent = isServer ? undefined : location.ancestorOrigins[0]
@@ -80,4 +81,14 @@ if (!isServer && import.meta.env.DEV && parent?.startsWith('vscode-webview://'))
     { passive: true },
   )
   window.parent.postMessage({ type: 'learning:ready' }, parent)
+
+  // A link followed in the page, which VS Code opens the source of.
+  // The Navigation API sees the router's navigations as well as a page loaded anew; TypeScript doesn't know it yet.
+  const navigated = () =>
+    window.parent.postMessage({ type: 'learning:navigated', path: location.pathname }, parent)
+  ;(window as { navigation?: EventTarget }).navigation?.addEventListener(
+    'navigatesuccess',
+    navigated,
+  )
+  navigated()
 }
