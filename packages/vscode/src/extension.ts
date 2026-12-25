@@ -155,6 +155,7 @@ type FromWebview =
   | { type: 'scrolled'; line: number }
   | { type: 'open'; url: string }
   | { type: 'start' }
+  | { type: 'navigated'; path: string }
 
 /**
  * A page beside its source, as the development server shows it:
@@ -167,48 +168,89 @@ class Preview {
   /** Where the source opens, the column of the editor it follows. */
   column = vscode.ViewColumn.One
 
+  /**
+   * Whether whoever reads closed the preview: it then opens by itself no more in this window,
+   * until they open it again.
+   */
+  dismissed = false
+
   show() {
+    this.dismissed = false
     if (this.panel) {
       this.panel.reveal(vscode.ViewColumn.Beside, true)
     } else {
-      this.panel = vscode.window.createWebviewPanel(
-        'learning.preview',
-        'Aperçu',
-        { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-        { enableScripts: true, retainContextWhenHidden: true },
+      this.adopt(
+        vscode.window.createWebviewPanel(
+          'learning.preview',
+          'Aperçu',
+          { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+          { enableScripts: true, retainContextWhenHidden: true },
+        ),
       )
-      this.panel.onDidDispose(() => {
-        this.panel = undefined
-        this.address = undefined
-        this.listening = undefined
-      })
-      void this.watchSite(this.panel)
-      this.panel.webview.onDidReceiveMessage((message: FromWebview) => {
-        if (message.type === 'source') void this.openSource(message.path, message.line)
-        else if (message.type === 'scrolled') this.reveal(message.line)
-        else if (message.type === 'start') void startServer()
-        else void vscode.env.openExternal(vscode.Uri.parse(message.url))
-      })
     }
     void this.follow(vscode.window.activeTextEditor)
   }
 
+  adopt(panel: vscode.WebviewPanel) {
+    this.panel = panel
+    panel.onDidDispose(() => {
+      this.panel = undefined
+      this.address = undefined
+      this.listening = undefined
+      this.dismissed = true
+    })
+    void this.watchSite(panel)
+    panel.webview.onDidReceiveMessage((message: FromWebview) => {
+      if (message.type === 'source') void this.openSource(message.path, message.line)
+      else if (message.type === 'scrolled') this.reveal(message.line)
+      else if (message.type === 'start') void startServer()
+      else if (message.type === 'navigated') void this.openPage(message.path)
+      else void vscode.env.openExternal(vscode.Uri.parse(message.url))
+    })
+  }
+
+  /**
+   * The preview that VS Code brings back after a reload, with the address it showed (`state`),
+   * unless the editor of a page is active.
+   */
+  async restore(panel: vscode.WebviewPanel, state: { url?: string } | undefined) {
+    // Opened meanwhile, by itself, as its page's editor came back first.
+    if (this.panel) {
+      panel.dispose()
+      return
+    }
+    panel.webview.options = { enableScripts: true }
+    this.adopt(panel)
+    const editor = vscode.window.activeTextEditor
+    if (editor && findAddress(findRepositoryPath(editor.document.uri))) return this.follow(editor)
+    if (state?.url) await this.open(new URL(state.url).pathname)
+  }
+
   async follow(editor: vscode.TextEditor | undefined) {
-    if (!this.panel || !editor) return
+    if (!editor) return
     const address = findAddress(findRepositoryPath(editor.document.uri))
     if (!address) return
-    if (editor.viewColumn) this.column = editor.viewColumn
-    if (address !== this.address) {
-      const first = this.address === undefined
-      this.address = address
-      this.panel.title = `Aperçu ${address}`
-      const site = (await vscode.env.asExternalUri(vscode.Uri.parse(siteUrl()))).toString()
-      const url = new URL(address, site)
-      // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
-      if (first) this.panel.webview.html = renderPreview(url.origin)
-      void this.panel.webview.postMessage({ url: url.href, site: this.listening })
+    if (!this.panel) {
+      // An MDX page only: a developer editing the app's pages in TypeScript asks for it.
+      if (editor.document.languageId === 'mdx' && !this.dismissed && opensByItself()) this.show()
+      return
     }
+    if (editor.viewColumn) this.column = editor.viewColumn
+    await this.open(address)
     this.scroll(editor)
+  }
+
+  /** The page at an address of the site, in the preview. */
+  async open(address: string) {
+    if (!this.panel || address === this.address) return
+    const first = this.address === undefined
+    this.address = address
+    this.panel.title = `Aperçu ${address}`
+    const site = (await vscode.env.asExternalUri(vscode.Uri.parse(siteUrl()))).toString()
+    const url = new URL(address, site)
+    // The extension asks the server where it runs, in the container; the webview, in VS Code's window.
+    if (first) this.panel.webview.html = renderPreview(url.origin)
+    void this.panel.webview.postMessage({ url: url.href, site: this.listening })
   }
 
   /** The line at the top of an MDX page's editor, counted from 1, for the page to scroll to. */
@@ -260,12 +302,7 @@ class Preview {
 
   /** The MDX page at an address of the site, opened at a line, counted from 1. */
   async openSource(path: string, line: number) {
-    const base = path === '/' ? '' : path.replace(/\/$/, '')
-    const [uri] = await vscode.workspace.findFiles(
-      `{content,apps/ecam/src/routes}{${base}.mdx,${base}/index.mdx}`,
-      '**/node_modules/**',
-      1,
-    )
+    const uri = await findSource(path)
     if (!uri) return
     const position = new vscode.Position(line - 1, 0)
     await vscode.window.showTextDocument(uri, {
@@ -273,7 +310,38 @@ class Preview {
       selection: new vscode.Range(position, position),
     })
   }
+
+  /**
+   * The source of the page a link in the preview led to, in the editor the preview follows:
+   * the preview already shows it, and the reader keeps reading it.
+   */
+  async openPage(path: string) {
+    const address = path.length > 1 ? path.replace(/\/$/, '') : path
+    if (!this.panel || address === this.address) return
+    this.address = address
+    this.panel.title = `Aperçu ${address}`
+    const uri = await findSource(address)
+    if (uri)
+      await vscode.window.showTextDocument(uri, { viewColumn: this.column, preserveFocus: true })
+  }
 }
+
+/** The file of the page at an address of the site: its MDX, else its TSX. */
+async function findSource(path: string) {
+  const base = path === '/' ? '' : path.replace(/\/$/, '')
+  for (const extension of ['mdx', 'tsx']) {
+    const [uri] = await vscode.workspace.findFiles(
+      `{content,apps/ecam/src/routes}{${base}.${extension},${base}/index.${extension}}`,
+      '**/node_modules/**',
+      1,
+    )
+    if (uri) return uri
+  }
+  return undefined
+}
+
+const opensByItself = () =>
+  vscode.workspace.getConfiguration('learning').get<boolean>('openPreviewAutomatically') ?? true
 
 const siteUrl = () =>
   vscode.workspace.getConfiguration('learning').get<string>('siteUrl') ?? 'http://localhost:3000'
@@ -409,13 +477,25 @@ function renderPreview(origin: string) {
         if (scroll) scroll = { ...scroll, line: data.line }
       }
       if (data?.type === 'learning:ready') sendScroll()
+      // A link followed in the page: the extension opens its source, and the frame needs no reload to show it.
+      if (data?.type === 'learning:navigated' && origin + data.path !== current) {
+        current = loaded = origin + data.path
+        address.textContent = data.path
+        scroll = undefined
+        vscode.setState({ url: current })
+        vscode.postMessage({ type: 'navigated', path: data.path })
+      }
       return
     }
     if (data?.scroll) {
       scroll = data.scroll
       sendScroll()
     }
-    if (data?.url) current = data.url
+    if (data?.url) {
+      current = data.url
+      // What VS Code hands back to the extension when it restores the preview after a reload.
+      vscode.setState({ url: current })
+    }
     if (data?.site === false) {
       status.hidden = false
       frame.hidden = true
@@ -452,6 +532,10 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerDocumentSymbolProvider('mdx', symbols),
     vscode.languages.registerFoldingRangeProvider('mdx', folding),
     vscode.commands.registerCommand('learning.preview', () => preview.show()),
+    vscode.window.registerWebviewPanelSerializer('learning.preview', {
+      deserializeWebviewPanel: (panel, state: { url?: string } | undefined) =>
+        preview.restore(panel, state),
+    }),
     vscode.window.onDidChangeActiveTextEditor((editor) => void preview.follow(editor)),
     vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
       latest = textEditor
@@ -461,4 +545,6 @@ export function activate(context: vscode.ExtensionContext) {
       }, 50)
     }),
   )
+  // The page open as VS Code starts, whose editor activated the extension.
+  void preview.follow(vscode.window.activeTextEditor)
 }

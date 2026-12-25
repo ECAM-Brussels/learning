@@ -17,7 +17,8 @@
   "activationEvents": [
     "onLanguage:mdx",
     "onLanguage:typescriptreact",
-    "onLanguage:typescript"
+    "onLanguage:typescript",
+    "onWebviewPanel:learning.preview"
   ],
   "contributes": {
     "languages": [
@@ -92,6 +93,11 @@
     "configuration": {
       "title": "Learning",
       "properties": {
+        "learning.openPreviewAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ouvrir l'aperçu dès qu'une page MDX est ouverte. Fermé, il ne se rouvre plus de lui-même avant d'avoir été rouvert (« Learning : Aperçu de la page ») ou que la fenêtre soit rechargée."
+        },
         "learning.siteUrl": {
           "type": "string",
           "default": "http://localhost:3000",
