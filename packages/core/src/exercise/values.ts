@@ -22,7 +22,7 @@ type Fresh<N extends string, Scope> = N extends keyof Scope
  *   .answered('equal', ({ expr, attempt }) => attempt.isEqual(expr))
  *   .answered('factored', ({ attempt }) => attempt.isFactored())
  */
-export type Values<Data, Inputs, Asked = Nothing, Answered = Nothing> = {
+type Values<Data, Inputs, Asked = Nothing, Answered = Nothing> = {
   asked<N extends string, V>(
     name: N & Fresh<N, Data & Inputs & Asked & Answered>,
     compute: (scope: Simplify<Data & Asked>) => MaybeAsync<V>,
@@ -40,7 +40,7 @@ export type Shared<Data, Inputs> = Extract<Data extends unknown ? keyof Data : n
  * What `compute` receives: the start of the chain,
  * or, when a data field and an input share a name, the error that says to rename one.
  */
-export type ValuesStart<T extends StepTypes> = [Shared<T['data'], T['inputs']>] extends [never]
+type ValuesStart<T extends StepTypes> = [Shared<T['data'], T['inputs']>] extends [never]
   ? Values<T['data'], T['inputs']>
   : {
       error: `Rename the data field or the input ${Shared<T['data'], T['inputs']> & string}: values read them side by side`

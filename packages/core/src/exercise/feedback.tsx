@@ -21,7 +21,7 @@ type StepScope<T extends StepTypes, B, A> = Simplify<T['data'] & T['inputs'] & M
  * The values only the feedback needs, computed after a wrong answer only, one at a time, as the step's `compute`:
  * each reads the scope and the values declared before it.
  */
-export type FeedbackValues<Scope, Found = Nothing> = {
+type FeedbackValues<Scope, Found = Nothing> = {
   answered<N extends string, V>(
     name: N & Fresh<N, Scope & Found>,
     compute: (scope: Simplify<Scope & Found>) => MaybeAsync<V>,
@@ -59,7 +59,7 @@ type AnsweredOf<S extends AnyStep> = Simplify<
  * Its steps are function properties rather than methods, which TypeScript checks strictly:
  * a chain reads only what its scope holds, and `use` takes a fragment only where its scope holds what it reads.
  */
-export type Chain<Scope, DataInput> = {
+type Chain<Scope, DataInput> = {
   /** What the coach says. */
   say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
   /** What isn't a step nor the coach's, such as a figure to try. */
@@ -95,10 +95,10 @@ export type Chain<Scope, DataInput> = {
 }
 
 /** A chain ended by `moveOn`, which nothing follows. */
-export type MovedOn = { readonly movedOn: true }
+type MovedOn = { readonly movedOn: true }
 
 /** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
-export type Branch<Scope, DataInput> = {
+type Branch<Scope, DataInput> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
   then: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
@@ -121,7 +121,7 @@ export function fragment<Scope>(chain: Fragment<Scope>) {
 type Example<T extends StepTypes> = Simplify<T['dataInput'] & T['draft']>
 
 /** What the coach says after any wrong answer for which `when` holds, before the guide. */
-export type Explanation<Scope, T extends StepTypes> = {
+type Explanation<Scope, T extends StepTypes> = {
   name: string
   when: (scope: Scope) => MaybeAsync<boolean>
   say: (scope: Scope) => JSX.Element
@@ -142,7 +142,7 @@ type MayFail<Scope> = {
   string
 
 /** A guide's chain, which may start with the value it waits for. */
-export type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
+type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
   /**
    * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
    * and what follows reads it so narrowed: `g.on('reducible').say(({ reducible }) => …)`.
@@ -168,7 +168,7 @@ export type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
  * It holds when `when` does, and when the value its chain starts `on` holds;
  * a guide with neither holds always: put it last.
  */
-export type Guide<Scope, T extends StepTypes> = {
+type Guide<Scope, T extends StepTypes> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
   then: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']> | MovedOn
@@ -176,7 +176,7 @@ export type Guide<Scope, T extends StepTypes> = {
 }
 
 /** What the coach says: a string as it is written, or JSX from the scope, for math or components. */
-export type Text<Scope> = string | ((scope: Scope) => JSX.Element)
+type Text<Scope> = string | ((scope: Scope) => JSX.Element)
 
 /**
  * A frequent mistake: whether the answer comes from it reads the data, the values asked and the inputs only,
@@ -199,7 +199,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
  * - neither: the scaffold, its own `then` or the first guide that holds, then the question again,
  *   and once right, the final question, which offers its `choice` among the others'.
  */
-export type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
+type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
   (
     | {
         tell: Text<Scope>
