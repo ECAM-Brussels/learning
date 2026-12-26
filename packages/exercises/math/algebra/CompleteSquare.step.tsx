@@ -144,7 +144,7 @@ return monicTerms
 }),
 answer: (scope) => ({ attempt: scope.expected }),
 ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.expanded} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'not-completed', when: async (scope) => ((await scope.attempt.isEqual(scope.expr)) && (await scope.attempt.count(scope.variable)) !== 1), tell: (scope) => <>Ta réponse est bien égale à {$tex`${scope.expanded}`}, mais {$tex`${scope.variable}`} y apparaît plusieurs fois{'\u00a0'}: il ne doit apparaître qu'une fois, dans le carré.</>, examples: [{ expr: 'x^2 + 6x + 1', attempt: 'x(x + 6) + 1', }, ] }, 
+{ name: 'not-completed', when: async (scope) => ((await Promise.resolve(scope.attempt.isEqual(scope.expr))) && (await Promise.resolve(scope.attempt.count(scope.variable))) !== 1), tell: (scope) => <>Ta réponse est bien égale à {$tex`${scope.expanded}`}, mais {$tex`${scope.variable}`} y apparaît plusieurs fois{'\u00a0'}: il ne doit apparaître qu'une fois, dans le carré.</>, examples: [{ expr: 'x^2 + 6x + 1', attempt: 'x(x + 6) + 1', }, ] }, 
 { name: 'inner-sign', when: (scope) => (scope.attempt.isEqual(scope.wrongForms.innerSign)), description: (scope) => <>Je me suis trompé·e de signe dans la parenthèse</>, hint: (scope) => <>Développe ta réponse{'\u00a0'}: retrouves-tu le terme en {$tex`${scope.variable}`} de {$tex`${scope.expanded}`}{'\u202f'}?</>, tip: (scope) => <>Comme {$tex`(${scope.variable} - h)^2 = ${scope.variable}^2 - 2h${scope.variable} + h^2`}, le nombre dans la parenthèse est l'opposé de la moitié du coefficient de {$tex`${scope.variable}`}.</>, examples: [{ expr: 'x^2 + 6x + 1', attempt: '(x - 3)^2 - 8', }, ] }, 
 { name: 'not-halved', when: (scope) => (scope.attempt.isEqual(scope.wrongForms.notHalved)), description: (scope) => <>J'ai mis le coefficient de {$tex`${scope.variable}`} dans la parenthèse sans le diviser par 2</>, hint: (scope) => <>Développe ta réponse{'\u00a0'}: retrouves-tu le terme en {$tex`${scope.variable}`} de {$tex`${scope.expanded}`}{'\u202f'}?</>, tip: (scope) => <>Le terme en {$tex`${scope.variable}`} de {$tex`(${scope.variable} - h)^2`} est {$tex`-2h${scope.variable}`}{'\u00a0'}: {$tex`h`} est la moitié du coefficient de {$tex`${scope.variable}`}, au signe près.</>, examples: [{ expr: 'x^2 + 6x + 1', attempt: '(x + 6)^2 - 35', }, ] }, 
 { name: 'constant-kept', when: (scope) => (scope.attempt.isEqual(scope.wrongForms.constantKept)), description: (scope) => <>J'ai gardé le terme constant sans retirer ce que le carré ajoute</>, hint: (scope) => <>Développe ta réponse{'\u00a0'}: retrouves-tu le terme constant de {$tex`${scope.expanded}`}{'\u202f'}?</>, tip: (scope) => <>Le carré {$tex`(${scope.variable} - h)^2`} ajoute {$tex`h^2`}{'\u00a0'}: retire-le pour garder l'égalité.</>, examples: [{ expr: 'x^2 + 6x + 1', attempt: '(x + 3)^2 + 1', }, ] }, 
@@ -164,7 +164,7 @@ $checkModuleName<typeof scope>()('writeWrongForms')
 $checkModuleName<typeof scope>()('writeXTerms')
 $checkModuleName<typeof scope>()('parse')
 $checkModuleName<typeof scope>()('writeFactoredOut')
-return ((await scope.attempt.count(scope.variable)) === 1 && (await scope.attempt.isEqual(scope.expr))
+return ((await Promise.resolve(scope.attempt.count(scope.variable))) === 1 && (await Promise.resolve(scope.attempt.isEqual(scope.expr)))
 )
 },
 })
@@ -220,7 +220,7 @@ $checkModuleName<typeof scope>()('findCanonicalForm')
 $checkModuleName<typeof scope>()('isWrittenPositive')
 $checkModuleName<typeof scope>()('writeSquare')
 $checkModuleName<typeof scope>()('parse')
-return ((await scope.attempt.count(scope.variable)) === 1 && (await scope.attempt.isEqual(scope.expected))
+return ((await Promise.resolve(scope.attempt.count(scope.variable))) === 1 && (await Promise.resolve(scope.attempt.isEqual(scope.expected)))
 )
 },
 })

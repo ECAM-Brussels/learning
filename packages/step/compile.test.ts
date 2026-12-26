@@ -729,7 +729,7 @@ test('awaits the checks a test decides on, so that a teacher writes no await', (
   for (const name of ['isEqual(2)', 'isPositive'])
     expect(source.slice(compiled.toSource(code.indexOf(name)))).toStartWith(name)
   expect(code).toContain(
-    'when: async (scope) => ((await (!(await scope.y.isEqual(0)) && (await scope.y.isEqual(2)))) && (await (scope.y.isPositive())))',
+    'when: async (scope) => ((await Promise.resolve(!(await Promise.resolve(scope.y.isEqual(0))) && (await Promise.resolve(scope.y.isEqual(2))))) && (await Promise.resolve(scope.y.isPositive())))',
   )
 })
 

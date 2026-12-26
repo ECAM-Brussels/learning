@@ -97,7 +97,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$tex`\overrightarrow{AB}${vector([sc
 { name: 'copied', when: (scope) => (gaveVector({ attemptX: scope.attemptX, attemptY: scope.attemptY }, scope.B)), description: (scope) => <>J'ai recopié les coordonnées de {$tex`B`}</>, tip: (scope) => <>Suis la flèche de {$tex`A`} à {$tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2', }, ] }, 
 ],
 guides: [
-{ name: 'follow-the-arrow', when: async (scope) => ((await drawable(scope.A)) && (await drawable(scope.B))), steps: (g) => g.say((scope) => <>Suis la flèche de {$tex`A`} à {$tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1', }, ] }, 
+{ name: 'follow-the-arrow', when: async (scope) => ((await Promise.resolve(drawable(scope.A))) && (await Promise.resolve(drawable(scope.B)))), steps: (g) => g.say((scope) => <>Suis la flèche de {$tex`A`} à {$tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1', }, ] }, 
 { name: 'end-minus-start', steps: (g) => g.say((scope) => <>Les composantes de {$tex`\overrightarrow{AB}`} sont les coordonnées de {$tex`B`} moins celles de {$tex`A`}.</>), examples: [{ A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }, ] }, 
 ],
 }),

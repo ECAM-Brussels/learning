@@ -74,7 +74,7 @@ migrations: [({ data, state: { factor, ...state } }) => ({ data, state: { ...sta
 grade: async (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('keepsCommonFactor')
-return ((await scope.attempt.isEqual(scope.greatest)) || (await scope.attempt.isEqual(scope.greatest.negate()))
+return ((await Promise.resolve(scope.attempt.isEqual(scope.greatest))) || (await Promise.resolve(scope.attempt.isEqual(scope.greatest.negate())))
 )
 },
 })

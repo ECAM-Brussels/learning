@@ -706,8 +706,8 @@ export function compileStep(
       )
       found.forEach((line, i) => {
         if (i > 0) out.emit(' && ')
-        // Each line may be pending: `&&` would take a promise for true.
-        if (several) out.emit('(await (')
+        // Each line may be pending: `&&` would take a promise for true. Through Promise.resolve, as in awaitOperands.
+        if (several) out.emit('(await Promise.resolve(')
         expression(clause(line).text, clause(line).start, true)
         if (several) out.emit('))')
       })
@@ -1953,7 +1953,11 @@ function awaitOperands(code: string) {
     let inner: ts.Expression = node
     while (ts.isParenthesizedExpression(inner)) inner = inner.expression
     if (!ts.isCallExpression(inner)) return
-    inserts.push({ at: node.getStart(file) - 1, text: '(await ' }, { at: node.end - 1, text: ')' })
+    // Through Promise.resolve: `await` on a value already there makes TypeScript suggest it has no effect.
+    inserts.push(
+      { at: node.getStart(file) - 1, text: '(await Promise.resolve(' },
+      { at: node.end - 1, text: '))' },
+    )
   }
   const visit = (node: ts.Node): void => {
     if (ts.isFunctionLike(node)) return
@@ -1967,7 +1971,7 @@ function awaitOperands(code: string) {
     ts.forEachChild(node, visit)
   }
   visit(file)
-  inserts.sort((a, b) => a.at - b.at || (a.text === ')' ? -1 : 1))
+  inserts.sort((a, b) => a.at - b.at || (a.text === '))' ? -1 : 1))
   let result = ''
   const original: number[] = []
   let from = 0

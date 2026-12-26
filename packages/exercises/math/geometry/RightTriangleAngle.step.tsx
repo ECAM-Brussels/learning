@@ -235,7 +235,7 @@ $checkModuleName<typeof scope>()('sameAngle')
 return (
     scope.exact
       ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]
-      : (await scope.attempt.isExact())
+      : (await Promise.resolve(scope.attempt.isExact()))
         ? scope.attempt.isEqual(scope.expected)
         : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
 )
