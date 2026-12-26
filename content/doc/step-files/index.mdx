@@ -23,7 +23,7 @@ step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
   data AxisLengthData
-  inputs { length: 'exact' }
+  inputs { attempt: 'exact' }
   axis = findDiffering(P, Q)[0] as 0 | 1
   from = P.components[axis]!
   to = Q.components[axis]!
@@ -32,22 +32,22 @@ step AxisLength
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
     Calcule la longueur $#names$.
-    attempt $#names =$ #fields.length
+    attempt $#names =$ #fields.attempt
 
-  grade length.isEqual(expected)
+  grade attempt.isEqual(expected)
 
   feedback
-    answer { length: expected }
+    answer { attempt: expected }
 
     mistake added
-      when length.isEqual(to.add(from).abs())
+      when attempt.isEqual(to.add(from).abs())
       choice J'ai additionné les #axes[axis].coordinate
       tip Compte les carreaux entre les deux points sur la figure.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '5' }
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
 
     guide on-the-axis
       say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '4' }
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
 ```
 
 Chaque clause est celle de `createStep` et de `feedback()`,
@@ -60,7 +60,7 @@ et [Guider l'étudiant·e pas à pas](/doc/remediation) :
 ## Les noms
 
 Une expression lit directement les données de l'exercice, ses réponses et ses valeurs calculées,
-comme `length`, `expected` ou `names` ci-dessus,
+comme `attempt`, `expected` ou `names` ci-dessus,
 sans `ctx.data` ni fonction à écrire.
 Le reste du fichier est du TypeScript ordinaire :
 ses imports et ses déclarations (`AxisLengthData`, `axes`) se lisent tels quels.
@@ -70,7 +70,7 @@ est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
 Elle est calculée dès que la question s'affiche,
 ou une fois la réponse donnée si elle la lit, directement ou par une autre valeur.
 Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
-avec sa suggestion (« Did you mean 'length'? »).
+avec sa suggestion (« Did you mean 'attempt'? »).
 
 ## Le texte
 
@@ -79,7 +79,7 @@ Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme da
 
 - `$…$` est une formule, et les accolades y sont celles de LaTeX : `$\frac{#a}{2}$`.
 - `#names` insère une valeur, dans le texte comme dans une formule :
-  `$#names =$`, ou `#fields.length`, le champ de réponse.
+  `$#names =$`, ou `#fields.attempt`, le champ de réponse.
   Elle se poursuit par ce qui la lit, sans espace (`#P.coordinates()`, `#axes[axis].coordinate`),
   si bien qu'une phrase peut finir juste après : `la longueur #names.`
   Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
@@ -116,7 +116,7 @@ comme une figure montrée sous condition :
     <Show when={figure}>
       <AxesFigure from={A.N()} to={B.N()} names="ABC" />
     </Show>
-    attempt $AB =$ #fields.length
+    attempt $AB =$ #fields.attempt
 ```
 
 ## Les clauses
@@ -128,6 +128,7 @@ comme une figure montrée sous condition :
 | `x = …`                                                                                | `step`              | une valeur calculée, avant ou après la réponse        |
 | `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
 | `grade`                                                                                | `step`              | la correction                                         |
+| `options`                                                                              | `step`              | les options par défaut, `video`…                      |
 | `migration`                                                                            | `step`              | une migration des réponses enregistrées               |
 | `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
 | `answer`, `accept`, `ask`, `correct`                                                   | `feedback`          | la bonne réponse, d'autres justes, la question finale |

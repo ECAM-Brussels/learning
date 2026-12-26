@@ -118,7 +118,7 @@ export const PythagorasData = v.pipe(
  * <PythagorasSquare a="3" b="4" names="pqr" />
  */
 export const PythagorasSquare = $step.createStep({
-schema: { data: PythagorasData, inputs: { square: 'exact' } },
+schema: { data: PythagorasData, inputs: { attempt: 'exact' } },
 name: "math/geometry/Pythagoras/PythagorasSquare",
 skill: "geometry/pythagoras",
 compute: (v) => v.asked('side', (scope) => (scope.sides[scope.missing])),
@@ -127,19 +127,20 @@ const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draf
 return (<>
 <p>Dans ce triangle, {$step.tex`${withNames(relations.right, scope.sides)}`}. Que vaut {$step.tex`${scope.side}^2`}{'\u202f'}?</p>
 <TriangleOf triangle={scope} />
-<$components.Attempt>{$step.tex`${scope.side}^2 =`} {scope.fields.square}</$components.Attempt>
+<$components.Attempt>{$step.tex`${scope.side}^2 =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.square.isEqual(squareValue(scope))
+return (scope.attempt.isEqual(squareValue(scope))
 )
 },
 feedback: $step.feedback({
 guides: [
-{ name: 'calculation', then: (g) => g.say((scope) => <>{(tex.steps([`${scope.side}^2`, withNames(squareFormulas[scope.missing], scope.sides), ...squareValue(scope).steps()]))}</>).moveOn(), examples: [{ a: '3', b: '4', square: '49' }, ] }, 
+{ name: 'calculation', then: (g) => g.say((scope) => <>{(tex.steps([`${scope.side}^2`, withNames(squareFormulas[scope.missing], scope.sides), ...squareValue(scope).steps()]))}</>).moveOn(), examples: [{ a: '3', b: '4', attempt: '49' }, ] }, 
 ],
 }),
+migrations: [({ data, state: { square, ...state } }) => ({ data, state: { ...state, attempt: square } }), ],
 })
 /**
  * The data of `PythagorasEquation`: a right triangle whose sides are named by letters,
@@ -174,7 +175,7 @@ const equationInput = v.pipe(
  * <PythagorasEquation a="3" b="4" names="pqr" />
  */
 export const PythagorasEquation = $step.createStep({
-schema: { data: PythagorasEquationData, inputs: { equation: equationInput } },
+schema: { data: PythagorasEquationData, inputs: { attempt: equationInput } },
 name: "math/geometry/Pythagoras/PythagorasEquation",
 skill: "geometry/pythagoras",
 prompt: (ctx) => {
@@ -182,30 +183,31 @@ const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draf
 return (<>
 <p>Écris le théorème de Pythagore dans ce triangle.</p>
 <TriangleOf triangle={scope} />
-<$components.Attempt>{scope.fields.equation}</$components.Attempt>
+<$components.Attempt>{scope.fields.attempt}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
 return (
     [
-      scope.equation.unknowns().includes(scope.sides[scope.missing]),
-      scope.equation.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
+      scope.attempt.unknowns().includes(scope.sides[scope.missing]),
+      scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
     ]
 )
 },
 feedback: $step.feedback({
-answer: (scope) => ({ equation: relation(scope, relations.right) }),
-correctExamples: [{ a: '3', b: '4', names: 'pqr', equation: '3^2 + 4^2 = r^2' }, ],
-ask: (scope) => <>Tu avais d'abord écrit {$step.tex`${scope.equation}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+answer: (scope) => ({ attempt: relation(scope, relations.right) }),
+correctExamples: [{ a: '3', b: '4', names: 'pqr', attempt: '3^2 + 4^2 = r^2' }, ],
+ask: (scope) => <>Tu avais d'abord écrit {$step.tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'hypotenuse', when: async (scope) => (
-        (await scope.equation.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA))) ||
-        (await scope.equation.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))), hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, choice: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, tip: (scope) => <>{markHypotenuse}</>, then: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$step.tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', equation: 'p^2 = q^2 + r^2' }, ] }, 
+        (await scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA))) ||
+        (await scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))), hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, choice: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, tip: (scope) => <>{markHypotenuse}</>, then: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$step.tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2' }, ] }, 
 ],
 guides: [
-{ name: 'water', then: (g) => g.say((scope) => <>Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.</>).show((scope) => <><PythagorasWater a={scope.a} b={scope.b} c={scope.c} sides={scope.sides} /></>).say((scope) => <>Écris maintenant le théorème à nouveau.</>), examples: [{ a: '3', b: '4', names: 'pqr', equation: 'r = p + q' }, ] }, 
+{ name: 'water', then: (g) => g.say((scope) => <>Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.</>).show((scope) => <><PythagorasWater a={scope.a} b={scope.b} c={scope.c} sides={scope.sides} /></>).say((scope) => <>Écris maintenant le théorème à nouveau.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'r = p + q' }, ] }, 
 ],
 }),
+migrations: [({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } }), ],
 })
 /**
  * Asks which equation the theorem of Pythagoras gives in a right triangle, among those frequent mistakes write:
@@ -284,7 +286,7 @@ export const backToTheorem: $step.Fragment<v.InferOutput<typeof PythagorasData>>
  * <Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
  */
 export const Pythagoras = $step.createStep({
-schema: { data: PythagorasData, inputs: { length: 'exact' } },
+schema: { data: PythagorasData, inputs: { attempt: 'exact' } },
 name: "math/geometry/Pythagoras",
 skill: "geometry/pythagoras",
 compute: (v) => v.asked('side', (scope) => (scope.sides[scope.missing])).asked('expected', (scope) => (computeLength(scope))),
@@ -295,25 +297,26 @@ return (<>
 </> : <><p>Le triangle est rectangle. Calcule la valeur exacte de {$step.tex`${scope.side}`}.</p>
 </>}
 <TriangleOf triangle={scope} />
-<$components.Attempt>{$step.tex`${scope.side} =`} {scope.fields.length}</$components.Attempt>
+<$components.Attempt>{$step.tex`${scope.side} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.length.isEqual(scope.expected)
+return (scope.attempt.isEqual(scope.expected)
 )
 },
 feedback: $step.feedback({
-answer: (scope) => ({ length: scope.expected }),
-correctExamples: [{ a: '3', b: '4', length: '\\sqrt{25}' }, { a: '1', b: '1', length: '\\sqrt{2}' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.side} = ${scope.length}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'lengths', when: (scope) => (scope.length.isEqual(expr(lengthFormulas[scope.missing]).subs(known(scope)))), choice: (scope) => <>{(scope.missing === 'c') ? <>J'ai additionné les longueurs au lieu de leurs carrés</> : <>J'ai soustrait les longueurs au lieu de leurs carrés</>}</>, tip: (scope) => <>Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.</>, examples: [{ a: '3', b: '4', length: '7' }, ] }, 
-{ name: 'other-operation', when: (scope) => (scope.length.isEqual(expr(otherOperation[scope.missing]).subs(known(scope)).sqrt())), choice: (scope) => <>{(scope.missing === 'c') ? <>J'ai soustrait les carrés au lieu de les additionner</> : <>J'ai additionné les carrés au lieu de les soustraire</>}</>, tip: (scope) => <>{markHypotenuse}</>, examples: [{ a: '3', b: '4', length: '\\sqrt{7}' }, ] }, 
-{ name: 'square', when: (scope) => (scope.length.isEqual(squareValue(scope))), hint: (scope) => <><SquareHint name={scope.side} /></>, choice: (scope) => <>J'ai oublié la racine carrée</>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', length: '25' }, ] }, 
-{ name: 'negative', when: (scope) => (scope.length.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai gardé la racine carrée négative</>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', length: '-5' }, ] }, 
+answer: (scope) => ({ attempt: scope.expected }),
+correctExamples: [{ a: '3', b: '4', attempt: '\\sqrt{25}' }, { a: '1', b: '1', attempt: '\\sqrt{2}' }, ],
+ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.side} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ name: 'lengths', when: (scope) => (scope.attempt.isEqual(expr(lengthFormulas[scope.missing]).subs(known(scope)))), choice: (scope) => <>{(scope.missing === 'c') ? <>J'ai additionné les longueurs au lieu de leurs carrés</> : <>J'ai soustrait les longueurs au lieu de leurs carrés</>}</>, tip: (scope) => <>Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.</>, examples: [{ a: '3', b: '4', attempt: '7' }, ] }, 
+{ name: 'other-operation', when: (scope) => (scope.attempt.isEqual(expr(otherOperation[scope.missing]).subs(known(scope)).sqrt())), choice: (scope) => <>{(scope.missing === 'c') ? <>J'ai soustrait les carrés au lieu de les additionner</> : <>J'ai additionné les carrés au lieu de les soustraire</>}</>, tip: (scope) => <>{markHypotenuse}</>, examples: [{ a: '3', b: '4', attempt: '\\sqrt{7}' }, ] }, 
+{ name: 'square', when: (scope) => (scope.attempt.isEqual(squareValue(scope))), hint: (scope) => <><SquareHint name={scope.side} /></>, choice: (scope) => <>J'ai oublié la racine carrée</>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '25' }, ] }, 
+{ name: 'negative', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai gardé la racine carrée négative</>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'back-to-theorem', then: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use(backToTheorem).say((scope) => <>Il ne reste plus qu'à trouver {$step.tex`${scope.side}`}.</>), examples: [{ a: '3', b: '4', length: '6' }, ] }, 
+{ name: 'back-to-theorem', then: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use(backToTheorem).say((scope) => <>Il ne reste plus qu'à trouver {$step.tex`${scope.side}`}.</>), examples: [{ a: '3', b: '4', attempt: '6' }, ] }, 
 ],
 }),
+migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
 })

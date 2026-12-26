@@ -33,7 +33,7 @@ export const CoordinatePythagorasData = v.pipe(
 
 const distance = distanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
-  ({ length }: { length: Expression<'output'> }) => length,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
 )
 
 /**
@@ -60,7 +60,7 @@ step CoordinatePythagoras
   name math/geometry/CoordinatePythagoras
   skill geometry/distance
   data CoordinatePythagorasData
-  inputs { length: 'exact' }
+  inputs { attempt: 'exact' }
   AB = B.subtract(A).norm()
 
   prompt
@@ -69,34 +69,35 @@ step CoordinatePythagoras
     <Show when={figure}>
       <AxesFigure from={A.N()} to={B.N()} names="ABC" triangle={triangle} legs={legs} />
     </Show>
-    attempt $AB =$ #fields.length
+    attempt $AB =$ #fields.attempt
 
-  grade length.isEqual(AB)
+  grade attempt.isEqual(AB)
 
   feedback
     from = A
     to = B
-    answer { length: AB }
-    accept { A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{25}' }
+    answer { attempt: AB }
+    accept { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{25}' }
 
     mistake from distance.lengths
-      example { A: ['1', '-2'], B: ['4', '2'], length: '7' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
     mistake from distance.square
-      example { A: ['1', '1'], B: ['-2', '5'], length: '\\sqrt{7}' }
+      example { A: ['1', '1'], B: ['-2', '5'], attempt: '\\sqrt{7}' }
     mistake from distance.sum
-      example { A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{41}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }
     mistake from distance.root
-      example { A: ['1', '-2'], B: ['4', '2'], length: '25' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '25' }
     mistake from distance.originB
-      example { A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{20}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }
     mistake from distance.originA
-      example { A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{5}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }
     mistake from distance.negative
-      example { A: ['1', '-2'], B: ['4', '2'], length: '-5' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '-5' }
 
-    ask Tu avais d'abord trouvé $AB = #length$. D'où venait cette réponse ?
+    ask Tu avais d'abord trouvé $AB = #attempt$. D'où venait cette réponse ?
 
     guide right-triangle
       use rightTriangleScaffold
       say C'est la longueur $AB$ demandée.
-      example { A: ['1', '-2'], B: ['4', '2'], length: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
+  migration ({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } })

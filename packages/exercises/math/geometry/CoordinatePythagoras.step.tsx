@@ -34,7 +34,7 @@ export const CoordinatePythagorasData = v.pipe(
 )
 const distance = distanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
-  ({ length }: { length: Expression<'output'> }) => length,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
 )
 /**
  * Asks for the exact length `AB` of the segment between two points given by their coordinates, `A` and `B`,
@@ -57,7 +57,7 @@ const distance = distanceMistakes(
  * With letters as coordinates, nothing is drawn, and the remediation goes straight to `Pythagoras`.
  */
 export const CoordinatePythagoras = $step.createStep({
-schema: { data: CoordinatePythagorasData, inputs: { length: 'exact' } },
+schema: { data: CoordinatePythagorasData, inputs: { attempt: 'exact' } },
 name: "math/geometry/CoordinatePythagoras",
 skill: "geometry/distance",
 compute: (v) => v.asked('AB', (scope) => (scope.B.subtract(scope.A).norm())),
@@ -69,29 +69,30 @@ return (<>
 <Show when={scope.figure}>
       <AxesFigure from={scope.A.N()} to={scope.B.N()} names="ABC" triangle={scope.triangle} legs={scope.legs} />
     </Show>
-<$components.Attempt>{$step.tex`AB =`} {scope.fields.length}</$components.Attempt>
+<$components.Attempt>{$step.tex`AB =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.length.isEqual(scope.AB)
+return (scope.attempt.isEqual(scope.AB)
 )
 },
 feedback: $step.feedback({
 compute: (v) => v.answered('from', (scope) => (scope.A)).answered('to', (scope) => (scope.B)),
-answer: (scope) => ({ length: scope.AB }),
-correctExamples: [{ A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{25}' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.length}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ ...distance.lengths, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '7' }, ] }, 
-{ ...distance.square, examples: [{ A: ['1', '1'], B: ['-2', '5'], length: '\\sqrt{7}' }, ] }, 
-{ ...distance.sum, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{41}' }, ] }, 
-{ ...distance.root, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '25' }, ] }, 
-{ ...distance.originB, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{20}' }, ] }, 
-{ ...distance.originA, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{5}' }, ] }, 
-{ ...distance.negative, examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '-5' }, ] }, 
+answer: (scope) => ({ attempt: scope.AB }),
+correctExamples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{25}' }, ],
+ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ ...distance.lengths, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
+{ ...distance.square, examples: [{ A: ['1', '1'], B: ['-2', '5'], attempt: '\\sqrt{7}' }, ] }, 
+{ ...distance.sum, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }, ] }, 
+{ ...distance.root, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '25' }, ] }, 
+{ ...distance.originB, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }, ] }, 
+{ ...distance.originA, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }, ] }, 
+{ ...distance.negative, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', then: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$step.tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '6' }, ] }, 
+{ name: 'right-triangle', then: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$step.tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
 ],
 }),
+migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
 })

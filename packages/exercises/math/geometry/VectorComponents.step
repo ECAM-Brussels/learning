@@ -1,0 +1,164 @@
+import { Attempt, Board, Coach, PointInput } from '@learning/components'
+import { createStep, type Expression, schemas, tex, vector } from '@learning/core'
+import { Match, Show, Switch } from 'solid-js'
+import * as v from 'valibot'
+import { AxesFigure, drawable } from './distance'
+
+/** The data of `VectorFromPoints`: the points `A` and `B`. */
+export const VectorFromPointsData = v.pipe(
+  v.object({
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: schemas.point,
+    /** The coordinates of `B`. */
+    B: schemas.point,
+    /** Whether the arrow from `A` to `B` is drawn on a grid. */
+    figure: v.optional(v.boolean(), false),
+  }),
+  v.check(
+    ({ A, B, figure }) => !figure || (drawable(A) && drawable(B)),
+    'A figure needs numbers as coordinates: remove figure',
+  ),
+)
+
+const makeVector = ({ attemptX, attemptY }: { attemptX: Expression<'output'>; attemptY: Expression<'output'> }) =>
+  vector([attemptX, attemptY])
+
+/**
+ * Asks for the components of the vector from `A` to `B`, given their coordinates:
+ * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
+ * After the coordinates subtracted the wrong way, a hint, and the question again;
+ * after any other answer, the arrow is drawn above the question asked again, the coach asking to follow it from `A` to `B`,
+ * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
+ * Also a step of `VectorNorm`'s remediation.
+ *
+ * @example
+ * <VectorFromPoints id="ab" A={['1', '-2']} B={['4', '2']} />
+ * <VectorFromPoints id="ab-repere" A={['1', '-2']} B={['4', '2']} figure />
+ */
+step VectorFromPoints
+  name math/geometry/VectorComponents/VectorFromPoints
+  skill geometry/vectors/components
+  data VectorFromPointsData
+  inputs { attemptX: 'expr', attemptY: 'expr' }
+  AB = B.subtract(A)
+
+  prompt
+    Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
+    Calcule les composantes du vecteur $\overrightarrow{AB}$.
+    <Show when={figure}>
+      <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+    </Show>
+    attempt $\overrightarrow{AB}$ ( #fields.attemptX ; #fields.attemptY )
+
+  grade [attemptX.isEqual(AB.components[0]!), attemptY.isEqual(AB.components[1]!)]
+
+  feedback
+    answer { attemptX: AB.components[0]!, attemptY: AB.components[1]! }
+
+    mistake reversed
+      when makeVector(scope).isEqual(A.subtract(B))
+      hint Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
+      choice J'ai soustrait les coordonnées de $B$ de celles de $A$
+      tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
+      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4' }
+
+    mistake added
+      when makeVector(scope).isEqual(A.add(B))
+      choice J'ai additionné les coordonnées de $A$ et de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0' }
+
+    mistake copied
+      when makeVector(scope).isEqual(B)
+      choice J'ai recopié les coordonnées de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2' }
+
+    ask Tu avais d'abord trouvé $\overrightarrow{AB}#makeVector(scope).coordinates()$. D'où venait cette réponse ?
+
+    guide follow-the-arrow
+      when drawable(A) && drawable(B)
+      say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
+      show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1' }
+
+    guide end-minus-start
+      say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
+      example { A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }
+  migration ({ data, state: { x, y, ...state } }) => ({ data, state: { ...state, attemptX: x, attemptY: y } })
+
+/** The data of `VectorArrow`: the components of a vector, numbers. */
+export const VectorArrowData = v.pipe(
+  v.object({
+    /** The components of the vector, such as `['-2', '5']`. */
+    components: schemas.point,
+  }),
+  v.check(({ components }) => drawable(components), 'VectorArrow draws its vector: give numbers'),
+)
+
+/**
+ * Asks the student to place the tip of the arrow of `\vec v`, given its components, drawn from the origin:
+ * the components are how far it goes along each axis.
+ * After another point, the coach names the component that doesn't match, then the question again.
+ * A step of `VectorNorm`'s remediation.
+ *
+ * @example
+ * <VectorArrow id="fleche" components={['-2', '5']} />
+ */
+export const VectorArrow = createStep({
+  skill: 'geometry/vectors/components',
+  schema: {
+    data: VectorArrowData,
+    inputs: { attempt: v.tuple([v.number(), v.number()]) },
+  },
+  prompt: (ctx) => {
+    const v = () => ctx.data.components.N() as [number, number]
+    const bounds = (i: 0 | 1) => [Math.min(0, v()[i]) - 2, Math.max(0, v()[i]) + 2]
+    return (
+      <>
+        <p>
+          Trace la flèche du vecteur {tex`\vec v${ctx.data.components.coordinates()}`} depuis
+          l'origine{' '}: place son extrémité.
+        </p>
+        <Attempt>
+          <PointInput
+            name="B"
+            boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
+            start={[1, 1]}
+            value={ctx.draft.current.attempt}
+            onChange={(tip) => ctx.draft.set('attempt', tip)}
+            readOnly={ctx.draft.readOnly}
+          >
+            {(tip) => <Board.Arrow from={[0, 0]} to={tip} fixed />}
+          </PointInput>
+        </Attempt>
+      </>
+    )
+  },
+  grade: (ctx) => ctx.inputs.attempt.every((c, i) => c === ctx.data.components.N()[i]),
+  feedback: (ctx) => {
+    const wrong = (i: 0 | 1) => ctx.inputs.attempt[i] !== ctx.data.components.N()[i]
+    return (
+      <Show when={!ctx.correct}>
+        <Coach>
+          <Switch>
+            <Match when={wrong(0) && wrong(1)}>
+              Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de{' '}
+              {tex`\vec v`}.
+            </Match>
+            <Match when={wrong(0)}>
+              L'abscisse de l'extrémité ne correspond pas à la première composante de {tex`\vec v`}.
+            </Match>
+            <Match when={wrong(1)}>
+              L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {tex`\vec v`}.
+            </Match>
+          </Switch>
+        </Coach>
+        <ctx.Self />
+      </Show>
+    )
+  },
+  migrations: [({ data, state: { tip, ...state } }) => ({ data, state: { ...state, attempt: tip } })],
+  name: 'math/geometry/VectorComponents/VectorArrow',
+})

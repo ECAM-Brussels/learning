@@ -211,34 +211,36 @@ const tests: Record<string, () => Promise<void>> = {
     }
     // TypeScript's server reads the project the first time: wait for it.
     const type = await until(
-      () => hoverAt('grade length', 'grade '.length),
+      () => hoverAt('grade attempt', 'grade '.length),
       (shown) => shown.includes('Expr'),
       60,
     )
-    assert.match(type, /length: Expr/)
+    assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('    mistake added', 4), /Une erreur fréquente/)
     assert.match(await hoverAt('    ask Tu avais', 4), /La question finale/)
   },
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('when length.isEqual(to') + 'when '.length
+    const at = document.getText().indexOf('when attempt.isEqual(to') + 'when '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,
-      new vscode.Range(document.positionAt(at), document.positionAt(at + 6)),
-      'lenght',
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 'attempt'.length)),
+      'attmept',
     )
     await vscode.workspace.applyEdit(edit)
     try {
       const found = await until(
         () =>
-          vscode.languages.getDiagnostics(document.uri).filter((d) => d.message.includes('lenght')),
+          vscode.languages
+            .getDiagnostics(document.uri)
+            .filter((d) => d.message.includes('attmept')),
         (diagnostics) => diagnostics.length > 0,
         60,
       )
-      assert.match(found[0]?.message ?? '', /Did you mean 'length'/)
-      assert.equal(document.getText(found[0]!.range), 'lenght')
+      assert.match(found[0]?.message ?? '', /Did you mean 'attempt'/)
+      assert.equal(document.getText(found[0]!.range), 'attmept')
     } finally {
       await vscode.commands.executeCommand('workbench.action.files.revert')
     }
@@ -279,10 +281,10 @@ const tests: Record<string, () => Promise<void>> = {
             '.',
           )
         ).items.map(label),
-      (labels) => labels.includes('length'),
+      (labels) => labels.includes('attempt'),
       60,
     )
-    assert.ok(items.includes('length'), items.join())
+    assert.ok(items.includes('attempt'), items.join())
   },
 
   async "offers the step's names and the module's after a bare #, and underlines it until a value follows"() {

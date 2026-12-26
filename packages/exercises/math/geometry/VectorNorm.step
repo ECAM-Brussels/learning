@@ -37,7 +37,7 @@ export const VectorNormData = v.pipe(
 
 const distance = distanceMistakes(
   ({ from, to }: { from: Vector; to: Vector; name: string }) => [from, to] as const,
-  ({ norm }: { norm: Expression<'output'> }) => norm,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
   { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
 )
 
@@ -73,7 +73,7 @@ step VectorNorm
   name math/geometry/VectorNorm
   skill geometry/vectors/norm
   data VectorNormData
-  inputs { norm: 'exact' }
+  inputs { attempt: 'exact' }
   // The points its arrow joins, from the origin when the vector is given by its components.
   from = A ?? vector(['0', '0'])
   to = B ?? components ?? from
@@ -98,40 +98,40 @@ step VectorNorm
         legs={legs}
       />
     </Show>
-    attempt $\|#name\| =$ #fields.norm
+    attempt $\|#name\| =$ #fields.attempt
 
-  grade norm.isEqual(expected)
+  grade attempt.isEqual(expected)
 
   feedback
-    answer { norm: expected }
-    accept { components: ['3', '4'], norm: '\\sqrt{25}' }
+    answer { attempt: expected }
+    accept { components: ['3', '4'], attempt: '\\sqrt{25}' }
 
     mistake components-added
       if !byPoints(scope)
-      when gives(norm, addComponents(components!), { except: expected })
+      when gives(attempt, addComponents(components!), { except: expected })
       choice J'ai additionné les composantes au lieu de leurs carrés
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
-      example { components: ['3', '4'], norm: '7' }
+      example { components: ['3', '4'], attempt: '7' }
     mistake from distance.lengths
       if byPoints(scope)
-      example { A: ['1', '-2'], B: ['4', '2'], norm: '7' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
     mistake from distance.square
-      example { components: ['-3', '4'], norm: '\\sqrt{7}' }
+      example { components: ['-3', '4'], attempt: '\\sqrt{7}' }
     mistake from distance.sum
       if byPoints(scope)
-      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{41}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }
     mistake from distance.root
-      example { components: ['3', '4'], norm: '25' }
+      example { components: ['3', '4'], attempt: '25' }
     mistake from distance.originB
       if byPoints(scope)
-      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{20}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }
     mistake from distance.originA
       if byPoints(scope)
-      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{5}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }
     mistake from distance.negative
-      example { components: ['3', '4'], norm: '-5' }
+      example { components: ['3', '4'], attempt: '-5' }
 
-    ask Tu avais d'abord trouvé $\|#name\| = #norm$. D'où venait cette réponse ?
+    ask Tu avais d'abord trouvé $\|#name\| = #attempt$. D'où venait cette réponse ?
 
     guide right-triangle
       choose
@@ -145,5 +145,6 @@ step VectorNorm
           say Appelons A l'origine et B l'extrémité de la flèche.
       use rightTriangleScaffold
       say C'est la norme de $#name$.
-      example { components: ['3', '4'], norm: '6' }
-      example { A: ['1', '-2'], B: ['4', '2'], norm: '6' }
+      example { components: ['3', '4'], attempt: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
+  migration ({ data, state: { norm, ...state } }) => ({ data, state: { ...state, attempt: norm } })

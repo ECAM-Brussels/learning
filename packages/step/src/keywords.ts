@@ -21,7 +21,7 @@ export const keywords: Keyword[] = [
     in: ['top'],
     summary:
       'Un exercice, que les pages importent du fichier `.step.tsx` compilé à côté de celui-ci. Ses clauses suivent, en retrait : `name`, `skill`, `data`, `inputs`, `prompt`, `grade`, puis `feedback`.',
-    example: "step AxisLength\n  data AxisLengthData\n  inputs { length: 'exact' }",
+    example: "step AxisLength\n  data AxisLengthData\n  inputs { attempt: 'exact' }",
   },
   {
     name: 'fragment',
@@ -56,7 +56,7 @@ export const keywords: Keyword[] = [
     in: ['step'],
     summary:
       'Les réponses de l’étudiant·e et leur type : `exact`, `expr`, `number`… Chacune se lit par son nom, et `#fields.nom` place son champ.',
-    example: "inputs { length: 'exact' }",
+    example: "inputs { attempt: 'exact' }",
   },
   {
     name: 'prompt',
@@ -76,7 +76,14 @@ export const keywords: Keyword[] = [
     in: ['step'],
     summary:
       'Si la réponse est juste : une expression qui lit les données, les réponses et les valeurs.',
-    example: 'grade length.isEqual(expected)',
+    example: 'grade attempt.isEqual(expected)',
+  },
+  {
+    name: 'options',
+    in: ['step'],
+    summary:
+      'Les options que l’exercice prend par défaut, qu’une page peut changer : une vidéo proposée sous la question, `video`, par exemple.',
+    example: "options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }",
   },
   {
     name: 'migration',
@@ -91,21 +98,21 @@ export const keywords: Keyword[] = [
     in: ['step'],
     summary:
       'Ce que fait le coach après une réponse, en cas : `answer`, puis les erreurs fréquentes (`mistake`), les explications (`explain`) et les guidages (`guide`). Chaque cas donne des réponses qui y mènent (`example`), que les tests rejouent.',
-    example: 'feedback\n  answer { length: expected }\n  mistake added\n    …',
+    example: 'feedback\n  answer { attempt: expected }\n  mistake added\n    …',
   },
   {
     name: 'answer',
     in: ['feedback'],
     summary:
       'La bonne réponse, sous la forme des réponses : le coach la donne, et les tests vérifient que l’exercice l’accepte.',
-    example: 'answer { length: expected }',
+    example: 'answer { attempt: expected }',
   },
   {
     name: 'accept',
     in: ['feedback'],
     summary:
       'Une autre réponse juste, écrite autrement, que les tests vérifient que l’exercice accepte. Elle donne aussi les données.',
-    example: "accept { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '3' }",
+    example: "accept { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '3' }",
   },
   {
     name: 'correct',
@@ -118,7 +125,7 @@ export const keywords: Keyword[] = [
     in: ['feedback'],
     summary:
       'La question finale, posée une fois la bonne réponse trouvée après une erreur : d’où venait la première réponse ? Ses choix sont les `choice` des erreurs.',
-    example: 'ask Tu avais d’abord trouvé $#names = #length$. D’où venait cette réponse ?',
+    example: 'ask Tu avais d’abord trouvé $#names = #attempt$. D’où venait cette réponse ?',
   },
   {
     name: 'ask',
@@ -140,7 +147,7 @@ export const keywords: Keyword[] = [
     summary:
       'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`.',
     example:
-      "mistake added\n  when length.isEqual(to.add(from).abs())\n  choice J'ai additionné les #axes[axis].coordinate\n  tip Compte les carreaux.\n  example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '5' }",
+      "mistake added\n  when attempt.isEqual(to.add(from).abs())\n  choice J'ai additionné les #axes[axis].coordinate\n  tip Compte les carreaux.\n  example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }",
   },
   {
     name: 'guide',
@@ -176,14 +183,14 @@ export const keywords: Keyword[] = [
     in: ['mistake', 'explain', 'guide', 'branch'],
     summary:
       'Quand le cas s’applique : une expression des données, des réponses et des valeurs ; plusieurs `when` doivent tous tenir. Dans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s’applique que si elle existe (ni `null` ni `false`) : la suite la lit, précisée. `when nom` fait de même avec un nom des données ou des valeurs.',
-    example: 'when length.isEqual(expected.negate())',
+    example: 'when attempt.isEqual(expected.negate())',
   },
   {
     name: 'example',
     in: ['mistake', 'explain', 'guide'],
     summary:
       'Des données et une réponse qui mènent à ce cas : les tests vérifient qu’elle y mène, puis rejouent la conversation.',
-    example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '-3' }",
+    example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
   },
   {
     name: 'tell',

@@ -53,11 +53,11 @@ const errorFor = (data: Data) => 10 ** -data.decimals
 const isOneOf = (data: Question, measure: Expression<'output'>, values: Expression<'output'>[]) =>
   gives(measure, values, { error: errorFor(data), except: data.expected })
 /** To how many decimals, fewer than asked, the answer rounds the angle, written with zeros or not: 53,0 for 53. */
-async function findRounding({ measure, ...data }: Question & { measure: Expression<'output'> }) {
+async function findRounding({ attempt, ...data }: Question & { attempt: Expression<'output'> }) {
   for (let k = 0; k < (data.exact ? 0 : data.decimals); k++)
     if (
-      Math.abs(measure.N() - data.expected.N(k)) < 1e-9 ||
-      (await measure.isRoundingOf(data.expected, k))
+      Math.abs(attempt.N() - data.expected.N(k)) < 1e-9 ||
+      (await attempt.isRoundingOf(data.expected, k))
     )
       return k
   return null
@@ -118,7 +118,7 @@ const describeRoundingRule = (decimals: number) =>
  * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
  */
 export const RightTriangleAngle = $step.createStep({
-schema: { data: RightTriangleAngleData, inputs: { measure: schemas.expr } },
+schema: { data: RightTriangleAngleData, inputs: { attempt: schemas.expr } },
 name: "math/geometry/RightTriangleAngle",
 skill: "geometry/trigonometry/angle",
 compute: (v) => v.asked('radians', (scope) => (expr(`${scope.ratio.inverse}\\left(\\frac{${scope.ratio.num}}{${scope.ratio.den}}\\right)`).subs(known(scope)))).asked('expected', (scope) => (scope.unit === 'degrees' ? scope.radians.toDegrees() : scope.radians)).asked('complement', (scope) => (expr(scope.unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(scope.expected))).asked('unitWords', (scope) => (scope.unit === 'degrees' ? 'en degrés' : 'en radians')).asked('unitMark', (scope) => (scope.unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}')),
@@ -139,35 +139,35 @@ return (<>
       vertices={scope.vertices}
       rotation={scope.rotation}
     />
-<$components.Attempt>{$step.tex`\widehat{${scope.angle}} =`} {scope.fields.measure}{$step.tex`${scope.unitMark}`}</$components.Attempt>
+<$components.Attempt>{$step.tex`\widehat{${scope.angle}} =`} {scope.fields.attempt}{$step.tex`${scope.unitMark}`}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
 return (
     scope.exact
-      ? [scope.measure.isExact(), scope.measure.isEqual(scope.expected)]
-      : scope.measure.isExact()
-        ? scope.measure.isEqual(scope.expected)
-        : scope.measure.isRoundingOf(scope.expected, scope.decimals)
+      ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]
+      : scope.attempt.isExact()
+        ? scope.attempt.isEqual(scope.expected)
+        : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
 )
 },
 feedback: $step.feedback({
 compute: (v) => v.answered('rounding', (scope) => (findRounding(scope))),
-answer: (scope) => ({ measure: scope.expected }),
-correctExamples: [{ b: '5', c: '13', angle: 'B', unit: 'radians', measure: '\\arcsin(\\frac{5}{13})' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\widehat{${scope.angle}} = ${scope.measure}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'not-rounded', when: (scope) => (scope.measure.isEqual(scope.expected, errorFor(scope))), tell: (scope) => <>{(scope.exact) ? <>Ta réponse est une valeur approchée de {$step.tex`\widehat{${scope.angle}}`}, mais il faut sa valeur exacte.</> : <>Il faut l'arrondir {describeRounding(scope.decimals)}.</>}</>, again: (scope) => <>{(scope.exact) ? <>Écris {$step.tex`\widehat{${scope.angle}}`} sans l'arrondir{'\u00a0'}: avec {$step.tex`${scope.ratio.inverse}`}, ou comme un angle remarquable.</> : <>Arrondir {describeRounding(scope.decimals)}, c'est {describeRoundingRule(scope.decimals)}{'\u00a0'}: {$step.tex`${expr(scope.expected.N(scope.decimals + 2))}\ldots`} devient {$step.tex`${expr(scope.expected.N(scope.decimals))}`}.</>}</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '53.13' }, ] }, 
-{ name: 'rounded-to-fewer', when: async (scope) => ((await findRounding(scope)) !== null), tell: (scope) => <>Tu as arrondi {describeRounding(scope.rounding ?? 0)}, mais il faut arrondir {describeRounding(scope.decimals)}.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '53' }, ] }, 
-{ name: 'ratio-rounded', when: async (scope) => ((await roundedRatio(scope, scope.measure)) !== undefined), tell: (scope) => <>Tu as arrondi {scope.ratio.its} avant de calculer l'angle{'\u00a0'}: garde sa valeur exacte, et n'arrondis que l'angle.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '52.4' }, ] }, 
-{ name: 'other-unit', when: (scope) => (gives(scope.measure, [scope.unit === 'degrees' ? scope.radians : scope.radians.toDegrees()], { error: errorFor(scope) })), tell: (scope) => <>Ta réponse est en {otherUnit(scope)}{'\u00a0'}: vérifie le mode de ta calculatrice.</>, again: (scope) => <>Ta calculatrice est toujours en {otherUnit(scope)}{'\u00a0'}: passe-la en mode {(scope.unit === 'degrees' ? 'DEG' : 'RAD')}, puis calcule à nouveau.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '0.93' }, ] }, 
-{ name: 'opposite-adjacent', when: (scope) => (isOneOf(scope, scope.measure, [scope.complement, ...angleFrom(scope, scope.ratio.inverse, scope.ratio.den, scope.ratio.num)])), choice: (scope) => <>J'ai confondu le côté opposé et le côté adjacent</>, tip: (scope) => <>Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '36.9' }, ] }, 
-{ name: 'wrong-ratio', when: (scope) => (isOneOf(scope, scope.measure, findOtherRatioAngles(scope))), choice: (scope) => <>J'ai pris le mauvais rapport{'\u00a0'}: {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}</>, tip: (scope) => <>Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '48.6' }, ] }, 
-{ name: 'ratio', when: (scope) => (isOneOf(scope, scope.measure, [scope.ratio.value])), hint: (scope) => <>Ta réponse est-elle l'angle {$step.tex`\widehat{${scope.angle}}`}, ou {scope.ratio.its}{'\u202f'}?</>, choice: (scope) => <>J'ai donné {scope.ratio.the} au lieu de l'angle</>, tip: (scope) => <>Vérifie que ta réponse peut être un angle aigu{'\u00a0'}: entre {$step.tex`0`} et {$step.tex`${(scope.unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')}`}.</>, examples: [{ a: '4', b: '3', angle: 'A', measure: '1.33' }, ] }, 
+answer: (scope) => ({ attempt: scope.expected }),
+correctExamples: [{ b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\\arcsin(\\frac{5}{13})' }, ],
+ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\widehat{${scope.angle}} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ name: 'not-rounded', when: (scope) => (scope.attempt.isEqual(scope.expected, errorFor(scope))), tell: (scope) => <>{(scope.exact) ? <>Ta réponse est une valeur approchée de {$step.tex`\widehat{${scope.angle}}`}, mais il faut sa valeur exacte.</> : <>Il faut l'arrondir {describeRounding(scope.decimals)}.</>}</>, again: (scope) => <>{(scope.exact) ? <>Écris {$step.tex`\widehat{${scope.angle}}`} sans l'arrondir{'\u00a0'}: avec {$step.tex`${scope.ratio.inverse}`}, ou comme un angle remarquable.</> : <>Arrondir {describeRounding(scope.decimals)}, c'est {describeRoundingRule(scope.decimals)}{'\u00a0'}: {$step.tex`${expr(scope.expected.N(scope.decimals + 2))}\ldots`} devient {$step.tex`${expr(scope.expected.N(scope.decimals))}`}.</>}</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '53.13' }, ] }, 
+{ name: 'rounded-to-fewer', when: async (scope) => ((await findRounding(scope)) !== null), tell: (scope) => <>Tu as arrondi {describeRounding(scope.rounding ?? 0)}, mais il faut arrondir {describeRounding(scope.decimals)}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '53' }, ] }, 
+{ name: 'ratio-rounded', when: async (scope) => ((await roundedRatio(scope, scope.attempt)) !== undefined), tell: (scope) => <>Tu as arrondi {scope.ratio.its} avant de calculer l'angle{'\u00a0'}: garde sa valeur exacte, et n'arrondis que l'angle.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '52.4' }, ] }, 
+{ name: 'other-unit', when: (scope) => (gives(scope.attempt, [scope.unit === 'degrees' ? scope.radians : scope.radians.toDegrees()], { error: errorFor(scope) })), tell: (scope) => <>Ta réponse est en {otherUnit(scope)}{'\u00a0'}: vérifie le mode de ta calculatrice.</>, again: (scope) => <>Ta calculatrice est toujours en {otherUnit(scope)}{'\u00a0'}: passe-la en mode {(scope.unit === 'degrees' ? 'DEG' : 'RAD')}, puis calcule à nouveau.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '0.93' }, ] }, 
+{ name: 'opposite-adjacent', when: (scope) => (isOneOf(scope, scope.attempt, [scope.complement, ...angleFrom(scope, scope.ratio.inverse, scope.ratio.den, scope.ratio.num)])), choice: (scope) => <>J'ai confondu le côté opposé et le côté adjacent</>, tip: (scope) => <>Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '36.9' }, ] }, 
+{ name: 'wrong-ratio', when: (scope) => (isOneOf(scope, scope.attempt, findOtherRatioAngles(scope))), choice: (scope) => <>J'ai pris le mauvais rapport{'\u00a0'}: {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}</>, tip: (scope) => <>Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '48.6' }, ] }, 
+{ name: 'ratio', when: (scope) => (isOneOf(scope, scope.attempt, [scope.ratio.value])), hint: (scope) => <>Ta réponse est-elle l'angle {$step.tex`\widehat{${scope.angle}}`}, ou {scope.ratio.its}{'\u202f'}?</>, choice: (scope) => <>J'ai donné {scope.ratio.the} au lieu de l'angle</>, tip: (scope) => <>Vérifie que ta réponse peut être un angle aigu{'\u00a0'}: entre {$step.tex`0`} et {$step.tex`${(scope.unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')}`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '1.33' }, ] }, 
 ],
 guides: [
-{ name: 'sides-of-angle', then: (g) => g.say((scope) => <>Repérons les côtés vus de l'angle {$step.tex`\widehat{${scope.angle}}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis l'égalité qui donne {$step.tex`\widehat{${scope.angle}}`}.</>).ask(AngleRelation, (scope) => (sameAngle(scope))).say((scope) => <>Avec cette égalité, calcule à nouveau {$step.tex`\widehat{${scope.angle}}`}.</>), examples: [{ a: '4', b: '3', angle: 'A', measure: '40' }, ] }, 
+{ name: 'sides-of-angle', then: (g) => g.say((scope) => <>Repérons les côtés vus de l'angle {$step.tex`\widehat{${scope.angle}}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis l'égalité qui donne {$step.tex`\widehat{${scope.angle}}`}.</>).ask(AngleRelation, (scope) => (sameAngle(scope))).say((scope) => <>Avec cette égalité, calcule à nouveau {$step.tex`\widehat{${scope.angle}}`}.</>), examples: [{ a: '4', b: '3', angle: 'A', attempt: '40' }, ] }, 
 ],
 }),
-migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ],
+migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } }), ],
 })

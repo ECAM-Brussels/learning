@@ -58,11 +58,11 @@ const isOneOf = (data: Question, measure: Expression<'output'>, values: Expressi
   gives(measure, values, { error: errorFor(data), except: data.expected })
 
 /** To how many decimals, fewer than asked, the answer rounds the angle, written with zeros or not: 53,0 for 53. */
-async function findRounding({ measure, ...data }: Question & { measure: Expression<'output'> }) {
+async function findRounding({ attempt, ...data }: Question & { attempt: Expression<'output'> }) {
   for (let k = 0; k < (data.exact ? 0 : data.decimals); k++)
     if (
-      Math.abs(measure.N() - data.expected.N(k)) < 1e-9 ||
-      (await measure.isRoundingOf(data.expected, k))
+      Math.abs(attempt.N() - data.expected.N(k)) < 1e-9 ||
+      (await attempt.isRoundingOf(data.expected, k))
     )
       return k
   return null
@@ -131,7 +131,7 @@ step RightTriangleAngle
   name math/geometry/RightTriangleAngle
   skill geometry/trigonometry/angle
   data RightTriangleAngleData
-  inputs { measure: schemas.expr }
+  inputs { attempt: schemas.expr }
   radians = expr(`${ratio.inverse}\\left(\\frac{${ratio.num}}{${ratio.den}}\\right)`).subs(known(scope))
   expected = unit === 'degrees' ? radians.toDegrees() : radians
   // The other acute angle, and the units' marks.
@@ -155,24 +155,24 @@ step RightTriangleAngle
       vertices={vertices}
       rotation={rotation}
     />
-    attempt $\widehat{#angle} =$ #fields.measure$#unitMark$
+    attempt $\widehat{#angle} =$ #fields.attempt$#unitMark$
 
   // Exact when asked so; otherwise rounded as asked, or exact.
   grade
     exact
-      ? [measure.isExact(), measure.isEqual(expected)]
-      : measure.isExact()
-        ? measure.isEqual(expected)
-        : measure.isRoundingOf(expected, decimals)
+      ? [attempt.isExact(), attempt.isEqual(expected)]
+      : attempt.isExact()
+        ? attempt.isEqual(expected)
+        : attempt.isRoundingOf(expected, decimals)
 
   feedback
     rounding = findRounding(scope)
-    answer { measure: expected }
-    accept { b: '5', c: '13', angle: 'B', unit: 'radians', measure: '\\arcsin(\\frac{5}{13})' }
+    answer { attempt: expected }
+    accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\\arcsin(\\frac{5}{13})' }
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
     mistake not-rounded
-      when measure.isEqual(expected, errorFor(scope))
+      when attempt.isEqual(expected, errorFor(scope))
       tell
         if exact
           Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
@@ -183,45 +183,45 @@ step RightTriangleAngle
           Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
         else
           Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#expr(expected.N(decimals + 2))\ldots$ devient $#expr(expected.N(decimals))$.
-      example { a: '4', b: '3', angle: 'A', measure: '53.13' }
+      example { a: '4', b: '3', angle: 'A', attempt: '53.13' }
 
     mistake rounded-to-fewer
       when (await findRounding(scope)) !== null
       tell Tu as arrondi #describeRounding(rounding ?? 0), mais il faut arrondir #describeRounding(decimals).
-      example { a: '4', b: '3', angle: 'A', measure: '53' }
+      example { a: '4', b: '3', angle: 'A', attempt: '53' }
 
     mistake ratio-rounded
-      when (await roundedRatio(scope, measure)) !== undefined
+      when (await roundedRatio(scope, attempt)) !== undefined
       tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
-      example { a: '4', b: '3', angle: 'A', measure: '52.4' }
+      example { a: '4', b: '3', angle: 'A', attempt: '52.4' }
 
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
     mistake other-unit
-      when gives(measure, [unit === 'degrees' ? radians : radians.toDegrees()], { error: errorFor(scope) })
+      when gives(attempt, [unit === 'degrees' ? radians : radians.toDegrees()], { error: errorFor(scope) })
       tell Ta réponse est en #otherUnit(scope) : vérifie le mode de ta calculatrice.
       again Ta calculatrice est toujours en #otherUnit(scope) : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
-      example { a: '4', b: '3', angle: 'A', measure: '0.93' }
+      example { a: '4', b: '3', angle: 'A', attempt: '0.93' }
 
     mistake opposite-adjacent
-      when isOneOf(scope, measure, [complement, ...angleFrom(scope, ratio.inverse, ratio.den, ratio.num)])
+      when isOneOf(scope, attempt, [complement, ...angleFrom(scope, ratio.inverse, ratio.den, ratio.num)])
       choice J'ai confondu le côté opposé et le côté adjacent
       tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
-      example { a: '4', b: '3', angle: 'A', measure: '36.9' }
+      example { a: '4', b: '3', angle: 'A', attempt: '36.9' }
 
     mistake wrong-ratio
-      when isOneOf(scope, measure, findOtherRatioAngles(scope))
+      when isOneOf(scope, attempt, findOtherRatioAngles(scope))
       choice J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
       tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
-      example { a: '4', b: '3', angle: 'A', measure: '48.6' }
+      example { a: '4', b: '3', angle: 'A', attempt: '48.6' }
 
     mistake ratio
-      when isOneOf(scope, measure, [ratio.value])
+      when isOneOf(scope, attempt, [ratio.value])
       hint Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
       choice J'ai donné #ratio.the au lieu de l'angle
       tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#(unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')$.
-      example { a: '4', b: '3', angle: 'A', measure: '1.33' }
+      example { a: '4', b: '3', angle: 'A', attempt: '1.33' }
 
-    ask Tu avais d'abord trouvé $\widehat{#angle} = #measure$. D'où venait cette réponse ?
+    ask Tu avais d'abord trouvé $\widehat{#angle} = #attempt$. D'où venait cette réponse ?
 
     guide sides-of-angle
       say Repérons les côtés vus de l'angle $\widehat{#angle}$.
@@ -229,7 +229,8 @@ step RightTriangleAngle
       say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
       ask AngleRelation sameAngle(scope)
       say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
-      example { a: '4', b: '3', angle: 'A', measure: '40' }
+      example { a: '4', b: '3', angle: 'A', attempt: '40' }
 
   // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
   migration ({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } })
+  migration ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } })

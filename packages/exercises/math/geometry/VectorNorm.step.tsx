@@ -38,7 +38,7 @@ export const VectorNormData = v.pipe(
 )
 const distance = distanceMistakes(
   ({ from, to }: { from: Vector; to: Vector; name: string }) => [from, to] as const,
-  ({ norm }: { norm: Expression<'output'> }) => norm,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
   { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
 )
 /** Whether the vector is given by its components, whose mistakes differ from those of a distance between points. */
@@ -68,7 +68,7 @@ const addComponents = (components: Vector) => {
  * With letters as components or coordinates, nothing is drawn, and the remediation skips the figure.
  */
 export const VectorNorm = $step.createStep({
-schema: { data: VectorNormData, inputs: { norm: 'exact' } },
+schema: { data: VectorNormData, inputs: { attempt: 'exact' } },
 name: "math/geometry/VectorNorm",
 skill: "geometry/vectors/norm",
 compute: (v) => v.asked('from', (scope) => (scope.A ?? vector(['0', '0']))).asked('to', (scope) => (scope.B ?? scope.components ?? scope.from)).asked('expected', (scope) => (scope.to.subtract(scope.from).norm())).asked('name', (scope) => (scope.A ? '\\overrightarrow{AB}' : '\\vec v')),
@@ -90,29 +90,30 @@ return (<>
         legs={scope.legs}
       />
     </Show>
-<$components.Attempt>{$step.tex`\|${scope.name}\| =`} {scope.fields.norm}</$components.Attempt>
+<$components.Attempt>{$step.tex`\|${scope.name}\| =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.norm.isEqual(scope.expected)
+return (scope.attempt.isEqual(scope.expected)
 )
 },
 feedback: $step.feedback({
-answer: (scope) => ({ norm: scope.expected }),
-correctExamples: [{ components: ['3', '4'], norm: '\\sqrt{25}' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scope.norm}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'components-added', if: (scope) => (!byPoints(scope)), when: (scope) => (gives(scope.norm, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], norm: '7' }, ] }, 
-{ ...distance.lengths, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '7' }, ] }, 
-{ ...distance.square, examples: [{ components: ['-3', '4'], norm: '\\sqrt{7}' }, ] }, 
-{ ...distance.sum, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{41}' }, ] }, 
-{ ...distance.root, examples: [{ components: ['3', '4'], norm: '25' }, ] }, 
-{ ...distance.originB, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{20}' }, ] }, 
-{ ...distance.originA, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{5}' }, ] }, 
-{ ...distance.negative, examples: [{ components: ['3', '4'], norm: '-5' }, ] }, 
+answer: (scope) => ({ attempt: scope.expected }),
+correctExamples: [{ components: ['3', '4'], attempt: '\\sqrt{25}' }, ],
+ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ name: 'components-added', if: (scope) => (!byPoints(scope)), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
+{ ...distance.lengths, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
+{ ...distance.square, examples: [{ components: ['-3', '4'], attempt: '\\sqrt{7}' }, ] }, 
+{ ...distance.sum, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }, ] }, 
+{ ...distance.root, examples: [{ components: ['3', '4'], attempt: '25' }, ] }, 
+{ ...distance.originB, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }, ] }, 
+{ ...distance.originA, if: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }, ] }, 
+{ ...distance.negative, examples: [{ components: ['3', '4'], attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', then: (g) => g.choose([{ name: 'arrow', then: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$step.tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), then: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$step.tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], norm: '6' }, { A: ['1', '-2'], B: ['4', '2'], norm: '6' }, ] }, 
+{ name: 'right-triangle', then: (g) => g.choose([{ name: 'arrow', then: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$step.tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), then: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$step.tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], attempt: '6' }, { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
 ],
 }),
+migrations: [({ data, state: { norm, ...state } }) => ({ data, state: { ...state, attempt: norm } }), ],
 })
