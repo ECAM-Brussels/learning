@@ -46,7 +46,7 @@ const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: str
 /** The frequent mistake `code`: whether integrating the function allows it, and whether the answer comes from it. */
 const comesFrom = (code: AntiderivativeMistakeCode) => ({
   name: code,
-  if: ({ expr: f, variable }: Data) =>
+  possible: ({ expr: f, variable }: Data) =>
     code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
   when: ({ expr: f, variable, attempt }: Data & Inputs) =>
     diagnose(f, attempt, variable).some((m) => m.code === code),

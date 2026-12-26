@@ -197,7 +197,7 @@ export const RightTriangleAngle = createStep({
             valeur exacte.
           </Show>
         ),
-        again: (props) => (
+        tellAgain: (props) => (
           <Show
             when={!props.exact}
             fallback={
@@ -252,7 +252,7 @@ export const RightTriangleAngle = createStep({
             {'\u00a0'}: vérifie le mode de ta calculatrice.
           </>
         ),
-        again: (data) => (
+        tellAgain: (data) => (
           <>
             Ta calculatrice est toujours en {otherUnit(data)}
             {'\u00a0'}: passe-la en mode {data.unit === 'degrees' ? 'DEG' : 'RAD'}, puis calcule à

@@ -529,7 +529,7 @@ export function distanceMistakes<Data, Inputs>(
     },
     square: {
       name: 'square',
-      if: (data: Data) => negativeSquare(data) !== undefined,
+      possible: (data: Data) => negativeSquare(data) !== undefined,
       when: is((data) => [negativeSquare(data)!.value]),
       choice: (data: Data) => {
         const { negative } = negativeSquare(data)!

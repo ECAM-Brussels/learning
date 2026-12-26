@@ -139,7 +139,7 @@ export const VectorNorm = createStep({
     mistakes: [
       {
         name: 'components-added',
-        if: (data) => !byPoints(data),
+        possible: (data) => !byPoints(data),
         when: ({ norm, components, expected }) => {
           const [a, b] = components!.components
           return gives(norm, [a!.abs().add(b!.abs()), a!.add(b!)], { except: expected })
@@ -150,24 +150,24 @@ export const VectorNorm = createStep({
       },
       {
         ...distance.lengths,
-        if: byPoints,
+        possible: byPoints,
         examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '7' }],
       },
       { ...distance.square, examples: [{ components: ['-3', '4'], norm: '\\sqrt{7}' }] },
       {
         ...distance.sum,
-        if: byPoints,
+        possible: byPoints,
         examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{41}' }],
       },
       { ...distance.root, examples: [{ components: ['3', '4'], norm: '25' }] },
       {
         ...distance.originB,
-        if: byPoints,
+        possible: byPoints,
         examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{20}' }],
       },
       {
         ...distance.originA,
-        if: byPoints,
+        possible: byPoints,
         examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{5}' }],
       },
       { ...distance.negative, examples: [{ components: ['3', '4'], norm: '-5' }] },
