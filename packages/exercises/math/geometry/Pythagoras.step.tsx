@@ -130,7 +130,7 @@ return (<>
 },
 feedback: $step.feedback({
 guides: [
-{ name: 'calculation', then: (g) => g.say((scope) => <>{(tex.steps([`${scope.side}^2`, withNames(squareFormulas[scope.missing], scope.sides), ...squareValue(scope).steps()]))}</>).moveOn(), examples: [{ a: '3', b: '4', attempt: '49' }, ] }, 
+{ name: 'calculation', steps: (g) => g.say((scope) => <>{(tex.steps([`${scope.side}^2`, withNames(squareFormulas[scope.missing], scope.sides), ...squareValue(scope).steps()]))}</>).moveOn(), examples: [{ a: '3', b: '4', attempt: '49' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { square, ...state } }) => ({ data, state: { ...state, attempt: square } }), ],
@@ -195,10 +195,10 @@ correctExamples: [{ a: '3', b: '4', names: 'pqr', attempt: '3^2 + 4^2 = r^2' }, 
 ask: (scope) => <>Tu avais d'abord écrit {$step.tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'hypotenuse', when: async (scope) => (
         (await scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA))) ||
-        (await scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))), hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, choice: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, tip: (scope) => <>{markHypotenuse}</>, then: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$step.tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2' }, ] }, 
+        (await scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))), hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, choice: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, tip: (scope) => <>{markHypotenuse}</>, steps: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$step.tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2' }, ] }, 
 ],
 guides: [
-{ name: 'water', then: (g) => g.say((scope) => <>Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.</>).show((scope) => <><PythagorasWater a={scope.a} b={scope.b} c={scope.c} sides={scope.sides} /></>).say((scope) => <>Écris maintenant le théorème à nouveau.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'r = p + q' }, ] }, 
+{ name: 'water', steps: (g) => g.say((scope) => <>Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.</>).show((scope) => <><PythagorasWater a={scope.a} b={scope.b} c={scope.c} sides={scope.sides} /></>).say((scope) => <>Écris maintenant le théorème à nouveau.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'r = p + q' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } }), ],
@@ -250,7 +250,7 @@ shuffle: true,
 },
 feedback: $step.feedback({
 guides: [
-{ name: 'theorem', then: (g) => g.say((scope) => <>C'est {$step.tex`${withNames(relations.right, scope.sides)}`}{'\u00a0'}: le carré de l'hypoténuse {$step.tex`${scope.sides.c}`}, opposée à l'angle droit, est la somme des carrés des deux autres côtés.</>).moveOn(), examples: [{ a: '3', b: '4', selection: ['lengths'] }, ] }, 
+{ name: 'theorem', steps: (g) => g.say((scope) => <>C'est {$step.tex`${withNames(relations.right, scope.sides)}`}{'\u00a0'}: le carré de l'hypoténuse {$step.tex`${scope.sides.c}`}, opposée à l'angle droit, est la somme des carrés des deux autres côtés.</>).moveOn(), examples: [{ a: '3', b: '4', selection: ['lengths'] }, ] }, 
 ],
 }),
 })
@@ -259,7 +259,7 @@ guides: [
  * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
  * then the square of the side (`PythagorasSquare`).
  */
-export const backToTheorem: $step.Fragment<v.InferOutput<typeof PythagorasData>> = (g) => g.choose([{ name: 'write', when: (scope) => (scope.vertices === undefined), then: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { name: 'choose', then: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])
+export const backToTheorem: $step.Fragment<v.InferOutput<typeof PythagorasData>> = (g) => g.choose([{ name: 'write', when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { name: 'choose', steps: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])
 $step.checkModuleName<v.InferOutput<typeof PythagorasData>>()('sameTriangle')
 /**
  * Asks for the exact length of the missing side of a right triangle, given the other two:
@@ -306,7 +306,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.side} = ${scope.at
 { name: 'negative', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai gardé la racine carrée négative</>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'back-to-theorem', then: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use(backToTheorem).say((scope) => <>Il ne reste plus qu'à trouver {$step.tex`${scope.side}`}.</>), examples: [{ a: '3', b: '4', attempt: '6' }, ] }, 
+{ name: 'back-to-theorem', steps: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use(backToTheorem).say((scope) => <>Il ne reste plus qu'à trouver {$step.tex`${scope.side}`}.</>), examples: [{ a: '3', b: '4', attempt: '6' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],

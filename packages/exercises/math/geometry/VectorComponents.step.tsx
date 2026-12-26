@@ -60,8 +60,8 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\overrightarrow{AB}${makeV
 { name: 'copied', when: (scope) => (makeVector(scope).isEqual(scope.B)), choice: (scope) => <>J'ai recopié les coordonnées de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2' }, ] }, 
 ],
 guides: [
-{ name: 'follow-the-arrow', when: (scope) => (drawable(scope.A) && drawable(scope.B)), then: (g) => g.say((scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1' }, ] }, 
-{ name: 'end-minus-start', then: (g) => g.say((scope) => <>Les composantes de {$step.tex`\overrightarrow{AB}`} sont les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>), examples: [{ A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }, ] }, 
+{ name: 'follow-the-arrow', when: (scope) => (drawable(scope.A) && drawable(scope.B)), steps: (g) => g.say((scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1' }, ] }, 
+{ name: 'end-minus-start', steps: (g) => g.say((scope) => <>Les composantes de {$step.tex`\overrightarrow{AB}`} sont les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>), examples: [{ A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { x, y, ...state } }) => ({ data, state: { ...state, attemptX: x, attemptY: y } }), ],
@@ -119,9 +119,9 @@ return (<>
 },
 feedback: $step.feedback({
 guides: [
-{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), then: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1] }, ] }, 
-{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), then: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5] }, ] }, 
-{ name: 'ordinate-wrong', then: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1] }, ] }, 
+{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), steps: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1] }, ] }, 
+{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), steps: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5] }, ] }, 
+{ name: 'ordinate-wrong', steps: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1] }, ] }, 
 ],
 }),
 migrations: [({ data, state: { tip, ...state } }) => ({ data, state: { ...state, attempt: tip } }), ],

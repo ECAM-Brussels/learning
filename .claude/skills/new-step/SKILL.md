@@ -201,7 +201,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     `tell`, said at once before the question comes back (`again` when it comes back at once),
     `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
     or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
-    and may bring their own scaffold, `then`.
+    and may bring their own scaffold, `steps`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
   - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
     `g.say(…).show(…).ask(Step, data, 'name').again(data).choose([…]).each('item', list, body).use(fragment)`,

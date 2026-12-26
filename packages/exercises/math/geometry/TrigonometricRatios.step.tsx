@@ -133,8 +133,8 @@ shuffle: true,
 feedback: $step.feedback({
 compute: (v) => v.answered('found', (scope) => (findOpposite(scope))),
 guides: [
-{ name: 'not-through-vertex', then: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$step.tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$step.tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
-{ name: 'side-of-right-angle', then: (g) => g.say((scope) => <>Non{'\u00a0'}: {$step.tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
+{ name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$step.tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$step.tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
+{ name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$step.tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
 ],
 }),
 })
@@ -197,7 +197,7 @@ shuffle: true,
 },
 feedback: $step.feedback({
 guides: [
-{ name: 'sides-of-angle', then: (g) => g.say((scope) => <>Repérons d'abord les côtés vus de l'angle {$step.tex`${hat(scope.angle)}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis à nouveau l'égalité.</>), examples: [{ a: '4', b: '3', angle: 'A', selection: ['swapped'] }, ] }, 
+{ name: 'sides-of-angle', steps: (g) => g.say((scope) => <>Repérons d'abord les côtés vus de l'angle {$step.tex`${hat(scope.angle)}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis à nouveau l'égalité.</>), examples: [{ a: '4', b: '3', angle: 'A', selection: ['swapped'] }, ] }, 
 ],
 }),
 })

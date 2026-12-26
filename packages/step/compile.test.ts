@@ -384,9 +384,9 @@ describe('values', () => {
     expect(code).toContain(
       "compute: (v) => v.answered('found', (scope) => (scope.findFactor(scope.y))),",
     )
-    expect(code).toContain("then: (g) => g.on('found').say(")
+    expect(code).toContain("steps: (g) => g.on('found').say(")
     expect(code).toContain(
-      "then: (g) => g.on('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
+      "steps: (g) => g.on('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
     )
     expect(code).not.toContain('when: ')
   })
@@ -403,7 +403,7 @@ describe('values', () => {
       "    example { y: '2' }",
     ])
     expect(code).toContain(
-      "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), then: (g) => g.on('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
+      "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), steps: (g) => g.on('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
     )
   })
 
@@ -435,7 +435,7 @@ describe('values', () => {
       "    example { y: '2' }",
     ])
     expect(code).toContain(
-      "{ name: 'write', when: (scope) => (scope.vertices === undefined), then: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }",
+      "{ name: 'write', when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }",
     )
   })
 

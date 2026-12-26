@@ -46,7 +46,7 @@ describe('feedback', () => {
         guides: [
           {
             name: 'reducible',
-            then: (g) =>
+            steps: (g) =>
               g
                 .on('reducible')
                 .say(({ reducible }) => {
@@ -63,7 +63,7 @@ describe('feedback', () => {
           },
           {
             name: 'anything',
-            then: (g) =>
+            steps: (g) =>
               g.say(({ reducible }) => {
                 expectTypeOf(reducible).toEqualTypeOf<Expression<'output'> | null>()
                 return null
@@ -132,13 +132,13 @@ describe('feedback', () => {
           {
             name: 'always',
             // @ts-expect-error -- `attempt` always holds.
-            then: (g) => g.on('attempt'),
+            steps: (g) => g.on('attempt'),
             examples: [],
           },
           {
             name: 'late',
             // @ts-expect-error -- `on` starts the chain.
-            then: (g) => g.say(() => null).on('reducible'),
+            steps: (g) => g.say(() => null).on('reducible'),
             examples: [],
           },
         ],
@@ -156,7 +156,7 @@ describe('feedback', () => {
           {
             name: 'no-value',
             // @ts-expect-error -- The feedback computes no `missing`.
-            then: (g) => g.on('missing'),
+            steps: (g) => g.on('missing'),
             examples: [],
           },
         ],
@@ -172,7 +172,7 @@ describe('feedback', () => {
           {
             name: 'no-value',
             // @ts-expect-error -- The feedback computes `reducible` only.
-            then: (g) => g.on('missing'),
+            steps: (g) => g.on('missing'),
             examples: [],
           },
         ],
@@ -238,8 +238,8 @@ describe('feedback', () => {
       g
         .show(({ expr }) => tex`${expr}`)
         .choose([
-          { name: 'one', when: ({ expr }) => expr.hasSymbol(), then: (b) => b.say(() => null) },
-          { name: 'other', then: (b) => b },
+          { name: 'one', when: ({ expr }) => expr.hasSymbol(), steps: (b) => b.say(() => null) },
+          { name: 'other', steps: (b) => b },
         ]),
     )
     const onCount = fragment<{ count: number }>((g) => g.say(({ count }) => count))
@@ -249,9 +249,9 @@ describe('feedback', () => {
       grade: () => true,
       feedback: feedback({
         guides: [
-          { name: 'shared', then: (g) => g.use(onExpr), examples: [] },
+          { name: 'shared', steps: (g) => g.use(onExpr), examples: [] },
           // @ts-expect-error -- The step has no `count`.
-          { name: 'foreign', then: (g) => g.use(onCount), examples: [] },
+          { name: 'foreign', steps: (g) => g.use(onCount), examples: [] },
         ],
       }),
     })
@@ -266,7 +266,7 @@ describe('feedback', () => {
         guides: [
           {
             name: 'each',
-            then: (g) =>
+            steps: (g) =>
               g
                 .each(
                   'term',
@@ -285,7 +285,7 @@ describe('feedback', () => {
           },
           {
             name: 'taken',
-            then: (g) =>
+            steps: (g) =>
               g.each(
                 // @ts-expect-error -- `expr` is a data field already.
                 'expr',
@@ -308,13 +308,13 @@ describe('feedback', () => {
         guides: [
           {
             name: 'found',
-            then: (g) =>
+            steps: (g) =>
               g
                 .ask(Valued, ({ expr }) => ({ expr }), 'valued')
                 .choose([
                   {
                     name: 'half',
-                    then: (b) =>
+                    steps: (b) =>
                       b
                         .on('half', ({ valued }) => valued.half)
                         .say(({ half, valued }) => {
@@ -326,12 +326,12 @@ describe('feedback', () => {
                   {
                     name: 'taken',
                     // @ts-expect-error -- `expr` is a data field already.
-                    then: (b) => b.on('expr', ({ valued }) => valued.half),
+                    steps: (b) => b.on('expr', ({ valued }) => valued.half),
                   },
                   {
                     name: 'promise',
                     // @ts-expect-error -- a value that waits can't decide a branch.
-                    then: (b) => b.on('later', async () => 1),
+                    steps: (b) => b.on('later', async () => 1),
                   },
                 ]),
             examples: [],
@@ -351,12 +351,12 @@ describe('feedback', () => {
           {
             name: 'then-more',
             // @ts-expect-error -- nothing follows `moveOn`.
-            then: (g) => g.moveOn().say(() => null),
+            steps: (g) => g.moveOn().say(() => null),
             examples: [],
           },
           {
             name: 'in-each',
-            then: (g) =>
+            steps: (g) =>
               g.each(
                 'term',
                 ({ expr }) => [expr],
@@ -365,7 +365,7 @@ describe('feedback', () => {
               ),
             examples: [],
           },
-          { name: 'shown', then: (g) => g.say(() => null).moveOn(), examples: [] },
+          { name: 'shown', steps: (g) => g.say(() => null).moveOn(), examples: [] },
         ],
       }),
     })

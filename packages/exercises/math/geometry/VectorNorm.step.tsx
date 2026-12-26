@@ -107,7 +107,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scop
 { ...distance.negative, examples: [{ components: ['3', '4'], attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', then: (g) => g.choose([{ name: 'arrow', then: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$step.tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), then: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$step.tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], attempt: '6' }, { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
+{ name: 'right-triangle', steps: (g) => g.choose([{ name: 'arrow', steps: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$step.tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), steps: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$step.tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], attempt: '6' }, { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { norm, ...state } }) => ({ data, state: { ...state, attempt: norm } }), ],

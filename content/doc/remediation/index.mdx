@@ -92,7 +92,7 @@ feedback: feedback({
   guides: [
     {
       name: 'reducible-factor',
-      then: (g) =>
+      steps: (g) =>
         g
           .on('reducible')
           .say(({ reducible }) => <>Le facteur {tex`${reducible}`} peut encore être factorisé.</>)
@@ -102,7 +102,7 @@ feedback: feedback({
     {
       name: 'common-factor',
       when: ({ technique }) => technique === 'algebra/factoring/common-factor',
-      then: (g) =>
+      steps: (g) =>
         g
           .say(({ expr }) => <>Les termes de {tex`${expr}`} ont un facteur commun.</>)
           .ask(CommonFactor, ({ expr }) => ({ expr }), 'common')
@@ -122,7 +122,7 @@ Après une mauvaise réponse :
 - sinon, le premier **guide** (`guides`) qui s'applique déroule sa suite, puis repose la question.
 
 Un guide s'applique quand sa condition `when` est vraie, ou toujours s'il n'en a pas : placez-le en dernier.
-Sa suite (`then`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
+Sa suite (`steps`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
 
 | Étape                               | Ce qu'elle fait                                                                                                   |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -150,7 +150,7 @@ puis ce que fait le coach :
 - `tell`, l'erreur nommée tout de suite, ou `again` si elle revient aussitôt, puis la question à nouveau ;
   pour ce que l'étudiant·e ne verrait pas seul·e, comme un arrondi ;
 - `hint`, un indice, puis la question à nouveau ; si une erreur proche suit aussitôt, la construction ;
-- ni l'un ni l'autre, la construction : sa propre suite (`then`), ou le premier guide qui s'applique.
+- ni l'un ni l'autre, la construction : sa propre suite (`steps`), ou le premier guide qui s'applique.
 
 Après une construction, une fois la réponse juste,
 la question finale (`ask`) demande d'où venait la première réponse,

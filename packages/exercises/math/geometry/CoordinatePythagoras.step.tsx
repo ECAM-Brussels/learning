@@ -86,7 +86,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D
 { ...distance.negative, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', then: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$step.tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
+{ name: 'right-triangle', steps: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$step.tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],

@@ -284,7 +284,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'letters',
       when: ({ from, to }) => !drawable(from) || !drawable(to),
-      then: (b) =>
+      steps: (b) =>
         b
           .say(({ from, to }) => (
             <>
@@ -302,7 +302,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'place-vertex',
       when: ({ triangle }) => !triangle,
-      then: (b) =>
+      steps: (b) =>
         b
           .say(() => <>Construisons le triangle rectangle d'hypoténuse {tex`AB`}.</>)
           .ask(RightAngleVertex, ({ from, to }) => ({ A: from, B: to }), 'vertex')
@@ -312,7 +312,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'legs',
       when: ({ legs }) => !legs,
-      then: (b) =>
+      steps: (b) =>
         b
           .on('vertex', ({ from, to }) => ({ C: corner(from, to) }))
           .say(() => "Calculons les côtés de l'angle droit.")
@@ -320,7 +320,7 @@ export const rightTriangleScaffold = fragment<{
     },
     {
       name: 'hypotenuse',
-      then: (b) => b.on('vertex', ({ from, to }) => ({ C: corner(from, to) })).use(hypotenuse),
+      steps: (b) => b.on('vertex', ({ from, to }) => ({ C: corner(from, to) })).use(hypotenuse),
     },
   ]),
 )

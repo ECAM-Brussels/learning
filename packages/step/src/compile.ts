@@ -304,7 +304,7 @@ export function compileStep(
             if (branch.keyword !== 'branch') fail('A `choose` holds `branch` blocks', branch.start)
             out.emit(`{ name: '${branch.rest}', `, branch.start)
             whenClause(branch.children, true)
-            out.emit('then: (b) => ')
+            out.emit('steps: (b) => ')
             chain(branch.children, 'b', findBindings(branch.children))
             out.emit(' }, ')
           }
@@ -436,7 +436,7 @@ export function compileStep(
     const bindings = binds ? findBindings(line.children) : []
     // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
     if (steps.length > 0 || bindings.length > 0 || values.length > 0) {
-      out.emit('then: (g) => g')
+      out.emit('steps: (g) => g')
       for (const value of values) {
         out.emit(`.on('${value.name}', `, value.line.start)
         scopeFunction(value.text, value.start)

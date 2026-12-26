@@ -292,6 +292,43 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "attempt": "\\arcsin(\\frac{1}{2})"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
@@ -329,7 +366,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "attempt": "30.0"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "attempt": "30"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "1",
@@ -497,6 +608,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "2",
+      "b": "3",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{13}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "2",
@@ -536,6 +667,26 @@
   },
   {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "2",
+      "b": "5",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "2",
@@ -613,7 +764,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "3",
@@ -673,7 +864,67 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "25"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "3^2+4^2=c^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
     "version": 2,
     "data": {
       "a": "3",
@@ -713,7 +964,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "49"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "3",
@@ -753,7 +1044,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "3",
@@ -793,6 +1124,26 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "a^2+c^2=b^2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
     "version": 2,
     "data": {
@@ -813,7 +1164,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "a+b=c"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "attempt": "c^2=a^2+b^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
     "version": 2,
     "data": {
       "a": "3",
@@ -1347,7 +1738,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "p^2 = q^2 + r^2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "r = p + q"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
     "version": 2,
     "data": {
       "a": "3",
@@ -1463,6 +1894,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "3",
@@ -1528,6 +1979,19 @@
   },
   {
     "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr"
+    },
+    "state": {
+      "selection": ["a"]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
     "data": {
       "a": "3",
       "b": "4",
@@ -2471,7 +2935,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "0.9"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "0.93"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -2545,7 +3083,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "1.33"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "36.9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -2619,7 +3231,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "40"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "48.6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -2693,7 +3379,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "52.4"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "53.0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -2767,7 +3527,81 @@
     "correct": true
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "53.1"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "53.13"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -2841,7 +3675,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "53.2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "attempt": "53"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "4",
@@ -3474,6 +4382,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "4",
@@ -3569,6 +4497,20 @@
   },
   {
     "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "vertex": "A"
+    },
+    "state": {
+      "selection": ["c"]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
     "data": {
       "a": "4",
       "b": "3",
@@ -3817,7 +4759,81 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "angle": "L",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "LM",
+        "b": "KM",
+        "c": "KL"
+      },
+      "at": "B",
+      "other": "K",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "b",
+        "den": "a",
+        "value": {
+          "json": ["Divide", 12, 5]
+        }
+      }
+    },
+    "state": {
+      "attempt": "22.6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "angle": "L",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "LM",
+        "b": "KM",
+        "c": "KL"
+      },
+      "at": "B",
+      "other": "K",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "b",
+        "den": "a",
+        "value": {
+          "json": ["Divide", 12, 5]
+        }
+      }
+    },
+    "state": {
+      "attempt": "67.4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "a": "5",
@@ -4070,6 +5086,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "b": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "5",
@@ -4128,7 +5164,47 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{194}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "5",
@@ -4168,7 +5244,47 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "144"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "attempt": "q^2=r^2-p^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
     "version": 2,
     "data": {
       "a": "5",
@@ -4360,6 +5476,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "attempt": "15"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#PythagorasSquare",
     "version": 2,
     "data": {
@@ -4380,7 +5516,47 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "version": 2,
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "attempt": "225"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "attempt": "9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": "8",
@@ -4763,7 +5939,37 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["-1", "2"],
@@ -4897,7 +6103,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "triangle": true,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{40}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": true,
+      "triangle": true,
+      "legs": false
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["-1", "2"],
@@ -5829,7 +7065,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "-3",
+      "attemptY": "-4"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "1",
+      "attemptY": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -5857,7 +7121,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "3",
+      "attemptY": "3"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "3",
+      "attemptY": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -5885,7 +7177,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "4",
+      "attemptY": "2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "5",
+      "attemptY": "0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -5992,6 +7312,21 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
@@ -6007,7 +7342,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6037,7 +7402,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6067,7 +7462,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6097,7 +7522,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "25"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6127,6 +7582,21 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
@@ -6142,7 +7612,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6172,7 +7672,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -6692,6 +8222,21 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "1"],
+      "B": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
@@ -6721,7 +8266,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true
+    },
+    "state": {
+      "attempt": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true
+    },
+    "state": {
+      "attempt": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["1", "1"],
@@ -6751,7 +8326,37 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["1", "1"],
@@ -6953,7 +8558,37 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "triangle": true,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": false
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["4", "1"],
@@ -7177,7 +8812,37 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "\\sqrt{(a-c)^2 + (b-d)^2}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "version": 2,
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "triangle": false,
+      "legs": false,
+      "figure": false
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "version": 2,
     "data": {
       "A": ["a", "b"],
@@ -7234,7 +8899,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "1",
+      "attemptY": "1"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorFromPoints",
+    "version": 2,
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "figure": false
+    },
+    "state": {
+      "attemptX": "c-a",
+      "attemptY": "d-b"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorFromPoints",
     "version": 2,
     "data": {
       "A": ["a", "b"],
@@ -7275,6 +8968,30 @@
   },
   {
     "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "version": 2,
+    "data": {
+      "a": {
+        "json": ["Add", ["Negate", "b"], "d"]
+      },
+      "b": {
+        "json": ["Add", ["Negate", "a"], "c"]
+      },
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "attempt": "\\sqrt{(c-a)^2 + (d-b)^2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "version": 2,
     "data": {
       "a": {
@@ -7551,7 +9268,81 @@
     "correct": true
   },
   {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "b": "5",
+      "c": "13",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "B",
+      "unit": "radians",
+      "decimals": 2,
+      "exact": false,
+      "missing": "a",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "B",
+      "other": "A",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "b",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 5, 13]
+        }
+      }
+    },
+    "state": {
+      "attempt": "0.39"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 3,
+    "data": {
+      "b": "5",
+      "c": "13",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "B",
+      "unit": "radians",
+      "decimals": 2,
+      "exact": false,
+      "missing": "a",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "B",
+      "other": "A",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "b",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 5, 13]
+        }
+      }
+    },
+    "state": {
+      "attempt": "22.62"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.tsx#RightTriangleAngle",
     "version": 3,
     "data": {
       "b": "5",
@@ -7904,7 +9695,35 @@
     "correct": true
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "components": ["-2", "5"],
@@ -8034,7 +9853,35 @@
     "correct": true
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "components": ["-2", "5"],
@@ -8085,7 +9932,29 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [-2, 1]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [-2, 5]
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorArrow",
     "version": 2,
     "data": {
       "components": ["-2", "5"]
@@ -8107,6 +9976,17 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [1, 1]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
     "version": 2,
     "data": {
@@ -8118,7 +9998,29 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorComponents.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [1, 5]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [5, -2]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorComponents.tsx#VectorArrow",
     "version": 2,
     "data": {
       "components": ["-2", "5"]
@@ -8369,6 +10271,20 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "version": 2,
     "data": {
@@ -8383,7 +10299,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["-3", "4"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "attempt": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "components": ["-3", "4"],
@@ -8602,7 +10546,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "components": ["3", "4"],
@@ -8630,7 +10602,35 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "version": 2,
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "attempt": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "version": 2,
     "data": {
       "components": ["3", "4"],
@@ -12053,7 +14053,33 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "-\\sin(3x)"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "\\sin(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
     "version": 2,
     "data": {
       "f": "\\cos(3x)",
@@ -12079,6 +14105,19 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\sin(3x)",
+      "attemptPrimitive": "\\frac{1}{3}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/calculus/Integrate.step.tsx#LinearInside",
     "version": 2,
     "data": {
@@ -12092,7 +14131,33 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "3",
+      "attemptPrimitive": "\\sin(3x)"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\frac{1}{2x+1}",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{2}",
+      "attemptPrimitive": "\\ln(x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
     "version": 2,
     "data": {
       "f": "\\frac{1}{2x+1}",
@@ -13742,6 +15807,21 @@
   },
   {
     "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": {
+        "json": ["Cos", ["InvisibleOperator", 3, "x"]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "\\sin(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#LinearInside",
     "version": 2,
     "data": {
       "f": {

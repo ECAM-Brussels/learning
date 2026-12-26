@@ -60,7 +60,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.names} = ${scope.a
 { name: 'reversed', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai soustrait dans le mauvais ordre</>, tip: (scope) => <>Soustrais toujours la plus petite coordonnée de la plus grande.</>, examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }, ] }, 
 ],
 guides: [
-{ name: 'on-the-axis', then: (g) => g.say((scope) => <>Sur {axes[scope.axis].axis}, {$step.tex`${scope.names[0]}`} est en {$step.tex`${scope.from}`} et {$step.tex`${scope.names[1]}`} en {$step.tex`${scope.to}`}.</>), examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }, ] }, 
+{ name: 'on-the-axis', steps: (g) => g.say((scope) => <>Sur {axes[scope.axis].axis}, {$step.tex`${scope.names[0]}`} est en {$step.tex`${scope.from}`} et {$step.tex`${scope.names[1]}`} en {$step.tex`${scope.to}`}.</>), examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
