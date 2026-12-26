@@ -20,7 +20,7 @@ import {
   hasConstant,
   listTerms,
   locateMistakes,
-  primitiveAt,
+  evaluatePrimitive,
 } from './Integrate.helpers'
 /**
  * The answer checked by differentiating it, then the question again;
@@ -188,10 +188,10 @@ schema: { data: IntegrateData, inputs: { attempt: 'expr' } },
 name: "math/calculus/Integrate",
 skill: "analysis/integrals/definite",
 compute: (v) => v.asked('atHigh', (scope) => {
-const atHigh = primitiveAt(scope.expr, scope.variable, scope.high)
+const atHigh = evaluatePrimitive(scope.expr, scope.variable, scope.high)
 return atHigh
 }).asked('atLow', (scope) => {
-const atLow = primitiveAt(scope.expr, scope.variable, scope.low)
+const atLow = evaluatePrimitive(scope.expr, scope.variable, scope.low)
 return atLow
 }),
 prompt: (ctx) => {
@@ -215,7 +215,7 @@ guides: [
 }),
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-$step.checkModuleName<typeof scope>()('primitiveAt')
+$step.checkModuleName<typeof scope>()('evaluatePrimitive')
 $step.checkModuleName<typeof scope>()('parse')
 return (scope.attempt.isEqual(scope.expr.integrate(scope.variable, scope.low, scope.high))
 )

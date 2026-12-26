@@ -1,5 +1,5 @@
 import { Board } from '@learning/components'
-import { type Expression, schemas, vector } from '@learning/core'
+import { type Expression, schemas, vector, type Vector } from '@learning/core'
 import * as v from 'valibot'
 import { drawable } from './distance'
 
@@ -19,13 +19,10 @@ export const VectorFromPointsData = v.pipe(
   ),
 )
 
-export const makeVector = ({
-  attemptX,
-  attemptY,
-}: {
-  attemptX: Expression<'output'>
-  attemptY: Expression<'output'>
-}) => vector([attemptX, attemptY])
+export const gaveVector = (
+  { attemptX, attemptY }: { attemptX: Expression<'output'>; attemptY: Expression<'output'> },
+  expected: Vector,
+) => vector([attemptX, attemptY]).isEqual(expected)
 
 /** The board of an arrow from the origin to `tip`: two units beyond it on each side, as JSXGraph bounds it. */
 export function frameArrow([x, y]: [number, number]): [number, number, number, number] {

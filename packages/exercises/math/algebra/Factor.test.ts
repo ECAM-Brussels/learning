@@ -2,10 +2,10 @@ import { describe, expect, it } from 'bun:test'
 
 await import('../../../core/src/exercise/test.mocks')
 const { expr } = await import('@learning/core')
-const { FactorData, techniqueFor } = await import('./Factor')
+const { FactorData, findTechnique } = await import('./Factor')
 const v = await import('valibot')
 
-describe('techniqueFor', () => {
+describe('findTechnique', () => {
   it.each([
     ['2x^2 - 8', 'x', 'algebra/factoring/common-factor'],
     ['x^2 - 9', 'x', 'algebra/factoring/difference-of-squares'],
@@ -16,7 +16,7 @@ describe('techniqueFor', () => {
     ['x^2 - 5x + 6', undefined, 'algebra/factoring'],
     ['6x^2', 'x', 'algebra/factoring/from-roots'],
   ] as const)('%p in %p calls for %p', async (polynomial, variable, technique) => {
-    expect(await techniqueFor(expr(polynomial), variable)).toBe(technique)
+    expect(await findTechnique(expr(polynomial), variable)).toBe(technique)
   })
 })
 

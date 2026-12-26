@@ -2,6 +2,7 @@
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
 import { PointInput } from '@learning/components'
+import { vector } from '@learning/core'
 import * as v from 'valibot'
 import { AxesFigure, drawable } from './distance'
 import {
@@ -9,7 +10,7 @@ import {
   VectorFromPointsData,
   drawArrow,
   frameArrow,
-  makeVector,
+  gaveVector,
 } from './VectorComponents.helpers'
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
@@ -44,10 +45,10 @@ return (<>
 },
 feedback: $step.feedback({
 answer: (scope) => ({ attemptX: scope.AB.components[0]!, attemptY: scope.AB.components[1]! }),
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\overrightarrow{AB}${makeVector(scope).coordinates()}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'reversed', when: (scope) => (makeVector(scope).isEqual(scope.A.subtract(scope.B))), hint: (scope) => <>Pour aller de {$step.tex`A`} à {$step.tex`B`}, dans quel sens avance-t-on{'\u202f'}?</>, choice: (scope) => <>J'ai soustrait les coordonnées de {$step.tex`B`} de celles de {$step.tex`A`}</>, tip: (scope) => <>Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4', }, ] }, 
-{ name: 'added', when: (scope) => (makeVector(scope).isEqual(scope.A.add(scope.B))), choice: (scope) => <>J'ai additionné les coordonnées de {$step.tex`A`} et de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0', }, ] }, 
-{ name: 'copied', when: (scope) => (makeVector(scope).isEqual(scope.B)), choice: (scope) => <>J'ai recopié les coordonnées de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2', }, ] }, 
+ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\overrightarrow{AB}${vector([scope.attemptX, scope.attemptY]).coordinates()}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ name: 'reversed', when: (scope) => (gaveVector(scope, scope.A.subtract(scope.B))), hint: (scope) => <>Pour aller de {$step.tex`A`} à {$step.tex`B`}, dans quel sens avance-t-on{'\u202f'}?</>, choice: (scope) => <>J'ai soustrait les coordonnées de {$step.tex`B`} de celles de {$step.tex`A`}</>, tip: (scope) => <>Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4', }, ] }, 
+{ name: 'added', when: (scope) => (gaveVector(scope, scope.A.add(scope.B))), choice: (scope) => <>J'ai additionné les coordonnées de {$step.tex`A`} et de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0', }, ] }, 
+{ name: 'copied', when: (scope) => (gaveVector(scope, scope.B)), choice: (scope) => <>J'ai recopié les coordonnées de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2', }, ] }, 
 ],
 guides: [
 { name: 'follow-the-arrow', when: async (scope) => ((await drawable(scope.A)) && (await drawable(scope.B))), steps: (g) => g.say((scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1', }, ] }, 
@@ -57,7 +58,8 @@ guides: [
 migrations: [({ data, state: { x, y, ...state } }) => ({ data, state: { ...state, attemptX: x, attemptY: y } }), ],
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-$step.checkModuleName<typeof scope>()('makeVector')
+$step.checkModuleName<typeof scope>()('vector')
+$step.checkModuleName<typeof scope>()('gaveVector')
 $step.checkModuleName<typeof scope>()('drawable')
 return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual(scope.AB.components[1]!)]
 )

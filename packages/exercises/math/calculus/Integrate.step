@@ -17,7 +17,7 @@ import {
   hasConstant,
   listTerms,
   locateMistakes,
-  primitiveAt,
+  evaluatePrimitive,
 } from './Integrate.helpers'
 
 /**
@@ -261,8 +261,8 @@ step Integrate
   data IntegrateData
   inputs { attempt: 'expr' }
   // An antiderivative at each bound, which the frequent slips of the evaluation give.
-  atHigh = primitiveAt(expr, variable, high)
-  atLow = primitiveAt(expr, variable, low)
+  atHigh = evaluatePrimitive(expr, variable, high)
+  atLow = evaluatePrimitive(expr, variable, low)
 
   prompt
     Calcule l'<strong>intégrale définie</strong> suivante :

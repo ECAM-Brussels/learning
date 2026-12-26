@@ -14,7 +14,7 @@ import {
   differenceOfSquares,
   perfectSquare,
   reducibleFactor,
-  techniqueFor,
+  findTechnique,
 } from './Factor.helpers'
 /**
  * Asks to factor a polynomial completely.
@@ -34,7 +34,7 @@ import {
  * the variable is `variable`, or else its only unknown;
  * without one, there is no root to ask for, and the question is only asked again.
  * A video on factoring is offered under it, until it is answered.
- * Its skill is the technique the polynomial calls for (`techniqueFor`).
+ * Its skill is the technique the polynomial calls for (`findTechnique`).
  *
  * @example
  * <Factor id="factorisation" expr="x^2 - 5x + 6" />
@@ -49,7 +49,7 @@ import {
 export const Factor = $step.createStep({
 schema: { data: FactorData, inputs: { attempt: 'polynomial' } },
 name: "math/algebra/Factor",
-skill: (scope) => (techniqueFor(scope.expr, scope.variable)),
+skill: (scope) => (findTechnique(scope.expr, scope.variable)),
 compute: (v) => v.answered('equal', (scope) => {
 const equal = scope.attempt.isEqual(scope.expr)
 return equal
@@ -70,7 +70,7 @@ compute: (v) => v.answered('reducible', (scope) => {
 const reducible = scope.equal ? reducibleFactor(scope.attempt, scope.expr) : null
 return reducible
 }).answered('technique', (scope) => {
-const technique = techniqueFor(scope.expr, scope.variable)
+const technique = findTechnique(scope.expr, scope.variable)
 return technique
 }),
 correctExamples: [{ expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }, { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }, ],
@@ -89,7 +89,7 @@ guides: [
 }),
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-$step.checkModuleName<typeof scope>()('techniqueFor')
+$step.checkModuleName<typeof scope>()('findTechnique')
 $step.checkModuleName<typeof scope>()('reducibleFactor')
 $step.checkModuleName<typeof scope>()('tex')
 $step.checkModuleName<typeof scope>()('identityFor')

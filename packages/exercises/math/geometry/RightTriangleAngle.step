@@ -5,12 +5,9 @@ import {
   RightTriangleAngleData,
   angleFrom,
   describeRoundingRule,
-  errorFor,
   findOtherRatioAngles,
   findRounding,
-  isOneOf,
-  otherUnit,
-  roundedRatio,
+  findRatioRounding,
 } from './RightTriangleAngle.helpers'
 
 /**
@@ -49,6 +46,9 @@ step RightTriangleAngle
   complement = expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(expected)
   unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
   unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
+  otherUnit = unit === 'degrees' ? 'radians' : 'degrés'
+  // How close an answer must be to count, from the decimals asked.
+  tolerance = 10 ** -decimals
 
   prompt
     if exact
@@ -84,7 +84,7 @@ step RightTriangleAngle
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
     mistake not-rounded
-      when attempt.isEqual(expected, errorFor(scope))
+      when attempt.isEqual(expected, tolerance)
       tell
         if exact
           Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
@@ -103,31 +103,31 @@ step RightTriangleAngle
       example { attempt: '53' }
 
     mistake ratio-rounded
-      when roundedRatio(scope, attempt) !== undefined
+      when findRatioRounding(scope, attempt) !== undefined
       tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
       example { attempt: '52.4' }
 
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
     mistake other-unit
-      when gives(attempt, [unit === 'degrees' ? radians : radians.toDegrees()], { error: errorFor(scope) })
-      tell Ta réponse est en #otherUnit(scope) : vérifie le mode de ta calculatrice.
-      tell again Ta calculatrice est toujours en #otherUnit(scope) : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
+      when gives(attempt, [unit === 'degrees' ? radians : radians.toDegrees()], { error: tolerance })
+      tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
+      tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
       example { attempt: '0.93' }
 
     mistake opposite-adjacent
-      when isOneOf(scope, attempt, [complement, ...angleFrom(scope, ratio.inverse, ratio.den, ratio.num)])
+      when gives(attempt, [complement, ...angleFrom(scope, ratio.inverse, ratio.den, ratio.num)], { error: tolerance, except: expected })
       choice J'ai confondu le côté opposé et le côté adjacent
       tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
       example { attempt: '36.9' }
 
     mistake wrong-ratio
-      when isOneOf(scope, attempt, findOtherRatioAngles(scope))
+      when gives(attempt, findOtherRatioAngles(scope), { error: tolerance, except: expected })
       choice J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
       tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
       example { attempt: '48.6' }
 
     mistake ratio
-      when isOneOf(scope, attempt, [ratio.value])
+      when gives(attempt, [ratio.value], { error: tolerance, except: expected })
       hint Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
       choice J'ai donné #ratio.the au lieu de l'angle
       tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#(unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')$.

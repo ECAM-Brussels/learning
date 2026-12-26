@@ -31,9 +31,6 @@ export const distance = distanceMistakes(
   { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
 )
 
-/** Whether the vector is given by its components, whose mistakes differ from those of a distance between points. */
-export const byPoints = ({ components }: { components?: Vector }) => components === undefined
-
 /** The norms a student finds who adds the components, or their absolute values, rather than their squares. */
 export const addComponents = (components: Vector) => {
   const [a, b] = components.components

@@ -124,7 +124,7 @@ export async function findFactorBox(
 }
 
 /** The value of an antiderivative of `f` at `at`, with the constant sympy chooses. */
-export const primitiveAt = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
+export const evaluatePrimitive = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
   parse({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
 
 /** The data of `Integrate`: the function, its bounds, and its variable filled in once. */

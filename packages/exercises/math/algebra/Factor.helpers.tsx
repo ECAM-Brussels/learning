@@ -25,7 +25,7 @@ export const FactorData = v.pipe(
  * taking out a common factor comes first, then the remarkable identities, otherwise its roots,
  * which need a variable; without one, factoring in general.
  */
-export async function techniqueFor(
+export async function findTechnique(
   polynomial: Expression<'output'>,
   variable: string | undefined,
 ): Promise<SkillId> {

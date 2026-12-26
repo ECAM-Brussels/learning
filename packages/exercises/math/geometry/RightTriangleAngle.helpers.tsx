@@ -1,4 +1,4 @@
-import { expr, type Expression, gives } from '@learning/core'
+import { expr, type Expression } from '@learning/core'
 import * as v from 'valibot'
 import { known } from './RightTriangle'
 import { angleTriangleEntries, completeAngle, ratios } from './TrigonometricRatios'
@@ -44,14 +44,7 @@ export const angleFrom = (data: Data, inverse: string, num: string, den: string)
 }
 
 /** How close an answer must be to count, from the decimals asked. */
-export const errorFor = (data: Data) => 10 ** -data.decimals
-
-/** Whether `measure` is one of `values` and not the right angle, within the rounding asked. */
-export const isOneOf = (
-  data: Question,
-  measure: Expression<'output'>,
-  values: Expression<'output'>[],
-) => gives(measure, values, { error: errorFor(data), except: data.expected })
+const errorFor = (data: Data) => 10 ** -data.decimals
 
 /** To how many decimals, fewer than asked, the answer rounds the angle, written with zeros or not: 53,0 for 53. */
 export async function findRounding({
@@ -67,14 +60,11 @@ export async function findRounding({
   return null
 }
 
-/** The other unit than the one asked, in words. */
-export const otherUnit = (data: Data) => (data.unit === 'degrees' ? 'radians' : 'degrés')
-
 /**
  * Whether the angle comes from its ratio rounded first, to 0, 1 or 2 decimals, then its inverse taken:
  * the number of decimals the ratio was rounded to, if so.
  */
-export async function roundedRatio(data: Question, answer: Expression<'output'>) {
+export async function findRatioRounding(data: Question, answer: Expression<'output'>) {
   const error = errorFor(data)
   const value = data.ratio.value.N()
   for (const k of [0, 1, 2]) {

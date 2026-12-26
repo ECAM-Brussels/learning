@@ -11,7 +11,7 @@ import {
   differenceOfSquares,
   perfectSquare,
   reducibleFactor,
-  techniqueFor,
+  findTechnique,
 } from './Factor.helpers'
 
 /**
@@ -32,7 +32,7 @@ import {
  * the variable is `variable`, or else its only unknown;
  * without one, there is no root to ask for, and the question is only asked again.
  * A video on factoring is offered under it, until it is answered.
- * Its skill is the technique the polynomial calls for (`techniqueFor`).
+ * Its skill is the technique the polynomial calls for (`findTechnique`).
  *
  * @example
  * <Factor id="factorisation" expr="x^2 - 5x + 6" />
@@ -46,7 +46,7 @@ import {
  */
 step Factor
   name math/algebra/Factor
-  skill #techniqueFor(expr, variable)
+  skill #findTechnique(expr, variable)
   data FactorData
   inputs { attempt: 'polynomial' }
   options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }
@@ -61,7 +61,7 @@ step Factor
 
   feedback
     reducible = equal ? reducibleFactor(attempt, expr) : null
-    technique = techniqueFor(expr, variable)
+    technique = findTechnique(expr, variable)
     accept { expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }
     accept { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }
 

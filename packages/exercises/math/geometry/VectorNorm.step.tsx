@@ -4,7 +4,7 @@ import * as $components from '@learning/components'
 import { gives, vector } from '@learning/core'
 import { AxesFigure, drawable, rightTriangleScaffold } from './distance'
 import { VectorArrow } from './VectorComponents'
-import { VectorNormData, addComponents, byPoints, distance } from './VectorNorm.helpers'
+import { VectorNormData, addComponents, distance } from './VectorNorm.helpers'
 /**
  * Asks for the exact norm of a vector of the plane,
  * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
@@ -40,6 +40,9 @@ return expected
 }).asked('name', (scope) => {
 const name = scope.A ? '\\overrightarrow{AB}' : '\\vec v'
 return name
+}).asked('byPoints', (scope) => {
+const byPoints = scope.components === undefined
+return byPoints
 }),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
@@ -65,13 +68,13 @@ feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ components: ['3', '4'], attempt: '\\sqrt{25}' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'components-added', possible: async (scope) => (!(await byPoints(scope))), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
-{ ...distance.lengths, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
+{ name: 'components-added', possible: (scope) => (!scope.byPoints), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
+{ ...distance.lengths, possible: (scope) => (scope.byPoints), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
 { ...distance.square, examples: [{ components: ['-3', '4'], attempt: '\\sqrt{7}' }, ] }, 
-{ ...distance.sum, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }, ] }, 
+{ ...distance.sum, possible: (scope) => (scope.byPoints), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }, ] }, 
 { ...distance.root, examples: [{ components: ['3', '4'], attempt: '25' }, ] }, 
-{ ...distance.originB, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }, ] }, 
-{ ...distance.originA, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }, ] }, 
+{ ...distance.originB, possible: (scope) => (scope.byPoints), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}' }, ] }, 
+{ ...distance.originA, possible: (scope) => (scope.byPoints), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}' }, ] }, 
 { ...distance.negative, examples: [{ components: ['3', '4'], attempt: '-5' }, ] }, 
 ],
 guides: [
@@ -82,7 +85,6 @@ migrations: [({ data, state: { norm, ...state } }) => ({ data, state: { ...state
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
 $step.checkModuleName<typeof scope>()('vector')
-$step.checkModuleName<typeof scope>()('byPoints')
 $step.checkModuleName<typeof scope>()('gives')
 $step.checkModuleName<typeof scope>()('addComponents')
 $step.checkModuleName<typeof scope>()('drawable')

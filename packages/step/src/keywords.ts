@@ -190,7 +190,7 @@ export const keywords: Keyword[] = [
     in: ['mistake'],
     summary:
       "Si l'erreur peut se produire avec ces données, qu'elle lit seules : sinon, le coach ne la cherche pas, et la question finale ne la propose pas.\n\nPar exemple, additionner les coordonnées de deux points n'est possible que si l'exercice donne des points.",
-    example: 'possible if byPoints(scope)',
+    example: 'possible if byPoints',
   },
   {
     name: 'when',
@@ -211,7 +211,7 @@ export const keywords: Keyword[] = [
     in: ['mistake'],
     summary:
       "Ce que dit le coach : il nomme l'erreur aussitôt, puis pose la question à nouveau, sans guidage ni question finale.\n\nPour une erreur que l'étudiant·e ne verrait pas seul·e, souvent de forme : un arrondi trop tôt, une valeur approchée au lieu de la valeur exacte, la calculatrice dans l'autre unité.",
-    example: 'tell Ta réponse est en #otherUnit(scope) : vérifie le mode de ta calculatrice.',
+    example: 'tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.',
   },
   {
     name: 'tell again',
@@ -219,7 +219,7 @@ export const keywords: Keyword[] = [
     summary:
       "Ce que dit le coach si la même erreur revient juste après `tell` : plus concret, puisque `tell` n'a pas suffi, par exemple la touche à utiliser.",
     example:
-      'tell again Ta calculatrice est toujours en #otherUnit(scope) : passe-la en mode DEG, puis calcule à nouveau.',
+      'tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode DEG, puis calcule à nouveau.',
   },
   {
     name: 'again',
