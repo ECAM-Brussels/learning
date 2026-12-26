@@ -30,9 +30,9 @@ const describeAt = (line: number) =>
 describe('describeKeyword', () => {
   test('tells what a keyword does where it is written, ask as the final question or as a step asked', () => {
     expect(describeAt(4)?.text).toContain('La question finale')
-    expect(describeAt(9)?.text).toContain('Pose un autre exercice')
+    expect(describeAt(9)?.text).toContain('pose un autre exercice')
     expect(describeAt(7)?.text).toContain('si la même erreur revient')
-    expect(describeAt(10)?.text).toContain('sur d’autres données')
+    expect(describeAt(10)?.text).toContain("sur d'autres données")
   })
 
   test('covers the keyword only, not the text after it', () => {
