@@ -107,26 +107,26 @@ step VectorNorm
     accept { components: ['3', '4'], attempt: '\sqrt{25}' }
 
     mistake components-added
-      possible !byPoints(scope)
+      possible if !byPoints(scope)
       when gives(attempt, addComponents(components!), { except: expected })
       choice J'ai additionné les composantes au lieu de leurs carrés
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
       example { components: ['3', '4'], attempt: '7' }
     mistake from distance.lengths
-      possible byPoints(scope)
+      possible if byPoints(scope)
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
     mistake from distance.square
       example { components: ['-3', '4'], attempt: '\sqrt{7}' }
     mistake from distance.sum
-      possible byPoints(scope)
+      possible if byPoints(scope)
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
     mistake from distance.root
       example { components: ['3', '4'], attempt: '25' }
     mistake from distance.originB
-      possible byPoints(scope)
+      possible if byPoints(scope)
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
     mistake from distance.originA
-      possible byPoints(scope)
+      possible if byPoints(scope)
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
     mistake from distance.negative
       example { components: ['3', '4'], attempt: '-5' }

@@ -186,11 +186,11 @@ export const keywords: Keyword[] = [
     example: 'if A\n  On donne les points $A$ et $B$.\nelse\n  On donne le vecteur $\\vec v$.',
   },
   {
-    name: 'possible',
+    name: 'possible if',
     in: ['mistake'],
     summary:
       "Si l'erreur peut se produire avec ces données, qu'elle lit seules : sinon, le coach ne la cherche pas, et la question finale ne la propose pas.\n\nPar exemple, additionner les coordonnées de deux points n'est possible que si l'exercice donne des points.",
-    example: 'possible byPoints(scope)',
+    example: 'possible if byPoints(scope)',
   },
   {
     name: 'when',

@@ -179,7 +179,7 @@ describe('the cases of a feedback', () => {
   test('adds clauses of its own to one shared mistake, such as when it applies and its examples', () => {
     const code = feedback([
       'mistake from distance.lengths',
-      '  possible y === undefined',
+      '  possible if y === undefined',
       "  example { y: '7' }",
     ])
     expect(code).toContain(
@@ -605,6 +605,32 @@ test("refuses a mistake's `again` written as before, which is `tell again`", () 
     '',
   ].join('\n')
   expect(() => compileStep(source, 'S.step')).toThrow('or `tell again`')
+})
+
+test('refuses a clause a case does not know, rather than leave it out', () => {
+  const compile = (clause: string) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    #fields.y',
+        '  grade y.isEqual(1)',
+        '  feedback',
+        '    answer { y: 1 }',
+        '    mistake m',
+        `      ${clause}`,
+        '      when y.isEqual(2)',
+        '      choice Non',
+        "      example { y: '2' }",
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+  expect(() => compile('possible y === 2')).toThrow('Write `possible if …`')
+  expect(() => compile('hnt Regarde le signe.')).toThrow("A mistake doesn't know `hnt`")
+  expect(compile('possible if y === 2')).toContain('possible: (scope) => (scope.y === 2)')
 })
 
 describe('what a .step file no longer has to write', () => {

@@ -148,13 +148,13 @@ comme une figure montrée sous condition :
 | `answer`, `accept`, `ask`                                                              | `feedback`          | la bonne réponse, d'autres justes, la question finale |
 | `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
 | `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
-| `possible`                                                                             | `mistake`           | si l'erreur peut se produire avec ces données         |
+| `possible if`                                                                          | `mistake`           | si l'erreur peut se produire avec ces données         |
 | `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
 | `tell`, `tell again`, `hint`, `choice`, `tip`                                          | `mistake`           | ce que dit le coach                                   |
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
-ou une seule, avec ses clauses à elle en dessous (`possible`, `example`…), par `mistake from distance.lengths`.
+ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…), par `mistake from distance.lengths`.
 Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
 `mistake quotient-sign from comesFrom` est `comesFrom('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
 Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.

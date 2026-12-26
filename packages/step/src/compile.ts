@@ -379,18 +379,18 @@ export function compileStep(
     lines.filter((line) => line.keyword === 'when' && readBinding(line))
 
   /**
-   * The `possible` and `when` of a case, as functions of the scope: its `when` lines must all hold.
+   * The `possible if` and `when` of a case, as functions of the scope: its `when` lines must all hold.
    * In a guide or a branch (`binds`), those that name a value are steps of its chain instead (`findBindings`).
    */
   const whenClause = (lines: Line[], binds: boolean) => {
-    for (const keyword of ['possible', 'when']) {
+    for (const keyword of ['possible if', 'when']) {
       const found = lines.filter((l) => l.keyword === keyword && !(binds && readBinding(l)))
       if (keyword === 'when' && !binds)
         for (const line of found)
           if (/^[A-Za-z_]\w*\s*=(?!=)/.test(clause(line).text))
             fail('Only a guide or a branch names a value in its `when`', line.start)
       if (found.length === 0) continue
-      out.emit(`${keyword}: `, found[0]!.start)
+      out.emit(`${keyword === 'possible if' ? 'possible' : keyword}: `, found[0]!.start)
       out.emit(
         found.some((line) => awaits(clause(line).text)) ? 'async (scope) => (' : '(scope) => (',
       )
@@ -426,12 +426,12 @@ export function compileStep(
   let answeredValues = new Set<string>()
 
   /**
-   * Refuses a mistake's `possible` or `when` that reads a value computed from the answer:
+   * Refuses a mistake's `possible if` or `when` that reads a value computed from the answer:
    * a mistake is also tried on the right answer, to leave out one that gives it, and such a value would be the student's.
    */
   const refuseAnsweredValues = (lines: Line[]) => {
     for (const line of lines) {
-      if (line.keyword !== 'when' && line.keyword !== 'possible') continue
+      if (line.keyword !== 'when' && line.keyword !== 'possible if') continue
       const { text, start } = clause(line)
       for (const read of readScope(text, known).reads)
         if (!read.module && answeredValues.has(read.name))
@@ -467,6 +467,21 @@ export function compileStep(
       out.emit(', ')
     } else if (!named) out.emit(`{ name: '${line.rest}', `, line.start)
     const binds = line.keyword === 'guide'
+    const allowed = new Set([
+      'when',
+      'example',
+      ...keywords,
+      ...(line.keyword === 'explain' ? [] : chainKeywords),
+    ])
+    if (line.keyword === 'mistake') allowed.add('possible if')
+    for (const child of line.children)
+      if (!allowed.has(child.keyword) && !readDefinition(source, child))
+        fail(
+          child.keyword === 'possible' && line.keyword === 'mistake'
+            ? 'Write `possible if …`'
+            : `A ${line.keyword} doesn't know \`${child.keyword}\``,
+          child.start,
+        )
     if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
     const defined = line.children.flatMap((l) => readDefinition(source, l) ?? [])
