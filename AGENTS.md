@@ -267,6 +267,8 @@ These rules hold whatever the task:
   Since `createStep` passes its data as props, a data field can't take the name of one of its own props
   (`id`, `class`, `feedback`, `data`, `children`, `options`, `onChange`, `skill`, `solution`):
   the type and `createStep` both refuse it.
+- Name an input as what the student gave, which may be wrong, never as the right value:
+  `attempt` for a step's only input, `attemptX`, `attemptFactor`… for several, never `norm` or `length`.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
   `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,
