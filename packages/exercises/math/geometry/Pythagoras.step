@@ -1,0 +1,379 @@
+import {
+  createDerivedStep,
+  expr,
+  feedback,
+  MultipleChoice,
+  schemas,
+  tex,
+  type Expression,
+} from '@learning/core'
+import * as v from 'valibot'
+import { PythagorasWater } from './PythagorasWater'
+import {
+  completeTriangle,
+  known,
+  namedTriangleEntries,
+  RightTriangleFigure,
+  sameTriangle,
+  triangleSchema,
+  withNames,
+  type Side,
+  type SideNames,
+  type Sides,
+} from './RightTriangle'
+import { OppositeSide } from './TrigonometricRatios'
+
+/** The square of each side, from the other two. */
+const squareFormulas = { a: 'c^2 - b^2', b: 'c^2 - a^2', c: 'a^2 + b^2' } as const
+
+/** The theorem, and the relations that frequent mistakes write instead, in `a`, `b` and `c`. */
+const relations = {
+  right: 'c^2 = a^2 + b^2',
+  hypotenuseA: 'a^2 = b^2 + c^2',
+  hypotenuseB: 'b^2 = a^2 + c^2',
+  lengths: 'c = a + b',
+} as const
+
+type Triangle = Sides & { missing: Side; sides: SideNames }
+
+/** The known sides by their names, such as `{ p: 3, q: 4 }`, to substitute in what the student writes. */
+const byName = (data: Triangle) => {
+  const values: Record<string, Expression<'output'>> = {}
+  for (const [side, value] of Object.entries(known(data))) values[data.sides[side as Side]] = value
+  return values
+}
+
+/** A relation in `a`, `b` and `c`, written with the names of the sides, the known ones replaced by their lengths. */
+const relation = (data: Triangle, latex: string) =>
+  expr(withNames(latex, data.sides)).subs(byName(data))
+
+/** The square of the missing side. */
+const squareValue = (data: Triangle) => expr(squareFormulas[data.missing]).subs(known(data))
+
+/** The length of the missing side, exact. */
+const computeLength = (data: Triangle) => squareValue(data).sqrt()
+
+/** The square of each side with the other operation: the squares added for a leg, subtracted for the hypotenuse. */
+const otherOperation = { a: 'c^2 + b^2', b: 'c^2 + a^2', c: '\\left|a^2 - b^2\\right|' } as const
+
+/** Each side from the lengths themselves, rather than their squares. */
+const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
+
+/** The tip after a square or a negative length: a check that would have caught it. */
+export const sizeCheck =
+  "Compare ta réponse aux côtés de la figure\u00a0: l'hypoténuse est le plus long, mais elle est plus courte que les deux autres mis bout à bout."
+
+/** The tip after the hypotenuse taken for another side. */
+const markHypotenuse = "Marque l'hypoténuse sur la figure avant d'écrire le théorème."
+
+/** The frequent mistakes of `Pythagoras`, from the most frequent. */
+/** The hint after a square given for a length named `name`, in LaTeX. */
+export function SquareHint(props: { name: string }) {
+  return (
+    <>
+      Ta réponse est-elle {tex`${props.name}`}, ou {tex`${props.name}^2`}
+      {'\u202f'}?
+    </>
+  )
+}
+
+/** The hint after a negative length, or another `quantity`, such as « Une norme ». */
+export function NegativeHint(props: { quantity?: string }) {
+  return (
+    <>
+      {props.quantity ?? 'Une longueur'} peut-elle être négative{'\u202f'}?
+    </>
+  )
+}
+
+/**
+ * The figure of a triangle of `Pythagoras`'s steps, the side to find marked:
+ * each step of its remediation shows it, so that a student who has scrolled past the question still sees the triangle.
+ */
+function TriangleOf(props: { triangle: Triangle & { vertices?: string; rotation: number } }) {
+  return (
+    <RightTriangleFigure
+      a={props.triangle.a}
+      b={props.triangle.b}
+      c={props.triangle.c}
+      ask={props.triangle.missing}
+      sides={props.triangle.sides}
+      vertices={props.triangle.vertices}
+      rotation={props.triangle.rotation}
+    />
+  )
+}
+
+/**
+ * The data of `Pythagoras`: two of the three sides, their names or those of the vertices, and how the figure is turned,
+ * then, filled in once, the side left out, to find, and the names of the sides.
+ */
+export const PythagorasData = v.pipe(
+  triangleSchema,
+  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+    const triangle = completeTriangle(value)
+    if (triangle === undefined) {
+      addIssue({ message: 'Give exactly two of the sides a, b and c of Pythagoras' })
+      return NEVER
+    }
+    return triangle
+  }),
+)
+
+/**
+ * Asks for the square of the missing side of a right triangle, given as for `Pythagoras`,
+ * the theorem written in the names of its sides above its figure, to put the lengths in.
+ * After a wrong answer, it shows the calculation, then what follows the step:
+ * the remediation goes on with the side itself.
+ * A step of `Pythagoras`'s remediation.
+ *
+ * @example
+ * <PythagorasSquare a="3" b="4" names="pqr" />
+ */
+step PythagorasSquare
+  name math/geometry/Pythagoras/PythagorasSquare
+  skill geometry/pythagoras
+  data PythagorasData
+  inputs { square: 'exact' }
+  side = sides[missing]
+
+  prompt
+    Dans ce triangle, $#withNames(relations.right, sides)$. Que vaut $#side^2$ ?
+    <TriangleOf triangle={scope} />
+    attempt $#side^2 =$ #fields.square
+
+  grade square.isEqual(squareValue(scope))
+
+  feedback
+    guide calculation
+      say #(tex.steps([`${side}^2`, withNames(squareFormulas[missing], sides), ...squareValue(scope).steps()]))
+      move on
+      example { a: '3', b: '4', square: '49' }
+
+/**
+ * The data of `PythagorasEquation`: a right triangle whose sides are named by letters,
+ * since a student can't type a side named by two vertices, `AB`, as one symbol.
+ */
+export const PythagorasEquationData = v.pipe(
+  v.object(namedTriangleEntries),
+  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+    const triangle = completeTriangle(value)
+    if (triangle === undefined) {
+      addIssue({ message: 'Give exactly two of the sides a, b and c of PythagorasEquation' })
+      return NEVER
+    }
+    return triangle
+  }),
+)
+
+/** An equation, such as `3^2 + 4^2 = r^2`: an answer without `=` is refused before it is graded. */
+const equationInput = v.pipe(
+  schemas.expr,
+  v.check((equation) => equation.isEquation(), 'Écris une égalité, avec le signe =.'),
+)
+
+/**
+ * Asks for the theorem of Pythagoras in a right triangle whose sides are named by letters (`names`),
+ * as an equation in their names: `c^2 = a^2 + b^2`, rearranged or with the known lengths, `3^2 + 4^2 = c^2`.
+ * After the hypotenuse misplaced, a hint to look at the figure, then once more,
+ * which side is opposite the right angle (`OppositeSide`);
+ * after any other wrong equation, the demonstration with water (`PythagorasWater`), the meaning of the theorem.
+ * Then the equation is asked again.
+ * A step of `Pythagoras`'s remediation.
+ *
+ * @example
+ * <PythagorasEquation a="3" b="4" names="pqr" />
+ */
+step PythagorasEquation
+  name math/geometry/Pythagoras/PythagorasEquation
+  skill geometry/pythagoras
+  data PythagorasEquationData
+  inputs { equation: equationInput }
+
+  prompt
+    Écris le théorème de Pythagore dans ce triangle.
+    <TriangleOf triangle={scope} />
+    attempt #fields.equation
+
+  grade
+    [
+      equation.unknowns().includes(sides[missing]),
+      equation.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
+    ]
+
+  feedback
+    answer { equation: relation(scope, relations.right) }
+    accept { a: '3', b: '4', names: 'pqr', equation: '3^2 + 4^2 = r^2' }
+
+    mistake hypotenuse
+      when
+        (await equation.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA))) ||
+        (await equation.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))
+      hint Regarde bien la figure : quel côté est opposé à l'angle droit ?
+      choice J'ai pris un côté de l'angle droit pour l'hypoténuse
+      tip #markHypotenuse
+      ask OppositeSide { a, b, c, names, rotation }
+      say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
+      example { a: '3', b: '4', names: 'pqr', equation: 'p^2 = q^2 + r^2' }
+
+    ask Tu avais d'abord écrit $#equation$. D'où venait cette réponse ?
+
+    guide water
+      say Clique sur « Verser » et regarde où va l'eau.
+      show <PythagorasWater a={a} b={b} c={c} sides={sides} />
+      say Écris maintenant le théorème à nouveau.
+      example { a: '3', b: '4', names: 'pqr', equation: 'r = p + q' }
+
+/**
+ * Asks which equation the theorem of Pythagoras gives in a right triangle, among those frequent mistakes write:
+ * for a triangle whose sides can't be typed, named by its vertices, `AB`.
+ * After a wrong choice, the coach gives the right one, then what follows, without asking again.
+ * A step of `Pythagoras`'s remediation.
+ *
+ * @example
+ * <PythagorasTheorem a="3" b="4" vertices="ABC" />
+ */
+export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
+  schema: PythagorasData,
+  data: (triangle) => {
+    const relation = (latex: string) => tex`${withNames(latex, triangle.sides)}`
+    return {
+      prompt: (
+        <>
+          <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
+          <TriangleOf triangle={triangle} />
+        </>
+      ),
+      choices: {
+        right: relation(relations.right),
+        hypotenuseA: relation(relations.hypotenuseA),
+        hypotenuseB: relation(relations.hypotenuseB),
+        lengths: relation(relations.lengths),
+      },
+      answer: 'right',
+      shuffle: true,
+    }
+  },
+  feedback: feedback({
+    guides: [
+      {
+        name: 'theorem',
+        then: (g) =>
+          g
+            .say(({ sides }) => (
+              <>
+                C'est {tex`${withNames(relations.right, sides)}`}
+                {'\u00a0'}: le carré de l'hypoténuse {tex`${sides.c}`}, opposée à l'angle droit, est
+                la somme des carrés des deux autres côtés.
+              </>
+            ))
+            .moveOn(),
+        examples: [{ a: '3', b: '4', selection: ['lengths'] }],
+      },
+    ],
+  }),
+  name: 'math/geometry/Pythagoras/PythagorasTheorem',
+})
+
+/**
+ * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
+ * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
+ * then the square of the side (`PythagorasSquare`).
+ */
+fragment backToTheorem: v.InferOutput<typeof PythagorasData>
+  choose
+    branch write
+      when vertices === undefined
+      when names
+      ask PythagorasEquation { a, b, c, names, rotation }
+      say C'est bien ça : remplace les côtés connus par leurs longueurs.
+      ask PythagorasSquare { a, b, c, names, rotation }
+    branch choose
+      ask PythagorasTheorem sameTriangle(scope)
+      say Remplace les côtés connus par leurs longueurs.
+      ask PythagorasSquare sameTriangle(scope)
+
+/**
+ * Asks for the exact length of the missing side of a right triangle, given the other two:
+ * `a` and `b`, the sides of the right angle, and `c`, the hypotenuse.
+ * The sides are named `a`, `b` and `c`, or by the letters of `names` in this order, the hypotenuse third,
+ * or, with `vertices` instead, by the vertices they join, the right angle at the third: `BC`, `AC` and `AB` for `ABC`.
+ * The figure is to scale, and `rotation` turns it, so that the hypotenuse is found wherever it lies.
+ * The lengths may be numbers or expressions; a decimal answer is refused, as an exact value is asked.
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
+ * a second near miss goes to the theorem.
+ * After any other answer, back to the theorem: the student writes it (`PythagorasEquation`),
+ * or chooses it when the vertices are named, then the square of the side (`PythagorasSquare`),
+ * then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it,
+ * then reads a tip that has them see the triangle rather than the formula.
+ *
+ * @example
+ * <Pythagoras id="hypotenuse" a="3" b="4" />
+ * <Pythagoras id="cathete" a="5" c="13" names="xyz" />
+ * <Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
+ */
+step Pythagoras
+  name math/geometry/Pythagoras
+  skill geometry/pythagoras
+  data PythagorasData
+  inputs { length: 'exact' }
+  side = sides[missing]
+  expected = computeLength(scope)
+
+  prompt
+    if vertices
+      Le triangle $#vertices$ est rectangle en $#vertices[2]$. Calcule la valeur exacte de $#side$.
+    else
+      Le triangle est rectangle. Calcule la valeur exacte de $#side$.
+    <TriangleOf triangle={scope} />
+    attempt $#side =$ #fields.length
+
+  grade length.isEqual(expected)
+
+  feedback
+    answer { length: expected }
+    accept { a: '3', b: '4', length: '\\sqrt{25}' }
+    accept { a: '1', b: '1', length: '\\sqrt{2}' }
+
+    mistake lengths
+      when length.isEqual(expr(lengthFormulas[missing]).subs(known(scope)))
+      choice
+        if missing === 'c'
+          J'ai additionné les longueurs au lieu de leurs carrés
+        else
+          J'ai soustrait les longueurs au lieu de leurs carrés
+      tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
+      example { a: '3', b: '4', length: '7' }
+
+    mistake other-operation
+      when length.isEqual(expr(otherOperation[missing]).subs(known(scope)).sqrt())
+      choice
+        if missing === 'c'
+          J'ai soustrait les carrés au lieu de les additionner
+        else
+          J'ai additionné les carrés au lieu de les soustraire
+      tip #markHypotenuse
+      example { a: '3', b: '4', length: '\\sqrt{7}' }
+
+    mistake square
+      when length.isEqual(squareValue(scope))
+      hint <SquareHint name={side} />
+      choice J'ai oublié la racine carrée
+      tip #sizeCheck
+      example { a: '3', b: '4', length: '25' }
+
+    mistake negative
+      when length.isEqual(expected.negate())
+      hint <NegativeHint />
+      choice J'ai gardé la racine carrée négative
+      tip #sizeCheck
+      example { a: '3', b: '4', length: '-5' }
+
+    ask Tu avais d'abord trouvé $#side = #length$. D'où venait cette réponse ?
+
+    guide back-to-theorem
+      say Repartons du théorème de Pythagore.
+      use backToTheorem
+      say Il ne reste plus qu'à trouver $#side$.
+      example { a: '3', b: '4', length: '6' }

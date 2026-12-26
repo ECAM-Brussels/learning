@@ -366,6 +366,25 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "2",
+      "b": "3",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "length": "\\sqrt{13}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "data": {
       "a": "2",
@@ -381,6 +400,25 @@
     },
     "state": {
       "length": "\\sqrt{13}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "2",
+      "b": "5",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "length": "\\sqrt{29}"
     },
     "correct": true
   },
@@ -404,7 +442,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
     "data": {
       "a": "3",
       "b": "4",
@@ -437,12 +475,50 @@
       }
     },
     "state": {
+      "equation": "3^2+4^2=c^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "equation": "a^2+c^2=b^2"
     },
     "correct": false
   },
   {
     "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "equation": "a^2+c^2=b^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
     "data": {
       "a": "3",
       "b": "4",
@@ -475,12 +551,50 @@
       }
     },
     "state": {
+      "equation": "a+b=c"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "equation": "c^2=a^2+b^2"
     },
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "equation": "c^2=a^2+b^2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "3",
       "b": "4",
@@ -513,12 +627,50 @@
       }
     },
     "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "length": "\\sqrt{7}"
     },
     "correct": false
   },
   {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "3",
       "b": "4",
@@ -551,12 +703,50 @@
       }
     },
     "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "length": "5"
     },
     "correct": true
   },
   {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "3",
       "b": "4",
@@ -589,7 +779,64 @@
       }
     },
     "state": {
+      "length": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "length": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "length": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasTheorem",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "selection": ["lengths"]
     },
     "correct": false
   },
@@ -613,7 +860,7 @@
     "correct": false
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasSquare",
     "data": {
       "a": "3",
       "b": "4",
@@ -646,12 +893,50 @@
       }
     },
     "state": {
+      "square": "25"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasSquare",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "square": "49"
     },
     "correct": false
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "square": "49"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
     "data": {
       "a": "3",
       "b": "4",
@@ -684,9 +969,66 @@
       }
     },
     "state": {
+      "equation": "p^2 = q^2 + r^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
       "equation": "r = p + q"
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "equation": "r = p + q"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
@@ -2125,6 +2467,25 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "data": {
       "a": "4",
@@ -2491,6 +2852,25 @@
     "correct": true
   },
   {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "5",
+      "b": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "length": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "data": {
       "a": "5",
@@ -2506,6 +2886,25 @@
     },
     "state": {
       "length": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasEquation",
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "equation": "q^2=r^2-p^2"
     },
     "correct": true
   },
@@ -2529,7 +2928,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "5",
       "c": "13",
@@ -2562,7 +2961,64 @@
       }
     },
     "state": {
+      "length": "\\sqrt{194}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
       "length": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "length": "12"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasSquare",
+    "data": {
+      "a": "5",
+      "c": "13",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "b",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "square": "144"
     },
     "correct": true
   },
@@ -2586,7 +3042,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
     "data": {
       "a": "8",
       "c": "17",
@@ -2619,7 +3075,64 @@
       }
     },
     "state": {
+      "length": "15"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
       "length": "9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "length": "9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasTheorem",
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "selection": ["hypotenuseA"]
     },
     "correct": false
   },
@@ -2641,6 +3154,25 @@
       "selection": ["hypotenuseA"]
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#PythagorasSquare",
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "square": "225"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
@@ -4761,6 +5293,29 @@
       "length": "1"
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.step.tsx#Pythagoras",
+    "data": {
+      "a": {
+        "json": ["Add", ["Negate", "b"], "d"]
+      },
+      "b": {
+        "json": ["Add", ["Negate", "a"], "c"]
+      },
+      "rotation": 0,
+      "vertices": "ABC",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      }
+    },
+    "state": {
+      "length": "\\sqrt{(c-a)^2 + (d-b)^2}"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
