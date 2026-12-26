@@ -136,7 +136,6 @@ step VectorArrow
   grade attempt.every((c, i) => c === expected[i])
 
   feedback
-    answer { attempt: expected }
     given { components: ['-2', '5'] }
 
     guide both-wrong

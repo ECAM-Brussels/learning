@@ -79,6 +79,10 @@ const source = [
   '  grade y.isEqual(2 * x)',
   '  feedback',
   '    answer { y: String(2 * x) }',
+  '    mistake halved',
+  '      when y.isEqual(x / 2)',
+  "      choice J'ai divisé par deux",
+  "      example { x: 4, y: '2' }",
 ].join('\n')
 
 describe('compileStep', () => {
@@ -607,6 +611,31 @@ test("refuses a mistake's `again` written as before, which is `tell again`", () 
   expect(() => compileStep(source, 'S.step')).toThrow('or `tell again`')
 })
 
+test('refuses a right answer or a final question in a feedback without mistakes, which only they read', () => {
+  const compile = (clause: string) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    #fields.y',
+        '  grade y.isEqual(1)',
+        '  feedback',
+        `    ${clause}`,
+        '    guide g',
+        '      say Regarde.',
+        "      example { y: '2' }",
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+  expect(() => compile('answer { y: 1 }')).toThrow('without mistakes, leave it out')
+  expect(() => compile("ask D'où venait ta réponse\u202f?")).toThrow(
+    'without mistakes, leave it out',
+  )
+})
+
 test('refuses a clause a case does not know, rather than leave it out', () => {
   const compile = (clause: string) =>
     compileStep(
@@ -801,7 +830,6 @@ describe('what a .step file writes once', () => {
   test('an example with only an answer takes the given data; one that writes data writes all of it', () => {
     const code = compile(
       step([
-        'answer { attempt: 1 }',
         "given { a: '3', b: '4' }",
         "accept { attempt: '1.0' }",
         "accept { a: '1', attempt: '1' }",

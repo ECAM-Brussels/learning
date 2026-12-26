@@ -213,6 +213,7 @@ const tests: Record<string, () => Promise<void>> = {
     const helper = norm.findIndex((token) => token.c.trim() === 'distance.lengths')
     assert.match(norm[helper]?.t ?? '', /entity\.name\.function\.step/)
     const from = norm.slice(0, helper).findLast((token) => token.c.trim() !== '')
+    assert.ok(from)
     assert.equal(from.c.trim(), 'from')
     assert.match(from.t, /keyword\.control\.step/)
     const derivative = await lines('packages/exercises/math/calculus/Derivative.step')

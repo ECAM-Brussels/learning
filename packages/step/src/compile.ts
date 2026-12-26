@@ -575,6 +575,15 @@ export function compileStep(
       const jsx = proseToJsx(question, `${core}.tex`)
       out.emit(`ask: (scope) => ${readScope(`<>${jsx.code}</>`, known).code}, `, attemptLine!.start)
     }
+    if (!lines.some((l) => l.keyword === 'mistake'))
+      for (const line of lines)
+        if (line.keyword === 'answer' || line.keyword === 'ask')
+          fail(
+            line.keyword === 'answer'
+              ? 'The right answer rules out a mistake that gives it: without mistakes, leave it out'
+              : 'The final question offers the mistakes: without mistakes, leave it out',
+            line.start,
+          )
     // The steps of each mistake without its own, `tell` aside, which they read with its values, as `target`.
     scaffold = lines.find((l) => l.keyword === 'scaffold')
     if (scaffold) {
@@ -617,7 +626,6 @@ export function compileStep(
     out.emit('}),\n')
   }
 
-  /** A value of a chain, `name = expression`, as `asked` or `answered`. */
   /** A value's name as the file writes it, so that the editor gives its type on hover. */
   const valueName = (value: Definition) =>
     source.startsWith(value.name, value.line.start)

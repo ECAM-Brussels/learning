@@ -108,7 +108,7 @@ export const keywords: Keyword[] = [
     name: 'answer',
     in: ['feedback'],
     summary:
-      "La bonne réponse, écrite comme les réponses (`{ attempt: … }`).\n\n**Pourquoi** : une erreur fréquente qui donnerait aussi la bonne réponse avec ces données n'en est pas une ici, et la question finale ne la propose pas ; les tests vérifient aussi que l'exercice accepte cette réponse.",
+      "La bonne réponse, écrite comme les réponses (`{ attempt: … }`), pour les erreurs fréquentes (`mistake`) : sans elles, ne l'écrivez pas.\n\n**Pourquoi** : une erreur fréquente qui donnerait aussi la bonne réponse avec ces données n'en est pas une ici, et la question finale ne la propose pas. Les autres bonnes réponses que les tests vérifient être acceptées sont les `accept`.",
     example: 'answer { attempt: expected }',
   },
   {
