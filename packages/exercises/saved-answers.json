@@ -255,6 +255,117 @@
     "correct": true
   },
   {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "measure": "\\arcsin(\\frac{1}{2})"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "measure": "30.0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "1",
+      "c": "2",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": true,
+      "missing": "b",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "a",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 1, 2]
+        }
+      }
+    },
+    "state": {
+      "measure": "30"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#Pythagoras",
     "data": {
       "a": "2",
@@ -1504,6 +1615,450 @@
     "correct": false
   },
   {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "0.9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "0.93"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "1.33"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "36.9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "40"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "48.6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "52.4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "53.0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "53.1"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "53.13"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "53.2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "measure": "53"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/TrigonometricRatios.tsx#AngleRelation",
     "data": {
       "a": "4",
@@ -1793,6 +2348,80 @@
       },
       "answer": {
         "json": ["Multiply", ["Arctan", ["Divide", 12, 5]], ["Divide", 180, "Pi"]]
+      }
+    },
+    "state": {
+      "measure": "67.4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "angle": "L",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "LM",
+        "b": "KM",
+        "c": "KL"
+      },
+      "at": "B",
+      "other": "K",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "b",
+        "den": "a",
+        "value": {
+          "json": ["Divide", 12, 5]
+        }
+      }
+    },
+    "state": {
+      "measure": "22.6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "angle": "L",
+      "unit": "degrees",
+      "decimals": 1,
+      "exact": false,
+      "missing": "c",
+      "sides": {
+        "a": "LM",
+        "b": "KM",
+        "c": "KL"
+      },
+      "at": "B",
+      "other": "K",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "b",
+        "den": "a",
+        "value": {
+          "json": ["Divide", 12, 5]
+        }
       }
     },
     "state": {
@@ -4319,6 +4948,80 @@
       },
       "answer": {
         "json": ["Arcsin", ["Divide", 5, 13]]
+      }
+    },
+    "state": {
+      "measure": "22.62"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "b": "5",
+      "c": "13",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "B",
+      "unit": "radians",
+      "decimals": 2,
+      "exact": false,
+      "missing": "a",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "B",
+      "other": "A",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "b",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 5, 13]
+        }
+      }
+    },
+    "state": {
+      "measure": "0.39"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/RightTriangleAngle.step.tsx#RightTriangleAngle",
+    "version": 2,
+    "data": {
+      "b": "5",
+      "c": "13",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "B",
+      "unit": "radians",
+      "decimals": 2,
+      "exact": false,
+      "missing": "a",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "B",
+      "other": "A",
+      "ratio": {
+        "fn": "\\sin",
+        "inverse": "\\arcsin",
+        "its": "son sinus",
+        "the": "le sinus",
+        "num": "b",
+        "den": "c",
+        "value": {
+          "json": ["Divide", 5, 13]
+        }
       }
     },
     "state": {
