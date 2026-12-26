@@ -9,7 +9,9 @@ import {
   type MaybeAsync,
   type StepConfig,
   type StepSchema,
+  type TypesOf,
 } from './stepProps'
+import { deriveValues } from './values'
 
 /**
  * Same type as `T`, but written as a mapped type so that TypeScript can still use it as a
@@ -109,14 +111,8 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     name: undefined,
     migrations: undefined,
     schema: { data: schema, inputs: step.schema.inputs },
-    compute: step.compute && {
-      asked:
-        step.compute.asked &&
-        ((ctx) => withData(ctx.data, (data) => step.compute!.asked!({ data }))),
-      answered:
-        step.compute.answered &&
-        ((ctx) => withData(ctx.data, (data) => step.compute!.answered!({ ...ctx, data }))),
-    },
+    compute:
+      step.compute && deriveValues<TypesOf<Derived>, TypesOf<S>, B, A>(step.compute, withData),
     prompt: (props) => {
       const Prompt = dynamic(() => step.prompt)
       const data = createMemo(() => fullTransform(props.data), { name: 'derived-prompt-data' })

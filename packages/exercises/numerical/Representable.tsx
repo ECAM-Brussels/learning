@@ -1,14 +1,14 @@
 import { CheckMark } from '@learning/components'
 import {
   createDerivedStep,
+  type Expression,
   isMathJsonFunction,
+  MultipleChoice,
   schemas,
   tex,
-  type Expression,
 } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
-import { MultipleChoice } from '../MultipleChoice'
 
 /** The numerator and denominator of a rational number in lowest terms, or `null` for another number. */
 function fraction(x: Expression<'output'>): [number, number] | null {

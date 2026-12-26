@@ -1,6 +1,6 @@
 import { createMemo } from 'solid-js'
 import { settleVerdicts } from '../grade'
-import type { Merge, StepSchema } from '../stepProps'
+import type { Compute, Merge, StepSchema, TypesOf } from '../stepProps'
 import type { StepBodyProps } from './props'
 import type { SavedStep } from './saved'
 
@@ -9,22 +9,23 @@ import type { SavedStep } from './saved'
  * and the mark of each input of the saved answer, when `grade` gives one for each.
  */
 export function useComputed<S extends StepSchema, B, A>(
-  props: Pick<StepBodyProps<S, B, A>, 'compute' | 'grade'>,
+  props: Pick<StepBodyProps<S, B, A>, 'grade'>,
+  compute: Compute<TypesOf<S>, B, A> | undefined,
   saved: SavedStep<S>,
 ) {
   const asked = createMemo(
     // Without `asked`, `B` is `Nothing`, which an empty object is.
-    () => props.compute?.asked?.({ data: saved.data() }) ?? ({} as B),
+    () => compute?.asked?.({ data: saved.data() }) ?? ({} as B),
     { name: 'step-asked' },
   )
   const answered = createMemo(
     (): Merge<B, A> | Promise<Merge<B, A>> => {
       const found = asked()
-      const compute = props.compute?.answered
+      const answered = compute?.answered
       // Without `answered`, `A` is `Nothing`.
-      if (!compute || !saved.stored().submitted) return found as Merge<B, A>
+      if (!answered || !saved.stored().submitted) return found as Merge<B, A>
       return Promise.resolve(
-        compute({ ...found, data: saved.data(), inputs: saved.answer() }),
+        answered({ ...found, data: saved.data(), inputs: saved.answer() }),
       ).then((more) => ({ ...found, ...more }))
     },
     { name: 'step-answered' },

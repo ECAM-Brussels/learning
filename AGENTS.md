@@ -204,9 +204,11 @@ These rules hold whatever the task:
 - A step reads as what it asks and how it guides, for a human:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
-  and a feedback is one flat `Switch` of cases rather than nested branches.
+  and a feedback is written as its cases with `feedback({ … })` from `@learning/core`,
+  each case with the answers that lead to it (`examples`), which `testFeedback` checks;
+  a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
-  a fragment several steps share becomes a component at module level.
+  a chain several steps share becomes a `fragment`, other JSX they share a component at module level.
 - A remediation helps where the mistake is, and asks what the student got wrong, not what comes before it:
   a student who forgets the inside of `\sin(3x)` can likely differentiate `3x`,
   so the help asks the chain rule on `\sin(3x)` in one step, a box for each factor (`ChainRule`),

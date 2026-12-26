@@ -246,6 +246,20 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
         }
       })
     },
+    /**
+     * The cases of the outermost feedback made by `feedback` that the page shows (`data-cases`),
+     * once it shows them: `explain:…`, `mistake:…` and `guide:…`.
+     */
+    async cases() {
+      await symapiIdle()
+      let cases: string[] = []
+      await until(() => {
+        const shown = document.querySelector('[data-cases]')
+        if (!shown) throw new Error(`No feedback made by feedback({…}) shows: ${page()}`)
+        cases = shown.getAttribute('data-cases')!.split(' ').filter(Boolean)
+      })
+      return cases
+    },
     /** Asks for the help of the step waiting for an answer, with its button « Aide ». */
     async askHelp() {
       const form = await last()

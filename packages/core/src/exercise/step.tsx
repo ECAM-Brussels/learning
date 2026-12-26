@@ -51,6 +51,7 @@ import {
   type StepSchema,
   type TypesOf,
 } from './stepProps'
+import { compileValues } from './values'
 import { StepVideo } from './video'
 
 /**
@@ -159,7 +160,9 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
   })
   const watchStats = useStats({ place, exerciseContext })
   const gradeSaved = createGradeSaved(props, place, exerciseData)
-  const { asked, answered, marks } = useComputed(props, saved)
+  // Read once: a step's values never change, and `createStep` compiled them already.
+  const compute = untrack(() => props.compiled ?? (props.compute && compileValues(props.compute)))
+  const { asked, answered, marks } = useComputed(props, compute, saved)
   const { helped, askHelp } = useHelp({
     place,
     saved,
@@ -344,14 +347,14 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
             attempts={props.attempts ?? []}
             Self={Self}
             next={
-              <Next data={saved.data()} inputs={saved.answer()}>
+              <Next<S, B, A> data={saved.data()} inputs={saved.answer()} computed={answered()}>
                 {props.children}
               </Next>
             }
           />
           <ExerciseOptions depth={options().depth}>
             <Show when={step.correct}>
-              <Next data={saved.data()} inputs={saved.answer()}>
+              <Next<S, B, A> data={saved.data()} inputs={saved.answer()} computed={answered()}>
                 {props.children}
               </Next>
             </Show>

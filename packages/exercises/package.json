@@ -22,7 +22,6 @@
     "./math/calculus/Integrate": "./math/calculus/Integrate.tsx",
     "./math/calculus/IntegrationTechniques": "./math/calculus/IntegrationTechniques.tsx",
     "./math/Simple": "./math/Simple.tsx",
-    "./remediation": "./remediation.tsx",
     "./numerical/AutomaticDifferentiation": "./numerical/AutomaticDifferentiation.tsx",
     "./numerical/Calculator": "./numerical/Calculator.tsx",
     "./numerical/DifferentialQuotient": "./numerical/DifferentialQuotient.tsx",

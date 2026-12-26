@@ -1,10 +1,14 @@
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { MultipleChoice } from '@learning/core'
+import { answers, asks, ends, shows, testConversation, testFeedback } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { MultipleChoice } from '../../MultipleChoice'
 import { AxisLength, RightAngleVertex } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
 import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
+
+testFeedback(VectorFromPoints)
+
+testFeedback(VectorNorm)
 
 describe("VectorNorm's feedback", () => {
   testConversation(

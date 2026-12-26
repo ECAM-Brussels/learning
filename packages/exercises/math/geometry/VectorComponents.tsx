@@ -1,8 +1,7 @@
 import { Attempt, Board, Coach, PointInput } from '@learning/components'
-import { createStep, schemas, tex, vector, type Expression } from '@learning/core'
+import { createStep, type Expression, feedback, schemas, tex, vector } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type Mistake } from '../../remediation'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */
@@ -22,10 +21,8 @@ export const VectorFromPointsData = v.pipe(
   v.transform((data) => ({ ...data, AB: data.B.subtract(data.A) })),
 )
 
-type Data = v.InferOutput<typeof VectorFromPointsData>
-type Inputs = { x: Expression<'output'>; y: Expression<'output'> }
-
-const makeVector = ({ x, y }: Inputs) => vector([x, y])
+const makeVector = ({ x, y }: { x: Expression<'output'>; y: Expression<'output'> }) =>
+  vector([x, y])
 
 /** The tip after the coordinates of `A` and `B` added, or `B`'s copied. */
 const followArrow = () => (
@@ -34,50 +31,11 @@ const followArrow = () => (
   </>
 )
 
-/** The frequent mistakes in the components of `AB`, from the most frequent. */
-function componentMistakes(data: Data): Mistake<Data, Inputs>[] {
-  return [
-    {
-      when: (inputs) => makeVector(inputs).isEqual(data.A.subtract(data.B)),
-      hint: () => (
-        <>
-          Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
-        </>
-      ),
-      label: () => (
-        <>
-          J'ai soustrait les coordonnées de {tex`B`} de celles de {tex`A`}
-        </>
-      ),
-      tip: () => (
-        <>
-          Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {tex`B`}{' '}
-          moins celles de {tex`A`}.
-        </>
-      ),
-    },
-    {
-      when: (inputs) => makeVector(inputs).isEqual(data.A.add(data.B)),
-      label: () => (
-        <>
-          J'ai additionné les coordonnées de {tex`A`} et de {tex`B`}
-        </>
-      ),
-      tip: followArrow,
-    },
-    {
-      when: (inputs) => makeVector(inputs).isEqual(data.B),
-      label: () => <>J'ai recopié les coordonnées de {tex`B`}</>,
-      tip: followArrow,
-    },
-  ]
-}
-
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
  * After the coordinates subtracted the wrong way, a hint, and the question again;
- * after any other answer, the question comes back with the arrow drawn, the coach asking to follow it from `A` to `B`,
+ * after any other answer, the arrow is drawn above the question asked again, the coach asking to follow it from `A` to `B`,
  * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
  * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  * Also a step of `VectorNorm`'s remediation.
@@ -116,37 +74,84 @@ export const VectorFromPoints = createStep({
     ctx.inputs.x.isEqual(ctx.data.AB.components[0]!),
     ctx.inputs.y.isEqual(ctx.data.AB.components[1]!),
   ],
-  feedback: remediation({
-    answer: (data) => ({ x: data.AB.components[0]!, y: data.AB.components[1]! }),
-    mistakes: ({ data }) => componentMistakes(data),
-    ask: (props) => (
+  feedback: feedback({
+    answer: ({ AB }) => ({ x: AB.components[0]!, y: AB.components[1]! }),
+    mistakes: [
+      {
+        name: 'reversed',
+        when: ({ A, B, ...inputs }) => makeVector(inputs).isEqual(A.subtract(B)),
+        hint: () => (
+          <>
+            Pour aller de {tex`A`} à {tex`B`}, dans quel sens avance-t-on{'\u202f'}?
+          </>
+        ),
+        choice: () => (
+          <>
+            J'ai soustrait les coordonnées de {tex`B`} de celles de {tex`A`}
+          </>
+        ),
+        tip: () => (
+          <>
+            Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de{' '}
+            {tex`B`} moins celles de {tex`A`}.
+          </>
+        ),
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], x: '-3', y: '-4' }],
+      },
+      {
+        name: 'added',
+        when: ({ A, B, ...inputs }) => makeVector(inputs).isEqual(A.add(B)),
+        choice: () => (
+          <>
+            J'ai additionné les coordonnées de {tex`A`} et de {tex`B`}
+          </>
+        ),
+        tip: followArrow,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], x: '5', y: '0' }],
+      },
+      {
+        name: 'copied',
+        when: ({ B, ...inputs }) => makeVector(inputs).isEqual(B),
+        choice: () => <>J'ai recopié les coordonnées de {tex`B`}</>,
+        tip: followArrow,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], x: '4', y: '2' }],
+      },
+    ],
+    ask: (answer) => (
       <p>
-        Tu avais d'abord trouvé {tex`\overrightarrow{AB}${makeVector(props.first).coordinates()}`}.
-        D'où venait cette réponse{'\u202f'}?
+        Tu avais d'abord trouvé {tex`\overrightarrow{AB}${makeVector(answer).coordinates()}`}. D'où
+        venait cette réponse{'\u202f'}?
       </p>
     ),
-    scaffold: (props) => {
-      const drawn = () => drawable(props.data.A) && drawable(props.data.B)
-      return (
-        <>
-          <Coach>
-            <Show
-              when={drawn()}
-              fallback={
-                <>
-                  Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées de {tex`B`}{' '}
-                  moins celles de {tex`A`}.
-                </>
-              }
-            >
-              Suis la flèche de {tex`A`} à {tex`B`}
-              {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
-            </Show>
-          </Coach>
-          <props.Again data={{ ...props.data, figure: drawn() }} />
-        </>
-      )
-    },
+    guides: [
+      {
+        name: 'follow-the-arrow',
+        when: ({ A, B }) => drawable(A) && drawable(B),
+        steps: (g) =>
+          g
+            .say(() => (
+              <>
+                Suis la flèche de {tex`A`} à {tex`B`}
+                {'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?
+              </>
+            ))
+            .show(({ A, B }) => (
+              <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+            )),
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], x: '1', y: '1' }],
+      },
+      {
+        name: 'end-minus-start',
+        steps: (g) =>
+          g.say(() => (
+            <>
+              Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées de {tex`B`} moins
+              celles de {tex`A`}.
+            </>
+          )),
+        examples: [{ A: ['a', 'b'], B: ['c', 'd'], x: '1', y: '1' }],
+      },
+    ],
   }),
   name: 'math/geometry/VectorComponents/VectorFromPoints',
 })

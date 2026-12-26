@@ -823,15 +823,11 @@ describe('createStep', () => {
 
 describe('compute', () => {
   /** "a + b = ?", whose sum is computed once asked, and whether the answer gives it once answered. */
-  const asked = mock(async ({ data }: { data: { a: number; b: number } }) => ({
-    sum: data.a + data.b,
-  }))
+  const asked = mock(async ({ a, b }: { a: number; b: number }) => a + b)
   const ComputedSum = createStep({
     schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
-    compute: {
-      asked,
-      answered: ({ inputs, sum }) => ({ right: Number(inputs.answer) === sum }),
-    },
+    compute: (v) =>
+      v.asked('sum', asked).answered('right', ({ answer, sum }) => Number(answer) === sum),
     prompt: (ctx) => (
       <>
         <p data-testid="question">
@@ -852,11 +848,7 @@ describe('compute', () => {
   test('types what it computes for each moment: the prompt sees only what is computed before an answer', () => {
     createStep({
       schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
-      compute: {
-        // @ts-expect-error -- Before an answer, there is none to read.
-        asked: ({ inputs }) => ({ given: inputs !== undefined }),
-        answered: ({ inputs }) => ({ length: inputs.answer.length }),
-      },
+      compute: (v) => v.answered('length', ({ answer }) => answer.length),
       // @ts-expect-error -- What is computed once answered isn't there before.
       prompt: (ctx) => <p>{ctx.computed.length}</p>,
       grade: (ctx) => ctx.computed.length > 0,

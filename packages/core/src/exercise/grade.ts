@@ -13,6 +13,7 @@ import type {
   Verdicts,
 } from './stepProps'
 import { StoredStep } from './storedStep'
+import { compileValues, type ComputeValues } from './values'
 
 /** The grade of the verdicts, and the mark of each input when there is one for each. */
 export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
@@ -31,12 +32,18 @@ export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
   return { correct: settled.every(([, verdict]) => verdict), marks }
 }
 
+/** What grading needs of a step: `grade`, and its values, compiled already when `createStep` cached them. */
+type Grading<S extends StepSchema, B, A> = Pick<StepConfig<S, B, A>, 'grade' | 'compute'> & {
+  compiled?: Compute<TypesOf<S>, B, A>
+}
+
 /** What `compute` gives for an answer: what it computes once asked, then once answered, merged. */
-async function computeAnswered<T extends StepTypes, B, A>(
-  compute: Compute<T, B, A> | undefined,
+export async function computeAnswered<T extends StepTypes, B, A>(
+  step: { compute?: ComputeValues<T, B, A>; compiled?: Compute<T, B, A> },
   data: T['data'],
   inputs: T['inputs'],
 ): Promise<Merge<B, A>> {
+  const compute = step.compiled ?? (step.compute && compileValues(step.compute))
   // Without `asked` or `answered`, `B` or `A` is `Nothing`, which an empty object is.
   const found = compute?.asked ? await compute.asked({ data }) : ({} as B)
   const more = compute?.answered ? await compute.answered({ ...found, data, inputs }) : ({} as A)
@@ -48,7 +55,7 @@ async function computeAnswered<T extends StepTypes, B, A>(
  * `null` when the question or the answer no longer parses with the step's schema.
  */
 export async function gradeAnswer<S extends StepSchema, B, A>(
-  step: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute'>,
+  step: Grading<S, B, A> & Pick<StepConfig<S, B, A>, 'schema'>,
   saved: { data: unknown; state: unknown },
 ) {
   const data = v.safeParse(ShapeSchema(step.schema.data), saved.data)
@@ -59,11 +66,11 @@ export async function gradeAnswer<S extends StepSchema, B, A>(
 
 /** Grades an answer already parsed: what `compute` finds, then `grade`, with the mark of each input when it gives one. */
 export async function gradeParsed<S extends StepSchema, B, A>(
-  step: Pick<StepConfig<S, B, A>, 'grade' | 'compute'>,
+  step: Grading<S, B, A>,
   data: TypesOf<S>['data'],
   inputs: TypesOf<S>['inputs'],
 ) {
-  const computed = await computeAnswered(step.compute, data, inputs)
+  const computed = await computeAnswered<TypesOf<S>, B, A>(step, data, inputs)
   return settleVerdicts(step.grade({ data, inputs, computed }))
 }
 

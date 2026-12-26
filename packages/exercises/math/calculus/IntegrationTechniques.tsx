@@ -1,20 +1,19 @@
 import { Attempt, Coach, Figure, type FigurePoint } from '@learning/components'
 import {
+  Choices,
   createStep,
   expr,
+  type Expression,
+  fragment,
   integrateByTable,
   isMathJsonFunction,
   StepContext,
   tex,
   withVariable,
-  type Expression,
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
-import type { JSX } from '@solidjs/web/jsx-runtime'
-import { allKeyed } from 'es-toolkit'
-import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
+import { Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Choices } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */
@@ -82,11 +81,10 @@ export const IntegrationTechnique = createStep({
     ),
     inputs: { technique: v.picklist(techniques) },
   },
-  compute: {
-    asked: async ({ data }) => ({
-      found: await data.expr.findIntegrationTechnique(data.variable, chooseAngle(data.expr)),
-    }),
-  },
+  compute: (v) =>
+    v.asked('found', ({ expr, variable }) =>
+      expr.findIntegrationTechnique(variable, chooseAngle(expr)),
+    ),
   prompt: (ctx) => {
     const step = useContext(StepContext)
     const group = () => {
@@ -189,9 +187,10 @@ export const ChooseU = createStep({
     ),
     inputs: { u: 'expr' },
   },
-  compute: {
-    asked: ({ data }) => data.expr.listCandidates(data.technique, data.variable),
-  },
+  compute: (v) =>
+    v.asked('candidates', ({ expr, technique, variable }) =>
+      expr.listCandidates(technique, variable),
+    ),
   prompt: (ctx) => {
     const step = useContext(StepContext)
     const group = () => {
@@ -203,7 +202,7 @@ export const ChooseU = createStep({
       symbol(ctx.data.technique === 'substitution' ? chooseNewVariable(ctx.data.expr) : 'u')
     // In the same order on every visit, so that the right one isn't always first.
     const choices = () =>
-      [ctx.computed.right, ...ctx.computed.others]
+      [ctx.computed.candidates.right, ...ctx.computed.candidates.others]
         .filter((u) => u !== null)
         .map((u) => [JSON.stringify(u.json), tex`${letter()} = ${u.asWritten()}`] as const)
         .toSorted(([a], [b]) => a.localeCompare(b))
@@ -229,7 +228,7 @@ export const ChooseU = createStep({
       </>
     )
   },
-  grade: (ctx) => ctx.computed.right?.isEqual(ctx.inputs.u) ?? false,
+  grade: (ctx) => ctx.computed.candidates.right?.isEqual(ctx.inputs.u) ?? false,
   name: 'math/calculus/IntegrationTechniques/ChooseU',
 })
 
@@ -255,25 +254,18 @@ export const Substitution = createStep({
     ),
     inputs: { u: 'expr', integral: 'expr' },
   },
-  compute: {
-    answered: async ({ data, inputs }) => {
-      const u = chooseNewVariable(data.expr)
-      const inU = await data.expr.changeVariable({ [u]: inputs.u }, data.variable)
-      return {
-        inU,
-        ...(await allKeyed({
-          equal: inU ? inputs.integral.isEqual(inU) : Promise.resolve(false),
-          simpler: inU
-            ? inU.findIntegrationTechnique(u).then((found) => found?.technique === 'table')
-            : Promise.resolve(false),
-          du: inputs.u
-            .diff(data.variable)
-            .apply()
-            .then((du) => du.asFactor()),
-        })),
-      }
-    },
-  },
+  compute: (v) =>
+    v
+      .answered('inU', ({ expr, variable, u }) =>
+        expr.changeVariable({ [chooseNewVariable(expr)]: u }, variable),
+      )
+      .answered('equal', ({ inU, integral }) => (inU ? integral.isEqual(inU) : false))
+      .answered('simpler', async ({ inU, expr }) =>
+        inU
+          ? (await inU.findIntegrationTechnique(chooseNewVariable(expr)))?.technique === 'table'
+          : false,
+      )
+      .answered('du', async ({ u, variable }) => (await u.diff(variable).apply()).asFactor()),
   prompt: (ctx) => {
     const u = () => symbol(chooseNewVariable(ctx.data.expr))
     return (
@@ -357,14 +349,12 @@ export const IntegrationByParts = createStep({
     ),
     inputs: { u: 'expr', v: 'expr' },
   },
-  compute: {
-    answered: ({ data, inputs }) =>
-      allKeyed({
-        verdict: judgeParts(data.expr, data.variable, inputs),
-        // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
-        rest: data.expr.divide(inputs.u).simplify().apply(),
-      }),
-  },
+  // Named `values`, as the student's antiderivative is `v`.
+  compute: (values) =>
+    values
+      .answered('verdict', ({ expr, variable, u, v }) => judgeParts(expr, variable, { u, v }))
+      // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
+      .answered('rest', ({ expr, u }) => expr.divide(u).simplify().apply()),
   prompt: (ctx) => (
     <>
       <p>
@@ -447,13 +437,12 @@ export const PartialFractions = createStep({
     },
     inputs: { decomposition: 'expr' },
   },
-  compute: {
-    answered: ({ data, inputs }) =>
-      allKeyed({
-        equal: inputs.decomposition.isEqual(data.expr),
-        decomposed: inputs.decomposition.isPartialFractionDecomposition(),
-      }),
-  },
+  compute: (v) =>
+    v
+      .answered('equal', ({ decomposition, expr }) => decomposition.isEqual(expr))
+      .answered('decomposed', ({ decomposition }) =>
+        decomposition.isPartialFractionDecomposition(),
+      ),
   prompt: (ctx) => (
     <>
       <p>Décompose en fractions simples{' '}:</p>
@@ -560,9 +549,7 @@ export const CyclicParts = createStep({
     ),
     inputs: { attempt: 'expr' },
   },
-  compute: {
-    asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique(data.variable) }),
-  },
+  compute: (v) => v.asked('found', ({ expr, variable }) => expr.findIntegrationTechnique(variable)),
   prompt: (ctx) => {
     const found = () => ctx.computed.found
     return (
@@ -702,19 +689,15 @@ export const TrigonometricSubstitution = createStep({
     ),
     inputs: { substitution: 'expr', integral: 'expr' },
   },
-  compute: {
-    answered: async ({ data, inputs }) => {
-      const angle = chooseAngle(data.expr)
-      const { inTheta, dx } = await allKeyed({
-        inTheta: data.expr.substituteTrigonometric({ [data.variable]: inputs.substitution }, angle),
-        dx: inputs.substitution
-          .diff(angle)
-          .apply()
-          .then((dx) => dx.asFactor()),
-      })
-      return { inTheta, dx, equal: inTheta ? await inputs.integral.isEqual(inTheta) : false }
-    },
-  },
+  compute: (v) =>
+    v
+      .answered('inTheta', ({ expr, variable, substitution }) =>
+        expr.substituteTrigonometric({ [variable]: substitution }, chooseAngle(expr)),
+      )
+      .answered('dx', async ({ expr, substitution }) =>
+        (await substitution.diff(chooseAngle(expr)).apply()).asFactor(),
+      )
+      .answered('equal', ({ inTheta, integral }) => (inTheta ? integral.isEqual(inTheta) : false)),
   prompt: (ctx) => {
     const x = () => symbol(ctx.data.variable)
     const angle = () => symbol(chooseAngle(ctx.data.expr))
@@ -766,71 +749,92 @@ export const TrigonometricSubstitution = createStep({
 
 /**
  * The help for an integral that needs a technique: which one (`IntegrationTechnique`),
- * then the technique's step on the term that needs it, then the children, such as the question again.
+ * then the technique's step on the term that needs it, then what follows, such as the question again.
  */
-export function TechniqueScaffold(props: {
-  f: Expression<'output'>
-  variable: string
-  children: JSX.Element
-}) {
-  const angle = () => chooseAngle(props.f)
-  const found = createMemo(() => props.f.findIntegrationTechnique(props.variable, angle()), {
-    name: 'technique-scaffold-found',
-  })
-  return (
-    <IntegrationTechnique expr={props.f} variable={props.variable}>
-      <Show when={found()} fallback={props.children}>
-        {(found) => (
-          <Switch fallback={props.children}>
-            <Match when={found().technique === 'substitution'}>
-              <Substitution expr={found().at} variable={props.variable}>
-                {props.children}
-              </Substitution>
-            </Match>
-            <Match when={found().technique === 'parts'}>
-              <IntegrationByParts expr={found().at} variable={props.variable}>
-                {props.children}
-              </IntegrationByParts>
-            </Match>
-            <Match when={found().technique === 'partial-fractions'}>
-              <PartialFractions expr={found().at}>{props.children}</PartialFractions>
-            </Match>
-            <Match when={found().technique === 'trigonometric-identities'}>
-              <TrigonometricRewrite expr={found().at} variable={props.variable}>
-                {props.children}
-              </TrigonometricRewrite>
-            </Match>
-            <Match when={found().technique === 'cyclic-parts'}>
-              <IntegrationByParts expr={found().at} variable={props.variable}>
-                <Coach>
-                  Il reste une intégrale du même type{'\u00a0'}: intègre-la encore par parties, en
-                  dérivant le même type de facteur.
-                </Coach>
-                <CyclicParts expr={found().at} variable={props.variable}>
-                  {props.children}
-                </CyclicParts>
-              </IntegrationByParts>
-            </Match>
-            <Match when={found().technique === 'trigonometric-substitution' && found().x}>
-              {(x) => (
-                <TrigonometricSubstitution expr={found().at} variable={props.variable}>
-                  <Coach>
-                    Intègre en {tex`${symbol(angle())}`}, puis reviens à{' '}
-                    {tex`${symbol(props.variable)}`} avec {tex`${symbol(props.variable)} = ${x()}`}{' '}
-                    et ce triangle{'\u00a0'}:
-                  </Coach>
-                  <SubstitutionTriangle
-                    substitution={x()}
-                    variable={props.variable}
-                    angle={angle()}
-                  />
-                  {props.children}
-                </TrigonometricSubstitution>
-              )}
-            </Match>
-          </Switch>
-        )}
-      </Show>
-    </IntegrationTechnique>
-  )
-}
+export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable: string }>((g) =>
+  g
+    .ask(IntegrationTechnique, ({ expr, variable }) => ({ expr, variable }), 'chosen')
+    .choose([
+      {
+        name: 'found',
+        steps: (b) =>
+          b
+            .on('found', ({ chosen }) => chosen.found)
+            .choose([
+              {
+                name: 'substitution',
+                when: ({ found }) => found.technique === 'substitution',
+                steps: (c) =>
+                  c.ask(Substitution, ({ found, variable }) => ({ expr: found.at, variable })),
+              },
+              {
+                name: 'parts',
+                when: ({ found }) => found.technique === 'parts',
+                steps: (c) =>
+                  c.ask(IntegrationByParts, ({ found, variable }) => ({
+                    expr: found.at,
+                    variable,
+                  })),
+              },
+              {
+                name: 'partial-fractions',
+                when: ({ found }) => found.technique === 'partial-fractions',
+                steps: (c) => c.ask(PartialFractions, ({ found }) => ({ expr: found.at })),
+              },
+              {
+                name: 'trigonometric-identities',
+                when: ({ found }) => found.technique === 'trigonometric-identities',
+                steps: (c) =>
+                  c.ask(TrigonometricRewrite, ({ found, variable }) => ({
+                    expr: found.at,
+                    variable,
+                  })),
+              },
+              {
+                name: 'cyclic-parts',
+                when: ({ found }) => found.technique === 'cyclic-parts',
+                steps: (c) =>
+                  c
+                    .ask(IntegrationByParts, ({ found, variable }) => ({
+                      expr: found.at,
+                      variable,
+                    }))
+                    .say(() => (
+                      <>
+                        Il reste une intégrale du même type{'\u00a0'}: intègre-la encore par
+                        parties, en dérivant le même type de facteur.
+                      </>
+                    ))
+                    .ask(CyclicParts, ({ found, variable }) => ({ expr: found.at, variable })),
+              },
+              {
+                name: 'trigonometric-substitution',
+                steps: (c) =>
+                  c
+                    .on(
+                      'substitution',
+                      ({ found }) => found.technique === 'trigonometric-substitution' && found.x,
+                    )
+                    .ask(TrigonometricSubstitution, ({ found, variable }) => ({
+                      expr: found.at,
+                      variable,
+                    }))
+                    .say(({ expr, variable, substitution }) => (
+                      <>
+                        Intègre en {tex`${symbol(chooseAngle(expr))}`}, puis reviens à{' '}
+                        {tex`${symbol(variable)}`} avec {tex`${symbol(variable)} = ${substitution}`}{' '}
+                        et ce triangle{'\u00a0'}:
+                      </>
+                    ))
+                    .show(({ expr, variable, substitution }) => (
+                      <SubstitutionTriangle
+                        substitution={substitution}
+                        variable={variable}
+                        angle={chooseAngle(expr)}
+                      />
+                    )),
+              },
+            ]),
+      },
+    ]),
+)

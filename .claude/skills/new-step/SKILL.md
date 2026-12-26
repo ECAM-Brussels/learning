@@ -124,15 +124,25 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
-- What a step computes, above all what it asks SymAPI, is `compute: { asked, answered }`, each returning an object:
-  `asked: async ({ data }) => …` as soon as the question shows, read as `ctx.computed` in `prompt` and `help`,
-  and `answered: async ({ data, inputs, ...asked }) => …` once there is an answer, which it always has,
-  read with what `asked` found in `grade`, `feedback` and `remediation`'s `mistakes`.
-  Give only the one a step needs.
-  What `grade` and `feedback` both need is computed in `answered` once, never in `grade` and again in a memo of the feedback.
+- What a step computes, above all what it asks SymAPI, is `compute`, a chain of named values:
+  `compute: (v) => v.asked('found', ({ expr }) => …).answered('equal', ({ expr, attempt }) => …)`.
+  Each function receives one flat scope: the data's fields, the inputs for `answered`, and the values declared before it.
+  `asked` values read the data, as soon as the question shows, and `prompt`, `help` and `skill` read them as `ctx.computed`;
+  `answered` values also read the answer, which they always have, and `grade` and `feedback` read them all, but a mistake's `when` reads only `asked` values.
+  The types refuse a value that reads one declared after it, the answer in an `asked` value,
+  and a name already in the scope (a data field, an input, an earlier value): rename the value, never a saved field.
+  Values that read nothing of each other are computed at once; one that fails, fails the others that read it:
+  a value that may fail says so itself, `.then((d) => d, () => null)`, and its type shows `null`.
+  What `grade` and `feedback` both need is computed once as a value, never in `grade` and again in a memo of the feedback.
   The types are exact: never `!` or `?.` on `ctx.computed`, which would hide a mistake.
-  Place `compute` right after `schema`: TypeScript infers its types before the functions that read them.
-  `createStep` caches each (`query`), so the grade and the feedback compute them once.
+  Place `compute` right after `schema`, and write `prompt`, `grade` and `feedback` in place, as arrows or calls:
+  a function declared elsewhere goes through an arrow, `feedback: (ctx) => PartsFeedback(ctx)`,
+  or TypeScript checks it before it knows the values, and finds none.
+  `createStep` caches each moment (`query`), so the grade and the feedback compute them once.
+  The flat scope hides what the module names alike, as a data field `expr` hides `expr()` from `@learning/core`:
+  what a function of the scope parses from fixed LaTeX, such as an identity, is a constant of the module,
+  `const differenceOfSquares = expr('a^2 - b^2')`, parsed once, never `expr()` inside it;
+  where it must parse what it computes, import it under another name (`import { expr as parse }`).
   What only a wrong answer's remediation needs stays a memo in the feedback: `answered` runs for right answers too.
   A multiple choice whose choices come from the data computes them in `asked` and saves the chosen value
   (an expression), not its place among them (`ChooseU`).
@@ -170,22 +180,40 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
-  A step that follows it writes `feedback: remediation({ answer, mistakes, scaffold, ask })`
-  (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does.
-  `answer` gives the right answer as the step's inputs, and `mistakes`, from the feedback's context,
-  the step's frequent mistakes, in a list from the most frequent:
-  each tells with `when` whether inputs come from it, and what the coach does follows from the text it gives:
-  `tell`, said at once before the question comes back (`again` when it comes back at once),
-  `hint`, a pointer before the question comes back,
-  or neither, the scaffold; all but `tell` give the `label` of the final question and a `tip`,
-  and may bring their own `scaffold`.
-  The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
-  `scaffold` builds the solution, ending with `<props.Again />`, and `ask` asks the final question about the first answer.
-  The helper keeps only the order: the second near miss, the final question once per exercise.
-  Everything the coach says is written in the step, as a string, shown as it is,
-  or a function returning JSX (`() => <>… {tex`c^2`}</>`) for math or a component:
-  JSX itself would be created for every mistake and could be shown only once.
-  A step that needs none of it writes its `feedback` itself.
+  A step writes its feedback as its cases with `feedback({ answer, mistakes, guides })`
+  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do.
+  Most need no more than these two lists and four steps of a chain (`say`, `ask`, `use`, `on`):
+  reach for the rest only when a case needs it, and read it in the same way.
+  A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
+  Every function of a case reads one flat scope, the data, the inputs and the step's values by name.
+  - `mistakes`, from the most frequent, with the right answer in `answer`, as the step's inputs:
+    each tells with `when` whether inputs come from it, reading only the data, the `asked` values and the inputs,
+    since it also runs on the right answer, which a mistake offered must not give.
+    What the coach does follows from the text it gives:
+    `tell`, said at once before the question comes back,
+    `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
+    or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
+    and may bring their own scaffold, `steps`.
+    The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
+  - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
+    `g.say(…).ask(Step, data, 'name').use(fragment)`, which ends with the question again;
+    `'name'` binds the step's inputs and values for what follows, as `common.factor`.
+    A guide without condition comes last.
+  - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
+  - Rarer, when a case needs it:
+    `compute`, the values only the feedback needs, computed after a wrong answer only
+    (a mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step);
+    a mistake's `possible`, whether it can happen with these data, and `tellAgain`, what `tell` becomes when it comes back at once;
+    `explain`, said after any wrong answer for which its `when` holds, before the mistake or guide that follows;
+    in a chain, `.show(…)`, `.again(data)` (the question on other data), `.choose([…])`, `.each('item', list, body)`,
+    `on('found', ({ chosen }) => chosen.found)`, first in a branch, naming a value read from an earlier answer,
+    and `.moveOn()`, ending on what follows the step, for a correction only read.
+  - Every case gives `examples`, the data and the answer as typed, which must lead to it:
+    `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
+    `correctExamples` are right answers written otherwise than the expected one, which the step must accept.
+    They stay out of the browser's build.
+    Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
+    A step that needs none of it writes its `feedback` itself.
   - Scaffold the right solution first, then have the student name the mistake.
     Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
     So the remediation sorts the answer three ways:
@@ -270,7 +298,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 6. Test it
 
-- A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
+- A package step: a test next to it, like `packages/core/src/exercise/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
   When only the grade matters, `grade(Step, data, inputs)` from `@learning/core/testing` gives it without rendering,
   `null` for an answer the page refuses: `expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)`.
@@ -278,6 +306,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
+- A feedback made by `feedback`: `testFeedback(Step)` beside its conversations, which tests every case on its examples.
 - A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.

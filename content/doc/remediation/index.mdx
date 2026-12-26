@@ -69,45 +69,131 @@ chacune avec ce que l'étudiant·e a répondu (`inputs`), si c'était juste (`co
 et le mot que la correction lui a donné en reposant la question, `<ctx.Self note="indice" />`.
 Une correction peut ainsi réagir autrement la deuxième fois.
 
-Les exercices de géométrie écrivent leur correction avec `remediation` (`@learning/exercises/remediation`) :
-l'exercice donne la bonne réponse (`answer`),
-ses erreurs fréquentes, de la plus fréquente à la plus rare,
-la construction de la bonne solution, qui finit par `<props.Again />`,
-et la question finale (`ask`).
-Chaque erreur dit à quelle réponse on la reconnaît (`when`),
-puis ce que le coach en dit, qui décide de la suite :
-`tell`, l'erreur nommée tout de suite, avant de reposer la question ;
-`hint`, un indice, avant de reposer la question ;
-ni l'un ni l'autre, la construction.
-Sauf après `tell`, elle donne aussi son choix dans la question finale (`label`) et son conseil (`tip`).
+Un exercice partagé écrit plutôt sa correction par cas, avec `feedback` (section suivante).
+
+## Écrire la correction par cas
+
+`feedback` (`@learning/core`) écrit la correction d'un exercice comme la liste de ses cas,
+chacun avec les réponses qui y mènent,
+plutôt que comme du JSX où les cas s'emboîtent.
+L'essentiel tient en deux listes, les erreurs fréquentes et les guides,
+et en quatre étapes : `say`, `ask`, `use` et `on`.
+Le reste (« Pour aller plus loin ») ne sert qu'à quelques exercices.
 
 ```tsx
-feedback: remediation({
-  answer: (data) => ({ length: computeLength(data) }),
-  mistakes: ({ data }) => [
+feedback: feedback({
+  answer: ({ expected }) => ({ length: expected }),
+  mistakes: [
     {
-      when: ({ length }) => length.isEqual(computeLength(data).negate()),
-      hint: 'Une longueur peut-elle être négative ?',
-      label: "J'ai gardé la racine carrée négative",
-      tip: 'Compare ta réponse aux côtés de la figure.',
+      name: 'reversed',
+      when: ({ length, expected }) => length.isEqual(expected.negate()),
+      hint: () => <NegativeHint />,
+      choice: "J'ai soustrait dans le mauvais ordre",
+      tip: 'Soustrais toujours la plus petite coordonnée de la plus grande.',
+      examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '-3' }],
     },
   ],
-  ask: ({ first }) => (
-    <p>Tu avais d'abord trouvé {tex`c = ${first.length}`}. D'où venait cette réponse ?</p>
-  ),
-  scaffold: (props) => (
-    <BackToTheorem triangle={props.data}>
-      <props.Again />
-    </BackToTheorem>
-  ),
-})
+  guides: [
+    {
+      name: 'on-the-axis',
+      steps: (g) =>
+        g.say(({ names, from, to }) => (
+          <>
+            {tex`${names[0]}`} est en {tex`${from}`} et {tex`${names[1]}`} en {tex`${to}`}.
+          </>
+        )),
+      examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '4' }],
+    },
+  ],
+}),
 ```
 
-Tout ce que dit le coach est écrit dans l'exercice :
-une chaîne s'affiche telle quelle,
-et une fonction qui renvoie du JSX sert aux formules et aux composants.
-`remediation` ne garde que l'ordre :
-la deuxième réponse presque juste, la question finale une seule fois par exercice (voir « Conseils » ci-dessous).
+Un guide peut poser d'autres exercices, et lire leurs réponses dans la suite, comme `Factor` :
+
+```tsx
+{
+  name: 'common-factor',
+  when: ({ technique }) => technique === 'algebra/factoring/common-factor',
+  steps: (g) =>
+    g
+      .say(({ expr }) => <>Les termes de {tex`${expr}`} ont un facteur commun.</>)
+      .ask(CommonFactor, ({ expr }) => ({ expr }), 'common')
+      .ask(Quotient, ({ expr, common }) => ({ expr, factor: common.factor })),
+  examples: [{ expr: '2x^2 + 4x', attempt: '2x(x + 4)' }],
+}
+```
+
+Chaque fonction reçoit les données, la réponse et les valeurs de l'exercice côte à côte, par leur nom,
+comme `compute` les reçoit.
+Après une mauvaise réponse :
+
+- la première **erreur fréquente** (`mistakes`) dont vient la réponse décide de la suite ;
+- sinon, le premier **guide** (`guides`) qui s'applique déroule sa suite, puis repose la question.
+
+### Les erreurs fréquentes
+
+Elles ont besoin de la bonne réponse (`answer`),
+car une erreur qui la donne aussi n'en est pas une pour ces données.
+Chacune dit à quelle réponse on la reconnaît (`when`), qui ne lit que les données et la réponse,
+puis ce que fait le coach :
+
+- `tell`, l'erreur nommée tout de suite, puis la question à nouveau ;
+  pour ce que l'étudiant·e ne verrait pas seul·e, comme un arrondi ;
+- `hint`, un indice, puis la question à nouveau ; si une erreur proche suit aussitôt, la construction ;
+- ni l'un ni l'autre, la construction : sa propre suite (`steps`), ou le premier guide qui s'applique.
+
+Après une construction, une fois la réponse juste,
+la question finale (`ask`) demande d'où venait la première réponse,
+parmi les choix (`choice`) des erreurs fréquentes, puis donne le conseil de celle-ci (`tip`).
+
+### Les guides
+
+Un guide s'applique quand sa condition `when` est vraie, ou toujours s'il n'en a pas : placez-le en dernier.
+Sa suite (`steps`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
+
+| Étape                       | Ce qu'elle fait                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `.say((…) => …)`            | Le coach dit ce texte                                                                                    |
+| `.ask(Root, (…) => …)`      | Pose cet exercice, avec les données que la fonction renvoie                                              |
+| `.ask(Root, (…) => …, 'r')` | Pareil, et la suite lit sa réponse et ses valeurs sous ce nom, `r.root`                                  |
+| `.use(fragment)`            | Déroule une suite partagée par plusieurs exercices (`fragment`)                                          |
+| `.on('reducible')`          | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null` |
+
+La suite finit par la question de départ, qu'elle n'écrit pas.
+
+### Les exemples
+
+Chaque cas donne des **exemples** (`examples`) :
+les données et la réponse telles qu'on les tape, qui doivent mener à ce cas.
+Ils servent de tests (voir « Vérifier une remédiation »),
+comme les bonnes réponses écrites autrement qu'on ne les attend (`correctExamples`), que l'exercice doit accepter,
+et sont retirés de ce que reçoit le navigateur.
+L'éditeur vérifie le reste : une valeur que l'exercice ne calcule pas, une donnée qui n'existe pas, un nom pris deux fois.
+
+### Pour aller plus loin
+
+Ce que seule la correction calcule se calcule dans son `compute`,
+qui s'écrit comme celui de l'exercice mais ne calcule qu'après une mauvaise réponse.
+Une erreur fréquente peut aussi dire :
+
+- `possible`, si elle peut se produire avec ces données : sinon, ni `when` ni la question finale ne la considèrent ;
+- `tellAgain`, avec `tell`, ce que dit le coach si elle revient aussitôt, plus concret que `tell`, qui n'a pas suffi.
+
+Une **explication** (`explain`) est dite après toute mauvaise réponse pour laquelle son `when` est vrai,
+avant l'erreur ou le guide qui suit : `Factor` montre ainsi le développement d'une réponse qui n'est pas égale à l'expression,
+puis guide vers la technique qu'elle demande.
+
+Une suite peut aussi :
+
+| Étape                               | Ce qu'elle fait                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `.show((…) => …)`                   | Affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler                                     |
+| `.again((…) => …)`                  | Repose la question de départ avec d'autres données, avant la suite                                                |
+| `.choose([…])`                      | Déroule la suite du premier de ces guides qui s'applique, puis continue                                           |
+| `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue                      |
+| `.on('found', (…) => …)`            | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
+| `.moveOn()`                         | En dernier : passe à la suite de l'exercice sans reposer la question, pour une correction à lire                  |
+
 Un exercice simple n'en a pas besoin et écrit son `feedback` lui-même.
 
 ## Le code de l'exemple
@@ -270,6 +356,15 @@ et l'éditeur signale un champ que l'exercice n'a pas, ou qui manque.
 Les formules sont comparées telles qu'elles s'écrivent en LaTeX, sans tenir compte des espaces ni des accolades.
 Quand un test échoue, il cite le tour, sa ligne et ce que la page affichait à la place :
 `Turn 2, line 7: asks(CommonFactor): another exercise asks instead: Détermine une racine de x^2 - 5x + 6`.
+Une correction écrite avec `feedback` se vérifie aussi sur ses exemples, en une ligne :
+
+```tsx
+testFeedback(Factor)
+```
+
+Pour chaque exemple de chaque cas, le test vérifie que la réponse est fausse,
+qu'elle mène bien à ce cas plutôt qu'à un autre placé avant lui,
+puis la joue comme un·e étudiant·e, et vérifie que la page montre ce cas.
 Pour faire vérifier une remédiation, décrivez la conversation attendue à l'assistant :
 il écrit le test, que vous pouvez relire.
 
@@ -309,7 +404,7 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
   un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
   puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction ;
-  une erreur de forme qui revient aussitôt reçoit une remarque plus concrète (`again`) ;
+  une erreur de forme qui revient aussitôt reçoit une remarque plus concrète (`tellAgain`) ;
   sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
   puis répond à nouveau.
   `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.

@@ -1,8 +1,12 @@
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { MultipleChoice } from '@learning/core'
+import { answers, asks, ends, shows, testConversation, testFeedback } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { MultipleChoice } from '../../MultipleChoice'
 import { Derivative } from './Derivative'
 import { Antiderivative, Integrate, LinearInside } from './Integrate'
+import { IntegrationByParts, IntegrationTechnique } from './IntegrationTechniques'
+
+testFeedback(Integrate)
+testFeedback(Antiderivative)
 
 describe('Antiderivative in another variable', () => {
   testConversation(
@@ -85,6 +89,21 @@ describe("Antiderivative's remediation", () => {
       answers(Derivative, '2x + 1'),
       shows('Compare avec x^3'),
       answers(Antiderivative, '\\frac{x^4}{4} + C'),
+      ends(),
+    ],
+  )
+})
+
+describe('Antiderivative of an integral that needs a technique', () => {
+  testConversation(
+    'an answer no frequent mistake gives: the technique chosen, then applied, then the question again',
+    () => <Antiderivative expr="x e^x" />,
+    [
+      answers(Antiderivative, 'x^2 e^x + C'),
+      answers(IntegrationTechnique, 'parts'),
+      answers(IntegrationByParts, { u: 'x', v: 'e^x' }),
+      shows('Termine le calcul'),
+      answers(Antiderivative, '(x - 1)e^x + C'),
       ends(),
     ],
   )

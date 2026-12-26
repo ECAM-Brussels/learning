@@ -5,6 +5,7 @@
 export { testConversation } from './src/exercise/script'
 export { answers, asks, asksHelp, ends, refuses, shows, typedVector } from './src/exercise/turns'
 
+export { testFeedback } from './src/exercise/feedback.testing'
 export { grade, regradeSavedAnswer, savedAnswerParses } from './src/exercise/grade'
 export { changesGradeSince } from './src/exercise/migrate'
 export { answerRecorder } from './src/exercise/registry'

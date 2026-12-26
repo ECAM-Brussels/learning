@@ -1,4 +1,12 @@
-import { answers, asks, ends, refuses, shows, testConversation } from '@learning/core/testing'
+import {
+  answers,
+  asks,
+  ends,
+  refuses,
+  shows,
+  testConversation,
+  testFeedback,
+} from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { CommonFactor } from './CommonFactor'
 import { Factor } from './Factor'
@@ -6,6 +14,8 @@ import { FactorFromRoot } from './FactorFromRoot'
 import { Quotient } from './Quotient'
 import { RemarkableIdentity } from './RemarkableIdentity'
 import { Root } from './Root'
+
+testFeedback(Factor)
 
 describe("Factor's remediation", () => {
   testConversation(

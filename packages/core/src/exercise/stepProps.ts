@@ -6,6 +6,7 @@ import type { Migration } from './migrate'
 import type { Options } from './options'
 import type { InferShape, RawShape, Shape } from './shape'
 import type { StoredStep } from './storedStep'
+import type { ComputeValues } from './values'
 
 export type MaybeAsync<T> = T | Promise<T>
 
@@ -146,6 +147,18 @@ export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
 }
 
 /**
+ * A step's `feedback`, named so that `feedback({…})` reads the step's types from where it is placed.
+ */
+export type StepFeedback<T extends StepTypes, B, A> = (
+  props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
+    /** {@inheritDoc FeedbackProps.Self} */
+    Self: Component<
+      Partial<StepBaseProps<T, NoInfer<B>, NoInfer<A>>> & { data?: T['dataInput']; note?: string }
+    >
+  },
+) => JSX.Element
+
+/**
  * The types of a step's data and answer, read once from its schema:
  * `data` and `inputs` as `prompt`, `grade` and `feedback` receive them,
  * `dataInput` as a page gives the data, and `draft` as the fields hold the answer.
@@ -171,8 +184,8 @@ export type TypesOf<S extends StepSchema> = {
 type InputName<T extends StepTypes> = T['inputNames']
 
 /**
- * What a step computes, such as what SymAPI finds: `asked` from the data, `answered` once the student answers.
- * `B` and `A` are what each returns, inferred from them.
+ * What a step's values compile to (`compileValues`): `asked` from the data, `answered` once the student answers,
+ * each returning the values of its moment, `B` and `A`.
  */
 export type Compute<T extends StepTypes, B, A> = {
   asked?: (ctx: { data: T['data'] }) => MaybeAsync<B>
@@ -236,19 +249,22 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   }) => MaybeAsync<Verdicts<InputName<T>>>
   /**
    * What the step computes, such as what SymAPI finds, rather than an async memo in its prompt or feedback:
-   * `asked` from the data, as soon as the question shows, given to `prompt` and `help` as `computed`,
-   * then `answered` from the data, the saved answer and what `asked` found, once the student answers,
-   * given with it to `grade` and `feedback`, which then share one computation.
-   * Each returns an object, `answered`'s keys over `asked`'s; a regrade computes both again.
-   * Place it right after `schema`: TypeScript infers its types before the functions that read them.
+   * a chain of named values, each a function of one flat scope, the data's fields and the values before it.
+   * `asked` values read the data, once per question, and `prompt`, `help` and `skill` can read them as `computed`;
+   * `answered` values also read the inputs, computed again after each answer,
+   * and `grade` and `feedback` read both, which then share one computation; a regrade computes them again.
+   * A value's name can't be one of the data's, the inputs' or an earlier value's.
+   * Place it right after `schema`: TypeScript infers its types before the functions that read them,
+   * provided each of them is written in place, as an arrow or a call such as `feedback({…})`:
+   * pass a function declared elsewhere through an arrow, `feedback: (ctx) => PartsFeedback(ctx)`,
+   * or TypeScript checks it before the values are known, and finds none.
    *
    * @example
-   * compute: {
-   *   asked: async ({ data }) => ({ found: await data.expr.findIntegrationTechnique() }),
-   *   answered: async ({ data, inputs, found }) => ({ right: await inputs.u.isEqual(found?.u ?? 0) }),
-   * }
+   * compute: (v) => v
+   *   .asked('found', ({ expr }) => expr.findIntegrationTechnique())
+   *   .answered('right', ({ u, found }) => u.isEqual(found?.u ?? 0)),
    */
-  compute?: Compute<T, B, A>
+  compute?: ComputeValues<T, B, A>
   /**
    * What the student sees: the statement and the fields to answer in.
    * `props.data` is the data, and `props.fields` holds a field for each input, to place in the JSX.
@@ -327,23 +343,24 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    *   </Show>
    * )
    */
-  feedback?: (
-    props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
-      /** {@inheritDoc FeedbackProps.Self} */
-      Self: Component<Partial<StepBaseProps<T, B, A>> & { data?: T['dataInput']; note?: string }>
-    },
-  ) => JSX.Element
+  feedback?: StepFeedback<T, B, A>
   /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.
-   * A function receives the data and the student's answer, to pass them on.
+   * A function receives the data, the student's answer and the step's values (`computed`), to pass them on.
    *
    * @example
    * <Root expr={ctx.data.expr}>
    *   {(rootCtx) => <FactorFromRoot root={rootCtx.inputs.root} />}
    * </Root>
    */
-  children?: JSX.Element | ((props: { data: T['data']; inputs: T['inputs'] }) => JSX.Element)
+  children?:
+    | JSX.Element
+    | ((props: {
+        data: T['data']
+        inputs: T['inputs']
+        computed: NoInfer<Merge<B, A>>
+      }) => JSX.Element)
   /**
    * Called with the saved steps of the exercise whenever they change.
    */
