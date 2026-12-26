@@ -206,9 +206,10 @@ export const stepLanguage: LanguageRegistration = {
           captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
         },
         {
-          // `mistake trig-sign from comesFrom` names the case that the helper makes.
+          // `mistake trig-sign from comesFrom` names the case that the helper makes;
+          // `mistake from distance.lengths` takes a case as it is.
           match:
-            '^\\s+(mistake|guide|branch|explain)\\s+([\\w-]+)(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+            '^\\s+(mistake|guide|branch|explain)(?:\\s+(?!from\\b)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
           captures: {
             1: { name: 'keyword.control.step' },
             2: { name: 'entity.name.function.step' },

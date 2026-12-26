@@ -197,6 +197,29 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(isEqual?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
     const coordinates = tokens.find((token) => token.c === 'coordinates')
     assert.match(coordinates?.t ?? '', /markup\.math\.inline\.step/)
+    const reversed = tokens.find((token) => token.c === 'reversed')
+    assert.match(reversed?.t ?? '', /entity\.name\.function\.step/)
+  },
+
+  async 'colours a case taken from a helper, with or without a name of its own'() {
+    const lines = async (path: string) => {
+      const document = await openInRepository(path)
+      return vscode.commands.executeCommand<{ c: string; t: string }[]>(
+        '_workbench.captureSyntaxTokens',
+        document.uri,
+      )
+    }
+    const norm = await lines('packages/exercises/math/geometry/VectorNorm.step')
+    const helper = norm.findIndex((token) => token.c.trim() === 'distance.lengths')
+    assert.match(norm[helper]?.t ?? '', /entity\.name\.function\.step/)
+    const from = norm.slice(0, helper).findLast((token) => token.c.trim() !== '')
+    assert.equal(from.c.trim(), 'from')
+    assert.match(from.t, /keyword\.control\.step/)
+    const derivative = await lines('packages/exercises/math/calculus/Derivative.step')
+    const name = derivative.findIndex((token) => token.c.trim() === 'trig-sign')
+    assert.match(derivative[name]?.t ?? '', /entity\.name\.function\.step/)
+    const caseHelper = derivative.slice(name).find((token) => token.c.trim() === 'comesFrom')
+    assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
   },
 
   async "shows a name's type and a keyword's meaning on hover, in a step"() {
