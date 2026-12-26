@@ -59,7 +59,7 @@ prompt={<>
 </>}
 tests={(expect, code = expect.code) => {
 return {
-[`Le vecteur donné est correct`]: expect.output().toEqualThatOf(`(2 * np.pi) / 40`, { given: `import numpy as np`, mistakes: {
+[`Le pas donné est correct`]: expect.output().toEqualThatOf(`(2 * np.pi) / 40`, { given: `import numpy as np`, mistakes: {
 [`Avec 40 points, \`np.linspace\` fait 39 intervalles : pour 40 intervalles, il faut 41 points.`]: `2 * np.pi / 39`,
 [`L’intervalle [−π, π] a une longueur de 2π, pas π.`]: `np.pi / 40`,
 } }),

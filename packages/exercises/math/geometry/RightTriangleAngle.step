@@ -57,11 +57,10 @@ step RightTriangleAngle
   tolerance = 10 ** -decimals
 
   prompt
+    Le triangle $#vertices$ est rectangle en $#vertices[2]$.
     if exact
-      Le triangle $#vertices$ est rectangle en $#vertices[2]$.
       Calcule la valeur exacte de l'angle $\widehat{#angle}$, #unitWords.
     else
-      Le triangle $#vertices$ est rectangle en $#vertices[2]$.
       Calcule la mesure de l'angle $\widehat{#angle}$, #unitWords, arrondie #describeRounding(decimals).
     <RightTriangleFigure
       a={a}

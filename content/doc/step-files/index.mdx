@@ -217,7 +217,8 @@ Une migration qui ne fait que renommer des réponses s'écrit
 après `data` et ses valeurs, chaque clause est une prop de l'exercice de base,
 une expression sur la même ligne, ou un texte écrit en dessous comme un `prompt`
 (une expression commence alors par une accolade, un crochet ou une parenthèse).
-Les valeurs ne servent qu'à ces props ; le `feedback` lit les données et les réponses de l'exercice de base.
+Le `feedback` lit les données et les réponses de l'exercice de base,
+et ses valeurs comme l'énoncé les lit : `opposite = findOpposite(triangle)` s'écrit une seule fois.
 
 ```step
 step PythagorasTheorem from MultipleChoice

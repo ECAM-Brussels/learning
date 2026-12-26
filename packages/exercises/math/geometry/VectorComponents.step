@@ -30,6 +30,8 @@ step VectorFromPoints
   data VectorFromPointsData
   inputs { attemptX: 'expr', attemptY: 'expr' }
   AB = B.subtract(A)
+  expectedX = AB.components[0]!
+  expectedY = AB.components[1]!
 
   prompt
     Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
@@ -38,10 +40,10 @@ step VectorFromPoints
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
     attempt $\overrightarrow{AB}$ ( [attemptX] ; [attemptY] )
 
-  grade [attemptX.isEqual(AB.components[0]!), attemptY.isEqual(AB.components[1]!)]
+  grade [attemptX.isEqual(expectedX), attemptY.isEqual(expectedY)]
 
   feedback
-    answer { attemptX: AB.components[0]!, attemptY: AB.components[1]! }
+    answer { attemptX: expectedX, attemptY: expectedY }
     testData { A: ['1', '-2'], B: ['4', '2'] }
 
     mistake reversed

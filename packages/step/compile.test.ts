@@ -811,6 +811,35 @@ describe('what a .step file no longer has to write', () => {
   })
 })
 
+describe("a derived step's feedback", () => {
+  test('reads the values of the step as its prompt does, and those they read, computed again for it', () => {
+    const code = compileStep(
+      [
+        'step T from MultipleChoice',
+        '  data D',
+        '  sides = listSides(triangle)',
+        '  names = sides.join()',
+        '  count = sides.length',
+        '  prompt',
+        '    Quel côté parmi les #count\u202f?',
+        '  choices',
+        '    { a: names }',
+        "  answer 'a'",
+        '  feedback',
+        '    guide named',
+        '      say C’est #names.',
+        "      test { selection: ['b'] }",
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain(
+      "compute: (v) => v.answered('sides', (scope) => {\nconst sides = scope.listSides(scope.triangle)\nreturn sides\n}).answered('names', (scope) => {\nconst names = scope.sides.join()\nreturn names\n}),",
+    )
+    expect(code).not.toContain("answered('count'")
+  })
+})
+
 describe('what a .step file writes once', () => {
   const compile = (lines: string[]) => compileStep([...lines, ''].join('\n'), 'S.step').code
   const step = (feedback: string[], extra: string[] = []) => [

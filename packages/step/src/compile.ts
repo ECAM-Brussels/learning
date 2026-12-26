@@ -845,7 +845,12 @@ export function compileStep(
     out.emit(' }, ')
   }
 
-  const feedback = (block: Line) => {
+  /**
+   * The feedback of a step: its cases, and the values only they read.
+   * A derived step's own values, which its base never sees, are computed again for it, those it reads
+   * and those they read: it reads them as the prompt does.
+   */
+  const feedback = (block: Line, inherited: Definition[] = []) => {
     const lines = block.children
     scaffold = undefined
     const shared = lines.find((l) => l.keyword === 'testData')
@@ -859,9 +864,20 @@ export function compileStep(
       noteValue(value.name, value.line.start, block)
       answeredValues.add(value.name)
     }
-    if (values.length > 0) {
+    const text = source.slice(block.start, lastLine(block).end)
+    const needed = new Set<string>()
+    const need = (name: string) => {
+      const value = inherited.find((d) => d.name === name)
+      if (!value || needed.has(name)) return
+      needed.add(name)
+      for (const read of readScope(value.text, known).names) need(read)
+    }
+    for (const value of inherited)
+      if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
+    const passed = inherited.filter((value) => needed.has(value.name))
+    if (values.length > 0 || passed.length > 0) {
       out.emit('compute: (v) => v')
-      for (const value of values) computed(value, 'answered')
+      for (const value of [...passed, ...values]) computed(value, 'answered')
       out.emit(',\n')
     }
     const answer = lines.find((l) => l.keyword === 'answer')
@@ -1134,7 +1150,7 @@ export function compileStep(
     const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))
     const feedbackBlock = find('feedback')
     attemptLine = find('prompt')?.children.find((line) => line.keyword === 'attempt')
-    if (feedbackBlock) feedback(feedbackBlock)
+    if (feedbackBlock) feedback(feedbackBlock, base ? definitions : [])
     attemptLine = undefined
     migrations(lines.filter((l) => l.keyword === 'migration'))
     const children = base ? find('then') : undefined

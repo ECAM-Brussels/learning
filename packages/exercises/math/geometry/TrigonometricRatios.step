@@ -49,8 +49,6 @@ step OppositeSide from MultipleChoice
   shuffle true
 
   feedback
-    opposite = findOpposite(triangle)
-
     guide not-through-vertex
       when vertices
       say Non : c'est $#opposite.name$, le seul côté qui ne passe pas par $#opposite.vertex$.

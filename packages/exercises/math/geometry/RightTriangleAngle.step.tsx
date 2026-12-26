@@ -76,8 +76,9 @@ return tolerance
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-{(scope.exact) ? <><p>Le triangle {$tex`${scope.vertices}`} est rectangle en {$tex`${scope.vertices[2]}`}. Calcule la valeur exacte de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}.</p>
-</> : <><p>Le triangle {$tex`${scope.vertices}`} est rectangle en {$tex`${scope.vertices[2]}`}. Calcule la mesure de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}, arrondie {describeRounding(scope.decimals)}.</p>
+<p>Le triangle {$tex`${scope.vertices}`} est rectangle en {$tex`${scope.vertices[2]}`}.</p>
+{(scope.exact) ? <><p>Calcule la valeur exacte de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}.</p>
+</> : <><p>Calcule la mesure de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}, arrondie {describeRounding(scope.decimals)}.</p>
 </>}
 <RightTriangleFigure
       a={scope.a}

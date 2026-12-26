@@ -247,15 +247,16 @@ step Integrate
   // An antiderivative at each bound, which the frequent slips of the evaluation give.
   primitiveAtHigh = evaluatePrimitive(expr, variable, high)
   primitiveAtLow = evaluatePrimitive(expr, variable, low)
+  expected = expr.integrate(variable, low, high)
 
   prompt
     Calcule l'<strong>intégrale définie</strong> suivante :
     attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#formula(variable) =$$ [attempt]
 
-  grade attempt.isEqual(expr.integrate(variable, low, high))
+  grade attempt.isEqual(expected)
 
   feedback
-    answer { attempt: expr.integrate(variable, low, high) }
+    answer { attempt: expected }
     accept { expr: 'x', low: '1', high: '2', attempt: '1.5' }
 
     mistake bounds-swapped

@@ -196,6 +196,9 @@ return primitiveAtHigh
 }).asked('primitiveAtLow', (scope) => {
 const primitiveAtLow = evaluatePrimitive(scope.expr, scope.variable, scope.low)
 return primitiveAtLow
+}).asked('expected', (scope) => {
+const expected = scope.expr.integrate(scope.variable, scope.low, scope.high)
+return expected
 }),
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
@@ -205,7 +208,7 @@ return (<>
 </>)
 },
 feedback: $feedback({
-answer: (scope) => ({ attempt: scope.expr.integrate(scope.variable, scope.low, scope.high) }),
+answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ expr: 'x', low: '1', high: '2', attempt: '1.5' }, ],
 mistakes: [
 { name: 'bounds-swapped', when: (scope) => (scope.attempt.isEqual(scope.primitiveAtLow.subtract(scope.primitiveAtHigh))), tell: (scope) => <>Les bornes sont inversées{'\u00a0'}: on calcule {$tex`F(b) - F(a)`}, {$tex`b`} étant la borne du haut.</>, examples: [{ expr: 'x', low: '0', high: '2', attempt: '-2' }, ] }, 
@@ -220,7 +223,7 @@ grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('evaluatePrimitive')
 $checkModuleName<typeof scope>()('formula')
-return (scope.attempt.isEqual(scope.expr.integrate(scope.variable, scope.low, scope.high))
+return (scope.attempt.isEqual(scope.expected)
 )
 },
 })

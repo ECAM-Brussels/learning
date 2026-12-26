@@ -50,6 +50,10 @@ export const Derivative = $createStep({
 schema: { data: DerivativeData, inputs: { attempt: 'expr' } },
 name: "math/calculus/Derivative",
 skill: "analysis/derivatives",
+compute: (v) => v.asked('expected', (scope) => {
+const expected = scope.f.diff(scope.variable)
+return expected
+}),
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
@@ -58,7 +62,7 @@ return (<>
 </>)
 },
 feedback: $feedback({
-answer: (scope) => ({ attempt: scope.f.diff(scope.variable) }),
+answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ f: 'x^2\\sin(3x)', attempt: 'x(2\\sin(3x) + 3x\\cos(3x))' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { ...diagnosis('chain-inner-forgotten'), hint: (scope) => ((scope) => ((scope) => <>{$tex`${written(scope.part)}`} est une fonction composée{'\u00a0'}: as-tu tenu compte de ce qu'elle contient{'\u202f'}?</>)($flatScope($caseValues(diagnosis('chain-inner-forgotten'), scope), scope)))($flatScope({ name: 'chain-inner-forgotten' as const }, scope)), choice: (scope) => ((scope) => ((scope) => <>J'ai oublié de multiplier par la dérivée de l'intérieur de {$tex`${written(scope.part)}`}</>)($flatScope($caseValues(diagnosis('chain-inner-forgotten'), scope), scope)))($flatScope({ name: 'chain-inner-forgotten' as const }, scope)), tip: (scope) => ((scope) => ((scope) => <>On dérive une composée de l'extérieur vers l'intérieur{'\u00a0'}: {$tex`\big(g(u)\big)' = g'(u) \cdot u'`}.</>)($flatScope($caseValues(diagnosis('chain-inner-forgotten'), scope), scope)))($flatScope({ name: 'chain-inner-forgotten' as const }, scope)), steps: (g) => g.withValues((scope) => $caseValues(diagnosis('chain-inner-forgotten'), scope)).use(breakDown), examples: [{ f: 'x^2\\sin(3x)', attempt: '2x\\sin(3x) + x^2\\cos(3x)' }, ] }, 
@@ -84,7 +88,7 @@ const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('written')
 $checkModuleName<typeof scope>()('formula')
 $checkModuleName<typeof scope>()('whole')
-return (scope.f.diff(scope.variable).isEqual(scope.attempt)
+return (scope.attempt.isEqual(scope.expected)
 )
 },
 })

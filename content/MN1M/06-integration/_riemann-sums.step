@@ -47,7 +47,7 @@ exercise PartitionStep from PythonCode
   skill numerical/integration/partition
   prompt
     Donnez le **pas** d'une partition de l'intervalle $[-\pi, \pi]$ en $40$ intervalles.
-  check Le vecteur donné est correct
+  check Le pas donné est correct
     output equals (2 * np.pi) / 40
     given
       import numpy as np

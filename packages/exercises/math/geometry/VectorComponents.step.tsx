@@ -33,6 +33,12 @@ skill: "geometry/vectors/components",
 compute: (v) => v.asked('AB', (scope) => {
 const AB = scope.B.subtract(scope.A)
 return AB
+}).asked('expectedX', (scope) => {
+const expectedX = scope.AB.components[0]!
+return expectedX
+}).asked('expectedY', (scope) => {
+const expectedY = scope.AB.components[1]!
+return expectedY
 }),
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
@@ -44,7 +50,7 @@ return (<>
 </>)
 },
 feedback: $feedback({
-answer: (scope) => ({ attemptX: scope.AB.components[0]!, attemptY: scope.AB.components[1]! }),
+answer: (scope) => ({ attemptX: scope.expectedX, attemptY: scope.expectedY }),
 ask: (scope) => <>Tu avais d'abord trouvé {$tex`\overrightarrow{AB}${vector([scope.attemptX, scope.attemptY]).coordinates()}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'reversed', when: (scope) => (gaveVector({ attemptX: scope.attemptX, attemptY: scope.attemptY }, scope.A.subtract(scope.B))), hint: (scope) => <>Pour aller de {$tex`A`} à {$tex`B`}, dans quel sens avance-t-on{'\u202f'}?</>, choice: (scope) => <>J'ai soustrait les coordonnées de {$tex`B`} de celles de {$tex`A`}</>, tip: (scope) => <>Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {$tex`B`} moins celles de {$tex`A`}.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4', }, ] }, 
 { name: 'added', when: (scope) => (gaveVector({ attemptX: scope.attemptX, attemptY: scope.attemptY }, scope.A.add(scope.B))), choice: (scope) => <>J'ai additionné les coordonnées de {$tex`A`} et de {$tex`B`}</>, tip: (scope) => <>Suis la flèche de {$tex`A`} à {$tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0', }, ] }, 
@@ -61,7 +67,7 @@ const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('vector')
 $checkModuleName<typeof scope>()('gaveVector')
 $checkModuleName<typeof scope>()('drawable')
-return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual(scope.AB.components[1]!)]
+return ([scope.attemptX.isEqual(scope.expectedX), scope.attemptY.isEqual(scope.expectedY)]
 )
 },
 })

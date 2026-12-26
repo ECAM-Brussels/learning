@@ -12,7 +12,7 @@ name: "numerical/NewtonRaphson",
 skill: "numerical/newton-raphson",
 data: (scope) => {
 $checkModuleName<typeof scope>()('iterate')
-return ((scope) => ((scope) => ({
+return ((scope) => ((scope) => ((scope) => ({
 math: true,
 prompt: <>
 {(scope.prompt) ? <><>{scope.prompt}</>
@@ -23,7 +23,7 @@ tests: (expect, code = expect.code) => {
 return {
 [`Le code utilise epsilon`]: code.toMatch(/epsilon/),
 [`Le code utilise la dérivation automatique`]: code.toMatch(/\.dual/),
-...((scope.loop && scope.n > 1) ? {
+...((scope.usesLoop) ? {
 [`Le code utilise une boucle`]: code.toUse(`for`),
 [`Le nombre d'itérations est correct`]: code.toMatch(new RegExp(`range\\(${scope.n}\\)`)),
 } : {}),
@@ -43,10 +43,10 @@ return {
 }
 },
 mistakes: (code) => ({
-...((scope.loop && scope.n > 1) ? {
+...((scope.usesLoop) ? {
 [`L’énoncé demande ${scope.n} itérations : écris \`range(${scope.n})\`.`]: code.toSatisfy((text) => [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== scope.n)),
 } : {}),
 }),
-}))($flatScope({ writesEachIteration: !(scope.loop && scope.n > 1) }, scope)))($flatScope({ f: scope.expr.python() }, scope))
+}))($flatScope({ writesEachIteration: !scope.usesLoop }, scope)))($flatScope({ usesLoop: scope.loop && scope.n > 1 }, scope)))($flatScope({ f: scope.expr.python() }, scope))
 },
 })

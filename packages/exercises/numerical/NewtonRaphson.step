@@ -9,7 +9,8 @@ step NewtonRaphson from PythonCode
   skill numerical/newton-raphson
   data { expr: 'expr', x0: 'number', n: 'number', loop: v.optional(v.boolean(), true), prompt: v.optional(schemas.jsx) }
   f = expr.python()
-  writesEachIteration = !(loop && n > 1)
+  usesLoop = loop && n > 1
+  writesEachIteration = !usesLoop
   math
   prompt
     if prompt
@@ -21,7 +22,7 @@ step NewtonRaphson from PythonCode
     code matches /epsilon/
   check Le code utilise la dérivation automatique
     code matches /\.dual/
-  if loop && n > 1
+  if usesLoop
     check Le code utilise une boucle
       code uses for
     check Le nombre d'itérations est correct
@@ -42,6 +43,6 @@ step NewtonRaphson from PythonCode
       #{iterate(f, x0, n, { step: 'x + f(x) / f(x + epsilon).dual' })}
     mistake C’est `f(x) / f′(x)` que la méthode soustrait à x, pas son inverse.
       #{iterate(f, x0, n, { step: 'x - f(x + epsilon).dual / f(x)' })}
-  if loop && n > 1
+  if usesLoop
     mistake L’énoncé demande #n itérations : écris `range(#n)`.
       when code.toSatisfy((text) => [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== n))

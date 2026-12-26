@@ -67,15 +67,16 @@ step Derivative
   skill analysis/derivatives
   data DerivativeData
   inputs { attempt: 'expr' }
+  expected = f.diff(variable)
 
   prompt
     Calcule la dérivée de $#f$
     attempt <DerivativeOf f={f} variable={variable} notation={notation} /> [attempt]
 
-  grade f.diff(variable).isEqual(attempt)
+  grade attempt.isEqual(expected)
 
   feedback
-    answer { attempt: f.diff(variable) }
+    answer { attempt: expected }
     accept { f: 'x^2\sin(3x)', attempt: 'x(2\sin(3x) + 3x\cos(3x))' }
     scaffold
       use breakDown
