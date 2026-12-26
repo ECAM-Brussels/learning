@@ -1,3 +1,4 @@
+import type { Fragment } from './feedback'
 /** An object type with its intersections merged, as an editor shows it. */
 type Simplify<T> = { [K in keyof T]: T[K] } & {}
 
@@ -36,5 +37,35 @@ export function checkModuleName<Scope>() {
     name: Name extends keyof Scope
       ? `'${Name}' names both a value of the step and one of the module, which the step reads: rename the module's`
       : Name,
+  ) => name
+}
+
+/**
+ * The names of a scope that a fragment or a shared case reads, from its type:
+ * a fragment's `Scope`, and the first parameter of each function a case holds (`when`, `tell`, `steps`…).
+ */
+export type ReadNames<T> =
+  T extends Fragment<infer Scope>
+    ? keyof Scope
+    : T extends readonly (infer Each)[]
+      ? ReadNames<Each>
+      : T extends (scope: infer Scope, ...rest: never[]) => unknown
+        ? Scope extends object
+          ? keyof Scope
+          : never
+        : T extends object
+          ? { [K in keyof T]-?: ReadNames<T[K]> }[keyof T]
+          : never
+
+/**
+ * Refuses, in TypeScript, a value of a `.step` file that nothing reads:
+ * the file itself doesn't, so one of `readers`, the fragments and shared cases it uses, must.
+ * The code `.step` files compile to calls it in a function never called, for its types only.
+ */
+export function checkRead<const Readers extends readonly unknown[]>(_readers: Readers) {
+  return <const Name extends string>(
+    name: Name extends ReadNames<Readers[number]>
+      ? Name
+      : `'${Name}' is read by nothing: neither this file nor what it uses reads it`,
   ) => name
 }

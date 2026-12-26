@@ -72,7 +72,7 @@ ou une fois la réponse donnée si elle la lit, directement ou par une autre val
 Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
 avec sa suggestion (« Did you mean 'attempt'? »).
 
-Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer :
+Le compilateur refuse aussi quatre erreurs que TypeScript seul laisserait passer :
 
 - un nom du module qui est aussi celui d'une donnée, d'une réponse ou d'une valeur,
   comme un `notation` importé et une donnée `notation` :
@@ -84,7 +84,12 @@ Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer�
   écrivez son expression dans le `when` ;
 - un exercice qui se pose lui-même dans son feedback, directement ou par un autre exercice du fichier :
   TypeScript perdrait son type ;
-  posez-le par un `fragment`, dont la portée est déclarée.
+  posez-le par un `fragment`, dont la portée est déclarée ;
+- une valeur que rien ne lit, souvent un reste d'une version précédente :
+  ni le fichier, ni un `fragment` ou un cas partagé qu'il utilise (`use`, `mistake from`),
+  qui la lisent par son nom, comme `rightTriangleScaffold` lit `from` et `to` :
+  TypeScript vérifie alors, d'après leur type, que l'un d'eux la lit.
+  Une valeur que seul l'un d'eux lit mérite un commentaire, `// …`, qui le dise à qui relit le fichier.
 
 ## Le texte
 

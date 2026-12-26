@@ -85,3 +85,7 @@ return (scope.f.diff(scope.variable).isEqual(scope.attempt)
 )
 },
 })
+void (() => {
+const read = $step.checkRead([comesFrom('chain-inner-forgotten'), breakDown, comesFrom('product-as-product'), comesFrom('product-one-term'), comesFrom('quotient-sign'), comesFrom('quotient-no-square'), comesFrom('quotient-as-quotient'), comesFrom('power-exponent-kept'), comesFrom('power-no-coefficient'), comesFrom('trig-sign'), comesFrom('constant-kept'), comesFrom('exponential-as-power'), comesFrom('exponential-no-log'), comesFrom('log-base-forgotten'), ])
+read('target')
+})

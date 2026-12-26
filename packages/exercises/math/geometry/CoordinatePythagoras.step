@@ -38,6 +38,7 @@ step CoordinatePythagoras
   grade attempt.isEqual(AB)
 
   feedback
+    // The ends of the hypotenuse, as `rightTriangleScaffold` reads them: `VectorNorm` shares it with other names.
     from = A
     to = B
     answer { attempt: AB }

@@ -362,7 +362,7 @@ describe('values', () => {
       'name = names[0]',
       'name math/S',
       ...prompt,
-      'grade y.isEqual(expected)',
+      "grade y.isEqual(expected) || far.isZero() || name === ''",
     ])
     expect(code).toContain(
       "compute: (v) => v.asked('expected', (scope) => {\nconst expected = scope.x * 2\nreturn expected\n}).answered('gap', (scope) => {\nconst gap = scope.y.subtract(scope.expected)\nreturn gap\n}).answered('far', (scope) => {\nconst far = scope.gap.abs()\nreturn far\n}).asked('name', (scope) => {\nconst name = scope.names[0]\nreturn name\n}),",
@@ -865,4 +865,31 @@ describe('what a .step file writes once', () => {
       "correctExamples: [{ a: '3', b: '4', attempt: '1.0', }, { a: '1', attempt: '1' }, ]",
     )
   })
+})
+
+test('refuses a value that nothing reads, or has TypeScript check that a fragment it uses does', () => {
+  const compile = (lines: string[]) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  expected = 2',
+        '  prompt',
+        '    #fields.y',
+        '  grade y.isEqual(expected)',
+        '  feedback',
+        '    from = 1',
+        '    guide g',
+        ...lines,
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+  expect(() => compile(['      say Non.'])).toThrow('`from` is read by nothing: remove it')
+  expect(compile(['      say Non, pas #from.'])).not.toContain('checkRead')
+  const checked = compile(['      use scaffold'])
+  expect(checked).toContain('$step.checkRead([scaffold, ])')
+  expect(checked).toContain("read('from')")
+  expect(checked).not.toContain("read('expected')")
 })

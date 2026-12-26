@@ -71,3 +71,8 @@ return (scope.attempt.isEqual(scope.AB)
 )
 },
 })
+void (() => {
+const read = $step.checkRead([distance.lengths, distance.square, distance.sum, distance.root, distance.originB, distance.originA, distance.negative, rightTriangleScaffold, ])
+read('from')
+read('to')
+})

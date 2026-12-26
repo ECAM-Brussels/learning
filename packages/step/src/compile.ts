@@ -79,6 +79,45 @@ export function compileStep(
     }
   }
 
+  /**
+   * What the step being compiled reads of its scope, and where; the values it defines, each with the lines that may read it;
+   * and the fragments and shared cases it uses, which read their scope as their types say (`checkRead`).
+   */
+  let scopeReads: { name: string; offset: number }[] = []
+  let stepValues: { name: string; offset: number; region: [number, number] }[] = []
+  let readers: { text: string; start: number }[] = []
+  const noteValue = (name: string, offset: number, region: Line) =>
+    stepValues.push({ name, offset, region: [region.start, lastLine(region).end] })
+
+  /**
+   * Refuses the values of the step that nothing reads: when it uses fragments or shared cases,
+   * TypeScript checks that one of them reads it, after the step.
+   */
+  const refuseUnread = () => {
+    const unread = stepValues.filter(
+      (value) =>
+        !scopeReads.some(
+          (read) =>
+            read.name === value.name &&
+            read.offset !== value.offset &&
+            read.offset >= value.region[0] &&
+            read.offset <= value.region[1],
+        ),
+    )
+    if (unread.length === 0) return
+    if (readers.length === 0) {
+      for (const value of unread)
+        report(new StepError(`\`${value.name}\` is read by nothing: remove it`, value.offset))
+      return
+    }
+    out.emit(`void (() => {\nconst read = ${core}.checkRead([`)
+    const distinct = readers.filter((r, i) => readers.findIndex((o) => o.text === r.text) === i)
+    for (const reader of distinct) raw(reader.text, reader.start).emit(', ')
+    out.emit('])\n')
+    for (const value of unread) out.emit('read(').emit(`'${value.name}'`, value.offset).emit(')\n')
+    out.emit('})\n')
+  }
+
   /** The names that every step defines or binds, which mustn't be the module's: it would read them instead. */
   const declare = (name: string, offset: number) => {
     if (known.has(name))
@@ -99,6 +138,7 @@ export function compileStep(
     const scoped = readScope(awaited.code, known)
     for (const read of scoped.reads)
       if (read.module) noteModuleRead(read.name, start + awaited.toOriginal(read.at))
+      else scopeReads.push({ name: read.name, offset: start + awaited.toOriginal(read.at) })
     out.emitMapped(scoped.code, (offset) => {
       const input = scoped.toInput(offset)
       return input === undefined ? undefined : start + awaited.toOriginal(input)
@@ -132,8 +172,10 @@ export function compileStep(
     for (const issue of checkProse(text)) report(new StepError(issue.message, start + issue.offset))
     const scoped = readScope(`<>${jsx.code}</>`, known)
     for (const read of scoped.reads) {
-      const copied = read.module ? jsx.findCopied(read.at - 2) : undefined
-      if (copied !== undefined) noteModuleRead(read.name, start + copied)
+      const copied = jsx.findCopied(read.at - 2)
+      if (copied === undefined) continue
+      if (read.module) noteModuleRead(read.name, start + copied)
+      else scopeReads.push({ name: read.name, offset: start + copied })
     }
     const [from, to] = as === 'fragment' ? [0, scoped.code.length] : [2, scoped.code.length - 3]
     out.emitMapped(scoped.code.slice(from, to), (offset) => {
@@ -325,6 +367,7 @@ export function compileStep(
           out.emit(')')
           break
         case 'use':
+          if (currentStep) readers.push({ text, start })
           out.emit('.use(', line.start).emit(text, start, true).emit(')')
           break
         case 'move':
@@ -349,6 +392,7 @@ export function compileStep(
             if (branch.keyword !== 'branch') fail('A `choose` holds `branch` blocks', branch.start)
             out.emit(`{ name: '${branch.rest}', `, branch.start)
             whenClause(branch.children, true)
+            bindingCase = branch
             out.emit('steps: (b) => ')
             chain(branch.children, 'b', findBindings(branch.children))
             out.emit(' }, ')
@@ -369,10 +413,15 @@ export function compileStep(
     return /^[A-Za-z_]\w*\s*(=(?!=)|$)/.test(text.trim())
   }
 
+  /** The case whose `when name = …` lines are being bound, which may read the names they bind. */
+  let bindingCase: Line | undefined
   const bind = (line: Line) => {
     const { text, start } = clause(line)
     const match = /^([A-Za-z_]\w*)(\s*=\s*)?/.exec(text)!
-    if (match[2]) declare(match[1]!, start)
+    if (match[2]) {
+      declare(match[1]!, start)
+      if (bindingCase) noteValue(match[1]!, start, bindingCase)
+    }
     out.emit(`.on('${match[1]}'`, line.start)
     if (match[2]) {
       out.emit(', ')
@@ -460,11 +509,13 @@ export function compileStep(
     const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
     if (named) {
       const [, caseName, helper] = named as unknown as [string, string, string]
+      readers.push({ text: `${helper}('${caseName}')`, start: line.restStart })
       out.emit('{ ...', line.start)
       raw(helper, line.restStart + line.rest.lastIndexOf(helper))
       out.emit(`('${caseName}'), `)
     }
     const from = named ? null : /^from\s+([\s\S]+)$/.exec(line.rest)
+    if (from) readers.push({ text: from[1]!, start: line.restStart + line.rest.indexOf(from[1]!) })
     if (from && line.children.length === 0) {
       out.emit('...', line.start)
       raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
@@ -495,7 +546,10 @@ export function compileStep(
     if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
     const defined = line.children.flatMap((l) => readDefinition(source, l) ?? [])
-    for (const value of defined) declare(value.name, value.line.start)
+    for (const value of defined) {
+      declare(value.name, value.line.start)
+      noteValue(value.name, value.line.start, line)
+    }
     const values = named
       ? [
           { line, name: 'name', text: `'${named[1]}' as const`, start: line.restStart - 1 },
@@ -517,6 +571,7 @@ export function compileStep(
     const steps =
       own.length === 0 && line.keyword === 'mistake' && !told && scaffold ? scaffold.children : own
     const bindings = binds ? findBindings(line.children) : []
+    bindingCase = line
     // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
     // Without steps, a mistake has no chain of its own: its scaffold is the first guide that holds.
     if (steps.length > 0 || bindings.length > 0) {
@@ -555,6 +610,7 @@ export function compileStep(
     const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const value of values) {
       declare(value.name, value.line.start)
+      noteValue(value.name, value.line.start, block)
       answeredValues.add(value.name)
     }
     if (values.length > 0) {
@@ -716,8 +772,15 @@ export function compileStep(
     const [, name, base] = match!
     moduleReads = new Map()
     currentStep = name
+    scopeReads = []
+    readers = []
     const lines = block.children
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
+    stepValues = definitions.map((value) => ({
+      name: value.name,
+      offset: value.line.start,
+      region: [block.start, lastLine(block).end],
+    }))
     const isDefinition = (line: Line) => definitions.some((d) => d.line === line)
     const own = base
       ? ['name', 'skill', 'data', 'feedback', 'migration']
@@ -814,6 +877,7 @@ export function compileStep(
       out.emit('\n)\n},\n')
     }
     out.emit('})\n')
+    refuseUnread()
     moduleReads = undefined
     currentStep = undefined
     answeredValues = new Set()

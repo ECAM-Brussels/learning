@@ -114,6 +114,10 @@ return (scope.isAntiderivative && scope.constant
 )
 },
 })
+void (() => {
+const read = $step.checkRead([comesFrom('inner-not-divided'), linearInsideOrCheck, comesFrom('inner-multiplied'), comesFrom('power-not-divided'), checkByDifferentiating, comesFrom('differentiated'), comesFrom('trig-sign'), comesFrom('constant-kept'), comesFrom('reciprocal-power-as-log'), comesFrom('log-of-denominator'), comesFrom('product-as-product'), comesFrom('quotient-as-quotient'), comesFrom('exponential-as-power'), comesFrom('exponential-no-log'), comesFrom('coefficient'), eachTerm, ])
+read('terms')
+})
 /**
  * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
  * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
