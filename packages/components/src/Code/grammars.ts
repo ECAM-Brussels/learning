@@ -199,23 +199,29 @@ export const stepLanguage: LanguageRegistration = {
           contentName: 'meta.embedded.expression.step',
           patterns: [{ include: 'source.tsx' }],
         },
+        // `skill #technique` finds the skill: TypeScript, as a value in prose.
+        stepCode('skill(?=\\s+#)'),
         {
           match: '^\\s+(name|skill)\\s+(\\S+)',
           captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
         },
         {
-          match: '^\\s+(mistake|guide|branch|explain)\\s+([\\w-]+)\\s*$',
+          // `mistake trig-sign from comesFrom` names the case that the helper makes.
+          match:
+            '^\\s+(mistake|guide|branch|explain)\\s+([\\w-]+)(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
           captures: {
             1: { name: 'keyword.control.step' },
             2: { name: 'entity.name.function.step' },
+            3: { name: 'keyword.control.step' },
+            4: { name: 'entity.name.function.step' },
           },
         },
         {
-          match: '^\\s+(prompt|feedback|choose|move on)\\s*$',
+          match: '^\\s+(prompt|feedback|scaffold|choose|move on)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(
-          'data|inputs|options|grade|answer|accept|when|possible|if|else|example|migration|again|use|each',
+          'data|inputs|options|grade|answer|accept|given|when|possible|if|else|example|migration|again|use|each',
         ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),

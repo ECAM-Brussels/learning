@@ -216,6 +216,7 @@ const tests: Record<string, () => Promise<void>> = {
       60,
     )
     assert.match(type, /attempt: Expr/)
+    assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
     assert.match(await hoverAt('    mistake added', 4), /Une erreur fréquente/)
     assert.match(await hoverAt('    guide on-the-axis', 4), /Un guidage/)
   },

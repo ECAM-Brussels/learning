@@ -154,17 +154,26 @@ comme une figure montrée sous condition :
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
-ou une seule, avec ses clauses à elle en dessous (`if`, `example`…), par `mistake from distance.lengths`,
-et un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
-Ce que dit un cas (le `again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
-Une valeur d'une erreur, `target = at('quotient-sign')`, se lit dans ses textes comme dans ses étapes :
+ou une seule, avec ses clauses à elle en dessous (`possible`, `example`…), par `mistake from distance.lengths`.
+Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
+`mistake quotient-sign from comesFrom` est `comesFrom('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
+Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
+Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+Une valeur d'une erreur, `target = at(name)`, se lit dans ses textes comme dans ses étapes :
 `hint Regarde le quotient <Part json={target} />.`
+Quand la plupart des erreurs mènent à la même construction,
+`scaffold` l'écrit une fois, sous `feedback` : elle devient celle de chaque erreur qui n'a pas d'étapes à elle,
+sauf celles qui le disent (`tell`), et lit ses valeurs.
 Après une erreur, la question finale demande d'où venait la première réponse ;
 sans `ask`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
 `attempt $AB =$ #fields.attempt` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
 
 Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
 une seule barre oblique inverse par commande : `example { f: '\frac{1}{x}', attempt: '\ln x' }`.
+`given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }`, sous `feedback`, donne leurs données aux exemples qui n'écrivent que la réponse,
+`example { attempt: '5' }` ; un exemple qui écrit une donnée les écrit toutes.
+La compétence est un identifiant, `skill geometry/distance`,
+ou, comme dans un texte, la valeur qui la trouve : `skill #technique`, `skill #(vertices ? … : …)`.
 Une migration qui ne fait que renommer des réponses s'écrit
 `migration rename length to attempt, x to attemptX`.
 
@@ -200,13 +209,16 @@ Dans VS Code, avec l'extension du dépôt,
 un fichier `.step` se lit comme du TypeScript :
 il est coloré,
 une erreur est soulignée pendant la frappe,
-le survol d'un nom en donne le type et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
+le survol d'un nom en donne le type, là où une valeur est définie aussi, et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
 `#` propose les noms de l'exercice (ses données, ce qu'il calcule, `fields`) et ceux du fichier (`axes`),
 `#P.` ce qu'on peut lire de `P`, et `#fields.` les réponses de l'exercice,
 et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.
 Chaque enregistrement le compile.
 Ailleurs, `bun run steps` compile tous les fichiers `.step`,
 et `bun run typecheck` les vérifie avec le reste du dépôt.
+Le compilateur vérifie aussi la typographie et l'écriture inclusive des textes,
+comme ESLint ailleurs : une espace normale avant `?`, ou un nom de personne au masculin seul, est une erreur.
+Pour afficher une partie d'un énoncé à une condition, on écrit `if`, comme pour un texte, plutôt que `<Show>`.
 Le fichier `.step.tsx` est commité avec le fichier `.step` :
 les tests de `packages/step` échouent en CI s'il ne correspond plus.
 On ne le modifie jamais à la main.

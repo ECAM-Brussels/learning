@@ -2,7 +2,7 @@ import ts from 'typescript'
 import { Builder } from './map'
 import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
 import { readScope } from './scope'
-import { findTagEnd, ProseError, proseToJsx } from './text'
+import { checkProse, findTagEnd, ProseError, proseToJsx, readValue } from './text'
 
 /** The names the generated code gives the modules it reads, which no `.step` file can take. */
 const core = '$step'
@@ -122,6 +122,7 @@ export function compileStep(
       if (error instanceof ProseError) fail(error.message, start + error.offset)
       throw error
     }
+    for (const issue of checkProse(text)) report(new StepError(issue.message, start + issue.offset))
     const scoped = readScope(`<>${jsx.code}</>`, known)
     for (const read of scoped.reads) {
       const copied = read.module ? jsx.findCopied(read.at - 2) : undefined
@@ -144,7 +145,8 @@ export function compileStep(
     for (const _ of caseValues) out.emit('((scope) => ')
     body()
     for (const value of caseValues.toReversed()) {
-      out.emit(`)(${core}.flatScope({ ${value.name}: `, value.line.start)
+      out.emit(`)(${core}.flatScope({ `, value.line.start)
+      valueName(value).emit(': ')
       expression(value.text, value.start)
       out.emit(' }, scope))')
     }
@@ -228,15 +230,46 @@ export function compileStep(
    * The examples of a case, `example` lines, as they are written,
    * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
    */
+  /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
+  const emitWritten = (text: string, start: number) => {
+    const written = writeStringsAsWritten(text)
+    out.emitMapped(written.code, (offset) => {
+      const input = written.toInput(offset)
+      return input === undefined ? undefined : start + input
+    })
+  }
+
+  /**
+   * The `given` of the feedback being compiled: the data of its examples that write none of their own,
+   * only the student's answer; one that writes some writes them all.
+   */
+  let given: Property[] | undefined
+  /** The names of the inputs of the step being compiled, which tell an example's answer from its data. */
+  let inputNames: Set<string> | undefined
+
+  const readObject = (line: Line) => {
+    const { text, start } = clause(line)
+    const properties = listProperties(text)
+    if (!properties) return fail(`Write \`${line.keyword} { … }\`, an object`, start)
+    return properties.map((property) => ({ ...property, start: start + property.start }))
+  }
+
   const examples = (lines: Line[], keyword = 'example') => {
     out.emit('[')
     for (const line of lines.filter((l) => l.keyword === keyword)) {
-      const { text, start } = clause(line)
-      const written = writeStringsAsWritten(text)
-      out.emitMapped(written.code, (offset) => {
-        const input = written.toInput(offset)
-        return input === undefined ? undefined : start + input
-      })
+      const example = given && readObject(line)
+      if (given && example?.every((p) => inputNames?.has(p.name))) {
+        // Each property where it is written: TypeScript checks the whole, a field missing or unknown.
+        out.emit('{ ', line.start)
+        for (const property of [...given, ...example]) {
+          emitWritten(property.text, property.start)
+          out.emit(', ')
+        }
+        out.emit('}')
+      } else {
+        const { text, start } = clause(line)
+        emitWritten(text, start)
+      }
       out.emit(', ')
     }
     out.emit(']')
@@ -409,8 +442,19 @@ export function compileStep(
     }
   }
 
+  /** The `scaffold` of the feedback being compiled. */
+  let scaffold: Line | undefined
+
   const feedbackCase = (line: Line, keywords: string[]) => {
-    const from = /^from\s+([\s\S]+)$/.exec(line.rest)
+    // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`.
+    const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
+    if (named) {
+      const [, caseName, helper] = named as unknown as [string, string, string]
+      out.emit('{ ...', line.start)
+      raw(helper, line.restStart + line.rest.lastIndexOf(helper))
+      out.emit(`('${caseName}'), `)
+    }
+    const from = named ? null : /^from\s+([\s\S]+)$/.exec(line.rest)
     if (from && line.children.length === 0) {
       out.emit('...', line.start)
       raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
@@ -421,36 +465,54 @@ export function compileStep(
       out.emit('{ ...', line.start)
       raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
       out.emit(', ')
-    } else out.emit(`{ name: '${line.rest}', `, line.start)
+    } else if (!named) out.emit(`{ name: '${line.rest}', `, line.start)
     const binds = line.keyword === 'guide'
     if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
-    const values = line.children.flatMap((l) => readDefinition(source, l) ?? [])
-    for (const value of values) declare(value.name, value.line.start)
-    if (values.length > 0 && line.keyword !== 'mistake')
+    const defined = line.children.flatMap((l) => readDefinition(source, l) ?? [])
+    for (const value of defined) declare(value.name, value.line.start)
+    const values = named
+      ? [
+          { line, name: 'name', text: `'${named[1]}' as const`, start: line.restStart - 1 },
+          ...defined,
+        ]
+      : defined
+    if (defined.length > 0 && line.keyword !== 'mistake')
       fail(
         'Write `when name = …`: a guide applies only when its value exists',
-        values[0]!.line.start,
+        defined[0]!.line.start,
       )
     caseValues = values
     texts(line.children, keywords)
     caseValues = []
-    const steps = line.children.filter(
+    const own = line.children.filter(
       (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
     )
+    const told = line.children.some((l) => l.keyword === 'tell')
+    const steps =
+      own.length === 0 && line.keyword === 'mistake' && !told && scaffold ? scaffold.children : own
     const bindings = binds ? findBindings(line.children) : []
     // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
-    if (steps.length > 0 || bindings.length > 0 || values.length > 0) {
+    // Without steps, a mistake has no chain of its own: its scaffold is the first guide that holds.
+    if (steps.length > 0 || bindings.length > 0) {
       out.emit('steps: (g) => g')
-      for (const value of values) {
+      // Only a chain's first step waits for a value: the case's name is read where each value is computed.
+      caseValues = values.length > defined.length ? [values[0]!] : []
+      for (const value of defined) {
         out.emit(`.on('${value.name}', `, value.line.start)
-        scopeFunction(value.text, value.start)
+        out.emit(awaits(value.text) ? 'async (scope) => ' : '(scope) => ', value.start)
+        withCaseValues(() => {
+          out.emit('(')
+          expression(value.text, value.start)
+          out.emit(')')
+        })
         out.emit(')')
       }
+      caseValues = []
       chain(steps, '', bindings)
       out.emit(', ')
     }
-    if (!from || line.children.some((l) => l.keyword === 'example')) {
+    if ((!from && !named) || line.children.some((l) => l.keyword === 'example')) {
       out.emit('examples: ')
       examples(line.children)
     }
@@ -459,6 +521,11 @@ export function compileStep(
 
   const feedback = (block: Line) => {
     const lines = block.children
+    scaffold = undefined
+    const shared = lines.find((l) => l.keyword === 'given')
+    if (shared && !inputNames)
+      fail("A derived step's examples write their data: its inputs are its base's", shared.start)
+    given = shared && readObject(shared)
     out.emit(`feedback: ${core}.feedback({\n`, block.start)
     const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const value of values) {
@@ -485,13 +552,30 @@ export function compileStep(
     const offers = lines.some(
       (l) =>
         l.keyword === 'mistake' &&
-        (/^from\s/.test(l.rest) || l.children.some((c) => c.keyword === 'choice')),
+        (/^(?:[\w-]+\s+)?from\s/.test(l.rest) || l.children.some((c) => c.keyword === 'choice')),
     )
     const question = attemptLine && askAboutFirstAnswer(clause(attemptLine).text)
     if (offers && question && !lines.some((l) => l.keyword === 'ask')) {
       // Written by the compiler: what TypeScript finds in it, it reports on the answer's line.
       const jsx = proseToJsx(question, `${core}.tex`)
       out.emit(`ask: (scope) => ${readScope(`<>${jsx.code}</>`, known).code}, `, attemptLine!.start)
+    }
+    // The steps of each mistake without its own, `tell` aside, which they read with its values, as `target`.
+    scaffold = lines.find((l) => l.keyword === 'scaffold')
+    if (scaffold) {
+      if (!lines.some((l) => l.keyword === 'mistake'))
+        fail(
+          'A scaffold is that of the mistakes without steps of their own: write mistakes',
+          scaffold.start,
+        )
+      const shared = lines.find(
+        (l) => l.keyword === 'mistake' && /^from\s/.test(l.rest) && l.children.length === 0,
+      )
+      if (shared)
+        fail(
+          'A scaffold is written in the mistakes of this file: write these mistakes one by one, `mistake name from helper`',
+          shared.start,
+        )
     }
     for (const [keyword, field, says] of [
       ['explain', 'explain', ['say']],
@@ -509,7 +593,9 @@ export function compileStep(
     }
     for (const line of lines)
       if (
-        !['answer', 'accept', 'ask', 'explain', 'mistake', 'guide'].includes(line.keyword) &&
+        !['answer', 'accept', 'given', 'ask', 'scaffold', 'explain', 'mistake', 'guide'].includes(
+          line.keyword,
+        ) &&
         !values.some((value) => value.line === line)
       )
         fail(`A feedback doesn't know \`${line.keyword}\``, line.start)
@@ -517,10 +603,21 @@ export function compileStep(
   }
 
   /** A value of a chain, `name = expression`, as `asked` or `answered`. */
+  /** A value's name as the file writes it, so that the editor gives its type on hover. */
+  const valueName = (value: Definition) =>
+    source.startsWith(value.name, value.line.start)
+      ? out.emit(value.name, value.line.start, true)
+      : out.emit(value.name)
+
   const computed = (value: Definition, moment: 'asked' | 'answered') => {
     out.emit(`.${moment}('${value.name}', `, value.line.start)
-    scopeFunction(value.text, value.start)
-    out.emit(')')
+    out.emit(
+      awaits(value.text) ? 'async (scope) => {\nconst ' : '(scope) => {\nconst ',
+      value.start,
+    )
+    valueName(value).emit(' = ')
+    expression(value.text, value.start)
+    out.emit(`\nreturn ${value.name}\n})`)
   }
 
   const prompt = (block: Line) => {
@@ -599,6 +696,7 @@ export function compileStep(
     const find = (keyword: string) => lines.find((l) => l.keyword === keyword && !isDefinition(l))
     const data = find('data') ?? fail('A step has `data`', block.start)
     if (base) {
+      inputNames = undefined
       out.emit(`export const ${name} = ${core}.createDerivedStep(`, block.start)
       out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
       out.emit('schema: ', data.start)
@@ -606,6 +704,7 @@ export function compileStep(
       out.emit(',\n')
     } else {
       const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
+      inputNames = new Set(listProperties(clause(inputs).text)?.map((p) => p.name))
       out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
       out.emit('schema: { data: ', data.start)
       raw(clause(data).text, clause(data).start)
@@ -618,8 +717,16 @@ export function compileStep(
     const skill = find('skill')
     if (skill) {
       out.emit('skill: ', skill.start)
-      if (skillId.test(skill.rest)) out.emit(JSON.stringify(skill.rest), skill.restStart)
-      else scopeFunction(clause(skill).text, clause(skill).start)
+      // An id as it is written, or, as in prose, a value that finds it: `#technique`, `#(…)`.
+      const value = skill.rest.startsWith('#') ? readValue(skill.rest, 0) : undefined
+      if (value?.end === skill.rest.length)
+        scopeFunction(skill.rest.slice(value.start), skill.restStart + value.start)
+      else if (skillId.test(skill.rest)) out.emit(JSON.stringify(skill.rest), skill.restStart)
+      else
+        fail(
+          "Write a skill's id, `skill geometry/distance`, or the value that finds it, `skill #technique` or `skill #(…)`",
+          skill.restStart,
+        )
       out.emit(',\n')
     }
     if (base)
@@ -860,6 +967,27 @@ function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => ne
  * An expression whose string literals hold their text as it is written, a backslash a backslash,
  * as JavaScript writes them: `'\\frac{1}{x}'` becomes `'\\\\frac{1}{x}'`.
  */
+type Property = { name: string; text: string; start: number }
+
+/** The properties of an object literal, `{ names: 'AC', attempt: '5' }`, each at its offset in `code`, or `undefined`. */
+function listProperties(code: string): Property[] | undefined {
+  const file = ts.createSourceFile('object.ts', `(${code})`, ts.ScriptTarget.Latest, true)
+  const statement = file.statements[0]
+  const expression =
+    statement &&
+    ts.isExpressionStatement(statement) &&
+    ts.isParenthesizedExpression(statement.expression)
+      ? statement.expression.expression
+      : undefined
+  if (!expression || !ts.isObjectLiteralExpression(expression)) return undefined
+  return expression.properties.map((property) => {
+    const start = property.getStart(file) - 1
+    const name =
+      property.name && !ts.isComputedPropertyName(property.name) ? property.name.getText(file) : ''
+    return { name, text: code.slice(start, property.end - 1), start }
+  })
+}
+
 function writeStringsAsWritten(code: string) {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, code)
   const doubled: number[] = []

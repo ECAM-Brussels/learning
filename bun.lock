@@ -314,6 +314,7 @@
     "packages/step": {
       "name": "@learning/step",
       "dependencies": {
+        "@learning/playground": "workspace:*",
         "@volar/language-core": "2.4.33",
         "@volar/language-server": "2.4.33",
         "@volar/language-service": "2.4.33",

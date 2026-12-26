@@ -1,3 +1,10 @@
+import {
+  describeSpace,
+  expectedSpace,
+  findMasculine,
+  frenchSpace,
+  spaceNames,
+} from '@learning/playground/prose'
 import { Builder } from './map'
 
 /** Spaces that Solid's compiler turns into normal ones in JSX text, written as expressions instead. */
@@ -145,4 +152,57 @@ export class ProseError extends Error {
   ) {
     super(message)
   }
+}
+
+/**
+ * The prose of a text, what isn't French masked by as many letters, so that offsets stay those of the text:
+ * a formula, a value or a tag reads as a word, which a `?` after it needs a narrow no-break space from.
+ */
+function maskProse(text: string) {
+  let masked = ''
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]!
+    const value = c === '#' ? readValue(text, i) : undefined
+    let end: number
+    if (value) end = value.end
+    else if (c === '\\' && text[i + 1] === '#') end = i + 2
+    else if (c === '$') {
+      const display = text[i + 1] === '$'
+      const close = text.indexOf(display ? '$$' : '$', i + (display ? 2 : 1))
+      end = close < 0 ? text.length : close + (display ? 2 : 1)
+    } else if (c === '<' && /[A-Za-z/>]/.test(text[i + 1] ?? '')) {
+      const tag = findTagEnd(text, i)
+      end = tag < 0 ? text.length : tag + 1
+    } else {
+      masked += c
+      i++
+      continue
+    }
+    masked += 'x'.repeat(end - i)
+    i = end
+  }
+  return masked
+}
+
+/**
+ * What the site's French typography and inclusive writing refuse in prose (`eslint/french-typography.js`,
+ * `eslint/inclusive-writing.js`), which ESLint can't read in a `.step` file: each at an offset of the text.
+ */
+export function* checkProse(text: string): Generator<{ offset: number; message: string }> {
+  const prose = maskProse(text)
+  for (const match of prose.matchAll(frenchSpace())) {
+    const [, before, space, mark] = match as unknown as [string, string, string, string]
+    const expected = expectedSpace(mark)
+    if (space === expected || (!before && match.index === 0)) continue
+    yield {
+      offset: match.index + before.length,
+      message: `Put a ${spaceNames[expected]} before “${mark}” in French text, not ${describeSpace(space)}`,
+    }
+  }
+  for (const { index, found, inclusive } of findMasculine(prose))
+    yield {
+      offset: index,
+      message: `Write “${inclusive}” rather than “${found}”: French text names everyone`,
+    }
 }

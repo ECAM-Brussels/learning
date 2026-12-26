@@ -12,7 +12,8 @@
     "./Example": "./src/Example.tsx",
     "./Frame": "./src/Frame.tsx",
     "./types.vite": "./types.vite.ts",
-    "./Loading": "./src/Loading.tsx"
+    "./Loading": "./src/Loading.tsx",
+    "./prose": "./src/prose.js"
   },
   "scripts": {
     "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov",

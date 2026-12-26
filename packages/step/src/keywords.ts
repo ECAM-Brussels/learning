@@ -1,7 +1,7 @@
 import { type Line, parseLines } from './parse'
 
 /** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
-const chains = ['guide', 'branch', 'each', 'fragment', 'mistake']
+const chains = ['guide', 'branch', 'each', 'fragment', 'mistake', 'scaffold']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
 export const texts = ['tell', 'tell again', 'hint', 'choice', 'tip', 'say', 'show', 'ask']
@@ -41,7 +41,7 @@ export const keywords: Keyword[] = [
     name: 'skill',
     in: ['step'],
     summary:
-      'La compétence que l’exercice travaille, un identifiant de `packages/skills`, ou une expression qui la trouve à partir des données.',
+      'La compétence que l’exercice travaille, un identifiant de `packages/skills`, ou, comme dans un texte, la valeur qui la trouve à partir des données : `skill #technique`, `skill #(vertices ? … : …)`.',
     example: 'skill geometry/distance',
   },
   {
@@ -129,6 +129,20 @@ export const keywords: Keyword[] = [
     example: 'ask Root { expr: f } as root',
   },
   {
+    name: 'given',
+    in: ['feedback'],
+    summary:
+      'Les données des exemples (`example`, `accept`) de ce `feedback` qui n’écrivent que la réponse. Un exemple qui écrit une donnée les écrit toutes : il ne prend rien de `given`.',
+    example: "given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }\n…\nexample { attempt: '5' }",
+  },
+  {
+    name: 'scaffold',
+    in: ['feedback'],
+    summary:
+      'La construction d’une erreur sans étapes à elle, plutôt que le premier guidage qui s’applique : quand la plupart des erreurs mènent à la même, comme la réponse vérifiée en la dérivant.',
+    example: 'scaffold\n  use checkByDifferentiating',
+  },
+  {
     name: 'explain',
     in: ['feedback'],
     summary:
@@ -139,7 +153,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`. Une valeur, `target = at(…)`, se lit dans ses textes et ses étapes.',
+      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`. `mistake trig-sign from comesFrom` appelle `comesFrom` avec ce nom, que ses valeurs lisent sous le nom `name`. Une valeur, `target = at(…)`, se lit dans ses textes et ses étapes.',
     example:
       "mistake added\n  when attempt.isEqual(to.add(from).abs())\n  choice J'ai additionné les #axes[axis].coordinate\n  tip Compte les carreaux.\n  example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }",
   },

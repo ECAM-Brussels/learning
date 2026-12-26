@@ -159,11 +159,11 @@ describe('the cases of a feedback', () => {
       "  example { y: '-1' }",
       'explain zero',
       '  when y.isZero()',
-      '  say Zéro ?',
+      '  say Zéro\u202f?',
       "  example { y: '0' }",
     ])
     expect(code).toContain('tellAgain: (scope) => <>Toujours le signe.</>')
-    expect(code).toContain('say: (scope) => <>Zéro ?</>')
+    expect(code).toContain("say: (scope) => <>Zéro{'\\u202f'}?</>")
     expect(code).not.toContain('steps:')
   })
 
@@ -194,7 +194,7 @@ describe('compileStep while a value is typed', () => {
     '  data D',
     "  inputs { y: 'exact' }",
     '  prompt',
-    '    Que vaut # ?',
+    '    Que vaut #\u202f?',
     '    attempt #fields.y',
     '  grade y.isEqual(1)',
     '',
@@ -361,7 +361,7 @@ describe('values', () => {
       'grade y.isEqual(expected)',
     ])
     expect(code).toContain(
-      "compute: (v) => v.asked('expected', (scope) => (scope.x * 2)).answered('gap', (scope) => (scope.y.subtract(scope.expected))).answered('far', (scope) => (scope.gap.abs())).asked('name', (scope) => (scope.names[0])),",
+      "compute: (v) => v.asked('expected', (scope) => {\nconst expected = scope.x * 2\nreturn expected\n}).answered('gap', (scope) => {\nconst gap = scope.y.subtract(scope.expected)\nreturn gap\n}).answered('far', (scope) => {\nconst far = scope.gap.abs()\nreturn far\n}).asked('name', (scope) => {\nconst name = scope.names[0]\nreturn name\n}),",
     )
     expect(code).toContain('name: "math/S"')
   })
@@ -382,7 +382,7 @@ describe('values', () => {
       "    example { y: '3' }",
     ])
     expect(code).toContain(
-      "compute: (v) => v.answered('found', (scope) => (scope.findFactor(scope.y))),",
+      "compute: (v) => v.answered('found', (scope) => {\nconst found = scope.findFactor(scope.y)\nreturn found\n}),",
     )
     expect(code).toContain("steps: (g) => g.on('found').say(")
     expect(code).toContain(
@@ -656,7 +656,7 @@ describe('what a .step file no longer has to write', () => {
     expect(compile(step(mistake, 'attempt <F /> #fields.attempt'))).toContain(
       "ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.attempt}`}.",
     )
-    expect(compile(step([...mistake, '  ask Pourquoi ?']))).not.toContain("Tu avais d'abord")
+    expect(compile(step([...mistake, '  ask Pourquoi\u202f?']))).not.toContain("Tu avais d'abord")
   })
 
   test('a migration that renames inputs is written as such', () => {
@@ -671,14 +671,118 @@ describe('what a .step file no longer has to write', () => {
       '  data D',
       '  names = sides.join()',
       '  prompt',
-      '    Quel côté ?',
+      '    Quel côté\u202f?',
       '  choices',
       '    { a: names }',
       "  answer 'a'",
     ])
     expect(code).toContain('export const T = $step.createDerivedStep(MultipleChoice, {\nschema: D,')
     expect(code).toContain(
-      "return ((scope) => ({\nprompt: <>\n<p>Quel côté ?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($step.flatScope({ names: scope.sides.join() }, scope))",
+      "return ((scope) => ({\nprompt: <>\n<p>Quel côté{'\\u202f'}?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($step.flatScope({ names: scope.sides.join() }, scope))",
+    )
+  })
+})
+
+describe('what a .step file writes once', () => {
+  const compile = (lines: string[]) => compileStep([...lines, ''].join('\n'), 'S.step').code
+  const step = (feedback: string[], extra: string[] = []) => [
+    'step S',
+    '  data D',
+    "  inputs { attempt: 'exact' }",
+    ...extra,
+    '  prompt',
+    '    Que vaut $x$\u202f? #fields.attempt',
+    '  grade attempt.isEqual(1)',
+    '  feedback',
+    ...feedback.map((line) => `    ${line}`),
+  ]
+
+  test('refuses French prose that the site refuses: a space before ?, a masculine for people', () => {
+    expect(() =>
+      compile([
+        'step S',
+        '  data D',
+        "  inputs { a: 'exact' }",
+        '  prompt',
+        '    Que vaut $x$ ? #fields.a',
+        '  grade a.isEqual(1)',
+      ]),
+    ).toThrow('Put a narrow no-break space (U+202F) before “?”')
+    expect(() =>
+      compile([
+        'step S',
+        '  data D',
+        "  inputs { a: 'exact' }",
+        '  prompt',
+        '    Chaque étudiant répond #fields.a',
+        '  grade a.isEqual(1)',
+      ]),
+    ).toThrow('Write “étudiant·e”')
+    expect(
+      compile([
+        'step S',
+        '  data D',
+        "  inputs { a: 'exact' }",
+        '  prompt',
+        '    Que vaut $x ? y$\u202f? <B title="a ?" /> #fields.a',
+        '  grade a.isEqual(1)',
+      ]),
+    ).toContain('Que vaut')
+  })
+
+  test('finds a skill from the data when it is a value, `#`, and takes it as written otherwise', () => {
+    expect(compile(step([], ['  skill #technique']))).toContain(
+      'skill: (scope) => (scope.technique)',
+    )
+    expect(compile(step([], ['  skill geometry/distance']))).toContain('skill: "geometry/distance"')
+    expect(() => compile(step([], ['  skill technique ? a : b']))).toThrow("Write a skill's id")
+  })
+
+  test('a mistake that a helper makes is named once, its name a value of its texts', () => {
+    const code = compile(
+      step([
+        'mistake sign from comesFrom',
+        '  target = at(name)',
+        '  hint Vois <Part json={target} />.',
+        "  example { attempt: '2' }",
+      ]),
+    )
+    expect(code).toContain("{ ...comesFrom('sign'), ")
+    expect(code).toContain("$step.flatScope({ name: 'sign' as const }, scope)")
+  })
+
+  test('a scaffold becomes the steps of each mistake without its own, not of one that tells', () => {
+    const code = compile(
+      step([
+        'scaffold',
+        '  use check',
+        'mistake twice',
+        '  when attempt.isEqual(2)',
+        '  choice J’ai doublé',
+        "  example { attempt: '2' }",
+        'mistake sign',
+        '  when attempt.isEqual(-1)',
+        '  tell Le signe.',
+        "  example { attempt: '-1' }",
+      ]),
+    )
+    expect(code).toContain(
+      "{ name: 'twice', when: (scope) => (scope.attempt.isEqual(2)), choice: (scope) => <>J’ai doublé</>, steps: (g) => g.use(check), ",
+    )
+    expect(code).not.toContain('tell: (scope) => <>Le signe.</>, steps:')
+  })
+
+  test('an example with only an answer takes the given data; one that writes data writes all of it', () => {
+    const code = compile(
+      step([
+        'answer { attempt: 1 }',
+        "given { a: '3', b: '4' }",
+        "accept { attempt: '1.0' }",
+        "accept { a: '1', attempt: '1' }",
+      ]),
+    )
+    expect(code).toContain(
+      "correctExamples: [{ a: '3', b: '4', attempt: '1.0', }, { a: '1', attempt: '1' }, ]",
     )
   })
 })
