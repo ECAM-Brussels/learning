@@ -83,6 +83,17 @@ Hors d'une formule, les accolades sont du texte.
 Les lignes de `prompt` forment des paragraphes,
 séparés par une ligne vide,
 et `attempt` place la ligne de réponse.
+Une ligne qui commence par une balise est du JSX jusqu'à la ligne qui la ferme,
+comme une figure montrée sous condition :
+
+```step
+  prompt
+    Calcule la valeur exacte de la longueur $AB$.
+    <Show when={figure}>
+      <AxesFigure from={A.N()} to={B.N()} names="ABC" />
+    </Show>
+    attempt $AB =$ #fields.length
+```
 
 ## Les clauses
 
@@ -102,6 +113,7 @@ et `attempt` place la ligne de réponse.
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `on`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
+ou une seule, avec ses clauses à elle en dessous (`if`, `example`…), par `mistake from distance.lengths`,
 et un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
 Ce que dit un cas (le `again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
 

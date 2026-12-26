@@ -175,6 +175,17 @@ describe('the cases of a feedback', () => {
       "mistakes: [\n...distanceMistakes(['P', 'Q'], 'length', { quantity: 'distance' }), \n],",
     )
   })
+
+  test('adds clauses of its own to one shared mistake, such as when it applies and its examples', () => {
+    const code = feedback([
+      'mistake from distance.lengths',
+      '  if y === undefined',
+      "  example { y: '7' }",
+    ])
+    expect(code).toContain(
+      "{ ...distance.lengths, if: (scope) => (scope.y === undefined), examples: [{ y: '7' }, ] }, ",
+    )
+  })
 })
 
 describe('compileStep while a value is typed', () => {
@@ -198,5 +209,29 @@ describe('compileStep while a value is typed', () => {
     const compiled = compileStep(source, 'S.step', (error) => errors.push(error))
     expect(errors.map((error) => error.offset)).toEqual([source.indexOf('#')])
     expect(compiled.code).toContain('Que vaut #')
+  })
+})
+
+describe('a prompt', () => {
+  test('reads a block of JSX to the line that closes its tag, a figure inside included', () => {
+    const code = compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    Que vaut $y$\u202f?',
+        '    <Show when={figure}>',
+        '      <Figure at={P} />',
+        '    </Show>',
+        '    attempt #fields.y',
+        '  grade y.isEqual(1)',
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain(
+      '\n<Show when={scope.figure}>\n      <Figure at={scope.P} />\n    </Show>\n<$components.Attempt>',
+    )
   })
 })

@@ -2,7 +2,7 @@ import ts from 'typescript'
 import { Builder } from './map'
 import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
 import { readScope } from './scope'
-import { ProseError, proseToJsx } from './text'
+import { findTagEnd, ProseError, proseToJsx } from './text'
 
 /** The names the generated code gives the modules it reads, which no `.step` file can take. */
 const core = '$step'
@@ -225,17 +225,23 @@ export function compileStep(
   /**
    * A case of the feedback, its scaffold the chain its block holds:
    * what the case says itself (`keywords`, such as a mistake's `again`) is never a step of it.
-   * `mistake from distanceMistakes(…)` adds mistakes that several steps share, as they are written.
+   * `mistake from distanceMistakes(…)` adds the mistakes that several steps share, as they are written;
+   * with clauses below it, `mistake from distance.lengths` is one of them, with those clauses added,
+   * such as its examples for this step.
    */
   const feedbackCase = (line: Line, keywords: string[]) => {
     const from = /^from\s+([\s\S]+)$/.exec(line.rest)
-    if (from) {
+    if (from && line.children.length === 0) {
       out.emit('...', line.start)
       raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
       out.emit(', ')
       return
     }
-    out.emit(`{ name: '${line.rest}', `, line.start)
+    if (from) {
+      out.emit('{ ...', line.start)
+      raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
+      out.emit(', ')
+    } else out.emit(`{ name: '${line.rest}', `, line.start)
     whenClause(line.children)
     texts(line.children, keywords)
     const steps = line.children.filter(
@@ -246,8 +252,10 @@ export function compileStep(
       chain(steps, 'g')
       out.emit(', ')
     }
-    out.emit('examples: ')
-    examples(line.children)
+    if (!from || line.children.some((l) => l.keyword === 'example')) {
+      out.emit('examples: ')
+      examples(line.children)
+    }
     out.emit(' }, ')
   }
 
@@ -319,7 +327,17 @@ export function compileStep(
         prose(clause(line).text, clause(line).start, 'children')
         out.emit(`</${components}.Attempt>\n`)
       } else if (line.keyword.startsWith('<')) {
-        prose(source.slice(line.start, lastLine(line).end), line.start)
+        // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
+        let last = line
+        const tag = /^<([\w.]+)/.exec(line.keyword)?.[1]
+        const text = () => source.slice(line.start, lastLine(last).end)
+        const opened = findTagEnd(source, line.start)
+        if (tag && source[opened - 1] !== '/' && !text().includes(`</${tag}>`)) {
+          while (lines[i + 1] && !lines[i + 1]!.keyword.startsWith(`</${tag}`)) last = lines[++i]!
+          if (!lines[i + 1]) fail(`This <${tag}> is never closed`, line.start)
+          last = lines[++i]!
+        }
+        prose(text(), line.start, 'children')
         out.emit('\n')
       } else {
         // A paragraph: the lines up to an empty one, an answer or a block of JSX.

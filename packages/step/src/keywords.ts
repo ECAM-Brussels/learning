@@ -152,7 +152,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent.',
+      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`.',
     example:
       "mistake added\n  when length.isEqual(to.add(from).abs())\n  choice J'ai additionné les #axes[axis].coordinate\n  tip Compte les carreaux.\n  example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '5' }",
   },

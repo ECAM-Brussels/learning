@@ -123,7 +123,7 @@ export function proseToJsx(
 }
 
 /** Where a JSX tag that opens at `start` ends, its attributes' braces and strings skipped. */
-function findTagEnd(text: string, start: number) {
+export function findTagEnd(text: string, start: number) {
   for (let i = start; i < text.length; i++) {
     const c = text[i]!
     if (c === '{') {
