@@ -391,6 +391,36 @@ describe('values', () => {
     expect(code).not.toContain('when: ')
   })
 
+  test('in a mistake, a value its steps read, without deciding whether the mistake applies', () => {
+    const code = compile([
+      ...prompt,
+      'grade y.isEqual(1)',
+      'feedback',
+      '  mistake doubled',
+      '    when y.isEqual(2)',
+      '    target = y.add(1)',
+      '    ask Equation { target }',
+      "    example { y: '2' }",
+    ])
+    expect(code).toContain(
+      "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), then: (g) => g.on('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
+    )
+  })
+
+  test('in a guide, a value is refused unless it is a when: the guide applies only when it exists', () => {
+    expect(() =>
+      compile([
+        ...prompt,
+        'grade y.isEqual(1)',
+        'feedback',
+        '  guide back',
+        '    target = y.add(1)',
+        '    ask Equation { target }',
+        "    example { y: '2' }",
+      ]),
+    ).toThrow('Write `when name = …`')
+  })
+
   test('in a branch, must all hold: a condition, and a name the branch narrows', () => {
     const code = compile([
       ...prompt,

@@ -214,7 +214,9 @@ export const stepLanguage: LanguageRegistration = {
           match: '^\\s+(prompt|feedback|choose|move on)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
-        stepCode('data|inputs|grade|answer|accept|when|if|else|example|migration|again|use|each'),
+        stepCode(
+          'data|inputs|options|grade|answer|accept|when|if|else|example|migration|again|use|each',
+        ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
         {

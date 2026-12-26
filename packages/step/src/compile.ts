@@ -340,9 +340,21 @@ export function compileStep(
       (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
     )
     const bindings = binds ? findBindings(line.children) : []
-    if (steps.length > 0 || bindings.length > 0) {
-      out.emit('then: (g) => ')
-      chain(steps, 'g', bindings)
+    // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
+    const values = line.children.flatMap((l) => readDefinition(source, l) ?? [])
+    if (values.length > 0 && line.keyword !== 'mistake')
+      fail(
+        'Write `when name = …`: a guide applies only when its value exists',
+        values[0]!.line.start,
+      )
+    if (steps.length > 0 || bindings.length > 0 || values.length > 0) {
+      out.emit('then: (g) => g')
+      for (const value of values) {
+        out.emit(`.on('${value.name}', `, value.line.start)
+        scopeFunction(value.text, value.start)
+        out.emit(')')
+      }
+      chain(steps, '', bindings)
       out.emit(', ')
     }
     if (!from || line.children.some((l) => l.keyword === 'example')) {
@@ -466,7 +478,17 @@ export function compileStep(
       /^\w+$/.exec(block.rest)?.[0] ?? fail('Name the step: `step Factor`', block.restStart)
     out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
     const lines = block.children
-    const allowed = ['name', 'skill', 'data', 'inputs', 'prompt', 'grade', 'feedback', 'migration']
+    const allowed = [
+      'name',
+      'skill',
+      'data',
+      'inputs',
+      'options',
+      'prompt',
+      'grade',
+      'feedback',
+      'migration',
+    ]
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const line of lines)
       if (!allowed.includes(line.keyword) && !definitions.some((d) => d.line === line))
@@ -499,6 +521,12 @@ export function compileStep(
         if (moment === 'answered') answered.add(value.name)
         computed(value, moment)
       }
+      out.emit(',\n')
+    }
+    const options = find('options')
+    if (options) {
+      out.emit('options: ', options.start)
+      raw(clause(options).text, clause(options).start)
       out.emit(',\n')
     }
     prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
