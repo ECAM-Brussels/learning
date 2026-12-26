@@ -144,17 +144,14 @@ step PythagorasTheorem from MultipleChoice
  * then the square of the side (`PythagorasSquare`).
  */
 fragment backToTheorem: v.InferOutput<typeof PythagorasData> as triangle
-  choose
-    branch write
-      when vertices === undefined
-      when names
-      ask PythagorasEquation { a, b, c, names, rotation }
-      say C'est bien ça : remplace les côtés connus par leurs longueurs.
-      ask PythagorasSquare { a, b, c, names, rotation }
-    branch choose
-      ask PythagorasTheorem sameTriangle(triangle)
-      say Remplace les côtés connus par leurs longueurs.
-      ask PythagorasSquare sameTriangle(triangle)
+  if vertices === undefined && names
+    ask PythagorasEquation { a, b, c, names, rotation }
+    say C'est bien ça : remplace les côtés connus par leurs longueurs.
+    ask PythagorasSquare { a, b, c, names, rotation }
+  else
+    ask PythagorasTheorem sameTriangle(triangle)
+    say Remplace les côtés connus par leurs longueurs.
+    ask PythagorasSquare sameTriangle(triangle)
 
 /**
  * Asks for the exact length of the missing side of a right triangle, given the other two:

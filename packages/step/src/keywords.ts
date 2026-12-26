@@ -1,12 +1,12 @@
 import { type Line, parseLines } from './parse'
 
 /** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
-const chains = ['guide', 'branch', 'each', 'fragment', 'mistake', 'scaffold']
+const chains = ['guide', 'each', 'fragment', 'mistake', 'scaffold']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
 export const texts = ['tell', 'tell again', 'hint', 'choice', 'tip', 'say', 'show', 'ask']
 
-/** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch. */
+/** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch; in a chain, steps. */
 const choosing = ['prompt', ...texts, 'if', 'else']
 
 /**
@@ -201,9 +201,9 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'when',
-    in: ['mistake', 'explain', 'guide', 'branch'],
+    in: ['mistake', 'explain', 'guide'],
     summary:
-      "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.\n\nDans un exercice Python, le `when` d'une erreur lit le code de l'étudiant·e : `when code calls np.arange`, `when code doesn't use for`, `when code matches /range\\(len/`, sans ses commentaires ni ses textes.",
+      "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.\n\nDans un exercice Python, le `when` d'une erreur lit le code de l'étudiant·e : `when code calls np.arange`, `when code doesn't use for`, `when code matches /range\\(len/`, sans ses commentaires ni ses textes.",
     example: 'when attempt.isEqual(expected.negate())',
   },
   {
@@ -230,7 +230,7 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'again',
-    in: ['guide', 'branch', 'each', 'fragment'],
+    in: ['guide', 'each', 'fragment'],
     summary:
       "Une étape de guidage : pose la question de l'exercice à nouveau, sur d'autres données, avant de continuer ; par exemple, factoriser d'abord le facteur qui peut encore l'être.\n\nCe n'est pas la question posée à nouveau à la fin du guidage, que le compilateur écrit seul.",
     example: 'again { expr: reducible, variable }',
@@ -292,19 +292,20 @@ export const keywords: Keyword[] = [
     example: 'each term in terms\n  ask Antiderivative { expr: term, variable }',
   },
   {
-    name: 'choose',
+    name: 'if',
     in: chains,
     summary:
-      "Une étape de guidage : la première `branch` dont le `when` est vrai déroule ses étapes, puis le guidage continue ; une `branch` sans `when`, en dernier, s'applique sinon.\n\nPar exemple, faire écrire le théorème quand les côtés ont des noms, ou le faire choisir sinon.",
+      "Une étape de guidage : les étapes écrites en dessous, seulement si la condition est vraie, puis le guidage continue ; `else if` et `else` donnent les autres. Plusieurs conditions se joignent par `&&`.\n\n`if nom = …` calcule une valeur, et ne s'applique que si elle existe (ni `null` ni `false`) ; `if nom` vérifie qu'une donnée existe. Les étapes en dessous la lisent.\n\nPar exemple, faire écrire le théorème quand les côtés ont des noms, ou le faire choisir sinon.",
     example:
-      'choose\n  branch write\n    when vertices === undefined\n    …\n  branch choose\n    …',
+      'if vertices === undefined && names\n  ask PythagorasEquation { a, b, c, names, rotation }\nelse\n  ask PythagorasTheorem sameTriangle(triangle)',
   },
   {
-    name: 'branch',
-    in: ['choose'],
+    name: 'else',
+    in: chains,
     summary:
-      "Une des suites d'étapes entre lesquelles `choose` choisit : la première dont le `when` est vrai.",
-    example: 'branch write\n  when vertices === undefined\n  ask PythagorasEquation { … }',
+      "Après les étapes d'un `if` : `else if condition` en donne d'autres si la sienne est vraie, `else` celles qui restent ; puis le guidage continue.",
+    example:
+      'if inside = findWrongInside(expr, attempt, variable)\n  ask LinearInside { f: formula(inside), variable }\nelse\n  use checkByDifferentiating',
   },
   {
     name: 'move',
@@ -466,6 +467,15 @@ export const keywords: Keyword[] = [
   },
 ]
 
+/**
+ * The block whose keywords a line may start with, from the blocks it is written in:
+ * in a chain's `if` or `else`, the steps of the chain, and elsewhere, the lines that `if` chooses.
+ */
+function resolveParent(parents: string[]) {
+  const block = parents.findLast((parent) => parent !== 'if' && parent !== 'else')!
+  return chains.includes(block) ? block : parents.at(-1)!
+}
+
 /** The block a line is written in: its parent's keyword, or `top`. */
 function findParents(
   lines: Line[],
@@ -475,7 +485,7 @@ function findParents(
   for (const line of lines) {
     const end = line.children.length > 0 ? findLastEnd(line) : line.end
     if (offset < line.start || offset > end) continue
-    if (offset <= line.end) return [line, parents.at(-1)!]
+    if (offset <= line.end) return [line, resolveParent(parents)]
     return findParents(line.children, offset, [...parents, line.keyword])
   }
   return undefined
@@ -515,7 +525,7 @@ export function listKeywords(source: string, offset: number) {
     parents = [...parents, last.keyword]
     level = last.children
   }
-  const parent = parents.at(-1)!
+  const parent = resolveParent(parents)
   const seen = new Set<string>()
   return keywords.filter((k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name))
 }

@@ -22,39 +22,30 @@ import {
  * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
  */
 fragment breakDown: BreakDownScope
-  choose
-    branch chain
-      when isRule(part, variable, 'chain')
-      ask ChainRule { f: formula(part), variable, notation }
-    branch product
-      when isRule(part, variable, 'product')
-      ask ProductRule { f: formula(part), variable, notation }
-    branch quotient
-      when isRule(part, variable, 'quotient')
-      ask QuotientRule { f: formula(part), variable, notation }
-    branch parts
-      when rule = findRule(part, variable)
-      choose
-        branch announce
-          when countParts(part, variable) > 0
-          say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
-      each inner in listParts(part, variable)
-        ask Derivative { f: formula(inner), variable, notation }
-      say
-        if rule === 'sum'
-          On additionne les dérivées des termes.
-        else if rule === 'constant-multiple'
-          Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
-        else if rule === 'quotient'
-          $#written(part)$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-        else if rule === 'chain'
-          $#written(part)$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
-        else if rule === 'table'
-          Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
-      choose
-        branch part
-          when isOnlyAPart(part, f)
-          ask Derivative { f: formula(part), variable, notation }
+  if isRule(part, variable, 'chain')
+    ask ChainRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'product')
+    ask ProductRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'quotient')
+    ask QuotientRule { f: formula(part), variable, notation }
+  else if rule = findRule(part, variable)
+    if countParts(part, variable) > 0
+      say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
+    each inner in listParts(part, variable)
+      ask Derivative { f: formula(inner), variable, notation }
+    say
+      if rule === 'sum'
+        On additionne les dérivées des termes.
+      else if rule === 'constant-multiple'
+        Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
+      else if rule === 'quotient'
+        $#written(part)$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+      else if rule === 'chain'
+        $#written(part)$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
+      else if rule === 'table'
+        Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
+    if isOnlyAPart(part, f)
+      ask Derivative { f: formula(part), variable, notation }
 
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.

@@ -35,6 +35,24 @@ describe('describeKeyword', () => {
     expect(describeAt(10)?.text).toContain("sur d'autres données")
   })
 
+  test("tells a guide's if as a choice of steps, and the steps below it as steps of the guide", () => {
+    const guide = [
+      'step S',
+      '  feedback',
+      '    guide g',
+      '      if names',
+      '        say Écris le théorème.',
+      '      else',
+      '        tell',
+      '',
+    ].join('\n')
+    const at = (text: string) => describeKeyword(guide, guide.indexOf(text))?.text
+    expect(at('if names')).toContain('Une étape de guidage')
+    expect(at('say Écris')).toContain('le coach dit ce texte')
+    expect(at('else')).toContain("Après les étapes d'un `if`")
+    expect(at('tell')).toBeUndefined()
+  })
+
   test('covers the keyword only, not the text after it', () => {
     const at = source.indexOf('tell') + 'tell '.length
     expect(describeKeyword(source, at)).toBeUndefined()

@@ -28,24 +28,20 @@ import {
  * for an integral that needs a technique, the student chooses it and applies it instead.
  */
 fragment checkByDifferentiating: Data & Inputs
-  choose
-    branch differentiate
-      when integrateByTable(expr, variable) !== undefined
-      say Vérifions ta réponse en la dérivant.
-      ask Derivative { f: attempt, variable }
-      say Compare avec $#expr$, la fonction à intégrer.
-    branch technique
-      use techniqueScaffold
-      say Termine le calcul.
+  if integrateByTable(expr, variable) !== undefined
+    say Vérifions ta réponse en la dérivant.
+    ask Derivative { f: attempt, variable }
+    say Compare avec $#expr$, la fonction à intégrer.
+  else
+    use techniqueScaffold
+    say Termine le calcul.
 
 /** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
 fragment linearInsideOrCheck: Data & Inputs
-  choose
-    branch linear-inside
-      when inside = findWrongInside(expr, attempt, variable)
-      ask LinearInside { f: formula(inside), variable }
-    branch check
-      use checkByDifferentiating
+  if inside = findWrongInside(expr, attempt, variable)
+    ask LinearInside { f: formula(inside), variable }
+  else
+    use checkByDifferentiating
 
 /**
  * The antiderivatives of a sum's terms, asked one after the other:

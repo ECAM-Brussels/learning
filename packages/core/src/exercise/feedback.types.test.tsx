@@ -141,6 +141,21 @@ describe('feedback', () => {
             steps: (g) => g.say(() => null).on('reducible'),
             examples: [],
           },
+          {
+            name: 'both',
+            steps: (g) =>
+              g
+                .on('reducible')
+                .on('degree', ({ reducible }) => {
+                  expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
+                  return reducible.hasSymbol() ? 2 : null
+                })
+                .say(({ degree }) => {
+                  expectTypeOf(degree).toEqualTypeOf<number>()
+                  return null
+                }),
+            examples: [],
+          },
         ],
       }),
     })

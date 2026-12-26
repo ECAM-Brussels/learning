@@ -28,7 +28,45 @@ const imported = Object.values(imports).flatMap((names) =>
   names.map((name) => `$${name.replace(/^type /, '')}`),
 )
 
-const chainKeywords = new Set(['say', 'show', 'ask', 'again', 'use', 'move', 'each', 'choose'])
+const chainKeywords = new Set([
+  'say',
+  'show',
+  'ask',
+  'again',
+  'use',
+  'move',
+  'each',
+  'if',
+  'else',
+  'choose',
+])
+
+/**
+ * The operands of a condition joined by `&&` outside brackets and strings, each with its offset:
+ * `if vertices === undefined && names` holds two, the second of which names a value.
+ */
+function splitConditions(text: string) {
+  const parts: { text: string; start: number }[] = []
+  let depth = 0
+  let from = 0
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]!
+    if (char === '"' || char === "'" || char === '`') {
+      for (i++; i < text.length && text[i] !== char; i++) if (text[i] === '\\') i++
+    } else if ('([{'.includes(char)) depth++
+    else if (')]}'.includes(char)) depth--
+    else if (depth === 0 && text.startsWith('&&', i)) {
+      parts.push({ text: text.slice(from, i), start: from })
+      from = i + 2
+      i++
+    }
+  }
+  parts.push({ text: text.slice(from), start: from })
+  return parts.map((part) => {
+    const leading = part.text.length - part.text.trimStart().length
+    return { text: part.text.trim(), start: part.start + leading }
+  })
+}
 
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
 const blocks = new Set(['step', 'fragment', 'exercise'])
@@ -482,8 +520,13 @@ export function compileStep(
   const chain = (lines: Line[], g: string, bindings: Line[] = []) => {
     out.emit(g)
     for (const line of bindings) bind(line)
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!
       if (!chainKeywords.has(line.keyword)) continue
+      if (line.keyword === 'if') {
+        i += choice(lines.slice(i)) - 1
+        continue
+      }
       const { text, start } = clause(line)
       switch (line.keyword) {
         case 'say':
@@ -540,25 +583,65 @@ export function compileStep(
           out.emit(')')
           break
         }
-        case 'choose':
-          out.emit('.choose([', line.start)
-          for (const branch of line.children) {
-            if (branch.keyword !== 'branch') fail('A `choose` holds `branch` blocks', branch.start)
-            out.emit(`{ name: '${branch.rest}', `, branch.start)
-            whenClause(branch.children, true)
-            bindingCase = branch
-            out.emit('steps: (b) => ')
-            chain(branch.children, 'b', findBindings(branch.children))
-            out.emit(' }, ')
-          }
-          out.emit('])')
+        case 'else':
+          fail('`else` follows the steps of an `if`', line.start)
           break
+        case 'choose':
+          fail('Write `if …` above the steps it chooses, then `else if …` or `else`', line.start)
       }
     }
   }
 
   /**
-   * A `when` of a guide or a branch that names a value, which the case holds for when it exists (neither null nor false),
+   * Steps chosen by conditions, `if`, then any `else if` and an optional `else`: the first that holds,
+   * whose steps run, then what follows. An operand of the condition that names a value,
+   * `if arrow = arrowToDraw(…)` or `if names`, holds when it exists, and the steps read it narrowed.
+   * Returns how many of `lines` it read.
+   */
+  const choice = (lines: Line[]) => {
+    out.emit('.choose([', lines[0]!.start)
+    let read = 0
+    for (;;) {
+      const line = lines[read]!
+      const condition = read === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]?.trim()
+      if (read > 0 && condition === undefined && line.rest !== '')
+        fail('Write `else if …`, or `else` alone', line.restStart)
+      if (read === 0 && condition === '') fail('Write the condition: `if …`', line.start)
+      if (line.children.length === 0)
+        fail('Write the steps it chooses below it, indented', line.start)
+      for (const child of line.children)
+        if (child.keyword === 'when')
+          fail('Write the condition on the line of the `if`', child.start)
+      out.emit('{ ', line.start)
+      const restStart = line.restStart + line.rest.indexOf(condition ?? '')
+      const parts = condition
+        ? splitConditions(condition).map((part) => {
+            const start = restStart + part.start
+            return {
+              ...line,
+              keyword: 'when',
+              rest: part.text,
+              start,
+              restStart: start,
+              end: start + part.text.length,
+              children: [],
+            }
+          })
+        : []
+      whenClause(parts, true)
+      bindingCase = line
+      out.emit('steps: (b) => ')
+      chain(line.children, 'b', findBindings(parts))
+      out.emit(' }, ')
+      read++
+      if (!condition || lines[read]?.keyword !== 'else') break
+    }
+    out.emit('])')
+    return read
+  }
+
+  /**
+   * A `when` of a guide, or an operand of a chain's `if`, that names a value, which the case holds for when it exists (neither null nor false),
    * and what follows reads narrowed: `when arrow = components && !figure ? components : null`,
    * or a name alone, `when names`, of the data or of the feedback's values.
    */
@@ -584,13 +667,13 @@ export function compileStep(
     out.emit(')')
   }
 
-  /** The `when` lines of a guide or a branch that name a value (`readBinding`). */
+  /** The `when` lines of a guide, or the operands of an `if`, that name a value (`readBinding`). */
   const findBindings = (lines: Line[]) =>
     lines.filter((line) => line.keyword === 'when' && readBinding(line))
 
   /**
    * The `possible if` and `when` of a case, as functions of the scope: its `when` lines must all hold.
-   * In a guide or a branch (`binds`), those that name a value are steps of its chain instead (`findBindings`).
+   * In a guide or a chain's `if` (`binds`), those that name a value are steps of its chain instead (`findBindings`).
    */
   const whenClause = (lines: Line[], binds: boolean) => {
     for (const keyword of ['possible if', 'when']) {
@@ -598,7 +681,7 @@ export function compileStep(
       if (keyword === 'when' && !binds)
         for (const line of found)
           if (/^[A-Za-z_]\w*\s*=(?!=)/.test(clause(line).text))
-            fail('Only a guide or a branch names a value in its `when`', line.start)
+            fail('Only a guide names a value in its `when`', line.start)
       if (found.length === 0) continue
       out.emit(`${keyword === 'possible if' ? 'possible' : keyword}: `, found[0]!.start)
       const several = found.length > 1

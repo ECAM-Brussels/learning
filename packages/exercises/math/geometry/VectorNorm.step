@@ -85,15 +85,11 @@ step VectorNorm
       test { components: ['3', '4'], attempt: '-5' }
 
     guide right-triangle
-      choose
-        branch arrow
-          when arrow = arrowToDraw(components, figure)
-          say Représentons $\vec v$ dans un repère.
-          ask VectorArrow { components: arrow }
-      choose
-        branch naming
-          when A === undefined
-          say Appelons A l'origine et B l'extrémité de la flèche.
+      if arrow = arrowToDraw(components, figure)
+        say Représentons $\vec v$ dans un repère.
+        ask VectorArrow { components: arrow }
+      if A === undefined
+        say Appelons A l'origine et B l'extrémité de la flèche.
       use buildRightTriangle
       say C'est la norme de $#vectorName$.
       test { components: ['3', '4'], attempt: '6' }

@@ -145,25 +145,25 @@ comme une figure montrée sous condition :
 
 ## Les clauses
 
-| Clause                                                                                 | Où                  | Ce qu'elle donne                                      |
-| -------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
-| `name`, `skill`                                                                        | `step`              | son nom permanent et sa compétence                    |
-| `data`, `data … as x`, `inputs`                                                        | `step`              | les schémas de ses données et de ses réponses         |
-| `x = …`                                                                                | `step`              | une valeur calculée, avant ou après la réponse        |
-| `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
-| `grade`                                                                                | `step`              | la correction                                         |
-| `options`                                                                              | `step`              | les options par défaut, `video`…                      |
-| `migration`, `migration rename a to b`                                                 | `step`              | une migration des réponses enregistrées               |
-| `then`                                                                                 | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu     |
-| `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
-| `answer`, `accept`, `ask`                                                              | `feedback`          | la bonne réponse, d'autres justes, la question finale |
-| `testData`                                                                             | `feedback`          | les données des tests qui n'écrivent que la réponse   |
-| `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
-| `when`, `test`                                                                         | un cas              | quand il s'applique, et une réponse qui y mène        |
-| `possible if`                                                                          | `mistake`           | si l'erreur peut se produire avec ces données         |
-| `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
-| `tell`, `tell again`, `hint`, `choice`, `tip`                                          | `mistake`           | ce que dit le coach                                   |
-| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
+| Clause                                                                             | Où                  | Ce qu'elle donne                                      |
+| ---------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                    |
+| `data`, `data … as x`, `inputs`                                                    | `step`              | les schémas de ses données et de ses réponses         |
+| `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse        |
+| `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                       |
+| `grade`                                                                            | `step`              | la correction                                         |
+| `options`                                                                          | `step`              | les options par défaut, `video`…                      |
+| `migration`, `migration rename a to b`                                             | `step`              | une migration des réponses enregistrées               |
+| `then`                                                                             | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu     |
+| `x = …`                                                                            | `feedback`          | une valeur que seuls les cas lisent                   |
+| `answer`, `accept`, `ask`                                                          | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `testData`                                                                         | `feedback`          | les données des tests qui n'écrivent que la réponse   |
+| `explain`, `mistake`, `guide`                                                      | `feedback`          | un cas, nommé                                         |
+| `when`, `test`                                                                     | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `possible if`                                                                      | `mistake`           | si l'erreur peut se produire avec ces données         |
+| `when x = …`, `when x`                                                             | `guide`             | une valeur qui doit exister, que la suite lit         |
+| `tell`, `tell again`, `hint`, `choice`, `tip`                                      | `mistake`           | ce que dit le coach                                   |
+| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `if`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
 ou une seule, avec ses clauses à elle en dessous (`possible if`, `test`…), par `mistake from distanceMistakes.lengthsAdded`.
@@ -177,6 +177,23 @@ pour la donner d'un coup à une fonction ou à un composant : `computeSquare(tr
 Une vérification peut attendre SymAPI : `grade`, `when` et `possible if` l'attendent seuls,
 `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+Dans un guidage, `if condition` déroule les étapes écrites en dessous si elle tient,
+`else if` et `else` donnent les autres, puis le guidage continue ;
+un `if` sans `else` est une étape facultative.
+Ses conditions se joignent par `&&`,
+et `if arrow = arrowToDraw(components, figure)` ou `if names` ne s'applique que si la valeur existe,
+que ses étapes lisent alors :
+
+```step
+    guide right-triangle
+      if arrow = arrowToDraw(components, figure)
+        say Représentons $\vec v$ dans un repère.
+        ask VectorArrow { components: arrow }
+      if A === undefined
+        say Appelons A l'origine et B l'extrémité de la flèche.
+      use buildRightTriangle
+```
+
 Une valeur d'une erreur, `side = findSide(name)`, se lit dans ses textes comme dans ses étapes.
 Quand la plupart des erreurs mènent à la même construction,
 `scaffold` l'écrit une fois, sous `feedback` : elle devient celle de chaque erreur qui n'a pas d'étapes à elle,

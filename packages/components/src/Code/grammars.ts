@@ -297,7 +297,7 @@ export const stepLanguage: LanguageRegistration = {
           // `mistake trig-sign from diagnosis` names the case that the helper makes;
           // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
           match:
-            '^\\s+(mistake|guide|branch|explain)(?:\\s+(?!from\\b)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+            '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\b)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
           captures: {
             1: { name: 'keyword.control.step' },
             2: { name: 'entity.name.function.step' },
@@ -316,7 +316,7 @@ export const stepLanguage: LanguageRegistration = {
           patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
         },
         {
-          match: '^\\s+(prompt|then|feedback|scaffold|choose|move on|math)\\s*$',
+          match: '^\\s+(prompt|then|feedback|scaffold|move on|math)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(

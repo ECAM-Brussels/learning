@@ -99,7 +99,8 @@ type MovedOn = { readonly movedOn: true }
 
 /** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
 type Branch<Scope, DataInput> = {
-  name: string
+  /** What the branch is for, to whoever reads the code: the chain never reads it. */
+  name?: string
   when?: (scope: Scope) => MaybeAsync<boolean>
   steps: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
 }
@@ -141,7 +142,7 @@ type MayFail<Scope> = {
 }[keyof Scope] &
   string
 
-/** A guide's chain, which may start with the value it waits for. */
+/** A guide's chain, which may start with the values it waits for. */
 type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
   /**
    * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
@@ -152,14 +153,14 @@ type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
   on: {
     <K extends MayFail<Scope>>(
       name: K,
-    ): Chain<
+    ): GuideChain<
       Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>,
       DataInput
     >
     <N extends string, V>(
       name: N & Fresh<N, Scope>,
       value: (scope: Scope) => V & (V extends PromiseLike<unknown> ? never : unknown),
-    ): Chain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput>
+    ): GuideChain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput>
   }
   /**
    * Adds the values `values` returns to the scope, for what follows,
@@ -168,7 +169,7 @@ type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
    */
   withValues: <V extends object>(
     values: (scope: Scope) => V & ([keyof V & keyof Scope] extends [never] ? unknown : never),
-  ) => Chain<Simplify<Scope & V>, DataInput>
+  ) => GuideChain<Simplify<Scope & V>, DataInput>
 }
 
 /**
@@ -289,7 +290,7 @@ type Op =
   | {
       kind: 'choose'
       branches: {
-        name: string
+        name?: string
         when?: (scope: object) => MaybeAsync<boolean>
         ops: readonly Op[]
       }[]
@@ -330,7 +331,7 @@ class Recorder {
   }
   choose(
     branches: {
-      name: string
+      name?: string
       when?: (scope: object) => MaybeAsync<boolean>
       steps: (chain: Recorder) => Recorder
     }[],
@@ -391,15 +392,22 @@ type AnySpec = {
 
 const holds = (value: unknown) => value !== null && value !== undefined && value !== false
 
-/** Whether a guide or a branch holds: its `when`, and the value its chain starts `on`. */
+/** Whether a guide or a branch holds: its `when`, and each value its chain starts `on`, in order. */
 async function branchHolds(
   when: ((scope: object) => MaybeAsync<boolean>) | undefined,
   ops: readonly Op[],
   scope: Record<string, unknown>,
 ) {
-  const first = ops[0]
-  if (first?.kind === 'on' && !holds(first.value ? first.value(scope) : scope[first.name]))
-    return false
+  let bound = scope
+  for (const op of ops) {
+    if (op.kind === 'withValues') bound = { ...bound, ...op.values(bound) }
+    else if (op.kind !== 'on') break
+    else {
+      const value = op.value ? op.value(bound) : bound[op.name]
+      if (!holds(value)) return false
+      bound = { ...bound, [op.name]: value }
+    }
+  }
   return when ? when(scope) : true
 }
 

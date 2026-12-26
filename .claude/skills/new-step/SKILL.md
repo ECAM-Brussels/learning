@@ -121,6 +121,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Name values for a teacher who reads the file, not a programmer:
   a helper that needs the whole scope takes the name the step gives it, `data PythagorasData as triangle`, then `computeSquare(triangle)`,
   or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
+  A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
+  `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
   It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
   edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;

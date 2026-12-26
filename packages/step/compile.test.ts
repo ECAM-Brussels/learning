@@ -433,21 +433,75 @@ describe('values', () => {
     ).toThrow('Write `when name = …`')
   })
 
-  test('in a branch, must all hold: a condition, and a name the branch narrows', () => {
+  test("in a guide's if, must all hold: a condition, and a name the steps read narrowed", () => {
     const code = compile([
       ...prompt,
       'grade y.isEqual(1)',
       'feedback',
       '  guide back',
-      '    choose',
-      '      branch write',
-      '        when vertices === undefined',
-      '        when names',
-      '        ask Equation { names }',
+      '    if vertices === undefined && names',
+      '      ask Equation { names }',
+      '    else',
+      '      say Choisis le théorème.',
       "    test { y: '2' }",
     ])
     expect(code).toContain(
-      "{ name: 'write', when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }",
+      ".choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }, { steps: (b) => b.say(",
+    )
+  })
+
+  test('in a guide, an if without else whose steps run only when its value exists, and what follows always', () => {
+    const code = compile([
+      ...prompt,
+      'grade y.isEqual(1)',
+      'feedback',
+      '  guide back',
+      '    if arrow = findArrow(y)',
+      '      ask Equation { names: arrow }',
+      '    else if y.isEqual(3)',
+      '      say Trois.',
+      '    say Ensuite.',
+      "    test { y: '2' }",
+    ])
+    expect(code).toContain(
+      "steps: (g) => g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })) }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
+    )
+    expect(code).toMatch(/\]\)\.say\(\(scope\) => <>Ensuite\.<\/>\)/)
+  })
+
+  test("in a guide's if, two values that must both exist, the second reading the first", () => {
+    const code = compile([
+      ...prompt,
+      'grade y.isEqual(1)',
+      'feedback',
+      '  guide back',
+      '    if arrow = findArrow(y) && names = arrow.names',
+      '      ask Equation { names }',
+      "    test { y: '2' }",
+    ])
+    expect(code).toContain(
+      "g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).on('names', (scope) => (scope.arrow.names)).ask(",
+    )
+  })
+
+  test("refuse a guide's if whose condition is written below it, and choose, which if replaced", () => {
+    const guide = (lines: string[]) =>
+      compile([
+        ...prompt,
+        'grade y.isEqual(1)',
+        'feedback',
+        '  guide back',
+        ...lines,
+        "    test { y: '2' }",
+      ])
+    expect(() => guide(['    if y.isEqual(2)', '      when names', '      say Deux.'])).toThrow(
+      'Write the condition on the line of the `if`',
+    )
+    expect(() =>
+      guide(['    choose', '      branch two', '        when y.isEqual(2)', '        say Deux.']),
+    ).toThrow('Write `if …`')
+    expect(() => guide(['    else', '      say Deux.'])).toThrow(
+      '`else` follows the steps of an `if`',
     )
   })
 
@@ -461,7 +515,7 @@ describe('values', () => {
         '    when m = y',
         "    test { y: '2' }",
       ]),
-    ).toThrow('Only a guide or a branch names a value')
+    ).toThrow('Only a guide names a value')
   })
 })
 

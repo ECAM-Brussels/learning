@@ -116,7 +116,52 @@ const Difference = createStep({
 
 testFeedback(Difference)
 
+const Double = createStep({
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      2 × {ctx.data.a} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === 2 * ctx.data.a,
+  feedback: feedback({
+    guides: [
+      {
+        name: 'both',
+        steps: (g) =>
+          g
+            .choose([
+              {
+                steps: (b) =>
+                  b
+                    .on('half', ({ a }) => (a % 2 === 0 ? a / 2 : null))
+                    .on('third', ({ a }) => (a % 3 === 0 ? a / 3 : null))
+                    .say(({ half, third }) => `${half} et ${third}.`),
+              },
+              { steps: (b) => b.say(() => 'Ajoute-le à lui-même.') },
+            ])
+            .say(() => 'Recommence.'),
+        examples: [{ a: 4, b: 0, answer: '9' }],
+      },
+    ],
+  }),
+})
+
+testFeedback(Double)
+
 describe('a feedback written as its cases', () => {
+  testConversation(
+    'a branch whose second value is missing: the next branch, then what follows',
+    () => <Double a={4} b={0} />,
+    [
+      answers(Double, '9'),
+      shows('Ajoute-le à lui-même.'),
+      shows('Recommence.'),
+      answers(Double, '8'),
+      ends(),
+    ],
+  )
+
   testConversation(
     'a correction to read, then what follows, without the question again',
     () => (
