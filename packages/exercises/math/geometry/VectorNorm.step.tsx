@@ -2,7 +2,6 @@
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
 import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
   AxesFigure,
@@ -92,8 +91,7 @@ return (<>
 </> : (scope.figure) ? <><p>Calcule la valeur exacte de la norme du vecteur {$step.tex`\vec v`} représenté ci-dessous.</p>
 </> : (scope.components) ? <><p>Calcule la valeur exacte de la norme du vecteur {$step.tex`\vec v${scope.components.coordinates()}`}.</p>
 </> : null}
-<Show when={scope.figure}>
-      <AxesFigure
+{(scope.figure) ? <><AxesFigure
         from={scope.from.N()}
         to={scope.to.N()}
         vector={scope.name}
@@ -101,7 +99,7 @@ return (<>
         triangle={scope.triangle}
         legs={scope.legs}
       />
-    </Show>
+</> : null}
 <$components.Attempt>{$step.tex`\|${scope.name}\| =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },

@@ -1,5 +1,4 @@
 import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
   AxesFigure,
@@ -88,7 +87,7 @@ step VectorNorm
       Calcule la valeur exacte de la norme du vecteur $\vec v$ représenté ci-dessous.
     else if components
       Calcule la valeur exacte de la norme du vecteur $\vec v#components.coordinates()$.
-    <Show when={figure}>
+    if figure
       <AxesFigure
         from={from.N()}
         to={to.N()}
@@ -97,7 +96,6 @@ step VectorNorm
         triangle={triangle}
         legs={legs}
       />
-    </Show>
     attempt $\|#name\| =$ #fields.attempt
 
   grade attempt.isEqual(expected)

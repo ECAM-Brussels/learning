@@ -3,7 +3,6 @@ import * as $step from '@learning/core'
 import * as $components from '@learning/components'
 import { Board, PointInput } from '@learning/components'
 import { type Expression, schemas, vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { AxesFigure, drawable } from './distance'
 /** The data of `VectorFromPoints`: the points `A` and `B`. */
@@ -49,9 +48,8 @@ const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draf
 return (<>
 <p>Dans un repère orthonormé, on donne les points {$step.tex`A${scope.A.coordinates()}`} et {$step.tex`B${scope.B.coordinates()}`}.
     Calcule les composantes du vecteur {$step.tex`\overrightarrow{AB}`}.</p>
-<Show when={scope.figure}>
-      <AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" />
-    </Show>
+{(scope.figure) ? <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" />
+</> : null}
 <$components.Attempt>{$step.tex`\overrightarrow{AB}`} ( {scope.fields.attemptX}{'\u202f'}; {scope.fields.attemptY} )</$components.Attempt>
 </>)
 },
@@ -124,10 +122,11 @@ return (<>
 </>)
 },
 feedback: $step.feedback({
+answer: (scope) => ({ attempt: scope.expected }),
 guides: [
-{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), steps: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1] }, ] }, 
-{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), steps: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5] }, ] }, 
-{ name: 'ordinate-wrong', steps: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1] }, ] }, 
+{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), steps: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1], }, ] }, 
+{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), steps: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5], }, ] }, 
+{ name: 'ordinate-wrong', steps: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1], }, ] }, 
 ],
 }),
 migrations: [({ data, state: { tip, ...state } }) => ({ data, state: { ...state, attempt: tip } }), ],

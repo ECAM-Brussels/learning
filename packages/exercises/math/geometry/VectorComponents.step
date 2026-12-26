@@ -1,6 +1,5 @@
 import { Board, PointInput } from '@learning/components'
 import { type Expression, schemas, vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { AxesFigure, drawable } from './distance'
 
@@ -46,9 +45,8 @@ step VectorFromPoints
   prompt
     Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
     Calcule les composantes du vecteur $\overrightarrow{AB}$.
-    <Show when={figure}>
+    if figure
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
-    </Show>
     attempt $\overrightarrow{AB}$ ( #fields.attemptX ; #fields.attemptY )
 
   grade [attemptX.isEqual(AB.components[0]!), attemptY.isEqual(AB.components[1]!)]
@@ -138,17 +136,20 @@ step VectorArrow
   grade attempt.every((c, i) => c === expected[i])
 
   feedback
+    answer { attempt: expected }
+    given { components: ['-2', '5'] }
+
     guide both-wrong
       when attempt[0] !== expected[0] && attempt[1] !== expected[1]
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
-      example { components: ['-2', '5'], attempt: [1, 1] }
+      example { attempt: [1, 1] }
 
     guide abscissa-wrong
       when attempt[0] !== expected[0]
       say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
-      example { components: ['-2', '5'], attempt: [1, 5] }
+      example { attempt: [1, 5] }
 
     guide ordinate-wrong
       say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
-      example { components: ['-2', '5'], attempt: [-2, 1] }
+      example { attempt: [-2, 1] }
   migration rename tip to attempt
