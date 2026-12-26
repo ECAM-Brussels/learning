@@ -35,6 +35,23 @@ export type Question = Data & { radians: Expression<'output'>; expected: Express
 const inUnit = (data: Data, radians: Expression<'output'>) =>
   data.unit === 'degrees' ? radians.toDegrees() : radians
 
+/** The angle asked in radians: the inverse of its ratio, at the ratio of the two sides known. */
+export const computeRadians = (data: Data) =>
+  expr(`${data.ratio.inverse}\\left(\\frac{${data.ratio.num}}{${data.ratio.den}}\\right)`).subs(
+    known(data),
+  )
+
+/** A right angle in `unit`, 90 or `\frac{\pi}{2}`. */
+export const rightAngle = (unit: Data['unit']) =>
+  expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}')
+
+/** The angles a student finds who takes the opposite side for the adjacent one: the ratio upside down. */
+export const findSwappedSidesAngles = (data: Data) =>
+  angleFrom(data, data.ratio.inverse, data.ratio.den, data.ratio.num)
+
+/** `value` rounded to `decimals` decimals. */
+export const roundTo = (value: Expression<'output'>, decimals: number) => expr(value.N(decimals))
+
 /** The angle whose ratio `inverse` gives `num / den`, none when a sine or cosine is above 1. */
 export const angleFrom = (data: Data, inverse: string, num: string, den: string) => {
   const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
@@ -59,6 +76,14 @@ export async function findRounding({
       return k
   return null
 }
+
+/** Whether the answer is the angle rounded to fewer decimals than asked. */
+export const isRoundedToFewer = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRounding(data)) !== null
+
+/** Whether the answer comes from the ratio rounded before taking its inverse. */
+export const isFromRoundedRatio = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRatioRounding(data, data.attempt)) !== undefined
 
 /**
  * Whether the angle comes from its ratio rounded first, to 0, 1 or 2 decimals, then its inverse taken:

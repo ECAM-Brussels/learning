@@ -210,7 +210,7 @@ const tests: Record<string, () => Promise<void>> = {
       )
     }
     const norm = await lines('packages/exercises/math/geometry/VectorNorm.step')
-    const helper = norm.findIndex((token) => token.c.trim() === 'distance.lengths')
+    const helper = norm.findIndex((token) => token.c.trim() === 'distanceMistakes.lengthsAdded')
     assert.match(norm[helper]?.t ?? '', /entity\.name\.function\.step/)
     const from = norm.slice(0, helper).findLast((token) => token.c.trim() !== '')
     assert.ok(from)
@@ -219,7 +219,7 @@ const tests: Record<string, () => Promise<void>> = {
     const derivative = await lines('packages/exercises/math/calculus/Derivative.step')
     const name = derivative.findIndex((token) => token.c.trim() === 'trig-sign')
     assert.match(derivative[name]?.t ?? '', /entity\.name\.function\.step/)
-    const caseHelper = derivative.slice(name).find((token) => token.c.trim() === 'comesFrom')
+    const caseHelper = derivative.slice(name).find((token) => token.c.trim() === 'diagnosis')
     assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
   },
 
@@ -359,9 +359,9 @@ const tests: Record<string, () => Promise<void>> = {
     const at =
       document.getText().indexOf('Calcule la longueur $#names$.') +
       'Calcule la longueur $#names$.'.length
-    await whileTyped(document, at, ' #axes[axis].', async () => {
-      const items = await completeAt(document, at + ' #axes[axis].'.length, 'coordinate')
-      assert.deepEqual(items.toSorted(), ['axis', 'coordinate', 'letter'])
+    await whileTyped(document, at, ' #axis.', async () => {
+      const items = await completeAt(document, at + ' #axis.'.length, 'coordinates')
+      assert.deepEqual(items.toSorted(), ['coordinates', 'index', 'letter', 'name'])
     })
   },
 

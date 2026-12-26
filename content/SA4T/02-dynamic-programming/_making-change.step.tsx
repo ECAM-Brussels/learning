@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const MinCoins = () => {
 return (
 <PythonCode
@@ -27,7 +27,7 @@ def min_coins(coins, amount):
     return M(amount)`
 return {
 [`\`min_coins\` is correct`]: expect.function('min_coins').toBehaveLike($model, [`min_coins([1, 3, 4], 6)`, `min_coins([1, 5, 10, 25], 63)`, `min_coins([1, 7, 10], 14)`, `min_coins([1, 2, 5], 0)`, ]),
-[`${fast}`]: expect.function('min_coins').toBehaveLike($model, [`min_coins([1, 5, 6, 9], 150)`, ]),
+[`${fastEnough}`]: expect.function('min_coins').toBehaveLike($model, [`min_coins([1, 5, 6, 9], 150)`, ]),
 }
 }}
 solution={{ code: `def min_coins(coins, amount):

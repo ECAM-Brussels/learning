@@ -1,5 +1,5 @@
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 
 exercise WriteKnapsack from PythonCode
   skill algorithms/dynamic-programming/recurrence
@@ -31,7 +31,7 @@ exercise WriteKnapsack from PythonCode
     knapsack([10, 20, 30], [60, 100, 120], 50)
     knapsack([5], [10], 4)
     knapsack([], [], 10)
-  check #fast
+  check #fastEnough
     knapsack([40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5, 33, 39, 10, 17, 20], [25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98, 74, 47, 20, 63, 95, 30], 400)
   solution
     def knapsack(weights, values, capacity):

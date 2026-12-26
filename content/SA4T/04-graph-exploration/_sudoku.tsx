@@ -16,6 +16,9 @@ export const PUZZLE = [
   [0, 0, 0, 0, 8, 0, 0, 7, 9],
 ]
 
+/** A grid with no digit at all. */
+export const EMPTY = Array.from({ length: 9 }, () => Array<number>(9).fill(0))
+
 /** A solved grid where the top left cell has been emptied and its neighbour changed, so no digit fits there. */
 export const NO_SOLUTION = [
   [0, 5, 4, 6, 7, 8, 9, 1, 2],

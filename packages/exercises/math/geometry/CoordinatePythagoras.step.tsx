@@ -1,8 +1,8 @@
 // Generated from CoordinatePythagoras.step by @learning/step: edit that file, then run `bun run steps`.
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { AxesFigure, rightTriangleScaffold } from './distance'
-import { CoordinatePythagorasData, distance } from './CoordinatePythagoras.helpers'
+import { AxesFigure, buildRightTriangle } from './distance'
+import { CoordinatePythagorasData, distanceMistakes } from './CoordinatePythagoras.helpers'
 /**
  * Asks for the exact length `AB` of the segment between two points given by their coordinates, `A` and `B`,
  * in Pythagoras's words: the hypotenuse of the right triangle `ABC` whose sides are parallel to the axes,
@@ -41,26 +41,26 @@ return (<>
 </>)
 },
 feedback: $feedback({
-compute: (v) => v.answered('from', (scope) => {
-const from = scope.A
-return from
-}).answered('to', (scope) => {
-const to = scope.B
-return to
+compute: (v) => v.answered('start', (scope) => {
+const start = scope.A
+return start
+}).answered('end', (scope) => {
+const end = scope.B
+return end
 }),
 answer: (scope) => ({ attempt: scope.AB }),
 correctExamples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{25}', }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ ...distance.lengths, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7', }, ] }, 
-{ ...distance.square, examples: [{ A: ['1', '1'], B: ['-2', '5'], attempt: '\\sqrt{7}' }, ] }, 
-{ ...distance.sum, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}', }, ] }, 
-{ ...distance.root, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '25', }, ] }, 
-{ ...distance.originB, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}', }, ] }, 
-{ ...distance.originA, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}', }, ] }, 
-{ ...distance.negative, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '-5', }, ] }, 
+{ ...distanceMistakes.lengthsAdded, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7', }, ] }, 
+{ ...distanceMistakes.negativeSquare, examples: [{ A: ['1', '1'], B: ['-2', '5'], attempt: '\\sqrt{7}' }, ] }, 
+{ ...distanceMistakes.coordinatesAdded, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}', }, ] }, 
+{ ...distanceMistakes.rootForgotten, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '25', }, ] }, 
+{ ...distanceMistakes.originToB, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{20}', }, ] }, 
+{ ...distanceMistakes.originToA, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{5}', }, ] }, 
+{ ...distanceMistakes.negativeRoot, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '-5', }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', steps: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6', }, ] }, 
+{ name: 'right-triangle', steps: (g) => g.use(buildRightTriangle).say((scope) => <>C'est la longueur {$tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6', }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
@@ -71,7 +71,7 @@ return (scope.attempt.isEqual(scope.AB)
 },
 })
 void (() => {
-const read = $checkRead([distance.lengths, distance.square, distance.sum, distance.root, distance.originB, distance.originA, distance.negative, rightTriangleScaffold, ])
-read('from')
-read('to')
+const read = $checkRead([distanceMistakes.lengthsAdded, distanceMistakes.negativeSquare, distanceMistakes.coordinatesAdded, distanceMistakes.rootForgotten, distanceMistakes.originToB, distanceMistakes.originToA, distanceMistakes.negativeRoot, buildRightTriangle, ])
+read('start')
+read('end')
 })

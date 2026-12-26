@@ -1,5 +1,5 @@
 import { PythonCode } from '@learning/exercises/python/Code'
-import { NO_SOLUTION, PUZZLE } from './_sudoku'
+import { EMPTY, NO_SOLUTION, PUZZLE } from './_sudoku'
 
 exercise Allowed from PythonCode
   skill algorithms/graphs/dfs
@@ -70,7 +70,7 @@ exercise Solve from PythonCode
   check The grid of the slides
     solve with PUZZLE
   check An empty grid
-    solve with Array.from({ length: 9 }, () => Array<number>(9).fill(0))
+    solve with EMPTY
   check A grid with no solution
     solve with NO_SOLUTION
     checker

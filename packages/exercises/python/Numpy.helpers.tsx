@@ -18,3 +18,12 @@ export const VectorizationData = {
 }
 
 export const NormData = { x: v.array(v.number()) }
+
+/** A list of numbers as Python writes it, `[1,2,3]`. */
+export const pythonList = (values: readonly (number | string)[]) => `[${values.join(',')}]`
+
+/** A column vector's coordinates, one per line of a `pmatrix`, each written by `write`. */
+export const column = (
+  values: readonly (number | string)[],
+  write: (x: string) => string = String,
+) => values.map((value) => write(String(value))).join('\\\\')

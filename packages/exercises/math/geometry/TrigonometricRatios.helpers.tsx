@@ -73,16 +73,35 @@ export function sameAngle(data: AngleTriangle) {
 
 export const hat = (vertex: string) => `\\widehat{${vertex}}`
 
-/** The names of the sides and the position of the vertex asked, 2 for the right angle, of `OppositeSide`'s data. */
+/**
+ * What `OppositeSide` asks about: the names of the sides, the side opposite the vertex asked (`a`, `b` or `c`) and its name,
+ * the vertex, and the angle that the figure marks, `A` or `B`, none for the right angle.
+ */
 export function findOpposite(data: { vertices?: string; names?: string; vertex?: string }) {
-  if (data.vertices === undefined) {
-    const [a = 'a', b = 'b', c = 'c'] = data.names ?? 'abc'
-    return { sides: { a, b, c }, position: 2 }
-  }
+  const [a = 'a', b = 'b', c = 'c'] = data.names ?? 'abc'
+  const sides = data.vertices === undefined ? { a, b, c } : sidesJoining(data.vertices)
+  const vertex = data.vertex ?? data.vertices?.[2] ?? ''
+  const position = data.vertices === undefined ? 2 : data.vertices.indexOf(vertex)
+  const side = (['a', 'b', 'c'] as const)[position] ?? 'c'
   return {
-    sides: sidesJoining(data.vertices),
-    position: data.vertices.indexOf(data.vertex ?? data.vertices[2]!),
+    sides,
+    side,
+    name: sides[side],
+    vertex,
+    isRightAngle: side === 'c',
+    markedAngle: side === 'a' ? ('A' as const) : side === 'b' ? ('B' as const) : undefined,
+    choices: { a: tex`${sides.a}`, b: tex`${sides.b}`, c: tex`${sides.c}` },
   }
+}
+
+/** The name of the side the student picked, `a`, `b` or `c`, among `sides`. */
+export const namePicked = (sides: Record<Side, string>, selection: string[]) =>
+  sides[selection[0] as Side]
+
+/** The two ratios other than `ratio`, for its wrong choices. */
+export const listOtherRatios = (ratio: { fn: string }) => {
+  const [first, second] = Object.values(ratios).filter((other) => other.fn !== ratio.fn)
+  return [first!, second!] as const
 }
 
 /** The data of `OppositeSide`: a triangle with its vertices named and one of them, or its sides named by letters. */
@@ -111,10 +130,15 @@ export const AngleTriangleData = v.pipe(
   }),
 )
 
-/** An equality between `fn` of the angle and a ratio of two sides, by their names. */
-export const relate = (
+/**
+ * The equality between `ratio.fn` of the angle and the ratio of its two sides, by their names:
+ * with `swapped`, the sides upside down; with `instead`, another function of the angle with the same sides.
+ */
+export const writeEquality = (
   data: { angle: string; sides: Record<Side, string> },
-  fn: string,
-  num: Side,
-  den: Side,
-) => tex`${fn} ${hat(data.angle)} = \frac{${data.sides[num]}}{${data.sides[den]}}`
+  ratio: { fn: string; num: Side; den: Side },
+  { swapped = false, instead }: { swapped?: boolean; instead?: { fn: string } } = {},
+) => {
+  const [num, den] = swapped ? [ratio.den, ratio.num] : [ratio.num, ratio.den]
+  return tex`${(instead ?? ratio).fn} ${hat(data.angle)} = \frac{${data.sides[num]}}{${data.sides[den]}}`
+}

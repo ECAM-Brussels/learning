@@ -1,17 +1,18 @@
 // Generated from TrigonometricRatios.step by @learning/step: edit that file, then run `bun run steps`.
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { MultipleChoice, tex } from '@learning/core'
+import { MultipleChoice } from '@learning/core'
 import * as v from 'valibot'
-import { RightTriangleFigure, type Side } from './RightTriangle'
+import { RightTriangleFigure } from './RightTriangle'
 import {
   AngleTriangleData,
   OppositeSideData,
   adjacent,
   findOpposite,
   hat,
-  ratios,
-  relate,
+  listOtherRatios,
+  namePicked,
+  writeEquality,
 } from './TrigonometricRatios.helpers'
 /**
  * Asks which side of a right triangle is opposite one of its vertices, `vertex`:
@@ -32,36 +33,35 @@ name: "math/geometry/TrigonometricRatios/OppositeSide",
 skill: (scope) => ((scope.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')),
 data: (scope) => {
 $checkModuleName<typeof scope>()('hat')
-$checkModuleName<typeof scope>()('tex')
 $checkModuleName<typeof scope>()('findOpposite')
 return ((scope) => ({
 prompt: <>
-{(scope.found.position !== 2) ? <><p>Quel côté est opposé à l'angle {$tex`${hat(scope.vertex ?? '')}`}{'\u202f'}?</p>
-</> : <><p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>
+{(scope.opposite.isRightAngle) ? <><p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>
+</> : <><p>Quel côté est opposé à l'angle {$tex`${hat(scope.opposite.vertex)}`}{'\u202f'}?</p>
 </>}
 <RightTriangleFigure
       a={scope.a}
       b={scope.b}
       c={scope.c}
-      ask={scope.found.position === 0 ? 'A' : scope.found.position === 1 ? 'B' : undefined}
-      sides={scope.found.sides}
+      ask={scope.opposite.markedAngle}
+      sides={scope.opposite.sides}
       vertices={scope.vertices}
       rotation={scope.rotation}
     />
 </>,
-choices: { a: tex`${scope.found.sides.a}`, b: tex`${scope.found.sides.b}`, c: tex`${scope.found.sides.c}` },
-answer: (['a', 'b', 'c'] as const)[scope.found.position]!,
+choices: scope.opposite.choices,
+answer: scope.opposite.side,
 shuffle: true,
-}))($flatScope({ found: findOpposite(scope) }, scope))
+}))($flatScope({ opposite: findOpposite(scope) }, scope))
 },
 feedback: $feedback({
-compute: (v) => v.answered('found', (scope) => {
-const found = findOpposite(scope)
-return found
+compute: (v) => v.answered('opposite', (scope) => {
+const opposite = findOpposite(scope)
+return opposite
 }),
 guides: [
-{ name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
-{ name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
+{ name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$tex`${scope.opposite.name}`}, le seul côté qui ne passe pas par {$tex`${scope.opposite.vertex}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
+{ name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$tex`${namePicked(scope.opposite.sides, scope.selection)}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
 ],
 }),
 })
@@ -89,8 +89,8 @@ name: "math/geometry/TrigonometricRatios/AngleRelation",
 skill: "geometry/trigonometry/ratios",
 data: (scope) => {
 $checkModuleName<typeof scope>()('hat')
-$checkModuleName<typeof scope>()('relate')
-$checkModuleName<typeof scope>()('ratios')
+$checkModuleName<typeof scope>()('writeEquality')
+$checkModuleName<typeof scope>()('listOtherRatios')
 return ((scope) => ({
 prompt: <>
 <p>Quelle égalité relie l'angle {$tex`${hat(scope.angle)}`} aux deux côtés connus{'\u202f'}?</p>
@@ -98,14 +98,14 @@ prompt: <>
 </>,
 choices: 
     {
-      right: relate(scope, scope.ratio.fn, scope.ratio.num, scope.ratio.den),
-      swapped: relate(scope, scope.ratio.fn, scope.ratio.den, scope.ratio.num),
-      other: relate(scope, scope.others[0]!.fn, scope.ratio.num, scope.ratio.den),
-      another: relate(scope, scope.others[1]!.fn, scope.ratio.num, scope.ratio.den),
+      right: writeEquality(scope, scope.ratio),
+      swapped: writeEquality(scope, scope.ratio, { swapped: true }),
+      other: writeEquality(scope, scope.ratio, { instead: scope.otherRatios[0] }),
+      another: writeEquality(scope, scope.ratio, { instead: scope.otherRatios[1] }),
     },
 answer: 'right' as const,
 shuffle: true,
-}))($flatScope({ others: Object.values(ratios).filter((other) => other.fn !== scope.ratio.fn) }, scope))
+}))($flatScope({ otherRatios: listOtherRatios(scope.ratio) }, scope))
 },
 feedback: $feedback({
 guides: [

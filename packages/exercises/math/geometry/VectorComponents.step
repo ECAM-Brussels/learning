@@ -8,6 +8,7 @@ import {
   drawArrow,
   frameArrow,
   gaveVector,
+  samePoint,
 } from './VectorComponents.helpers'
 
 /**
@@ -104,18 +105,20 @@ step VectorArrow
         children={drawArrow}
       />
 
-  grade attempt.every((c, i) => c === expected[i])
+  grade samePoint(attempt, expected)
 
   feedback
+    abscissaWrong = attempt[0] !== expected[0]
+    ordinateWrong = attempt[1] !== expected[1]
     given { components: ['-2', '5'] }
 
     guide both-wrong
-      when attempt[0] !== expected[0] && attempt[1] !== expected[1]
+      when abscissaWrong && ordinateWrong
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
       example { attempt: [1, 1] }
 
     guide abscissa-wrong
-      when attempt[0] !== expected[0]
+      when abscissaWrong
       say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
       example { attempt: [1, 5] }
 

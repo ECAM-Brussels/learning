@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const WriteEditDistance = () => {
 return (
 <PythonCode
@@ -29,7 +29,7 @@ def edit_distance(a, b):
     return D(0, 0)`
 return {
 [`\`edit_distance\` is correct`]: expect.function('edit_distance').toBehaveLike($model, [`edit_distance("kitten", "sitting")`, `edit_distance("", "abc")`, `edit_distance("abc", "")`, `edit_distance("flaw", "lawn")`, `edit_distance("intention", "execution")`, ]),
-[`${fast}`]: expect.function('edit_distance').toBehaveLike($model, [`edit_distance("bcddbbdaadaaccaadccdcaddbbbdcd", "badabbaadbdabbbbbdcddadcbcbcdd")`, ]),
+[`${fastEnough}`]: expect.function('edit_distance').toBehaveLike($model, [`edit_distance("bcddbbdaadaaccaadccdcaddbbbdcd", "badabbaadbdabbbbbdcddadcbcbcdd")`, ]),
 }
 }}
 solution={{ code: `def edit_distance(a, b):

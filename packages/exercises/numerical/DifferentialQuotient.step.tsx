@@ -24,12 +24,12 @@ schema: DifferentialQuotientData,
 name: "numerical/DifferentialQuotient",
 skill: "numerical/finite-differences/difference-quotient",
 data: (scope) => {
-$checkModuleName<typeof scope>()('translations')
 $checkModuleName<typeof scope>()('quotients')
 $checkModuleName<typeof scope>()('wrongQuotients')
-return ((scope) => ({
+$checkModuleName<typeof scope>()('translations')
+return ((scope) => ((scope) => ({
 prompt: <>
-<p>Avec l'aide de Python, calculez le <em>quotient différentiel {translations[scope.type ?? 'undefined']}</em> de {$tex`f(x) = ${scope.f}`} en {$tex`a = ${scope.x}`} avec un pas {$tex`h = ${scope.h}`}.</p>
+<p>Avec l'aide de Python, calculez le <em>quotient différentiel {scope.kindWord}</em> de {$tex`f(x) = ${scope.f}`} en {$tex`a = ${scope.x}`} avec un pas {$tex`h = ${scope.h}`}.</p>
 </>,
 tests: (expect, code = expect.code) => {
 return {
@@ -41,7 +41,7 @@ h = ${scope.h.python()}`, error: 0, mistakes: {
 } }),
 }
 },
-}))($flatScope({ kind: scope.type ?? 'forward' }, scope))
+}))($flatScope({ kindWord: translations[scope.type ?? 'undefined'] }, scope)))($flatScope({ kind: scope.type ?? 'forward' }, scope))
 },
 children: (ctx) => {
 const scope = ctx.data

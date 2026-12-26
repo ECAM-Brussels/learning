@@ -1,7 +1,7 @@
-import { expr, MultipleChoice, tex } from '@learning/core'
+import { MultipleChoice, tex } from '@learning/core'
 import * as v from 'valibot'
 import { PythagorasWater } from './PythagorasWater'
-import { known, sameTriangle, withNames } from './RightTriangle'
+import { sameTriangle, withNames } from './RightTriangle'
 import { OppositeSide } from './TrigonometricRatios'
 import {
   NegativeHint,
@@ -9,17 +9,17 @@ import {
   PythagorasEquationData,
   SquareHint,
   TriangleOf,
-  byName,
   computeLength,
+  computeSquare,
   equationInput,
-  lengthFormulas,
   markHypotenuse,
-  otherOperation,
   relation,
   relations,
   sizeCheck,
   squareFormulas,
-  squareValue,
+  withOtherOperation,
+  withoutSquares,
+  wroteRelation,
 } from './Pythagoras.helpers'
 
 /**
@@ -37,18 +37,19 @@ step PythagorasSquare
   skill geometry/pythagoras
   data PythagorasData
   inputs { attempt: 'exact' }
-  side = sides[missing]
+  missingSide = sides[missing]
+  square = computeSquare(scope)
 
   prompt
-    Dans ce triangle, $#withNames(relations.right, sides)$. Que vaut $#side^2$ ?
+    Dans ce triangle, $#withNames(relations.right, sides)$. Que vaut $#missingSide^2$ ?
     <TriangleOf triangle={scope} />
-    attempt $#side^2 =$ #fields.attempt
+    attempt $#missingSide^2 =$ #fields.attempt
 
-  grade attempt.isEqual(squareValue(scope))
+  grade attempt.isEqual(square)
 
   feedback
     guide calculation
-      say #(tex.steps([`${side}^2`, withNames(squareFormulas[missing], sides), ...squareValue(scope).steps()]))
+      say #(tex.steps([`${missingSide}^2`, withNames(squareFormulas[missing], sides), ...square.steps()]))
       move on
       example { a: '3', b: '4', attempt: '49' }
   migration rename square to attempt
@@ -79,7 +80,7 @@ step PythagorasEquation
   grade
     [
       attempt.unknowns().includes(sides[missing]),
-      attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
+      wroteRelation(scope, relations.right),
     ]
 
   feedback
@@ -89,8 +90,7 @@ step PythagorasEquation
 
     mistake hypotenuse
       when
-        attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA)) ||
-        attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB))
+        wroteRelation(scope, relations.hypotenuseA) || wroteRelation(scope, relations.hypotenuseB)
       hint Regarde bien la figure : quel côté est opposé à l'angle droit ?
       choice J'ai pris un côté de l'angle droit pour l'hypoténuse
       tip #markHypotenuse
@@ -181,16 +181,16 @@ step Pythagoras
   skill geometry/pythagoras
   data PythagorasData
   inputs { attempt: 'exact' }
-  side = sides[missing]
+  missingSide = sides[missing]
   expected = computeLength(scope)
 
   prompt
     if vertices
-      Le triangle $#vertices$ est rectangle en $#vertices[2]$. Calcule la valeur exacte de $#side$.
+      Le triangle $#vertices$ est rectangle en $#vertices[2]$. Calcule la valeur exacte de $#missingSide$.
     else
-      Le triangle est rectangle. Calcule la valeur exacte de $#side$.
+      Le triangle est rectangle. Calcule la valeur exacte de $#missingSide$.
     <TriangleOf triangle={scope} />
-    attempt $#side =$ #fields.attempt
+    attempt $#missingSide =$ #fields.attempt
 
   grade attempt.isEqual(expected)
 
@@ -201,7 +201,7 @@ step Pythagoras
     accept { a: '1', b: '1', attempt: '\sqrt{2}' }
 
     mistake lengths
-      when attempt.isEqual(expr(lengthFormulas[missing]).subs(known(scope)))
+      when attempt.isEqual(withoutSquares(scope))
       choice
         if missing === 'c'
           J'ai additionné les longueurs au lieu de leurs carrés
@@ -211,7 +211,7 @@ step Pythagoras
       example { attempt: '7' }
 
     mistake other-operation
-      when attempt.isEqual(expr(otherOperation[missing]).subs(known(scope)).sqrt())
+      when attempt.isEqual(withOtherOperation(scope))
       choice
         if missing === 'c'
           J'ai soustrait les carrés au lieu de les additionner
@@ -221,8 +221,8 @@ step Pythagoras
       example { attempt: '\sqrt{7}' }
 
     mistake square
-      when attempt.isEqual(squareValue(scope))
-      hint <SquareHint name={side} />
+      when attempt.isEqual(computeSquare(scope))
+      hint <SquareHint name={missingSide} />
       choice J'ai oublié la racine carrée
       tip #sizeCheck
       example { attempt: '25' }
@@ -237,6 +237,6 @@ step Pythagoras
     guide back-to-theorem
       say Repartons du théorème de Pythagore.
       use backToTheorem
-      say Il ne reste plus qu'à trouver $#side$.
+      say Il ne reste plus qu'à trouver $#missingSide$.
       example { attempt: '6' }
   migration rename length to attempt

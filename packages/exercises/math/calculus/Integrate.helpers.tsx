@@ -8,7 +8,6 @@ import {
   integrateByTable,
   listAntiderivativeMistakes,
   expr as parse,
-  tex,
   withVariable,
 } from '@learning/core'
 import { allKeyed } from 'es-toolkit'
@@ -21,9 +20,15 @@ export type Data = { expr: Expression<'output'>; variable: string }
 
 export type Inputs = { attempt: Expression<'output'> }
 
-export const Part = (props: { json: Json }) => (
-  <>{tex`${parse({ json: props.json }).asWritten()}`}</>
-)
+/** A part of the function, or the variable, as a formula to compute with. */
+export const formula = (json: Json) => parse({ json })
+
+/** A part of the function as the student sees it written, for a sentence. */
+export const written = (part: Json) => parse({ json: part }).asWritten()
+
+/** The constant factor by which the derivative of the answer differs from the function, if that is its mistake. */
+export const findWrongFactor = ({ expr: f, variable, attempt }: Data & Inputs) =>
+  diagnose(f, attempt, variable).find((m) => m.code === 'coefficient')?.factor ?? ''
 
 /** Whether `attempt` holds a constant of integration, such as `+ C`: a symbol left once the antiderivative in `x` is taken away. */
 export const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
@@ -36,13 +41,13 @@ export const hasConstant = (f: Expression<'output'>, attempt: Expression<'output
 /** The mistakes an antiderivative `attempt` of `f` comes from, diagnosed once per answer. */
 const diagnoses = new WeakMap<Expression<'output'>, AntiderivativeMistake[]>()
 
-export const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
   if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseAntiderivative(f, attempt, x))
   return diagnoses.get(attempt)!
 }
 
-/** The frequent mistake `code`: whether integrating the function allows it, and whether the answer comes from it. */
-export const comesFrom = (code: AntiderivativeMistakeCode) => ({
+/** The frequent mistake `code`, as the diagnosis of the answer finds it: whether integrating the function allows it, and whether the answer comes from it. */
+export const diagnosis = (code: AntiderivativeMistakeCode) => ({
   name: code,
   possible: ({ expr: f, variable }: Data) =>
     code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
@@ -102,6 +107,38 @@ export const LinearInsideData = v.pipe(
     'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
   ),
 )
+
+/** The inside `ax + b` of `f`, a function of the table at a linear inside. */
+export const findInside = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.inside })
+
+/** The slope `a` of the inside `ax + b` of `f`. */
+export const findSlope = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.slope })
+
+/**
+ * Whether the two boxes of `LinearInside` make an antiderivative:
+ * one holds the factor, `factorBox`, and the other an antiderivative of the outside at the inside.
+ */
+export const checkBoxes = (
+  {
+    f,
+    variable,
+    attemptFactor,
+    attemptPrimitive,
+  }: {
+    f: Expression<'output'>
+    variable: string
+    attemptFactor: Expression<'output'>
+    attemptPrimitive: Expression<'output'>
+  },
+  factorBox: 'factor' | 'primitive' | undefined,
+  slope: Expression<'output'>,
+) => {
+  if (!factorBox) return false
+  const primitive = factorBox === 'factor' ? attemptPrimitive : attemptFactor
+  return primitive.diff(variable).isEqual(f.multiply(slope))
+}
 
 /** The outside of `f`, a function of `x`, when it is a composition: `\\cos x` for `\\cos(3x)`. */
 export function findOuter(f: Expression<'output'>, x: string) {

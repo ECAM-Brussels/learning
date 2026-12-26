@@ -1,7 +1,7 @@
-import { gives, vector } from '@learning/core'
-import { AxesFigure, drawable, rightTriangleScaffold } from './distance'
+import { gives } from '@learning/core'
+import { AxesFigure, buildRightTriangle } from './distance'
 import { VectorArrow } from './VectorComponents'
-import { VectorNormData, addComponents, distance } from './VectorNorm.helpers'
+import { VectorNormData, addComponents, arrowToDraw, distanceMistakes, origin } from './VectorNorm.helpers'
 
 /**
  * Asks for the exact norm of a vector of the plane,
@@ -13,7 +13,7 @@ import { VectorNormData, addComponents, distance } from './VectorNorm.helpers'
  * a second near miss goes to the scaffold.
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
  * when the vector, given by its components, isn't drawn,
- * then builds the right triangle whose hypotenuse is the arrow (`rightTriangleScaffold`), then the question again.
+ * then builds the right triangle whose hypotenuse is the arrow (`buildRightTriangle`), then the question again.
  * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  *
  * @example
@@ -27,16 +27,16 @@ step VectorNorm
   skill geometry/vectors/norm
   data VectorNormData
   inputs { attempt: 'exact' }
-  // The points its arrow joins, from the origin when the vector is given by its components.
-  from = A ?? vector(['0', '0'])
-  to = B ?? components ?? from
-  expected = to.subtract(from).norm()
-  name = A ? '\\overrightarrow{AB}' : '\\vec v'
-  byPoints = components === undefined
+  // The arrow starts at the origin when the vector is given by its components.
+  start = A ?? origin
+  end = B ?? components ?? start
+  expected = end.subtract(start).norm()
+  vectorName = A ? '\\overrightarrow{AB}' : '\\vec v'
+  givenByPoints = components === undefined
 
   prompt
     if A
-      Dans un repère orthonormé, on donne les points $A#from.coordinates()$ et $B#to.coordinates()$.
+      Dans un repère orthonormé, on donne les points $A#start.coordinates()$ et $B#end.coordinates()$.
       Calcule la valeur exacte de la norme du vecteur $\overrightarrow{AB}$.
     else if figure
       Calcule la valeur exacte de la norme du vecteur $\vec v$ représenté ci-dessous.
@@ -44,14 +44,14 @@ step VectorNorm
       Calcule la valeur exacte de la norme du vecteur $\vec v#components.coordinates()$.
     if figure
       <AxesFigure
-        from={from.N()}
-        to={to.N()}
-        vector={name}
+        from={start.N()}
+        to={end.N()}
+        vector={vectorName}
         names={A ? 'ABC' : undefined}
         triangle={triangle}
         legs={legs}
       />
-    attempt $\|#name\| =$ #fields.attempt
+    attempt $\|#vectorName\| =$ #fields.attempt
 
   grade attempt.isEqual(expected)
 
@@ -60,42 +60,42 @@ step VectorNorm
     accept { components: ['3', '4'], attempt: '\sqrt{25}' }
 
     mistake components-added
-      possible if !byPoints
-      when gives(attempt, addComponents(components!), { except: expected })
+      possible if !givenByPoints
+      when gives(attempt, addComponents(components), { except: expected })
       choice J'ai additionné les composantes au lieu de leurs carrés
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
       example { components: ['3', '4'], attempt: '7' }
-    mistake from distance.lengths
-      possible if byPoints
+    mistake from distanceMistakes.lengthsAdded
+      possible if givenByPoints
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
-    mistake from distance.square
+    mistake from distanceMistakes.negativeSquare
       example { components: ['-3', '4'], attempt: '\sqrt{7}' }
-    mistake from distance.sum
-      possible if byPoints
+    mistake from distanceMistakes.coordinatesAdded
+      possible if givenByPoints
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
-    mistake from distance.root
+    mistake from distanceMistakes.rootForgotten
       example { components: ['3', '4'], attempt: '25' }
-    mistake from distance.originB
-      possible if byPoints
+    mistake from distanceMistakes.originToB
+      possible if givenByPoints
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
-    mistake from distance.originA
-      possible if byPoints
+    mistake from distanceMistakes.originToA
+      possible if givenByPoints
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
-    mistake from distance.negative
+    mistake from distanceMistakes.negativeRoot
       example { components: ['3', '4'], attempt: '-5' }
 
     guide right-triangle
       choose
         branch arrow
-          when arrow = components && !figure && drawable(components) ? components : null
+          when arrow = arrowToDraw(components, figure)
           say Représentons $\vec v$ dans un repère.
           ask VectorArrow { components: arrow }
       choose
         branch naming
           when A === undefined
           say Appelons A l'origine et B l'extrémité de la flèche.
-      use rightTriangleScaffold
-      say C'est la norme de $#name$.
+      use buildRightTriangle
+      say C'est la norme de $#vectorName$.
       example { components: ['3', '4'], attempt: '6' }
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
   migration rename norm to attempt

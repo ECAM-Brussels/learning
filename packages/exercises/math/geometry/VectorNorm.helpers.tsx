@@ -1,6 +1,12 @@
-import { schemas, type Expression, type Vector } from '@learning/core'
+import { schemas, vector, type Expression, type Vector } from '@learning/core'
 import * as v from 'valibot'
-import { distanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
+import {
+  drawable,
+  makeDistanceMistakes,
+  scaffoldingEntries,
+  scaffoldingIssue,
+  withFigure,
+} from './distance'
 
 /** The data of `VectorNorm`: the vector, by its `components` or as the vector from `A` to `B`, and the scaffolding. */
 export const VectorNormData = v.pipe(
@@ -25,14 +31,22 @@ export const VectorNormData = v.pipe(
   }),
 )
 
-export const distance = distanceMistakes(
-  ({ from, to }: { from: Vector; to: Vector; name: string }) => [from, to] as const,
+export const distanceMistakes = makeDistanceMistakes(
+  ({ start, end }: { start: Vector; end: Vector; vectorName: string }) => [start, end] as const,
   ({ attempt }: { attempt: Expression<'output'> }) => attempt,
-  { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
+  { name: ({ vectorName }) => `\\|${vectorName}\\|`, quantity: 'Une norme' },
 )
 
 /** The norms a student finds who adds the components, or their absolute values, rather than their squares. */
-export const addComponents = (components: Vector) => {
+export const addComponents = (components: Vector | undefined) => {
+  if (!components) return []
   const [a, b] = components.components
   return [a!.abs().add(b!.abs()), a!.add(b!)]
 }
+
+/** The origin, where the arrow of a vector given by its components starts. */
+export const origin = vector(['0', '0'])
+
+/** The components of a vector given by them, when its arrow could be drawn but the figure doesn't show it; otherwise null. */
+export const arrowToDraw = (components: Vector | undefined, figure: boolean) =>
+  components && !figure && drawable(components) ? components : null

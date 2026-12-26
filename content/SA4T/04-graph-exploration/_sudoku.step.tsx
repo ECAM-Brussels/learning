@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { NO_SOLUTION, PUZZLE } from './_sudoku'
+import { EMPTY, NO_SOLUTION, PUZZLE } from './_sudoku'
 export const Allowed = () => {
 return (
 <PythonCode
@@ -66,7 +66,7 @@ const $checker = `def check(solve, grid):
 return {
 [`\`solve\` calls itself`]: code.toCall(`solve`),
 [`The grid of the slides`]: expect.function('solve').toPass($checker, [[PUZZLE], ]),
-[`An empty grid`]: expect.function('solve').toPass($checker, [[Array.from({ length: 9 }, () => Array<number>(9).fill(0))], ]),
+[`An empty grid`]: expect.function('solve').toPass($checker, [[EMPTY], ]),
 [`A grid with no solution`]: expect.function('solve').toPass(`def check(solve, grid):
     result = solve(grid)
     return None if result is False else f"solve returns {result!r} rather than False"`, [[NO_SOLUTION], ]),

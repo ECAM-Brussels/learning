@@ -11,6 +11,7 @@ import {
   drawArrow,
   frameArrow,
   gaveVector,
+  samePoint,
 } from './VectorComponents.helpers'
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
@@ -98,9 +99,16 @@ return (<>
 </>)
 },
 feedback: $feedback({
+compute: (v) => v.answered('abscissaWrong', (scope) => {
+const abscissaWrong = scope.attempt[0] !== scope.expected[0]
+return abscissaWrong
+}).answered('ordinateWrong', (scope) => {
+const ordinateWrong = scope.attempt[1] !== scope.expected[1]
+return ordinateWrong
+}),
 guides: [
-{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), steps: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1], }, ] }, 
-{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), steps: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5], }, ] }, 
+{ name: 'both-wrong', when: (scope) => (scope.abscissaWrong && scope.ordinateWrong), steps: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1], }, ] }, 
+{ name: 'abscissa-wrong', steps: (g) => g.on('abscissaWrong').say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5], }, ] }, 
 { name: 'ordinate-wrong', steps: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1], }, ] }, 
 ],
 }),
@@ -109,7 +117,8 @@ grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('frameArrow')
 $checkModuleName<typeof scope>()('drawArrow')
-return (scope.attempt.every((c, i) => c === scope.expected[i])
+$checkModuleName<typeof scope>()('samePoint')
+return (samePoint(scope.attempt, scope.expected)
 )
 },
 })

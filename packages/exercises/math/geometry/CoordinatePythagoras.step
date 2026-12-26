@@ -1,5 +1,5 @@
-import { AxesFigure, rightTriangleScaffold } from './distance'
-import { CoordinatePythagorasData, distance } from './CoordinatePythagoras.helpers'
+import { AxesFigure, buildRightTriangle } from './distance'
+import { CoordinatePythagorasData, distanceMistakes } from './CoordinatePythagoras.helpers'
 
 /**
  * Asks for the exact length `AB` of the segment between two points given by their coordinates, `A` and `B`,
@@ -38,30 +38,30 @@ step CoordinatePythagoras
   grade attempt.isEqual(AB)
 
   feedback
-    // The ends of the hypotenuse, as `rightTriangleScaffold` reads them: `VectorNorm` shares it with other names.
-    from = A
-    to = B
+    // The hypotenuse goes from A to B: `buildRightTriangle` reads its ends by these names, which `VectorNorm` shares.
+    start = A
+    end = B
     answer { attempt: AB }
     given { A: ['1', '-2'], B: ['4', '2'] }
     accept { attempt: '\sqrt{25}' }
 
-    mistake from distance.lengths
+    mistake from distanceMistakes.lengthsAdded
       example { attempt: '7' }
-    mistake from distance.square
+    mistake from distanceMistakes.negativeSquare
       example { A: ['1', '1'], B: ['-2', '5'], attempt: '\sqrt{7}' }
-    mistake from distance.sum
+    mistake from distanceMistakes.coordinatesAdded
       example { attempt: '\sqrt{41}' }
-    mistake from distance.root
+    mistake from distanceMistakes.rootForgotten
       example { attempt: '25' }
-    mistake from distance.originB
+    mistake from distanceMistakes.originToB
       example { attempt: '\sqrt{20}' }
-    mistake from distance.originA
+    mistake from distanceMistakes.originToA
       example { attempt: '\sqrt{5}' }
-    mistake from distance.negative
+    mistake from distanceMistakes.negativeRoot
       example { attempt: '-5' }
 
     guide right-triangle
-      use rightTriangleScaffold
+      use buildRightTriangle
       say C'est la longueur $AB$ demandée.
       example { attempt: '6' }
   migration rename length to attempt

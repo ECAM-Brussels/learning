@@ -1,6 +1,6 @@
 import { schemas, type Expression, type Vector } from '@learning/core'
 import * as v from 'valibot'
-import { distanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
+import { makeDistanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
 
 /** The data of `CoordinatePythagoras`: two points, not on a parallel to an axis, and the scaffolding. */
 export const CoordinatePythagorasData = v.pipe(
@@ -23,7 +23,7 @@ export const CoordinatePythagorasData = v.pipe(
   ),
 )
 
-export const distance = distanceMistakes(
+export const distanceMistakes = makeDistanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
   ({ attempt }: { attempt: Expression<'output'> }) => attempt,
 )

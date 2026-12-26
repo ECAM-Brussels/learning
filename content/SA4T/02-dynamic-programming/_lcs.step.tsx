@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const Lcs = () => {
 return (
 <PythonCode
@@ -29,7 +29,7 @@ def lcs(a, b):
     return L(0, 0)`
 return {
 [`\`lcs\` is correct`]: expect.function('lcs').toBehaveLike($model, [`lcs("ABCBDAB", "BDCABA")`, `lcs("", "ABC")`, `lcs("ABC", "ABC")`, `lcs("AGGTAB", "GXTXAYB")`, ]),
-[`${fast}`]: expect.function('lcs').toBehaveLike($model, [`lcs("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")`, ]),
+[`${fastEnough}`]: expect.function('lcs').toBehaveLike($model, [`lcs("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")`, ]),
 }
 }}
 solution={{ code: `def table(a, b):

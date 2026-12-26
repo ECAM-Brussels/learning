@@ -600,7 +600,7 @@ export function compileStep(
    * A case of the feedback, its scaffold the chain its block holds:
    * what the case says itself (`keywords`, such as a mistake's `tell again`) is never a step of it.
    * `mistake from distanceMistakes(…)` adds the mistakes that several steps share, as they are written;
-   * with clauses below it, `mistake from distance.lengths` is one of them, with those clauses added,
+   * with clauses below it, `mistake from distanceMistakes.lengthsAdded` is one of them, with those clauses added,
    * such as its examples for this step.
    */
   /** The values computed from the answer, by the step or its feedback, which a mistake's `when` can't read. */

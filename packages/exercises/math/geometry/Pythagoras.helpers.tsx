@@ -37,20 +37,33 @@ export const relation = (data: Triangle, latex: string) =>
   expr(withNames(latex, data.sides)).subs(byName(data))
 
 /** The square of the missing side. */
-export const squareValue = (data: Triangle) => expr(squareFormulas[data.missing]).subs(known(data))
+export const computeSquare = (data: Triangle) =>
+  expr(squareFormulas[data.missing]).subs(known(data))
 
 /** The length of the missing side, exact. */
-export const computeLength = (data: Triangle) => squareValue(data).sqrt()
+export const computeLength = (data: Triangle) => computeSquare(data).sqrt()
+
+/** Whether the student's equation, the known sides replaced by their lengths, is `latex`, a relation in `a`, `b` and `c`. */
+export const wroteRelation = (data: Triangle & { attempt: Expression<'output'> }, latex: string) =>
+  data.attempt.subs(byName(data)).isEquivalent(relation(data, latex))
+
+/** The missing side with the other operation on the squares: added for a leg, subtracted for the hypotenuse. */
+export const withOtherOperation = (data: Triangle) =>
+  expr(otherOperation[data.missing]).subs(known(data)).sqrt()
+
+/** The missing side from the lengths themselves, rather than their squares. */
+export const withoutSquares = (data: Triangle) =>
+  expr(lengthFormulas[data.missing]).subs(known(data))
 
 /** The square of each side with the other operation: the squares added for a leg, subtracted for the hypotenuse. */
-export const otherOperation = {
+const otherOperation = {
   a: 'c^2 + b^2',
   b: 'c^2 + a^2',
   c: '\\left|a^2 - b^2\\right|',
 } as const
 
 /** Each side from the lengths themselves, rather than their squares. */
-export const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
+const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 
 /** The tip after a square or a negative length: a check that would have caught it. */
 export const sizeCheck =

@@ -237,8 +237,8 @@ export const RightAngleVertex = createStep({
 /** Along which axis `P` and `Q`, on a parallel to one, differ: 0 for the abscissas, 1 for the ordinates. */
 const along = (P: number[], Q: number[]) => (P[0] === Q[0] ? 1 : 0)
 
-/** The vertex of the right angle of the triangle whose hypotenuse joins `from` and `to`: the abscissa of `to`, the ordinate of `from`. */
-const corner = (from: Vector, to: Vector) => [to.N()[0]!, from.N()[1]!]
+/** The vertex of the right angle of the triangle whose hypotenuse joins `start` and `end`: the abscissa of `end`, the ordinate of `start`. */
+const corner = (start: Vector, end: Vector) => [end.N()[0]!, start.N()[1]!]
 
 /** The length of the side of the right angle from `P` to the vertex `C`, parallel to an axis. */
 const leg = (P: Vector, C: number[]) =>
@@ -248,54 +248,54 @@ const leg = (P: Vector, C: number[]) =>
  * The sides of the right angle at `vertex.C`, each a step `AxisLength`, then `AB` by `Pythagoras`:
  * `vertex.C` is the student's when they placed it.
  */
-const legsAndHypotenuse = fragment<{ from: Vector; to: Vector; vertex: { C: number[] } }>((g) =>
+const legsAndHypotenuse = fragment<{ start: Vector; end: Vector; vertex: { C: number[] } }>((g) =>
   g
-    .ask(AxisLength, ({ from, vertex }) => ({ names: 'AC', P: from, Q: vertex.C.map(String) }))
+    .ask(AxisLength, ({ start, vertex }) => ({ names: 'AC', P: start, Q: vertex.C.map(String) }))
     .say(() => "Puis l'autre côté de l'angle droit.")
-    .ask(AxisLength, ({ to, vertex }) => ({ names: 'CB', P: vertex.C.map(String), Q: to }))
+    .ask(AxisLength, ({ end, vertex }) => ({ names: 'CB', P: vertex.C.map(String), Q: end }))
     .use(hypotenuse),
 )
 
 /** `AB` by `Pythagoras`, the sides of the right angle at `vertex.C` known. */
-const hypotenuse = fragment<{ from: Vector; to: Vector; vertex: { C: number[] } }>((g) =>
+const hypotenuse = fragment<{ start: Vector; end: Vector; vertex: { C: number[] } }>((g) =>
   g
     .say(() => <>Reste l'hypoténuse {tex`AB`}.</>)
-    .ask(Pythagoras, ({ from, to, vertex }) => ({
-      a: leg(to, vertex.C),
-      b: leg(from, vertex.C),
+    .ask(Pythagoras, ({ start, end, vertex }) => ({
+      a: leg(end, vertex.C),
+      b: leg(start, vertex.C),
       vertices: 'ABC',
     })),
 )
 
 /**
- * The right triangle whose hypotenuse joins `from` (`A`) and `to` (`B`), built as far as the figure doesn't show it yet,
+ * The right triangle whose hypotenuse joins `start` (`A`) and `end` (`B`), built as far as the figure doesn't show it yet,
  * in the remediation of `CoordinatePythagoras` and `VectorNorm`:
  * the student places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
  * finds the sides of the right angle (`AxisLength`), unless labelled, then `AB` by `Pythagoras`.
  * With letters as coordinates, nothing is drawn: the coach gives `C`, and `Pythagoras` follows.
  */
-export const rightTriangleScaffold = fragment<{
-  from: Vector
-  to: Vector
+export const buildRightTriangle = fragment<{
+  start: Vector
+  end: Vector
   triangle: boolean
   legs: boolean
 }>((g) =>
   g.choose([
     {
       name: 'letters',
-      when: ({ from, to }) => !drawable(from) || !drawable(to),
+      when: ({ start, end }) => !drawable(start) || !drawable(end),
       steps: (b) =>
         b
-          .say(({ from, to }) => (
+          .say(({ start, end }) => (
             <>
               Le triangle {tex`ABC`}, avec{' '}
-              {tex`C\left(${to.components[0]}\,;\,${from.components[1]}\right)`}, est rectangle en{' '}
+              {tex`C\left(${end.components[0]}\,;\,${start.components[1]}\right)`}, est rectangle en{' '}
               {tex`C`}.
             </>
           ))
-          .ask(Pythagoras, ({ from, to }) => ({
-            a: to.subtract(from).absWhereKnown().components[1],
-            b: to.subtract(from).absWhereKnown().components[0],
+          .ask(Pythagoras, ({ start, end }) => ({
+            a: end.subtract(start).absWhereKnown().components[1],
+            b: end.subtract(start).absWhereKnown().components[0],
             vertices: 'ABC',
           })),
     },
@@ -305,7 +305,7 @@ export const rightTriangleScaffold = fragment<{
       steps: (b) =>
         b
           .say(() => <>Construisons le triangle rectangle d'hypoténuse {tex`AB`}.</>)
-          .ask(RightAngleVertex, ({ from, to }) => ({ A: from, B: to }), 'vertex')
+          .ask(RightAngleVertex, ({ start, end }) => ({ A: start, B: end }), 'vertex')
           .say(() => 'Calcule maintenant ses côtés.')
           .use(legsAndHypotenuse),
     },
@@ -314,13 +314,13 @@ export const rightTriangleScaffold = fragment<{
       when: ({ legs }) => !legs,
       steps: (b) =>
         b
-          .on('vertex', ({ from, to }) => ({ C: corner(from, to) }))
+          .on('vertex', ({ start, end }) => ({ C: corner(start, end) }))
           .say(() => "Calculons les côtés de l'angle droit.")
           .use(legsAndHypotenuse),
     },
     {
       name: 'hypotenuse',
-      steps: (b) => b.on('vertex', ({ from, to }) => ({ C: corner(from, to) })).use(hypotenuse),
+      steps: (b) => b.on('vertex', ({ start, end }) => ({ C: corner(start, end) })).use(hypotenuse),
     },
   ]),
 )
@@ -337,9 +337,9 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
  * `points` reads the two points from the data, `answer` the distance from the inputs, `name` the distance's name.
  * Each is offered as the student computed it, « J'ai calculé (−3)² = −9 »,
  * with a tip that has them see the triangle instead.
- * A step lists those it needs, each with its examples: `{ ...distance.root, examples: […] }`.
+ * A step lists those it needs, each with its examples: `{ ...distanceMistakes.rootForgotten, examples: […] }`.
  */
-export function distanceMistakes<Data, Inputs>(
+export function makeDistanceMistakes<Data, Inputs>(
   points: (data: Data) => readonly [Vector, Vector],
   answer: (inputs: Inputs) => Expression<'output'>,
   { name = () => 'AB', quantity }: { name?: (data: Data) => string; quantity?: string } = {},
@@ -380,7 +380,7 @@ export function distanceMistakes<Data, Inputs>(
     ),
   })
   return {
-    lengths: {
+    lengthsAdded: {
       name: 'lengths',
       when: is((_, A, B) => {
         const [AC, BC] = xy(B.subtract(A).absWhereKnown())
@@ -389,7 +389,7 @@ export function distanceMistakes<Data, Inputs>(
       choice: "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
       tip: 'Dessine le triangle rectangle, puis écris Pythagore avec ses côtés.',
     },
-    square: {
+    negativeSquare: {
       name: 'square',
       possible: (data: Data) => negativeSquare(data) !== undefined,
       when: is((data) => [negativeSquare(data)!.value]),
@@ -399,7 +399,7 @@ export function distanceMistakes<Data, Inputs>(
       },
       tip: "Dessiner le triangle t'aidera à éviter les erreurs de signe.",
     },
-    sum: {
+    coordinatesAdded: {
       name: 'sum',
       when: is((_, A, B) => [
         A.add(B).norm(),
@@ -409,16 +409,16 @@ export function distanceMistakes<Data, Inputs>(
       choice: "J'ai additionné des coordonnées au lieu de les soustraire",
       tip: 'Compte les carreaux de chaque côté du triangle sur la figure.',
     },
-    root: {
+    rootForgotten: {
       name: 'root',
       when: is((data) => [expr('x^2').subs({ x: AB(data) })]),
       hint: (data: Data) => <SquareHint name={name(data)} />,
       choice: "J'ai oublié la racine carrée",
       tip: sizeCheck,
     },
-    originB: origin('B'),
-    originA: origin('A'),
-    negative: {
+    originToB: origin('B'),
+    originToA: origin('A'),
+    negativeRoot: {
       name: 'negative',
       when: is((data) => [AB(data).negate()]),
       hint: () => <NegativeHint quantity={quantity} />,

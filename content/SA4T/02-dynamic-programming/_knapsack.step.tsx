@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const WriteKnapsack = () => {
 return (
 <PythonCode
@@ -30,7 +30,7 @@ def knapsack(weights, values, capacity):
     return K(0, capacity)`
 return {
 [`\`knapsack\` is correct`]: expect.function('knapsack').toBehaveLike($model, [`knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)`, `knapsack([10, 20, 30], [60, 100, 120], 50)`, `knapsack([5], [10], 4)`, `knapsack([], [], 10)`, ]),
-[`${fast}`]: expect.function('knapsack').toBehaveLike($model, [`knapsack([40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5, 33, 39, 10, 17, 20], [25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98, 74, 47, 20, 63, 95, 30], 400)`, ]),
+[`${fastEnough}`]: expect.function('knapsack').toBehaveLike($model, [`knapsack([40, 7, 23, 25, 34, 11, 33, 37, 21, 33, 16, 32, 35, 9, 22, 36, 28, 11, 17, 31, 14, 33, 5, 10, 5, 33, 39, 10, 17, 20], [25, 89, 15, 79, 44, 95, 91, 55, 29, 10, 50, 95, 84, 83, 72, 98, 27, 79, 38, 70, 85, 26, 86, 98, 74, 47, 20, 63, 95, 30], 400)`, ]),
 }
 }}
 solution={{ code: `def knapsack(weights, values, capacity):

@@ -1,14 +1,15 @@
-import { MultipleChoice, tex } from '@learning/core'
+import { MultipleChoice } from '@learning/core'
 import * as v from 'valibot'
-import { RightTriangleFigure, type Side } from './RightTriangle'
+import { RightTriangleFigure } from './RightTriangle'
 import {
   AngleTriangleData,
   OppositeSideData,
   adjacent,
   findOpposite,
   hat,
-  ratios,
-  relate,
+  listOtherRatios,
+  namePicked,
+  writeEquality,
 } from './TrigonometricRatios.helpers'
 
 /**
@@ -28,36 +29,36 @@ step OppositeSide from MultipleChoice
   name math/geometry/TrigonometricRatios/OppositeSide
   skill #(vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
   data OppositeSideData
-  found = findOpposite(scope)
+  opposite = findOpposite(scope)
   prompt
-    if found.position !== 2
-      Quel côté est opposé à l'angle $#hat(vertex ?? '')$ ?
-    else
+    if opposite.isRightAngle
       Quel côté est opposé à l'angle droit ?
+    else
+      Quel côté est opposé à l'angle $#hat(opposite.vertex)$ ?
     <RightTriangleFigure
       a={a}
       b={b}
       c={c}
-      ask={found.position === 0 ? 'A' : found.position === 1 ? 'B' : undefined}
-      sides={found.sides}
+      ask={opposite.markedAngle}
+      sides={opposite.sides}
       vertices={vertices}
       rotation={rotation}
     />
-  choices { a: tex`${found.sides.a}`, b: tex`${found.sides.b}`, c: tex`${found.sides.c}` }
-  answer (['a', 'b', 'c'] as const)[found.position]!
+  choices opposite.choices
+  answer opposite.side
   shuffle true
 
   feedback
-    found = findOpposite(scope)
+    opposite = findOpposite(scope)
 
     guide not-through-vertex
       when vertices
-      say Non : c'est $#found.sides[(['a', 'b', 'c'] as const)[found.position]!]$, le seul côté qui ne passe pas par $#(vertex ?? vertices[2])$.
+      say Non : c'est $#opposite.name$, le seul côté qui ne passe pas par $#opposite.vertex$.
       move on
       example { a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }
 
     guide side-of-right-angle
-      say Non : $#found.sides[selection[0] as Side]$ est un côté de l'angle droit.
+      say Non : $#namePicked(opposite.sides, selection)$ est un côté de l'angle droit.
       move on
       example { a: '3', b: '4', names: 'pqr', selection: ['a'] }
 
@@ -86,16 +87,16 @@ step AngleRelation from MultipleChoice
   name math/geometry/TrigonometricRatios/AngleRelation
   skill geometry/trigonometry/ratios
   data AngleTriangleData
-  others = Object.values(ratios).filter((other) => other.fn !== ratio.fn)
+  otherRatios = listOtherRatios(ratio)
   prompt
     Quelle égalité relie l'angle $#hat(angle)$ aux deux côtés connus ?
     <RightTriangleFigure a={a} b={b} c={c} ask={at} sides={sides} vertices={vertices} rotation={rotation} />
   choices
     {
-      right: relate(scope, ratio.fn, ratio.num, ratio.den),
-      swapped: relate(scope, ratio.fn, ratio.den, ratio.num),
-      other: relate(scope, others[0]!.fn, ratio.num, ratio.den),
-      another: relate(scope, others[1]!.fn, ratio.num, ratio.den),
+      right: writeEquality(scope, ratio),
+      swapped: writeEquality(scope, ratio, { swapped: true }),
+      other: writeEquality(scope, ratio, { instead: otherRatios[0] }),
+      another: writeEquality(scope, ratio, { instead: otherRatios[1] }),
     }
   answer 'right'
   shuffle true

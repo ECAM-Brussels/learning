@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const MaxLoot = () => {
 return (
 <PythonCode
@@ -27,7 +27,7 @@ def max_loot(houses):
     return R(0)`
 return {
 [`\`max_loot\` is correct`]: expect.function('max_loot').toBehaveLike($model, [`max_loot([2, 7, 9, 3, 1])`, `max_loot([])`, `max_loot([5])`, `max_loot([2, 1, 1, 2])`, ]),
-[`${fast}`]: expect.function('max_loot').toBehaveLike($model, [`max_loot([49, 23, 47, 12, 42, 41, 7, 33, 21, 18, 38, 5, 19, 21, 11, 17, 17, 5, 1, 27, 50, 17, 27, 1, 4, 7, 16, 2, 20, 8, 7, 44, 36, 37, 23, 21, 50, 30, 39, 41, 42, 46, 40, 3, 26, 21, 39, 14, 39, 30, 28, 44, 8, 44, 24, 33, 44, 17, 25, 19, 23, 4, 48, 46, 28, 2, 19, 45, 22, 19, 47, 50, 8, 20, 50, 27, 21, 38, 2, 35])`, ]),
+[`${fastEnough}`]: expect.function('max_loot').toBehaveLike($model, [`max_loot([49, 23, 47, 12, 42, 41, 7, 33, 21, 18, 38, 5, 19, 21, 11, 17, 17, 5, 1, 27, 50, 17, 27, 1, 4, 7, 16, 2, 20, 8, 7, 44, 36, 37, 23, 21, 50, 30, 39, 41, 42, 46, 40, 3, 26, 21, 39, 14, 39, 30, 28, 44, 8, 44, 24, 33, 44, 17, 25, 19, 23, 4, 48, 46, 28, 2, 19, 45, 22, 19, 47, 50, 8, 20, 50, 27, 21, 38, 2, 35])`, ]),
 }
 }}
 solution={{ code: `def best_from(houses):

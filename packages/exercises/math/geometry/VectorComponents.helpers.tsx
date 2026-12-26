@@ -19,10 +19,15 @@ export const VectorFromPointsData = v.pipe(
   ),
 )
 
+/** Whether the components the student gave are those of `expected`. */
 export const gaveVector = (
   { attemptX, attemptY }: { attemptX: Expression<'output'>; attemptY: Expression<'output'> },
   expected: Vector,
 ) => vector([attemptX, attemptY]).isEqual(expected)
+
+/** Whether the point the student placed is `expected`. */
+export const samePoint = (placed: [number, number], expected: [number, number]) =>
+  placed[0] === expected[0] && placed[1] === expected[1]
 
 /** The board of an arrow from the origin to `tip`: two units beyond it on each side, as JSXGraph bounds it. */
 export function frameArrow([x, y]: [number, number]): [number, number, number, number] {

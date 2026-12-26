@@ -10,7 +10,7 @@ import {
   UseIdentity,
   differenceOfSquares,
   perfectSquare,
-  reducibleFactor,
+  findReducibleFactor,
   findTechnique,
 } from './Factor.helpers'
 
@@ -60,7 +60,7 @@ step Factor
   grade equal && factored
 
   feedback
-    reducible = equal ? reducibleFactor(attempt, expr) : null
+    reducibleFactor = equal ? findReducibleFactor(attempt, expr) : null
     technique = findTechnique(expr, variable)
     accept { expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }
     accept { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }
@@ -73,9 +73,9 @@ step Factor
       example { expr: 'x^2 - 1', attempt: '(x - 1)^2' }
 
     guide reducible-factor
-      when reducible
-      say Ta réponse est bien égale à $#expr$, mais le facteur $#reducible$ peut encore être factorisé. Factorise-le d'abord.
-      again { expr: reducible, variable }
+      when reducibleFactor
+      say Ta réponse est bien égale à $#expr$, mais le facteur $#reducibleFactor$ peut encore être factorisé. Factorise-le d'abord.
+      again { expr: reducibleFactor, variable }
       example { expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }
 
     guide common-factor
@@ -104,9 +104,9 @@ step Factor
       when technique === 'algebra/factoring/from-roots'
       when variable
       say Il y a un lien fort entre la factorisation de $#expr$ et ses racines : cherchons-en une.
-      ask Root { expr, variable } as root
-      say $#root.root$ annule bien $#expr$ : cette racine donne un premier facteur.
-      ask FactorFromRoot { root: root.root, variable } as linear
+      ask Root { expr, variable } as rootAnswer
+      say $#rootAnswer.root$ annule bien $#expr$ : cette racine donne un premier facteur.
+      ask FactorFromRoot { root: rootAnswer.root, variable } as linear
       say Il reste l'autre facteur : celui qui, multiplié par $#linear.factor.asFactor()$, redonne $#expr$.
       ask Quotient { expr, factor: linear.factor }
       say <UseFactorAndQuotient expr={expr} />

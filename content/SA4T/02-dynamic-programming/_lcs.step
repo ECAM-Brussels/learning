@@ -1,5 +1,5 @@
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 
 exercise Lcs from PythonCode
   skill algorithms/dynamic-programming/recurrence
@@ -30,7 +30,7 @@ exercise Lcs from PythonCode
     lcs("", "ABC")
     lcs("ABC", "ABC")
     lcs("AGGTAB", "GXTXAYB")
-  check #fast
+  check #fastEnough
     lcs("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")
   solution
     def table(a, b):

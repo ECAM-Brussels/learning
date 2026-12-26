@@ -47,7 +47,10 @@ export async function findTechnique(
  * Every question is asked at once, before any `await`:
  * in a memo, the answer and the polynomial are only tracked when read before it.
  */
-export function reducibleFactor(attempt: Expression<'output'>, polynomial: Expression<'output'>) {
+export function findReducibleFactor(
+  attempt: Expression<'output'>,
+  polynomial: Expression<'output'>,
+) {
   const candidates = attempt
     .factors()
     .filter((factor) => factor.hasSymbol())

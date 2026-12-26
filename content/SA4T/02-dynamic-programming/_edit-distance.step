@@ -1,5 +1,5 @@
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 
 exercise WriteEditDistance from PythonCode
   skill algorithms/dynamic-programming/recurrence
@@ -31,7 +31,7 @@ exercise WriteEditDistance from PythonCode
     edit_distance("abc", "")
     edit_distance("flaw", "lawn")
     edit_distance("intention", "execution")
-  check #fast
+  check #fastEnough
     edit_distance("bcddbbdaadaaccaadccdcaddbbbdcd", "badabbaadbdabbbbbdcddadcbcbcdd")
   solution
     def edit_distance(a, b):

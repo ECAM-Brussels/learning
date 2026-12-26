@@ -3,7 +3,7 @@ import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDer
 import { Attempt as $Attempt } from '@learning/components'
 import { tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from '../02-dynamic-programming/_tests'
+import { fastEnough } from '../02-dynamic-programming/_tests'
 import { Hint } from './_dynamic-programming'
 export const Stairs = () => {
 return (
@@ -49,7 +49,7 @@ def stairs(n):
     return stairs(n - 1) + stairs(n - 2) + stairs(n - 3)`
 return {
 [`Small staircases`]: expect.function('stairs').toBehaveLike($model, [`stairs(0)`, `stairs(1)`, `stairs(2)`, `stairs(3)`, `stairs(4)`, `stairs(10)`, ]),
-[`${fast}`]: expect.function('stairs').toBehaveLike($model, [`stairs(300)`, ]),
+[`${fastEnough}`]: expect.function('stairs').toBehaveLike($model, [`stairs(300)`, ]),
 }
 }}
 solution={{ code: `def stairs(n):
@@ -110,7 +110,7 @@ return {
 [`One cell, one row, one column`]: expect.function('grid_paths').toBehaveLike($model, [`grid_paths([[0]])`, `grid_paths([[0, 0, 0, 0]])`, `grid_paths([[0], [0], [0]])`, ]),
 [`No way through`]: expect.function('grid_paths').toBehaveLike($model, [`grid_paths([[0, 1], [1, 0]])`, `grid_paths([[0, 0], [0, 1]])`, ]),
 [`Walls`]: expect.function('grid_paths').toBehaveLike($model, [`grid_paths([[0, 0, 0, 0], [0, 1, 0, 1], [0, 0, 0, 0], [1, 0, 1, 0]])`, ]),
-[`${fast}`]: expect.function('grid_paths').toBehaveLike($model, [`grid_paths([[0] * 16 for _ in range(16)])`, ]),
+[`${fastEnough}`]: expect.function('grid_paths').toBehaveLike($model, [`grid_paths([[0] * 16 for _ in range(16)])`, ]),
 }
 }}
 solution={{ code: `def grid_paths(grid):
@@ -191,7 +191,7 @@ return {
 [`Nothing to pay`]: expect.function('count_change').toBehaveLike($model, [`count_change(0, [2, 3])`, ]),
 [`Impossible`]: expect.function('count_change').toBehaveLike($model, [`count_change(3, [2])`, `count_change(7, [])`, ]),
 [`Order does not count`]: expect.function('count_change').toBehaveLike($model, [`count_change(10, [5, 2, 1])`, `count_change(12, [3, 4, 6])`, ]),
-[`${fast}`]: expect.function('count_change').toBehaveLike($model, [`count_change(300, [1, 2, 5, 10, 20, 50, 100, 200])`, ]),
+[`${fastEnough}`]: expect.function('count_change').toBehaveLike($model, [`count_change(300, [1, 2, 5, 10, 20, 50, 100, 200])`, ]),
 }
 }}
 solution={{ code: `def count_change(amount, coins):
@@ -259,7 +259,7 @@ return {
 [`An odd total`]: expect.function('can_split').toBehaveLike($model, [`can_split([1, 2, 4])`, ]),
 [`An even total, but no split`]: expect.function('can_split').toBehaveLike($model, [`can_split([2, 10])`, `can_split([1, 1, 1, 7])`, ]),
 [`Short lists`]: expect.function('can_split').toBehaveLike($model, [`can_split([])`, `can_split([5])`, `can_split([5, 5])`, ]),
-[`${fast}`]: expect.function('can_split').toBehaveLike($model, [`can_split(list(range(1, 31)) + [1001])`, ]),
+[`${fastEnough}`]: expect.function('can_split').toBehaveLike($model, [`can_split(list(range(1, 31)) + [1001])`, ]),
 }
 }}
 solution={{ code: `def can_split(xs):
@@ -333,7 +333,7 @@ return {
 [`The example`]: expect.function('longest_palindrome').toBehaveLike($model, [`longest_palindrome("character")`, ]),
 [`Short words`]: expect.function('longest_palindrome').toBehaveLike($model, [`longest_palindrome("a")`, `longest_palindrome("ab")`, `longest_palindrome("aa")`, `longest_palindrome("kayak")`, `longest_palindrome("abcde")`, ]),
 [`Letters far apart`]: expect.function('longest_palindrome').toBehaveLike($model, [`longest_palindrome("bbbab")`, `longest_palindrome("agbdba")`, `longest_palindrome("algorithm")`, ]),
-[`${fast}`]: expect.function('longest_palindrome').toBehaveLike($model, [`longest_palindrome("".join("abcd"[(i * 7919) % 31 % 4] for i in range(60)))`, ]),
+[`${fastEnough}`]: expect.function('longest_palindrome').toBehaveLike($model, [`longest_palindrome("".join("abcd"[(i * 7919) % 31 % 4] for i in range(60)))`, ]),
 }
 }}
 solution={{ code: `def longest_palindrome(s):

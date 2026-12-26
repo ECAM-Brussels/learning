@@ -158,7 +158,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from comesFrom` en fait une d'une fonction qui la reconnaît d'après son nom, que ses valeurs lisent comme `name`.",
+      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from diagnosis` en fait une d'une fonction qui la reconnaît d'après son nom, que ses valeurs lisent comme `name`.",
     example:
       "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  choice J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  example { attempt: '-3' }",
   },
@@ -168,7 +168,7 @@ export const keywords: Keyword[] = [
     summary:
       "Un guidage : une suite d'étapes (`say`, `ask`, `use`…) après une réponse fausse qu'aucune erreur fréquente n'explique, puis la question posée à nouveau.\n\nLe premier dont le `when` est vrai s'applique ; mettez en dernier un guidage sans `when`, qui s'applique toujours.\n\n**Pourquoi** : une aide va là où est l'erreur, et demande ce que l'étudiant·e a manqué, pas ce qui précède ; elle ne descend à une partie qu'après une erreur sur cette partie.",
     example:
-      "guide on-the-axis\n  say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.\n  example { attempt: '4' }",
+      "guide on-the-axis\n  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.\n  example { attempt: '4' }",
   },
   {
     name: 'if',
@@ -261,7 +261,7 @@ export const keywords: Keyword[] = [
     in: chains,
     summary:
       "Une étape de guidage : le coach dit ce texte. Gardez-le court, et laissez l'étudiant·e faire : une question (`ask`) vaut mieux qu'une explication.",
-    example: 'say Sur #axes[axis].axis, $#names[0]$ est en $#from$.',
+    example: 'say Sur #axis.name, $#names[0]$ est en $#coordinateP$.',
   },
   {
     name: 'show',

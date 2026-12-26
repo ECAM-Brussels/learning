@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 export const Lis = () => {
 return (
 <PythonCode
@@ -25,7 +25,7 @@ def lis(a):
     return max((L(i) for i in range(len(a))), default=0)`
 return {
 [`\`lis\` is correct`]: expect.function('lis').toBehaveLike($model, [`lis([10, 9, 2, 5, 3, 7, 101, 18])`, `lis([])`, `lis([5, 4, 3])`, `lis([1, 2, 2, 3])`, ]),
-[`${fast}`]: expect.function('lis').toBehaveLike($model, [`lis([2, 2, 5, 8, 4, 5, 12, 11, 8, 11, 14, 11, 16, 14, 14, 15, 19, 20, 18, 20, 20, 25, 25, 23, 30, 29, 26, 28, 33, 34, 34, 31, 36, 37, 37, 35, 37, 37, 42, 45, 41, 43, 45, 44, 48, 45, 50, 49, 52, 55, 55, 52, 52, 57, 58, 60, 57, 59, 58, 63])`, ]),
+[`${fastEnough}`]: expect.function('lis').toBehaveLike($model, [`lis([2, 2, 5, 8, 4, 5, 12, 11, 8, 11, 14, 11, 16, 14, 14, 15, 19, 20, 18, 20, 20, 25, 25, 23, 30, 29, 26, 28, 33, 34, 34, 31, 36, 37, 37, 35, 37, 37, 42, 45, 41, 43, 45, 44, 48, 45, 50, 49, 52, 55, 55, 52, 52, 57, 58, 60, 57, 59, 58, 63])`, ]),
 }
 }}
 solution={{ code: `def longest_from(a):

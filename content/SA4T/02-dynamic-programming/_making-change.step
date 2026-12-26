@@ -1,5 +1,5 @@
 import { PythonCode } from '@learning/exercises/python/Code'
-import { fast } from './_tests'
+import { fastEnough } from './_tests'
 
 exercise MinCoins from PythonCode
   skill algorithms/dynamic-programming/recurrence
@@ -28,7 +28,7 @@ exercise MinCoins from PythonCode
     min_coins([1, 5, 10, 25], 63)
     min_coins([1, 7, 10], 14)
     min_coins([1, 2, 5], 0)
-  check #fast
+  check #fastEnough
     min_coins([1, 5, 6, 9], 150)
   solution
     def min_coins(coins, amount):
