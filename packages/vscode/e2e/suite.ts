@@ -391,6 +391,18 @@ const tests: Record<string, () => Promise<void>> = {
     assert.equal(findPreviewTab(), undefined)
   },
 
+  async 'opens the .step file in place of the compiled step, where the step is declared'() {
+    const { document } = await open('content/demo/_steps.step.tsx')
+    const at = new vscode.Position(1, 0)
+    await vscode.window.showTextDocument(document, { selection: new vscode.Selection(at, at) })
+    const editor = await until(
+      () => vscode.window.activeTextEditor,
+      (active) => active?.document.fileName.endsWith('_steps.step') ?? false,
+    )
+    assert.ok(editor?.document.fileName.endsWith('_steps.step'))
+    assert.equal(editor?.selection.active.line, 0)
+  },
+
   async 'opens the preview of the page being edited, at its address'() {
     await open('content/demo/index.mdx')
     await vscode.commands.executeCommand('learning.preview')

@@ -19,6 +19,7 @@ import * as vscode from 'vscode'
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
 import { findAddress } from './address'
 import { renderFormula } from './render'
+import { findSourceLine } from './source'
 
 const languages = ['mdx', 'typescript', 'typescriptreact', 'javascript', 'javascriptreact']
 
@@ -177,6 +178,31 @@ function compileStepsOnSave(context: vscode.ExtensionContext) {
         })
     }),
   )
+}
+
+/**
+ * Opens a `.step` file in place of the `.step.tsx` the compiler writes beside it, at the line it comes from,
+ * when go-to-definition from a page leads there: what a teacher writes and reads is the `.step`.
+ * The settings hide the compiled files from the explorer and the search (`.vscode/settings.json`).
+ */
+function openStepSource(editor: vscode.TextEditor | undefined) {
+  const compiled = editor?.document
+  if (!editor || !compiled?.fileName.endsWith('.step.tsx') || compiled.uri.scheme !== 'file') return
+  if (!vscode.workspace.getConfiguration('learning').get<boolean>('openStepSource', true)) return
+  const sourcePath = compiled.fileName.slice(0, -'.tsx'.length)
+  if (!existsSync(sourcePath)) return
+  void (async () => {
+    const source = await vscode.workspace.openTextDocument(sourcePath)
+    const line = findSourceLine(compiled.getText(), editor.selection.active.line, source.getText())
+    const at = new vscode.Position(line, 0)
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab
+    await vscode.window.showTextDocument(source, {
+      viewColumn: editor.viewColumn,
+      selection: new vscode.Selection(at, at),
+    })
+    if (tab?.input instanceof vscode.TabInputText && tab.input.uri.fsPath === compiled.fileName)
+      await vscode.window.tabGroups.close(tab)
+  })()
 }
 
 /**
@@ -636,7 +662,10 @@ export function activate(context: vscode.ExtensionContext) {
       deserializeWebviewPanel: (panel, state: { url?: string } | undefined) =>
         preview.restore(panel, state),
     }),
-    vscode.window.onDidChangeActiveTextEditor((editor) => void preview.follow(editor)),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      openStepSource(editor)
+      void preview.follow(editor)
+    }),
     vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
       latest = textEditor
       waiting ??= setTimeout(() => {
@@ -645,6 +674,7 @@ export function activate(context: vscode.ExtensionContext) {
       }, 50)
     }),
   )
+  openStepSource(vscode.window.activeTextEditor)
   // The page open as VS Code starts, whose editor activated the extension.
   void preview.follow(vscode.window.activeTextEditor)
 }

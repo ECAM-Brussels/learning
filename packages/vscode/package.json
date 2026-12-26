@@ -119,6 +119,11 @@
           "default": true,
           "description": "Ouvrir l'aperçu dès qu'une page MDX est ouverte. Fermé, il ne se rouvre plus de lui-même avant d'avoir été rouvert (« Learning : Aperçu de la page ») ou que la fenêtre soit rechargée."
         },
+        "learning.openStepSource": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ouvrir le fichier `.step` à la place du `.step.tsx` que le compilateur écrit à côté, à la ligne d'où il vient, par exemple en allant à la définition d'un exercice depuis une page."
+        },
         "learning.siteUrl": {
           "type": "string",
           "default": "http://localhost:3000",

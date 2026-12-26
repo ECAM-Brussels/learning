@@ -37,6 +37,15 @@ await writeFile(
 )
 await mkdir(join(workspace, 'content', 'demo'), { recursive: true })
 await writeFile(join(workspace, 'content', 'demo', 'index.mdx'), page)
+// A step and what the compiler writes from it, which the extension opens the step in place of.
+await writeFile(
+  join(workspace, 'content', 'demo', '_steps.step'),
+  'step Square\n  name demo/Square\n',
+)
+await writeFile(
+  join(workspace, 'content', 'demo', '_steps.step.tsx'),
+  '// Generated from _steps.step\nexport const Square = $createStep({\n})\n',
+)
 
 try {
   // VSCODE_EXECUTABLE names an installed VS Code, which spares the download.
