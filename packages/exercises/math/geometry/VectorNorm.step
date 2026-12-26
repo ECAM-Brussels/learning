@@ -60,11 +60,11 @@ step VectorNorm
     accept { components: ['3', '4'], attempt: '\sqrt{25}' }
 
     mistake components-added
+      description J'ai additionné les composantes au lieu de leurs carrés
       possible if !givenByPoints
       when gives(attempt, addComponents(components), { except: expected })
-      description J'ai additionné les composantes au lieu de leurs carrés
-      tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
       example { components: ['3', '4'], attempt: '7' }
+      tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
     mistake from distanceMistakes.lengthsAdded
       possible if givenByPoints
       example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
@@ -85,6 +85,8 @@ step VectorNorm
       example { components: ['3', '4'], attempt: '-5' }
 
     guide right-triangle
+      example { components: ['3', '4'], attempt: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
       if arrow = arrowToDraw(components, figure)
         say Représentons $\vec v$ dans un repère.
         ask VectorArrow { components: arrow }
@@ -92,8 +94,6 @@ step VectorNorm
         say Appelons A l'origine et B l'extrémité de la flèche.
       use buildRightTriangle
       say C'est la norme de $#vectorName$.
-      example { components: ['3', '4'], attempt: '6' }
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
   migration rename norm to attempt
 
 helpers

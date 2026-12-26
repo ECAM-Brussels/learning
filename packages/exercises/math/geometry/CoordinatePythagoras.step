@@ -62,9 +62,9 @@ step CoordinatePythagoras
       example { attempt: '-5' }
 
     guide right-triangle
+      example { attempt: '6' }
       use buildRightTriangle
       say C'est la longueur $AB$ demandée.
-      example { attempt: '6' }
   migration rename length to attempt
 
 helpers

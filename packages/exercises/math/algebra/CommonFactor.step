@@ -32,17 +32,17 @@ step CommonFactor
 
     guide too-small
       when keepsCommonFactor(bracket)
+      example { attempt: '2' }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         Les termes entre parenthèses ont-ils encore un facteur commun ?
-      example { attempt: '2' }
 
     guide not-a-factor
+      example { attempt: '2x^2' }
+      example { attempt: 'x + 1' }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         $#attempt$ est-il un facteur de chacun des termes ?
-      example { attempt: '2x^2' }
-      example { attempt: 'x + 1' }
   migration rename factor to attempt
 
 helpers

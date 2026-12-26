@@ -71,6 +71,9 @@ function splitConditions(text: string) {
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
 const blocks = new Set(['step', 'fragment', 'exercise'])
 
+/** The clauses that say which case of a feedback this is, written before what the coach does. */
+const caseIdentity = new Set(['description', 'possible if', 'when', 'example'])
+
 /** The clauses of a Python exercise (`PythonCode`) that give its checks, its mistakes and its code. */
 const pythonKeywords = new Set([
   'if',
@@ -752,6 +755,25 @@ export function compileStep(
   /** The `scaffold` of the feedback being compiled. */
   let scaffold: Line | undefined
 
+  /**
+   * Reports what says which case this is, `description`, `possible if`, `when` and `example`,
+   * written below what the coach does: a reader learns what the case is before what follows it.
+   */
+  const refuseLateIdentity = (children: Line[]) => {
+    let coach: Line | undefined
+    for (const child of children) {
+      if (readDefinition(source, child)) continue
+      if (!caseIdentity.has(child.keyword)) coach ??= child
+      else if (coach)
+        report(
+          new StepError(
+            `Write \`${child.keyword}\` above \`${coach.keyword}\`: \`description\`, \`possible if\`, \`when\` and \`example\` say which case this is, before what the coach does`,
+            child.start,
+          ),
+        )
+    }
+  }
+
   const feedbackCase = (line: Line, keywords: string[]) => {
     // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`.
     const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
@@ -791,6 +813,7 @@ export function compileStep(
             : `A ${line.keyword} doesn't know \`${child.keyword}\``,
           child.start,
         )
+    refuseLateIdentity(line.children)
     if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
     const defined = line.children.flatMap((l) => readDefinition(source, l) ?? [])

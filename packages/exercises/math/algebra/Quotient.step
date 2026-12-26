@@ -25,11 +25,11 @@ step Quotient
 
   feedback
     guide expanded
+      example { expr: 'x^2 - 5x + 6', factor: 'x - 2', attempt: 'x + 3' }
       say
         <p>En développant ce produit, on obtient</p>
         #(tex.steps(factor.multiply(attempt).expand().steps()))
         <p>et non $#expr$.</p>
-      example { expr: 'x^2 - 5x + 6', factor: 'x - 2', attempt: 'x + 3' }
   migration rename quotient to attempt
 
 helpers

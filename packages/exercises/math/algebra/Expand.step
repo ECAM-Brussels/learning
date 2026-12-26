@@ -39,12 +39,12 @@ step Expand
 
     guide not-equal
       when !equal
-      say Ta réponse n'est pas égale à $#expr$ : vérifie chaque produit.
       example { attempt: 'x^2 + 4' }
+      say Ta réponse n'est pas égale à $#expr$ : vérifie chaque produit.
 
     guide not-expanded
-      say Ta réponse est bien égale à $#expr$, mais il reste des parenthèses : développe-la complètement.
       example { attempt: '(x+2)(x+2)' }
+      say Ta réponse est bien égale à $#expr$, mais il reste des parenthèses : développe-la complètement.
 
 helpers
 

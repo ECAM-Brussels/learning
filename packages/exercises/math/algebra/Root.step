@@ -28,6 +28,9 @@ step Root
     facts = findRootFacts(expr, variable)
 
     guide value
+      example { expr: 'x^2 - 5x + 6', attempt: '1' }
+      example { expr: 'x^2 - 3x', attempt: '1' }
+      example { expr: '2x^2 - 3x + 1', attempt: '2' }
       say
         <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
         #(tex.steps(expr.subs({ [variable]: attempt }).steps(), '\\neq 0'))
@@ -37,9 +40,6 @@ step Root
         say Ses racines entières divisent son terme constant, $#facts.constant$ : essaie ses diviseurs, positifs et négatifs.
       else if facts.hint === 'fractions'
         say Ses racines rationnelles s'écrivent $\frac{p}{q}$, où $p$ divise $#facts.constant$ et $q$ divise $#facts.leading$.
-      example { expr: 'x^2 - 5x + 6', attempt: '1' }
-      example { expr: 'x^2 - 3x', attempt: '1' }
-      example { expr: '2x^2 - 3x + 1', attempt: '2' }
   migration rename root to attempt
 
 helpers
