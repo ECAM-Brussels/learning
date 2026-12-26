@@ -174,7 +174,8 @@ export const keywords: Keyword[] = [
   {
     name: 'when',
     in: ['mistake', 'explain', 'guide', 'branch'],
-    summary: 'Quand le cas s’applique : une expression des données, des réponses et des valeurs.',
+    summary:
+      'Quand le cas s’applique : une expression des données, des réponses et des valeurs ; plusieurs `when` doivent tous tenir. Dans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s’applique que si elle existe (ni `null` ni `false`) : la suite la lit, précisée. `when nom` fait de même avec un nom des données ou des valeurs.',
     example: 'when length.isEqual(expected.negate())',
   },
   {

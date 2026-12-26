@@ -47,8 +47,6 @@ export function compileStep(
   const lines = parseLines(source)
   const out = new Builder()
   const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
-  /** The values the feedback defines, which `when` in a guide narrows by its name alone. */
-  let feedbackValues = new Set<string>()
   const known = findDeclarations(
     verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
   )
@@ -185,9 +183,9 @@ export function compileStep(
   }
 
   /** The steps of a chain, from `g`: what the coach says, the steps asked… */
-  const chain = (lines: Line[], g: string, binding?: Line) => {
+  const chain = (lines: Line[], g: string, bindings: Line[] = []) => {
     out.emit(g)
-    if (binding) bind(binding)
+    for (const line of bindings) bind(line)
     for (const line of lines) {
       if (!chainKeywords.has(line.keyword)) continue
       const { text, start } = clause(line)
@@ -244,11 +242,7 @@ export function compileStep(
             out.emit(`{ name: '${branch.rest}', `, branch.start)
             whenClause(branch.children, true)
             out.emit('then: (b) => ')
-            chain(
-              branch.children,
-              'b',
-              readBinding(branch.children.find((l) => l.keyword === 'when')),
-            )
+            chain(branch.children, 'b', findBindings(branch.children))
             out.emit(' }, ')
           }
           out.emit('])')
@@ -258,15 +252,13 @@ export function compileStep(
   }
 
   /**
-   * A `when` that binds a value, which a guide or a branch holds for when it is neither null nor false,
+   * A `when` of a guide or a branch that names a value, which the case holds for when it exists (neither null nor false),
    * and what follows reads narrowed: `when arrow = components && !figure ? components : null`,
-   * or, by its name alone, a value the feedback defines (`when reducible`).
+   * or a name alone, `when names`, of the data or of the feedback's values.
    */
-  const readBinding = (line: Line | undefined) => {
-    if (line?.keyword !== 'when') return undefined
+  const readBinding = (line: Line) => {
     const { text } = clause(line)
-    if (/^[A-Za-z_]\w*\s*=(?!=)/.test(text) || feedbackValues.has(text.trim())) return line
-    return undefined
+    return /^[A-Za-z_]\w*\s*(=(?!=)|$)/.test(text.trim())
   }
 
   const bind = (line: Line) => {
@@ -280,18 +272,34 @@ export function compileStep(
     out.emit(')')
   }
 
-  /** The `if` and `when` of a case, as functions of the scope, but for a `when` that binds a value (`readBinding`). */
+  /** The `when` lines of a guide or a branch that name a value (`readBinding`). */
+  const findBindings = (lines: Line[]) =>
+    lines.filter((line) => line.keyword === 'when' && readBinding(line))
+
+  /**
+   * The `if` and `when` of a case, as functions of the scope: its `when` lines must all hold.
+   * In a guide or a branch (`binds`), those that name a value are steps of its chain instead (`findBindings`).
+   */
   const whenClause = (lines: Line[], binds: boolean) => {
     for (const keyword of ['if', 'when']) {
-      const line = lines.find((l) => l.keyword === keyword)
-      if (!line) continue
-      if (readBinding(line)) {
-        if (!binds) fail('Only a guide or a branch names a value in its `when`', line.start)
-        continue
-      }
-      out.emit(`${keyword}: `, line.start)
-      const { text, start } = clause(line)
-      scopeFunction(text, start)
+      const found = lines.filter((l) => l.keyword === keyword && !(binds && readBinding(l)))
+      if (keyword === 'when' && !binds)
+        for (const line of found)
+          if (/^[A-Za-z_]\w*\s*=(?!=)/.test(clause(line).text))
+            fail('Only a guide or a branch names a value in its `when`', line.start)
+      if (found.length === 0) continue
+      out.emit(`${keyword}: `, found[0]!.start)
+      out.emit(
+        found.some((line) => awaits(clause(line).text)) ? 'async (scope) => (' : '(scope) => (',
+      )
+      const several = found.length > 1
+      found.forEach((line, i) => {
+        if (i > 0) out.emit(' && ')
+        if (several) out.emit('(')
+        expression(clause(line).text, clause(line).start)
+        if (several) out.emit(')')
+      })
+      out.emit(')')
       out.emit(', ')
     }
   }
@@ -331,10 +339,10 @@ export function compileStep(
     const steps = line.children.filter(
       (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
     )
-    const binding = binds ? readBinding(line.children.find((l) => l.keyword === 'when')) : undefined
-    if (steps.length > 0 || binding) {
+    const bindings = binds ? findBindings(line.children) : []
+    if (steps.length > 0 || bindings.length > 0) {
       out.emit('then: (g) => ')
-      chain(steps, 'g', binding)
+      chain(steps, 'g', bindings)
       out.emit(', ')
     }
     if (!from || line.children.some((l) => l.keyword === 'example')) {
@@ -348,7 +356,6 @@ export function compileStep(
     const lines = block.children
     out.emit(`feedback: ${core}.feedback({\n`, block.start)
     const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
-    feedbackValues = new Set(values.map((value) => value.name))
     if (values.length > 0) {
       out.emit('compute: (v) => v')
       for (const value of values) computed(value, 'answered')

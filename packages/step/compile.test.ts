@@ -391,6 +391,24 @@ describe('values', () => {
     expect(code).not.toContain('when: ')
   })
 
+  test('in a branch, must all hold: a condition, and a name the branch narrows', () => {
+    const code = compile([
+      ...prompt,
+      'grade y.isEqual(1)',
+      'feedback',
+      '  guide back',
+      '    choose',
+      '      branch write',
+      '        when vertices === undefined',
+      '        when names',
+      '        ask Equation { names }',
+      "    example { y: '2' }",
+    ])
+    expect(code).toContain(
+      "{ name: 'write', when: (scope) => (scope.vertices === undefined), then: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }",
+    )
+  })
+
   test('refuse a mistake whose when names a value', () => {
     expect(() =>
       compile([
