@@ -217,7 +217,7 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('    mistake added', 4), /Une erreur fréquente/)
-    assert.match(await hoverAt('    ask Tu avais', 4), /La question finale/)
+    assert.match(await hoverAt('    guide on-the-axis', 4), /Un guidage/)
   },
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {

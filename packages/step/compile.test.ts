@@ -588,3 +588,79 @@ describe('the mistakes a .step file could hide', () => {
     ).not.toThrow()
   })
 })
+
+describe('what a .step file no longer has to write', () => {
+  const compile = (lines: string[]) => compileStep([...lines, ''].join('\n'), 'S.step').code
+  const step = (lines: string[], attempt = 'attempt $AB =$ #fields.attempt') => [
+    'step S',
+    '  data D',
+    "  inputs { attempt: 'exact' }",
+    '  prompt',
+    `    ${attempt}`,
+    '  grade attempt.isEqual(1)',
+    ...lines.map((line) => `  ${line}`),
+  ]
+
+  test('an example writes its LaTeX as a page does, each backslash one', () => {
+    const code = compile(
+      step(['feedback', '  guide g', '    say Non.', "    example { attempt: '\\frac{1}{2}' }"]),
+    )
+    expect(code).toContain("examples: [{ attempt: '\\\\frac{1}{2}' }, ]")
+  })
+
+  test("a mistake's texts read its values, as its steps do", () => {
+    const code = compile(
+      step([
+        'feedback',
+        '  mistake doubled',
+        '    when attempt.isEqual(2)',
+        '    target = attempt.add(1)',
+        '    hint Regarde $#target$.',
+        "    example { attempt: '2' }",
+      ]),
+    )
+    expect(code).toContain(
+      'hint: (scope) => ((scope) => <>Regarde {$step.tex`${scope.target}`}.</>)($step.flatScope({ target: scope.attempt.add(1) }, scope))',
+    )
+  })
+
+  test('the final question repeats the first answer as the answer line writes it', () => {
+    const mistake = [
+      'feedback',
+      '  mistake doubled',
+      '    when attempt.isEqual(2)',
+      '    choice J’ai doublé',
+      "    example { attempt: '2' }",
+    ]
+    expect(compile(step(mistake))).toContain(
+      "ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\\u202f'}?</>",
+    )
+    expect(compile(step(mistake, 'attempt <F /> #fields.attempt'))).toContain(
+      "ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.attempt}`}.",
+    )
+    expect(compile(step([...mistake, '  ask Pourquoi ?']))).not.toContain("Tu avais d'abord")
+  })
+
+  test('a migration that renames inputs is written as such', () => {
+    expect(compile(step(['migration rename length to attempt, x to attemptX']))).toContain(
+      'migrations: [({ data, state: { length, x, ...state } }) => ({ data, state: { ...state, attempt: length, attemptX: x } }), ]',
+    )
+  })
+
+  test("a derived step gives its base's data, prose below a clause, an expression beside it or below it in brackets", () => {
+    const code = compile([
+      'step T from MultipleChoice',
+      '  data D',
+      '  names = sides.join()',
+      '  prompt',
+      '    Quel côté ?',
+      '  choices',
+      '    { a: names }',
+      "  answer 'a'",
+    ])
+    expect(code).toContain('export const T = $step.createDerivedStep(MultipleChoice, {\nschema: D,')
+    expect(code).toContain(
+      "return ((scope) => ({\nprompt: <>\n<p>Quel côté ?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($step.flatScope({ names: scope.sides.join() }, scope))",
+    )
+  })
+})

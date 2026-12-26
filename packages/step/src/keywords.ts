@@ -20,7 +20,7 @@ export const keywords: Keyword[] = [
     name: 'step',
     in: ['top'],
     summary:
-      'Un exercice, que les pages importent du fichier `.step.tsx` compilé à côté de celui-ci. Ses clauses suivent, en retrait : `name`, `skill`, `data`, `inputs`, `prompt`, `grade`, puis `feedback`.',
+      'Un exercice, que les pages importent du fichier `.step.tsx` compilé à côté de celui-ci. Ses clauses suivent, en retrait : `name`, `skill`, `data`, `inputs`, `prompt`, `grade`, puis `feedback`. `step T from MultipleChoice` dérive un exercice d’un autre : ses clauses, après `data` et ses valeurs, sont les props de l’autre, une expression, ou un texte écrit en dessous comme un `prompt`.',
     example: "step AxisLength\n  data AxisLengthData\n  inputs { attempt: 'exact' }",
   },
   {
@@ -89,7 +89,7 @@ export const keywords: Keyword[] = [
     name: 'migration',
     in: ['step'],
     summary:
-      'Comment les réponses enregistrées par la version précédente se lisent dans celle-ci, quand un champ change de nom ou de sens.',
+      'Comment les réponses enregistrées par la version précédente se lisent dans celle-ci, quand un champ change de nom ou de sens. `migration rename length to attempt, x to attemptX` renomme des réponses.',
     example:
       'migration ({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } })',
   },
@@ -124,8 +124,8 @@ export const keywords: Keyword[] = [
     name: 'ask',
     in: ['feedback'],
     summary:
-      'La question finale, posée une fois la bonne réponse trouvée après une erreur : d’où venait la première réponse ? Ses choix sont les `choice` des erreurs.',
-    example: 'ask Tu avais d’abord trouvé $#names = #attempt$. D’où venait cette réponse ?',
+      'La question finale, posée une fois la bonne réponse trouvée après une erreur : d’où venait la première réponse ? Ses choix sont les `choice` des erreurs. Sans elle, le compilateur l’écrit à partir de la ligne de réponse, quand elle a un champ : « Tu avais d’abord trouvé $AB = …$. D’où venait cette réponse ? ».',
+    example: 'ask Tu avais d’abord écrit $#attempt$. D’où venait cette réponse ?',
   },
   {
     name: 'ask',
@@ -145,7 +145,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`.',
+      'Une erreur fréquente, la plus fréquente d’abord : `when` reconnaît la réponse qui en vient. Le coach la nomme (`tell`), la suggère (`hint`), ou guide sans la nommer puis la fait reconnaître parmi les autres (`choice`, `tip`). `mistake from …` ajoute celles que plusieurs exercices partagent, ou une seule, avec les clauses écrites en dessous, comme ses `example`. Une valeur, `target = at(…)`, se lit dans ses textes et ses étapes.',
     example:
       "mistake added\n  when attempt.isEqual(to.add(from).abs())\n  choice J'ai additionné les #axes[axis].coordinate\n  tip Compte les carreaux.\n  example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }",
   },
@@ -189,7 +189,7 @@ export const keywords: Keyword[] = [
     name: 'example',
     in: ['mistake', 'explain', 'guide'],
     summary:
-      'Des données et une réponse qui mènent à ce cas : les tests vérifient qu’elle y mène, puis rejouent la conversation.',
+      'Des données et une réponse qui mènent à ce cas : les tests vérifient qu’elle y mène, puis rejouent la conversation. Le LaTeX s’y écrit comme dans une page, `\\frac{1}{2}`, une barre oblique inverse par commande.',
     example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
   },
   {

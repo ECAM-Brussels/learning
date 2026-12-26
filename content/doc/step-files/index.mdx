@@ -143,7 +143,7 @@ comme une figure montrée sous condition :
 | `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
 | `grade`                                                                                | `step`              | la correction                                         |
 | `options`                                                                              | `step`              | les options par défaut, `video`…                      |
-| `migration`                                                                            | `step`              | une migration des réponses enregistrées               |
+| `migration`, `migration rename a to b`                                                 | `step`              | une migration des réponses enregistrées               |
 | `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
 | `answer`, `accept`, `ask`, `correct`                                                   | `feedback`          | la bonne réponse, d'autres justes, la question finale |
 | `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
@@ -156,6 +156,42 @@ Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanc
 ou une seule, avec ses clauses à elle en dessous (`if`, `example`…), par `mistake from distance.lengths`,
 et un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
 Ce que dit un cas (le `again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+Une valeur d'une erreur, `target = at('quotient-sign')`, se lit dans ses textes comme dans ses étapes :
+`hint Regarde le quotient <Part json={target} />.`
+Après une erreur, la question finale demande d'où venait la première réponse ;
+sans `ask`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
+`attempt $AB =$ #fields.attempt` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
+
+Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
+une seule barre oblique inverse par commande : `example { f: '\frac{1}{x}', attempt: '\ln x' }`.
+Une migration qui ne fait que renommer des réponses s'écrit
+`migration rename length to attempt, x to attemptX`.
+
+## Un exercice dérivé
+
+`step T from MultipleChoice` pose un exercice existant sur des données qui lui sont propres :
+après `data` et ses valeurs, chaque clause est une prop de l'exercice de base,
+une expression sur la même ligne, ou un texte écrit en dessous comme un `prompt`
+(une expression commence alors par une accolade, un crochet ou une parenthèse).
+Les valeurs ne servent qu'à ces props ; le `feedback` lit les données et les réponses de l'exercice de base.
+
+```step
+step PythagorasTheorem from MultipleChoice
+  name math/geometry/Pythagoras/PythagorasTheorem
+  data PythagorasData
+  prompt
+    Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle ?
+    <TriangleOf triangle={scope} />
+  choices
+    {
+      right: tex`${withNames(relations.right, sides)}`,
+      lengths: tex`${withNames(relations.lengths, sides)}`,
+    }
+  answer 'right'
+  shuffle true
+```
+
+Le survol d'une prop, comme `choices`, en donne le type.
 
 ## Compiler et vérifier
 

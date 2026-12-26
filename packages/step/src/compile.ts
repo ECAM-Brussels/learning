@@ -45,7 +45,7 @@ export function compileStep(
   },
 ): Builder {
   const lines = parseLines(source)
-  const out = new Builder()
+  let out = new Builder()
   const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
   const known = findDeclarations(
     verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
@@ -136,13 +136,30 @@ export function compileStep(
     })
   }
 
+  /** The values of the case being compiled, such as a mistake's `target = at('…')`, which its texts read too. */
+  let caseValues: Definition[] = []
+
+  /** Writes `body`, a function's of the scope, with the case's values added to its scope, each reading those before it. */
+  const withCaseValues = (body: () => void) => {
+    for (const _ of caseValues) out.emit('((scope) => ')
+    body()
+    for (const value of caseValues.toReversed()) {
+      out.emit(`)(${core}.flatScope({ ${value.name}: `, value.line.start)
+      expression(value.text, value.start)
+      out.emit(' }, scope))')
+    }
+  }
+
   /** A function of the scope that gives prose. */
   const proseFunction = (text: string, start: number) => {
     out.emit('(scope) => ', start)
-    prose(text, start)
+    withCaseValues(() => prose(text, start))
   }
 
   const clause = (line: Line) => clauseText(source, line)
+
+  /** The answer's line of the step being compiled, from which its final question is written. */
+  let attemptLine: Line | undefined
 
   /** The step being compiled, and the steps each step of the file asks in its feedback, directly. */
   let currentStep: string | undefined
@@ -189,7 +206,7 @@ export function compileStep(
       proseFunction(text, start)
       return
     }
-    out.emit('(scope) => <>', line.start)
+    out.emit('(scope) => ', line.start)
     const branch = (lines: Line[]): void => {
       if (lines[0]?.keyword === 'if') {
         const read = conditional(lines, branch)
@@ -200,16 +217,26 @@ export function compileStep(
       const last = lines.at(-1)!
       prose(source.slice(lines[0]!.start, lastLine(last).end), lines[0]!.start, 'children')
     }
-    branch(line.children)
-    out.emit('</>')
+    withCaseValues(() => {
+      out.emit('<>')
+      branch(line.children)
+      out.emit('</>')
+    })
   }
 
-  /** The examples of a case, `example` lines, as they are written. */
+  /**
+   * The examples of a case, `example` lines, as they are written,
+   * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
+   */
   const examples = (lines: Line[], keyword = 'example') => {
     out.emit('[')
     for (const line of lines.filter((l) => l.keyword === keyword)) {
       const { text, start } = clause(line)
-      raw(text, start)
+      const written = writeStringsAsWritten(text)
+      out.emitMapped(written.code, (offset) => {
+        const input = written.toInput(offset)
+        return input === undefined ? undefined : start + input
+      })
       out.emit(', ')
     }
     out.emit(']')
@@ -393,12 +420,6 @@ export function compileStep(
     const binds = line.keyword === 'guide'
     if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
-    texts(line.children, keywords)
-    const steps = line.children.filter(
-      (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
-    )
-    const bindings = binds ? findBindings(line.children) : []
-    // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
     const values = line.children.flatMap((l) => readDefinition(source, l) ?? [])
     for (const value of values) declare(value.name, value.line.start)
     if (values.length > 0 && line.keyword !== 'mistake')
@@ -406,6 +427,14 @@ export function compileStep(
         'Write `when name = …`: a guide applies only when its value exists',
         values[0]!.line.start,
       )
+    caseValues = values
+    texts(line.children, keywords)
+    caseValues = []
+    const steps = line.children.filter(
+      (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
+    )
+    const bindings = binds ? findBindings(line.children) : []
+    // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
     if (steps.length > 0 || bindings.length > 0 || values.length > 0) {
       out.emit('then: (g) => g')
       for (const value of values) {
@@ -448,6 +477,17 @@ export function compileStep(
       out.emit(',\n')
     }
     texts(lines, ['correct', 'ask'])
+    const offers = lines.some(
+      (l) =>
+        l.keyword === 'mistake' &&
+        (/^from\s/.test(l.rest) || l.children.some((c) => c.keyword === 'choice')),
+    )
+    const question = attemptLine && askAboutFirstAnswer(clause(attemptLine).text)
+    if (offers && question && !lines.some((l) => l.keyword === 'ask')) {
+      // Written by the compiler: what TypeScript finds in it, it reports on the answer's line.
+      const jsx = proseToJsx(question, `${core}.tex`)
+      out.emit(`ask: (scope) => ${readScope(`<>${jsx.code}</>`, known).code}, `, attemptLine!.start)
+    }
     for (const [keyword, field, says] of [
       ['explain', 'explain', ['say']],
       ['mistake', 'mistakes', ['tell', 'again', 'hint', 'choice', 'tip']],
@@ -537,36 +577,39 @@ export function compileStep(
   }
 
   const step = (block: Line) => {
-    const name =
-      /^\w+$/.exec(block.rest)?.[0] ?? fail('Name the step: `step Factor`', block.restStart)
-    out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
+    const match = /^(\w+)(?:\s+from\s+(\w+))?$/.exec(block.rest)
+    if (!match)
+      fail('Name the step: `step Factor`, or `step Theorem from MultipleChoice`', block.restStart)
+    const [, name, base] = match!
     moduleReads = new Map()
     currentStep = name
     const lines = block.children
-    const allowed = [
-      'name',
-      'skill',
-      'data',
-      'inputs',
-      'options',
-      'prompt',
-      'grade',
-      'feedback',
-      'migration',
-    ]
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
-    for (const line of lines)
-      if (!allowed.includes(line.keyword) && !definitions.some((d) => d.line === line))
-        fail(`A step doesn't know \`${line.keyword}\``, line.start)
-    const find = (keyword: string) =>
-      lines.find((l) => l.keyword === keyword && !definitions.some((d) => d.line === l))
+    const isDefinition = (line: Line) => definitions.some((d) => d.line === line)
+    const own = base
+      ? ['name', 'skill', 'data', 'feedback', 'migration']
+      : ['name', 'skill', 'data', 'inputs', 'options', 'prompt', 'grade', 'feedback', 'migration']
+    if (!base)
+      for (const line of lines)
+        if (!own.includes(line.keyword) && !isDefinition(line))
+          fail(`A step doesn't know \`${line.keyword}\``, line.start)
+    const find = (keyword: string) => lines.find((l) => l.keyword === keyword && !isDefinition(l))
     const data = find('data') ?? fail('A step has `data`', block.start)
-    const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
-    out.emit('schema: { data: ', data.start)
-    raw(clause(data).text, clause(data).start)
-    out.emit(', inputs: ', inputs.start)
-    raw(clause(inputs).text, clause(inputs).start)
-    out.emit(' },\n')
+    if (base) {
+      out.emit(`export const ${name} = ${core}.createDerivedStep(`, block.start)
+      out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
+      out.emit('schema: ', data.start)
+      raw(clause(data).text, clause(data).start)
+      out.emit(',\n')
+    } else {
+      const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
+      out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
+      out.emit('schema: { data: ', data.start)
+      raw(clause(data).text, clause(data).start)
+      out.emit(', inputs: ', inputs.start)
+      raw(clause(inputs).text, clause(inputs).start)
+      out.emit(' },\n')
+    }
     const named = find('name')
     if (named) out.emit('name: ').emit(JSON.stringify(named.rest), named.restStart).emit(',\n')
     const skill = find('skill')
@@ -576,57 +619,126 @@ export function compileStep(
       else scopeFunction(clause(skill).text, clause(skill).start)
       out.emit(',\n')
     }
-    if (definitions.length > 0) {
-      // A value that reads the answer, or a value that does, is computed once it is given.
-      const answered = new Set(readInputNames(clause(inputs).text, clause(inputs).start, fail))
-      out.emit('compute: (v) => v')
-      for (const value of definitions) {
-        declare(value.name, value.line.start)
-        const read = readScope(value.text, known).names
-        const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
-        if (moment === 'answered') {
-          answered.add(value.name)
-          answeredValues.add(value.name)
+    if (base)
+      derivedData(
+        lines.filter((line) => !own.includes(line.keyword) && !isDefinition(line)),
+        definitions,
+      )
+    else {
+      if (definitions.length > 0) {
+        // A value that reads the answer, or a value that does, is computed once it is given.
+        const inputs = find('inputs')!
+        const answered = new Set(readInputNames(clause(inputs).text, clause(inputs).start, fail))
+        out.emit('compute: (v) => v')
+        for (const value of definitions) {
+          declare(value.name, value.line.start)
+          const read = readScope(value.text, known).names
+          const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
+          if (moment === 'answered') {
+            answered.add(value.name)
+            answeredValues.add(value.name)
+          }
+          computed(value, moment)
         }
-        computed(value, moment)
+        out.emit(',\n')
       }
-      out.emit(',\n')
+      const options = find('options')
+      if (options) {
+        out.emit('options: ', options.start)
+        raw(clause(options).text, clause(options).start)
+        out.emit(',\n')
+      }
+      prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
     }
-    const options = find('options')
-    if (options) {
-      out.emit('options: ', options.start)
-      raw(clause(options).text, clause(options).start)
-      out.emit(',\n')
-    }
-    prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
-    const grade = find('grade') ?? fail('A step has `grade`', block.start)
+    const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))
     const feedbackBlock = find('feedback')
+    attemptLine = find('prompt')?.children.find((line) => line.keyword === 'attempt')
     if (feedbackBlock) feedback(feedbackBlock)
-    const migrations = lines.filter((l) => l.keyword === 'migration')
-    if (migrations.length > 0) {
-      out.emit('migrations: [')
-      for (const line of migrations) {
-        raw(clause(line).text, clause(line).start)
-        out.emit(', ')
-      }
-      out.emit('],\n')
+    attemptLine = undefined
+    migrations(lines.filter((l) => l.keyword === 'migration'))
+    if (grade) {
+      // Last, once every name the step reads from its module is known, to check them against its whole scope.
+      for (const read of readScope(clause(grade).text, known).reads)
+        if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
+      out.emit(
+        `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
+        grade.start,
+      )
+      checkModuleNames(() => out.emit('typeof scope'))
+      // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
+      out.emit('return (')
+      expression(clause(grade).text, clause(grade).start)
+      out.emit('\n)\n},\n')
     }
-    // Last, once every name the step reads from its module is known, to check them against its whole scope.
-    for (const read of readScope(clause(grade).text, known).reads)
-      if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
-    out.emit(
-      `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
-      grade.start,
-    )
-    checkModuleNames(() => out.emit('typeof scope'))
-    // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
-    out.emit('return (')
-    expression(clause(grade).text, clause(grade).start)
-    out.emit('\n)\n},\n')
     out.emit('})\n')
     moduleReads = undefined
     currentStep = undefined
     answeredValues = new Set()
+  }
+
+  /**
+   * The data a derived step gives its base, a function of its own data:
+   * each clause one of the base's props, an expression, or prose below it, as a prompt is,
+   * after the step's values, which only these clauses read.
+   * The names it reads from the module are checked against its data before it, once all are known.
+   */
+  const derivedData = (props: Line[], values: Definition[]) => {
+    const outer = out
+    out = new Builder()
+    for (const value of values) declare(value.name, value.line.start)
+    caseValues = values
+    withCaseValues(() => {
+      out.emit('({\n')
+      for (const line of props) {
+        // The prop's name as it is written, so that the editor describes the base's prop on hover.
+        out.emit(line.keyword, line.start, true).emit(': ')
+        // Prose below the clause, unless it opens an expression there: `choices` then `{` on the next line.
+        const below = line.children[0]
+        if (
+          line.rest === '' &&
+          below &&
+          !/^[[{(]/.test(source.slice(below.start, below.start + 1))
+        ) {
+          out.emit('<>\n')
+          promptLines(line.children)
+          out.emit('</>')
+        } else expression(clause(line).text, clause(line).start)
+        out.emit(',\n')
+      }
+      out.emit('})')
+    })
+    caseValues = []
+    const body = out
+    out = outer
+    out.emit('data: (scope) => {\n')
+    checkModuleNames(() => out.emit('typeof scope'))
+    out.emit('return ').append(body).emit('\n},\n')
+  }
+
+  /**
+   * The migrations of a step's saved answers: a function, or `rename length to attempt, x to attemptX`,
+   * inputs renamed in what the previous version saved.
+   */
+  const migrations = (lines: Line[]) => {
+    if (lines.length === 0) return
+    out.emit('migrations: [')
+    for (const line of lines) {
+      const { text, start } = clause(line)
+      const rename = /^rename\s+([\s\S]+)$/.exec(text)
+      if (rename) {
+        const pairs = rename[1]!.split(',').map((pair) => {
+          const names = /^\s*(\w+)\s+to\s+(\w+)\s*$/.exec(pair)
+          if (!names) fail('Write `rename length to attempt`, pairs apart by commas', start)
+          return [names![1]!, names![2]!] as const
+        })
+        out.emit(
+          `({ data, state: { ${pairs.map(([from]) => from).join(', ')}, ...state } }) => ({ data, state: { ...state, ${pairs.map(([from, to]) => `${to}: ${from}`).join(', ')} } })`,
+          line.start,
+        )
+      } else raw(text, start)
+      out.emit(', ')
+    }
+    out.emit('],\n')
   }
 
   const fragment = (block: Line) => {
@@ -739,4 +851,52 @@ function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => ne
     }
   }
   for (const step of steps) visit(step, [])
+}
+
+/**
+ * An expression whose string literals hold their text as it is written, a backslash a backslash,
+ * as JavaScript writes them: `'\\frac{1}{x}'` becomes `'\\\\frac{1}{x}'`.
+ */
+function writeStringsAsWritten(code: string) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, code)
+  const doubled: number[] = []
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token !== ts.SyntaxKind.StringLiteral) continue
+    const from = scanner.getTokenStart()
+    const literal = code.slice(from, scanner.getTokenEnd())
+    for (let i = 1; i < literal.length - 1; i++) if (literal[i] === '\\') doubled.push(from + i)
+  }
+  let result = ''
+  const inserted: number[] = []
+  let last = 0
+  for (const at of doubled) {
+    result += code.slice(last, at)
+    inserted.push(result.length)
+    result += '\\'
+    last = at
+  }
+  result += code.slice(last)
+  const toInput = (offset: number) => {
+    let before = 0
+    for (const at of inserted) {
+      if (offset === at) return undefined
+      if (offset > at) before++
+    }
+    return offset - before
+  }
+  return { code: result, toInput }
+}
+
+/**
+ * The final question, written from the answer's line when it has one field:
+ * `attempt $AB =$ #fields.attempt` asks « Tu avais d'abord trouvé $AB = #attempt$. D'où venait cette réponse ? ».
+ */
+function askAboutFirstAnswer(attempt: string) {
+  const fields = [...attempt.matchAll(/#fields\.(\w+)/g)]
+  if (fields.length !== 1) return undefined
+  const field = fields[0]!
+  // The formula just before the field, such as `$AB =$`, and not a display one, `$$…$$`.
+  const formula = /(?:^|[^$])\$([^$]+)\$$/.exec(attempt.slice(0, field.index).trimEnd())
+  const shown = formula ? `$${formula[1]!.trim()} #${field[1]}$` : `$#${field[1]}$`
+  return `Tu avais d'abord trouvé ${shown}. D'où venait cette réponse\u202f?`
 }

@@ -38,6 +38,14 @@ export class Builder {
     return this
   }
 
+  /** Writes the code `other` built, with where each of its pieces comes from. */
+  append(other: Builder) {
+    for (const segment of other.segments)
+      this.segments.push({ ...segment, gen: segment.gen + this.code.length })
+    this.code += other.code
+    return this
+  }
+
   /**
    * Writes code whose characters come from the source through `toSource`, from offsets in `text`:
    * `undefined` for a character it doesn't come from, such as the `scope.` written before a name.

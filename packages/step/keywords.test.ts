@@ -93,7 +93,15 @@ for (const name of listed.split('\n').filter(Boolean))
             )
           : []),
       ])
-    const blocks = parseLines(text).filter((l) => l.keyword === 'step' || l.keyword === 'fragment')
+    const stepKeywords = new Set(keywords.filter((k) => k.in.includes('step')).map((k) => k.name))
+    // The other lines of a derived step, `step T from MultipleChoice`, are its base's props, which TypeScript describes.
+    const blocks = parseLines(text)
+      .filter((l) => l.keyword === 'step' || l.keyword === 'fragment')
+      .map((l) =>
+        l.rest.includes(' from ')
+          ? { ...l, children: l.children.filter((c) => stepKeywords.has(c.keyword)) }
+          : l,
+      )
     // A value, `expected = …`, is defined by no keyword.
     const definition = (line: Line) => /^\w+\s*=(?!=)/.test(text.slice(line.start, line.end))
     const undocumented = clauses(blocks).filter(
