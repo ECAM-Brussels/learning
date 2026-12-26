@@ -1,0 +1,41 @@
+import { ExerciseOptions } from '@learning/core'
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+import { PythonCode } from '../python/Code'
+import {
+  DifferentialQuotientData,
+  quotients,
+  translations,
+  wrongQuotients,
+} from './DifferentialQuotient.helpers'
+
+/**
+ * Asks to compute a difference quotient with Python:
+ * forward, backward or central, for a function, a point and a step.
+ * The answer, printed or on the last line, must be the very float Python computes.
+ * Once right, the theoretical derivative is asked, with `DerivativeAtPoint`.
+ *
+ * @example
+ * <DifferentialQuotient id="quotient" f="\sin x" x="1" h="0.01" type="central" />
+ */
+step DifferentialQuotient from PythonCode
+  name numerical/DifferentialQuotient
+  skill numerical/finite-differences/difference-quotient
+  data DifferentialQuotientData
+  kind = type ?? 'forward'
+  prompt
+    Avec l'aide de Python, calculez le <em>quotient différentiel #translations[type ?? 'undefined']</em> de $f(x) = #f$ en $a = #x$ avec un pas $h = #h$.
+  check La valeur finale est correcte
+    output equals #{quotients[kind]}
+    // The very float Python computes: the exercise shows how a small step loses precision.
+    within 0
+    given
+      import numpy as np
+      f = lambda x: #{f.python()}
+      x = #{x.python()}
+      h = #{h.python()}
+    mistake from wrongQuotients(kind)
+  children
+    <ExerciseOptions allowResubmissions={false}>
+      <p>Comparons cela au résultat théorique.</p>
+      <DerivativeAtPoint f={f} x={x} />
+    </ExerciseOptions>

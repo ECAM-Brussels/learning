@@ -1,0 +1,33 @@
+import { PythonCode } from '../python/Code'
+import { evaluated, listOtherMethods, NumericalIntegralData, sum } from './NumericalIntegral.helpers'
+
+/** A sum of `n` rectangles, or of another method's terms, that approaches the integral of `f` on `[a, b]`, or its average. */
+step NumericalIntegral from PythonCode
+  name numerical/NumericalIntegral
+  skill #(method === 'left' || method === 'right' ? 'numerical/integration' : `numerical/integration/${method}`)
+  data NumericalIntegralData
+  prompt prompt
+  given
+    import numpy as np
+
+    def f(x):
+      return #{f.python()}
+  check Contient "sum"
+    code matches /sum/
+  check Contient "linspace"
+    code matches /linspace/
+  check Le résultat est correct
+    output equals #{sum({ a, b, average }, n, method)}
+    within 1e-10
+    mistake `np.linspace(a, b, #n)` donne #n points, donc #(n - 1) intervalles : pour #n intervalles, il faut #(n + 1) points.
+      #{sum({ a, b, average }, n - 1, method)}
+    each other in listOtherMethods(method)
+      mistake Ta somme évalue f sur #evaluated[other] : l’énoncé demande #evaluated[method].
+        #{sum({ a, b, average }, n, other)}
+    mistake Il manque la largeur des intervalles : chaque terme de la somme est l’aire d’un rectangle, sa hauteur fois `dx`.
+      #{sum({ a, b, average }, n, method, '1')}
+    if average
+      mistake Tu donnes l’aire sous la courbe : la valeur moyenne la divise par la longueur de l’intervalle.
+        #{sum({ a, b, average: false }, n, method)}
+  mistake Calcule la somme toi-même, avec `np.sum` : l’exercice t’apprend la méthode que cette fonction de NumPy ou SciPy cache.
+    when code matches /trapz|trapezoid|simpson|quad\(/

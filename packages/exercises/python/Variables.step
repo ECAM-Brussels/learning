@@ -1,0 +1,21 @@
+import { PythonCode } from './Code'
+import { VariableList, VariablesData } from './Variables.helpers'
+
+/** Variables to define, each with its value, then a calculation with them. */
+step Variables from PythonCode
+  name python/Variables
+  skill python/variables
+  data VariablesData
+  prompt
+    Définissez :
+    <VariableList vars={vars} />
+    Ensuite, utilisez #(Object.keys(vars).length > 1 ? 'ces variables' : 'cette variable') pour calculer #calculate.
+  each [variable, value] in Object.entries(vars)
+    check #variable = #value
+      #{variable} returns value
+  check La réponse finale est correcte
+    shows answer
+    mistake from mistakes
+  each variable in Object.keys(vars)
+    mistake Python distingue les majuscules : la variable s’appelle exactement `#variable`.
+      when code.toSatisfy((text) => new RegExp(`^\\s*${variable}\\s*=`, 'im').test(text) && !new RegExp(`^\\s*${variable}\\s*=`, 'm').test(text))

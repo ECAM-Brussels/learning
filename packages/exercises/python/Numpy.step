@@ -1,0 +1,97 @@
+import { vector } from '@learning/core'
+import { PythonCode } from './Code'
+import { LinearCombinationData, NormData, VectorizationData, VectorProductData } from './Numpy.helpers'
+
+step LinearCombination from PythonCode
+  name python/Numpy/LinearCombination
+  skill python/numpy/elementwise
+  data LinearCombinationData
+  prompt
+    Calculez la combinaison linéaire suivante avec `numpy` :
+
+    $$#c[0] #vector(v[0]) #(c[1] > 0 ? '+' : '') #c[1] #vector(v[1])$$
+  check Résultat final
+    output equals
+      import numpy as np
+      (#{c[0]}) * np.array([#{v[0].join(',')}]) + (#{c[1]}) * np.array([#{v[1].join(',')}])
+  check numpy est importé
+    code imports numpy
+  check Le code comporte une addition ou soustraction
+    code matches /[+-]/
+  check Le code comporte au moins deux vecteurs
+    code matches /array[\s\S]*array/
+  mistake Avec des listes, `*` les répète et `+` les met bout à bout : crée les vecteurs avec `np.array([…])`.
+    when code doesn't match /array/
+
+step VectorProduct from PythonCode
+  name python/Numpy/VectorProduct
+  skill python/numpy/products
+  data VectorProductData
+  prompt
+    Avec l'aide de `numpy`, calculez le produit #(type === 'dot' ? 'scalaire' : 'vectoriel')
+
+    $$#vector(v[0]) #(type === 'dot' ? `\\cdot` : `\\times`) #vector(v[1])$$
+  check Résultat final
+    output equals
+      import numpy as np
+      np.#{type}([#{v[0].join(',')}], [#{v[1].join(',')}])
+    if type === 'dot'
+      mistake Tu as calculé le produit vectoriel : le produit scalaire s’écrit `u @ v` ou `np.dot(u, v)`.
+        import numpy as np
+        np.cross([#{v[0].join(',')}], [#{v[1].join(',')}])
+      mistake `*` multiplie les vecteurs composante par composante : le produit scalaire s’écrit `u @ v` ou `np.dot(u, v)`.
+        import numpy as np
+        np.array([#{v[0].join(',')}]) * np.array([#{v[1].join(',')}])
+    else
+      mistake Tu as calculé le produit scalaire : le produit vectoriel s’écrit `np.cross(u, v)`.
+        import numpy as np
+        np.dot([#{v[0].join(',')}], [#{v[1].join(',')}])
+      mistake `*` multiplie les vecteurs composante par composante : le produit vectoriel s’écrit `np.cross(u, v)`.
+        import numpy as np
+        np.array([#{v[0].join(',')}]) * np.array([#{v[1].join(',')}])
+  check numpy est importé
+    code imports numpy
+  check #type ou @ est utilisé
+    code matches new RegExp(`${type}|@`)
+
+step Vectorization from PythonCode
+  name python/Numpy/Vectorization
+  skill python/numpy/elementwise
+  data VectorizationData
+  prompt
+    Avec l'aide de `numpy`, calculez les coordonnées du vecteur
+
+    $$\begin{pmatrix} #(x.map((x) => latex(x)).join('\\\\')) \end{pmatrix}$$
+  check Résultat final
+    output equals
+      import numpy as np
+      np.#{fn}([#{x.join(',')}])
+    if fn === 'log'
+      mistake `np.log` est le logarithme naturel ln : `np.log10` est celui en base 10.
+        import numpy as np
+        np.log10([#{x.join(',')}])
+  check numpy est importé
+    code imports numpy
+  check Le calcul est vectorisé
+    code.toSatisfy((text) => text.split(fn).length < x.length)
+  mistake Les fonctions de `math` ne prennent qu’un nombre : pour un vecteur, utilise celles de NumPy, `np.#(fn)(x)`.
+    when code matches /\bmath\.\w+\s*\(/
+  mistake Applique `np.#fn` une seule fois, au vecteur entier : NumPy la calcule pour chaque coordonnée.
+    when code.toSatisfy((text) => text.split(fn).length >= x.length)
+
+step Norm from PythonCode
+  name python/Numpy/Norm
+  skill python/numpy/norm
+  data NormData
+  prompt
+    Avec l'aide de `numpy`, calculez la norme du vecteur
+
+    $$\begin{pmatrix} #(x.join('\\\\')) \end{pmatrix}$$
+  check Résultat final
+    output equals
+      import numpy as np
+      np.linalg.norm([#{x.join(',')}])
+    mistake Tu donnes la somme des carrés des coordonnées : la norme en est la racine carrée.
+      sum(x**2 for x in [#{x.join(',')}])
+  mistake `**` passe avant le signe `-` : `-3**2` vaut −9. Écris `(-3)**2`, ou laisse NumPy élever le vecteur au carré.
+    when code matches /(?<![\w)\]])-\s*\d+(\.\d+)?\s*\*\*/
