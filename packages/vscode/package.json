@@ -81,7 +81,8 @@
         "path": "./syntaxes/step.json",
         "embeddedLanguages": {
           "meta.embedded.expression.step": "typescriptreact",
-          "meta.embedded.math.step": "latex"
+          "meta.embedded.math.step": "latex",
+          "meta.embedded.python.step": "python"
         }
       }
     ],

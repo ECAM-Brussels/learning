@@ -223,6 +223,29 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
   },
 
+  async "colours a Python exercise's code as Python, and tells what its clauses do on hover"() {
+    const document = await openInRepository('content/SA4T/02-dynamic-programming/_knapsack.step')
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const def = tokens.find((token) => token.c === 'def')
+    assert.match(def?.t ?? '', /meta\.embedded\.python\.step.*storage\.type\.function\.python/)
+    const check = tokens.find((token) => token.c === 'check')
+    assert.match(check?.t ?? '', /keyword\.control\.step/)
+    const code = tokens.find((token) => token.c === '`i`')
+    assert.match(code?.t ?? '', /markup\.inline\.raw\.step/)
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      document.uri,
+      document.positionAt(document.getText().indexOf('  check ') + 2),
+    )
+    assert.match(
+      hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n'),
+      /Une vérification/,
+    )
+  },
+
   async "shows a name's type and a keyword's meaning on hover, in a step"() {
     const document = await openInRepository(axisLength)
     const hoverAt = async (text: string, offset = 0) => {

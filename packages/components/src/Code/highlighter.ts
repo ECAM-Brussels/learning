@@ -28,7 +28,7 @@ export function loadHighlighter() {
  * JavaScript's grammar already reads JSX.
  * MDX's needs those of the code and the formulas it holds: without them, they show as plain text.
  * It is read with its formulas, directives and `` tex`…` `` templates (`grammars.ts`).
- * A `.step` file's (`step`) needs TSX's and LaTeX's too.
+ * A `.step` file's (`step`) needs TSX's, LaTeX's and Python's too.
  */
 export async function loadLanguage(lang: string) {
   const name = ['ts', 'typescript', 'tsx'].includes(lang)
@@ -42,7 +42,7 @@ export async function loadLanguage(lang: string) {
     await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
     await shiki.loadLanguage(bundledLanguages.mdx, mdxMath, mdxDirectives, texTemplate)
   } else if (name === 'step') {
-    await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
+    await Promise.all([loadLanguage('typescript'), loadLanguage('latex'), loadLanguage('python')])
     await shiki.loadLanguage(stepLanguage)
   } else if (name === 'typescript') {
     const { default: tsx } = await bundledLanguages.tsx()
