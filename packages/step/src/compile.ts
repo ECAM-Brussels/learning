@@ -1,0 +1,437 @@
+import ts from 'typescript'
+import { Builder } from './map'
+import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
+import { readScope } from './scope'
+import { ProseError, proseToJsx } from './text'
+
+/** The names the generated code gives the modules it reads, which no `.step` file can take. */
+const core = '$step'
+const components = '$components'
+
+const chainKeywords = new Set([
+  'on',
+  'say',
+  'show',
+  'ask',
+  'again',
+  'use',
+  'move',
+  'each',
+  'choose',
+])
+
+/** A step's id of a skill, as `packages/skills` writes them, rather than a function that finds one. */
+const skillId = /^[\w-]+(\/[\w-]+)*$/
+
+/**
+ * Compiles a `.step` file to the TypeScript module beside it, `.step.tsx`:
+ * its TypeScript as it is, and each `step` and `fragment` block as the `createStep` or `fragment` it stands for.
+ * The returned builder maps each offset of the code back to the file, to report TypeScript's errors there.
+ */
+export function compileStep(source: string, file: string): Builder {
+  const lines = parseLines(source)
+  const out = new Builder()
+  const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
+  const known = findDeclarations(
+    verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
+  )
+  for (const line of lines)
+    if (line.keyword === 'step' || line.keyword === 'fragment')
+      known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
+  for (const name of [core, components]) known.add(name)
+
+  out.emit(
+    `// Generated from ${file} by @learning/step: edit that file, then run \`bun run steps\`.\n` +
+      `import * as ${core} from '@learning/core'\nimport * as ${components} from '@learning/components'\n`,
+  )
+
+  const fail = (message: string, offset: number): never => {
+    throw new StepError(message, offset)
+  }
+
+  /** An expression as it is written, its free names reading nothing: a schema, an example. */
+  const raw = (text: string, start: number) => out.emit(text, start, true)
+
+  /** An expression whose free names read `scope`. */
+  const expression = (text: string, start: number) => {
+    const scoped = readScope(text, known)
+    out.emitMapped(scoped.code, (offset) => start + scoped.toInput(offset))
+  }
+
+  /** A function of the scope that gives an expression. */
+  const scopeFunction = (text: string, start: number) => {
+    out.emit('(scope) => (', start)
+    expression(text, start)
+    out.emit(')')
+  }
+
+  /**
+   * Prose as JSX, its free names reading `scope`: a fragment where it stands alone,
+   * or children, inside an element, where Solid's compiler refuses one.
+   */
+  const prose = (text: string, start: number, as: 'fragment' | 'children' = 'fragment') => {
+    let jsx: Builder
+    try {
+      jsx = proseToJsx(text, `${core}.tex`)
+    } catch (error) {
+      if (error instanceof ProseError) fail(error.message, start + error.offset)
+      throw error
+    }
+    const scoped = readScope(`<>${jsx.code}</>`, known)
+    const [from, to] = as === 'fragment' ? [0, scoped.code.length] : [2, scoped.code.length - 3]
+    out.emitMapped(scoped.code.slice(from, to), (offset) => {
+      const inJsx = Math.min(Math.max(scoped.toInput(offset + from) - 2, 0), jsx.code.length)
+      return start + jsx.toSource(inJsx)
+    })
+  }
+
+  /** A function of the scope that gives prose. */
+  const proseFunction = (text: string, start: number) => {
+    out.emit('(scope) => ', start)
+    prose(text, start)
+  }
+
+  const clause = (line: Line) => clauseText(source, line)
+
+  /** The examples of a case, `example` lines, as they are written. */
+  const examples = (lines: Line[], keyword = 'example') => {
+    out.emit('[')
+    for (const line of lines.filter((l) => l.keyword === keyword)) {
+      const { text, start } = clause(line)
+      raw(text, start)
+      out.emit(', ')
+    }
+    out.emit(']')
+  }
+
+  /** The steps of a chain, from `g`: what the coach says, the steps asked… */
+  const chain = (lines: Line[], g: string) => {
+    out.emit(g)
+    for (const line of lines) {
+      if (!chainKeywords.has(line.keyword)) continue
+      const { text, start } = clause(line)
+      switch (line.keyword) {
+        case 'on': {
+          const match = /^(\w+)(\s*=\s*)?/.exec(text)
+          if (!match) fail('Name the value: `on reducible`, or `on found = chosen.found`', start)
+          out.emit(`.on('${match![1]}'`, start)
+          if (match![2]) {
+            out.emit(', ')
+            const at = match![0].length
+            scopeFunction(text.slice(at), start + at)
+          }
+          out.emit(')')
+          break
+        }
+        case 'say':
+        case 'show':
+          out.emit(`.${line.keyword}(`, line.start)
+          proseFunction(text, start)
+          out.emit(')')
+          break
+        case 'ask': {
+          const match = /^(\w+)\s+([\s\S]*?)(?:\s+as\s+(\w+))?$/.exec(text)
+          if (!match)
+            fail('Write the step and its data: `ask Root { expr }`, or `… as root`', start)
+          const [, step, data, name] = match!
+          out.emit('.ask(', line.start).emit(step!, start, true).emit(', ')
+          scopeFunction(
+            data!,
+            start +
+              step!.length +
+              (text.length - step!.length - text.slice(step!.length).trimStart().length),
+          )
+          if (name) out.emit(`, '${name}'`, start + text.lastIndexOf(name))
+          out.emit(')')
+          break
+        }
+        case 'again':
+          out.emit('.again(', line.start)
+          scopeFunction(text, start)
+          out.emit(')')
+          break
+        case 'use':
+          out.emit('.use(', line.start).emit(text, start, true).emit(')')
+          break
+        case 'move':
+          if (line.rest !== 'on') fail('Write `move on`', line.start)
+          out.emit('.moveOn()', line.start)
+          break
+        case 'each': {
+          const match = /^(\w+)\s+in\s+([\s\S]+)$/.exec(line.rest)
+          if (!match) fail('Write `each term in terms`, then its steps below it', line.restStart)
+          const listStart = line.restStart + line.rest.indexOf(match![2]!, match![1]!.length)
+          out.emit(`.each('${match![1]}', `, line.start)
+          scopeFunction(match![2]!, listStart)
+          out.emit(', (b) => ')
+          chain(line.children, 'b')
+          out.emit(')')
+          break
+        }
+        case 'choose':
+          out.emit('.choose([', line.start)
+          for (const branch of line.children) {
+            if (branch.keyword !== 'branch') fail('A `choose` holds `branch` blocks', branch.start)
+            out.emit(`{ name: '${branch.rest}', `, branch.start)
+            whenClause(branch.children)
+            out.emit('then: (b) => ')
+            chain(branch.children, 'b')
+            out.emit(' }, ')
+          }
+          out.emit('])')
+          break
+      }
+    }
+  }
+
+  /** The `if` and `when` of a case, as functions of the scope. */
+  const whenClause = (lines: Line[]) => {
+    for (const keyword of ['if', 'when']) {
+      const line = lines.find((l) => l.keyword === keyword)
+      if (!line) continue
+      out.emit(`${keyword}: `, line.start)
+      const { text, start } = clause(line)
+      scopeFunction(text, start)
+      out.emit(', ')
+    }
+  }
+
+  /** What the coach says in a case, each a function of the scope. */
+  const texts = (lines: Line[], keywords: string[]) => {
+    for (const line of lines.filter((l) => keywords.includes(l.keyword))) {
+      out.emit(`${line.keyword}: `, line.start)
+      const { text, start } = clause(line)
+      proseFunction(text, start)
+      out.emit(', ')
+    }
+  }
+
+  /**
+   * A case of the feedback, its scaffold the chain its block holds:
+   * what the case says itself (`keywords`, such as a mistake's `again`) is never a step of it.
+   * `mistake from distanceMistakes(…)` adds mistakes that several steps share, as they are written.
+   */
+  const feedbackCase = (line: Line, keywords: string[]) => {
+    const from = /^from\s+([\s\S]+)$/.exec(line.rest)
+    if (from) {
+      out.emit('...', line.start)
+      raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
+      out.emit(', ')
+      return
+    }
+    out.emit(`{ name: '${line.rest}', `, line.start)
+    whenClause(line.children)
+    texts(line.children, keywords)
+    const steps = line.children.filter(
+      (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
+    )
+    if (steps.length > 0) {
+      out.emit('then: (g) => ')
+      chain(steps, 'g')
+      out.emit(', ')
+    }
+    out.emit('examples: ')
+    examples(line.children)
+    out.emit(' }, ')
+  }
+
+  const feedback = (block: Line) => {
+    const lines = block.children
+    out.emit(`feedback: ${core}.feedback({\n`, block.start)
+    const values = lines.filter((l) => l.keyword === 'value')
+    if (values.length > 0) {
+      out.emit('compute: (v) => v')
+      for (const line of values) computed(line, 'answered')
+      out.emit(',\n')
+    }
+    const answer = lines.find((l) => l.keyword === 'answer')
+    if (answer) {
+      out.emit('answer: ', answer.start)
+      scopeFunction(clause(answer).text, clause(answer).start)
+      out.emit(',\n')
+    }
+    if (lines.some((l) => l.keyword === 'accept')) {
+      out.emit('correctExamples: ')
+      examples(lines, 'accept')
+      out.emit(',\n')
+    }
+    texts(lines, ['correct', 'ask'])
+    for (const [keyword, field, says] of [
+      ['explain', 'explain', ['say']],
+      ['mistake', 'mistakes', ['tell', 'again', 'hint', 'choice', 'tip']],
+      ['guide', 'guides', []],
+    ] as const) {
+      const cases = lines.filter((l) => l.keyword === keyword)
+      if (cases.length === 0) continue
+      out.emit(`${field}: [\n`)
+      for (const line of cases) {
+        feedbackCase(line, [...says])
+        out.emit('\n')
+      }
+      out.emit('],\n')
+    }
+    for (const line of lines)
+      if (
+        !['value', 'answer', 'accept', 'correct', 'ask', 'explain', 'mistake', 'guide'].includes(
+          line.keyword,
+        )
+      )
+        fail(`A feedback doesn't know \`${line.keyword}\``, line.start)
+    out.emit('}),\n')
+  }
+
+  /** A value of a chain, `name = expression`, as `asked` or `answered`. */
+  const computed = (line: Line, moment: string) => {
+    const { text, start } = clause(line)
+    const match = /^(\w+)\s*=\s*/.exec(text)
+    if (!match) fail('Write `name = expression`', start)
+    out.emit(`.${moment}('${match![1]}', `, line.start)
+    scopeFunction(text.slice(match![0].length), start + match![0].length)
+    out.emit(')')
+  }
+
+  const prompt = (block: Line) => {
+    out.emit(
+      `prompt: (ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })\nreturn (<>\n`,
+      block.start,
+    )
+    const lines = block.children
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!
+      if (line.keyword === 'attempt') {
+        out.emit(`<${components}.Attempt>`, line.start)
+        prose(clause(line).text, clause(line).start, 'children')
+        out.emit(`</${components}.Attempt>\n`)
+      } else if (line.keyword.startsWith('<')) {
+        prose(source.slice(line.start, lastLine(line).end), line.start)
+        out.emit('\n')
+      } else {
+        // A paragraph: the lines up to an empty one, an answer or a block of JSX.
+        let last = line
+        while (
+          lines[i + 1] &&
+          lines[i + 1]!.keyword !== 'attempt' &&
+          !lines[i + 1]!.keyword.startsWith('<') &&
+          !source.slice(lastLine(last).end, lines[i + 1]!.start).includes('\n\n')
+        )
+          last = lines[++i]!
+        out.emit('<p>', line.start)
+        prose(source.slice(line.start, lastLine(last).end), line.start, 'children')
+        out.emit('</p>\n')
+      }
+    }
+    out.emit('</>)\n},\n')
+  }
+
+  const step = (block: Line) => {
+    const name =
+      /^\w+$/.exec(block.rest)?.[0] ?? fail('Name the step: `step Factor`', block.restStart)
+    out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
+    const lines = block.children
+    const allowed = [
+      'name',
+      'skill',
+      'data',
+      'inputs',
+      'asked',
+      'answered',
+      'prompt',
+      'grade',
+      'feedback',
+      'migration',
+    ]
+    for (const line of lines)
+      if (!allowed.includes(line.keyword))
+        fail(`A step doesn't know \`${line.keyword}\``, line.start)
+    const find = (keyword: string) => lines.find((l) => l.keyword === keyword)
+    const data = find('data') ?? fail('A step has `data`', block.start)
+    const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
+    out.emit('schema: { data: ', data.start)
+    raw(clause(data).text, clause(data).start)
+    out.emit(', inputs: ', inputs.start)
+    raw(clause(inputs).text, clause(inputs).start)
+    out.emit(' },\n')
+    const named = find('name')
+    if (named) out.emit('name: ').emit(JSON.stringify(named.rest), named.restStart).emit(',\n')
+    const skill = find('skill')
+    if (skill) {
+      out.emit('skill: ', skill.start)
+      if (skillId.test(skill.rest)) out.emit(JSON.stringify(skill.rest), skill.restStart)
+      else scopeFunction(clause(skill).text, clause(skill).start)
+      out.emit(',\n')
+    }
+    const values = lines.filter((l) => l.keyword === 'asked' || l.keyword === 'answered')
+    if (values.length > 0) {
+      out.emit('compute: (v) => v')
+      for (const line of values) computed(line, line.keyword)
+      out.emit(',\n')
+    }
+    prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
+    const grade = find('grade') ?? fail('A step has `grade`', block.start)
+    out.emit(
+      `grade: (ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn `,
+      grade.start,
+    )
+    expression(clause(grade).text, clause(grade).start)
+    out.emit('\n},\n')
+    const feedbackBlock = find('feedback')
+    if (feedbackBlock) feedback(feedbackBlock)
+    const migrations = lines.filter((l) => l.keyword === 'migration')
+    if (migrations.length > 0) {
+      out.emit('migrations: [')
+      for (const line of migrations) {
+        raw(clause(line).text, clause(line).start)
+        out.emit(', ')
+      }
+      out.emit('],\n')
+    }
+    out.emit('})\n')
+  }
+
+  const fragment = (block: Line) => {
+    const match = /^(\w+)\s*:\s*([\s\S]+)$/.exec(block.rest)
+    if (!match) fail('Write `fragment name: { scope it reads }`', block.restStart)
+    out.emit(`export const ${match![1]}: ${core}.Fragment<`, block.start)
+    raw(match![2]!, block.restStart + block.rest.indexOf(match![2]!, match![1]!.length))
+    out.emit('> = (g) => ')
+    chain(block.children, 'g')
+    out.emit('\n')
+  }
+
+  for (const line of lines) {
+    if (line.keyword === 'step') step(line)
+    else if (line.keyword === 'fragment') fragment(line)
+    else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
+  }
+  return out
+}
+
+/** The names a module declares or imports, which its expressions read as they are rather than from the scope. */
+function findDeclarations(code: string) {
+  const names = new Set<string>()
+  const file = ts.createSourceFile('x.tsx', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
+  const bind = (name: ts.BindingName) => {
+    if (ts.isIdentifier(name)) names.add(name.text)
+    else
+      for (const element of name.elements) if (!ts.isOmittedExpression(element)) bind(element.name)
+  }
+  for (const statement of file.statements) {
+    if (ts.isImportDeclaration(statement)) {
+      const clause = statement.importClause
+      if (clause?.name) names.add(clause.name.text)
+      const bindings = clause?.namedBindings
+      if (bindings && ts.isNamespaceImport(bindings)) names.add(bindings.name.text)
+      if (bindings && ts.isNamedImports(bindings))
+        for (const element of bindings.elements) names.add(element.name.text)
+    } else if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) bind(declaration.name)
+    } else if (
+      (ts.isFunctionDeclaration(statement) ||
+        ts.isClassDeclaration(statement) ||
+        ts.isEnumDeclaration(statement)) &&
+      statement.name
+    )
+      names.add(statement.name.text)
+  }
+  return names
+}

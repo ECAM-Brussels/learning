@@ -131,3 +131,117 @@ export const texTemplate: LanguageRegistration = {
     },
   ],
 }
+
+/** A value in braces, read as TypeScript: in prose, `{fields.length}`, and in a formula, `${names[0]}`. */
+const stepValue = (begin: string) => ({
+  begin,
+  end: '\\}',
+  beginCaptures: { 0: { name: 'punctuation.section.embedded.begin.step' } },
+  endCaptures: { 0: { name: 'punctuation.section.embedded.end.step' } },
+  contentName: 'meta.embedded.expression.step',
+  patterns: [{ include: 'source.tsx' }],
+})
+
+/** A clause whose rest is TypeScript, to the end of its line. */
+const stepCode = (keywords: string, name = 'keyword.control.step') => ({
+  begin: `^\\s+(${keywords})\\b`,
+  end: '$',
+  beginCaptures: { 1: { name } },
+  contentName: 'meta.embedded.expression.step',
+  patterns: [{ include: 'source.tsx' }],
+})
+
+/**
+ * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
+ * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
+ * and prose holds formulas, `$…$`, with values in them, `${…}`, values, `{…}`, and JSX tags.
+ */
+export const stepLanguage: LanguageRegistration = {
+  name: 'step',
+  scopeName: 'source.step',
+  fileTypes: ['step'],
+  patterns: [
+    { include: '#comment' },
+    {
+      // `fragment breakDown: { … }` gives the type of the scope it reads.
+      begin: '^(step|fragment)\\b\\s*(\\w+)?(.*)$',
+      end: '^(?=\\S)',
+      beginCaptures: {
+        1: { name: 'storage.type.step' },
+        2: { name: 'entity.name.type.step' },
+        3: { patterns: [{ include: 'source.tsx' }] },
+      },
+      patterns: [
+        { include: '#comment' },
+        {
+          match: '^\\s+(name|skill)\\s+(\\S+)',
+          captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
+        },
+        {
+          match: '^\\s+(mistake|guide|branch|explain)\\s+([\\w-]+)\\s*$',
+          captures: {
+            1: { name: 'keyword.control.step' },
+            2: { name: 'entity.name.function.step' },
+          },
+        },
+        {
+          match: '^\\s+(prompt|feedback|choose|move on)\\s*$',
+          captures: { 1: { name: 'keyword.control.step' } },
+        },
+        stepCode(
+          'data|inputs|asked|answered|grade|answer|accept|value|when|if|example|migration|on|again|use|each',
+        ),
+        // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
+        stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
+        {
+          begin: '^\\s+(say|show|tell|hint|choice|tip|correct|ask|attempt)\\b',
+          end: '$',
+          beginCaptures: { 1: { name: 'keyword.control.step' } },
+          patterns: [{ include: '#prose' }],
+        },
+        { begin: '^\\s+(?=\\S)', end: '$', patterns: [{ include: '#prose' }] },
+      ],
+    },
+    { include: 'source.tsx' },
+  ],
+  repository: {
+    comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
+    prose: {
+      patterns: [
+        {
+          begin: '\\$\\$(?!\\{)',
+          end: '\\$\\$',
+          name: 'markup.math.block.step',
+          beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+          endCaptures: { 0: { name: 'constant.character.math.tex' } },
+          contentName: 'meta.embedded.math.step',
+          patterns: [stepValue('\\$\\{'), { include: 'text.tex.latex' }],
+        },
+        {
+          begin: '\\$',
+          end: '\\$(?!\\{)',
+          name: 'markup.math.inline.step',
+          beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+          endCaptures: { 0: { name: 'constant.character.math.tex' } },
+          contentName: 'meta.embedded.math.step',
+          patterns: [stepValue('\\$\\{'), { include: 'text.tex.latex' }],
+        },
+        stepValue('\\{'),
+        {
+          begin: '(</?)([A-Za-z][\\w.]*)',
+          end: '/?>',
+          beginCaptures: {
+            1: { name: 'punctuation.definition.tag.begin.step' },
+            2: { name: 'entity.name.tag.step' },
+          },
+          endCaptures: { 0: { name: 'punctuation.definition.tag.end.step' } },
+          patterns: [
+            stepValue('\\{'),
+            { match: '[\\w-]+(?==)', name: 'entity.other.attribute-name.step' },
+            { match: '"[^"]*"|\'[^\']*\'', name: 'string.quoted.step' },
+          ],
+        },
+      ],
+    },
+  },
+}

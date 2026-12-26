@@ -114,6 +114,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 5. Write it
 
+- A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
+  (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
+  its expressions read the flat scope by name, and its prose is a page's, `$${names}$` and `{fields.length}`.
+  It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
+  edit the `.step` only, run `bun run steps` (VS Code's extension does it on save, and underlines TypeScript's errors),
+  and commit both; `bun run steps --types` checks them as CI's typecheck does.
+  What the language has no clause for stays TypeScript, in the same file or in the step's `.tsx`.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.

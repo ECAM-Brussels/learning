@@ -6,7 +6,7 @@
 set -eu
 cd "$(dirname "$0")"
 vsix="$PWD/dist/learning.vsix"
-sum=$(cat dist/extension.js syntaxes/*.json package.json | sha256sum | cut -d " " -f 1)
+sum=$(cat dist/extension.js syntaxes/*.json step-language.json package.json | sha256sum | cut -d " " -f 1)
 installed="$HOME/.cache/learning-vscode.sha256"
 if [ "$(cat "$installed" 2>/dev/null)" = "$sum" ]; then
   exit 0

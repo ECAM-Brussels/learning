@@ -7645,7 +7645,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
     "data": {
       "names": "AC",
       "P": ["-1", "2"],
@@ -7672,9 +7672,57 @@
       "expected": 4
     },
     "state": {
+      "length": "-4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["-1", "6"],
+      "axis": 1,
+      "from": "2",
+      "to": "6",
+      "expected": 4
+    },
+    "state": {
       "length": "4"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["-1", "6"],
+      "axis": 1,
+      "from": "2",
+      "to": "6",
+      "expected": 4
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["-1", "6"],
+      "axis": 1,
+      "from": "2",
+      "to": "6",
+      "expected": 4
+    },
+    "state": {
+      "length": "8"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
@@ -7766,6 +7814,22 @@
       "from": "-1",
       "to": "2",
       "length": 3
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["-1", "6"],
+      "Q": ["2", "6"],
+      "axis": 0,
+      "from": "-1",
+      "to": "2",
+      "expected": 3
     },
     "state": {
       "length": "3"
@@ -7933,7 +7997,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
     "data": {
       "names": "AC",
       "P": ["1", "-2"],
@@ -7960,6 +8024,22 @@
       "expected": 3
     },
     "state": {
+      "length": "-3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"],
+      "axis": 0,
+      "from": "1",
+      "to": "4",
+      "expected": 3
+    },
+    "state": {
       "length": "3"
     },
     "correct": true
@@ -7976,7 +8056,55 @@
       "expected": 3
     },
     "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"],
+      "axis": 0,
+      "from": "1",
+      "to": "4",
+      "expected": 3
+    },
+    "state": {
       "length": "4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"],
+      "axis": 0,
+      "from": "1",
+      "to": "4",
+      "expected": 3
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"],
+      "axis": 0,
+      "from": "1",
+      "to": "4",
+      "expected": 3
+    },
+    "state": {
+      "length": "5"
     },
     "correct": false
   },
@@ -8029,6 +8157,22 @@
     "correct": false
   },
   {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["1", "1"],
+      "Q": ["1", "5"],
+      "axis": 1,
+      "from": "1",
+      "to": "5",
+      "expected": 4
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
     "data": {
       "names": "CB",
@@ -8093,6 +8237,22 @@
     "correct": true
   },
   {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["4", "-2"],
+      "Q": ["4", "2"],
+      "axis": 1,
+      "from": "-2",
+      "to": "2",
+      "expected": 4
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
     "data": {
       "names": "CB",
@@ -8121,6 +8281,22 @@
     },
     "state": {
       "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["4", "1"],
+      "Q": ["1", "1"],
+      "axis": 0,
+      "from": "4",
+      "to": "1",
+      "expected": 3
+    },
+    "state": {
+      "length": "3"
     },
     "correct": true
   },
@@ -8139,6 +8315,22 @@
       "length": "3"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/AxisLength.step.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["4", "1"],
+      "Q": ["1", "1"],
+      "axis": 0,
+      "from": "4",
+      "to": "1",
+      "expected": 3
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",

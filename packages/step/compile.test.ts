@@ -1,0 +1,142 @@
+import { describe, expect, test } from 'bun:test'
+import ts from 'typescript'
+import { compileStep, locate, StepError } from './index'
+import { readScope } from './src/scope'
+import { proseToJsx } from './src/text'
+
+describe('readScope', () => {
+  test('reads the names an expression leaves free from the scope', () => {
+    expect(readScope('length.isEqual(to.add(from))', new Set()).code).toBe(
+      'scope.length.isEqual(scope.to.add(scope.from))',
+    )
+  })
+
+  test('leaves properties, imports, globals and its own parameters as they are', () => {
+    const known = new Set(['axes'])
+    expect(readScope('axes[axis].coordinate + Math.abs(x.y) + [a].map((a) => a)', known).code).toBe(
+      'axes[scope.axis].coordinate + Math.abs(scope.x.y) + [scope.a].map((a) => a)',
+    )
+  })
+
+  test('expands a shorthand property', () => {
+    expect(readScope('{ length: expected, names }', new Set()).code).toBe(
+      '{ length: scope.expected, names: scope.names }',
+    )
+  })
+
+  test('maps each character of its code back to the expression', () => {
+    const scoped = readScope('a + bc', new Set())
+    expect(scoped.code).toBe('scope.a + scope.bc')
+    expect(scoped.toInput(scoped.code.indexOf('bc'))).toBe(4)
+    expect(scoped.toInput(scoped.code.indexOf('+'))).toBe(2)
+  })
+})
+
+describe('proseToJsx', () => {
+  test('writes $…$ as a formula, ${…} as a value in it, and the no-break spaces as expressions', () => {
+    expect(proseToJsx('Que vaut $${x}^2$\u202f?', 'tex').code).toBe(
+      "Que vaut {tex`${x}^2`}{'\\u202f'}?",
+    )
+  })
+
+  test('keeps {…} and JSX as they are', () => {
+    expect(proseToJsx('Voir <Hint level={2} /> et {fields.x}', 'tex').code).toBe(
+      'Voir <Hint level={2} /> et {fields.x}',
+    )
+  })
+
+  test('refuses a formula never closed', () => {
+    expect(() => proseToJsx('Que vaut $x', 'tex')).toThrow('never closed')
+  })
+})
+
+const source = [
+  "import * as v from 'valibot'",
+  '',
+  'step Twice',
+  '  data v.object({ x: v.number() })',
+  "  inputs { y: 'exact' }",
+  '  prompt',
+  '    Que vaut le double de $${x}$\u202f?',
+  '    attempt $y =$ {fields.y}',
+  '  grade y.isEqual(2 * x)',
+  '  feedback',
+  '    answer { y: String(2 * x) }',
+].join('\n')
+
+describe('compileStep', () => {
+  test('writes a step as a createStep whose functions read the scope', () => {
+    const code = compileStep(source, 'Twice.step').code
+    expect(code).toContain('export const Twice = $step.createStep({')
+    expect(code).toContain('return scope.y.isEqual(2 * scope.x)')
+    expect(code).toContain('answer: (scope) => ({ y: String(2 * scope.x) })')
+  })
+
+  test('maps the generated code back to the .step file', () => {
+    const compiled = compileStep(source, 'Twice.step')
+    const at = compiled.code.indexOf('isEqual(2 * scope.x)') + 'isEqual(2 * scope.'.length
+    expect(locate(source, compiled.toSource(at))).toEqual({ line: 8, column: 22 })
+    expect(source[compiled.toSource(at)]).toBe('x')
+  })
+
+  test('reports a clause it does not know where it is', () => {
+    const wrong = source.replace('grade', 'grad')
+    try {
+      compileStep(wrong, 'Twice.step')
+      expect.unreachable()
+    } catch (error) {
+      expect(error).toBeInstanceOf(StepError)
+      expect((error as StepError).message).toBe("A step doesn't know `grad`")
+      expect(locate(wrong, (error as StepError).offset)).toEqual({ line: 8, column: 2 })
+    }
+  })
+
+  test('compiles to code that TypeScript reads without syntax errors', () => {
+    const code = compileStep(source, 'Twice.step').code
+    const file = ts.createSourceFile('x.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    expect((file as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics).toEqual([])
+  })
+})
+
+describe('the cases of a feedback', () => {
+  const feedback = (lines: string[]) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    attempt {fields.y}',
+        '  grade y.isEqual(1)',
+        '  feedback',
+        ...lines.map((line) => `    ${line}`),
+      ].join('\n'),
+      'S.step',
+    ).code
+
+  test("reads what a case says, such as a mistake's again or an explanation's say, as its text, not its steps", () => {
+    const code = feedback([
+      'mistake sign',
+      '  when y.isEqual(-1)',
+      '  tell Attention au signe.',
+      '  again Toujours le signe.',
+      "  example { y: '-1' }",
+      'explain zero',
+      '  when y.isZero()',
+      '  say Zéro ?',
+      "  example { y: '0' }",
+    ])
+    expect(code).toContain('again: (scope) => <>Toujours le signe.</>')
+    expect(code).toContain('say: (scope) => <>Zéro ?</>')
+    expect(code).not.toContain('then:')
+  })
+
+  test('spreads mistakes that several steps share, from mistake from', () => {
+    const code = feedback([
+      "mistake from distanceMistakes(['P', 'Q'], 'length', { quantity: 'distance' })",
+    ])
+    expect(code).toContain(
+      "mistakes: [\n...distanceMistakes(['P', 'Q'], 'length', { quantity: 'distance' }), \n],",
+    )
+  })
+})

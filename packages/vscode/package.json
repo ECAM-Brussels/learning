@@ -16,6 +16,7 @@
   "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:mdx",
+    "onLanguage:step",
     "onLanguage:typescriptreact",
     "onLanguage:typescript",
     "onWebviewPanel:learning.preview"
@@ -30,6 +31,16 @@
         "extensions": [
           ".mdx"
         ]
+      },
+      {
+        "id": "step",
+        "aliases": [
+          "Step"
+        ],
+        "extensions": [
+          ".step"
+        ],
+        "configuration": "./step-language.json"
       }
     ],
     "grammars": [
@@ -62,6 +73,15 @@
         ],
         "embeddedLanguages": {
           "meta.embedded.math.tex": "latex"
+        }
+      },
+      {
+        "language": "step",
+        "scopeName": "source.step",
+        "path": "./syntaxes/step.json",
+        "embeddedLanguages": {
+          "meta.embedded.expression.step": "typescriptreact",
+          "meta.embedded.math.step": "latex"
         }
       }
     ],

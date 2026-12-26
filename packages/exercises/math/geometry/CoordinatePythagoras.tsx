@@ -13,7 +13,10 @@ import {
 } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
+import { AxisLength } from './AxisLength.step.tsx'
 import { NegativeHint, Pythagoras, sizeCheck, SquareHint } from './Pythagoras'
+
+export { AxisLength } from './AxisLength.step.tsx'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)
@@ -145,112 +148,6 @@ export const CoordinatePythagorasData = v.pipe(
     return { ...data, C: vector([xB, yA]), AC, BC, AB: data.B.subtract(data.A).norm() }
   }),
 )
-
-/** The names of the coordinate that changes along a segment parallel to an axis. */
-const axes = [
-  { coordinate: 'abscisses', axis: "l'axe des abscisses", letter: 'x' },
-  { coordinate: 'ordonnées', axis: "l'axe des ordonnées", letter: 'y' },
-] as const
-
-/**
- * The data of `AxisLength`: the names of two points, such as `AC`, and their coordinates,
- * then, filled in once, the coordinate that differs and the length.
- */
-export const AxisLengthData = v.pipe(
-  v.object({
-    /** The names of the two points, `AC`. */
-    names: v.pipe(v.string(), v.regex(/^[A-Z]{2}$/, 'Name the two points, such as AC')),
-    /** The coordinates of the first point. */
-    P: schemas.point,
-    /** The coordinates of the second. */
-    Q: schemas.point,
-  }),
-  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const p = value.P.N()
-    const q = value.Q.N()
-    const differ = [0, 1].filter((i) => p[i] !== q[i])
-    if (differ.length !== 1) {
-      addIssue({ message: 'The two points of AxisLength are on a parallel to an axis' })
-      return NEVER
-    }
-    const i = differ[0] as 0 | 1
-    const [from, to] = [value.P.components[i]!, value.Q.components[i]!]
-    const expected = value.Q.subtract(value.P).abs().components[i]!
-    return { ...value, axis: i, from, to, expected }
-  }),
-)
-
-/**
- * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
- * the difference of the coordinate that changes, the larger minus the smaller.
- * After the coordinates subtracted the wrong way, a hint, and the question again;
- * after any other answer, or a second near miss, the coach says where both points are on the axis,
- * then the question again, and, once right, which mistake the first answer came from, with a tip.
- * A step of `CoordinatePythagoras`'s remediation.
- *
- * @example
- * <AxisLength id="ac" names="AC" P={['1', '-2']} Q={['4', '-2']} />
- */
-export const AxisLength = createStep({
-  skill: 'geometry/distance',
-  schema: {
-    data: AxisLengthData,
-    inputs: { length: 'exact' },
-  },
-  prompt: (ctx) => (
-    <>
-      <p>
-        On donne {tex`${ctx.data.names[0]}${ctx.data.P.coordinates()}`} et{' '}
-        {tex`${ctx.data.names[1]}${ctx.data.Q.coordinates()}`}. Calcule la longueur{' '}
-        {tex`${ctx.data.names}`}.
-      </p>
-      <Attempt>
-        {tex`${ctx.data.names} =`} {ctx.fields.length}
-      </Attempt>
-    </>
-  ),
-  grade: (ctx) => ctx.inputs.length.isEqual(ctx.data.expected),
-  feedback: feedback({
-    answer: ({ expected }) => ({ length: expected }),
-    mistakes: [
-      {
-        name: 'added',
-        when: ({ length, from, to }) => length.isEqual(to.add(from).abs()),
-        choice: ({ axis }) => `J'ai additionné les ${axes[axis].coordinate}`,
-        tip: 'Compte les carreaux entre les deux points sur la figure.',
-        examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '5' }],
-      },
-      {
-        name: 'reversed',
-        when: ({ length, expected }) => length.isEqual(expected.negate()),
-        hint: () => <NegativeHint />,
-        choice: "J'ai soustrait dans le mauvais ordre",
-        tip: 'Soustrais toujours la plus petite coordonnée de la plus grande.',
-        examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '-3' }],
-      },
-    ],
-    ask: (props) => (
-      <p>
-        Tu avais d'abord trouvé {tex`${props.names} = ${props.length}`}. D'où venait cette réponse
-        {'\u202f'}?
-      </p>
-    ),
-    guides: [
-      {
-        name: 'on-the-axis',
-        then: (g) =>
-          g.say(({ axis, names, from, to }) => (
-            <>
-              Sur {axes[axis].axis}, {tex`${names[0]}`} est en {tex`${from}`} et {tex`${names[1]}`}{' '}
-              en {tex`${to}`}.
-            </>
-          )),
-        examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '4' }],
-      },
-    ],
-  }),
-  name: 'math/geometry/CoordinatePythagoras/AxisLength',
-})
 
 /** The data of `RightAngleVertex`: two points with numbers as coordinates, not on a parallel to an axis. */
 export const RightAngleVertexData = v.pipe(

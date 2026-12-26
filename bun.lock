@@ -311,6 +311,16 @@
         "typescript": "^5",
       },
     },
+    "packages/step": {
+      "name": "@learning/step",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "es-toolkit": "catalog:",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
+      },
+    },
     "packages/video": {
       "name": "@learning/video",
       "devDependencies": {
@@ -741,6 +751,8 @@
     "@learning/repl": ["@learning/repl@workspace:packages/repl"],
 
     "@learning/skills": ["@learning/skills@workspace:packages/skills"],
+
+    "@learning/step": ["@learning/step@workspace:packages/step"],
 
     "@learning/symapi": ["@learning/symapi@workspace:apps/symapi"],
 

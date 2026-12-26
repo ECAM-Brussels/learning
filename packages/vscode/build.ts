@@ -20,6 +20,7 @@ const files = {
   'mdx-math': grammars.mdxMath,
   'mdx-directives': grammars.mdxDirectives,
   'tex-template': grammars.texTemplate,
+  step: grammars.stepLanguage,
 }
 for (const [file, { name, injectTo, ...grammar }] of Object.entries(files))
   await Bun.write(`./syntaxes/${file}.json`, JSON.stringify(grammar, null, 2))

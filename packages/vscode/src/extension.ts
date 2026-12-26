@@ -10,7 +10,10 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
+import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
+import { dirname, join } from 'node:path'
 import * as vscode from 'vscode'
 import { findAddress } from './address'
 import { renderFormula } from './render'
@@ -145,6 +148,82 @@ function watchDiagnostics(context: vscode.ExtensionContext) {
     collection,
     vscode.workspace.onDidOpenTextDocument(check),
     vscode.workspace.onDidChangeTextDocument(({ document }) => check(document)),
+    vscode.workspace.onDidCloseTextDocument((document) => collection.delete(document.uri)),
+  )
+}
+
+/** A mistake in a `.step` file, as `packages/step/cli.ts --json` gives it (`StepDiagnostic`). */
+type StepDiagnostic = {
+  path: string
+  line: number
+  column: number
+  length: number
+  message: string
+  severity: 'error' | 'warning'
+}
+
+/** The folder that holds `packages/step`, above a file, or `undefined` outside the repository. */
+function findRepositoryRoot(path: string) {
+  for (let folder = dirname(path); folder !== dirname(folder); folder = dirname(folder))
+    if (existsSync(join(folder, 'packages/step/cli.ts'))) return folder
+  return undefined
+}
+
+/**
+ * Compiles a `.step` file to its `.step.tsx` when it is opened or saved, and shows where TypeScript finds it wrong.
+ * The repository's `bun run steps` does it, with the workspace's TypeScript and its libraries,
+ * which an extension can't bundle; it takes a few seconds, so it waits for the file to be saved.
+ */
+function watchSteps(context: vscode.ExtensionContext) {
+  const collection = vscode.languages.createDiagnosticCollection('learning-step')
+  const runs = new Map<string, AbortController>()
+  const check = (document: vscode.TextDocument) => {
+    if (document.languageId !== 'step' || document.uri.scheme !== 'file') return
+    const path = document.uri.fsPath
+    const root = findRepositoryRoot(path)
+    if (!root) return
+    runs.get(path)?.abort()
+    const run = new AbortController()
+    runs.set(path, run)
+    execFile(
+      'bun',
+      [join(root, 'packages', 'step', 'cli.ts'), '--types', '--json', path],
+      { cwd: root, signal: run.signal, maxBuffer: 16 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        if (run.signal.aborted) return
+        runs.delete(path)
+        let found: StepDiagnostic[]
+        try {
+          found = JSON.parse(stdout) as StepDiagnostic[]
+        } catch {
+          const message = stderr || error?.message || 'bun packages/step/cli.ts failed'
+          found = [{ path, line: 0, column: 0, length: 1, message, severity: 'error' }]
+        }
+        collection.set(
+          document.uri,
+          found
+            .filter((mistake) => mistake.path === path)
+            .map((mistake) => {
+              const start = new vscode.Position(mistake.line, mistake.column)
+              const diagnostic = new vscode.Diagnostic(
+                new vscode.Range(start, start.translate(0, mistake.length)),
+                mistake.message,
+                mistake.severity === 'error'
+                  ? vscode.DiagnosticSeverity.Error
+                  : vscode.DiagnosticSeverity.Warning,
+              )
+              diagnostic.source = 'step'
+              return diagnostic
+            }),
+        )
+      },
+    )
+  }
+  vscode.workspace.textDocuments.forEach(check)
+  context.subscriptions.push(
+    collection,
+    vscode.workspace.onDidOpenTextDocument(check),
+    vscode.workspace.onDidSaveTextDocument(check),
     vscode.workspace.onDidCloseTextDocument((document) => collection.delete(document.uri)),
   )
 }
@@ -525,6 +604,7 @@ export function activate(context: vscode.ExtensionContext) {
   let waiting: ReturnType<typeof setTimeout> | undefined
   let latest: vscode.TextEditor | undefined
   watchDiagnostics(context)
+  watchSteps(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
     vscode.languages.registerHoverProvider('mdx', skillHover),

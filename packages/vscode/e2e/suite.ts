@@ -1,12 +1,14 @@
 // What a teacher sees in VS Code on a page of a course (`page.ts`), the extension running there (`run.ts`).
 import assert from 'node:assert/strict'
+import { rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import * as vscode from 'vscode'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function until<T>(read: () => T | Promise<T>, done: (value: T) => boolean) {
+async function until<T>(read: () => T | Promise<T>, done: (value: T) => boolean, seconds = 10) {
   let value = await read()
-  for (let tries = 0; tries < 50 && !done(value); tries++) {
+  for (let tries = 0; tries < seconds * 5 && !done(value); tries++) {
     await wait(200)
     value = await read()
   }
@@ -42,6 +44,16 @@ const findPreviewTab = () =>
   vscode.window.tabGroups.all
     .flatMap((group) => group.tabs)
     .find((each) => each.label.startsWith('Aperçu'))
+
+/** The repository, around the extension that runs from its `dist`: `.step` files are checked there only. */
+const repository = join(__dirname, '../../..')
+
+/** A file of the repository, open, whatever folder VS Code opened. */
+async function openInRepository(path: string) {
+  const document = await vscode.workspace.openTextDocument(vscode.Uri.file(join(repository, path)))
+  await vscode.window.showTextDocument(document)
+  return document
+}
 
 const tests: Record<string, () => Promise<void>> = {
   async 'colours formulas as LaTeX and directives as tags'() {
@@ -129,6 +141,55 @@ const tests: Record<string, () => Promise<void>> = {
       ranges.some((range) => range.start === 6 && range.end === 8),
       JSON.stringify(ranges),
     )
+  },
+
+  async "colours a step's clauses, its code as TypeScript and its formulas as LaTeX"() {
+    const document = await openInRepository('packages/exercises/math/geometry/AxisLength.step')
+    assert.equal(document.languageId, 'step')
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const grade = tokens.find((token) => token.c === 'grade')
+    assert.match(grade?.t ?? '', /keyword\.control\.step/)
+    const isEqual = tokens.find((token) => token.c === 'isEqual')
+    assert.match(isEqual?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+    const coordinates = tokens.find((token) => token.c === 'coordinates')
+    assert.match(coordinates?.t ?? '', /markup\.math\.inline\.step/)
+  },
+
+  async 'underlines in a step what TypeScript finds wrong, and compiles it when saved'() {
+    const path = 'packages/exercises/vscode-test.step'
+    const step = [
+      "import * as v from 'valibot'",
+      '',
+      'step Twice',
+      '  data v.object({ x: v.number() })',
+      "  inputs { y: 'exact' }",
+      '  prompt',
+      '    Que vaut le double de $${x}$\u202f?',
+      '    attempt $y =$ {fields.y}',
+      '  grade y.isEqual(2 * z)',
+    ].join('\n')
+    await writeFile(join(repository, path), step)
+    try {
+      const document = await openInRepository(path)
+      const found = await until(
+        () => vscode.languages.getDiagnostics(document.uri).filter((d) => d.source === 'step'),
+        (diagnostics) => diagnostics.length > 0,
+        // A type check of the step and all it imports.
+        60,
+      )
+      assert.match(found[0]?.message ?? '', /Property 'z' does not exist/)
+      assert.equal(document.getText(found[0]!.range), 'z')
+      const compiled = await vscode.workspace.fs.stat(
+        vscode.Uri.file(join(repository, `${path}.tsx`)),
+      )
+      assert.ok(compiled.size > 0)
+    } finally {
+      await rm(join(repository, path), { force: true })
+      await rm(join(repository, `${path}.tsx`), { force: true })
+    }
   },
 
   async 'opens the preview with an MDX page, and not again once closed'() {

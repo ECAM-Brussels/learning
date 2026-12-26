@@ -1,0 +1,108 @@
+---
+title: Écrire un exercice en fichier .step
+---
+
+# Écrire un exercice en fichier `.step`
+
+Un exercice écrit en TypeScript mêle ce qu'il demande à la façon de le programmer :
+`createStep`, des fonctions, des accolades.
+Un fichier `.step` n'en garde que ce qu'il demande et la façon dont il guide,
+une clause par ligne,
+et se compile en un fichier TypeScript à côté de lui :
+`AxisLength.step` donne `AxisLength.step.tsx`,
+que la page importe comme tout autre exercice.
+TypeScript vérifie ce fichier comme le reste :
+un nom mal écrit est souligné dans le fichier `.step` lui-même, à sa place.
+
+## Un exemple
+
+L'exercice `AxisLength` demande la longueur d'un segment parallèle à un axe :
+
+```step
+step AxisLength
+  name math/geometry/CoordinatePythagoras/AxisLength
+  skill geometry/distance
+  data AxisLengthData
+  inputs { length: 'exact' }
+
+  prompt
+    On donne $${names[0]}${P.coordinates()}$ et $${names[1]}${Q.coordinates()}$.
+    Calcule la longueur $${names}$.
+    attempt $${names} =$ {fields.length}
+
+  grade length.isEqual(expected)
+
+  feedback
+    answer { length: expected }
+
+    mistake added
+      when length.isEqual(to.add(from).abs())
+      choice J'ai additionné les {axes[axis].coordinate}
+      tip Compte les carreaux entre les deux points sur la figure.
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '5' }
+
+    guide on-the-axis
+      say Sur {axes[axis].axis}, $${names[0]}$ est en $${from}$ et $${names[1]}$ en $${to}$.
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '4' }
+```
+
+Chaque clause est celle de `createStep` et de `feedback()`,
+présentés dans [Créer un nouveau type d'exercice](/doc/new-exercise)
+et [Guider l'étudiant·e pas à pas](/doc/remediation) :
+`mistake` est une erreur fréquente,
+`guide` une suite de questions,
+`example` une réponse qui y mène, que les tests rejouent.
+
+## Les noms
+
+Une expression lit directement les données de l'exercice, ses réponses et ses valeurs calculées,
+comme `length`, `expected` ou `names` ci-dessus,
+sans `ctx.data` ni fonction à écrire.
+Le reste du fichier est du TypeScript ordinaire :
+ses imports et ses déclarations (`AxisLengthData`, `axes`) se lisent tels quels.
+Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
+avec sa suggestion (« Did you mean 'length'? »).
+
+## Le texte
+
+Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme dans une page :
+
+- `$…$` est une formule, et `${…}` y insère une valeur : `$${names} =$` ;
+- `{…}` insère une valeur dans le texte : `{fields.length}`, le champ de réponse ;
+- `<NegativeHint />` place un composant.
+
+Les lignes de `prompt` forment des paragraphes,
+séparés par une ligne vide,
+et `attempt` place la ligne de réponse.
+
+## Les clauses
+
+| Clause                                                                                       | Où                  | Ce qu'elle donne                                      |
+| -------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| `name`, `skill`                                                                              | `step`              | son nom permanent et sa compétence                    |
+| `data`, `inputs`                                                                             | `step`              | les schémas de ses données et de ses réponses         |
+| `asked x = …`, `answered x = …`                                                              | `step`              | une valeur calculée, avant ou après la réponse        |
+| `prompt`, `attempt`                                                                          | `step`              | l'énoncé et la ligne de réponse                       |
+| `grade`                                                                                      | `step`              | la correction                                         |
+| `migration`                                                                                  | `step`              | une migration des réponses enregistrées               |
+| `value x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
+| `answer`, `accept`, `ask`, `correct`                                                         | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `explain`, `mistake`, `guide`                                                                | `feedback`          | un cas, nommé                                         |
+| `if`, `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `tell`, `again`, `hint`, `choice`, `tip`                                                     | `mistake`           | ce que dit le coach                                   |
+| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `on`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
+
+Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
+et un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
+Ce que dit un cas (le `again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+
+## Compiler et vérifier
+
+Dans VS Code, avec l'extension du dépôt,
+un fichier `.step` est coloré,
+et chaque enregistrement le compile puis souligne ce que TypeScript y trouve d'incorrect.
+Ailleurs, `bun run steps` compile tous les fichiers `.step`
+et `bun run steps --types` les vérifie.
+Le fichier `.step.tsx` est commité avec le fichier `.step` :
+les tests de `packages/step` échouent en CI s'il ne correspond plus.
+On ne le modifie jamais à la main.

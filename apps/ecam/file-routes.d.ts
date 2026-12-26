@@ -455,6 +455,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/doc/step-files/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/doc/structure";
       page: true;
       $component: FileRouteLazyRef;
@@ -688,6 +694,14 @@ declare module "virtual:file-routes" {
         {
           path: "/reactivity/";
           id: "/reactivity/";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/step-files/";
+          id: "/step-files/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

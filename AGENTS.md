@@ -197,6 +197,8 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- A step written as a `.step` file (`packages/step`) compiles to the `.step.tsx` beside it, which is committed with it:
+  edit the `.step` and run `bun run steps`, never the `.step.tsx`, which `packages/step`'s tests check is up to date.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
 - Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:

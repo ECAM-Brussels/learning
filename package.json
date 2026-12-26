@@ -81,6 +81,7 @@
     "test:watch": "bun --env-file=.env.development --env-file=.env ./node_modules/turbo/bin/turbo run test:watch",
     "typecheck": "bun scripts/typecheck.mjs --noEmit -p tsconfig.typecheck.json",
     "knip": "knip",
+    "steps": "bun packages/step/cli.ts",
     "spellcheck": "cspell lint --no-progress 'content/**/*.{md,mdx}'"
   },
   "workspaces": [
