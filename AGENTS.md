@@ -275,8 +275,11 @@ These rules hold whatever the task:
   so that a wrong answer is saved and remediated.
   Such checks see the answer only, and validate new answers, not saved ones.
   A check several steps need becomes a word of `schemas`, as `'polynomial'` is.
-- What follows from a step's data, such as a variable left out, is filled in once by its schema (`v.transform`, or `v.rawTransform` to refuse data without it),
-  as `Factor`'s and `Root`'s data do, not recomputed wherever it is used.
+- What a page leaves out of a step's data, such as a variable or whether to draw a figure, is filled in once by its schema
+  (`v.transform`, or `v.rawTransform` to refuse data without it), as `Factor`'s and `Root`'s data do.
+  What the step computes from its data for its question, such as the expected answer or the points an arrow joins,
+  is an `asked` value (`compute` in TypeScript), declared beside what reads it, not a transform hidden in the schema,
+  and never recomputed wherever it is used.
 
 ## Grading reports
 

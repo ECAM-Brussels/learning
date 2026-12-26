@@ -1,0 +1,149 @@
+import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
+import { Show } from 'solid-js'
+import * as v from 'valibot'
+import {
+  AxesFigure,
+  distanceMistakes,
+  drawable,
+  rightTriangleScaffold,
+  scaffoldingEntries,
+  scaffoldingIssue,
+  withFigure,
+} from './distance'
+import { VectorArrow } from './VectorComponents'
+
+/** The data of `VectorNorm`: the vector, by its `components` or as the vector from `A` to `B`, and the scaffolding. */
+export const VectorNormData = v.pipe(
+  v.object({
+    /** The components of the vector, such as `['3', '4']`. */
+    components: v.optional(schemas.point),
+    /** The coordinates of `A`, for the vector from `A` to `B`. */
+    A: v.optional(schemas.point),
+    /** The coordinates of `B`. */
+    B: v.optional(schemas.point),
+    ...scaffoldingEntries,
+  }),
+  v.check(
+    (data) => (data.components ? !data.A && !data.B : !!data.A && !!data.B),
+    'Give the components of the vector, or the points A and B',
+  ),
+  v.transform((data) => withFigure(data, [data.components, data.A, data.B])),
+  v.rawCheck(({ dataset, addIssue }) => {
+    const { components, A, B } = dataset.typed ? dataset.value : {}
+    const message = dataset.typed && scaffoldingIssue(dataset.value, [components, A, B])
+    if (message) addIssue({ message })
+  }),
+)
+
+const distance = distanceMistakes(
+  ({ from, to }: { from: Vector; to: Vector; name: string }) => [from, to] as const,
+  ({ norm }: { norm: Expression<'output'> }) => norm,
+  { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
+)
+
+/** Whether the vector is given by its components, whose mistakes differ from those of a distance between points. */
+const byPoints = ({ components }: { components?: Vector }) => components === undefined
+
+/** The norms a student finds who adds the components, or their absolute values, rather than their squares. */
+const addComponents = (components: Vector) => {
+  const [a, b] = components.components
+  return [a!.abs().add(b!.abs()), a!.add(b!)]
+}
+
+/**
+ * Asks for the exact norm of a vector of the plane,
+ * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
+ * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
+ * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
+ * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
+ * a second near miss goes to the scaffold.
+ * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
+ * when the vector, given by its components, isn't drawn,
+ * then builds the right triangle whose hypotenuse is the arrow (`rightTriangleScaffold`), then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
+ *
+ * @example
+ * <VectorNorm id="norme" components={['-2', '5']} triangle />
+ * <VectorNorm id="norme-ab" A={['1', '-2']} B={['4', '2']} />
+ * <VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
+ * With letters as components or coordinates, nothing is drawn, and the remediation skips the figure.
+ */
+step VectorNorm
+  name math/geometry/VectorNorm
+  skill geometry/vectors/norm
+  data VectorNormData
+  inputs { norm: 'exact' }
+  // The points its arrow joins, from the origin when the vector is given by its components.
+  asked from = A ?? vector(['0', '0'])
+  asked to = B ?? components ?? from
+  asked expected = to.subtract(from).norm()
+  asked name = A ? '\\overrightarrow{AB}' : '\\vec v'
+
+  prompt
+    if A
+      Dans un repère orthonormé, on donne les points $A#from.coordinates()$ et $B#to.coordinates()$.
+      Calcule la valeur exacte de la norme du vecteur $\overrightarrow{AB}$.
+    else if figure
+      Calcule la valeur exacte de la norme du vecteur $\vec v$ représenté ci-dessous.
+    else if components
+      Calcule la valeur exacte de la norme du vecteur $\vec v#components.coordinates()$.
+    <Show when={figure}>
+      <AxesFigure
+        from={from.N()}
+        to={to.N()}
+        vector={name}
+        names={A ? 'ABC' : undefined}
+        triangle={triangle}
+        legs={legs}
+      />
+    </Show>
+    attempt $\|#name\| =$ #fields.norm
+
+  grade norm.isEqual(expected)
+
+  feedback
+    answer { norm: expected }
+    accept { components: ['3', '4'], norm: '\\sqrt{25}' }
+
+    mistake components-added
+      if !byPoints(scope)
+      when gives(norm, addComponents(components!), { except: expected })
+      choice J'ai additionné les composantes au lieu de leurs carrés
+      tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
+      example { components: ['3', '4'], norm: '7' }
+    mistake from distance.lengths
+      if byPoints(scope)
+      example { A: ['1', '-2'], B: ['4', '2'], norm: '7' }
+    mistake from distance.square
+      example { components: ['-3', '4'], norm: '\\sqrt{7}' }
+    mistake from distance.sum
+      if byPoints(scope)
+      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{41}' }
+    mistake from distance.root
+      example { components: ['3', '4'], norm: '25' }
+    mistake from distance.originB
+      if byPoints(scope)
+      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{20}' }
+    mistake from distance.originA
+      if byPoints(scope)
+      example { A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{5}' }
+    mistake from distance.negative
+      example { components: ['3', '4'], norm: '-5' }
+
+    ask Tu avais d'abord trouvé $\|#name\| = #norm$. D'où venait cette réponse ?
+
+    guide right-triangle
+      choose
+        branch arrow
+          on arrow = components && !figure && drawable(components) ? components : null
+          say Représentons $\vec v$ dans un repère.
+          ask VectorArrow { components: arrow }
+      choose
+        branch naming
+          when A === undefined
+          say Appelons A l'origine et B l'extrémité de la flèche.
+      use rightTriangleScaffold
+      say C'est la norme de $#name$.
+      example { components: ['3', '4'], norm: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], norm: '6' }

@@ -1,7 +1,7 @@
 // Generated from AxisLength.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { schemas } from '@learning/core'
+import { schemas, type Vector } from '@learning/core'
 import * as v from 'valibot'
 import { NegativeHint } from './Pythagoras'
 /** The names of the coordinate that changes along a segment parallel to an axis. */
@@ -9,10 +9,12 @@ const axes = [
   { coordinate: 'abscisses', axis: "l'axe des abscisses", letter: 'x' },
   { coordinate: 'ordonnées', axis: "l'axe des ordonnées", letter: 'y' },
 ] as const
-/**
- * The data of `AxisLength`: the names of two points, such as `AC`, and their coordinates,
- * then, filled in once, the coordinate that differs, its values and the length.
- */
+/** The indices of the coordinates in which two points differ. */
+const findDiffering = (P: Vector, Q: Vector) => {
+  const [p, q] = [P.N(), Q.N()]
+  return [0, 1].filter((i) => p[i] !== q[i])
+}
+/** The data of `AxisLength`: the names of two points, such as `AC`, and their coordinates, on a parallel to an axis. */
 const AxisLengthData = v.pipe(
   v.object({
     /** The names of the two points, `AC`. */
@@ -22,19 +24,10 @@ const AxisLengthData = v.pipe(
     /** The coordinates of the second. */
     Q: schemas.point,
   }),
-  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const p = value.P.N()
-    const q = value.Q.N()
-    const differ = [0, 1].filter((i) => p[i] !== q[i])
-    if (differ.length !== 1) {
-      addIssue({ message: 'The two points of AxisLength are on a parallel to an axis' })
-      return NEVER
-    }
-    const i = differ[0] as 0 | 1
-    const [from, to] = [value.P.components[i]!, value.Q.components[i]!]
-    const expected = value.Q.subtract(value.P).abs().components[i]!
-    return { ...value, axis: i, from, to, expected }
-  }),
+  v.check(
+    ({ P, Q }) => findDiffering(P, Q).length === 1,
+    'The two points of AxisLength are on a parallel to an axis',
+  ),
 )
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
@@ -51,6 +44,7 @@ export const AxisLength = $step.createStep({
 schema: { data: AxisLengthData, inputs: { length: 'exact' } },
 name: "math/geometry/CoordinatePythagoras/AxisLength",
 skill: "geometry/distance",
+compute: (v) => v.asked('axis', (scope) => (findDiffering(scope.P, scope.Q)[0] as 0 | 1)).asked('from', (scope) => (scope.P.components[scope.axis]!)).asked('to', (scope) => (scope.Q.components[scope.axis]!)).asked('expected', (scope) => (scope.Q.subtract(scope.P).abs().components[scope.axis]!)),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>

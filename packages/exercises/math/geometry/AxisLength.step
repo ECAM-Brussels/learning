@@ -1,4 +1,4 @@
-import { schemas } from '@learning/core'
+import { schemas, type Vector } from '@learning/core'
 import * as v from 'valibot'
 import { NegativeHint } from './Pythagoras'
 
@@ -8,10 +8,13 @@ const axes = [
   { coordinate: 'ordonnées', axis: "l'axe des ordonnées", letter: 'y' },
 ] as const
 
-/**
- * The data of `AxisLength`: the names of two points, such as `AC`, and their coordinates,
- * then, filled in once, the coordinate that differs, its values and the length.
- */
+/** The indices of the coordinates in which two points differ. */
+const findDiffering = (P: Vector, Q: Vector) => {
+  const [p, q] = [P.N(), Q.N()]
+  return [0, 1].filter((i) => p[i] !== q[i])
+}
+
+/** The data of `AxisLength`: the names of two points, such as `AC`, and their coordinates, on a parallel to an axis. */
 const AxisLengthData = v.pipe(
   v.object({
     /** The names of the two points, `AC`. */
@@ -21,19 +24,10 @@ const AxisLengthData = v.pipe(
     /** The coordinates of the second. */
     Q: schemas.point,
   }),
-  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const p = value.P.N()
-    const q = value.Q.N()
-    const differ = [0, 1].filter((i) => p[i] !== q[i])
-    if (differ.length !== 1) {
-      addIssue({ message: 'The two points of AxisLength are on a parallel to an axis' })
-      return NEVER
-    }
-    const i = differ[0] as 0 | 1
-    const [from, to] = [value.P.components[i]!, value.Q.components[i]!]
-    const expected = value.Q.subtract(value.P).abs().components[i]!
-    return { ...value, axis: i, from, to, expected }
-  }),
+  v.check(
+    ({ P, Q }) => findDiffering(P, Q).length === 1,
+    'The two points of AxisLength are on a parallel to an axis',
+  ),
 )
 
 /**
@@ -52,6 +46,10 @@ step AxisLength
   skill geometry/distance
   data AxisLengthData
   inputs { length: 'exact' }
+  asked axis = findDiffering(P, Q)[0] as 0 | 1
+  asked from = P.components[axis]!
+  asked to = Q.components[axis]!
+  asked expected = Q.subtract(P).abs().components[axis]!
 
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.

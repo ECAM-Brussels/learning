@@ -1,7 +1,7 @@
 // Generated from CoordinatePythagoras.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { schemas, vector, type Expression, type Vector } from '@learning/core'
+import { schemas, type Expression, type Vector } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
@@ -11,12 +11,8 @@ import {
   scaffoldingEntries,
   scaffoldingIssue,
   withFigure,
-  xy,
 } from './distance'
-/**
- * The data of `CoordinatePythagoras`: two points and the scaffolding,
- * then, filled in once, the vertex `C` of the right angle and the lengths of the triangle.
- */
+/** The data of `CoordinatePythagoras`: two points, not on a parallel to an axis, and the scaffolding. */
 export const CoordinatePythagorasData = v.pipe(
   v.object({
     /** The coordinates of `A`, such as `['1', '-2']`. */
@@ -35,13 +31,6 @@ export const CoordinatePythagorasData = v.pipe(
     ({ A, B }) => A.N().every((a, i) => a !== B.N()[i]),
     'A and B on a parallel to an axis make no triangle: change a coordinate',
   ),
-  v.transform((data) => {
-    const [, yA] = xy(data.A)
-    const [xB] = xy(data.B)
-    // Only squared, by Pythagoras: c - a rather than |c - a| when the coordinates are letters.
-    const [AC, BC] = xy(data.B.subtract(data.A).absWhereKnown())
-    return { ...data, C: vector([xB, yA]), AC, BC, AB: data.B.subtract(data.A).norm() }
-  }),
 )
 const distance = distanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
@@ -71,6 +60,7 @@ export const CoordinatePythagoras = $step.createStep({
 schema: { data: CoordinatePythagorasData, inputs: { length: 'exact' } },
 name: "math/geometry/CoordinatePythagoras",
 skill: "geometry/distance",
+compute: (v) => v.asked('AB', (scope) => (scope.B.subtract(scope.A).norm())),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>

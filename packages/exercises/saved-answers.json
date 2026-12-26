@@ -2149,7 +2149,7 @@
     "correct": false
   },
   {
-    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"],
@@ -2173,6 +2173,26 @@
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"],
+      "triangle": true,
+      "legs": false,
+      "figure": true,
+      "from": ["-1", "2"],
+      "to": ["2", "6"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "\\sqrt{40}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
       "figure": true,
       "triangle": true,
       "legs": false,
@@ -2187,6 +2207,54 @@
       "norm": "5"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": true,
+      "triangle": true,
+      "legs": false,
+      "from": ["-1", "2"],
+      "to": ["2", "6"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "length": "6"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
@@ -2258,6 +2326,34 @@
       "to": ["2", "6"],
       "norm": 5,
       "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "triangle": true,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "\\sqrt{40}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": true,
+      "triangle": true,
+      "legs": false
     },
     "state": {
       "norm": "5"
@@ -2940,7 +3036,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -2975,12 +3071,52 @@
       "name": "\\overrightarrow{AB}"
     },
     "state": {
+      "norm": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["1", "-2"],
+      "to": ["4", "2"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
       "norm": "\\sqrt{41}"
     },
     "correct": false
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["1", "-2"],
+      "to": ["4", "2"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -3015,6 +3151,26 @@
       "name": "\\overrightarrow{AB}"
     },
     "state": {
+      "norm": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["1", "-2"],
+      "to": ["4", "2"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
       "norm": "6"
     },
     "correct": false
@@ -3033,6 +3189,242 @@
         "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
       },
       "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["1", "-2"],
+      "to": ["4", "2"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["1", "-2"],
+      "to": ["4", "2"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\overrightarrow{AB}"
+    },
+    "state": {
+      "norm": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
     },
     "state": {
       "norm": "7"
@@ -3336,6 +3728,76 @@
   {
     "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
+      "A": ["1", "1"],
+      "B": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true
+    },
+    "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true
+    },
+    "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true
+    },
+    "state": {
+      "length": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
       "A": ["4", "1"],
       "B": ["1", "5"],
       "triangle": true,
@@ -3443,6 +3905,34 @@
       "AC": 3,
       "BC": 4,
       "AB": 5
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "triangle": true,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": false
     },
     "state": {
       "length": "5"
@@ -3609,6 +4099,34 @@
           ]
         ]
       }
+    },
+    "state": {
+      "length": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "length": "\\sqrt{(a-c)^2 + (b-d)^2}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "triangle": false,
+      "legs": false,
+      "figure": false
     },
     "state": {
       "length": "1"
@@ -3809,7 +4327,7 @@
     "correct": false
   },
   {
-    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "components": ["-2", "5"],
       "figure": false,
@@ -3829,6 +4347,25 @@
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "components": ["-2", "5"],
       "figure": false,
@@ -3850,6 +4387,25 @@
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "data": {
       "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
       "figure": true,
       "triangle": false,
       "legs": false,
@@ -3864,6 +4420,44 @@
       "norm": "\\sqrt{29}"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["-2", "5"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "3"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
@@ -3961,6 +4555,32 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": false,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "data": {
       "components": ["-2", "5"],
@@ -4030,6 +4650,32 @@
         "json": ["Sqrt", 29]
       },
       "name": "\\vec v"
+    },
+    "state": {
+      "norm": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "norm": "\\sqrt{29}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
     },
     "state": {
       "norm": "3"
@@ -4057,6 +4703,25 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["-3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "-5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "data": {
       "components": ["-3", "4"],
@@ -4072,6 +4737,25 @@
     },
     "state": {
       "norm": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["-3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "\\sqrt{7}"
     },
     "correct": false
   },
@@ -4095,6 +4779,25 @@
     "correct": false
   },
   {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "from": ["0", "0"],
+      "to": ["-3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
     "data": {
       "components": ["-3", "4"],
@@ -4184,6 +4887,64 @@
       "norm": "5"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["-3", "4"],
+      "figure": true,
+      "triangle": false,
+      "legs": false
+    },
+    "state": {
+      "norm": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "-5"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/VectorNorm.tsx#VectorNorm",
@@ -4205,7 +4966,7 @@
     "correct": false
   },
   {
-    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
     "data": {
       "components": ["3", "4"],
       "triangle": false,
@@ -4238,6 +4999,25 @@
       "name": "\\vec v"
     },
     "state": {
+      "norm": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
       "norm": "6"
     },
     "correct": false
@@ -4255,6 +5035,96 @@
         "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
       },
       "name": "\\vec v"
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "from": ["0", "0"],
+      "to": ["3", "4"],
+      "expected": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      },
+      "name": "\\vec v"
+    },
+    "state": {
+      "norm": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
+    },
+    "state": {
+      "norm": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorNorm.step.tsx#VectorNorm",
+    "data": {
+      "components": ["3", "4"],
+      "triangle": false,
+      "legs": false,
+      "figure": true
     },
     "state": {
       "norm": "7"
@@ -8292,6 +9162,42 @@
     "data": {
       "names": "AC",
       "P": ["-1", "2"],
+      "Q": ["-1", "6"]
+    },
+    "state": {
+      "length": "-4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["-1", "6"]
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["-1", "6"]
+    },
+    "state": {
+      "length": "8"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
       "Q": ["2", "2"],
       "axis": 0,
       "from": "-1",
@@ -8320,6 +9226,18 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["-1", "2"],
+      "Q": ["2", "2"]
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/AxisLength.step.tsx#AxisLength",
     "data": {
       "names": "CB",
@@ -8371,6 +9289,18 @@
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
     "data": {
       "names": "CB",
+      "P": ["-1", "6"],
+      "Q": ["2", "6"]
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
       "P": ["-2", "0"],
       "Q": ["-2", "5"],
       "axis": 1,
@@ -8393,6 +9323,18 @@
       "from": "0",
       "to": "5",
       "length": 5
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["-2", "0"],
+      "Q": ["-2", "5"]
     },
     "state": {
       "length": "5"
@@ -8436,6 +9378,18 @@
     "data": {
       "names": "AC",
       "P": ["0", "0"],
+      "Q": ["-2", "0"]
+    },
+    "state": {
+      "length": "2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["0", "0"],
       "Q": ["0", "5"],
       "axis": 1,
       "from": "0",
@@ -8457,6 +9411,18 @@
       "from": "0",
       "to": "5",
       "length": 5
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["0", "0"],
+      "Q": ["0", "5"]
     },
     "state": {
       "length": "5"
@@ -8489,6 +9455,18 @@
       "from": "0",
       "to": "-2",
       "length": 2
+    },
+    "state": {
+      "length": "2"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["0", "5"],
+      "Q": ["-2", "5"]
     },
     "state": {
       "length": "2"
@@ -8656,6 +9634,54 @@
     "correct": false
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"]
+    },
+    "state": {
+      "length": "-3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"]
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"]
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["1", "-2"],
+      "Q": ["4", "-2"]
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/AxisLength.step.tsx#AxisLength",
     "data": {
       "names": "CB",
@@ -8707,6 +9733,18 @@
     "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
     "data": {
       "names": "CB",
+      "P": ["1", "1"],
+      "Q": ["1", "5"]
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
       "P": ["2", "2"],
       "Q": ["2", "6"],
       "axis": 1,
@@ -8729,6 +9767,18 @@
       "from": "2",
       "to": "6",
       "length": 4
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["2", "2"],
+      "Q": ["2", "6"]
     },
     "state": {
       "length": "4"
@@ -8777,6 +9827,18 @@
       "from": "-2",
       "to": "2",
       "length": 4
+    },
+    "state": {
+      "length": "4"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "CB",
+      "P": ["4", "-2"],
+      "Q": ["4", "2"]
     },
     "state": {
       "length": "4"
@@ -8873,6 +9935,30 @@
       "from": "4",
       "to": "1",
       "length": 3
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["4", "1"],
+      "Q": ["1", "1"]
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#AxisLength",
+    "data": {
+      "names": "AC",
+      "P": ["4", "1"],
+      "Q": ["1", "1"]
     },
     "state": {
       "length": "5"

@@ -24,6 +24,10 @@ step AxisLength
   skill geometry/distance
   data AxisLengthData
   inputs { length: 'exact' }
+  asked axis = findDiffering(P, Q)[0] as 0 | 1
+  asked from = P.components[axis]!
+  asked to = Q.components[axis]!
+  asked expected = Q.subtract(P).abs().components[axis]!
 
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
@@ -60,6 +64,9 @@ comme `length`, `expected` ou `names` ci-dessus,
 sans `ctx.data` ni fonction à écrire.
 Le reste du fichier est du TypeScript ordinaire :
 ses imports et ses déclarations (`AxisLengthData`, `axes`) se lisent tels quels.
+Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
+ce que l'exercice en calcule pour sa question, comme la réponse attendue,
+est une valeur `asked`, écrite à côté de ce qui la lit.
 Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
 avec sa suggestion (« Did you mean 'length'? »).
 
@@ -83,6 +90,21 @@ Hors d'une formule, les accolades sont du texte.
 Les lignes de `prompt` forment des paragraphes,
 séparés par une ligne vide,
 et `attempt` place la ligne de réponse.
+Des lignes peuvent dépendre des données :
+`if condition` garde celles écrites en dessous si elle tient,
+`else if` et `else` donnent les autres.
+TypeScript sait, dans chaque branche, ce que la condition a vérifié :
+sous `if components`, `#components` est défini.
+Une clause de texte (`tell`, `say`…) écrite seule sur sa ligne choisit de même ses mots :
+
+```step
+      tell
+        if exact
+          Il faut sa valeur exacte.
+        else
+          Il faut l'arrondir #describeRounding(decimals).
+```
+
 Une ligne qui commence par une balise est du JSX jusqu'à la ligne qui la ferme,
 comme une figure montrée sous condition :
 

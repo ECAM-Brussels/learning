@@ -164,8 +164,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
-  what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
-  (`Root`'s data, `RightTriangleAngle`'s ratio and angle), rather than recomputed in `prompt`, `grade` and `feedback`,
+  what the page leaves out of the data, such as a variable, is filled in once by a `v.rawTransform` (`Root`'s data),
+  and what the step computes from the data for its question, such as its expected answer, is an `asked` value
+  (`asked expected = …` in a `.step` file, `VectorNorm.step`), rather than recomputed in `prompt`, `grade` and `feedback`,
   and never through a row of one-line helpers that each hand a piece of the data to `expr`;
   a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
   even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,

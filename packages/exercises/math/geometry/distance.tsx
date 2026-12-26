@@ -112,7 +112,7 @@ export function scaffoldingIssue(
 }
 
 /** The two coordinates of a point, as expressions. */
-export const xy = (p: Vector) => [p.components[0]!, p.components[1]!] as const
+const xy = (p: Vector) => [p.components[0]!, p.components[1]!] as const
 
 /** The data of `RightAngleVertex`: two points with numbers as coordinates, not on a parallel to an axis. */
 export const RightAngleVertexData = v.pipe(
