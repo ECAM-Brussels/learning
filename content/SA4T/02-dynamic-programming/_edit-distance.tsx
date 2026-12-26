@@ -1,11 +1,11 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { EditPath, WriteEditDistance } from './_edit-distance.step.tsx'
+import { EditDistance, EditPath } from './_edit-distance.step.tsx'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
-export const EditDistance = () => (
+export const EditDistanceSequence = () => (
   <Sequence id="dp-edit-distance">
-    <WriteEditDistance />
+    <EditDistance />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
       prompt={

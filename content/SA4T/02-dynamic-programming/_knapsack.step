@@ -1,7 +1,7 @@
 import { PythonCode } from '@learning/exercises/python/Code'
 import { fastEnough } from './_tests'
 
-exercise WriteKnapsack from PythonCode
+exercise Knapsack from PythonCode
   skill algorithms/dynamic-programming/recurrence
   prompt
     Item `i` weighs `weights[i]` and is worth `values[i]`.

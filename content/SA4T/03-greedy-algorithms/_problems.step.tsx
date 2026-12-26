@@ -3,7 +3,7 @@ import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDer
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { ACTIVITIES } from './_problems'
-export const WriteLargestNumber = () => {
+export const LargestNumber = () => {
 return (
 <PythonCode
 skill={"algorithms/greedy/design"}
@@ -45,7 +45,7 @@ def largest_number(nums):
 />
 )
 }
-export const WriteFractionalKnapsack = () => {
+export const FractionalKnapsack = () => {
 return (
 <PythonCode
 skill={"algorithms/greedy/design"}
@@ -129,7 +129,7 @@ solution={{ code: `def select_activities(activities):
 />
 )
 }
-export const WriteJobSequencing = () => {
+export const JobSequencing = () => {
 return (
 <PythonCode
 skill={"algorithms/greedy/design"}

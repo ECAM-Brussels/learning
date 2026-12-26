@@ -2,7 +2,7 @@
 import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
-export const WriteMaximum = () => {
+export const Maximum = () => {
 return (
 <PythonCode
 skill={"algorithms/divide-and-conquer/design"}
@@ -77,7 +77,7 @@ solution={{ code: `def contains(nums, x, low=0, high=None):
 />
 )
 }
-export const WritePower = () => {
+export const Power = () => {
 return (
 <PythonCode
 skill={"algorithms/divide-and-conquer/design"}

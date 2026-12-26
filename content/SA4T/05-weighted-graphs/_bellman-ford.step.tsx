@@ -4,7 +4,7 @@ import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { CYCLE_OUT_OF_REACH, NEGATIVE, NEGATIVE_CYCLE } from './_bellman-ford'
 import { ELECTRIC, WEIGHTED } from './_graphs'
-export const WriteBellmanFord = () => {
+export const BellmanFord = () => {
 return (
 <PythonCode
 skill={"algorithms/graphs/bellman-ford"}

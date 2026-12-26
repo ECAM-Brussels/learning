@@ -1,11 +1,11 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { KnapsackItems, WriteKnapsack } from './_knapsack.step.tsx'
+import { Knapsack, KnapsackItems } from './_knapsack.step.tsx'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
-export const Knapsack = () => (
+export const KnapsackSequence = () => (
   <Sequence id="dp-knapsack">
-    <WriteKnapsack />
+    <Knapsack />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
       prompt={

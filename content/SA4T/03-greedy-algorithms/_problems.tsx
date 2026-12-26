@@ -1,10 +1,10 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import {
+  FractionalKnapsack,
+  JobSequencing,
+  LargestNumber,
   SelectActivities,
-  WriteFractionalKnapsack,
-  WriteJobSequencing,
-  WriteLargestNumber,
 } from './_problems.step.tsx'
 
 export const GreedyCoins = () => (
@@ -28,9 +28,9 @@ export const GreedyCoins = () => (
 )
 
 /** The exercise, then its complexity. */
-export const LargestNumber = () => (
+export const LargestNumberSequence = () => (
   <Sequence id="greedy-largest-number">
-    <WriteLargestNumber />
+    <LargestNumber />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
       prompt={
@@ -51,9 +51,9 @@ export const LargestNumber = () => (
 )
 
 /** The exercise, its complexity, then the same rule on the 0/1 knapsack, where it fails. */
-export const FractionalKnapsack = () => (
+export const FractionalKnapsackSequence = () => (
   <Sequence id="greedy-fractional-knapsack">
-    <WriteFractionalKnapsack />
+    <FractionalKnapsack />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
       prompt={
@@ -144,9 +144,9 @@ export const ActivitySelection = () => (
 )
 
 /** The exercise, then its complexity. */
-export const JobSequencing = () => (
+export const JobSequencingSequence = () => (
   <Sequence id="greedy-job-sequencing">
-    <WriteJobSequencing />
+    <JobSequencing />
     <MultipleChoice
       skill="algorithms/complexity/iterative"
       prompt={

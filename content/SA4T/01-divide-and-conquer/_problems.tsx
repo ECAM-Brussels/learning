@@ -1,11 +1,11 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Contains, CountInversions, WriteMaximum, WritePower } from './_problems.step.tsx'
+import { Contains, CountInversions, Maximum, Power } from './_problems.step.tsx'
 
 /** The exercise, then its complexity. */
-export const Maximum = () => (
+export const MaximumSequence = () => (
   <Sequence id="dc-maximum">
-    <WriteMaximum />
+    <Maximum />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
       prompt={
@@ -49,9 +49,9 @@ export const BinarySearch = () => (
 )
 
 /** The exercise, its complexity, then the same with two recursive calls. */
-export const Power = () => (
+export const PowerSequence = () => (
   <Sequence id="dc-power">
-    <WritePower />
+    <Power />
     <MultipleChoice
       skill="algorithms/complexity/divide-and-conquer"
       prompt={

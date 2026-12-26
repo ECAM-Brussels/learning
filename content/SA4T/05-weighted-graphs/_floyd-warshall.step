@@ -2,7 +2,7 @@ import { PythonCode } from '@learning/exercises/python/Code'
 import { NEGATIVE } from './_bellman-ford'
 import { ELECTRIC, WEIGHTED } from './_graphs'
 
-exercise WriteFloydWarshall from PythonCode
+exercise FloydWarshall from PythonCode
   skill algorithms/graphs/floyd-warshall
   prompt
     Write `floyd_warshall(graph)`, which returns a dictionary of dictionaries: `dist[u][v]` is the distance from `u` to `v`, for every pair of vertices, and `math.inf` when `v` can't be reached from `u`.

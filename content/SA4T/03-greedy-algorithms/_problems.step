@@ -1,7 +1,7 @@
 import { PythonCode } from '@learning/exercises/python/Code'
 import { ACTIVITIES } from './_problems'
 
-exercise WriteLargestNumber from PythonCode
+exercise LargestNumber from PythonCode
   skill algorithms/greedy/design
   prompt
     Write `largest_number(nums)`, which puts the non-negative integers of `nums` side by side, in the order that gives the largest number, and returns it as a string.
@@ -48,7 +48,7 @@ exercise WriteLargestNumber from PythonCode
         texts = sorted((str(n) for n in nums), key=cmp_to_key(first_is_better))
         return "".join(texts).lstrip("0") or "0"
 
-exercise WriteFractionalKnapsack from PythonCode
+exercise FractionalKnapsack from PythonCode
   skill algorithms/greedy/design
   prompt
     Item `i` weighs `weights[i]` and is worth `values[i]`, but this time the thief can take any fraction of an item, for that fraction of its value.
@@ -136,7 +136,7 @@ exercise SelectActivities from PythonCode
                 free_from = end
         return chosen
 
-exercise WriteJobSequencing from PythonCode
+exercise JobSequencing from PythonCode
   skill algorithms/greedy/design
   prompt
     Job `i` takes one unit of time, must be done by the time `deadlines[i]`, and then earns `profits[i]`.

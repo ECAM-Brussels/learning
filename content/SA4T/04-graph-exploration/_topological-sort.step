@@ -2,7 +2,7 @@ import { PythonCode } from '@learning/exercises/python/Code'
 import { DIRECTED } from './_graphs'
 import { CLOTHES } from './_topological-sort'
 
-exercise WriteTopologicalSort from PythonCode
+exercise TopologicalSort from PythonCode
   skill algorithms/graphs/topological-sort
   prompt
     A **topological sort** of a directed graph without cycles lists its vertices so that every edge goes from a vertex to a later one.

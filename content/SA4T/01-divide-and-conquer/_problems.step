@@ -1,6 +1,6 @@
 import { PythonCode } from '@learning/exercises/python/Code'
 
-exercise WriteMaximum from PythonCode
+exercise Maximum from PythonCode
   skill algorithms/divide-and-conquer/design
   prompt
     Write `maximum(nums)`, the largest number of the non-empty list `nums`, by divide and conquer.
@@ -82,7 +82,7 @@ exercise Contains from PythonCode
             return contains(nums, x, mid + 1, high)
         return contains(nums, x, low, mid)
 
-exercise WritePower from PythonCode
+exercise Power from PythonCode
   skill algorithms/divide-and-conquer/design
   prompt
     Write `power(x, n)`, $x^n$ for an integer $n \geq 0$, without `**` or `pow`, by divide and conquer.

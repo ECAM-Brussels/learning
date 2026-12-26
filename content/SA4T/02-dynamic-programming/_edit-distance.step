@@ -1,7 +1,7 @@
 import { PythonCode } from '@learning/exercises/python/Code'
 import { fastEnough } from './_tests'
 
-exercise WriteEditDistance from PythonCode
+exercise EditDistance from PythonCode
   skill algorithms/dynamic-programming/recurrence
   prompt
     An edit inserts, deletes or replaces one character.

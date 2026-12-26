@@ -1,7 +1,7 @@
 import { PythonCode } from '@learning/exercises/python/Code'
 import { fastEnough } from './_tests'
 
-exercise WriteMinPath from PythonCode
+exercise MinPath from PythonCode
   skill algorithms/dynamic-programming/recurrence
   prompt
     A robot crosses a grid from the top-left cell to the bottom-right cell, moving one cell right or down at a time, and pays `grid[i][j]` for each cell it enters, the first and the last included.

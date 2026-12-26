@@ -3,7 +3,7 @@ import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDer
 import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { fastEnough } from './_tests'
-export const WriteMinPath = () => {
+export const MinPath = () => {
 return (
 <PythonCode
 skill={"algorithms/dynamic-programming/recurrence"}

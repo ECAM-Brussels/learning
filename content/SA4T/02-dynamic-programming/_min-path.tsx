@@ -1,11 +1,11 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { MinPathCells, WriteMinPath } from './_min-path.step.tsx'
+import { MinPath, MinPathCells } from './_min-path.step.tsx'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
-export const MinPath = () => (
+export const MinPathSequence = () => (
   <Sequence id="dp-min-path">
-    <WriteMinPath />
+    <MinPath />
     <MultipleChoice
       skill="algorithms/complexity/dynamic-programming"
       prompt={

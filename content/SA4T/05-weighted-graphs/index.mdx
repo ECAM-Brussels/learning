@@ -13,10 +13,10 @@ import {
   Relaxing,
   Weighted,
 } from './_graphs'
-import { BellmanFord, BellmanFordSubproblems } from './_bellman-ford'
+import { BellmanFordSequence, BellmanFordSubproblems } from './_bellman-ford'
 import { DijkstraPractice } from './_dijkstra'
-import { FloydWarshall, FloydWarshallSubproblems } from './_floyd-warshall'
-import { Network, Prim, PrimResult, PrimStart, PrimTable, SpanningTree } from './_prim'
+import { FloydWarshallSequence, FloydWarshallSubproblems } from './_floyd-warshall'
+import { Network, PrimSequence, PrimResult, PrimStart, PrimTable, SpanningTree } from './_prim'
 
 # Weighted graphs
 
@@ -354,7 +354,7 @@ Find the lightest paths of **at most 1 edge**, then 2, …, then $V - 1$.
 
 ## Your turn
 
-<BellmanFord />
+<BellmanFordSequence />
 
 # Floyd-Warshall
 
@@ -382,7 +382,7 @@ then at any vertex.
 
 ## Your turn
 
-<FloydWarshall />
+<FloydWarshallSequence />
 
 # Minimum spanning trees
 
@@ -457,7 +457,7 @@ some minimum spanning tree contains that edge.
 
 ## Your turn
 
-<Prim />
+<PrimSequence />
 
 # Summary
 
@@ -485,12 +485,12 @@ For your convenience, the exercises of the slides are also presented below:
 
 ## Bellman-Ford
 
-<BellmanFord />
+<BellmanFordSequence />
 
 ## Floyd-Warshall
 
-<FloydWarshall />
+<FloydWarshallSequence />
 
 ## Prim
 
-<Prim />
+<PrimSequence />

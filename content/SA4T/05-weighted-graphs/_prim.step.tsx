@@ -4,7 +4,7 @@ import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { WEIGHTED } from './_graphs'
 import { NEGATIVE, NETWORK, SQUARE } from './_prim'
-export const WritePrim = () => {
+export const Prim = () => {
 return (
 <PythonCode
 skill={"algorithms/graphs/prim"}

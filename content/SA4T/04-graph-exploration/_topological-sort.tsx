@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { WriteTopologicalSort } from './_topological-sort.step.tsx'
+import { TopologicalSort } from './_topological-sort.step.tsx'
 
 export const CLOTHES = {
   underwear: ['trousers', 'shoes'],
@@ -29,7 +29,7 @@ const ClothesCode = () => (
 )
 
 /** An order by hand, why reversing the finishing order works, the code, then its complexity and cycles. */
-export const TopologicalSort = () => (
+export const TopologicalSortSequence = () => (
   <Sequence id="graphs-topological-sort">
     <MultipleChoice
       skill="algorithms/graphs/topological-sort"
@@ -64,7 +64,7 @@ export const TopologicalSort = () => (
       }}
       answer={'B'}
     />
-    <WriteTopologicalSort />
+    <TopologicalSort />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
       prompt={

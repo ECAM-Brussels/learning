@@ -2,7 +2,7 @@ import { PythonCode } from '@learning/exercises/python/Code'
 import { CYCLE_OUT_OF_REACH, NEGATIVE, NEGATIVE_CYCLE } from './_bellman-ford'
 import { ELECTRIC, WEIGHTED } from './_graphs'
 
-exercise WriteBellmanFord from PythonCode
+exercise BellmanFord from PythonCode
   skill algorithms/graphs/bellman-ford
   prompt
     Write `bellman_ford(graph, start)`, which returns a dictionary of the distance from `start` to every vertex it can reach, in a directed graph whose weights may be negative, but without a negative cycle.

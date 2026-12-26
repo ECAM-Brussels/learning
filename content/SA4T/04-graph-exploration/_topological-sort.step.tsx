@@ -4,7 +4,7 @@ import { Attempt as $Attempt } from '@learning/components'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { DIRECTED } from './_graphs'
 import { CLOTHES } from './_topological-sort'
-export const WriteTopologicalSort = () => {
+export const TopologicalSort = () => {
 return (
 <PythonCode
 skill={"algorithms/graphs/topological-sort"}

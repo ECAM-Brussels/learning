@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { HasNegativeCycle, WriteBellmanFord } from './_bellman-ford.step.tsx'
+import { BellmanFord, HasNegativeCycle } from './_bellman-ford.step.tsx'
 import { type WeightedGraph } from './_graphs'
 
 /** Negative edges and a cycle of positive weight, c → b → d → e → f → c; g can't be reached from a. */
@@ -37,9 +37,9 @@ export const BellmanFordSubproblems = () => (
 )
 
 /** Bellman-Ford's distances, its complexity, then, as a bonus, negative cycles. */
-export const BellmanFord = () => (
+export const BellmanFordSequence = () => (
   <Sequence id="weighted-bellman-ford">
-    <WriteBellmanFord />
+    <BellmanFord />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
       prompt={

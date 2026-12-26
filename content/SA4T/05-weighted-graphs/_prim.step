@@ -2,7 +2,7 @@ import { PythonCode } from '@learning/exercises/python/Code'
 import { WEIGHTED } from './_graphs'
 import { NEGATIVE, NETWORK, SQUARE } from './_prim'
 
-exercise WritePrim from PythonCode
+exercise Prim from PythonCode
   skill algorithms/graphs/prim
   prompt
     Write `prim(graph)`, which returns the total weight of a minimum spanning tree of `graph`, undirected and connected.

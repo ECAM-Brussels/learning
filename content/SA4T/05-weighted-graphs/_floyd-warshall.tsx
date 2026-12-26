@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { WriteFloydWarshall } from './_floyd-warshall.step.tsx'
+import { FloydWarshall } from './_floyd-warshall.step.tsx'
 
 export const FloydWarshallSubproblems = () => (
   <>
@@ -9,9 +9,9 @@ export const FloydWarshallSubproblems = () => (
 )
 
 /** Floyd-Warshall's distances, its complexity, how it compares with Dijkstra, and negative cycles. */
-export const FloydWarshall = () => (
+export const FloydWarshallSequence = () => (
   <Sequence id="weighted-floyd-warshall">
-    <WriteFloydWarshall />
+    <FloydWarshall />
     <MultipleChoice
       skill="algorithms/complexity/graphs"
       prompt={
