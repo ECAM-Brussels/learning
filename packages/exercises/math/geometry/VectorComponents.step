@@ -36,26 +36,26 @@ step VectorFromPoints
 
   feedback
     answer { attemptX: expectedX, attemptY: expectedY }
-    testData { A: ['1', '-2'], B: ['4', '2'] }
+    exampleData { A: ['1', '-2'], B: ['4', '2'] }
 
     mistake reversed
       when gaveVector({ attemptX, attemptY }, A.subtract(B))
       hint Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
-      choice J'ai soustrait les coordonnées de $B$ de celles de $A$
+      description J'ai soustrait les coordonnées de $B$ de celles de $A$
       tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
-      test { attemptX: '-3', attemptY: '-4' }
+      example { attemptX: '-3', attemptY: '-4' }
 
     mistake added
       when gaveVector({ attemptX, attemptY }, A.add(B))
-      choice J'ai additionné les coordonnées de $A$ et de $B$
+      description J'ai additionné les coordonnées de $A$ et de $B$
       tip Suis la flèche de $A$ à $B$ sur le quadrillage.
-      test { attemptX: '5', attemptY: '0' }
+      example { attemptX: '5', attemptY: '0' }
 
     mistake copied
       when gaveVector({ attemptX, attemptY }, B)
-      choice J'ai recopié les coordonnées de $B$
+      description J'ai recopié les coordonnées de $B$
       tip Suis la flèche de $A$ à $B$ sur le quadrillage.
-      test { attemptX: '4', attemptY: '2' }
+      example { attemptX: '4', attemptY: '2' }
 
     ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
@@ -63,11 +63,11 @@ step VectorFromPoints
       when drawable(A) && drawable(B)
       say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
       show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
-      test { attemptX: '1', attemptY: '1' }
+      example { attemptX: '1', attemptY: '1' }
 
     guide end-minus-start
       say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
-      test { A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }
+      example { A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }
   migration rename x to attemptX, y to attemptY
 
 /**
@@ -104,21 +104,21 @@ step VectorArrow
   feedback
     abscissaWrong = attempt[0] !== expected[0]
     ordinateWrong = attempt[1] !== expected[1]
-    testData { components: ['-2', '5'] }
+    exampleData { components: ['-2', '5'] }
 
     guide both-wrong
       when abscissaWrong && ordinateWrong
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
-      test { attempt: [1, 1] }
+      example { attempt: [1, 1] }
 
     guide abscissa-wrong
       when abscissaWrong
       say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
-      test { attempt: [1, 5] }
+      example { attempt: [1, 5] }
 
     guide ordinate-wrong
       say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
-      test { attempt: [-2, 1] }
+      example { attempt: [-2, 1] }
   migration rename tip to attempt
 
 helpers

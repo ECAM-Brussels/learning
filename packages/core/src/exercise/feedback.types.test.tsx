@@ -209,7 +209,7 @@ describe('feedback', () => {
           {
             name: 'derivative',
             when: ({ attempt, derivative }) => attempt.isEqual(derivative),
-            choice: "J'ai dérivé",
+            description: "J'ai dérivé",
             tip: ({ equal }) => {
               expectTypeOf(equal).toEqualTypeOf<boolean>()
               return null
@@ -228,7 +228,7 @@ describe('feedback', () => {
             name: 'told-and-offered',
             when: () => true,
             tell: 'Non.',
-            choice: 'Je ne sais pas',
+            description: 'Je ne sais pas',
             examples: [],
           },
         ],
@@ -243,7 +243,7 @@ describe('feedback', () => {
       grade: () => true,
       // @ts-expect-error -- `answer` is missing.
       feedback: feedback({
-        mistakes: [{ name: 'any', when: () => true, choice: 'Je ne sais pas', examples: [] }],
+        mistakes: [{ name: 'any', when: () => true, description: 'Je ne sais pas', examples: [] }],
       }),
     })
   })

@@ -256,7 +256,7 @@ const pythonCheck: Rule = {
 
 /**
  * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
- * TypeScript (`grade`, `when`, `test`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
+ * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
  * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.
  */
 export const stepLanguage: LanguageRegistration = {
@@ -328,7 +328,7 @@ export const stepLanguage: LanguageRegistration = {
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(
-          'data|inputs|options|grade|answer|accept|testData|when|possible if|if|else|test|migration|again|use|each|mode|layout|explainErrors',
+          'data|inputs|options|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
         ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
@@ -350,7 +350,7 @@ export const stepLanguage: LanguageRegistration = {
           ],
         },
         {
-          begin: '^\\s+(say|show|tell again|tell|hint|choice|tip|ask|mistake)\\b',
+          begin: '^\\s+(say|show|tell again|tell|hint|description|tip|ask|mistake)\\b',
           end: '$',
           beginCaptures: { 1: { name: 'keyword.control.step' } },
           patterns: [{ include: '#prose' }],

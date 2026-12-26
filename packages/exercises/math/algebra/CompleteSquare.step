@@ -39,41 +39,41 @@ step CompleteSquare
 
   feedback
     answer { attempt: expected }
-    testData { expr: 'x^2 + 6x + 1' }
+    exampleData { expr: 'x^2 + 6x + 1' }
 
     mistake not-completed
       when attempt.isEqual(expr) && attempt.count(variable) !== 1
       tell Ta réponse est bien égale à $#expanded$, mais $#variable$ y apparaît plusieurs fois : il ne doit apparaître qu'une fois, dans le carré.
-      test { attempt: 'x(x + 6) + 1' }
+      example { attempt: 'x(x + 6) + 1' }
 
     mistake inner-sign
       when attempt.isEqual(wrongForms.innerSign)
       hint Développe ta réponse : retrouves-tu le terme en $#variable$ de $#expanded$ ?
-      choice Je me suis trompé·e de signe dans la parenthèse
+      description Je me suis trompé·e de signe dans la parenthèse
       tip Comme $(#variable - h)^2 = #variable^2 - 2h#variable + h^2$, le nombre dans la parenthèse est l'opposé de la moitié du coefficient de $#variable$.
-      test { attempt: '(x - 3)^2 - 8' }
+      example { attempt: '(x - 3)^2 - 8' }
 
     mistake not-halved
       when attempt.isEqual(wrongForms.notHalved)
       hint Développe ta réponse : retrouves-tu le terme en $#variable$ de $#expanded$ ?
-      choice J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
+      description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
       tip Le terme en $#variable$ de $(#variable - h)^2$ est $-2h#variable$ : $h$ est la moitié du coefficient de $#variable$, au signe près.
-      test { attempt: '(x + 6)^2 - 35' }
+      example { attempt: '(x + 6)^2 - 35' }
 
     mistake constant-kept
       when attempt.isEqual(wrongForms.constantKept)
       hint Développe ta réponse : retrouves-tu le terme constant de $#expanded$ ?
-      choice J'ai gardé le terme constant sans retirer ce que le carré ajoute
+      description J'ai gardé le terme constant sans retirer ce que le carré ajoute
       tip Le carré $(#variable - h)^2$ ajoute $h^2$ : retire-le pour garder l'égalité.
-      test { attempt: '(x + 3)^2 + 1' }
+      example { attempt: '(x + 3)^2 + 1' }
 
     mistake leading-ignored
       possible if !monic
       when attempt.isEqual(wrongForms.leadingIgnored)
       hint Le coefficient de $#variable^2$ est $#canonical.a$ : où est-il dans ta réponse ?
-      choice J'ai oublié de mettre en évidence le coefficient de $#variable^2$
+      description J'ai oublié de mettre en évidence le coefficient de $#variable^2$
       tip Mets d'abord le coefficient de $#variable^2$ en évidence, puis complète le carré dans la parenthèse.
-      test { expr: '2x^2 + 4x + 5', attempt: '(x + 2)^2 + 1' }
+      example { expr: '2x^2 + 4x + 5', attempt: '(x + 2)^2 + 1' }
 
     xTerms = writeXTerms(canonical.a, canonical.b, variable)
     monicTerms = writeXTerms(parse('1'), canonical.b.divide(canonical.a).simplify(), variable)
@@ -89,8 +89,8 @@ step CompleteSquare
       else
         ask CompletedSquare { expr: xTerms, variable }
         ask SquareRemainder { expr: expanded, variable }
-      test { attempt: '(x + 1)^2' }
-      test { expr: '2x^2 + 4x + 5', attempt: '2(x + 2)^2' }
+      example { attempt: '(x + 1)^2' }
+      example { expr: '2x^2 + 4x + 5', attempt: '2(x + 2)^2' }
 
 /**
  * Asks which square `(x + p)^2` begins with the terms `x^2 + bx`, the first step in completing a square: `(x + 3)^2` for `x^2 + 6x`.
@@ -122,25 +122,25 @@ step CompletedSquare
 
   feedback
     answer { attempt: expected }
-    testData { expr: 'x^2 + 6x' }
+    exampleData { expr: 'x^2 + 6x' }
 
     mistake not-halved
       when attempt.isEqual(writeSquare(canonical.h.multiply(2), variable))
       hint Développe ta réponse : retrouves-tu $#expr$ ?
-      choice J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
+      description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
       tip Sur la figure, les deux rectangles se partagent le terme en $#variable$ : chacun n'en a que la moitié.
-      test { attempt: '(x + 6)^2' }
+      example { attempt: '(x + 6)^2' }
 
     mistake inner-sign
       when attempt.isEqual(writeSquare(half, variable))
       hint Développe ta réponse : retrouves-tu le signe du terme en $#variable$ de $#expr$ ?
-      choice Je me suis trompé·e de signe dans la parenthèse
+      description Je me suis trompé·e de signe dans la parenthèse
       tip Le terme en $#variable$ de $(#variable + p)^2$ est $2p#variable$ : $p$ a le signe du coefficient de $#variable$.
-      test { attempt: '(x - 3)^2' }
+      example { attempt: '(x - 3)^2' }
 
     guide expand
       say Comme $(#variable + p)^2 = #variable^2 + 2p#variable + p^2$, le terme en $#variable$ donne $2p$ : pour $#expr$, que vaut $p$ ?
-      test { attempt: '(x + 1)^2' }
+      example { attempt: '(x + 1)^2' }
 
 /**
  * Asks what to add to the square `(x + p)^2` to get the polynomial back, the second step in completing a square:
@@ -174,25 +174,25 @@ step SquareRemainder
 
   feedback
     answer { attempt: canonical.k }
-    testData { expr: 'x^2 + 6x + 1' }
+    exampleData { expr: 'x^2 + 6x + 1' }
 
     mistake constant-kept
       when attempt.isEqual(canonical.c)
       hint Développe $#square$ : a-t-il le même terme constant que $#expr$ ?
-      choice J'ai gardé le terme constant sans retirer ce que le carré ajoute
+      description J'ai gardé le terme constant sans retirer ce que le carré ajoute
       tip Le carré compte déjà le coin de la figure, d'aire $#corner$ : retire-le avant d'ajouter le terme constant.
-      test { attempt: '1' }
+      example { attempt: '1' }
 
     mistake corner-added
       when attempt.isEqual(canonical.c.add(corner))
       hint Le carré $#square$ a déjà le coin $#corner$ : faut-il l'ajouter encore, ou le retirer ?
-      choice J'ai ajouté le coin au lieu de le retirer
+      description J'ai ajouté le coin au lieu de le retirer
       tip Le carré a $#corner$ de trop par rapport aux termes en $#variable$ : on le retire, puis on ajoute le terme constant.
-      test { attempt: '10' }
+      example { attempt: '10' }
 
     guide expand
       say $#square = #square.expand()$ : que faut-il lui ajouter pour obtenir le terme constant de $#expr$ ?
-      test { attempt: '2' }
+      example { attempt: '2' }
 
 helpers
 

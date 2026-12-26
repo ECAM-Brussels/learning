@@ -89,8 +89,8 @@ const source = [
   '    answer { y: String(2 * x) }',
   '    mistake halved',
   '      when y.isEqual(x / 2)',
-  "      choice J'ai divisé par deux",
-  "      test { x: 4, y: '2' }",
+  "      description J'ai divisé par deux",
+  "      example { x: 4, y: '2' }",
 ].join('\n')
 
 describe('compileStep', () => {
@@ -168,11 +168,11 @@ describe('the cases of a feedback', () => {
       '  when y.isEqual(-1)',
       '  tell Attention au signe.',
       '  tell again Toujours le signe.',
-      "  test { y: '-1' }",
+      "  example { y: '-1' }",
       'explain zero',
       '  when y.isZero()',
       '  say Zéro\u202f?',
-      "  test { y: '0' }",
+      "  example { y: '0' }",
     ])
     expect(code).toContain('tellAgain: (scope) => <>Toujours le signe.</>')
     expect(code).toContain("say: (scope) => <>Zéro{'\\u202f'}?</>")
@@ -192,7 +192,7 @@ describe('the cases of a feedback', () => {
     const code = feedback([
       'mistake from distance.lengths',
       '  possible if y === undefined',
-      "  test { y: '7' }",
+      "  example { y: '7' }",
     ])
     expect(code).toContain(
       "{ ...distance.lengths, possible: (scope) => (scope.y === undefined), examples: [{ y: '7' }, ] }, ",
@@ -307,7 +307,7 @@ describe('lines chosen by if', () => {
         '  tell',
         '    if exact',
         '      Il faut sa valeur exacte.',
-        "  test { y: '2' }",
+        "  example { y: '2' }",
       ],
     )
     expect(code).toContain(
@@ -333,11 +333,11 @@ describe('an expression that awaits', () => {
         '  feedback',
         '    mistake rounded',
         '      when (await findRounding(scope)) !== null',
-        "      test { y: '2' }",
+        "      example { y: '2' }",
         '    mistake later',
         '      when y.isEqual(2)',
         '      tell #(list.map(async (x) => await x).length)',
-        "      test { y: '2' }",
+        "      example { y: '2' }",
         '',
       ].join('\n'),
       'S.step',
@@ -387,11 +387,11 @@ describe('values', () => {
       '  guide factor',
       '    when found',
       '    say Mets #found en évidence.',
-      "    test { y: '2' }",
+      "    example { y: '2' }",
       '  guide arrow',
       '    when arrow = drawable ? P : null',
       '    say Dessine #arrow.',
-      "    test { y: '3' }",
+      "    example { y: '3' }",
     ])
     expect(code).toContain(
       "compute: (v) => v.answered('found', (scope) => {\nconst found = scope.findFactor(scope.y)\nreturn found\n}),",
@@ -412,7 +412,7 @@ describe('values', () => {
       '    when y.isEqual(2)',
       '    target = y.add(1)',
       '    ask Equation { target }',
-      "    test { y: '2' }",
+      "    example { y: '2' }",
     ])
     expect(code).toContain(
       "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), steps: (g) => g.on('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
@@ -428,7 +428,7 @@ describe('values', () => {
         '  guide back',
         '    target = y.add(1)',
         '    ask Equation { target }',
-        "    test { y: '2' }",
+        "    example { y: '2' }",
       ]),
     ).toThrow('Write `when name = …`')
   })
@@ -443,7 +443,7 @@ describe('values', () => {
       '      ask Equation { names }',
       '    else',
       '      say Choisis le théorème.',
-      "    test { y: '2' }",
+      "    example { y: '2' }",
     ])
     expect(code).toContain(
       ".choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }, { steps: (b) => b.say(",
@@ -461,7 +461,7 @@ describe('values', () => {
       '    else if y.isEqual(3)',
       '      say Trois.',
       '    say Ensuite.',
-      "    test { y: '2' }",
+      "    example { y: '2' }",
     ])
     expect(code).toContain(
       "steps: (g) => g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })) }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
@@ -477,7 +477,7 @@ describe('values', () => {
       '  guide back',
       '    if arrow = findArrow(y) && names = arrow.names',
       '      ask Equation { names }',
-      "    test { y: '2' }",
+      "    example { y: '2' }",
     ])
     expect(code).toContain(
       "g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).on('names', (scope) => (scope.arrow.names)).ask(",
@@ -492,7 +492,7 @@ describe('values', () => {
         'feedback',
         '  guide back',
         ...lines,
-        "    test { y: '2' }",
+        "    example { y: '2' }",
       ])
     expect(() => guide(['    if y.isEqual(2)', '      when names', '      say Deux.'])).toThrow(
       'Write the condition on the line of the `if`',
@@ -513,7 +513,7 @@ describe('values', () => {
         'feedback',
         '  mistake m',
         '    when m = y',
-        "    test { y: '2' }",
+        "    example { y: '2' }",
       ]),
     ).toThrow('Only a guide names a value')
   })
@@ -540,7 +540,7 @@ describe('the mistakes a .step file could hide', () => {
         '  guide g',
         '    say #notation',
         '    say #notation',
-        "    test { attempt: '2' }",
+        "    example { attempt: '2' }",
       ]),
     )
     expect(code.match(/\$checkModuleName</g)).toHaveLength(1)
@@ -573,7 +573,7 @@ describe('the mistakes a .step file could hide', () => {
           '  mistake doubled',
           '    when twice.isEqual(4)',
           '    tell Non.',
-          "    test { attempt: '2' }",
+          "    example { attempt: '2' }",
         ]),
       ),
     ).toThrow("A mistake's `when` can't read `twice`, computed from the answer")
@@ -586,7 +586,7 @@ describe('the mistakes a .step file could hide', () => {
           '  mistake far',
           '    when gap.isEqual(4)',
           '    tell Non.',
-          "    test { attempt: '5' }",
+          "    example { attempt: '5' }",
         ]),
       ),
     ).toThrow("can't read `gap`")
@@ -602,7 +602,7 @@ describe('the mistakes a .step file could hide', () => {
           '  mistake negative',
           '    when attempt.isEqual(expected.negate())',
           '    tell Non.',
-          "    test { attempt: '-2' }",
+          "    example { attempt: '-2' }",
         ]),
       ),
     ).not.toThrow()
@@ -612,15 +612,25 @@ describe('the mistakes a .step file could hide', () => {
     expect(() =>
       compile(
         [],
-        step('S', ['feedback', '  guide again', '    ask S { x }', "    test { attempt: '2' }"]),
+        step('S', ['feedback', '  guide again', '    ask S { x }', "    example { attempt: '2' }"]),
       ),
     ).toThrow('S asks S: ask it through a fragment')
     expect(() =>
       compile(
         [],
         [
-          ...step('A', ['feedback', '  guide b', '    ask B { x }', "    test { attempt: '2' }"]),
-          ...step('B', ['feedback', '  guide a', '    ask A { x }', "    test { attempt: '2' }"]),
+          ...step('A', [
+            'feedback',
+            '  guide b',
+            '    ask B { x }',
+            "    example { attempt: '2' }",
+          ]),
+          ...step('B', [
+            'feedback',
+            '  guide a',
+            '    ask A { x }',
+            "    example { attempt: '2' }",
+          ]),
         ],
       ),
     ).toThrow('A asks B asks A')
@@ -633,7 +643,12 @@ describe('the mistakes a .step file could hide', () => {
         [
           'fragment again: { x: number }',
           '  ask S { x }',
-          ...step('S', ['feedback', '  guide again', '    use again', "    test { attempt: '2' }"]),
+          ...step('S', [
+            'feedback',
+            '  guide again',
+            '    use again',
+            "    example { attempt: '2' }",
+          ]),
         ],
       ),
     ).not.toThrow()
@@ -671,8 +686,8 @@ test('awaits the checks a test decides on, so that a teacher writes no await', (
     '    mistake m',
     '      when !y.isEqual(0) && y.isEqual(2)',
     '      when y.isPositive()',
-    '      choice Non',
-    "      test { y: '2' }",
+    '      description Non',
+    "      example { y: '2' }",
     '',
   ].join('\n')
   const compiled = compileStep(source, 'S.step')
@@ -698,7 +713,7 @@ test('refuses a right answer or a final question in a feedback without mistakes,
         `    ${clause}`,
         '    guide g',
         '      say Regarde.',
-        "      test { y: '2' }",
+        "      example { y: '2' }",
         '',
       ].join('\n'),
       'S.step',
@@ -724,8 +739,8 @@ test('refuses a clause a case does not know, rather than leave it out', () => {
         '    mistake m',
         `      ${clause}`,
         '      when y.isEqual(2)',
-        '      choice Non',
-        "      test { y: '2' }",
+        '      description Non',
+        "      example { y: '2' }",
         '',
       ].join('\n'),
       'S.step',
@@ -749,7 +764,7 @@ describe('what a .step file no longer has to write', () => {
 
   test('an example writes its LaTeX as a page does, each backslash one', () => {
     const code = compile(
-      step(['feedback', '  guide g', '    say Non.', "    test { attempt: '\\frac{1}{2}' }"]),
+      step(['feedback', '  guide g', '    say Non.', "    example { attempt: '\\frac{1}{2}' }"]),
     )
     expect(code).toContain("examples: [{ attempt: '\\\\frac{1}{2}' }, ]")
   })
@@ -762,7 +777,7 @@ describe('what a .step file no longer has to write', () => {
         '    when attempt.isEqual(2)',
         '    target = attempt.add(1)',
         '    hint Regarde $#target$.',
-        "    test { attempt: '2' }",
+        "    example { attempt: '2' }",
       ]),
     )
     expect(code).toContain(
@@ -775,8 +790,8 @@ describe('what a .step file no longer has to write', () => {
       'feedback',
       '  mistake doubled',
       '    when attempt.isEqual(2)',
-      '    choice J’ai doublé',
-      "    test { attempt: '2' }",
+      '    description J’ai doublé',
+      "    example { attempt: '2' }",
     ]
     expect(compile(step(mistake))).toContain(
       "ask: (scope) => <>Tu avais d'abord trouvé {$tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\\u202f'}?</>",
@@ -828,7 +843,7 @@ describe("a derived step's feedback", () => {
         '  feedback',
         '    guide named',
         '      say C’est #names.',
-        "      test { selection: ['b'] }",
+        "      example { selection: ['b'] }",
         '',
       ].join('\n'),
       'S.step',
@@ -901,7 +916,7 @@ describe('what a .step file writes once', () => {
         'mistake sign from comesFrom',
         '  target = at(name)',
         '  hint Vois <Part json={target} />.',
-        "  test { attempt: '2' }",
+        "  example { attempt: '2' }",
       ]),
     )
     expect(code).toContain("{ ...comesFrom('sign'), ")
@@ -915,16 +930,16 @@ describe('what a .step file writes once', () => {
         '  use check',
         'mistake twice',
         '  when attempt.isEqual(2)',
-        '  choice J’ai doublé',
-        "  test { attempt: '2' }",
+        '  description J’ai doublé',
+        "  example { attempt: '2' }",
         'mistake sign',
         '  when attempt.isEqual(-1)',
         '  tell Le signe.',
-        "  test { attempt: '-1' }",
+        "  example { attempt: '-1' }",
       ]),
     )
     expect(code).toContain(
-      "{ name: 'twice', when: (scope) => (scope.attempt.isEqual(2)), choice: (scope) => <>J’ai doublé</>, steps: (g) => g.use(check), ",
+      "{ name: 'twice', when: (scope) => (scope.attempt.isEqual(2)), description: (scope) => <>J’ai doublé</>, steps: (g) => g.use(check), ",
     )
     expect(code).not.toContain('tell: (scope) => <>Le signe.</>, steps:')
   })
@@ -932,7 +947,7 @@ describe('what a .step file writes once', () => {
   test('an example with only an answer takes the given data; one that writes data writes all of it', () => {
     const code = compile(
       step([
-        "testData { a: '3', b: '4' }",
+        "exampleData { a: '3', b: '4' }",
         "accept { attempt: '1.0' }",
         "accept { a: '1', attempt: '1' }",
       ]),
@@ -1155,8 +1170,8 @@ describe('a mistake a helper makes', () => {
         '      use guide',
         '    mistake sign from diagnosis',
         '      hint Regarde $#part$.',
-        '      choice Le signe',
-        "      test { y: '-1' }",
+        '      description Le signe',
+        "      example { y: '-1' }",
         '',
       ].join('\n'),
       'S.step',
@@ -1225,7 +1240,7 @@ describe('correct', () => {
         '    wrong = y.subtract(1)',
         '    guide g',
         '      say Regarde $#wrong$.',
-        "      test { y: '2' }",
+        "      example { y: '2' }",
         ...lines.map((line) => `    ${line}`),
         '',
       ].join('\n'),

@@ -43,12 +43,12 @@ step OppositeSide from MultipleChoice
       when vertices
       say Non : c'est $#opposite.name$, le seul côté qui ne passe pas par $#opposite.vertex$.
       move on
-      test { a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }
+      example { a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }
 
     guide side-of-right-angle
       say Non : $#namePicked(opposite.sides, selection)$ est un côté de l'angle droit.
       move on
-      test { a: '3', b: '4', names: 'pqr', selection: ['a'] }
+      example { a: '3', b: '4', names: 'pqr', selection: ['a'] }
 
 /**
  * The sides of a right triangle seen from its acute angle:
@@ -94,7 +94,7 @@ step AngleRelation from MultipleChoice
       say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
       use sidesOfAngle
       say Avec ces côtés, choisis à nouveau l'égalité.
-      test { a: '4', b: '3', angle: 'A', selection: ['swapped'] }
+      example { a: '4', b: '3', angle: 'A', selection: ['swapped'] }
 
 helpers
 

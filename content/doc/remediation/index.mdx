@@ -88,7 +88,7 @@ feedback: feedback({
       name: 'reversed',
       when: ({ length, expected }) => length.isEqual(expected.negate()),
       hint: () => <NegativeHint />,
-      choice: "J'ai soustrait dans le mauvais ordre",
+      description: "J'ai soustrait dans le mauvais ordre",
       tip: 'Soustrais toujours la plus petite coordonnée de la plus grande.',
       examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '-3' }],
     },
@@ -144,7 +144,7 @@ puis ce que fait le coach :
 
 Après une construction, une fois la réponse juste,
 la question finale (`ask`) demande d'où venait la première réponse,
-parmi les choix (`choice`) des erreurs fréquentes, puis donne le conseil de celle-ci (`tip`).
+parmi les descriptions (`description`) des erreurs fréquentes, puis donne le conseil de celle-ci (`tip`).
 
 ### Les guides
 

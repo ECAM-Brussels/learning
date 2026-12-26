@@ -66,7 +66,7 @@ describe('listKeywords', () => {
     expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
-    for (const name of ['tell', 'hint', 'choice', 'when', 'test', 'say', 'ask'])
+    for (const name of ['tell', 'hint', 'description', 'when', 'example', 'say', 'ask'])
       expect(inMistake).toContain(name)
   })
 

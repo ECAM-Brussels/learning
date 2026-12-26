@@ -479,7 +479,7 @@ export function compileStep(
   }
 
   /**
-   * The examples of a case, `test` lines, as they are written,
+   * The examples of a case, `example` lines, as they are written,
    * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
    */
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
@@ -492,7 +492,7 @@ export function compileStep(
   }
 
   /**
-   * The `testData` of the feedback being compiled: the data of its examples that write none of their own,
+   * The `exampleData` of the feedback being compiled: the data of its examples that write none of their own,
    * only the student's answer; one that writes some writes them all.
    */
   let given: Property[] | undefined
@@ -506,7 +506,7 @@ export function compileStep(
     return properties.map((property) => ({ ...property, start: start + property.start }))
   }
 
-  const examples = (lines: Line[], keyword = 'test') => {
+  const examples = (lines: Line[], keyword = 'example') => {
     out.emit('[')
     for (const line of lines.filter((l) => l.keyword === keyword)) {
       const example = given && readObject(line)
@@ -778,7 +778,7 @@ export function compileStep(
     const binds = line.keyword === 'guide'
     const allowed = new Set([
       'when',
-      'test',
+      'example',
       ...keywords,
       ...(line.keyword === 'explain' ? [] : chainKeywords),
     ])
@@ -849,7 +849,7 @@ export function compileStep(
       chain(steps, '', bindings)
       out.emit(', ')
     }
-    if ((!from && !named) || line.children.some((l) => l.keyword === 'test')) {
+    if ((!from && !named) || line.children.some((l) => l.keyword === 'example')) {
       out.emit('examples: ')
       examples(line.children)
     }
@@ -864,7 +864,7 @@ export function compileStep(
   const feedback = (block: Line, inherited: Definition[] = []) => {
     const lines = block.children
     scaffold = undefined
-    const shared = lines.find((l) => l.keyword === 'testData')
+    const shared = lines.find((l) => l.keyword === 'exampleData')
     if (shared && !inputNames)
       fail("A derived step's examples write their data: its inputs are its base's", shared.start)
     given = shared && readObject(shared)
@@ -906,7 +906,8 @@ export function compileStep(
     const offers = lines.some(
       (l) =>
         l.keyword === 'mistake' &&
-        (/^(?:[\w-]+\s+)?from\s/.test(l.rest) || l.children.some((c) => c.keyword === 'choice')),
+        (/^(?:[\w-]+\s+)?from\s/.test(l.rest) ||
+          l.children.some((c) => c.keyword === 'description')),
     )
     const question = attemptLine && askAboutFirstAnswer(clause(attemptLine).text)
     if (offers && question && !lines.some((l) => l.keyword === 'ask')) {
@@ -942,7 +943,7 @@ export function compileStep(
     }
     for (const [keyword, field, says] of [
       ['explain', 'explain', ['say']],
-      ['mistake', 'mistakes', ['tell', 'tell again', 'hint', 'choice', 'tip']],
+      ['mistake', 'mistakes', ['tell', 'tell again', 'hint', 'description', 'tip']],
       ['guide', 'guides', []],
     ] as const) {
       const cases = lines.filter((l) => l.keyword === keyword)
@@ -979,7 +980,7 @@ export function compileStep(
         ![
           'answer',
           'accept',
-          'testData',
+          'exampleData',
           'ask',
           'scaffold',
           'explain',

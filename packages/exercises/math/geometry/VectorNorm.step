@@ -62,27 +62,27 @@ step VectorNorm
     mistake components-added
       possible if !givenByPoints
       when gives(attempt, addComponents(components), { except: expected })
-      choice J'ai additionné les composantes au lieu de leurs carrés
+      description J'ai additionné les composantes au lieu de leurs carrés
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
-      test { components: ['3', '4'], attempt: '7' }
+      example { components: ['3', '4'], attempt: '7' }
     mistake from distanceMistakes.lengthsAdded
       possible if givenByPoints
-      test { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
     mistake from distanceMistakes.negativeSquare
-      test { components: ['-3', '4'], attempt: '\sqrt{7}' }
+      example { components: ['-3', '4'], attempt: '\sqrt{7}' }
     mistake from distanceMistakes.coordinatesAdded
       possible if givenByPoints
-      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
     mistake from distanceMistakes.rootForgotten
-      test { components: ['3', '4'], attempt: '25' }
+      example { components: ['3', '4'], attempt: '25' }
     mistake from distanceMistakes.originToB
       possible if givenByPoints
-      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
     mistake from distanceMistakes.originToA
       possible if givenByPoints
-      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
     mistake from distanceMistakes.negativeRoot
-      test { components: ['3', '4'], attempt: '-5' }
+      example { components: ['3', '4'], attempt: '-5' }
 
     guide right-triangle
       if arrow = arrowToDraw(components, figure)
@@ -92,8 +92,8 @@ step VectorNorm
         say Appelons A l'origine et B l'extrémité de la flèche.
       use buildRightTriangle
       say C'est la norme de $#vectorName$.
-      test { components: ['3', '4'], attempt: '6' }
-      test { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
+      example { components: ['3', '4'], attempt: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
   migration rename norm to attempt
 
 helpers

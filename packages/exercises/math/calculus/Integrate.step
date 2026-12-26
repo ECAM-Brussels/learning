@@ -71,98 +71,98 @@ step Antiderivative
     mistake constant
       when attempt.diff(variable).isEqual(expr) && !hasConstant(expr, attempt, variable)
       tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
-      test { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
+      example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
 
     mistake inner-not-divided from diagnosis
       hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
-      choice J'ai oublié de diviser par la dérivée de l'intérieur de $#written(part)$
+      description J'ai oublié de diviser par la dérivée de l'intérieur de $#written(part)$
       tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
-      test { expr: '\cos(3x)', attempt: '\sin(3x) + C' }
+      example { expr: '\cos(3x)', attempt: '\sin(3x) + C' }
 
     mistake inner-multiplied from diagnosis
       hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
-      choice J'ai multiplié par la dérivée de l'intérieur de $#written(part)$ au lieu de diviser
+      description J'ai multiplié par la dérivée de l'intérieur de $#written(part)$ au lieu de diviser
       tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
-      test { expr: '\cos(3x)', attempt: '3\sin(3x) + C' }
+      example { expr: '\cos(3x)', attempt: '3\sin(3x) + C' }
 
     mistake power-not-divided from diagnosis
       hint Dérive ta primitive de $#written(part)$ : retrouves-tu $#written(part)$ ?
-      choice J'ai augmenté l'exposant de $#written(part)$ sans diviser par le nouvel exposant
+      description J'ai augmenté l'exposant de $#written(part)$ sans diviser par le nouvel exposant
       tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
-      test { expr: 'x^3', attempt: 'x^4 + C' }
+      example { expr: 'x^3', attempt: 'x^4 + C' }
 
     mistake differentiated from diagnosis
       hint On cherche une fonction dont la dérivée est $#written(part)$ : dérive ta réponse pour le vérifier.
-      choice J'ai dérivé au lieu d'intégrer
+      description J'ai dérivé au lieu d'intégrer
       tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
-      test { expr: 'x^3', attempt: '3x^2' }
+      example { expr: 'x^3', attempt: '3x^2' }
 
     mistake trig-sign from diagnosis
       hint Vérifie le signe de ta primitive de $#written(part)$ en la dérivant.
-      choice Je me suis trompé·e de signe en intégrant $#written(part)$
+      description Je me suis trompé·e de signe en intégrant $#written(part)$
       tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
-      test { expr: '\sin(3x)', attempt: '\frac{1}{3}\cos(3x) + C' }
+      example { expr: '\sin(3x)', attempt: '\frac{1}{3}\cos(3x) + C' }
 
     mistake constant-kept from diagnosis
       hint Quelle fonction a pour dérivée $#written(part)$ ?
-      choice J'ai gardé la constante $#written(part)$ au lieu de l'intégrer
+      description J'ai gardé la constante $#written(part)$ au lieu de l'intégrer
       tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
-      test { expr: 'x + 3', attempt: '\frac{x^2}{2} + 3' }
+      example { expr: 'x + 3', attempt: '\frac{x^2}{2} + 3' }
 
     mistake reciprocal-power-as-log from diagnosis
       hint Écris $#written(part)$ comme une puissance de $#formula(variable)$.
-      choice J'ai intégré $#written(part)$ avec un logarithme
+      description J'ai intégré $#written(part)$ avec un logarithme
       tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
-      test { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
+      example { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
 
     mistake log-of-denominator from diagnosis
       hint Dérive le logarithme que tu as écrit pour $#written(part)$ : retrouves-tu $#written(part)$ ?
-      choice J'ai pris le logarithme du dénominateur de $#written(part)$
+      description J'ai pris le logarithme du dénominateur de $#written(part)$
       tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
-      test { expr: '\frac{1}{x^2+1}', attempt: '\ln(x^2+1)' }
+      example { expr: '\frac{1}{x^2+1}', attempt: '\ln(x^2+1)' }
 
     mistake product-as-product from diagnosis
       hint $#written(part)$ est un produit : dérive ta réponse pour la vérifier.
-      choice J'ai intégré le produit $#written(part)$ facteur par facteur
+      description J'ai intégré le produit $#written(part)$ facteur par facteur
       tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
-      test { expr: 'x e^x', attempt: '\frac{x^2}{2} e^x' }
+      example { expr: 'x e^x', attempt: '\frac{x^2}{2} e^x' }
 
     mistake quotient-as-quotient from diagnosis
       hint $#written(part)$ est un quotient : dérive ta réponse pour la vérifier.
-      choice J'ai divisé les primitives du numérateur et du dénominateur de $#written(part)$
+      description J'ai divisé les primitives du numérateur et du dénominateur de $#written(part)$
       tip La primitive d'un quotient n'est pas le quotient des primitives.
-      test { expr: '\frac{x^2}{e^x}', attempt: '\frac{x^3}{3e^x} + C' }
+      example { expr: '\frac{x^2}{e^x}', attempt: '\frac{x^3}{3e^x} + C' }
 
     mistake exponential-as-power from diagnosis
       hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#formula(variable)$ ?
-      choice J'ai intégré l'exponentielle $#written(part)$ comme une puissance
+      description J'ai intégré l'exponentielle $#written(part)$ comme une puissance
       tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
-      test { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
+      example { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
 
     mistake exponential-no-log from diagnosis
       hint Dérive ta primitive de $#written(part)$ : que donne sa base ?
-      choice J'ai intégré $#written(part)$ comme si sa base était $e$
+      description J'ai intégré $#written(part)$ comme si sa base était $e$
       tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
-      test { expr: '2^x', attempt: '2^x + C' }
+      example { expr: '2^x', attempt: '2^x + C' }
 
     mistake coefficient from diagnosis
       hint Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
-      choice Je me suis trompé·e d'un facteur constant
+      description Je me suis trompé·e d'un facteur constant
       tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
-      test { expr: 'x\cos(x^2)', attempt: '\sin(x^2) + C' }
+      example { expr: 'x\cos(x^2)', attempt: '\sin(x^2) + C' }
 
     guide each-term
       when terms = listTerms(expr, variable)
       say Intégrons chaque terme.
       use eachTerm
       say On additionne leurs primitives, avec une seule constante.
-      test { expr: '3x^2 + 2x', attempt: 'x^2 + C' }
+      example { expr: '3x^2 + 2x', attempt: 'x^2 + C' }
 
     guide check
       use checkByDifferentiating
-      test { expr: 'x^3', attempt: 'x^2 + x + C' }
+      example { expr: 'x^3', attempt: 'x^2 + x + C' }
 
 /**
  * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
@@ -195,18 +195,18 @@ step LinearInside
     guide factor
       when !factorBox
       say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
-      test { f: '\cos(3x)', attemptFactor: '3', attemptPrimitive: '\sin(3x)' }
+      example { f: '\cos(3x)', attemptFactor: '3', attemptPrimitive: '\sin(3x)' }
 
     guide outside
       when outside
       say Intégrons l'extérieur seul.
       ask Antiderivative { expr: outside, variable }
       say Remplace $#formula(variable)$ par $#inside$ dans cette primitive.
-      test { f: '\cos(3x)', attemptFactor: '\frac{1}{3}', attemptPrimitive: '-\sin(3x)' }
+      example { f: '\cos(3x)', attemptFactor: '\frac{1}{3}', attemptPrimitive: '-\sin(3x)' }
 
     guide differentiate
       say Dérive ta primitive : tu dois retrouver $#f$ fois $#slope$.
-      test { f: '\frac{1}{2x+1}', attemptFactor: '\frac{1}{2}', attemptPrimitive: '\ln(x)' }
+      example { f: '\frac{1}{2x+1}', attemptFactor: '\frac{1}{2}', attemptPrimitive: '\ln(x)' }
   migration rename factor to attemptFactor, primitive to attemptPrimitive
 
 /**
@@ -243,22 +243,22 @@ step Integrate
     mistake bounds-swapped
       when attempt.isEqual(primitiveAtLow.subtract(primitiveAtHigh))
       tell Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
-      test { expr: 'x', low: '0', high: '2', attempt: '-2' }
+      example { expr: 'x', low: '0', high: '2', attempt: '-2' }
 
     mistake lower-forgotten
       when !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh)
       tell Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
-      test { expr: 'x', low: '1', high: '2', attempt: '2' }
+      example { expr: 'x', low: '1', high: '2', attempt: '2' }
 
     mistake lower-added
       when !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh.add(primitiveAtLow))
       tell On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
-      test { expr: 'x', low: '1', high: '2', attempt: '\frac{5}{2}' }
+      example { expr: 'x', low: '1', high: '2', attempt: '\frac{5}{2}' }
 
     guide antiderivative
       ask Antiderivative { expr, variable }
       say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
-      test { expr: 'x', low: '0', high: '2', attempt: '1' }
+      example { expr: 'x', low: '0', high: '2', attempt: '1' }
 
 helpers
 

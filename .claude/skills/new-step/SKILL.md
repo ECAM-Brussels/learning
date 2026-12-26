@@ -213,7 +213,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     What the coach does follows from the text it gives:
     `tell`, said at once before the question comes back,
     `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
-    or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
+    or neither, the scaffold; all but `tell` give a `description` of the mistake, as the student would say it, which the final question offers, and a `tip`,
     and may bring their own scaffold, `steps`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
   - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
@@ -327,7 +327,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
-- A feedback made by `feedback`: `testFeedback(Step)` beside its conversations, which tests every case on its examples.
+- A feedback made by `feedback`: `testFeedback(Step)`, which tests every case on its examples;
+  a `.step` file's are its `example` lines, which `packages/exercises/steps.test.tsx` runs for every `.step` file of the package.
 - A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.

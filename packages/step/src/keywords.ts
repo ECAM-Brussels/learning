@@ -4,7 +4,7 @@ import { findHelpers, type Line, parseLines } from './parse'
 const chains = ['guide', 'each', 'fragment', 'mistake', 'scaffold']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
-export const texts = ['tell', 'tell again', 'hint', 'choice', 'tip', 'say', 'show', 'ask']
+export const texts = ['tell', 'tell again', 'hint', 'description', 'tip', 'say', 'show', 'ask']
 
 /** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch; in a chain, steps. */
 const choosing = ['prompt', ...texts, 'if', 'else']
@@ -115,7 +115,7 @@ export const keywords: Keyword[] = [
     name: 'feedback',
     in: ['step'],
     summary:
-      "Ce que fait le coach après une réponse fausse, écrit comme ses cas. Dans l'ordre :\n\n1. chaque explication (`explain`) dont le `when` est vrai est dite ;\n2. la première erreur fréquente (`mistake`) dont vient la réponse décide de la suite : la nommer (`tell`), la suggérer (`hint`), ou guider ;\n3. sinon, le premier guidage (`guide`) qui s'applique se déroule, puis la question est posée à nouveau ;\n4. une fois juste, après un guidage, la question finale (`ask`) demande d'où venait la première réponse, puis donne le conseil (`tip`) de l'erreur reconnue.\n\nChaque cas donne des réponses qui y mènent (`test`) : les tests vérifient qu'elles y mènent et rejouent la conversation, si bien qu'aucun cas n'est écrit pour rien.",
+      "Ce que fait le coach après une réponse fausse, écrit comme ses cas. Dans l'ordre :\n\n1. chaque explication (`explain`) dont le `when` est vrai est dite ;\n2. la première erreur fréquente (`mistake`) dont vient la réponse décide de la suite : la nommer (`tell`), la suggérer (`hint`), ou guider ;\n3. sinon, le premier guidage (`guide`) qui s'applique se déroule, puis la question est posée à nouveau ;\n4. une fois juste, après un guidage, la question finale (`ask`) demande d'où venait la première réponse, puis donne le conseil (`tip`) de l'erreur reconnue.\n\nChaque cas donne des exemples de réponses qui y mènent (`example`) : les tests vérifient qu'elles y mènent et rejouent la conversation, si bien qu'aucun cas n'est écrit pour rien.",
     example:
       'feedback\n  answer { attempt: expected }\n  mistake reversed\n    …\n  guide on-the-axis\n    …',
   },
@@ -137,7 +137,7 @@ export const keywords: Keyword[] = [
     name: 'ask',
     in: ['feedback'],
     summary:
-      "La question finale : une fois la bonne réponse trouvée après un guidage, le coach demande d'où venait la première réponse, parmi les `choice` des erreurs fréquentes, puis donne le conseil (`tip`) de celle que l'étudiant·e reconnaît.\n\nSans `ask`, le compilateur l'écrit à partir de la ligne de réponse : « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».\n\n**Pourquoi** : reconnaître soi-même son erreur, après l'avoir corrigée, aide à ne plus la refaire ; elle n'est posée qu'une fois par exercice, pas dans les exercices d'un guidage.",
+      "La question finale : une fois la bonne réponse trouvée après un guidage, le coach demande d'où venait la première réponse, parmi les descriptions (`description`) des erreurs fréquentes, puis donne le conseil (`tip`) de celle que l'étudiant·e reconnaît.\n\nSans `ask`, le compilateur l'écrit à partir de la ligne de réponse : « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».\n\n**Pourquoi** : reconnaître soi-même son erreur, après l'avoir corrigée, aide à ne plus la refaire ; elle n'est posée qu'une fois par exercice, pas dans les exercices d'un guidage.",
     example: "ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?",
   },
   {
@@ -148,11 +148,11 @@ export const keywords: Keyword[] = [
     example: 'ask Root { expr: f } as root',
   },
   {
-    name: 'testData',
+    name: 'exampleData',
     in: ['feedback'],
     summary:
-      "Les données des tests (`test`, `accept`) de ce `feedback` qui n'écrivent que la réponse : chacun n'écrit alors que ce qui le distingue, `test { attempt: '5' }`.\n\nUn test qui écrit une donnée les écrit toutes, et ne prend rien de `testData` : on lit chaque test tel qu'il est, sans deviner ce qu'il complète.",
-    example: "testData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }",
+      "Les données des exemples (`example`, `accept`) de ce `feedback` qui n'écrivent que la réponse : chacun n'écrit alors que ce qui le distingue, `example { attempt: '5' }`.\n\nUn exemple qui écrit une donnée les écrit toutes, et ne prend rien de `exampleData` : on lit chaque exemple tel qu'il est, sans deviner ce qu'il complète.",
+    example: "exampleData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }",
   },
   {
     name: 'scaffold',
@@ -181,9 +181,9 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from diagnosis` en fait une d'une fonction qui la reconnaît d'après son nom : elle dit quand l'erreur est possible et quand la réponse en vient, et peut donner des valeurs que ses textes et ses étapes lisent, comme `part`, l'endroit de l'erreur (voyez sa description au survol de son nom).",
+      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne sa description (`description`) à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from diagnosis` en fait une d'une fonction qui la reconnaît d'après son nom : elle dit quand l'erreur est possible et quand la réponse en vient, et peut donner des valeurs que ses textes et ses étapes lisent, comme `part`, l'endroit de l'erreur (voyez sa description au survol de son nom).",
     example:
-      "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  choice J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  test { attempt: '-3' }",
+      "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  description J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  example { attempt: '-3' }",
   },
   {
     name: 'guide',
@@ -191,7 +191,7 @@ export const keywords: Keyword[] = [
     summary:
       "Un guidage : une suite d'étapes (`say`, `ask`, `use`…) après une réponse fausse qu'aucune erreur fréquente n'explique, puis la question posée à nouveau.\n\nLe premier dont le `when` est vrai s'applique ; mettez en dernier un guidage sans `when`, qui s'applique toujours.\n\n**Pourquoi** : une aide va là où est l'erreur, et demande ce que l'étudiant·e a manqué, pas ce qui précède ; elle ne descend à une partie qu'après une erreur sur cette partie.",
     example:
-      "guide on-the-axis\n  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.\n  test { attempt: '4' }",
+      "guide on-the-axis\n  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.\n  example { attempt: '4' }",
   },
   {
     name: 'if',
@@ -223,11 +223,11 @@ export const keywords: Keyword[] = [
     example: 'when attempt.isEqual(expected.negate())',
   },
   {
-    name: 'test',
+    name: 'example',
     in: ['mistake', 'explain', 'guide'],
     summary:
-      "Une réponse, avec ses données, qui doit mener à ce cas, telle que l'étudiant·e la tape. Les tests vérifient qu'elle y mène, puis rejouent la conversation sur la page.\n\nLe LaTeX s'y écrit comme dans une page, une barre oblique inverse par commande : `'\\frac{1}{2}'`. Avec `testData`, un test n'écrit que la réponse.\n\n**Pourquoi** : chaque cas a au moins une réponse réelle qui y mène ; un cas qu'une autre condition masquerait est signalé.",
-    example: "test { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
+      "Une réponse, avec ses données, qui doit mener à ce cas, telle que l'étudiant·e la tape. Les tests vérifient qu'elle y mène, puis rejouent la conversation sur la page.\n\nLe LaTeX s'y écrit comme dans une page, une barre oblique inverse par commande : `'\\frac{1}{2}'`. Avec `exampleData`, un exemple n'écrit que la réponse.\n\n**Pourquoi** : chaque cas a au moins une réponse réelle qui y mène ; un cas qu'une autre condition masquerait est signalé.",
+    example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
   },
   {
     name: 'tell',
@@ -259,11 +259,11 @@ export const keywords: Keyword[] = [
     example: 'hint <NegativeHint />',
   },
   {
-    name: 'choice',
+    name: 'description',
     in: ['mistake'],
     summary:
-      "L'erreur, telle que l'étudiant·e la dirait, à la première personne : « J'ai oublié la racine carrée ». La question finale la propose parmi les autres choix.\n\nUne erreur avec `choice` mais sans `hint` mène directement au guidage.",
-    example: "choice J'ai soustrait dans le mauvais ordre",
+      "L'erreur décrite comme l'étudiant·e la dirait, à la première personne : « J'ai oublié la racine carrée ». La question finale la propose parmi les descriptions des autres erreurs.\n\nUne erreur décrite mais sans `hint` mène directement au guidage.",
+    example: "description J'ai soustrait dans le mauvais ordre",
   },
   {
     name: 'tip',

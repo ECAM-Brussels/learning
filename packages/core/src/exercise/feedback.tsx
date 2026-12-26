@@ -206,7 +206,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
  *   for what students wouldn't see themselves, such as a rounding;
  * - `hint`: points at it without naming it, then asks again; if a near miss comes right after, the scaffold;
  * - neither: the scaffold, its own `steps` or the first guide that holds, then the question again,
- *   and once right, the final question, which offers its `choice` among the others'.
+ *   and once right, the final question, which offers its `description` among the others'.
  */
 type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
   (
@@ -215,7 +215,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
         /** What the coach says instead when it comes back at once: more concrete, as `tell` didn't help. */
         tellAgain?: Text<Scope>
         hint?: never
-        choice?: never
+        description?: never
         tip?: never
         steps?: never
       }
@@ -223,9 +223,12 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
         tell?: never
         tellAgain?: never
         hint?: Text<Scope>
-        /** The choice the final question offers, as the student would say what they did: « J'ai oublié la racine carrée ». */
-        choice: Text<Scope>
-        /** What the coach says once the student has picked a choice, when the answer came from it. */
+        /**
+         * The mistake described as the student would say what they did, « J'ai oublié la racine carrée »:
+         * the final question offers it among the others'.
+         */
+        description: Text<Scope>
+        /** What the coach says once the student has recognised the mistake, when the answer came from it. */
         tip?: Text<Scope>
         /** The scaffold when the answer comes from it, instead of the first guide that holds. */
         steps?: (
@@ -370,7 +373,7 @@ type AnyMistake = {
   tell?: AnyText
   tellAgain?: AnyText
   hint?: AnyText
-  choice?: AnyText
+  description?: AnyText
   tip?: AnyText
   steps?: AnyChain
   examples: object[]
@@ -667,7 +670,7 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
       names.map((name) => {
         const mistake = run.mistakes!.find((m) => m.name === name)!
         return {
-          label: () => show(mistake.choice, found),
+          label: () => show(mistake.description, found),
           tip: mistake.tip === undefined ? undefined : () => show(mistake.tip, found),
         }
       })

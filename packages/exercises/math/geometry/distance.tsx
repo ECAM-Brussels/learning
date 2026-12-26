@@ -372,7 +372,7 @@ export function makeDistanceMistakes<Data, Inputs>(
   const origin = (point: 'A' | 'B') => ({
     name: `origin-${point}`,
     when: is((_, A, B) => [(point === 'A' ? A : B).norm()]),
-    choice: () => <>J'ai calculé la distance de l'origine à {tex`${point}`}</>,
+    description: () => <>J'ai calculé la distance de l'origine à {tex`${point}`}</>,
     tip: () => (
       <>
         Place {tex`A`} et {tex`B`} sur une figure avant de calculer.
@@ -386,14 +386,14 @@ export function makeDistanceMistakes<Data, Inputs>(
         const [AC, BC] = xy(B.subtract(A).absWhereKnown())
         return [AC.abs().add(BC.abs())]
       }),
-      choice: "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
+      description: "J'ai additionné les différences de coordonnées au lieu de leurs carrés",
       tip: 'Dessine le triangle rectangle, puis écris Pythagore avec ses côtés.',
     },
     negativeSquare: {
       name: 'square',
       possible: (data: Data) => negativeSquare(data) !== undefined,
       when: is((data) => [negativeSquare(data)!.value]),
-      choice: (data: Data) => {
+      description: (data: Data) => {
         const { negative } = negativeSquare(data)!
         return <>J'ai calculé {tex`(${negative})^2 = ${-negative * negative}`}</>
       },
@@ -406,14 +406,14 @@ export function makeDistanceMistakes<Data, Inputs>(
         length(A, B, 'x_B + x_A', 'y_B - y_A'),
         length(A, B, 'x_B - x_A', 'y_B + y_A'),
       ]),
-      choice: "J'ai additionné des coordonnées au lieu de les soustraire",
+      description: "J'ai additionné des coordonnées au lieu de les soustraire",
       tip: 'Compte les carreaux de chaque côté du triangle sur la figure.',
     },
     rootForgotten: {
       name: 'root',
       when: is((data) => [expr('x^2').subs({ x: AB(data) })]),
       hint: (data: Data) => <SquareHint name={name(data)} />,
-      choice: "J'ai oublié la racine carrée",
+      description: "J'ai oublié la racine carrée",
       tip: sizeCheck,
     },
     originToB: origin('B'),
@@ -422,7 +422,7 @@ export function makeDistanceMistakes<Data, Inputs>(
       name: 'negative',
       when: is((data) => [AB(data).negate()]),
       hint: () => <NegativeHint quantity={quantity} />,
-      choice: "J'ai gardé la racine carrée négative",
+      description: "J'ai gardé la racine carrée négative",
       tip: sizeCheck,
     },
   }
