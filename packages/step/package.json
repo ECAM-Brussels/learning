@@ -21,7 +21,7 @@
     "@volar/language-core": "2.4.33",
     "@volar/language-server": "2.4.33",
     "@volar/language-service": "2.4.33",
-    "@volar/typescript": "2.4.33",
+    "@volar/typescript": "catalog:",
     "volar-service-typescript": "^0.0.72",
     "vscode-uri": "^3.0.8"
   }

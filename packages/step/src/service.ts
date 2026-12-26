@@ -116,8 +116,8 @@ function readGenerated(context: LanguageServiceContext, uri: string) {
 }
 
 function first(offsets: Iterable<readonly [number, unknown]>) {
-  for (const [offset] of offsets) return offset
-  return undefined
+  const [entry] = offsets
+  return entry?.[0]
 }
 
 /** The deepest node that holds the character at `offset`. */
@@ -172,19 +172,25 @@ function listScope(typescript: typeof ts, checker: ts.TypeChecker, node: ts.Node
 
 /** What the module declares and imports, but the modules the compiled code imports itself (`$step`). */
 function listModule(typescript: typeof ts, checker: ts.TypeChecker, sourceFile: ts.SourceFile) {
-  const { Value, Alias, Function, Class } = typescript.SymbolFlags
+  const symbolFlags = typescript.SymbolFlags
   return checker
-    .getSymbolsInScope(sourceFile, Value | Alias)
+    .getSymbolsInScope(sourceFile, symbolFlags.Value | symbolFlags.Alias)
     .filter(
       (symbol) =>
         !symbol.name.startsWith('$') &&
         symbol.declarations?.some((declaration) => declaration.getSourceFile() === sourceFile),
     )
     .map((symbol): CompletionItem => {
-      const flags = (symbol.flags & Alias ? checker.getAliasedSymbol(symbol) : symbol).flags
+      const flags = (symbol.flags & symbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
+        .flags
       return {
         label: symbol.name,
-        kind: flags & Function ? kinds.function : flags & Class ? kinds.class : kinds.variable,
+        kind:
+          flags & symbolFlags.Function
+            ? kinds.function
+            : flags & symbolFlags.Class
+              ? kinds.class
+              : kinds.variable,
         sortText: `1${symbol.name}`,
       }
     })
