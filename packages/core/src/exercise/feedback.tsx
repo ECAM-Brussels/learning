@@ -185,7 +185,7 @@ type Text<Scope> = string | ((scope: Scope) => JSX.Element)
 type MistakeBase<AskedScope, T extends StepTypes> = {
   name: string
   /** Whether the mistake can happen with these data: by default, always. `when` runs only where it can. */
-  if?: (scope: AskedScope) => MaybeAsync<boolean>
+  possible?: (scope: AskedScope) => MaybeAsync<boolean>
   /** Whether these inputs come from it. */
   when: (scope: Simplify<AskedScope & T['inputs']>) => MaybeAsync<boolean>
   examples: Example<T>[]
@@ -193,7 +193,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
 
 /**
  * What the coach does after an answer that comes from a mistake:
- * - `tell`: says what is wrong at once, `again` when it comes back right after, then asks again;
+ * - `tell`: says what is wrong at once, `tellAgain` when it comes back right after, then asks again;
  *   for what students wouldn't see themselves, such as a rounding;
  * - `hint`: points at it without naming it, then asks again; if a near miss comes right after, the scaffold;
  * - neither: the scaffold, its own `steps` or the first guide that holds, then the question again,
@@ -204,7 +204,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
     | {
         tell: Text<Scope>
         /** What the coach says instead when it comes back at once: more concrete, as `tell` didn't help. */
-        again?: Text<Scope>
+        tellAgain?: Text<Scope>
         hint?: never
         choice?: never
         tip?: never
@@ -212,7 +212,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
       }
     | {
         tell?: never
-        again?: never
+        tellAgain?: never
         hint?: Text<Scope>
         /** The choice the final question offers, as the student would say what they did: « J'ai oublié la racine carrée ». */
         choice: Text<Scope>
@@ -226,8 +226,6 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
   )
 
 type Cases<T extends StepTypes, B, A, Found> = {
-  /** What the coach says after a right answer. */
-  correct?: (scope: StepScope<T, B, A>) => JSX.Element
   /** Right answers, written in other ways than the obvious one, which the step must accept. */
   correctExamples?: Example<T>[]
   explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
@@ -339,10 +337,10 @@ type AnyText = string | ((scope: object) => JSX.Element)
 type AnyChain = (chain: Recorder) => Recorder
 type AnyMistake = {
   name: string
-  if?: (scope: object) => MaybeAsync<boolean>
+  possible?: (scope: object) => MaybeAsync<boolean>
   when: (scope: object) => MaybeAsync<boolean>
   tell?: AnyText
-  again?: AnyText
+  tellAgain?: AnyText
   hint?: AnyText
   choice?: AnyText
   tip?: AnyText
@@ -353,7 +351,6 @@ type AnyMistake = {
 /** What a spec is once its types are no longer needed. */
 type AnySpec = {
   compute?: (values: ValueChain) => ValueChain
-  correct?: (scope: object) => JSX.Element
   correctExamples?: object[]
   explain?: {
     name: string
@@ -434,9 +431,9 @@ export async function classify(
     ...guide,
     ops: guide.steps(new Recorder()).ops,
   }))
-  // A mistake's `when` runs only where it can happen: it may count on what `if` checks.
+  // A mistake's `when` runs only where it can happen: it may count on what `possible` checks.
   const possible = await Promise.all(
-    mistakes.map(async (mistake) => (mistake.if ? mistake.if(base) : true)),
+    mistakes.map(async (mistake) => (mistake.possible ? mistake.possible(base) : true)),
   )
   const [explained, guiding, gives, givesAnswer] = await Promise.all([
     Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when(scope))),
@@ -624,14 +621,7 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
         }
       })
     return (
-      <Show
-        when={verdict()}
-        fallback={
-          <Show when={ctx.correct && run.correct}>
-            {(correct) => <Coach>{correct()(scope())}</Coach>}
-          </Show>
-        }
-      >
+      <Show when={verdict()}>
         {(found) => (
           // What it shows, named, for its tests: `explain:…`, then `mistake:…` and `guide:…`.
           <div class="contents" data-cases={listCases(found())}>
@@ -652,8 +642,8 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
                   const text =
                     path === 'hint'
                       ? mistake.hint
-                      : repeated && mistake.again
-                        ? mistake.again
+                      : repeated && mistake.tellAgain
+                        ? mistake.tellAgain
                         : mistake.tell
                   return (
                     <>

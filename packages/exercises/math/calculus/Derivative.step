@@ -36,7 +36,7 @@ const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: str
 /** The frequent mistake `code`: whether differentiating the function allows it, and whether the answer comes from it. */
 const comesFrom = (code: DerivativeMistakeCode) => ({
   name: code,
-  if: ({ f, variable }: Data) => listDerivativeMistakes(f, variable).some((m) => m.code === code),
+  possible: ({ f, variable }: Data) => listDerivativeMistakes(f, variable).some((m) => m.code === code),
   when: ({ f, variable, attempt }: Data & Inputs) =>
     diagnose(f, attempt, variable).some((m) => m.code === code),
 })

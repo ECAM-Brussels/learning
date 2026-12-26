@@ -275,6 +275,11 @@ export function compileStep(
           break
         }
         case 'again':
+          if (!text.trim().startsWith('{'))
+            fail(
+              'Write `again { … }`, the question on other data, or `tell again`, what the coach says when a mistake comes back',
+              line.start,
+            )
           out.emit('.again(', line.start)
           scopeFunction(text, start)
           out.emit(')')
@@ -341,11 +346,11 @@ export function compileStep(
     lines.filter((line) => line.keyword === 'when' && readBinding(line))
 
   /**
-   * The `if` and `when` of a case, as functions of the scope: its `when` lines must all hold.
+   * The `possible` and `when` of a case, as functions of the scope: its `when` lines must all hold.
    * In a guide or a branch (`binds`), those that name a value are steps of its chain instead (`findBindings`).
    */
   const whenClause = (lines: Line[], binds: boolean) => {
-    for (const keyword of ['if', 'when']) {
+    for (const keyword of ['possible', 'when']) {
       const found = lines.filter((l) => l.keyword === keyword && !(binds && readBinding(l)))
       if (keyword === 'when' && !binds)
         for (const line of found)
@@ -371,7 +376,7 @@ export function compileStep(
   /** What the coach says in a case, each a function of the scope. */
   const texts = (lines: Line[], keywords: string[]) => {
     for (const line of lines.filter((l) => keywords.includes(l.keyword))) {
-      out.emit(`${line.keyword}: `, line.start)
+      out.emit(`${line.keyword === 'tell again' ? 'tellAgain' : line.keyword}: `, line.start)
       textFunction(line)
       out.emit(', ')
     }
@@ -379,7 +384,7 @@ export function compileStep(
 
   /**
    * A case of the feedback, its scaffold the chain its block holds:
-   * what the case says itself (`keywords`, such as a mistake's `again`) is never a step of it.
+   * what the case says itself (`keywords`, such as a mistake's `tell again`) is never a step of it.
    * `mistake from distanceMistakes(…)` adds the mistakes that several steps share, as they are written;
    * with clauses below it, `mistake from distance.lengths` is one of them, with those clauses added,
    * such as its examples for this step.
@@ -388,12 +393,12 @@ export function compileStep(
   let answeredValues = new Set<string>()
 
   /**
-   * Refuses a mistake's `if` or `when` that reads a value computed from the answer:
+   * Refuses a mistake's `possible` or `when` that reads a value computed from the answer:
    * a mistake is also tried on the right answer, to leave out one that gives it, and such a value would be the student's.
    */
   const refuseAnsweredValues = (lines: Line[]) => {
     for (const line of lines) {
-      if (line.keyword !== 'when' && line.keyword !== 'if') continue
+      if (line.keyword !== 'when' && line.keyword !== 'possible') continue
       const { text, start } = clause(line)
       for (const read of readScope(text, known).reads)
         if (!read.module && answeredValues.has(read.name))
@@ -476,7 +481,7 @@ export function compileStep(
       examples(lines, 'accept')
       out.emit(',\n')
     }
-    texts(lines, ['correct', 'ask'])
+    texts(lines, ['ask'])
     const offers = lines.some(
       (l) =>
         l.keyword === 'mistake' &&
@@ -490,7 +495,7 @@ export function compileStep(
     }
     for (const [keyword, field, says] of [
       ['explain', 'explain', ['say']],
-      ['mistake', 'mistakes', ['tell', 'again', 'hint', 'choice', 'tip']],
+      ['mistake', 'mistakes', ['tell', 'tell again', 'hint', 'choice', 'tip']],
       ['guide', 'guides', []],
     ] as const) {
       const cases = lines.filter((l) => l.keyword === keyword)
@@ -504,9 +509,7 @@ export function compileStep(
     }
     for (const line of lines)
       if (
-        !['answer', 'accept', 'correct', 'ask', 'explain', 'mistake', 'guide'].includes(
-          line.keyword,
-        ) &&
+        !['answer', 'accept', 'ask', 'explain', 'mistake', 'guide'].includes(line.keyword) &&
         !values.some((value) => value.line === line)
       )
         fail(`A feedback doesn't know \`${line.keyword}\``, line.start)

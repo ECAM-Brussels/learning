@@ -189,28 +189,34 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
-  A step writes its feedback as its cases with `feedback({ compute, explain, answer, mistakes, guides, ask, correct })`
+  A step writes its feedback as its cases with `feedback({ answer, mistakes, guides })`
   (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do.
+  Most need no more than these two lists and four steps of a chain (`say`, `ask`, `use`, `on`):
+  reach for the rest only when a case needs it, and read it in the same way.
   A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
   Every function of a case reads one flat scope, the data, the inputs and the step's values by name.
-  - `explain`: what the coach says after any wrong answer for which `when` holds, before the rest.
   - `mistakes`, from the most frequent, with the right answer in `answer`, as the step's inputs:
     each tells with `when` whether inputs come from it, reading only the data, the `asked` values and the inputs,
     since it also runs on the right answer, which a mistake offered must not give.
     What the coach does follows from the text it gives:
-    `tell`, said at once before the question comes back (`again` when it comes back at once),
+    `tell`, said at once before the question comes back,
     `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
     or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
     and may bring their own scaffold, `steps`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
   - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
-    `g.say(…).show(…).ask(Step, data, 'name').again(data).choose([…]).each('item', list, body).use(fragment)`,
-    which ends with the question again, or with what follows the step after `.moveOn()`, a correction only read; `'name'` binds the step's inputs and values, as `chosen.found`,
-    and `on('found', ({ chosen }) => chosen.found)`, first in a branch, names a value read from them.
+    `g.say(…).ask(Step, data, 'name').use(fragment)`, which ends with the question again;
+    `'name'` binds the step's inputs and values for what follows, as `common.factor`.
     A guide without condition comes last.
-  - `compute`: the values only the feedback needs, computed after a wrong answer only, which the cases read.
-    A mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step.
   - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
+  - Rarer, when a case needs it:
+    `compute`, the values only the feedback needs, computed after a wrong answer only
+    (a mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step);
+    a mistake's `possible`, whether it can happen with these data, and `tellAgain`, what `tell` becomes when it comes back at once;
+    `explain`, said after any wrong answer for which its `when` holds, before the mistake or guide that follows;
+    in a chain, `.show(…)`, `.again(data)` (the question on other data), `.choose([…])`, `.each('item', list, body)`,
+    `on('found', ({ chosen }) => chosen.found)`, first in a branch, naming a value read from an earlier answer,
+    and `.moveOn()`, ending on what follows the step, for a correction only read.
   - Every case gives `examples`, the data and the answer as typed, which must lead to it:
     `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
     `correctExamples` are right answers written otherwise than the expected one, which the step must accept.

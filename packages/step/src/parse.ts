@@ -25,7 +25,8 @@ export function parseLines(source: string): Line[] {
     const trimmed = text.trimStart()
     if (trimmed === '' || trimmed.startsWith('//')) continue
     const indent = text.length - trimmed.length
-    const keyword = /^\S+/.exec(trimmed)![0]
+    // `tell again` is one keyword, apart from a chain's `again`.
+    const keyword = /^(?:tell again(?=\s|$)|\S+)/.exec(trimmed)![0]
     const afterKeyword = trimmed.slice(keyword.length)
     const rest = afterKeyword.trimStart()
     const line: Line = {

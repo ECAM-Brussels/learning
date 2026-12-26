@@ -12,7 +12,7 @@ const source = [
   '    ask D’où venait cette réponse ?',
   '    mistake sign',
   '      tell Attention au signe.',
-  '      again Toujours le signe.',
+  '      tell again Toujours le signe.',
   '    guide g',
   '      ask Root { expr } as root',
   '      again { expr: f }',

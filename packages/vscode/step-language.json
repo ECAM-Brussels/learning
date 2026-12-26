@@ -28,7 +28,7 @@
       "action": { "indent": "indent" }
     },
     {
-      "beforeText": "^\\s*(tell|again|hint|choice|tip|say|show|ask|correct)\\s*$",
+      "beforeText": "^\\s*(tell|tell again|hint|choice|tip|say|show|ask)\\s*$",
       "action": { "indent": "indent" }
     }
   ]

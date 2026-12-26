@@ -215,12 +215,12 @@ export const stepLanguage: LanguageRegistration = {
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(
-          'data|inputs|options|grade|answer|accept|when|if|else|example|migration|again|use|each',
+          'data|inputs|options|grade|answer|accept|when|possible|if|else|example|migration|again|use|each',
         ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
         {
-          begin: '^\\s+(say|show|tell|hint|choice|tip|correct|ask|attempt)\\b',
+          begin: '^\\s+(say|show|tell again|tell|hint|choice|tip|ask|attempt)\\b',
           end: '$',
           beginCaptures: { 1: { name: 'keyword.control.step' } },
           patterns: [{ include: '#prose' }],

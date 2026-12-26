@@ -178,7 +178,7 @@ step RightTriangleAngle
           Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
         else
           Il faut l'arrondir #describeRounding(decimals).
-      again
+      tell again
         if exact
           Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
         else
@@ -199,7 +199,7 @@ step RightTriangleAngle
     mistake other-unit
       when gives(attempt, [unit === 'degrees' ? radians : radians.toDegrees()], { error: errorFor(scope) })
       tell Ta réponse est en #otherUnit(scope) : vérifie le mode de ta calculatrice.
-      again Ta calculatrice est toujours en #otherUnit(scope) : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
+      tell again Ta calculatrice est toujours en #otherUnit(scope) : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
       example { a: '4', b: '3', angle: 'A', attempt: '0.93' }
 
     mistake opposite-adjacent

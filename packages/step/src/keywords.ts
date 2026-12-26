@@ -4,7 +4,7 @@ import { type Line, parseLines } from './parse'
 const chains = ['guide', 'branch', 'each', 'fragment', 'mistake']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
-export const texts = ['tell', 'again', 'hint', 'choice', 'tip', 'say', 'show', 'ask', 'correct']
+export const texts = ['tell', 'tell again', 'hint', 'choice', 'tip', 'say', 'show', 'ask']
 
 /** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch. */
 const choosing = ['prompt', ...texts, 'if', 'else']
@@ -115,12 +115,6 @@ export const keywords: Keyword[] = [
     example: "accept { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '3' }",
   },
   {
-    name: 'correct',
-    in: ['feedback'],
-    summary: 'Ce que dit le coach après une réponse juste.',
-    example: 'correct Bravo, c’est la bonne longueur.',
-  },
-  {
     name: 'ask',
     in: ['feedback'],
     summary:
@@ -172,11 +166,11 @@ export const keywords: Keyword[] = [
     example: 'if A\n  On donne les points $A$ et $B$.\nelse\n  On donne le vecteur $\\vec v$.',
   },
   {
-    name: 'if',
+    name: 'possible',
     in: ['mistake'],
     summary:
       'Si le cas peut se produire avec ces données : il est ignoré sinon, et son `when` ne s’évalue pas.',
-    example: 'if byPoints',
+    example: 'possible byPoints(scope)',
   },
   {
     name: 'when',
@@ -199,10 +193,11 @@ export const keywords: Keyword[] = [
     example: 'tell Attention au signe : la longueur est positive.',
   },
   {
-    name: 'again',
+    name: 'tell again',
     in: ['mistake'],
-    summary: 'Ce que dit le coach si la même erreur revient juste après `tell`.',
-    example: 'again Toujours le signe.',
+    summary:
+      'Ce que dit le coach si la même erreur revient juste après `tell`, plus concret, puisque `tell` n’a pas suffi.',
+    example: 'tell again Toujours le signe.',
   },
   {
     name: 'again',

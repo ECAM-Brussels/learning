@@ -145,11 +145,12 @@ comme une figure montrée sous condition :
 | `options`                                                                              | `step`              | les options par défaut, `video`…                      |
 | `migration`, `migration rename a to b`                                                 | `step`              | une migration des réponses enregistrées               |
 | `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
-| `answer`, `accept`, `ask`, `correct`                                                   | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `answer`, `accept`, `ask`                                                              | `feedback`          | la bonne réponse, d'autres justes, la question finale |
 | `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
-| `if`, `when`, `example`                                                                | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `possible`                                                                             | `mistake`           | si l'erreur peut se produire avec ces données         |
 | `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
-| `tell`, `again`, `hint`, `choice`, `tip`                                               | `mistake`           | ce que dit le coach                                   |
+| `tell`, `tell again`, `hint`, `choice`, `tip`                                          | `mistake`           | ce que dit le coach                                   |
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,

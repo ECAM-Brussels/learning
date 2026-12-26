@@ -150,21 +150,21 @@ describe('the cases of a feedback', () => {
       'S.step',
     ).code
 
-  test("reads what a case says, such as a mistake's again or an explanation's say, as its text, not its steps", () => {
+  test("reads what a case says, such as a mistake's tell again or an explanation's say, as its text, not its steps", () => {
     const code = feedback([
       'mistake sign',
       '  when y.isEqual(-1)',
       '  tell Attention au signe.',
-      '  again Toujours le signe.',
+      '  tell again Toujours le signe.',
       "  example { y: '-1' }",
       'explain zero',
       '  when y.isZero()',
       '  say Zéro ?',
       "  example { y: '0' }",
     ])
-    expect(code).toContain('again: (scope) => <>Toujours le signe.</>')
+    expect(code).toContain('tellAgain: (scope) => <>Toujours le signe.</>')
     expect(code).toContain('say: (scope) => <>Zéro ?</>')
-    expect(code).not.toContain('then:')
+    expect(code).not.toContain('steps:')
   })
 
   test('spreads mistakes that several steps share, from mistake from', () => {
@@ -179,11 +179,11 @@ describe('the cases of a feedback', () => {
   test('adds clauses of its own to one shared mistake, such as when it applies and its examples', () => {
     const code = feedback([
       'mistake from distance.lengths',
-      '  if y === undefined',
+      '  possible y === undefined',
       "  example { y: '7' }",
     ])
     expect(code).toContain(
-      "{ ...distance.lengths, if: (scope) => (scope.y === undefined), examples: [{ y: '7' }, ] }, ",
+      "{ ...distance.lengths, possible: (scope) => (scope.y === undefined), examples: [{ y: '7' }, ] }, ",
     )
   })
 })
@@ -587,6 +587,24 @@ describe('the mistakes a .step file could hide', () => {
       ),
     ).not.toThrow()
   })
+})
+
+test("refuses a mistake's `again` written as before, which is `tell again`", () => {
+  const source = [
+    'step S',
+    '  data D',
+    "  inputs { y: 'exact' }",
+    '  prompt',
+    '    #fields.y',
+    '  grade y.isEqual(1)',
+    '  feedback',
+    '    mistake sign',
+    '      when y.isEqual(-1)',
+    '      tell Attention au signe.',
+    '      again Toujours le signe.',
+    '',
+  ].join('\n')
+  expect(() => compileStep(source, 'S.step')).toThrow('or `tell again`')
 })
 
 describe('what a .step file no longer has to write', () => {
