@@ -20,6 +20,11 @@ const userData = join(workspace, '.user')
 const extensions = join(workspace, '.extensions')
 // VS Code runs the tests in a development extension, which would replace the installed one: this one is empty.
 const harness = join(workspace, '.harness')
+await mkdir(join(userData, 'User'), { recursive: true })
+await writeFile(
+  join(userData, 'User', 'settings.json'),
+  JSON.stringify({ 'typescript.experimental.useTsgo': true }),
+)
 await mkdir(harness)
 await writeFile(
   join(harness, 'package.json'),
@@ -36,8 +41,14 @@ await writeFile(join(workspace, 'content', 'demo', 'index.mdx'), page)
 try {
   // VSCODE_EXECUTABLE names an installed VS Code, which spares the download.
   const executable = process.env.VSCODE_EXECUTABLE ?? (await downloadAndUnzipVSCode('stable'))
-  // MDX's grammar, into which ours inject theirs, and the package, in the folder of extensions the tests' VS Code reads.
-  for (const installing of ['unifiedjs.vscode-mdx', join(extension, 'dist', 'learning.vsix')]) {
+  // MDX's grammar, into which ours inject theirs, TypeScript's native server, which the repository's editor uses
+  // (`.vscode/settings.json`) and which loads no plugin, and the package, in the folder of extensions the tests' VS Code reads.
+  const extensionsToInstall = [
+    'unifiedjs.vscode-mdx',
+    'typescriptteam.native-preview',
+    join(extension, 'dist', 'learning.vsix'),
+  ]
+  for (const installing of extensionsToInstall) {
     const installed = spawnSync(
       resolveCliPathFromVSCodeExecutablePath(executable),
       [

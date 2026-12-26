@@ -16,6 +16,7 @@ import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
 import { dirname, join } from 'node:path'
 import * as vscode from 'vscode'
+import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
 import { findAddress } from './address'
 import { renderFormula } from './render'
 
@@ -163,7 +164,7 @@ function findRepositoryRoot(path: string) {
 /**
  * Compiles a `.step` file to the `.step.tsx` beside it when it is saved, for the development server to pick up.
  * The repository's `bun run steps` does it, with the workspace's own code;
- * TypeScript's server shows its errors as it is edited (`typescriptServerPlugins`).
+ * the language server shows its errors as it is edited (`startStepServer`).
  */
 function compileStepsOnSave(context: vscode.ExtensionContext) {
   context.subscriptions.push(
@@ -176,6 +177,50 @@ function compileStepsOnSave(context: vscode.ExtensionContext) {
         })
     }),
   )
+}
+
+/**
+ * The workspace's TypeScript, for the language server of `.step` files, or VS Code's own:
+ * the editor's may be the native one, which reads no `.step` file.
+ */
+function findTsdk() {
+  for (const folder of vscode.workspace.workspaceFolders ?? []) {
+    const tsdk = join(folder.uri.fsPath, 'node_modules', 'typescript', 'lib')
+    if (existsSync(join(tsdk, 'typescript.js'))) return tsdk
+  }
+  return join(vscode.env.appRoot, 'extensions', 'node_modules', 'typescript', 'lib')
+}
+
+/**
+ * The language server of `.step` files (`packages/step/server.ts`), with TypeScript's errors as they are edited,
+ * types on hover, completion, go-to-definition and rename.
+ */
+function startStepServer(context: vscode.ExtensionContext) {
+  // Once a `.step` file is open: the extension starts for MDX and TypeScript files too.
+  if (!vscode.workspace.textDocuments.some((document) => document.languageId === 'step')) {
+    const opened = vscode.workspace.onDidOpenTextDocument((document) => {
+      if (document.languageId !== 'step') return
+      opened.dispose()
+      startStepServer(context)
+    })
+    context.subscriptions.push(opened)
+    return
+  }
+  const module = context.asAbsolutePath(join('dist', 'server.js'))
+  const client = new LanguageClient(
+    'step',
+    'Step',
+    {
+      run: { module, transport: TransportKind.ipc },
+      debug: { module, transport: TransportKind.ipc },
+    },
+    {
+      documentSelector: [{ language: 'step' }],
+      initializationOptions: { typescript: { tsdk: findTsdk() } },
+    },
+  )
+  context.subscriptions.push({ dispose: () => void client.stop() })
+  void client.start()
 }
 
 /** What a keyword of a `.step` file does (`@learning/step/keywords`). */
@@ -577,6 +622,7 @@ export function activate(context: vscode.ExtensionContext) {
   let latest: vscode.TextEditor | undefined
   watchDiagnostics(context)
   compileStepsOnSave(context)
+  startStepServer(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
     vscode.languages.registerHoverProvider('step', stepKeywordHover),

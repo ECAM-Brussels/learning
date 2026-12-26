@@ -81,8 +81,8 @@ export default {
       entry: ['src/extension.ts', 'e2e/suite.ts'],
     },
     'packages/step': {
-      // VS Code's TypeScript server loads its build (packages/vscode/build.ts).
-      entry: ['typescript-plugin.ts'],
+      // The VS Code extension starts its build (packages/vscode/build.ts).
+      entry: ['server.ts'],
     },
     'packages/playground': {
       // The tests run it in a process of its own (`parse.testing.ts`).

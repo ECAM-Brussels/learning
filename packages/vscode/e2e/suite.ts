@@ -144,6 +144,13 @@ const tests: Record<string, () => Promise<void>> = {
     )
   },
 
+  async "runs TypeScript's native server, as the repository's editor does, which reads no .step file"() {
+    assert.equal(vscode.workspace.getConfiguration('typescript').get('experimental.useTsgo'), true)
+    const native = vscode.extensions.getExtension('typescriptteam.native-preview')
+    await native?.activate()
+    assert.ok(native?.isActive)
+  },
+
   async "colours a step's clauses, its code as TypeScript and its formulas as LaTeX"() {
     const document = await openInRepository(axisLength)
     assert.equal(document.languageId, 'step')

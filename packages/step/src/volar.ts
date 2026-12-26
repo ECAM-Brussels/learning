@@ -8,10 +8,10 @@ import { StepError } from './parse'
 export const compileErrors = new Map<string, { error: StepError; source: string }>()
 
 /**
- * `.step` files for Volar: each read as the TypeScript it compiles to, which TypeScript's server type-checks
+ * `.step` files for Volar: each read as the TypeScript it compiles to, which TypeScript type-checks
  * as the file is edited, with hover, completion, go-to-definition and rename on its names
  * (`createMappings` in `map.ts`). A file that doesn't compile reads as an empty module, its mistake kept in `compileErrors`.
- * Volar runs it in VS Code's TypeScript server (`typescript-plugin.ts`) and in `bun run typecheck`.
+ * Volar runs it in the `.step` language server (`server.ts`) and in `bun run typecheck`.
  */
 export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
   return {
@@ -27,7 +27,16 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
       } catch (error) {
         if (!(error instanceof StepError)) throw error
         compileErrors.set(path, { error, source })
-        return createCode('export {}\n', [])
+        // Blanks as long as the word refused, mapped to it, where `stepErrors` reports it.
+        const length = findWordLength(source, error.offset)
+        return createCode(`${' '.repeat(length)}\nexport {}\n`, [
+          {
+            sourceOffsets: [error.offset],
+            generatedOffsets: [0],
+            lengths: [length],
+            data: { verification: true },
+          },
+        ])
       }
     },
     typescript: {
@@ -41,6 +50,11 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
       }),
     },
   }
+}
+
+/** The length of the word at `offset`, at least 1. */
+export function findWordLength(source: string, offset: number) {
+  return Math.max(1, /^\S*/.exec(source.slice(offset))![0].length)
 }
 
 function createCode(code: string, mappings: VirtualCode['mappings']): VirtualCode {
