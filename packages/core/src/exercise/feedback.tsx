@@ -329,6 +329,14 @@ export type Verdict = {
   others: string[]
 }
 
+/** The cases a verdict shows, by kind and name, as its tests read them. */
+export const listCases = (verdict: Verdict) =>
+  [
+    ...verdict.explanations.map((name) => `explain:${name}`),
+    ...(verdict.mistake ? [`mistake:${verdict.mistake.name}`] : []),
+    ...(verdict.guide ? [`guide:${verdict.guide}`] : []),
+  ].join(' ')
+
 /** The note an answer is remembered with, for the feedback of the next: a mistake told or hinted at, by name. */
 const noteFor = (path: Path, mistake?: string) =>
   path === 'scaffold' ? 'scaffold' : `${path}:${mistake}`
@@ -517,7 +525,8 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
         }
       >
         {(found) => (
-          <>
+          // What it shows, named, for its tests: `explain:…`, then `mistake:…` and `guide:…`.
+          <div class="contents" data-cases={listCases(found())}>
             <For each={found().explanations}>
               {(name) => (
                 <Coach>
@@ -570,7 +579,7 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
                 </ScaffoldDepth>
               </Match>
             </Switch>
-          </>
+          </div>
         )}
       </Show>
     )

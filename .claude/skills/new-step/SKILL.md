@@ -180,22 +180,31 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
-  A step that follows it writes `feedback: remediation({ answer, mistakes, scaffold, ask })`
-  (`remediation` from `@learning/core`), as every step of `packages/exercises/math/geometry` does.
-  `answer` gives the right answer as the step's inputs, and `mistakes`, from the feedback's context,
-  the step's frequent mistakes, in a list from the most frequent:
-  each tells with `when` whether inputs come from it, and what the coach does follows from the text it gives:
-  `tell`, said at once before the question comes back (`again` when it comes back at once),
-  `hint`, a pointer before the question comes back,
-  or neither, the scaffold; all but `tell` give the `label` of the final question and a `tip`,
-  and may bring their own `scaffold`.
-  The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
-  `scaffold` builds the solution, ending with `<props.Again />`, and `ask` asks the final question about the first answer.
-  The helper keeps only the order: the second near miss, the final question once per exercise.
-  Everything the coach says is written in the step, as a string, shown as it is,
-  or a function returning JSX (`() => <>… {tex`c^2`}</>`) for math or a component:
-  JSX itself would be created for every mistake and could be shown only once.
-  A step that needs none of it writes its `feedback` itself.
+  A step writes its feedback as its cases with `feedback({ compute, explain, answer, mistakes, guides, ask, correct })`
+  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as `Factor`, `Pythagoras` and `Integrate` do;
+  `remediation({ … })` is the older form, which steps not yet converted keep.
+  Every function of a case reads one flat scope, the data, the inputs and the step's values by name.
+  - `explain`: what the coach says after any wrong answer for which `when` holds, before the rest.
+  - `mistakes`, from the most frequent, with the right answer in `answer`, as the step's inputs:
+    each tells with `when` whether inputs come from it, reading only the data, the `asked` values and the inputs,
+    since it also runs on the right answer, which a mistake offered must not give.
+    What the coach does follows from the text it gives:
+    `tell`, said at once before the question comes back (`again` when it comes back at once),
+    `hint`, a pointer before the question comes back, the scaffold if it comes back at once,
+    or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
+    and may bring their own scaffold, `then`.
+    The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
+  - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
+    `g.say(…).show(…).ask(Step, data, 'name').again(data).choose([…]).use(fragment)`, which ends with the question again.
+    A guide without condition comes last.
+  - `compute`: the values only the feedback needs, computed after a wrong answer only, which the cases read.
+    A mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step.
+  - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
+  - Every case gives `examples`, the data and the answer as typed, which must lead to it:
+    `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
+    They stay out of the browser's build.
+    Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
+    A step that needs none of it writes its `feedback` itself.
   - Scaffold the right solution first, then have the student name the mistake.
     Naming a mistake is worth little to a student who can't yet solve the problem: they would guess.
     So the remediation sorts the answer three ways:
@@ -288,6 +297,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
+- A feedback made by `feedback`: `testFeedback(Step)` beside its conversations, which tests every case on its examples.
 - A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.

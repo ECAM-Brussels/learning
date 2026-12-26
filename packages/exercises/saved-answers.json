@@ -273,6 +273,25 @@
       }
     },
     "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#Pythagoras",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
       "length": "25"
     },
     "correct": false
@@ -369,6 +388,44 @@
     },
     "state": {
       "square": "49"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "equation": "p^2 = q^2 + r^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasEquation",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr",
+      "missing": "c",
+      "sides": {
+        "a": "p",
+        "b": "q",
+        "c": "r"
+      }
+    },
+    "state": {
+      "equation": "r = p + q"
     },
     "correct": false
   },
@@ -2907,6 +2964,17 @@
     "correct": false
   },
   {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "2x^2 + 4x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x(x + 4)"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Integrate.tsx#Antiderivative",
     "data": {
       "expr": "3x^2 + \\sin x",
@@ -3686,6 +3754,58 @@
     "correct": true
   },
   {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x",
+      "low": "0",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "-2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x",
+      "low": "0",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{5}{2}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.tsx#Integrate",
+    "data": {
+      "expr": "x",
+      "low": "1",
+      "high": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#ChooseU",
     "data": {
       "expr": "x\\cos(x^2)",
@@ -3890,6 +4010,17 @@
     "correct": false
   },
   {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "x^2 - 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x - 1)^2"
+    },
+    "correct": false
+  },
+  {
     "step": "math/algebra/Root.tsx#Root",
     "data": {
       "expr": "x^2 - 3x",
@@ -3943,6 +4074,17 @@
       "quotient": "x-3"
     },
     "correct": true
+  },
+  {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "x^2 - 5x + 6",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 2)(x + 3)"
+    },
+    "correct": false
   },
   {
     "step": "math/algebra/Factor.tsx#Factor",
@@ -4077,7 +4219,40 @@
       "variable": "x"
     },
     "state": {
+      "attempt": "(x - 3)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "x^2 - 9",
+      "variable": "x"
+    },
+    "state": {
       "attempt": "(x-9)(x+1)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "x^2 + 6x + 9",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 3)(x - 3)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Factor.tsx#Factor",
+    "data": {
+      "expr": "x^3 - x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x(x^2 - 1)"
     },
     "correct": false
   },

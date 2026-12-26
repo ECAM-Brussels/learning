@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test'
+import type { Component } from 'solid-js'
 import * as v from 'valibot'
 import { NewAnswerSchema, safeParseAnswer } from './answer'
-import { classify, findSpec } from './feedback'
+import { StepContext } from './context'
+import { converse } from './conversation'
+import { classify, findSpec, listCases } from './feedback'
 import { computeAnswered, settleVerdicts } from './grade'
 import { ShapeSchema } from './shape'
 import type { StepConfig, StepSchema, TypesOf } from './stepProps'
@@ -47,16 +50,46 @@ async function classifyExample(step: AnyStep, example: Record<string, unknown>) 
 // Bun's 5 seconds don't fit an answer that waits for SymAPI several times, slower on CI's runners.
 const timeout = 15_000
 
+/**
+ * An example played as a student would: the step asked with its data, answered as typed,
+ * then the cases the page shows, as its feedback names them (`data-cases`).
+ */
+async function playExample(step: AnyStep, example: Record<string, unknown>, title: string) {
+  localStorage.clear()
+  const inputNames = Object.keys(step.config.schema.inputs)
+  const data = Object.fromEntries(
+    Object.entries(example).filter(([key]) => !inputNames.includes(key)),
+  )
+  const answer: Record<string, string> = {}
+  for (const name of inputNames) {
+    const value = example[name]
+    if (typeof value !== 'string')
+      throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
+    answer[name] = value
+  }
+  const Step = step as unknown as Component<Record<string, unknown>>
+  const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  const student = converse(() => (
+    <StepContext value={() => ({ url: '/', sequenceId, sequencePosition: 0, position: 0 })}>
+      <Step {...data} />
+    </StepContext>
+  ))
+  await student.answer(answer)
+  return student.cases()
+}
+
 const show = (example: object) =>
   Object.entries(example)
     .map(([key, value]) => `${key}: ${String(value)}`)
     .join(', ')
 
 /**
- * Tests a step's feedback, made by `feedback`, on the examples of each of its cases:
+ * Tests a step's feedback, made by `feedback`, on the examples of each of its cases,
+ * decided without rendering, then played as a student would, its case shown on the page:
  * an explanation's examples must come under it,
  * a mistake's must come from it rather than from another before it, and a guide's lead by it.
- * It asks the SymAPI at SYMAPI_URL, which must be running.
+ * It asks the SymAPI at SYMAPI_URL, which must be running,
+ * and the package's test setup must load `src/exercise/test.mocks` first, as for `testConversation`.
  *
  * @example
  * testFeedback(Factor)
@@ -66,41 +99,34 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
   const step = tested as unknown as AnyStep
   const spec = findSpec(step.config.feedback)
   if (!spec) throw new Error('Its feedback is not made by feedback({…})')
+  /** A test of one example of a case: decided without rendering, then shown on the page. */
+  const check = (kind: 'explain' | 'mistake' | 'guide', name: string, example: object) => {
+    const title = `${kind}:${name} after ${show(example)}`
+    test(
+      title,
+      async () => {
+        const verdict = await classifyExample(step, example as Record<string, unknown>)
+        expect(listCases(verdict).split(' ')).toContain(`${kind}:${name}`)
+        const shown = await playExample(step, example as Record<string, unknown>, title)
+        expect(shown).toContain(`${kind}:${name}`)
+      },
+      timeout,
+    )
+  }
   describe(`the feedback of ${step.config.name ?? 'the step'}`, () => {
-    for (const explanation of spec.explain ?? []) {
-      for (const example of explanation.examples) {
-        test(
-          `explains ${explanation.name} after ${show(example)}`,
-          async () => {
-            const verdict = await classifyExample(step, example as Record<string, unknown>)
-            expect(verdict.explanations).toContain(explanation.name)
-          },
-          timeout,
-        )
+    for (const { name, examples } of spec.explain ?? []) {
+      for (const example of examples) {
+        check('explain', name, example)
       }
     }
-    for (const mistake of spec.mistakes ?? []) {
-      for (const example of mistake.examples) {
-        test(
-          `finds ${mistake.name} after ${show(example)}`,
-          async () => {
-            const verdict = await classifyExample(step, example as Record<string, unknown>)
-            expect(verdict.mistake?.name).toBe(mistake.name)
-          },
-          timeout,
-        )
+    for (const { name, examples } of spec.mistakes ?? []) {
+      for (const example of examples) {
+        check('mistake', name, example)
       }
     }
-    for (const guide of spec.guides ?? []) {
-      for (const example of guide.examples) {
-        test(
-          `guides by ${guide.name} after ${show(example)}`,
-          async () => {
-            const verdict = await classifyExample(step, example as Record<string, unknown>)
-            expect(verdict.guide).toBe(guide.name)
-          },
-          timeout,
-        )
+    for (const { name, examples } of spec.guides ?? []) {
+      for (const example of examples) {
+        check('guide', name, example)
       }
     }
   })

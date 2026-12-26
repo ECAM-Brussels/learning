@@ -6,6 +6,7 @@ import {
   diagnoseAntiderivative,
   expr,
   type Expression,
+  feedback,
   findDerivativeRule,
   findLinearInside,
   integrateByTable,
@@ -614,6 +615,11 @@ export const Integrate = createStep({
     ),
     inputs: { attempt: 'expr' },
   },
+  // An antiderivative at each bound, which the frequent slips of the evaluation give.
+  compute: (v) =>
+    v
+      .asked('atHigh', ({ expr, variable, high }) => primitiveAt(expr, variable, high))
+      .asked('atLow', ({ expr, variable, low }) => primitiveAt(expr, variable, low)),
   prompt: (ctx) => (
     <>
       <p>
@@ -629,38 +635,42 @@ export const Integrate = createStep({
     ctx.inputs.attempt.isEqual(
       ctx.data.expr.integrate(ctx.data.variable, ctx.data.low, ctx.data.high),
     ),
-  feedback: remediation({
-    answer: (data) => ({ attempt: data.expr.integrate(data.variable, data.low, data.high) }),
-    mistakes: ({ data }) => {
-      const [Fb, Fa] = [
-        primitiveAt(data.expr, data.variable, data.high),
-        primitiveAt(data.expr, data.variable, data.low),
-      ]
-      return [
-        {
-          when: ({ attempt }) => attempt.isEqual(Fa.subtract(Fb)),
-          tell: 'Les bornes sont inversées : on calcule F(b) − F(a), b étant la borne du haut.',
-        },
-        {
-          when: async ({ attempt }) => !(await Fa.isEqual(0)) && (await attempt.isEqual(Fb)),
-          tell: 'Tu as oublié de soustraire F(a), la primitive en la borne du bas.',
-        },
-        {
-          when: async ({ attempt }) =>
-            !(await Fa.isEqual(0)) && (await attempt.isEqual(Fb.add(Fa))),
-          tell: "On soustrait F(a), on ne l'additionne pas : F(b) − F(a).",
-        },
-      ]
-    },
-    scaffold: (props) => (
-      <Antiderivative expr={props.data.expr} variable={props.data.variable}>
-        <Coach>
-          Calcule maintenant {tex`F(${props.data.high}) - F(${props.data.low})`} avec une de ces
-          primitives.
-        </Coach>
-        <props.Again />
-      </Antiderivative>
-    ),
+  feedback: feedback({
+    answer: ({ expr, variable, low, high }) => ({ attempt: expr.integrate(variable, low, high) }),
+    mistakes: [
+      {
+        name: 'bounds-swapped',
+        when: ({ attempt, atLow, atHigh }) => attempt.isEqual(atLow.subtract(atHigh)),
+        tell: 'Les bornes sont inversées : on calcule F(b) − F(a), b étant la borne du haut.',
+        examples: [{ expr: 'x', low: '0', high: '2', attempt: '-2' }],
+      },
+      {
+        name: 'lower-forgotten',
+        when: async ({ attempt, atLow, atHigh }) =>
+          !(await atLow.isEqual(0)) && (await attempt.isEqual(atHigh)),
+        tell: 'Tu as oublié de soustraire F(a), la primitive en la borne du bas.',
+        examples: [{ expr: 'x', low: '1', high: '2', attempt: '2' }],
+      },
+      {
+        name: 'lower-added',
+        when: async ({ attempt, atLow, atHigh }) =>
+          !(await atLow.isEqual(0)) && (await attempt.isEqual(atHigh.add(atLow))),
+        tell: "On soustrait F(a), on ne l'additionne pas : F(b) − F(a).",
+        examples: [{ expr: 'x', low: '1', high: '2', attempt: '\\frac{5}{2}' }],
+      },
+    ],
+    guides: [
+      {
+        name: 'antiderivative',
+        then: (g) =>
+          g
+            .ask(Antiderivative, ({ expr, variable }) => ({ expr, variable }))
+            .say(({ low, high }) => (
+              <>Calcule maintenant {tex`F(${high}) - F(${low})`} avec une de ces primitives.</>
+            )),
+        examples: [{ expr: 'x', low: '0', high: '2', attempt: '1' }],
+      },
+    ],
   }),
   name: 'math/calculus/Integrate',
 })
