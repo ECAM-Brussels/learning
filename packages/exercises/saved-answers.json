@@ -1188,6 +1188,25 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasTheorem",
+    "data": {
+      "a": "8",
+      "c": "17",
+      "rotation": 135,
+      "vertices": "PQR",
+      "missing": "b",
+      "sides": {
+        "a": "QR",
+        "b": "PR",
+        "c": "PQ"
+      }
+    },
+    "state": {
+      "selection": ["hypotenuseA"]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
     "data": {
       "a": "8",

@@ -1,6 +1,7 @@
 import { Coach } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import { createMemo, For, Show, type Component } from 'solid-js'
+import { createMemo, For, Match, Show, Switch, useContext, type Component } from 'solid-js'
+import { FinalQuestion, ScaffoldDepth } from './remediation'
 import type { InferShape } from './shape'
 import type { MaybeAsync, Merge, Nothing, StepFeedback, StepSchema, StepTypes } from './stepProps'
 import { computeEntries, ValueChain } from './values'
@@ -33,21 +34,49 @@ type DataInputOf<S extends AnyStep> = InferShape<S['config']['schema']['data']>
 type InputsOf<S extends AnyStep> = InferShape<S['config']['schema']['inputs'], 'output'>
 
 /**
- * What follows a case, in order: what the coach says, other steps to answer, then the question again.
+ * What follows a case, in order: what the coach says, what is shown, other steps to answer, then the question again.
  * A step asked with a name binds its inputs under that name, for what follows it.
  * The chain ends with the question asked again, which it doesn't write.
+ * Its steps are function properties rather than methods, which TypeScript checks strictly:
+ * a chain reads only what its scope holds, and `use` takes a fragment only where its scope holds what it reads.
  */
 export type Chain<Scope, DataInput> = {
   /** What the coach says. */
-  say(text: (scope: Scope) => JSX.Element): Chain<Scope, DataInput>
+  say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
+  /** What isn't a step nor the coach's, such as a figure to try. */
+  show: (content: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
   /** Another step, about the data it returns; once right, what follows, which reads its inputs as `name`. */
-  ask<S extends AnyStep, N extends string = never>(
+  ask: <S extends AnyStep, N extends string = never>(
     step: S,
     data: (scope: Scope) => DataInputOf<S>,
     name?: N & Fresh<N, Scope>,
-  ): Chain<[N] extends [never] ? Scope : Simplify<Scope & Record<N, InputsOf<S>>>, DataInput>
+  ) => Chain<[N] extends [never] ? Scope : Simplify<Scope & Record<N, InputsOf<S>>>, DataInput>
   /** The question again, about other data, before what follows: the chain still ends with it as it was asked. */
-  again(data: (scope: Scope) => DataInput): Chain<Scope, DataInput>
+  again: (data: (scope: Scope) => DataInput) => Chain<Scope, DataInput>
+  /** A chain several steps share (`fragment`), then what follows. */
+  use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput>
+  /** The chain of the first branch that holds, as the first guide that holds, then what follows. */
+  choose: (branches: Branch<Scope, DataInput>[]) => Chain<Scope, DataInput>
+}
+
+/** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
+export type Branch<Scope, DataInput> = {
+  name: string
+  when?: (scope: Scope) => MaybeAsync<boolean>
+  then: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput>
+}
+
+/**
+ * A chain several steps share, which reads `Scope`, such as a triangle's sides:
+ * it can't ask its step again, which differs from one step to another.
+ *
+ * @example
+ * export const backToTheorem = fragment<Triangle>((g) => g.choose([…]))
+ */
+export type Fragment<Scope> = (chain: Chain<Scope, never>) => Chain<unknown, never>
+
+export function fragment<Scope>(chain: Fragment<Scope>) {
+  return chain
 }
 
 /** A case's examples: the data as a page gives it, with an answer as the student types it, which the case must decide. */
@@ -80,9 +109,9 @@ export type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
    * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
    * and what follows reads it so narrowed: `g.on('reducible').say(({ reducible }) => …)`.
    */
-  on<K extends MayFail<Scope>>(
+  on: <K extends MayFail<Scope>>(
     name: K,
-  ): Chain<
+  ) => Chain<
     Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>,
     DataInput
   >
@@ -100,21 +129,93 @@ export type Guide<Scope, T extends StepTypes> = {
   examples: Example<T>[]
 }
 
+/** What the coach says: a string as it is written, or JSX from the scope, for math or components. */
+export type Text<Scope> = string | ((scope: Scope) => JSX.Element)
+
+/**
+ * A frequent mistake: whether the answer comes from it reads the data, the values asked and the inputs only,
+ * so that it can also be checked on the right answer, which a mistake offered must not give.
+ */
+type MistakeBase<AskedScope, T extends StepTypes> = {
+  name: string
+  /** Whether the mistake can happen with these data: by default, always. */
+  if?: (scope: AskedScope) => MaybeAsync<boolean>
+  /** Whether these inputs come from it. */
+  when: (scope: Simplify<AskedScope & T['inputs']>) => MaybeAsync<boolean>
+  examples: Example<T>[]
+}
+
+/**
+ * What the coach does after an answer that comes from a mistake:
+ * - `tell`: says what is wrong at once, `again` when it comes back right after, then asks again;
+ *   for what students wouldn't see themselves, such as a rounding;
+ * - `hint`: points at it without naming it, then asks again; if it comes back right after, the scaffold;
+ * - neither: the scaffold, its own `then` or the first guide that holds, then the question again,
+ *   and once right, the final question, which offers its `choice` among the others'.
+ */
+export type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
+  (
+    | {
+        tell: Text<Scope>
+        /** What the coach says instead when it comes back at once: more concrete, as `tell` didn't help. */
+        again?: Text<Scope>
+        hint?: never
+        choice?: never
+        tip?: never
+        then?: never
+      }
+    | {
+        tell?: never
+        again?: never
+        hint?: Text<Scope>
+        /** The choice the final question offers, as the student would say what they did: « J'ai oublié la racine carrée ». */
+        choice: Text<Scope>
+        /** What the coach says once the student has picked a choice, when the answer came from it. */
+        tip?: Text<Scope>
+        /** The scaffold when the answer comes from it, instead of the first guide that holds. */
+        then?: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']>
+      }
+  )
+
+type Cases<T extends StepTypes, B, A, Found> = {
+  /** What the coach says after a right answer. */
+  correct?: (scope: StepScope<T, B, A>) => JSX.Element
+  explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
+  /** The scaffold: after a wrong answer, or one from a mistake without `tell` or `hint`. */
+  guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
+}
+
 export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
   /** The values only the feedback needs, after a wrong answer: place it first, as the step's `compute`. */
   compute?: (
     values: FeedbackValues<NoInfer<StepScope<T, B, A>>>,
   ) => FeedbackValues<NoInfer<StepScope<T, B, A>>, Found>
-  /** What the coach says after a right answer. */
-  correct?: (scope: StepScope<T, B, A>) => JSX.Element
-  explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
-  guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
-}
+} & Cases<T, B, A, Found> &
+  (
+    | { answer?: never; mistakes?: never; ask?: never }
+    | {
+        /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
+        answer: (scope: Simplify<T['data'] & B>) => T['inputs']
+        /** The frequent mistakes, the most frequent first: the first the answer comes from decides what follows. */
+        mistakes: Mistake<Simplify<StepScope<T, B, A> & Known<Found>>, Simplify<T['data'] & B>, T>[]
+        /** The final question: « D'où venait ta première réponse ? » by default. */
+        ask?: (scope: StepScope<T, B, A>) => JSX.Element
+      }
+  )
 
 /** A step of a chain, as `then` records it. */
 type Op =
   | { kind: 'on'; name: string }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
+  | { kind: 'show'; content: (scope: object) => JSX.Element }
+  | {
+      kind: 'choose'
+      branches: {
+        name: string
+        when?: (scope: object) => MaybeAsync<boolean>
+        ops: readonly Op[]
+      }[]
+    }
   | { kind: 'ask'; step: Component<never>; data: (scope: object) => unknown; name?: string }
   | { kind: 'again'; data: (scope: object) => unknown }
 
@@ -130,12 +231,49 @@ class Recorder {
   say(text: (scope: object) => JSX.Element) {
     return this.add({ kind: 'say', text })
   }
+  show(content: (scope: object) => JSX.Element) {
+    return this.add({ kind: 'show', content })
+  }
+  use(fragment: (chain: Recorder) => Recorder) {
+    return new Recorder([...this.ops, ...fragment(new Recorder()).ops])
+  }
+  choose(
+    branches: {
+      name: string
+      when?: (scope: object) => MaybeAsync<boolean>
+      then: (chain: Recorder) => Recorder
+    }[],
+  ) {
+    return this.add({
+      kind: 'choose',
+      branches: branches.map(({ name, when, then }) => ({
+        name,
+        when,
+        ops: then(new Recorder()).ops,
+      })),
+    })
+  }
   ask(step: Component<never>, data: (scope: object) => unknown, name?: string) {
     return this.add({ kind: 'ask', step, data, name })
   }
   again(data: (scope: object) => unknown) {
     return this.add({ kind: 'again', data })
   }
+}
+
+type AnyText = string | ((scope: object) => JSX.Element)
+type AnyChain = (chain: Recorder) => Recorder
+type AnyMistake = {
+  name: string
+  if?: (scope: object) => MaybeAsync<boolean>
+  when: (scope: object) => MaybeAsync<boolean>
+  tell?: AnyText
+  again?: AnyText
+  hint?: AnyText
+  choice?: AnyText
+  tip?: AnyText
+  then?: AnyChain
+  examples: object[]
 }
 
 /** What a spec is once its types are no longer needed. */
@@ -151,69 +289,154 @@ type AnySpec = {
   guides?: {
     name: string
     when?: (scope: object) => MaybeAsync<boolean>
-    then: (chain: Recorder) => Recorder
+    then: AnyChain
     examples: object[]
   }[]
+  answer?: (scope: object) => Record<string, unknown>
+  mistakes?: AnyMistake[]
+  ask?: (scope: object) => JSX.Element
 }
 
 const holds = (value: unknown) => value !== null && value !== undefined && value !== false
 
-/** The cases a wrong answer comes under: the explanations that hold, and the first guide that does, with its chain. */
+/** Whether a guide or a branch holds: its `when`, and the value its chain starts `on`. */
+async function branchHolds(
+  when: ((scope: object) => MaybeAsync<boolean>) | undefined,
+  ops: readonly Op[],
+  scope: Record<string, unknown>,
+) {
+  const first = ops[0]
+  if (first?.kind === 'on' && !holds(scope[first.name])) return false
+  return when ? when(scope) : true
+}
+
+/** What the coach does after a wrong answer: says it, hints at it, or the scaffold. */
+type Path = 'tell' | 'hint' | 'scaffold'
+
+/** The cases a wrong answer comes under, from which the feedback renders. */
 export type Verdict = {
   /** The step's data, inputs and values, with those of the feedback. */
   scope: Record<string, unknown>
   explanations: string[]
-  guide?: { name: string; ops: readonly Op[] }
+  /** The mistake the answer comes from, the first that holds, and what follows from it. */
+  mistake?: { name: string; path: Path; repeated: boolean }
+  /** The scaffold's guide, when there is a scaffold and the mistake has none of its own. */
+  guide?: string
+  /** The chain that follows, the scaffold's. */
+  ops: readonly Op[]
+  /** The mistakes the final question offers: those the answer comes from, then the others. */
+  found: string[]
+  others: string[]
 }
+
+/** The note an answer is remembered with, for the feedback of the next: a mistake told or hinted at, by name. */
+const noteFor = (path: Path, mistake?: string) =>
+  path === 'scaffold' ? 'scaffold' : `${path}:${mistake}`
 
 /**
  * Which cases a wrong answer comes under, from the step's data, inputs and values side by side,
- * without rendering anything: what the feedback shows, and what its tests check.
+ * and the note of the answer before it, without rendering anything: what the feedback shows, and what its tests check.
  */
-export async function classify(spec: AnySpec, base: Record<string, unknown>): Promise<Verdict> {
+export async function classify(
+  spec: AnySpec,
+  base: Record<string, unknown>,
+  previousNote?: string,
+): Promise<Verdict> {
   const entries = spec.compute?.(new ValueChain([])).entries ?? []
   const scope = { ...base, ...(await computeEntries(entries, base)) }
+  const answer = spec.answer && { ...base, ...spec.answer(base) }
+  const mistakes = spec.mistakes ?? []
   const guides = (spec.guides ?? []).map((guide) => ({
     ...guide,
     ops: guide.then(new Recorder()).ops,
   }))
-  const [explained, holding] = await Promise.all([
+  const [explained, guiding, possible, gives, givesAnswer] = await Promise.all([
     Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when(scope))),
+    Promise.all(guides.map(async ({ when, ops }) => branchHolds(when, ops, scope))),
+    Promise.all(mistakes.map(async (mistake) => (mistake.if ? mistake.if(base) : true))),
+    Promise.all(mistakes.map(async (mistake) => mistake.when(base))),
+    // A told mistake isn't checked: it may be right within a rounding, as the answer is.
     Promise.all(
-      guides.map(async ({ when, ops }) => {
-        const first = ops[0]
-        if (first?.kind === 'on' && !holds(scope[first.name])) return false
-        return when ? when(scope) : true
-      }),
+      mistakes.map(async (mistake) =>
+        mistake.tell === undefined && answer ? mistake.when(answer) : false,
+      ),
     ),
   ])
-  const guide = guides.find((_, i) => holding[i])
+  const counts = (i: number) => possible[i] && !givesAnswer[i]
+  const index = mistakes.findIndex((_, i) => counts(i) && gives[i])
+  const mistake = mistakes[index]
+  const offered = (i: number) => counts(i) && mistakes[i]!.tell === undefined
+  let path: Path = 'scaffold'
+  if (mistake?.tell !== undefined) path = 'tell'
+  else if (mistake?.hint !== undefined) path = 'hint'
+  const repeated = mistake !== undefined && previousNote === noteFor(path, mistake.name)
+  // A hinted mistake again at once: the hint didn't help, the scaffold will.
+  if (path === 'hint' && repeated) path = 'scaffold'
+  const own = path === 'scaffold' ? mistake?.then?.(new Recorder()).ops : undefined
+  const guide = own ? undefined : guides.find((_, i) => guiding[i])
   return {
     scope,
     explanations: (spec.explain ?? []).filter((_, i) => explained[i]).map(({ name }) => name),
-    guide: guide && { name: guide.name, ops: guide.ops },
+    mistake: mistake && { name: mistake.name, path, repeated },
+    guide: path === 'scaffold' ? guide?.name : undefined,
+    ops: path === 'scaffold' ? (own ?? guide?.ops ?? []) : [],
+    found: mistakes.filter((_, i) => offered(i) && gives[i]).map(({ name }) => name),
+    others: mistakes.filter((_, i) => offered(i) && !gives[i]).map(({ name }) => name),
   }
 }
 
-/** Renders a chain from its `index`th step: each step asked holds what follows, and the question again ends it. */
+const show = (text: AnyText | undefined, scope: object) =>
+  typeof text === 'function' ? text(scope) : text
+
+type Self = Component<{ data?: unknown; note?: string; children?: JSX.Element }>
+
+/**
+ * Renders a chain from its `index`th step: each step asked holds what follows,
+ * and the question again ends it, followed by `end` once right.
+ */
 function play(
   ops: readonly Op[],
   index: number,
   scope: Record<string, unknown>,
-  Self: Component<{ data?: unknown; children?: JSX.Element }>,
+  Self: Self,
+  end: () => JSX.Element,
 ): JSX.Element {
   const op = ops[index]
-  if (!op) return <Self />
+  if (!op) return end()
   switch (op.kind) {
     case 'on':
-      return play(ops, index + 1, scope, Self)
+      return play(ops, index + 1, scope, Self, end)
     case 'say':
       return (
         <>
           <Coach>{op.text(scope)}</Coach>
-          {play(ops, index + 1, scope, Self)}
+          {play(ops, index + 1, scope, Self, end)}
         </>
       )
+    case 'show':
+      return (
+        <>
+          {op.content(scope)}
+          {play(ops, index + 1, scope, Self, end)}
+        </>
+      )
+    case 'choose': {
+      const rest = ops.slice(index + 1)
+      const Chosen = () => {
+        const chosen = createMemo(
+          async () => {
+            const branches = op.branches
+            const holding = await Promise.all(
+              branches.map(async ({ when, ops }) => branchHolds(when, ops, scope)),
+            )
+            return branches.find((_, i) => holding[i])?.ops ?? []
+          },
+          { name: 'feedback-choose' },
+        )
+        return <>{play([...chosen(), ...rest], 0, scope, Self, end)}</>
+      }
+      return <Chosen />
+    }
     case 'ask': {
       const Step = op.step as Component<{
         data: unknown
@@ -223,13 +446,13 @@ function play(
       return (
         <Step data={op.data(scope)}>
           {(answered) =>
-            play(ops, index + 1, name ? { ...scope, [name]: answered.inputs } : scope, Self)
+            play(ops, index + 1, name ? { ...scope, [name]: answered.inputs } : scope, Self, end)
           }
         </Step>
       )
     }
     case 'again':
-      return <Self data={op.data(scope)}>{play(ops, index + 1, scope, Self)}</Self>
+      return <Self data={op.data(scope)}>{play(ops, index + 1, scope, Self, end)}</Self>
   }
 }
 
@@ -241,8 +464,12 @@ export const findSpec = (feedback: unknown) =>
   typeof feedback === 'function' ? specs.get(feedback) : undefined
 
 /**
- * A step's feedback, written as its cases rather than as JSX:
- * after a wrong answer, each explanation that holds, then the first guide that holds, then the question again.
+ * A step's feedback, written as its cases rather than as JSX.
+ * After a wrong answer, each explanation that holds, then:
+ * - the first mistake the answer comes from, `tell` or `hint` then the question again;
+ * - otherwise the scaffold, the mistake's own `then` or the first guide that holds, then the question again,
+ *   and once right, when the answer came from a mistake without `tell`, which it came from (`ask`):
+ *   only for the exercise itself, not a step of another one's scaffold.
  * Its values (`compute`) are computed after a wrong answer only.
  * Each case's `examples` are answers it must decide, which `testFeedback` checks.
  *
@@ -264,11 +491,22 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
 ): StepFeedback<T, B, A> {
   const run = spec as unknown as AnySpec
   const component: StepFeedback<T, B, A> = (ctx) => {
+    // A step of another one's scaffold leaves the final question to the exercise: one per exercise is enough.
+    const depth = useContext(ScaffoldDepth)
     const scope = () =>
       ({ ...(ctx.data as object), ...ctx.inputs, ...ctx.computed }) as Record<string, unknown>
-    const verdict = createMemo(() => (ctx.correct ? undefined : classify(run, scope())), {
-      name: 'feedback-verdict',
-    })
+    const verdict = createMemo(
+      () => (ctx.correct ? undefined : classify(run, scope(), ctx.attempts.at(-1)?.note)),
+      { name: 'feedback-verdict' },
+    )
+    const offer = (names: string[], found: Record<string, unknown>) =>
+      names.map((name) => {
+        const mistake = run.mistakes!.find((m) => m.name === name)!
+        return {
+          label: () => show(mistake.choice, found),
+          tip: mistake.tip === undefined ? undefined : () => show(mistake.tip, found),
+        }
+      })
     return (
       <Show
         when={verdict()}
@@ -289,7 +527,49 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
                 </Coach>
               )}
             </For>
-            {play(found().guide?.ops ?? [], 0, found().scope, ctx.Self)}
+            <Switch>
+              <Match when={found().mistake?.path === 'tell' || found().mistake?.path === 'hint'}>
+                {(() => {
+                  const { name, path, repeated } = found().mistake!
+                  const mistake = run.mistakes!.find((m) => m.name === name)!
+                  const text =
+                    path === 'hint'
+                      ? mistake.hint
+                      : repeated && mistake.again
+                        ? mistake.again
+                        : mistake.tell
+                  return (
+                    <>
+                      <Coach>{show(text, found().scope)}</Coach>
+                      <ctx.Self note={noteFor(path, name)} />
+                    </>
+                  )
+                })()}
+              </Match>
+              <Match when={true}>
+                <ScaffoldDepth value={depth + 1}>
+                  {play(found().ops, 0, found().scope, ctx.Self, () => (
+                    <ScaffoldDepth value={depth}>
+                      <ctx.Self note="scaffold">
+                        <Show when={depth === 0 && found().found.length > 0} fallback={ctx.next}>
+                          <FinalQuestion
+                            ask={
+                              run.ask?.(found().scope) ?? (
+                                <p>D'où venait ta première réponse{'\u202f'}?</p>
+                              )
+                            }
+                            found={offer(found().found, found().scope)}
+                            others={offer(found().others, found().scope)}
+                          >
+                            {ctx.next}
+                          </FinalQuestion>
+                        </Show>
+                      </ctx.Self>
+                    </ScaffoldDepth>
+                  ))}
+                </ScaffoldDepth>
+              </Match>
+            </Switch>
           </>
         )}
       </Show>

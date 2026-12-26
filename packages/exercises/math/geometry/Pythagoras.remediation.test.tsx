@@ -1,8 +1,19 @@
 import { MultipleChoice } from '@learning/core'
-import { answers, asks, ends, refuses, shows, testConversation } from '@learning/core/testing'
+import {
+  answers,
+  asks,
+  ends,
+  refuses,
+  shows,
+  testConversation,
+  testFeedback,
+} from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
+import { Pythagoras, PythagorasEquation, PythagorasSquare, PythagorasTheorem } from './Pythagoras'
 import { OppositeSide } from './TrigonometricRatios'
+
+testFeedback(Pythagoras)
+testFeedback(PythagorasEquation)
 
 describe("Pythagoras's feedback", () => {
   testConversation('a near miss, with a hint, then tried again', () => <Pythagoras a="3" b="4" />, [
@@ -106,9 +117,12 @@ describe("Pythagoras's feedback", () => {
     () => <Pythagoras a="8" c="17" vertices="PQR" rotation={135} />,
     [
       answers(Pythagoras, '9'),
-      asks(MultipleChoice, 'Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle'),
-      asks(MultipleChoice, '178?PQR'),
-      answers(MultipleChoice, 'hypotenuseA'),
+      asks(
+        PythagorasTheorem,
+        'Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle',
+      ),
+      asks(PythagorasTheorem, '178?PQR'),
+      answers(PythagorasTheorem, 'hypotenuseA'),
       shows("C'est PQ^2 = QR^2 + PR^2 : le carré de l'hypoténuse PQ"),
       asks(PythagorasSquare, '178?PQR'),
       answers(PythagorasSquare, '225'),

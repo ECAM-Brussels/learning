@@ -37,7 +37,7 @@ export type ScaffoldProps<Data, Inputs, Computed = Nothing> = FeedbackProps<
 }
 
 /** What a mistake that the final question may offer says of itself. */
-type Offered<Data, Inputs, Computed = Nothing> = {
+export type Offered<Data, Inputs, Computed = Nothing> = {
   /** The choice of the final question, as the student would say what they did: « J'ai oublié la racine carrée ». */
   label: Text
   /** What the coach says once the student has picked a choice, when the answer came from this mistake. */
@@ -90,7 +90,7 @@ export type RemediationSpec<Data, Inputs, Computed = Nothing> = {
 }
 
 /** How deep a step is in other steps' scaffolds: 0 for the exercise itself. */
-const ScaffoldDepth = createContext(0)
+export const ScaffoldDepth = createContext(0)
 
 /** The mistake that decides what follows, and those the answer comes from, then the others, that the final question offers. */
 type Diagnosis<Data, Inputs, Computed = Nothing> = {
@@ -242,7 +242,7 @@ async function diagnose<Data, Inputs, Computed = Nothing>(
  * After a wrong pick, the coach says which it was and gives its tip; after a right one, the tip of the mistake picked;
  * then what follows, its children.
  */
-function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
+export function FinalQuestion<Data, Inputs, Computed = Nothing>(props: {
   ask: JSX.Element
   found: Offered<Data, Inputs, Computed>[]
   others: Offered<Data, Inputs, Computed>[]

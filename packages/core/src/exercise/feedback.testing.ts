@@ -54,7 +54,8 @@ const show = (example: object) =>
 
 /**
  * Tests a step's feedback, made by `feedback`, on the examples of each of its cases:
- * an explanation's examples must come under it, and a guide's under it rather than another before it.
+ * an explanation's examples must come under it,
+ * a mistake's must come from it rather than from another before it, and a guide's lead by it.
  * It asks the SymAPI at SYMAPI_URL, which must be running.
  *
  * @example
@@ -78,13 +79,25 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
         )
       }
     }
+    for (const mistake of spec.mistakes ?? []) {
+      for (const example of mistake.examples) {
+        test(
+          `finds ${mistake.name} after ${show(example)}`,
+          async () => {
+            const verdict = await classifyExample(step, example as Record<string, unknown>)
+            expect(verdict.mistake?.name).toBe(mistake.name)
+          },
+          timeout,
+        )
+      }
+    }
     for (const guide of spec.guides ?? []) {
       for (const example of guide.examples) {
         test(
           `guides by ${guide.name} after ${show(example)}`,
           async () => {
             const verdict = await classifyExample(step, example as Record<string, unknown>)
-            expect(verdict.guide?.name).toBe(guide.name)
+            expect(verdict.guide).toBe(guide.name)
           },
           timeout,
         )

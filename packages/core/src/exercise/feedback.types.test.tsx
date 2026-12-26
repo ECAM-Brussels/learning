@@ -1,7 +1,8 @@
 import { describe, expectTypeOf, test } from 'bun:test'
 import type { Expression } from '../expr'
+import { tex } from '../tex'
 import { createStep } from './createStep'
-import { feedback } from './feedback'
+import { feedback, fragment } from './feedback'
 import { schemas } from './schemas'
 
 const Inner = createStep({
@@ -167,5 +168,83 @@ describe('feedback', () => {
       }),
     })
   })
+  test('reads a mistake on the data, the values asked and the inputs, which the right answer has too', () => {
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      compute: (v) =>
+        v
+          .asked('derivative', ({ expr }) => expr.diff('x'))
+          .answered('equal', ({ expr, attempt }) => attempt.isEqual(expr)),
+      prompt: () => null,
+      grade: (ctx) => ctx.computed.equal,
+      feedback: feedback({
+        answer: ({ derivative }) => ({ attempt: derivative }),
+        mistakes: [
+          {
+            name: 'derivative',
+            when: ({ attempt, derivative }) => attempt.isEqual(derivative),
+            choice: "J'ai dérivé",
+            tip: ({ equal }) => {
+              expectTypeOf(equal).toEqualTypeOf<boolean>()
+              return null
+            },
+            examples: [{ expr: 'x^2', attempt: '2x' }],
+          },
+          {
+            name: 'reads-the-grade',
+            // @ts-expect-error -- `equal` is computed from the student's answer, which the right answer isn't.
+            when: ({ equal }) => equal,
+            tell: 'Non.',
+            examples: [],
+          },
+          // @ts-expect-error -- A told mistake isn't offered by the final question.
+          {
+            name: 'told-and-offered',
+            when: () => true,
+            tell: 'Non.',
+            choice: 'Je ne sais pas',
+            examples: [],
+          },
+        ],
+      }),
+    })
+  })
+
+  test('refuses mistakes without the right answer, which they must not give', () => {
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      prompt: () => null,
+      grade: () => true,
+      // @ts-expect-error -- `answer` is missing.
+      feedback: feedback({
+        mistakes: [{ name: 'any', when: () => true, choice: 'Je ne sais pas', examples: [] }],
+      }),
+    })
+  })
+
+  test('shares a chain with any step whose scope holds what it reads, and no other', () => {
+    const onExpr = fragment<{ expr: Expression<'output'> }>((g) =>
+      g
+        .show(({ expr }) => tex`${expr}`)
+        .choose([
+          { name: 'one', when: ({ expr }) => expr.hasSymbol(), then: (b) => b.say(() => null) },
+          { name: 'other', then: (b) => b },
+        ]),
+    )
+    const onCount = fragment<{ count: number }>((g) => g.say(({ count }) => count))
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      prompt: () => null,
+      grade: () => true,
+      feedback: feedback({
+        guides: [
+          { name: 'shared', then: (g) => g.use(onExpr), examples: [] },
+          // @ts-expect-error -- The step has no `count`.
+          { name: 'foreign', then: (g) => g.use(onCount), examples: [] },
+        ],
+      }),
+    })
+  })
+
   /* eslint-enable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call */
 })
