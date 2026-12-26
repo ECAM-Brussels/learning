@@ -757,20 +757,20 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
     .choose([
       {
         name: 'found',
-        then: (b) =>
+        steps: (b) =>
           b
             .on('found', ({ chosen }) => chosen.found)
             .choose([
               {
                 name: 'substitution',
                 when: ({ found }) => found.technique === 'substitution',
-                then: (c) =>
+                steps: (c) =>
                   c.ask(Substitution, ({ found, variable }) => ({ expr: found.at, variable })),
               },
               {
                 name: 'parts',
                 when: ({ found }) => found.technique === 'parts',
-                then: (c) =>
+                steps: (c) =>
                   c.ask(IntegrationByParts, ({ found, variable }) => ({
                     expr: found.at,
                     variable,
@@ -779,12 +779,12 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
               {
                 name: 'partial-fractions',
                 when: ({ found }) => found.technique === 'partial-fractions',
-                then: (c) => c.ask(PartialFractions, ({ found }) => ({ expr: found.at })),
+                steps: (c) => c.ask(PartialFractions, ({ found }) => ({ expr: found.at })),
               },
               {
                 name: 'trigonometric-identities',
                 when: ({ found }) => found.technique === 'trigonometric-identities',
-                then: (c) =>
+                steps: (c) =>
                   c.ask(TrigonometricRewrite, ({ found, variable }) => ({
                     expr: found.at,
                     variable,
@@ -793,7 +793,7 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
               {
                 name: 'cyclic-parts',
                 when: ({ found }) => found.technique === 'cyclic-parts',
-                then: (c) =>
+                steps: (c) =>
                   c
                     .ask(IntegrationByParts, ({ found, variable }) => ({
                       expr: found.at,
@@ -809,7 +809,7 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
               },
               {
                 name: 'trigonometric-substitution',
-                then: (c) =>
+                steps: (c) =>
                   c
                     .on(
                       'substitution',

@@ -127,7 +127,7 @@ export const VectorFromPoints = createStep({
       {
         name: 'follow-the-arrow',
         when: ({ A, B }) => drawable(A) && drawable(B),
-        then: (g) =>
+        steps: (g) =>
           g
             .say(() => (
               <>
@@ -142,7 +142,7 @@ export const VectorFromPoints = createStep({
       },
       {
         name: 'end-minus-start',
-        then: (g) =>
+        steps: (g) =>
           g.say(() => (
             <>
               Les composantes de {tex`\overrightarrow{AB}`} sont les coordonnées de {tex`B`} moins

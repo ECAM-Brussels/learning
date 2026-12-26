@@ -85,7 +85,7 @@ const breakDown: Fragment<BreakDownScope> = (g) =>
     {
       name: 'chain',
       when: isRule('chain'),
-      then: (b) =>
+      steps: (b) =>
         b.ask(ChainRule, ({ target, variable, notation }) => ({
           f: expr({ json: target }),
           variable,
@@ -95,7 +95,7 @@ const breakDown: Fragment<BreakDownScope> = (g) =>
     {
       name: 'product',
       when: isRule('product'),
-      then: (b) =>
+      steps: (b) =>
         b.ask(ProductRule, ({ target, variable, notation }) => ({
           f: expr({ json: target }),
           variable,
@@ -105,7 +105,7 @@ const breakDown: Fragment<BreakDownScope> = (g) =>
     {
       name: 'quotient',
       when: isRule('quotient'),
-      then: (b) =>
+      steps: (b) =>
         b.ask(QuotientRule, ({ target, variable, notation }) => ({
           f: expr({ json: target }),
           variable,
@@ -114,13 +114,13 @@ const breakDown: Fragment<BreakDownScope> = (g) =>
     },
     {
       name: 'parts',
-      then: (b) =>
+      steps: (b) =>
         b
           .choose([
             {
               name: 'announce',
               when: (scope) => listParts(scope).length > 0,
-              then: (c) =>
+              steps: (c) =>
                 c.say((scope) => (
                   <>
                     Dérivons d'abord {listParts(scope).length > 1 ? 'les parties' : 'la partie'} de{' '}
@@ -163,7 +163,7 @@ const breakDown: Fragment<BreakDownScope> = (g) =>
             {
               name: 'part',
               when: ({ target, f }) => JSON.stringify(target) !== JSON.stringify(f.json),
-              then: (c) =>
+              steps: (c) =>
                 c.ask(Derivative, ({ target, variable, notation }) => ({
                   f: expr({ json: target }),
                   variable,
@@ -239,7 +239,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('chain-inner-forgotten')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('chain-inner-forgotten')).use(breakDown),
         examples: [{ f: 'x^2\\sin(3x)', attempt: '2x\\sin(3x) + x^2\\cos(3x)' }],
       },
       {
@@ -263,7 +263,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('product-as-product')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('product-as-product')).use(breakDown),
         examples: [{ f: 'x^2\\sin(3x)', attempt: '2x \\cdot 3\\cos(3x)' }],
       },
       {
@@ -286,7 +286,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('product-one-term')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('product-one-term')).use(breakDown),
         examples: [{ f: 'x^2\\sin(3x)', attempt: '2x\\sin(3x)' }],
       },
       {
@@ -310,7 +310,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('quotient-sign')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('quotient-sign')).use(breakDown),
         examples: [{ f: '\\frac{e^{2x}}{x+1}', attempt: '\\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }],
       },
       {
@@ -333,7 +333,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('quotient-no-square')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('quotient-no-square')).use(breakDown),
         examples: [{ f: '\\frac{x}{x+1}', attempt: '\\frac{1}{x+1}' }],
       },
       {
@@ -357,7 +357,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('quotient-as-quotient')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('quotient-as-quotient')).use(breakDown),
         examples: [{ f: '\\frac{x^2}{x+1}', attempt: '2x' }],
       },
       {
@@ -379,7 +379,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('power-exponent-kept')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('power-exponent-kept')).use(breakDown),
         examples: [{ f: 'x^3 - 2x', attempt: '3x^3 - 2' }],
       },
       {
@@ -402,7 +402,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('power-no-coefficient')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('power-no-coefficient')).use(breakDown),
         examples: [{ f: 'x^3 - 2x', attempt: 'x^2 - 2' }],
       },
       {
@@ -424,7 +424,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('trig-sign')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('trig-sign')).use(breakDown),
         examples: [
           { f: '\\sqrt{x}\\cos(x)', attempt: '\\frac{\\cos x}{2\\sqrt{x}} + \\sqrt{x}\\sin x' },
         ],
@@ -444,7 +444,7 @@ export const Derivative = createStep({
         ),
         tip: () => <>Une constante ne varie pas{' '}: sa dérivée est nulle.</>,
 
-        then: (g) => g.on('target', ({ at }) => at('constant-kept')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('constant-kept')).use(breakDown),
         examples: [{ f: 'x^2 + 3', attempt: '2x + 3' }],
       },
       {
@@ -469,7 +469,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('exponential-as-power')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('exponential-as-power')).use(breakDown),
         examples: [{ f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \\cdot 2x' }],
       },
       {
@@ -493,7 +493,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('exponential-no-log')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('exponential-no-log')).use(breakDown),
         examples: [{ f: '2^x', attempt: '2^x' }],
       },
       {
@@ -515,7 +515,7 @@ export const Derivative = createStep({
           </>
         ),
 
-        then: (g) => g.on('target', ({ at }) => at('log-base-forgotten')).use(breakDown),
+        steps: (g) => g.on('target', ({ at }) => at('log-base-forgotten')).use(breakDown),
         examples: [{ f: '\\log(x)', attempt: '\\frac{1}{x}' }],
       },
     ],
@@ -527,7 +527,7 @@ export const Derivative = createStep({
     guides: [
       {
         name: 'break-down',
-        then: (g) => g.on('target', ({ f }) => f.json).use(breakDown),
+        steps: (g) => g.on('target', ({ f }) => f.json).use(breakDown),
         examples: [{ f: 'x^3 - 2x', attempt: 'x^2' }],
       },
     ],

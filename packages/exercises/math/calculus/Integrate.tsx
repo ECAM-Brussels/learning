@@ -72,7 +72,7 @@ const checkByDifferentiating = fragment<Data & Inputs>((g) =>
     {
       name: 'differentiate',
       when: ({ expr: f, variable }) => integrateByTable(f, variable) !== undefined,
-      then: (b) =>
+      steps: (b) =>
         b
           .say(() => 'Vérifions ta réponse en la dérivant.')
           .ask(Derivative, ({ attempt, variable }) => ({ f: attempt, variable }))
@@ -80,7 +80,7 @@ const checkByDifferentiating = fragment<Data & Inputs>((g) =>
     },
     {
       name: 'technique',
-      then: (b) => b.use(techniqueScaffold).say(() => 'Termine le calcul.'),
+      steps: (b) => b.use(techniqueScaffold).say(() => 'Termine le calcul.'),
     },
   ]),
 )
@@ -90,7 +90,7 @@ const linearInsideOrCheck = fragment<Data & Inputs>((g) =>
   g.choose([
     {
       name: 'linear-inside',
-      then: (b) =>
+      steps: (b) =>
         b
           .on('inside', ({ expr: f, variable, attempt }) => {
             const found = diagnose(f, attempt, variable).find(
@@ -100,7 +100,7 @@ const linearInsideOrCheck = fragment<Data & Inputs>((g) =>
           })
           .ask(LinearInside, ({ inside, variable }) => ({ f: expr({ json: inside }), variable })),
     },
-    { name: 'check', then: (b) => b.use(checkByDifferentiating) },
+    { name: 'check', steps: (b) => b.use(checkByDifferentiating) },
   ]),
 )
 
@@ -203,7 +203,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(linearInsideOrCheck),
+        steps: (g) => g.use(linearInsideOrCheck),
         examples: [{ expr: '\\cos(3x)', attempt: '\\sin(3x) + C' }],
       },
       {
@@ -227,7 +227,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(linearInsideOrCheck),
+        steps: (g) => g.use(linearInsideOrCheck),
         examples: [{ expr: '\\cos(3x)', attempt: '3\\sin(3x) + C' }],
       },
       {
@@ -252,7 +252,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x^3', attempt: 'x^4 + C' }],
       },
       {
@@ -271,7 +271,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x^3', attempt: '3x^2' }],
       },
       {
@@ -295,7 +295,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: '\\sin(3x)', attempt: '\\frac{1}{3}\\cos(3x) + C' }],
       },
       {
@@ -315,7 +315,7 @@ export const Antiderivative = createStep({
           <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x + 3', attempt: '\\frac{x^2}{2} + 3' }],
       },
       {
@@ -338,7 +338,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: '\\frac{1}{x^2}', attempt: '\\ln(x^2)' }],
       },
       {
@@ -363,7 +363,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: '\\frac{1}{x^2+1}', attempt: '\\ln(x^2+1)' }],
       },
       {
@@ -387,7 +387,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x e^x', attempt: '\\frac{x^2}{2} e^x' }],
       },
       {
@@ -406,7 +406,7 @@ export const Antiderivative = createStep({
         ),
         tip: () => <>La primitive d'un quotient n'est pas le quotient des primitives.</>,
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: '\\frac{x^2}{e^x}', attempt: '\\frac{x^3}{3e^x} + C' }],
       },
       {
@@ -431,7 +431,7 @@ export const Antiderivative = createStep({
           </>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'e^x', attempt: '\\frac{e^{x+1}}{x+1}' }],
       },
       {
@@ -450,7 +450,7 @@ export const Antiderivative = createStep({
         ),
         tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: '2^x', attempt: '2^x + C' }],
       },
       {
@@ -466,7 +466,7 @@ export const Antiderivative = createStep({
           <>Vérifie une primitive en la dérivant{' '}: on doit retrouver la fonction exactement.</>
         ),
 
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x\\cos(x^2)', attempt: '\\sin(x^2) + C' }],
       },
     ],
@@ -478,7 +478,7 @@ export const Antiderivative = createStep({
     guides: [
       {
         name: 'each-term',
-        then: (g) =>
+        steps: (g) =>
           g
             .on('terms', ({ expr: f, variable }) => {
               const found = findDerivativeRule(f, variable)
@@ -495,7 +495,7 @@ export const Antiderivative = createStep({
       },
       {
         name: 'check',
-        then: (g) => g.use(checkByDifferentiating),
+        steps: (g) => g.use(checkByDifferentiating),
         examples: [{ expr: 'x^3', attempt: 'x^2 + x + C' }],
       },
     ],
@@ -699,7 +699,7 @@ export const Integrate = createStep({
     guides: [
       {
         name: 'antiderivative',
-        then: (g) =>
+        steps: (g) =>
           g
             .ask(Antiderivative, ({ expr, variable }) => ({ expr, variable }))
             .say(({ low, high }) => (

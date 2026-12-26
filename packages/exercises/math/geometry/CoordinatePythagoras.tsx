@@ -238,7 +238,7 @@ export const AxisLength = createStep({
     guides: [
       {
         name: 'on-the-axis',
-        then: (g) =>
+        steps: (g) =>
           g.say(({ axis, names, from, to }) => (
             <>
               Sur {axes[axis].axis}, {tex`${names[0]}`} est en {tex`${from}`} et {tex`${names[1]}`}{' '}
@@ -422,7 +422,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'letters',
       when: ({ from, to }) => !drawable(from) || !drawable(to),
-      then: (b) =>
+      steps: (b) =>
         b
           .say(({ from, to }) => (
             <>
@@ -440,7 +440,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'place-vertex',
       when: ({ triangle }) => !triangle,
-      then: (b) =>
+      steps: (b) =>
         b
           .say(() => <>Construisons le triangle rectangle d'hypoténuse {tex`AB`}.</>)
           .ask(RightAngleVertex, ({ from, to }) => ({ A: from, B: to }), 'vertex')
@@ -450,7 +450,7 @@ export const rightTriangleScaffold = fragment<{
     {
       name: 'legs',
       when: ({ legs }) => !legs,
-      then: (b) =>
+      steps: (b) =>
         b
           .on('vertex', ({ from, to }) => ({ C: corner(from, to) }))
           .say(() => "Calculons les côtés de l'angle droit.")
@@ -458,7 +458,7 @@ export const rightTriangleScaffold = fragment<{
     },
     {
       name: 'hypotenuse',
-      then: (b) => b.on('vertex', ({ from, to }) => ({ C: corner(from, to) })).use(hypotenuse),
+      steps: (b) => b.on('vertex', ({ from, to }) => ({ C: corner(from, to) })).use(hypotenuse),
     },
   ]),
 )
@@ -640,7 +640,7 @@ export const CoordinatePythagoras = createStep({
     guides: [
       {
         name: 'right-triangle',
-        then: (g) =>
+        steps: (g) =>
           g.use(rightTriangleScaffold).say(() => <>C'est la longueur {tex`AB`} demandée.</>),
         examples: [{ A: ['1', '-2'], B: ['4', '2'], length: '6' }],
       },

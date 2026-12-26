@@ -158,7 +158,7 @@ export const PythagorasSquare = createStep({
     guides: [
       {
         name: 'calculation',
-        then: (g) =>
+        steps: (g) =>
           g
             .say((triangle) =>
               tex.steps([
@@ -245,7 +245,7 @@ export const PythagorasEquation = createStep({
         ),
         choice: "J'ai pris un côté de l'angle droit pour l'hypoténuse",
         tip: markHypotenuse,
-        then: (g) =>
+        steps: (g) =>
           g
             .ask(OppositeSide, ({ a, b, c, names, rotation }) => ({ a, b, c, names, rotation }))
             .say(({ sides }) => (
@@ -264,7 +264,7 @@ export const PythagorasEquation = createStep({
     guides: [
       {
         name: 'water',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(() => (
               <>
@@ -314,7 +314,7 @@ export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
     guides: [
       {
         name: 'theorem',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ sides }) => (
               <>
@@ -341,7 +341,7 @@ const backToTheorem = fragment<v.InferOutput<typeof PythagorasData>>((g) =>
     {
       name: 'write',
       when: ({ vertices }) => vertices === undefined,
-      then: (b) =>
+      steps: (b) =>
         b
           .on('names')
           .ask(PythagorasEquation, ({ a, b, c, names, rotation }) => ({ a, b, c, names, rotation }))
@@ -350,7 +350,7 @@ const backToTheorem = fragment<v.InferOutput<typeof PythagorasData>>((g) =>
     },
     {
       name: 'choose',
-      then: (b) =>
+      steps: (b) =>
         b
           .ask(PythagorasTheorem, (triangle) => sameTriangle(triangle))
           .say(() => 'Remplace les côtés connus par leurs longueurs.')
@@ -462,7 +462,7 @@ export const Pythagoras = createStep({
     guides: [
       {
         name: 'back-to-theorem',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(() => 'Repartons du théorème de Pythagore.')
             .use(backToTheorem)

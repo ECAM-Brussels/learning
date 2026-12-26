@@ -12,7 +12,7 @@ describe('what the browser gets of a module', () => {
   test("leaves out the examples of a feedback's cases, which only its tests read", () => {
     const code = [
       'const f = feedback({',
-      "  guides: [{ name: 'g', then: (g) => g, examples: [{ expr: 'x^2 - 9',",
+      "  guides: [{ name: 'g', steps: (g) => g, examples: [{ expr: 'x^2 - 9',",
       "    attempt: '(x - 3)^2' }] }],",
       '})',
     ].join('\n')

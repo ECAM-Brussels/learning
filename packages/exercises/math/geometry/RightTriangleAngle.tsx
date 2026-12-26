@@ -331,7 +331,7 @@ export const RightTriangleAngle = createStep({
     guides: [
       {
         name: 'sides-of-angle',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ angle }) => <>Repérons les côtés vus de l'angle {tex`\widehat{${angle}}`}.</>)
             .use(sidesOfAngle)

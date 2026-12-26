@@ -101,7 +101,7 @@ type MovedOn = { readonly movedOn: true }
 type Branch<Scope, DataInput> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
-  then: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
+  steps: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
 }
 
 /**
@@ -171,7 +171,7 @@ type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
 type Guide<Scope, T extends StepTypes> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
-  then: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']> | MovedOn
+  steps: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']> | MovedOn
   examples: Example<T>[]
 }
 
@@ -196,7 +196,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
  * - `tell`: says what is wrong at once, `again` when it comes back right after, then asks again;
  *   for what students wouldn't see themselves, such as a rounding;
  * - `hint`: points at it without naming it, then asks again; if a near miss comes right after, the scaffold;
- * - neither: the scaffold, its own `then` or the first guide that holds, then the question again,
+ * - neither: the scaffold, its own `steps` or the first guide that holds, then the question again,
  *   and once right, the final question, which offers its `choice` among the others'.
  */
 type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
@@ -208,7 +208,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
         hint?: never
         choice?: never
         tip?: never
-        then?: never
+        steps?: never
       }
     | {
         tell?: never
@@ -219,7 +219,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T
         /** What the coach says once the student has picked a choice, when the answer came from it. */
         tip?: Text<Scope>
         /** The scaffold when the answer comes from it, instead of the first guide that holds. */
-        then?: (
+        steps?: (
           chain: GuideChain<Scope, T['dataInput']>,
         ) => Chain<unknown, T['dataInput']> | MovedOn
       }
@@ -260,7 +260,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
       }
   )
 
-/** A step of a chain, as `then` records it. */
+/** A step of a chain, as `steps` records it. */
 type Op =
   | { kind: 'on'; name: string; value?: (scope: object) => unknown }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
@@ -283,7 +283,7 @@ type Op =
   | { kind: 'ask'; step: Component<never>; data: (scope: object) => unknown; name?: string }
   | { kind: 'again'; data: (scope: object) => unknown }
 
-/** A chain as it runs: what `then` wrote, in order. */
+/** A chain as it runs: what `steps` wrote, in order. */
 class Recorder {
   constructor(readonly ops: readonly Op[] = []) {}
   private add(op: Op) {
@@ -315,15 +315,15 @@ class Recorder {
     branches: {
       name: string
       when?: (scope: object) => MaybeAsync<boolean>
-      then: (chain: Recorder) => Recorder
+      steps: (chain: Recorder) => Recorder
     }[],
   ) {
     return this.add({
       kind: 'choose',
-      branches: branches.map(({ name, when, then }) => ({
+      branches: branches.map(({ name, when, steps }) => ({
         name,
         when,
-        ops: then(new Recorder()).ops,
+        ops: steps(new Recorder()).ops,
       })),
     })
   }
@@ -346,7 +346,7 @@ type AnyMistake = {
   hint?: AnyText
   choice?: AnyText
   tip?: AnyText
-  then?: AnyChain
+  steps?: AnyChain
   examples: object[]
 }
 
@@ -364,7 +364,7 @@ type AnySpec = {
   guides?: {
     name: string
     when?: (scope: object) => MaybeAsync<boolean>
-    then: AnyChain
+    steps: AnyChain
     examples: object[]
   }[]
   answer?: (scope: object) => Record<string, unknown>
@@ -432,7 +432,7 @@ export async function classify(
   const mistakes = spec.mistakes ?? []
   const guides = (spec.guides ?? []).map((guide) => ({
     ...guide,
-    ops: guide.then(new Recorder()).ops,
+    ops: guide.steps(new Recorder()).ops,
   }))
   // A mistake's `when` runs only where it can happen: it may count on what `if` checks.
   const possible = await Promise.all(
@@ -459,7 +459,7 @@ export async function classify(
   const repeated = mistake !== undefined && previousNote === noteFor(path, mistake.name)
   // A near miss right after a hint, the same or another: hints didn't help, the scaffold will.
   if (path === 'hint' && previousNote?.startsWith('hint:')) path = 'scaffold'
-  const own = path === 'scaffold' ? mistake?.then?.(new Recorder()).ops : undefined
+  const own = path === 'scaffold' ? mistake?.steps?.(new Recorder()).ops : undefined
   const guide = own ? undefined : guides.find((_, i) => guiding[i])
   return {
     scope,
@@ -583,7 +583,7 @@ export const findSpec = (feedback: unknown) =>
  * A step's feedback, written as its cases rather than as JSX.
  * After a wrong answer, each explanation that holds, then:
  * - the first mistake the answer comes from, `tell` or `hint` then the question again;
- * - otherwise the scaffold, the mistake's own `then` or the first guide that holds, then the question again,
+ * - otherwise the scaffold, the mistake's own `steps` or the first guide that holds, then the question again,
  *   and once right, when the answer came from a mistake without `tell`, which it came from (`ask`):
  *   only for the exercise itself, not a step of another one's scaffold.
  * Its values (`compute`) are computed after a wrong answer only.
@@ -596,7 +596,7 @@ export const findSpec = (feedback: unknown) =>
  *   guides: [
  *     {
  *       name: 'reducible-factor',
- *       then: (g) => g.on('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
+ *       steps: (g) => g.on('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
  *       examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
  *     },
  *   ],

@@ -265,7 +265,7 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
     guides: [
       {
         name: 'sides-of-angle',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ angle }) => (
               <>Repérons d'abord les côtés vus de l'angle {tex`${hat(angle)}`}.</>

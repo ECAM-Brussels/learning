@@ -47,7 +47,7 @@ const Sum = createStep({
     guides: [
       {
         name: 'each-term',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(() => 'Recopie chaque terme.')
             .each(
@@ -76,7 +76,7 @@ const Product = createStep({
     guides: [
       {
         name: 'shown',
-        then: (g) => g.say(({ a, b }) => `C'était ${a * b}.`).moveOn(),
+        steps: (g) => g.say(({ a, b }) => `C'était ${a * b}.`).moveOn(),
         examples: [{ a: 2, b: 3, answer: '5' }],
       },
     ],

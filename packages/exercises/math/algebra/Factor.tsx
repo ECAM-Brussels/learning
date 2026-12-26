@@ -169,7 +169,7 @@ export const Factor = createStep({
     guides: [
       {
         name: 'reducible-factor',
-        then: (g) =>
+        steps: (g) =>
           g
             .on('reducible')
             .say(({ expr, reducible }) => (
@@ -184,7 +184,7 @@ export const Factor = createStep({
       {
         name: 'common-factor',
         when: ({ technique }) => technique === 'algebra/factoring/common-factor',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ expr }) => (
               <>
@@ -200,7 +200,7 @@ export const Factor = createStep({
       {
         name: 'difference-of-squares',
         when: ({ technique }) => technique === 'algebra/factoring/difference-of-squares',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ expr }) => (
               <>
@@ -216,7 +216,7 @@ export const Factor = createStep({
       {
         name: 'perfect-square',
         when: ({ technique }) => technique === 'algebra/factoring/perfect-square',
-        then: (g) =>
+        steps: (g) =>
           g
             .say(({ expr }) => (
               <>
@@ -232,7 +232,7 @@ export const Factor = createStep({
       {
         name: 'from-roots',
         when: ({ technique }) => technique === 'algebra/factoring/from-roots',
-        then: (g) =>
+        steps: (g) =>
           g
             .on('variable')
             .say(({ expr }) => (

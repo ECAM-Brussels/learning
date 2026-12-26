@@ -181,12 +181,12 @@ export const VectorNorm = createStep({
     guides: [
       {
         name: 'right-triangle',
-        then: (g) =>
+        steps: (g) =>
           g
             .choose([
               {
                 name: 'arrow',
-                then: (b) =>
+                steps: (b) =>
                   b
                     .on('arrow', ({ components, figure }) =>
                       components && !figure && drawable(components) ? components : null,
@@ -199,7 +199,7 @@ export const VectorNorm = createStep({
               {
                 name: 'naming',
                 when: ({ A }) => A === undefined,
-                then: (b) => b.say(() => "Appelons A l'origine et B l'extrémité de la flèche."),
+                steps: (b) => b.say(() => "Appelons A l'origine et B l'extrémité de la flèche."),
               },
             ])
             .use(rightTriangleScaffold)
