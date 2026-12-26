@@ -104,12 +104,16 @@ Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme da
   Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
 - `\#` écrit un `#`,
   et un `#` que ne suit aucune valeur est une erreur, souvent une faute de frappe (`# names`).
+- `` `code` `` écrit du code, où seul `#valeur` se lit,
+  et `**…**` du gras, comme en Markdown ;
+  `` \` `` et `\*` écrivent le signe lui-même.
 - `<NegativeHint />` place un composant.
 
 Hors d'une formule, les accolades sont du texte.
 
 Les lignes de `prompt` forment des paragraphes,
 séparés par une ligne vide,
+et se joignent par une espace, comme en Markdown,
 et `attempt` place la ligne de réponse.
 Des lignes peuvent dépendre des données :
 `if condition` garde celles écrites en dessous si elle tient,
@@ -210,6 +214,73 @@ step PythagorasTheorem from MultipleChoice
 
 Le survol d'une prop, comme `choices`, en donne le type.
 
+## Un exercice Python
+
+Un exercice Python posé une seule fois s'écrit dans un bloc `exercise`,
+dans un fichier `.step` à côté de la page :
+
+```step
+import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise MinCoins from PythonCode
+  skill algorithms/dynamic-programming/recurrence
+  prompt
+    Write `min_coins(coins, amount)`, the fewest coins that pay `amount`.
+
+    **Example**: `min_coins([1, 3, 4], 6)` is 2, with 3 + 3.
+  initialCode
+    def min_coins(coins, amount):
+        pass
+  model
+    def min_coins(coins, amount):
+        best = [0] + [float("inf")] * amount
+        for a in range(1, amount + 1):
+            best[a] = min((best[a - c] + 1 for c in coins if c <= a), default=float("inf"))
+        return best[amount]
+  check The example
+    min_coins([1, 3, 4], 6)
+  check Greedy is not enough
+    min_coins([1, 5, 6, 9], 11)
+  mistake Taking the largest coin first fails on `[1, 5, 6, 9]`: try every coin.
+    when code calls sorted
+  solution
+    def min_coins(coins, amount):
+        …
+```
+
+La page l'importe du fichier compilé et le place comme un composant sans props, `<MinCoins />`.
+Le code s'écrit en Python sous sa clause, plus en retrait,
+et `#{expression}` y insère une valeur de la page ;
+`\#{` écrit le signe tel quel.
+
+Chaque `check` est une vérification que l'étudiant·e voit, avec son texte, et en dessous ce qu'elle vérifie :
+
+| Ce qu'on écrit                                    | Ce qui est vérifié                                             |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| `knapsack([1, 3], [1, 4], 3)`, un appel par ligne | le même résultat que le `model`, ou l'accord du `checker`      |
+| `prim with NETWORK, 'A'`                          | un appel avec des valeurs de la page                           |
+| `f(2) returns 4`, `f(0) raises ValueError`        | le résultat d'un appel, ou l'erreur qu'il lève                 |
+| `x equals np.pi`                                  | une valeur, comparée à celle d'un code Python                  |
+| `shows 21`, `prints 21`                           | ce que le programme affiche                                    |
+| `output equals …`, `result of f(2) equals …`      | la dernière valeur calculée, comparée à celle d'un code Python |
+| `plots np.sin(x) on [0, 2 * np.pi]`, `axes named` | une courbe tracée, des axes nommés                             |
+| `f exists`                                        | une fonction définie                                           |
+| `code calls np.arange`, `code doesn't use for`    | ce que le code contient, sans ses commentaires ni ses textes   |
+
+Sous une vérification, `within 1e-9` accepte une erreur d'arrondi,
+et `mistake` reconnaît une réponse fausse fréquente, écrite comme la bonne en dessous :
+le coach dit son texte quand le programme la donne.
+Un `model`, un `checker` ou un `given` écrit dans une vérification ne sert qu'à elle.
+Au niveau de l'exercice, `mistake` nomme une erreur lue dans le code, `when code calls min`,
+et `mistake from dualMistakes` prend celles qu'une fonction partagée donne.
+`if`, `else` et `each x in liste` choisissent ou répètent des vérifications et des erreurs.
+
+Un exercice Python posé sur des données, `step DiffAtPoint from PythonCode`, prend les mêmes clauses,
+sauf `solution` : chaque page donne la sienne, avec ses données.
+
+Le compilateur vérifie la typographie française,
+sauf dans un cours en anglais, dont le `_layout.tsx` dit `lang="en"`.
+
 ## Compiler et vérifier
 
 Dans VS Code, avec l'extension du dépôt,
@@ -223,7 +294,7 @@ et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`�
 Chaque enregistrement le compile.
 Ailleurs, `bun run steps` compile tous les fichiers `.step`,
 et `bun run typecheck` les vérifie avec le reste du dépôt.
-Le compilateur vérifie aussi la typographie et l'écriture inclusive des textes,
+Le compilateur vérifie aussi la typographie et l'écriture inclusive des textes, en français,
 comme ESLint ailleurs : une espace normale avant `?`, ou un nom de personne au masculin seul, est une erreur.
 Pour afficher une partie d'un énoncé à une condition, on écrit `if`, comme pour un texte, plutôt que `<Show>`.
 Le fichier `.step.tsx` est commité avec le fichier `.step` :
