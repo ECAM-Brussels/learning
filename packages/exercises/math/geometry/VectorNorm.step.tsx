@@ -47,8 +47,7 @@ return byPoints
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-{(scope.A) ? <><p>Dans un repère orthonormé, on donne les points {$tex`A${scope.from.coordinates()}`} et {$tex`B${scope.to.coordinates()}`}.
-      Calcule la valeur exacte de la norme du vecteur {$tex`\overrightarrow{AB}`}.</p>
+{(scope.A) ? <><p>Dans un repère orthonormé, on donne les points {$tex`A${scope.from.coordinates()}`} et {$tex`B${scope.to.coordinates()}`}. Calcule la valeur exacte de la norme du vecteur {$tex`\overrightarrow{AB}`}.</p>
 </> : (scope.figure) ? <><p>Calcule la valeur exacte de la norme du vecteur {$tex`\vec v`} représenté ci-dessous.</p>
 </> : (scope.components) ? <><p>Calcule la valeur exacte de la norme du vecteur {$tex`\vec v${scope.components.coordinates()}`}.</p>
 </> : null}

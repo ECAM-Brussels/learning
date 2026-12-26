@@ -1,6 +1,7 @@
 import ts from 'typescript'
 import { Builder } from './map'
 import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
+import { pythonTemplate, textTemplate } from './python'
 import { readScope } from './scope'
 import { checkProse, findTagEnd, ProseError, proseToJsx, readValue } from './text'
 
@@ -26,6 +27,70 @@ const imported = Object.values(imports).flatMap((names) =>
 )
 
 const chainKeywords = new Set(['say', 'show', 'ask', 'again', 'use', 'move', 'each', 'choose'])
+
+/** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
+const blocks = new Set(['step', 'fragment', 'exercise'])
+
+/** The clauses of a Python exercise (`PythonCode`) that give its checks, its mistakes and its code. */
+const pythonKeywords = new Set([
+  'if',
+  'else',
+  'initialCode',
+  'given',
+  'model',
+  'checker',
+  'check',
+  'each',
+  'mistake',
+  'solution',
+])
+
+/** What a check of a Python exercise holds besides what it checks. */
+const checkKeywords = new Set(['mistake', 'given', 'model', 'checker', 'within', 'points'])
+
+/**
+ * The checks of the code a Python exercise names in words, `code doesn't call sum`,
+ * each `expect.code`'s method, as a check (`check`) or what makes a mistake (`mistake … when`).
+ */
+const codeVerbs: Record<string, string> = {
+  match: 'toMatch',
+  matches: 'toMatch',
+  call: 'toCall',
+  calls: 'toCall',
+  import: 'toImport',
+  imports: 'toImport',
+  use: 'toUse',
+  uses: 'toUse',
+  define: 'toDefine',
+  defines: 'toDefine',
+}
+
+/** Writes a prop of an exercise, `name`, for `line`, its value written by `value`. */
+type Prop = (name: string, line: Line, value: () => void) => void
+
+/** The parts of a list, `a, b`, apart by its commas outside brackets and strings, each with its offset. */
+function splitTopLevel(text: string) {
+  const parts: { text: string; start: number }[] = []
+  let depth = 0
+  let from = 0
+  let quote: string | undefined
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i]
+    if (quote) {
+      if (c === '\\') i++
+      else if (c === quote) quote = undefined
+    } else if (c === '"' || c === "'" || c === '`') quote = c
+    else if (c !== undefined && '([{'.includes(c)) depth++
+    else if (c !== undefined && ')]}'.includes(c)) depth--
+    else if (c === undefined || (c === ',' && depth === 0)) {
+      const part = text.slice(from, i)
+      const lead = part.length - part.trimStart().length
+      parts.push({ text: part.trim(), start: from + lead })
+      from = i + 1
+    }
+  }
+  return parts
+}
 
 /** A line that defines a value, `name = expression`, which no keyword starts. */
 type Definition = { line: Line; name: string; text: string; start: number }
@@ -53,6 +118,7 @@ const skillId = /^[\w-]+(\/[\w-]+)*$/
  * It throws a `StepError` at the file's first mistake;
  * given `report`, one that leaves the rest whole, such as a `#` with no value, goes there instead,
  * so that an editor still reads the file while it is being typed.
+ * `lang` is its prose's language (`findLang`): French typography and inclusive writing are checked in French.
  */
 export function compileStep(
   source: string,
@@ -60,16 +126,16 @@ export function compileStep(
   report = (error: StepError): void => {
     throw error
   },
+  lang = 'fr',
 ): Builder {
   const lines = parseLines(source)
   let out = new Builder()
-  const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
+  const verbatim = lines.filter((line) => !blocks.has(line.keyword))
   const known = findDeclarations(
     verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
   )
   for (const line of lines)
-    if (line.keyword === 'step' || line.keyword === 'fragment')
-      known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
+    if (blocks.has(line.keyword)) known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
   for (const name of imported) known.add(name)
 
   out.emit(
@@ -152,18 +218,48 @@ export function compileStep(
   /** An expression as it is written, its free names reading nothing: a schema, an example. */
   const raw = (text: string, start: number) => out.emit(text, start, true)
 
-  /** An expression whose free names read `scope`. */
-  const expression = (text: string, start: number, test = false) => {
+  /**
+   * Whether expressions and prose read the module only, as in an `exercise`, which has no scope:
+   * its names are the module's and its own values', which TypeScript checks.
+   */
+  let unscoped = false
+  /** The names that the code the compiler writes binds, such as the `expect` of a Python exercise's checks. */
+  const locals = new Set<string>()
+  const readScopeOf = (code: string) =>
+    readScope(code, locals.size === 0 ? known : new Set([...known, ...locals]))
+
+  /**
+   * An expression whose free names read `scope`.
+   * `toText` maps an offset of `text` to the source's, from `start`, when the compiler wrote `text` from it,
+   * such as a template literal from Python (`pythonTemplate`); `undefined` for what it wrote itself.
+   */
+  const expression = (
+    text: string,
+    start: number,
+    test = false,
+    toText: (offset: number) => number | undefined = (offset) => offset,
+  ) => {
     const awaited = test
       ? awaitOperands(text)
       : { code: text, toOriginal: (offset: number) => offset }
-    const scoped = readScope(awaited.code, known)
-    for (const read of scoped.reads)
-      if (read.module) noteModuleRead(read.name, start + awaited.toOriginal(read.at))
-      else scopeReads.push({ name: read.name, offset: start + awaited.toOriginal(read.at) })
+    const toSource = (offset: number) => {
+      const at = toText(awaited.toOriginal(offset))
+      return at === undefined ? undefined : start + at
+    }
+    if (unscoped) {
+      out.emitMapped(awaited.code, toSource)
+      return
+    }
+    const scoped = readScopeOf(awaited.code)
+    for (const read of scoped.reads) {
+      const at = toSource(read.at)
+      if (at === undefined || locals.has(read.name)) continue
+      if (read.module) noteModuleRead(read.name, at)
+      else scopeReads.push({ name: read.name, offset: at })
+    }
     out.emitMapped(scoped.code, (offset) => {
       const input = scoped.toInput(offset)
-      return input === undefined ? undefined : start + awaited.toOriginal(input)
+      return input === undefined ? undefined : toSource(input)
     })
   }
 
@@ -191,8 +287,12 @@ export function compileStep(
       if (error instanceof ProseError) fail(error.message, start + error.offset)
       throw error
     }
-    for (const issue of checkProse(text)) report(new StepError(issue.message, start + issue.offset))
-    const scoped = readScope(`<>${jsx.code}</>`, known)
+    if (lang === 'fr')
+      for (const issue of checkProse(text))
+        report(new StepError(issue.message, start + issue.offset))
+    const scoped = unscoped
+      ? { code: `<>${jsx.code}</>`, reads: [], toInput: (offset: number) => offset }
+      : readScopeOf(`<>${jsx.code}</>`)
     for (const read of scoped.reads) {
       const copied = jsx.findCopied(read.at - 2)
       if (copied === undefined) continue
@@ -740,6 +840,11 @@ export function compileStep(
     out.emit('</>)\n},\n')
   }
 
+  /** Whether a line starts a block of JSX, rather than a paragraph that starts with a tag, `<em>Note</em> : …`. */
+  const opensBlock = (line: Line) =>
+    line.keyword.startsWith('<') &&
+    !/^<([\w.]+)[^>]*>.*?<\/\1>\s*\S/.test(source.slice(line.start, line.end).split('\n')[0]!)
+
   /** The lines of a prompt: paragraphs, blocks of JSX, the answer's line, and lines chosen by `if`. */
   const promptLines = (lines: Line[]) => {
     for (let i = 0; i < lines.length; i++) {
@@ -752,7 +857,7 @@ export function compileStep(
         out.emit(`<$Attempt>`, line.start)
         prose(clause(line).text, clause(line).start, 'children')
         out.emit(`</$Attempt>\n`)
-      } else if (line.keyword.startsWith('<')) {
+      } else if (opensBlock(line)) {
         // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
         let last = line
         const tag = /^<([\w.]+)/.exec(line.keyword)?.[1]
@@ -776,7 +881,7 @@ export function compileStep(
           lines[i + 1]!.keyword !== 'attempt' &&
           lines[i + 1]!.keyword !== 'if' &&
           lines[i + 1]!.keyword !== 'else' &&
-          !lines[i + 1]!.keyword.startsWith('<') &&
+          !opensBlock(lines[i + 1]!) &&
           !source.slice(lastLine(last).end, lines[i + 1]!.start).includes('\n\n')
         )
           last = lines[++i]!
@@ -805,7 +910,7 @@ export function compileStep(
     }))
     const isDefinition = (line: Line) => definitions.some((d) => d.line === line)
     const own = base
-      ? ['name', 'skill', 'data', 'feedback', 'migration']
+      ? ['name', 'skill', 'data', 'feedback', 'migration', 'children']
       : ['name', 'skill', 'data', 'inputs', 'options', 'prompt', 'grade', 'feedback', 'migration']
     if (!base)
       for (const line of lines)
@@ -884,6 +989,13 @@ export function compileStep(
     if (feedbackBlock) feedback(feedbackBlock)
     attemptLine = undefined
     migrations(lines.filter((l) => l.keyword === 'migration'))
+    const children = base ? find('children') : undefined
+    if (children) {
+      // What the exercise shows once answered, which reads its data.
+      out.emit('children: (ctx) => {\nconst scope = ctx.data\nreturn (<>\n', children.start)
+      promptLines(children.children)
+      out.emit('</>)\n},\n')
+    }
     if (grade) {
       // Last, once every name the step reads from its module is known, to check them against its whole scope.
       for (const read of readScope(clause(grade).text, known).reads)
@@ -906,6 +1018,574 @@ export function compileStep(
   }
 
   /**
+   * A prop's value as a clause writes it: prose below it, unless it opens an expression there
+   * (`choices` then `{` on the next line), `true` when it holds nothing (`math`), or else an expression.
+   */
+  const propValue = (line: Line) => {
+    const below = line.children[0]
+    if (line.rest === '' && below && !/^[[{(]/.test(source.slice(below.start, below.start + 1))) {
+      out.emit('<>\n')
+      promptLines(line.children)
+      out.emit('</>')
+    } else if (line.rest === '' && !below) out.emit('true', line.start)
+    else {
+      expression(clause(line).text, clause(line).start)
+      // A string keeps its literal type, as `'manual'` for a prop that takes `'automatic' | 'manual'`.
+      if (/^(['"])[^'"]*\1$/.test(clause(line).text.trim())) out.emit(' as const')
+    }
+  }
+
+  /** The Python a clause holds: the lines below it, or else the rest of its line. */
+  const python = (line: Line) => {
+    if (line.children.length > 0) {
+      if (line.rest !== '' && line.keyword !== 'mistake')
+        fail('Write the Python on the line of its clause or below it, not both', line.restStart)
+      const first = line.children[0]!
+      const begin = first.start - first.indent
+      const template = pythonTemplate(source.slice(begin, lastLine(line).end), (message, at) =>
+        fail(message, begin + at),
+      )
+      expression(template.code, begin, false, template.toText)
+    } else if (line.rest !== '' && line.keyword !== 'mistake') pythonText(line.rest, line.restStart)
+    else fail('Write its Python below it, indented', line.start)
+  }
+
+  /** Python of a line, or of a part of it, at `start`. */
+  const pythonText = (text: string, start: number) => {
+    const template = pythonTemplate(text, (message, at) => fail(message, start + at))
+    expression(template.code, start, false, template.toText)
+  }
+
+  /** What a check or the coach says, as a string: `#value` a value, backticks code. */
+  const sentence = (text: string, start: number) => {
+    if (lang === 'fr')
+      for (const issue of checkProse(text))
+        report(new StepError(issue.message, start + issue.offset))
+    const template = textTemplate(text, (message, at) => fail(message, start + at))
+    expression(template.code, start, false, template.toText)
+  }
+
+  /**
+   * Entries of an object, each a clause, `each x in list` the entries of its clauses for each `x` of the list,
+   * and `if`, then any `else if` and an optional `else`, those of the clauses below the condition that holds:
+   * `one` writes a clause's key and value, or what to spread, an object of entries.
+   * As `tuples`, they are written as the pairs `Object.fromEntries` reads, inside an `each`.
+   */
+  const entries = (
+    lines: Line[],
+    one: (line: Line) => { key: () => void; value: () => void } | { spread: () => void },
+    as: 'object' | 'tuples' = 'object',
+  ) => {
+    const [open, close] = as === 'object' ? ['{', '}'] : ['[', ']']
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!
+      if (line.keyword === 'else') fail('`else` follows the clauses of an `if`', line.start)
+      if (line.keyword === 'if') {
+        out.emit('...(', line.start)
+        for (;;) {
+          const branch = lines[i]!
+          const condition =
+            branch === line ? branch.rest : /^if\s+([\s\S]+)$/.exec(branch.rest)?.[1]
+          if (branch.children.length === 0)
+            fail('Write the clauses it chooses below it, indented', branch.start)
+          if (condition) {
+            out.emit('(')
+            expression(
+              condition,
+              branch === line
+                ? branch.restStart
+                : branch.restStart + branch.rest.indexOf(condition),
+            )
+            out.emit(') ? ')
+          }
+          out.emit(`${open}\n`)
+          entries(branch.children, one, as)
+          out.emit(close)
+          if (!condition) break
+          out.emit(' : ')
+          if (lines[i + 1]?.keyword !== 'else') {
+            out.emit(`${open}${close}`)
+            break
+          }
+          i++
+        }
+        out.emit('),\n')
+        continue
+      }
+      if (line.keyword === 'each') {
+        // `each x in list`, or `each [name, value] in Object.entries(vars)`.
+        const match = /^(\w+|\[\s*\w+(?:\s*,\s*\w+)*\s*\])\s+in\s+([\s\S]+)$/.exec(line.rest)
+        if (!match) fail('Write `each x in list`, then its clauses below it', line.restStart)
+        const [, pattern, list] = match as unknown as [string, string, string]
+        const names = pattern.match(/\w+/g)!
+        for (const name of names) declare(name, line.restStart + line.rest.indexOf(name))
+        out.emit(as === 'object' ? '...Object.fromEntries((' : '...(', line.start)
+        expression(list, line.restStart + line.rest.indexOf(list, pattern.length))
+        out.emit(`).flatMap((${pattern}) => `)
+        if (!unscoped) out.emit('((scope) => ')
+        out.emit('[\n')
+        entries(line.children, one, 'tuples')
+        out.emit(']')
+        if (!unscoped) out.emit(`)($flatScope({ ${names.join(', ')} }, scope))`)
+        out.emit(as === 'object' ? ')),\n' : '),\n')
+        continue
+      }
+      const entry = one(line)
+      if ('spread' in entry) {
+        out.emit(as === 'object' ? '...' : '...Object.entries(', line.start)
+        entry.spread()
+        if (as === 'tuples') out.emit(')')
+      } else {
+        out.emit('[', line.start)
+        entry.key()
+        out.emit(as === 'object' ? ']: ' : ', ')
+        entry.value()
+        if (as === 'tuples') out.emit(']')
+      }
+      out.emit(',\n')
+    }
+  }
+
+  /** Whether a clause is `keyword`, or a group of clauses that holds some: `each`, `if`, `else`. */
+  const holds =
+    (keyword: string) =>
+    (line: Line): boolean =>
+      line.keyword === keyword ||
+      (['each', 'if', 'else'].includes(line.keyword) && line.children.some(holds(keyword)))
+
+  /**
+   * A check of the code in words, `code doesn't call sum` (`codeVerbs`), on `code`, or else an expression,
+   * such as `code.toSatisfy(…)`. A name may be a value, `code calls #name`; what `matches` takes is a regular expression.
+   */
+  const codeCheck = (text: string, start: number) => {
+    const match = /^code\s+(?:(doesn't|does not)\s+)?(\w+)\s+([\s\S]+)$/.exec(text)
+    const method = match && codeVerbs[match[2]!]
+    if (!match || !method) {
+      if (/^code\b(?!\.)/.test(text))
+        fail(
+          "Write `code matches /…/`, `code calls name`, `code imports name`, `code uses for`, `code defines name`, or `code doesn't …`",
+          start,
+        )
+      expression(text, start)
+      return
+    }
+    const argument = match[3]!
+    const at = start + text.lastIndexOf(argument)
+    out.emit(`code${match[1] ? '.not' : ''}.${method}(`, start)
+    if (method === 'toMatch') expression(argument, at)
+    else sentence(argument, at)
+    out.emit(')')
+  }
+
+  type Shared = { given?: Line; model?: Line; checker?: Line }
+
+  /** The Python of a clause, or the name of the constant that holds it once when the exercise shares it. */
+  const sharedPython = (line: Line, shared: Shared) => {
+    const name = (['given', 'model', 'checker'] as const).find((key) => shared[key] === line)
+    if (name) out.emit(`$${name}`, line.start)
+    else python(line)
+  }
+
+  /** A check of a Python exercise: what it checks, in words or as an expression, and what it knows. */
+  const check = (line: Line, shared: Shared) => {
+    if (line.rest === '')
+      fail('Write what the check tells the student: `check The example`', line.start)
+    return { key: () => sentence(line.rest, line.restStart), value: () => assertion(line, shared) }
+  }
+
+  const assertion = (line: Line, shared: Shared) => {
+    const isMistakes = holds('mistake')
+    const body = line.children.filter((l) => !checkKeywords.has(l.keyword) && !isMistakes(l))
+    const subs = line.children.filter((l) => checkKeywords.has(l.keyword) || isMistakes(l))
+    const first = body[0] ?? fail('Write what the check checks below it, indented', line.start)
+    const sub = (keyword: string) => subs.find((l) => l.keyword === keyword)
+    const given = sub('given') ?? shared.given
+    const mistakes = subs.filter(isMistakes)
+    const within = sub('within')
+    const points = sub('points')
+    const text = source.slice(first.start, first.end)
+    const at = (part: string) => first.start + text.indexOf(part)
+    const only = () => {
+      if (body.length > 1) fail('A check checks one thing: write another `check`', body[1]!.start)
+    }
+    /** The settings of the check, those it can't take refused: mistakes written as Python, or as values. */
+    const settings = (
+      mistakesAs: 'python' | 'value' | 'none',
+      allows: { given?: boolean; error?: boolean; points?: boolean },
+    ) => {
+      const parts: (() => void)[] = []
+      if (given && allows.given)
+        parts.push(() => (out.emit('given: '), sharedPython(given, shared)))
+      else if (sub('given'))
+        fail("This check runs the student's code alone: it takes no `given`", sub('given')!.start)
+      for (const [line, key, allowed] of [
+        [within, 'error', allows.error],
+        [points, 'points', allows.points],
+      ] as const) {
+        if (!line) continue
+        if (!allowed) fail(`This check takes no \`${line.keyword}\``, line.start)
+        parts.push(() => {
+          out.emit(`${key}: `, line.start)
+          expression(clause(line).text, clause(line).start)
+        })
+      }
+      if (mistakes.length > 0) {
+        if (mistakesAs === 'none')
+          fail(
+            'This check knows no mistakes: write them as mistakes of the exercise, `mistake … when code …`',
+            mistakes[0]!.start,
+          )
+        parts.push(() => {
+          out.emit('mistakes: {\n')
+          entries(mistakes, (mistake) => {
+            if (mistake.keyword !== 'mistake')
+              fail(`A check knows \`mistake\`, not \`${mistake.keyword}\``, mistake.start)
+            const helper = /^from\s+([\s\S]+)$/.exec(mistake.rest)
+            if (helper && mistake.children.length === 0)
+              return {
+                spread: () =>
+                  expression(helper[1]!, mistake.restStart + mistake.rest.indexOf(helper[1]!)),
+              }
+            if (mistake.rest === '')
+              fail(
+                'Write what the coach says after `mistake`, then the wrong answer below it',
+                mistake.start,
+              )
+            if (mistake.children.length === 0)
+              fail('Write the wrong answer below it, as the right one is written', mistake.start)
+            return {
+              key: () => sentence(mistake.rest, mistake.restStart),
+              value: () => {
+                if (mistakesAs === 'python') python(mistake)
+                else {
+                  const below = mistake.children[0]!
+                  expression(source.slice(below.start, lastLine(mistake).end), below.start)
+                }
+              },
+            }
+          })
+          out.emit('}')
+        })
+      }
+      if (parts.length === 0) return
+      out.emit(', { ')
+      parts.forEach((part, i) => {
+        if (i > 0) out.emit(', ')
+        part()
+      })
+      out.emit(' }')
+    }
+    /** The Python a comparison reads: after its words, below them, or else the exercise's `model`. */
+    const model = (inline: string | undefined, inlineAt: number) => {
+      if (inline) pythonText(inline, inlineAt)
+      else if (first.children.length > 0) {
+        const begin = first.children[0]!.start - first.children[0]!.indent
+        const template = pythonTemplate(
+          source.slice(begin, lastLine(first).end),
+          (message, offset) => fail(message, begin + offset),
+        )
+        expression(template.code, begin, false, template.toText)
+      } else {
+        const own = sub('model') ?? shared.model
+        if (!own)
+          fail(
+            'Write the Python it equals, after `equals` or below it, or the `model` of the exercise',
+            first.start,
+          )
+        sharedPython(own!, shared)
+      }
+    }
+
+    if (/^(expect|code)\./.test(text)) {
+      if (subs.length > 0)
+        fail('A check written in TypeScript writes its settings itself', subs[0]!.start)
+      const end = lastLine(body.at(-1)!).end
+      expression(source.slice(first.start, end), first.start)
+      return
+    }
+    if (/^code\s/.test(text)) {
+      only()
+      settings('none', {})
+      codeCheck(source.slice(first.start, lastLine(first).end), first.start)
+      return
+    }
+    let match: RegExpExecArray | null
+    if ((match = /^(shows|prints)\s+([\s\S]+)$/.exec(text))) {
+      only()
+      out.emit(`expect.${match[1] === 'shows' ? 'toShow' : 'toPrint'}(`, first.start)
+      expression(match[2]!, at(match[2]!))
+      if (match[1] === 'shows') settings('value', { error: true })
+      else settings('none', {})
+      out.emit(')')
+      return
+    }
+    if ((match = /^(output|result)(?:\s+of\s+(.+?))?\s+equals(?:\s+(.+))?$/.exec(text))) {
+      only()
+      out.emit('expect', first.start)
+      if (match[2]) {
+        out.emit('.with(')
+        pythonText(match[2], at(match[2]))
+        out.emit(')')
+      }
+      out.emit(`.${match[1]}().toEqualThatOf(`)
+      model(match[3], match[3] ? first.start + text.lastIndexOf(match[3]) : 0)
+      settings('python', { given: true, error: true })
+      out.emit(')')
+      return
+    }
+    if ((match = /^plots\s+(.+)\s+on\s+\[(.+)\]$/.exec(text))) {
+      only()
+      const bounds = splitTopLevel(match[2]!)
+      if (bounds.length !== 2) fail('Write the interval as `[a, b]`', at(match[2]!))
+      out.emit('expect.matplotlib.plot(', first.start)
+      pythonText(match[1]!, at(match[1]!))
+      const offset = at(match[2]!)
+      for (const bound of bounds) {
+        out.emit(', ')
+        expression(bound.text, offset + bound.start)
+      }
+      settings('python', { error: true, points: true })
+      out.emit(')')
+      return
+    }
+    if ((match = /^axes\s+named(?:\s+(.+))?$/.exec(text))) {
+      only()
+      settings('none', {})
+      out.emit('expect.matplotlib.axesNamed(', first.start)
+      if (match[1]) expression(match[1], at(match[1]))
+      out.emit(')')
+      return
+    }
+    if ((match = /^([A-Za-z_]\w*)\s+exists$/.exec(text))) {
+      only()
+      settings('none', {})
+      out.emit(`expect.function('${match[1]}').toExist()`, first.start)
+      return
+    }
+    if ((match = /^(.+?)\s+(returns|raises|equals)(?:\s+(.+))?$/.exec(text))) {
+      only()
+      const [, call, verb, rest] = match as unknown as [string, string, string, string | undefined]
+      out.emit('expect.with(', first.start)
+      pythonText(call, first.start)
+      out.emit(')')
+      if (verb === 'returns') {
+        if (!rest) fail('Write what it returns: `f(2) returns 4`', first.start)
+        out.emit('.toReturn(')
+        expression(rest!, at(rest!))
+        settings('value', { error: true })
+      } else if (verb === 'raises') {
+        out.emit('.toRaise(')
+        if (rest) out.emit(JSON.stringify(rest), at(rest))
+        settings('none', {})
+      } else {
+        out.emit('.toEqual(')
+        model(rest, rest ? at(rest) : 0)
+        settings('python', { error: true })
+      }
+      out.emit(')')
+      return
+    }
+    // Calls of a function, compared with the model's, or judged by the checker.
+    // `prim(…)` is written in Python; `prim with NETWORK, 'A'` takes its arguments from values of the page.
+    const calls = body.map((l) => ({
+      line: l,
+      match:
+        /^([A-Za-z_]\w*)\(.*\)$/.exec(source.slice(l.start, l.end)) ??
+        /^([A-Za-z_]\w*) with (.+)$/.exec(source.slice(l.start, l.end)),
+    }))
+    const name = calls[0]!.match?.[1]
+    if (
+      name &&
+      calls.every((call) => call.match?.[1] === name && call.line.children.length === 0)
+    ) {
+      const model = sub('model') ?? (sub('checker') ? undefined : shared.model)
+      const checker = sub('checker') ?? (sub('model') ? undefined : shared.checker)
+      if (model && checker)
+        fail(
+          'The exercise has a `model` and a `checker`: write in the check which one judges these calls',
+          line.start,
+        )
+      if (!model && !checker)
+        fail(
+          'Write the `model` these calls are compared with, or the `checker` that judges them',
+          line.start,
+        )
+      out.emit(`expect.function('${name}').${model ? 'toBehaveLike' : 'toPass'}(`, first.start)
+      sharedPython((model ?? checker)!, shared)
+      out.emit(', [')
+      for (const call of calls) {
+        const values = call.match![2]
+        if (values === undefined)
+          pythonText(source.slice(call.line.start, call.line.end), call.line.start)
+        else {
+          out.emit('[')
+          expression(values, call.line.start + call.match![0].length - values.length)
+          out.emit(']')
+        }
+        out.emit(', ')
+      }
+      out.emit(']')
+      if (model) settings('python', { given: true, error: true })
+      else settings('none', {})
+      out.emit(')')
+      return
+    }
+    fail(
+      'A check is calls of one function, `knapsack([1, 3], [1, 4], 3)` one per line or `knapsack with weights, values, 3` from values of the page, or `shows …`, `prints …`, `output equals …`, `result of f(2) equals …`, `f(2) returns …`, `f(0) raises ValueError`, `plots … on [a, b]`, `axes named`, `f exists`, `code calls …`, or TypeScript, `expect.…`',
+      first.start,
+    )
+  }
+
+  /** A frequent mistake read in the code of a Python exercise, or those of a helper, `mistake from dualMistakes`. */
+  const codeMistake = (line: Line) => {
+    if (line.keyword !== 'mistake')
+      fail(`A Python exercise doesn't know \`${line.keyword}\` here`, line.start)
+    const helpers = /^from\s+([\s\S]+)$/.exec(line.rest)
+    if (helpers) {
+      if (line.children.length > 0)
+        fail(
+          'Write the mistakes of a helper on their own: `mistake from dualMistakes`',
+          line.children[0]!.start,
+        )
+      const names = splitTopLevel(helpers[1]!)
+      const start = line.restStart + line.rest.indexOf(helpers[1]!)
+      return {
+        spread: () => {
+          out.emit('{ ')
+          for (const name of names) {
+            out.emit('...')
+            raw(name.text, start + name.start)
+            out.emit('(code), ')
+          }
+          out.emit('}')
+        },
+      }
+    }
+    if (line.rest === '') fail('Write what the coach says after `mistake`', line.start)
+    const when = line.children.find((l) => l.keyword === 'when')
+    if (!when)
+      fail('Write `when`, the check of the code that passes when it makes the mistake', line.start)
+    for (const child of line.children)
+      if (child !== when)
+        fail(`A mistake of the code knows only \`when\`, not \`${child.keyword}\``, child.start)
+    return {
+      key: () => sentence(line.rest, line.restStart),
+      value: () => codeCheck(clause(when!).text, clause(when!).start),
+    }
+  }
+
+  /**
+   * The props of a Python exercise (`PythonCode`): its code, written as Python,
+   * its checks (`tests`), from `check` clauses and the `model`, `checker` and `given` they share,
+   * its frequent mistakes read in the code (`mistakes`), and, for an exercise of a page, its model answer.
+   */
+  const pythonProps = (lines: Line[], prop: Prop, exercise: boolean) => {
+    const find = (keyword: string) => lines.find((l) => l.keyword === keyword)
+    const shared = { given: find('given'), model: find('model'), checker: find('checker') }
+    const initial = find('initialCode')
+    if (initial) prop('initialCode', initial, () => python(initial))
+    for (const line of lines)
+      if (holds('check')(line) && holds('mistake')(line))
+        fail(`An \`${line.keyword}\` holds checks, or mistakes of the code, not both`, line.start)
+    const checks = lines.filter(holds('check'))
+    if (checks.length > 0)
+      prop('tests', checks[0]!, () => {
+        out.emit('(expect, code = expect.code) => {\n')
+        locals.add('expect').add('code')
+        for (const key of ['given', 'model', 'checker'] as const) {
+          const line = shared[key]
+          if (!line) continue
+          out.emit(`const $${key} = `, line.start)
+          python(line)
+          out.emit('\n')
+        }
+        out.emit('return {\n')
+        entries(checks, (line) => check(line, shared))
+        locals.delete('expect')
+        locals.delete('code')
+        out.emit('}\n}')
+      })
+    else if (shared.model ?? shared.checker)
+      fail(
+        'A `model` or a `checker` is what checks compare with: write the checks',
+        (shared.model ?? shared.checker)!.start,
+      )
+    const mistakes = lines.filter(holds('mistake'))
+    if (mistakes.length > 0)
+      prop('mistakes', mistakes[0]!, () => {
+        out.emit('(code) => ({\n')
+        locals.add('code')
+        entries(mistakes, codeMistake)
+        locals.delete('code')
+        out.emit('})')
+      })
+    const solution = find('solution')
+    if (solution) {
+      if (!exercise)
+        fail(
+          'A step is the same exercise on other data: write its model answer on the page, with its data',
+          solution.start,
+        )
+      prop('solution', solution, () => {
+        out.emit('{ code: ')
+        python(solution)
+        out.emit(' }')
+      })
+    }
+  }
+
+  /**
+   * An exercise of a page, `exercise Knapsack from PythonCode`, written once with its props:
+   * a component without props that gives the step, as a page writes it (`<Knapsack />`), which saves the same answers.
+   * Its clauses are those of a derived step's data, without scope: they read the module and its own values.
+   */
+  const exercise = (block: Line) => {
+    const match = /^(\w+)\s+from\s+([\w.]+)$/.exec(block.rest)
+    if (!match)
+      fail(
+        'Write `exercise Knapsack from PythonCode`: its name, and the step it is',
+        block.restStart,
+      )
+    const [, name, base] = match as unknown as [string, string, string]
+    unscoped = true
+    out.emit(`export const ${name} = () => {\n`, block.start)
+    const definitions = block.children.flatMap((line) => readDefinition(source, line) ?? [])
+    for (const value of definitions) {
+      out.emit('const ', value.line.start)
+      valueName(value).emit(' = ')
+      expression(value.text, value.start)
+      out.emit('\n')
+    }
+    out
+      .emit('return (\n<')
+      .emit(base, block.restStart + block.rest.lastIndexOf(base), true)
+      .emit('\n')
+    const prop: Prop = (prop, line, value) => {
+      out.emit(prop, line.start, prop === line.keyword).emit('={')
+      value()
+      out.emit('}\n')
+    }
+    const props = block.children.filter((line) => !definitions.some((d) => d.line === line))
+    for (const line of props.filter((l) => !pythonKeywords.has(l.keyword))) {
+      if (line.keyword === 'id' || line.keyword === 'skill') {
+        if (!skillId.test(line.rest))
+          fail(
+            `Write the ${line.keyword === 'id' ? "exercise's id, as its page saves it" : "skill's id"} as it is, \`${line.keyword} geometry/distance\``,
+            line.restStart,
+          )
+        prop(line.keyword, line, () => out.emit(JSON.stringify(line.rest), line.restStart))
+      } else prop(line.keyword, line, () => propValue(line))
+    }
+    pythonProps(
+      props.filter((l) => pythonKeywords.has(l.keyword)),
+      prop,
+      true,
+    )
+    out.emit('/>\n)\n}\n')
+    unscoped = false
+  }
+
+  /**
    * The data a derived step gives its base, a function of its own data:
    * each clause one of the base's props, an expression, or prose below it, as a prompt is,
    * after the step's values, which only these clauses read.
@@ -916,24 +1596,21 @@ export function compileStep(
     out = new Builder()
     for (const value of values) declare(value.name, value.line.start)
     caseValues = values
+    const prop: Prop = (name, line, value) => {
+      // The prop's name as it is written, so that the editor describes the base's prop on hover.
+      out.emit(name, line.start, name === line.keyword).emit(': ')
+      value()
+      out.emit(',\n')
+    }
     withCaseValues(() => {
       out.emit('({\n')
-      for (const line of props) {
-        // The prop's name as it is written, so that the editor describes the base's prop on hover.
-        out.emit(line.keyword, line.start, true).emit(': ')
-        // Prose below the clause, unless it opens an expression there: `choices` then `{` on the next line.
-        const below = line.children[0]
-        if (
-          line.rest === '' &&
-          below &&
-          !/^[[{(]/.test(source.slice(below.start, below.start + 1))
-        ) {
-          out.emit('<>\n')
-          promptLines(line.children)
-          out.emit('</>')
-        } else expression(clause(line).text, clause(line).start)
-        out.emit(',\n')
-      }
+      for (const line of props.filter((l) => !pythonKeywords.has(l.keyword)))
+        prop(line.keyword, line, () => propValue(line))
+      pythonProps(
+        props.filter((l) => pythonKeywords.has(l.keyword)),
+        prop,
+        false,
+      )
       out.emit('})')
     })
     caseValues = []
@@ -988,6 +1665,7 @@ export function compileStep(
   for (const line of lines) {
     if (line.keyword === 'step') step(line)
     else if (line.keyword === 'fragment') fragment(line)
+    else if (line.keyword === 'exercise') exercise(line)
     else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
   refuseCycles(asks, fail)

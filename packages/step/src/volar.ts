@@ -2,6 +2,7 @@ import type { IScriptSnapshot, LanguagePlugin, VirtualCode } from '@volar/langua
 import type {} from '@volar/typescript'
 import ts from 'typescript'
 import { compileStep } from './compile'
+import { findLang } from './lang'
 import { StepError } from './parse'
 
 /** A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses. */
@@ -28,7 +29,12 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
       const errors: StepError[] = []
       let compiled: ReturnType<typeof compileStep> | undefined
       try {
-        compiled = compileStep(source, path.split('/').at(-1)!, (error) => errors.push(error))
+        compiled = compileStep(
+          source,
+          path.split('/').at(-1)!,
+          (error) => errors.push(error),
+          findLang(path),
+        )
       } catch (error) {
         if (!(error instanceof StepError)) throw error
         errors.push(error)

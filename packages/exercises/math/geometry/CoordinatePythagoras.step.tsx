@@ -34,8 +34,7 @@ return AB
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-<p>Dans un repère orthonormé, on donne les points {$tex`A${scope.A.coordinates()}`} et {$tex`B${scope.B.coordinates()}`}.
-    Calcule la valeur exacte de la longueur {$tex`AB`}.</p>
+<p>Dans un repère orthonormé, on donne les points {$tex`A${scope.A.coordinates()}`} et {$tex`B${scope.B.coordinates()}`}. Calcule la valeur exacte de la longueur {$tex`AB`}.</p>
 {(scope.figure) ? <><AxesFigure from={scope.A.N()} to={scope.B.N()} names="ABC" triangle={scope.triangle} legs={scope.legs} />
 </> : null}
 <$Attempt>{$tex`AB =`} {scope.fields.attempt}</$Attempt>

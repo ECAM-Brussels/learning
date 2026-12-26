@@ -64,7 +64,7 @@ export const keywords: Keyword[] = [
     name: 'prompt',
     in: ['step'],
     summary:
-      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), une balise pour un composant (`<TriangleOf triangle={scope} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
+      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), `` `code` `` pour du code et `**…**` pour du gras, une balise pour un composant (`<TriangleOf triangle={scope} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
     example:
       'prompt\n  On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.\n  Calcule la longueur $#names$.\n  attempt $#names =$ #fields.attempt',
   },
@@ -196,7 +196,7 @@ export const keywords: Keyword[] = [
     name: 'when',
     in: ['mistake', 'explain', 'guide', 'branch'],
     summary:
-      "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.",
+      "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.\n\nDans un exercice Python, le `when` d'une erreur lit le code de l'étudiant·e : `when code calls np.arange`, `when code doesn't use for`, `when code matches /range\\(len/`, sans ses commentaires ni ses textes.",
     example: 'when attempt.isEqual(expected.negate())',
   },
   {
@@ -305,6 +305,157 @@ export const keywords: Keyword[] = [
     summary:
       "`move on` termine le guidage par la suite de la page, plutôt que par la question posée à nouveau, et sans question finale.\n\nPour une correction que l'étudiant·e n'a qu'à lire, comme un choix corrigé : la reposer n'apprendrait rien.",
     example: 'move on',
+  },
+  {
+    name: 'exercise',
+    in: ['top'],
+    summary:
+      "Un exercice qui n'apparaît qu'une fois, avec ses données écrites ici : un exercice Python (`exercise Knapsack from PythonCode`), son énoncé, ses vérifications et la solution modèle. Une page l'utilise comme un composant sans props, `<Knapsack />`, importé du fichier `.step.tsx` que le compilateur écrit à côté.\n\nSes clauses sont les props de l'exercice de base : `id`, `skill`, `prompt`, `initialCode`, puis `model` et les `check`, les `mistake` lus dans le code et `solution`.\n\n**Pourquoi** : un exercice posé une seule fois n'a pas besoin de données à part ; l'écrire ici, sous la forme qu'un·e enseignant·e relit, garde l'énoncé, ce qui est vérifié et les erreurs reconnues côte à côte. Ses réponses sont enregistrées comme celles de l'exercice de base, sous son `id`.",
+    example:
+      'exercise MinCoins from PythonCode\n  skill algorithms/dynamic-programming/recurrence\n  prompt\n    Write `min_coins(coins, amount)`.\n  model\n    def min_coins(coins, amount): …\n  check The example\n    min_coins([1, 3, 4], 6)',
+  },
+  {
+    name: 'id',
+    in: ['exercise'],
+    summary:
+      "L'identifiant de l'exercice dans sa page, enregistré avec chaque réponse : il retrouve la réponse de l'étudiant·e quand la page se recharge, et sert d'ancre (`#knapsack`).\n\n**Ne le changez jamais** une fois l'exercice publié : les réponses déjà données seraient perdues pour l'étudiant·e.",
+    example: 'id dp-fib-calls',
+  },
+  {
+    name: 'skill',
+    in: ['exercise'],
+    summary:
+      "La compétence que l'exercice travaille, un identifiant du graphe des compétences (`packages/skills`) : chaque réponse compte pour la maîtrise de cette compétence.\n\n**Pourquoi** : une compétence est une notion, pas une question ; plusieurs exercices la partagent.",
+    example: 'skill algorithms/dynamic-programming/memoization',
+  },
+  {
+    name: 'prompt',
+    in: ['exercise'],
+    summary:
+      'L\'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `` `code` `` pour du code, `**…**` pour du gras, `$…$` pour une formule, `#nom` pour une valeur de la page, une balise pour un composant (`<SmallWeb />`).\n\nLe compilateur vérifie la typographie française (espaces insécables avant `?`, `:`…) et l\'écriture inclusive, sauf dans un cours en anglais (`lang="en"` dans son `_layout.tsx`).',
+    example:
+      'prompt\n  Write `knapsack(weights, values, capacity)`.\n\n  **Example**: `knapsack([1, 3], [1, 4], 3)` is 4.',
+  },
+  {
+    name: 'math',
+    in: ['exercise'],
+    summary:
+      "Ajoute NumPy et les nombres duaux au Python de l'exercice, et affiche les graphiques de Matplotlib.",
+    example: 'math',
+  },
+  {
+    name: 'mode',
+    in: ['exercise', 'step'],
+    summary:
+      "Quand le code de l'étudiant·e s'exécute : à chaque modification par défaut, ou `'manual'`, seulement quand il ou elle clique sur Exécuter, pour un programme long à tourner (une optimisation, une boucle de milliers de pas).",
+    example: "mode 'manual'",
+  },
+  {
+    name: 'layout',
+    in: ['exercise'],
+    summary:
+      "`'side'` place le graphique et la console à droite de l'éditeur, comme dans un bac à sable.",
+    example: "layout 'side'",
+  },
+  {
+    name: 'explainErrors',
+    in: ['exercise'],
+    summary:
+      "`false` n'affiche que le message d'erreur de Python, sans l'explication du coach : quand l'exercice porte justement sur la lecture d'une erreur.",
+    example: 'explainErrors false',
+  },
+  {
+    name: 'initialCode',
+    in: ['exercise', 'step'],
+    summary:
+      "Le code que l'éditeur affiche au départ, en Python, en dessous. Il s'exécute dès qu'il apparaît : mettez `pass` dans une fonction encore vide.\n\n`#{expression}` y insère une valeur de la page, `#{n}` ; `\\#{` écrit le signe tel quel.",
+    example: 'initialCode\n  def fib(n):\n      pass',
+  },
+  {
+    name: 'model',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      "Une solution juste, en Python, en dessous, à laquelle les `check` comparent le programme de l'étudiant·e : chaque appel écrit dans un `check` est fait aux deux fonctions, et les résultats doivent être égaux.\n\nÉcrit au niveau de l'exercice, il sert à tous ses `check` ; écrit dans un `check`, à lui seul.\n\n**Pourquoi** : comparer à une solution évite d'écrire à la main la valeur attendue de chaque appel, et l'étudiant·e voit, pour un appel qui échoue, ce que son programme donne et ce qui était attendu. Le modèle n'est jamais montré.",
+    example: 'model\n  def fib(n):\n      return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
+  },
+  {
+    name: 'checker',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      "Une fonction Python, `check(f, *arguments)`, qui juge un appel quand plusieurs réponses sont justes (un ordre topologique, un chemin parmi d'autres) : elle appelle la fonction de l'étudiant·e et renvoie un message qui explique ce qui ne va pas, ou rien si c'est juste.\n\nComme `model`, elle sert à tous les `check` de l'exercice, ou au seul `check` où elle est écrite.",
+    example:
+      'checker\n  def check(knapsack_items, weights, values, capacity):\n      …\n      if weight > capacity:\n          return f"the items weigh {weight}, more than {capacity}"',
+  },
+  {
+    name: 'given',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      "Du code Python, en dessous, exécuté avant le modèle, comme le programme de l'étudiant·e l'exécute avant sa réponse : les imports et les variables que l'énoncé donne (`import numpy as np`, `x = 1`).",
+    example: 'given\n  import numpy as np\n  f = lambda x: np.sin(x)',
+  },
+  {
+    name: 'check',
+    in: ['exercise', 'step', 'each', 'if', 'else'],
+    summary:
+      "Une vérification, que l'étudiant·e voit dans la liste, avec son texte, cochée ou non. En dessous, ce qu'elle vérifie :\n\n- des appels de la fonction écrite, un par ligne, en Python, `knapsack([1, 3], [1, 4], 3)`, comparés au `model` (ou jugés par le `checker`) ; `prim with NETWORK` l'appelle avec une valeur de la page ;\n- `f(2) returns 4`, `f(0) raises ValueError`, `x equals np.pi` ;\n- `shows 21` ou `prints 21`, ce que le programme affiche ;\n- `output equals …` (ou `result of f(2) equals …`) : la dernière valeur calculée, comparée à celle d'un code Python écrit sur la ligne ou en dessous ;\n- `plots np.sin(x) on [0, 2 * np.pi]`, `axes named` ;\n- `f exists` ;\n- `code calls np.arange`, `code doesn't use for` : ce que le code contient, sans ses commentaires ni ses textes.\n\n`within 1e-9` accepte une erreur d'arrondi, et `mistake …` reconnaît une réponse fausse fréquente.\n\n**Pourquoi** : une vérification par idée (le cas simple, les cas limites, la rapidité) dit à l'étudiant·e ce qui marche déjà et ce qui reste à corriger.",
+    example:
+      'check The example\n  knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)\ncheck The number of calls\n  shows 21891',
+  },
+  {
+    name: 'within',
+    in: ['check'],
+    summary:
+      "L'erreur acceptée sur un nombre : `within 1e-9` accepte un résultat à $10^{-9}$ près.\n\n**Pourquoi** : un calcul en virgule flottante juste ne donne pas toujours exactement la valeur attendue, `0.1 + 0.2` par exemple.",
+    example: 'within 1e-9',
+  },
+  {
+    name: 'points',
+    in: ['check'],
+    summary: 'Le nombre de points où une courbe tracée (`plots …`) est comparée à celle attendue.',
+    example: 'points 50',
+  },
+  {
+    name: 'mistake',
+    in: ['check'],
+    summary:
+      "Une réponse fausse fréquente et ce que le coach dit quand le programme la donne : le texte sur la ligne, la valeur fausse en dessous, écrite comme la bonne (en Python pour `equals` et les appels comparés au modèle, en TypeScript pour `returns` et `shows`).\n\n`mistake from orderMistake(100)` prend celles qu'une fonction de la page donne.\n\nLa plus fréquente d'abord : la première reconnue est celle que l'étudiant·e lit.\n\n**Pourquoi** : « le résultat est faux » n'aide pas ; nommer l'erreur (l'intervalle ouvert, le nombre d'intervalles au lieu du nombre de points) dit où regarder.",
+    example: 'mistake You print fib(7), not fib(8).\n  13',
+  },
+  {
+    name: 'mistake',
+    in: ['exercise', 'step', 'each', 'if', 'else'],
+    summary:
+      "Une erreur lue dans le code de l'étudiant·e, et ce que le coach en dit : le texte sur la ligne, et en dessous `when` suivi de ce que le code contient, `when code calls np.arange`, `when code doesn't use for`, ou d'une condition en TypeScript.\n\n`mistake from dualMistakes` prend celles qu'une fonction partagée donne.\n\n**Pourquoi** : certaines erreurs se voient avant même de lancer le programme (une fonction interdite, une boucle oubliée) ; le dire tôt évite de chercher dans les résultats.",
+    example:
+      'mistake `np.arange` stops before its end: `np.linspace` includes it.\n  when code calls np.arange',
+  },
+  {
+    name: 'solution',
+    in: ['exercise'],
+    summary:
+      "Une réponse juste, en Python, en dessous, écrite comme un·e étudiant·e l'écrirait : `bun run test:solutions` la donne à l'exercice et échoue si une vérification la refuse. Elle n'est ni enregistrée ni envoyée au navigateur.\n\n**Pourquoi** : elle prouve que l'exercice est faisable tel qu'il est posé, et que ses vérifications acceptent une réponse juste qui n'est pas le modèle.",
+    example: 'solution\n  def fib(n):\n      return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
+  },
+  {
+    name: 'if',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      'Les vérifications, les erreurs ou les lignes écrites en dessous, seulement si la condition, en TypeScript, est vraie ; `else if` et `else` donnent les autres. Pour un exercice dont les vérifications dépendent de ses données : une méthode ou une autre, une moyenne demandée ou non.',
+    example: "if method === 'newton'\n  check The minimum\n    …\nelse\n  check …",
+  },
+  {
+    name: 'else',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      'Les lignes écrites en dessous, quand la condition du `if` qui précède est fausse ; `else if` en pose une autre.',
+    example: 'if average\n  mistake …\nelse\n  mistake …',
+  },
+  {
+    name: 'each',
+    in: ['exercise', 'step', 'check'],
+    summary:
+      "Les vérifications ou les erreurs écrites en dessous, une fois pour chaque élément d'une liste, sous le nom donné : `each n in range(-5, 6)`, ou `each [variable, value] in Object.entries(vars)` pour des paires.",
+    example: 'each other in listOtherMethods(method)\n  mistake You used the #other method.\n    …',
   },
 ]
 

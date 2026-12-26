@@ -146,7 +146,7 @@ choices:
       hypotenuseB: tex`${withNames(relations.hypotenuseB, scope.sides)}`,
       lengths: tex`${withNames(relations.lengths, scope.sides)}`,
     },
-answer: 'right',
+answer: 'right' as const,
 shuffle: true,
 })
 },

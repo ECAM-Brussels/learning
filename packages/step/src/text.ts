@@ -26,6 +26,14 @@ function findClosing(text: string, start: number, open = '{', close = '}') {
       const end = text.indexOf(c, i + 1)
       if (end < 0) return -1
       i = end
+    } else if (
+      c === '<' &&
+      /[A-Za-z>]/.test(text[i + 1] ?? '') &&
+      /(^|[({[,=:?&|!>]|return)\s*$/.test(text.slice(start + 1, i))
+    ) {
+      // JSX inside an expression, whose text may hold an apostrophe: `{<>when it isn't a wall</>}`.
+      i = findElementEnd(text, i)
+      if (i < 0) return -1
     } else if (c === open) depth++
     else if (c === close && --depth === 0) return i
   }
@@ -64,8 +72,9 @@ export function readValue(text: string, at: number): { start: number; end: numbe
 
 /**
  * Prose as JSX children: its text as it is, `$…$` a formula (`$$…$$` on a line of its own),
- * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX.
- * Braces are text, and LaTeX's in a formula: `$\frac{#a}{2}$`. `\#` writes `#`.
+ * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX,
+ * as Markdown writes them, `` `code` `` code, in which only `#value` is read, and `**…**` bold.
+ * Braces are text, and LaTeX's in a formula: `$\frac{#a}{2}$`. `\#`, `` \` `` and `\*` write the sign itself.
  * Its characters map back to `text`, from 0.
  * A `#` followed by no value is a mistake that leaves the rest whole: given `report`, it is reported there,
  * and the `#` written as it is, so that an editor still reads the file while the value is being typed.
@@ -80,11 +89,36 @@ export function proseToJsx(
   const out = new Builder()
   let i = 0
   let math: 'inline' | 'display' | undefined
+  let code: number | undefined
+  let bold: number | undefined
   while (i < text.length) {
     const c = text[i]!
     const next = text[i + 1]
     const value = c === '#' ? readValue(text, i) : undefined
-    if (value) {
+    if (
+      code !== undefined &&
+      !value &&
+      c !== '`' &&
+      !(c === '\\' && (next === '#' || next === '`'))
+    ) {
+      out.emit(
+        spaces[c] ?? reserved[c] ?? (c === '<' ? "{'<'}" : c),
+        i,
+        !(spaces[c] ?? reserved[c]) && c !== '<',
+      )
+      i++
+    } else if (!math && c === '`') {
+      out.emit(code === undefined ? '<code>' : '</code>', i)
+      code = code === undefined ? i : undefined
+      i++
+    } else if (!math && code === undefined && c === '*' && next === '*') {
+      out.emit(bold === undefined ? '<strong>' : '</strong>', i)
+      bold = bold === undefined ? i : undefined
+      i += 2
+    } else if (c === '\\' && (next === '`' || next === '*') && !math) {
+      out.emit(next, i + 1, true)
+      i += 2
+    } else if (value) {
       out
         .emit(math ? '${' : '{', i)
         .emit(text.slice(value.start, value.end), value.start, true)
@@ -117,6 +151,17 @@ export function proseToJsx(
       if (end < 0) throw new ProseError('This tag is never closed', i)
       out.emit(text.slice(i, end + 1), i, true)
       i = end + 1
+    } else if (
+      c === '\n' &&
+      /\S/.test(text.slice(0, i)) &&
+      text.slice(0, i).trimEnd().at(-1) !== '>' &&
+      /^[ \t]*[^\s<]/.test(text.slice(i + 1))
+    ) {
+      // Lines of prose join with a space, as in Markdown: JSX would drop a line break next to code or a value.
+      // Next to a tag, the line break stays, which JSX drops, as between blocks.
+      out.emit(' ', i)
+      i++
+      while (text[i] === ' ' || text[i] === '\t') i++
     } else if (spaces[c] ?? reserved[c]) {
       out.emit((spaces[c] ?? reserved[c])!, i)
       i++
@@ -126,10 +171,34 @@ export function proseToJsx(
     }
   }
   if (math) throw new ProseError('This formula is never closed', text.length)
+  if (code !== undefined) throw new ProseError('This ` is never closed', code)
+  if (bold !== undefined) throw new ProseError('This ** is never closed', bold)
   return out
 }
 
 /** Where a JSX tag that opens at `start` ends, its attributes' braces and strings skipped. */
+/** Where the JSX element opening at `start` ends, its children and closing tag included. */
+function findElementEnd(text: string, start: number) {
+  let depth = 0
+  for (let i = start; i < text.length; i++) {
+    const c = text[i]!
+    if (c === '{') {
+      i = findClosing(text, i)
+      if (i < 0) return -1
+    } else if (c === '<' && text[i + 1] === '/') {
+      i = text.indexOf('>', i)
+      if (i < 0) return -1
+      if (--depth === 0) return i
+    } else if (c === '<' && /[A-Za-z>]/.test(text[i + 1] ?? '')) {
+      i = findTagEnd(text, i)
+      if (i < 0) return -1
+      if (text[i - 1] !== '/') depth++
+      else if (depth === 0) return i
+    }
+  }
+  return -1
+}
+
 export function findTagEnd(text: string, start: number) {
   for (let i = start; i < text.length; i++) {
     const c = text[i]!
@@ -166,8 +235,11 @@ function maskProse(text: string) {
     const value = c === '#' ? readValue(text, i) : undefined
     let end: number
     if (value) end = value.end
-    else if (c === '\\' && text[i + 1] === '#') end = i + 2
-    else if (c === '$') {
+    else if (c === '\\' && /[#`*]/.test(text[i + 1] ?? '')) end = i + 2
+    else if (c === '`') {
+      const close = text.indexOf('`', i + 1)
+      end = close < 0 ? text.length : close + 1
+    } else if (c === '$') {
       const display = text[i + 1] === '$'
       const close = text.indexOf(display ? '$$' : '$', i + (display ? 2 : 1))
       end = close < 0 ? text.length : close + (display ? 2 : 1)

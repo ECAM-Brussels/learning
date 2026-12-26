@@ -3,7 +3,7 @@
 // `bun run typecheck` type-checks `.step` files themselves (`src/volar.ts`).
 import { $ } from 'bun'
 import { join, relative, resolve } from 'node:path'
-import { compileStep, locate, StepError } from './index'
+import { compileStep, findLang, locate, StepError } from './index'
 
 const root = join(import.meta.dir, '../..')
 const named = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
@@ -23,7 +23,7 @@ for (const path of paths) {
   const source = await Bun.file(path).text()
   let code: string
   try {
-    code = compileStep(source, path.split('/').at(-1)!).code
+    code = compileStep(source, path.split('/').at(-1)!, undefined, findLang(path)).code
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     const { line, column } = locate(source, error.offset)

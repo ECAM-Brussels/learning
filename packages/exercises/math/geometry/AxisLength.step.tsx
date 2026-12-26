@@ -34,8 +34,7 @@ return expected
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-<p>On donne {$tex`${scope.names[0]} ${scope.P.coordinates()}`} et {$tex`${scope.names[1]} ${scope.Q.coordinates()}`}.
-    Calcule la longueur {$tex`${scope.names}`}.</p>
+<p>On donne {$tex`${scope.names[0]} ${scope.P.coordinates()}`} et {$tex`${scope.names[1]} ${scope.Q.coordinates()}`}. Calcule la longueur {$tex`${scope.names}`}.</p>
 <$Attempt>{$tex`${scope.names} =`} {scope.fields.attempt}</$Attempt>
 </>)
 },

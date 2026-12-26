@@ -36,8 +36,7 @@ return AB
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-<p>Dans un repère orthonormé, on donne les points {$tex`A${scope.A.coordinates()}`} et {$tex`B${scope.B.coordinates()}`}.
-    Calcule les composantes du vecteur {$tex`\overrightarrow{AB}`}.</p>
+<p>Dans un repère orthonormé, on donne les points {$tex`A${scope.A.coordinates()}`} et {$tex`B${scope.B.coordinates()}`}. Calcule les composantes du vecteur {$tex`\overrightarrow{AB}`}.</p>
 {(scope.figure) ? <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" />
 </> : null}
 <$Attempt>{$tex`\overrightarrow{AB}`} ( {scope.fields.attemptX}{'\u202f'}; {scope.fields.attemptY} )</$Attempt>

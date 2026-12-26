@@ -45,7 +45,7 @@ describe('listKeywords', () => {
   test('offers the keywords of the block that the indentation puts the line in', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
-    expect(names(end)).toEqual(['step', 'fragment'])
+    expect(names(end)).toEqual(['step', 'fragment', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
     for (const name of ['tell', 'hint', 'choice', 'when', 'example', 'say', 'ask'])
@@ -82,21 +82,28 @@ for (const name of listed.split('\n').filter(Boolean))
     // The lines of a block are clauses; those of prose (a prompt, a text, a branch) are, but for its prose.
     const holders = new Set(keywords.flatMap((keyword) => keyword.in))
     const prose = new Set(['prompt', ...texts, 'if', 'else'])
-    const clauses = (all: Line[]): Line[] =>
+    // The lines of a Python exercise's `check` are what it checks, and those of its `mistake` the wrong value.
+    const inCheck = new Set(keywords.filter((k) => k.in.includes('check')).map((k) => k.name))
+    const clauses = (all: Line[], checking = false): Line[] =>
       all.flatMap((line) => [
         line,
         ...(holders.has(line.keyword)
           ? clauses(
               prose.has(line.keyword)
                 ? line.children.filter((l) => ['attempt', 'if', 'else'].includes(l.keyword))
-                : line.children,
+                : line.keyword === 'check'
+                  ? line.children.filter((l) => inCheck.has(l.keyword))
+                  : line.keyword === 'mistake' && checking
+                    ? []
+                    : line.children,
+              checking || line.keyword === 'check',
             )
           : []),
       ])
     const stepKeywords = new Set(keywords.filter((k) => k.in.includes('step')).map((k) => k.name))
     // The other lines of a derived step, `step T from MultipleChoice`, are its base's props, which TypeScript describes.
     const blocks = parseLines(text)
-      .filter((l) => l.keyword === 'step' || l.keyword === 'fragment')
+      .filter((l) => ['step', 'fragment', 'exercise'].includes(l.keyword))
       .map((l) =>
         l.rest.includes(' from ')
           ? { ...l, children: l.children.filter((c) => stepKeywords.has(c.keyword)) }

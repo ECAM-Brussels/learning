@@ -103,7 +103,7 @@ choices:
       other: relate(scope, scope.others[0]!.fn, scope.ratio.num, scope.ratio.den),
       another: relate(scope, scope.others[1]!.fn, scope.ratio.num, scope.ratio.den),
     },
-answer: 'right',
+answer: 'right' as const,
 shuffle: true,
 }))($flatScope({ others: Object.values(ratios).filter((other) => other.fn !== scope.ratio.fn) }, scope))
 },

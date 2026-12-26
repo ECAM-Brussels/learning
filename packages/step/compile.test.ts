@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import ts from 'typescript'
-import { compileStep, locate, StepError } from './index'
+import { compileStep, findLang, locate, StepError } from './index'
 import { readScope } from './src/scope'
 import { proseToJsx } from './src/text'
 
@@ -759,7 +760,7 @@ describe('what a .step file no longer has to write', () => {
     ])
     expect(code).toContain('export const T = $createDerivedStep(MultipleChoice, {\nschema: D,')
     expect(code).toContain(
-      "return ((scope) => ({\nprompt: <>\n<p>Quel côté{'\\u202f'}?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($flatScope({ names: scope.sides.join() }, scope))",
+      "return ((scope) => ({\nprompt: <>\n<p>Quel côté{'\\u202f'}?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a' as const,\n}))($flatScope({ names: scope.sides.join() }, scope))",
     )
   })
 })
@@ -892,4 +893,135 @@ test('refuses a value that nothing reads, or has TypeScript check that a fragmen
   expect(checked).toContain('$checkRead([scaffold, ])')
   expect(checked).toContain("read('from')")
   expect(checked).not.toContain("read('expected')")
+})
+
+describe('Python exercises', () => {
+  const compile = (lines: string[], lang?: string) =>
+    compileStep([...lines, ''].join('\n'), 'S.step', undefined, lang).code
+  const exercise = (lines: string[]) => [
+    "import { PythonCode } from '@learning/exercises/python/Code'",
+    'exercise Fib from PythonCode',
+    '  id fib',
+    '  skill algorithms/recursion',
+    '  model',
+    '    def fib(n):',
+    '        return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
+    ...lines,
+  ]
+
+  test('an exercise is the component a page shows, its id and skill as they were saved', () => {
+    const code = compile(exercise(['  check Les petits cas', '    fib(0)']))
+    expect(code).toContain(
+      'export const Fib = () => {\nreturn (\n<PythonCode\nid={"fib"}\nskill={"algorithms/recursion"}',
+    )
+  })
+
+  test("calls of the student's function are compared with the model's, written in Python or taken from the page", () => {
+    const code = compile(
+      exercise([
+        '  check Les petits cas',
+        '    fib(0)',
+        '    fib(#{2 + 1})',
+        '    fib with sizes[0]',
+      ]),
+    )
+    expect(code).toContain(
+      "expect.function('fib').toBehaveLike($model, [`fib(0)`, `fib(${2 + 1})`, [sizes[0]], ])",
+    )
+  })
+
+  test('each check reads as what it asks, and a wrong answer it knows names its mistake', () => {
+    const code = compile(
+      exercise([
+        '  check fib(2) vaut 2',
+        '    fib(2) returns 2',
+        '  check Affiche 21',
+        '    shows 21',
+        '    mistake Tu affiches fib(7) au lieu de fib(8).',
+        '      13',
+        '  check Sans `min`',
+        "    code doesn't call min",
+      ]),
+    )
+    expect(code).toContain('[`fib(2) vaut 2`]: expect.with(`fib(2)`).toReturn(2),')
+    expect(code).toContain(
+      '[`Affiche 21`]: expect.toShow(21, { mistakes: {\n[`Tu affiches fib(7) au lieu de fib(8).`]: 13,\n} }),',
+    )
+    expect(code).toContain('[`Sans \\`min\\``]: code.not.toCall(`min`),')
+  })
+
+  test('a mistake read in the code is said when its condition holds', () => {
+    const code = compile(
+      exercise([
+        '  check C',
+        '    fib(0)',
+        '  mistake Tu utilises une boucle.',
+        '    when code matches /for /',
+      ]),
+    )
+    expect(code).toContain(
+      'mistakes={(code) => ({\n[`Tu utilises une boucle.`]: code.toMatch(/for /),\n})}',
+    )
+  })
+
+  test('Python keeps its own #, #{…} inserts a value, and \\#{ writes it as it is', () => {
+    const code = compile(
+      exercise([
+        '  check C',
+        '    fib(0)',
+        '  solution',
+        '    def fib(n):',
+        '        # \\#{n} #{n}',
+        '        return 1',
+      ]),
+    )
+    expect(code).toContain('solution={{ code: `def fib(n):\n    # #{n} ${n}\n    return 1` }}')
+  })
+
+  test('a step leaves its model answer to the page, which gives its data', () => {
+    expect(() =>
+      compile([
+        "import { PythonCode } from '@learning/exercises/python/Code'",
+        'step S from PythonCode',
+        '  data D',
+        '  solution',
+        '    pass',
+      ]),
+    ).toThrow(
+      'A step is the same exercise on other data: write its model answer on the page, with its data',
+    )
+  })
+
+  test('the lines of a paragraph join with a space, even next to code, and one may start with a tag', () => {
+    const code = compile(
+      exercise([
+        '  check C',
+        '    fib(0)',
+        '  prompt',
+        '    Écrivez `fib(n)`.',
+        '    `fib(0)` vaut 1.',
+        '',
+        '    <em>Note</em>\u00a0: lisez le cours.',
+      ]),
+    )
+    expect(code).toContain(
+      "<p>Écrivez <code>fib(n)</code>. <code>fib(0)</code> vaut 1.</p>\n<p><em>Note</em>{'\\u00a0'}: lisez le cours.</p>",
+    )
+  })
+
+  test('a course in English is spared the French typography', () => {
+    const prompt = ['  check C', '    fib(0)', '  prompt', '    **Example**: `fib(3)` is 3.']
+    expect(() => compile(exercise(prompt))).toThrow('Put a no-break space (U+00A0) before “:”')
+    expect(compile(exercise(prompt), 'en')).toContain(
+      '<p><strong>Example</strong>: <code>fib(3)</code> is 3.</p>',
+    )
+  })
+})
+
+describe('findLang', () => {
+  const root = join(import.meta.dir, '../..')
+  test("reads a course's language from its layout, French when it gives none", () => {
+    expect(findLang(join(root, 'content/SA4T/exam/_greedy.step'))).toBe('en')
+    expect(findLang(join(root, 'content/MN1M/01-python/_review.step'))).toBe('fr')
+  })
 })

@@ -1,7 +1,7 @@
 import { $ } from 'bun'
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { compileStep } from './index'
+import { compileStep, findLang } from './index'
 
 const root = join(import.meta.dir, '../..')
 const listed = await $`git ls-files --cached --others --exclude-standard -- '*.step'`
@@ -13,7 +13,12 @@ const listed = await $`git ls-files --cached --others --exclude-standard -- '*.s
 for (const name of listed.split('\n').filter(Boolean))
   test(`${name}.tsx is what ${name} compiles to`, async () => {
     const path = join(root, name)
-    const code = compileStep(await Bun.file(path).text(), name.split('/').at(-1)!).code
+    const code = compileStep(
+      await Bun.file(path).text(),
+      name.split('/').at(-1)!,
+      undefined,
+      findLang(path),
+    ).code
     const target = Bun.file(`${path}.tsx`)
     const current = (await target.exists()) ? await target.text() : undefined
     if (current !== code && !process.env.CI) await Bun.write(target, code)
