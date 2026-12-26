@@ -4,7 +4,7 @@ import { readValue } from './text'
  * A text as a TypeScript template literal, and where each of its characters comes from in the text:
  * `undefined` for those the conversion writes, such as the backticks around it.
  */
-export type Template = { code: string; toText: (offset: number) => number | undefined }
+type Template = { code: string; toText: (offset: number) => number | undefined }
 
 /** Where a `{` at `start` closes, strings and nested braces skipped, or -1. */
 function findBrace(text: string, start: number) {
