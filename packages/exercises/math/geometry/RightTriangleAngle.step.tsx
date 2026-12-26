@@ -1,21 +1,125 @@
 // Generated from RightTriangleAngle.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { describeRounding, gives, schemas } from '@learning/core'
-import { RightTriangleFigure } from './RightTriangle'
-import { AngleRelation, sameAngle, sidesOfAngle } from './TrigonometricRatios'
-import {
-  RightTriangleAngleData,
-  computeRadians,
-  describeRoundingRule,
-  findOtherRatioAngles,
-  findRounding,
-  findSwappedSidesAngles,
-  isFromRoundedRatio,
-  isRoundedToFewer,
-  rightAngle,
-  roundTo,
-} from './RightTriangleAngle.helpers'
+// helpers: copied from the .step file
+
+/**
+ * What a page gives this exercise: a right triangle by two of its sides and its vertices, and the acute angle asked,
+ * `<RightTriangleAngle a="3" b="4" vertices="ABC" angle="A" />`, which asks for `\widehat{A} \approx 36,9°`;
+ * then the unit (`unit`, degrees by default), the decimals (`decimals`, 1 by default), or an exact answer (`exact`).
+ * The exercise finds the ratio the two known sides give, here the tangent.
+ * Data that give no such angle are refused, with a message for the teacher.
+ */
+export const RightTriangleAngleData = v.pipe(
+  v.object({
+    ...angleTriangleEntries,
+    /** The unit of the answer, degrees by default. */
+    unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
+    /** How many decimals a rounded answer has, 1 by default. */
+    decimals: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 1),
+    /** Whether the answer must be exact, such as `30` or `\arctan(\frac{4}{3})`, rather than rounded. */
+    exact: v.optional(v.boolean(), false),
+  }),
+  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+    const triangle = completeAngle(value)
+    if (typeof triangle !== 'string') return triangle
+    addIssue({ message: `${triangle} of RightTriangleAngle` })
+    return NEVER
+  }),
+)
+
+export type Data = v.InferOutput<typeof RightTriangleAngleData>
+
+/** The question, with the angle asked in radians (`radians`) and as expected, in the unit asked (`expected`). */
+export type Question = Data & { radians: Expression<'output'>; expected: Expression<'output'> }
+
+/** The angle in the unit asked, from its measure in radians. */
+const inUnit = (data: Data, radians: Expression<'output'>) =>
+  data.unit === 'degrees' ? radians.toDegrees() : radians
+
+/** The angle asked, in radians, from the two known sides: `\arctan(\frac{3}{4})` at `A` for the legs `BC = 3` and `AC = 4`. */
+export const computeRadians = (data: Data) =>
+  expr(`${data.ratio.inverse}\\left(\\frac{${data.ratio.num}}{${data.ratio.den}}\\right)`).subs(
+    known(data),
+  )
+
+/** A right angle in the unit asked: `90` in degrees, `\frac{\pi}{2}` in radians. */
+export const rightAngle = (unit: Data['unit']) =>
+  expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}')
+
+/** The wrong angles of a student who swaps the opposite and adjacent sides, the ratio upside down: `\arctan(\frac{4}{3})` rather than `\arctan(\frac{3}{4})`. */
+export const findSwappedSidesAngles = (data: Data) =>
+  angleFrom(data, data.ratio.inverse, data.ratio.den, data.ratio.num)
+
+/** A number rounded to so many decimals: `36,87` to 1 decimal is `36,9`. */
+export const roundTo = (value: Expression<'output'>, decimals: number) => expr(value.N(decimals))
+
+/** The angle a ratio of two sides gives, in the unit asked: `\arcsin(\frac{3}{5})`; none when a sine or a cosine would be above 1. */
+export const angleFrom = (data: Data, inverse: string, num: string, den: string) => {
+  const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
+  return inverse !== '\\arctan' && !(Math.abs(ratio.N()) <= 1)
+    ? []
+    : [inUnit(data, expr(`${inverse}\\left(x\\right)`).subs({ x: ratio }))]
+}
+
+/** How close an answer must be to count, from the decimals asked. */
+const errorFor = (data: Data) => 10 ** -data.decimals
+
+/** To how many decimals, fewer than asked, the student rounded the angle: 0 for `37` when `36,9` is asked; `53` counts as `53,0`. */
+export async function findRounding({
+  attempt,
+  ...data
+}: Question & { attempt: Expression<'output'> }) {
+  for (let k = 0; k < (data.exact ? 0 : data.decimals); k++)
+    if (
+      Math.abs(attempt.N() - data.expected.N(k)) < 1e-9 ||
+      (await attempt.isRoundingOf(data.expected, k))
+    )
+      return k
+  return null
+}
+
+/** Whether the student rounded the angle to fewer decimals than asked: `37` when `36,9` is asked. */
+export const isRoundedToFewer = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRounding(data)) !== null
+
+/** Whether the student rounded the ratio before finding the angle: `\arctan(0,8) = 38,7°` rather than `\arctan(\frac{3}{4}) = 36,9°`. */
+export const isFromRoundedRatio = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRatioRounding(data, data.attempt)) !== undefined
+
+/** To how many decimals the student rounded the ratio before finding the angle, 0, 1 or 2; none when the angle doesn't come from a rounded ratio. */
+export async function findRatioRounding(data: Question, answer: Expression<'output'>) {
+  const error = errorFor(data)
+  const value = data.ratio.value.N()
+  for (const k of [0, 1, 2]) {
+    const ratio = Math.round(value * 10 ** k) / 10 ** k
+    if (ratio === value || (data.ratio.fn !== '\\tan' && Math.abs(ratio) > 1)) continue
+    const radians = expr(`${data.ratio.inverse}\\left(x\\right)`).subs({ x: expr(ratio) })
+    const angle = data.unit === 'degrees' ? radians.toDegrees() : radians
+    if (!(await angle.isEqual(data.expected, error)) && (await answer.isEqual(angle, error)))
+      return k
+  }
+}
+
+/** The wrong angles of a student who uses another ratio than the right one with the two known sides: `\arcsin(\frac{3}{4})` for the legs 3 and 4. */
+export const findOtherRatioAngles = (data: Data) =>
+  Object.values(ratios)
+    .filter((ratio) => ratio.fn !== data.ratio.fn)
+    .flatMap((ratio) => [
+      ...angleFrom(data, ratio.inverse, data.ratio.num, data.ratio.den),
+      ...angleFrom(data, ratio.inverse, data.ratio.den, data.ratio.num),
+    ])
+
+/** How to round to so many decimals, in words, for what the coach says: « garder un chiffre après la virgule, en regardant le suivant » for 1. */
+export const describeRoundingRule = (decimals: number) =>
+  decimals === 0
+    ? "prendre l'entier le plus proche"
+    : `garder ${decimals === 1 ? 'un chiffre' : `${decimals} chiffres`} après la virgule, en regardant le suivant`
+// end of helpers
+import * as v from 'valibot'
+import { describeRounding, gives, schemas, expr, type Expression } from '@learning/core'
+import { RightTriangleFigure, known } from './RightTriangle'
+import { sameAngle, AngleRelation, sidesOfAngle, angleTriangleEntries, completeAngle, ratios } from './TrigonometricRatios.step.tsx'
 /**
  * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
  * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`,

@@ -1,6 +1,6 @@
 import ts from 'typescript'
 import { Builder } from './map'
-import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
+import { clauseText, findHelpers, lastLine, type Line, parseLines, StepError } from './parse'
 import { pythonTemplate, textTemplate } from './python'
 import { readScope } from './scope'
 import { checkProse, findTagEnd, ProseError, proseToJsx, readValue } from './text'
@@ -172,11 +172,15 @@ export function compileStep(
   },
   lang = 'fr',
 ): Builder {
-  const lines = parseLines(source)
+  const helpers = findHelpers(source)
+  const lines = parseLines(source.slice(0, helpers?.marker ?? source.length))
   let out = new Builder()
   const verbatim = lines.filter((line) => !blocks.has(line.keyword))
   const known = findDeclarations(
-    verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
+    [
+      ...verbatim.map((line) => source.slice(line.start, lastLine(line).end)),
+      helpers?.code ?? '',
+    ].join('\n'),
   )
   for (const line of lines)
     if (blocks.has(line.keyword)) known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
@@ -191,6 +195,13 @@ export function compileStep(
         )
         .join(''),
   )
+  // First, as a step reads its data's schema, or any constant, as soon as the module loads.
+  // Between marks, the only code of the file that ESLint reports on (`eslint/step-helpers.js`).
+  if (helpers)
+    out
+      .emit('// helpers: copied from the .step file\n')
+      .emit(helpers.code, helpers.start, true)
+      .emit('\n// end of helpers\n')
 
   const fail = (message: string, offset: number): never => {
     throw new StepError(message, offset)
@@ -943,6 +954,26 @@ export function compileStep(
       }
       out.emit('],\n')
     }
+    const correct = lines.find((l) => l.keyword === 'correct')
+    if (correct) {
+      // Its values are computed after a wrong answer only: a correct one reads the step's.
+      const text = source.slice(correct.start, lastLine(correct).end)
+      for (const value of values)
+        if (new RegExp(`\\b${value.name}\\b`).test(text))
+          fail(
+            `\`${value.name}\` is computed after a wrong answer only: make it a value of the step`,
+            correct.start,
+          )
+      for (const child of correct.children)
+        if (!['when', 'say'].includes(child.keyword))
+          fail(`What a correct answer gets is a \`say\`, and a \`when\``, child.start)
+      if (!correct.children.some((child) => child.keyword === 'say'))
+        fail('Write what the coach says after a correct answer: `say …`', correct.start)
+      out.emit('correct: { ', correct.start)
+      whenClause(correct.children, false)
+      texts(correct.children, ['say'])
+      out.emit('},\n')
+    }
     for (const line of lines)
       if (
         ![
@@ -954,6 +985,7 @@ export function compileStep(
           'explain',
           'mistake',
           'guide',
+          'correct',
         ].includes(line.keyword) &&
         !values.some((value) => value.line === line)
       )

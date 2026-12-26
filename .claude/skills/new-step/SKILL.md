@@ -127,7 +127,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
   hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
-  What the language has no clause for stays TypeScript, in the same file or in the step's `.tsx`.
+  What the language has no clause for stays TypeScript, in the same file:
+  imports at the top, and the step's functions, data schemas and components below a `helpers` line, after the steps,
+  never in a file of their own (no `X.helpers.tsx`); another step imports them from `./X.step.tsx`.
+  A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
+  say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
+  ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
+  `correct` under `feedback` says something after a right answer, when its `when` holds; an `explain` without `when` follows any wrong one.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.

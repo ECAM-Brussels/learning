@@ -1,4 +1,4 @@
-import { type Line, parseLines } from './parse'
+import { findHelpers, type Line, parseLines } from './parse'
 
 /** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
 const chains = ['guide', 'each', 'fragment', 'mistake', 'scaffold']
@@ -23,6 +23,14 @@ export const keywords: Keyword[] = [
       "Un exercice : ce que la page affiche (`prompt`), ce que l'étudiant·e répond (`inputs`), comment c'est corrigé (`grade`) et ce que fait le coach après une réponse fausse (`feedback`).\n\nSes clauses suivent, en retrait, dans cet ordre : `name`, `skill`, `data`, `inputs`, des valeurs calculées (`expected = …`), `prompt`, `grade`, `feedback`, `migration`. Une page l'utilise comme un composant, `<AxisLength id=\"ac\" names=\"AC\" … />`, importé du fichier `.step.tsx` que le compilateur écrit à côté de celui-ci.\n\n`step T from MultipleChoice` pose un exercice existant sur des données propres : après `data` et ses valeurs, chaque clause est une prop de l'exercice de base (`prompt`, `choices`, `answer`…), une expression sur sa ligne ou un texte écrit en dessous.\n\n**Pourquoi** : un exercice écrit une fois sert sur plusieurs pages et dans les guidages d'autres exercices, avec ses données à lui ; chaque réponse est enregistrée avec ces données, si bien qu'on retrouve la question exacte que l'étudiant·e a vue.",
     example:
       "step AxisLength\n  name math/geometry/CoordinatePythagoras/AxisLength\n  skill geometry/distance\n  data AxisLengthData\n  inputs { attempt: 'exact' }",
+  },
+  {
+    name: 'helpers',
+    in: ['top'],
+    summary:
+      "La fin de ce que fait l'exercice : en dessous, du code TypeScript qu'il utilise, comme le calcul d'une valeur ou un dessin.\n\nPassez la souris sur le nom d'une de ces fonctions, là où l'exercice l'utilise : son commentaire dit ce qu'elle calcule.\n\n**Pourquoi** : l'exercice se lit sans ce code, tout en restant dans le même fichier.",
+    example:
+      '  grade attempt.isEqual(expected)\n\nhelpers\n\n/** La forme canonique a(x - h)^2 + k du polynôme. */\nexport async function findCanonicalForm(…) { … }',
   },
   {
     name: 'fragment',
@@ -157,9 +165,17 @@ export const keywords: Keyword[] = [
     name: 'explain',
     in: ['feedback'],
     summary:
-      "Une explication, dite après chaque réponse fausse pour laquelle son `when` est vrai, avant l'erreur ou le guidage qui suit.\n\nPar exemple, quand une factorisation n'est pas égale à l'expression, montrer son développement, puis guider vers la technique qui convient : l'explication dit ce qui est faux, le guidage comment s'y prendre.",
+      "Une explication, dite après chaque réponse fausse pour laquelle son `when` est vrai, ou après toute réponse fausse sans `when`, avant l'erreur ou le guidage qui suit.\n\nPar exemple, quand une factorisation n'est pas égale à l'expression, montrer son développement, puis guider vers la technique qui convient : l'explication dit ce qui est faux, le guidage comment s'y prendre.",
     example:
       "explain not-equal\n  when !equal\n  say Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient …",
+  },
+  {
+    name: 'correct',
+    in: ['feedback'],
+    summary:
+      "Ce que dit le coach après une réponse juste, quand son `when` est vrai, ou toujours sans `when` : par exemple une figure dessinée avec les valeurs de l'étudiant·e, que seule une réponse juste permet de dessiner.\n\nIl ne lit que les données, les réponses et les valeurs de l'exercice : celles du `feedback` ne se calculent qu'après une réponse fausse.",
+    example:
+      "correct\n  when figureOfAnswer !== null\n  say D'où vient cette identité : <DrawIdentity figure={figureOfAnswer} />",
   },
   {
     name: 'mistake',
@@ -201,7 +217,7 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'when',
-    in: ['mistake', 'explain', 'guide'],
+    in: ['mistake', 'explain', 'guide', 'correct'],
     summary:
       "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.\n\nDans un exercice Python, le `when` d'une erreur lit le code de l'étudiant·e : `when code calls np.arange`, `when code doesn't use for`, `when code matches /range\\(len/`, sans ses commentaires ni ses textes.",
     example: 'when attempt.isEqual(expected.negate())',
@@ -258,9 +274,9 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'say',
-    in: ['explain'],
+    in: ['explain', 'correct'],
     summary:
-      "Ce que dit l'explication, écrit comme un texte : formules `$…$`, valeurs `#nom`, composants.",
+      'Ce que dit le coach, écrit comme un texte : formules `$…$`, valeurs `#nom`, composants.',
     example: "say Ta réponse n'est pas égale à $#expr$.",
   },
   {
@@ -498,7 +514,9 @@ function findLastEnd(line: Line): number {
 
 /** What the keyword at `offset` of a `.step` file does, where it is written, or `undefined` elsewhere. */
 export function describeKeyword(source: string, offset: number) {
-  const found = findParents(parseLines(source), offset)
+  const helpers = findHelpers(source)
+  if (helpers && offset >= helpers.start) return undefined
+  const found = findParents(parseLines(source.slice(0, helpers?.start)), offset)
   if (!found) return undefined
   const [line, parent] = found
   if (offset > line.start + line.keyword.length) return undefined
@@ -514,6 +532,9 @@ export function describeKeyword(source: string, offset: number) {
 /** The keywords a line may start with, in the block that its indentation, at `offset`, puts it in. */
 export function listKeywords(source: string, offset: number) {
   const lineStart = source.lastIndexOf('\n', offset - 1) + 1
+  const helpers = findHelpers(source)
+  // Below `helpers`, TypeScript completes the code.
+  if (helpers && lineStart >= helpers.start) return []
   const indent = /^[ \t]*/.exec(source.slice(lineStart))![0].length
   // The block is the last line before this one indented less.
   const before = parseLines(source.slice(0, lineStart))

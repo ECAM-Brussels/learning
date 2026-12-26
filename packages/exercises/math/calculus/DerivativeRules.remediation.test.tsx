@@ -1,7 +1,7 @@
 import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
 import { describe, expect, test } from 'bun:test'
 import * as v from 'valibot'
-import { Derivative } from './Derivative'
+import { Derivative } from './Derivative.step.tsx'
 import { ChainRule, ChainRuleData, ProductRule, QuotientRule } from './DerivativeRules'
 
 describe('ChainRule', () => {

@@ -1167,3 +1167,84 @@ describe('a mistake a helper makes', () => {
     )
   })
 })
+
+describe('helpers', () => {
+  const source = [
+    'step S',
+    '  data D',
+    "  inputs { y: 'exact' }",
+    '  prompt',
+    '    attempt [y]',
+    '  grade y.isEqual(half(2))',
+    '',
+    'helpers',
+    '',
+    '/** Half of a number. */',
+    'export const half = (n: number) => n / 2',
+    'const D = { x: "exact" } as const',
+    '',
+  ].join('\n')
+
+  test('are copied as written, before the steps, which read their constants as the module loads', () => {
+    const { code } = compileStep(source, 'S.step')
+    const helpers = code.indexOf('export const half')
+    expect(helpers).toBeGreaterThan(-1)
+    expect(helpers).toBeLessThan(code.indexOf('export const S'))
+    expect(code).not.toMatch(/^helpers$/m)
+    // A helper is read from the module, not from the step's scope.
+    expect(code).toContain('half(2)')
+    expect(code).not.toContain('scope.half')
+  })
+
+  test('map each character back to the .step file, so that hover and errors land on the helper', () => {
+    const out = compileStep(source, 'S.step')
+    const mapped = out.createMappings(source).find((mapping) => {
+      const at = source.indexOf('export const half')
+      return mapping.sourceOffsets[0]! <= at && at < mapping.sourceOffsets[0]! + mapping.lengths[0]!
+    })
+    expect(mapped).toBeDefined()
+    const generated =
+      mapped!.generatedOffsets[0]! +
+      (source.indexOf('export const half') - mapped!.sourceOffsets[0]!)
+    expect(out.code.slice(generated).startsWith('export const half')).toBe(true)
+  })
+})
+
+describe('correct', () => {
+  const compile = (lines: string[]) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  doubled = y.multiply(2)',
+        '  prompt',
+        '    attempt [y]',
+        '  grade y.isEqual(1)',
+        '  feedback',
+        '    wrong = y.subtract(1)',
+        '    guide g',
+        '      say Regarde $#wrong$.',
+        "      test { y: '2' }",
+        ...lines.map((line) => `    ${line}`),
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+
+  test('says its text after a right answer, when its when holds', () => {
+    const code = compile(['correct', '  when doubled.isEqual(2)', '  say Bravo, $#doubled$.'])
+    expect(code).toContain('correct: {')
+    expect(code).toContain('when: (scope) => (scope.doubled.isEqual(2))')
+  })
+
+  test('refuses a value of the feedback, computed after a wrong answer only', () => {
+    expect(() => compile(['correct', '  say Bravo, $#wrong$.'])).toThrow(
+      '`wrong` is computed after a wrong answer only',
+    )
+  })
+
+  test('refuses a correct without say', () => {
+    expect(() => compile(['correct', '  when doubled.isEqual(2)'])).toThrow('say')
+  })
+})

@@ -150,3 +150,15 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
     }
   })
 }
+
+/**
+ * Tests the feedback of each step a module exports whose feedback `feedback({…})` made, as `testFeedback` does:
+ * a `.step` file's cases, each with the answers that lead to it, are its tests.
+ */
+export function testFeedbacks(module: Record<string, unknown>) {
+  for (const value of Object.values(module)) {
+    const step = value as Partial<AnyStep> | undefined
+    if (typeof value === 'function' && findSpec(step?.config?.feedback))
+      testFeedback(value as unknown as Parameters<typeof testFeedback>[0])
+  }
+}

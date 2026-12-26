@@ -5,9 +5,9 @@ import { showFeedback } from './feedback.testing'
 import { PythonFunction } from './Function'
 import { Matplotlib } from './Matplotlib'
 import { printsInsteadOfReturning, stripLiterals } from './mistakes'
-import { Norm, VectorProduct } from './Numpy'
+import { Norm, VectorProduct } from './Numpy.step.tsx'
 import { Print } from './Print'
-import { Variables } from './Variables'
+import { Variables } from './Variables.step.tsx'
 
 setDefaultTimeout(120_000)
 

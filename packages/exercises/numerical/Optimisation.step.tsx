@@ -1,9 +1,23 @@
 // Generated from Optimisation.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
+// helpers: copied from the .step file
+
+/** Whether the student's code gives a number where the derivative of the function is close enough to 0, within `error`: a minimum found. */
+export const stopsWithin = (f: Expression<'output'>, error: Expression<'output'>) => (x: string) =>
+  /^\s*-?\d+(\.\d*)?(e[-+]?\d+)?\s*$/i.test(x) &&
+  f
+    .diff('x', x.trim())
+    .abs()
+    .leq(error)
+    .then((ok) => ok === true)
+
+/** Whether the student's code gives no number (`nan` or `inf`), as when the sequence goes away from the minimum. */
+export const diverges = (x: string) => /nan|inf/i.test(x)
+// end of helpers
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { diverges, stopsWithin } from './Optimisation.helpers'
+import { type Expression } from '@learning/core'
 /** An approximation of the minimum of `f`, by Newton-Raphson's method or a gradient descent, with dual numbers. */
 export const Optimisation = $createDerivedStep(PythonCode, {
 schema: { f: 'expr', error: 'expr', method: v.optional(v.union([v.literal('newton'), v.literal('gradient')]), 'newton') },

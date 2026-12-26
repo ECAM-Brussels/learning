@@ -77,13 +77,13 @@ export const QuotientWrong = () => (
 )
 
 export const IdentityWrong = () => (
-  <Preview turns={[answers(RemarkableIdentity, { a: 'x', b: '9' })]}>
+  <Preview turns={[answers(RemarkableIdentity, { attemptA: 'x', attemptB: '9' })]}>
     <RemarkableIdentity id="gallery-identity-wrong" expr="x^2 - 9" identity="a^2 - b^2" />
   </Preview>
 )
 
 export const IdentityRight = () => (
-  <Preview turns={[answers(RemarkableIdentity, { a: 'x', b: '-3' })]}>
+  <Preview turns={[answers(RemarkableIdentity, { attemptA: 'x', attemptB: '-3' })]}>
     <RemarkableIdentity
       id="gallery-identity-right"
       expr="x^2 - 6x + 9"

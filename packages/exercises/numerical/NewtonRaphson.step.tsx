@@ -1,10 +1,43 @@
 // Generated from NewtonRaphson.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { schemas } from '@learning/core'
+// helpers: copied from the .step file
+
+/**
+ * The Python of `n` iterations of Newton's method from `x0`, for the model answer and for the mistakes:
+ * by default the right iteration, `x - f(x) / f'(x)`, the derivative computed with a dual number;
+ * `step` another one, as a mistake writes it; `unrolled`, each iteration written out rather than in a loop, as a student who miscounts them does.
+ */
+export const iterate = (
+  f: string,
+  x0: number,
+  n: number,
+  { step = 'x - f(x) / f(x + epsilon).dual', unrolled = false } = {},
+) => {
+  const loop = unrolled
+    ? Array.from({ length: n }, () => `x = ${step}`).join('\n')
+    : dedent /* python */ `
+        for _ in range(${n}):
+            x = ${step}
+      `
+  return dedent /* python */ `
+    import numpy as np
+
+    def f(x):
+        return ${f}
+
+    x0 = ${x0}
+    x = x0
+    ${loop}
+
+    x
+  `
+}
+// end of helpers
 import * as v from 'valibot'
+import { schemas } from '@learning/core'
 import { PythonCode } from '../python/Code'
-import { iterate } from './NewtonRaphson.helpers'
+import { dedent } from 'es-toolkit/string'
 /** `n` iterations of Newton-Raphson's method on `expr` from `x0`, with dual numbers, in a loop unless `loop` is false. */
 export const NewtonRaphson = $createDerivedStep(PythonCode, {
 schema: { expr: 'expr', x0: 'number', n: 'number', loop: v.optional(v.boolean(), true), prompt: v.optional(schemas.jsx) },

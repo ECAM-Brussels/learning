@@ -15,6 +15,7 @@ import jsxNoBreakSpace from './eslint/jsx-no-break-space.js'
 import pageLinks from './eslint/page-links.js'
 import pageMeta from './eslint/page-meta.js'
 import pageTitle from './eslint/page-title.js'
+import stepHelpers from './eslint/step-helpers.js'
 import texBraces from './eslint/tex-braces.js'
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url))
@@ -26,7 +27,9 @@ const courses = readdirSync(new URL('content', import.meta.url), { withFileTypes
 
 export default defineConfig(
   includeIgnoreFile(gitignore),
-  { ignores: ['**/*gen.*.ts', '**/*.d.ts', '**/*.step.tsx'] },
+  { ignores: ['**/*gen.*.ts', '**/*.d.ts'] },
+  // Only the helpers of a compiled `.step` file are code someone wrote (`eslint/step-helpers.js`).
+  { files: ['**/*.step.tsx'], processor: stepHelpers },
 
   {
     files: ['**/*.{js,jsx,ts,tsx}'],

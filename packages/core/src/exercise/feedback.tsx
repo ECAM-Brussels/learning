@@ -121,10 +121,10 @@ export function fragment<Scope>(chain: Fragment<Scope>) {
 /** A case's examples: the data as a page gives it, with an answer as the student types it, which the case must decide. */
 type Example<T extends StepTypes> = Simplify<T['dataInput'] & T['draft']>
 
-/** What the coach says after any wrong answer for which `when` holds, before the guide. */
+/** What the coach says after any wrong answer for which `when` holds, or after any without `when`, before the guide. */
 type Explanation<Scope, T extends StepTypes> = {
   name: string
-  when: (scope: Scope) => MaybeAsync<boolean>
+  when?: (scope: Scope) => MaybeAsync<boolean>
   say: (scope: Scope) => JSX.Element
   examples: Example<T>[]
 }
@@ -240,6 +240,14 @@ type Cases<T extends StepTypes, B, A, Found> = {
   explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
   /** The scaffold: after a wrong answer, or one from a mistake without `tell` or `hint`. */
   guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
+  /**
+   * What the coach says after a correct answer, when `when` holds:
+   * such as a figure drawn with the student's own values, which only a correct answer can draw.
+   */
+  correct?: {
+    when?: (scope: StepScope<T, B, A>) => MaybeAsync<boolean>
+    say: Text<StepScope<T, B, A>>
+  }
 }
 
 export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
@@ -374,7 +382,7 @@ type AnySpec = {
   correctExamples?: object[]
   explain?: {
     name: string
-    when: (scope: object) => MaybeAsync<boolean>
+    when?: (scope: object) => MaybeAsync<boolean>
     say: (scope: object) => JSX.Element
     examples: object[]
   }[]
@@ -385,6 +393,7 @@ type AnySpec = {
     examples: object[]
   }[]
   answer?: (scope: object) => Record<string, unknown>
+  correct?: { when?: (scope: object) => MaybeAsync<boolean>; say: AnyText }
   mistakes?: AnyMistake[]
   ask?: (scope: object) => JSX.Element
   scaffold?: AnyChain
@@ -464,7 +473,7 @@ export async function classify(
     mistakes.map(async (mistake) => (mistake.possible ? mistake.possible(base) : true)),
   )
   const [explained, guiding, gives, givesAnswer] = await Promise.all([
-    Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when(scope))),
+    Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when?.(scope) ?? true)),
     Promise.all(guides.map(async ({ when, ops }) => branchHolds(when, ops, scope))),
     Promise.all(mistakes.map(async (mistake, i) => (possible[i] ? mistake.when(base) : false))),
     // A told mistake isn't checked: it may be right within a rounding, as the answer is.
@@ -646,6 +655,14 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
       () => (ctx.correct ? undefined : classify(run, scope(), ctx.attempts.at(-1)?.note)),
       { name: 'feedback-verdict' },
     )
+    const praised = createMemo(
+      async () => {
+        const correct = run.correct
+        if (!ctx.correct || !correct) return false
+        return correct.when ? correct.when(scope()) : true
+      },
+      { name: 'feedback-correct' },
+    )
     const offer = (names: string[], found: Record<string, unknown>) =>
       names.map((name) => {
         const mistake = run.mistakes!.find((m) => m.name === name)!
@@ -655,75 +672,83 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
         }
       })
     return (
-      <Show when={verdict()}>
-        {(found) => (
-          // What it shows, named, for its tests: `explain:…`, then `mistake:…` and `guide:…`.
-          <div class="contents" data-cases={listCases(found())}>
-            <For each={found().explanations}>
-              {(name) => (
-                <Coach>
-                  {run
-                    .explain!.find((explanation) => explanation.name === name)!
-                    .say(found().scope)}
-                </Coach>
-              )}
-            </For>
-            <Switch>
-              <Match when={found().mistake?.path === 'tell' || found().mistake?.path === 'hint'}>
-                {(() => {
-                  const { name, path, repeated } = found().mistake!
-                  const mistake = run.mistakes!.find((m) => m.name === name)!
-                  const text =
-                    path === 'hint'
-                      ? mistake.hint
-                      : repeated && mistake.tellAgain
-                        ? mistake.tellAgain
-                        : mistake.tell
-                  return (
-                    <>
-                      <Coach>{show(text, found().scope)}</Coach>
-                      <ctx.Self note={noteFor(path, name)} />
-                    </>
-                  )
-                })()}
-              </Match>
-              <Match when={true}>
-                <ScaffoldDepth value={depth + 1}>
-                  {play(
-                    found().ops,
-                    0,
-                    found().scope,
-                    {
-                      Self: ctx.Self,
-                      // What follows the step isn't part of its scaffold: its own steps keep their final question.
-                      next: () => <ScaffoldDepth value={depth}>{ctx.next}</ScaffoldDepth>,
-                    },
-                    () => (
-                      <ScaffoldDepth value={depth}>
-                        <ctx.Self note="scaffold">
-                          <Show when={depth === 0 && found().found.length > 0} fallback={ctx.next}>
-                            <FinalQuestion
-                              ask={
-                                run.ask?.(found().scope) ?? (
-                                  <p>D'où venait ta première réponse{'\u202f'}?</p>
-                                )
-                              }
-                              found={offer(found().found, found().scope)}
-                              others={offer(found().others, found().scope)}
+      <>
+        <Show when={praised()}>
+          <Coach>{show(run.correct!.say, scope())}</Coach>
+        </Show>
+        <Show when={verdict()}>
+          {(found) => (
+            // What it shows, named, for its tests: `explain:…`, then `mistake:…` and `guide:…`.
+            <div class="contents" data-cases={listCases(found())}>
+              <For each={found().explanations}>
+                {(name) => (
+                  <Coach>
+                    {run
+                      .explain!.find((explanation) => explanation.name === name)!
+                      .say(found().scope)}
+                  </Coach>
+                )}
+              </For>
+              <Switch>
+                <Match when={found().mistake?.path === 'tell' || found().mistake?.path === 'hint'}>
+                  {(() => {
+                    const { name, path, repeated } = found().mistake!
+                    const mistake = run.mistakes!.find((m) => m.name === name)!
+                    const text =
+                      path === 'hint'
+                        ? mistake.hint
+                        : repeated && mistake.tellAgain
+                          ? mistake.tellAgain
+                          : mistake.tell
+                    return (
+                      <>
+                        <Coach>{show(text, found().scope)}</Coach>
+                        <ctx.Self note={noteFor(path, name)} />
+                      </>
+                    )
+                  })()}
+                </Match>
+                <Match when={true}>
+                  <ScaffoldDepth value={depth + 1}>
+                    {play(
+                      found().ops,
+                      0,
+                      found().scope,
+                      {
+                        Self: ctx.Self,
+                        // What follows the step isn't part of its scaffold: its own steps keep their final question.
+                        next: () => <ScaffoldDepth value={depth}>{ctx.next}</ScaffoldDepth>,
+                      },
+                      () => (
+                        <ScaffoldDepth value={depth}>
+                          <ctx.Self note="scaffold">
+                            <Show
+                              when={depth === 0 && found().found.length > 0}
+                              fallback={ctx.next}
                             >
-                              {ctx.next}
-                            </FinalQuestion>
-                          </Show>
-                        </ctx.Self>
-                      </ScaffoldDepth>
-                    ),
-                  )}
-                </ScaffoldDepth>
-              </Match>
-            </Switch>
-          </div>
-        )}
-      </Show>
+                              <FinalQuestion
+                                ask={
+                                  run.ask?.(found().scope) ?? (
+                                    <p>D'où venait ta première réponse{'\u202f'}?</p>
+                                  )
+                                }
+                                found={offer(found().found, found().scope)}
+                                others={offer(found().others, found().scope)}
+                              >
+                                {ctx.next}
+                              </FinalQuestion>
+                            </Show>
+                          </ctx.Self>
+                        </ScaffoldDepth>
+                      ),
+                    )}
+                  </ScaffoldDepth>
+                </Match>
+              </Switch>
+            </div>
+          )}
+        </Show>
+      </>
     )
   }
   specs.set(component, run)

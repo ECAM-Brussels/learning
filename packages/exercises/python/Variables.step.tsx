@@ -1,8 +1,44 @@
 // Generated from Variables.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
+// helpers: copied from the .step file
+
+/**
+ * What a page gives this exercise: the variables to define, what to calculate with them, and the result,
+ * `<Variables vars={{ a: 3, b: 4 }} calculate={<>leur somme</>} answer={7} />`.
+ */
+export const VariablesData = {
+  /** The result the program must show. */
+  answer: v.union([v.number(), v.string()]),
+  /** What to calculate, as the question says it, such as « leur somme ». */
+  calculate: omitFromJSON(v.custom<JSX.Element>(() => true)),
+  /** The names of the variables to define, with their values. */
+  vars: v.record(v.string(), v.number()),
+  /**
+   * The frequent mistakes of this calculation, from the most frequent:
+   * what the coach says, keyed to the wrong answer that makes it, written as `answer` is.
+   */
+  mistakes: omitFromJSON(v.optional(v.record(v.string(), v.union([v.number(), v.string()])))),
+}
+
+/** Shows the variables to define, one per line: « la variable a avec comme valeur 3 ». */
+export const VariableList = (props: { vars: Record<string, number> }) => (
+  <ul class="list-disc pl-8">
+    <For each={Object.entries(props.vars)}>
+      {([name, value]) => (
+        <li>
+          la variable <code>{name}</code> avec comme valeur <code>{value}</code>
+        </li>
+      )}
+    </For>
+  </ul>
+)
+// end of helpers
+import * as v from 'valibot'
 import { PythonCode } from './Code'
-import { VariableList, VariablesData } from './Variables.helpers'
+import { omitFromJSON } from '@learning/core'
+import { type JSX } from '@solidjs/web'
+import { For } from 'solid-js'
 /** Variables to define, each with its value, then a calculation with them. */
 export const Variables = $createDerivedStep(PythonCode, {
 schema: VariablesData,

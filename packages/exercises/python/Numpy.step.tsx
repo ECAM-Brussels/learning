@@ -1,16 +1,61 @@
 // Generated from Numpy.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { vector } from '@learning/core'
+// helpers: copied from the .step file
+
+/**
+ * What a page gives this exercise: two numbers and two vectors, `<LinearCombination c={[2, -1]} v={[[1, 2], [3, 4]]} />`,
+ * which asks for `2u - v` with NumPy.
+ */
+export const LinearCombinationData = {
+  /** The two numbers that multiply the vectors. */
+  c: valibot.tuple([valibot.number(), valibot.number()]),
+  /** The two vectors, by their coordinates. */
+  v: valibot.tuple([valibot.array(valibot.number()), valibot.array(valibot.number())]),
+}
+
+/**
+ * What a page gives this exercise: the product, `'dot'` (scalar) or `'cross'` (vector), and two vectors,
+ * `<VectorProduct type="dot" v={[[1, 2, 3], [4, 5, 6]]} />`.
+ */
+export const VectorProductData = {
+  /** The product asked: `'dot'`, the scalar product, or `'cross'`, the vector product. */
+  type: valibot.picklist(['dot', 'cross']),
+  /** The two vectors, by their coordinates. */
+  v: valibot.tuple([valibot.array(valibot.number()), valibot.array(valibot.number())]),
+}
+
+/**
+ * What a page gives this exercise: a vector, a NumPy function, and how to write it in a formula,
+ * such as the vector `(1 ; 4 ; 9)` and `sqrt`, written `\sqrt{x}`, which asks for `np.sqrt` of the vector.
+ */
+export const VectorizationData = {
+  /** The coordinates of the vector. */
+  x: valibot.array(valibot.string()),
+  /** The NumPy function to apply to each coordinate, such as `sqrt` or `log`. */
+  fn: valibot.string(),
+  /** How the question writes the function of a coordinate, such as `\sqrt{x}`. */
+  latex: omitFromJSON(valibot.custom<(x: string) => string>(() => true)),
+}
+
+/** What a page gives this exercise: the coordinates of a vector, `<Norm x={[3, 4]} />`, which asks for its norm with NumPy. */
+export const NormData = {
+  /** The coordinates of the vector. */
+  x: valibot.array(valibot.number()),
+}
+
+/** A list of numbers as Python writes it, `[1,2,3]`. */
+export const pythonList = (values: readonly (number | string)[]) => `[${values.join(',')}]`
+
+/** The coordinates of a vector, one per line, to write it as a column in a formula: `\begin{pmatrix} #column(x) \end{pmatrix}`. */
+export const column = (
+  values: readonly (number | string)[],
+  write: (x: string) => string = String,
+) => values.map((value) => write(String(value))).join('\\\\')
+// end of helpers
+import * as valibot from 'valibot'
+import { vector, omitFromJSON } from '@learning/core'
 import { PythonCode } from './Code'
-import {
-  LinearCombinationData,
-  NormData,
-  VectorizationData,
-  VectorProductData,
-  column,
-  pythonList,
-} from './Numpy.helpers'
 export const LinearCombination = $createDerivedStep(PythonCode, {
 schema: LinearCombinationData,
 name: "python/Numpy/LinearCombination",

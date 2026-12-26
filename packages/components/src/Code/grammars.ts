@@ -266,6 +266,14 @@ export const stepLanguage: LanguageRegistration = {
   patterns: [
     { include: '#comment' },
     {
+      // Below `helpers`, the rest of the file is TypeScript.
+      begin: '^(helpers)[ \\t]*$',
+      end: '(?!)',
+      beginCaptures: { 1: { name: 'storage.type.step' } },
+      contentName: 'meta.embedded.block.tsx',
+      patterns: [{ include: 'source.tsx' }],
+    },
+    {
       // `fragment breakDown: { … }` gives the type of the scope it reads.
       begin: '^(step|fragment|exercise)\\b\\s*(\\w+)?(.*)$',
       end: '^(?=\\S)',
@@ -316,7 +324,7 @@ export const stepLanguage: LanguageRegistration = {
           patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
         },
         {
-          match: '^\\s+(prompt|then|feedback|scaffold|move on|math)\\s*$',
+          match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(

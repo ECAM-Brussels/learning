@@ -1,5 +1,6 @@
-import { AxesFigure, buildRightTriangle } from './distance'
-import { CoordinatePythagorasData, distanceMistakes } from './CoordinatePythagoras.helpers'
+import * as v from 'valibot'
+import { AxesFigure, buildRightTriangle, makeDistanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
+import { schemas, type Expression, type Vector } from '@learning/core'
 
 /**
  * Asks for the exact length `AB` of the segment between two points given by their coordinates, `A` and `B`,
@@ -65,3 +66,46 @@ step CoordinatePythagoras
       say C'est la longueur $AB$ demandée.
       test { attempt: '6' }
   migration rename length to attempt
+
+helpers
+
+/**
+ * What a page gives this exercise: two points, `<CoordinatePythagoras A={['-1', '2']} B={['2', '6']} />`, which asks for `AB = 5`,
+ * and how much of the figure is shown: `figure` (the points in a coordinate system, by default when their coordinates are numbers),
+ * `triangle` (the right triangle whose hypotenuse is `AB`) and `legs` (the lengths of its other sides).
+ * Two points on a parallel to an axis are refused, with a message for the teacher.
+ */
+export const CoordinatePythagorasData = v.pipe(
+  v.object({
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: schemas.point,
+    /** The coordinates of `B`. */
+    B: schemas.point,
+    ...scaffoldingEntries,
+  }),
+  v.transform((data) => withFigure(data, [data.A, data.B])),
+  v.rawCheck(({ dataset, addIssue }) => {
+    const message =
+      dataset.typed && scaffoldingIssue(dataset.value, [dataset.value.A, dataset.value.B])
+    if (message) addIssue({ message })
+  }),
+  v.check(
+    ({ A, B }) => A.N().every((a, i) => a !== B.N()[i]),
+    'A and B on a parallel to an axis make no triangle: change a coordinate',
+  ),
+)
+
+/**
+ * The frequent mistakes in a distance between two points, each with what the coach says, written once for several exercises:
+ * `lengthsAdded`, the two sides added rather than their squares;
+ * `negativeSquare`, a negative difference squared as negative, `(-3)^2 = -9`;
+ * `coordinatesAdded`, the coordinates added rather than subtracted;
+ * `rootForgotten`, the square root forgotten;
+ * `originToA` and `originToB`, the distance from the origin to one point;
+ * `negativeRoot`, a negative distance.
+ * A `mistake from distanceMistakes.rootForgotten` takes one, its choice and its tip, and adds its own `test` lines.
+ */
+export const distanceMistakes = makeDistanceMistakes(
+  ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
+)

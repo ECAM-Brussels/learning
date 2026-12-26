@@ -1,27 +1,8 @@
-import { integrateByTable } from '@learning/core'
-import { Derivative } from './Derivative'
+import * as v from 'valibot'
+import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
+import { Derivative } from './Derivative.step.tsx'
 import { techniqueScaffold } from './IntegrationTechniques'
-import {
-  AntiderivativeData,
-  type Data,
-  type Inputs,
-  IntegrateData,
-  type Json,
-  LinearInsideData,
-  checkBoxes,
-  diagnosis,
-  evaluatePrimitive,
-  findFactorBox,
-  findInside,
-  findOuter,
-  findSlope,
-  findWrongFactor,
-  findWrongInside,
-  formula,
-  hasConstant,
-  listTerms,
-  written,
-} from './Integrate.helpers'
+import { allKeyed } from 'es-toolkit'
 
 /**
  * The answer checked by differentiating it, then the question again;
@@ -278,3 +259,195 @@ step Integrate
       ask Antiderivative { expr, variable }
       say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
       test { expr: 'x', low: '0', high: '2', attempt: '1' }
+
+helpers
+
+// `parse`, since `expr` is the function to integrate in the steps.
+export type Json = AntiderivativeMistake['at']
+
+export type Data = { expr: Expression<'output'>; variable: string }
+
+export type Inputs = { attempt: Expression<'output'> }
+
+/** A part of the function as an expression, to give to an exercise of the guide. */
+export const formula = (json: Json) => parse({ json })
+
+/** A part of the function written as the student sees it in the question, for what the coach says: `$#written(part)$`. */
+export const written = (part: Json) => parse({ json: part }).asWritten()
+
+/**
+ * The number by which the student's antiderivative is off, when that is the mistake:
+ * for `\cos(3x)`, the answer `\sin(3x)` differentiates to `3\cos(3x)`, 3 times the function; none for another mistake.
+ */
+export const findWrongFactor = (
+  f: Expression<'output'>,
+  attempt: Expression<'output'>,
+  variable: string,
+) => diagnose(f, attempt, variable).find((m) => m.code === 'coefficient')?.factor ?? ''
+
+/** Whether the student's antiderivative has a constant of integration, such as the `+ C` of `x^2 + C`. */
+export const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
+  attempt
+    .subtract(f.integrate(x))
+    .simplify()
+    .apply()
+    .then((e) => e.hasSymbol())
+
+/** The mistakes an antiderivative `attempt` of `f` comes from, diagnosed once per answer. */
+const diagnoses = new WeakMap<Expression<'output'>, AntiderivativeMistake[]>()
+
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseAntiderivative(f, attempt, x))
+  return diagnoses.get(attempt)!
+}
+
+/**
+ * The part of the function where the student made the mistake `code`:
+ * where the answer shows it, otherwise the first part where it can happen, otherwise the whole function.
+ */
+function locateMistake(
+  { expr: f, variable, attempt }: Data & Inputs,
+  code: AntiderivativeMistakeCode,
+) {
+  const found = diagnose(f, attempt, variable).find((m) => m.code === code)
+  return (
+    (found ?? listAntiderivativeMistakes(f, variable).find((m) => m.code === code))?.at ?? f.json
+  )
+}
+
+/**
+ * Recognises the frequent mistake that a `mistake … from diagnosis` names in the student's antiderivative.
+ * The mistake is only considered when the function allows it: dividing by the slope of the inside needs an inside `ax + b`.
+ * Its texts and its guide read `part`, the part of the function where it was made.
+ */
+export const diagnosis = (code: AntiderivativeMistakeCode) => ({
+  name: code,
+  possible: ({ expr: f, variable }: Data) =>
+    code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
+  when: ({ expr: f, variable, attempt }: Data & Inputs) =>
+    diagnose(f, attempt, variable).some((m) => m.code === code),
+  /** Where the mistake is, `part`, which its texts and its scaffold read. */
+  values: (scope: Data & Inputs) => ({ part: locateMistake(scope, code) }),
+})
+
+/** The inside `ax + b`, such as the `3x` of `\cos(3x)`, of the part the student integrated wrong at such an inside; none otherwise. */
+export function findWrongInside(
+  f: Expression<'output'>,
+  attempt: Expression<'output'>,
+  variable: string,
+) {
+  const found = diagnose(f, attempt, variable).find(
+    (m) => m.code === 'inner-not-divided' || m.code === 'inner-multiplied',
+  )
+  return found && findLinearInside({ json: found.at }, variable) ? found.at : null
+}
+
+/** The terms of the function when it is a sum of functions of the table: `x^2` and `\cos x` for `x^2 + \cos x`; none otherwise. */
+export function listTerms(f: Expression<'output'>, variable: string) {
+  const found = findDerivativeRule(f, variable)
+  return found.rule === 'sum' &&
+    found.parts.length > 1 &&
+    integrateByTable(f, variable) !== undefined
+    ? found.parts
+    : null
+}
+
+/**
+ * What a page gives this exercise: the function to integrate, `<Antiderivative expr="x^2 + \cos x" />`,
+ * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
+ */
+export const AntiderivativeData = withVariable(
+  {
+    /** The function to integrate, such as `x^2 + \cos x`. */
+    expr: 'expr',
+  },
+  'expr',
+)
+
+/**
+ * What a page gives this exercise: a function of the table at an inside `ax + b`, `<LinearInside f="\cos(3x)" />`,
+ * and its variable when it has several letters. A function without such an inside is refused, with a message for the teacher.
+ */
+export const LinearInsideData = v.pipe(
+  withVariable(
+    {
+      /** The function to integrate, such as `\cos(3x)` or `e^{2x+1}`. */
+      f: 'expr',
+    },
+    'f',
+  ),
+  v.check(
+    ({ f, variable }) => findLinearInside(f, variable) !== undefined,
+    'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
+  ),
+)
+
+/** The inside `ax + b` of the function: `3x` for `\cos(3x)`, `2x + 1` for `e^{2x+1}`. */
+export const findInside = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.inside })
+
+/** The slope `a` of the inside `ax + b`: 3 for `\cos(3x)`, 2 for `e^{2x+1}`. */
+export const findSlope = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.slope })
+
+/**
+ * Whether the student's two boxes make an antiderivative, in whichever order:
+ * one holds the factor `\frac{1}{a}` (`factorBox` says which), and the other the antiderivative of the outside at the inside,
+ * `\sin(3x)` for `\cos(3x)`, whose derivative is the function times the slope (`derivative`).
+ */
+export const checkBoxes = (
+  factorBox: 'factor' | 'primitive' | undefined,
+  {
+    attemptFactor,
+    attemptPrimitive,
+  }: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
+  derivative: Expression<'output'>,
+  variable: string,
+) => {
+  if (!factorBox) return false
+  const primitive = factorBox === 'factor' ? attemptPrimitive : attemptFactor
+  return primitive.diff(variable).isEqual(derivative)
+}
+
+/** The outside function, written in the variable: `\cos x` for `\cos(3x)`, `e^x` for `e^{2x+1}`. */
+export function findOuter(f: Expression<'output'>, x: string) {
+  const { outer } = findDerivativeRule(f, x)
+  return outer === undefined ? undefined : parse({ json: outer })
+}
+
+/**
+ * Which of the student's boxes holds the factor `\frac{1}{a}`:
+ * `'factor'`, the first, as asked; `'primitive'`, the second, the two boxes swapped; or neither.
+ */
+export async function findFactorBox(
+  slope: Expression<'output'>,
+  inputs: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
+) {
+  const inverse = parse(1).divide(slope)
+  const { factor, primitive } = await allKeyed({
+    factor: inputs.attemptFactor.isEqual(inverse),
+    primitive: inputs.attemptPrimitive.isEqual(inverse),
+  })
+  if (factor) return 'factor'
+  return primitive ? 'primitive' : undefined
+}
+
+/** The value of an antiderivative of the function at a bound: `F(2)`, for `F` the simplest antiderivative, without constant. */
+export const evaluatePrimitive = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
+  parse({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
+
+/**
+ * What a page gives this exercise: the function and its bounds, `<Integrate expr="x^2" low="0" high="2" />`,
+ * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
+ */
+export const IntegrateData = withVariable(
+  {
+    /** The function to integrate, such as `x^2`. */
+    expr: 'expr',
+    /** The lower bound, such as `0`. */
+    low: 'expr',
+    /** The upper bound, such as `2`. */
+    high: 'expr',
+  },
+  'expr',
+)

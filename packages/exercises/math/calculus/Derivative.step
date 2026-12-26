@@ -1,17 +1,5 @@
-import { ChainRule, DerivativeOf, ProductRule, QuotientRule } from './DerivativeRules'
-import {
-  type BreakDownScope,
-  DerivativeData,
-  countParts,
-  diagnosis,
-  findRule,
-  formula,
-  isOnlyAPart,
-  isRule,
-  listParts,
-  whole,
-  written,
-} from './Derivative.helpers'
+import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
+import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes, withVariable } from '@learning/core'
 
 /**
  * The student differentiates `part` with the rule at its top, then is asked the question again.
@@ -163,3 +151,99 @@ step Derivative
       when part = whole(f)
       use breakDown
       test { f: 'x^3 - 2x', attempt: 'x^2' }
+
+helpers
+
+/** A subexpression of the function, as written, in MathJSON. */
+export type Json = DerivativeMistake['at']
+
+export type Data = { f: Expression<'output'>; notation: Notation; variable: string }
+
+export type Inputs = { attempt: Expression<'output'> }
+
+/** A part of the function as an expression, to give to an exercise of the guide: `formula(part)` for the `f` of `ChainRule`. */
+export const formula = (json: Json) => expr({ json })
+
+/** A part of the function written as the student sees it in the question, for what the coach says: `$#written(part)$`. */
+export const written = (part: Json) => expr({ json: part }).asWritten()
+
+/** The whole function, as a part of it, for a guide that starts at the top of the function. */
+export const whole = (f: Expression<'output'>) => f.json
+
+/** The mistakes an answer `attempt` for the derivative of `f` comes from, diagnosed once per answer. */
+const diagnoses = new WeakMap<Expression<'output'>, DerivativeMistake[]>()
+
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseDerivative(f, attempt, x))
+  return diagnoses.get(attempt)!
+}
+
+/**
+ * The part of the function where the student made the mistake `code`, such as the `\sin(3x)` whose inside was forgotten:
+ * where the answer shows it, otherwise the first part where it can happen, otherwise the whole function.
+ */
+function locateMistake({ f, variable, attempt }: Data & Inputs, code: DerivativeMistakeCode) {
+  const found = diagnose(f, attempt, variable).find((m) => m.code === code)
+  return (found ?? listDerivativeMistakes(f, variable).find((m) => m.code === code))?.at ?? f.json
+}
+
+/**
+ * Recognises the frequent mistake that a `mistake … from diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
+ * The mistake is only considered when the function allows it: forgetting the inside needs a composition.
+ * Its texts and its guide read `part`, the part of the function where it was made, such as `\sin(3x)`.
+ */
+export const diagnosis = (code: DerivativeMistakeCode) => ({
+  name: code,
+  possible: ({ f, variable }: Data) =>
+    listDerivativeMistakes(f, variable).some((m) => m.code === code),
+  when: ({ f, variable, attempt }: Data & Inputs) =>
+    diagnose(f, attempt, variable).some((m) => m.code === code),
+  /** Where the mistake is, `part`, which its texts and its scaffold read. */
+  values: (scope: Data & Inputs) => ({ part: locateMistake(scope, code) }),
+})
+
+/** What `breakDown` reads: the part of the function to differentiate, `part`, with the function, its variable and the notation. */
+export type BreakDownScope = Data & { part: Json }
+
+/** The parts whose derivatives the rule of `part` needs: `x^2` and `\sin x` for `x^2 + \sin x`; never the variable alone. */
+export const listParts = (part: Json, variable: string) =>
+  findDerivativeRule({ json: part }, variable).parts.filter((inner) => inner !== variable)
+
+/** How many parts `listParts` gives: 2 for `x^2 + \sin x`, 0 for `x^3`, a derivative of the table. */
+export const countParts = (part: Json, variable: string) => listParts(part, variable).length
+
+/**
+ * The rule to differentiate `part` with, the last operation of its formula:
+ * `'sum'` for `x^2 + \sin x`, `'product'` for `x \sin x`, `'chain'` for `\sin(3x)`, `'table'` for `x^3`…
+ */
+export const findRule = (part: Json, variable: string) =>
+  findDerivativeRule({ json: part }, variable).rule
+
+/** Whether `part` is only a part of the function, not the whole: its derivative is then asked on its own. */
+export const isOnlyAPart = (part: Json, f: Expression<'output'>) =>
+  JSON.stringify(part) !== JSON.stringify(f.json)
+
+/**
+ * Whether `part` is a composition (`'chain'`), a product or a quotient whose derivative is asked in one step,
+ * the rule written out with a box for each derivative it needs, as `ChainRule` does for `\sin(3x)`.
+ */
+export function isRule(part: Json, variable: string, rule: 'chain' | 'product' | 'quotient') {
+  const found = findDerivativeRule({ json: part }, variable)
+  if (rule === 'chain') return found.rule === 'chain' && found.outer !== undefined
+  if (rule === 'quotient') return found.rule === 'quotient' && found.parts.length === 2
+  return found.rule === rule
+}
+
+/**
+ * What a page gives this exercise: the function, `<Derivative f="x^3 - 2x" />`,
+ * its variable when it has several letters (`variable="t"`; otherwise its only letter),
+ * and how the derivative is written (`notation`): `f'(x)` or `\frac{df}{dx}`.
+ */
+export const DerivativeData = withVariable(
+  {
+    /** The function to differentiate, such as `x^3 - 2x`. */
+    f: 'expr',
+    notation: notationSchema,
+  },
+  'f',
+)

@@ -1,8 +1,52 @@
 // Generated from AxisLength.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { NegativeHint } from './Pythagoras'
-import { AxisLengthData, coordinate, findAxis } from './AxisLength.helpers'
+// helpers: copied from the .step file
+
+/**
+ * The two axes, each with how the coach names it and its coordinates:
+ * `coordinates` « abscisses », `name` « l'axe des abscisses », `letter` `x`; then the same for the ordinates.
+ */
+export const axes = [
+  { index: 0, coordinates: 'abscisses', name: "l'axe des abscisses", letter: 'x' },
+  { index: 1, coordinates: 'ordonnées', name: "l'axe des ordonnées", letter: 'y' },
+] as const
+
+/** The indices of the coordinates in which two points differ. */
+const findDiffering = (P: Vector, Q: Vector) => {
+  const [p, q] = [P.N(), Q.N()]
+  return [0, 1].filter((i) => p[i] !== q[i])
+}
+
+/** The axis the segment is parallel to, one of `axes`: the axis of abscissas when only the abscissa changes from one point to the other. */
+export const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as 0 | 1]
+
+/** The coordinate of a point along the axis: its abscissa on the axis of abscissas, `-1` for `(-1 ; 2)`. */
+export const coordinate = (P: Vector, axis: (typeof axes)[number]) => P.components[axis.index]!
+
+/**
+ * What a page gives this exercise: the names of two points and their coordinates,
+ * `<AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />`, which asks for the length `AC = 4`.
+ * Two points that aren't on a parallel to an axis are refused, with a message for the teacher.
+ */
+export const AxisLengthData = v.pipe(
+  v.object({
+    /** The names of the two points, such as `AC`. */
+    names: v.pipe(v.string(), v.regex(/^[A-Z]{2}$/, 'Name the two points, such as AC')),
+    /** The coordinates of the first point. */
+    P: schemas.point,
+    /** The coordinates of the second. */
+    Q: schemas.point,
+  }),
+  v.check(
+    ({ P, Q }) => findDiffering(P, Q).length === 1,
+    'The two points of AxisLength are on a parallel to an axis',
+  ),
+)
+// end of helpers
+import * as v from 'valibot'
+import { NegativeHint } from './Pythagoras.step.tsx'
+import { schemas, type Vector } from '@learning/core'
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
  * the difference of the coordinate that changes, the larger minus the smaller.

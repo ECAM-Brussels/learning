@@ -1,0 +1,55 @@
+
+
+/**
+ * Asks to expand an expression completely.
+ * The answer must equal the expression and be expanded, however its terms are ordered.
+ * After an answer that isn't equal to the expression, the coach says so;
+ * after one left factored, that it must be expanded completely. Then the question is asked again.
+ *
+ * @example
+ * <Expand id="developpement" expr="(x + 2)^2" />
+ * // With a hint of your own after a wrong answer:
+ * <Expand
+ *   id="identite"
+ *   expr="(x + 2)^2"
+ *   feedback={(ctx) => (
+ *     <Show when={!ctx.correct}>
+ *       <p>Rappelez-vous que {tex`(a + b)^2 = a^2 + 2ab + b^2`}.</p>
+ *       <ctx.Self />
+ *     </Show>
+ *   )}
+ * />
+ */
+step Expand
+  name math/algebra/Expand
+  skill algebra/expanding
+  data ExpandData
+  inputs { attempt: 'expr' }
+  equal = attempt.isEqual(expr)
+  expanded = attempt.isExpanded()
+
+  prompt
+    Développe <strong>complètement</strong> l'expression suivante :
+    attempt $#expr =$ [attempt]
+
+  grade equal && expanded
+
+  feedback
+    testData { expr: '(x + 2)^2' }
+
+    guide not-equal
+      when !equal
+      say Ta réponse n'est pas égale à $#expr$ : vérifie chaque produit.
+      test { attempt: 'x^2 + 4' }
+
+    guide not-expanded
+      say Ta réponse est bien égale à $#expr$, mais il reste des parenthèses : développe-la complètement.
+      test { attempt: '(x+2)(x+2)' }
+
+helpers
+
+/** What a page gives this exercise: the expression to expand, `<Expand expr="(x + 2)^2" />`. */
+export const ExpandData = {
+  /** The expression to expand, such as `(x + 2)^2`. */
+  expr: 'expr',
+} as const

@@ -24,7 +24,7 @@
   "folding": { "offSide": true },
   "onEnterRules": [
     {
-      "beforeText": "^\\s*(step|fragment|exercise|check|prompt|feedback|scaffold|mistake|guide|explain|each|if|else)\\b.*$",
+      "beforeText": "^\\s*(step|fragment|exercise|check|prompt|feedback|scaffold|mistake|guide|explain|correct|each|if|else)\\b.*$",
       "action": { "indent": "indent" }
     },
     {

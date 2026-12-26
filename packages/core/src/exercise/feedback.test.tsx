@@ -1,10 +1,11 @@
-import { describe } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 
 await import('./test.mocks')
 const { testConversation, testFeedback } = await import('../../testing')
 const { answers, asks, ends, shows } = await import('./turns')
 const { createStep } = await import('./createStep')
 const { feedback } = await import('./feedback')
+const { converse } = await import('./conversation')
 const { MultipleChoice } = await import('./MultipleChoice')
 
 const Copy = createStep({
@@ -149,7 +150,51 @@ const Double = createStep({
 
 testFeedback(Double)
 
+const Half = createStep({
+  schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      La moitié de {ctx.data.n} est {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) * 2 === ctx.data.n,
+  feedback: feedback({
+    explain: [
+      {
+        name: 'divide',
+        say: () => 'La moitié se calcule en divisant par 2.',
+        examples: [{ n: 4, answer: '3' }],
+      },
+    ],
+    correct: {
+      when: ({ n }) => n % 4 === 0,
+      say: ({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`,
+    },
+  }),
+})
+
+testFeedback(Half)
+
 describe('a feedback written as its cases', () => {
+  testConversation(
+    'an explanation without when after any wrong answer, then a word after the right one',
+    () => <Half n={8} />,
+    [
+      answers(Half, '3'),
+      shows('La moitié se calcule en divisant par 2.'),
+      answers(Half, '4'),
+      shows('Et sa moitié est encore paire\u00a0: 4.'),
+      ends(),
+    ],
+  )
+
+  test("says nothing after a right answer when correct's when doesn't hold", async () => {
+    const student = converse(() => <Half id="half-of-six" n={6} />)
+    await student.answer('3')
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(document.body.textContent).not.toContain('encore paire')
+  })
+
   testConversation(
     'a branch whose second value is missing: the next branch, then what follows',
     () => <Double a={4} b={0} />,

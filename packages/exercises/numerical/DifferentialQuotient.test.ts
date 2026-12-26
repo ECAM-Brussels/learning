@@ -1,7 +1,7 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { DifferentialQuotient } from './DifferentialQuotient'
+import { DifferentialQuotient } from './DifferentialQuotient.step.tsx'
 
 setDefaultTimeout(120_000)
 

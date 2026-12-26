@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { PythonCode } from '../python/Code'
-import { diverges, stopsWithin } from './Optimisation.helpers'
+import { type Expression } from '@learning/core'
 
 /** An approximation of the minimum of `f`, by Newton-Raphson's method or a gradient descent, with dual numbers. */
 step Optimisation from PythonCode
@@ -41,3 +41,17 @@ step Optimisation from PythonCode
   if method === 'newton'
     mistake Tu cherches où f s’annule : le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).
       when code matches /\bf\(\s*x\s*\)\s*\/(?!\/)/
+
+helpers
+
+/** Whether the student's code gives a number where the derivative of the function is close enough to 0, within `error`: a minimum found. */
+export const stopsWithin = (f: Expression<'output'>, error: Expression<'output'>) => (x: string) =>
+  /^\s*-?\d+(\.\d*)?(e[-+]?\d+)?\s*$/i.test(x) &&
+  f
+    .diff('x', x.trim())
+    .abs()
+    .leq(error)
+    .then((ok) => ok === true)
+
+/** Whether the student's code gives no number (`nan` or `inf`), as when the sequence goes away from the minimum. */
+export const diverges = (x: string) => /nan|inf/i.test(x)

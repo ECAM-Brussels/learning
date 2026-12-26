@@ -62,8 +62,24 @@ et [Guider l'étudiant·e pas à pas](/doc/remediation) :
 Une expression lit directement les données de l'exercice, ses réponses et ses valeurs calculées,
 comme `attempt`, `expected` ou `names` ci-dessus,
 sans `ctx.data` ni fonction à écrire.
-Le reste du fichier est du TypeScript ordinaire :
-ses imports et ses déclarations (`AxisLengthData`, `findAxis`) se lisent tels quels.
+Ses imports, en tête du fichier, et ses fonctions, sous la ligne `helpers`, sont du TypeScript ordinaire,
+qui se lit tel quel : `AxisLengthData` et `findAxis` sont écrits sous l'exercice,
+après tout ce qu'il demande, pour qu'il se lise sans ce code :
+
+```step
+  grade attempt.isEqual(expected)
+
+helpers
+
+/** The axis the segment is parallel to, one of `axes`: the axis of abscissas when only the abscissa changes. */
+export const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as 0 | 1]
+```
+
+Le commentaire `/** … */` au-dessus d'une fonction est ce que l'éditeur montre au survol de son nom,
+là où l'exercice l'utilise :
+il dit ce qu'elle calcule, avec un exemple, pour un·e enseignant·e qui ne lit pas son code.
+Une fonction dont un autre exercice a besoin s'exporte (`export`), et il l'importe du fichier compilé,
+`import { identityLetters } from './RemarkableIdentity.step.tsx'`.
 Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
 ce que l'exercice en calcule, comme la réponse attendue,
 est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
@@ -159,11 +175,13 @@ comme une figure montrée sous condition :
 | `answer`, `accept`, `ask`                                                          | `feedback`          | la bonne réponse, d'autres justes, la question finale |
 | `testData`                                                                         | `feedback`          | les données des tests qui n'écrivent que la réponse   |
 | `explain`, `mistake`, `guide`                                                      | `feedback`          | un cas, nommé                                         |
+| `correct`                                                                          | `feedback`          | ce que dit le coach après une réponse juste           |
 | `when`, `test`                                                                     | un cas              | quand il s'applique, et une réponse qui y mène        |
 | `possible if`                                                                      | `mistake`           | si l'erreur peut se produire avec ces données         |
 | `when x = …`, `when x`                                                             | `guide`             | une valeur qui doit exister, que la suite lit         |
 | `tell`, `tell again`, `hint`, `choice`, `tip`                                      | `mistake`           | ce que dit le coach                                   |
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `if`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
+| `helpers`                                                                          | le fichier          | la fin de l'exercice : ses fonctions, en dessous      |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
 ou une seule, avec ses clauses à elle en dessous (`possible if`, `test`…), par `mistake from distanceMistakes.lengthsAdded`.
@@ -177,6 +195,18 @@ pour la donner d'un coup à une fonction ou à un composant : `computeSquare(tr
 Une vérification peut attendre SymAPI : `grade`, `when` et `possible if` l'attendent seuls,
 `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+Une explication sans `when` se dit après toute réponse fausse.
+`correct`, sous `feedback`, dit un texte après une réponse juste, quand son `when` tient,
+comme la figure d'une identité remarquable dessinée avec les valeurs de l'étudiant·e :
+
+```step
+    correct
+      when figureOfAnswer !== null
+      say D'où vient cette identité : <DrawIdentity figure={figureOfAnswer} />
+```
+
+Il ne lit que les données, les réponses et les valeurs de l'exercice :
+celles de `feedback` ne se calculent qu'après une réponse fausse.
 Dans un guidage, `if condition` déroule les étapes écrites en dessous si elle tient,
 `else if` et `else` donnent les autres, puis le guidage continue ;
 un `if` sans `else` est une étape facultative.

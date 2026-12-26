@@ -67,3 +67,14 @@ export class StepError extends Error {
     super(message)
   }
 }
+
+/**
+ * The TypeScript below a `helpers` line, which a file's steps call, copied as it is written,
+ * and where the line is: `undefined` when the file has none.
+ */
+export function findHelpers(source: string) {
+  const marker = /^helpers[ \t]*$/m.exec(source)
+  if (!marker) return undefined
+  const start = marker.index + marker[0].length + 1
+  return { marker: marker.index, start, code: source.slice(start).trimEnd() }
+}

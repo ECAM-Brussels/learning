@@ -63,11 +63,19 @@ describe('listKeywords', () => {
   test('offers the keywords of the block that the indentation puts the line in', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
-    expect(names(end)).toEqual(['step', 'fragment', 'exercise'])
+    expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
     for (const name of ['tell', 'hint', 'choice', 'when', 'test', 'say', 'ask'])
       expect(inMistake).toContain(name)
+  })
+
+  test('offers no keyword below helpers, where TypeScript completes the code', () => {
+    const withHelpers = `${source}\nhelpers\n\nexport const half = (n: number) => n / 2\n  `
+    expect(listKeywords(withHelpers, withHelpers.length)).toEqual([])
+    expect(describeKeyword(withHelpers, withHelpers.indexOf('helpers'))?.text).toContain(
+      'TypeScript',
+    )
   })
 })
 

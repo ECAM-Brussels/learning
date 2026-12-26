@@ -1,18 +1,58 @@
 // Generated from VectorComponents.step by @learning/step: edit that file, then run `bun run steps`.
 import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
-import { PointInput } from '@learning/components'
-import { vector } from '@learning/core'
+// helpers: copied from the .step file
+
+/**
+ * What a page gives this exercise: two points, `<VectorFromPoints A={['1', '-2']} B={['4', '3']} />`,
+ * which asks for the components of the vector from `A` to `B`, `(3 ; 5)`, and `figure` to draw its arrow on a grid.
+ */
+export const VectorFromPointsData = v.pipe(
+  v.object({
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: schemas.point,
+    /** The coordinates of `B`. */
+    B: schemas.point,
+    /** Whether the arrow from `A` to `B` is drawn on a grid. */
+    figure: v.optional(v.boolean(), false),
+  }),
+  v.check(
+    ({ A, B, figure }) => !figure || (drawable(A) && drawable(B)),
+    'A figure needs numbers as coordinates: remove figure',
+  ),
+)
+
+/** Whether the student's two components are those of the vector expected. */
+export const gaveVector = (
+  { attemptX, attemptY }: { attemptX: Expression<'output'>; attemptY: Expression<'output'> },
+  expected: Vector,
+) => vector([attemptX, attemptY]).isEqual(expected)
+
+/** Whether the point the student placed on the grid is the one expected. */
+export const samePoint = (placed: [number, number], expected: [number, number]) =>
+  placed[0] === expected[0] && placed[1] === expected[1]
+
+/** The part of the plane the grid shows for an arrow from the origin to a point: two squares beyond them on each side. */
+export function frameArrow([x, y]: [number, number]): [number, number, number, number] {
+  return [Math.min(0, x) - 2, Math.max(0, y) + 2, Math.max(0, x) + 2, Math.min(0, y) - 2]
+}
+
+/** Draws the arrow from the origin to the point the student places, which follows it as it moves. */
+export const drawArrow = (tip: JXG.Point) => <Board.Arrow from={[0, 0]} to={tip} fixed />
+
+/** What a page gives this exercise: the components of a vector, numbers, `<VectorArrow components={['-2', '5']} />`, which asks to draw its arrow. */
+export const VectorArrowData = v.pipe(
+  v.object({
+    /** The components of the vector, such as `['-2', '5']`. */
+    components: schemas.point,
+  }),
+  v.check(({ components }) => drawable(components), 'VectorArrow draws its vector: give numbers'),
+)
+// end of helpers
 import * as v from 'valibot'
+import { PointInput, Board } from '@learning/components'
+import { vector, type Expression, schemas, type Vector } from '@learning/core'
 import { AxesFigure, drawable } from './distance'
-import {
-  VectorArrowData,
-  VectorFromPointsData,
-  drawArrow,
-  frameArrow,
-  gaveVector,
-  samePoint,
-} from './VectorComponents.helpers'
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
