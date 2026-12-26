@@ -13,7 +13,7 @@ exercise MinCoins from PythonCode
 
     def min_coins(coins, amount):
         pass
-  model
+  reference
     from functools import cache
 
     def min_coins(coins, amount):

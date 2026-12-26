@@ -11,7 +11,7 @@ exercise Allowed from PythonCode
   initialCode
     def allowed(grid, r, c, d):
         pass
-  model
+  reference
     def allowed(grid, r, c, d):
         if d in grid[r] or d in [grid[i][c] for i in range(9)]:
             return False

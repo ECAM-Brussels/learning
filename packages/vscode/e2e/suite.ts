@@ -270,7 +270,7 @@ const tests: Record<string, () => Promise<void>> = {
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('when attempt.isEqual(to') + 'when '.length
+    const at = document.getText().indexOf('when attempt.isEqual(coordinateQ') + 'when '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,
@@ -317,7 +317,7 @@ const tests: Record<string, () => Promise<void>> = {
     }
   },
 
-  async "offers a step's inputs after #fields."() {
+  async "offers a step's inputs after [ on the answer's line"() {
     const document = await openInRepository(axisLength)
     const items = await until(
       async () =>
@@ -325,8 +325,8 @@ const tests: Record<string, () => Promise<void>> = {
           await vscode.commands.executeCommand<vscode.CompletionList>(
             'vscode.executeCompletionItemProvider',
             document.uri,
-            document.positionAt(document.getText().indexOf('#fields.') + '#fields.'.length),
-            '.',
+            document.positionAt(document.getText().indexOf('=$ [attempt]') + '=$ ['.length),
+            '[',
           )
         ).items.map(label),
       (labels) => labels.includes('attempt'),
@@ -341,8 +341,8 @@ const tests: Record<string, () => Promise<void>> = {
       document.getText().indexOf('Calcule la longueur $#names$.') +
       'Calcule la longueur $#names$.'.length
     await whileTyped(document, at, ' #', async () => {
-      const items = await completeAt(document, at + 2, 'axes')
-      for (const name of ['names', 'expected', 'fields', 'axes', 'NegativeHint'])
+      const items = await completeAt(document, at + 2, 'findAxis')
+      for (const name of ['names', 'expected', 'axis', 'findAxis', 'NegativeHint'])
         assert.ok(items.includes(name), `${name} in ${items.join()}`)
       const found = await until(
         () => vscode.languages.getDiagnostics(document.uri).filter((d) => d.source === 'step'),

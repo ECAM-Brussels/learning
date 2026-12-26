@@ -161,6 +161,14 @@ type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
       value: (scope: Scope) => V & (V extends PromiseLike<unknown> ? never : unknown),
     ): Chain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput>
   }
+  /**
+   * Adds the values `values` returns to the scope, for what follows,
+   * such as the place of a mistake that a case shared by several steps finds (`caseValues`).
+   * Unlike `on`, the guide holds whatever they are.
+   */
+  withValues: <V extends object>(
+    values: (scope: Scope) => V & ([keyof V & keyof Scope] extends [never] ? unknown : never),
+  ) => Chain<Simplify<Scope & V>, DataInput>
 }
 
 /**
@@ -268,6 +276,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
 /** A step of a chain, as `steps` records it. */
 type Op =
   | { kind: 'on'; name: string; value?: (scope: object) => unknown }
+  | { kind: 'withValues'; values: (scope: object) => object }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
   | { kind: 'moveOn' }
   | { kind: 'show'; content: (scope: object) => JSX.Element }
@@ -296,6 +305,9 @@ class Recorder {
   }
   on(name: string, value?: (scope: object) => unknown) {
     return this.add({ kind: 'on', name, value })
+  }
+  withValues(values: (scope: object) => object) {
+    return this.add({ kind: 'withValues', values })
   }
   say(text: (scope: object) => JSX.Element) {
     return this.add({ kind: 'say', text })
@@ -510,6 +522,8 @@ function play(
         to,
         end,
       )
+    case 'withValues':
+      return play(ops, index + 1, { ...scope, ...op.values(scope) }, to, end)
     case 'say':
       return (
         <>

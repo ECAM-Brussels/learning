@@ -13,7 +13,7 @@ exercise LargestNumber from PythonCode
     from functools import cmp_to_key
     def largest_number(nums):
         pass
-  model
+  reference
     from functools import cmp_to_key
     def largest_number(nums):
         def order(a, b):
@@ -58,7 +58,7 @@ exercise FractionalKnapsack from PythonCode
   initialCode
     def fractional_knapsack(weights, values, capacity):
         pass
-  model
+  reference
     def fractional_knapsack(weights, values, capacity):
         total = 0
         for w, v in sorted(zip(weights, values), key=lambda item: item[1] / item[0], reverse=True):
@@ -147,7 +147,7 @@ exercise JobSequencing from PythonCode
   initialCode
     def job_sequencing(deadlines, profits):
         pass
-  model
+  reference
     def job_sequencing(deadlines, profits):
         taken = [False] * (len(deadlines) + 1)
         total = 0

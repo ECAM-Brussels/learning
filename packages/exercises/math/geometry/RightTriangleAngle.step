@@ -42,9 +42,9 @@ import {
 step RightTriangleAngle
   name math/geometry/RightTriangleAngle
   skill geometry/trigonometry/angle
-  data RightTriangleAngleData
+  data RightTriangleAngleData as triangle
   inputs { attempt: schemas.expr }
-  radians = computeRadians(scope)
+  radians = computeRadians(triangle)
   expected = unit === 'degrees' ? radians.toDegrees() : radians
   // The other acute angle, and the units' words and marks.
   otherAngle = rightAngle(unit).subtract(expected)
@@ -72,7 +72,7 @@ step RightTriangleAngle
       vertices={vertices}
       rotation={rotation}
     />
-    attempt $\widehat{#angle} =$ #fields.attempt$#unitMark$
+    attempt $\widehat{#angle} =$ [attempt]$#unitMark$
 
   // Exact when asked so; otherwise rounded as asked, or exact.
   grade
@@ -83,9 +83,9 @@ step RightTriangleAngle
         : attempt.isRoundingOf(expected, decimals)
 
   feedback
-    roundedTo = findRounding(scope)
+    roundedTo = findRounding(triangle)
     answer { attempt: expected }
-    given { a: '4', b: '3', angle: 'A' }
+    testData { a: '4', b: '3', angle: 'A' }
     accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\arcsin(\frac{5}{13})' }
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
@@ -101,51 +101,51 @@ step RightTriangleAngle
           Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
         else
           Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#roundTo(expected, decimals + 2)\ldots$ devient $#roundTo(expected, decimals)$.
-      example { attempt: '53.13' }
+      test { attempt: '53.13' }
 
     mistake rounded-to-fewer
-      when isRoundedToFewer(scope)
+      when isRoundedToFewer(triangle)
       tell Tu as arrondi #describeRounding(roundedTo ?? 0), mais il faut arrondir #describeRounding(decimals).
-      example { attempt: '53' }
+      test { attempt: '53' }
 
     mistake ratio-rounded
-      when isFromRoundedRatio(scope)
+      when isFromRoundedRatio(triangle)
       tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
-      example { attempt: '52.4' }
+      test { attempt: '52.4' }
 
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
     mistake other-unit
       when gives(attempt, [inOtherUnit], { error: tolerance })
       tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
       tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode #calculatorMode, puis calcule à nouveau.
-      example { attempt: '0.93' }
+      test { attempt: '0.93' }
 
     mistake opposite-adjacent
-      when gives(attempt, [otherAngle, ...findSwappedSidesAngles(scope)], { error: tolerance, except: expected })
+      when gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
       choice J'ai confondu le côté opposé et le côté adjacent
       tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
-      example { attempt: '36.9' }
+      test { attempt: '36.9' }
 
     mistake wrong-ratio
-      when gives(attempt, findOtherRatioAngles(scope), { error: tolerance, except: expected })
+      when gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
       choice J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
       tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
-      example { attempt: '48.6' }
+      test { attempt: '48.6' }
 
     mistake ratio
       when gives(attempt, [ratio.value], { error: tolerance, except: expected })
       hint Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
       choice J'ai donné #ratio.the au lieu de l'angle
       tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
-      example { attempt: '1.33' }
+      test { attempt: '1.33' }
 
     guide sides-of-angle
       say Repérons les côtés vus de l'angle $\widehat{#angle}$.
       use sidesOfAngle
       say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
-      ask AngleRelation sameAngle(scope)
+      ask AngleRelation sameAngle(triangle)
       say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
-      example { attempt: '40' }
+      test { attempt: '40' }
 
   // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
   migration rename angle to measure

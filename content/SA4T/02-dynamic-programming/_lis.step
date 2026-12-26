@@ -13,7 +13,7 @@ exercise Lis from PythonCode
 
     def lis(a):
         pass
-  model
+  reference
     from functools import cache
 
     def lis(a):

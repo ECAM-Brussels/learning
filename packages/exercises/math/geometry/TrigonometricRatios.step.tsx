@@ -1,5 +1,5 @@
 // Generated from TrigonometricRatios.step by @learning/step: edit that file, then run `bun run steps`.
-import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { MultipleChoice } from '@learning/core'
 import * as v from 'valibot'
@@ -32,6 +32,7 @@ schema: OppositeSideData,
 name: "math/geometry/TrigonometricRatios/OppositeSide",
 skill: (scope) => ((scope.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')),
 data: (scope) => {
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('hat')
 $checkModuleName<typeof scope>()('findOpposite')
 return ((scope) => ({
@@ -88,6 +89,7 @@ schema: AngleTriangleData,
 name: "math/geometry/TrigonometricRatios/AngleRelation",
 skill: "geometry/trigonometry/ratios",
 data: (scope) => {
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('hat')
 $checkModuleName<typeof scope>()('writeEquality')
 $checkModuleName<typeof scope>()('listOtherRatios')

@@ -13,7 +13,7 @@ exercise Lcs from PythonCode
 
     def lcs(a, b):
         pass
-  model
+  reference
     from functools import cache
 
     def lcs(a, b):

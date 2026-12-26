@@ -42,8 +42,14 @@ export type Scoped = {
  * `{ length }` becomes `{ length: scope.length }`, so that TypeScript checks each against the scope's type.
  * A name the module knows (`known`: imports, its own declarations) or a global is left as it is,
  * as is one the expression declares itself, such as an arrow function's parameter.
+ * `alias`, the name a step gives its data (`data PythagorasData as triangle`), reads the whole scope.
  */
-export function readScope(code: string, known: ReadonlySet<string>, scope = 'scope'): Scoped {
+export function readScope(
+  code: string,
+  known: ReadonlySet<string>,
+  scope = 'scope',
+  alias?: string,
+): Scoped {
   const prefix = '('
   const file = ts.createSourceFile('x.tsx', `${prefix}${code}\n)`, ts.ScriptTarget.Latest, true)
   const references: { node: ts.Identifier; bound: ReadonlySet<string> }[] = []
@@ -70,7 +76,7 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
     ts.forEachChild(node, (child) => visit(child, inner))
   }
   visit(file, new Set())
-  const edits: { at: number; insert: string }[] = []
+  const edits: { at: number; insert: string; remove?: number }[] = []
   const names = new Set<string>()
   const reads: Scoped['reads'] = []
   for (const { node, bound } of references) {
@@ -79,6 +85,14 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
     const at = node.getStart(file) - prefix.length
     reads.push({ name, at, module: known.has(name) })
     if (known.has(name)) continue
+    if (name === alias) {
+      edits.push({
+        at,
+        insert: ts.isShorthandPropertyAssignment(node.parent) ? `${name}: ${scope}` : scope,
+        remove: ts.isShorthandPropertyAssignment(node.parent) ? 0 : name.length,
+      })
+      continue
+    }
     names.add(name)
     const insert = ts.isShorthandPropertyAssignment(node.parent)
       ? `${name}: ${scope}.`
@@ -88,22 +102,24 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
   edits.sort((a, b) => a.at - b.at)
   let result = ''
   let last = 0
-  const insertions: { gen: number; at: number; length: number }[] = []
-  for (const { at, insert } of edits) {
+  const insertions: { gen: number; at: number; length: number; removed: number }[] = []
+  for (const { at, insert, remove = 0 } of edits) {
     result += code.slice(last, at)
-    insertions.push({ gen: result.length, at, length: insert.length })
+    insertions.push({ gen: result.length, at, length: insert.length, removed: remove })
     result += insert
-    last = at
+    last = at + remove
   }
   result += code.slice(last)
+  // What replaces a name maps to it, so that the editor gives the alias the scope's type on hover.
   const toInput = (offset: number) => {
-    let inserted = 0
-    for (const { gen, length } of insertions) {
+    let shift = 0
+    for (const { gen, at, length, removed } of insertions) {
       if (offset < gen) break
-      if (offset < gen + length) return undefined
-      inserted += length
+      if (offset < gen + length)
+        return removed > 0 ? at + Math.min(offset - gen, removed - 1) : undefined
+      shift += length - removed
     }
-    return offset - inserted
+    return offset - shift
   }
   return { code: result, toInput, names: [...names], reads }
 }

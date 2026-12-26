@@ -1,5 +1,5 @@
 // Generated from RightTriangleAngle.step by @learning/step: edit that file, then run `bun run steps`.
-import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { describeRounding, gives, schemas } from '@learning/core'
 import { RightTriangleFigure } from './RightTriangle'
@@ -114,6 +114,7 @@ guides: [
 migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } }), ],
 grade: async (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('computeRadians')
 $checkModuleName<typeof scope>()('rightAngle')
 $checkModuleName<typeof scope>()('describeRounding')

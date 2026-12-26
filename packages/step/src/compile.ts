@@ -11,6 +11,8 @@ import { checkProse, findTagEnd, ProseError, proseToJsx, readValue } from './tex
  */
 const imports = {
   '@learning/core': [
+    'caseValues',
+    'checkAlias',
     'checkModuleName',
     'checkRead',
     'createDerivedStep',
@@ -37,7 +39,7 @@ const pythonKeywords = new Set([
   'else',
   'initialCode',
   'given',
-  'model',
+  'reference',
   'checker',
   'check',
   'each',
@@ -46,7 +48,7 @@ const pythonKeywords = new Set([
 ])
 
 /** What a check of a Python exercise holds besides what it checks. */
-const checkKeywords = new Set(['mistake', 'given', 'model', 'checker', 'within', 'points'])
+const checkKeywords = new Set(['mistake', 'given', 'reference', 'checker', 'within', 'points'])
 
 /**
  * The checks of the code a Python exercise names in words, `code doesn't call sum`,
@@ -93,7 +95,11 @@ function splitTopLevel(text: string) {
 }
 
 /** A line that defines a value, `name = expression`, which no keyword starts. */
-type Definition = { line: Line; name: string; text: string; start: number }
+/**
+ * A value a line defines; or, `shared`, the values a case shared by several steps adds (`caseValues`),
+ * `text` being its helper's name, which `mistake name from helper` reads.
+ */
+type Definition = { line: Line; name: string; text: string; start: number; shared?: boolean }
 
 /** The value a line defines, `expected = to.subtract(from).norm()`, if it defines one. */
 function readDefinition(source: string, line: Line): Definition | undefined {
@@ -161,7 +167,7 @@ export function compileStep(
   /** Emits the check that no name read from the module is also one of `scope`'s (`checkModuleName`). */
   const checkModuleNames = (scopeType: () => void) => {
     for (const [name, offset] of moduleReads ?? []) {
-      out.emit(`$checkModuleName<`)
+      out.emit(name === alias ? '$checkAlias<' : `$checkModuleName<`)
       scopeType()
       out.emit('>()(').emit(`'${name}'`, offset).emit(')\n')
     }
@@ -208,6 +214,8 @@ export function compileStep(
 
   /** The names that every step defines or binds, which mustn't be the module's: it would read them instead. */
   const declare = (name: string, offset: number) => {
+    if (name === alias && offset !== aliasAt)
+      fail(`\`${name}\` is the name the step gives its data: rename this value`, offset)
     if (known.has(name))
       fail(
         `\`${name}\` names a value of the step and one of the module, which the step would read instead: rename one`,
@@ -225,8 +233,11 @@ export function compileStep(
   let unscoped = false
   /** The names that the code the compiler writes binds, such as the `expect` of a Python exercise's checks. */
   const locals = new Set<string>()
+  /** The name the step being compiled gives its data, `data PythagorasData as triangle`, which reads its whole scope. */
+  let alias: string | undefined
+  let aliasAt = -1
   const readScopeOf = (code: string) =>
-    readScope(code, locals.size === 0 ? known : new Set([...known, ...locals]))
+    readScope(code, locals.size === 0 ? known : new Set([...known, ...locals]), 'scope', alias)
 
   /**
    * An expression whose free names read `scope`.
@@ -277,11 +288,19 @@ export function compileStep(
    * Prose as JSX, its free names reading `scope`: a fragment where it stands alone,
    * or children, inside an element, where Solid's compiler refuses one.
    */
-  const prose = (text: string, start: number, as: 'fragment' | 'children' = 'fragment') => {
+  const prose = (
+    text: string,
+    start: number,
+    as: 'fragment' | 'children' = 'fragment',
+    fields = false,
+  ) => {
     let jsx: Builder
     try {
-      jsx = proseToJsx(text, `$tex`, (error) =>
-        report(new StepError(error.message, start + error.offset)),
+      jsx = proseToJsx(
+        text,
+        `$tex`,
+        (error) => report(new StepError(error.message, start + error.offset)),
+        fields,
       )
     } catch (error) {
       if (error instanceof ProseError) fail(error.message, start + error.offset)
@@ -316,11 +335,24 @@ export function compileStep(
     for (const _ of caseValues) out.emit('((scope) => ')
     body()
     for (const value of caseValues.toReversed()) {
+      if (value.shared) {
+        out.emit(`)($flatScope(`, value.line.start)
+        sharedValues(value)
+        out.emit(', scope))')
+        continue
+      }
       out.emit(`)($flatScope({ `, value.line.start)
       valueName(value).emit(': ')
       expression(value.text, value.start)
       out.emit(' }, scope))')
     }
+  }
+
+  /** The values a shared case adds, `$caseValues(helper('name'), scope)`, the case's name its `caseName`. */
+  const sharedValues = (value: Definition) => {
+    out.emit('$caseValues(')
+    raw(value.text, value.start)
+    out.emit(`('${value.name}'), scope)`)
   }
 
   /** A function of the scope that gives prose. */
@@ -398,7 +430,7 @@ export function compileStep(
   }
 
   /**
-   * The examples of a case, `example` lines, as they are written,
+   * The examples of a case, `test` lines, as they are written,
    * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
    */
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
@@ -411,7 +443,7 @@ export function compileStep(
   }
 
   /**
-   * The `given` of the feedback being compiled: the data of its examples that write none of their own,
+   * The `testData` of the feedback being compiled: the data of its examples that write none of their own,
    * only the student's answer; one that writes some writes them all.
    */
   let given: Property[] | undefined
@@ -425,7 +457,7 @@ export function compileStep(
     return properties.map((property) => ({ ...property, start: start + property.start }))
   }
 
-  const examples = (lines: Line[], keyword = 'example') => {
+  const examples = (lines: Line[], keyword = 'test') => {
     out.emit('[')
     for (const line of lines.filter((l) => l.keyword === keyword)) {
       const example = given && readObject(line)
@@ -652,7 +684,7 @@ export function compileStep(
     const binds = line.keyword === 'guide'
     const allowed = new Set([
       'when',
-      'example',
+      'test',
       ...keywords,
       ...(line.keyword === 'explain' ? [] : chainKeywords),
     ])
@@ -672,9 +704,12 @@ export function compileStep(
       declare(value.name, value.line.start)
       noteValue(value.name, value.line.start, line)
     }
-    const values = named
+    // A shared case gives its name, then what its helper adds, such as where the mistake is.
+    const helperStart = named ? line.restStart + line.rest.lastIndexOf(named[2]!) : 0
+    const values: Definition[] = named
       ? [
           { line, name: 'name', text: `'${named[1]}' as const`, start: line.restStart - 1 },
+          { line, name: named[1]!, text: named[2]!, start: helperStart, shared: true },
           ...defined,
         ]
       : defined
@@ -698,8 +733,14 @@ export function compileStep(
     // Without steps, a mistake has no chain of its own: its scaffold is the first guide that holds.
     if (steps.length > 0 || bindings.length > 0) {
       out.emit('steps: (g) => g')
+      const shared = values.find((value) => value.shared)
+      if (shared) {
+        out.emit('.withValues((scope) => ', shared.line.start)
+        sharedValues(shared)
+        out.emit(')')
+      }
       // Only a chain's first step waits for a value: the case's name is read where each value is computed.
-      caseValues = values.length > defined.length ? [values[0]!] : []
+      caseValues = named ? [values[0]!] : []
       for (const value of defined) {
         out.emit(`.on('${value.name}', `, value.line.start)
         out.emit(awaits(value.text) ? 'async (scope) => ' : '(scope) => ', value.start)
@@ -714,7 +755,7 @@ export function compileStep(
       chain(steps, '', bindings)
       out.emit(', ')
     }
-    if ((!from && !named) || line.children.some((l) => l.keyword === 'example')) {
+    if ((!from && !named) || line.children.some((l) => l.keyword === 'test')) {
       out.emit('examples: ')
       examples(line.children)
     }
@@ -724,7 +765,7 @@ export function compileStep(
   const feedback = (block: Line) => {
     const lines = block.children
     scaffold = undefined
-    const shared = lines.find((l) => l.keyword === 'given')
+    const shared = lines.find((l) => l.keyword === 'testData')
     if (shared && !inputNames)
       fail("A derived step's examples write their data: its inputs are its base's", shared.start)
     given = shared && readObject(shared)
@@ -805,9 +846,16 @@ export function compileStep(
     }
     for (const line of lines)
       if (
-        !['answer', 'accept', 'given', 'ask', 'scaffold', 'explain', 'mistake', 'guide'].includes(
-          line.keyword,
-        ) &&
+        ![
+          'answer',
+          'accept',
+          'testData',
+          'ask',
+          'scaffold',
+          'explain',
+          'mistake',
+          'guide',
+        ].includes(line.keyword) &&
         !values.some((value) => value.line === line)
       )
         fail(`A feedback doesn't know \`${line.keyword}\``, line.start)
@@ -855,7 +903,7 @@ export function compileStep(
         out.emit('\n')
       } else if (line.keyword === 'attempt') {
         out.emit(`<$Attempt>`, line.start)
-        prose(clause(line).text, clause(line).start, 'children')
+        prose(clause(line).text, clause(line).start, 'children', true)
         out.emit(`</$Attempt>\n`)
       } else if (opensBlock(line)) {
         // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
@@ -910,27 +958,44 @@ export function compileStep(
     }))
     const isDefinition = (line: Line) => definitions.some((d) => d.line === line)
     const own = base
-      ? ['name', 'skill', 'data', 'feedback', 'migration', 'children']
+      ? ['name', 'skill', 'data', 'feedback', 'migration', 'then']
       : ['name', 'skill', 'data', 'inputs', 'options', 'prompt', 'grade', 'feedback', 'migration']
     if (!base)
       for (const line of lines)
         if (!own.includes(line.keyword) && !isDefinition(line))
           fail(`A step doesn't know \`${line.keyword}\``, line.start)
     const find = (keyword: string) => lines.find((l) => l.keyword === keyword && !isDefinition(l))
-    const data = find('data') ?? fail('A step has `data`', block.start)
+    const dataLine = find('data') ?? fail('A step has `data`', block.start)
+    // `data PythagorasData as triangle`: the step reads its scope as `triangle`, where it passes it whole.
+    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
+    alias = aliased && aliased[1] !== 'const' ? aliased[1] : undefined
+    const aliasStart = alias
+      ? clause(dataLine).start + aliased!.index + aliased![0].indexOf(alias, 2)
+      : 0
+    aliasAt = aliasStart
+    if (alias) {
+      declare(alias, aliasStart)
+      // TypeScript refuses it where the scope holds a field, an input or a value of that name.
+      noteModuleRead(alias, aliasStart)
+    }
+    const data = {
+      text: alias ? clause(dataLine).text.slice(0, aliased!.index) : clause(dataLine).text,
+      start: clause(dataLine).start,
+      line: dataLine,
+    }
     if (base) {
       inputNames = undefined
       out.emit(`export const ${name} = $createDerivedStep(`, block.start)
       out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
-      out.emit('schema: ', data.start)
-      raw(clause(data).text, clause(data).start)
+      out.emit('schema: ', data.line.start)
+      raw(data.text, data.start)
       out.emit(',\n')
     } else {
       const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
       inputNames = new Set(listProperties(clause(inputs).text)?.map((p) => p.name))
       out.emit(`export const ${name} = $createStep({\n`, block.start)
-      out.emit('schema: { data: ', data.start)
-      raw(clause(data).text, clause(data).start)
+      out.emit('schema: { data: ', data.line.start)
+      raw(data.text, data.start)
       out.emit(', inputs: ', inputs.start)
       raw(clause(inputs).text, clause(inputs).start)
       out.emit(' },\n')
@@ -989,7 +1054,7 @@ export function compileStep(
     if (feedbackBlock) feedback(feedbackBlock)
     attemptLine = undefined
     migrations(lines.filter((l) => l.keyword === 'migration'))
-    const children = base ? find('children') : undefined
+    const children = base ? find('then') : undefined
     if (children) {
       // What the exercise shows once answered, which reads its data.
       out.emit('children: (ctx) => {\nconst scope = ctx.data\nreturn (<>\n', children.start)
@@ -1014,6 +1079,7 @@ export function compileStep(
     refuseUnread()
     moduleReads = undefined
     currentStep = undefined
+    alias = undefined
     answeredValues = new Set()
   }
 
@@ -1275,7 +1341,7 @@ export function compileStep(
       })
       out.emit(' }')
     }
-    /** The Python a comparison reads: after its words, below them, or else the exercise's `model`. */
+    /** The Python a comparison reads: after its words, below them, or else the exercise's `reference`. */
     const model = (inline: string | undefined, inlineAt: number) => {
       if (inline) pythonText(inline, inlineAt)
       else if (first.children.length > 0) {
@@ -1286,10 +1352,10 @@ export function compileStep(
         )
         expression(template.code, begin, false, template.toText)
       } else {
-        const own = sub('model') ?? shared.model
+        const own = sub('reference') ?? shared.model
         if (!own)
           fail(
-            'Write the Python it equals, after `equals` or below it, or the `model` of the exercise',
+            'Write the Python it equals, after `equals` or below it, or the `reference` of the exercise',
             first.start,
           )
         sharedPython(own!, shared)
@@ -1398,16 +1464,16 @@ export function compileStep(
       name &&
       calls.every((call) => call.match?.[1] === name && call.line.children.length === 0)
     ) {
-      const model = sub('model') ?? (sub('checker') ? undefined : shared.model)
-      const checker = sub('checker') ?? (sub('model') ? undefined : shared.checker)
+      const model = sub('reference') ?? (sub('checker') ? undefined : shared.model)
+      const checker = sub('checker') ?? (sub('reference') ? undefined : shared.checker)
       if (model && checker)
         fail(
-          'The exercise has a `model` and a `checker`: write in the check which one judges these calls',
+          'The exercise has a `reference` and a `checker`: write in the check which one judges these calls',
           line.start,
         )
       if (!model && !checker)
         fail(
-          'Write the `model` these calls are compared with, or the `checker` that judges them',
+          'Write the `reference` these calls are compared with, or the `checker` that judges them',
           line.start,
         )
       out.emit(`expect.function('${name}').${model ? 'toBehaveLike' : 'toPass'}(`, first.start)
@@ -1476,12 +1542,12 @@ export function compileStep(
 
   /**
    * The props of a Python exercise (`PythonCode`): its code, written as Python,
-   * its checks (`tests`), from `check` clauses and the `model`, `checker` and `given` they share,
+   * its checks (`tests`), from `check` clauses and the `reference`, `checker` and `given` they share,
    * its frequent mistakes read in the code (`mistakes`), and, for an exercise of a page, its model answer.
    */
   const pythonProps = (lines: Line[], prop: Prop, exercise: boolean) => {
     const find = (keyword: string) => lines.find((l) => l.keyword === keyword)
-    const shared = { given: find('given'), model: find('model'), checker: find('checker') }
+    const shared = { given: find('given'), model: find('reference'), checker: find('checker') }
     const initial = find('initialCode')
     if (initial) prop('initialCode', initial, () => python(initial))
     for (const line of lines)
@@ -1507,7 +1573,7 @@ export function compileStep(
       })
     else if (shared.model ?? shared.checker)
       fail(
-        'A `model` or a `checker` is what checks compare with: write the checks',
+        'A `reference` or a `checker` is what checks compare with: write the checks',
         (shared.model ?? shared.checker)!.start,
       )
     const mistakes = lines.filter(holds('mistake'))
@@ -1650,15 +1716,22 @@ export function compileStep(
   const fragment = (block: Line) => {
     const match = /^(\w+)\s*:\s*([\s\S]+)$/.exec(block.rest)
     if (!match) fail('Write `fragment name: { scope it reads }`', block.restStart)
-    const scopeType = () =>
-      raw(match![2]!, block.restStart + block.rest.indexOf(match![2]!, match![1]!.length))
+    const typeStart = block.restStart + block.rest.indexOf(match![2]!, match![1]!.length)
+    // `fragment backToTheorem: Triangle as triangle` reads its scope as `triangle`, as a step its data.
+    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(match![2]!)
+    const type = aliased ? match![2]!.slice(0, aliased.index) : match![2]!
+    const scopeType = () => raw(type, typeStart)
     out.emit(`export const ${match![1]}: $Fragment<`, block.start)
     scopeType()
     out.emit('> = (g) => ')
     moduleReads = new Map()
+    alias = aliased?.[1]
+    aliasAt = aliased ? typeStart + aliased.index + aliased[0].indexOf(aliased[1]!, 2) : -1
+    if (alias) noteModuleRead(alias, aliasAt)
     chain(block.children, 'g')
     out.emit('\n')
     checkModuleNames(scopeType)
+    alias = undefined
     moduleReads = undefined
   }
 
@@ -1879,10 +1952,10 @@ function writeStringsAsWritten(code: string) {
 
 /**
  * The final question, written from the answer's line when it has one field:
- * `attempt $AB =$ #fields.attempt` asks « Tu avais d'abord trouvé $AB = #attempt$. D'où venait cette réponse ? ».
+ * `attempt $AB =$ [attempt]` asks « Tu avais d'abord trouvé $AB = #attempt$. D'où venait cette réponse ? ».
  */
 function askAboutFirstAnswer(attempt: string) {
-  const fields = [...attempt.matchAll(/#fields\.(\w+)/g)]
+  const fields = [...attempt.matchAll(/\[([A-Za-z_]\w*)\]/g)]
   if (fields.length !== 1) return undefined
   const field = fields[0]!
   // The formula just before the field, such as `$AB =$`, and not a display one, `$$…$$`.

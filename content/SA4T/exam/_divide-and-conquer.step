@@ -9,7 +9,7 @@ exercise FirstIndex from PythonCode
   initialCode
     def first_index(xs, x):
         pass
-  model
+  reference
     def first_index(xs, x):
         lo, hi = 0, len(xs)
         while lo < hi:
@@ -52,7 +52,7 @@ exercise MaxSubarray from PythonCode
   initialCode
     def max_subarray(xs):
         pass
-  model
+  reference
     def max_subarray(xs):
         best, current = xs[0], 0
         for x in xs:
@@ -98,7 +98,7 @@ exercise Isqrt from PythonCode
   initialCode
     def isqrt(n):
         pass
-  model
+  reference
     def isqrt(n):
         lo, hi = 0, n + 1
         while hi - lo > 1:
@@ -141,7 +141,7 @@ exercise RotatedMin from PythonCode
   initialCode
     def rotated_min(xs):
         pass
-  model
+  reference
     def rotated_min(xs):
         return min(xs)
   check The example

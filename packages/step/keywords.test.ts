@@ -7,7 +7,7 @@ import { parseLines, type Line } from './src/parse'
 const source = [
   'step S',
   '  prompt',
-  '    attempt #fields.y',
+  '    attempt [y]',
   '  feedback',
   '    ask D’où venait cette réponse ?',
   '    mistake sign',
@@ -48,7 +48,7 @@ describe('listKeywords', () => {
     expect(names(end)).toEqual(['step', 'fragment', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
-    for (const name of ['tell', 'hint', 'choice', 'when', 'example', 'say', 'ask'])
+    for (const name of ['tell', 'hint', 'choice', 'when', 'test', 'say', 'ask'])
       expect(inMistake).toContain(name)
   })
 })

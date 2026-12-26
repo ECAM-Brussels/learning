@@ -12,7 +12,7 @@ exercise HasCycle from PythonCode
   initialCode
     def has_cycle(graph):
         pass
-  model
+  reference
     def has_cycle(graph):
         state = {}
         def visit(u):

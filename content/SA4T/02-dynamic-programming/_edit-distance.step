@@ -13,7 +13,7 @@ exercise EditDistance from PythonCode
 
     def edit_distance(a, b):
         pass
-  model
+  reference
     from functools import cache
 
     def edit_distance(a, b):

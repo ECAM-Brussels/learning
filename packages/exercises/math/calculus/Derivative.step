@@ -9,7 +9,6 @@ import {
   isOnlyAPart,
   isRule,
   listParts,
-  locateMistakes,
   whole,
   written,
 } from './Derivative.helpers'
@@ -25,21 +24,21 @@ import {
 fragment breakDown: BreakDownScope
   choose
     branch chain
-      when isRule(scope, 'chain')
+      when isRule(part, variable, 'chain')
       ask ChainRule { f: formula(part), variable, notation }
     branch product
-      when isRule(scope, 'product')
+      when isRule(part, variable, 'product')
       ask ProductRule { f: formula(part), variable, notation }
     branch quotient
-      when isRule(scope, 'quotient')
+      when isRule(part, variable, 'quotient')
       ask QuotientRule { f: formula(part), variable, notation }
     branch parts
       when rule = findRule(part, variable)
       choose
         branch announce
-          when countParts(scope) > 0
-          say Dérivons d'abord #(countParts(scope) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
-      each inner in listParts(scope)
+          when countParts(part, variable) > 0
+          say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
+      each inner in listParts(part, variable)
         ask Derivative { f: formula(inner), variable, notation }
       say
         if rule === 'sum'
@@ -54,7 +53,7 @@ fragment breakDown: BreakDownScope
           Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
       choose
         branch part
-          when isOnlyAPart(scope)
+          when isOnlyAPart(part, f)
           ask Derivative { f: formula(part), variable, notation }
 
 /**
@@ -80,109 +79,95 @@ step Derivative
 
   prompt
     Calcule la dérivée de $#f$
-    attempt <DerivativeOf f={f} variable={variable} notation={notation} /> #fields.attempt
+    attempt <DerivativeOf f={f} variable={variable} notation={notation} /> [attempt]
 
   grade f.diff(variable).isEqual(attempt)
 
   feedback
-    partWith = locateMistakes(scope)
     answer { attempt: f.diff(variable) }
     accept { f: 'x^2\sin(3x)', attempt: 'x(2\sin(3x) + 3x\cos(3x))' }
     scaffold
       use breakDown
 
     mistake chain-inner-forgotten from diagnosis
-      part = partWith(name)
       hint $#written(part)$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
       choice J'ai oublié de multiplier par la dérivée de l'intérieur de $#written(part)$
       tip On dérive une composée de l'extérieur vers l'intérieur : $\big(g(u)\big)' = g'(u) \cdot u'$.
-      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x) + x^2\cos(3x)' }
+      test { f: 'x^2\sin(3x)', attempt: '2x\sin(3x) + x^2\cos(3x)' }
 
     mistake product-as-product from diagnosis
-      part = partWith(name)
       hint Regarde le produit $#written(part)$ : comment dérive-t-on un produit ?
       choice J'ai dérivé le produit $#written(part)$ facteur par facteur
       tip La dérivée d'un produit n'est pas le produit des dérivées : $(uv)' = u'v + uv'$.
-      example { f: 'x^2\sin(3x)', attempt: '2x \cdot 3\cos(3x)' }
+      test { f: 'x^2\sin(3x)', attempt: '2x \cdot 3\cos(3x)' }
 
     mistake product-one-term from diagnosis
-      part = partWith(name)
       hint Regarde le produit $#written(part)$ : combien de termes a la dérivée d'un produit ?
       choice J'ai oublié un des deux termes de la dérivée du produit $#written(part)$
       tip Chaque facteur est dérivé à son tour : $(uv)' = u'v + uv'$.
-      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x)' }
+      test { f: 'x^2\sin(3x)', attempt: '2x\sin(3x)' }
 
     mistake quotient-sign from diagnosis
-      part = partWith(name)
       hint Regarde le numérateur de la dérivée de $#written(part)$ : dans quel ordre viennent ses termes ?
       choice J'ai inversé les termes du numérateur de la dérivée de $#written(part)$
       tip Le terme où l'on dérive le numérateur vient en premier : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      example { f: '\frac{e^{2x}}{x+1}', attempt: '\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }
+      test { f: '\frac{e^{2x}}{x+1}', attempt: '\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }
 
     mistake quotient-no-square from diagnosis
-      part = partWith(name)
       hint Regarde le dénominateur de la dérivée de $#written(part)$.
       choice J'ai oublié le carré au dénominateur de la dérivée de $#written(part)$
       tip Le dénominateur est élevé au carré : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      example { f: '\frac{x}{x+1}', attempt: '\frac{1}{x+1}' }
+      test { f: '\frac{x}{x+1}', attempt: '\frac{1}{x+1}' }
 
     mistake quotient-as-quotient from diagnosis
-      part = partWith(name)
       hint Regarde le quotient $#written(part)$ : comment dérive-t-on un quotient ?
       choice J'ai divisé la dérivée du numérateur de $#written(part)$ par celle de son dénominateur
       tip La dérivée d'un quotient n'est pas le quotient des dérivées : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      example { f: '\frac{x^2}{x+1}', attempt: '2x' }
+      test { f: '\frac{x^2}{x+1}', attempt: '2x' }
 
     mistake power-exponent-kept from diagnosis
-      part = partWith(name)
       hint Regarde l'exposant dans la dérivée de $#written(part)$.
       choice J'ai gardé l'exposant de $#written(part)$ au lieu de le diminuer de 1
       tip L'exposant descend en coefficient et diminue de 1 : $(x^n)' = n x^{n-1}$.
-      example { f: 'x^3 - 2x', attempt: '3x^3 - 2' }
+      test { f: 'x^3 - 2x', attempt: '3x^3 - 2' }
 
     mistake power-no-coefficient from diagnosis
-      part = partWith(name)
       hint Dans la dérivée de $#written(part)$, où est passé l'exposant ?
       choice J'ai oublié de multiplier par l'exposant dans la dérivée de $#written(part)$
       tip L'exposant descend en coefficient : $(x^n)' = n x^{n-1}$.
-      example { f: 'x^3 - 2x', attempt: 'x^2 - 2' }
+      test { f: 'x^3 - 2x', attempt: 'x^2 - 2' }
 
     mistake trig-sign from diagnosis
-      part = partWith(name)
       hint Vérifie le signe de la dérivée de $#written(part)$.
       choice Je me suis trompé·e de signe en dérivant $#written(part)$
       tip Seule la dérivée du cosinus a un signe moins : $(\sin x)' = \cos x$ et $(\cos x)' = -\sin x$.
-      example { f: '\sqrt{x}\cos(x)', attempt: '\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x' }
+      test { f: '\sqrt{x}\cos(x)', attempt: '\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x' }
 
     mistake constant-kept from diagnosis
-      part = partWith(name)
       hint Que vaut la dérivée de $#written(part)$ ?
       choice J'ai gardé la constante $#written(part)$
       tip Une constante ne varie pas : sa dérivée est nulle.
-      example { f: 'x^2 + 3', attempt: '2x + 3' }
+      test { f: 'x^2 + 3', attempt: '2x + 3' }
 
     mistake exponential-as-power from diagnosis
-      part = partWith(name)
       hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#formula(variable)$ ?
       choice J'ai dérivé l'exponentielle $#written(part)$ comme une puissance
       tip Une exponentielle n'est pas une puissance de $x$ : $(e^x)' = e^x$ et $(a^x)' = a^x \ln a$.
-      example { f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \cdot 2x' }
+      test { f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \cdot 2x' }
 
     mistake exponential-no-log from diagnosis
-      part = partWith(name)
       hint Regarde la base de $#written(part)$ : est-ce $e$ ?
       choice J'ai dérivé $#written(part)$ comme si sa base était $e$
       tip Une autre base que $e$ donne un logarithme : $(a^x)' = a^x \ln a$.
-      example { f: '2^x', attempt: '2^x' }
+      test { f: '2^x', attempt: '2^x' }
 
     mistake log-base-forgotten from diagnosis
-      part = partWith(name)
       hint Regarde la base du logarithme $#written(part)$.
       choice J'ai dérivé $#written(part)$ comme le logarithme népérien
       tip Une autre base que $e$ divise par son logarithme : $(\log_a x)' = \frac{1}{x \ln a}$.
-      example { f: '\log(x)', attempt: '\frac{1}{x}' }
+      test { f: '\log(x)', attempt: '\frac{1}{x}' }
 
     guide break-down
       when part = whole(f)
       use breakDown
-      example { f: 'x^3 - 2x', attempt: 'x^2' }
+      test { f: 'x^3 - 2x', attempt: 'x^2' }

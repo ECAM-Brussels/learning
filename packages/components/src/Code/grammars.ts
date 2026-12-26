@@ -133,7 +133,7 @@ export const texTemplate: LanguageRegistration = {
 }
 
 /**
- * A value, read as TypeScript, in prose as in a formula: `#fields.length`, `#P.coordinates()`, `#(a + b)`,
+ * A value, read as TypeScript, in prose as in a formula: `#names`, `#P.coordinates()`, `#(a + b)`,
  * as `readValue` in `packages/step` reads one, brackets nested one level deep.
  */
 const stepValue = {
@@ -203,7 +203,7 @@ const pythonCheck: Rule = {
   patterns: [
     { begin: '\\G', end: '$', patterns: [{ include: '#sentence' }] },
     { include: '#comment' },
-    pythonBlock('model|checker|given'),
+    pythonBlock('reference|checker|given'),
     { include: '#mistakeFrom' },
     // A check written in TypeScript.
     {
@@ -256,7 +256,7 @@ const pythonCheck: Rule = {
 
 /**
  * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
- * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
+ * TypeScript (`grade`, `when`, `test`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
  * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.
  */
 export const stepLanguage: LanguageRegistration = {
@@ -306,7 +306,7 @@ export const stepLanguage: LanguageRegistration = {
           },
         },
         // A Python exercise: its code, its checks, and the mistakes read in its code.
-        pythonBlock('initialCode|model|checker|given|solution'),
+        pythonBlock('initialCode|reference|checker|given|solution'),
         pythonCheck,
         { include: '#mistakeFrom' },
         {
@@ -316,16 +316,33 @@ export const stepLanguage: LanguageRegistration = {
           patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
         },
         {
-          match: '^\\s+(prompt|feedback|scaffold|choose|move on|math)\\s*$',
+          match: '^\\s+(prompt|then|feedback|scaffold|choose|move on|math)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
         stepCode(
-          'data|inputs|options|grade|answer|accept|given|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
+          'data|inputs|options|grade|answer|accept|testData|when|possible if|if|else|test|migration|again|use|each|mode|layout|explainErrors',
         ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
         {
-          begin: '^\\s+(say|show|tell again|tell|hint|choice|tip|ask|attempt|mistake)\\b',
+          // The answer's line, whose `[attempt]` is the box of an input.
+          begin: '^\\s+(attempt)\\b',
+          end: '$',
+          beginCaptures: { 1: { name: 'keyword.control.step' } },
+          patterns: [
+            {
+              match: '(\\[)([A-Za-z_]\\w*)(\\])',
+              captures: {
+                1: { name: 'punctuation.section.embedded.begin.step' },
+                2: { name: 'variable.other.property.step' },
+                3: { name: 'punctuation.section.embedded.end.step' },
+              },
+            },
+            { include: '#prose' },
+          ],
+        },
+        {
+          begin: '^\\s+(say|show|tell again|tell|hint|choice|tip|ask|mistake)\\b',
           end: '$',
           beginCaptures: { 1: { name: 'keyword.control.step' } },
           patterns: [{ include: '#prose' }],

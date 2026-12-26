@@ -10,7 +10,7 @@ exercise Satisfied from PythonCode
   initialCode
     def satisfied(greed, sizes):
         pass
-  model
+  reference
     def satisfied(greed, sizes):
         greed, sizes = sorted(greed), sorted(sizes)
         i = 0
@@ -50,7 +50,7 @@ exercise MinArrows from PythonCode
   initialCode
     def min_arrows(balloons):
         pass
-  model
+  reference
     def min_arrows(balloons):
         arrows = 0
         last = float("-inf")
@@ -90,7 +90,7 @@ exercise Boats from PythonCode
   initialCode
     def boats(weights, limit):
         pass
-  model
+  reference
     def boats(weights, limit):
         weights = sorted(weights)
         i, j = 0, len(weights) - 1
@@ -138,7 +138,7 @@ exercise JoinRopes from PythonCode
 
     def join_ropes(lengths):
         pass
-  model
+  reference
     from heapq import heapify, heappop, heappush
 
     def join_ropes(lengths):
@@ -186,7 +186,7 @@ exercise MinJumps from PythonCode
   initialCode
     def min_jumps(jumps):
         pass
-  model
+  reference
     def min_jumps(jumps):
         count = 0
         end = farthest = 0

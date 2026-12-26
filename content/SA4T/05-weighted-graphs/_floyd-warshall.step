@@ -22,7 +22,7 @@ exercise FloydWarshall from PythonCode
         "T": {},
     }
     print(floyd_warshall(graph))
-  model
+  reference
     import math
 
     def floyd_warshall(graph):

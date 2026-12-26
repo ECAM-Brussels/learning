@@ -78,6 +78,7 @@ export function readValue(text: string, at: number): { start: number; end: numbe
  * Its characters map back to `text`, from 0.
  * A `#` followed by no value is a mistake that leaves the rest whole: given `report`, it is reported there,
  * and the `#` written as it is, so that an editor still reads the file while the value is being typed.
+ * With `fields`, on the answer's line, `[attempt]` is the box where the student types the input `attempt`.
  */
 export function proseToJsx(
   text: string,
@@ -85,6 +86,7 @@ export function proseToJsx(
   report = (error: ProseError): void => {
     throw error
   },
+  fields = false,
 ): Builder {
   const out = new Builder()
   let i = 0
@@ -95,7 +97,17 @@ export function proseToJsx(
     const c = text[i]!
     const next = text[i + 1]
     const value = c === '#' ? readValue(text, i) : undefined
-    if (
+    const field =
+      fields && !math && code === undefined && c === '['
+        ? /^\[([A-Za-z_]\w*)\]/.exec(text.slice(i))
+        : null
+    if (field) {
+      out
+        .emit('{fields.', i)
+        .emit(field[1]!, i + 1, true)
+        .emit('}', i + field[0].length - 1)
+      i += field[0].length
+    } else if (
       code !== undefined &&
       !value &&
       c !== '`' &&

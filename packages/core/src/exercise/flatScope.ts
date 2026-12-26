@@ -69,3 +69,31 @@ export function checkRead<const Readers extends readonly unknown[]>(_readers: Re
       : `'${Name}' is read by nothing: neither this file nor what it uses reads it`,
   ) => name
 }
+
+/** What a case's `values` gives, or nothing for a case without them. */
+type CaseValues<Case> = Case extends { values: (scope: never) => infer V } ? V : object
+
+/**
+ * The values a case shared by several steps adds to its scope, such as where the mistake is,
+ * which `mistake name from helper` in a `.step` file reads as its own: `{}` for a case without them.
+ * The code `.step` files compile to gives them to the case's texts and its steps (`withValues`).
+ */
+export function caseValues<Case extends object>(
+  shared: Case,
+  scope: Case extends { values: (scope: infer Scope) => unknown } ? Scope : unknown,
+): CaseValues<Case> {
+  const values = (shared as { values?: (scope: unknown) => unknown }).values
+  return (values ? values(scope) : {}) as CaseValues<Case>
+}
+
+/**
+ * Refuses, in TypeScript, the name a `.step` file gives a step's data or a fragment's scope (`data PythagorasData as triangle`)
+ * when the scope holds a field, an input or a value of that name, which the name would hide.
+ */
+export function checkAlias<Scope>() {
+  return <const Name extends string>(
+    name: Name extends keyof Scope
+      ? `'${Name}' is a field, an input or a value of the step: give its data another name`
+      : Name,
+  ) => name
+}

@@ -25,7 +25,7 @@ exercise Prim from PythonCode
         "G": {"E": 6, "F": 2},
     }
     print(prim(graph))
-  model
+  reference
     from heapq import heappop, heappush
 
     def prim(graph):

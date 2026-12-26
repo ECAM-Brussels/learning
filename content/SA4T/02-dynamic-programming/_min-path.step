@@ -13,7 +13,7 @@ exercise MinPath from PythonCode
 
     def min_path(grid):
         pass
-  model
+  reference
     from functools import cache
 
     def min_path(grid):

@@ -12,7 +12,7 @@ exercise JobsWithHeap from PythonCode
     from heapq import heappop, heappush
     def job_sequencing(deadlines, profits):
         pass
-  model
+  reference
     from heapq import heappop, heappush
     def job_sequencing(deadlines, profits):
         heap = []

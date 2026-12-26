@@ -33,7 +33,7 @@ step CoordinatePythagoras
     Calcule la valeur exacte de la longueur $AB$.
     if figure
       <AxesFigure from={A.N()} to={B.N()} names="ABC" triangle={triangle} legs={legs} />
-    attempt $AB =$ #fields.attempt
+    attempt $AB =$ [attempt]
 
   grade attempt.isEqual(AB)
 
@@ -42,26 +42,26 @@ step CoordinatePythagoras
     start = A
     end = B
     answer { attempt: AB }
-    given { A: ['1', '-2'], B: ['4', '2'] }
+    testData { A: ['1', '-2'], B: ['4', '2'] }
     accept { attempt: '\sqrt{25}' }
 
     mistake from distanceMistakes.lengthsAdded
-      example { attempt: '7' }
+      test { attempt: '7' }
     mistake from distanceMistakes.negativeSquare
-      example { A: ['1', '1'], B: ['-2', '5'], attempt: '\sqrt{7}' }
+      test { A: ['1', '1'], B: ['-2', '5'], attempt: '\sqrt{7}' }
     mistake from distanceMistakes.coordinatesAdded
-      example { attempt: '\sqrt{41}' }
+      test { attempt: '\sqrt{41}' }
     mistake from distanceMistakes.rootForgotten
-      example { attempt: '25' }
+      test { attempt: '25' }
     mistake from distanceMistakes.originToB
-      example { attempt: '\sqrt{20}' }
+      test { attempt: '\sqrt{20}' }
     mistake from distanceMistakes.originToA
-      example { attempt: '\sqrt{5}' }
+      test { attempt: '\sqrt{5}' }
     mistake from distanceMistakes.negativeRoot
-      example { attempt: '-5' }
+      test { attempt: '-5' }
 
     guide right-triangle
       use buildRightTriangle
       say C'est la longueur $AB$ demandée.
-      example { attempt: '6' }
+      test { attempt: '6' }
   migration rename length to attempt

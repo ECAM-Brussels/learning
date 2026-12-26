@@ -13,7 +13,7 @@ exercise MaxLoot from PythonCode
 
     def max_loot(houses):
         pass
-  model
+  reference
     from functools import cache
 
     def max_loot(houses):

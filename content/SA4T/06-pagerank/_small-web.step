@@ -54,7 +54,7 @@ exercise ThreeClicks from PythonCode
         pass
 
     p = [1/5] * 5
-  model
+  reference
     def step(T, p):
         return [sum(T[i][j] * p[j] for j in range(len(p))) for i in range(len(T))]
   check `step` multiplies `T` by `p`
@@ -163,7 +163,7 @@ exercise Pagerank from PythonCode
         [0, 1/2, 1/2, 1, 0],
     ]
     print(pagerank(T))
-  model
+  reference
     import numpy as np
 
     def pagerank(T):

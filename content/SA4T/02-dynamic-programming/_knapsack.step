@@ -13,7 +13,7 @@ exercise Knapsack from PythonCode
 
     def knapsack(weights, values, capacity):
         pass
-  model
+  reference
     from functools import cache
 
     def knapsack(weights, values, capacity):

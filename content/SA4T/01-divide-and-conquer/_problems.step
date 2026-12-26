@@ -9,7 +9,7 @@ exercise Maximum from PythonCode
   initialCode
     def maximum(nums):
         pass
-  model
+  reference
     def maximum(nums):
         if len(nums) == 1:
             return nums[0]
@@ -44,7 +44,7 @@ exercise Contains from PythonCode
   initialCode
     def contains(nums, x):
         pass
-  model
+  reference
     def contains(nums, x):
         if not nums:
             return False
@@ -91,7 +91,7 @@ exercise Power from PythonCode
   initialCode
     def power(x, n):
         pass
-  model
+  reference
     def power(x, n):
         if n == 0:
             return 1
@@ -135,7 +135,7 @@ exercise CountInversions from PythonCode
   initialCode
     def count_inversions(nums):
         pass
-  model
+  reference
     def count_inversions(nums):
         return sort_and_count(nums)[1]
 

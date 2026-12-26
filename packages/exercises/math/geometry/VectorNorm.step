@@ -51,7 +51,7 @@ step VectorNorm
         triangle={triangle}
         legs={legs}
       />
-    attempt $\|#vectorName\| =$ #fields.attempt
+    attempt $\|#vectorName\| =$ [attempt]
 
   grade attempt.isEqual(expected)
 
@@ -64,25 +64,25 @@ step VectorNorm
       when gives(attempt, addComponents(components), { except: expected })
       choice J'ai additionné les composantes au lieu de leurs carrés
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
-      example { components: ['3', '4'], attempt: '7' }
+      test { components: ['3', '4'], attempt: '7' }
     mistake from distanceMistakes.lengthsAdded
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
+      test { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
     mistake from distanceMistakes.negativeSquare
-      example { components: ['-3', '4'], attempt: '\sqrt{7}' }
+      test { components: ['-3', '4'], attempt: '\sqrt{7}' }
     mistake from distanceMistakes.coordinatesAdded
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
+      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
     mistake from distanceMistakes.rootForgotten
-      example { components: ['3', '4'], attempt: '25' }
+      test { components: ['3', '4'], attempt: '25' }
     mistake from distanceMistakes.originToB
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
+      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
     mistake from distanceMistakes.originToA
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
+      test { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
     mistake from distanceMistakes.negativeRoot
-      example { components: ['3', '4'], attempt: '-5' }
+      test { components: ['3', '4'], attempt: '-5' }
 
     guide right-triangle
       choose
@@ -96,6 +96,6 @@ step VectorNorm
           say Appelons A l'origine et B l'extrémité de la flèche.
       use buildRightTriangle
       say C'est la norme de $#vectorName$.
-      example { components: ['3', '4'], attempt: '6' }
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
+      test { components: ['3', '4'], attempt: '6' }
+      test { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
   migration rename norm to attempt

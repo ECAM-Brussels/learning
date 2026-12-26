@@ -35,7 +35,7 @@ step DiffAtPoint from PythonCode
     when code matches /\.real\b/
   mistake `f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.
     when code.toSatisfy((text) => text.includes('epsilon') && !text.includes('.dual'))
-  children
+  then
     if check
       Vérifions que cela correspond au résultat théorique.
       <DerivativeAtPoint f={expr} x={a} />

@@ -32,7 +32,7 @@
       "action": { "indent": "indent" }
     },
     {
-      "beforeText": "^\\s*(initialCode|model|checker|given|solution)\\s*$",
+      "beforeText": "^\\s*(initialCode|reference|checker|given|solution)\\s*$",
       "action": { "indent": "indent" }
     }
   ]

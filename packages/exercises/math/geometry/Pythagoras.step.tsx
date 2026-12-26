@@ -1,5 +1,5 @@
 // Generated from Pythagoras.step by @learning/step: edit that file, then run `bun run steps`.
-import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 import { MultipleChoice, tex } from '@learning/core'
 import * as v from 'valibot'
@@ -61,6 +61,7 @@ guides: [
 migrations: [({ data, state: { square, ...state } }) => ({ data, state: { ...state, attempt: square } }), ],
 grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('computeSquare')
 $checkModuleName<typeof scope>()('withNames')
 $checkModuleName<typeof scope>()('relations')
@@ -108,6 +109,7 @@ guides: [
 migrations: [({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } }), ],
 grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('relation')
 $checkModuleName<typeof scope>()('relations')
 $checkModuleName<typeof scope>()('wroteRelation')
@@ -133,6 +135,7 @@ export const PythagorasTheorem = $createDerivedStep(MultipleChoice, {
 schema: PythagorasData,
 name: "math/geometry/Pythagoras/PythagorasTheorem",
 data: (scope) => {
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('tex')
 $checkModuleName<typeof scope>()('withNames')
 $checkModuleName<typeof scope>()('relations')
@@ -164,6 +167,7 @@ guides: [
  * then the square of the side (`PythagorasSquare`).
  */
 export const backToTheorem: $Fragment<v.InferOutput<typeof PythagorasData>> = (g) => g.choose([{ name: 'write', when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { name: 'choose', steps: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])
+$checkAlias<v.InferOutput<typeof PythagorasData>>()('triangle')
 $checkModuleName<v.InferOutput<typeof PythagorasData>>()('sameTriangle')
 /**
  * Asks for the exact length of the missing side of a right triangle, given the other two:
@@ -222,6 +226,7 @@ guides: [
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
 grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('computeLength')
 $checkModuleName<typeof scope>()('withoutSquares')
 $checkModuleName<typeof scope>()('withOtherOperation')

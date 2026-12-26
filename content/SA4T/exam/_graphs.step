@@ -14,7 +14,7 @@ exercise IsBipartite from PythonCode
     square = {"A": ["B", "D"], "B": ["A", "C"], "C": ["B", "D"], "D": ["A", "C"]}
     triangle = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}
     print(is_bipartite(square), is_bipartite(triangle))
-  model
+  reference
     from collections import deque
 
     def is_bipartite(graph):
@@ -72,7 +72,7 @@ exercise Maze from PythonCode
 
     def maze(grid):
         pass
-  model
+  reference
     from collections import deque
 
     def maze(grid):
@@ -133,7 +133,7 @@ exercise Delay from PythonCode
 
     def delay(graph, start):
         pass
-  model
+  reference
     from heapq import heappop, heappush
 
     def delay(graph, start):
@@ -183,7 +183,7 @@ exercise Islands from PythonCode
   initialCode
     def islands(grid):
         pass
-  model
+  reference
     def islands(grid):
         seen = set()
         count = 0
@@ -238,7 +238,7 @@ exercise LongestPath from PythonCode
 
     def longest_path(graph):
         pass
-  model
+  reference
     from functools import cache
 
     def longest_path(graph):

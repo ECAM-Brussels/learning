@@ -36,7 +36,7 @@ exercise Stairs from PythonCode
 
     def stairs(n):
         pass
-  model
+  reference
     from functools import cache
 
     @cache
@@ -95,7 +95,7 @@ exercise GridPaths from PythonCode
 
     def grid_paths(grid):
         pass
-  model
+  reference
     from functools import cache
 
     def grid_paths(grid):
@@ -178,7 +178,7 @@ exercise CountChange from PythonCode
 
     def count_change(amount, coins):
         pass
-  model
+  reference
     from functools import cache
 
     def count_change(amount, coins):
@@ -251,7 +251,7 @@ exercise CanSplit from PythonCode
 
     def can_split(xs):
         pass
-  model
+  reference
     from functools import cache
 
     def can_split(xs):
@@ -330,7 +330,7 @@ exercise LongestPalindrome from PythonCode
 
     def longest_palindrome(s):
         pass
-  model
+  reference
     from functools import cache
 
     def longest_palindrome(s):

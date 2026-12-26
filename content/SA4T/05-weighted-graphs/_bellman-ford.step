@@ -19,7 +19,7 @@ exercise BellmanFord from PythonCode
         "T": {},
     }
     print(bellman_ford(graph, "S"))
-  model
+  reference
     def bellman_ford(graph, start):
         dist = {start: 0}
         for _ in range(len(graph) - 1):
@@ -66,7 +66,7 @@ exercise HasNegativeCycle from PythonCode
   initialCode
     def has_negative_cycle(graph, start):
         pass
-  model
+  reference
     def has_negative_cycle(graph, start):
         dist = {start: 0}
         for _ in range(len(graph) - 1):

@@ -116,7 +116,11 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 - A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
   (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
-  its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#fields.length`, `#(a + b)`.
+  its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#(a + b)`;
+  the answer's line places an input's box as its name in brackets, `attempt $AB =$ [attempt]`.
+  Name values for a teacher who reads the file, not a programmer:
+  a helper that needs the whole scope takes the name the step gives it, `data PythagorasData as triangle`, then `computeSquare(triangle)`,
+  or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
   It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
   edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;

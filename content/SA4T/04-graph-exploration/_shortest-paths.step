@@ -10,7 +10,7 @@ exercise Distances from PythonCode
   initialCode
     def distances(graph, start):
         pass
-  model
+  reference
     def distances(graph, start):
         dist = {start: 0}
         queue = [start]

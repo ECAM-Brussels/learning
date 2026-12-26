@@ -43,13 +43,14 @@ const typedName = /(?:^|[^\w.$])([A-Za-z_]\w*)$/
  * Completes what TypeScript can't where a `.step` file inserts a value or names one:
  * after a bare `#`, the step's names and the module's (`axes`, `NegativeHint`);
  * after `#value.`, which the compiler reads as the end of a sentence, the members of the value;
+ * after `[` on the answer's line (`attempt`), the step's inputs, each a box there;
  * and in a name being typed, which the compiler reads from the step (`scope.na`), the module's names,
  * TypeScript completing the step's.
  */
 export function createStepValues(typescript: typeof ts): LanguageServicePlugin {
   return {
     name: 'step-values',
-    capabilities: { completionProvider: { triggerCharacters: ['#', '.'] } },
+    capabilities: { completionProvider: { triggerCharacters: ['#', '.', '['] } },
     create: (context) => ({
       isAdditionalCompletion: true,
       provideCompletionItems(document, position) {
@@ -62,7 +63,12 @@ export function createStepValues(typescript: typeof ts): LanguageServicePlugin {
         const line = source.slice(source.lastIndexOf('\n', offset - 1) + 1, offset)
         const before = (end: number) => findNode(typescript, sourceFile, Math.max(0, end - 1))
         let items: CompletionItem[]
-        if (/(?:^|[^\\])#$/.test(line)) {
+        if (
+          /^\s*attempt\b.*\[\w*$/.test(line) &&
+          !/\$[^$]*$/.test(line.replace(/\$[^$]*\$/g, ''))
+        ) {
+          items = listFields(typescript, checker, before(at))
+        } else if (/(?:^|[^\\])#$/.test(line)) {
           items = [
             ...listScope(typescript, checker, before(at)),
             ...listModule(typescript, checker, sourceFile),
@@ -167,6 +173,23 @@ function listScope(typescript: typeof ts, checker: ts.TypeChecker, node: ts.Node
       kind: kinds.field,
       detail: checker.typeToString(checker.getTypeOfSymbolAtLocation(name, node)),
       sortText: `0${name.name}`,
+    }))
+}
+
+/** The step's inputs, which `[attempt]` places as boxes on the answer's line: the members of `scope.fields`. */
+function listFields(typescript: typeof ts, checker: ts.TypeChecker, node: ts.Node) {
+  const scope = checker
+    .getSymbolsInScope(node, typescript.SymbolFlags.Variable)
+    .find((symbol) => symbol.name === 'scope')
+  const fields = scope && checker.getTypeOfSymbolAtLocation(scope, node).getProperty('fields')
+  if (!fields) return []
+  return checker
+    .getPropertiesOfType(checker.getTypeOfSymbolAtLocation(fields, node))
+    .map((input): CompletionItem => ({
+      label: input.name,
+      kind: kinds.field,
+      detail: 'answer box',
+      sortText: `0${input.name}`,
     }))
 }
 

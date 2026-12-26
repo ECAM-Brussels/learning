@@ -36,7 +36,7 @@ step DifferentialQuotient from PythonCode
       x = #{x.python()}
       h = #{h.python()}
     mistake from wrongQuotients(kind)
-  children
+  then
     <ExerciseOptions allowResubmissions={false}>
       <p>Comparons cela au résultat théorique.</p>
       <DerivativeAtPoint f={f} x={x} />

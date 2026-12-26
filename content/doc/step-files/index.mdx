@@ -32,7 +32,7 @@ step AxisLength
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
     Calcule la longueur $#names$.
-    attempt $#names =$ #fields.attempt
+    attempt $#names =$ [attempt]
 
   grade attempt.isEqual(expected)
 
@@ -43,11 +43,11 @@ step AxisLength
       when attempt.isEqual(coordinateQ.add(coordinateP).abs())
       choice J'ai additionné les #axis.coordinates
       tip Compte les carreaux entre les deux points sur la figure.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
+      test { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
 
     guide on-the-axis
       say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
+      test { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
 ```
 
 Chaque clause est celle de `createStep` et de `feedback()`,
@@ -55,7 +55,7 @@ présentés dans [Créer un nouveau type d'exercice](/doc/new-exercise)
 et [Guider l'étudiant·e pas à pas](/doc/remediation) :
 `mistake` est une erreur fréquente,
 `guide` une suite de questions,
-`example` une réponse qui y mène, que les tests rejouent.
+`test` une réponse qui y mène, que les tests rejouent.
 
 ## Les noms
 
@@ -98,7 +98,7 @@ Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme da
 
 - `$…$` est une formule, et les accolades y sont celles de LaTeX : `$\frac{#a}{2}$`.
 - `#names` insère une valeur, dans le texte comme dans une formule :
-  `$#names =$`, ou `#fields.attempt`, le champ de réponse.
+  `$#names =$`.
   Elle se poursuit par ce qui la lit, sans espace (`#P.coordinates()`, `#axis.coordinates`),
   si bien qu'une phrase peut finir juste après : `la longueur #names.`
   Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
@@ -114,7 +114,8 @@ Hors d'une formule, les accolades sont du texte.
 Les lignes de `prompt` forment des paragraphes,
 séparés par une ligne vide,
 et se joignent par une espace, comme en Markdown,
-et `attempt` place la ligne de réponse.
+et `attempt` place la ligne de réponse,
+où le nom d'une réponse entre crochets, `[attempt]`, place son champ.
 Des lignes peuvent dépendre des données :
 `if condition` garde celles écrites en dessous si elle tient,
 `else if` et `else` donnent les autres.
@@ -139,7 +140,7 @@ comme une figure montrée sous condition :
     <Show when={figure}>
       <AxesFigure from={A.N()} to={B.N()} names="ABC" />
     </Show>
-    attempt $AB =$ #fields.attempt
+    attempt $AB =$ [attempt]
 ```
 
 ## Les clauses
@@ -147,42 +148,47 @@ comme une figure montrée sous condition :
 | Clause                                                                                 | Où                  | Ce qu'elle donne                                      |
 | -------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
 | `name`, `skill`                                                                        | `step`              | son nom permanent et sa compétence                    |
-| `data`, `inputs`                                                                       | `step`              | les schémas de ses données et de ses réponses         |
+| `data`, `data … as x`, `inputs`                                                        | `step`              | les schémas de ses données et de ses réponses         |
 | `x = …`                                                                                | `step`              | une valeur calculée, avant ou après la réponse        |
 | `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
 | `grade`                                                                                | `step`              | la correction                                         |
 | `options`                                                                              | `step`              | les options par défaut, `video`…                      |
 | `migration`, `migration rename a to b`                                                 | `step`              | une migration des réponses enregistrées               |
+| `then`                                                                                 | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu     |
 | `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
 | `answer`, `accept`, `ask`                                                              | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `testData`                                                                             | `feedback`          | les données des tests qui n'écrivent que la réponse   |
 | `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
-| `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `when`, `test`                                                                         | un cas              | quand il s'applique, et une réponse qui y mène        |
 | `possible if`                                                                          | `mistake`           | si l'erreur peut se produire avec ces données         |
 | `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
 | `tell`, `tell again`, `hint`, `choice`, `tip`                                          | `mistake`           | ce que dit le coach                                   |
 | `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
-ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…), par `mistake from distanceMistakes.lengthsAdded`.
+ou une seule, avec ses clauses à elle en dessous (`possible if`, `test`…), par `mistake from distanceMistakes.lengthsAdded`.
 Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
 `mistake quotient-sign from diagnosis` est `diagnosis('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
+La fonction peut aussi donner des valeurs que ses textes et ses étapes lisent :
+`diagnosis` donne `part`, l'endroit de l'erreur, si bien qu'une erreur écrit `hint Regarde le quotient $#written(part)$.`
 Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
+`data PythagorasData as triangle`, ou `fragment backToTheorem: Triangle as triangle`, nomme cette portée tout entière,
+pour la donner d'un coup à une fonction ou à un composant : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`.
 Une vérification peut attendre SymAPI : `grade`, `when` et `possible if` l'attendent seuls,
 `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
-Une valeur d'une erreur, `part = partWith(name)`, se lit dans ses textes comme dans ses étapes :
-`hint Regarde le quotient $#written(part)$.`
+Une valeur d'une erreur, `side = findSide(name)`, se lit dans ses textes comme dans ses étapes.
 Quand la plupart des erreurs mènent à la même construction,
 `scaffold` l'écrit une fois, sous `feedback` : elle devient celle de chaque erreur qui n'a pas d'étapes à elle,
 sauf celles qui le disent (`tell`), et lit ses valeurs.
 Après une erreur, la question finale demande d'où venait la première réponse ;
 sans `ask`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
-`attempt $AB =$ #fields.attempt` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
+`attempt $AB =$ [attempt]` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
 
-Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
-une seule barre oblique inverse par commande : `example { f: '\frac{1}{x}', attempt: '\ln x' }`.
-`given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }`, sous `feedback`, donne leurs données aux exemples qui n'écrivent que la réponse,
-`example { attempt: '5' }` ; un exemple qui écrit une donnée les écrit toutes.
+Les réponses d'un `test` ou d'un `accept` écrivent leur LaTeX comme une page,
+une seule barre oblique inverse par commande : `test { f: '\frac{1}{x}', attempt: '\ln x' }`.
+`testData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }`, sous `feedback`, donne leurs données aux tests qui n'écrivent que la réponse,
+`test { attempt: '5' }` ; un test qui écrit une donnée les écrit toutes.
 La compétence est un identifiant, `skill geometry/distance`,
 ou, comme dans un texte, la valeur qui la trouve : `skill #technique`, `skill #(vertices ? … : …)`.
 Une migration qui ne fait que renommer des réponses s'écrit
@@ -199,10 +205,10 @@ Les valeurs ne servent qu'à ces props ; le `feedback` lit les données et les
 ```step
 step PythagorasTheorem from MultipleChoice
   name math/geometry/Pythagoras/PythagorasTheorem
-  data PythagorasData
+  data PythagorasData as triangle
   prompt
     Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle ?
-    <TriangleOf triangle={scope} />
+    <TriangleOf triangle={triangle} />
   choices
     {
       right: tex`${withNames(relations.right, sides)}`,
@@ -231,7 +237,7 @@ exercise MinCoins from PythonCode
   initialCode
     def min_coins(coins, amount):
         pass
-  model
+  reference
     def min_coins(coins, amount):
         best = [0] + [float("inf")] * amount
         for a in range(1, amount + 1):
@@ -257,7 +263,7 @@ Chaque `check` est une vérification que l'étudiant·e voit, avec son texte, et
 
 | Ce qu'on écrit                                    | Ce qui est vérifié                                             |
 | ------------------------------------------------- | -------------------------------------------------------------- |
-| `knapsack([1, 3], [1, 4], 3)`, un appel par ligne | le même résultat que le `model`, ou l'accord du `checker`      |
+| `knapsack([1, 3], [1, 4], 3)`, un appel par ligne | le même résultat que la `reference`, ou l'accord du `checker`  |
 | `prim with NETWORK, 'A'`                          | un appel avec des valeurs de la page                           |
 | `f(2) returns 4`, `f(0) raises ValueError`        | le résultat d'un appel, ou l'erreur qu'il lève                 |
 | `x equals np.pi`                                  | une valeur, comparée à celle d'un code Python                  |
@@ -270,7 +276,7 @@ Chaque `check` est une vérification que l'étudiant·e voit, avec son texte, et
 Sous une vérification, `within 1e-9` accepte une erreur d'arrondi,
 et `mistake` reconnaît une réponse fausse fréquente, écrite comme la bonne en dessous :
 le coach dit son texte quand le programme la donne.
-Un `model`, un `checker` ou un `given` écrit dans une vérification ne sert qu'à elle.
+Une `reference`, un `checker` ou un `given` écrit dans une vérification ne sert qu'à elle.
 Au niveau de l'exercice, `mistake` nomme une erreur lue dans le code, `when code calls min`,
 et `mistake from dualMistakes` prend celles qu'une fonction partagée donne.
 `if`, `else` et `each x in liste` choisissent ou répètent des vérifications et des erreurs.
@@ -288,8 +294,8 @@ un fichier `.step` se lit comme du TypeScript :
 il est coloré,
 une erreur est soulignée pendant la frappe,
 le survol d'un nom en donne le type, là où une valeur est définie aussi, et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
-`#` propose les noms de l'exercice (ses données, ce qu'il calcule, `fields`) et ceux du fichier (`findAxis`),
-`#P.` ce qu'on peut lire de `P`, et `#fields.` les réponses de l'exercice,
+`#` propose les noms de l'exercice (ses données, ce qu'il calcule) et ceux du fichier (`findAxis`),
+`#P.` ce qu'on peut lire de `P`, et `[` sur la ligne de réponse les réponses de l'exercice,
 et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.
 Chaque enregistrement le compile.
 Ailleurs, `bun run steps` compile tous les fichiers `.step`,

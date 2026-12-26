@@ -50,30 +50,30 @@ export const keywords: Keyword[] = [
     name: 'data',
     in: ['step'],
     summary:
-      "Les données que la page donne à l'exercice, comme ses props : leur schéma (valibot), qui vérifie qu'elles ont un sens, `P` et `Q` sur une parallèle à un axe par exemple, et refuse les autres avec un message pour l'enseignant·e.\n\nChaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée.\n\nCe qui se calcule à partir d'elles, comme la réponse attendue, ne va pas dans le schéma mais dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.",
-    example: 'data AxisLengthData',
+      "Les données que la page donne à l'exercice, comme ses props : leur schéma (valibot), qui vérifie qu'elles ont un sens, `P` et `Q` sur une parallèle à un axe par exemple, et refuse les autres avec un message pour l'enseignant·e.\n\nChaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée.\n\nCe qui se calcule à partir d'elles, comme la réponse attendue, ne va pas dans le schéma mais dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.\n\n`as triangle` les nomme ensemble, pour les donner d'un coup à une fonction ou à un exercice du guidage : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`. Ce nom lit aussi les valeurs de l'exercice et, après la réponse, les réponses.",
+    example: 'data PythagorasData as triangle',
   },
   {
     name: 'inputs',
     in: ['step'],
     summary:
-      "Les réponses de l'étudiant·e et leur forme : `exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`… Un champ de la bonne forme est exigé avant même la correction, avec un message, sans compter comme une erreur.\n\nChacune se lit par son nom dans la correction et le coach, et `#fields.nom` place son champ dans l'énoncé. Nommez-la comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule réponse, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur.",
+      "Les réponses de l'étudiant·e et leur forme : `exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`… Un champ de la bonne forme est exigé avant même la correction, avec un message, sans compter comme une erreur.\n\nChacune se lit par son nom dans la correction et le coach, et `[nom]` place son champ sur la ligne de réponse (`attempt`). Nommez-la comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule réponse, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur.",
     example: "inputs { attempt: 'exact' }",
   },
   {
     name: 'prompt',
     in: ['step'],
     summary:
-      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), `` `code` `` pour du code et `**…**` pour du gras, une balise pour un composant (`<TriangleOf triangle={scope} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
+      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), `` `code` `` pour du code et `**…**` pour du gras, une balise pour un composant (`<TriangleOf triangle={triangle} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
     example:
-      'prompt\n  On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.\n  Calcule la longueur $#names$.\n  attempt $#names =$ #fields.attempt',
+      'prompt\n  On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.\n  Calcule la longueur $#names$.\n  attempt $#names =$ [attempt]',
   },
   {
     name: 'attempt',
     in: ['prompt'],
     summary:
-      "La ligne de réponse de l'énoncé : du texte et des formules autour des champs, `#fields.attempt`.\n\nElle sert aussi à la question finale : sans `ask`, le coach rappelle la première réponse telle que cette ligne l'écrit, « Tu avais d'abord trouvé $AB = 5$. D'où venait cette réponse ? ».",
-    example: 'attempt $#names =$ #fields.attempt',
+      "La ligne de réponse de l'énoncé : du texte et des formules autour des champs, chacun le nom d'une réponse entre crochets, `[attempt]`.\n\nElle sert aussi à la question finale : sans `ask`, le coach rappelle la première réponse telle que cette ligne l'écrit, « Tu avais d'abord trouvé $AB = 5$. D'où venait cette réponse ? ».",
+    example: 'attempt $#names =$ [attempt]',
   },
   {
     name: 'grade',
@@ -97,10 +97,17 @@ export const keywords: Keyword[] = [
     example: 'migration rename length to attempt',
   },
   {
+    name: 'then',
+    in: ['step'],
+    summary:
+      "Ce qu'un exercice dérivé (`step T from MultipleChoice`) affiche une fois répondu, écrit comme un énoncé : une explication, une figure complétée.",
+    example: 'then\n  Le côté opposé à $#vertex$ est $#side$.',
+  },
+  {
     name: 'feedback',
     in: ['step'],
     summary:
-      "Ce que fait le coach après une réponse fausse, écrit comme ses cas. Dans l'ordre :\n\n1. chaque explication (`explain`) dont le `when` est vrai est dite ;\n2. la première erreur fréquente (`mistake`) dont vient la réponse décide de la suite : la nommer (`tell`), la suggérer (`hint`), ou guider ;\n3. sinon, le premier guidage (`guide`) qui s'applique se déroule, puis la question est posée à nouveau ;\n4. une fois juste, après un guidage, la question finale (`ask`) demande d'où venait la première réponse, puis donne le conseil (`tip`) de l'erreur reconnue.\n\nChaque cas donne des réponses qui y mènent (`example`) : les tests vérifient qu'elles y mènent et rejouent la conversation, si bien qu'aucun cas n'est écrit pour rien.",
+      "Ce que fait le coach après une réponse fausse, écrit comme ses cas. Dans l'ordre :\n\n1. chaque explication (`explain`) dont le `when` est vrai est dite ;\n2. la première erreur fréquente (`mistake`) dont vient la réponse décide de la suite : la nommer (`tell`), la suggérer (`hint`), ou guider ;\n3. sinon, le premier guidage (`guide`) qui s'applique se déroule, puis la question est posée à nouveau ;\n4. une fois juste, après un guidage, la question finale (`ask`) demande d'où venait la première réponse, puis donne le conseil (`tip`) de l'erreur reconnue.\n\nChaque cas donne des réponses qui y mènent (`test`) : les tests vérifient qu'elles y mènent et rejouent la conversation, si bien qu'aucun cas n'est écrit pour rien.",
     example:
       'feedback\n  answer { attempt: expected }\n  mistake reversed\n    …\n  guide on-the-axis\n    …',
   },
@@ -133,11 +140,11 @@ export const keywords: Keyword[] = [
     example: 'ask Root { expr: f } as root',
   },
   {
-    name: 'given',
+    name: 'testData',
     in: ['feedback'],
     summary:
-      "Les données des exemples (`example`, `accept`) de ce `feedback` qui n'écrivent que la réponse : chacun n'écrit alors que ce qui le distingue, `example { attempt: '5' }`.\n\nUn exemple qui écrit une donnée les écrit toutes, et ne prend rien de `given` : on lit chaque exemple tel qu'il est, sans deviner ce qu'il complète.",
-    example: "given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }",
+      "Les données des tests (`test`, `accept`) de ce `feedback` qui n'écrivent que la réponse : chacun n'écrit alors que ce qui le distingue, `test { attempt: '5' }`.\n\nUn test qui écrit une donnée les écrit toutes, et ne prend rien de `testData` : on lit chaque test tel qu'il est, sans deviner ce qu'il complète.",
+    example: "testData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }",
   },
   {
     name: 'scaffold',
@@ -158,9 +165,9 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     summary:
-      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from diagnosis` en fait une d'une fonction qui la reconnaît d'après son nom, que ses valeurs lisent comme `name`.",
+      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from diagnosis` en fait une d'une fonction qui la reconnaît d'après son nom : elle dit quand l'erreur est possible et quand la réponse en vient, et peut donner des valeurs que ses textes et ses étapes lisent, comme `part`, l'endroit de l'erreur (voyez sa description au survol de son nom).",
     example:
-      "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  choice J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  example { attempt: '-3' }",
+      "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  choice J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  test { attempt: '-3' }",
   },
   {
     name: 'guide',
@@ -168,7 +175,7 @@ export const keywords: Keyword[] = [
     summary:
       "Un guidage : une suite d'étapes (`say`, `ask`, `use`…) après une réponse fausse qu'aucune erreur fréquente n'explique, puis la question posée à nouveau.\n\nLe premier dont le `when` est vrai s'applique ; mettez en dernier un guidage sans `when`, qui s'applique toujours.\n\n**Pourquoi** : une aide va là où est l'erreur, et demande ce que l'étudiant·e a manqué, pas ce qui précède ; elle ne descend à une partie qu'après une erreur sur cette partie.",
     example:
-      "guide on-the-axis\n  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.\n  example { attempt: '4' }",
+      "guide on-the-axis\n  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.\n  test { attempt: '4' }",
   },
   {
     name: 'if',
@@ -200,11 +207,11 @@ export const keywords: Keyword[] = [
     example: 'when attempt.isEqual(expected.negate())',
   },
   {
-    name: 'example',
+    name: 'test',
     in: ['mistake', 'explain', 'guide'],
     summary:
-      "Une réponse, avec ses données, qui doit mener à ce cas, telle que l'étudiant·e la tape. Les tests vérifient qu'elle y mène, puis rejouent la conversation sur la page.\n\nLe LaTeX s'y écrit comme dans une page, une barre oblique inverse par commande : `'\\frac{1}{2}'`. Avec `given`, un exemple n'écrit que la réponse.\n\n**Pourquoi** : chaque cas a au moins une réponse réelle qui y mène ; un cas qu'une autre condition masquerait est signalé.",
-    example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
+      "Une réponse, avec ses données, qui doit mener à ce cas, telle que l'étudiant·e la tape. Les tests vérifient qu'elle y mène, puis rejouent la conversation sur la page.\n\nLe LaTeX s'y écrit comme dans une page, une barre oblique inverse par commande : `'\\frac{1}{2}'`. Avec `testData`, un test n'écrit que la réponse.\n\n**Pourquoi** : chaque cas a au moins une réponse réelle qui y mène ; un cas qu'une autre condition masquerait est signalé.",
+    example: "test { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
   },
   {
     name: 'tell',
@@ -310,9 +317,9 @@ export const keywords: Keyword[] = [
     name: 'exercise',
     in: ['top'],
     summary:
-      "Un exercice qui n'apparaît qu'une fois, avec ses données écrites ici : un exercice Python (`exercise Knapsack from PythonCode`), son énoncé, ses vérifications et la solution modèle. Une page l'utilise comme un composant sans props, `<Knapsack />`, importé du fichier `.step.tsx` que le compilateur écrit à côté.\n\nSes clauses sont les props de l'exercice de base : `id`, `skill`, `prompt`, `initialCode`, puis `model` et les `check`, les `mistake` lus dans le code et `solution`.\n\n**Pourquoi** : un exercice posé une seule fois n'a pas besoin de données à part ; l'écrire ici, sous la forme qu'un·e enseignant·e relit, garde l'énoncé, ce qui est vérifié et les erreurs reconnues côte à côte. Ses réponses sont enregistrées comme celles de l'exercice de base, sous son `id`.",
+      "Un exercice qui n'apparaît qu'une fois, avec ses données écrites ici : un exercice Python (`exercise Knapsack from PythonCode`), son énoncé, ses vérifications et la solution modèle. Une page l'utilise comme un composant sans props, `<Knapsack />`, importé du fichier `.step.tsx` que le compilateur écrit à côté.\n\nSes clauses sont les props de l'exercice de base : `id`, `skill`, `prompt`, `initialCode`, puis `reference` et les `check`, les `mistake` lus dans le code et `solution`.\n\n**Pourquoi** : un exercice posé une seule fois n'a pas besoin de données à part ; l'écrire ici, sous la forme qu'un·e enseignant·e relit, garde l'énoncé, ce qui est vérifié et les erreurs reconnues côte à côte. Ses réponses sont enregistrées comme celles de l'exercice de base, sous son `id`.",
     example:
-      'exercise MinCoins from PythonCode\n  skill algorithms/dynamic-programming/recurrence\n  prompt\n    Write `min_coins(coins, amount)`.\n  model\n    def min_coins(coins, amount): …\n  check The example\n    min_coins([1, 3, 4], 6)',
+      'exercise MinCoins from PythonCode\n  skill algorithms/dynamic-programming/recurrence\n  prompt\n    Write `min_coins(coins, amount)`.\n  reference\n    def min_coins(coins, amount): …\n  check The example\n    min_coins([1, 3, 4], 6)',
   },
   {
     name: 'id',
@@ -372,17 +379,17 @@ export const keywords: Keyword[] = [
     example: 'initialCode\n  def fib(n):\n      pass',
   },
   {
-    name: 'model',
+    name: 'reference',
     in: ['exercise', 'step', 'check'],
     summary:
-      "Une solution juste, en Python, en dessous, à laquelle les `check` comparent le programme de l'étudiant·e : chaque appel écrit dans un `check` est fait aux deux fonctions, et les résultats doivent être égaux.\n\nÉcrit au niveau de l'exercice, il sert à tous ses `check` ; écrit dans un `check`, à lui seul.\n\n**Pourquoi** : comparer à une solution évite d'écrire à la main la valeur attendue de chaque appel, et l'étudiant·e voit, pour un appel qui échoue, ce que son programme donne et ce qui était attendu. Le modèle n'est jamais montré.",
-    example: 'model\n  def fib(n):\n      return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
+      "Une solution juste, en Python, en dessous, à laquelle les `check` comparent le programme de l'étudiant·e : chaque appel écrit dans un `check` est fait aux deux fonctions, et les résultats doivent être égaux.\n\nÉcrit au niveau de l'exercice, il sert à tous ses `check` ; écrit dans un `check`, à lui seul.\n\n**Pourquoi** : comparer à une solution évite d'écrire à la main la valeur attendue de chaque appel, et l'étudiant·e voit, pour un appel qui échoue, ce que son programme donne et ce qui était attendu. La référence n'est jamais montrée.",
+    example: 'reference\n  def fib(n):\n      return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
   },
   {
     name: 'checker',
     in: ['exercise', 'step', 'check'],
     summary:
-      "Une fonction Python, `check(f, *arguments)`, qui juge un appel quand plusieurs réponses sont justes (un ordre topologique, un chemin parmi d'autres) : elle appelle la fonction de l'étudiant·e et renvoie un message qui explique ce qui ne va pas, ou rien si c'est juste.\n\nComme `model`, elle sert à tous les `check` de l'exercice, ou au seul `check` où elle est écrite.",
+      "Une fonction Python, `check(f, *arguments)`, qui juge un appel quand plusieurs réponses sont justes (un ordre topologique, un chemin parmi d'autres) : elle appelle la fonction de l'étudiant·e et renvoie un message qui explique ce qui ne va pas, ou rien si c'est juste.\n\nComme `reference`, elle sert à tous les `check` de l'exercice, ou au seul `check` où elle est écrite.",
     example:
       'checker\n  def check(knapsack_items, weights, values, capacity):\n      …\n      if weight > capacity:\n          return f"the items weigh {weight}, more than {capacity}"',
   },
@@ -390,14 +397,14 @@ export const keywords: Keyword[] = [
     name: 'given',
     in: ['exercise', 'step', 'check'],
     summary:
-      "Du code Python, en dessous, exécuté avant le modèle, comme le programme de l'étudiant·e l'exécute avant sa réponse : les imports et les variables que l'énoncé donne (`import numpy as np`, `x = 1`).",
+      "Du code Python, en dessous, exécuté avant la référence, comme le programme de l'étudiant·e l'exécute avant sa réponse : les imports et les variables que l'énoncé donne (`import numpy as np`, `x = 1`).",
     example: 'given\n  import numpy as np\n  f = lambda x: np.sin(x)',
   },
   {
     name: 'check',
     in: ['exercise', 'step', 'each', 'if', 'else'],
     summary:
-      "Une vérification, que l'étudiant·e voit dans la liste, avec son texte, cochée ou non. En dessous, ce qu'elle vérifie :\n\n- des appels de la fonction écrite, un par ligne, en Python, `knapsack([1, 3], [1, 4], 3)`, comparés au `model` (ou jugés par le `checker`) ; `prim with NETWORK` l'appelle avec une valeur de la page ;\n- `f(2) returns 4`, `f(0) raises ValueError`, `x equals np.pi` ;\n- `shows 21` ou `prints 21`, ce que le programme affiche ;\n- `output equals …` (ou `result of f(2) equals …`) : la dernière valeur calculée, comparée à celle d'un code Python écrit sur la ligne ou en dessous ;\n- `plots np.sin(x) on [0, 2 * np.pi]`, `axes named` ;\n- `f exists` ;\n- `code calls np.arange`, `code doesn't use for` : ce que le code contient, sans ses commentaires ni ses textes.\n\n`within 1e-9` accepte une erreur d'arrondi, et `mistake …` reconnaît une réponse fausse fréquente.\n\n**Pourquoi** : une vérification par idée (le cas simple, les cas limites, la rapidité) dit à l'étudiant·e ce qui marche déjà et ce qui reste à corriger.",
+      "Une vérification, que l'étudiant·e voit dans la liste, avec son texte, cochée ou non. En dessous, ce qu'elle vérifie :\n\n- des appels de la fonction écrite, un par ligne, en Python, `knapsack([1, 3], [1, 4], 3)`, comparés à la `reference` (ou jugés par le `checker`) ; `prim with NETWORK` l'appelle avec une valeur de la page ;\n- `f(2) returns 4`, `f(0) raises ValueError`, `x equals np.pi` ;\n- `shows 21` ou `prints 21`, ce que le programme affiche ;\n- `output equals …` (ou `result of f(2) equals …`) : la dernière valeur calculée, comparée à celle d'un code Python écrit sur la ligne ou en dessous ;\n- `plots np.sin(x) on [0, 2 * np.pi]`, `axes named` ;\n- `f exists` ;\n- `code calls np.arange`, `code doesn't use for` : ce que le code contient, sans ses commentaires ni ses textes.\n\n`within 1e-9` accepte une erreur d'arrondi, et `mistake …` reconnaît une réponse fausse fréquente.\n\n**Pourquoi** : une vérification par idée (le cas simple, les cas limites, la rapidité) dit à l'étudiant·e ce qui marche déjà et ce qui reste à corriger.",
     example:
       'check The example\n  knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)\ncheck The number of calls\n  shows 21891',
   },
@@ -418,7 +425,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['check'],
     summary:
-      "Une réponse fausse fréquente et ce que le coach dit quand le programme la donne : le texte sur la ligne, la valeur fausse en dessous, écrite comme la bonne (en Python pour `equals` et les appels comparés au modèle, en TypeScript pour `returns` et `shows`).\n\n`mistake from orderMistake(100)` prend celles qu'une fonction de la page donne.\n\nLa plus fréquente d'abord : la première reconnue est celle que l'étudiant·e lit.\n\n**Pourquoi** : « le résultat est faux » n'aide pas ; nommer l'erreur (l'intervalle ouvert, le nombre d'intervalles au lieu du nombre de points) dit où regarder.",
+      "Une réponse fausse fréquente et ce que le coach dit quand le programme la donne : le texte sur la ligne, la valeur fausse en dessous, écrite comme la bonne (en Python pour `equals` et les appels comparés à la référence, en TypeScript pour `returns` et `shows`).\n\n`mistake from orderMistake(100)` prend celles qu'une fonction de la page donne.\n\nLa plus fréquente d'abord : la première reconnue est celle que l'étudiant·e lit.\n\n**Pourquoi** : « le résultat est faux » n'aide pas ; nommer l'erreur (l'intervalle ouvert, le nombre d'intervalles au lieu du nombre de points) dit où regarder.",
     example: 'mistake You print fib(7), not fib(8).\n  13',
   },
   {
@@ -433,7 +440,7 @@ export const keywords: Keyword[] = [
     name: 'solution',
     in: ['exercise'],
     summary:
-      "Une réponse juste, en Python, en dessous, écrite comme un·e étudiant·e l'écrirait : `bun run test:solutions` la donne à l'exercice et échoue si une vérification la refuse. Elle n'est ni enregistrée ni envoyée au navigateur.\n\n**Pourquoi** : elle prouve que l'exercice est faisable tel qu'il est posé, et que ses vérifications acceptent une réponse juste qui n'est pas le modèle.",
+      "Une réponse juste, en Python, en dessous, écrite comme un·e étudiant·e l'écrirait : `bun run test:solutions` la donne à l'exercice et échoue si une vérification la refuse. Elle n'est ni enregistrée ni envoyée au navigateur.\n\n**Pourquoi** : elle prouve que l'exercice est faisable tel qu'il est posé, et que ses vérifications acceptent une réponse juste qui n'est pas la référence.",
     example: 'solution\n  def fib(n):\n      return 1 if n < 2 else fib(n - 1) + fib(n - 2)',
   },
   {

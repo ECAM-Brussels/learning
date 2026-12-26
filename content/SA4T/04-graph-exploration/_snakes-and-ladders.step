@@ -12,7 +12,7 @@ exercise MinThrows from PythonCode
   initialCode
     def min_throws(n, jumps):
         pass
-  model
+  reference
     def min_throws(n, jumps):
         throws = {1: 0}
         queue = [1]
