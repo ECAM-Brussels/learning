@@ -4,14 +4,19 @@ import ts from 'typescript'
 import { compileStep } from './compile'
 import { StepError } from './parse'
 
-/** What a `.step` file's last version couldn't compile, by its path, with that version's text. */
-export const compileErrors = new Map<string, { error: StepError; source: string }>()
+/** A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses. */
+export type CompileError = { error: StepError; generated: number; length: number }
+
+/** What the compiler refused in each `.step` file's last version, by its path. */
+export const compileErrors = new Map<string, CompileError[]>()
 
 /**
  * `.step` files for Volar: each read as the TypeScript it compiles to, which TypeScript type-checks
  * as the file is edited, with hover, completion, go-to-definition and rename on its names
- * (`createMappings` in `map.ts`). A file that doesn't compile reads as an empty module, its mistake kept in `compileErrors`.
- * Volar runs it in the `.step` language server (`server.ts`) and in `bun run typecheck`.
+ * (`createMappings` in `map.ts`). Volar runs it in the `.step` language server (`server.ts`) and in `bun run typecheck`.
+ * The code starts with blanks for each mistake the compiler finds (`compileErrors`), which the server reports.
+ * A mistake that leaves the rest whole, such as a `#` with no value, keeps the code after them,
+ * so that hover and completion work on while it is fixed; any other leaves an empty module.
  */
 export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
   return {
@@ -20,24 +25,36 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
       if (languageId !== 'step') return undefined
       const path = String(scriptId)
       const source = snapshot.getText(0, snapshot.getLength())
+      const errors: StepError[] = []
+      let compiled: ReturnType<typeof compileStep> | undefined
       try {
-        const compiled = compileStep(source, path.split('/').at(-1)!)
-        compileErrors.delete(path)
-        return createCode(compiled.code, compiled.createMappings(source))
+        compiled = compileStep(source, path.split('/').at(-1)!, (error) => errors.push(error))
       } catch (error) {
         if (!(error instanceof StepError)) throw error
-        compileErrors.set(path, { error, source })
-        // Blanks as long as the word refused, mapped to it, where `stepErrors` reports it.
-        const length = findWordLength(source, error.offset)
-        return createCode(`${' '.repeat(length)}\nexport {}\n`, [
-          {
-            sourceOffsets: [error.offset],
-            generatedOffsets: [0],
-            lengths: [length],
-            data: { verification: true },
-          },
-        ])
+        errors.push(error)
       }
+      let header = ''
+      const found: CompileError[] = []
+      for (const error of errors) {
+        const length = findWordLength(source, error.offset)
+        found.push({ error, generated: header.length, length })
+        header += `${' '.repeat(length)} `
+      }
+      header += '\n'
+      compileErrors.set(path, found)
+      const mappings: VirtualCode['mappings'] = found.map(({ error, generated, length }) => ({
+        sourceOffsets: [error.offset],
+        generatedOffsets: [generated],
+        lengths: [length],
+        data: { verification: true },
+      }))
+      if (!compiled) return createCode(`${header}export {}\n`, mappings)
+      for (const mapping of compiled.createMappings(source))
+        mappings.push({
+          ...mapping,
+          generatedOffsets: mapping.generatedOffsets.map((offset) => offset + header.length),
+        })
+      return createCode(header + compiled.code, mappings)
     },
     typescript: {
       extraFileExtensions: [

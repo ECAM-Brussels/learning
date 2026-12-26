@@ -74,7 +74,8 @@ Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme da
   Elle se poursuit par ce qui la lit, sans espace (`#P.coordinates()`, `#axes[axis].coordinate`),
   si bien qu'une phrase peut finir juste après : `la longueur #names.`
   Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
-- `\#` écrit un `#`.
+- `\#` écrit un `#`,
+  et un `#` que ne suit aucune valeur est une erreur, souvent une faute de frappe (`# names`).
 - `<NegativeHint />` place un composant.
 
 Hors d'une formule, les accolades sont du texte.
@@ -111,7 +112,9 @@ un fichier `.step` se lit comme du TypeScript :
 il est coloré,
 une erreur est soulignée pendant la frappe,
 le survol d'un nom en donne le type et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
-et `#fields.` propose les réponses de l'exercice.
+`#` propose les noms de l'exercice (ses données, ce qu'il calcule, `fields`) et ceux du fichier (`axes`),
+`#P.` ce qu'on peut lire de `P`, et `#fields.` les réponses de l'exercice,
+et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.
 Chaque enregistrement le compile.
 Ailleurs, `bun run steps` compile tous les fichiers `.step`,
 et `bun run typecheck` les vérifie avec le reste du dépôt.

@@ -27,8 +27,17 @@ const skillId = /^[\w-]+(\/[\w-]+)*$/
  * Compiles a `.step` file to the TypeScript module beside it, `.step.tsx`:
  * its TypeScript as it is, and each `step` and `fragment` block as the `createStep` or `fragment` it stands for.
  * The returned builder maps each offset of the code back to the file, to report TypeScript's errors there.
+ * It throws a `StepError` at the file's first mistake;
+ * given `report`, one that leaves the rest whole, such as a `#` with no value, goes there instead,
+ * so that an editor still reads the file while it is being typed.
  */
-export function compileStep(source: string, file: string): Builder {
+export function compileStep(
+  source: string,
+  file: string,
+  report = (error: StepError): void => {
+    throw error
+  },
+): Builder {
   const lines = parseLines(source)
   const out = new Builder()
   const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
@@ -75,7 +84,9 @@ export function compileStep(source: string, file: string): Builder {
   const prose = (text: string, start: number, as: 'fragment' | 'children' = 'fragment') => {
     let jsx: Builder
     try {
-      jsx = proseToJsx(text, `${core}.tex`)
+      jsx = proseToJsx(text, `${core}.tex`, (error) =>
+        report(new StepError(error.message, start + error.offset)),
+      )
     } catch (error) {
       if (error instanceof ProseError) fail(error.message, start + error.offset)
       throw error

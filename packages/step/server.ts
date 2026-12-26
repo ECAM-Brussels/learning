@@ -6,35 +6,10 @@ import {
   createServer,
   createTypeScriptProject,
   loadTsdkByPath,
-  type LanguageServicePlugin,
 } from '@volar/language-server/node'
 import { create as createTypeScriptServices } from 'volar-service-typescript'
-import { URI } from 'vscode-uri'
-import { compileErrors, createStepLanguagePlugin, findWordLength } from './src/volar'
-
-/** What the compiler refuses in a `.step` file, at the blanks its code holds in place of the word refused. */
-const stepErrors: LanguageServicePlugin = {
-  name: 'step',
-  capabilities: {
-    diagnosticProvider: { interFileDependencies: false, workspaceDiagnostics: false },
-  },
-  create: (context) => ({
-    provideDiagnostics(document) {
-      const source = context.decodeEmbeddedDocumentUri(URI.parse(document.uri))?.[0]
-      const found = source && compileErrors.get(String(source))
-      if (!found) return []
-      const length = findWordLength(found.source, found.error.offset)
-      return [
-        {
-          range: { start: { line: 0, character: 0 }, end: { line: 0, character: length } },
-          message: found.error.message,
-          severity: 1,
-          source: 'step',
-        },
-      ]
-    },
-  }),
-}
+import { createStepValues, stepErrors } from './src/service'
+import { createStepLanguagePlugin } from './src/volar'
 
 const connection = createConnection()
 const server = createServer(connection)
@@ -49,7 +24,7 @@ connection.onInitialize((params) => {
     createTypeScriptProject(typescript, diagnosticMessages, () => ({
       languagePlugins: [createStepLanguagePlugin()],
     })),
-    [...createTypeScriptServices(typescript), stepErrors],
+    [...createTypeScriptServices(typescript), stepErrors, createStepValues(typescript)],
   )
 })
 connection.onInitialized(() => server.initialized())

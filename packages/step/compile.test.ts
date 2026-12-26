@@ -51,8 +51,9 @@ describe('proseToJsx', () => {
     )
   })
 
-  test('writes \\# as #, and # followed by no name as itself', () => {
-    expect(proseToJsx('Le \\#1 et # seul', 'tex').code).toBe('Le #1 et # seul')
+  test('writes \\# as #, and refuses # followed by no value, which is likely a typo', () => {
+    expect(proseToJsx('Le \\#1', 'tex').code).toBe('Le #1')
+    expect(() => proseToJsx('Le # seul', 'tex')).toThrow('write \\# for the sign itself')
   })
 
   test('keeps JSX as it is', () => {
@@ -173,5 +174,29 @@ describe('the cases of a feedback', () => {
     expect(code).toContain(
       "mistakes: [\n...distanceMistakes(['P', 'Q'], 'length', { quantity: 'distance' }), \n],",
     )
+  })
+})
+
+describe('compileStep while a value is typed', () => {
+  const source = [
+    'step S',
+    '  data D',
+    "  inputs { y: 'exact' }",
+    '  prompt',
+    '    Que vaut # ?',
+    '    attempt #fields.y',
+    '  grade y.isEqual(1)',
+    '',
+  ].join('\n')
+
+  test('refuses a # with no value', () => {
+    expect(() => compileStep(source, 'S.step')).toThrow('write \\# for the sign itself')
+  })
+
+  test('given report, reports it where it is and compiles the rest, for an editor', () => {
+    const errors: StepError[] = []
+    const compiled = compileStep(source, 'S.step', (error) => errors.push(error))
+    expect(errors.map((error) => error.offset)).toEqual([source.indexOf('#')])
+    expect(compiled.code).toContain('Que vaut #')
   })
 })

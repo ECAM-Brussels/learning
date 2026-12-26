@@ -29,9 +29,9 @@ function findClosing(text: string, start: number, open = '{', close = '}') {
  * The value that a `#` at `at` inserts, as Typst reads one: `#(…)`, any expression,
  * or a name followed by what reads from it, `.name`, `?.name`, `[…]` and `(…)`, with no space between,
  * so that a sentence ends after it: `#names.`, `#P.coordinates()`, `#axes[axis].coordinate`.
- * `undefined` when `#` is followed by none, and so is plain text.
+ * `undefined` when `#` is followed by none.
  */
-function readValue(text: string, at: number): { start: number; end: number } | undefined {
+export function readValue(text: string, at: number): { start: number; end: number } | undefined {
   let i = at + 1
   if (text[i] === '(') {
     const end = findClosing(text, i, '(', ')')
@@ -60,8 +60,16 @@ function readValue(text: string, at: number): { start: number; end: number } | u
  * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX.
  * Braces are text, and LaTeX's in a formula: `$\frac{#a}{2}$`. `\#` writes `#`.
  * Its characters map back to `text`, from 0.
+ * A `#` followed by no value is a mistake that leaves the rest whole: given `report`, it is reported there,
+ * and the `#` written as it is, so that an editor still reads the file while the value is being typed.
  */
-export function proseToJsx(text: string, tex: string): Builder {
+export function proseToJsx(
+  text: string,
+  tex: string,
+  report = (error: ProseError): void => {
+    throw error
+  },
+): Builder {
   const out = new Builder()
   let i = 0
   let math: 'inline' | 'display' | undefined
@@ -75,6 +83,10 @@ export function proseToJsx(text: string, tex: string): Builder {
         .emit(text.slice(value.start, value.end), value.start, true)
         .emit('}', value.end - 1)
       i = value.end
+    } else if (c === '#') {
+      report(new ProseError('A # starts a value, such as #names: write \\# for the sign itself', i))
+      out.emit(c, i, true)
+      i++
     } else if (c === '\\' && next === '#') {
       // LaTeX writes `\#` too.
       out.emit(math ? '\\#' : '#', i)

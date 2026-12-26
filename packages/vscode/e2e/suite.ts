@@ -56,6 +56,39 @@ async function openInRepository(path: string) {
   return document
 }
 
+/** What completion offers at `offset` of a document, once it offers `expected`, or after a minute. */
+async function completeAt(document: vscode.TextDocument, offset: number, expected: string) {
+  return until(
+    async () =>
+      (
+        await vscode.commands.executeCommand<vscode.CompletionList>(
+          'vscode.executeCompletionItemProvider',
+          document.uri,
+          document.positionAt(offset),
+        )
+      ).items.map(label),
+    (labels) => labels.includes(expected),
+    60,
+  )
+}
+
+/** Inserts `text` at `offset` of a document, unsaved, for `check`, then reverts the file. */
+async function whileTyped(
+  document: vscode.TextDocument,
+  offset: number,
+  text: string,
+  check: () => Promise<void>,
+) {
+  const edit = new vscode.WorkspaceEdit()
+  edit.insert(document.uri, document.positionAt(offset), text)
+  await vscode.workspace.applyEdit(edit)
+  try {
+    await check()
+  } finally {
+    await vscode.commands.executeCommand('workbench.action.files.revert')
+  }
+}
+
 const tests: Record<string, () => Promise<void>> = {
   async 'colours formulas as LaTeX and directives as tags'() {
     const { document } = await open('content/demo/index.mdx')
@@ -250,6 +283,49 @@ const tests: Record<string, () => Promise<void>> = {
       60,
     )
     assert.ok(items.includes('length'), items.join())
+  },
+
+  async "offers the step's names and the module's after a bare #, and underlines it until a value follows"() {
+    const document = await openInRepository(axisLength)
+    const at =
+      document.getText().indexOf('Calcule la longueur $#names$.') +
+      'Calcule la longueur $#names$.'.length
+    await whileTyped(document, at, ' #', async () => {
+      const items = await completeAt(document, at + 2, 'axes')
+      for (const name of ['names', 'expected', 'fields', 'axes', 'NegativeHint'])
+        assert.ok(items.includes(name), `${name} in ${items.join()}`)
+      const found = await until(
+        () => vscode.languages.getDiagnostics(document.uri).filter((d) => d.source === 'step'),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.match(found[0]?.message ?? '', /write \\# for the sign itself/)
+      assert.equal(document.getText(found[0]!.range), '#')
+    })
+  },
+
+  async 'offers the members of a value after #value., which may yet end a sentence'() {
+    const document = await openInRepository(axisLength)
+    const at =
+      document.getText().indexOf('Calcule la longueur $#names$.') +
+      'Calcule la longueur $#names$.'.length
+    await whileTyped(document, at, ' #axes[axis].', async () => {
+      const items = await completeAt(document, at + ' #axes[axis].'.length, 'coordinate')
+      assert.deepEqual(items.toSorted(), ['axis', 'coordinate', 'letter'])
+    })
+  },
+
+  async 'indents the line that Enter opens after a keyword that starts a block'() {
+    const document = await openInRepository(axisLength)
+    const editor = vscode.window.activeTextEditor!
+    const line = document.positionAt(document.getText().indexOf('  prompt\n')).line
+    editor.selection = new vscode.Selection(line, 8, line, 8)
+    await vscode.commands.executeCommand('type', { text: '\n' })
+    try {
+      assert.equal(document.lineAt(line + 1).text, '    ')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
   },
 
   async 'opens the preview with an MDX page, and not again once closed'() {
