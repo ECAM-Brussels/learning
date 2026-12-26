@@ -3,35 +3,6 @@ import * as v from 'valibot'
 import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
 import { Derivative } from './Derivative.step.tsx'
 import { techniqueScaffold } from './IntegrationTechniques'
-
-/**
- * The answer checked by differentiating it, then the question again;
- * for an integral that needs a technique, the student chooses it and applies it instead.
- */
-fragment checkByDifferentiating: Data & Inputs
-  if integrateByTable(expr, variable) !== undefined
-    say Vérifions ta réponse en la dérivant.
-    ask Derivative { f: attempt, variable }
-    say Compare avec $#expr$, la fonction à intégrer.
-  else
-    use techniqueScaffold
-    say Termine le calcul.
-
-/** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
-fragment linearInsideOrCheck: Data & Inputs
-  if inside = findWrongInside(expr, attempt, variable)
-    ask LinearInside { f: formula(inside), variable }
-  else
-    use checkByDifferentiating
-
-/**
- * The antiderivatives of a sum's terms, asked one after the other:
- * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
- */
-fragment eachTerm: { terms: Json[]; variable: string }
-  each term in terms
-    ask Antiderivative { expr: formula(term), variable }
-
 /**
  * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
  * The answer must have the function as derivative and a constant, such as `+ C`:
@@ -262,6 +233,34 @@ step Integrate
       ask Antiderivative { expr, variable }
       say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
 
+/**
+ * The answer checked by differentiating it, then the question again;
+ * for an integral that needs a technique, the student chooses it and applies it instead.
+ */
+fragment checkByDifferentiating
+  if integrateByTable(expr, variable) !== undefined
+    say Vérifions ta réponse en la dérivant.
+    ask Derivative { f: attempt, variable }
+    say Compare avec $#expr$, la fonction à intégrer.
+  else
+    use techniqueScaffold
+    say Termine le calcul.
+
+/** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
+fragment linearInsideOrCheck: AntiderivativeAnswer
+  if inside = findWrongInside(expr, attempt, variable)
+    ask LinearInside { f: formula(inside), variable }
+  else
+    use checkByDifferentiating
+
+/**
+ * The antiderivatives of a sum's terms, asked one after the other:
+ * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
+ */
+fragment eachTerm: FunctionTerms
+  each term in terms
+    ask Antiderivative { expr: formula(term), variable }
+
 helpers
 
 export type Json = AntiderivativeMistake['at']
@@ -269,6 +268,12 @@ export type Json = AntiderivativeMistake['at']
 export type Data = { expr: Expression<'output'>; variable: string }
 
 export type Inputs = { attempt: Expression<'output'> }
+
+/** The function to integrate, its variable and the student's antiderivative: what `linearInsideOrCheck` reads. */
+export type AntiderivativeAnswer = Data & Inputs
+
+/** The terms of the function to integrate, and its variable: what `eachTerm` reads. */
+export type FunctionTerms = { terms: Json[]; variable: string }
 
 /** A part of the function as an expression, to give to an exercise of the guide. */
 export const formula = (json: Json) => parse({ json })

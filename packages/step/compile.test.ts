@@ -700,6 +700,50 @@ describe('the mistakes a .step file could hide', () => {
       ),
     ).not.toThrow()
   })
+
+  test('a fragment without a type is written where it is used, its chain named after it for its hover', () => {
+    const code = compile(
+      [],
+      [
+        ...step('S', [
+          'twice = attempt.multiply(2)',
+          'feedback',
+          '  guide g',
+          "    example { attempt: '2' }",
+          '    use doubled',
+        ]),
+        'fragment doubled',
+        '  say Le double est $#twice$.',
+      ],
+    )
+    expect(code).toContain('.use((doubled) => doubled.say(')
+    expect(code).not.toContain('export const doubled')
+  })
+
+  test('a fragment that nothing uses, that uses itself, or that holds more than steps is refused', () => {
+    const errors: string[] = []
+    compileStep(
+      [...step('S', []), 'fragment unused', '  say Non.', ''].join('\n'),
+      'S.step',
+      (error) => errors.push(error.message),
+    )
+    expect(errors).toEqual(['`unused` is used by nothing: remove it'])
+    expect(() =>
+      compile(
+        [],
+        [
+          ...step('S', ['feedback', '  guide g', "    example { attempt: '2' }", '    use a']),
+          'fragment a',
+          '  use b',
+          'fragment b',
+          '  use a',
+        ],
+      ),
+    ).toThrow('`a` uses itself, through a → b → a')
+    expect(() => compile([], [...step('S', []), 'fragment f: { x: number }', '  when x'])).toThrow(
+      'A fragment holds steps, not `when`',
+    )
+  })
 })
 
 test("refuses a mistake's `again` written as before, which is `tell again`", () => {
@@ -1196,7 +1240,7 @@ describe('the name a step gives its data', () => {
       ['fragment f: Triangle as triangle', '  ask S sameTriangle(triangle)', ''].join('\n'),
       'S.step',
     ).code
-    expect(code).toContain('$Fragment<Triangle>')
+    expect(code).toContain('$Fragment<$Expanded<Triangle>>')
     expect(code).toContain('sameTriangle(scope)')
   })
 })

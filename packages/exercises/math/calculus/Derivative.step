@@ -1,40 +1,5 @@
 import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
 import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes, withVariable } from '@learning/core'
-
-/**
- * The student differentiates `part` with the rule at its top, then is asked the question again.
- * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
- * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
- * and goes down to a part only after getting its box wrong.
- * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
- * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
- */
-fragment breakDown: BreakDownScope
-  if isRule(part, variable, 'chain')
-    ask ChainRule { f: formula(part), variable, notation }
-  else if isRule(part, variable, 'product')
-    ask ProductRule { f: formula(part), variable, notation }
-  else if isRule(part, variable, 'quotient')
-    ask QuotientRule { f: formula(part), variable, notation }
-  else if rule = findRule(part, variable)
-    if countParts(part, variable) > 0
-      say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
-    each inner in listParts(part, variable)
-      ask Derivative { f: formula(inner), variable, notation }
-    say
-      if rule === 'sum'
-        On additionne les dérivées des termes.
-      else if rule === 'constant-multiple'
-        Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
-      else if rule === 'quotient'
-        $#written(part)$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      else if rule === 'chain'
-        $#written(part)$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
-      else if rule === 'table'
-        Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
-    if isOnlyAPart(part, f)
-      ask Derivative { f: formula(part), variable, notation }
-
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
@@ -151,6 +116,40 @@ step Derivative
       when part = whole(f)
       example { f: 'x^3 - 2x', attempt: 'x^2' }
       use breakDown
+
+/**
+ * The student differentiates `part` with the rule at its top, then is asked the question again.
+ * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
+ * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
+ * and goes down to a part only after getting its box wrong.
+ * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
+ * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
+ */
+fragment breakDown: BreakDownScope
+  if isRule(part, variable, 'chain')
+    ask ChainRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'product')
+    ask ProductRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'quotient')
+    ask QuotientRule { f: formula(part), variable, notation }
+  else if rule = findRule(part, variable)
+    if countParts(part, variable) > 0
+      say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
+    each inner in listParts(part, variable)
+      ask Derivative { f: formula(inner), variable, notation }
+    say
+      if rule === 'sum'
+        On additionne les dérivées des termes.
+      else if rule === 'constant-multiple'
+        Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
+      else if rule === 'quotient'
+        $#written(part)$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+      else if rule === 'chain'
+        $#written(part)$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
+      else if rule === 'table'
+        Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
+    if isOnlyAPart(part, f)
+      ask Derivative { f: formula(part), variable, notation }
 
 helpers
 

@@ -1,5 +1,5 @@
 // Generated from Derivative.step by @learning/step: edit that file, then run `bun run steps`.
-import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Expanded as $Expanded, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 // helpers: copied from the .step file
 
@@ -100,22 +100,6 @@ export const DerivativeData = withVariable(
 import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
 import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes, withVariable } from '@learning/core'
 /**
- * The student differentiates `part` with the rule at its top, then is asked the question again.
- * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
- * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
- * and goes down to a part only after getting its box wrong.
- * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
- * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
- */
-export const breakDown: $Fragment<BreakDownScope> = (g) => g.choose([{ when: (scope) => (isRule(scope.part, scope.variable, 'chain')), steps: (b) => b.ask(ChainRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { when: (scope) => (isRule(scope.part, scope.variable, 'product')), steps: (b) => b.ask(ProductRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { when: (scope) => (isRule(scope.part, scope.variable, 'quotient')), steps: (b) => b.ask(QuotientRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { steps: (b) => b.on('rule', (scope) => (findRule(scope.part, scope.variable))).choose([{ when: async (scope) => ((await Promise.resolve(countParts(scope.part, scope.variable))) > 0), steps: (b) => b.say((scope) => <>Dérivons d'abord {(countParts(scope.part, scope.variable) > 1 ? 'les parties' : 'la partie')} de {$tex`${written(scope.part)}`}.</>) }, ]).each('inner', (scope) => (listParts(scope.part, scope.variable)), (b) => b.ask(Derivative, (scope) => ({ f: formula(scope.inner), variable: scope.variable, notation: scope.notation }))).say((scope) => <>{(scope.rule === 'sum') ? <>On additionne les dérivées des termes.</> : (scope.rule === 'constant-multiple') ? <>Une constante en facteur reste en facteur{'\u00a0'}: {$tex`(k\,u)' = k\,u'`}.</> : (scope.rule === 'quotient') ? <>{$tex`${written(scope.part)}`} est un quotient{'\u00a0'}: {$tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.</> : (scope.rule === 'chain') ? <>{$tex`${written(scope.part)}`} est une composée{'\u00a0'}: {$tex`\big(g(u)\big)' = g'(u) \cdot u'`}.</> : (scope.rule === 'table') ? <>Retrouve la dérivée de {$tex`${written(scope.part)}`} dans le tableau des dérivées usuelles.</> : null}</>).choose([{ when: (scope) => (isOnlyAPart(scope.part, scope.f)), steps: (b) => b.ask(Derivative, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, ]) }, ])
-$checkModuleName<BreakDownScope>()('isRule')
-$checkModuleName<BreakDownScope>()('formula')
-$checkModuleName<BreakDownScope>()('findRule')
-$checkModuleName<BreakDownScope>()('countParts')
-$checkModuleName<BreakDownScope>()('written')
-$checkModuleName<BreakDownScope>()('listParts')
-$checkModuleName<BreakDownScope>()('isOnlyAPart')
-/**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
  * After a wrong answer that a frequent mistake gives (the chain rule, the product or quotient rule,
@@ -180,3 +164,19 @@ void (() => {
 const read = $checkRead([diagnosis('chain-inner-forgotten'), breakDown, diagnosis('product-as-product'), diagnosis('product-one-term'), diagnosis('quotient-sign'), diagnosis('quotient-no-square'), diagnosis('quotient-as-quotient'), diagnosis('power-exponent-kept'), diagnosis('power-no-coefficient'), diagnosis('trig-sign'), diagnosis('constant-kept'), diagnosis('exponential-as-power'), diagnosis('exponential-no-log'), diagnosis('log-base-forgotten'), ])
 read('part')
 })
+/**
+ * The student differentiates `part` with the rule at its top, then is asked the question again.
+ * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
+ * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
+ * and goes down to a part only after getting its box wrong.
+ * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
+ * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
+ */
+export const breakDown: $Fragment<$Expanded<BreakDownScope>> = (breakDown) => breakDown.choose([{ when: (scope) => (isRule(scope.part, scope.variable, 'chain')), steps: (b) => b.ask(ChainRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { when: (scope) => (isRule(scope.part, scope.variable, 'product')), steps: (b) => b.ask(ProductRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { when: (scope) => (isRule(scope.part, scope.variable, 'quotient')), steps: (b) => b.ask(QuotientRule, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, { steps: (b) => b.on('rule', (scope) => (findRule(scope.part, scope.variable))).choose([{ when: async (scope) => ((await Promise.resolve(countParts(scope.part, scope.variable))) > 0), steps: (b) => b.say((scope) => <>Dérivons d'abord {(countParts(scope.part, scope.variable) > 1 ? 'les parties' : 'la partie')} de {$tex`${written(scope.part)}`}.</>) }, ]).each('inner', (scope) => (listParts(scope.part, scope.variable)), (b) => b.ask(Derivative, (scope) => ({ f: formula(scope.inner), variable: scope.variable, notation: scope.notation }))).say((scope) => <>{(scope.rule === 'sum') ? <>On additionne les dérivées des termes.</> : (scope.rule === 'constant-multiple') ? <>Une constante en facteur reste en facteur{'\u00a0'}: {$tex`(k\,u)' = k\,u'`}.</> : (scope.rule === 'quotient') ? <>{$tex`${written(scope.part)}`} est un quotient{'\u00a0'}: {$tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.</> : (scope.rule === 'chain') ? <>{$tex`${written(scope.part)}`} est une composée{'\u00a0'}: {$tex`\big(g(u)\big)' = g'(u) \cdot u'`}.</> : (scope.rule === 'table') ? <>Retrouve la dérivée de {$tex`${written(scope.part)}`} dans le tableau des dérivées usuelles.</> : null}</>).choose([{ when: (scope) => (isOnlyAPart(scope.part, scope.f)), steps: (b) => b.ask(Derivative, (scope) => ({ f: formula(scope.part), variable: scope.variable, notation: scope.notation })) }, ]) }, ])
+$checkModuleName<BreakDownScope>()('isRule')
+$checkModuleName<BreakDownScope>()('formula')
+$checkModuleName<BreakDownScope>()('findRule')
+$checkModuleName<BreakDownScope>()('countParts')
+$checkModuleName<BreakDownScope>()('written')
+$checkModuleName<BreakDownScope>()('listParts')
+$checkModuleName<BreakDownScope>()('isOnlyAPart')

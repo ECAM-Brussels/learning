@@ -1,5 +1,5 @@
 // Generated from TrigonometricRatios.step by @learning/step: edit that file, then run `bun run steps`.
-import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Expanded as $Expanded, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 // helpers: copied from the .step file
 
@@ -134,6 +134,9 @@ export const AngleTriangleData = v.pipe(
   }),
 )
 
+/** The triangle as `AngleTriangleData` completes it: what `sidesOfAngle` reads. */
+export type AngleTriangleData = v.InferOutput<typeof AngleTriangleData>
+
 /**
  * The relation between the angle and two sides, by their names, `\tan \widehat{A} = \frac{BC}{AC}`;
  * with `swapped`, the sides upside down, `\frac{AC}{BC}`; with `instead`, another function, `\sin \widehat{A} = \frac{BC}{AC}`.
@@ -203,14 +206,6 @@ guides: [
 }),
 })
 /**
- * The sides of a right triangle seen from its acute angle:
- * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
- * the side left being adjacent.
- */
-export const sidesOfAngle: $Fragment<v.InferOutput<typeof AngleTriangleData>> = (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.angle })).say((scope) => <>Puis l'hypoténuse.</>).ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.vertices.charAt(2) })).say((scope) => <>Le côté qui reste, {$tex`${scope.sides[adjacent[scope.at]]}`}, est donc adjacent à {$tex`${hat(scope.angle)}`}.</>)
-$checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('adjacent')
-$checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('hat')
-/**
  * Asks which equality relates an acute angle of a right triangle to its two known sides:
  * the right ratio among the other two with the same sides, and the right one with the sides swapped.
  * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again;
@@ -251,3 +246,11 @@ guides: [
 ],
 }),
 })
+/**
+ * The sides of a right triangle seen from its acute angle:
+ * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
+ * the side left being adjacent.
+ */
+export const sidesOfAngle: $Fragment<$Expanded<AngleTriangleData>> = (sidesOfAngle) => sidesOfAngle.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.angle })).say((scope) => <>Puis l'hypoténuse.</>).ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.vertices.charAt(2) })).say((scope) => <>Le côté qui reste, {$tex`${scope.sides[adjacent[scope.at]]}`}, est donc adjacent à {$tex`${hat(scope.angle)}`}.</>)
+$checkModuleName<AngleTriangleData>()('adjacent')
+$checkModuleName<AngleTriangleData>()('hat')

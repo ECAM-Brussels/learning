@@ -27,7 +27,7 @@ export {
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
-export { feedback, fragment, type Fragment } from './src/exercise/feedback'
+export { feedback, fragment, type Expanded, type Fragment } from './src/exercise/feedback'
 export {
   caseValues,
   checkAlias,

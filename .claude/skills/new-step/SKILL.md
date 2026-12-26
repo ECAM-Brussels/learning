@@ -135,6 +135,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
   `correct` under `feedback` says something after a right answer, when its `when` holds; an `explain` without `when` follows any wrong one.
   A case says first what it is, `description`, `possible if`, `when` and `example`, then what the coach does, in the order the student meets it (`tell` or `hint`, the steps, `tip`): the compiler refuses the first ones written lower.
+  A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
+  Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.

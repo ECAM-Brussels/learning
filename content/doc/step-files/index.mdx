@@ -100,7 +100,7 @@ Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer�
   renommez l'import (`import { notation as notationSchema }`) ;
 - un exercice qui se pose lui-même dans son feedback, directement ou par un autre exercice du fichier :
   TypeScript perdrait son type ;
-  posez-le par un `fragment`, dont la portée est déclarée ;
+  posez-le par un `fragment` qui nomme le type de sa portée, `fragment breakDown: BreakDownScope` ;
 - une valeur que rien ne lit, souvent un reste d'une version précédente :
   ni le fichier, ni un `fragment` ou un cas partagé qu'il utilise (`use`, `mistake from`),
   qui la lisent par son nom, comme `buildRightTriangle` lit `start` et `end` :
@@ -189,8 +189,12 @@ Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
 `mistake quotient-sign from diagnosis` est `diagnosis('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
 La fonction peut aussi donner des valeurs que ses textes et ses étapes lisent :
 `diagnosis` donne `part`, l'endroit de l'erreur, si bien qu'une erreur écrit `hint Regarde le quotient $#written(part)$.`
-Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
-`data PythagorasData as triangle`, ou `fragment backToTheorem: Triangle as triangle`, nomme cette portée tout entière,
+Un `fragment nom` partage une suite d'étapes entre les cas d'un fichier, écrit après ses exercices :
+il lit les noms de l'exercice qui l'utilise (`use nom`),
+et son nom, survolé, montre ceux qu'il peut lire, avec leur type.
+Seul un fragment qu'un autre fichier utilise, ou qui pose un exercice qui l'utilise, nomme le type de sa portée :
+`fragment sidesOfAngle: AngleTriangleData`, un type écrit parmi les fonctions, sous `helpers`.
+`data PythagorasData as triangle`, ou `fragment backToTheorem: Triangle as triangle`, nomme la portée tout entière,
 pour la donner d'un coup à une fonction ou à un composant : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`.
 Une vérification peut attendre SymAPI : `grade`, `when`, `possible if` et les valeurs l'attendent seuls,
 `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.

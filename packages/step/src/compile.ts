@@ -19,6 +19,7 @@ const imports = {
     'createStep',
     'feedback',
     'flatScope',
+    'type Expanded',
     'type Fragment',
     'tex',
   ],
@@ -232,6 +233,8 @@ export function compileStep(
   let scopeReads: { name: string; offset: number }[] = []
   let stepValues: { name: string; offset: number; region: [number, number] }[] = []
   let readers: { text: string; start: number }[] = []
+  /** Where the fragments the step copies are written: what they read, the step reads. */
+  let copiedRegions: [number, number][] = []
   const noteValue = (name: string, offset: number, region: Line) =>
     stepValues.push({ name, offset, region: [region.start, lastLine(region).end] })
 
@@ -246,8 +249,8 @@ export function compileStep(
           (read) =>
             read.name === value.name &&
             read.offset !== value.offset &&
-            read.offset >= value.region[0] &&
-            read.offset <= value.region[1],
+            ((read.offset >= value.region[0] && read.offset <= value.region[1]) ||
+              copiedRegions.some(([from, to]) => read.offset >= from && read.offset <= to)),
         ),
     )
     if (unread.length === 0) return
@@ -531,6 +534,28 @@ export function compileStep(
   }
 
   /** The steps of a chain, from `g`: what the coach says, the steps asked… */
+  /** The fragments without `data`, by name, which each step of the file that uses them copies. */
+  const copiedFragments = new Map<string, Line>()
+  const copying: string[] = []
+  const usedFragments = new Set<string>()
+
+  /**
+   * A fragment without `data`, written where `use` stands: TypeScript reads its names in the scope there.
+   * The chain it receives bears its name, so that its name, hovered, shows what it can read.
+   */
+  const copyFragment = (fragment: Line, line: Line) => {
+    const name = fragment.rest
+    if (copying.includes(name))
+      fail(`\`${name}\` uses itself, through ${[...copying, name].join(' → ')}`, line.start)
+    copying.push(name)
+    usedFragments.add(name)
+    copiedRegions.push([fragment.start, lastLine(fragment).end])
+    out.emit('.use((', line.start).emit(name, fragment.restStart, true).emit(') => ')
+    chain(fragment.children, name)
+    out.emit(')')
+    copying.pop()
+  }
+
   const chain = (lines: Line[], g: string, bindings: Line[] = []) => {
     out.emit(g)
     for (const line of bindings) bind(line)
@@ -577,10 +602,16 @@ export function compileStep(
           scopeFunction(text, start)
           out.emit(')')
           break
-        case 'use':
+        case 'use': {
+          const copied = copiedFragments.get(text)
+          if (copied) {
+            copyFragment(copied, line)
+            break
+          }
           if (currentStep) readers.push({ text, start })
           out.emit('.use(', line.start).emit(text, start, true).emit(')')
           break
+        }
         case 'move':
           if (line.rest !== 'on') fail('Write `move on`', line.start)
           out.emit('.moveOn()', line.start)
@@ -1091,6 +1122,7 @@ export function compileStep(
     currentStep = name
     scopeReads = []
     readers = []
+    copiedRegions = []
     const lines = block.children
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     stepValues = definitions.map((value) => ({
@@ -1860,27 +1892,44 @@ export function compileStep(
     out.emit('],\n')
   }
 
+  /**
+   * A fragment that declares the scope it reads, `fragment backToTheorem: Triangle`:
+   * one that other files use, or that asks a step which uses it, as TypeScript can't type a step that reads itself.
+   * `as triangle` names its scope whole, as a step its data. A fragment without a type is copied where it is used instead.
+   * The chain it receives bears its name, so that its name, hovered, shows what it can read.
+   */
   const fragment = (block: Line) => {
+    for (const child of block.children)
+      if (!chainKeywords.has(child.keyword))
+        fail(`A fragment holds steps, not \`${child.keyword}\``, child.start)
+    if (copiedFragments.has(block.rest)) return
     const match = /^(\w+)\s*:\s*([\s\S]+)$/.exec(block.rest)
-    if (!match) fail('Write `fragment name: { scope it reads }`', block.restStart)
-    const typeStart = block.restStart + block.rest.indexOf(match![2]!, match![1]!.length)
-    // `fragment backToTheorem: Triangle as triangle` reads its scope as `triangle`, as a step its data.
-    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(match![2]!)
-    const type = aliased ? match![2]!.slice(0, aliased.index) : match![2]!
+    if (!match)
+      fail(
+        'Write `fragment name`, or `fragment name: Scope` when another file uses it',
+        block.restStart,
+      )
+    const [, name, typeText] = match as unknown as [string, string, string]
+    const typeStart = block.restStart + block.rest.indexOf(typeText, name.length)
+    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(typeText)
+    const type = aliased ? typeText.slice(0, aliased.index) : typeText
     const scopeType = () => raw(type, typeStart)
-    out.emit(`export const ${match![1]}: $Fragment<`, block.start)
+    out.emit(`export const ${name}: $Fragment<$Expanded<`, block.start)
     scopeType()
-    out.emit('> = (g) => ')
+    out.emit('>> = (').emit(name, block.restStart, true).emit(') => ')
     moduleReads = new Map()
     alias = aliased?.[1]
     aliasAt = aliased ? typeStart + aliased.index + aliased[0].indexOf(aliased[1]!, 2) : -1
     if (alias) noteModuleRead(alias, aliasAt)
-    chain(block.children, 'g')
+    chain(block.children, name)
     out.emit('\n')
     checkModuleNames(scopeType)
     alias = undefined
     moduleReads = undefined
   }
+
+  for (const line of lines)
+    if (line.keyword === 'fragment' && /^\w+$/.test(line.rest)) copiedFragments.set(line.rest, line)
 
   for (const line of lines) {
     if (line.keyword === 'step') step(line)
@@ -1888,6 +1937,9 @@ export function compileStep(
     else if (line.keyword === 'exercise') exercise(line)
     else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
+  for (const [name, fragment] of copiedFragments)
+    if (!usedFragments.has(name))
+      report(new StepError(`\`${name}\` is used by nothing: remove it`, fragment.restStart))
   refuseCycles(asks, fail)
   return out
 }
@@ -2037,7 +2089,7 @@ function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => ne
       const cycle = [...path, ask]
       if (cycle[0]!.from === ask.to)
         fail(
-          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment, \`fragment name: { … }\`, or TypeScript loses its type`,
+          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment that names its scope's type, \`fragment name: Scope\`, or TypeScript loses its type`,
           cycle[0]!.offset,
         )
       if (!path.some((a) => a.from === ask.to)) visit(ask.to, cycle)

@@ -114,6 +114,9 @@ type Branch<Scope, DataInput> = {
  */
 export type Fragment<Scope> = (chain: Chain<Scope, never>) => Chain<unknown, never>
 
+/** A type written out field by field, for a hover to show them: the scope a fragment of a `.step` file reads. */
+export type Expanded<T> = Simplify<T>
+
 export function fragment<Scope>(chain: Fragment<Scope>) {
   return chain
 }

@@ -1,5 +1,5 @@
 // Generated from Pythagoras.step by @learning/step: edit that file, then run `bun run steps`.
-import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Expanded as $Expanded, type Fragment as $Fragment, tex as $tex } from '@learning/core'
 import { Attempt as $Attempt } from '@learning/components'
 // helpers: copied from the .step file
 
@@ -289,14 +289,6 @@ guides: [
 }),
 })
 /**
- * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
- * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
- * then the square of the side (`PythagorasSquare`).
- */
-export const backToTheorem: $Fragment<v.InferOutput<typeof PythagorasData>> = (g) => g.choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { steps: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])
-$checkAlias<v.InferOutput<typeof PythagorasData>>()('triangle')
-$checkModuleName<v.InferOutput<typeof PythagorasData>>()('sameTriangle')
-/**
  * Asks for the exact length of the missing side of a right triangle, given the other two:
  * `a` and `b`, the sides of the right angle, and `c`, the hypotenuse.
  * The sides are named `a`, `b` and `c`, or by the letters of `names` in this order, the hypotenuse third,
@@ -347,7 +339,7 @@ ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.missingSide} = ${scope.
 { name: 'negative', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), description: (scope) => <>J'ai gardé la racine carrée négative</>, hint: (scope) => <><NegativeHint /></>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '-5', }, ] }, 
 ],
 guides: [
-{ name: 'back-to-theorem', steps: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use(backToTheorem).say((scope) => <>Il ne reste plus qu'à trouver {$tex`${scope.missingSide}`}.</>), examples: [{ a: '3', b: '4', attempt: '6', }, ] }, 
+{ name: 'back-to-theorem', steps: (g) => g.say((scope) => <>Repartons du théorème de Pythagore.</>).use((backToTheorem) => backToTheorem.choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { steps: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])).say((scope) => <>Il ne reste plus qu'à trouver {$tex`${scope.missingSide}`}.</>), examples: [{ a: '3', b: '4', attempt: '6', }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
@@ -360,7 +352,13 @@ $checkModuleName<typeof scope>()('withOtherOperation')
 $checkModuleName<typeof scope>()('markHypotenuse')
 $checkModuleName<typeof scope>()('computeSquare')
 $checkModuleName<typeof scope>()('sizeCheck')
+$checkModuleName<typeof scope>()('sameTriangle')
 return (scope.attempt.isEqual(scope.expected)
 )
 },
 })
+/**
+ * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
+ * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
+ * then the square of the side (`PythagorasSquare`).
+ */

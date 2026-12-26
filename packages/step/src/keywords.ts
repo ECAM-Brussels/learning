@@ -36,9 +36,9 @@ export const keywords: Keyword[] = [
     name: 'fragment',
     in: ['top'],
     summary:
-      "Une suite d'étapes de guidage que plusieurs exercices partagent : un guidage ou une erreur la déroule par `use`.\n\nLes accolades disent ce qu'elle lit, par exemple les côtés d'un triangle : seul un exercice dont les données ont ces champs peut l'utiliser, et l'éditeur le vérifie.\n\n**Pourquoi** : un même raisonnement (revenir au théorème, vérifier une primitive en la dérivant) se guide de la même façon partout ; l'écrire une fois garde les explications cohérentes d'un exercice à l'autre.",
+      "Une suite d'étapes de guidage que plusieurs cas partagent : un guidage ou une erreur la déroule par `use`. Écrivez-la après les exercices du fichier.\n\nElle lit les noms de l'exercice qui l'utilise : survolez son nom pour voir lesquels, avec leur type. Seul un fragment qu'un autre fichier utilise, ou qui pose un exercice qui l'utilise, nomme le type de ce qu'il lit, `fragment sidesOfAngle: AngleTriangleData`, et l'éditeur vérifie que chaque exercice qui l'utilise l'a.\n\n**Pourquoi** : un même raisonnement (revenir au théorème, vérifier une primitive en la dérivant) se guide de la même façon partout ; l'écrire une fois garde les explications cohérentes d'un exercice à l'autre.",
     example:
-      "fragment sidesOfAngle: { angle: 'B' | 'C' }\n  say Repère d'abord les côtés de l'angle.\n  ask OppositeSide { … }",
+      'fragment checkByDifferentiating\n  say Vérifions ta réponse en la dérivant.\n  ask Derivative { f: attempt, variable }',
   },
   {
     name: 'name',

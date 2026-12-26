@@ -1,7 +1,6 @@
 import * as v from 'valibot'
 import { MultipleChoice, expr, tex } from '@learning/core'
 import { RightTriangleFigure, completeTriangle, known, namedTriangleEntries, sidesJoining, vertexTriangleEntries, type Side } from './RightTriangle'
-
 /**
  * Asks which side of a right triangle is opposite one of its vertices, `vertex`:
  * an acute angle, whose opposite side its sine and tangent use,
@@ -51,17 +50,6 @@ step OppositeSide from MultipleChoice
       move on
 
 /**
- * The sides of a right triangle seen from its acute angle:
- * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
- * the side left being adjacent.
- */
-fragment sidesOfAngle: v.InferOutput<typeof AngleTriangleData>
-  ask OppositeSide { a, b, c, rotation, vertices, vertex: angle }
-  say Puis l'hypoténuse.
-  ask OppositeSide { a, b, c, rotation, vertices, vertex: vertices.charAt(2) }
-  say Le côté qui reste, $#sides[adjacent[at]]$, est donc adjacent à $#hat(angle)$.
-
-/**
  * Asks which equality relates an acute angle of a right triangle to its two known sides:
  * the right ratio among the other two with the same sides, and the right one with the sides swapped.
  * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again;
@@ -95,6 +83,17 @@ step AngleRelation from MultipleChoice
       say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
       use sidesOfAngle
       say Avec ces côtés, choisis à nouveau l'égalité.
+
+/**
+ * The sides of a right triangle seen from its acute angle:
+ * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
+ * the side left being adjacent.
+ */
+fragment sidesOfAngle: AngleTriangleData
+  ask OppositeSide { a, b, c, rotation, vertices, vertex: angle }
+  say Puis l'hypoténuse.
+  ask OppositeSide { a, b, c, rotation, vertices, vertex: vertices.charAt(2) }
+  say Le côté qui reste, $#sides[adjacent[at]]$, est donc adjacent à $#hat(angle)$.
 
 helpers
 
@@ -228,6 +227,9 @@ export const AngleTriangleData = v.pipe(
     return triangle
   }),
 )
+
+/** The triangle as `AngleTriangleData` completes it: what `sidesOfAngle` reads. */
+export type AngleTriangleData = v.InferOutput<typeof AngleTriangleData>
 
 /**
  * The relation between the angle and two sides, by their names, `\tan \widehat{A} = \frac{BC}{AC}`;
