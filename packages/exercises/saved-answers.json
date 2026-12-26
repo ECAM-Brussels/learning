@@ -2033,6 +2033,26 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "C": ["2", "2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "data": {
       "A": ["-1", "2"],
@@ -2051,6 +2071,26 @@
       "length": "5"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "C": ["2", "2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "6"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
@@ -2236,7 +2276,29 @@
     "correct": true
   },
   {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"]
+    },
+    "state": {
+      "C": [-1, 6]
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#RightAngleVertex",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"]
+    },
+    "state": {
+      "C": [0, 0]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"]
@@ -2258,7 +2320,29 @@
     "correct": false
   },
   {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"]
+    },
+    "state": {
+      "C": [2, 0]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#RightAngleVertex",
+    "data": {
+      "A": ["-1", "2"],
+      "B": ["2", "6"]
+    },
+    "state": {
+      "C": [2, 6]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"]
@@ -2280,7 +2364,29 @@
     "correct": true
   },
   {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
+    "data": {
+      "A": ["0", "0"],
+      "B": ["-2", "5"]
+    },
+    "state": {
+      "C": [-2, 0]
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#RightAngleVertex",
+    "data": {
+      "A": ["0", "0"],
+      "B": ["-2", "5"]
+    },
+    "state": {
+      "C": [0, 5]
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
     "data": {
       "A": ["0", "0"],
       "B": ["-2", "5"]
@@ -2438,7 +2544,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -2473,12 +2579,52 @@
       }
     },
     "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
       "length": "\\sqrt{20}"
     },
     "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{20}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -2513,12 +2659,52 @@
       }
     },
     "state": {
+      "length": "\\sqrt{41}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
       "length": "\\sqrt{5}"
     },
     "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{5}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -2553,12 +2739,52 @@
       }
     },
     "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
       "length": "3"
     },
     "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
@@ -2582,6 +2808,26 @@
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
+      "figure": true,
+      "triangle": false,
+      "legs": false,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
       "triangle": false,
       "legs": false,
       "figure": true,
@@ -2594,6 +2840,46 @@
     },
     "state": {
       "length": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "6"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["4", "-2"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "7"
     },
     "correct": false
   },
@@ -2765,7 +3051,18 @@
     "correct": true
   },
   {
-    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "step": "math/geometry/distance.tsx#RightAngleVertex",
+    "data": {
+      "A": ["1", "-2"],
+      "B": ["4", "2"]
+    },
+    "state": {
+      "C": [4, -2]
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
       "B": ["-2", "5"],
@@ -2788,6 +3085,26 @@
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
+      "B": ["-2", "5"],
+      "triangle": false,
+      "legs": false,
+      "figure": true,
+      "C": ["-2", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{7}"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
       "B": ["4", "5"],
       "triangle": true,
       "legs": true,
@@ -2806,6 +3123,26 @@
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "-5"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
       "B": ["4", "5"],
@@ -2840,9 +3177,69 @@
       }
     },
     "state": {
+      "length": "25"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
       "length": "5"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["1", "1"],
+      "B": ["4", "5"],
+      "triangle": true,
+      "legs": true,
+      "figure": true,
+      "C": ["4", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "7"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
@@ -2933,6 +3330,26 @@
     },
     "state": {
       "length": "7"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "triangle": true,
+      "legs": false,
+      "figure": true,
+      "C": ["1", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{7}"
     },
     "correct": false
   },
@@ -2955,6 +3372,26 @@
       "length": "\\sqrt{7}"
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["4", "1"],
+      "B": ["1", "5"],
+      "figure": true,
+      "triangle": true,
+      "legs": false,
+      "C": ["1", "1"],
+      "AC": 3,
+      "BC": 4,
+      "AB": {
+        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
+      }
+    },
+    "state": {
+      "length": "5"
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
@@ -3055,6 +3492,37 @@
     "correct": true
   },
   {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "figure": false,
+      "triangle": false,
+      "legs": false,
+      "C": ["c", "b"],
+      "AC": {
+        "json": ["Add", ["Negate", "a"], "c"]
+      },
+      "BC": {
+        "json": ["Add", ["Negate", "b"], "d"]
+      },
+      "AB": {
+        "json": [
+          "Sqrt",
+          [
+            "Add",
+            ["Power", ["Add", ["Negate", "a"], "c"], 2],
+            ["Power", ["Add", ["Negate", "b"], "d"], 2]
+          ]
+        ]
+      }
+    },
+    "state": {
+      "length": "\\sqrt{(a-c)^2 + (b-d)^2}"
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
     "data": {
       "A": ["a", "b"],
@@ -3084,6 +3552,37 @@
       "length": "\\sqrt{(a-c)^2 + (b-d)^2}"
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/CoordinatePythagoras.step.tsx#CoordinatePythagoras",
+    "data": {
+      "A": ["a", "b"],
+      "B": ["c", "d"],
+      "triangle": false,
+      "legs": false,
+      "figure": false,
+      "C": ["c", "b"],
+      "AC": {
+        "json": ["Add", ["Negate", "a"], "c"]
+      },
+      "BC": {
+        "json": ["Add", ["Negate", "b"], "d"]
+      },
+      "AB": {
+        "json": [
+          "Sqrt",
+          [
+            "Add",
+            ["Power", ["Add", ["Negate", "a"], "c"], 2],
+            ["Power", ["Add", ["Negate", "b"], "d"], 2]
+          ]
+        ]
+      }
+    },
+    "state": {
+      "length": "1"
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras.tsx#CoordinatePythagoras",
