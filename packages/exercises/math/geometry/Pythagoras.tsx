@@ -221,6 +221,7 @@ export const PythagorasEquation = createStep({
   ],
   feedback: feedback({
     answer: (triangle) => ({ equation: relation(triangle, relations.right) }),
+    correctExamples: [{ a: '3', b: '4', names: 'pqr', equation: '3^2 + 4^2 = r^2' }],
     mistakes: [
       {
         name: 'hypotenuse',
@@ -393,6 +394,10 @@ export const Pythagoras = createStep({
   grade: (ctx) => ctx.inputs.length.isEqual(computeLength(ctx.data)),
   feedback: feedback({
     answer: (triangle) => ({ length: computeLength(triangle) }),
+    correctExamples: [
+      { a: '3', b: '4', length: '\\sqrt{25}' },
+      { a: '1', b: '1', length: '\\sqrt{2}' },
+    ],
     mistakes: [
       {
         name: 'lengths',

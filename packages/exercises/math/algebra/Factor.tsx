@@ -146,6 +146,10 @@ export const Factor = createStep({
           equal ? reducibleFactor(attempt, expr) : null,
         )
         .answered('technique', ({ expr, variable }) => techniqueFor(expr, variable)),
+    correctExamples: [
+      { expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' },
+      { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' },
+    ],
     explain: [
       {
         name: 'not-equal',

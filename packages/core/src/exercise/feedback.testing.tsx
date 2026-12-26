@@ -15,11 +15,8 @@ type TestedStep<S extends StepSchema, B, A> = {
 }
 type AnyStep = TestedStep<StepSchema, object, object>
 
-/**
- * Which cases of its step's feedback an example comes under:
- * its data and answer read as the page reads them, then graded, which it must fail, as the feedback's cases follow a wrong answer.
- */
-async function classifyExample(step: AnyStep, example: Record<string, unknown>) {
+/** An example's data and answer read as the page reads them, then graded, with the scope its feedback reads. */
+async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
   const { schema } = step.config
   const inputNames = Object.keys(schema.inputs)
   const data = v.parse(
@@ -39,12 +36,17 @@ async function classifyExample(step: AnyStep, example: Record<string, unknown>) 
     inputs,
   )
   const { correct } = await settleVerdicts(step.config.grade({ data, inputs, computed }))
+  return { correct, scope: { ...(data as object), ...inputs, ...computed } }
+}
+
+/**
+ * Which cases of its step's feedback an example comes under:
+ * its data and answer read as the page reads them, then graded, which it must fail, as the feedback's cases follow a wrong answer.
+ */
+async function classifyExample(step: AnyStep, example: Record<string, unknown>) {
+  const { correct, scope } = await gradeExample(step, example)
   if (correct) throw new Error('It is a right answer, which the feedback does not remediate')
-  return classify(findSpec(step.config.feedback)!, {
-    ...(data as object),
-    ...inputs,
-    ...computed,
-  })
+  return classify(findSpec(step.config.feedback)!, scope)
 }
 
 // Bun's 5 seconds don't fit an answer that waits for SymAPI several times, slower on CI's runners.
@@ -84,7 +86,8 @@ const show = (example: object) =>
     .join(', ')
 
 /**
- * Tests a step's feedback, made by `feedback`, on the examples of each of its cases,
+ * Tests a step's feedback, made by `feedback`: its right answers (`correctExamples`) must be accepted,
+ * and the examples of each of its cases,
  * decided without rendering, then played as a student would, its case shown on the page:
  * an explanation's examples must come under it,
  * a mistake's must come from it rather than from another before it, and a guide's lead by it.
@@ -114,6 +117,15 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
     )
   }
   describe(`the feedback of ${step.config.name ?? 'the step'}`, () => {
+    for (const example of spec.correctExamples ?? []) {
+      test(
+        `accepts ${show(example)}`,
+        async () => {
+          expect((await gradeExample(step, example as Record<string, unknown>)).correct).toBe(true)
+        },
+        timeout,
+      )
+    }
     for (const { name, examples } of spec.explain ?? []) {
       for (const example of examples) {
         check('explain', name, example)

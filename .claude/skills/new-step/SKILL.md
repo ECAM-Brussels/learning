@@ -202,6 +202,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
   - Every case gives `examples`, the data and the answer as typed, which must lead to it:
     `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
+    `correctExamples` are right answers written otherwise than the expected one, which the step must accept.
     They stay out of the browser's build.
     Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
     A step that needs none of it writes its `feedback` itself.

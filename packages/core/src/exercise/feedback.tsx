@@ -180,6 +180,8 @@ export type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedS
 type Cases<T extends StepTypes, B, A, Found> = {
   /** What the coach says after a right answer. */
   correct?: (scope: StepScope<T, B, A>) => JSX.Element
+  /** Right answers, written in other ways than the obvious one, which the step must accept. */
+  correctExamples?: Example<T>[]
   explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
   /** The scaffold: after a wrong answer, or one from a mistake without `tell` or `hint`. */
   guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
@@ -280,6 +282,7 @@ type AnyMistake = {
 type AnySpec = {
   compute?: (values: ValueChain) => ValueChain
   correct?: (scope: object) => JSX.Element
+  correctExamples?: object[]
   explain?: {
     name: string
     when: (scope: object) => MaybeAsync<boolean>

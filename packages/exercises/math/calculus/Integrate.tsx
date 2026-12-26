@@ -637,6 +637,7 @@ export const Integrate = createStep({
     ),
   feedback: feedback({
     answer: ({ expr, variable, low, high }) => ({ attempt: expr.integrate(variable, low, high) }),
+    correctExamples: [{ expr: 'x', low: '1', high: '2', attempt: '1.5' }],
     mistakes: [
       {
         name: 'bounds-swapped',
