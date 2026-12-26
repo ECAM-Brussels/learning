@@ -188,15 +188,15 @@ type Guide<Scope, T extends StepTypes> = {
 type Text<Scope> = string | ((scope: Scope) => JSX.Element)
 
 /**
- * A frequent mistake: whether the answer comes from it reads the data, the values asked and the inputs only,
- * so that it can also be checked on the right answer, which a mistake offered must not give.
+ * A frequent mistake. Whether the answer comes from it is also checked on the right answer, with the values computed for it,
+ * as a mistake offered must not give the right answer.
  */
-type MistakeBase<AskedScope, T extends StepTypes> = {
+type MistakeBase<Scope, AskedScope, T extends StepTypes> = {
   name: string
   /** Whether the mistake can happen with these data: by default, always. `when` runs only where it can. */
   possible?: (scope: AskedScope) => MaybeAsync<boolean>
   /** Whether these inputs come from it. */
-  when: (scope: Simplify<AskedScope & T['inputs']>) => MaybeAsync<boolean>
+  when: (scope: Scope) => MaybeAsync<boolean>
   examples: Example<T>[]
 }
 
@@ -208,7 +208,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
  * - neither: the scaffold, its own `steps` or the first guide that holds, then the question again,
  *   and once right, the final question, which offers its `description` among the others'.
  */
-type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedScope, T> &
+type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<Scope, AskedScope, T> &
   (
     | {
         tell: Text<Scope>
@@ -454,6 +454,17 @@ export const listCases = (verdict: Verdict) =>
 const noteFor = (path: Path, mistake?: string) =>
   path === 'scaffold' ? 'scaffold' : `${path}:${mistake}`
 
+/** The scope of other inputs to the same question: the data, those inputs, and the values computed for them. */
+async function scopeAnswer(
+  inputs: object,
+  base: Record<string, unknown>,
+  entries: Parameters<typeof computeEntries>[0],
+  computeFor: (inputs: object) => Promise<object>,
+) {
+  const answered = { ...base, ...inputs, ...(await computeFor(inputs)) }
+  return { ...answered, ...(await computeEntries(entries, answered)) }
+}
+
 /**
  * Which cases a wrong answer comes under, from the step's data, inputs and values side by side,
  * and the note of the answer before it, without rendering anything: what the feedback shows, and what its tests check.
@@ -461,11 +472,13 @@ const noteFor = (path: Path, mistake?: string) =>
 export async function classify(
   spec: AnySpec,
   base: Record<string, unknown>,
+  computeFor: (inputs: object) => Promise<object>,
   previousNote?: string,
 ): Promise<Verdict> {
   const entries = spec.compute?.(new ValueChain([])).entries ?? []
   const scope = { ...base, ...(await computeEntries(entries, base)) }
-  const answer = spec.answer && { ...base, ...spec.answer(base) }
+  // The right answer with its own values, the step's and the feedback's, to tell which mistakes it would give too.
+  const answer = spec.answer && (await scopeAnswer(spec.answer(base), base, entries, computeFor))
   const mistakes = spec.mistakes ?? []
   const guides = (spec.guides ?? []).map((guide) => ({
     ...guide,
@@ -655,7 +668,15 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
     const scope = () =>
       ({ ...(ctx.data as object), ...ctx.inputs, ...ctx.computed }) as Record<string, unknown>
     const verdict = createMemo(
-      () => (ctx.correct ? undefined : classify(run, scope(), ctx.attempts.at(-1)?.note)),
+      () =>
+        ctx.correct
+          ? undefined
+          : classify(
+              run,
+              scope(),
+              (inputs) => ctx.computeFor(inputs as T['inputs']),
+              ctx.attempts.at(-1)?.note,
+            ),
       { name: 'feedback-verdict' },
     )
     const praised = createMemo(

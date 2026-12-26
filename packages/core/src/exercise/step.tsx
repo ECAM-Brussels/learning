@@ -16,6 +16,7 @@ import { createIsVisible } from '../visibility'
 import { AnswerStorage, exerciseAnchor, StepContext, useScrollWhenLinked } from './context'
 import local from './context.local'
 import remote from './context.remote'
+import { computeAnswered } from './grade'
 import { GradingTools } from './grading'
 import { toolClass } from './grading/shared'
 import { currentVersion } from './migrate'
@@ -344,6 +345,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
             computed={answered()}
             inputs={saved.answer()}
             correct={step.correct ?? false}
+            computeFor={(inputs) => computeAnswered({ compiled: compute }, saved.data(), inputs)}
             attempts={props.attempts ?? []}
             Self={Self}
             next={

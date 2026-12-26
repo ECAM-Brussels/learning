@@ -622,33 +622,21 @@ describe('the mistakes a .step file could hide', () => {
     ).toThrow('`expected` names a value of the step and one of the module')
   })
 
-  test("a mistake's when can't read a value computed from the answer, which the right answer would not have", () => {
-    expect(() =>
-      compile(
-        [],
-        step('S', [
-          'twice = attempt.multiply(2)',
-          'feedback',
-          '  mistake doubled',
-          '    when twice.isEqual(4)',
-          "    example { attempt: '2' }",
-          '    tell Non.',
-        ]),
-      ),
-    ).toThrow("A mistake's `when` can't read `twice`, computed from the answer")
-    expect(() =>
-      compile(
-        [],
-        step('S', [
-          'feedback',
-          '  gap = attempt.subtract(1)',
-          '  mistake far',
-          '    when gap.isEqual(4)',
-          "    example { attempt: '5' }",
-          '    tell Non.',
-        ]),
-      ),
-    ).toThrow("can't read `gap`")
+  test("a mistake's when reads a value computed from the answer, which the right answer has its own of", () => {
+    const code = compile(
+      [],
+      step('S', [
+        'twice = attempt.multiply(2)',
+        'feedback',
+        '  gap = attempt.subtract(1)',
+        '  mistake doubled',
+        '    when twice.isEqual(4) || gap.isEqual(4)',
+        "    example { attempt: '2' }",
+        '    tell Non.',
+      ]),
+    )
+    expect(code).toContain('scope.twice.isEqual(4)')
+    expect(code).toContain('scope.gap.isEqual(4)')
   })
 
   test("a mistake's when reads a value computed before the answer", () => {

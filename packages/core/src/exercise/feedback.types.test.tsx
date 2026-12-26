@@ -218,8 +218,11 @@ describe('feedback', () => {
           },
           {
             name: 'reads-the-grade',
-            // @ts-expect-error -- `equal` is computed from the student's answer, which the right answer isn't.
-            when: ({ equal }) => equal,
+            // Computed from the answer: the right answer, on which the mistake is also tried, has its own.
+            when: ({ equal }) => {
+              expectTypeOf(equal).toEqualTypeOf<boolean>()
+              return !equal
+            },
             tell: 'Non.',
             examples: [],
           },

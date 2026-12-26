@@ -128,6 +128,11 @@ export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
   computed: Computed
   inputs: Inputs
   correct: boolean
+  /**
+   * What the step computes for other inputs to the same question, such as the right answer's:
+   * a mistake is tried on the right answer with its own values, not with the student's.
+   */
+  computeFor: (inputs: Inputs) => Promise<Computed>
   /** The earlier answers to the same question in this conversation, the first first: each `Self` remembers the one before it. */
   attempts: readonly Attempt<Inputs>[]
   /**

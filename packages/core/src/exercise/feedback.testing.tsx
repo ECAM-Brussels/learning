@@ -36,7 +36,7 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
     inputs,
   )
   const { correct } = await settleVerdicts(step.config.grade({ data, inputs, computed }))
-  return { correct, scope: { ...(data as object), ...inputs, ...computed } }
+  return { correct, data, scope: { ...(data as object), ...inputs, ...computed } }
 }
 
 /**
@@ -44,9 +44,11 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
  * its data and answer read as the page reads them, then graded, which it must fail, as the feedback's cases follow a wrong answer.
  */
 async function classifyExample(step: AnyStep, example: Record<string, unknown>) {
-  const { correct, scope } = await gradeExample(step, example)
+  const { correct, data, scope } = await gradeExample(step, example)
   if (correct) throw new Error('It is a right answer, which the feedback does not remediate')
-  return classify(findSpec(step.config.feedback)!, scope)
+  return classify(findSpec(step.config.feedback)!, scope, (inputs) =>
+    computeAnswered<TypesOf<StepSchema>, object, object>(step.config, data, inputs),
+  )
 }
 
 // Bun's 5 seconds don't fit an answer that waits for SymAPI several times, slower on CI's runners.

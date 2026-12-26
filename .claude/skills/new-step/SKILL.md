@@ -224,7 +224,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
   - Rarer, when a case needs it:
     `compute`, the values only the feedback needs, computed after a wrong answer only
-    (a mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step);
+    (a mistake's `when` reads them too: on the right answer, which it is also tried on, they are computed for it);
     a mistake's `possible`, whether it can happen with these data, and `tellAgain`, what `tell` becomes when it comes back at once;
     `explain`, said after any wrong answer for which its `when` holds, before the mistake or guide that follows;
     in a chain, `.show(…)`, `.again(data)` (the question on other data), `.choose([…])`, `.each('item', list, body)`,

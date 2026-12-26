@@ -69,7 +69,7 @@ step Antiderivative
       use checkByDifferentiating
 
     mistake constant
-      when attempt.diff(variable).isEqual(expr) && !hasConstant(expr, attempt, variable)
+      when isAntiderivative && !withConstant
       example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
       tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
 

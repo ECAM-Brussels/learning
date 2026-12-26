@@ -117,6 +117,40 @@ const Difference = createStep({
 
 testFeedback(Difference)
 
+// A mistake that reads what the step computes from the answer: tried on the right answer, it reads the right answer's.
+// With the student's value instead, `3` for the double of 3, it would seem to give the right answer too, and be left out.
+const Twice = createStep({
+  schema: { data: { n: 'number' }, inputs: { attempt: 'string' } },
+  compute: (v) => v.answered('value', ({ attempt }) => Number(attempt)),
+  prompt: (ctx) => (
+    <p>
+      Le double de {ctx.data.n} est {ctx.fields.attempt}
+    </p>
+  ),
+  grade: (ctx) => ctx.computed.value === 2 * ctx.data.n,
+  feedback: feedback({
+    answer: ({ n }) => ({ attempt: String(2 * n) }),
+    mistakes: [
+      {
+        name: 'not-doubled',
+        when: ({ n, value }) => value === n,
+        hint: 'As-tu bien doublé\u202f?',
+        description: "J'ai recopié le nombre",
+        examples: [{ n: 3, attempt: '3' }],
+      },
+    ],
+    guides: [
+      {
+        name: 'add',
+        steps: (g) => g.say(() => 'Ajoute le nombre à lui-même.'),
+        examples: [{ n: 3, attempt: '7' }],
+      },
+    ],
+  }),
+})
+
+testFeedback(Twice)
+
 const Double = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => (

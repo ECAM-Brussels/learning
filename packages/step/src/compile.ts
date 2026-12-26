@@ -725,33 +725,6 @@ export function compileStep(
     }
   }
 
-  /**
-   * A case of the feedback, its scaffold the chain its block holds:
-   * what the case says itself (`keywords`, such as a mistake's `tell again`) is never a step of it.
-   * `mistake from distanceMistakes(…)` adds the mistakes that several steps share, as they are written;
-   * with clauses below it, `mistake from distanceMistakes.lengthsAdded` is one of them, with those clauses added,
-   * such as its examples for this step.
-   */
-  /** The values computed from the answer, by the step or its feedback, which a mistake's `when` can't read. */
-  let answeredValues = new Set<string>()
-
-  /**
-   * Refuses a mistake's `possible if` or `when` that reads a value computed from the answer:
-   * a mistake is also tried on the right answer, to leave out one that gives it, and such a value would be the student's.
-   */
-  const refuseAnsweredValues = (lines: Line[]) => {
-    for (const line of lines) {
-      if (line.keyword !== 'when' && line.keyword !== 'possible if') continue
-      const { text, start } = clause(line)
-      for (const read of readScope(text, known).reads)
-        if (!read.module && answeredValues.has(read.name))
-          fail(
-            `A mistake's \`${line.keyword}\` can't read \`${read.name}\`, computed from the answer: the mistake is also tried on the right answer. Write its expression here`,
-            start + read.at,
-          )
-    }
-  }
-
   /** The `scaffold` of the feedback being compiled. */
   let scaffold: Line | undefined
 
@@ -774,6 +747,13 @@ export function compileStep(
     }
   }
 
+  /**
+   * A case of the feedback, its scaffold the chain its block holds:
+   * what the case says itself (`keywords`, such as a mistake's `tell again`) is never a step of it.
+   * `mistake from distanceMistakes(…)` adds the mistakes that several steps share, as they are written;
+   * with clauses below it, `mistake from distanceMistakes.lengthsAdded` is one of them, with those clauses added,
+   * such as its examples for this step.
+   */
   const feedbackCase = (line: Line, keywords: string[]) => {
     // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`.
     const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
@@ -814,7 +794,6 @@ export function compileStep(
           child.start,
         )
     refuseLateIdentity(line.children)
-    if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
     const defined = line.children.flatMap((l) => readDefinition(source, l) ?? [])
     for (const value of defined) {
@@ -899,7 +878,6 @@ export function compileStep(
     for (const value of values) {
       declare(value.name, value.line.start)
       noteValue(value.name, value.line.start, block)
-      answeredValues.add(value.name)
     }
     const text = source.slice(block.start, lastLine(block).end)
     const needed = new Set<string>()
@@ -1196,10 +1174,7 @@ export function compileStep(
           declare(value.name, value.line.start)
           const read = readScope(value.text, known).names
           const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
-          if (moment === 'answered') {
-            answered.add(value.name)
-            answeredValues.add(value.name)
-          }
+          if (moment === 'answered') answered.add(value.name)
           computed(value, moment)
         }
         out.emit(',\n')
@@ -1253,7 +1228,6 @@ export function compileStep(
     moduleReads = undefined
     currentStep = undefined
     alias = undefined
-    answeredValues = new Set()
   }
 
   /**
