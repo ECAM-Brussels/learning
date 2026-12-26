@@ -1,8 +1,8 @@
 import * as v from 'valibot'
+// `expr` as `parse`: in the steps, `expr` is the function to integrate.
 import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
 import { Derivative } from './Derivative.step.tsx'
 import { techniqueScaffold } from './IntegrationTechniques'
-import { allKeyed } from 'es-toolkit'
 
 /**
  * The answer checked by differentiating it, then the question again;
@@ -181,19 +181,21 @@ step LinearInside
   inputs { attemptFactor: 'expr', attemptPrimitive: 'expr' }
   inside = findInside(f, variable)
   slope = findSlope(f, variable)
+  factor = findFactor(f, variable)
   outside = findOuter(f, variable)
-  factorBox = findFactorBox(slope, { attemptFactor, attemptPrimitive })
-  right = checkBoxes(factorBox, { attemptFactor, attemptPrimitive }, f.multiply(slope), variable)
+  // The derivative of a primitive of the outside at the inside: the function times the slope.
+  factorFirst = attemptFactor.isEqual(factor) && attemptPrimitive.diff(variable).isEqual(f.multiply(slope))
+  swapped = attemptPrimitive.isEqual(factor) && attemptFactor.diff(variable).isEqual(f.multiply(slope))
 
   prompt
     L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
     attempt $\displaystyle \int #f \, \mathrm{d}#formula(variable) =$ [attemptFactor] $\cdot$ [attemptPrimitive] $+ C$
 
-  grade right
+  grade factorFirst || swapped
 
   feedback
     guide factor
-      when !factorBox
+      when !attemptFactor.isEqual(factor) && !attemptPrimitive.isEqual(factor)
       example { f: '\cos(3x)', attemptFactor: '3', attemptPrimitive: '\sin(3x)' }
       say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
 
@@ -262,7 +264,6 @@ step Integrate
 
 helpers
 
-// `parse`, since `expr` is the function to integrate in the steps.
 export type Json = AntiderivativeMistake['at']
 
 export type Data = { expr: Expression<'output'>; variable: string }
@@ -390,46 +391,13 @@ export const findInside = (f: Expression<'output'>, x: string) =>
 export const findSlope = (f: Expression<'output'>, x: string) =>
   parse({ json: findLinearInside(f, x)!.slope })
 
-/**
- * Whether the student's two boxes make an antiderivative, in whichever order:
- * one holds the factor `\frac{1}{a}` (`factorBox` says which), and the other the antiderivative of the outside at the inside,
- * `\sin(3x)` for `\cos(3x)`, whose derivative is the function times the slope (`derivative`).
- */
-export const checkBoxes = (
-  factorBox: 'factor' | 'primitive' | undefined,
-  {
-    attemptFactor,
-    attemptPrimitive,
-  }: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
-  derivative: Expression<'output'>,
-  variable: string,
-) => {
-  if (!factorBox) return false
-  const primitive = factorBox === 'factor' ? attemptPrimitive : attemptFactor
-  return primitive.diff(variable).isEqual(derivative)
-}
+/** The factor of a primitive, `\frac{1}{a}`, the inverse of the slope of the inside: `\frac{1}{3}` for `\cos(3x)`. */
+export const findFactor = (f: Expression<'output'>, x: string) => parse(1).divide(findSlope(f, x))
 
 /** The outside function, written in the variable: `\cos x` for `\cos(3x)`, `e^x` for `e^{2x+1}`. */
 export function findOuter(f: Expression<'output'>, x: string) {
   const { outer } = findDerivativeRule(f, x)
   return outer === undefined ? undefined : parse({ json: outer })
-}
-
-/**
- * Which of the student's boxes holds the factor `\frac{1}{a}`:
- * `'factor'`, the first, as asked; `'primitive'`, the second, the two boxes swapped; or neither.
- */
-export async function findFactorBox(
-  slope: Expression<'output'>,
-  inputs: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
-) {
-  const inverse = parse(1).divide(slope)
-  const { factor, primitive } = await allKeyed({
-    factor: inputs.attemptFactor.isEqual(inverse),
-    primitive: inputs.attemptPrimitive.isEqual(inverse),
-  })
-  if (factor) return 'factor'
-  return primitive ? 'primitive' : undefined
 }
 
 /** The value of an antiderivative of the function at a bound: `F(2)`, for `F` the simplest antiderivative, without constant. */

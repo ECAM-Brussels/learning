@@ -860,10 +860,13 @@ export function compileStep(
       caseValues = named ? [values[0]!] : []
       for (const value of defined) {
         out.emit(`.on('${value.name}', `, value.line.start)
-        out.emit(awaits(value.text) ? 'async (scope) => ' : '(scope) => ', value.start)
+        out.emit(
+          awaits(awaitOperands(value.text).code) ? 'async (scope) => ' : '(scope) => ',
+          value.start,
+        )
         withCaseValues(() => {
           out.emit('(')
-          expression(value.text, value.start)
+          expression(value.text, value.start, true)
           out.emit(')')
         })
         out.emit(')')
@@ -1023,14 +1026,20 @@ export function compileStep(
       ? out.emit(value.name, value.line.start, true)
       : out.emit(value.name)
 
+  /**
+   * A value of the step, computed before the answer or once it is given.
+   * Its checks are awaited as a test's are, so that `right = a.isEqual(b) && c.isEqual(d)` waits for both.
+   */
   const computed = (value: Definition, moment: 'asked' | 'answered') => {
     out.emit(`.${moment}('${value.name}', `, value.line.start)
     out.emit(
-      awaits(value.text) ? 'async (scope) => {\nconst ' : '(scope) => {\nconst ',
+      awaits(awaitOperands(value.text).code)
+        ? 'async (scope) => {\nconst '
+        : '(scope) => {\nconst ',
       value.start,
     )
     valueName(value).emit(' = ')
-    expression(value.text, value.start)
+    expression(value.text, value.start, true)
     out.emit(`\nreturn ${value.name}\n})`)
   }
 
@@ -1217,6 +1226,15 @@ export function compileStep(
       out.emit('</>)\n},\n')
     }
     if (grade) {
+      const verdict = clause(grade)
+      // A list holds when all its checks do, which `&&` says in words a teacher reads, and waits for each as well.
+      if (verdict.text.trimStart().startsWith('['))
+        report(
+          new StepError(
+            'Write `a && b`: a grade holds when all its checks do',
+            verdict.start + verdict.text.indexOf('['),
+          ),
+        )
       // Last, once every name the step reads from its module is known, to check them against its whole scope.
       for (const read of readScope(clause(grade).text, known).reads)
         if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)

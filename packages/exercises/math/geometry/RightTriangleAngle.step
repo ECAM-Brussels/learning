@@ -65,7 +65,7 @@ step RightTriangleAngle
   // Exact when asked so; otherwise rounded as asked, or exact.
   grade
     exact
-      ? [attempt.isExact(), attempt.isEqual(expected)]
+      ? attempt.isExact() && attempt.isEqual(expected)
       : attempt.isExact()
         ? attempt.isEqual(expected)
         : attempt.isRoundingOf(expected, decimals)

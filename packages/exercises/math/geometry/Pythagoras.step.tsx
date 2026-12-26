@@ -238,18 +238,14 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } }), ],
-grade: (ctx) => {
+grade: async (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('relation')
 $checkModuleName<typeof scope>()('relations')
 $checkModuleName<typeof scope>()('wroteRelation')
 $checkModuleName<typeof scope>()('markHypotenuse')
-return (
-    [
-      scope.attempt.unknowns().includes(scope.sides[scope.missing]),
-      wroteRelation(scope, relations.right),
-    ]
+return ((await Promise.resolve(scope.attempt.unknowns().includes(scope.sides[scope.missing]))) && (await Promise.resolve(wroteRelation(scope, relations.right)))
 )
 },
 })

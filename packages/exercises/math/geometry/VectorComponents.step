@@ -32,7 +32,7 @@ step VectorFromPoints
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
     attempt $\overrightarrow{AB}$ ( [attemptX] ; [attemptY] )
 
-  grade [attemptX.isEqual(expectedX), attemptY.isEqual(expectedY)]
+  grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)
 
   feedback
     answer { attemptX: expectedX, attemptY: expectedY }

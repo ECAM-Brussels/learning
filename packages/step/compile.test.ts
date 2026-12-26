@@ -551,6 +551,31 @@ describe('the mistakes a .step file could hide', () => {
     expect(code).toContain("examples: [{ attempt: '2' }, ]")
   })
 
+  test('a grade joins its checks with &&, not as a list', () => {
+    expect(() =>
+      compile(
+        [],
+        step('S', []).map((line) =>
+          line === '  grade attempt.isEqual(1)'
+            ? '  grade [attempt.isEqual(1), attempt.isPositive()]'
+            : line,
+        ),
+      ),
+    ).toThrow('Write `a && b`')
+  })
+
+  test('a value that joins checks waits for each, as a test does', () => {
+    const code = compile(
+      [],
+      step('S', ['both = attempt.isEqual(1) && attempt.isPositive()', 'grade both']).filter(
+        (line) => line !== '  grade attempt.isEqual(1)',
+      ),
+    )
+    expect(code).toContain(
+      'const both = (await Promise.resolve(scope.attempt.isEqual(1))) && (await Promise.resolve(scope.attempt.isPositive()))',
+    )
+  })
+
   test('a value of a case may be computed anywhere among its clauses', () => {
     const code = compile(
       [],

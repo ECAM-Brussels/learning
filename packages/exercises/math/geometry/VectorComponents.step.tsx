@@ -102,12 +102,12 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { x, y, ...state } }) => ({ data, state: { ...state, attemptX: x, attemptY: y } }), ],
-grade: (ctx) => {
+grade: async (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('vector')
 $checkModuleName<typeof scope>()('gaveVector')
 $checkModuleName<typeof scope>()('drawable')
-return ([scope.attemptX.isEqual(scope.expectedX), scope.attemptY.isEqual(scope.expectedY)]
+return ((await Promise.resolve(scope.attemptX.isEqual(scope.expectedX))) && (await Promise.resolve(scope.attemptY.isEqual(scope.expectedY)))
 )
 },
 })

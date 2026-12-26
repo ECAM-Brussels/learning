@@ -59,11 +59,7 @@ step PythagorasEquation
     <TriangleOf triangle={triangle} />
     attempt [attempt]
 
-  grade
-    [
-      attempt.unknowns().includes(sides[missing]),
-      wroteRelation(triangle, relations.right),
-    ]
+  grade attempt.unknowns().includes(sides[missing]) && wroteRelation(triangle, relations.right)
 
   feedback
     answer { attempt: relation(triangle, relations.right) }

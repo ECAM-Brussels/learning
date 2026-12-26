@@ -3,7 +3,6 @@ import { caseValues as $caseValues, checkAlias as $checkAlias, checkModuleName a
 import { Attempt as $Attempt } from '@learning/components'
 // helpers: copied from the .step file
 
-// `parse`, since `expr` is the function to integrate in the steps.
 export type Json = AntiderivativeMistake['at']
 
 export type Data = { expr: Expression<'output'>; variable: string }
@@ -131,46 +130,13 @@ export const findInside = (f: Expression<'output'>, x: string) =>
 export const findSlope = (f: Expression<'output'>, x: string) =>
   parse({ json: findLinearInside(f, x)!.slope })
 
-/**
- * Whether the student's two boxes make an antiderivative, in whichever order:
- * one holds the factor `\frac{1}{a}` (`factorBox` says which), and the other the antiderivative of the outside at the inside,
- * `\sin(3x)` for `\cos(3x)`, whose derivative is the function times the slope (`derivative`).
- */
-export const checkBoxes = (
-  factorBox: 'factor' | 'primitive' | undefined,
-  {
-    attemptFactor,
-    attemptPrimitive,
-  }: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
-  derivative: Expression<'output'>,
-  variable: string,
-) => {
-  if (!factorBox) return false
-  const primitive = factorBox === 'factor' ? attemptPrimitive : attemptFactor
-  return primitive.diff(variable).isEqual(derivative)
-}
+/** The factor of a primitive, `\frac{1}{a}`, the inverse of the slope of the inside: `\frac{1}{3}` for `\cos(3x)`. */
+export const findFactor = (f: Expression<'output'>, x: string) => parse(1).divide(findSlope(f, x))
 
 /** The outside function, written in the variable: `\cos x` for `\cos(3x)`, `e^x` for `e^{2x+1}`. */
 export function findOuter(f: Expression<'output'>, x: string) {
   const { outer } = findDerivativeRule(f, x)
   return outer === undefined ? undefined : parse({ json: outer })
-}
-
-/**
- * Which of the student's boxes holds the factor `\frac{1}{a}`:
- * `'factor'`, the first, as asked; `'primitive'`, the second, the two boxes swapped; or neither.
- */
-export async function findFactorBox(
-  slope: Expression<'output'>,
-  inputs: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
-) {
-  const inverse = parse(1).divide(slope)
-  const { factor, primitive } = await allKeyed({
-    factor: inputs.attemptFactor.isEqual(inverse),
-    primitive: inputs.attemptPrimitive.isEqual(inverse),
-  })
-  if (factor) return 'factor'
-  return primitive ? 'primitive' : undefined
 }
 
 /** The value of an antiderivative of the function at a bound: `F(2)`, for `F` the simplest antiderivative, without constant. */
@@ -197,7 +163,6 @@ import * as v from 'valibot'
 import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
 import { Derivative } from './Derivative.step.tsx'
 import { techniqueScaffold } from './IntegrationTechniques'
-import { allKeyed } from 'es-toolkit'
 /**
  * The answer checked by differentiating it, then the question again;
  * for an integral that needs a technique, the student chooses it and applies it instead.
@@ -311,15 +276,18 @@ return inside
 }).asked('slope', (scope) => {
 const slope = findSlope(scope.f, scope.variable)
 return slope
+}).asked('factor', (scope) => {
+const factor = findFactor(scope.f, scope.variable)
+return factor
 }).asked('outside', (scope) => {
 const outside = findOuter(scope.f, scope.variable)
 return outside
-}).answered('factorBox', (scope) => {
-const factorBox = findFactorBox(scope.slope, { attemptFactor: scope.attemptFactor, attemptPrimitive: scope.attemptPrimitive })
-return factorBox
-}).answered('right', (scope) => {
-const right = checkBoxes(scope.factorBox, { attemptFactor: scope.attemptFactor, attemptPrimitive: scope.attemptPrimitive }, scope.f.multiply(scope.slope), scope.variable)
-return right
+}).answered('factorFirst', async (scope) => {
+const factorFirst = (await Promise.resolve(scope.attemptFactor.isEqual(scope.factor))) && (await Promise.resolve(scope.attemptPrimitive.diff(scope.variable).isEqual(scope.f.multiply(scope.slope))))
+return factorFirst
+}).answered('swapped', async (scope) => {
+const swapped = (await Promise.resolve(scope.attemptPrimitive.isEqual(scope.factor))) && (await Promise.resolve(scope.attemptFactor.diff(scope.variable).isEqual(scope.f.multiply(scope.slope))))
+return swapped
 }),
 prompt: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
@@ -330,7 +298,7 @@ return (<>
 },
 feedback: $feedback({
 guides: [
-{ name: 'factor', when: (scope) => (!scope.factorBox), steps: (g) => g.say((scope) => <>Le facteur est l'inverse de la dérivée de l'intérieur, {$tex`${scope.inside}`}.</>), examples: [{ f: '\\cos(3x)', attemptFactor: '3', attemptPrimitive: '\\sin(3x)' }, ] }, 
+{ name: 'factor', when: async (scope) => (!(await Promise.resolve(scope.attemptFactor.isEqual(scope.factor))) && !(await Promise.resolve(scope.attemptPrimitive.isEqual(scope.factor)))), steps: (g) => g.say((scope) => <>Le facteur est l'inverse de la dérivée de l'intérieur, {$tex`${scope.inside}`}.</>), examples: [{ f: '\\cos(3x)', attemptFactor: '3', attemptPrimitive: '\\sin(3x)' }, ] }, 
 { name: 'outside', steps: (g) => g.on('outside').say((scope) => <>Intégrons l'extérieur seul.</>).ask(Antiderivative, (scope) => ({ expr: scope.outside, variable: scope.variable })).say((scope) => <>Remplace {$tex`${formula(scope.variable)}`} par {$tex`${scope.inside}`} dans cette primitive.</>), examples: [{ f: '\\cos(3x)', attemptFactor: '\\frac{1}{3}', attemptPrimitive: '-\\sin(3x)' }, ] }, 
 { name: 'differentiate', steps: (g) => g.say((scope) => <>Dérive ta primitive{'\u00a0'}: tu dois retrouver {$tex`${scope.f}`} fois {$tex`${scope.slope}`}.</>), examples: [{ f: '\\frac{1}{2x+1}', attemptFactor: '\\frac{1}{2}', attemptPrimitive: '\\ln(x)' }, ] }, 
 ],
@@ -340,11 +308,10 @@ grade: (ctx) => {
 const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 $checkModuleName<typeof scope>()('findInside')
 $checkModuleName<typeof scope>()('findSlope')
+$checkModuleName<typeof scope>()('findFactor')
 $checkModuleName<typeof scope>()('findOuter')
-$checkModuleName<typeof scope>()('findFactorBox')
-$checkModuleName<typeof scope>()('checkBoxes')
 $checkModuleName<typeof scope>()('formula')
-return (scope.right
+return (scope.factorFirst || scope.swapped
 )
 },
 })
