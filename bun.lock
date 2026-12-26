@@ -342,6 +342,7 @@
         "@types/vscode": "1.100.0",
         "@vscode/test-electron": "^4.0.0",
         "@vscode/vsce": "^3.6.2",
+        "fflate": "^0.8.4",
         "mathjax-full": "^3.2.2",
       },
     },
