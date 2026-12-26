@@ -1,5 +1,7 @@
 // Runs the extension in VS Code itself, as teachers use it, on a page of a course (`suite.ts`):
 // without a display, as Chromium draws offscreen (`--ozone-platform=headless`), here and in CI.
+// It installs the package that teachers install (`bun run package`), not the extension's folder,
+// which holds what the package may leave out, as it once left out the TypeScript server's plugin.
 import {
   downloadAndUnzipVSCode,
   resolveCliPathFromVSCodeExecutablePath,
@@ -16,27 +18,52 @@ const extension = dirname(dirname(fileURLToPath(import.meta.url)))
 const workspace = await mkdtemp(join(tmpdir(), 'learning-vscode-'))
 const userData = join(workspace, '.user')
 const extensions = join(workspace, '.extensions')
+// VS Code runs the tests in a development extension, which would replace the installed one: this one is empty.
+const harness = join(workspace, '.harness')
+await mkdir(join(userData, 'User'), { recursive: true })
+await writeFile(
+  join(userData, 'User', 'settings.json'),
+  JSON.stringify({ 'typescript.experimental.useTsgo': true }),
+)
+await mkdir(harness)
+await writeFile(
+  join(harness, 'package.json'),
+  JSON.stringify({
+    name: 'learning-vscode-tests',
+    publisher: 'tests',
+    version: '0.0.0',
+    engines: { vscode: '*' },
+  }),
+)
 await mkdir(join(workspace, 'content', 'demo'), { recursive: true })
 await writeFile(join(workspace, 'content', 'demo', 'index.mdx'), page)
 
 try {
   // VSCODE_EXECUTABLE names an installed VS Code, which spares the download.
   const executable = process.env.VSCODE_EXECUTABLE ?? (await downloadAndUnzipVSCode('stable'))
-  // MDX's grammar, into which ours inject theirs, in the folder of extensions the tests' VS Code reads.
-  const installed = spawnSync(
-    resolveCliPathFromVSCodeExecutablePath(executable),
-    [
-      `--extensions-dir=${extensions}`,
-      `--user-data-dir=${userData}`,
-      '--install-extension',
-      'unifiedjs.vscode-mdx',
-    ],
-    { stdio: 'inherit' },
-  )
-  if (installed.status !== 0) throw new Error('MDX extension not installed')
+  // MDX's grammar, into which ours inject theirs, TypeScript's native server, which the repository's editor uses
+  // (`.vscode/settings.json`) and which loads no plugin, and the package, in the folder of extensions the tests' VS Code reads.
+  const extensionsToInstall = [
+    'unifiedjs.vscode-mdx',
+    'typescriptteam.native-preview',
+    join(extension, 'dist', 'learning.vsix'),
+  ]
+  for (const installing of extensionsToInstall) {
+    const installed = spawnSync(
+      resolveCliPathFromVSCodeExecutablePath(executable),
+      [
+        `--extensions-dir=${extensions}`,
+        `--user-data-dir=${userData}`,
+        '--install-extension',
+        installing,
+      ],
+      { stdio: 'inherit' },
+    )
+    if (installed.status !== 0) throw new Error(`${installing} not installed`)
+  }
   await runTests({
     vscodeExecutablePath: executable,
-    extensionDevelopmentPath: extension,
+    extensionDevelopmentPath: harness,
     extensionTestsPath: join(extension, 'dist', 'suite.js'),
     launchArgs: [
       workspace,

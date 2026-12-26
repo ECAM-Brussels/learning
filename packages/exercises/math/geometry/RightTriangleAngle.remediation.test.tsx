@@ -5,6 +5,8 @@ import { RightTriangleAngle } from './RightTriangleAngle'
 import { AngleRelation, OppositeSide } from './TrigonometricRatios'
 
 testFeedback(RightTriangleAngle)
+testFeedback(OppositeSide)
+testFeedback(AngleRelation)
 
 describe("RightTriangleAngle's feedback", () => {
   testConversation(

@@ -1,0 +1,108 @@
+import { MultipleChoice, tex } from '@learning/core'
+import * as v from 'valibot'
+import { RightTriangleFigure, type Side } from './RightTriangle'
+import {
+  AngleTriangleData,
+  OppositeSideData,
+  adjacent,
+  findOpposite,
+  hat,
+  ratios,
+  relate,
+} from './TrigonometricRatios.helpers'
+
+/**
+ * Asks which side of a right triangle is opposite one of its vertices, `vertex`:
+ * an acute angle, whose opposite side its sine and tangent use,
+ * or the right angle, at the third vertex, opposite the hypotenuse.
+ * With sides named by letters (`names`) rather than vertices, it asks for the side opposite the right angle.
+ * After a wrong pick, it names the side, the one that doesn't pass through the vertex,
+ * or says that the side picked is one of the right angle, then goes on with its children.
+ * A step of the remediation of `RightTriangleAngle`, and of `Pythagoras` for the hypotenuse.
+ *
+ * @example
+ * <OppositeSide a="4" b="3" vertices="ABC" vertex="A" />
+ * <OppositeSide a="3" b="4" names="pqr" />
+ */
+step OppositeSide from MultipleChoice
+  name math/geometry/TrigonometricRatios/OppositeSide
+  skill #(vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
+  data OppositeSideData
+  found = findOpposite(scope)
+  prompt
+    if found.position !== 2
+      Quel côté est opposé à l'angle $#hat(vertex ?? '')$ ?
+    else
+      Quel côté est opposé à l'angle droit ?
+    <RightTriangleFigure
+      a={a}
+      b={b}
+      c={c}
+      ask={found.position === 0 ? 'A' : found.position === 1 ? 'B' : undefined}
+      sides={found.sides}
+      vertices={vertices}
+      rotation={rotation}
+    />
+  choices { a: tex`${found.sides.a}`, b: tex`${found.sides.b}`, c: tex`${found.sides.c}` }
+  answer (['a', 'b', 'c'] as const)[found.position]!
+  shuffle true
+
+  feedback
+    found = findOpposite(scope)
+
+    guide not-through-vertex
+      when vertices
+      say Non : c'est $#found.sides[(['a', 'b', 'c'] as const)[found.position]!]$, le seul côté qui ne passe pas par $#(vertex ?? vertices[2])$.
+      move on
+      example { a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }
+
+    guide side-of-right-angle
+      say Non : $#found.sides[selection[0] as Side]$ est un côté de l'angle droit.
+      move on
+      example { a: '3', b: '4', names: 'pqr', selection: ['a'] }
+
+/**
+ * The sides of a right triangle seen from its acute angle:
+ * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
+ * the side left being adjacent.
+ */
+fragment sidesOfAngle: v.InferOutput<typeof AngleTriangleData>
+  ask OppositeSide { a, b, c, rotation, vertices, vertex: angle }
+  say Puis l'hypoténuse.
+  ask OppositeSide { a, b, c, rotation, vertices, vertex: vertices.charAt(2) }
+  say Le côté qui reste, $#sides[adjacent[at]]$, est donc adjacent à $#hat(angle)$.
+
+/**
+ * Asks which equality relates an acute angle of a right triangle to its two known sides:
+ * the right ratio among the other two with the same sides, and the right one with the sides swapped.
+ * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again;
+ * after the right one, it goes on with its children.
+ * A step of `RightTriangleAngle`'s remediation, that could also be asked on its own.
+ *
+ * @example
+ * <AngleRelation a="4" b="3" angle="A" />
+ */
+step AngleRelation from MultipleChoice
+  name math/geometry/TrigonometricRatios/AngleRelation
+  skill geometry/trigonometry/ratios
+  data AngleTriangleData
+  others = Object.values(ratios).filter((other) => other.fn !== ratio.fn)
+  prompt
+    Quelle égalité relie l'angle $#hat(angle)$ aux deux côtés connus ?
+    <RightTriangleFigure a={a} b={b} c={c} ask={at} sides={sides} vertices={vertices} rotation={rotation} />
+  choices
+    {
+      right: relate(scope, ratio.fn, ratio.num, ratio.den),
+      swapped: relate(scope, ratio.fn, ratio.den, ratio.num),
+      other: relate(scope, others[0]!.fn, ratio.num, ratio.den),
+      another: relate(scope, others[1]!.fn, ratio.num, ratio.den),
+    }
+  answer 'right'
+  shuffle true
+
+  feedback
+    guide sides-of-angle
+      say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
+      use sidesOfAngle
+      say Avec ces côtés, choisis à nouveau l'égalité.
+      example { a: '4', b: '3', angle: 'A', selection: ['swapped'] }

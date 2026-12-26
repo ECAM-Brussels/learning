@@ -1,0 +1,113 @@
+import { tex } from '@learning/core'
+import { CommonFactor } from './CommonFactor'
+import { FactorFromRoot } from './FactorFromRoot'
+import { Quotient } from './Quotient'
+import { identityFor, RemarkableIdentity } from './RemarkableIdentity'
+import { Root } from './Root'
+import {
+  FactorData,
+  UseFactorAndQuotient,
+  UseIdentity,
+  differenceOfSquares,
+  perfectSquare,
+  reducibleFactor,
+  findTechnique,
+} from './Factor.helpers'
+
+/**
+ * Asks to factor a polynomial completely.
+ * The answer must equal the polynomial and be factored, however it is written:
+ * `(x - 2)(x - 3)` and `(3 - x)(2 - x)` are both right.
+ * After a wrong answer, the student is guided according to the error and to the polynomial:
+ *
+ * - an answer that doesn't equal the polynomial is expanded, to show it;
+ * - an answer with a factor that can still be factored, such as `2(x^2 - 4)`,
+ *   leads to factoring that factor, with the same help, then the polynomial again;
+ * - otherwise, the technique the polynomial calls for, as the CAS finds it (`factoringFacts`):
+ *   its greatest common factor then the quotient,
+ *   `a` and `b` of the remarkable identity it is (`match`),
+ *   or a root in its variable, its factor, then the quotient.
+ *
+ * The polynomial may have other symbols than its variable, such as parameters:
+ * the variable is `variable`, or else its only unknown;
+ * without one, there is no root to ask for, and the question is only asked again.
+ * A video on factoring is offered under it, until it is answered.
+ * Its skill is the technique the polynomial calls for (`findTechnique`).
+ *
+ * @example
+ * <Factor id="factorisation" expr="x^2 - 5x + 6" />
+ * // In a series:
+ * <Sequence id="factorisations">
+ *   <Factor expr="x^2 - 9" />
+ *   <Factor expr="2x^2 + 4x + 2" />
+ * </Sequence>
+ * // With a parameter:
+ * <Factor id="parametre" expr="x^2 - (a + 1)x + a" variable="x" />
+ */
+step Factor
+  name math/algebra/Factor
+  skill #findTechnique(expr, variable)
+  data FactorData
+  inputs { attempt: 'polynomial' }
+  options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }
+  equal = attempt.isEqual(expr)
+  factored = attempt.isFactored()
+
+  prompt
+    Factorise <strong>complètement</strong> l'expression suivante :
+    attempt $#expr =$ #fields.attempt
+
+  grade equal && factored
+
+  feedback
+    reducible = equal ? reducibleFactor(attempt, expr) : null
+    technique = findTechnique(expr, variable)
+    accept { expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }
+    accept { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }
+
+    explain not-equal
+      when !equal
+      say
+        <p>Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient</p>
+        #(tex.steps(attempt.expand().steps()))
+      example { expr: 'x^2 - 1', attempt: '(x - 1)^2' }
+
+    guide reducible-factor
+      when reducible
+      say Ta réponse est bien égale à $#expr$, mais le facteur $#reducible$ peut encore être factorisé. Factorise-le d'abord.
+      again { expr: reducible, variable }
+      example { expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }
+
+    guide common-factor
+      when technique === 'algebra/factoring/common-factor'
+      say Les termes de $#expr$ ont un facteur commun : le mettre en évidence est la première étape.
+      ask CommonFactor { expr } as common
+      ask Quotient { expr, factor: common.factor }
+      say <UseFactorAndQuotient expr={expr} />
+      example { expr: '2x^2 + 4x', attempt: '2x(x + 4)' }
+
+    guide difference-of-squares
+      when technique === 'algebra/factoring/difference-of-squares'
+      say $#expr$ est une différence de deux carrés, et $#identityFor(differenceOfSquares.form, expr) = #identityFor(differenceOfSquares.factored, expr)$.
+      ask RemarkableIdentity { expr, identity: 'a^2 - b^2' }
+      say <UseIdentity expr={expr} />
+      example { expr: 'x^2 - 9', attempt: '(x - 3)^2' }
+
+    guide perfect-square
+      when technique === 'algebra/factoring/perfect-square'
+      say $#expr$ est un carré parfait, et $#identityFor(perfectSquare.form, expr) = #identityFor(perfectSquare.factored, expr)$.
+      ask RemarkableIdentity { expr, identity: 'a^2 + 2ab + b^2' }
+      say <UseIdentity expr={expr} />
+      example { expr: 'x^2 + 6x + 9', attempt: '(x + 3)(x - 3)' }
+
+    guide from-roots
+      when technique === 'algebra/factoring/from-roots'
+      when variable
+      say Il y a un lien fort entre la factorisation de $#expr$ et ses racines : cherchons-en une.
+      ask Root { expr, variable } as root
+      say $#root.root$ annule bien $#expr$ : cette racine donne un premier facteur.
+      ask FactorFromRoot { root: root.root, variable } as linear
+      say Il reste l'autre facteur : celui qui, multiplié par $#linear.factor.asFactor()$, redonne $#expr$.
+      ask Quotient { expr, factor: linear.factor }
+      say <UseFactorAndQuotient expr={expr} />
+      example { expr: 'x^2 - 5x + 6', attempt: '(x + 2)(x + 3)' }

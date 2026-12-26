@@ -1,0 +1,52 @@
+import { NegativeHint } from './Pythagoras'
+import { AxisLengthData, axes, findDiffering } from './AxisLength.helpers'
+
+/**
+ * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
+ * the difference of the coordinate that changes, the larger minus the smaller.
+ * After the coordinates subtracted the wrong way, a hint, and the question again;
+ * after any other answer, or a second near miss, the coach says where both points are on the axis,
+ * then the question again, and, once right, which mistake the first answer came from, with a tip.
+ * A step of `CoordinatePythagoras`'s remediation.
+ *
+ * @example
+ * <AxisLength id="ac" names="AC" P={['1', '-2']} Q={['4', '-2']} />
+ */
+step AxisLength
+  name math/geometry/CoordinatePythagoras/AxisLength
+  skill geometry/distance
+  data AxisLengthData
+  inputs { attempt: 'exact' }
+  axis = findDiffering(P, Q)[0] as 0 | 1
+  from = P.components[axis]!
+  to = Q.components[axis]!
+  expected = Q.subtract(P).abs().components[axis]!
+
+  prompt
+    On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
+    Calcule la longueur $#names$.
+    attempt $#names =$ #fields.attempt
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+    given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }
+
+    mistake added
+      when attempt.isEqual(to.add(from).abs())
+      choice J'ai additionné les #axes[axis].coordinate
+      tip Compte les carreaux entre les deux points sur la figure.
+      example { attempt: '5' }
+
+    mistake reversed
+      when attempt.isEqual(expected.negate())
+      hint <NegativeHint />
+      choice J'ai soustrait dans le mauvais ordre
+      tip Soustrais toujours la plus petite coordonnée de la plus grande.
+      example { attempt: '-3' }
+
+    guide on-the-axis
+      say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.
+      example { attempt: '4' }
+  migration rename length to attempt

@@ -240,7 +240,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
   ) => FeedbackValues<NoInfer<StepScope<T, B, A>>, Found>
 } & Cases<T, B, A, Found> &
   (
-    | { answer?: never; mistakes?: never; ask?: never }
+    | { answer?: never; mistakes?: never; ask?: never; scaffold?: never }
     | {
         /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
         answer: (scope: NoInfer<Simplify<T['data'] & B>>) => T['inputs']
@@ -255,6 +255,13 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
         >[]
         /** The final question: « D'où venait ta première réponse ? » by default. */
         ask?: (scope: StepScope<T, B, A>) => JSX.Element
+        /**
+         * The scaffold of a mistake without its own `steps`, rather than the first guide that holds,
+         * when most mistakes lead to the same one, such as the answer checked by differentiating it.
+         */
+        scaffold?: (
+          chain: GuideChain<Simplify<NoInfer<StepScope<T, B, A>> & Known<Found>>, T['dataInput']>,
+        ) => Chain<unknown, T['dataInput']> | MovedOn
       }
   )
 
@@ -367,6 +374,7 @@ type AnySpec = {
   answer?: (scope: object) => Record<string, unknown>
   mistakes?: AnyMistake[]
   ask?: (scope: object) => JSX.Element
+  scaffold?: AnyChain
 }
 
 const holds = (value: unknown) => value !== null && value !== undefined && value !== false
@@ -456,7 +464,10 @@ export async function classify(
   const repeated = mistake !== undefined && previousNote === noteFor(path, mistake.name)
   // A near miss right after a hint, the same or another: hints didn't help, the scaffold will.
   if (path === 'hint' && previousNote?.startsWith('hint:')) path = 'scaffold'
-  const own = path === 'scaffold' ? mistake?.steps?.(new Recorder()).ops : undefined
+  const own =
+    path === 'scaffold' && mistake
+      ? (mistake.steps ?? spec.scaffold)?.(new Recorder()).ops
+      : undefined
   const guide = own ? undefined : guides.find((_, i) => guiding[i])
   return {
     scope,
@@ -580,7 +591,8 @@ export const findSpec = (feedback: unknown) =>
  * A step's feedback, written as its cases rather than as JSX.
  * After a wrong answer, each explanation that holds, then:
  * - the first mistake the answer comes from, `tell` or `hint` then the question again;
- * - otherwise the scaffold, the mistake's own `steps` or the first guide that holds, then the question again,
+ * - otherwise the scaffold, the mistake's own `steps`, the feedback's `scaffold` for a mistake, or the first guide that holds,
+ *   then the question again,
  *   and once right, when the answer came from a mistake without `tell`, which it came from (`ask`):
  *   only for the exercise itself, not a step of another one's scaffold.
  * Its values (`compute`) are computed after a wrong answer only.

@@ -1,0 +1,146 @@
+import { describeRounding, expr, gives, schemas } from '@learning/core'
+import { known, RightTriangleFigure } from './RightTriangle'
+import { AngleRelation, sameAngle, sidesOfAngle } from './TrigonometricRatios'
+import {
+  RightTriangleAngleData,
+  angleFrom,
+  describeRoundingRule,
+  findOtherRatioAngles,
+  findRounding,
+  findRatioRounding,
+} from './RightTriangleAngle.helpers'
+
+/**
+ * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
+ * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`,
+ * its figure to scale, its vertices named otherwise with `vertices`, and turned with `rotation`.
+ * The student chooses the ratio: the tangent, the sine or the cosine, from the sides given.
+ * The answer is in degrees, or radians with `unit="radians"`,
+ * rounded to `decimals` decimals (1 by default), an exact value also being right;
+ * with `exact`, only an exact value is right, such as `30` or `\arctan(\frac{4}{3})`.
+ * A mistake of form is named at once, then the question asked again:
+ * an answer close to the angle, to round right, or to give exactly when the exact value is asked;
+ * the angle rounded to fewer decimals than asked, or computed from its ratio rounded first;
+ * the angle in the other unit, to check the calculator's mode,
+ * even when another mistake gives it too, as `\arcsin(\frac{1}{2})` and the ratio `\frac{1}{2}` do in degrees.
+ * After the ratio rather than the angle, a near miss, a hint, and the question again.
+ * After any other answer, the student picks the sides seen from the angle (`sidesOfAngle`),
+ * then the equality they give (`AngleRelation`), then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it,
+ * named as they computed it (the opposite and adjacent sides mixed up, the wrong ratio), then reads a tip.
+ *
+ * @example
+ * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
+ * <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
+ * <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+ * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
+ */
+step RightTriangleAngle
+  name math/geometry/RightTriangleAngle
+  skill geometry/trigonometry/angle
+  data RightTriangleAngleData
+  inputs { attempt: schemas.expr }
+  radians = expr(`${ratio.inverse}\\left(\\frac{${ratio.num}}{${ratio.den}}\\right)`).subs(known(scope))
+  expected = unit === 'degrees' ? radians.toDegrees() : radians
+  // The other acute angle, and the units' marks.
+  complement = expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(expected)
+  unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
+  unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
+  otherUnit = unit === 'degrees' ? 'radians' : 'degrés'
+  // How close an answer must be to count, from the decimals asked.
+  tolerance = 10 ** -decimals
+
+  prompt
+    if exact
+      Le triangle $#vertices$ est rectangle en $#vertices[2]$.
+      Calcule la valeur exacte de l'angle $\widehat{#angle}$, #unitWords.
+    else
+      Le triangle $#vertices$ est rectangle en $#vertices[2]$.
+      Calcule la mesure de l'angle $\widehat{#angle}$, #unitWords, arrondie #describeRounding(decimals).
+    <RightTriangleFigure
+      a={a}
+      b={b}
+      c={c}
+      ask={at}
+      sides={sides}
+      vertices={vertices}
+      rotation={rotation}
+    />
+    attempt $\widehat{#angle} =$ #fields.attempt$#unitMark$
+
+  // Exact when asked so; otherwise rounded as asked, or exact.
+  grade
+    exact
+      ? [attempt.isExact(), attempt.isEqual(expected)]
+      : attempt.isExact()
+        ? attempt.isEqual(expected)
+        : attempt.isRoundingOf(expected, decimals)
+
+  feedback
+    rounding = findRounding(scope)
+    answer { attempt: expected }
+    given { a: '4', b: '3', angle: 'A' }
+    accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\arcsin(\frac{5}{13})' }
+
+    // Within the rounding, the angle is right, but rounded badly or not exact.
+    mistake not-rounded
+      when attempt.isEqual(expected, tolerance)
+      tell
+        if exact
+          Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
+        else
+          Il faut l'arrondir #describeRounding(decimals).
+      tell again
+        if exact
+          Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
+        else
+          Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#expr(expected.N(decimals + 2))\ldots$ devient $#expr(expected.N(decimals))$.
+      example { attempt: '53.13' }
+
+    mistake rounded-to-fewer
+      when findRounding(scope) !== null
+      tell Tu as arrondi #describeRounding(rounding ?? 0), mais il faut arrondir #describeRounding(decimals).
+      example { attempt: '53' }
+
+    mistake ratio-rounded
+      when findRatioRounding(scope, attempt) !== undefined
+      tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
+      example { attempt: '52.4' }
+
+    // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
+    mistake other-unit
+      when gives(attempt, [unit === 'degrees' ? radians : radians.toDegrees()], { error: tolerance })
+      tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
+      tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode #(unit === 'degrees' ? 'DEG' : 'RAD'), puis calcule à nouveau.
+      example { attempt: '0.93' }
+
+    mistake opposite-adjacent
+      when gives(attempt, [complement, ...angleFrom(scope, ratio.inverse, ratio.den, ratio.num)], { error: tolerance, except: expected })
+      choice J'ai confondu le côté opposé et le côté adjacent
+      tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
+      example { attempt: '36.9' }
+
+    mistake wrong-ratio
+      when gives(attempt, findOtherRatioAngles(scope), { error: tolerance, except: expected })
+      choice J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
+      tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
+      example { attempt: '48.6' }
+
+    mistake ratio
+      when gives(attempt, [ratio.value], { error: tolerance, except: expected })
+      hint Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
+      choice J'ai donné #ratio.the au lieu de l'angle
+      tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#(unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')$.
+      example { attempt: '1.33' }
+
+    guide sides-of-angle
+      say Repérons les côtés vus de l'angle $\widehat{#angle}$.
+      use sidesOfAngle
+      say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
+      ask AngleRelation sameAngle(scope)
+      say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
+      example { attempt: '40' }
+
+  // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
+  migration rename angle to measure
+  migration rename measure to attempt

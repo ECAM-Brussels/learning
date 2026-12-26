@@ -2,7 +2,7 @@ import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import { bundledLanguages } from 'shiki/langs'
 import { bundledThemes } from 'shiki/themes'
-import { mdxDirectives, mdxMath, texTemplate } from './grammars'
+import { mdxDirectives, mdxMath, stepLanguage, texTemplate } from './grammars'
 
 /** The colours of every piece of code, highlighted or in an editor. */
 export const CODE_THEME = 'github-light'
@@ -28,6 +28,7 @@ export function loadHighlighter() {
  * JavaScript's grammar already reads JSX.
  * MDX's needs those of the code and the formulas it holds: without them, they show as plain text.
  * It is read with its formulas, directives and `` tex`…` `` templates (`grammars.ts`).
+ * A `.step` file's (`step`) needs TSX's and LaTeX's too.
  */
 export async function loadLanguage(lang: string) {
   const name = ['ts', 'typescript', 'tsx'].includes(lang)
@@ -40,6 +41,9 @@ export async function loadLanguage(lang: string) {
   if (name === 'mdx') {
     await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
     await shiki.loadLanguage(bundledLanguages.mdx, mdxMath, mdxDirectives, texTemplate)
+  } else if (name === 'step') {
+    await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
+    await shiki.loadLanguage(stepLanguage)
   } else if (name === 'typescript') {
     const { default: tsx } = await bundledLanguages.tsx()
     await shiki.loadLanguage(tsx.map((grammar) => ({ ...grammar, name: 'typescript' })))

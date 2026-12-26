@@ -68,6 +68,9 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
     // A selection, such as a multiple choice's, is ticked by its keys, as `answers` writes them.
     if (Array.isArray(value) && value.every((key) => typeof key === 'string'))
       answer[name] = value.join(', ')
+    // A field of several parts, such as a point's coordinates, is typed as its values apart by `;`.
+    else if (Array.isArray(value) && value.every((part) => typeof part === 'number'))
+      answer[name] = value.join(' ; ')
     else if (typeof value === 'string') answer[name] = value
     else throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
   }
@@ -78,7 +81,9 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
       <Step {...data} />
     </StepContext>
   ))
-  await student.answer(answer)
+  // One input is one field, whatever its name, as a point's, named after the point.
+  if (inputNames.length === 1) await student.answer(answer[inputNames[0]!]!)
+  else await student.answer(answer)
   return student.cases()
 }
 

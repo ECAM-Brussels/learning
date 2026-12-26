@@ -1,0 +1,125 @@
+import { PointInput } from '@learning/components'
+import { vector } from '@learning/core'
+import * as v from 'valibot'
+import { AxesFigure, drawable } from './distance'
+import {
+  VectorArrowData,
+  VectorFromPointsData,
+  drawArrow,
+  frameArrow,
+  gaveVector,
+} from './VectorComponents.helpers'
+
+/**
+ * Asks for the components of the vector from `A` to `B`, given their coordinates:
+ * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
+ * After the coordinates subtracted the wrong way, a hint, and the question again;
+ * after any other answer, the arrow is drawn above the question asked again, the coach asking to follow it from `A` to `B`,
+ * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
+ * Also a step of `VectorNorm`'s remediation.
+ *
+ * @example
+ * <VectorFromPoints id="ab" A={['1', '-2']} B={['4', '2']} />
+ * <VectorFromPoints id="ab-repere" A={['1', '-2']} B={['4', '2']} figure />
+ */
+step VectorFromPoints
+  name math/geometry/VectorComponents/VectorFromPoints
+  skill geometry/vectors/components
+  data VectorFromPointsData
+  inputs { attemptX: 'expr', attemptY: 'expr' }
+  AB = B.subtract(A)
+
+  prompt
+    Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
+    Calcule les composantes du vecteur $\overrightarrow{AB}$.
+    if figure
+      <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+    attempt $\overrightarrow{AB}$ ( #fields.attemptX ; #fields.attemptY )
+
+  grade [attemptX.isEqual(AB.components[0]!), attemptY.isEqual(AB.components[1]!)]
+
+  feedback
+    answer { attemptX: AB.components[0]!, attemptY: AB.components[1]! }
+    given { A: ['1', '-2'], B: ['4', '2'] }
+
+    mistake reversed
+      when gaveVector(scope, A.subtract(B))
+      hint Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
+      choice J'ai soustrait les coordonnées de $B$ de celles de $A$
+      tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
+      example { attemptX: '-3', attemptY: '-4' }
+
+    mistake added
+      when gaveVector(scope, A.add(B))
+      choice J'ai additionné les coordonnées de $A$ et de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      example { attemptX: '5', attemptY: '0' }
+
+    mistake copied
+      when gaveVector(scope, B)
+      choice J'ai recopié les coordonnées de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      example { attemptX: '4', attemptY: '2' }
+
+    ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
+
+    guide follow-the-arrow
+      when drawable(A) && drawable(B)
+      say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
+      show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+      example { attemptX: '1', attemptY: '1' }
+
+    guide end-minus-start
+      say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
+      example { A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }
+  migration rename x to attemptX, y to attemptY
+
+/**
+ * Asks the student to place the tip of the arrow of `\vec v`, given its components, drawn from the origin:
+ * the components are how far it goes along each axis.
+ * After another point, the coach names the component that doesn't match, then the question again.
+ * A step of `VectorNorm`'s remediation.
+ *
+ * @example
+ * <VectorArrow id="fleche" components={['-2', '5']} />
+ */
+step VectorArrow
+  name math/geometry/VectorComponents/VectorArrow
+  skill geometry/vectors/components
+  data VectorArrowData
+  inputs { attempt: v.tuple([v.number(), v.number()]) }
+  expected = components.N() as [number, number]
+
+  prompt
+    Trace la flèche du vecteur $\vec v#components.coordinates()$ depuis l'origine : place son extrémité.
+    attempt
+      <PointInput
+        name="B"
+        boundingBox={frameArrow(expected)}
+        start={[1, 1]}
+        value={draft.current.attempt}
+        onChange={(tip) => draft.set('attempt', tip)}
+        readOnly={draft.readOnly}
+        children={drawArrow}
+      />
+
+  grade attempt.every((c, i) => c === expected[i])
+
+  feedback
+    given { components: ['-2', '5'] }
+
+    guide both-wrong
+      when attempt[0] !== expected[0] && attempt[1] !== expected[1]
+      say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
+      example { attempt: [1, 1] }
+
+    guide abscissa-wrong
+      when attempt[0] !== expected[0]
+      say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
+      example { attempt: [1, 5] }
+
+    guide ordinate-wrong
+      say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
+      example { attempt: [-2, 1] }
+  migration rename tip to attempt

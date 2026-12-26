@@ -26,7 +26,7 @@ const courses = readdirSync(new URL('content', import.meta.url), { withFileTypes
 
 export default defineConfig(
   includeIgnoreFile(gitignore),
-  { ignores: ['**/*gen.*.ts', '**/*.d.ts'] },
+  { ignores: ['**/*gen.*.ts', '**/*.d.ts', '**/*.step.tsx'] },
 
   {
     files: ['**/*.{js,jsx,ts,tsx}'],

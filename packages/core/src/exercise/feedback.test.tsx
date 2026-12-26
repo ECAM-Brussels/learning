@@ -85,6 +85,37 @@ const Product = createStep({
 
 testFeedback(Product)
 
+const Difference = createStep({
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      {ctx.data.a} − {ctx.data.b} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a - ctx.data.b,
+  feedback: feedback({
+    answer: ({ a, b }) => ({ answer: String(a - b) }),
+    mistakes: [
+      {
+        name: 'sum',
+        when: ({ a, b, answer }) => Number(answer) === a + b,
+        choice: "J'ai additionné",
+        examples: [{ a: 3, b: 2, answer: '5' }],
+      },
+    ],
+    scaffold: (g) => g.say(() => 'Le signe − demande une différence.'),
+    guides: [
+      {
+        name: 'read-again',
+        steps: (g) => g.say(() => 'Relis la question.'),
+        examples: [{ a: 3, b: 2, answer: '7' }],
+      },
+    ],
+  }),
+})
+
+testFeedback(Difference)
+
 describe('a feedback written as its cases', () => {
   testConversation(
     'a correction to read, then what follows, without the question again',
@@ -121,5 +152,24 @@ describe('a feedback written as its cases', () => {
       shows('Le signe + demande une somme.'),
       ends(),
     ],
+  )
+
+  testConversation(
+    "a mistake without steps of its own: the feedback's scaffold, not the first guide",
+    () => <Difference a={3} b={2} />,
+    [
+      answers(Difference, '5'),
+      shows('Le signe − demande une différence.'),
+      answers(Difference, '1'),
+      asks(MultipleChoice, "D'où venait ta première réponse"),
+      answers(MultipleChoice, "J'ai additionné"),
+      ends(),
+    ],
+  )
+
+  testConversation(
+    'an answer no mistake gives: the first guide',
+    () => <Difference a={3} b={2} />,
+    [answers(Difference, '7'), shows('Relis la question.'), answers(Difference, '1'), ends()],
   )
 })

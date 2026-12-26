@@ -24,6 +24,15 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
   le serveur éteint, « Lancer le serveur » lance la tâche « Development server » (ou `learning.serverCommand`),
   et l'aperçu montre la page dès qu'il répond.
 
+Pour les exercices écrits en fichier `.step` (`packages/step`, `/doc/step-files`) :
+
+- les clauses, le TypeScript et les formules colorés ;
+- un serveur de langage à lui (`packages/step/server.ts`),
+  qui lit chaque fichier avec le TypeScript du dépôt, à côté du serveur natif de l'éditeur, qui n'en lit aucun :
+  erreurs soulignées pendant la frappe, type d'un nom au survol, complétion, définition et renommage ;
+- ce que fait un mot-clé au survol, et ceux qu'une ligne peut commencer, en complétion ;
+- le fichier `.step.tsx` compilé à chaque enregistrement.
+
 L'éditeur du bac à sable fait de même :
 tous deux tiennent ce qu'ils savent d'une page de `@learning/mdx/language`,
 et leurs composants de `@learning/mdx/snippets`.

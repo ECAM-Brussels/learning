@@ -7,6 +7,7 @@ import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
 
 testFeedback(VectorFromPoints)
+testFeedback(VectorArrow)
 
 testFeedback(VectorNorm)
 
@@ -84,9 +85,9 @@ describe("VectorFromPoints's feedback", () => {
     'subtracted the wrong way: tried again',
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
-      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      answers(VectorFromPoints, { attemptX: '-3', attemptY: '-4' }),
       shows('Pour aller de A à B, dans quel sens avance-t-on ?'),
-      answers(VectorFromPoints, { x: '3', y: '4' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '4' }),
       ends(),
     ],
   )
@@ -95,10 +96,10 @@ describe("VectorFromPoints's feedback", () => {
     'subtracted the wrong way twice: the arrow, then which mistake it was',
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
-      answers(VectorFromPoints, { x: '-3', y: '-4' }),
-      answers(VectorFromPoints, { x: '-3', y: '-4' }),
+      answers(VectorFromPoints, { attemptX: '-3', attemptY: '-4' }),
+      answers(VectorFromPoints, { attemptX: '-3', attemptY: '-4' }),
       shows('Suis la flèche de A à B'),
-      answers(VectorFromPoints, { x: '3', y: '4' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '4' }),
       asks(MultipleChoice, "Tu avais d'abord trouvé \\overrightarrow{AB}"),
       answers(MultipleChoice, "J'ai soustrait les coordonnées de B de celles de A"),
       shows('Dis-toi « arrivée moins départ » : les coordonnées de B moins celles de A'),
@@ -110,9 +111,9 @@ describe("VectorFromPoints's feedback", () => {
     'no mistake found: the arrow drawn, to follow',
     () => <VectorFromPoints A={['1', '-2']} B={['4', '2']} />,
     [
-      answers(VectorFromPoints, { x: '3', y: '3' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '3' }),
       shows('Suis la flèche de A à B'),
-      answers(VectorFromPoints, { x: '3', y: '4' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '4' }),
       ends(),
     ],
   )
@@ -121,9 +122,9 @@ describe("VectorFromPoints's feedback", () => {
     'letters as coordinates: B minus A',
     () => <VectorFromPoints A={['a', 'b']} B={['c', 'd']} />,
     [
-      answers(VectorFromPoints, { x: '1', y: '1' }),
+      answers(VectorFromPoints, { attemptX: '1', attemptY: '1' }),
       shows('sont les coordonnées de B moins celles de A'),
-      answers(VectorFromPoints, { x: 'c-a', y: 'd-b' }),
+      answers(VectorFromPoints, { attemptX: 'c-a', attemptY: 'd-b' }),
       ends(),
     ],
   )

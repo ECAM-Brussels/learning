@@ -1,0 +1,226 @@
+---
+title: Écrire un exercice en fichier .step
+---
+
+# Écrire un exercice en fichier `.step`
+
+Un exercice écrit en TypeScript mêle ce qu'il demande à la façon de le programmer :
+`createStep`, des fonctions, des accolades.
+Un fichier `.step` n'en garde que ce qu'il demande et la façon dont il guide,
+une clause par ligne,
+et se compile en un fichier TypeScript à côté de lui :
+`AxisLength.step` donne `AxisLength.step.tsx`,
+que la page importe comme tout autre exercice.
+TypeScript vérifie ce fichier comme le reste :
+un nom mal écrit est souligné dans le fichier `.step` lui-même, à sa place.
+
+## Un exemple
+
+L'exercice `AxisLength` demande la longueur d'un segment parallèle à un axe :
+
+```step
+step AxisLength
+  name math/geometry/CoordinatePythagoras/AxisLength
+  skill geometry/distance
+  data AxisLengthData
+  inputs { attempt: 'exact' }
+  axis = findDiffering(P, Q)[0] as 0 | 1
+  from = P.components[axis]!
+  to = Q.components[axis]!
+  expected = Q.subtract(P).abs().components[axis]!
+
+  prompt
+    On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
+    Calcule la longueur $#names$.
+    attempt $#names =$ #fields.attempt
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+
+    mistake added
+      when attempt.isEqual(to.add(from).abs())
+      choice J'ai additionné les #axes[axis].coordinate
+      tip Compte les carreaux entre les deux points sur la figure.
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
+
+    guide on-the-axis
+      say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.
+      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
+```
+
+Chaque clause est celle de `createStep` et de `feedback()`,
+présentés dans [Créer un nouveau type d'exercice](/doc/new-exercise)
+et [Guider l'étudiant·e pas à pas](/doc/remediation) :
+`mistake` est une erreur fréquente,
+`guide` une suite de questions,
+`example` une réponse qui y mène, que les tests rejouent.
+
+## Les noms
+
+Une expression lit directement les données de l'exercice, ses réponses et ses valeurs calculées,
+comme `attempt`, `expected` ou `names` ci-dessus,
+sans `ctx.data` ni fonction à écrire.
+Le reste du fichier est du TypeScript ordinaire :
+ses imports et ses déclarations (`AxisLengthData`, `axes`) se lisent tels quels.
+Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
+ce que l'exercice en calcule, comme la réponse attendue,
+est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
+Elle est calculée dès que la question s'affiche,
+ou une fois la réponse donnée si elle la lit, directement ou par une autre valeur.
+Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
+avec sa suggestion (« Did you mean 'attempt'? »).
+
+Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer :
+
+- un nom du module qui est aussi celui d'une donnée, d'une réponse ou d'une valeur,
+  comme un `notation` importé et une donnée `notation` :
+  l'exercice lirait l'import, et TypeScript le signale là où il le lit ;
+  renommez l'import (`import { notation as notationSchema }`) ;
+- le `when` ou le `if` d'une erreur fréquente qui lit une valeur calculée à partir de la réponse :
+  l'erreur est aussi essayée sur la bonne réponse, pour écarter celle qui la donne,
+  et la valeur serait alors celle de l'étudiant·e ;
+  écrivez son expression dans le `when` ;
+- un exercice qui se pose lui-même dans son feedback, directement ou par un autre exercice du fichier :
+  TypeScript perdrait son type ;
+  posez-le par un `fragment`, dont la portée est déclarée.
+
+## Le texte
+
+Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme dans une page,
+à une différence près : une valeur s'insère par `#`, comme dans Typst.
+
+- `$…$` est une formule, et les accolades y sont celles de LaTeX : `$\frac{#a}{2}$`.
+- `#names` insère une valeur, dans le texte comme dans une formule :
+  `$#names =$`, ou `#fields.attempt`, le champ de réponse.
+  Elle se poursuit par ce qui la lit, sans espace (`#P.coordinates()`, `#axes[axis].coordinate`),
+  si bien qu'une phrase peut finir juste après : `la longueur #names.`
+  Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
+- `\#` écrit un `#`,
+  et un `#` que ne suit aucune valeur est une erreur, souvent une faute de frappe (`# names`).
+- `<NegativeHint />` place un composant.
+
+Hors d'une formule, les accolades sont du texte.
+
+Les lignes de `prompt` forment des paragraphes,
+séparés par une ligne vide,
+et `attempt` place la ligne de réponse.
+Des lignes peuvent dépendre des données :
+`if condition` garde celles écrites en dessous si elle tient,
+`else if` et `else` donnent les autres.
+TypeScript sait, dans chaque branche, ce que la condition a vérifié :
+sous `if components`, `#components` est défini.
+Une clause de texte (`tell`, `say`…) écrite seule sur sa ligne choisit de même ses mots :
+
+```step
+      tell
+        if exact
+          Il faut sa valeur exacte.
+        else
+          Il faut l'arrondir #describeRounding(decimals).
+```
+
+Une ligne qui commence par une balise est du JSX jusqu'à la ligne qui la ferme,
+comme une figure montrée sous condition :
+
+```step
+  prompt
+    Calcule la valeur exacte de la longueur $AB$.
+    <Show when={figure}>
+      <AxesFigure from={A.N()} to={B.N()} names="ABC" />
+    </Show>
+    attempt $AB =$ #fields.attempt
+```
+
+## Les clauses
+
+| Clause                                                                                 | Où                  | Ce qu'elle donne                                      |
+| -------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| `name`, `skill`                                                                        | `step`              | son nom permanent et sa compétence                    |
+| `data`, `inputs`                                                                       | `step`              | les schémas de ses données et de ses réponses         |
+| `x = …`                                                                                | `step`              | une valeur calculée, avant ou après la réponse        |
+| `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
+| `grade`                                                                                | `step`              | la correction                                         |
+| `options`                                                                              | `step`              | les options par défaut, `video`…                      |
+| `migration`, `migration rename a to b`                                                 | `step`              | une migration des réponses enregistrées               |
+| `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
+| `answer`, `accept`, `ask`                                                              | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
+| `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `possible if`                                                                          | `mistake`           | si l'erreur peut se produire avec ces données         |
+| `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
+| `tell`, `tell again`, `hint`, `choice`, `tip`                                          | `mistake`           | ce que dit le coach                                   |
+| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
+
+Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
+ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…), par `mistake from distance.lengths`.
+Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
+`mistake quotient-sign from comesFrom` est `comesFrom('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
+Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
+Une vérification peut attendre SymAPI : `grade`, `when` et `possible if` l'attendent seuls,
+`when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
+Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
+Une valeur d'une erreur, `target = at(name)`, se lit dans ses textes comme dans ses étapes :
+`hint Regarde le quotient <Part json={target} />.`
+Quand la plupart des erreurs mènent à la même construction,
+`scaffold` l'écrit une fois, sous `feedback` : elle devient celle de chaque erreur qui n'a pas d'étapes à elle,
+sauf celles qui le disent (`tell`), et lit ses valeurs.
+Après une erreur, la question finale demande d'où venait la première réponse ;
+sans `ask`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
+`attempt $AB =$ #fields.attempt` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
+
+Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
+une seule barre oblique inverse par commande : `example { f: '\frac{1}{x}', attempt: '\ln x' }`.
+`given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }`, sous `feedback`, donne leurs données aux exemples qui n'écrivent que la réponse,
+`example { attempt: '5' }` ; un exemple qui écrit une donnée les écrit toutes.
+La compétence est un identifiant, `skill geometry/distance`,
+ou, comme dans un texte, la valeur qui la trouve : `skill #technique`, `skill #(vertices ? … : …)`.
+Une migration qui ne fait que renommer des réponses s'écrit
+`migration rename length to attempt, x to attemptX`.
+
+## Un exercice dérivé
+
+`step T from MultipleChoice` pose un exercice existant sur des données qui lui sont propres :
+après `data` et ses valeurs, chaque clause est une prop de l'exercice de base,
+une expression sur la même ligne, ou un texte écrit en dessous comme un `prompt`
+(une expression commence alors par une accolade, un crochet ou une parenthèse).
+Les valeurs ne servent qu'à ces props ; le `feedback` lit les données et les réponses de l'exercice de base.
+
+```step
+step PythagorasTheorem from MultipleChoice
+  name math/geometry/Pythagoras/PythagorasTheorem
+  data PythagorasData
+  prompt
+    Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle ?
+    <TriangleOf triangle={scope} />
+  choices
+    {
+      right: tex`${withNames(relations.right, sides)}`,
+      lengths: tex`${withNames(relations.lengths, sides)}`,
+    }
+  answer 'right'
+  shuffle true
+```
+
+Le survol d'une prop, comme `choices`, en donne le type.
+
+## Compiler et vérifier
+
+Dans VS Code, avec l'extension du dépôt,
+un fichier `.step` se lit comme du TypeScript :
+il est coloré,
+une erreur est soulignée pendant la frappe,
+le survol d'un nom en donne le type, là où une valeur est définie aussi, et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
+`#` propose les noms de l'exercice (ses données, ce qu'il calcule, `fields`) et ceux du fichier (`axes`),
+`#P.` ce qu'on peut lire de `P`, et `#fields.` les réponses de l'exercice,
+et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.
+Chaque enregistrement le compile.
+Ailleurs, `bun run steps` compile tous les fichiers `.step`,
+et `bun run typecheck` les vérifie avec le reste du dépôt.
+Le compilateur vérifie aussi la typographie et l'écriture inclusive des textes,
+comme ESLint ailleurs : une espace normale avant `?`, ou un nom de personne au masculin seul, est une erreur.
+Pour afficher une partie d'un énoncé à une condition, on écrit `if`, comme pour un texte, plutôt que `<Show>`.
+Le fichier `.step.tsx` est commité avec le fichier `.step` :
+les tests de `packages/step` échouent en CI s'il ne correspond plus.
+On ne le modifie jamais à la main.

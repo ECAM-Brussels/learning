@@ -171,8 +171,8 @@ export const VectorNormPythagoras = () => (
 export const VectorFromPointsMistake = () => (
   <Preview
     turns={[
-      answers(VectorFromPoints, { x: '5', y: '0' }),
-      answers(VectorFromPoints, { x: '3', y: '4' }),
+      answers(VectorFromPoints, { attemptX: '5', attemptY: '0' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '4' }),
     ]}
   >
     <VectorFromPoints id="gallery-vector-from-points" A={['1', '-2']} B={['4', '2']} />

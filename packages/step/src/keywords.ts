@@ -1,0 +1,363 @@
+import { type Line, parseLines } from './parse'
+
+/** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
+const chains = ['guide', 'branch', 'each', 'fragment', 'mistake', 'scaffold']
+
+/** The clauses whose text, written alone on its line, `if` may choose below it. */
+export const texts = ['tell', 'tell again', 'hint', 'choice', 'tip', 'say', 'show', 'ask']
+
+/** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch. */
+const choosing = ['prompt', ...texts, 'if', 'else']
+
+/**
+ * A keyword of `.step` files: the blocks it may be written in (`top` for the file itself),
+ * and what it does, in Markdown, with an example, as an editor shows it on hover.
+ */
+export type Keyword = { name: string; in: string[]; summary: string; example: string }
+
+export const keywords: Keyword[] = [
+  {
+    name: 'step',
+    in: ['top'],
+    summary:
+      "Un exercice : ce que la page affiche (`prompt`), ce que l'étudiant·e répond (`inputs`), comment c'est corrigé (`grade`) et ce que fait le coach après une réponse fausse (`feedback`).\n\nSes clauses suivent, en retrait, dans cet ordre : `name`, `skill`, `data`, `inputs`, des valeurs calculées (`expected = …`), `prompt`, `grade`, `feedback`, `migration`. Une page l'utilise comme un composant, `<AxisLength id=\"ac\" names=\"AC\" … />`, importé du fichier `.step.tsx` que le compilateur écrit à côté de celui-ci.\n\n`step T from MultipleChoice` pose un exercice existant sur des données propres : après `data` et ses valeurs, chaque clause est une prop de l'exercice de base (`prompt`, `choices`, `answer`…), une expression sur sa ligne ou un texte écrit en dessous.\n\n**Pourquoi** : un exercice écrit une fois sert sur plusieurs pages et dans les guidages d'autres exercices, avec ses données à lui ; chaque réponse est enregistrée avec ces données, si bien qu'on retrouve la question exacte que l'étudiant·e a vue.",
+    example:
+      "step AxisLength\n  name math/geometry/CoordinatePythagoras/AxisLength\n  skill geometry/distance\n  data AxisLengthData\n  inputs { attempt: 'exact' }",
+  },
+  {
+    name: 'fragment',
+    in: ['top'],
+    summary:
+      "Une suite d'étapes de guidage que plusieurs exercices partagent : un guidage ou une erreur la déroule par `use`.\n\nLes accolades disent ce qu'elle lit, par exemple les côtés d'un triangle : seul un exercice dont les données ont ces champs peut l'utiliser, et l'éditeur le vérifie.\n\n**Pourquoi** : un même raisonnement (revenir au théorème, vérifier une primitive en la dérivant) se guide de la même façon partout ; l'écrire une fois garde les explications cohérentes d'un exercice à l'autre.",
+    example:
+      "fragment sidesOfAngle: { angle: 'B' | 'C' }\n  say Repère d'abord les côtés de l'angle.\n  ask OppositeSide { … }",
+  },
+  {
+    name: 'name',
+    in: ['step'],
+    summary:
+      "Le nom permanent de l'exercice, enregistré avec chaque réponse : le chemin de son fichier et son nom, `math/geometry/Pythagoras`.\n\n**Ne le changez jamais**, même si le fichier change de place : une réponse enregistrée sous un autre nom est la réponse à un autre exercice. L'étudiant·e retrouverait la question vide, et ses réponses seraient mises de côté.",
+    example: 'name math/geometry/CoordinatePythagoras/AxisLength',
+  },
+  {
+    name: 'skill',
+    in: ['step'],
+    summary:
+      "La compétence que l'exercice travaille, un identifiant du graphe des compétences (`packages/skills`) : chaque réponse compte pour la maîtrise de cette compétence, que l'étudiant·e et l'enseignant·e suivent.\n\nQuand elle dépend des données, une valeur la trouve, écrite comme dans un texte : `skill #technique`, ou `skill #(vertices ? 'geometry/trigonometry/ratios' : 'geometry/pythagoras')`. Un mot seul, sans `#`, est un identifiant.\n\n**Pourquoi** : une compétence est une notion, pas une question ; plusieurs exercices la partagent. Elle ne se découpe que là où un·e étudiant·e peut maîtriser une partie sans l'autre.",
+    example: 'skill geometry/distance',
+  },
+  {
+    name: 'data',
+    in: ['step'],
+    summary:
+      "Les données que la page donne à l'exercice, comme ses props : leur schéma (valibot), qui vérifie qu'elles ont un sens, `P` et `Q` sur une parallèle à un axe par exemple, et refuse les autres avec un message pour l'enseignant·e.\n\nChaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée.\n\nCe qui se calcule à partir d'elles, comme la réponse attendue, ne va pas dans le schéma mais dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.",
+    example: 'data AxisLengthData',
+  },
+  {
+    name: 'inputs',
+    in: ['step'],
+    summary:
+      "Les réponses de l'étudiant·e et leur forme : `exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`… Un champ de la bonne forme est exigé avant même la correction, avec un message, sans compter comme une erreur.\n\nChacune se lit par son nom dans la correction et le coach, et `#fields.nom` place son champ dans l'énoncé. Nommez-la comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule réponse, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur.",
+    example: "inputs { attempt: 'exact' }",
+  },
+  {
+    name: 'prompt',
+    in: ['step'],
+    summary:
+      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), une balise pour un composant (`<TriangleOf triangle={scope} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
+    example:
+      'prompt\n  On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.\n  Calcule la longueur $#names$.\n  attempt $#names =$ #fields.attempt',
+  },
+  {
+    name: 'attempt',
+    in: ['prompt'],
+    summary:
+      "La ligne de réponse de l'énoncé : du texte et des formules autour des champs, `#fields.attempt`.\n\nElle sert aussi à la question finale : sans `ask`, le coach rappelle la première réponse telle que cette ligne l'écrit, « Tu avais d'abord trouvé $AB = 5$. D'où venait cette réponse ? ».",
+    example: 'attempt $#names =$ #fields.attempt',
+  },
+  {
+    name: 'grade',
+    in: ['step'],
+    summary:
+      "Si la réponse est juste : une expression qui lit les données, les réponses et les valeurs, vraie ou fausse.\n\nComparez par le calcul formel, `attempt.isEqual(expected)`, qui accepte toute écriture égale ($\\sqrt{25}$ pour $5$), plutôt que le texte. Ce qu'on évalue vraiment, comme une forme factorisée, va ici ; une forme sans laquelle la réponse ne se lit pas (une fraction là où un polynôme est demandé) se refuse dans `inputs`.",
+    example: 'grade attempt.isEqual(expected)',
+  },
+  {
+    name: 'options',
+    in: ['step'],
+    summary:
+      "Les options de l'exercice, qu'une page peut changer pour un exercice donné : par exemple une vidéo proposée sous la question (`video`).",
+    example: "options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }",
+  },
+  {
+    name: 'migration',
+    in: ['step'],
+    summary:
+      "Comment les réponses enregistrées par la version précédente de l'exercice se lisent dans celle-ci, quand une réponse ou une donnée change de nom ou de sens. Chaque réponse garde sa version, et se migre chaque fois qu'elle est lue.\n\n`migration rename length to attempt, x to attemptX` renomme des réponses ; une fonction fait le reste. Une migration qui change ce qui est juste demande aux enseignant·es de recorriger les réponses.\n\n**Pourquoi** : les réponses des étudiant·es restent lisibles et corrigées de la même façon quand l'exercice évolue.",
+    example: 'migration rename length to attempt',
+  },
+  {
+    name: 'feedback',
+    in: ['step'],
+    summary:
+      "Ce que fait le coach après une réponse fausse, écrit comme ses cas. Dans l'ordre :\n\n1. chaque explication (`explain`) dont le `when` est vrai est dite ;\n2. la première erreur fréquente (`mistake`) dont vient la réponse décide de la suite : la nommer (`tell`), la suggérer (`hint`), ou guider ;\n3. sinon, le premier guidage (`guide`) qui s'applique se déroule, puis la question est posée à nouveau ;\n4. une fois juste, après un guidage, la question finale (`ask`) demande d'où venait la première réponse, puis donne le conseil (`tip`) de l'erreur reconnue.\n\nChaque cas donne des réponses qui y mènent (`example`) : les tests vérifient qu'elles y mènent et rejouent la conversation, si bien qu'aucun cas n'est écrit pour rien.",
+    example:
+      'feedback\n  answer { attempt: expected }\n  mistake reversed\n    …\n  guide on-the-axis\n    …',
+  },
+  {
+    name: 'answer',
+    in: ['feedback'],
+    summary:
+      "La bonne réponse, écrite comme les réponses (`{ attempt: … }`), pour les erreurs fréquentes (`mistake`) : sans elles, ne l'écrivez pas.\n\n**Pourquoi** : une erreur fréquente qui donnerait aussi la bonne réponse avec ces données n'en est pas une ici, et la question finale ne la propose pas. Les autres bonnes réponses que les tests vérifient être acceptées sont les `accept`.",
+    example: 'answer { attempt: expected }',
+  },
+  {
+    name: 'accept',
+    in: ['feedback'],
+    summary:
+      "Une autre bonne réponse, écrite autrement que la réponse attendue ($\\sqrt{25}$ pour $5$, une constante $K$ plutôt que $C$), avec ses données : les tests vérifient que l'exercice l'accepte.\n\n**Pourquoi** : refuser une réponse juste décourage plus qu'accepter une réponse fausse ; chaque écriture juste qu'on attend des étudiant·es mérite son `accept`.",
+    example: "accept { a: '3', b: '4', attempt: '\\sqrt{25}' }",
+  },
+  {
+    name: 'ask',
+    in: ['feedback'],
+    summary:
+      "La question finale : une fois la bonne réponse trouvée après un guidage, le coach demande d'où venait la première réponse, parmi les `choice` des erreurs fréquentes, puis donne le conseil (`tip`) de celle que l'étudiant·e reconnaît.\n\nSans `ask`, le compilateur l'écrit à partir de la ligne de réponse : « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».\n\n**Pourquoi** : reconnaître soi-même son erreur, après l'avoir corrigée, aide à ne plus la refaire ; elle n'est posée qu'une fois par exercice, pas dans les exercices d'un guidage.",
+    example: "ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?",
+  },
+  {
+    name: 'ask',
+    in: chains,
+    summary:
+      "Une étape de guidage : pose un autre exercice, sur les données entre accolades, que l'étudiant·e doit réussir pour continuer. Cet exercice a son propre coach : une erreur y est corrigée à son tour.\n\n`as nom` donne ses réponses et ses valeurs aux étapes suivantes : après `ask Root { expr } as root`, `#root.root` est la racine trouvée.\n\n**Pourquoi** : on décompose la question en étapes plus simples, que l'étudiant·e résout plutôt que de lire la solution.",
+    example: 'ask Root { expr: f } as root',
+  },
+  {
+    name: 'given',
+    in: ['feedback'],
+    summary:
+      "Les données des exemples (`example`, `accept`) de ce `feedback` qui n'écrivent que la réponse : chacun n'écrit alors que ce qui le distingue, `example { attempt: '5' }`.\n\nUn exemple qui écrit une donnée les écrit toutes, et ne prend rien de `given` : on lit chaque exemple tel qu'il est, sans deviner ce qu'il complète.",
+    example: "given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }",
+  },
+  {
+    name: 'scaffold',
+    in: ['feedback'],
+    summary:
+      "Le guidage des erreurs fréquentes qui n'ont pas d'étapes à elles, quand la plupart mènent au même : vérifier une primitive en la dérivant, par exemple. Il devient celui de chacune, avec ses valeurs, sauf de celles que le coach nomme (`tell`).\n\nUne réponse fausse qu'aucune erreur n'explique va toujours au premier `guide` qui s'applique.",
+    example: 'scaffold\n  use checkByDifferentiating',
+  },
+  {
+    name: 'explain',
+    in: ['feedback'],
+    summary:
+      "Une explication, dite après chaque réponse fausse pour laquelle son `when` est vrai, avant l'erreur ou le guidage qui suit.\n\nPar exemple, quand une factorisation n'est pas égale à l'expression, montrer son développement, puis guider vers la technique qui convient : l'explication dit ce qui est faux, le guidage comment s'y prendre.",
+    example:
+      "explain not-equal\n  when !equal\n  say Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient …",
+  },
+  {
+    name: 'mistake',
+    in: ['feedback'],
+    summary:
+      "Une erreur fréquente, et ce que fait le coach quand la réponse en vient. Écrivez-les de la plus fréquente à la moins fréquente : la première dont vient la réponse décide.\n\nSelon ce qu'elle donne :\n- `tell` : le coach la nomme aussitôt, puis repose la question. Pour une erreur de forme que l'étudiant·e ne verrait pas seul·e (un arrondi, la calculatrice en radians) : qui arrondit n'y voit rien de faux.\n- `hint` : un indice qui la montre sans la nommer, puis la question à nouveau. Pour une réponse presque juste (la racine oubliée, un signe) ; une deuxième erreur proche mène au guidage.\n- ni l'un ni l'autre : un guidage, ses propres étapes ou le premier `guide` qui s'applique, puis la question à nouveau.\n\nUne erreur guidée donne son `choice` à la question finale, et son conseil (`tip`).\n\n`mistake from distanceMistakes(…)` ajoute des erreurs que plusieurs exercices partagent ; `mistake trig-sign from comesFrom` en fait une d'une fonction qui la reconnaît d'après son nom, que ses valeurs lisent comme `name`.",
+    example:
+      "mistake reversed\n  when attempt.isEqual(expected.negate())\n  hint <NegativeHint />\n  choice J'ai soustrait dans le mauvais ordre\n  tip Soustrais toujours la plus petite coordonnée de la plus grande.\n  example { attempt: '-3' }",
+  },
+  {
+    name: 'guide',
+    in: ['feedback'],
+    summary:
+      "Un guidage : une suite d'étapes (`say`, `ask`, `use`…) après une réponse fausse qu'aucune erreur fréquente n'explique, puis la question posée à nouveau.\n\nLe premier dont le `when` est vrai s'applique ; mettez en dernier un guidage sans `when`, qui s'applique toujours.\n\n**Pourquoi** : une aide va là où est l'erreur, et demande ce que l'étudiant·e a manqué, pas ce qui précède ; elle ne descend à une partie qu'après une erreur sur cette partie.",
+    example:
+      "guide on-the-axis\n  say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.\n  example { attempt: '4' }",
+  },
+  {
+    name: 'if',
+    in: choosing,
+    summary:
+      "Les lignes écrites en dessous, seulement si la condition est vraie ; `else if` et `else` donnent les autres. Pour un énoncé ou un texte qui dépend des données : des sommets nommés ou non, une valeur exacte ou arrondie.\n\nDans chaque branche, l'éditeur sait ce que la condition a vérifié : sous `if vertices`, `#vertices` existe.",
+    example:
+      "tell\n  if exact\n    Il faut sa valeur exacte.\n  else\n    Il faut l'arrondir #describeRounding(decimals).",
+  },
+  {
+    name: 'else',
+    in: choosing,
+    summary:
+      "Après les lignes d'un `if` : `else if condition` en choisit d'autres si la sienne est vraie, `else` celles qui restent.",
+    example: 'if A\n  On donne les points $A$ et $B$.\nelse\n  On donne le vecteur $\\vec v$.',
+  },
+  {
+    name: 'possible if',
+    in: ['mistake'],
+    summary:
+      "Si l'erreur peut se produire avec ces données, qu'elle lit seules : sinon, le coach ne la cherche pas, et la question finale ne la propose pas.\n\nPar exemple, additionner les coordonnées de deux points n'est possible que si l'exercice donne des points.",
+    example: 'possible if byPoints',
+  },
+  {
+    name: 'when',
+    in: ['mistake', 'explain', 'guide', 'branch'],
+    summary:
+      "Quand le cas s'applique : une expression vraie ou fausse des données, des réponses et des valeurs ; plusieurs `when` doivent tous être vrais. Un calcul qui demande du temps, `attempt.isEqual(expected)`, s'y attend seul, sans `await`.\n\nLe `when` d'une erreur ne lit que les données, les réponses et les valeurs calculées avant la réponse : il est aussi essayé sur la bonne réponse, pour écarter une erreur qui la donnerait.\n\nDans un guidage ou une branche, `when nom = …` calcule une valeur, et le cas ne s'applique que si elle existe (ni `null` ni `false`) ; ses étapes la lisent.",
+    example: 'when attempt.isEqual(expected.negate())',
+  },
+  {
+    name: 'example',
+    in: ['mistake', 'explain', 'guide'],
+    summary:
+      "Une réponse, avec ses données, qui doit mener à ce cas, telle que l'étudiant·e la tape. Les tests vérifient qu'elle y mène, puis rejouent la conversation sur la page.\n\nLe LaTeX s'y écrit comme dans une page, une barre oblique inverse par commande : `'\\frac{1}{2}'`. Avec `given`, un exemple n'écrit que la réponse.\n\n**Pourquoi** : chaque cas a au moins une réponse réelle qui y mène ; un cas qu'une autre condition masquerait est signalé.",
+    example: "example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }",
+  },
+  {
+    name: 'tell',
+    in: ['mistake'],
+    summary:
+      "Ce que dit le coach : il nomme l'erreur aussitôt, puis pose la question à nouveau, sans guidage ni question finale.\n\nPour une erreur que l'étudiant·e ne verrait pas seul·e, souvent de forme : un arrondi trop tôt, une valeur approchée au lieu de la valeur exacte, la calculatrice dans l'autre unité.",
+    example: 'tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.',
+  },
+  {
+    name: 'tell again',
+    in: ['mistake'],
+    summary:
+      "Ce que dit le coach si la même erreur revient juste après `tell` : plus concret, puisque `tell` n'a pas suffi, par exemple la touche à utiliser.",
+    example:
+      'tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode DEG, puis calcule à nouveau.',
+  },
+  {
+    name: 'again',
+    in: ['guide', 'branch', 'each', 'fragment'],
+    summary:
+      "Une étape de guidage : pose la question de l'exercice à nouveau, sur d'autres données, avant de continuer ; par exemple, factoriser d'abord le facteur qui peut encore l'être.\n\nCe n'est pas la question posée à nouveau à la fin du guidage, que le compilateur écrit seul.",
+    example: 'again { expr: reducible, variable }',
+  },
+  {
+    name: 'hint',
+    in: ['mistake'],
+    summary:
+      "Un indice qui montre l'erreur sans la nommer, puis la question à nouveau : « Une longueur peut-elle être négative ? ».\n\nPour une réponse presque juste. Si une erreur proche suit aussitôt, l'indice n'a pas suffi : le guidage prend le relais.\n\n**Pourquoi** : l'étudiant·e qui trouve seul·e son erreur la retient mieux que celle ou celui à qui on la dit.",
+    example: 'hint <NegativeHint />',
+  },
+  {
+    name: 'choice',
+    in: ['mistake'],
+    summary:
+      "L'erreur, telle que l'étudiant·e la dirait, à la première personne : « J'ai oublié la racine carrée ». La question finale la propose parmi les autres choix.\n\nUne erreur avec `choice` mais sans `hint` mène directement au guidage.",
+    example: "choice J'ai soustrait dans le mauvais ordre",
+  },
+  {
+    name: 'tip',
+    in: ['mistake'],
+    summary:
+      "Le conseil que donne le coach quand l'étudiant·e reconnaît cette erreur dans la question finale : une façon de faire qui l'évite la prochaine fois, plutôt que la correction répétée.\n\nPar exemple, regarder le triangle plutôt que la formule, ou compter les carreaux sur la figure.",
+    example: 'tip Soustrais toujours la plus petite coordonnée de la plus grande.',
+  },
+  {
+    name: 'say',
+    in: ['explain'],
+    summary:
+      "Ce que dit l'explication, écrit comme un texte : formules `$…$`, valeurs `#nom`, composants.",
+    example: "say Ta réponse n'est pas égale à $#expr$.",
+  },
+  {
+    name: 'say',
+    in: chains,
+    summary:
+      "Une étape de guidage : le coach dit ce texte. Gardez-le court, et laissez l'étudiant·e faire : une question (`ask`) vaut mieux qu'une explication.",
+    example: 'say Sur #axes[axis].axis, $#names[0]$ est en $#from$.',
+  },
+  {
+    name: 'show',
+    in: chains,
+    summary:
+      "Une étape de guidage : affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler.",
+    example: 'show <AxesFigure points={[P, Q]} />',
+  },
+  {
+    name: 'use',
+    in: chains,
+    summary:
+      "Une étape de guidage : déroule une suite d'étapes partagée par plusieurs exercices (`fragment`), puis continue.",
+    example: 'use backToTheorem',
+  },
+  {
+    name: 'each',
+    in: chains,
+    summary:
+      "Une étape de guidage : déroule les étapes écrites en dessous pour chaque élément de la liste, sous le nom donné, puis continue. Par exemple, une primitive pour chaque terme d'une somme.",
+    example: 'each term in terms\n  ask Antiderivative { expr: term, variable }',
+  },
+  {
+    name: 'choose',
+    in: chains,
+    summary:
+      "Une étape de guidage : la première `branch` dont le `when` est vrai déroule ses étapes, puis le guidage continue ; une `branch` sans `when`, en dernier, s'applique sinon.\n\nPar exemple, faire écrire le théorème quand les côtés ont des noms, ou le faire choisir sinon.",
+    example:
+      'choose\n  branch write\n    when vertices === undefined\n    …\n  branch choose\n    …',
+  },
+  {
+    name: 'branch',
+    in: ['choose'],
+    summary:
+      "Une des suites d'étapes entre lesquelles `choose` choisit : la première dont le `when` est vrai.",
+    example: 'branch write\n  when vertices === undefined\n  ask PythagorasEquation { … }',
+  },
+  {
+    name: 'move',
+    in: chains,
+    summary:
+      "`move on` termine le guidage par la suite de la page, plutôt que par la question posée à nouveau, et sans question finale.\n\nPour une correction que l'étudiant·e n'a qu'à lire, comme un choix corrigé : la reposer n'apprendrait rien.",
+    example: 'move on',
+  },
+]
+
+/** The block a line is written in: its parent's keyword, or `top`. */
+function findParents(
+  lines: Line[],
+  offset: number,
+  parents: string[] = ['top'],
+): [Line, string] | undefined {
+  for (const line of lines) {
+    const end = line.children.length > 0 ? findLastEnd(line) : line.end
+    if (offset < line.start || offset > end) continue
+    if (offset <= line.end) return [line, parents.at(-1)!]
+    return findParents(line.children, offset, [...parents, line.keyword])
+  }
+  return undefined
+}
+
+function findLastEnd(line: Line): number {
+  const last = line.children.at(-1)
+  return last ? findLastEnd(last) : line.end
+}
+
+/** What the keyword at `offset` of a `.step` file does, where it is written, or `undefined` elsewhere. */
+export function describeKeyword(source: string, offset: number) {
+  const found = findParents(parseLines(source), offset)
+  if (!found) return undefined
+  const [line, parent] = found
+  if (offset > line.start + line.keyword.length) return undefined
+  const keyword = keywords.find((k) => k.name === line.keyword && k.in.includes(parent))
+  if (!keyword) return undefined
+  return {
+    start: line.start,
+    end: line.start + line.keyword.length,
+    text: `${keyword.summary}\n\n\`\`\`step\n${keyword.example}\n\`\`\``,
+  }
+}
+
+/** The keywords a line may start with, in the block that its indentation, at `offset`, puts it in. */
+export function listKeywords(source: string, offset: number) {
+  const lineStart = source.lastIndexOf('\n', offset - 1) + 1
+  const indent = /^[ \t]*/.exec(source.slice(lineStart))![0].length
+  // The block is the last line before this one indented less.
+  const before = parseLines(source.slice(0, lineStart))
+  let parents = ['top']
+  let level = before
+  for (;;) {
+    const last = level.at(-1)
+    if (!last || last.indent >= indent) break
+    parents = [...parents, last.keyword]
+    level = last.children
+  }
+  const parent = parents.at(-1)!
+  const seen = new Set<string>()
+  return keywords.filter((k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name))
+}

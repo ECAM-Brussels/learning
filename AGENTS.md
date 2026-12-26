@@ -197,6 +197,8 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
+- A step written as a `.step` file (`packages/step`) compiles to the `.step.tsx` beside it, which is committed with it:
+  edit the `.step` and run `bun run steps`, never the `.step.tsx`, which `packages/step`'s tests check is up to date.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
 - Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:
@@ -265,6 +267,8 @@ These rules hold whatever the task:
   Since `createStep` passes its data as props, a data field can't take the name of one of its own props
   (`id`, `class`, `feedback`, `data`, `children`, `options`, `onChange`, `skill`, `solution`):
   the type and `createStep` both refuse it.
+- Name an input as what the student gave, which may be wrong, never as the right value:
+  `attempt` for a step's only input, `attemptX`, `attemptFactor`… for several, never `norm` or `length`.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
   `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,
@@ -273,8 +277,11 @@ These rules hold whatever the task:
   so that a wrong answer is saved and remediated.
   Such checks see the answer only, and validate new answers, not saved ones.
   A check several steps need becomes a word of `schemas`, as `'polynomial'` is.
-- What follows from a step's data, such as a variable left out, is filled in once by its schema (`v.transform`, or `v.rawTransform` to refuse data without it),
-  as `Factor`'s and `Root`'s data do, not recomputed wherever it is used.
+- What a page leaves out of a step's data, such as a variable or whether to draw a figure, is filled in once by its schema
+  (`v.transform`, or `v.rawTransform` to refuse data without it), as `Factor`'s and `Root`'s data do.
+  What the step computes from its data for its question, such as the expected answer or the points an arrow joins,
+  is a value (`expected = …` in a `.step` file, an `asked` value of `compute` in TypeScript), declared beside what reads it, not a transform hidden in the schema,
+  and never recomputed wherever it is used.
 
 ## Grading reports
 

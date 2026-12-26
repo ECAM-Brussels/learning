@@ -7,6 +7,7 @@ import { IntegrationByParts, IntegrationTechnique } from './IntegrationTechnique
 
 testFeedback(Integrate)
 testFeedback(Antiderivative)
+testFeedback(LinearInside)
 
 describe('Antiderivative in another variable', () => {
   testConversation(
@@ -46,7 +47,7 @@ describe("Antiderivative's remediation", () => {
       answers(Antiderivative, '\\sin(3x) + C'),
       answers(Antiderivative, '\\sin(3x) + C'),
       asks(LinearInside, "L'intérieur de \\cos(3x) est 3x"),
-      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '\\sin(3x)' }),
+      answers(LinearInside, { attemptFactor: '\\frac{1}{3}', attemptPrimitive: '\\sin(3x)' }),
       answers(Antiderivative, '\\frac{1}{3}\\sin(3x) + C'),
       asks(MultipleChoice, "Tu avais d'abord trouvé"),
       answers(MultipleChoice, "J'ai oublié de diviser par la dérivée de l'intérieur de \\cos(3x)"),
@@ -113,16 +114,19 @@ describe('LinearInside', () => {
   testConversation(
     'the factor and the antiderivative of the outside, in either order',
     () => <LinearInside f="\cos(3x)" />,
-    [answers(LinearInside, { factor: '\\sin(3x)', primitive: '\\frac{1}{3}' }), ends()],
+    [
+      answers(LinearInside, { attemptFactor: '\\sin(3x)', attemptPrimitive: '\\frac{1}{3}' }),
+      ends(),
+    ],
   )
 
   testConversation(
     'a wrong factor: the coach says what it is',
     () => <LinearInside f="\cos(3x)" />,
     [
-      answers(LinearInside, { factor: '3', primitive: '\\sin(3x)' }),
+      answers(LinearInside, { attemptFactor: '3', attemptPrimitive: '\\sin(3x)' }),
       shows("Le facteur est l'inverse de la dérivée de l'intérieur"),
-      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '\\sin(3x)' }),
+      answers(LinearInside, { attemptFactor: '\\frac{1}{3}', attemptPrimitive: '\\sin(3x)' }),
       ends(),
     ],
   )
@@ -198,7 +202,7 @@ describe('The help on an antiderivative after the same mistake twice', () => {
       answers(Derivative, '3x^2 - \\sin x'),
       shows('Compare avec 3x^2 + \\sin x'),
       answers(Antiderivative, 'x^3 - \\cos x + C'),
-      answers(MultipleChoice, 'Je me suis trompé de signe en intégrant \\sin(x)'),
+      answers(MultipleChoice, 'Je me suis trompé·e de signe en intégrant \\sin(x)'),
       shows("Comme (\\cos x)' = -\\sin x"),
       ends(),
     ],
@@ -210,12 +214,12 @@ describe('LinearInside, when the outside is wrong', () => {
     'the outside integrated alone, then the inside put back',
     () => <LinearInside f="\cos(3x)" />,
     [
-      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '-\\sin(3x)' }),
+      answers(LinearInside, { attemptFactor: '\\frac{1}{3}', attemptPrimitive: '-\\sin(3x)' }),
       shows("Intégrons l'extérieur seul"),
       asks(Antiderivative, '\\cos(x)'),
       answers(Antiderivative, '\\sin(x) + C'),
       shows('Remplace x par 3x dans cette primitive'),
-      answers(LinearInside, { factor: '\\frac{1}{3}', primitive: '\\sin(3x)' }),
+      answers(LinearInside, { attemptFactor: '\\frac{1}{3}', attemptPrimitive: '\\sin(3x)' }),
       ends(),
     ],
   )

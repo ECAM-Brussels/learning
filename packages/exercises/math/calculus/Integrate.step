@@ -1,0 +1,295 @@
+import { expr as parse, findLinearInside, integrateByTable } from '@learning/core'
+import { Derivative } from './Derivative'
+import { techniqueScaffold } from './IntegrationTechniques'
+import {
+  AntiderivativeData,
+  type Data,
+  type Inputs,
+  IntegrateData,
+  type Json,
+  LinearInsideData,
+  Part,
+  comesFrom,
+  diagnose,
+  findFactorBox,
+  findOuter,
+  findWrongInside,
+  hasConstant,
+  listTerms,
+  locateMistakes,
+  evaluatePrimitive,
+} from './Integrate.helpers'
+
+/**
+ * The answer checked by differentiating it, then the question again;
+ * for an integral that needs a technique, the student chooses it and applies it instead.
+ */
+fragment checkByDifferentiating: Data & Inputs
+  choose
+    branch differentiate
+      when integrateByTable(expr, variable) !== undefined
+      say Vérifions ta réponse en la dérivant.
+      ask Derivative { f: attempt, variable }
+      say Compare avec $#expr$, la fonction à intégrer.
+    branch technique
+      use techniqueScaffold
+      say Termine le calcul.
+
+/** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
+fragment linearInsideOrCheck: Data & Inputs
+  choose
+    branch linear-inside
+      when inside = findWrongInside(scope)
+      ask LinearInside { f: parse({ json: inside }), variable }
+    branch check
+      use checkByDifferentiating
+
+/**
+ * The antiderivatives of a sum's terms, asked one after the other:
+ * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
+ */
+fragment eachTerm: { terms: Json[]; variable: string }
+  each term in terms
+    ask Antiderivative { expr: parse({ json: term }), variable }
+
+/**
+ * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
+ * The answer must have the function as derivative and a constant, such as `+ C`:
+ * without it, the coach asks whether it is the only one.
+ * A wrong answer is diagnosed by differentiating it (`diagnoseAntiderivative`):
+ * a frequent mistake gets a hint where it is made, then the question again;
+ * if it comes back, the rule at that place in one step (`LinearInside` for an inside `ax + b`),
+ * or the answer checked by differentiating it.
+ * An answer no frequent mistake gives leads to each term of a sum, or to the check.
+ * Once right, the student says which mistake the first answer came from.
+ *
+ * @example
+ * <Antiderivative id="primitive" expr="3x^2 + 2x" />
+ * <Antiderivative id="primitive-t" expr="g t" variable="t" />
+ */
+step Antiderivative
+  name math/calculus/Integrate/Antiderivative
+  skill #(integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table')
+  data AntiderivativeData
+  inputs { attempt: 'expr' }
+  isAntiderivative = attempt.diff(variable).isEqual(expr)
+  constant = hasConstant(expr, attempt, variable)
+
+  prompt
+    Détermine <strong>les primitives</strong> :
+    attempt $$\int #expr \, \mathrm{d}#parse({ json: variable }) =$$ #fields.attempt
+
+  grade isAntiderivative && constant
+
+  feedback
+    at = locateMistakes(scope)
+    factor = diagnose(expr, attempt, variable).find((m) => m.code === 'coefficient')?.factor
+    answer { attempt: expr.integrate(variable).add('C') }
+    accept { expr: 'x^3', attempt: '\frac{1}{4}x^4 + K' }
+    scaffold
+      use checkByDifferentiating
+
+    mistake constant
+      when attempt.diff(variable).isEqual(expr) && !hasConstant(expr, attempt, variable)
+      tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
+      example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
+
+    mistake inner-not-divided from comesFrom
+      target = at(name)
+      hint Dérive ta primitive de <Part json={target} /> : que donne l'intérieur ?
+      choice J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={target} />
+      tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
+      use linearInsideOrCheck
+      example { expr: '\cos(3x)', attempt: '\sin(3x) + C' }
+
+    mistake inner-multiplied from comesFrom
+      target = at(name)
+      hint Dérive ta primitive de <Part json={target} /> : que donne l'intérieur ?
+      choice J'ai multiplié par la dérivée de l'intérieur de <Part json={target} /> au lieu de diviser
+      tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
+      use linearInsideOrCheck
+      example { expr: '\cos(3x)', attempt: '3\sin(3x) + C' }
+
+    mistake power-not-divided from comesFrom
+      target = at(name)
+      hint Dérive ta primitive de <Part json={target} /> : retrouves-tu <Part json={target} /> ?
+      choice J'ai augmenté l'exposant de <Part json={target} /> sans diviser par le nouvel exposant
+      tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
+      example { expr: 'x^3', attempt: 'x^4 + C' }
+
+    mistake differentiated from comesFrom
+      target = at(name)
+      hint On cherche une fonction dont la dérivée est <Part json={target} /> : dérive ta réponse pour le vérifier.
+      choice J'ai dérivé au lieu d'intégrer
+      tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
+      example { expr: 'x^3', attempt: '3x^2' }
+
+    mistake trig-sign from comesFrom
+      target = at(name)
+      hint Vérifie le signe de ta primitive de <Part json={target} /> en la dérivant.
+      choice Je me suis trompé·e de signe en intégrant <Part json={target} />
+      tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
+      example { expr: '\sin(3x)', attempt: '\frac{1}{3}\cos(3x) + C' }
+
+    mistake constant-kept from comesFrom
+      target = at(name)
+      hint Quelle fonction a pour dérivée <Part json={target} /> ?
+      choice J'ai gardé la constante <Part json={target} /> au lieu de l'intégrer
+      tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
+      example { expr: 'x + 3', attempt: '\frac{x^2}{2} + 3' }
+
+    mistake reciprocal-power-as-log from comesFrom
+      target = at(name)
+      hint Écris <Part json={target} /> comme une puissance de $#parse({ json: variable })$.
+      choice J'ai intégré <Part json={target} /> avec un logarithme
+      tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
+      example { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
+
+    mistake log-of-denominator from comesFrom
+      target = at(name)
+      hint Dérive le logarithme que tu as écrit pour <Part json={target} /> : retrouves-tu <Part json={target} /> ?
+      choice J'ai pris le logarithme du dénominateur de <Part json={target} />
+      tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
+      example { expr: '\frac{1}{x^2+1}', attempt: '\ln(x^2+1)' }
+
+    mistake product-as-product from comesFrom
+      target = at(name)
+      hint <Part json={target} /> est un produit : dérive ta réponse pour la vérifier.
+      choice J'ai intégré le produit <Part json={target} /> facteur par facteur
+      tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
+      example { expr: 'x e^x', attempt: '\frac{x^2}{2} e^x' }
+
+    mistake quotient-as-quotient from comesFrom
+      target = at(name)
+      hint <Part json={target} /> est un quotient : dérive ta réponse pour la vérifier.
+      choice J'ai divisé les primitives du numérateur et du dénominateur de <Part json={target} />
+      tip La primitive d'un quotient n'est pas le quotient des primitives.
+      example { expr: '\frac{x^2}{e^x}', attempt: '\frac{x^3}{3e^x} + C' }
+
+    mistake exponential-as-power from comesFrom
+      target = at(name)
+      hint Dans <Part json={target} />, la variable est dans l'exposant : est-ce une puissance de $#parse({ json: variable })$ ?
+      choice J'ai intégré l'exponentielle <Part json={target} /> comme une puissance
+      tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
+      example { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
+
+    mistake exponential-no-log from comesFrom
+      target = at(name)
+      hint Dérive ta primitive de <Part json={target} /> : que donne sa base ?
+      choice J'ai intégré <Part json={target} /> comme si sa base était $e$
+      tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
+      example { expr: '2^x', attempt: '2^x + C' }
+
+    mistake coefficient from comesFrom
+      hint Dérive ta réponse : tu obtiens $#(factor ?? '')$ fois la fonction à intégrer.
+      choice Je me suis trompé·e d'un facteur constant
+      tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
+      example { expr: 'x\cos(x^2)', attempt: '\sin(x^2) + C' }
+
+    guide each-term
+      when terms = listTerms(scope)
+      say Intégrons chaque terme.
+      use eachTerm
+      say On additionne leurs primitives, avec une seule constante.
+      example { expr: '3x^2 + 2x', attempt: 'x^2 + C' }
+
+    guide check
+      use checkByDifferentiating
+      example { expr: 'x^3', attempt: 'x^2 + x + C' }
+
+/**
+ * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
+ * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
+ * The factors may come in either order.
+ * After a wrong factor, the coach says what it is; after a wrong antiderivative,
+ * the student integrates the outside alone, then puts the inside back.
+ *
+ * @example
+ * <LinearInside id="interieur" f="\cos(3x)" />
+ */
+step LinearInside
+  name math/calculus/Integrate/LinearInside
+  skill analysis/integrals/table
+  data LinearInsideData
+  inputs { attemptFactor: 'expr', attemptPrimitive: 'expr' }
+  linear = findLinearInside(f, variable)!
+  inside = parse({ json: linear.inside })
+  slope = parse({ json: linear.slope })
+  outer = findOuter(f, variable)
+  box = findFactorBox(slope, { attemptFactor, attemptPrimitive })
+  // The other box holds the antiderivative of the outside.
+  right = box ? (box === 'factor' ? attemptPrimitive : attemptFactor).diff(variable).isEqual(f.multiply(slope)) : false
+
+  prompt
+    L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
+    attempt $\displaystyle \int #f \, \mathrm{d}#parse({ json: variable }) =$ #fields.attemptFactor $\cdot$ #fields.attemptPrimitive $+ C$
+
+  grade right
+
+  feedback
+    guide factor
+      when !box
+      say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
+      example { f: '\cos(3x)', attemptFactor: '3', attemptPrimitive: '\sin(3x)' }
+
+    guide outside
+      when outer
+      say Intégrons l'extérieur seul.
+      ask Antiderivative { expr: outer, variable }
+      say Remplace $#parse({ json: variable })$ par $#inside$ dans cette primitive.
+      example { f: '\cos(3x)', attemptFactor: '\frac{1}{3}', attemptPrimitive: '-\sin(3x)' }
+
+    guide differentiate
+      say Dérive ta primitive : tu dois retrouver $#f$ fois $#slope$.
+      example { f: '\frac{1}{2x+1}', attemptFactor: '\frac{1}{2}', attemptPrimitive: '\ln(x)' }
+  migration rename factor to attemptFactor, primitive to attemptPrimitive
+
+/**
+ * Asks for a definite integral.
+ * Its evaluation slips are recognised from the number, and the coach says so at once:
+ * the bounds swapped, `F(a)` forgotten, or added rather than subtracted.
+ * After any other wrong answer, the student finds the antiderivatives (`Antiderivative`, with its own help),
+ * then is asked again.
+ *
+ * @example
+ * <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+ * <Integrate id="travail" expr="F(s)" low="0" high="L" variable="s" />
+ */
+step Integrate
+  name math/calculus/Integrate
+  skill analysis/integrals/definite
+  data IntegrateData
+  inputs { attempt: 'expr' }
+  // An antiderivative at each bound, which the frequent slips of the evaluation give.
+  atHigh = evaluatePrimitive(expr, variable, high)
+  atLow = evaluatePrimitive(expr, variable, low)
+
+  prompt
+    Calcule l'<strong>intégrale définie</strong> suivante :
+    attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#parse({ json: variable }) =$$ #fields.attempt
+
+  grade attempt.isEqual(expr.integrate(variable, low, high))
+
+  feedback
+    answer { attempt: expr.integrate(variable, low, high) }
+    accept { expr: 'x', low: '1', high: '2', attempt: '1.5' }
+
+    mistake bounds-swapped
+      when attempt.isEqual(atLow.subtract(atHigh))
+      tell Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
+      example { expr: 'x', low: '0', high: '2', attempt: '-2' }
+
+    mistake lower-forgotten
+      when !atLow.isEqual(0) && attempt.isEqual(atHigh)
+      tell Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
+      example { expr: 'x', low: '1', high: '2', attempt: '2' }
+
+    mistake lower-added
+      when !atLow.isEqual(0) && attempt.isEqual(atHigh.add(atLow))
+      tell On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
+      example { expr: 'x', low: '1', high: '2', attempt: '\frac{5}{2}' }
+
+    guide antiderivative
+      ask Antiderivative { expr, variable }
+      say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
+      example { expr: 'x', low: '0', high: '2', attempt: '1' }

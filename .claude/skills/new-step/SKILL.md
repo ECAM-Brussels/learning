@@ -114,6 +114,14 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 5. Write it
 
+- A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
+  (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
+  its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#fields.length`, `#(a + b)`.
+  It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
+  edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
+  `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
+  hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
+  What the language has no clause for stays TypeScript, in the same file or in the step's `.tsx`.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.
@@ -156,8 +164,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
-  what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
-  (`Root`'s data, `RightTriangleAngle`'s ratio and angle), rather than recomputed in `prompt`, `grade` and `feedback`,
+  what the page leaves out of the data, such as a variable, is filled in once by a `v.rawTransform` (`Root`'s data),
+  and what the step computes from the data for its question, such as its expected answer, is an `asked` value
+  (`expected = …` in a `.step` file, `VectorNorm.step`, which the compiler computes once the answer is given if it reads it), rather than recomputed in `prompt`, `grade` and `feedback`,
   and never through a row of one-line helpers that each hand a piece of the data to `expr`;
   a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
   even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,
