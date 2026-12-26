@@ -44,7 +44,19 @@ export const AxisLength = $step.createStep({
 schema: { data: AxisLengthData, inputs: { attempt: 'exact' } },
 name: "math/geometry/CoordinatePythagoras/AxisLength",
 skill: "geometry/distance",
-compute: (v) => v.asked('axis', (scope) => (findDiffering(scope.P, scope.Q)[0] as 0 | 1)).asked('from', (scope) => (scope.P.components[scope.axis]!)).asked('to', (scope) => (scope.Q.components[scope.axis]!)).asked('expected', (scope) => (scope.Q.subtract(scope.P).abs().components[scope.axis]!)),
+compute: (v) => v.asked('axis', (scope) => {
+const axis = findDiffering(scope.P, scope.Q)[0] as 0 | 1
+return axis
+}).asked('from', (scope) => {
+const from = scope.P.components[scope.axis]!
+return from
+}).asked('to', (scope) => {
+const to = scope.Q.components[scope.axis]!
+return to
+}).asked('expected', (scope) => {
+const expected = scope.Q.subtract(scope.P).abs().components[scope.axis]!
+return expected
+}),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
@@ -56,11 +68,11 @@ return (<>
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.names} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'added', when: (scope) => (scope.attempt.isEqual(scope.to.add(scope.from).abs())), choice: (scope) => <>J'ai additionné les {axes[scope.axis].coordinate}</>, tip: (scope) => <>Compte les carreaux entre les deux points sur la figure.</>, examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }, ] }, 
-{ name: 'reversed', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai soustrait dans le mauvais ordre</>, tip: (scope) => <>Soustrais toujours la plus petite coordonnée de la plus grande.</>, examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }, ] }, 
+{ name: 'added', when: (scope) => (scope.attempt.isEqual(scope.to.add(scope.from).abs())), choice: (scope) => <>J'ai additionné les {axes[scope.axis].coordinate}</>, tip: (scope) => <>Compte les carreaux entre les deux points sur la figure.</>, examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5', }, ] }, 
+{ name: 'reversed', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), hint: (scope) => <><NegativeHint /></>, choice: (scope) => <>J'ai soustrait dans le mauvais ordre</>, tip: (scope) => <>Soustrais toujours la plus petite coordonnée de la plus grande.</>, examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3', }, ] }, 
 ],
 guides: [
-{ name: 'on-the-axis', steps: (g) => g.say((scope) => <>Sur {axes[scope.axis].axis}, {$step.tex`${scope.names[0]}`} est en {$step.tex`${scope.from}`} et {$step.tex`${scope.names[1]}`} en {$step.tex`${scope.to}`}.</>), examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }, ] }, 
+{ name: 'on-the-axis', steps: (g) => g.say((scope) => <>Sur {axes[scope.axis].axis}, {$step.tex`${scope.names[0]}`} est en {$step.tex`${scope.from}`} et {$step.tex`${scope.names[1]}`} en {$step.tex`${scope.to}`}.</>), examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4', }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],

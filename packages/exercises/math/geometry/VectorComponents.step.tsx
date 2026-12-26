@@ -40,7 +40,10 @@ export const VectorFromPoints = $step.createStep({
 schema: { data: VectorFromPointsData, inputs: { attemptX: 'expr', attemptY: 'expr' } },
 name: "math/geometry/VectorComponents/VectorFromPoints",
 skill: "geometry/vectors/components",
-compute: (v) => v.asked('AB', (scope) => (scope.B.subtract(scope.A))),
+compute: (v) => v.asked('AB', (scope) => {
+const AB = scope.B.subtract(scope.A)
+return AB
+}),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
@@ -49,18 +52,18 @@ return (<>
 <Show when={scope.figure}>
       <AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" />
     </Show>
-<$components.Attempt>{$step.tex`\overrightarrow{AB}`} ( {scope.fields.attemptX} ; {scope.fields.attemptY} )</$components.Attempt>
+<$components.Attempt>{$step.tex`\overrightarrow{AB}`} ( {scope.fields.attemptX}{'\u202f'}; {scope.fields.attemptY} )</$components.Attempt>
 </>)
 },
 feedback: $step.feedback({
 answer: (scope) => ({ attemptX: scope.AB.components[0]!, attemptY: scope.AB.components[1]! }),
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\overrightarrow{AB}${makeVector(scope).coordinates()}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'reversed', when: (scope) => (makeVector(scope).isEqual(scope.A.subtract(scope.B))), hint: (scope) => <>Pour aller de {$step.tex`A`} à {$step.tex`B`}, dans quel sens avance-t-on{'\u202f'}?</>, choice: (scope) => <>J'ai soustrait les coordonnées de {$step.tex`B`} de celles de {$step.tex`A`}</>, tip: (scope) => <>Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4' }, ] }, 
-{ name: 'added', when: (scope) => (makeVector(scope).isEqual(scope.A.add(scope.B))), choice: (scope) => <>J'ai additionné les coordonnées de {$step.tex`A`} et de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0' }, ] }, 
-{ name: 'copied', when: (scope) => (makeVector(scope).isEqual(scope.B)), choice: (scope) => <>J'ai recopié les coordonnées de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2' }, ] }, 
+{ name: 'reversed', when: (scope) => (makeVector(scope).isEqual(scope.A.subtract(scope.B))), hint: (scope) => <>Pour aller de {$step.tex`A`} à {$step.tex`B`}, dans quel sens avance-t-on{'\u202f'}?</>, choice: (scope) => <>J'ai soustrait les coordonnées de {$step.tex`B`} de celles de {$step.tex`A`}</>, tip: (scope) => <>Dis-toi «{'\u00a0'}arrivée moins départ{'\u00a0'}»{'\u00a0'}: les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4', }, ] }, 
+{ name: 'added', when: (scope) => (makeVector(scope).isEqual(scope.A.add(scope.B))), choice: (scope) => <>J'ai additionné les coordonnées de {$step.tex`A`} et de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0', }, ] }, 
+{ name: 'copied', when: (scope) => (makeVector(scope).isEqual(scope.B)), choice: (scope) => <>J'ai recopié les coordonnées de {$step.tex`B`}</>, tip: (scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`} sur le quadrillage.</>, examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2', }, ] }, 
 ],
 guides: [
-{ name: 'follow-the-arrow', when: (scope) => (drawable(scope.A) && drawable(scope.B)), steps: (g) => g.say((scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1' }, ] }, 
+{ name: 'follow-the-arrow', when: (scope) => (drawable(scope.A) && drawable(scope.B)), steps: (g) => g.say((scope) => <>Suis la flèche de {$step.tex`A`} à {$step.tex`B`}{'\u00a0'}: de combien avance-t-elle le long de chaque axe{'\u202f'}?</>).show((scope) => <><AxesFigure from={scope.A.N()} to={scope.B.N()} vector="\overrightarrow{AB}" names="AB" /></>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1', }, ] }, 
 { name: 'end-minus-start', steps: (g) => g.say((scope) => <>Les composantes de {$step.tex`\overrightarrow{AB}`} sont les coordonnées de {$step.tex`B`} moins celles de {$step.tex`A`}.</>), examples: [{ A: ['a', 'b'], B: ['c', 'd'], attemptX: '1', attemptY: '1' }, ] }, 
 ],
 }),
@@ -100,7 +103,10 @@ export const VectorArrow = $step.createStep({
 schema: { data: VectorArrowData, inputs: { attempt: v.tuple([v.number(), v.number()]) } },
 name: "math/geometry/VectorComponents/VectorArrow",
 skill: "geometry/vectors/components",
-compute: (v) => v.asked('expected', (scope) => (scope.components.N() as [number, number])),
+compute: (v) => v.asked('expected', (scope) => {
+const expected = scope.components.N() as [number, number]
+return expected
+}),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>

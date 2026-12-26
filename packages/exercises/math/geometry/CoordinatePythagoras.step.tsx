@@ -2,7 +2,6 @@
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
 import { schemas, type Expression, type Vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
   AxesFigure,
@@ -60,20 +59,28 @@ export const CoordinatePythagoras = $step.createStep({
 schema: { data: CoordinatePythagorasData, inputs: { attempt: 'exact' } },
 name: "math/geometry/CoordinatePythagoras",
 skill: "geometry/distance",
-compute: (v) => v.asked('AB', (scope) => (scope.B.subtract(scope.A).norm())),
+compute: (v) => v.asked('AB', (scope) => {
+const AB = scope.B.subtract(scope.A).norm()
+return AB
+}),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
 <p>Dans un repère orthonormé, on donne les points {$step.tex`A${scope.A.coordinates()}`} et {$step.tex`B${scope.B.coordinates()}`}.
     Calcule la valeur exacte de la longueur {$step.tex`AB`}.</p>
-<Show when={scope.figure}>
-      <AxesFigure from={scope.A.N()} to={scope.B.N()} names="ABC" triangle={scope.triangle} legs={scope.legs} />
-    </Show>
+{(scope.figure) ? <><AxesFigure from={scope.A.N()} to={scope.B.N()} names="ABC" triangle={scope.triangle} legs={scope.legs} />
+</> : null}
 <$components.Attempt>{$step.tex`AB =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
 feedback: $step.feedback({
-compute: (v) => v.answered('from', (scope) => (scope.A)).answered('to', (scope) => (scope.B)),
+compute: (v) => v.answered('from', (scope) => {
+const from = scope.A
+return from
+}).answered('to', (scope) => {
+const to = scope.B
+return to
+}),
 answer: (scope) => ({ attempt: scope.AB }),
 correctExamples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{25}' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [

@@ -202,7 +202,8 @@ step PythagorasEquation
 
   feedback
     answer { attempt: relation(scope, relations.right) }
-    accept { a: '3', b: '4', names: 'pqr', attempt: '3^2 + 4^2 = r^2' }
+    given { a: '3', b: '4', names: 'pqr' }
+    accept { attempt: '3^2 + 4^2 = r^2' }
 
     mistake hypotenuse
       when
@@ -213,7 +214,7 @@ step PythagorasEquation
       tip #markHypotenuse
       ask OppositeSide { a, b, c, names, rotation }
       say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
-      example { a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2' }
+      example { attempt: 'p^2 = q^2 + r^2' }
 
     ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?
 
@@ -221,7 +222,7 @@ step PythagorasEquation
       say Clique sur « Verser » et regarde où va l'eau.
       show <PythagorasWater a={a} b={b} c={c} sides={sides} />
       say Écris maintenant le théorème à nouveau.
-      example { a: '3', b: '4', names: 'pqr', attempt: 'r = p + q' }
+      example { attempt: 'r = p + q' }
   migration rename equation to attempt
 
 /**
@@ -313,7 +314,8 @@ step Pythagoras
 
   feedback
     answer { attempt: expected }
-    accept { a: '3', b: '4', attempt: '\sqrt{25}' }
+    given { a: '3', b: '4' }
+    accept { attempt: '\sqrt{25}' }
     accept { a: '1', b: '1', attempt: '\sqrt{2}' }
 
     mistake lengths
@@ -324,7 +326,7 @@ step Pythagoras
         else
           J'ai soustrait les longueurs au lieu de leurs carrés
       tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
-      example { a: '3', b: '4', attempt: '7' }
+      example { attempt: '7' }
 
     mistake other-operation
       when attempt.isEqual(expr(otherOperation[missing]).subs(known(scope)).sqrt())
@@ -334,25 +336,25 @@ step Pythagoras
         else
           J'ai additionné les carrés au lieu de les soustraire
       tip #markHypotenuse
-      example { a: '3', b: '4', attempt: '\sqrt{7}' }
+      example { attempt: '\sqrt{7}' }
 
     mistake square
       when attempt.isEqual(squareValue(scope))
       hint <SquareHint name={side} />
       choice J'ai oublié la racine carrée
       tip #sizeCheck
-      example { a: '3', b: '4', attempt: '25' }
+      example { attempt: '25' }
 
     mistake negative
       when attempt.isEqual(expected.negate())
       hint <NegativeHint />
       choice J'ai gardé la racine carrée négative
       tip #sizeCheck
-      example { a: '3', b: '4', attempt: '-5' }
+      example { attempt: '-5' }
 
     guide back-to-theorem
       say Repartons du théorème de Pythagore.
       use backToTheorem
       say Il ne reste plus qu'à trouver $#side$.
-      example { a: '3', b: '4', attempt: '6' }
+      example { attempt: '6' }
   migration rename length to attempt

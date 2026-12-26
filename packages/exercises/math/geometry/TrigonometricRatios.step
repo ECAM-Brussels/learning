@@ -113,7 +113,7 @@ const OppositeSideData = v.union([
  */
 step OppositeSide from MultipleChoice
   name math/geometry/TrigonometricRatios/OppositeSide
-  skill vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios'
+  skill #(vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
   data OppositeSideData
   found = findOpposite(scope)
   prompt

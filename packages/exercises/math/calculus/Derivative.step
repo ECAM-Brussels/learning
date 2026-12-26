@@ -152,104 +152,104 @@ step Derivative
     answer { attempt: f.diff(variable) }
     accept { f: 'x^2\sin(3x)', attempt: 'x(2\sin(3x) + 3x\cos(3x))' }
 
-    mistake from comesFrom('chain-inner-forgotten')
-      target = at('chain-inner-forgotten')
+    mistake chain-inner-forgotten from comesFrom
+      target = at(name)
       hint <Part json={target} /> est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
       choice J'ai oublié de multiplier par la dérivée de l'intérieur de <Part json={target} />
       tip On dérive une composée de l'extérieur vers l'intérieur : $\big(g(u)\big)' = g'(u) \cdot u'$.
       use breakDown
       example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x) + x^2\cos(3x)' }
 
-    mistake from comesFrom('product-as-product')
-      target = at('product-as-product')
+    mistake product-as-product from comesFrom
+      target = at(name)
       hint Regarde le produit <Part json={target} /> : comment dérive-t-on un produit ?
       choice J'ai dérivé le produit <Part json={target} /> facteur par facteur
       tip La dérivée d'un produit n'est pas le produit des dérivées : $(uv)' = u'v + uv'$.
       use breakDown
       example { f: 'x^2\sin(3x)', attempt: '2x \cdot 3\cos(3x)' }
 
-    mistake from comesFrom('product-one-term')
-      target = at('product-one-term')
+    mistake product-one-term from comesFrom
+      target = at(name)
       hint Regarde le produit <Part json={target} /> : combien de termes a la dérivée d'un produit ?
       choice J'ai oublié un des deux termes de la dérivée du produit <Part json={target} />
       tip Chaque facteur est dérivé à son tour : $(uv)' = u'v + uv'$.
       use breakDown
       example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x)' }
 
-    mistake from comesFrom('quotient-sign')
-      target = at('quotient-sign')
+    mistake quotient-sign from comesFrom
+      target = at(name)
       hint Regarde le numérateur de la dérivée de <Part json={target} /> : dans quel ordre viennent ses termes ?
       choice J'ai inversé les termes du numérateur de la dérivée de <Part json={target} />
       tip Le terme où l'on dérive le numérateur vient en premier : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
       use breakDown
       example { f: '\frac{e^{2x}}{x+1}', attempt: '\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }
 
-    mistake from comesFrom('quotient-no-square')
-      target = at('quotient-no-square')
+    mistake quotient-no-square from comesFrom
+      target = at(name)
       hint Regarde le dénominateur de la dérivée de <Part json={target} />.
       choice J'ai oublié le carré au dénominateur de la dérivée de <Part json={target} />
       tip Le dénominateur est élevé au carré : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
       use breakDown
       example { f: '\frac{x}{x+1}', attempt: '\frac{1}{x+1}' }
 
-    mistake from comesFrom('quotient-as-quotient')
-      target = at('quotient-as-quotient')
+    mistake quotient-as-quotient from comesFrom
+      target = at(name)
       hint Regarde le quotient <Part json={target} /> : comment dérive-t-on un quotient ?
       choice J'ai divisé la dérivée du numérateur de <Part json={target} /> par celle de son dénominateur
       tip La dérivée d'un quotient n'est pas le quotient des dérivées : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
       use breakDown
       example { f: '\frac{x^2}{x+1}', attempt: '2x' }
 
-    mistake from comesFrom('power-exponent-kept')
-      target = at('power-exponent-kept')
+    mistake power-exponent-kept from comesFrom
+      target = at(name)
       hint Regarde l'exposant dans la dérivée de <Part json={target} />.
       choice J'ai gardé l'exposant de <Part json={target} /> au lieu de le diminuer de 1
       tip L'exposant descend en coefficient et diminue de 1 : $(x^n)' = n x^{n-1}$.
       use breakDown
       example { f: 'x^3 - 2x', attempt: '3x^3 - 2' }
 
-    mistake from comesFrom('power-no-coefficient')
-      target = at('power-no-coefficient')
+    mistake power-no-coefficient from comesFrom
+      target = at(name)
       hint Dans la dérivée de <Part json={target} />, où est passé l'exposant ?
       choice J'ai oublié de multiplier par l'exposant dans la dérivée de <Part json={target} />
       tip L'exposant descend en coefficient : $(x^n)' = n x^{n-1}$.
       use breakDown
       example { f: 'x^3 - 2x', attempt: 'x^2 - 2' }
 
-    mistake from comesFrom('trig-sign')
-      target = at('trig-sign')
+    mistake trig-sign from comesFrom
+      target = at(name)
       hint Vérifie le signe de la dérivée de <Part json={target} />.
       choice Je me suis trompé·e de signe en dérivant <Part json={target} />
       tip Seule la dérivée du cosinus a un signe moins : $(\sin x)' = \cos x$ et $(\cos x)' = -\sin x$.
       use breakDown
       example { f: '\sqrt{x}\cos(x)', attempt: '\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x' }
 
-    mistake from comesFrom('constant-kept')
-      target = at('constant-kept')
+    mistake constant-kept from comesFrom
+      target = at(name)
       hint Que vaut la dérivée de <Part json={target} /> ?
       choice J'ai gardé la constante <Part json={target} />
       tip Une constante ne varie pas : sa dérivée est nulle.
       use breakDown
       example { f: 'x^2 + 3', attempt: '2x + 3' }
 
-    mistake from comesFrom('exponential-as-power')
-      target = at('exponential-as-power')
+    mistake exponential-as-power from comesFrom
+      target = at(name)
       hint Dans <Part json={target} />, la variable est dans l'exposant : est-ce une puissance de $#expr({ json: variable })$ ?
       choice J'ai dérivé l'exponentielle <Part json={target} /> comme une puissance
       tip Une exponentielle n'est pas une puissance de $x$ : $(e^x)' = e^x$ et $(a^x)' = a^x \ln a$.
       use breakDown
       example { f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \cdot 2x' }
 
-    mistake from comesFrom('exponential-no-log')
-      target = at('exponential-no-log')
+    mistake exponential-no-log from comesFrom
+      target = at(name)
       hint Regarde la base de <Part json={target} /> : est-ce $e$ ?
       choice J'ai dérivé <Part json={target} /> comme si sa base était $e$
       tip Une autre base que $e$ donne un logarithme : $(a^x)' = a^x \ln a$.
       use breakDown
       example { f: '2^x', attempt: '2^x' }
 
-    mistake from comesFrom('log-base-forgotten')
-      target = at('log-base-forgotten')
+    mistake log-base-forgotten from comesFrom
+      target = at(name)
       hint Regarde la base du logarithme <Part json={target} />.
       choice J'ai dérivé <Part json={target} /> comme le logarithme népérien
       tip Une autre base que $e$ divise par son logarithme : $(\log_a x)' = \frac{1}{x \ln a}$.

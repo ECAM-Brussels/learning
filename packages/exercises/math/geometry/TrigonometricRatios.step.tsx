@@ -105,7 +105,7 @@ const OppositeSideData = v.union([
 export const OppositeSide = $step.createDerivedStep(MultipleChoice, {
 schema: OppositeSideData,
 name: "math/geometry/TrigonometricRatios/OppositeSide",
-skill: (scope) => (scope.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios'),
+skill: (scope) => ((scope.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')),
 data: (scope) => {
 $step.checkModuleName<typeof scope>()('hat')
 $step.checkModuleName<typeof scope>()('tex')
@@ -131,7 +131,10 @@ shuffle: true,
 }))($step.flatScope({ found: findOpposite(scope) }, scope))
 },
 feedback: $step.feedback({
-compute: (v) => v.answered('found', (scope) => (findOpposite(scope))),
+compute: (v) => v.answered('found', (scope) => {
+const found = findOpposite(scope)
+return found
+}),
 guides: [
 { name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$step.tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$step.tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
 { name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$step.tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 

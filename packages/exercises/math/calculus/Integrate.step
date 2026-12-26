@@ -132,7 +132,7 @@ const AntiderivativeData = withVariable(
  */
 step Antiderivative
   name math/calculus/Integrate/Antiderivative
-  skill integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table'
+  skill #(integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table')
   data AntiderivativeData
   inputs { attempt: 'expr' }
   isAntiderivative = attempt.diff(variable).isEqual(expr)
@@ -149,113 +149,104 @@ step Antiderivative
     factor = diagnose(expr, attempt, variable).find((m) => m.code === 'coefficient')?.factor
     answer { attempt: expr.integrate(variable).add('C') }
     accept { expr: 'x^3', attempt: '\frac{1}{4}x^4 + K' }
+    scaffold
+      use checkByDifferentiating
 
     mistake constant
       when (await attempt.diff(variable).isEqual(expr)) && !(await hasConstant(expr, attempt, variable))
       tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
       example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
 
-    mistake from comesFrom('inner-not-divided')
-      target = at('inner-not-divided')
+    mistake inner-not-divided from comesFrom
+      target = at(name)
       hint Dérive ta primitive de <Part json={target} /> : que donne l'intérieur ?
       choice J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={target} />
       tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
       example { expr: '\cos(3x)', attempt: '\sin(3x) + C' }
 
-    mistake from comesFrom('inner-multiplied')
-      target = at('inner-multiplied')
+    mistake inner-multiplied from comesFrom
+      target = at(name)
       hint Dérive ta primitive de <Part json={target} /> : que donne l'intérieur ?
       choice J'ai multiplié par la dérivée de l'intérieur de <Part json={target} /> au lieu de diviser
       tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
       example { expr: '\cos(3x)', attempt: '3\sin(3x) + C' }
 
-    mistake from comesFrom('power-not-divided')
-      target = at('power-not-divided')
+    mistake power-not-divided from comesFrom
+      target = at(name)
       hint Dérive ta primitive de <Part json={target} /> : retrouves-tu <Part json={target} /> ?
       choice J'ai augmenté l'exposant de <Part json={target} /> sans diviser par le nouvel exposant
       tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
-      use checkByDifferentiating
       example { expr: 'x^3', attempt: 'x^4 + C' }
 
-    mistake from comesFrom('differentiated')
-      target = at('differentiated')
+    mistake differentiated from comesFrom
+      target = at(name)
       hint On cherche une fonction dont la dérivée est <Part json={target} /> : dérive ta réponse pour le vérifier.
       choice J'ai dérivé au lieu d'intégrer
       tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
-      use checkByDifferentiating
       example { expr: 'x^3', attempt: '3x^2' }
 
-    mistake from comesFrom('trig-sign')
-      target = at('trig-sign')
+    mistake trig-sign from comesFrom
+      target = at(name)
       hint Vérifie le signe de ta primitive de <Part json={target} /> en la dérivant.
       choice Je me suis trompé·e de signe en intégrant <Part json={target} />
       tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
-      use checkByDifferentiating
       example { expr: '\sin(3x)', attempt: '\frac{1}{3}\cos(3x) + C' }
 
-    mistake from comesFrom('constant-kept')
-      target = at('constant-kept')
+    mistake constant-kept from comesFrom
+      target = at(name)
       hint Quelle fonction a pour dérivée <Part json={target} /> ?
       choice J'ai gardé la constante <Part json={target} /> au lieu de l'intégrer
       tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
-      use checkByDifferentiating
       example { expr: 'x + 3', attempt: '\frac{x^2}{2} + 3' }
 
-    mistake from comesFrom('reciprocal-power-as-log')
-      target = at('reciprocal-power-as-log')
+    mistake reciprocal-power-as-log from comesFrom
+      target = at(name)
       hint Écris <Part json={target} /> comme une puissance de $#parse({ json: variable })$.
       choice J'ai intégré <Part json={target} /> avec un logarithme
       tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
-      use checkByDifferentiating
       example { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
 
-    mistake from comesFrom('log-of-denominator')
-      target = at('log-of-denominator')
+    mistake log-of-denominator from comesFrom
+      target = at(name)
       hint Dérive le logarithme que tu as écrit pour <Part json={target} /> : retrouves-tu <Part json={target} /> ?
       choice J'ai pris le logarithme du dénominateur de <Part json={target} />
       tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
-      use checkByDifferentiating
       example { expr: '\frac{1}{x^2+1}', attempt: '\ln(x^2+1)' }
 
-    mistake from comesFrom('product-as-product')
-      target = at('product-as-product')
+    mistake product-as-product from comesFrom
+      target = at(name)
       hint <Part json={target} /> est un produit : dérive ta réponse pour la vérifier.
       choice J'ai intégré le produit <Part json={target} /> facteur par facteur
       tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
-      use checkByDifferentiating
       example { expr: 'x e^x', attempt: '\frac{x^2}{2} e^x' }
 
-    mistake from comesFrom('quotient-as-quotient')
-      target = at('quotient-as-quotient')
+    mistake quotient-as-quotient from comesFrom
+      target = at(name)
       hint <Part json={target} /> est un quotient : dérive ta réponse pour la vérifier.
       choice J'ai divisé les primitives du numérateur et du dénominateur de <Part json={target} />
       tip La primitive d'un quotient n'est pas le quotient des primitives.
-      use checkByDifferentiating
       example { expr: '\frac{x^2}{e^x}', attempt: '\frac{x^3}{3e^x} + C' }
 
-    mistake from comesFrom('exponential-as-power')
-      target = at('exponential-as-power')
+    mistake exponential-as-power from comesFrom
+      target = at(name)
       hint Dans <Part json={target} />, la variable est dans l'exposant : est-ce une puissance de $#parse({ json: variable })$ ?
       choice J'ai intégré l'exponentielle <Part json={target} /> comme une puissance
       tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
-      use checkByDifferentiating
       example { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
 
-    mistake from comesFrom('exponential-no-log')
-      target = at('exponential-no-log')
+    mistake exponential-no-log from comesFrom
+      target = at(name)
       hint Dérive ta primitive de <Part json={target} /> : que donne sa base ?
       choice J'ai intégré <Part json={target} /> comme si sa base était $e$
       tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
-      use checkByDifferentiating
       example { expr: '2^x', attempt: '2^x + C' }
 
-    mistake from comesFrom('coefficient')
+    mistake coefficient from comesFrom
       hint Dérive ta réponse : tu obtiens $#(factor ?? '')$ fois la fonction à intégrer.
       choice Je me suis trompé·e d'un facteur constant
       tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
-      use checkByDifferentiating
       example { expr: 'x\cos(x^2)', attempt: '\sin(x^2) + C' }
 
     guide each-term

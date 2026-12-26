@@ -49,31 +49,32 @@ step VectorFromPoints
     <Show when={figure}>
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
     </Show>
-    attempt $\overrightarrow{AB}$ ( #fields.attemptX ; #fields.attemptY )
+    attempt $\overrightarrow{AB}$ ( #fields.attemptX ; #fields.attemptY )
 
   grade [attemptX.isEqual(AB.components[0]!), attemptY.isEqual(AB.components[1]!)]
 
   feedback
     answer { attemptX: AB.components[0]!, attemptY: AB.components[1]! }
+    given { A: ['1', '-2'], B: ['4', '2'] }
 
     mistake reversed
       when makeVector(scope).isEqual(A.subtract(B))
       hint Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
       choice J'ai soustrait les coordonnées de $B$ de celles de $A$
       tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
-      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '-3', attemptY: '-4' }
+      example { attemptX: '-3', attemptY: '-4' }
 
     mistake added
       when makeVector(scope).isEqual(A.add(B))
       choice J'ai additionné les coordonnées de $A$ et de $B$
       tip Suis la flèche de $A$ à $B$ sur le quadrillage.
-      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '5', attemptY: '0' }
+      example { attemptX: '5', attemptY: '0' }
 
     mistake copied
       when makeVector(scope).isEqual(B)
       choice J'ai recopié les coordonnées de $B$
       tip Suis la flèche de $A$ à $B$ sur le quadrillage.
-      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '4', attemptY: '2' }
+      example { attemptX: '4', attemptY: '2' }
 
     ask Tu avais d'abord trouvé $\overrightarrow{AB}#makeVector(scope).coordinates()$. D'où venait cette réponse ?
 
@@ -81,7 +82,7 @@ step VectorFromPoints
       when drawable(A) && drawable(B)
       say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
       show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
-      example { A: ['1', '-2'], B: ['4', '2'], attemptX: '1', attemptY: '1' }
+      example { attemptX: '1', attemptY: '1' }
 
     guide end-minus-start
       say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.

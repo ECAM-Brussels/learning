@@ -1,5 +1,4 @@
 import { schemas, type Expression, type Vector } from '@learning/core'
-import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
   AxesFigure,
@@ -66,9 +65,8 @@ step CoordinatePythagoras
   prompt
     Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
     Calcule la valeur exacte de la longueur $AB$.
-    <Show when={figure}>
+    if figure
       <AxesFigure from={A.N()} to={B.N()} names="ABC" triangle={triangle} legs={legs} />
-    </Show>
     attempt $AB =$ #fields.attempt
 
   grade attempt.isEqual(AB)

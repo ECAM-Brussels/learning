@@ -60,21 +60,22 @@ step AxisLength
 
   feedback
     answer { attempt: expected }
+    given { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }
 
     mistake added
       when attempt.isEqual(to.add(from).abs())
       choice J'ai additionné les #axes[axis].coordinate
       tip Compte les carreaux entre les deux points sur la figure.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
+      example { attempt: '5' }
 
     mistake reversed
       when attempt.isEqual(expected.negate())
       hint <NegativeHint />
       choice J'ai soustrait dans le mauvais ordre
       tip Soustrais toujours la plus petite coordonnée de la plus grande.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }
+      example { attempt: '-3' }
 
     guide on-the-axis
       say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
+      example { attempt: '4' }
   migration rename length to attempt

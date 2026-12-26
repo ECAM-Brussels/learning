@@ -71,7 +71,19 @@ export const VectorNorm = $step.createStep({
 schema: { data: VectorNormData, inputs: { attempt: 'exact' } },
 name: "math/geometry/VectorNorm",
 skill: "geometry/vectors/norm",
-compute: (v) => v.asked('from', (scope) => (scope.A ?? vector(['0', '0']))).asked('to', (scope) => (scope.B ?? scope.components ?? scope.from)).asked('expected', (scope) => (scope.to.subtract(scope.from).norm())).asked('name', (scope) => (scope.A ? '\\overrightarrow{AB}' : '\\vec v')),
+compute: (v) => v.asked('from', (scope) => {
+const from = scope.A ?? vector(['0', '0'])
+return from
+}).asked('to', (scope) => {
+const to = scope.B ?? scope.components ?? scope.from
+return to
+}).asked('expected', (scope) => {
+const expected = scope.to.subtract(scope.from).norm()
+return expected
+}).asked('name', (scope) => {
+const name = scope.A ? '\\overrightarrow{AB}' : '\\vec v'
+return name
+}),
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>

@@ -114,7 +114,13 @@ export const Factor = $step.createStep({
 schema: { data: FactorData, inputs: { attempt: 'polynomial' } },
 name: "math/algebra/Factor",
 skill: (scope) => (techniqueFor(scope.expr, scope.variable)),
-compute: (v) => v.answered('equal', (scope) => (scope.attempt.isEqual(scope.expr))).answered('factored', (scope) => (scope.attempt.isFactored())),
+compute: (v) => v.answered('equal', (scope) => {
+const equal = scope.attempt.isEqual(scope.expr)
+return equal
+}).answered('factored', (scope) => {
+const factored = scope.attempt.isFactored()
+return factored
+}),
 options: { video: 'https://youtube.com/embed/32u4Pr0-XDk' },
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
@@ -124,7 +130,13 @@ return (<>
 </>)
 },
 feedback: $step.feedback({
-compute: (v) => v.answered('reducible', (scope) => (scope.equal ? reducibleFactor(scope.attempt, scope.expr) : null)).answered('technique', (scope) => (techniqueFor(scope.expr, scope.variable))),
+compute: (v) => v.answered('reducible', (scope) => {
+const reducible = scope.equal ? reducibleFactor(scope.attempt, scope.expr) : null
+return reducible
+}).answered('technique', (scope) => {
+const technique = techniqueFor(scope.expr, scope.variable)
+return technique
+}),
 correctExamples: [{ expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }, { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }, ],
 explain: [
 { name: 'not-equal', when: (scope) => (!scope.equal), say: (scope) => <>
