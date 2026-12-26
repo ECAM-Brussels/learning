@@ -166,6 +166,8 @@ const stepCode = (keywords: string, name = 'keyword.control.step') => ({
   patterns: [{ include: 'source.tsx' }],
 })
 
+type Rule = LanguageRegistration['patterns'][number]
+
 /** A value inserted into Python, `#{n + 1}`, and `\#{`, which writes the sign. */
 const pythonValue = {
   begin: '#\\{',
@@ -175,7 +177,7 @@ const pythonValue = {
   contentName: 'meta.embedded.expression.step',
   patterns: [{ include: 'source.tsx' }],
 }
-const python = [
+const python: Rule[] = [
   { match: '\\\\#\\{', name: 'constant.character.escape.step' },
   pythonValue,
   { include: 'source.python' },
@@ -194,7 +196,7 @@ const pythonBlock = (keywords: string) => ({
  * The lines of a Python exercise's `check`: calls of the student's function, in Python,
  * or a phrase, `f(2) returns 4`, `shows 21`, `output equals …`, `code doesn't call min`, each followed by its settings.
  */
-const pythonCheck = {
+const pythonCheck: Rule = {
   begin: '^(\\s+)(check)\\b',
   end: '^(?!\\1\\s+\\S)(?=\\s*\\S)',
   beginCaptures: { 2: { name: 'keyword.control.step' } },
