@@ -1,6 +1,6 @@
 // Generated from CoordinatePythagoras.step by @learning/step: edit that file, then run `bun run steps`.
-import * as $step from '@learning/core'
-import * as $components from '@learning/components'
+import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { Attempt as $Attempt } from '@learning/components'
 import { AxesFigure, rightTriangleScaffold } from './distance'
 import { CoordinatePythagorasData, distance } from './CoordinatePythagoras.helpers'
 /**
@@ -23,7 +23,7 @@ import { CoordinatePythagorasData, distance } from './CoordinatePythagoras.helpe
  * <CoordinatePythagoras id="distance-coordonnees" A={['-3', '1']} B={['2', '-1']} figure={false} />
  * With letters as coordinates, nothing is drawn, and the remediation goes straight to `Pythagoras`.
  */
-export const CoordinatePythagoras = $step.createStep({
+export const CoordinatePythagoras = $createStep({
 schema: { data: CoordinatePythagorasData, inputs: { attempt: 'exact' } },
 name: "math/geometry/CoordinatePythagoras",
 skill: "geometry/distance",
@@ -32,16 +32,16 @@ const AB = scope.B.subtract(scope.A).norm()
 return AB
 }),
 prompt: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
+const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-<p>Dans un repère orthonormé, on donne les points {$step.tex`A${scope.A.coordinates()}`} et {$step.tex`B${scope.B.coordinates()}`}.
-    Calcule la valeur exacte de la longueur {$step.tex`AB`}.</p>
+<p>Dans un repère orthonormé, on donne les points {$tex`A${scope.A.coordinates()}`} et {$tex`B${scope.B.coordinates()}`}.
+    Calcule la valeur exacte de la longueur {$tex`AB`}.</p>
 {(scope.figure) ? <><AxesFigure from={scope.A.N()} to={scope.B.N()} names="ABC" triangle={scope.triangle} legs={scope.legs} />
 </> : null}
-<$components.Attempt>{$step.tex`AB =`} {scope.fields.attempt}</$components.Attempt>
+<$Attempt>{$tex`AB =`} {scope.fields.attempt}</$Attempt>
 </>)
 },
-feedback: $step.feedback({
+feedback: $feedback({
 compute: (v) => v.answered('from', (scope) => {
 const from = scope.A
 return from
@@ -51,7 +51,7 @@ return to
 }),
 answer: (scope) => ({ attempt: scope.AB }),
 correctExamples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{25}', }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+ask: (scope) => <>Tu avais d'abord trouvé {$tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { ...distance.lengths, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7', }, ] }, 
 { ...distance.square, examples: [{ A: ['1', '1'], B: ['-2', '5'], attempt: '\\sqrt{7}' }, ] }, 
 { ...distance.sum, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}', }, ] }, 
@@ -61,18 +61,18 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D
 { ...distance.negative, examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '-5', }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', steps: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$step.tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6', }, ] }, 
+{ name: 'right-triangle', steps: (g) => g.use(rightTriangleScaffold).say((scope) => <>C'est la longueur {$tex`AB`} demandée.</>), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '6', }, ] }, 
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
 grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
 return (scope.attempt.isEqual(scope.AB)
 )
 },
 })
 void (() => {
-const read = $step.checkRead([distance.lengths, distance.square, distance.sum, distance.root, distance.originB, distance.originA, distance.negative, rightTriangleScaffold, ])
+const read = $checkRead([distance.lengths, distance.square, distance.sum, distance.root, distance.originB, distance.originA, distance.negative, rightTriangleScaffold, ])
 read('from')
 read('to')
 })

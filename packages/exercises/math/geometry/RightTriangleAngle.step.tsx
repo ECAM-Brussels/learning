@@ -1,6 +1,6 @@
 // Generated from RightTriangleAngle.step by @learning/step: edit that file, then run `bun run steps`.
-import * as $step from '@learning/core'
-import * as $components from '@learning/components'
+import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { Attempt as $Attempt } from '@learning/components'
 import { describeRounding, expr, gives, schemas } from '@learning/core'
 import { known, RightTriangleFigure } from './RightTriangle'
 import { AngleRelation, sameAngle, sidesOfAngle } from './TrigonometricRatios'
@@ -37,7 +37,7 @@ import {
  * <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
  * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
  */
-export const RightTriangleAngle = $step.createStep({
+export const RightTriangleAngle = $createStep({
 schema: { data: RightTriangleAngleData, inputs: { attempt: schemas.expr } },
 name: "math/geometry/RightTriangleAngle",
 skill: "geometry/trigonometry/angle",
@@ -64,12 +64,12 @@ const tolerance = 10 ** -scope.decimals
 return tolerance
 }),
 prompt: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
+const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-{(scope.exact) ? <><p>Le triangle {$step.tex`${scope.vertices}`} est rectangle en {$step.tex`${scope.vertices[2]}`}.
-      Calcule la valeur exacte de l'angle {$step.tex`\widehat{${scope.angle}}`}, {scope.unitWords}.</p>
-</> : <><p>Le triangle {$step.tex`${scope.vertices}`} est rectangle en {$step.tex`${scope.vertices[2]}`}.
-      Calcule la mesure de l'angle {$step.tex`\widehat{${scope.angle}}`}, {scope.unitWords}, arrondie {describeRounding(scope.decimals)}.</p>
+{(scope.exact) ? <><p>Le triangle {$tex`${scope.vertices}`} est rectangle en {$tex`${scope.vertices[2]}`}.
+      Calcule la valeur exacte de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}.</p>
+</> : <><p>Le triangle {$tex`${scope.vertices}`} est rectangle en {$tex`${scope.vertices[2]}`}.
+      Calcule la mesure de l'angle {$tex`\widehat{${scope.angle}}`}, {scope.unitWords}, arrondie {describeRounding(scope.decimals)}.</p>
 </>}
 <RightTriangleFigure
       a={scope.a}
@@ -80,42 +80,42 @@ return (<>
       vertices={scope.vertices}
       rotation={scope.rotation}
     />
-<$components.Attempt>{$step.tex`\widehat{${scope.angle}} =`} {scope.fields.attempt}{$step.tex`${scope.unitMark}`}</$components.Attempt>
+<$Attempt>{$tex`\widehat{${scope.angle}} =`} {scope.fields.attempt}{$tex`${scope.unitMark}`}</$Attempt>
 </>)
 },
-feedback: $step.feedback({
+feedback: $feedback({
 compute: (v) => v.answered('rounding', (scope) => {
 const rounding = findRounding(scope)
 return rounding
 }),
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\\arcsin(\\frac{5}{13})' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\widehat{${scope.angle}} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'not-rounded', when: (scope) => (scope.attempt.isEqual(scope.expected, scope.tolerance)), tell: (scope) => <>{(scope.exact) ? <>Ta réponse est une valeur approchée de {$step.tex`\widehat{${scope.angle}}`}, mais il faut sa valeur exacte.</> : <>Il faut l'arrondir {describeRounding(scope.decimals)}.</>}</>, tellAgain: (scope) => <>{(scope.exact) ? <>Écris {$step.tex`\widehat{${scope.angle}}`} sans l'arrondir{'\u00a0'}: avec {$step.tex`${scope.ratio.inverse}`}, ou comme un angle remarquable.</> : <>Arrondir {describeRounding(scope.decimals)}, c'est {describeRoundingRule(scope.decimals)}{'\u00a0'}: {$step.tex`${expr(scope.expected.N(scope.decimals + 2))}\ldots`} devient {$step.tex`${expr(scope.expected.N(scope.decimals))}`}.</>}</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '53.13', }, ] }, 
+ask: (scope) => <>Tu avais d'abord trouvé {$tex`\widehat{${scope.angle}} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+{ name: 'not-rounded', when: (scope) => (scope.attempt.isEqual(scope.expected, scope.tolerance)), tell: (scope) => <>{(scope.exact) ? <>Ta réponse est une valeur approchée de {$tex`\widehat{${scope.angle}}`}, mais il faut sa valeur exacte.</> : <>Il faut l'arrondir {describeRounding(scope.decimals)}.</>}</>, tellAgain: (scope) => <>{(scope.exact) ? <>Écris {$tex`\widehat{${scope.angle}}`} sans l'arrondir{'\u00a0'}: avec {$tex`${scope.ratio.inverse}`}, ou comme un angle remarquable.</> : <>Arrondir {describeRounding(scope.decimals)}, c'est {describeRoundingRule(scope.decimals)}{'\u00a0'}: {$tex`${expr(scope.expected.N(scope.decimals + 2))}\ldots`} devient {$tex`${expr(scope.expected.N(scope.decimals))}`}.</>}</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '53.13', }, ] }, 
 { name: 'rounded-to-fewer', when: async (scope) => ((await findRounding(scope)) !== null), tell: (scope) => <>Tu as arrondi {describeRounding(scope.rounding ?? 0)}, mais il faut arrondir {describeRounding(scope.decimals)}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '53', }, ] }, 
 { name: 'ratio-rounded', when: async (scope) => ((await findRatioRounding(scope, scope.attempt)) !== undefined), tell: (scope) => <>Tu as arrondi {scope.ratio.its} avant de calculer l'angle{'\u00a0'}: garde sa valeur exacte, et n'arrondis que l'angle.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '52.4', }, ] }, 
 { name: 'other-unit', when: (scope) => (gives(scope.attempt, [scope.unit === 'degrees' ? scope.radians : scope.radians.toDegrees()], { error: scope.tolerance })), tell: (scope) => <>Ta réponse est en {scope.otherUnit}{'\u00a0'}: vérifie le mode de ta calculatrice.</>, tellAgain: (scope) => <>Ta calculatrice est toujours en {scope.otherUnit}{'\u00a0'}: passe-la en mode {(scope.unit === 'degrees' ? 'DEG' : 'RAD')}, puis calcule à nouveau.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '0.93', }, ] }, 
 { name: 'opposite-adjacent', when: (scope) => (gives(scope.attempt, [scope.complement, ...angleFrom(scope, scope.ratio.inverse, scope.ratio.den, scope.ratio.num)], { error: scope.tolerance, except: scope.expected })), choice: (scope) => <>J'ai confondu le côté opposé et le côté adjacent</>, tip: (scope) => <>Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '36.9', }, ] }, 
-{ name: 'wrong-ratio', when: (scope) => (gives(scope.attempt, findOtherRatioAngles(scope), { error: scope.tolerance, except: scope.expected })), choice: (scope) => <>J'ai pris le mauvais rapport{'\u00a0'}: {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}</>, tip: (scope) => <>Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent {$step.tex`\sin`}, {$step.tex`\cos`} ou {$step.tex`\tan`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '48.6', }, ] }, 
-{ name: 'ratio', when: (scope) => (gives(scope.attempt, [scope.ratio.value], { error: scope.tolerance, except: scope.expected })), hint: (scope) => <>Ta réponse est-elle l'angle {$step.tex`\widehat{${scope.angle}}`}, ou {scope.ratio.its}{'\u202f'}?</>, choice: (scope) => <>J'ai donné {scope.ratio.the} au lieu de l'angle</>, tip: (scope) => <>Vérifie que ta réponse peut être un angle aigu{'\u00a0'}: entre {$step.tex`0`} et {$step.tex`${(scope.unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')}`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '1.33', }, ] }, 
+{ name: 'wrong-ratio', when: (scope) => (gives(scope.attempt, findOtherRatioAngles(scope), { error: scope.tolerance, except: scope.expected })), choice: (scope) => <>J'ai pris le mauvais rapport{'\u00a0'}: {$tex`\sin`}, {$tex`\cos`} ou {$tex`\tan`}</>, tip: (scope) => <>Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent {$tex`\sin`}, {$tex`\cos`} ou {$tex`\tan`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '48.6', }, ] }, 
+{ name: 'ratio', when: (scope) => (gives(scope.attempt, [scope.ratio.value], { error: scope.tolerance, except: scope.expected })), hint: (scope) => <>Ta réponse est-elle l'angle {$tex`\widehat{${scope.angle}}`}, ou {scope.ratio.its}{'\u202f'}?</>, choice: (scope) => <>J'ai donné {scope.ratio.the} au lieu de l'angle</>, tip: (scope) => <>Vérifie que ta réponse peut être un angle aigu{'\u00a0'}: entre {$tex`0`} et {$tex`${(scope.unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')}`}.</>, examples: [{ a: '4', b: '3', angle: 'A', attempt: '1.33', }, ] }, 
 ],
 guides: [
-{ name: 'sides-of-angle', steps: (g) => g.say((scope) => <>Repérons les côtés vus de l'angle {$step.tex`\widehat{${scope.angle}}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis l'égalité qui donne {$step.tex`\widehat{${scope.angle}}`}.</>).ask(AngleRelation, (scope) => (sameAngle(scope))).say((scope) => <>Avec cette égalité, calcule à nouveau {$step.tex`\widehat{${scope.angle}}`}.</>), examples: [{ a: '4', b: '3', angle: 'A', attempt: '40', }, ] }, 
+{ name: 'sides-of-angle', steps: (g) => g.say((scope) => <>Repérons les côtés vus de l'angle {$tex`\widehat{${scope.angle}}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis l'égalité qui donne {$tex`\widehat{${scope.angle}}`}.</>).ask(AngleRelation, (scope) => (sameAngle(scope))).say((scope) => <>Avec cette égalité, calcule à nouveau {$tex`\widehat{${scope.angle}}`}.</>), examples: [{ a: '4', b: '3', angle: 'A', attempt: '40', }, ] }, 
 ],
 }),
 migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } }), ],
 grade: async (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-$step.checkModuleName<typeof scope>()('expr')
-$step.checkModuleName<typeof scope>()('known')
-$step.checkModuleName<typeof scope>()('describeRounding')
-$step.checkModuleName<typeof scope>()('findRounding')
-$step.checkModuleName<typeof scope>()('describeRoundingRule')
-$step.checkModuleName<typeof scope>()('findRatioRounding')
-$step.checkModuleName<typeof scope>()('gives')
-$step.checkModuleName<typeof scope>()('angleFrom')
-$step.checkModuleName<typeof scope>()('findOtherRatioAngles')
-$step.checkModuleName<typeof scope>()('sameAngle')
+const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkModuleName<typeof scope>()('expr')
+$checkModuleName<typeof scope>()('known')
+$checkModuleName<typeof scope>()('describeRounding')
+$checkModuleName<typeof scope>()('findRounding')
+$checkModuleName<typeof scope>()('describeRoundingRule')
+$checkModuleName<typeof scope>()('findRatioRounding')
+$checkModuleName<typeof scope>()('gives')
+$checkModuleName<typeof scope>()('angleFrom')
+$checkModuleName<typeof scope>()('findOtherRatioAngles')
+$checkModuleName<typeof scope>()('sameAngle')
 return (
     scope.exact
       ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]

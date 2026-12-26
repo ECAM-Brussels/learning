@@ -1,6 +1,6 @@
 // Generated from TrigonometricRatios.step by @learning/step: edit that file, then run `bun run steps`.
-import * as $step from '@learning/core'
-import * as $components from '@learning/components'
+import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { Attempt as $Attempt } from '@learning/components'
 import { MultipleChoice, tex } from '@learning/core'
 import * as v from 'valibot'
 import { RightTriangleFigure, type Side } from './RightTriangle'
@@ -26,17 +26,17 @@ import {
  * <OppositeSide a="4" b="3" vertices="ABC" vertex="A" />
  * <OppositeSide a="3" b="4" names="pqr" />
  */
-export const OppositeSide = $step.createDerivedStep(MultipleChoice, {
+export const OppositeSide = $createDerivedStep(MultipleChoice, {
 schema: OppositeSideData,
 name: "math/geometry/TrigonometricRatios/OppositeSide",
 skill: (scope) => ((scope.vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')),
 data: (scope) => {
-$step.checkModuleName<typeof scope>()('hat')
-$step.checkModuleName<typeof scope>()('tex')
-$step.checkModuleName<typeof scope>()('findOpposite')
+$checkModuleName<typeof scope>()('hat')
+$checkModuleName<typeof scope>()('tex')
+$checkModuleName<typeof scope>()('findOpposite')
 return ((scope) => ({
 prompt: <>
-{(scope.found.position !== 2) ? <><p>Quel côté est opposé à l'angle {$step.tex`${hat(scope.vertex ?? '')}`}{'\u202f'}?</p>
+{(scope.found.position !== 2) ? <><p>Quel côté est opposé à l'angle {$tex`${hat(scope.vertex ?? '')}`}{'\u202f'}?</p>
 </> : <><p>Quel côté est opposé à l'angle droit{'\u202f'}?</p>
 </>}
 <RightTriangleFigure
@@ -52,16 +52,16 @@ prompt: <>
 choices: { a: tex`${scope.found.sides.a}`, b: tex`${scope.found.sides.b}`, c: tex`${scope.found.sides.c}` },
 answer: (['a', 'b', 'c'] as const)[scope.found.position]!,
 shuffle: true,
-}))($step.flatScope({ found: findOpposite(scope) }, scope))
+}))($flatScope({ found: findOpposite(scope) }, scope))
 },
-feedback: $step.feedback({
+feedback: $feedback({
 compute: (v) => v.answered('found', (scope) => {
 const found = findOpposite(scope)
 return found
 }),
 guides: [
-{ name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$step.tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$step.tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
-{ name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$step.tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
+{ name: 'not-through-vertex', steps: (g) => g.on('vertices').say((scope) => <>Non{'\u00a0'}: c'est {$tex`${scope.found.sides[(['a', 'b', 'c'] as const)[scope.found.position]!]}`}, le seul côté qui ne passe pas par {$tex`${(scope.vertex ?? scope.vertices[2])}`}.</>).moveOn(), examples: [{ a: '4', b: '3', vertices: 'ABC', vertex: 'A', selection: ['c'] }, ] }, 
+{ name: 'side-of-right-angle', steps: (g) => g.say((scope) => <>Non{'\u00a0'}: {$tex`${scope.found.sides[scope.selection[0] as Side]}`} est un côté de l'angle droit.</>).moveOn(), examples: [{ a: '3', b: '4', names: 'pqr', selection: ['a'] }, ] }, 
 ],
 }),
 })
@@ -70,9 +70,9 @@ guides: [
  * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
  * the side left being adjacent.
  */
-export const sidesOfAngle: $step.Fragment<v.InferOutput<typeof AngleTriangleData>> = (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.angle })).say((scope) => <>Puis l'hypoténuse.</>).ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.vertices.charAt(2) })).say((scope) => <>Le côté qui reste, {$step.tex`${scope.sides[adjacent[scope.at]]}`}, est donc adjacent à {$step.tex`${hat(scope.angle)}`}.</>)
-$step.checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('adjacent')
-$step.checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('hat')
+export const sidesOfAngle: $Fragment<v.InferOutput<typeof AngleTriangleData>> = (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.angle })).say((scope) => <>Puis l'hypoténuse.</>).ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, rotation: scope.rotation, vertices: scope.vertices, vertex: scope.vertices.charAt(2) })).say((scope) => <>Le côté qui reste, {$tex`${scope.sides[adjacent[scope.at]]}`}, est donc adjacent à {$tex`${hat(scope.angle)}`}.</>)
+$checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('adjacent')
+$checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('hat')
 /**
  * Asks which equality relates an acute angle of a right triangle to its two known sides:
  * the right ratio among the other two with the same sides, and the right one with the sides swapped.
@@ -83,17 +83,17 @@ $step.checkModuleName<v.InferOutput<typeof AngleTriangleData>>()('hat')
  * @example
  * <AngleRelation a="4" b="3" angle="A" />
  */
-export const AngleRelation = $step.createDerivedStep(MultipleChoice, {
+export const AngleRelation = $createDerivedStep(MultipleChoice, {
 schema: AngleTriangleData,
 name: "math/geometry/TrigonometricRatios/AngleRelation",
 skill: "geometry/trigonometry/ratios",
 data: (scope) => {
-$step.checkModuleName<typeof scope>()('hat')
-$step.checkModuleName<typeof scope>()('relate')
-$step.checkModuleName<typeof scope>()('ratios')
+$checkModuleName<typeof scope>()('hat')
+$checkModuleName<typeof scope>()('relate')
+$checkModuleName<typeof scope>()('ratios')
 return ((scope) => ({
 prompt: <>
-<p>Quelle égalité relie l'angle {$step.tex`${hat(scope.angle)}`} aux deux côtés connus{'\u202f'}?</p>
+<p>Quelle égalité relie l'angle {$tex`${hat(scope.angle)}`} aux deux côtés connus{'\u202f'}?</p>
 <RightTriangleFigure a={scope.a} b={scope.b} c={scope.c} ask={scope.at} sides={scope.sides} vertices={scope.vertices} rotation={scope.rotation} />
 </>,
 choices: 
@@ -105,11 +105,11 @@ choices:
     },
 answer: 'right',
 shuffle: true,
-}))($step.flatScope({ others: Object.values(ratios).filter((other) => other.fn !== scope.ratio.fn) }, scope))
+}))($flatScope({ others: Object.values(ratios).filter((other) => other.fn !== scope.ratio.fn) }, scope))
 },
-feedback: $step.feedback({
+feedback: $feedback({
 guides: [
-{ name: 'sides-of-angle', steps: (g) => g.say((scope) => <>Repérons d'abord les côtés vus de l'angle {$step.tex`${hat(scope.angle)}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis à nouveau l'égalité.</>), examples: [{ a: '4', b: '3', angle: 'A', selection: ['swapped'] }, ] }, 
+{ name: 'sides-of-angle', steps: (g) => g.say((scope) => <>Repérons d'abord les côtés vus de l'angle {$tex`${hat(scope.angle)}`}.</>).use(sidesOfAngle).say((scope) => <>Avec ces côtés, choisis à nouveau l'égalité.</>), examples: [{ a: '4', b: '3', angle: 'A', selection: ['swapped'] }, ] }, 
 ],
 }),
 })

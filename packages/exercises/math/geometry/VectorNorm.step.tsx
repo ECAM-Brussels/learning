@@ -1,6 +1,6 @@
 // Generated from VectorNorm.step by @learning/step: edit that file, then run `bun run steps`.
-import * as $step from '@learning/core'
-import * as $components from '@learning/components'
+import { checkModuleName as $checkModuleName, checkRead as $checkRead, createDerivedStep as $createDerivedStep, createStep as $createStep, feedback as $feedback, flatScope as $flatScope, type Fragment as $Fragment, tex as $tex } from '@learning/core'
+import { Attempt as $Attempt } from '@learning/components'
 import { gives, vector } from '@learning/core'
 import { AxesFigure, drawable, rightTriangleScaffold } from './distance'
 import { VectorArrow } from './VectorComponents'
@@ -24,7 +24,7 @@ import { VectorNormData, addComponents, distance } from './VectorNorm.helpers'
  * <VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
  * With letters as components or coordinates, nothing is drawn, and the remediation skips the figure.
  */
-export const VectorNorm = $step.createStep({
+export const VectorNorm = $createStep({
 schema: { data: VectorNormData, inputs: { attempt: 'exact' } },
 name: "math/geometry/VectorNorm",
 skill: "geometry/vectors/norm",
@@ -45,12 +45,12 @@ const byPoints = scope.components === undefined
 return byPoints
 }),
 prompt: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
+const scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-{(scope.A) ? <><p>Dans un repère orthonormé, on donne les points {$step.tex`A${scope.from.coordinates()}`} et {$step.tex`B${scope.to.coordinates()}`}.
-      Calcule la valeur exacte de la norme du vecteur {$step.tex`\overrightarrow{AB}`}.</p>
-</> : (scope.figure) ? <><p>Calcule la valeur exacte de la norme du vecteur {$step.tex`\vec v`} représenté ci-dessous.</p>
-</> : (scope.components) ? <><p>Calcule la valeur exacte de la norme du vecteur {$step.tex`\vec v${scope.components.coordinates()}`}.</p>
+{(scope.A) ? <><p>Dans un repère orthonormé, on donne les points {$tex`A${scope.from.coordinates()}`} et {$tex`B${scope.to.coordinates()}`}.
+      Calcule la valeur exacte de la norme du vecteur {$tex`\overrightarrow{AB}`}.</p>
+</> : (scope.figure) ? <><p>Calcule la valeur exacte de la norme du vecteur {$tex`\vec v`} représenté ci-dessous.</p>
+</> : (scope.components) ? <><p>Calcule la valeur exacte de la norme du vecteur {$tex`\vec v${scope.components.coordinates()}`}.</p>
 </> : null}
 {(scope.figure) ? <><AxesFigure
         from={scope.from.N()}
@@ -61,13 +61,13 @@ return (<>
         legs={scope.legs}
       />
 </> : null}
-<$components.Attempt>{$step.tex`\|${scope.name}\| =`} {scope.fields.attempt}</$components.Attempt>
+<$Attempt>{$tex`\|${scope.name}\| =`} {scope.fields.attempt}</$Attempt>
 </>)
 },
-feedback: $step.feedback({
+feedback: $feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ components: ['3', '4'], attempt: '\\sqrt{25}' }, ],
-ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
+ask: (scope) => <>Tu avais d'abord trouvé {$tex`\|${scope.name}\| = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'components-added', possible: (scope) => (!scope.byPoints), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
 { ...distance.lengths, possible: (scope) => (scope.byPoints), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
 { ...distance.square, examples: [{ components: ['-3', '4'], attempt: '\\sqrt{7}' }, ] }, 
@@ -78,16 +78,16 @@ ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scop
 { ...distance.negative, examples: [{ components: ['3', '4'], attempt: '-5' }, ] }, 
 ],
 guides: [
-{ name: 'right-triangle', steps: (g) => g.choose([{ name: 'arrow', steps: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$step.tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), steps: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$step.tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], attempt: '6' }, { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
+{ name: 'right-triangle', steps: (g) => g.choose([{ name: 'arrow', steps: (b) => b.on('arrow', (scope) => (scope.components && !scope.figure && drawable(scope.components) ? scope.components : null)).say((scope) => <>Représentons {$tex`\vec v`} dans un repère.</>).ask(VectorArrow, (scope) => ({ components: scope.arrow })) }, ]).choose([{ name: 'naming', when: (scope) => (scope.A === undefined), steps: (b) => b.say((scope) => <>Appelons A l'origine et B l'extrémité de la flèche.</>) }, ]).use(rightTriangleScaffold).say((scope) => <>C'est la norme de {$tex`${scope.name}`}.</>), examples: [{ components: ['3', '4'], attempt: '6' }, { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { norm, ...state } }) => ({ data, state: { ...state, attempt: norm } }), ],
 grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-$step.checkModuleName<typeof scope>()('vector')
-$step.checkModuleName<typeof scope>()('gives')
-$step.checkModuleName<typeof scope>()('addComponents')
-$step.checkModuleName<typeof scope>()('drawable')
+const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)
+$checkModuleName<typeof scope>()('vector')
+$checkModuleName<typeof scope>()('gives')
+$checkModuleName<typeof scope>()('addComponents')
+$checkModuleName<typeof scope>()('drawable')
 return (scope.attempt.isEqual(scope.expected)
 )
 },

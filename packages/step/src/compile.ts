@@ -4,9 +4,26 @@ import { clauseText, lastLine, type Line, parseLines, StepError } from './parse'
 import { readScope } from './scope'
 import { checkProse, findTagEnd, ProseError, proseToJsx, readValue } from './text'
 
-/** The names the generated code gives the modules it reads, which no `.step` file can take. */
-const core = '$step'
-const components = '$components'
+/**
+ * What the generated code imports, each under a name of its own that no `.step` file can take:
+ * one by one, as the scope check of a course's code asks (`scripts/content-safety.ts`).
+ */
+const imports = {
+  '@learning/core': [
+    'checkModuleName',
+    'checkRead',
+    'createDerivedStep',
+    'createStep',
+    'feedback',
+    'flatScope',
+    'type Fragment',
+    'tex',
+  ],
+  '@learning/components': ['Attempt'],
+}
+const imported = Object.values(imports).flatMap((names) =>
+  names.map((name) => `$${name.replace(/^type /, '')}`),
+)
 
 const chainKeywords = new Set(['say', 'show', 'ask', 'again', 'use', 'move', 'each', 'choose'])
 
@@ -53,11 +70,16 @@ export function compileStep(
   for (const line of lines)
     if (line.keyword === 'step' || line.keyword === 'fragment')
       known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
-  for (const name of [core, components]) known.add(name)
+  for (const name of imported) known.add(name)
 
   out.emit(
     `// Generated from ${file} by @learning/step: edit that file, then run \`bun run steps\`.\n` +
-      `import * as ${core} from '@learning/core'\nimport * as ${components} from '@learning/components'\n`,
+      Object.entries(imports)
+        .map(
+          ([module, names]) =>
+            `import { ${names.map((name) => `${name} as $${name.replace(/^type /, '')}`).join(', ')} } from '${module}'\n`,
+        )
+        .join(''),
   )
 
   const fail = (message: string, offset: number): never => {
@@ -67,13 +89,13 @@ export function compileStep(
   /** The names a step or a fragment reads from its module, and where first: each is checked against its scope. */
   let moduleReads: Map<string, number> | undefined
   const noteModuleRead = (name: string, offset: number) => {
-    if (moduleReads && name !== core && name !== components && !moduleReads.has(name))
+    if (moduleReads && !name.startsWith('$') && !moduleReads.has(name))
       moduleReads.set(name, offset)
   }
   /** Emits the check that no name read from the module is also one of `scope`'s (`checkModuleName`). */
   const checkModuleNames = (scopeType: () => void) => {
     for (const [name, offset] of moduleReads ?? []) {
-      out.emit(`${core}.checkModuleName<`)
+      out.emit(`$checkModuleName<`)
       scopeType()
       out.emit('>()(').emit(`'${name}'`, offset).emit(')\n')
     }
@@ -110,7 +132,7 @@ export function compileStep(
         report(new StepError(`\`${value.name}\` is read by nothing: remove it`, value.offset))
       return
     }
-    out.emit(`void (() => {\nconst read = ${core}.checkRead([`)
+    out.emit(`void (() => {\nconst read = $checkRead([`)
     const distinct = readers.filter((r, i) => readers.findIndex((o) => o.text === r.text) === i)
     for (const reader of distinct) raw(reader.text, reader.start).emit(', ')
     out.emit('])\n')
@@ -162,7 +184,7 @@ export function compileStep(
   const prose = (text: string, start: number, as: 'fragment' | 'children' = 'fragment') => {
     let jsx: Builder
     try {
-      jsx = proseToJsx(text, `${core}.tex`, (error) =>
+      jsx = proseToJsx(text, `$tex`, (error) =>
         report(new StepError(error.message, start + error.offset)),
       )
     } catch (error) {
@@ -194,7 +216,7 @@ export function compileStep(
     for (const _ of caseValues) out.emit('((scope) => ')
     body()
     for (const value of caseValues.toReversed()) {
-      out.emit(`)(${core}.flatScope({ `, value.line.start)
+      out.emit(`)($flatScope({ `, value.line.start)
       valueName(value).emit(': ')
       expression(value.text, value.start)
       out.emit(' }, scope))')
@@ -606,7 +628,7 @@ export function compileStep(
     if (shared && !inputNames)
       fail("A derived step's examples write their data: its inputs are its base's", shared.start)
     given = shared && readObject(shared)
-    out.emit(`feedback: ${core}.feedback({\n`, block.start)
+    out.emit(`feedback: $feedback({\n`, block.start)
     const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const value of values) {
       declare(value.name, value.line.start)
@@ -638,7 +660,7 @@ export function compileStep(
     const question = attemptLine && askAboutFirstAnswer(clause(attemptLine).text)
     if (offers && question && !lines.some((l) => l.keyword === 'ask')) {
       // Written by the compiler: what TypeScript finds in it, it reports on the answer's line.
-      const jsx = proseToJsx(question, `${core}.tex`)
+      const jsx = proseToJsx(question, `$tex`)
       out.emit(`ask: (scope) => ${readScope(`<>${jsx.code}</>`, known).code}, `, attemptLine!.start)
     }
     if (!lines.some((l) => l.keyword === 'mistake'))
@@ -711,7 +733,7 @@ export function compileStep(
 
   const prompt = (block: Line) => {
     out.emit(
-      `prompt: (ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })\nreturn (<>\n`,
+      `prompt: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })\nreturn (<>\n`,
       block.start,
     )
     promptLines(block.children)
@@ -727,9 +749,9 @@ export function compileStep(
         i += conditional(lines.slice(i), promptLines) - 1
         out.emit('\n')
       } else if (line.keyword === 'attempt') {
-        out.emit(`<${components}.Attempt>`, line.start)
+        out.emit(`<$Attempt>`, line.start)
         prose(clause(line).text, clause(line).start, 'children')
-        out.emit(`</${components}.Attempt>\n`)
+        out.emit(`</$Attempt>\n`)
       } else if (line.keyword.startsWith('<')) {
         // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
         let last = line
@@ -793,7 +815,7 @@ export function compileStep(
     const data = find('data') ?? fail('A step has `data`', block.start)
     if (base) {
       inputNames = undefined
-      out.emit(`export const ${name} = ${core}.createDerivedStep(`, block.start)
+      out.emit(`export const ${name} = $createDerivedStep(`, block.start)
       out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
       out.emit('schema: ', data.start)
       raw(clause(data).text, clause(data).start)
@@ -801,7 +823,7 @@ export function compileStep(
     } else {
       const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
       inputNames = new Set(listProperties(clause(inputs).text)?.map((p) => p.name))
-      out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
+      out.emit(`export const ${name} = $createStep({\n`, block.start)
       out.emit('schema: { data: ', data.start)
       raw(clause(data).text, clause(data).start)
       out.emit(', inputs: ', inputs.start)
@@ -867,7 +889,7 @@ export function compileStep(
       for (const read of readScope(clause(grade).text, known).reads)
         if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
       out.emit(
-        `grade: ${awaits(awaitOperands(clause(grade).text).code) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
+        `grade: ${awaits(awaitOperands(clause(grade).text).code) ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,
       )
       checkModuleNames(() => out.emit('typeof scope'))
@@ -953,7 +975,7 @@ export function compileStep(
     if (!match) fail('Write `fragment name: { scope it reads }`', block.restStart)
     const scopeType = () =>
       raw(match![2]!, block.restStart + block.rest.indexOf(match![2]!, match![1]!.length))
-    out.emit(`export const ${match![1]}: ${core}.Fragment<`, block.start)
+    out.emit(`export const ${match![1]}: $Fragment<`, block.start)
     scopeType()
     out.emit('> = (g) => ')
     moduleReads = new Map()

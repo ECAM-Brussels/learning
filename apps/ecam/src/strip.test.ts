@@ -22,6 +22,20 @@ describe('what the browser gets of a module', () => {
     expect(stripped.split('\n')).toHaveLength(4)
   })
 
+  test("leaves out a .step file's examples, right answers included", () => {
+    const code = [
+      "import { feedback as $feedback } from '@learning/core'",
+      'const f = $feedback({',
+      "  correctExamples: [{ attempt: '\\sqrt{25}' }],",
+      "  mistakes: [{ name: 'm', examples: [{ attempt: '7' }] }],",
+      '})',
+    ].join('\n')
+    const stripped = stripForBrowser(code, 'X.step.tsx')!
+    expect(stripped).toContain('correctExamples: []')
+    expect(stripped).not.toContain('sqrt')
+    expect(stripped).not.toContain("'7'")
+  })
+
   test('leaves alone examples outside a feedback', () => {
     expect(stripForBrowser("const page = { examples: ['x'] }", 'page.ts')).toBeNull()
   })

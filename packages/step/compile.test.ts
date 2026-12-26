@@ -88,7 +88,7 @@ const source = [
 describe('compileStep', () => {
   test('writes a step as a createStep whose functions read the scope', () => {
     const code = compileStep(source, 'Twice.step').code
-    expect(code).toContain('export const Twice = $step.createStep({')
+    expect(code).toContain('export const Twice = $createStep({')
     expect(code).toContain('return (scope.y.isEqual(2 * scope.x)\n)')
     expect(code).toContain('answer: (scope) => ({ y: String(2 * scope.x) })')
   })
@@ -233,7 +233,7 @@ describe('a prompt', () => {
       ].join('\n'),
       'S.step',
     ).code
-    expect(code).toContain('<Figure\n      at={scope.P}\n    />\n<$components.Attempt>')
+    expect(code).toContain('<Figure\n      at={scope.P}\n    />\n<$Attempt>')
   })
 
   test('reads a block of JSX to the line that closes its tag, a figure inside included', () => {
@@ -254,7 +254,7 @@ describe('a prompt', () => {
       'S.step',
     ).code
     expect(code).toContain(
-      '\n<Show when={scope.figure}>\n      <Figure at={scope.P} />\n    </Show>\n<$components.Attempt>',
+      '\n<Show when={scope.figure}>\n      <Figure at={scope.P} />\n    </Show>\n<$Attempt>',
     )
   })
 })
@@ -286,7 +286,7 @@ describe('lines chosen by if', () => {
       '  On donne $#components.coordinates()$.',
     ])
     expect(code).toContain(
-      '{(scope.A) ? <><p>On donne {$step.tex`A${scope.A.coordinates()}`}.</p>\n</> : (scope.figure) ? <><p>Le vecteur est dessiné.</p>\n</> : <><p>On donne {$step.tex`${scope.components.coordinates()}`}.</p>\n</>}',
+      '{(scope.A) ? <><p>On donne {$tex`A${scope.A.coordinates()}`}.</p>\n</> : (scope.figure) ? <><p>Le vecteur est dessiné.</p>\n</> : <><p>On donne {$tex`${scope.components.coordinates()}`}.</p>\n</>}',
     )
   })
 
@@ -481,9 +481,9 @@ describe('the mistakes a .step file could hide', () => {
         "    example { attempt: '2' }",
       ]),
     )
-    expect(code.match(/checkModuleName/g)).toHaveLength(1)
+    expect(code.match(/\$checkModuleName</g)).toHaveLength(1)
     expect(code).toContain(
-      "const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)\n$step.checkModuleName<typeof scope>()('notation')\nreturn (",
+      "const scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n$checkModuleName<typeof scope>()('notation')\nreturn (",
     )
   })
 
@@ -492,7 +492,7 @@ describe('the mistakes a .step file could hide', () => {
       ["import { notation } from './rules'"],
       ['fragment f: { attempt: number }', '  say #notation'],
     )
-    expect(code).toContain("$step.checkModuleName<{ attempt: number }>()('notation')")
+    expect(code).toContain("$checkModuleName<{ attempt: number }>()('notation')")
   })
 
   test('a value named as one of the module is refused: the step would read the module', () => {
@@ -719,7 +719,7 @@ describe('what a .step file no longer has to write', () => {
       ]),
     )
     expect(code).toContain(
-      'hint: (scope) => ((scope) => <>Regarde {$step.tex`${scope.target}`}.</>)($step.flatScope({ target: scope.attempt.add(1) }, scope))',
+      'hint: (scope) => ((scope) => <>Regarde {$tex`${scope.target}`}.</>)($flatScope({ target: scope.attempt.add(1) }, scope))',
     )
   })
 
@@ -732,10 +732,10 @@ describe('what a .step file no longer has to write', () => {
       "    example { attempt: '2' }",
     ]
     expect(compile(step(mistake))).toContain(
-      "ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\\u202f'}?</>",
+      "ask: (scope) => <>Tu avais d'abord trouvé {$tex`AB = ${scope.attempt}`}. D'où venait cette réponse{'\\u202f'}?</>",
     )
     expect(compile(step(mistake, 'attempt <F /> #fields.attempt'))).toContain(
-      "ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.attempt}`}.",
+      "ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.attempt}`}.",
     )
     expect(compile(step([...mistake, '  ask Pourquoi\u202f?']))).not.toContain("Tu avais d'abord")
   })
@@ -757,9 +757,9 @@ describe('what a .step file no longer has to write', () => {
       '    { a: names }',
       "  answer 'a'",
     ])
-    expect(code).toContain('export const T = $step.createDerivedStep(MultipleChoice, {\nschema: D,')
+    expect(code).toContain('export const T = $createDerivedStep(MultipleChoice, {\nschema: D,')
     expect(code).toContain(
-      "return ((scope) => ({\nprompt: <>\n<p>Quel côté{'\\u202f'}?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($step.flatScope({ names: scope.sides.join() }, scope))",
+      "return ((scope) => ({\nprompt: <>\n<p>Quel côté{'\\u202f'}?</p>\n</>,\nchoices: \n    { a: scope.names },\nanswer: 'a',\n}))($flatScope({ names: scope.sides.join() }, scope))",
     )
   })
 })
@@ -829,7 +829,7 @@ describe('what a .step file writes once', () => {
       ]),
     )
     expect(code).toContain("{ ...comesFrom('sign'), ")
-    expect(code).toContain("$step.flatScope({ name: 'sign' as const }, scope)")
+    expect(code).toContain("$flatScope({ name: 'sign' as const }, scope)")
   })
 
   test('a scaffold becomes the steps of each mistake without its own, not of one that tells', () => {
@@ -887,9 +887,9 @@ test('refuses a value that nothing reads, or has TypeScript check that a fragmen
       'S.step',
     ).code
   expect(() => compile(['      say Non.'])).toThrow('`from` is read by nothing: remove it')
-  expect(compile(['      say Non, pas #from.'])).not.toContain('checkRead')
+  expect(compile(['      say Non, pas #from.'])).not.toContain('$checkRead(')
   const checked = compile(['      use scaffold'])
-  expect(checked).toContain('$step.checkRead([scaffold, ])')
+  expect(checked).toContain('$checkRead([scaffold, ])')
   expect(checked).toContain("read('from')")
   expect(checked).not.toContain("read('expected')")
 })
