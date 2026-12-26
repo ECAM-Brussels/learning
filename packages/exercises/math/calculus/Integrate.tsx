@@ -9,20 +9,18 @@ import {
   feedback,
   findDerivativeRule,
   findLinearInside,
+  type Fragment,
+  fragment,
   integrateByTable,
   listAntiderivativeMistakes,
-  type Mistake,
-  remediation,
-  type ScaffoldProps,
   tex,
   withVariable,
 } from '@learning/core'
-import type { JSX } from '@solidjs/web/jsx-runtime'
 import { allKeyed } from 'es-toolkit'
-import { Match, Show, Switch } from 'solid-js'
+import { Match, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { Derivative } from './Derivative'
-import { TechniqueScaffold } from './IntegrationTechniques'
+import { techniqueScaffold } from './IntegrationTechniques'
 
 type Json = AntiderivativeMistake['at']
 type Data = { expr: Expression<'output'>; variable: string }
@@ -38,371 +36,82 @@ const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: 
     .apply()
     .then((e) => e.hasSymbol())
 
-/**
- * What the coach says of each mistake, made at `at`, from the most frequent:
- * `hint` points at it without naming it, in the function's variable `x`,
- * `label` is how the student would say they made it, `tip` the rule.
- * `coefficient` says by how much, `factor`.
- */
-const MISTAKES: {
-  code: AntiderivativeMistakeCode
-  hint: (at: Json, x: string, factor?: number) => JSX.Element
-  label: (at: Json) => JSX.Element
-  tip: () => JSX.Element
-}[] = [
-  {
-    code: 'inner-not-divided',
-    hint: (at) => (
-      <>
-        Dérive ta primitive de <Part json={at} />
-        {' '}: que donne l'intérieur{' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={at} />
-      </>
-    ),
-    tip: () => (
-      <>
-        On divise par la dérivée de l'intérieur{' '}:{' '}
-        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
-      </>
-    ),
-  },
-  {
-    code: 'inner-multiplied',
-    hint: (at) => (
-      <>
-        Dérive ta primitive de <Part json={at} />
-        {' '}: que donne l'intérieur{' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai multiplié par la dérivée de l'intérieur de <Part json={at} /> au lieu de diviser
-      </>
-    ),
-    tip: () => (
-      <>
-        Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{' '}:{' '}
-        {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
-      </>
-    ),
-  },
-  {
-    code: 'power-not-divided',
-    hint: (at) => (
-      <>
-        Dérive ta primitive de <Part json={at} />
-        {' '}: retrouves-tu <Part json={at} />
-        {' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai augmenté l'exposant de <Part json={at} /> sans diviser par le nouvel exposant
-      </>
-    ),
-    tip: () => (
-      <>
-        On divise par le nouvel exposant{' '}:{' '}
-        {tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.
-      </>
-    ),
-  },
-  {
-    code: 'differentiated',
-    hint: (at) => (
-      <>
-        On cherche une fonction dont la dérivée est <Part json={at} />
-        {' '}: dérive ta réponse pour le vérifier.
-      </>
-    ),
-    label: () => <>J'ai dérivé au lieu d'intégrer</>,
-    tip: () => (
-      <>
-        Une primitive {tex`F`} de {tex`f`} vérifie {tex`F' = f`}
-        {' '}: on remonte la dérivée.
-      </>
-    ),
-  },
-  {
-    code: 'trig-sign',
-    hint: (at) => (
-      <>
-        Vérifie le signe de ta primitive de <Part json={at} /> en la dérivant.
-      </>
-    ),
-    label: (at) => (
-      <>
-        Je me suis trompé de signe en intégrant <Part json={at} />
-      </>
-    ),
-    tip: () => (
-      <>
-        Comme {tex`(\cos x)' = -\sin x`}, {tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`}{' '}
-        et {tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.
-      </>
-    ),
-  },
-  {
-    code: 'constant-kept',
-    hint: (at) => (
-      <>
-        Quelle fonction a pour dérivée <Part json={at} />
-        {' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai gardé la constante <Part json={at} /> au lieu de l'intégrer
-      </>
-    ),
-    tip: () => <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>,
-  },
-  {
-    code: 'reciprocal-power-as-log',
-    hint: (at, x) => (
-      <>
-        Écris <Part json={at} /> comme une puissance de {tex`${expr({ json: x })}`}.
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai intégré <Part json={at} /> avec un logarithme
-      </>
-    ),
-    tip: () => (
-      <>
-        Seul {tex`\frac{1}{x}`} donne un logarithme{' '}: {tex`\frac{1}{x^n} = x^{-n}`} s'intègre
-        comme une puissance.
-      </>
-    ),
-  },
-  {
-    code: 'log-of-denominator',
-    hint: (at) => (
-      <>
-        Dérive le logarithme que tu as écrit pour <Part json={at} />
-        {' '}: retrouves-tu <Part json={at} />
-        {' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai pris le logarithme du dénominateur de <Part json={at} />
-      </>
-    ),
-    tip: () => (
-      <>
-        {tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du
-        dénominateur au numérateur.
-      </>
-    ),
-  },
-  {
-    code: 'product-as-product',
-    hint: (at) => (
-      <>
-        <Part json={at} /> est un produit{' '}: dérive ta réponse pour la vérifier.
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai intégré le produit <Part json={at} /> facteur par facteur
-      </>
-    ),
-    tip: () => (
-      <>
-        La primitive d'un produit n'est pas le produit des primitives{' '}: la dérivée d'un produit
-        a deux termes.
-      </>
-    ),
-  },
-  {
-    code: 'quotient-as-quotient',
-    hint: (at) => (
-      <>
-        <Part json={at} /> est un quotient{' '}: dérive ta réponse pour la vérifier.
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai divisé les primitives du numérateur et du dénominateur de <Part json={at} />
-      </>
-    ),
-    tip: () => <>La primitive d'un quotient n'est pas le quotient des primitives.</>,
-  },
-  {
-    code: 'exponential-as-power',
-    hint: (at, x) => (
-      <>
-        Dans <Part json={at} />, la variable est dans l'exposant{' '}: est-ce une puissance de{' '}
-        {tex`${expr({ json: x })}`}
-        {' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai intégré l'exponentielle <Part json={at} /> comme une puissance
-      </>
-    ),
-    tip: () => (
-      <>
-        {tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et{' '}
-        {tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.
-      </>
-    ),
-  },
-  {
-    code: 'exponential-no-log',
-    hint: (at) => (
-      <>
-        Dérive ta primitive de <Part json={at} />
-        {' '}: que donne sa base{' '}?
-      </>
-    ),
-    label: (at) => (
-      <>
-        J'ai intégré <Part json={at} /> comme si sa base était {tex`e`}
-      </>
-    ),
-    tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
-  },
-  {
-    code: 'coefficient',
-    hint: (_, __, factor) => (
-      <>
-        Dérive ta réponse{' '}: tu obtiens {tex`${factor ?? ''}`} fois la fonction à intégrer.
-      </>
-    ),
-    label: () => <>Je me suis trompé d'un facteur constant</>,
-    tip: () => (
-      <>Vérifie une primitive en la dérivant{' '}: on doit retrouver la fonction exactement.</>
-    ),
-  },
-]
+/** The mistakes an antiderivative `attempt` of `f` comes from, diagnosed once per answer. */
+const diagnoses = new WeakMap<Expression<'output'>, AntiderivativeMistake[]>()
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseAntiderivative(f, attempt, x))
+  return diagnoses.get(attempt)!
+}
+
+/** The frequent mistake `code`: whether integrating the function allows it, and whether the answer comes from it. */
+const comesFrom = (code: AntiderivativeMistakeCode) => ({
+  name: code,
+  if: ({ expr: f, variable }: Data) =>
+    code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
+  when: ({ expr: f, variable, attempt }: Data & Inputs) =>
+    diagnose(f, attempt, variable).some((m) => m.code === code),
+})
 
 /**
- * The mistakes that integrating `f` allows, each at the place of the student's answer if it comes from it,
- * else at the first place it could be made; `coefficient` can always be.
+ * Where each mistake is made: at its place in the answer when the answer comes from it,
+ * else at the first place integrating the function allows it, else the whole function.
  */
-function listMistakes(data: Data, first: Inputs): Mistake<Data, Inputs>[] {
-  const { expr: f, variable: x } = data
-  const diagnoses = new WeakMap<Inputs, AntiderivativeMistake[]>()
-  const diagnose = (inputs: Inputs) => {
-    if (!diagnoses.has(inputs)) diagnoses.set(inputs, diagnoseAntiderivative(f, inputs.attempt, x))
-    return diagnoses.get(inputs)!
-  }
-  const possible = [...listAntiderivativeMistakes(f, x), { code: 'coefficient', at: f.json }]
-  const constant: Mistake<Data, Inputs> = {
-    when: async ({ attempt }) =>
-      (await attempt.diff(x).isEqual(f)) && !(await hasConstant(f, attempt, x)),
-    tell: "Est-ce l'unique primitive ? Ajoute une constante d'intégration.",
-  }
-  return [
-    constant,
-    ...MISTAKES.flatMap(({ code, hint, label, tip }) => {
-      const find = (inputs: Inputs) => diagnose(inputs).find((m) => m.code === code)
-      const found = find(first)
-      const at = found?.at ?? possible.find((m) => m.code === code)?.at
-      if (at === undefined) return []
-      return [
-        {
-          when: (inputs: Inputs) => find(inputs) !== undefined,
-          hint: () => hint(at, x, found?.factor),
-          label: () => label(at),
-          tip,
-          scaffold: (props: ScaffoldProps<Data, Inputs>) => (
-            <Switch fallback={<CheckByDifferentiating {...props} />}>
-              <Match
-                when={
-                  (code === 'inner-not-divided' || code === 'inner-multiplied') &&
-                  findLinearInside({ json: at }, x)
-                }
-              >
-                <LinearInside f={expr({ json: at })} variable={x}>
-                  <props.Again />
-                </LinearInside>
-              </Match>
-            </Switch>
-          ),
-        },
-      ]
-    }),
-  ]
+function locateMistakes({ expr: f, variable, attempt }: Data & Inputs) {
+  const found = diagnose(f, attempt, variable)
+  const possible = listAntiderivativeMistakes(f, variable)
+  return (code: AntiderivativeMistakeCode) =>
+    (found.find((m) => m.code === code) ?? possible.find((m) => m.code === code))?.at ?? f.json
 }
 
 /**
- * The student differentiates their answer, compares it with the function, then answers again;
- * for an integral that needs a technique, the student chooses it and applies it instead (`TechniqueScaffold`).
+ * The answer checked by differentiating it, then the question again;
+ * for an integral that needs a technique, the student chooses it and applies it instead.
  */
-function CheckByDifferentiating(props: ScaffoldProps<Data, Inputs>) {
-  return (
-    <Show
-      when={integrateByTable(props.data.expr, props.data.variable) !== undefined}
-      fallback={
-        <TechniqueScaffold f={props.data.expr} variable={props.data.variable}>
-          <Coach>Termine le calcul.</Coach>
-          <props.Again />
-        </TechniqueScaffold>
-      }
-    >
-      <Differentiate {...props} />
-    </Show>
-  )
-}
+const checkByDifferentiating = fragment<Data & Inputs>((g) =>
+  g.choose([
+    {
+      name: 'differentiate',
+      when: ({ expr: f, variable }) => integrateByTable(f, variable) !== undefined,
+      then: (b) =>
+        b
+          .say(() => 'Vérifions ta réponse en la dérivant.')
+          .ask(Derivative, ({ attempt, variable }) => ({ f: attempt, variable }))
+          .say(({ expr: f }) => <>Compare avec {tex`${f}`}, la fonction à intégrer.</>),
+    },
+    {
+      name: 'technique',
+      then: (b) => b.use(techniqueScaffold).say(() => 'Termine le calcul.'),
+    },
+  ]),
+)
 
-function Differentiate(props: ScaffoldProps<Data, Inputs>) {
-  return (
-    <>
-      <Coach>Vérifions ta réponse en la dérivant.</Coach>
-      <Derivative f={props.inputs.attempt} variable={props.data.variable}>
-        <Coach>Compare avec {tex`${props.data.expr}`}, la fonction à intégrer.</Coach>
-        <props.Again />
-      </Derivative>
-    </>
-  )
-}
+/** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
+const linearInsideOrCheck = fragment<Data & Inputs>((g) =>
+  g.choose([
+    {
+      name: 'linear-inside',
+      then: (b) =>
+        b
+          .on('inside', ({ expr: f, variable, attempt }) => {
+            const found = diagnose(f, attempt, variable).find(
+              (m) => m.code === 'inner-not-divided' || m.code === 'inner-multiplied',
+            )
+            return found && findLinearInside({ json: found.at }, variable) ? found.at : null
+          })
+          .ask(LinearInside, ({ inside, variable }) => ({ f: expr({ json: inside }), variable })),
+    },
+    { name: 'check', then: (b) => b.use(checkByDifferentiating) },
+  ]),
+)
 
-/**
- * The scaffold when no frequent mistake gives the answer:
- * the terms of a sum integrated one after the other, each with its own help, then the question again;
- * otherwise, the answer checked by differentiating it.
- */
-function BreakDown(props: ScaffoldProps<Data, Inputs>) {
-  const terms = () => {
-    const json = props.data.expr.json
-    const x = props.data.variable
-    const found = findDerivativeRule({ json }, x)
-    return found.rule === 'sum' && integrateByTable({ json }, x) !== undefined ? found.parts : []
-  }
-  return (
-    <Show when={terms().length > 1} fallback={<CheckByDifferentiating {...props} />}>
-      <Coach>Intégrons chaque terme.</Coach>
-      <Terms terms={terms()} variable={props.data.variable}>
-        <Coach>On additionne leurs primitives, avec une seule constante.</Coach>
-        <props.Again />
-      </Terms>
-    </Show>
+/** The antiderivatives of a sum's terms, asked one after the other. */
+const eachTerm: Fragment<{ terms: Json[]; variable: string }> = (g) =>
+  g.each(
+    'term',
+    ({ terms }) => terms,
+    (b) =>
+      b.ask(Antiderivative, ({ term, variable }) => ({ expr: expr({ json: term }), variable })),
   )
-}
-
-/** The antiderivatives of `terms`, asked one after the other, then the children. */
-function Terms(props: { terms: Json[]; variable: string; children: JSX.Element }) {
-  return (
-    <Show when={props.terms[0]} fallback={props.children}>
-      {(term) => (
-        <Antiderivative expr={expr({ json: term() })} variable={props.variable}>
-          <Terms terms={props.terms.slice(1)} variable={props.variable}>
-            {props.children}
-          </Terms>
-        </Antiderivative>
-      )}
-    </Show>
-  )
-}
 
 /**
  * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
@@ -454,15 +163,342 @@ export const Antiderivative = createStep({
     })
     return isAntiderivative && constant
   },
-  feedback: remediation({
-    answer: (data) => ({ attempt: data.expr.integrate(data.variable).add('C') }),
-    mistakes: ({ data, inputs }) => listMistakes(data, inputs),
+  feedback: feedback({
+    compute: (v) =>
+      v
+        .answered('at', (scope) => locateMistakes(scope))
+        .answered(
+          'factor',
+          ({ expr: f, variable, attempt }) =>
+            diagnose(f, attempt, variable).find((m) => m.code === 'coefficient')?.factor,
+        ),
+    answer: ({ expr: f, variable }) => ({ attempt: f.integrate(variable).add('C') }),
+    correctExamples: [{ expr: 'x^3', attempt: '\\frac{1}{4}x^4 + K' }],
+    mistakes: [
+      {
+        name: 'constant',
+        when: async ({ expr: f, variable, attempt }) =>
+          (await attempt.diff(variable).isEqual(f)) && !(await hasConstant(f, attempt, variable)),
+        tell: "Est-ce l'unique primitive\u202f? Ajoute une constante d'intégration.",
+        examples: [{ expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }],
+      },
+      {
+        ...comesFrom('inner-not-divided'),
+        hint: (props) => (
+          <>
+            Dérive ta primitive de <Part json={props.at('inner-not-divided')} />
+            {' '}: que donne l'intérieur{' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai oublié de diviser par la dérivée de l'intérieur de{' '}
+            <Part json={props.at('inner-not-divided')} />
+          </>
+        ),
+        tip: () => (
+          <>
+            On divise par la dérivée de l'intérieur{' '}:{' '}
+            {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+          </>
+        ),
+
+        then: (g) => g.use(linearInsideOrCheck),
+        examples: [{ expr: '\\cos(3x)', attempt: '\\sin(3x) + C' }],
+      },
+      {
+        ...comesFrom('inner-multiplied'),
+        hint: (props) => (
+          <>
+            Dérive ta primitive de <Part json={props.at('inner-multiplied')} />
+            {' '}: que donne l'intérieur{' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai multiplié par la dérivée de l'intérieur de{' '}
+            <Part json={props.at('inner-multiplied')} /> au lieu de diviser
+          </>
+        ),
+        tip: () => (
+          <>
+            Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{' '}:{' '}
+            {tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.
+          </>
+        ),
+
+        then: (g) => g.use(linearInsideOrCheck),
+        examples: [{ expr: '\\cos(3x)', attempt: '3\\sin(3x) + C' }],
+      },
+      {
+        ...comesFrom('power-not-divided'),
+        hint: (props) => (
+          <>
+            Dérive ta primitive de <Part json={props.at('power-not-divided')} />
+            {' '}: retrouves-tu <Part json={props.at('power-not-divided')} />
+            {' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai augmenté l'exposant de <Part json={props.at('power-not-divided')} /> sans diviser
+            par le nouvel exposant
+          </>
+        ),
+        tip: () => (
+          <>
+            On divise par le nouvel exposant{' '}:{' '}
+            {tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x^3', attempt: 'x^4 + C' }],
+      },
+      {
+        ...comesFrom('differentiated'),
+        hint: (props) => (
+          <>
+            On cherche une fonction dont la dérivée est <Part json={props.at('differentiated')} />
+            {' '}: dérive ta réponse pour le vérifier.
+          </>
+        ),
+        choice: () => <>J'ai dérivé au lieu d'intégrer</>,
+        tip: () => (
+          <>
+            Une primitive {tex`F`} de {tex`f`} vérifie {tex`F' = f`}
+            {' '}: on remonte la dérivée.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x^3', attempt: '3x^2' }],
+      },
+      {
+        ...comesFrom('trig-sign'),
+        hint: (props) => (
+          <>
+            Vérifie le signe de ta primitive de <Part json={props.at('trig-sign')} /> en la
+            dérivant.
+          </>
+        ),
+        choice: (props) => (
+          <>
+            Je me suis trompé de signe en intégrant <Part json={props.at('trig-sign')} />
+          </>
+        ),
+        tip: () => (
+          <>
+            Comme {tex`(\cos x)' = -\sin x`},{' '}
+            {tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`} et{' '}
+            {tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: '\\sin(3x)', attempt: '\\frac{1}{3}\\cos(3x) + C' }],
+      },
+      {
+        ...comesFrom('constant-kept'),
+        hint: (props) => (
+          <>
+            Quelle fonction a pour dérivée <Part json={props.at('constant-kept')} />
+            {' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai gardé la constante <Part json={props.at('constant-kept')} /> au lieu de l'intégrer
+          </>
+        ),
+        tip: () => (
+          <>Une constante s'intègre en {tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x + 3', attempt: '\\frac{x^2}{2} + 3' }],
+      },
+      {
+        ...comesFrom('reciprocal-power-as-log'),
+        hint: (props) => (
+          <>
+            Écris <Part json={props.at('reciprocal-power-as-log')} /> comme une puissance de{' '}
+            {tex`${expr({ json: props.variable })}`}.
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai intégré <Part json={props.at('reciprocal-power-as-log')} /> avec un logarithme
+          </>
+        ),
+        tip: () => (
+          <>
+            Seul {tex`\frac{1}{x}`} donne un logarithme{' '}: {tex`\frac{1}{x^n} = x^{-n}`}{' '}
+            s'intègre comme une puissance.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: '\\frac{1}{x^2}', attempt: '\\ln(x^2)' }],
+      },
+      {
+        ...comesFrom('log-of-denominator'),
+        hint: (props) => (
+          <>
+            Dérive le logarithme que tu as écrit pour <Part json={props.at('log-of-denominator')} />
+            {' '}: retrouves-tu <Part json={props.at('log-of-denominator')} />
+            {' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai pris le logarithme du dénominateur de{' '}
+            <Part json={props.at('log-of-denominator')} />
+          </>
+        ),
+        tip: () => (
+          <>
+            {tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du
+            dénominateur au numérateur.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: '\\frac{1}{x^2+1}', attempt: '\\ln(x^2+1)' }],
+      },
+      {
+        ...comesFrom('product-as-product'),
+        hint: (props) => (
+          <>
+            <Part json={props.at('product-as-product')} /> est un produit{' '}: dérive ta réponse
+            pour la vérifier.
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai intégré le produit <Part json={props.at('product-as-product')} /> facteur par
+            facteur
+          </>
+        ),
+        tip: () => (
+          <>
+            La primitive d'un produit n'est pas le produit des primitives{' '}: la dérivée d'un
+            produit a deux termes.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x e^x', attempt: '\\frac{x^2}{2} e^x' }],
+      },
+      {
+        ...comesFrom('quotient-as-quotient'),
+        hint: (props) => (
+          <>
+            <Part json={props.at('quotient-as-quotient')} /> est un quotient{' '}: dérive ta réponse
+            pour la vérifier.
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai divisé les primitives du numérateur et du dénominateur de{' '}
+            <Part json={props.at('quotient-as-quotient')} />
+          </>
+        ),
+        tip: () => <>La primitive d'un quotient n'est pas le quotient des primitives.</>,
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: '\\frac{x^2}{e^x}', attempt: '\\frac{x^3}{3e^x} + C' }],
+      },
+      {
+        ...comesFrom('exponential-as-power'),
+        hint: (props) => (
+          <>
+            Dans <Part json={props.at('exponential-as-power')} />, la variable est dans l'exposant
+            {' '}: est-ce une puissance de {tex`${expr({ json: props.variable })}`}
+            {' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai intégré l'exponentielle <Part json={props.at('exponential-as-power')} /> comme une
+            puissance
+          </>
+        ),
+        tip: () => (
+          <>
+            {tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et{' '}
+            {tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.
+          </>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'e^x', attempt: '\\frac{e^{x+1}}{x+1}' }],
+      },
+      {
+        ...comesFrom('exponential-no-log'),
+        hint: (props) => (
+          <>
+            Dérive ta primitive de <Part json={props.at('exponential-no-log')} />
+            {' '}: que donne sa base{' '}?
+          </>
+        ),
+        choice: (props) => (
+          <>
+            J'ai intégré <Part json={props.at('exponential-no-log')} /> comme si sa base était{' '}
+            {tex`e`}
+          </>
+        ),
+        tip: () => <>{tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>,
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: '2^x', attempt: '2^x + C' }],
+      },
+      {
+        ...comesFrom('coefficient'),
+        hint: (props) => (
+          <>
+            Dérive ta réponse{' '}: tu obtiens {tex`${props.factor ?? ''}`} fois la fonction à
+            intégrer.
+          </>
+        ),
+        choice: () => <>Je me suis trompé d'un facteur constant</>,
+        tip: () => (
+          <>Vérifie une primitive en la dérivant{' '}: on doit retrouver la fonction exactement.</>
+        ),
+
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x\\cos(x^2)', attempt: '\\sin(x^2) + C' }],
+      },
+    ],
     ask: (props) => (
       <p>
-        Tu avais d'abord trouvé {tex`${props.first.attempt}`}. D'où venait cette réponse{' '}?
+        Tu avais d'abord trouvé {tex`${props.attempt}`}. D'où venait cette réponse{'\u202f'}?
       </p>
     ),
-    scaffold: (props) => <BreakDown {...props} />,
+    guides: [
+      {
+        name: 'each-term',
+        then: (g) =>
+          g
+            .on('terms', ({ expr: f, variable }) => {
+              const found = findDerivativeRule(f, variable)
+              return found.rule === 'sum' &&
+                found.parts.length > 1 &&
+                integrateByTable(f, variable) !== undefined
+                ? found.parts
+                : null
+            })
+            .say(() => 'Intégrons chaque terme.')
+            .use(eachTerm)
+            .say(() => 'On additionne leurs primitives, avec une seule constante.'),
+        examples: [{ expr: '3x^2 + 2x', attempt: 'x^2 + C' }],
+      },
+      {
+        name: 'check',
+        then: (g) => g.use(checkByDifferentiating),
+        examples: [{ expr: 'x^3', attempt: 'x^2 + x + C' }],
+      },
+    ],
   }),
   name: 'math/calculus/Integrate/Antiderivative',
 })

@@ -3,7 +3,7 @@ import { dynamic, type JSX } from '@solidjs/web'
 import { For, Match, Show, Switch, type Accessor } from 'solid-js'
 import { SkillContext, StepContext } from '../context'
 import { OptionsContext, type Options } from '../options'
-import type { StepProps, StepSchema, TypesOf } from '../stepProps'
+import type { Merge, StepProps, StepSchema, TypesOf } from '../stepProps'
 
 /** What the steps inside a step's boundary inherit from it. */
 export type BoundaryStep = {
@@ -65,11 +65,12 @@ export function StepBoundary(props: {
   )
 }
 
-/** What follows a step once answered correctly: its `children`, given the data and the answer when a function. */
+/** What follows a step once answered correctly: its `children`, given the data, the answer and the values when a function. */
 export function Next<S extends StepSchema, B, A>(props: {
   children: StepProps<S, B, A>['children']
   data: TypesOf<S>['data']
   inputs: TypesOf<S>['inputs']
+  computed: Merge<B, A>
 }) {
   return (
     <Show
@@ -78,7 +79,7 @@ export function Next<S extends StepSchema, B, A>(props: {
     >
       {(next) => {
         const NextComponent = dynamic(() => next())
-        return <NextComponent data={props.data} inputs={props.inputs} />
+        return <NextComponent data={props.data} inputs={props.inputs} computed={props.computed} />
       }}
     </Show>
   )

@@ -347,14 +347,20 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
   /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.
-   * A function receives the data and the student's answer, to pass them on.
+   * A function receives the data, the student's answer and the step's values (`computed`), to pass them on.
    *
    * @example
    * <Root expr={ctx.data.expr}>
    *   {(rootCtx) => <FactorFromRoot root={rootCtx.inputs.root} />}
    * </Root>
    */
-  children?: JSX.Element | ((props: { data: T['data']; inputs: T['inputs'] }) => JSX.Element)
+  children?:
+    | JSX.Element
+    | ((props: {
+        data: T['data']
+        inputs: T['inputs']
+        computed: NoInfer<Merge<B, A>>
+      }) => JSX.Element)
   /**
    * Called with the saved steps of the exercise whenever they change.
    */

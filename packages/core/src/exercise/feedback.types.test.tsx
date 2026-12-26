@@ -11,6 +11,17 @@ const Inner = createStep({
   grade: () => true,
 })
 
+/** A step whose answer comes with a value that may be missing. */
+const Valued = createStep({
+  schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+  compute: (v) =>
+    v.answered('half', ({ attempt }) =>
+      attempt.unknowns().length === 0 ? attempt.divide(2) : null,
+    ),
+  prompt: () => null,
+  grade: () => true,
+})
+
 describe('feedback', () => {
   test('types its cases from the step it is placed in', () => {
     createStep({
@@ -241,6 +252,90 @@ describe('feedback', () => {
           { name: 'shared', then: (g) => g.use(onExpr), examples: [] },
           // @ts-expect-error -- The step has no `count`.
           { name: 'foreign', then: (g) => g.use(onCount), examples: [] },
+        ],
+      }),
+    })
+  })
+
+  test('runs a chain for each item, which it reads by name, for that item only', () => {
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      prompt: () => null,
+      grade: () => true,
+      feedback: feedback({
+        guides: [
+          {
+            name: 'each',
+            then: (g) =>
+              g
+                .each(
+                  'term',
+                  ({ expr }) => expr.terms(),
+                  (b) =>
+                    b
+                      .say(({ term }) => {
+                        expectTypeOf(term).toEqualTypeOf<Expression<'output'>>()
+                        return null
+                      })
+                      .ask(Inner, ({ term }) => ({ expr: term }), 'inner'),
+                )
+                // @ts-expect-error -- `inner` was named for one item only.
+                .say(({ inner }) => inner),
+            examples: [],
+          },
+          {
+            name: 'taken',
+            // @ts-expect-error -- `expr` is a data field already.
+            then: (g) =>
+              g.each(
+                'expr',
+                () => [1],
+                (b) => b,
+              ),
+            examples: [],
+          },
+        ],
+      }),
+    })
+  })
+
+  test('names a value read from a step asked, when it holds, narrowed', () => {
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      prompt: () => null,
+      grade: () => true,
+      feedback: feedback({
+        guides: [
+          {
+            name: 'found',
+            then: (g) =>
+              g
+                .ask(Valued, ({ expr }) => ({ expr }), 'valued')
+                .choose([
+                  {
+                    name: 'half',
+                    then: (b) =>
+                      b
+                        .on('half', ({ valued }) => valued.half)
+                        .say(({ half, valued }) => {
+                          expectTypeOf(half).toEqualTypeOf<Expression<'output'>>()
+                          expectTypeOf(valued.attempt).toEqualTypeOf<Expression<'output'>>()
+                          return null
+                        }),
+                  },
+                  {
+                    name: 'taken',
+                    // @ts-expect-error -- `expr` is a data field already.
+                    then: (b) => b.on('expr', ({ valued }) => valued.half),
+                  },
+                  {
+                    name: 'promise',
+                    // @ts-expect-error -- a value that waits can't decide a branch.
+                    then: (b) => b.on('later', async () => 1),
+                  },
+                ]),
+            examples: [],
+          },
         ],
       }),
     })

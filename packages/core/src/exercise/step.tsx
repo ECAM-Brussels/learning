@@ -347,14 +347,14 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
             attempts={props.attempts ?? []}
             Self={Self}
             next={
-              <Next data={saved.data()} inputs={saved.answer()}>
+              <Next<S, B, A> data={saved.data()} inputs={saved.answer()} computed={answered()}>
                 {props.children}
               </Next>
             }
           />
           <ExerciseOptions depth={options().depth}>
             <Show when={step.correct}>
-              <Next data={saved.data()} inputs={saved.answer()}>
+              <Next<S, B, A> data={saved.data()} inputs={saved.answer()} computed={answered()}>
                 {props.children}
               </Next>
             </Show>

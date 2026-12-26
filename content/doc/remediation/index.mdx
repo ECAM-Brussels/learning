@@ -124,16 +124,18 @@ Après une mauvaise réponse :
 Un guide s'applique quand sa condition `when` est vraie, ou toujours s'il n'en a pas : placez-le en dernier.
 Sa suite (`then`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
 
-| Étape                       | Ce qu'elle fait                                                                                          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `.on('reducible')`          | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null` |
-| `.say((…) => …)`            | Le coach dit ce texte                                                                                    |
-| `.show((…) => …)`           | Affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler                            |
-| `.ask(Root, (…) => …)`      | Pose cet exercice, avec les données que la fonction renvoie                                              |
-| `.ask(Root, (…) => …, 'r')` | Pareil, et la suite lit sa réponse sous ce nom, `r.root`                                                 |
-| `.again((…) => …)`          | Repose la question de départ avec d'autres données, avant la suite                                       |
-| `.choose([…])`              | Déroule la suite du premier de ces guides qui s'applique, puis continue                                  |
-| `.use(fragment)`            | Déroule une suite partagée par plusieurs exercices (`fragment`)                                          |
+| Étape                               | Ce qu'elle fait                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `.on('reducible')`                  | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null`          |
+| `.say((…) => …)`                    | Le coach dit ce texte                                                                                             |
+| `.show((…) => …)`                   | Affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler                                     |
+| `.ask(Root, (…) => …)`              | Pose cet exercice, avec les données que la fonction renvoie                                                       |
+| `.ask(Root, (…) => …, 'r')`         | Pareil, et la suite lit sa réponse et ses valeurs sous ce nom, `r.root`                                           |
+| `.again((…) => …)`                  | Repose la question de départ avec d'autres données, avant la suite                                                |
+| `.choose([…])`                      | Déroule la suite du premier de ces guides qui s'applique, puis continue                                           |
+| `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue                      |
+| `.on('found', (…) => …)`            | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
+| `.use(fragment)`                    | Déroule une suite partagée par plusieurs exercices (`fragment`)                                                   |
 
 La suite finit toujours par la question de départ, qu'elle n'écrit pas.
 Ce que seule la correction calcule, comme `reducible`, se calcule dans son `compute`,

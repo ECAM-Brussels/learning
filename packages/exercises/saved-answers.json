@@ -2646,6 +2646,17 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.tsx#Antiderivative",
+    "data": {
+      "expr": "\\sin(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "\\frac{1}{3}\\cos(3x) + C"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/IntegrationTechniques.tsx#TrigonometricRewrite",
     "data": {
       "expr": "\\sin^2 x",

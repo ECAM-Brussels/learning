@@ -32,10 +32,19 @@ export type FeedbackValues<Scope, Found = Nothing> = {
 type AnyStep = { config: { schema: StepSchema } }
 type DataInputOf<S extends AnyStep> = InferShape<S['config']['schema']['data']>
 type InputsOf<S extends AnyStep> = InferShape<S['config']['schema']['inputs'], 'output'>
+/** A step's answer as a chain binds it: its inputs and its values, side by side, as the step's own scope. */
+type AnsweredOf<S extends AnyStep> = Simplify<
+  InputsOf<S> &
+    (S['config'] extends { grade: (ctx: infer C) => unknown }
+      ? C extends { computed: infer V }
+        ? V
+        : unknown
+      : unknown)
+>
 
 /**
  * What follows a case, in order: what the coach says, what is shown, other steps to answer, then the question again.
- * A step asked with a name binds its inputs under that name, for what follows it.
+ * A step asked with a name binds its inputs and values under that name, for what follows it.
  * The chain ends with the question asked again, which it doesn't write.
  * Its steps are function properties rather than methods, which TypeScript checks strictly:
  * a chain reads only what its scope holds, and `use` takes a fragment only where its scope holds what it reads.
@@ -45,18 +54,28 @@ export type Chain<Scope, DataInput> = {
   say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
   /** What isn't a step nor the coach's, such as a figure to try. */
   show: (content: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
-  /** Another step, about the data it returns; once right, what follows, which reads its inputs as `name`. */
+  /** Another step, about the data it returns; once right, what follows, which reads its inputs and values as `name`. */
   ask: <S extends AnyStep, N extends string = never>(
     step: S,
     data: (scope: Scope) => DataInputOf<S>,
     name?: N & Fresh<N, Scope>,
-  ) => Chain<[N] extends [never] ? Scope : Simplify<Scope & Record<N, InputsOf<S>>>, DataInput>
+  ) => Chain<[N] extends [never] ? Scope : Simplify<Scope & Record<N, AnsweredOf<S>>>, DataInput>
   /** The question again, about other data, before what follows: the chain still ends with it as it was asked. */
   again: (data: (scope: Scope) => DataInput) => Chain<Scope, DataInput>
   /** A chain several steps share (`fragment`), then what follows. */
   use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput>
   /** The chain of the first branch that holds, as the first guide that holds, then what follows. */
   choose: (branches: Branch<Scope, DataInput>[]) => Chain<Scope, DataInput>
+  /**
+   * `body` for each item of the list, in order, which it reads as `name`, then what follows:
+   * `g.each('term', ({ terms }) => terms, (b) => b.ask(Antiderivative, ({ term }) => ({ expr: term })))`.
+   * What the body names is its own, for one item.
+   */
+  each: <N extends string, I>(
+    name: N & Fresh<N, Scope>,
+    list: (scope: Scope) => MaybeAsync<readonly I[]>,
+    body: (chain: Chain<Simplify<Scope & Record<N, I>>, DataInput>) => Chain<unknown, DataInput>,
+  ) => Chain<Scope, DataInput>
 }
 
 /** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
@@ -108,13 +127,21 @@ export type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
   /**
    * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
    * and what follows reads it so narrowed: `g.on('reducible').say(({ reducible }) => …)`.
+   * With a function, the value is the one it reads from the scope, named so for what follows:
+   * `g.on('found', ({ chosen }) => chosen.found)`; it is computed at once, so it can't wait.
    */
-  on: <K extends MayFail<Scope>>(
-    name: K,
-  ) => Chain<
-    Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>,
-    DataInput
-  >
+  on: {
+    <K extends MayFail<Scope>>(
+      name: K,
+    ): Chain<
+      Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>,
+      DataInput
+    >
+    <N extends string, V>(
+      name: N & Fresh<N, Scope>,
+      value: (scope: Scope) => V & (V extends PromiseLike<unknown> ? never : unknown),
+    ): Chain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput>
+  }
 }
 
 /**
@@ -197,9 +224,16 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
     | { answer?: never; mistakes?: never; ask?: never }
     | {
         /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
-        answer: (scope: Simplify<T['data'] & B>) => T['inputs']
-        /** The frequent mistakes, the most frequent first: the first the answer comes from decides what follows. */
-        mistakes: Mistake<Simplify<StepScope<T, B, A> & Known<Found>>, Simplify<T['data'] & B>, T>[]
+        answer: (scope: NoInfer<Simplify<T['data'] & B>>) => T['inputs']
+        /**
+         * The frequent mistakes, the most frequent first: the first the answer comes from decides what follows.
+         * Their scopes don't infer the step's values, which a helper's parameter type would otherwise widen.
+         */
+        mistakes: Mistake<
+          Simplify<NoInfer<StepScope<T, B, A>> & Known<Found>>,
+          NoInfer<Simplify<T['data'] & B>>,
+          T
+        >[]
         /** The final question: « D'où venait ta première réponse ? » by default. */
         ask?: (scope: StepScope<T, B, A>) => JSX.Element
       }
@@ -207,9 +241,15 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
 
 /** A step of a chain, as `then` records it. */
 type Op =
-  | { kind: 'on'; name: string }
+  | { kind: 'on'; name: string; value?: (scope: object) => unknown }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
   | { kind: 'show'; content: (scope: object) => JSX.Element }
+  | {
+      kind: 'each'
+      name: string
+      list: (scope: object) => MaybeAsync<readonly unknown[]>
+      ops: readonly Op[]
+    }
   | {
       kind: 'choose'
       branches: {
@@ -227,8 +267,8 @@ class Recorder {
   private add(op: Op) {
     return new Recorder([...this.ops, op])
   }
-  on(name: string) {
-    return this.add({ kind: 'on', name })
+  on(name: string, value?: (scope: object) => unknown) {
+    return this.add({ kind: 'on', name, value })
   }
   say(text: (scope: object) => JSX.Element) {
     return this.add({ kind: 'say', text })
@@ -238,6 +278,13 @@ class Recorder {
   }
   use(fragment: (chain: Recorder) => Recorder) {
     return new Recorder([...this.ops, ...fragment(new Recorder()).ops])
+  }
+  each(
+    name: string,
+    list: (scope: object) => MaybeAsync<readonly unknown[]>,
+    body: (chain: Recorder) => Recorder,
+  ) {
+    return this.add({ kind: 'each', name, list, ops: body(new Recorder()).ops })
   }
   choose(
     branches: {
@@ -309,7 +356,8 @@ async function branchHolds(
   scope: Record<string, unknown>,
 ) {
   const first = ops[0]
-  if (first?.kind === 'on' && !holds(scope[first.name])) return false
+  if (first?.kind === 'on' && !holds(first.value ? first.value(scope) : scope[first.name]))
+    return false
   return when ? when(scope) : true
 }
 
@@ -416,7 +464,13 @@ function play(
   if (!op) return end()
   switch (op.kind) {
     case 'on':
-      return play(ops, index + 1, scope, Self, end)
+      return play(
+        ops,
+        index + 1,
+        op.value ? { ...scope, [op.name]: op.value(scope) } : scope,
+        Self,
+        end,
+      )
     case 'say':
       return (
         <>
@@ -431,6 +485,18 @@ function play(
           {play(ops, index + 1, scope, Self, end)}
         </>
       )
+    case 'each': {
+      const Items = () => {
+        const items = createMemo(async () => op.list(scope), { name: 'feedback-each' })
+        // Each item's chain ends with the next item's, and the last with what follows the list.
+        const from = (i: number): JSX.Element =>
+          i === items().length
+            ? play(ops, index + 1, scope, Self, end)
+            : play(op.ops, 0, { ...scope, [op.name]: items()[i] }, Self, () => from(i + 1))
+        return <>{from(0)}</>
+      }
+      return <Items />
+    }
     case 'choose': {
       const rest = ops.slice(index + 1)
       const Chosen = () => {
@@ -451,13 +517,19 @@ function play(
     case 'ask': {
       const Step = op.step as Component<{
         data: unknown
-        children: (answered: { inputs: unknown }) => JSX.Element
+        children: (answered: { inputs: object; computed: object }) => JSX.Element
       }>
       const { name } = op
       return (
         <Step data={op.data(scope)}>
           {(answered) =>
-            play(ops, index + 1, name ? { ...scope, [name]: answered.inputs } : scope, Self, end)
+            play(
+              ops,
+              index + 1,
+              name ? { ...scope, [name]: { ...answered.computed, ...answered.inputs } } : scope,
+              Self,
+              end,
+            )
           }
         </Step>
       )

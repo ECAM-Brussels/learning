@@ -4,6 +4,7 @@ import {
   createStep,
   expr,
   type Expression,
+  fragment,
   integrateByTable,
   isMathJsonFunction,
   StepContext,
@@ -11,8 +12,7 @@ import {
   withVariable,
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
-import type { JSX } from '@solidjs/web/jsx-runtime'
-import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
+import { Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
 import { Antiderivative } from './Integrate'
 
@@ -749,71 +749,92 @@ export const TrigonometricSubstitution = createStep({
 
 /**
  * The help for an integral that needs a technique: which one (`IntegrationTechnique`),
- * then the technique's step on the term that needs it, then the children, such as the question again.
+ * then the technique's step on the term that needs it, then what follows, such as the question again.
  */
-export function TechniqueScaffold(props: {
-  f: Expression<'output'>
-  variable: string
-  children: JSX.Element
-}) {
-  const angle = () => chooseAngle(props.f)
-  const found = createMemo(() => props.f.findIntegrationTechnique(props.variable, angle()), {
-    name: 'technique-scaffold-found',
-  })
-  return (
-    <IntegrationTechnique expr={props.f} variable={props.variable}>
-      <Show when={found()} fallback={props.children}>
-        {(found) => (
-          <Switch fallback={props.children}>
-            <Match when={found().technique === 'substitution'}>
-              <Substitution expr={found().at} variable={props.variable}>
-                {props.children}
-              </Substitution>
-            </Match>
-            <Match when={found().technique === 'parts'}>
-              <IntegrationByParts expr={found().at} variable={props.variable}>
-                {props.children}
-              </IntegrationByParts>
-            </Match>
-            <Match when={found().technique === 'partial-fractions'}>
-              <PartialFractions expr={found().at}>{props.children}</PartialFractions>
-            </Match>
-            <Match when={found().technique === 'trigonometric-identities'}>
-              <TrigonometricRewrite expr={found().at} variable={props.variable}>
-                {props.children}
-              </TrigonometricRewrite>
-            </Match>
-            <Match when={found().technique === 'cyclic-parts'}>
-              <IntegrationByParts expr={found().at} variable={props.variable}>
-                <Coach>
-                  Il reste une intégrale du même type{'\u00a0'}: intègre-la encore par parties, en
-                  dérivant le même type de facteur.
-                </Coach>
-                <CyclicParts expr={found().at} variable={props.variable}>
-                  {props.children}
-                </CyclicParts>
-              </IntegrationByParts>
-            </Match>
-            <Match when={found().technique === 'trigonometric-substitution' && found().x}>
-              {(x) => (
-                <TrigonometricSubstitution expr={found().at} variable={props.variable}>
-                  <Coach>
-                    Intègre en {tex`${symbol(angle())}`}, puis reviens à{' '}
-                    {tex`${symbol(props.variable)}`} avec {tex`${symbol(props.variable)} = ${x()}`}{' '}
-                    et ce triangle{'\u00a0'}:
-                  </Coach>
-                  <SubstitutionTriangle
-                    substitution={x()}
-                    variable={props.variable}
-                    angle={angle()}
-                  />
-                  {props.children}
-                </TrigonometricSubstitution>
-              )}
-            </Match>
-          </Switch>
-        )}
-      </Show>
-    </IntegrationTechnique>
-  )
-}
+export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable: string }>((g) =>
+  g
+    .ask(IntegrationTechnique, ({ expr, variable }) => ({ expr, variable }), 'chosen')
+    .choose([
+      {
+        name: 'found',
+        then: (b) =>
+          b
+            .on('found', ({ chosen }) => chosen.found)
+            .choose([
+              {
+                name: 'substitution',
+                when: ({ found }) => found.technique === 'substitution',
+                then: (c) =>
+                  c.ask(Substitution, ({ found, variable }) => ({ expr: found.at, variable })),
+              },
+              {
+                name: 'parts',
+                when: ({ found }) => found.technique === 'parts',
+                then: (c) =>
+                  c.ask(IntegrationByParts, ({ found, variable }) => ({
+                    expr: found.at,
+                    variable,
+                  })),
+              },
+              {
+                name: 'partial-fractions',
+                when: ({ found }) => found.technique === 'partial-fractions',
+                then: (c) => c.ask(PartialFractions, ({ found }) => ({ expr: found.at })),
+              },
+              {
+                name: 'trigonometric-identities',
+                when: ({ found }) => found.technique === 'trigonometric-identities',
+                then: (c) =>
+                  c.ask(TrigonometricRewrite, ({ found, variable }) => ({
+                    expr: found.at,
+                    variable,
+                  })),
+              },
+              {
+                name: 'cyclic-parts',
+                when: ({ found }) => found.technique === 'cyclic-parts',
+                then: (c) =>
+                  c
+                    .ask(IntegrationByParts, ({ found, variable }) => ({
+                      expr: found.at,
+                      variable,
+                    }))
+                    .say(() => (
+                      <>
+                        Il reste une intégrale du même type{'\u00a0'}: intègre-la encore par
+                        parties, en dérivant le même type de facteur.
+                      </>
+                    ))
+                    .ask(CyclicParts, ({ found, variable }) => ({ expr: found.at, variable })),
+              },
+              {
+                name: 'trigonometric-substitution',
+                then: (c) =>
+                  c
+                    .on(
+                      'substitution',
+                      ({ found }) => found.technique === 'trigonometric-substitution' && found.x,
+                    )
+                    .ask(TrigonometricSubstitution, ({ found, variable }) => ({
+                      expr: found.at,
+                      variable,
+                    }))
+                    .say(({ expr, variable, substitution }) => (
+                      <>
+                        Intègre en {tex`${symbol(chooseAngle(expr))}`}, puis reviens à{' '}
+                        {tex`${symbol(variable)}`} avec {tex`${symbol(variable)} = ${substitution}`}{' '}
+                        et ce triangle{'\u00a0'}:
+                      </>
+                    ))
+                    .show(({ expr, variable, substitution }) => (
+                      <SubstitutionTriangle
+                        substitution={substitution}
+                        variable={variable}
+                        angle={chooseAngle(expr)}
+                      />
+                    )),
+              },
+            ]),
+      },
+    ]),
+)

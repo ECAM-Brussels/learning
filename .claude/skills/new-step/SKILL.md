@@ -195,7 +195,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     and may bring their own scaffold, `then`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
   - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
-    `g.say(…).show(…).ask(Step, data, 'name').again(data).choose([…]).use(fragment)`, which ends with the question again.
+    `g.say(…).show(…).ask(Step, data, 'name').again(data).choose([…]).each('item', list, body).use(fragment)`,
+    which ends with the question again; `'name'` binds the step's inputs and values, as `chosen.found`,
+    and `on('found', ({ chosen }) => chosen.found)`, first in a branch, names a value read from them.
     A guide without condition comes last.
   - `compute`: the values only the feedback needs, computed after a wrong answer only, which the cases read.
     A mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step.
