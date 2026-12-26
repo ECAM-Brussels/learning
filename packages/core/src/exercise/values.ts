@@ -34,7 +34,7 @@ export type Values<Data, Inputs, Asked = Nothing, Answered = Nothing> = {
 }
 
 /** The names a step's data and inputs share, which a flat scope can't hold both of. */
-type Shared<Data, Inputs> = Extract<Data extends unknown ? keyof Data : never, keyof Inputs>
+export type Shared<Data, Inputs> = Extract<Data extends unknown ? keyof Data : never, keyof Inputs>
 
 /**
  * What `compute` receives: the start of the chain,

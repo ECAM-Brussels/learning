@@ -1,6 +1,5 @@
 import { Coach } from '@learning/components'
-import { createDerivedStep, expr, MultipleChoice, tex } from '@learning/core'
-import type { JSX } from '@solidjs/web/jsx-runtime'
+import { createDerivedStep, expr, feedback, fragment, MultipleChoice, tex } from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
 import {
@@ -173,44 +172,6 @@ export const OppositeSide = createDerivedStep(MultipleChoice, {
   name: 'math/geometry/TrigonometricRatios/OppositeSide',
 })
 
-/**
- * The sides of a right triangle seen from its acute angle:
- * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
- * the side left being adjacent, then goes on with `children`.
- */
-export function SidesOfAngle(props: {
-  triangle: v.InferOutput<typeof AngleTriangleData>
-  children: JSX.Element
-}) {
-  const t = () => props.triangle
-  return (
-    <OppositeSide
-      a={t().a}
-      b={t().b}
-      c={t().c}
-      rotation={t().rotation}
-      vertices={t().vertices}
-      vertex={t().angle}
-    >
-      <Coach>Puis l'hypoténuse.</Coach>
-      <OppositeSide
-        a={t().a}
-        b={t().b}
-        c={t().c}
-        rotation={t().rotation}
-        vertices={t().vertices}
-        vertex={t().vertices.charAt(2)}
-      >
-        <Coach>
-          Le côté qui reste, {tex`${t().sides[adjacent[t().at]]}`}, est donc adjacent à{' '}
-          {tex`${hat(t().angle)}`}.
-        </Coach>
-        {props.children}
-      </OppositeSide>
-    </OppositeSide>
-  )
-}
-
 /** The data of `AngleRelation`: a right triangle, two of its sides and the acute angle, as for `RightTriangleAngle`. */
 export const AngleTriangleData = v.pipe(
   v.object(angleTriangleEntries),
@@ -225,9 +186,40 @@ export const AngleTriangleData = v.pipe(
 )
 
 /**
+ * The sides of a right triangle seen from its acute angle:
+ * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
+ * the side left being adjacent.
+ */
+export const sidesOfAngle = fragment<v.InferOutput<typeof AngleTriangleData>>((g) =>
+  g
+    .ask(OppositeSide, ({ a, b, c, rotation, vertices, angle }) => ({
+      a,
+      b,
+      c,
+      rotation,
+      vertices,
+      vertex: angle,
+    }))
+    .say(() => "Puis l'hypoténuse.")
+    .ask(OppositeSide, ({ a, b, c, rotation, vertices }) => ({
+      a,
+      b,
+      c,
+      rotation,
+      vertices,
+      vertex: vertices.charAt(2),
+    }))
+    .say(({ sides, at, angle }) => (
+      <>
+        Le côté qui reste, {tex`${sides[adjacent[at]]}`}, est donc adjacent à {tex`${hat(angle)}`}.
+      </>
+    )),
+)
+
+/**
  * Asks which equality relates an acute angle of a right triangle to its two known sides:
  * the right ratio among the other two with the same sides, and the right one with the sides swapped.
- * After a wrong pick, the student picks the sides seen from the angle (`SidesOfAngle`), then the equality again;
+ * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again;
  * after the right one, it goes on with its children.
  * A step of `RightTriangleAngle`'s remediation, that could also be asked on its own.
  *
@@ -269,14 +261,20 @@ export const AngleRelation = createDerivedStep(MultipleChoice, {
     }
   },
   skill: 'geometry/trigonometry/ratios',
-  feedback: (ctx) => (
-    <Show when={!ctx.correct}>
-      <Coach>Repérons d'abord les côtés vus de l'angle {tex`${hat(ctx.data.angle)}`}.</Coach>
-      <SidesOfAngle triangle={ctx.data}>
-        <Coach>Avec ces côtés, choisis à nouveau l'égalité.</Coach>
-        <ctx.Self />
-      </SidesOfAngle>
-    </Show>
-  ),
+  feedback: feedback({
+    guides: [
+      {
+        name: 'sides-of-angle',
+        then: (g) =>
+          g
+            .say(({ angle }) => (
+              <>Repérons d'abord les côtés vus de l'angle {tex`${hat(angle)}`}.</>
+            ))
+            .use(sidesOfAngle)
+            .say(() => "Avec ces côtés, choisis à nouveau l'égalité."),
+        examples: [{ a: '4', b: '3', angle: 'A', selection: ['swapped'] }],
+      },
+    ],
+  }),
   name: 'math/geometry/TrigonometricRatios/AngleRelation',
 })

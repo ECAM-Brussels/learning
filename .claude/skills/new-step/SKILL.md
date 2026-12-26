@@ -128,7 +128,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   `compute: (v) => v.asked('found', ({ expr }) => …).answered('equal', ({ expr, attempt }) => …)`.
   Each function receives one flat scope: the data's fields, the inputs for `answered`, and the values declared before it.
   `asked` values read the data, as soon as the question shows, and `prompt`, `help` and `skill` read them as `ctx.computed`;
-  `answered` values also read the answer, which they always have, and `grade`, `feedback` and `remediation`'s `mistakes` read them all.
+  `answered` values also read the answer, which they always have, and `grade` and `feedback` read them all, but a mistake's `when` reads only `asked` values.
   The types refuse a value that reads one declared after it, the answer in an `asked` value,
   and a name already in the scope (a data field, an input, an earlier value): rename the value, never a saved field.
   Values that read nothing of each other are computed at once; one that fails, fails the others that read it:
@@ -181,8 +181,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
   A step writes its feedback as its cases with `feedback({ compute, explain, answer, mistakes, guides, ask, correct })`
-  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as `Factor`, `Pythagoras` and `Integrate` do;
-  `remediation({ … })` is the older form, which steps not yet converted keep.
+  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do.
+  A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
   Every function of a case reads one flat scope, the data, the inputs and the step's values by name.
   - `explain`: what the coach says after any wrong answer for which `when` holds, before the rest.
   - `mistakes`, from the most frequent, with the right answer in `answer`, as the step's inputs:
@@ -190,7 +190,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     since it also runs on the right answer, which a mistake offered must not give.
     What the coach does follows from the text it gives:
     `tell`, said at once before the question comes back (`again` when it comes back at once),
-    `hint`, a pointer before the question comes back, the scaffold if it comes back at once,
+    `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
     or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
     and may bring their own scaffold, `then`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.

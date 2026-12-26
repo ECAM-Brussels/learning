@@ -50,16 +50,7 @@ export {
   type PageProgress,
   type Student,
 } from './src/exercise/progress.remote'
-export {
-  equal,
-  gives,
-  remediation,
-  type Mistake,
-  type RemediationSpec,
-  type ScaffoldProps,
-  type Text,
-  type Value,
-} from './src/exercise/remediation'
+export { equal, gives, type Text, type Value } from './src/exercise/remediation'
 export { schemas } from './src/exercise/schemas'
 export { Sequence } from './src/exercise/sequence'
 export { preloadSequences } from './src/exercise/sequenceAnswers'

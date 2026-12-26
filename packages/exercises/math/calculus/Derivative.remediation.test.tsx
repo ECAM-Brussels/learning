@@ -1,8 +1,10 @@
 import { MultipleChoice } from '@learning/core'
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, asks, ends, shows, testConversation, testFeedback } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { Derivative } from './Derivative'
 import { ChainRule, ProductRule, QuotientRule } from './DerivativeRules'
+
+testFeedback(Derivative)
 
 describe("Derivative's question", () => {
   testConversation(

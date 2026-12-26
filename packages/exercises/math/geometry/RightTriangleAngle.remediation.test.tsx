@@ -1,8 +1,10 @@
 import { MultipleChoice } from '@learning/core'
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, asks, ends, shows, testConversation, testFeedback } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { RightTriangleAngle } from './RightTriangleAngle'
 import { AngleRelation, OppositeSide } from './TrigonometricRatios'
+
+testFeedback(RightTriangleAngle)
 
 describe("RightTriangleAngle's feedback", () => {
   testConversation(

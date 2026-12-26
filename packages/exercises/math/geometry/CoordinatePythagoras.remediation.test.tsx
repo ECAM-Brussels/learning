@@ -1,8 +1,11 @@
 import { MultipleChoice } from '@learning/core'
-import { answers, asks, ends, shows, testConversation } from '@learning/core/testing'
+import { answers, asks, ends, shows, testConversation, testFeedback } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { AxisLength, CoordinatePythagoras, RightAngleVertex } from './CoordinatePythagoras'
 import { Pythagoras } from './Pythagoras'
+
+testFeedback(AxisLength)
+testFeedback(CoordinatePythagoras)
 
 describe("CoordinatePythagoras's feedback", () => {
   testConversation(

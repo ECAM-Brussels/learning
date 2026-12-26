@@ -1,13 +1,13 @@
-import { Attempt, Coach } from '@learning/components'
+import { Attempt } from '@learning/components'
 import {
   createStep,
   type Expression,
+  feedback,
   gives,
-  type Mistake,
-  remediation,
   schemas,
   tex,
   vector,
+  type Vector,
 } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
@@ -15,7 +15,7 @@ import {
   AxesFigure,
   distanceMistakes,
   drawable,
-  RightTriangleScaffold,
+  rightTriangleScaffold,
   scaffoldingEntries,
   scaffoldingIssue,
   withFigure,
@@ -53,48 +53,20 @@ export const VectorNormData = v.pipe(
       ...data,
       from,
       to,
-      norm: to.subtract(from).norm(),
+      expected: to.subtract(from).norm(),
       name: data.A ? '\\overrightarrow{AB}' : '\\vec v',
     }
   }),
 )
 
-type Data = v.InferOutput<typeof VectorNormData>
-type Inputs = { norm: Expression<'output'> }
+const distance = distanceMistakes(
+  ({ from, to }: { from: Vector; to: Vector; name: string }) => [from, to] as const,
+  ({ norm }: { norm: Expression<'output'> }) => norm,
+  { name: ({ name }) => `\\|${name}\\|`, quantity: 'Une norme' },
+)
 
-/**
- * The frequent mistakes in the norm, from the most frequent:
- * those of the distance from `A` to `B`, or, given its components,
- * a side of the arrow's triangle wrong, the components added, or the square root.
- */
-function normMistakes(data: Data): Mistake<Data, Inputs>[] {
-  const distance = distanceMistakes<Data, Inputs>(data.from, data.to, ({ norm }) => norm, {
-    name: `\\|${data.name}\\|`,
-    quantity: 'Une norme',
-  })
-  if (!data.components) {
-    return [
-      distance.lengths,
-      distance.square,
-      distance.sum,
-      distance.root,
-      distance.originB,
-      distance.originA,
-      distance.negative,
-    ].filter((mistake) => mistake !== undefined)
-  }
-  const [a, b] = data.components.components
-  return [
-    {
-      when: ({ norm }) => gives(norm, [a!.abs().add(b!.abs()), a!.add(b!)], { except: data.norm }),
-      label: "J'ai additionné les composantes au lieu de leurs carrés",
-      tip: 'Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.',
-    },
-    ...(distance.square ? [distance.square] : []),
-    distance.root,
-    distance.negative,
-  ]
-}
+/** Whether the vector is given by its components, whose mistakes differ from those of a distance between points. */
+const byPoints = ({ components }: { components?: Vector }) => components === undefined
 
 /**
  * Asks for the exact norm of a vector of the plane,
@@ -106,7 +78,7 @@ function normMistakes(data: Data): Mistake<Data, Inputs>[] {
  * a second near miss goes to the scaffold.
  * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
  * when the vector, given by its components, isn't drawn,
- * then builds the right triangle whose hypotenuse is the arrow (`RightTriangleScaffold`), then the question again.
+ * then builds the right triangle whose hypotenuse is the arrow (`rightTriangleScaffold`), then the question again.
  * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  *
  * @example
@@ -160,60 +132,84 @@ export const VectorNorm = createStep({
       </Attempt>
     </>
   ),
-  grade: (ctx) => ctx.inputs.norm.isEqual(ctx.data.norm),
-  feedback: remediation({
-    answer: (data) => ({ norm: data.norm }),
-    mistakes: ({ data }) => normMistakes(data),
+  grade: (ctx) => ctx.inputs.norm.isEqual(ctx.data.expected),
+  feedback: feedback({
+    answer: ({ expected }) => ({ norm: expected }),
+    correctExamples: [{ components: ['3', '4'], norm: '\\sqrt{25}' }],
+    mistakes: [
+      {
+        name: 'components-added',
+        if: (data) => !byPoints(data),
+        when: ({ norm, components, expected }) => {
+          const [a, b] = components!.components
+          return gives(norm, [a!.abs().add(b!.abs()), a!.add(b!)], { except: expected })
+        },
+        choice: "J'ai additionné les composantes au lieu de leurs carrés",
+        tip: 'Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.',
+        examples: [{ components: ['3', '4'], norm: '7' }],
+      },
+      {
+        ...distance.lengths,
+        if: byPoints,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '7' }],
+      },
+      { ...distance.square, examples: [{ components: ['-3', '4'], norm: '\\sqrt{7}' }] },
+      {
+        ...distance.sum,
+        if: byPoints,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{41}' }],
+      },
+      { ...distance.root, examples: [{ components: ['3', '4'], norm: '25' }] },
+      {
+        ...distance.originB,
+        if: byPoints,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{20}' }],
+      },
+      {
+        ...distance.originA,
+        if: byPoints,
+        examples: [{ A: ['1', '-2'], B: ['4', '2'], norm: '\\sqrt{5}' }],
+      },
+      { ...distance.negative, examples: [{ components: ['3', '4'], norm: '-5' }] },
+    ],
     ask: (props) => (
       <p>
-        Tu avais d'abord trouvé {tex`\|${props.data.name}\| = ${props.first.norm}`}. D'où venait
-        cette réponse
+        Tu avais d'abord trouvé {tex`\|${props.name}\| = ${props.norm}`}. D'où venait cette réponse
         {'\u202f'}?
       </p>
     ),
-    scaffold: (props) => {
-      const naming = () =>
-        props.data.A ? undefined : "Appelons A l'origine et B l'extrémité de la flèche."
-      return (
-        <Show
-          when={
-            props.data.components && !props.data.figure && drawable(props.data.components)
-              ? props.data.components
-              : undefined
-          }
-          fallback={
-            <RightTriangleScaffold
-              A={props.data.from}
-              B={props.data.to}
-              triangle={props.data.triangle}
-              legs={props.data.legs}
-              lead={naming()}
-            >
-              <Coach>C'est la norme de {tex`${props.data.name}`}.</Coach>
-              <props.Again />
-            </RightTriangleScaffold>
-          }
-        >
-          {(components) => (
-            <>
-              <Coach>Représentons {tex`\vec v`} dans un repère.</Coach>
-              <VectorArrow components={components()}>
-                <RightTriangleScaffold
-                  A={props.data.from}
-                  B={props.data.to}
-                  triangle={false}
-                  legs={false}
-                  lead={naming()}
-                >
-                  <Coach>C'est la norme de {tex`\vec v`}.</Coach>
-                  <props.Again />
-                </RightTriangleScaffold>
-              </VectorArrow>
-            </>
-          )}
-        </Show>
-      )
-    },
+    guides: [
+      {
+        name: 'right-triangle',
+        then: (g) =>
+          g
+            .choose([
+              {
+                name: 'arrow',
+                then: (b) =>
+                  b
+                    .on('arrow', ({ components, figure }) =>
+                      components && !figure && drawable(components) ? components : null,
+                    )
+                    .say(() => <>Représentons {tex`\vec v`} dans un repère.</>)
+                    .ask(VectorArrow, ({ arrow }) => ({ components: arrow })),
+              },
+            ])
+            .choose([
+              {
+                name: 'naming',
+                when: ({ A }) => A === undefined,
+                then: (b) => b.say(() => "Appelons A l'origine et B l'extrémité de la flèche."),
+              },
+            ])
+            .use(rightTriangleScaffold)
+            .say(({ name }) => <>C'est la norme de {tex`${name}`}.</>),
+        examples: [
+          { components: ['3', '4'], norm: '6' },
+          { A: ['1', '-2'], B: ['4', '2'], norm: '6' },
+        ],
+      },
+    ],
   }),
   name: 'math/geometry/VectorNorm',
 })

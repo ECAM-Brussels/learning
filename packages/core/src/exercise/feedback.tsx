@@ -4,7 +4,7 @@ import { createMemo, For, Match, Show, Switch, useContext, type Component } from
 import { FinalQuestion, ScaffoldDepth } from './remediation'
 import type { InferShape } from './shape'
 import type { MaybeAsync, Merge, Nothing, StepFeedback, StepSchema, StepTypes } from './stepProps'
-import { computeEntries, ValueChain } from './values'
+import { computeEntries, ValueChain, type Shared } from './values'
 
 /** An object type with its intersections merged, as an editor shows it. */
 type Simplify<T> = { [K in keyof T]: T[K] } & {}
@@ -27,6 +27,16 @@ export type FeedbackValues<Scope, Found = Nothing> = {
     compute: (scope: Simplify<Scope & Found>) => MaybeAsync<V>,
   ): FeedbackValues<Scope, Simplify<Found & Record<N, V>>>
 }
+
+/**
+ * Refuses a step whose data field and input share a name, which its cases read side by side:
+ * the input would hide the field, whatever their types say.
+ */
+type Unshared<T extends StepTypes> = [Shared<T['data'], T['inputs']>] extends [never]
+  ? unknown
+  : {
+      error: `Rename the data field or the input ${Shared<T['data'], T['inputs']> & string}: the feedback reads them side by side`
+    }
 
 /** A step as `ask` takes it: its data as a page gives it, and its inputs, once answered. */
 type AnyStep = { config: { schema: StepSchema } }
@@ -174,7 +184,7 @@ export type Text<Scope> = string | ((scope: Scope) => JSX.Element)
  */
 type MistakeBase<AskedScope, T extends StepTypes> = {
   name: string
-  /** Whether the mistake can happen with these data: by default, always. */
+  /** Whether the mistake can happen with these data: by default, always. `when` runs only where it can. */
   if?: (scope: AskedScope) => MaybeAsync<boolean>
   /** Whether these inputs come from it. */
   when: (scope: Simplify<AskedScope & T['inputs']>) => MaybeAsync<boolean>
@@ -185,7 +195,7 @@ type MistakeBase<AskedScope, T extends StepTypes> = {
  * What the coach does after an answer that comes from a mistake:
  * - `tell`: says what is wrong at once, `again` when it comes back right after, then asks again;
  *   for what students wouldn't see themselves, such as a rounding;
- * - `hint`: points at it without naming it, then asks again; if it comes back right after, the scaffold;
+ * - `hint`: points at it without naming it, then asks again; if a near miss comes right after, the scaffold;
  * - neither: the scaffold, its own `then` or the first guide that holds, then the question again,
  *   and once right, the final question, which offers its `choice` among the others'.
  */
@@ -424,15 +434,18 @@ export async function classify(
     ...guide,
     ops: guide.then(new Recorder()).ops,
   }))
-  const [explained, guiding, possible, gives, givesAnswer] = await Promise.all([
+  // A mistake's `when` runs only where it can happen: it may count on what `if` checks.
+  const possible = await Promise.all(
+    mistakes.map(async (mistake) => (mistake.if ? mistake.if(base) : true)),
+  )
+  const [explained, guiding, gives, givesAnswer] = await Promise.all([
     Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when(scope))),
     Promise.all(guides.map(async ({ when, ops }) => branchHolds(when, ops, scope))),
-    Promise.all(mistakes.map(async (mistake) => (mistake.if ? mistake.if(base) : true))),
-    Promise.all(mistakes.map(async (mistake) => mistake.when(base))),
+    Promise.all(mistakes.map(async (mistake, i) => (possible[i] ? mistake.when(base) : false))),
     // A told mistake isn't checked: it may be right within a rounding, as the answer is.
     Promise.all(
-      mistakes.map(async (mistake) =>
-        mistake.tell === undefined && answer ? mistake.when(answer) : false,
+      mistakes.map(async (mistake, i) =>
+        possible[i] && mistake.tell === undefined && answer ? mistake.when(answer) : false,
       ),
     ),
   ])
@@ -444,8 +457,8 @@ export async function classify(
   if (mistake?.tell !== undefined) path = 'tell'
   else if (mistake?.hint !== undefined) path = 'hint'
   const repeated = mistake !== undefined && previousNote === noteFor(path, mistake.name)
-  // A hinted mistake again at once: the hint didn't help, the scaffold will.
-  if (path === 'hint' && repeated) path = 'scaffold'
+  // A near miss right after a hint, the same or another: hints didn't help, the scaffold will.
+  if (path === 'hint' && previousNote?.startsWith('hint:')) path = 'scaffold'
   const own = path === 'scaffold' ? mistake?.then?.(new Recorder()).ops : undefined
   const guide = own ? undefined : guides.find((_, i) => guiding[i])
   return {
@@ -590,7 +603,7 @@ export const findSpec = (feedback: unknown) =>
  * })
  */
 export function feedback<T extends StepTypes, B, A, Found = Nothing>(
-  spec: FeedbackSpec<T, B, A, Found>,
+  spec: FeedbackSpec<T, B, A, Found> & Unshared<T>,
 ): StepFeedback<T, B, A> {
   const run = spec as unknown as AnySpec
   const component: StepFeedback<T, B, A> = (ctx) => {
