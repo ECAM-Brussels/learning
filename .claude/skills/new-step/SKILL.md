@@ -116,7 +116,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 - A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
   (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
-  its expressions read the flat scope by name, and its prose is a page's, `$${names}$` and `{fields.length}`.
+  its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#fields.length`, `#(a + b)`.
   It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
   edit the `.step` only, run `bun run steps` (VS Code's extension does it on save, and underlines TypeScript's errors),
   and commit both; `bun run steps --types` checks them as CI's typecheck does.

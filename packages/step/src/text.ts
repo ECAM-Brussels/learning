@@ -3,6 +3,13 @@ import { Builder } from './map'
 /** Spaces that Solid's compiler turns into normal ones in JSX text, written as expressions instead. */
 const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\\u202f'}" }
 
+/** Characters that JSX text can't hold as they are. */
+const reserved: Record<string, string> = { '{': "{'{'}", '}': "{'}'}", '>': "{'>'}" }
+
+// Without `$`, which JavaScript allows in a name but ends a formula: `$#names$`.
+const identifierStart = /[A-Za-z_]/
+const identifierPart = /\w/
+
 /** Where a bracket opened at `start` closes, strings and nested brackets skipped, or -1. */
 function findClosing(text: string, start: number, open = '{', close = '}') {
   let depth = 0
@@ -19,8 +26,39 @@ function findClosing(text: string, start: number, open = '{', close = '}') {
 }
 
 /**
+ * The value that a `#` at `at` inserts, as Typst reads one: `#(…)`, any expression,
+ * or a name followed by what reads from it, `.name`, `?.name`, `[…]` and `(…)`, with no space between,
+ * so that a sentence ends after it: `#names.`, `#P.coordinates()`, `#axes[axis].coordinate`.
+ * `undefined` when `#` is followed by none, and so is plain text.
+ */
+export function readValue(text: string, at: number): { start: number; end: number } | undefined {
+  let i = at + 1
+  if (text[i] === '(') {
+    const end = findClosing(text, i, '(', ')')
+    if (end < 0) throw new ProseError('This #( is never closed', at)
+    return { start: i, end: end + 1 }
+  }
+  if (!identifierStart.test(text[i] ?? '')) return undefined
+  while (identifierPart.test(text[i] ?? '')) i++
+  for (;;) {
+    const c = text[i]
+    if (c === '.' && identifierStart.test(text[i + 1] ?? '')) i += 2
+    else if (c === '?' && text[i + 1] === '.' && identifierStart.test(text[i + 2] ?? '')) i += 3
+    else if (c === '[' || c === '(') {
+      const end = findClosing(text, i, c, c === '[' ? ']' : ')')
+      if (end < 0) throw new ProseError(`This ${c} is never closed`, i)
+      i = end + 1
+      continue
+    } else break
+    while (identifierPart.test(text[i] ?? '')) i++
+  }
+  return { start: at + 1, end: i }
+}
+
+/**
  * Prose as JSX children: its text as it is, `$…$` a formula (`$$…$$` on a line of its own),
- * `${…}` a value inside a formula, `{…}` a value in the text, and `<Component …>` JSX.
+ * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX.
+ * Braces are text, and LaTeX's in a formula: `$\frac{#a}{2}$`. `\#` writes `#`.
  * Its characters map back to `text`, from 0.
  */
 export function proseToJsx(text: string, tex: string): Builder {
@@ -30,17 +68,19 @@ export function proseToJsx(text: string, tex: string): Builder {
   while (i < text.length) {
     const c = text[i]!
     const next = text[i + 1]
-    if (c === '$' && next === '{') {
-      if (!math) throw new ProseError('${…} reads a value inside a formula: write {…} in text', i)
-      const end = findClosing(text, i + 1)
-      if (end < 0) throw new ProseError('This ${ is never closed', i)
+    const value = c === '#' ? readValue(text, i) : undefined
+    if (value) {
       out
-        .emit('${', i)
-        .emit(text.slice(i + 2, end), i + 2, true)
-        .emit('}', end)
-      i = end + 1
+        .emit(math ? '${' : '{', i)
+        .emit(text.slice(value.start, value.end), value.start, true)
+        .emit('}', value.end - 1)
+      i = value.end
+    } else if (c === '\\' && next === '#') {
+      // LaTeX writes `\#` too.
+      out.emit(math ? '\\#' : '#', i)
+      i += 2
     } else if (c === '$') {
-      const display = next === '$' && text[i + 2] !== '{'
+      const display = next === '$'
       if (math) {
         out.emit('`}', i)
         math = undefined
@@ -53,21 +93,13 @@ export function proseToJsx(text: string, tex: string): Builder {
       // A backtick would end the template.
       out.emit(c === '`' ? '\\`' : c, i, true)
       i++
-    } else if (c === '{') {
-      const end = findClosing(text, i)
-      if (end < 0) throw new ProseError('This { is never closed', i)
-      out.emit(text.slice(i, end + 1), i, true)
-      i = end + 1
     } else if (c === '<' && next !== undefined && /[A-Za-z/>]/.test(next)) {
       const end = findTagEnd(text, i)
       if (end < 0) throw new ProseError('This tag is never closed', i)
       out.emit(text.slice(i, end + 1), i, true)
       i = end + 1
-    } else if (spaces[c]) {
-      out.emit(spaces[c], i)
-      i++
-    } else if (c === '}' || c === '>') {
-      out.emit(`{'${c}'}`, i)
+    } else if (spaces[c] ?? reserved[c]) {
+      out.emit((spaces[c] ?? reserved[c])!, i)
       i++
     } else {
       out.emit(c, i, true)

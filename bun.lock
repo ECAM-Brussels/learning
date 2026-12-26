@@ -315,7 +315,6 @@
       "name": "@learning/step",
       "devDependencies": {
         "@types/bun": "catalog:",
-        "es-toolkit": "catalog:",
       },
       "peerDependencies": {
         "typescript": "^5",

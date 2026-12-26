@@ -54,7 +54,7 @@ skill: "geometry/distance",
 prompt: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
 return (<>
-<p>On donne {$step.tex`${scope.names[0]}${scope.P.coordinates()}`} et {$step.tex`${scope.names[1]}${scope.Q.coordinates()}`}.
+<p>On donne {$step.tex`${scope.names[0]} ${scope.P.coordinates()}`} et {$step.tex`${scope.names[1]} ${scope.Q.coordinates()}`}.
     Calcule la longueur {$step.tex`${scope.names}`}.</p>
 <$components.Attempt>{$step.tex`${scope.names} =`} {scope.fields.length}</$components.Attempt>
 </>)

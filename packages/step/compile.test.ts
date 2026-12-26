@@ -33,14 +33,30 @@ describe('readScope', () => {
 })
 
 describe('proseToJsx', () => {
-  test('writes $…$ as a formula, ${…} as a value in it, and the no-break spaces as expressions', () => {
-    expect(proseToJsx('Que vaut $${x}^2$\u202f?', 'tex').code).toBe(
+  test('writes $…$ as a formula, #value as a value in it, and the no-break spaces as expressions', () => {
+    expect(proseToJsx('Que vaut $#x^2$\u202f?', 'tex').code).toBe(
       "Que vaut {tex`${x}^2`}{'\\u202f'}?",
     )
   })
 
-  test('keeps {…} and JSX as they are', () => {
-    expect(proseToJsx('Voir <Hint level={2} /> et {fields.x}', 'tex').code).toBe(
+  test('reads a value up to what no longer reads from it, so that a sentence ends after it', () => {
+    expect(
+      proseToJsx('Les #axes[axis].coordinate. Et #P.coordinates() puis #(a + b)!', 'tex').code,
+    ).toBe('Les {axes[axis].coordinate}. Et {P.coordinates()} puis {(a + b)}!')
+  })
+
+  test('leaves braces to LaTeX in a formula, and to the text outside one', () => {
+    expect(proseToJsx('$\\frac{#a}{2}$ et {b}', 'tex').code).toBe(
+      "{tex`\\frac{${a}}{2}`} et {'{'}b{'}'}",
+    )
+  })
+
+  test('writes \\# as #, and # followed by no name as itself', () => {
+    expect(proseToJsx('Le \\#1 et # seul', 'tex').code).toBe('Le #1 et # seul')
+  })
+
+  test('keeps JSX as it is', () => {
+    expect(proseToJsx('Voir <Hint level={2} /> et #fields.x', 'tex').code).toBe(
       'Voir <Hint level={2} /> et {fields.x}',
     )
   })
@@ -57,8 +73,8 @@ const source = [
   '  data v.object({ x: v.number() })',
   "  inputs { y: 'exact' }",
   '  prompt',
-  '    Que vaut le double de $${x}$\u202f?',
-  '    attempt $y =$ {fields.y}',
+  '    Que vaut le double de $#x$\u202f?',
+  '    attempt $y =$ #fields.y',
   '  grade y.isEqual(2 * x)',
   '  feedback',
   '    answer { y: String(2 * x) }',
@@ -106,7 +122,7 @@ describe('the cases of a feedback', () => {
         '  data D',
         "  inputs { y: 'exact' }",
         '  prompt',
-        '    attempt {fields.y}',
+        '    attempt #fields.y',
         '  grade y.isEqual(1)',
         '  feedback',
         ...lines.map((line) => `    ${line}`),

@@ -132,15 +132,30 @@ export const texTemplate: LanguageRegistration = {
   ],
 }
 
-/** A value in braces, read as TypeScript: in prose, `{fields.length}`, and in a formula, `${names[0]}`. */
-const stepValue = (begin: string) => ({
-  begin,
+/**
+ * A value, read as TypeScript, in prose as in a formula: `#fields.length`, `#P.coordinates()`, `#(a + b)`,
+ * as `readValue` in `packages/step` reads one, brackets nested one level deep.
+ */
+const stepValue = {
+  match:
+    '(#)(\\((?:[^()]|\\([^()]*\\))*\\)|[A-Za-z_]\\w*(?:\\??\\.[A-Za-z_]\\w*|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]|\\((?:[^()]|\\([^()]*\\))*\\))*)',
+  captures: {
+    1: { name: 'punctuation.section.embedded.begin.step' },
+    2: { name: 'meta.embedded.expression.step', patterns: [{ include: 'source.tsx' }] },
+  },
+}
+
+const stepEscape = { match: '\\\\#', name: 'constant.character.escape.step' }
+
+/** JSX's braces, in a tag's attributes. */
+const stepAttribute = {
+  begin: '\\{',
   end: '\\}',
   beginCaptures: { 0: { name: 'punctuation.section.embedded.begin.step' } },
   endCaptures: { 0: { name: 'punctuation.section.embedded.end.step' } },
   contentName: 'meta.embedded.expression.step',
   patterns: [{ include: 'source.tsx' }],
-})
+}
 
 /** A clause whose rest is TypeScript, to the end of its line. */
 const stepCode = (keywords: string, name = 'keyword.control.step') => ({
@@ -154,7 +169,7 @@ const stepCode = (keywords: string, name = 'keyword.control.step') => ({
 /**
  * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
  * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
- * and prose holds formulas, `$…$`, with values in them, `${…}`, values, `{…}`, and JSX tags.
+ * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.
  */
 export const stepLanguage: LanguageRegistration = {
   name: 'step',
@@ -209,24 +224,25 @@ export const stepLanguage: LanguageRegistration = {
     prose: {
       patterns: [
         {
-          begin: '\\$\\$(?!\\{)',
+          begin: '\\$\\$',
           end: '\\$\\$',
           name: 'markup.math.block.step',
           beginCaptures: { 0: { name: 'constant.character.math.tex' } },
           endCaptures: { 0: { name: 'constant.character.math.tex' } },
           contentName: 'meta.embedded.math.step',
-          patterns: [stepValue('\\$\\{'), { include: 'text.tex.latex' }],
+          patterns: [stepEscape, stepValue, { include: 'text.tex.latex' }],
         },
         {
           begin: '\\$',
-          end: '\\$(?!\\{)',
+          end: '\\$',
           name: 'markup.math.inline.step',
           beginCaptures: { 0: { name: 'constant.character.math.tex' } },
           endCaptures: { 0: { name: 'constant.character.math.tex' } },
           contentName: 'meta.embedded.math.step',
-          patterns: [stepValue('\\$\\{'), { include: 'text.tex.latex' }],
+          patterns: [stepEscape, stepValue, { include: 'text.tex.latex' }],
         },
-        stepValue('\\{'),
+        stepEscape,
+        stepValue,
         {
           begin: '(</?)([A-Za-z][\\w.]*)',
           end: '/?>',
@@ -236,7 +252,7 @@ export const stepLanguage: LanguageRegistration = {
           },
           endCaptures: { 0: { name: 'punctuation.definition.tag.end.step' } },
           patterns: [
-            stepValue('\\{'),
+            stepAttribute,
             { match: '[\\w-]+(?==)', name: 'entity.other.attribute-name.step' },
             { match: '"[^"]*"|\'[^\']*\'', name: 'string.quoted.step' },
           ],
