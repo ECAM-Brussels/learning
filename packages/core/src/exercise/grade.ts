@@ -38,7 +38,7 @@ type Grading<S extends StepSchema, B, A> = Pick<StepConfig<S, B, A>, 'grade' | '
 }
 
 /** What `compute` gives for an answer: what it computes once asked, then once answered, merged. */
-async function computeAnswered<T extends StepTypes, B, A>(
+export async function computeAnswered<T extends StepTypes, B, A>(
   step: { compute?: ComputeValues<T, B, A>; compiled?: Compute<T, B, A> },
   data: T['data'],
   inputs: T['inputs'],

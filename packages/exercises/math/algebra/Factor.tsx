@@ -1,7 +1,6 @@
-import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import { Attempt } from '@learning/components'
+import { createStep, expr, feedback, schemas, tex, type Expression } from '@learning/core'
 import type { SkillId } from '@learning/skills'
-import { createMemo, Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { CommonFactor } from './CommonFactor'
 import { FactorFromRoot } from './FactorFromRoot'
@@ -66,6 +65,26 @@ function reducibleFactor(attempt: Expression<'output'>, polynomial: Expression<'
   })()
 }
 
+/** The remarkable identities a guide names, as written then factored. */
+const differenceOfSquares = { form: expr('a^2 - b^2'), factored: expr('(a - b)(a + b)') }
+const perfectSquare = { form: expr('a^2 + 2ab + b^2'), factored: expr('(a + b)^2') }
+
+const UseFactorAndQuotient = (props: { expr: Expression<'output'> }) => (
+  <>
+    Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser {tex`${props.expr}`}.
+  </>
+)
+
+const UseIdentity = (props: { expr: Expression<'output'> }) => {
+  const letters = () => identityLetters(props.expr.unknowns())
+  return (
+    <>
+      Avec ces {tex`${letters()[0]}`} et {tex`${letters()[1]}`}, utilise l'identité pour factoriser{' '}
+      {tex`${props.expr}`}.
+    </>
+  )
+}
+
 /**
  * Asks to factor a polynomial completely.
  * The answer must equal the polynomial and be factored, however it is written:
@@ -120,130 +139,123 @@ export const Factor = createStep({
     </>
   ),
   grade: (ctx) => ctx.computed.equal && ctx.computed.factored,
-  feedback: (ctx) => {
-    const equal = () => ctx.computed.equal
-    const reducible = createMemo(
-      () =>
-        ctx.correct || !ctx.computed.equal
-          ? null
-          : reducibleFactor(ctx.inputs.attempt, ctx.data.expr),
-      { name: 'factor-reducible' },
-    )
-    const letters = () => identityLetters(ctx.data.expr.unknowns())
-    const technique = createMemo(() => techniqueFor(ctx.data.expr, ctx.data.variable), {
-      name: 'factor-technique',
-    })
-    return (
-      <Show when={!ctx.correct}>
-        <Show when={!equal()}>
-          <Coach>
+  feedback: feedback({
+    compute: (v) =>
+      v
+        .answered('reducible', ({ attempt, expr, equal }) =>
+          equal ? reducibleFactor(attempt, expr) : null,
+        )
+        .answered('technique', ({ expr, variable }) => techniqueFor(expr, variable)),
+    explain: [
+      {
+        name: 'not-equal',
+        when: ({ equal }) => !equal,
+        say: (props) => (
+          <>
             <p>
-              Ta réponse n'est pas égale à {tex`${ctx.data.expr}`}
+              Ta réponse n'est pas égale à {tex`${props.expr}`}
               {'\u00a0'}: en la développant, on obtient
             </p>
-            {tex.steps(ctx.inputs.attempt.expand().steps())}
-          </Coach>
-        </Show>
-        <Switch fallback={<ctx.Self />}>
-          <Match when={reducible()}>
-            {(factor) => (
+            {tex.steps(props.attempt.expand().steps())}
+          </>
+        ),
+        examples: [{ expr: 'x^2 - 1', attempt: '(x - 1)^2' }],
+      },
+    ],
+    guides: [
+      {
+        name: 'reducible-factor',
+        then: (g) =>
+          g
+            .on('reducible')
+            .say(({ expr, reducible }) => (
               <>
-                <Coach>
-                  Ta réponse est bien égale à {tex`${ctx.data.expr}`}, mais le facteur{' '}
-                  {tex`${factor()}`} peut encore être factorisé. Factorise-le d'abord.
-                </Coach>
-                <ctx.Self data={{ expr: factor(), variable: ctx.data.variable }}>
-                  <ctx.Self />
-                </ctx.Self>
+                Ta réponse est bien égale à {tex`${expr}`}, mais le facteur {tex`${reducible}`} peut
+                encore être factorisé. Factorise-le d'abord.
               </>
-            )}
-          </Match>
-          <Match when={technique() === 'algebra/factoring/common-factor'}>
-            <Coach>
-              Les termes de {tex`${ctx.data.expr}`} ont un facteur commun{'\u00a0'}: le mettre en
-              évidence est la première étape.
-            </Coach>
-            <CommonFactor expr={ctx.data.expr}>
-              {(common) => (
-                <Quotient expr={ctx.data.expr} factor={common.inputs.factor}>
-                  <Coach>
-                    Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour factoriser{' '}
-                    {tex`${ctx.data.expr}`}.
-                  </Coach>
-                  <ctx.Self />
-                </Quotient>
-              )}
-            </CommonFactor>
-          </Match>
-          <Match when={technique() === 'algebra/factoring/difference-of-squares'}>
-            <Coach>
-              {tex`${ctx.data.expr}`} est une différence de deux carrés, et{' '}
-              {tex`${identityFor(expr('a^2 - b^2'), ctx.data.expr)} = ${identityFor(expr('(a - b)(a + b)'), ctx.data.expr)}`}
-              .
-            </Coach>
-            <RemarkableIdentity expr={ctx.data.expr} identity="a^2 - b^2">
-              <Coach>
-                Avec ces {tex`${letters()[0]}`} et {tex`${letters()[1]}`}, utilise l'identité pour
-                factoriser {tex`${ctx.data.expr}`}.
-              </Coach>
-              <ctx.Self />
-            </RemarkableIdentity>
-          </Match>
-          <Match when={technique() === 'algebra/factoring/perfect-square'}>
-            <Coach>
-              {tex`${ctx.data.expr}`} est un carré parfait, et{' '}
-              {tex`${identityFor(expr('a^2 + 2ab + b^2'), ctx.data.expr)} = ${identityFor(expr('(a + b)^2'), ctx.data.expr)}`}
-              .
-            </Coach>
-            <RemarkableIdentity expr={ctx.data.expr} identity="a^2 + 2ab + b^2">
-              <Coach>
-                Avec ces {tex`${letters()[0]}`} et {tex`${letters()[1]}`}, utilise l'identité pour
-                factoriser {tex`${ctx.data.expr}`}.
-              </Coach>
-              <ctx.Self />
-            </RemarkableIdentity>
-          </Match>
-          <Match when={technique() === 'algebra/factoring/from-roots' && ctx.data.variable}>
-            {(x) => (
+            ))
+            .again(({ reducible, variable }) => ({ expr: reducible, variable })),
+        examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
+      },
+      {
+        name: 'common-factor',
+        when: ({ technique }) => technique === 'algebra/factoring/common-factor',
+        then: (g) =>
+          g
+            .say(({ expr }) => (
               <>
-                <Coach>
-                  Il y a un lien fort entre la factorisation de {tex`${ctx.data.expr}`} et ses
-                  racines{'\u00a0'}: cherchons-en une.
-                </Coach>
-                <Root expr={ctx.data.expr} variable={x()}>
-                  {(root) => (
-                    <>
-                      <Coach>
-                        {tex`${root.inputs.root}`} annule bien {tex`${ctx.data.expr}`}
-                        {'\u00a0'}: cette racine donne un premier facteur.
-                      </Coach>
-                      <FactorFromRoot root={root.inputs.root} variable={x()}>
-                        {(factor) => (
-                          <>
-                            <Coach>
-                              Il reste l'autre facteur{'\u00a0'}: celui qui, multiplié par{' '}
-                              {tex`${factor.inputs.factor.asFactor()}`}, redonne{' '}
-                              {tex`${ctx.data.expr}`}.
-                            </Coach>
-                            <Quotient expr={ctx.data.expr} factor={factor.inputs.factor}>
-                              <Coach>
-                                Tu as un facteur et le quotient{'\u00a0'}: utilise-les pour
-                                factoriser {tex`${ctx.data.expr}`}.
-                              </Coach>
-                              <ctx.Self />
-                            </Quotient>
-                          </>
-                        )}
-                      </FactorFromRoot>
-                    </>
-                  )}
-                </Root>
+                Les termes de {tex`${expr}`} ont un facteur commun{'\u00a0'}: le mettre en évidence
+                est la première étape.
               </>
-            )}
-          </Match>
-        </Switch>
-      </Show>
-    )
-  },
+            ))
+            .ask(CommonFactor, ({ expr }) => ({ expr }), 'common')
+            .ask(Quotient, ({ expr, common }) => ({ expr, factor: common.factor }))
+            .say(({ expr }) => <UseFactorAndQuotient expr={expr} />),
+        examples: [{ expr: '2x^2 + 4x', attempt: '2x(x + 4)' }],
+      },
+      {
+        name: 'difference-of-squares',
+        when: ({ technique }) => technique === 'algebra/factoring/difference-of-squares',
+        then: (g) =>
+          g
+            .say(({ expr }) => (
+              <>
+                {tex`${expr}`} est une différence de deux carrés, et{' '}
+                {tex`${identityFor(differenceOfSquares.form, expr)} = ${identityFor(differenceOfSquares.factored, expr)}`}
+                .
+              </>
+            ))
+            .ask(RemarkableIdentity, ({ expr }) => ({ expr, identity: 'a^2 - b^2' }))
+            .say(({ expr }) => <UseIdentity expr={expr} />),
+        examples: [{ expr: 'x^2 - 9', attempt: '(x - 3)^2' }],
+      },
+      {
+        name: 'perfect-square',
+        when: ({ technique }) => technique === 'algebra/factoring/perfect-square',
+        then: (g) =>
+          g
+            .say(({ expr }) => (
+              <>
+                {tex`${expr}`} est un carré parfait, et{' '}
+                {tex`${identityFor(perfectSquare.form, expr)} = ${identityFor(perfectSquare.factored, expr)}`}
+                .
+              </>
+            ))
+            .ask(RemarkableIdentity, ({ expr }) => ({ expr, identity: 'a^2 + 2ab + b^2' }))
+            .say(({ expr }) => <UseIdentity expr={expr} />),
+        examples: [{ expr: 'x^2 + 6x + 9', attempt: '(x + 3)(x - 3)' }],
+      },
+      {
+        name: 'from-roots',
+        when: ({ technique }) => technique === 'algebra/factoring/from-roots',
+        then: (g) =>
+          g
+            .on('variable')
+            .say(({ expr }) => (
+              <>
+                Il y a un lien fort entre la factorisation de {tex`${expr}`} et ses racines
+                {'\u00a0'}: cherchons-en une.
+              </>
+            ))
+            .ask(Root, ({ expr, variable }) => ({ expr, variable }), 'root')
+            .say(({ expr, root }) => (
+              <>
+                {tex`${root.root}`} annule bien {tex`${expr}`}
+                {'\u00a0'}: cette racine donne un premier facteur.
+              </>
+            ))
+            .ask(FactorFromRoot, ({ root, variable }) => ({ root: root.root, variable }), 'linear')
+            .say(({ expr, linear }) => (
+              <>
+                Il reste l'autre facteur{'\u00a0'}: celui qui, multiplié par{' '}
+                {tex`${linear.factor.asFactor()}`}, redonne {tex`${expr}`}.
+              </>
+            ))
+            .ask(Quotient, ({ expr, linear }) => ({ expr, factor: linear.factor }))
+            .say(({ expr }) => <UseFactorAndQuotient expr={expr} />),
+        examples: [{ expr: 'x^2 - 5x + 6', attempt: '(x + 2)(x + 3)' }],
+      },
+    ],
+  }),
   name: 'math/algebra/Factor',
 })

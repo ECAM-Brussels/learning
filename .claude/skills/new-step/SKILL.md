@@ -139,6 +139,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   a function declared elsewhere goes through an arrow, `feedback: (ctx) => PartsFeedback(ctx)`,
   or TypeScript checks it before it knows the values, and finds none.
   `createStep` caches each moment (`query`), so the grade and the feedback compute them once.
+  The flat scope hides what the module names alike, as a data field `expr` hides `expr()` from `@learning/core`:
+  what a function of the scope parses from fixed LaTeX, such as an identity, is a constant of the module,
+  `const differenceOfSquares = expr('a^2 - b^2')`, parsed once, never `expr()` inside it;
+  where it must parse what it computes, import it under another name (`import { expr as parse }`).
   What only a wrong answer's remediation needs stays a memo in the feedback: `answered` runs for right answers too.
   A multiple choice whose choices come from the data computes them in `asked` and saves the chosen value
   (an expression), not its place among them (`ChooseU`).

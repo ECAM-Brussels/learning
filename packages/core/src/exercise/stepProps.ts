@@ -147,6 +147,18 @@ export type FeedbackProps<Data, Inputs, Computed = Nothing> = {
 }
 
 /**
+ * A step's `feedback`, named so that `feedback({…})` reads the step's types from where it is placed.
+ */
+export type StepFeedback<T extends StepTypes, B, A> = (
+  props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
+    /** {@inheritDoc FeedbackProps.Self} */
+    Self: Component<
+      Partial<StepBaseProps<T, NoInfer<B>, NoInfer<A>>> & { data?: T['dataInput']; note?: string }
+    >
+  },
+) => JSX.Element
+
+/**
  * The types of a step's data and answer, read once from its schema:
  * `data` and `inputs` as `prompt`, `grade` and `feedback` receive them,
  * `dataInput` as a page gives the data, and `draft` as the fields hold the answer.
@@ -331,14 +343,7 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    *   </Show>
    * )
    */
-  feedback?: (
-    props: Omit<FeedbackProps<T['data'], T['inputs'], NoInfer<Merge<B, A>>>, 'Self'> & {
-      /** {@inheritDoc FeedbackProps.Self} */
-      Self: Component<
-        Partial<StepBaseProps<T, NoInfer<B>, NoInfer<A>>> & { data?: T['dataInput']; note?: string }
-      >
-    },
-  ) => JSX.Element
+  feedback?: StepFeedback<T, B, A>
   /**
    * What follows the step, shown only once it is answered correctly:
    * for instance the next step of a conversation.

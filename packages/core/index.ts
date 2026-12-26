@@ -27,6 +27,7 @@ export {
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
+export { feedback } from './src/exercise/feedback'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
 export { Choices, MultipleChoice } from './src/exercise/MultipleChoice'

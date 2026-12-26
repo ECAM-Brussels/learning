@@ -52,7 +52,7 @@ export type ComputeValues<T extends StepTypes, B, A> = (
 ) => Values<T['data'], T['inputs'], B, A>
 
 type Moment = 'asked' | 'answered'
-type Entry = { name: string; moment: Moment; compute: (scope: object) => unknown }
+export type Entry = { name: string; moment: Moment; compute: (scope: object) => unknown }
 
 /** Thrown by a scope whose value isn't computed yet: its function runs again once it is. */
 class Pending extends Error {
@@ -67,7 +67,7 @@ class Pending extends Error {
  * so that values that don't read each other are computed at once.
  * A value can read only those declared before it, as its type says.
  */
-async function computeEntries(entries: readonly Entry[], base: object) {
+export async function computeEntries(entries: readonly Entry[], base: object) {
   const results = new Map<string, Promise<unknown>>()
   const settled = new Map<string, unknown>()
   const run = async (entry: Entry, index: number) => {
@@ -105,7 +105,7 @@ async function computeEntries(entries: readonly Entry[], base: object) {
 }
 
 /** The chain as it runs: its entries, in order, or what a derived step computes from its base step's. */
-class ValueChain {
+export class ValueChain {
   constructor(
     readonly entries: readonly Entry[],
     readonly compiled?: Compute<StepTypes, unknown, unknown>,
