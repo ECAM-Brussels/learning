@@ -146,7 +146,7 @@
     "package": "bun run build && vsce package --no-dependencies --skip-license --out dist/learning.vsix && bun package.ts",
     "install-extension": "bun run package && sh ./install.sh",
     "test": "bun test --coverage --coverage-reporter=lcov",
-    "test:vscode": "bun build.ts && bun e2e/run.ts"
+    "test:vscode": "bun run package && bun e2e/run.ts"
   },
   "devDependencies": {
     "@learning/components": "workspace:*",
