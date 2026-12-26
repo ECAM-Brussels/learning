@@ -1,41 +1,102 @@
+import type { CodeInformation, CodeMapping } from '@volar/language-core'
+
 /**
- * Generated code, built piece by piece, and where each piece comes from in the source:
- * a piece copied from it maps each of its characters back,
- * one the compiler writes maps to where the source it stands for starts.
+ * A piece of the generated code and where it comes from in the source:
+ * copied from it, character by character (`exact`), or written by the compiler for what starts at `src`, a keyword.
  */
+type Segment = { gen: number; length: number; src: number; exact: boolean }
+
+/** What an editor reads through a name copied from the source: everything TypeScript knows of it. */
+const copied: CodeInformation = {
+  verification: true,
+  completion: true,
+  semantic: true,
+  navigation: true,
+}
+
+/** What it reads through code the compiler writes for a keyword: only the errors, reported on the keyword. */
+const written: CodeInformation = { verification: true }
+
+/** Generated code, built piece by piece, and where each piece comes from in the source. */
 export class Builder {
   code = ''
-  private readonly anchors: { gen: number; src: number; exact: boolean }[] = []
+  private readonly segments: Segment[] = []
 
-  /** Writes `text`, which stands for the source at `src`, or comes from it character by character when `exact`. */
+  /** Writes `text`, which stands for the source at `src`, or is copied from it when `exact`. */
   emit(text: string, src?: number, exact = false) {
-    if (src !== undefined) this.anchors.push({ gen: this.code.length, src, exact })
+    const last = this.segments.at(-1)
+    if (
+      exact &&
+      last?.exact &&
+      last.gen + last.length === this.code.length &&
+      last.src + last.length === src
+    )
+      last.length += text.length
+    else if (src !== undefined && text.length > 0)
+      this.segments.push({ gen: this.code.length, length: text.length, src, exact })
     this.code += text
     return this
   }
 
-  /** Writes code whose characters map back to the source through `toSource`, from offsets in `text`. */
-  emitMapped(text: string, toSource: (offset: number) => number) {
+  /**
+   * Writes code whose characters come from the source through `toSource`, from offsets in `text`:
+   * `undefined` for a character it doesn't come from, such as the `scope.` written before a name.
+   */
+  emitMapped(text: string, toSource: (offset: number) => number | undefined) {
     const start = this.code.length
-    let previous = Number.NaN
-    for (let i = 0; i <= text.length; i++) {
+    let run: Segment | undefined
+    for (let i = 0; i < text.length; i++) {
       const src = toSource(i)
-      // One anchor per run of characters copied in a row.
-      if (src !== previous + 1) this.anchors.push({ gen: start + i, src, exact: true })
-      previous = src
+      if (src !== undefined && run && src === run.src + run.length) run.length++
+      else if (src === undefined) run = undefined
+      else {
+        run = { gen: start + i, length: 1, src, exact: true }
+        this.segments.push(run)
+      }
     }
     this.code += text
     return this
   }
 
-  /** The offset in the source that the generated code at `gen` comes from. */
+  /** Where the source holds the character at `gen`, when it is copied from it. */
+  findCopied(gen: number): number | undefined {
+    const segment = this.segments.find((s) => s.exact && s.gen <= gen && gen < s.gen + s.length)
+    return segment && segment.src + (gen - segment.gen)
+  }
+
+  /**
+   * The offset in the source that the generated code at `gen` comes from:
+   * where it is copied from, the keyword it is written for, or the name after it, as `scope.` is.
+   */
   toSource(gen: number): number {
-    let found = { gen: 0, src: 0, exact: false }
-    for (const anchor of this.anchors) {
-      if (anchor.gen > gen) break
-      found = anchor
+    let found: Segment | undefined
+    for (const segment of this.segments) {
+      if (segment.gen > gen) {
+        if (found?.exact && gen >= found.gen + found.length) return segment.src
+        break
+      }
+      found = segment
     }
-    return found.exact ? found.src + (gen - found.gen) : found.src
+    if (!found) return 0
+    return found.exact ? found.src + Math.min(gen - found.gen, found.length) : found.src
+  }
+
+  /**
+   * Volar's mappings between `source` and the code: a name copied maps to itself,
+   * and code written for a keyword maps to that keyword, for its errors only.
+   */
+  createMappings(source: string): CodeMapping[] {
+    return this.segments.map(({ gen, length, src, exact }) =>
+      exact
+        ? { sourceOffsets: [src], generatedOffsets: [gen], lengths: [length], data: copied }
+        : {
+            sourceOffsets: [src],
+            generatedOffsets: [gen],
+            lengths: [Math.max(1, /^\S*/.exec(source.slice(src))![0].length)],
+            generatedLengths: [length],
+            data: written,
+          },
+    )
   }
 }
 

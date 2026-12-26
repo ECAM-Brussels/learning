@@ -31,7 +31,7 @@ function findClosing(text: string, start: number, open = '{', close = '}') {
  * so that a sentence ends after it: `#names.`, `#P.coordinates()`, `#axes[axis].coordinate`.
  * `undefined` when `#` is followed by none, and so is plain text.
  */
-export function readValue(text: string, at: number): { start: number; end: number } | undefined {
+function readValue(text: string, at: number): { start: number; end: number } | undefined {
   let i = at + 1
   if (text[i] === '(') {
     const end = findClosing(text, i, '(', ')')

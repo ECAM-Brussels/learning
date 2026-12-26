@@ -80,6 +80,10 @@ export default {
       // VS Code loads their builds, `dist/extension.js` and the tests' `dist/suite.js` (build.ts).
       entry: ['src/extension.ts', 'e2e/suite.ts'],
     },
+    'packages/step': {
+      // VS Code's TypeScript server loads its build (packages/vscode/build.ts).
+      entry: ['typescript-plugin.ts'],
+    },
     'packages/playground': {
       // The tests run it in a process of its own (`parse.testing.ts`).
       entry: ['src/parse.cli.ts'],

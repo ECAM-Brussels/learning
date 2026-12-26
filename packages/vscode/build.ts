@@ -14,6 +14,26 @@ if (!result.success) {
   process.exit(1)
 }
 
+// The plugin of VS Code's TypeScript server for `.step` files (`packages/step/typescript-plugin.ts`),
+// as a package of the extension's own, where the server looks for it (`typescriptServerPlugins`).
+const plugin = 'node_modules/learning-step-typescript-plugin'
+const built = await Bun.build({
+  entrypoints: ['../step/typescript-plugin.ts'],
+  naming: { entry: 'index.js' },
+  outdir: plugin,
+  target: 'node',
+  format: 'cjs',
+  minify: true,
+})
+if (!built.success) {
+  for (const log of built.logs) console.error(log)
+  process.exit(1)
+}
+await Bun.write(
+  `${plugin}/package.json`,
+  JSON.stringify({ name: 'learning-step-typescript-plugin', main: 'index.js' }, null, 2),
+)
+
 // The grammars, from those the site's highlighter injects into MDX.
 const grammars = await import('@learning/components/src/Code/grammars')
 const files = {

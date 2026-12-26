@@ -129,7 +129,17 @@
           "description": "La commande que « Lancer le serveur », dans l'aperçu, exécute à la racine du dépôt. Vide, il lance la tâche « Development server » du dépôt, que VS Code lance déjà à l'ouverture du dossier."
         }
       }
-    }
+    },
+    "typescriptServerPlugins": [
+      {
+        "name": "learning-step-typescript-plugin",
+        "enableForWorkspaceTypeScriptVersions": true,
+        "configNamespace": "typescript",
+        "languages": [
+          "step"
+        ]
+      }
+    ]
   },
   "scripts": {
     "build": "bun build.ts",
@@ -141,6 +151,7 @@
   "devDependencies": {
     "@learning/components": "workspace:*",
     "@learning/mdx": "workspace:*",
+    "@learning/step": "workspace:*",
     "@types/bun": "catalog:",
     "@types/vscode": "1.100.0",
     "@vscode/test-electron": "^4.0.0",

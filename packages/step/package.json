@@ -13,6 +13,12 @@
     "typescript": "^5"
   },
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./volar": "./src/volar.ts",
+    "./keywords": "./src/keywords.ts"
+  },
+  "dependencies": {
+    "@volar/language-core": "^2.4.33",
+    "@volar/typescript": "^2.4.33"
   }
 }

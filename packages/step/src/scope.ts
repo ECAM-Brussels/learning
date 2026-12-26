@@ -28,7 +28,12 @@ const globals = new Set([
 ])
 
 /** What reading the scope in an expression gives: the code, and where each of its offsets comes from in the expression. */
-export type Scoped = { code: string; toInput: (offset: number) => number; names: string[] }
+export type Scoped = {
+  code: string
+  /** Where a character of `code` is in the expression, or `undefined` for one it inserts, `scope.`. */
+  toInput: (offset: number) => number | undefined
+  names: string[]
+}
 
 /**
  * An expression, or JSX, whose free names read `scope`: `names[0]` becomes `scope.names[0]`,
@@ -88,10 +93,9 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
   result += code.slice(last)
   const toInput = (offset: number) => {
     let inserted = 0
-    for (const { gen, at, length } of insertions) {
+    for (const { gen, length } of insertions) {
       if (offset < gen) break
-      // Inside an insertion: the name it reads.
-      if (offset < gen + length) return at
+      if (offset < gen + length) return undefined
       inserted += length
     }
     return offset - inserted

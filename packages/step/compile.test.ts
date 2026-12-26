@@ -95,6 +95,25 @@ describe('compileStep', () => {
     expect(source[compiled.toSource(at)]).toBe('x')
   })
 
+  test("maps a name to itself in the code, and the scope's reading of it to nothing, for an editor", () => {
+    const compiled = compileStep(source, 'Twice.step')
+    const mappings = compiled.createMappings(source)
+    const name = source.indexOf('grade y') + 'grade '.length
+    const mapping = mappings.find(
+      (m) => m.sourceOffsets[0]! <= name && name < m.sourceOffsets[0]! + m.lengths[0]!,
+    )!
+    const generated = mapping.generatedOffsets[0]! + (name - mapping.sourceOffsets[0]!)
+    expect(compiled.code.slice(generated - 'scope.'.length, generated + 1)).toBe('scope.y')
+    expect(mapping.data.semantic).toBe(true)
+    const inserted = compiled.code.indexOf('scope.y.isEqual')
+    expect(
+      mappings.some(
+        (m) =>
+          m.generatedOffsets[0]! <= inserted && inserted < m.generatedOffsets[0]! + m.lengths[0]!,
+      ),
+    ).toBe(false)
+  })
+
   test('reports a clause it does not know where it is', () => {
     const wrong = source.replace('grade', 'grad')
     try {

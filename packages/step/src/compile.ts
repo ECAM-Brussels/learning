@@ -55,7 +55,10 @@ export function compileStep(source: string, file: string): Builder {
   /** An expression whose free names read `scope`. */
   const expression = (text: string, start: number) => {
     const scoped = readScope(text, known)
-    out.emitMapped(scoped.code, (offset) => start + scoped.toInput(offset))
+    out.emitMapped(scoped.code, (offset) => {
+      const input = scoped.toInput(offset)
+      return input === undefined ? undefined : start + input
+    })
   }
 
   /** A function of the scope that gives an expression. */
@@ -80,8 +83,10 @@ export function compileStep(source: string, file: string): Builder {
     const scoped = readScope(`<>${jsx.code}</>`, known)
     const [from, to] = as === 'fragment' ? [0, scoped.code.length] : [2, scoped.code.length - 3]
     out.emitMapped(scoped.code.slice(from, to), (offset) => {
-      const inJsx = Math.min(Math.max(scoped.toInput(offset + from) - 2, 0), jsx.code.length)
-      return start + jsx.toSource(inJsx)
+      // Past the `<>` that wraps the JSX, then to the prose, unless the compiler wrote it.
+      const input = scoped.toInput(offset + from)
+      const copied = input === undefined ? undefined : jsx.findCopied(input - 2)
+      return copied === undefined ? undefined : start + copied
     })
   }
 

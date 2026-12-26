@@ -10,6 +10,7 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
+import { describeKeyword, listKeywords } from '@learning/step/keywords'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
@@ -152,16 +153,6 @@ function watchDiagnostics(context: vscode.ExtensionContext) {
   )
 }
 
-/** A mistake in a `.step` file, as `packages/step/cli.ts --json` gives it (`StepDiagnostic`). */
-type StepDiagnostic = {
-  path: string
-  line: number
-  column: number
-  length: number
-  message: string
-  severity: 'error' | 'warning'
-}
-
 /** The folder that holds `packages/step`, above a file, or `undefined` outside the repository. */
 function findRepositoryRoot(path: string) {
   for (let folder = dirname(path); folder !== dirname(folder); folder = dirname(folder))
@@ -170,62 +161,43 @@ function findRepositoryRoot(path: string) {
 }
 
 /**
- * Compiles a `.step` file to its `.step.tsx` when it is opened or saved, and shows where TypeScript finds it wrong.
- * The repository's `bun run steps` does it, with the workspace's TypeScript and its libraries,
- * which an extension can't bundle; it takes a few seconds, so it waits for the file to be saved.
+ * Compiles a `.step` file to the `.step.tsx` beside it when it is saved, for the development server to pick up.
+ * The repository's `bun run steps` does it, with the workspace's own code;
+ * TypeScript's server shows its errors as it is edited (`typescriptServerPlugins`).
  */
-function watchSteps(context: vscode.ExtensionContext) {
-  const collection = vscode.languages.createDiagnosticCollection('learning-step')
-  const runs = new Map<string, AbortController>()
-  const check = (document: vscode.TextDocument) => {
-    if (document.languageId !== 'step' || document.uri.scheme !== 'file') return
-    const path = document.uri.fsPath
-    const root = findRepositoryRoot(path)
-    if (!root) return
-    runs.get(path)?.abort()
-    const run = new AbortController()
-    runs.set(path, run)
-    execFile(
-      'bun',
-      [join(root, 'packages', 'step', 'cli.ts'), '--types', '--json', path],
-      { cwd: root, signal: run.signal, maxBuffer: 16 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        if (run.signal.aborted) return
-        runs.delete(path)
-        let found: StepDiagnostic[]
-        try {
-          found = JSON.parse(stdout) as StepDiagnostic[]
-        } catch {
-          const message = stderr || error?.message || 'bun packages/step/cli.ts failed'
-          found = [{ path, line: 0, column: 0, length: 1, message, severity: 'error' }]
-        }
-        collection.set(
-          document.uri,
-          found
-            .filter((mistake) => mistake.path === path)
-            .map((mistake) => {
-              const start = new vscode.Position(mistake.line, mistake.column)
-              const diagnostic = new vscode.Diagnostic(
-                new vscode.Range(start, start.translate(0, mistake.length)),
-                mistake.message,
-                mistake.severity === 'error'
-                  ? vscode.DiagnosticSeverity.Error
-                  : vscode.DiagnosticSeverity.Warning,
-              )
-              diagnostic.source = 'step'
-              return diagnostic
-            }),
-        )
-      },
-    )
-  }
-  vscode.workspace.textDocuments.forEach(check)
+function compileStepsOnSave(context: vscode.ExtensionContext) {
   context.subscriptions.push(
-    collection,
-    vscode.workspace.onDidOpenTextDocument(check),
-    vscode.workspace.onDidSaveTextDocument(check),
-    vscode.workspace.onDidCloseTextDocument((document) => collection.delete(document.uri)),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      if (document.languageId !== 'step' || document.uri.scheme !== 'file') return
+      const root = findRepositoryRoot(document.uri.fsPath)
+      if (root)
+        execFile('bun', [join(root, 'packages', 'step', 'cli.ts'), document.uri.fsPath], {
+          cwd: root,
+        })
+    }),
   )
+}
+
+/** What a keyword of a `.step` file does (`@learning/step/keywords`). */
+const stepKeywordHover: vscode.HoverProvider = {
+  provideHover(document, position) {
+    const described = describeKeyword(document.getText(), document.offsetAt(position))
+    if (!described) return undefined
+    return new vscode.Hover(new vscode.MarkdownString(described.text), toRange(document, described))
+  },
+}
+
+/** The keywords a line of a `.step` file may start with, in the block its indentation puts it in. */
+const stepKeywordCompletion: vscode.CompletionItemProvider = {
+  provideCompletionItems(document, position) {
+    const line = document.lineAt(position.line).text.slice(0, position.character)
+    if (!/^\s*[a-z]*$/.test(line)) return undefined
+    return listKeywords(document.getText(), document.offsetAt(position)).map((keyword) => {
+      const item = new vscode.CompletionItem(keyword.name, vscode.CompletionItemKind.Keyword)
+      item.documentation = new vscode.MarkdownString(keyword.summary)
+      return item
+    })
+  },
 }
 
 /** What the preview's webview tells the extension. */
@@ -604,9 +576,11 @@ export function activate(context: vscode.ExtensionContext) {
   let waiting: ReturnType<typeof setTimeout> | undefined
   let latest: vscode.TextEditor | undefined
   watchDiagnostics(context)
-  watchSteps(context)
+  compileStepsOnSave(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
+    vscode.languages.registerHoverProvider('step', stepKeywordHover),
+    vscode.languages.registerCompletionItemProvider('step', stepKeywordCompletion),
     vscode.languages.registerHoverProvider('mdx', skillHover),
     vscode.languages.registerCompletionItemProvider('mdx', completion, '<', ':', '"', '/'),
     vscode.languages.registerDocumentSymbolProvider('mdx', symbols),

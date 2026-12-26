@@ -313,6 +313,10 @@
     },
     "packages/step": {
       "name": "@learning/step",
+      "dependencies": {
+        "@volar/language-core": "^2.4.33",
+        "@volar/typescript": "^2.4.33",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
       },
@@ -333,6 +337,7 @@
       "devDependencies": {
         "@learning/components": "workspace:*",
         "@learning/mdx": "workspace:*",
+        "@learning/step": "workspace:*",
         "@types/bun": "catalog:",
         "@types/vscode": "1.100.0",
         "@vscode/test-electron": "^4.0.0",

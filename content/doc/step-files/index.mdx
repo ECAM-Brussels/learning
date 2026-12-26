@@ -107,10 +107,14 @@ Ce que dit un cas (le `again` d'une erreur, le `say` d'une explication) n'en est
 ## Compiler et vérifier
 
 Dans VS Code, avec l'extension du dépôt,
-un fichier `.step` est coloré,
-et chaque enregistrement le compile puis souligne ce que TypeScript y trouve d'incorrect.
-Ailleurs, `bun run steps` compile tous les fichiers `.step`
-et `bun run steps --types` les vérifie.
+un fichier `.step` se lit comme du TypeScript :
+il est coloré,
+une erreur est soulignée pendant la frappe,
+le survol d'un nom en donne le type et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
+et `#fields.` propose les réponses de l'exercice.
+Chaque enregistrement le compile.
+Ailleurs, `bun run steps` compile tous les fichiers `.step`,
+et `bun run typecheck` les vérifie avec le reste du dépôt.
 Le fichier `.step.tsx` est commité avec le fichier `.step` :
 les tests de `packages/step` échouent en CI s'il ne correspond plus.
 On ne le modifie jamais à la main.
