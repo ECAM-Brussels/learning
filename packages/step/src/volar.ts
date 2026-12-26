@@ -1,5 +1,6 @@
 import type { IScriptSnapshot, LanguagePlugin, VirtualCode } from '@volar/language-core'
 import type {} from '@volar/typescript'
+import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { compileStep } from './compile'
 import { findLang } from './lang'
@@ -33,7 +34,8 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
           source,
           path.split('/').at(-1)!,
           (error) => errors.push(error),
-          findLang(path),
+          // The language server names files by URI, `file:///…`, and the type check by path.
+          findLang(path.startsWith('file://') ? fileURLToPath(path) : path),
         )
       } catch (error) {
         if (!(error instanceof StepError)) throw error
