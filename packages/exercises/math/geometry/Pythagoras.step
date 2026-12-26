@@ -1,7 +1,5 @@
 import {
-  createDerivedStep,
   expr,
-  feedback,
   MultipleChoice,
   schemas,
   tex,
@@ -149,7 +147,7 @@ step PythagorasSquare
       say #(tex.steps([`${side}^2`, withNames(squareFormulas[missing], sides), ...squareValue(scope).steps()]))
       move on
       example { a: '3', b: '4', attempt: '49' }
-  migration ({ data, state: { square, ...state } }) => ({ data, state: { ...state, attempt: square } })
+  migration rename square to attempt
 
 /**
  * The data of `PythagorasEquation`: a right triangle whose sides are named by letters,
@@ -224,7 +222,7 @@ step PythagorasEquation
       show <PythagorasWater a={a} b={b} c={c} sides={sides} />
       say Écris maintenant le théorème à nouveau.
       example { a: '3', b: '4', names: 'pqr', attempt: 'r = p + q' }
-  migration ({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } })
+  migration rename equation to attempt
 
 /**
  * Asks which equation the theorem of Pythagoras gives in a right triangle, among those frequent mistakes write:
@@ -235,47 +233,27 @@ step PythagorasEquation
  * @example
  * <PythagorasTheorem a="3" b="4" vertices="ABC" />
  */
-export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
-  schema: PythagorasData,
-  data: (triangle) => {
-    const relation = (latex: string) => tex`${withNames(latex, triangle.sides)}`
-    return {
-      prompt: (
-        <>
-          <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
-          <TriangleOf triangle={triangle} />
-        </>
-      ),
-      choices: {
-        right: relation(relations.right),
-        hypotenuseA: relation(relations.hypotenuseA),
-        hypotenuseB: relation(relations.hypotenuseB),
-        lengths: relation(relations.lengths),
-      },
-      answer: 'right',
-      shuffle: true,
+step PythagorasTheorem from MultipleChoice
+  name math/geometry/Pythagoras/PythagorasTheorem
+  data PythagorasData
+  prompt
+    Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle ?
+    <TriangleOf triangle={scope} />
+  choices
+    {
+      right: tex`${withNames(relations.right, sides)}`,
+      hypotenuseA: tex`${withNames(relations.hypotenuseA, sides)}`,
+      hypotenuseB: tex`${withNames(relations.hypotenuseB, sides)}`,
+      lengths: tex`${withNames(relations.lengths, sides)}`,
     }
-  },
-  feedback: feedback({
-    guides: [
-      {
-        name: 'theorem',
-        then: (g) =>
-          g
-            .say(({ sides }) => (
-              <>
-                C'est {tex`${withNames(relations.right, sides)}`}
-                {'\u00a0'}: le carré de l'hypoténuse {tex`${sides.c}`}, opposée à l'angle droit, est
-                la somme des carrés des deux autres côtés.
-              </>
-            ))
-            .moveOn(),
-        examples: [{ a: '3', b: '4', selection: ['lengths'] }],
-      },
-    ],
-  }),
-  name: 'math/geometry/Pythagoras/PythagorasTheorem',
-})
+  answer 'right'
+  shuffle true
+
+  feedback
+    guide theorem
+      say C'est $#withNames(relations.right, sides)$ : le carré de l'hypoténuse $#sides.c$, opposée à l'angle droit, est la somme des carrés des deux autres côtés.
+      move on
+      example { a: '3', b: '4', selection: ['lengths'] }
 
 /**
  * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
@@ -335,8 +313,8 @@ step Pythagoras
 
   feedback
     answer { attempt: expected }
-    accept { a: '3', b: '4', attempt: '\\sqrt{25}' }
-    accept { a: '1', b: '1', attempt: '\\sqrt{2}' }
+    accept { a: '3', b: '4', attempt: '\sqrt{25}' }
+    accept { a: '1', b: '1', attempt: '\sqrt{2}' }
 
     mistake lengths
       when attempt.isEqual(expr(lengthFormulas[missing]).subs(known(scope)))
@@ -356,7 +334,7 @@ step Pythagoras
         else
           J'ai additionné les carrés au lieu de les soustraire
       tip #markHypotenuse
-      example { a: '3', b: '4', attempt: '\\sqrt{7}' }
+      example { a: '3', b: '4', attempt: '\sqrt{7}' }
 
     mistake square
       when attempt.isEqual(squareValue(scope))
@@ -372,11 +350,9 @@ step Pythagoras
       tip #sizeCheck
       example { a: '3', b: '4', attempt: '-5' }
 
-    ask Tu avais d'abord trouvé $#side = #attempt$. D'où venait cette réponse ?
-
     guide back-to-theorem
       say Repartons du théorème de Pythagore.
       use backToTheorem
       say Il ne reste plus qu'à trouver $#side$.
       example { a: '3', b: '4', attempt: '6' }
-  migration ({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } })
+  migration rename length to attempt

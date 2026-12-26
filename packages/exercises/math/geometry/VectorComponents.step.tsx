@@ -1,9 +1,9 @@
 // Generated from VectorComponents.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { Attempt, Board, Coach, PointInput } from '@learning/components'
-import { createStep, type Expression, schemas, tex, vector } from '@learning/core'
-import { Match, Show, Switch } from 'solid-js'
+import { Board, PointInput } from '@learning/components'
+import { type Expression, schemas, vector } from '@learning/core'
+import { Show } from 'solid-js'
 import * as v from 'valibot'
 import { AxesFigure, drawable } from './distance'
 /** The data of `VectorFromPoints`: the points `A` and `B`. */
@@ -73,6 +73,12 @@ return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual
 )
 },
 })
+/** The board of an arrow from the origin to `tip`: two units beyond it on each side, as JSXGraph bounds it. */
+function frameArrow([x, y]: [number, number]): [number, number, number, number] {
+  return [Math.min(0, x) - 2, Math.max(0, y) + 2, Math.max(0, x) + 2, Math.min(0, y) - 2]
+}
+/** The arrow from the origin to the point the student places. */
+const drawArrow = (tip: JXG.Point) => <Board.Arrow from={[0, 0]} to={tip} fixed />
 /** The data of `VectorArrow`: the components of a vector, numbers. */
 export const VectorArrowData = v.pipe(
   v.object({
@@ -90,59 +96,40 @@ export const VectorArrowData = v.pipe(
  * @example
  * <VectorArrow id="fleche" components={['-2', '5']} />
  */
-export const VectorArrow = createStep({
-  skill: 'geometry/vectors/components',
-  schema: {
-    data: VectorArrowData,
-    inputs: { attempt: v.tuple([v.number(), v.number()]) },
-  },
-  prompt: (ctx) => {
-    const v = () => ctx.data.components.N() as [number, number]
-    const bounds = (i: 0 | 1) => [Math.min(0, v()[i]) - 2, Math.max(0, v()[i]) + 2]
-    return (
-      <>
-        <p>
-          Trace la flèche du vecteur {tex`\vec v${ctx.data.components.coordinates()}`} depuis
-          l'origine{' '}: place son extrémité.
-        </p>
-        <Attempt>
-          <PointInput
-            name="B"
-            boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
-            start={[1, 1]}
-            value={ctx.draft.current.attempt}
-            onChange={(tip) => ctx.draft.set('attempt', tip)}
-            readOnly={ctx.draft.readOnly}
-          >
-            {(tip) => <Board.Arrow from={[0, 0]} to={tip} fixed />}
-          </PointInput>
-        </Attempt>
-      </>
-    )
-  },
-  grade: (ctx) => ctx.inputs.attempt.every((c, i) => c === ctx.data.components.N()[i]),
-  feedback: (ctx) => {
-    const wrong = (i: 0 | 1) => ctx.inputs.attempt[i] !== ctx.data.components.N()[i]
-    return (
-      <Show when={!ctx.correct}>
-        <Coach>
-          <Switch>
-            <Match when={wrong(0) && wrong(1)}>
-              Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de{' '}
-              {tex`\vec v`}.
-            </Match>
-            <Match when={wrong(0)}>
-              L'abscisse de l'extrémité ne correspond pas à la première composante de {tex`\vec v`}.
-            </Match>
-            <Match when={wrong(1)}>
-              L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {tex`\vec v`}.
-            </Match>
-          </Switch>
-        </Coach>
-        <ctx.Self />
-      </Show>
-    )
-  },
-  migrations: [({ data, state: { tip, ...state } }) => ({ data, state: { ...state, attempt: tip } })],
-  name: 'math/geometry/VectorComponents/VectorArrow',
+export const VectorArrow = $step.createStep({
+schema: { data: VectorArrowData, inputs: { attempt: v.tuple([v.number(), v.number()]) } },
+name: "math/geometry/VectorComponents/VectorArrow",
+skill: "geometry/vectors/components",
+compute: (v) => v.asked('expected', (scope) => (scope.components.N() as [number, number])),
+prompt: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
+return (<>
+<p>Trace la flèche du vecteur {$step.tex`\vec v${scope.components.coordinates()}`} depuis l'origine{'\u00a0'}: place son extrémité.</p>
+<$components.Attempt>
+      <PointInput
+        name="B"
+        boundingBox={frameArrow(scope.expected)}
+        start={[1, 1]}
+        value={scope.draft.current.attempt}
+        onChange={(tip) => scope.draft.set('attempt', tip)}
+        readOnly={scope.draft.readOnly}
+        children={drawArrow}
+      /></$components.Attempt>
+</>)
+},
+feedback: $step.feedback({
+guides: [
+{ name: 'both-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0] && scope.attempt[1] !== scope.expected[1]), then: (g) => g.say((scope) => <>Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 1] }, ] }, 
+{ name: 'abscissa-wrong', when: (scope) => (scope.attempt[0] !== scope.expected[0]), then: (g) => g.say((scope) => <>L'abscisse de l'extrémité ne correspond pas à la première composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [1, 5] }, ] }, 
+{ name: 'ordinate-wrong', then: (g) => g.say((scope) => <>L'ordonnée de l'extrémité ne correspond pas à la seconde composante de {$step.tex`\vec v`}.</>), examples: [{ components: ['-2', '5'], attempt: [-2, 1] }, ] }, 
+],
+}),
+migrations: [({ data, state: { tip, ...state } }) => ({ data, state: { ...state, attempt: tip } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('frameArrow')
+$step.checkModuleName<typeof scope>()('drawArrow')
+return (scope.attempt.every((c, i) => c === scope.expected[i])
+)
+},
 })

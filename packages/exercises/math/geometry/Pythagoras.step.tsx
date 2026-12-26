@@ -2,9 +2,7 @@
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
 import {
-  createDerivedStep,
   expr,
-  feedback,
   MultipleChoice,
   schemas,
   tex,
@@ -227,46 +225,34 @@ return (
  * @example
  * <PythagorasTheorem a="3" b="4" vertices="ABC" />
  */
-export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
-  schema: PythagorasData,
-  data: (triangle) => {
-    const relation = (latex: string) => tex`${withNames(latex, triangle.sides)}`
-    return {
-      prompt: (
-        <>
-          <p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
-          <TriangleOf triangle={triangle} />
-        </>
-      ),
-      choices: {
-        right: relation(relations.right),
-        hypotenuseA: relation(relations.hypotenuseA),
-        hypotenuseB: relation(relations.hypotenuseB),
-        lengths: relation(relations.lengths),
-      },
-      answer: 'right',
-      shuffle: true,
-    }
-  },
-  feedback: feedback({
-    guides: [
-      {
-        name: 'theorem',
-        then: (g) =>
-          g
-            .say(({ sides }) => (
-              <>
-                C'est {tex`${withNames(relations.right, sides)}`}
-                {'\u00a0'}: le carré de l'hypoténuse {tex`${sides.c}`}, opposée à l'angle droit, est
-                la somme des carrés des deux autres côtés.
-              </>
-            ))
-            .moveOn(),
-        examples: [{ a: '3', b: '4', selection: ['lengths'] }],
-      },
-    ],
-  }),
-  name: 'math/geometry/Pythagoras/PythagorasTheorem',
+export const PythagorasTheorem = $step.createDerivedStep(MultipleChoice, {
+schema: PythagorasData,
+name: "math/geometry/Pythagoras/PythagorasTheorem",
+data: (scope) => {
+$step.checkModuleName<typeof scope>()('tex')
+$step.checkModuleName<typeof scope>()('withNames')
+$step.checkModuleName<typeof scope>()('relations')
+return ({
+prompt: <>
+<p>Quelle égalité le théorème de Pythagore donne-t-il dans ce triangle{'\u202f'}?</p>
+<TriangleOf triangle={scope} />
+</>,
+choices: 
+    {
+      right: tex`${withNames(relations.right, scope.sides)}`,
+      hypotenuseA: tex`${withNames(relations.hypotenuseA, scope.sides)}`,
+      hypotenuseB: tex`${withNames(relations.hypotenuseB, scope.sides)}`,
+      lengths: tex`${withNames(relations.lengths, scope.sides)}`,
+    },
+answer: 'right',
+shuffle: true,
+})
+},
+feedback: $step.feedback({
+guides: [
+{ name: 'theorem', then: (g) => g.say((scope) => <>C'est {$step.tex`${withNames(relations.right, scope.sides)}`}{'\u00a0'}: le carré de l'hypoténuse {$step.tex`${scope.sides.c}`}, opposée à l'angle droit, est la somme des carrés des deux autres côtés.</>).moveOn(), examples: [{ a: '3', b: '4', selection: ['lengths'] }, ] }, 
+],
+}),
 })
 /**
  * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),

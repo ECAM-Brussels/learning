@@ -7,6 +7,7 @@ import { IntegrationByParts, IntegrationTechnique } from './IntegrationTechnique
 
 testFeedback(Integrate)
 testFeedback(Antiderivative)
+testFeedback(LinearInside)
 
 describe('Antiderivative in another variable', () => {
   testConversation(

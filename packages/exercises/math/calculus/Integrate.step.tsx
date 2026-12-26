@@ -1,11 +1,9 @@
 // Generated from Integrate.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { Attempt, Coach } from '@learning/components'
 import {
   type AntiderivativeMistake,
   type AntiderivativeMistakeCode,
-  createStep,
   diagnoseAntiderivative,
   expr as parse,
   type Expression,
@@ -17,7 +15,6 @@ import {
   withVariable,
 } from '@learning/core'
 import { allKeyed } from 'es-toolkit'
-import { Match, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { Derivative } from './Derivative'
 import { techniqueScaffold } from './IntegrationTechniques'
@@ -127,18 +124,18 @@ answer: (scope) => ({ attempt: scope.expr.integrate(scope.variable).add('C') }),
 correctExamples: [{ expr: 'x^3', attempt: '\\frac{1}{4}x^4 + K' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'constant', when: async (scope) => ((await scope.attempt.diff(scope.variable).isEqual(scope.expr)) && !(await hasConstant(scope.expr, scope.attempt, scope.variable))), tell: (scope) => <>Est-ce l'unique primitive{'\u202f'}? Ajoute une constante d'intégration.</>, examples: [{ expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }, ] }, 
-{ ...comesFrom('inner-not-divided'), hint: (scope) => <>Dérive ta primitive de <Part json={scope.at('inner-not-divided')} />{'\u00a0'}: que donne l'intérieur{'\u202f'}?</>, choice: (scope) => <>J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={scope.at('inner-not-divided')} /></>, tip: (scope) => <>On divise par la dérivée de l'intérieur{'\u00a0'}: {$step.tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.</>, then: (g) => g.use(linearInsideOrCheck), examples: [{ expr: '\\cos(3x)', attempt: '\\sin(3x) + C' }, ] }, 
-{ ...comesFrom('inner-multiplied'), hint: (scope) => <>Dérive ta primitive de <Part json={scope.at('inner-multiplied')} />{'\u00a0'}: que donne l'intérieur{'\u202f'}?</>, choice: (scope) => <>J'ai multiplié par la dérivée de l'intérieur de <Part json={scope.at('inner-multiplied')} /> au lieu de diviser</>, tip: (scope) => <>Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{'\u00a0'}: {$step.tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.</>, then: (g) => g.use(linearInsideOrCheck), examples: [{ expr: '\\cos(3x)', attempt: '3\\sin(3x) + C' }, ] }, 
-{ ...comesFrom('power-not-divided'), hint: (scope) => <>Dérive ta primitive de <Part json={scope.at('power-not-divided')} />{'\u00a0'}: retrouves-tu <Part json={scope.at('power-not-divided')} />{'\u202f'}?</>, choice: (scope) => <>J'ai augmenté l'exposant de <Part json={scope.at('power-not-divided')} /> sans diviser par le nouvel exposant</>, tip: (scope) => <>On divise par le nouvel exposant{'\u00a0'}: {$step.tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x^3', attempt: 'x^4 + C' }, ] }, 
-{ ...comesFrom('differentiated'), hint: (scope) => <>On cherche une fonction dont la dérivée est <Part json={scope.at('differentiated')} />{'\u00a0'}: dérive ta réponse pour le vérifier.</>, choice: (scope) => <>J'ai dérivé au lieu d'intégrer</>, tip: (scope) => <>Une primitive {$step.tex`F`} de {$step.tex`f`} vérifie {$step.tex`F' = f`}{'\u00a0'}: on remonte la dérivée.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x^3', attempt: '3x^2' }, ] }, 
-{ ...comesFrom('trig-sign'), hint: (scope) => <>Vérifie le signe de ta primitive de <Part json={scope.at('trig-sign')} /> en la dérivant.</>, choice: (scope) => <>Je me suis trompé·e de signe en intégrant <Part json={scope.at('trig-sign')} /></>, tip: (scope) => <>Comme {$step.tex`(\cos x)' = -\sin x`}, {$step.tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`} et {$step.tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: '\\sin(3x)', attempt: '\\frac{1}{3}\\cos(3x) + C' }, ] }, 
-{ ...comesFrom('constant-kept'), hint: (scope) => <>Quelle fonction a pour dérivée <Part json={scope.at('constant-kept')} />{'\u202f'}?</>, choice: (scope) => <>J'ai gardé la constante <Part json={scope.at('constant-kept')} /> au lieu de l'intégrer</>, tip: (scope) => <>Une constante s'intègre en {$step.tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x + 3', attempt: '\\frac{x^2}{2} + 3' }, ] }, 
-{ ...comesFrom('reciprocal-power-as-log'), hint: (scope) => <>Écris <Part json={scope.at('reciprocal-power-as-log')} /> comme une puissance de {$step.tex`${parse({ json: scope.variable })}`}.</>, choice: (scope) => <>J'ai intégré <Part json={scope.at('reciprocal-power-as-log')} /> avec un logarithme</>, tip: (scope) => <>Seul {$step.tex`\frac{1}{x}`} donne un logarithme{'\u00a0'}: {$step.tex`\frac{1}{x^n} = x^{-n}`} s'intègre comme une puissance.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: '\\frac{1}{x^2}', attempt: '\\ln(x^2)' }, ] }, 
-{ ...comesFrom('log-of-denominator'), hint: (scope) => <>Dérive le logarithme que tu as écrit pour <Part json={scope.at('log-of-denominator')} />{'\u00a0'}: retrouves-tu <Part json={scope.at('log-of-denominator')} />{'\u202f'}?</>, choice: (scope) => <>J'ai pris le logarithme du dénominateur de <Part json={scope.at('log-of-denominator')} /></>, tip: (scope) => <>{$step.tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du dénominateur au numérateur.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: '\\frac{1}{x^2+1}', attempt: '\\ln(x^2+1)' }, ] }, 
-{ ...comesFrom('product-as-product'), hint: (scope) => <><Part json={scope.at('product-as-product')} /> est un produit{'\u00a0'}: dérive ta réponse pour la vérifier.</>, choice: (scope) => <>J'ai intégré le produit <Part json={scope.at('product-as-product')} /> facteur par facteur</>, tip: (scope) => <>La primitive d'un produit n'est pas le produit des primitives{'\u00a0'}: la dérivée d'un produit a deux termes.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x e^x', attempt: '\\frac{x^2}{2} e^x' }, ] }, 
-{ ...comesFrom('quotient-as-quotient'), hint: (scope) => <><Part json={scope.at('quotient-as-quotient')} /> est un quotient{'\u00a0'}: dérive ta réponse pour la vérifier.</>, choice: (scope) => <>J'ai divisé les primitives du numérateur et du dénominateur de <Part json={scope.at('quotient-as-quotient')} /></>, tip: (scope) => <>La primitive d'un quotient n'est pas le quotient des primitives.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: '\\frac{x^2}{e^x}', attempt: '\\frac{x^3}{3e^x} + C' }, ] }, 
-{ ...comesFrom('exponential-as-power'), hint: (scope) => <>Dans <Part json={scope.at('exponential-as-power')} />, la variable est dans l'exposant{'\u00a0'}: est-ce une puissance de {$step.tex`${parse({ json: scope.variable })}`}{'\u202f'}?</>, choice: (scope) => <>J'ai intégré l'exponentielle <Part json={scope.at('exponential-as-power')} /> comme une puissance</>, tip: (scope) => <>{$step.tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et {$step.tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'e^x', attempt: '\\frac{e^{x+1}}{x+1}' }, ] }, 
-{ ...comesFrom('exponential-no-log'), hint: (scope) => <>Dérive ta primitive de <Part json={scope.at('exponential-no-log')} />{'\u00a0'}: que donne sa base{'\u202f'}?</>, choice: (scope) => <>J'ai intégré <Part json={scope.at('exponential-no-log')} /> comme si sa base était {$step.tex`e`}</>, tip: (scope) => <>{$step.tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: '2^x', attempt: '2^x + C' }, ] }, 
+{ ...comesFrom('inner-not-divided'), hint: (scope) => ((scope) => <>Dérive ta primitive de <Part json={scope.target} />{'\u00a0'}: que donne l'intérieur{'\u202f'}?</>)($step.flatScope({ target: scope.at('inner-not-divided') }, scope)), choice: (scope) => ((scope) => <>J'ai oublié de diviser par la dérivée de l'intérieur de <Part json={scope.target} /></>)($step.flatScope({ target: scope.at('inner-not-divided') }, scope)), tip: (scope) => ((scope) => <>On divise par la dérivée de l'intérieur{'\u00a0'}: {$step.tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.</>)($step.flatScope({ target: scope.at('inner-not-divided') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('inner-not-divided'))).use(linearInsideOrCheck), examples: [{ expr: '\\cos(3x)', attempt: '\\sin(3x) + C' }, ] }, 
+{ ...comesFrom('inner-multiplied'), hint: (scope) => ((scope) => <>Dérive ta primitive de <Part json={scope.target} />{'\u00a0'}: que donne l'intérieur{'\u202f'}?</>)($step.flatScope({ target: scope.at('inner-multiplied') }, scope)), choice: (scope) => ((scope) => <>J'ai multiplié par la dérivée de l'intérieur de <Part json={scope.target} /> au lieu de diviser</>)($step.flatScope({ target: scope.at('inner-multiplied') }, scope)), tip: (scope) => ((scope) => <>Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle{'\u00a0'}: {$step.tex`\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C`}.</>)($step.flatScope({ target: scope.at('inner-multiplied') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('inner-multiplied'))).use(linearInsideOrCheck), examples: [{ expr: '\\cos(3x)', attempt: '3\\sin(3x) + C' }, ] }, 
+{ ...comesFrom('power-not-divided'), hint: (scope) => ((scope) => <>Dérive ta primitive de <Part json={scope.target} />{'\u00a0'}: retrouves-tu <Part json={scope.target} />{'\u202f'}?</>)($step.flatScope({ target: scope.at('power-not-divided') }, scope)), choice: (scope) => ((scope) => <>J'ai augmenté l'exposant de <Part json={scope.target} /> sans diviser par le nouvel exposant</>)($step.flatScope({ target: scope.at('power-not-divided') }, scope)), tip: (scope) => ((scope) => <>On divise par le nouvel exposant{'\u00a0'}: {$step.tex`\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C`}.</>)($step.flatScope({ target: scope.at('power-not-divided') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('power-not-divided'))).use(checkByDifferentiating), examples: [{ expr: 'x^3', attempt: 'x^4 + C' }, ] }, 
+{ ...comesFrom('differentiated'), hint: (scope) => ((scope) => <>On cherche une fonction dont la dérivée est <Part json={scope.target} />{'\u00a0'}: dérive ta réponse pour le vérifier.</>)($step.flatScope({ target: scope.at('differentiated') }, scope)), choice: (scope) => ((scope) => <>J'ai dérivé au lieu d'intégrer</>)($step.flatScope({ target: scope.at('differentiated') }, scope)), tip: (scope) => ((scope) => <>Une primitive {$step.tex`F`} de {$step.tex`f`} vérifie {$step.tex`F' = f`}{'\u00a0'}: on remonte la dérivée.</>)($step.flatScope({ target: scope.at('differentiated') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('differentiated'))).use(checkByDifferentiating), examples: [{ expr: 'x^3', attempt: '3x^2' }, ] }, 
+{ ...comesFrom('trig-sign'), hint: (scope) => ((scope) => <>Vérifie le signe de ta primitive de <Part json={scope.target} /> en la dérivant.</>)($step.flatScope({ target: scope.at('trig-sign') }, scope)), choice: (scope) => ((scope) => <>Je me suis trompé·e de signe en intégrant <Part json={scope.target} /></>)($step.flatScope({ target: scope.at('trig-sign') }, scope)), tip: (scope) => ((scope) => <>Comme {$step.tex`(\cos x)' = -\sin x`}, {$step.tex`\displaystyle \int \sin x\,\mathrm dx = -\cos x + C`} et {$step.tex`\displaystyle \int \cos x\,\mathrm dx = \sin x + C`}.</>)($step.flatScope({ target: scope.at('trig-sign') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('trig-sign'))).use(checkByDifferentiating), examples: [{ expr: '\\sin(3x)', attempt: '\\frac{1}{3}\\cos(3x) + C' }, ] }, 
+{ ...comesFrom('constant-kept'), hint: (scope) => ((scope) => <>Quelle fonction a pour dérivée <Part json={scope.target} />{'\u202f'}?</>)($step.flatScope({ target: scope.at('constant-kept') }, scope)), choice: (scope) => ((scope) => <>J'ai gardé la constante <Part json={scope.target} /> au lieu de l'intégrer</>)($step.flatScope({ target: scope.at('constant-kept') }, scope)), tip: (scope) => ((scope) => <>Une constante s'intègre en {$step.tex`\displaystyle \int k\,\mathrm dx = kx + C`}.</>)($step.flatScope({ target: scope.at('constant-kept') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('constant-kept'))).use(checkByDifferentiating), examples: [{ expr: 'x + 3', attempt: '\\frac{x^2}{2} + 3' }, ] }, 
+{ ...comesFrom('reciprocal-power-as-log'), hint: (scope) => ((scope) => <>Écris <Part json={scope.target} /> comme une puissance de {$step.tex`${parse({ json: scope.variable })}`}.</>)($step.flatScope({ target: scope.at('reciprocal-power-as-log') }, scope)), choice: (scope) => ((scope) => <>J'ai intégré <Part json={scope.target} /> avec un logarithme</>)($step.flatScope({ target: scope.at('reciprocal-power-as-log') }, scope)), tip: (scope) => ((scope) => <>Seul {$step.tex`\frac{1}{x}`} donne un logarithme{'\u00a0'}: {$step.tex`\frac{1}{x^n} = x^{-n}`} s'intègre comme une puissance.</>)($step.flatScope({ target: scope.at('reciprocal-power-as-log') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('reciprocal-power-as-log'))).use(checkByDifferentiating), examples: [{ expr: '\\frac{1}{x^2}', attempt: '\\ln(x^2)' }, ] }, 
+{ ...comesFrom('log-of-denominator'), hint: (scope) => ((scope) => <>Dérive le logarithme que tu as écrit pour <Part json={scope.target} />{'\u00a0'}: retrouves-tu <Part json={scope.target} />{'\u202f'}?</>)($step.flatScope({ target: scope.at('log-of-denominator') }, scope)), choice: (scope) => ((scope) => <>J'ai pris le logarithme du dénominateur de <Part json={scope.target} /></>)($step.flatScope({ target: scope.at('log-of-denominator') }, scope)), tip: (scope) => ((scope) => <>{$step.tex`\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C`} demande la dérivée du dénominateur au numérateur.</>)($step.flatScope({ target: scope.at('log-of-denominator') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('log-of-denominator'))).use(checkByDifferentiating), examples: [{ expr: '\\frac{1}{x^2+1}', attempt: '\\ln(x^2+1)' }, ] }, 
+{ ...comesFrom('product-as-product'), hint: (scope) => ((scope) => <><Part json={scope.target} /> est un produit{'\u00a0'}: dérive ta réponse pour la vérifier.</>)($step.flatScope({ target: scope.at('product-as-product') }, scope)), choice: (scope) => ((scope) => <>J'ai intégré le produit <Part json={scope.target} /> facteur par facteur</>)($step.flatScope({ target: scope.at('product-as-product') }, scope)), tip: (scope) => ((scope) => <>La primitive d'un produit n'est pas le produit des primitives{'\u00a0'}: la dérivée d'un produit a deux termes.</>)($step.flatScope({ target: scope.at('product-as-product') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('product-as-product'))).use(checkByDifferentiating), examples: [{ expr: 'x e^x', attempt: '\\frac{x^2}{2} e^x' }, ] }, 
+{ ...comesFrom('quotient-as-quotient'), hint: (scope) => ((scope) => <><Part json={scope.target} /> est un quotient{'\u00a0'}: dérive ta réponse pour la vérifier.</>)($step.flatScope({ target: scope.at('quotient-as-quotient') }, scope)), choice: (scope) => ((scope) => <>J'ai divisé les primitives du numérateur et du dénominateur de <Part json={scope.target} /></>)($step.flatScope({ target: scope.at('quotient-as-quotient') }, scope)), tip: (scope) => ((scope) => <>La primitive d'un quotient n'est pas le quotient des primitives.</>)($step.flatScope({ target: scope.at('quotient-as-quotient') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('quotient-as-quotient'))).use(checkByDifferentiating), examples: [{ expr: '\\frac{x^2}{e^x}', attempt: '\\frac{x^3}{3e^x} + C' }, ] }, 
+{ ...comesFrom('exponential-as-power'), hint: (scope) => ((scope) => <>Dans <Part json={scope.target} />, la variable est dans l'exposant{'\u00a0'}: est-ce une puissance de {$step.tex`${parse({ json: scope.variable })}`}{'\u202f'}?</>)($step.flatScope({ target: scope.at('exponential-as-power') }, scope)), choice: (scope) => ((scope) => <>J'ai intégré l'exponentielle <Part json={scope.target} /> comme une puissance</>)($step.flatScope({ target: scope.at('exponential-as-power') }, scope)), tip: (scope) => ((scope) => <>{$step.tex`\displaystyle \int e^x\,\mathrm dx = e^x + C`} et {$step.tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>)($step.flatScope({ target: scope.at('exponential-as-power') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('exponential-as-power'))).use(checkByDifferentiating), examples: [{ expr: 'e^x', attempt: '\\frac{e^{x+1}}{x+1}' }, ] }, 
+{ ...comesFrom('exponential-no-log'), hint: (scope) => ((scope) => <>Dérive ta primitive de <Part json={scope.target} />{'\u00a0'}: que donne sa base{'\u202f'}?</>)($step.flatScope({ target: scope.at('exponential-no-log') }, scope)), choice: (scope) => ((scope) => <>J'ai intégré <Part json={scope.target} /> comme si sa base était {$step.tex`e`}</>)($step.flatScope({ target: scope.at('exponential-no-log') }, scope)), tip: (scope) => ((scope) => <>{$step.tex`\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C`}.</>)($step.flatScope({ target: scope.at('exponential-no-log') }, scope)), then: (g) => g.on('target', (scope) => (scope.at('exponential-no-log'))).use(checkByDifferentiating), examples: [{ expr: '2^x', attempt: '2^x + C' }, ] }, 
 { ...comesFrom('coefficient'), hint: (scope) => <>Dérive ta réponse{'\u00a0'}: tu obtiens {$step.tex`${(scope.factor ?? '')}`} fois la fonction à intégrer.</>, choice: (scope) => <>Je me suis trompé·e d'un facteur constant</>, tip: (scope) => <>Vérifie une primitive en la dérivant{'\u00a0'}: on doit retrouver la fonction exactement.</>, then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x\\cos(x^2)', attempt: '\\sin(x^2) + C' }, ] }, 
 ],
 guides: [
@@ -158,7 +155,7 @@ return (scope.isAntiderivative && scope.constant
 )
 },
 })
-/** The data of `LinearInside`: a function of the table at a linear inside, and its variable, then, filled in once, its inside and slope, and its outside as a function of the variable. */
+/** The data of `LinearInside`: a function of the table at a linear inside, and its variable. */
 export const LinearInsideData = v.pipe(
   withVariable(
     {
@@ -167,24 +164,16 @@ export const LinearInsideData = v.pipe(
     },
     'f',
   ),
-  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const found = findLinearInside(value.f, value.variable)
-    if (!found) {
-      addIssue({
-        message:
-          'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
-      })
-      return NEVER
-    }
-    const outer = findDerivativeRule(value.f, value.variable).outer
-    return {
-      ...value,
-      inside: parse({ json: found.inside }),
-      slope: parse({ json: found.slope }),
-      outer: outer === undefined ? undefined : parse({ json: outer }),
-    }
-  }),
+  v.check(
+    ({ f, variable }) => findLinearInside(f, variable) !== undefined,
+    'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
+  ),
 )
+/** The outside of `f`, a function of `x`, when it is a composition: `\\cos x` for `\\cos(3x)`. */
+function findOuter(f: Expression<'output'>, x: string) {
+  const { outer } = findDerivativeRule(f, x)
+  return outer === undefined ? undefined : parse({ json: outer })
+}
 /**
  * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
  * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
@@ -195,75 +184,35 @@ export const LinearInsideData = v.pipe(
  * @example
  * <LinearInside id="interieur" f="\cos(3x)" />
  */
-export const LinearInside = createStep({
-  skill: 'analysis/integrals/table',
-  schema: {
-    data: LinearInsideData,
-    inputs: { attemptFactor: 'expr', attemptPrimitive: 'expr' },
-  },
-  compute: (v) =>
-    v
-      .answered('box', ({ slope, attemptFactor, attemptPrimitive }) =>
-        findFactorBox(slope, { attemptFactor, attemptPrimitive }),
-      )
-      .answered('right', ({ box, attemptFactor, attemptPrimitive, f, slope, variable }) => {
-        // The other box, which holds the antiderivative of the outside.
-        const G = box === 'factor' ? attemptPrimitive : attemptFactor
-        return box ? G.diff(variable).isEqual(f.multiply(slope)) : false
-      }),
-  prompt: (ctx) => (
-    <>
-      <p>
-        L'intérieur de {tex`${ctx.data.f}`} est {tex`${ctx.data.inside}`}. Complète une primitive
-        {' '}: un facteur, puis une primitive de l'extérieur calculée en {tex`${ctx.data.inside}`}.
-      </p>
-      <Attempt>
-        {tex`\displaystyle \int ${ctx.data.f} \, \mathrm{d}${parse({ json: ctx.data.variable })} =`}{' '}
-        {ctx.fields.attemptFactor} {tex`\cdot`} {ctx.fields.attemptPrimitive} {tex`+ C`}
-      </Attempt>
-    </>
-  ),
-  grade: (ctx) => ctx.computed.right,
-  feedback: (ctx) => {
-    return (
-      <Switch>
-        <Match when={!ctx.correct && !ctx.computed.box}>
-          <Coach>
-            Le facteur est l'inverse de la dérivée de l'intérieur, {tex`${ctx.data.inside}`}.
-          </Coach>
-          <ctx.Self />
-        </Match>
-        <Match when={!ctx.correct && ctx.data.outer}>
-          {(outer) => (
-            <>
-              <Coach>Intégrons l'extérieur seul.</Coach>
-              <Antiderivative expr={outer()} variable={ctx.data.variable}>
-                <Coach>
-                  Remplace {tex`${parse({ json: ctx.data.variable })}`} par {tex`${ctx.data.inside}`}{' '}
-                  dans cette primitive.
-                </Coach>
-                <ctx.Self />
-              </Antiderivative>
-            </>
-          )}
-        </Match>
-        <Match when={!ctx.correct}>
-          <Coach>
-            Dérive ta primitive{' '}: tu dois retrouver {tex`${ctx.data.f}`} fois{' '}
-            {tex`${ctx.data.slope}`}.
-          </Coach>
-          <ctx.Self />
-        </Match>
-      </Switch>
-    )
-  },
-  migrations: [
-    ({ data, state: { factor, primitive, ...state } }) => ({
-      data,
-      state: { ...state, attemptFactor: factor, attemptPrimitive: primitive },
-    }),
-  ],
-  name: 'math/calculus/Integrate/LinearInside',
+export const LinearInside = $step.createStep({
+schema: { data: LinearInsideData, inputs: { attemptFactor: 'expr', attemptPrimitive: 'expr' } },
+name: "math/calculus/Integrate/LinearInside",
+skill: "analysis/integrals/table",
+compute: (v) => v.asked('linear', (scope) => (findLinearInside(scope.f, scope.variable)!)).asked('inside', (scope) => (parse({ json: scope.linear.inside }))).asked('slope', (scope) => (parse({ json: scope.linear.slope }))).asked('outer', (scope) => (findOuter(scope.f, scope.variable))).answered('box', (scope) => (findFactorBox(scope.slope, { attemptFactor: scope.attemptFactor, attemptPrimitive: scope.attemptPrimitive }))).answered('right', (scope) => (scope.box ? (scope.box === 'factor' ? scope.attemptPrimitive : scope.attemptFactor).diff(scope.variable).isEqual(scope.f.multiply(scope.slope)) : false)),
+prompt: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })
+return (<>
+<p>L'intérieur de {$step.tex`${scope.f}`} est {$step.tex`${scope.inside}`}. Complète une primitive{'\u00a0'}: un facteur, puis une primitive de l'extérieur calculée en {$step.tex`${scope.inside}`}.</p>
+<$components.Attempt>{$step.tex`\displaystyle \int ${scope.f} \, \mathrm{d}${parse({ json: scope.variable })} =`} {scope.fields.attemptFactor} {$step.tex`\cdot`} {scope.fields.attemptPrimitive} {$step.tex`+ C`}</$components.Attempt>
+</>)
+},
+feedback: $step.feedback({
+guides: [
+{ name: 'factor', when: (scope) => (!scope.box), then: (g) => g.say((scope) => <>Le facteur est l'inverse de la dérivée de l'intérieur, {$step.tex`${scope.inside}`}.</>), examples: [{ f: '\\cos(3x)', attemptFactor: '3', attemptPrimitive: '\\sin(3x)' }, ] }, 
+{ name: 'outside', then: (g) => g.on('outer').say((scope) => <>Intégrons l'extérieur seul.</>).ask(Antiderivative, (scope) => ({ expr: scope.outer, variable: scope.variable })).say((scope) => <>Remplace {$step.tex`${parse({ json: scope.variable })}`} par {$step.tex`${scope.inside}`} dans cette primitive.</>), examples: [{ f: '\\cos(3x)', attemptFactor: '\\frac{1}{3}', attemptPrimitive: '-\\sin(3x)' }, ] }, 
+{ name: 'differentiate', then: (g) => g.say((scope) => <>Dérive ta primitive{'\u00a0'}: tu dois retrouver {$step.tex`${scope.f}`} fois {$step.tex`${scope.slope}`}.</>), examples: [{ f: '\\frac{1}{2x+1}', attemptFactor: '\\frac{1}{2}', attemptPrimitive: '\\ln(x)' }, ] }, 
+],
+}),
+migrations: [({ data, state: { factor, primitive, ...state } }) => ({ data, state: { ...state, attemptFactor: factor, attemptPrimitive: primitive } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('findLinearInside')
+$step.checkModuleName<typeof scope>()('parse')
+$step.checkModuleName<typeof scope>()('findOuter')
+$step.checkModuleName<typeof scope>()('findFactorBox')
+return (scope.right
+)
+},
 })
 /** Which box holds the factor `1/a`: `factor`, as asked, `primitive`, the two swapped, or neither. */
 async function findFactorBox(

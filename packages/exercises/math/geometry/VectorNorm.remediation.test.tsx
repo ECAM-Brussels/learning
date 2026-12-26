@@ -7,6 +7,7 @@ import { VectorArrow, VectorFromPoints } from './VectorComponents'
 import { VectorNorm } from './VectorNorm'
 
 testFeedback(VectorFromPoints)
+testFeedback(VectorArrow)
 
 testFeedback(VectorNorm)
 

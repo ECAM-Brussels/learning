@@ -74,9 +74,7 @@ step AxisLength
       tip Soustrais toujours la plus petite coordonnée de la plus grande.
       example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }
 
-    ask Tu avais d'abord trouvé $#names = #attempt$. D'où venait cette réponse ?
-
     guide on-the-axis
       say Sur #axes[axis].axis, $#names[0]$ est en $#from$ et $#names[1]$ en $#to$.
       example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
-  migration ({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } })
+  migration rename length to attempt

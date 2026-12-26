@@ -168,7 +168,7 @@ step RightTriangleAngle
   feedback
     rounding = findRounding(scope)
     answer { attempt: expected }
-    accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\\arcsin(\\frac{5}{13})' }
+    accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\arcsin(\frac{5}{13})' }
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
     mistake not-rounded
@@ -221,8 +221,6 @@ step RightTriangleAngle
       tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#(unit === 'degrees' ? '90^\\circ' : '\\frac{\\pi}{2}')$.
       example { a: '4', b: '3', angle: 'A', attempt: '1.33' }
 
-    ask Tu avais d'abord trouvé $\widehat{#angle} = #attempt$. D'où venait cette réponse ?
-
     guide sides-of-angle
       say Repérons les côtés vus de l'angle $\widehat{#angle}$.
       use sidesOfAngle
@@ -232,5 +230,5 @@ step RightTriangleAngle
       example { a: '4', b: '3', angle: 'A', attempt: '40' }
 
   // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
-  migration ({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } })
-  migration ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } })
+  migration rename angle to measure
+  migration rename measure to attempt

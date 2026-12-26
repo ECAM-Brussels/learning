@@ -1501,12 +1501,38 @@
     "correct": true
   },
   {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc"
+    },
+    "state": {
+      "selection": ["a"]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
     "data": {
       "a": "3",
       "b": "4",
       "rotation": 0,
       "names": "abc"
+    },
+    "state": {
+      "selection": ["a"]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "pqr"
     },
     "state": {
       "selection": ["a"]
@@ -3296,6 +3322,39 @@
     "correct": false
   },
   {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#AngleRelation",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "selection": ["right"]
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/TrigonometricRatios.tsx#AngleRelation",
     "data": {
       "a": "4",
@@ -3327,6 +3386,39 @@
       "selection": ["right"]
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#AngleRelation",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "angle": "A",
+      "missing": "c",
+      "sides": {
+        "a": "BC",
+        "b": "AC",
+        "c": "AB"
+      },
+      "at": "A",
+      "other": "B",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "a",
+        "den": "b",
+        "value": {
+          "json": ["Divide", 4, 3]
+        }
+      }
+    },
+    "state": {
+      "selection": ["swapped"]
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/TrigonometricRatios.tsx#AngleRelation",
@@ -3420,7 +3512,7 @@
     "correct": true
   },
   {
-    "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
     "data": {
       "a": "4",
       "b": "3",
@@ -3443,9 +3535,65 @@
       "vertex": "A"
     },
     "state": {
+      "selection": ["a"]
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "vertex": "A"
+    },
+    "state": {
       "selection": ["b"]
     },
     "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "vertex": "A"
+    },
+    "state": {
+      "selection": ["b"]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "vertex": "A"
+    },
+    "state": {
+      "selection": ["c"]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "4",
+      "b": "3",
+      "rotation": 0,
+      "vertices": "ABC",
+      "vertex": "C"
+    },
+    "state": {
+      "selection": ["c"]
+    },
+    "correct": true
   },
   {
     "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
@@ -3780,6 +3928,39 @@
     "correct": true
   },
   {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#AngleRelation",
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "angle": "L",
+      "missing": "c",
+      "sides": {
+        "a": "LM",
+        "b": "KM",
+        "c": "KL"
+      },
+      "at": "B",
+      "other": "K",
+      "ratio": {
+        "fn": "\\tan",
+        "inverse": "\\arctan",
+        "its": "sa tangente",
+        "the": "la tangente",
+        "num": "b",
+        "den": "a",
+        "value": {
+          "json": ["Divide", 12, 5]
+        }
+      }
+    },
+    "state": {
+      "selection": ["right"]
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/TrigonometricRatios.tsx#AngleRelation",
     "data": {
       "a": "5",
@@ -3813,6 +3994,20 @@
     "correct": true
   },
   {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "vertex": "L"
+    },
+    "state": {
+      "selection": ["b"]
+    },
+    "correct": true
+  },
+  {
     "step": "math/geometry/TrigonometricRatios.tsx#OppositeSide",
     "data": {
       "a": "5",
@@ -3823,6 +4018,20 @@
     },
     "state": {
       "selection": ["b"]
+    },
+    "correct": true
+  },
+  {
+    "step": "math/geometry/TrigonometricRatios.step.tsx#OppositeSide",
+    "data": {
+      "a": "5",
+      "b": "12",
+      "rotation": 200,
+      "vertices": "KLM",
+      "vertex": "M"
+    },
+    "state": {
+      "selection": ["c"]
     },
     "correct": true
   },
@@ -7871,9 +8080,42 @@
       "components": ["-2", "5"]
     },
     "state": {
+      "attempt": [-2, 1]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
       "attempt": [-2, 5]
     },
     "correct": true
+  },
+  {
+    "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [1, 1]
+    },
+    "correct": false
+  },
+  {
+    "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
+    "version": 2,
+    "data": {
+      "components": ["-2", "5"]
+    },
+    "state": {
+      "attempt": [1, 5]
+    },
+    "correct": false
   },
   {
     "step": "math/geometry/VectorComponents.step.tsx#VectorArrow",
@@ -11798,6 +12040,71 @@
     "correct": false
   },
   {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "-\\sin(3x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "\\sin(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\sin(3x)",
+      "attemptPrimitive": "\\frac{1}{3}"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\cos(3x)",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "3",
+      "attemptPrimitive": "\\sin(3x)"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": "\\frac{1}{2x+1}",
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{2}",
+      "attemptPrimitive": "\\ln(x)"
+    },
+    "correct": false
+  },
+  {
     "step": "math/calculus/Derivative.step.tsx#Derivative",
     "data": {
       "f": "\\frac{e^{2x}}{x+1}",
@@ -13430,6 +13737,21 @@
     "state": {
       "factor": "\\frac{1}{3}",
       "primitive": "\\sin(3x)"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/Integrate.step.tsx#LinearInside",
+    "version": 2,
+    "data": {
+      "f": {
+        "json": ["Cos", ["InvisibleOperator", 3, "x"]]
+      },
+      "variable": "x"
+    },
+    "state": {
+      "attemptFactor": "\\frac{1}{3}",
+      "attemptPrimitive": "\\sin(3x)"
     },
     "correct": true
   },
