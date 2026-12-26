@@ -79,15 +79,19 @@ const listed = await $`git ls-files --cached --others --exclude-standard -- '*.s
 for (const name of listed.split('\n').filter(Boolean))
   test(`every keyword of ${name} is documented on hover`, async () => {
     const text = await Bun.file(join(root, name)).text()
-    // Every line of a step or a fragment is a clause, but for the prose of its prompt.
+    // The lines of a block are clauses; those of prose (a prompt, a text, a branch) are, but for its prose.
+    const holders = new Set(keywords.flatMap((keyword) => keyword.in))
+    const prose = new Set(['prompt', ...texts, 'if', 'else'])
     const clauses = (all: Line[]): Line[] =>
       all.flatMap((line) => [
         line,
-        ...clauses(
-          line.keyword === 'prompt'
-            ? line.children.filter((l) => l.keyword === 'attempt')
-            : line.children,
-        ),
+        ...(holders.has(line.keyword)
+          ? clauses(
+              prose.has(line.keyword)
+                ? line.children.filter((l) => ['attempt', 'if', 'else'].includes(l.keyword))
+                : line.children,
+            )
+          : []),
       ])
     const blocks = parseLines(text).filter((l) => l.keyword === 'step' || l.keyword === 'fragment')
     const undocumented = clauses(blocks).filter((line) => !describeKeyword(text, line.start))

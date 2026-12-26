@@ -95,7 +95,8 @@ return (<>
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return scope.norm.isEqual(scope.expected)
+return (scope.norm.isEqual(scope.expected)
+)
 },
 feedback: $step.feedback({
 answer: (scope) => ({ norm: scope.expected }),

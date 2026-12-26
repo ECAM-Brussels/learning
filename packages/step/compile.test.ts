@@ -85,7 +85,7 @@ describe('compileStep', () => {
   test('writes a step as a createStep whose functions read the scope', () => {
     const code = compileStep(source, 'Twice.step').code
     expect(code).toContain('export const Twice = $step.createStep({')
-    expect(code).toContain('return scope.y.isEqual(2 * scope.x)')
+    expect(code).toContain('return (scope.y.isEqual(2 * scope.x)\n)')
     expect(code).toContain('answer: (scope) => ({ y: String(2 * scope.x) })')
   })
 
@@ -213,6 +213,25 @@ describe('compileStep while a value is typed', () => {
 })
 
 describe('a prompt', () => {
+  test('reads a tag whose /> stands on a line of its own', () => {
+    const code = compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    <Figure',
+        '      at={P}',
+        '    />',
+        '    attempt #fields.y',
+        '  grade y.isEqual(1)',
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain('<Figure\n      at={scope.P}\n    />\n<$components.Attempt>')
+  })
+
   test('reads a block of JSX to the line that closes its tag, a figure inside included', () => {
     const code = compileStep(
       [
@@ -286,5 +305,33 @@ describe('lines chosen by if', () => {
 
   test('refuses an else that follows no if', () => {
     expect(() => step(['else', '  Rien.'])).toThrow('`else` follows the lines of an `if`')
+  })
+})
+
+describe('an expression that awaits', () => {
+  test('makes its function async, but not for an await inside a function of its own', () => {
+    const code = compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        '    attempt #fields.y',
+        '  grade y.isEqual(1)',
+        '  feedback',
+        '    mistake rounded',
+        '      when (await findRounding(scope)) !== null',
+        "      example { y: '2' }",
+        '    mistake later',
+        '      when y.isEqual(2)',
+        '      tell #(list.map(async (x) => await x).length)',
+        "      example { y: '2' }",
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain('when: async (scope) => ((await scope.findRounding(scope)) !== null)')
+    expect(code).toContain('when: (scope) => (scope.y.isEqual(2))')
+    expect(code).toContain('tell: (scope) => <>{(scope.list.map(async (x) => await x).length)}</>')
   })
 })

@@ -74,7 +74,8 @@ return (<>
 },
 grade: (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return scope.length.isEqual(scope.AB)
+return (scope.length.isEqual(scope.AB)
+)
 },
 feedback: $step.feedback({
 compute: (v) => v.answered('from', (scope) => (scope.A)).answered('to', (scope) => (scope.B)),

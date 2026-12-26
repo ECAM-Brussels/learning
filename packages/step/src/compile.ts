@@ -72,7 +72,7 @@ export function compileStep(
 
   /** A function of the scope that gives an expression. */
   const scopeFunction = (text: string, start: number) => {
-    out.emit('(scope) => (', start)
+    out.emit(awaits(text) ? 'async (scope) => (' : '(scope) => (', start)
     expression(text, start)
     out.emit(')')
   }
@@ -396,6 +396,9 @@ export function compileStep(
         const tag = /^<([\w.]+)/.exec(line.keyword)?.[1]
         const text = () => source.slice(line.start, lastLine(last).end)
         const opened = findTagEnd(source, line.start)
+        if (opened < 0) fail(`This <${tag ?? ''} is never closed`, line.start)
+        // The opening tag, its `/>` or `>` on a line of its own included.
+        while (lastLine(last).end <= opened && lines[i + 1]) last = lines[++i]!
         if (tag && source[opened - 1] !== '/' && !text().includes(`</${tag}>`)) {
           while (lines[i + 1] && !lines[i + 1]!.keyword.startsWith(`</${tag}`)) last = lines[++i]!
           if (!lines[i + 1]) fail(`This <${tag}> is never closed`, line.start)
@@ -468,11 +471,12 @@ export function compileStep(
     prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
     const grade = find('grade') ?? fail('A step has `grade`', block.start)
     out.emit(
-      `grade: (ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn `,
+      `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn (`,
       grade.start,
     )
+    // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
     expression(clause(grade).text, clause(grade).start)
-    out.emit('\n},\n')
+    out.emit('\n)\n},\n')
     const feedbackBlock = find('feedback')
     if (feedbackBlock) feedback(feedbackBlock)
     const migrations = lines.filter((l) => l.keyword === 'migration')
@@ -503,6 +507,15 @@ export function compileStep(
     else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
   return out
+}
+
+/** Whether an expression awaits, outside any function of its own: its function is then `async`. */
+function awaits(code: string) {
+  const file = ts.createSourceFile('x.ts', `(${code}\n)`, ts.ScriptTarget.Latest, true)
+  const visit = (node: ts.Node): boolean =>
+    ts.isAwaitExpression(node) ||
+    (!ts.isFunctionLike(node) && (ts.forEachChild(node, visit) ?? false))
+  return visit(file)
 }
 
 /** The names a module declares or imports, which its expressions read as they are rather than from the scope. */
