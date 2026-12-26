@@ -5889,6 +5889,27 @@
     "step": "math/calculus/DerivativeRules.tsx#ChainRule",
     "data": {
       "f": {
+        "json": ["Sin", ["InvisibleOperator", 3, "t"]]
+      },
+      "notation": "prime",
+      "variable": "t",
+      "u": {
+        "json": ["InvisibleOperator", 3, "t"]
+      },
+      "outside": {
+        "json": ["Sin", "t"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(3t)",
+      "inner": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": {
         "json": ["Sin", ["InvisibleOperator", 3, "x"]]
       },
       "notation": "prime",
@@ -5917,6 +5938,27 @@
         "json": ["InvisibleOperator", 3, "x"]
       },
       "outer": {
+        "json": ["Sin", "x"]
+      }
+    },
+    "state": {
+      "outer": "\\cos(3x)",
+      "inner": "3"
+    },
+    "correct": true
+  },
+  {
+    "step": "math/calculus/DerivativeRules.tsx#ChainRule",
+    "data": {
+      "f": {
+        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
+      },
+      "notation": "prime",
+      "variable": "x",
+      "u": {
+        "json": ["InvisibleOperator", 3, "x"]
+      },
+      "outside": {
         "json": ["Sin", "x"]
       }
     },

@@ -1,10 +1,17 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, expr, schemas, tex, type Expression } from '@learning/core'
+import {
+  createStep,
+  expr,
+  MultipleChoice,
+  remediation,
+  schemas,
+  tex,
+  type Expression,
+  type Mistake,
+} from '@learning/core'
 import { type JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
-import { MultipleChoice } from '../../MultipleChoice'
-import { remediation, type Mistake } from '../../remediation'
 import { PythagorasWater } from './PythagorasWater'
 import {
   completeTriangle,

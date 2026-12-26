@@ -29,6 +29,7 @@ export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
+export { Choices, MultipleChoice } from './src/exercise/MultipleChoice'
 export * from './src/exercise/options'
 export { Preview, createMemoryContext } from './src/exercise/preview'
 export {
@@ -48,6 +49,16 @@ export {
   type PageProgress,
   type Student,
 } from './src/exercise/progress.remote'
+export {
+  equal,
+  gives,
+  remediation,
+  type Mistake,
+  type RemediationSpec,
+  type ScaffoldProps,
+  type Text,
+  type Value,
+} from './src/exercise/remediation'
 export { schemas } from './src/exercise/schemas'
 export { Sequence } from './src/exercise/sequence'
 export { preloadSequences } from './src/exercise/sequenceAnswers'

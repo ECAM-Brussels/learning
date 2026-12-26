@@ -1,8 +1,15 @@
 import { Attempt, Board, Coach, PointInput } from '@learning/components'
-import { createStep, schemas, tex, vector, type Expression } from '@learning/core'
+import {
+  createStep,
+  type Expression,
+  type Mistake,
+  remediation,
+  schemas,
+  tex,
+  vector,
+} from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type Mistake } from '../../remediation'
 import { AxesFigure, drawable } from './CoordinatePythagoras'
 
 /** The data of `VectorFromPoints`: the points `A` and `B`, then, filled in once, the components of `AB`. */

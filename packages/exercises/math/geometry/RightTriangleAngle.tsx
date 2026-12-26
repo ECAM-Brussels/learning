@@ -1,8 +1,17 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, describeRounding, expr, schemas, tex, type Expression } from '@learning/core'
+import {
+  createStep,
+  describeRounding,
+  expr,
+  type Expression,
+  gives,
+  type Mistake,
+  remediation,
+  schemas,
+  tex,
+} from '@learning/core'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
-import { gives, remediation, type Mistake } from '../../remediation'
 import { known, RightTriangleFigure } from './RightTriangle'
 import {
   AngleRelation,

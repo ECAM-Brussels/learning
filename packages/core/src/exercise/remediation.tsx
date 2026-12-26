@@ -1,5 +1,4 @@
 import { Coach } from '@learning/components'
-import type { Expression, FeedbackProps, Nothing, Vector } from '@learning/core'
 import { dynamic } from '@solidjs/web'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import {
@@ -11,7 +10,9 @@ import {
   useContext,
   type Component,
 } from 'solid-js'
+import type { Expression, Vector } from '../expr'
 import { MultipleChoice } from './MultipleChoice'
+import type { FeedbackProps, Nothing } from './stepProps'
 
 /**
  * What the coach says: a string, shown as it is written,

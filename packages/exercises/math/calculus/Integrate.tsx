@@ -1,23 +1,25 @@
 import { Attempt, Coach } from '@learning/components'
 import {
+  type AntiderivativeMistake,
+  type AntiderivativeMistakeCode,
   createStep,
   diagnoseAntiderivative,
   expr,
+  type Expression,
   findDerivativeRule,
   findLinearInside,
   integrateByTable,
   listAntiderivativeMistakes,
+  type Mistake,
+  remediation,
+  type ScaffoldProps,
   tex,
   withVariable,
-  type AntiderivativeMistake,
-  type AntiderivativeMistakeCode,
-  type Expression,
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { allKeyed } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import { Derivative } from './Derivative'
 import { TechniqueScaffold } from './IntegrationTechniques'
 

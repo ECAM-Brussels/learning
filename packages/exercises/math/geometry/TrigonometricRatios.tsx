@@ -1,9 +1,8 @@
 import { Coach } from '@learning/components'
-import { createDerivedStep, expr, tex } from '@learning/core'
+import { createDerivedStep, expr, MultipleChoice, tex } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { Show } from 'solid-js'
 import * as v from 'valibot'
-import { MultipleChoice } from '../../MultipleChoice'
 import {
   completeTriangle,
   known,

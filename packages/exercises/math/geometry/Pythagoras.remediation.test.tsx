@@ -1,6 +1,6 @@
+import { MultipleChoice } from '@learning/core'
 import { answers, asks, ends, refuses, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { MultipleChoice } from '../../MultipleChoice'
 import { Pythagoras, PythagorasEquation, PythagorasSquare } from './Pythagoras'
 import { OppositeSide } from './TrigonometricRatios'
 

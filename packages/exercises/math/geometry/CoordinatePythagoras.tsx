@@ -1,17 +1,19 @@
-import { Attempt, Board, Coach, Figure, PointInput, type FigurePoint } from '@learning/components'
+import { Attempt, Board, Coach, Figure, type FigurePoint, PointInput } from '@learning/components'
 import {
   createStep,
   expr,
+  type Expression,
+  gives,
+  type Mistake,
+  remediation,
   schemas,
   tex,
   vector,
-  type Expression,
   type Vector,
 } from '@learning/core'
 import { type JSX } from '@solidjs/web'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { gives, remediation, type Mistake } from '../../remediation'
 import { NegativeHint, Pythagoras, sizeCheck, SquareHint } from './Pythagoras'
 
 /** Whether a point can be drawn: its coordinates are numbers. */

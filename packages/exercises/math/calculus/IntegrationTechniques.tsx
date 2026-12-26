@@ -1,19 +1,19 @@
 import { Attempt, Coach, Figure, type FigurePoint } from '@learning/components'
 import {
+  Choices,
   createStep,
   expr,
+  type Expression,
   integrateByTable,
   isMathJsonFunction,
   StepContext,
   tex,
   withVariable,
-  type Expression,
 } from '@learning/core'
 import type { SkillId } from '@learning/skills'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Choices } from '../../MultipleChoice'
 import { Antiderivative } from './Integrate'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */

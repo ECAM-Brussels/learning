@@ -1,8 +1,16 @@
 import { Attempt, Coach } from '@learning/components'
-import { createStep, schemas, tex, vector, type Expression } from '@learning/core'
+import {
+  createStep,
+  type Expression,
+  gives,
+  type Mistake,
+  remediation,
+  schemas,
+  tex,
+  vector,
+} from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { gives, remediation, type Mistake } from '../../remediation'
 import {
   AxesFigure,
   distanceMistakes,

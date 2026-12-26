@@ -1,26 +1,28 @@
 import { Attempt, Coach } from '@learning/components'
 import {
   createStep,
-  diagnoseDerivative,
-  expr,
-  findDerivativeRule,
-  listDerivativeMistakes,
-  tex,
-  withVariable,
   type DerivativeMistake,
   type DerivativeMistakeCode,
+  diagnoseDerivative,
+  expr,
   type Expression,
+  findDerivativeRule,
+  listDerivativeMistakes,
+  type Mistake,
+  remediation,
+  type ScaffoldProps,
+  tex,
+  withVariable,
 } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createMemo, Match, Show, Switch } from 'solid-js'
-import { remediation, type Mistake, type ScaffoldProps } from '../../remediation'
 import {
   ChainRule,
   DerivativeOf,
   notation,
+  type Notation,
   ProductRule,
   QuotientRule,
-  type Notation,
 } from './DerivativeRules'
 
 /** A subexpression of the function, as written, in MathJSON. */

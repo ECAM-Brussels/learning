@@ -177,7 +177,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
   A step that follows it writes `feedback: remediation({ answer, mistakes, scaffold, ask })`
-  (`packages/exercises/remediation.tsx`), as every step of `packages/exercises/math/geometry` does.
+  (`remediation` from `@learning/core`), as every step of `packages/exercises/math/geometry` does.
   `answer` gives the right answer as the step's inputs, and `mistakes`, from the feedback's context,
   the step's frequent mistakes, in a list from the most frequent:
   each tells with `when` whether inputs come from it, and what the coach does follows from the text it gives:
@@ -276,7 +276,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 6. Test it
 
-- A package step: a test next to it, like `packages/exercises/MultipleChoice.test.tsx`,
+- A package step: a test next to it, like `packages/core/src/exercise/MultipleChoice.test.tsx`,
   that answers right and wrong and checks what is stored.
   When only the grade matters, `grade(Step, data, inputs)` from `@learning/core/testing` gives it without rendering,
   `null` for an answer the page refuses: `expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)`.

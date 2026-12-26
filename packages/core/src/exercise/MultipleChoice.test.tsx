@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
 import { createSignal, flush } from 'solid-js'
 
-await import('../core/src/exercise/test.mocks')
+await import('./test.mocks')
 
 if (!('IntersectionObserver' in globalThis))
   Object.assign(globalThis, {
