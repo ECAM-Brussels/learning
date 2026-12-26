@@ -1,27 +1,16 @@
 // Generated from VectorComponents.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { Board, PointInput } from '@learning/components'
-import { type Expression, schemas, vector } from '@learning/core'
+import { PointInput } from '@learning/components'
 import * as v from 'valibot'
 import { AxesFigure, drawable } from './distance'
-/** The data of `VectorFromPoints`: the points `A` and `B`. */
-export const VectorFromPointsData = v.pipe(
-  v.object({
-    /** The coordinates of `A`, such as `['1', '-2']`. */
-    A: schemas.point,
-    /** The coordinates of `B`. */
-    B: schemas.point,
-    /** Whether the arrow from `A` to `B` is drawn on a grid. */
-    figure: v.optional(v.boolean(), false),
-  }),
-  v.check(
-    ({ A, B, figure }) => !figure || (drawable(A) && drawable(B)),
-    'A figure needs numbers as coordinates: remove figure',
-  ),
-)
-const makeVector = ({ attemptX, attemptY }: { attemptX: Expression<'output'>; attemptY: Expression<'output'> }) =>
-  vector([attemptX, attemptY])
+import {
+  VectorArrowData,
+  VectorFromPointsData,
+  drawArrow,
+  frameArrow,
+  makeVector,
+} from './VectorComponents.helpers'
 /**
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
@@ -74,20 +63,6 @@ return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual
 )
 },
 })
-/** The board of an arrow from the origin to `tip`: two units beyond it on each side, as JSXGraph bounds it. */
-function frameArrow([x, y]: [number, number]): [number, number, number, number] {
-  return [Math.min(0, x) - 2, Math.max(0, y) + 2, Math.max(0, x) + 2, Math.min(0, y) - 2]
-}
-/** The arrow from the origin to the point the student places. */
-const drawArrow = (tip: JXG.Point) => <Board.Arrow from={[0, 0]} to={tip} fixed />
-/** The data of `VectorArrow`: the components of a vector, numbers. */
-export const VectorArrowData = v.pipe(
-  v.object({
-    /** The components of the vector, such as `['-2', '5']`. */
-    components: schemas.point,
-  }),
-  v.check(({ components }) => drawable(components), 'VectorArrow draws its vector: give numbers'),
-)
 /**
  * Asks the student to place the tip of the arrow of `\vec v`, given its components, drawn from the origin:
  * the components are how far it goes along each axis.

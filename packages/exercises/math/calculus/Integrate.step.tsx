@@ -1,72 +1,27 @@
 // Generated from Integrate.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import {
-  type AntiderivativeMistake,
-  type AntiderivativeMistakeCode,
-  diagnoseAntiderivative,
-  expr as parse,
-  type Expression,
-  findDerivativeRule,
-  findLinearInside,
-  integrateByTable,
-  listAntiderivativeMistakes,
-  tex,
-  withVariable,
-} from '@learning/core'
-import { allKeyed } from 'es-toolkit'
-import * as v from 'valibot'
+import { expr as parse, findLinearInside, integrateByTable } from '@learning/core'
 import { Derivative } from './Derivative'
 import { techniqueScaffold } from './IntegrationTechniques'
-type Json = AntiderivativeMistake['at']
-type Data = { expr: Expression<'output'>; variable: string }
-type Inputs = { attempt: Expression<'output'> }
-const Part = (props: { json: Json }) => <>{tex`${parse({ json: props.json }).asWritten()}`}</>
-/** Whether `attempt` holds a constant of integration, such as `+ C`: a symbol left once the antiderivative in `x` is taken away. */
-const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
-  attempt
-    .subtract(f.integrate(x))
-    .simplify()
-    .apply()
-    .then((e) => e.hasSymbol())
-/** The mistakes an antiderivative `attempt` of `f` comes from, diagnosed once per answer. */
-const diagnoses = new WeakMap<Expression<'output'>, AntiderivativeMistake[]>()
-const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
-  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseAntiderivative(f, attempt, x))
-  return diagnoses.get(attempt)!
-}
-/** The frequent mistake `code`: whether integrating the function allows it, and whether the answer comes from it. */
-const comesFrom = (code: AntiderivativeMistakeCode) => ({
-  name: code,
-  possible: ({ expr: f, variable }: Data) =>
-    code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
-  when: ({ expr: f, variable, attempt }: Data & Inputs) =>
-    diagnose(f, attempt, variable).some((m) => m.code === code),
-})
-/**
- * Where each mistake is made: at its place in the answer when the answer comes from it,
- * else at the first place integrating the function allows it, else the whole function.
- */
-function locateMistakes({ expr: f, variable, attempt }: Data & Inputs) {
-  const found = diagnose(f, attempt, variable)
-  const possible = listAntiderivativeMistakes(f, variable)
-  return (code: AntiderivativeMistakeCode) =>
-    (found.find((m) => m.code === code) ?? possible.find((m) => m.code === code))?.at ?? f.json
-}
-/** The inside `ax + b` of the place where the answer integrated a linear inside wrong, if any. */
-function findWrongInside({ expr: f, variable, attempt }: Data & Inputs) {
-  const found = diagnose(f, attempt, variable).find(
-    (m) => m.code === 'inner-not-divided' || m.code === 'inner-multiplied',
-  )
-  return found && findLinearInside({ json: found.at }, variable) ? found.at : null
-}
-/** The terms of a sum that the table integrates, one by one; null for any other function. */
-function listTerms({ expr: f, variable }: Data) {
-  const found = findDerivativeRule(f, variable)
-  return found.rule === 'sum' && found.parts.length > 1 && integrateByTable(f, variable) !== undefined
-    ? found.parts
-    : null
-}
+import {
+  AntiderivativeData,
+  type Data,
+  type Inputs,
+  IntegrateData,
+  type Json,
+  LinearInsideData,
+  Part,
+  comesFrom,
+  diagnose,
+  findFactorBox,
+  findOuter,
+  findWrongInside,
+  hasConstant,
+  listTerms,
+  locateMistakes,
+  primitiveAt,
+} from './Integrate.helpers'
 /**
  * The answer checked by differentiating it, then the question again;
  * for an integral that needs a technique, the student chooses it and applies it instead.
@@ -83,14 +38,6 @@ $step.checkModuleName<Data & Inputs>()('parse')
  */
 export const eachTerm: $step.Fragment<{ terms: Json[]; variable: string }> = (g) => g.each('term', (scope) => (scope.terms), (b) => b.ask(Antiderivative, (scope) => ({ expr: parse({ json: scope.term }), variable: scope.variable })))
 $step.checkModuleName<{ terms: Json[]; variable: string }>()('parse')
-/** The data of `Antiderivative`: the function, and its variable filled in once. */
-const AntiderivativeData = withVariable(
-  {
-    /** The function to integrate, in LaTeX. */
-    expr: 'expr',
-  },
-  'expr',
-)
 /**
  * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
  * The answer must have the function as derivative and a constant, such as `+ C`:
@@ -167,25 +114,6 @@ return (scope.isAntiderivative && scope.constant
 )
 },
 })
-/** The data of `LinearInside`: a function of the table at a linear inside, and its variable. */
-export const LinearInsideData = v.pipe(
-  withVariable(
-    {
-      /** The function to integrate, such as `'\\cos(3x)'` or `'e^{2x+1}'`. */
-      f: 'expr',
-    },
-    'f',
-  ),
-  v.check(
-    ({ f, variable }) => findLinearInside(f, variable) !== undefined,
-    'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
-  ),
-)
-/** The outside of `f`, a function of `x`, when it is a composition: `\\cos x` for `\\cos(3x)`. */
-function findOuter(f: Expression<'output'>, x: string) {
-  const { outer } = findDerivativeRule(f, x)
-  return outer === undefined ? undefined : parse({ json: outer })
-}
 /**
  * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
  * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
@@ -244,34 +172,6 @@ return (scope.right
 )
 },
 })
-/** Which box holds the factor `1/a`: `factor`, as asked, `primitive`, the two swapped, or neither. */
-async function findFactorBox(
-  slope: Expression<'output'>,
-  inputs: { attemptFactor: Expression<'output'>; attemptPrimitive: Expression<'output'> },
-) {
-  const inverse = parse(1).divide(slope)
-  const { factor, primitive } = await allKeyed({
-    factor: inputs.attemptFactor.isEqual(inverse),
-    primitive: inputs.attemptPrimitive.isEqual(inverse),
-  })
-  if (factor) return 'factor'
-  return primitive ? 'primitive' : undefined
-}
-/** The value of an antiderivative of `f` at `at`, with the constant sympy chooses. */
-const primitiveAt = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
-  parse({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
-/** The data of `Integrate`: the function, its bounds, and its variable filled in once. */
-const IntegrateData = withVariable(
-  {
-    /** The function to integrate, in LaTeX. */
-    expr: 'expr',
-    /** The lower bound, in LaTeX. */
-    low: 'expr',
-    /** The upper bound, in LaTeX. */
-    high: 'expr',
-  },
-  'expr',
-)
 /**
  * Asks for a definite integral.
  * Its evaluation slips are recognised from the number, and the coach says so at once:

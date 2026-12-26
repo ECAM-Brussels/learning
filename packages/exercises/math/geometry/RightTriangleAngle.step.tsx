@@ -1,97 +1,20 @@
 // Generated from RightTriangleAngle.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
-import { describeRounding, expr, type Expression, gives, schemas } from '@learning/core'
-import * as v from 'valibot'
+import { describeRounding, expr, gives, schemas } from '@learning/core'
 import { known, RightTriangleFigure } from './RightTriangle'
+import { AngleRelation, sameAngle, sidesOfAngle } from './TrigonometricRatios'
 import {
-  AngleRelation,
-  angleTriangleEntries,
-  completeAngle,
-  ratios,
-  sameAngle,
-  sidesOfAngle,
-} from './TrigonometricRatios'
-/**
- * The data of `RightTriangleAngle`: two sides, the angle and the unit,
- * then, filled in once, the third side, the ratio the known sides give and the vertex of the other acute angle,
- * as for the steps of `TrigonometricRatios`.
- */
-export const RightTriangleAngleData = v.pipe(
-  v.object({
-    ...angleTriangleEntries,
-    /** The unit of the answer, degrees by default. */
-    unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
-    /** How many decimals a rounded answer has, 1 by default. */
-    decimals: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 1),
-    /** Whether the answer must be exact, such as `30` or `\arctan(\frac{4}{3})`, rather than rounded. */
-    exact: v.optional(v.boolean(), false),
-  }),
-  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
-    const triangle = completeAngle(value)
-    if (typeof triangle !== 'string') return triangle
-    addIssue({ message: `${triangle} of RightTriangleAngle` })
-    return NEVER
-  }),
-)
-type Data = v.InferOutput<typeof RightTriangleAngleData>
-/** The data, with the angle asked: in radians, and as expected, in the unit asked. */
-type Question = Data & { radians: Expression<'output'>; expected: Expression<'output'> }
-/** The angle in the unit asked, from its measure in radians. */
-const inUnit = (data: Data, radians: Expression<'output'>) =>
-  data.unit === 'degrees' ? radians.toDegrees() : radians
-/** The angle whose ratio `inverse` gives `num / den`, none when a sine or cosine is above 1. */
-const angleFrom = (data: Data, inverse: string, num: string, den: string) => {
-  const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
-  return inverse !== '\\arctan' && !(Math.abs(ratio.N()) <= 1)
-    ? []
-    : [inUnit(data, expr(`${inverse}\\left(x\\right)`).subs({ x: ratio }))]
-}
-/** How close an answer must be to count, from the decimals asked. */
-const errorFor = (data: Data) => 10 ** -data.decimals
-/** Whether `measure` is one of `values` and not the right angle, within the rounding asked. */
-const isOneOf = (data: Question, measure: Expression<'output'>, values: Expression<'output'>[]) =>
-  gives(measure, values, { error: errorFor(data), except: data.expected })
-/** To how many decimals, fewer than asked, the answer rounds the angle, written with zeros or not: 53,0 for 53. */
-async function findRounding({ attempt, ...data }: Question & { attempt: Expression<'output'> }) {
-  for (let k = 0; k < (data.exact ? 0 : data.decimals); k++)
-    if (
-      Math.abs(attempt.N() - data.expected.N(k)) < 1e-9 ||
-      (await attempt.isRoundingOf(data.expected, k))
-    )
-      return k
-  return null
-}
-/** The other unit than the one asked, in words. */
-const otherUnit = (data: Data) => (data.unit === 'degrees' ? 'radians' : 'degrés')
-/**
- * Whether the angle comes from its ratio rounded first, to 0, 1 or 2 decimals, then its inverse taken:
- * the number of decimals the ratio was rounded to, if so.
- */
-async function roundedRatio(data: Question, answer: Expression<'output'>) {
-  const error = errorFor(data)
-  const value = data.ratio.value.N()
-  for (const k of [0, 1, 2]) {
-    const ratio = Math.round(value * 10 ** k) / 10 ** k
-    if (ratio === value || (data.ratio.fn !== '\\tan' && Math.abs(ratio) > 1)) continue
-    const radians = expr(`${data.ratio.inverse}\\left(x\\right)`).subs({ x: expr(ratio) })
-    const angle = data.unit === 'degrees' ? radians.toDegrees() : radians
-    if (!(await angle.isEqual(data.expected, error)) && (await answer.isEqual(angle, error))) return k
-  }
-}
-/** The angles that the other ratios than the right one give from the two sides known, either way up. */
-const findOtherRatioAngles = (data: Data) =>
-  Object.values(ratios)
-    .filter((ratio) => ratio.fn !== data.ratio.fn)
-    .flatMap((ratio) => [
-      ...angleFrom(data, ratio.inverse, data.ratio.num, data.ratio.den),
-      ...angleFrom(data, ratio.inverse, data.ratio.den, data.ratio.num),
-    ])
-/** How to round to `decimals` decimals, in words. */
-const describeRoundingRule = (decimals: number) =>
-  decimals === 0
-    ? "prendre l'entier le plus proche"
-    : `garder ${decimals === 1 ? 'un chiffre' : `${decimals} chiffres`} après la virgule, en regardant le suivant`
+  RightTriangleAngleData,
+  angleFrom,
+  describeRoundingRule,
+  errorFor,
+  findOtherRatioAngles,
+  findRounding,
+  isOneOf,
+  otherUnit,
+  roundedRatio,
+} from './RightTriangleAngle.helpers'
 /**
  * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
  * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`,

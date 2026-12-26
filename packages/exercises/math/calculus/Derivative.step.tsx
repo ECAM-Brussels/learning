@@ -1,75 +1,17 @@
 // Generated from Derivative.step by @learning/step: edit that file, then run `bun run steps`.
 import * as $step from '@learning/core'
 import * as $components from '@learning/components'
+import { expr, findDerivativeRule } from '@learning/core'
+import { ChainRule, DerivativeOf, ProductRule, QuotientRule } from './DerivativeRules'
 import {
-  type DerivativeMistake,
-  type DerivativeMistakeCode,
-  diagnoseDerivative,
-  expr,
-  type Expression,
-  findDerivativeRule,
-  listDerivativeMistakes,
-  tex,
-  withVariable,
-} from '@learning/core'
-import {
-  ChainRule,
-  DerivativeOf,
-  notation as notationSchema,
-  type Notation,
-  ProductRule,
-  QuotientRule,
-} from './DerivativeRules'
-/** A subexpression of the function, as written, in MathJSON. */
-type Json = DerivativeMistake['at']
-type Data = { f: Expression<'output'>; notation: Notation; variable: string }
-type Inputs = { attempt: Expression<'output'> }
-/** A subexpression of the function, as written. */
-const Part = (props: { json: Json }) => <>{tex`${expr({ json: props.json }).asWritten()}`}</>
-/** The mistakes an answer `attempt` for the derivative of `f` comes from, diagnosed once per answer. */
-const diagnoses = new WeakMap<Expression<'output'>, DerivativeMistake[]>()
-const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
-  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseDerivative(f, attempt, x))
-  return diagnoses.get(attempt)!
-}
-/** The frequent mistake `code`: whether differentiating the function allows it, and whether the answer comes from it. */
-const comesFrom = (code: DerivativeMistakeCode) => ({
-  name: code,
-  possible: ({ f, variable }: Data) => listDerivativeMistakes(f, variable).some((m) => m.code === code),
-  when: ({ f, variable, attempt }: Data & Inputs) =>
-    diagnose(f, attempt, variable).some((m) => m.code === code),
-})
-/**
- * Where each mistake is made: at its place in the answer when the answer comes from it,
- * else at the first place differentiating the function allows it, else the whole function.
- */
-function locateMistakes({ f, variable, attempt }: Data & Inputs) {
-  const found = diagnose(f, attempt, variable)
-  const possible = listDerivativeMistakes(f, variable)
-  return (code: DerivativeMistakeCode) =>
-    (found.find((m) => m.code === code) ?? possible.find((m) => m.code === code))?.at ?? f.json
-}
-/** What `breakDown` reads: the part of the function to differentiate, `target`, and the step's data. */
-type BreakDownScope = Data & { target: Json }
-/** The parts of `target` its rule needs differentiated first, the variable itself left out. */
-const listParts = ({ target, variable }: BreakDownScope) =>
-  findDerivativeRule({ json: target }, variable).parts.filter((part) => part !== variable)
-/** Whether a rule at the top of `target` is asked in one step, its rule written out with a box for each derivative. */
-function isRule(scope: BreakDownScope, rule: 'chain' | 'product' | 'quotient') {
-  const found = findDerivativeRule({ json: scope.target }, scope.variable)
-  if (rule === 'chain') return found.rule === 'chain' && found.outer !== undefined
-  if (rule === 'quotient') return found.rule === 'quotient' && found.parts.length === 2
-  return found.rule === rule
-}
-/** The data of `Derivative`: the function, its variable filled in once, and how the derivative is written. */
-const DerivativeData = withVariable(
-  {
-    /** The function to differentiate, in LaTeX, such as `'x^3 - 2x'`. */
-    f: 'expr',
-    notation: notationSchema,
-  },
-  'f',
-)
+  type BreakDownScope,
+  DerivativeData,
+  Part,
+  comesFrom,
+  isRule,
+  listParts,
+  locateMistakes,
+} from './Derivative.helpers'
 /**
  * The student differentiates `target` with the rule at its top, then is asked the question again.
  * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
