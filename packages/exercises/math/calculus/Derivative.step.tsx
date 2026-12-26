@@ -79,6 +79,10 @@ const DerivativeData = withVariable(
  * each remediated in turn, then the rule, then `target` itself when it is only a part of the function.
  */
 export const breakDown: $step.Fragment<BreakDownScope> = (g) => g.choose([{ name: 'chain', when: (scope) => (isRule(scope, 'chain')), then: (b) => b.ask(ChainRule, (scope) => ({ f: expr({ json: scope.target }), variable: scope.variable, notation: scope.notation })) }, { name: 'product', when: (scope) => (isRule(scope, 'product')), then: (b) => b.ask(ProductRule, (scope) => ({ f: expr({ json: scope.target }), variable: scope.variable, notation: scope.notation })) }, { name: 'quotient', when: (scope) => (isRule(scope, 'quotient')), then: (b) => b.ask(QuotientRule, (scope) => ({ f: expr({ json: scope.target }), variable: scope.variable, notation: scope.notation })) }, { name: 'parts', then: (b) => b.on('rule', (scope) => (findDerivativeRule({ json: scope.target }, scope.variable).rule)).choose([{ name: 'announce', when: (scope) => (listParts(scope).length > 0), then: (b) => b.say((scope) => <>Dérivons d'abord {(listParts(scope).length > 1 ? 'les parties' : 'la partie')} de <Part json={scope.target} />.</>) }, ]).each('part', (scope) => (listParts(scope)), (b) => b.ask(Derivative, (scope) => ({ f: expr({ json: scope.part }), variable: scope.variable, notation: scope.notation }))).say((scope) => <>{(scope.rule === 'sum') ? <>On additionne les dérivées des termes.</> : (scope.rule === 'constant-multiple') ? <>Une constante en facteur reste en facteur{'\u00a0'}: {$step.tex`(k\,u)' = k\,u'`}.</> : (scope.rule === 'quotient') ? <><Part json={scope.target} /> est un quotient{'\u00a0'}: {$step.tex`\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}`}.</> : (scope.rule === 'chain') ? <><Part json={scope.target} /> est une composée{'\u00a0'}: {$step.tex`\big(g(u)\big)' = g'(u) \cdot u'`}.</> : (scope.rule === 'table') ? <>Retrouve la dérivée de <Part json={scope.target} /> dans le tableau des dérivées usuelles.</> : null}</>).choose([{ name: 'part', when: (scope) => (JSON.stringify(scope.target) !== JSON.stringify(scope.f.json)), then: (b) => b.ask(Derivative, (scope) => ({ f: expr({ json: scope.target }), variable: scope.variable, notation: scope.notation })) }, ]) }, ])
+$step.checkModuleName<BreakDownScope>()('isRule')
+$step.checkModuleName<BreakDownScope>()('expr')
+$step.checkModuleName<BreakDownScope>()('findDerivativeRule')
+$step.checkModuleName<BreakDownScope>()('listParts')
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
@@ -105,11 +109,6 @@ return (<>
 <$components.Attempt><DerivativeOf f={scope.f} variable={scope.variable} notation={scope.notation} /> {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.f.diff(scope.variable).isEqual(scope.attempt)
-)
-},
 feedback: $step.feedback({
 compute: (v) => v.answered('at', (scope) => (locateMistakes(scope))),
 answer: (scope) => ({ attempt: scope.f.diff(scope.variable) }),
@@ -133,4 +132,11 @@ guides: [
 { name: 'break-down', then: (g) => g.on('target', (scope) => (scope.f.json)).use(breakDown), examples: [{ f: 'x^3 - 2x', attempt: 'x^2' }, ] }, 
 ],
 }),
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('locateMistakes')
+$step.checkModuleName<typeof scope>()('expr')
+return (scope.f.diff(scope.variable).isEqual(scope.attempt)
+)
+},
 })

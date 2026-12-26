@@ -452,3 +452,139 @@ describe('values', () => {
     ).toThrow('Only a guide or a branch names a value')
   })
 })
+
+describe('the mistakes a .step file could hide', () => {
+  const compile = (module: string[], steps: string[]) =>
+    compileStep([...module, ...steps, ''].join('\n'), 'S.step').code
+  const step = (name: string, lines: string[]) => [
+    `step ${name}`,
+    '  data D',
+    "  inputs { attempt: 'exact' }",
+    '  prompt',
+    '    attempt #fields.attempt',
+    '  grade attempt.isEqual(1)',
+    ...lines.map((line) => `  ${line}`),
+  ]
+
+  test('a name read from the module is checked against the whole scope, once, where it is first read', () => {
+    const code = compile(
+      ["import { notation } from './rules'"],
+      step('S', [
+        'feedback',
+        '  guide g',
+        '    say #notation',
+        '    say #notation',
+        "    example { attempt: '2' }",
+      ]),
+    )
+    expect(code.match(/checkModuleName/g)).toHaveLength(1)
+    expect(code).toContain(
+      "const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)\n$step.checkModuleName<typeof scope>()('notation')\nreturn (",
+    )
+  })
+
+  test("a fragment's names read from the module are checked against its declared scope", () => {
+    const code = compile(
+      ["import { notation } from './rules'"],
+      ['fragment f: { attempt: number }', '  say #notation'],
+    )
+    expect(code).toContain("$step.checkModuleName<{ attempt: number }>()('notation')")
+  })
+
+  test('a value named as one of the module is refused: the step would read the module', () => {
+    expect(() =>
+      compile(["import { expected } from './rules'"], step('S', ['expected = 2'])),
+    ).toThrow('`expected` names a value of the step and one of the module')
+  })
+
+  test("a mistake's when can't read a value computed from the answer, which the right answer would not have", () => {
+    expect(() =>
+      compile(
+        [],
+        step('S', [
+          'twice = attempt.multiply(2)',
+          'feedback',
+          '  mistake doubled',
+          '    when twice.isEqual(4)',
+          '    tell Non.',
+          "    example { attempt: '2' }",
+        ]),
+      ),
+    ).toThrow("A mistake's `when` can't read `twice`, computed from the answer")
+    expect(() =>
+      compile(
+        [],
+        step('S', [
+          'feedback',
+          '  gap = attempt.subtract(1)',
+          '  mistake far',
+          '    when gap.isEqual(4)',
+          '    tell Non.',
+          "    example { attempt: '5' }",
+        ]),
+      ),
+    ).toThrow("can't read `gap`")
+  })
+
+  test("a mistake's when reads a value computed before the answer", () => {
+    expect(() =>
+      compile(
+        [],
+        step('S', [
+          'expected = x * 2',
+          'feedback',
+          '  mistake negative',
+          '    when attempt.isEqual(expected.negate())',
+          '    tell Non.',
+          "    example { attempt: '-2' }",
+        ]),
+      ),
+    ).not.toThrow()
+  })
+
+  test('a step that asks itself, or a step that asks it back, is refused: TypeScript would lose its type', () => {
+    expect(() =>
+      compile(
+        [],
+        step('S', ['feedback', '  guide again', '    ask S { x }', "    example { attempt: '2' }"]),
+      ),
+    ).toThrow('S asks S: ask it through a fragment')
+    expect(() =>
+      compile(
+        [],
+        [
+          ...step('A', [
+            'feedback',
+            '  guide b',
+            '    ask B { x }',
+            "    example { attempt: '2' }",
+          ]),
+          ...step('B', [
+            'feedback',
+            '  guide a',
+            '    ask A { x }',
+            "    example { attempt: '2' }",
+          ]),
+        ],
+      ),
+    ).toThrow('A asks B asks A')
+  })
+
+  test('a step asks itself through a fragment, whose declared scope keeps its type', () => {
+    expect(() =>
+      compile(
+        [],
+        [
+          'fragment again: { x: number }',
+          '  ask S { x }',
+          ...step('S', [
+            'feedback',
+            '  guide again',
+            '    use again',
+            "    example { attempt: '2' }",
+          ]),
+        ],
+      ),
+    ).not.toThrow()
+  })
+})

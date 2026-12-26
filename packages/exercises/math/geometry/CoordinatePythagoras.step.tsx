@@ -72,11 +72,6 @@ return (<>
 <$components.Attempt>{$step.tex`AB =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(scope.AB)
-)
-},
 feedback: $step.feedback({
 compute: (v) => v.answered('from', (scope) => (scope.A)).answered('to', (scope) => (scope.B)),
 answer: (scope) => ({ attempt: scope.AB }),
@@ -95,4 +90,9 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+return (scope.attempt.isEqual(scope.AB)
+)
+},
 })

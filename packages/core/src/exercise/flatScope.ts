@@ -24,3 +24,17 @@ export function flatScope<A extends object, B extends object, C extends object =
     },
   ) as Simplify<A & B & C>
 }
+
+/**
+ * Refuses, in TypeScript, a name that a `.step` file reads from its module when the step's scope holds it too,
+ * such as an imported `notation` and a data field `notation`: the expression reads the import, not the field.
+ * The code `.step` files compile to calls it for each name of the module that a step reads,
+ * giving `Scope`, the scope of the step or the fragment, which nothing could infer.
+ */
+export function checkModuleName<Scope>() {
+  return <const Name extends string>(
+    name: Name extends keyof Scope
+      ? `'${Name}' names both a value of the step and one of the module, which the step reads: rename the module's`
+      : Name,
+  ) => name
+}

@@ -130,17 +130,22 @@ return (<>
 <$components.Attempt>{$step.tex`${scope.side}^2 =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(squareValue(scope))
-)
-},
 feedback: $step.feedback({
 guides: [
 { name: 'calculation', then: (g) => g.say((scope) => <>{(tex.steps([`${scope.side}^2`, withNames(squareFormulas[scope.missing], scope.sides), ...squareValue(scope).steps()]))}</>).moveOn(), examples: [{ a: '3', b: '4', attempt: '49' }, ] }, 
 ],
 }),
 migrations: [({ data, state: { square, ...state } }) => ({ data, state: { ...state, attempt: square } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('withNames')
+$step.checkModuleName<typeof scope>()('relations')
+$step.checkModuleName<typeof scope>()('tex')
+$step.checkModuleName<typeof scope>()('squareFormulas')
+$step.checkModuleName<typeof scope>()('squareValue')
+return (scope.attempt.isEqual(squareValue(scope))
+)
+},
 })
 /**
  * The data of `PythagorasEquation`: a right triangle whose sides are named by letters,
@@ -186,15 +191,6 @@ return (<>
 <$components.Attempt>{scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (
-    [
-      scope.attempt.unknowns().includes(scope.sides[scope.missing]),
-      scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
-    ]
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: relation(scope, relations.right) }),
 correctExamples: [{ a: '3', b: '4', names: 'pqr', attempt: '3^2 + 4^2 = r^2' }, ],
@@ -208,6 +204,19 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { equation, ...state } }) => ({ data, state: { ...state, attempt: equation } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('relation')
+$step.checkModuleName<typeof scope>()('relations')
+$step.checkModuleName<typeof scope>()('byName')
+$step.checkModuleName<typeof scope>()('markHypotenuse')
+return (
+    [
+      scope.attempt.unknowns().includes(scope.sides[scope.missing]),
+      scope.attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.right)),
+    ]
+)
+},
 })
 /**
  * Asks which equation the theorem of Pythagoras gives in a right triangle, among those frequent mistakes write:
@@ -265,6 +274,7 @@ export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
  * then the square of the side (`PythagorasSquare`).
  */
 export const backToTheorem: $step.Fragment<v.InferOutput<typeof PythagorasData>> = (g) => g.choose([{ name: 'write', when: (scope) => (scope.vertices === undefined), then: (b) => b.on('names').ask(PythagorasEquation, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>C'est bien ça{'\u00a0'}: remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })) }, { name: 'choose', then: (b) => b.ask(PythagorasTheorem, (scope) => (sameTriangle(scope))).say((scope) => <>Remplace les côtés connus par leurs longueurs.</>).ask(PythagorasSquare, (scope) => (sameTriangle(scope))) }, ])
+$step.checkModuleName<v.InferOutput<typeof PythagorasData>>()('sameTriangle')
 /**
  * Asks for the exact length of the missing side of a right triangle, given the other two:
  * `a` and `b`, the sides of the right angle, and `c`, the hypotenuse.
@@ -300,11 +310,6 @@ return (<>
 <$components.Attempt>{$step.tex`${scope.side} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(scope.expected)
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ a: '3', b: '4', attempt: '\\sqrt{25}' }, { a: '1', b: '1', attempt: '\\sqrt{2}' }, ],
@@ -319,4 +324,17 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('computeLength')
+$step.checkModuleName<typeof scope>()('expr')
+$step.checkModuleName<typeof scope>()('lengthFormulas')
+$step.checkModuleName<typeof scope>()('known')
+$step.checkModuleName<typeof scope>()('otherOperation')
+$step.checkModuleName<typeof scope>()('markHypotenuse')
+$step.checkModuleName<typeof scope>()('squareValue')
+$step.checkModuleName<typeof scope>()('sizeCheck')
+return (scope.attempt.isEqual(scope.expected)
+)
+},
 })

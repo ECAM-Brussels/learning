@@ -75,13 +75,17 @@ function listTerms({ expr: f, variable }: Data) {
  * for an integral that needs a technique, the student chooses it and applies it instead.
  */
 export const checkByDifferentiating: $step.Fragment<Data & Inputs> = (g) => g.choose([{ name: 'differentiate', when: (scope) => (integrateByTable(scope.expr, scope.variable) !== undefined), then: (b) => b.say((scope) => <>Vérifions ta réponse en la dérivant.</>).ask(Derivative, (scope) => ({ f: scope.attempt, variable: scope.variable })).say((scope) => <>Compare avec {$step.tex`${scope.expr}`}, la fonction à intégrer.</>) }, { name: 'technique', then: (b) => b.use(techniqueScaffold).say((scope) => <>Termine le calcul.</>) }, ])
+$step.checkModuleName<Data & Inputs>()('integrateByTable')
 /** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
 export const linearInsideOrCheck: $step.Fragment<Data & Inputs> = (g) => g.choose([{ name: 'linear-inside', then: (b) => b.on('inside', (scope) => (findWrongInside(scope))).ask(LinearInside, (scope) => ({ f: parse({ json: scope.inside }), variable: scope.variable })) }, { name: 'check', then: (b) => b.use(checkByDifferentiating) }, ])
+$step.checkModuleName<Data & Inputs>()('findWrongInside')
+$step.checkModuleName<Data & Inputs>()('parse')
 /**
  * The antiderivatives of a sum's terms, asked one after the other:
  * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
  */
 export const eachTerm: $step.Fragment<{ terms: Json[]; variable: string }> = (g) => g.each('term', (scope) => (scope.terms), (b) => b.ask(Antiderivative, (scope) => ({ expr: parse({ json: scope.term }), variable: scope.variable })))
+$step.checkModuleName<{ terms: Json[]; variable: string }>()('parse')
 /** The data of `Antiderivative`: the function, and its variable filled in once. */
 const AntiderivativeData = withVariable(
   {
@@ -117,11 +121,6 @@ return (<>
 <$components.Attempt>{$step.tex.display`\int ${scope.expr} \, \mathrm{d}${parse({ json: scope.variable })} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.isAntiderivative && scope.constant
-)
-},
 feedback: $step.feedback({
 compute: (v) => v.answered('at', (scope) => (locateMistakes(scope))).answered('factor', (scope) => (diagnose(scope.expr, scope.attempt, scope.variable).find((m) => m.code === 'coefficient')?.factor)),
 answer: (scope) => ({ attempt: scope.expr.integrate(scope.variable).add('C') }),
@@ -147,6 +146,17 @@ guides: [
 { name: 'check', then: (g) => g.use(checkByDifferentiating), examples: [{ expr: 'x^3', attempt: 'x^2 + x + C' }, ] }, 
 ],
 }),
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('integrateByTable')
+$step.checkModuleName<typeof scope>()('hasConstant')
+$step.checkModuleName<typeof scope>()('parse')
+$step.checkModuleName<typeof scope>()('locateMistakes')
+$step.checkModuleName<typeof scope>()('diagnose')
+$step.checkModuleName<typeof scope>()('listTerms')
+return (scope.isAntiderivative && scope.constant
+)
+},
 })
 /** The data of `LinearInside`: a function of the table at a linear inside, and its variable, then, filled in once, its inside and slope, and its outside as a function of the variable. */
 export const LinearInsideData = v.pipe(
@@ -306,11 +316,6 @@ return (<>
 <$components.Attempt>{$step.tex.display`\int_{${scope.low}}^{${scope.high}} ${scope.expr} \, \mathrm{d}${parse({ json: scope.variable })} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(scope.expr.integrate(scope.variable, scope.low, scope.high))
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expr.integrate(scope.variable, scope.low, scope.high) }),
 correctExamples: [{ expr: 'x', low: '1', high: '2', attempt: '1.5' }, ],
@@ -323,4 +328,11 @@ guides: [
 { name: 'antiderivative', then: (g) => g.ask(Antiderivative, (scope) => ({ expr: scope.expr, variable: scope.variable })).say((scope) => <>Calcule maintenant {$step.tex`F(${scope.high}) - F(${scope.low})`} avec une de ces primitives.</>), examples: [{ expr: 'x', low: '0', high: '2', attempt: '1' }, ] }, 
 ],
 }),
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('primitiveAt')
+$step.checkModuleName<typeof scope>()('parse')
+return (scope.attempt.isEqual(scope.expr.integrate(scope.variable, scope.low, scope.high))
+)
+},
 })

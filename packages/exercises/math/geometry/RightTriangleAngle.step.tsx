@@ -142,16 +142,6 @@ return (<>
 <$components.Attempt>{$step.tex`\widehat{${scope.angle}} =`} {scope.fields.attempt}{$step.tex`${scope.unitMark}`}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (
-    scope.exact
-      ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]
-      : scope.attempt.isExact()
-        ? scope.attempt.isEqual(scope.expected)
-        : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
-)
-},
 feedback: $step.feedback({
 compute: (v) => v.answered('rounding', (scope) => (findRounding(scope))),
 answer: (scope) => ({ attempt: scope.expected }),
@@ -170,4 +160,27 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('expr')
+$step.checkModuleName<typeof scope>()('known')
+$step.checkModuleName<typeof scope>()('describeRounding')
+$step.checkModuleName<typeof scope>()('findRounding')
+$step.checkModuleName<typeof scope>()('errorFor')
+$step.checkModuleName<typeof scope>()('describeRoundingRule')
+$step.checkModuleName<typeof scope>()('roundedRatio')
+$step.checkModuleName<typeof scope>()('gives')
+$step.checkModuleName<typeof scope>()('otherUnit')
+$step.checkModuleName<typeof scope>()('isOneOf')
+$step.checkModuleName<typeof scope>()('angleFrom')
+$step.checkModuleName<typeof scope>()('findOtherRatioAngles')
+$step.checkModuleName<typeof scope>()('sameAngle')
+return (
+    scope.exact
+      ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]
+      : scope.attempt.isExact()
+        ? scope.attempt.isEqual(scope.expected)
+        : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
+)
+},
 })

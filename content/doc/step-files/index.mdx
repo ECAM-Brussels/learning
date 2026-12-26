@@ -72,6 +72,20 @@ ou une fois la réponse donnée si elle la lit, directement ou par une autre val
 Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
 avec sa suggestion (« Did you mean 'attempt'? »).
 
+Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer :
+
+- un nom du module qui est aussi celui d'une donnée, d'une réponse ou d'une valeur,
+  comme un `notation` importé et une donnée `notation` :
+  l'exercice lirait l'import, et TypeScript le signale là où il le lit ;
+  renommez l'import (`import { notation as notationSchema }`) ;
+- le `when` ou le `if` d'une erreur fréquente qui lit une valeur calculée à partir de la réponse :
+  l'erreur est aussi essayée sur la bonne réponse, pour écarter celle qui la donne,
+  et la valeur serait alors celle de l'étudiant·e ;
+  écrivez son expression dans le `when` ;
+- un exercice qui se pose lui-même dans son feedback, directement ou par un autre exercice du fichier :
+  TypeScript perdrait son type ;
+  posez-le par un `fragment`, dont la portée est déclarée.
+
 ## Le texte
 
 Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme dans une page,

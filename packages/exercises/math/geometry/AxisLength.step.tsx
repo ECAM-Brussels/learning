@@ -53,11 +53,6 @@ return (<>
 <$components.Attempt>{$step.tex`${scope.names} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(scope.expected)
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`${scope.names} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
@@ -69,4 +64,11 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { length, ...state } }) => ({ data, state: { ...state, attempt: length } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('findDiffering')
+$step.checkModuleName<typeof scope>()('axes')
+return (scope.attempt.isEqual(scope.expected)
+)
+},
 })

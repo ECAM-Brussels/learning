@@ -64,12 +64,37 @@ export function compileStep(
     throw new StepError(message, offset)
   }
 
+  /** The names a step or a fragment reads from its module, and where first: each is checked against its scope. */
+  let moduleReads: Map<string, number> | undefined
+  const noteModuleRead = (name: string, offset: number) => {
+    if (moduleReads && name !== core && name !== components && !moduleReads.has(name))
+      moduleReads.set(name, offset)
+  }
+  /** Emits the check that no name read from the module is also one of `scope`'s (`checkModuleName`). */
+  const checkModuleNames = (scopeType: () => void) => {
+    for (const [name, offset] of moduleReads ?? []) {
+      out.emit(`${core}.checkModuleName<`)
+      scopeType()
+      out.emit('>()(').emit(`'${name}'`, offset).emit(')\n')
+    }
+  }
+
+  /** The names that every step defines or binds, which mustn't be the module's: it would read them instead. */
+  const declare = (name: string, offset: number) => {
+    if (known.has(name))
+      fail(
+        `\`${name}\` names a value of the step and one of the module, which the step would read instead: rename one`,
+        offset,
+      )
+  }
+
   /** An expression as it is written, its free names reading nothing: a schema, an example. */
   const raw = (text: string, start: number) => out.emit(text, start, true)
 
   /** An expression whose free names read `scope`. */
   const expression = (text: string, start: number) => {
     const scoped = readScope(text, known)
+    for (const read of scoped.reads) if (read.module) noteModuleRead(read.name, start + read.at)
     out.emitMapped(scoped.code, (offset) => {
       const input = scoped.toInput(offset)
       return input === undefined ? undefined : start + input
@@ -98,6 +123,10 @@ export function compileStep(
       throw error
     }
     const scoped = readScope(`<>${jsx.code}</>`, known)
+    for (const read of scoped.reads) {
+      const copied = read.module ? jsx.findCopied(read.at - 2) : undefined
+      if (copied !== undefined) noteModuleRead(read.name, start + copied)
+    }
     const [from, to] = as === 'fragment' ? [0, scoped.code.length] : [2, scoped.code.length - 3]
     out.emitMapped(scoped.code.slice(from, to), (offset) => {
       // Past the `<>` that wraps the JSX, then to the prose, unless the compiler wrote it.
@@ -114,6 +143,10 @@ export function compileStep(
   }
 
   const clause = (line: Line) => clauseText(source, line)
+
+  /** The step being compiled, and the steps each step of the file asks in its feedback, directly. */
+  let currentStep: string | undefined
+  const asks: Ask[] = []
 
   /**
    * Lines chosen by conditions, `if`, then any `else if`, then an optional `else`, each holding its lines,
@@ -201,6 +234,8 @@ export function compileStep(
           if (!match)
             fail('Write the step and its data: `ask Root { expr }`, or `… as root`', start)
           const [, step, data, name] = match!
+          if (name) declare(name, start + text.lastIndexOf(name))
+          if (currentStep) asks.push({ from: currentStep, to: step!, offset: start })
           out.emit('.ask(', line.start).emit(step!, start, true).emit(', ')
           scopeFunction(
             data!,
@@ -227,6 +262,7 @@ export function compileStep(
         case 'each': {
           const match = /^(\w+)\s+in\s+([\s\S]+)$/.exec(line.rest)
           if (!match) fail('Write `each term in terms`, then its steps below it', line.restStart)
+          declare(match![1]!, line.restStart)
           const listStart = line.restStart + line.rest.indexOf(match![2]!, match![1]!.length)
           out.emit(`.each('${match![1]}', `, line.start)
           scopeFunction(match![2]!, listStart)
@@ -264,6 +300,7 @@ export function compileStep(
   const bind = (line: Line) => {
     const { text, start } = clause(line)
     const match = /^([A-Za-z_]\w*)(\s*=\s*)?/.exec(text)!
+    if (match[2]) declare(match[1]!, start)
     out.emit(`.on('${match[1]}'`, line.start)
     if (match[2]) {
       out.emit(', ')
@@ -320,6 +357,26 @@ export function compileStep(
    * with clauses below it, `mistake from distance.lengths` is one of them, with those clauses added,
    * such as its examples for this step.
    */
+  /** The values computed from the answer, by the step or its feedback, which a mistake's `when` can't read. */
+  let answeredValues = new Set<string>()
+
+  /**
+   * Refuses a mistake's `if` or `when` that reads a value computed from the answer:
+   * a mistake is also tried on the right answer, to leave out one that gives it, and such a value would be the student's.
+   */
+  const refuseAnsweredValues = (lines: Line[]) => {
+    for (const line of lines) {
+      if (line.keyword !== 'when' && line.keyword !== 'if') continue
+      const { text, start } = clause(line)
+      for (const read of readScope(text, known).reads)
+        if (!read.module && answeredValues.has(read.name))
+          fail(
+            `A mistake's \`${line.keyword}\` can't read \`${read.name}\`, computed from the answer: the mistake is also tried on the right answer. Write its expression here`,
+            start + read.at,
+          )
+    }
+  }
+
   const feedbackCase = (line: Line, keywords: string[]) => {
     const from = /^from\s+([\s\S]+)$/.exec(line.rest)
     if (from && line.children.length === 0) {
@@ -334,6 +391,7 @@ export function compileStep(
       out.emit(', ')
     } else out.emit(`{ name: '${line.rest}', `, line.start)
     const binds = line.keyword === 'guide'
+    if (line.keyword === 'mistake') refuseAnsweredValues(line.children)
     whenClause(line.children, binds)
     texts(line.children, keywords)
     const steps = line.children.filter(
@@ -342,6 +400,7 @@ export function compileStep(
     const bindings = binds ? findBindings(line.children) : []
     // In a mistake, `target = at('…')` is a value its steps read; in a guide, one that must exist is a `when`.
     const values = line.children.flatMap((l) => readDefinition(source, l) ?? [])
+    for (const value of values) declare(value.name, value.line.start)
     if (values.length > 0 && line.keyword !== 'mistake')
       fail(
         'Write `when name = …`: a guide applies only when its value exists',
@@ -368,6 +427,10 @@ export function compileStep(
     const lines = block.children
     out.emit(`feedback: ${core}.feedback({\n`, block.start)
     const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
+    for (const value of values) {
+      declare(value.name, value.line.start)
+      answeredValues.add(value.name)
+    }
     if (values.length > 0) {
       out.emit('compute: (v) => v')
       for (const value of values) computed(value, 'answered')
@@ -477,6 +540,8 @@ export function compileStep(
     const name =
       /^\w+$/.exec(block.rest)?.[0] ?? fail('Name the step: `step Factor`', block.restStart)
     out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
+    moduleReads = new Map()
+    currentStep = name
     const lines = block.children
     const allowed = [
       'name',
@@ -516,9 +581,13 @@ export function compileStep(
       const answered = new Set(readInputNames(clause(inputs).text, clause(inputs).start, fail))
       out.emit('compute: (v) => v')
       for (const value of definitions) {
+        declare(value.name, value.line.start)
         const read = readScope(value.text, known).names
         const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
-        if (moment === 'answered') answered.add(value.name)
+        if (moment === 'answered') {
+          answered.add(value.name)
+          answeredValues.add(value.name)
+        }
         computed(value, moment)
       }
       out.emit(',\n')
@@ -531,13 +600,6 @@ export function compileStep(
     }
     prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
     const grade = find('grade') ?? fail('A step has `grade`', block.start)
-    out.emit(
-      `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn (`,
-      grade.start,
-    )
-    // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
-    expression(clause(grade).text, clause(grade).start)
-    out.emit('\n)\n},\n')
     const feedbackBlock = find('feedback')
     if (feedbackBlock) feedback(feedbackBlock)
     const migrations = lines.filter((l) => l.keyword === 'migration')
@@ -549,17 +611,37 @@ export function compileStep(
       }
       out.emit('],\n')
     }
+    // Last, once every name the step reads from its module is known, to check them against its whole scope.
+    for (const read of readScope(clause(grade).text, known).reads)
+      if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
+    out.emit(
+      `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
+      grade.start,
+    )
+    checkModuleNames(() => out.emit('typeof scope'))
+    // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
+    out.emit('return (')
+    expression(clause(grade).text, clause(grade).start)
+    out.emit('\n)\n},\n')
     out.emit('})\n')
+    moduleReads = undefined
+    currentStep = undefined
+    answeredValues = new Set()
   }
 
   const fragment = (block: Line) => {
     const match = /^(\w+)\s*:\s*([\s\S]+)$/.exec(block.rest)
     if (!match) fail('Write `fragment name: { scope it reads }`', block.restStart)
+    const scopeType = () =>
+      raw(match![2]!, block.restStart + block.rest.indexOf(match![2]!, match![1]!.length))
     out.emit(`export const ${match![1]}: ${core}.Fragment<`, block.start)
-    raw(match![2]!, block.restStart + block.rest.indexOf(match![2]!, match![1]!.length))
+    scopeType()
     out.emit('> = (g) => ')
+    moduleReads = new Map()
     chain(block.children, 'g')
     out.emit('\n')
+    checkModuleNames(scopeType)
+    moduleReads = undefined
   }
 
   for (const line of lines) {
@@ -567,6 +649,7 @@ export function compileStep(
     else if (line.keyword === 'fragment') fragment(line)
     else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
+  refuseCycles(asks, fail)
   return out
 }
 
@@ -633,4 +716,27 @@ function findDeclarations(code: string) {
       names.add(statement.name.text)
   }
   return names
+}
+
+type Ask = { from: string; to: string; offset: number }
+
+/**
+ * Refuses a step that asks itself in its feedback, directly or through other steps of the file:
+ * TypeScript would lose its type, which its initializer would read.
+ * A fragment, whose scope is declared, breaks the cycle.
+ */
+function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => never) {
+  const steps = new Set(asks.map((ask) => ask.from))
+  const visit = (step: string, path: Ask[]): void => {
+    for (const ask of asks.filter((a) => a.from === step && steps.has(a.to))) {
+      const cycle = [...path, ask]
+      if (cycle[0]!.from === ask.to)
+        fail(
+          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment, \`fragment name: { … }\`, or TypeScript loses its type`,
+          cycle[0]!.offset,
+        )
+      if (!path.some((a) => a.from === ask.to)) visit(ask.to, cycle)
+    }
+  }
+  for (const step of steps) visit(step, [])
 }

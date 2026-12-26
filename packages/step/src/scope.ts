@@ -33,6 +33,8 @@ export type Scoped = {
   /** Where a character of `code` is in the expression, or `undefined` for one it inserts, `scope.`. */
   toInput: (offset: number) => number | undefined
   names: string[]
+  /** Where the expression reads each name, of the scope or of the module (`module`). */
+  reads: { name: string; at: number; module: boolean }[]
 }
 
 /**
@@ -70,11 +72,14 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
   visit(file, new Set())
   const edits: { at: number; insert: string }[] = []
   const names = new Set<string>()
+  const reads: Scoped['reads'] = []
   for (const { node, bound } of references) {
     const name = node.text
-    if (bound.has(name) || known.has(name) || globals.has(name) || name === scope) continue
-    names.add(name)
+    if (bound.has(name) || globals.has(name) || name === scope) continue
     const at = node.getStart(file) - prefix.length
+    reads.push({ name, at, module: known.has(name) })
+    if (known.has(name)) continue
+    names.add(name)
     const insert = ts.isShorthandPropertyAssignment(node.parent)
       ? `${name}: ${scope}.`
       : `${scope}.`
@@ -100,7 +105,7 @@ export function readScope(code: string, known: ReadonlySet<string>, scope = 'sco
     }
     return offset - inserted
   }
-  return { code: result, toInput, names: [...names] }
+  return { code: result, toInput, names: [...names], reads }
 }
 
 /** Adds the names a binding declares, its destructured ones included. */

@@ -52,11 +52,6 @@ return (<>
 <$components.Attempt>{$step.tex`\overrightarrow{AB}`} ( {scope.fields.attemptX} ; {scope.fields.attemptY} )</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual(scope.AB.components[1]!)]
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attemptX: scope.AB.components[0]!, attemptY: scope.AB.components[1]! }),
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\overrightarrow{AB}${makeVector(scope).coordinates()}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
@@ -70,6 +65,13 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { x, y, ...state } }) => ({ data, state: { ...state, attemptX: x, attemptY: y } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('makeVector')
+$step.checkModuleName<typeof scope>()('drawable')
+return ([scope.attemptX.isEqual(scope.AB.components[0]!), scope.attemptY.isEqual(scope.AB.components[1]!)]
+)
+},
 })
 /** The data of `VectorArrow`: the components of a vector, numbers. */
 export const VectorArrowData = v.pipe(

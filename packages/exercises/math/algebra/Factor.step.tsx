@@ -123,11 +123,6 @@ return (<>
 <$components.Attempt>{$step.tex`${scope.expr} =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.equal && scope.factored
-)
-},
 feedback: $step.feedback({
 compute: (v) => v.answered('reducible', (scope) => (scope.equal ? reducibleFactor(scope.attempt, scope.expr) : null)).answered('technique', (scope) => (techniqueFor(scope.expr, scope.variable))),
 correctExamples: [{ expr: 'x^2 - 5x + 6', attempt: '(3 - x)(2 - x)' }, { expr: '2x^2 + 4x + 2', attempt: '2(x + 1)^2' }, ],
@@ -144,4 +139,15 @@ guides: [
 { name: 'from-roots', when: (scope) => (scope.technique === 'algebra/factoring/from-roots'), then: (g) => g.on('variable').say((scope) => <>Il y a un lien fort entre la factorisation de {$step.tex`${scope.expr}`} et ses racines{'\u00a0'}: cherchons-en une.</>).ask(Root, (scope) => ({ expr: scope.expr, variable: scope.variable }), 'root').say((scope) => <>{$step.tex`${scope.root.root}`} annule bien {$step.tex`${scope.expr}`}{'\u00a0'}: cette racine donne un premier facteur.</>).ask(FactorFromRoot, (scope) => ({ root: scope.root.root, variable: scope.variable }), 'linear').say((scope) => <>Il reste l'autre facteur{'\u00a0'}: celui qui, multiplié par {$step.tex`${scope.linear.factor.asFactor()}`}, redonne {$step.tex`${scope.expr}`}.</>).ask(Quotient, (scope) => ({ expr: scope.expr, factor: scope.linear.factor })).say((scope) => <><UseFactorAndQuotient expr={scope.expr} /></>), examples: [{ expr: 'x^2 - 5x + 6', attempt: '(x + 2)(x + 3)' }, ] }, 
 ],
 }),
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('techniqueFor')
+$step.checkModuleName<typeof scope>()('reducibleFactor')
+$step.checkModuleName<typeof scope>()('tex')
+$step.checkModuleName<typeof scope>()('identityFor')
+$step.checkModuleName<typeof scope>()('differenceOfSquares')
+$step.checkModuleName<typeof scope>()('perfectSquare')
+return (scope.equal && scope.factored
+)
+},
 })

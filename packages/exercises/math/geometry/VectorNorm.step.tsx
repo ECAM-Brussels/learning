@@ -93,11 +93,6 @@ return (<>
 <$components.Attempt>{$step.tex`\|${scope.name}\| =`} {scope.fields.attempt}</$components.Attempt>
 </>)
 },
-grade: (ctx) => {
-const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
-return (scope.attempt.isEqual(scope.expected)
-)
-},
 feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ components: ['3', '4'], attempt: '\\sqrt{25}' }, ],
@@ -116,4 +111,14 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { norm, ...state } }) => ({ data, state: { ...state, attempt: norm } }), ],
+grade: (ctx) => {
+const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
+$step.checkModuleName<typeof scope>()('vector')
+$step.checkModuleName<typeof scope>()('byPoints')
+$step.checkModuleName<typeof scope>()('gives')
+$step.checkModuleName<typeof scope>()('addComponents')
+$step.checkModuleName<typeof scope>()('drawable')
+return (scope.attempt.isEqual(scope.expected)
+)
+},
 })
