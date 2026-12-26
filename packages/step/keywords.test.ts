@@ -1,7 +1,7 @@
 import { $ } from 'bun'
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { describeKeyword, keywords, listKeywords } from './src/keywords'
+import { describeKeyword, keywords, listKeywords, texts } from './src/keywords'
 import { parseLines, type Line } from './src/parse'
 
 const source = [
@@ -53,15 +53,22 @@ describe('listKeywords', () => {
   })
 })
 
-test('VS Code indents the line after each keyword that opens a block, and after no other', async () => {
+test('VS Code indents the line after a keyword that opens a block, or after a text clause written alone', async () => {
   const language = (await Bun.file(
     join(import.meta.dir, '../vscode/step-language.json'),
-  ).json()) as { onEnterRules: { beforeText: string }[] }
-  const indented = /\((.*)\)/.exec(language.onEnterRules[0]!.beforeText)![1]!.split('|')
+  ).json()) as {
+    onEnterRules: { beforeText: string }[]
+  }
+  const [always, alone] = language.onEnterRules.map((rule) =>
+    /\((.*?)\)/.exec(rule.beforeText)![1]!.split('|'),
+  )
   const blocks = new Set(
     keywords.flatMap((keyword) => keyword.in).filter((block) => block !== 'top'),
   )
-  expect(indented.toSorted()).toEqual([...blocks].toSorted())
+  expect(alone!.toSorted()).toEqual(texts.toSorted())
+  expect(always!.toSorted()).toEqual(
+    [...blocks].filter((block) => !texts.includes(block)).toSorted(),
+  )
 })
 
 const root = join(import.meta.dir, '../..')

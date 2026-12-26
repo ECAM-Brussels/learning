@@ -109,6 +109,62 @@ export function compileStep(
 
   const clause = (line: Line) => clauseText(source, line)
 
+  /**
+   * Lines chosen by conditions, `if`, then any `else if`, then an optional `else`, each holding its lines,
+   * as a JavaScript conditional, through which TypeScript narrows what each condition tests:
+   * under `if components`, `#components.coordinates()` reads a vector, not `undefined`.
+   * `body` writes the lines of a branch. Returns how many of `lines` it read.
+   */
+  const conditional = (lines: Line[], body: (lines: Line[]) => void) => {
+    let i = 0
+    out.emit('{')
+    for (;;) {
+      const line = lines[i]!
+      const condition = i === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]
+      const start = i === 0 ? line.restStart : line.restStart + line.rest.indexOf(condition ?? '')
+      if (line.children.length === 0)
+        fail('Write the lines it chooses below it, indented', line.start)
+      if (condition) {
+        out.emit('(', line.start)
+        expression(condition, start)
+        out.emit(') ? <>')
+      } else out.emit('<>', line.start)
+      body(line.children)
+      out.emit('</>')
+      i++
+      if (!condition) break
+      out.emit(' : ')
+      if (lines[i]?.keyword !== 'else') {
+        out.emit('null')
+        break
+      }
+    }
+    out.emit('}')
+    return i
+  }
+
+  /** What the coach says, a function of the scope: the clause's text, or the lines that `if` chooses below it. */
+  const textFunction = (line: Line) => {
+    if (line.rest !== '' || line.children[0]?.keyword !== 'if') {
+      const { text, start } = clause(line)
+      proseFunction(text, start)
+      return
+    }
+    out.emit('(scope) => <>', line.start)
+    const branch = (lines: Line[]): void => {
+      if (lines[0]?.keyword === 'if') {
+        const read = conditional(lines, branch)
+        if (read < lines.length)
+          fail('Only `else` follows the lines that `if` chooses', lines[read]!.start)
+        return
+      }
+      const last = lines.at(-1)!
+      prose(source.slice(lines[0]!.start, lastLine(last).end), lines[0]!.start, 'children')
+    }
+    branch(line.children)
+    out.emit('</>')
+  }
+
   /** The examples of a case, `example` lines, as they are written. */
   const examples = (lines: Line[], keyword = 'example') => {
     out.emit('[')
@@ -142,7 +198,7 @@ export function compileStep(
         case 'say':
         case 'show':
           out.emit(`.${line.keyword}(`, line.start)
-          proseFunction(text, start)
+          textFunction(line)
           out.emit(')')
           break
         case 'ask': {
@@ -216,8 +272,7 @@ export function compileStep(
   const texts = (lines: Line[], keywords: string[]) => {
     for (const line of lines.filter((l) => keywords.includes(l.keyword))) {
       out.emit(`${line.keyword}: `, line.start)
-      const { text, start } = clause(line)
-      proseFunction(text, start)
+      textFunction(line)
       out.emit(', ')
     }
   }
@@ -319,10 +374,19 @@ export function compileStep(
       `prompt: (ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })\nreturn (<>\n`,
       block.start,
     )
-    const lines = block.children
+    promptLines(block.children)
+    out.emit('</>)\n},\n')
+  }
+
+  /** The lines of a prompt: paragraphs, blocks of JSX, the answer's line, and lines chosen by `if`. */
+  const promptLines = (lines: Line[]) => {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]!
-      if (line.keyword === 'attempt') {
+      if (line.keyword === 'else') fail('`else` follows the lines of an `if`', line.start)
+      if (line.keyword === 'if') {
+        i += conditional(lines.slice(i), promptLines) - 1
+        out.emit('\n')
+      } else if (line.keyword === 'attempt') {
         out.emit(`<${components}.Attempt>`, line.start)
         prose(clause(line).text, clause(line).start, 'children')
         out.emit(`</${components}.Attempt>\n`)
@@ -345,6 +409,8 @@ export function compileStep(
         while (
           lines[i + 1] &&
           lines[i + 1]!.keyword !== 'attempt' &&
+          lines[i + 1]!.keyword !== 'if' &&
+          lines[i + 1]!.keyword !== 'else' &&
           !lines[i + 1]!.keyword.startsWith('<') &&
           !source.slice(lastLine(last).end, lines[i + 1]!.start).includes('\n\n')
         )
@@ -354,7 +420,6 @@ export function compileStep(
         out.emit('</p>\n')
       }
     }
-    out.emit('</>)\n},\n')
   }
 
   const step = (block: Line) => {

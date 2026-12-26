@@ -3,6 +3,12 @@ import { type Line, parseLines } from './parse'
 /** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
 const chains = ['guide', 'branch', 'each', 'fragment', 'mistake']
 
+/** The clauses whose text, written alone on its line, `if` may choose below it. */
+export const texts = ['tell', 'again', 'hint', 'choice', 'tip', 'say', 'show', 'ask', 'correct']
+
+/** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch. */
+const choosing = ['prompt', ...texts, 'if', 'else']
+
 /**
  * A keyword of `.step` files: the blocks it may be written in (`top` for the file itself),
  * and what it does, in Markdown, with an example, as an editor shows it on hover.
@@ -162,6 +168,21 @@ export const keywords: Keyword[] = [
     summary:
       'Un guidage, une suite d’étapes après une réponse fausse qu’aucune erreur n’explique : le premier dont le `when` est vrai, ou le dernier, sans `when`. Il finit par la question posée à nouveau.',
     example: 'guide on-the-axis\n  say Sur #axes[axis].axis, …\n  example { … }',
+  },
+  {
+    name: 'if',
+    in: choosing,
+    summary:
+      'Les lignes écrites en dessous, seulement si la condition tient ; `else if` et `else` donnent les autres. Dans chaque branche, TypeScript sait ce que la condition a vérifié : sous `if components`, `#components` est défini. Sous une clause de texte (`tell`, `say`…), écrite seule sur sa ligne, ce sont ses mots.',
+    example:
+      "tell\n  if exact\n    Il faut sa valeur exacte.\n  else\n    Il faut l'arrondir #describeRounding(decimals).",
+  },
+  {
+    name: 'else',
+    in: choosing,
+    summary:
+      'Après les lignes d’un `if` : `else if condition` en choisit d’autres si la sienne tient, `else` celles qui restent.',
+    example: 'if A\n  On donne les points $A$ et $B$.\nelse\n  On donne le vecteur $\\vec v$.',
   },
   {
     name: 'if',

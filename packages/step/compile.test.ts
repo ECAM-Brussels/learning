@@ -235,3 +235,56 @@ describe('a prompt', () => {
     )
   })
 })
+
+describe('lines chosen by if', () => {
+  const step = (prompt: string[], feedback: string[] = []) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact' }",
+        '  prompt',
+        ...prompt.map((line) => `    ${line}`),
+        '    attempt #fields.y',
+        '  grade y.isEqual(1)',
+        ...(feedback.length ? ['  feedback', ...feedback.map((line) => `    ${line}`)] : []),
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+
+  test('choose the paragraphs of a prompt, as a conditional through which TypeScript narrows', () => {
+    const code = step([
+      'if A',
+      '  On donne $A#A.coordinates()$.',
+      'else if figure',
+      '  Le vecteur est dessiné.',
+      'else',
+      '  On donne $#components.coordinates()$.',
+    ])
+    expect(code).toContain(
+      '{(scope.A) ? <><p>On donne {$step.tex`A${scope.A.coordinates()}`}.</p>\n</> : (scope.figure) ? <><p>Le vecteur est dessiné.</p>\n</> : <><p>On donne {$step.tex`${scope.components.coordinates()}`}.</p>\n</>}',
+    )
+  })
+
+  test('choose what the coach says, nothing when no branch holds and no else follows', () => {
+    const code = step(
+      [],
+      [
+        'mistake m',
+        '  when y.isEqual(2)',
+        '  tell',
+        '    if exact',
+        '      Il faut sa valeur exacte.',
+        "  example { y: '2' }",
+      ],
+    )
+    expect(code).toContain(
+      'tell: (scope) => <>{(scope.exact) ? <>Il faut sa valeur exacte.</> : null}</>',
+    )
+  })
+
+  test('refuses an else that follows no if', () => {
+    expect(() => step(['else', '  Rien.'])).toThrow('`else` follows the lines of an `if`')
+  })
+})
