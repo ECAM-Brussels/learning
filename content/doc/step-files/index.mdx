@@ -24,10 +24,10 @@ step AxisLength
   skill geometry/distance
   data AxisLengthData
   inputs { length: 'exact' }
-  asked axis = findDiffering(P, Q)[0] as 0 | 1
-  asked from = P.components[axis]!
-  asked to = Q.components[axis]!
-  asked expected = Q.subtract(P).abs().components[axis]!
+  axis = findDiffering(P, Q)[0] as 0 | 1
+  from = P.components[axis]!
+  to = Q.components[axis]!
+  expected = Q.subtract(P).abs().components[axis]!
 
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.
@@ -65,8 +65,10 @@ sans `ctx.data` ni fonction à écrire.
 Le reste du fichier est du TypeScript ordinaire :
 ses imports et ses déclarations (`AxisLengthData`, `axes`) se lisent tels quels.
 Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
-ce que l'exercice en calcule pour sa question, comme la réponse attendue,
-est une valeur `asked`, écrite à côté de ce qui la lit.
+ce que l'exercice en calcule, comme la réponse attendue,
+est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
+Elle est calculée dès que la question s'affiche,
+ou une fois la réponse donnée si elle la lit, directement ou par une autre valeur.
 Un nom que l'exercice ne connaît pas est une erreur de TypeScript,
 avec sa suggestion (« Did you mean 'length'? »).
 
@@ -119,20 +121,21 @@ comme une figure montrée sous condition :
 
 ## Les clauses
 
-| Clause                                                                                       | Où                  | Ce qu'elle donne                                      |
-| -------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
-| `name`, `skill`                                                                              | `step`              | son nom permanent et sa compétence                    |
-| `data`, `inputs`                                                                             | `step`              | les schémas de ses données et de ses réponses         |
-| `asked x = …`, `answered x = …`                                                              | `step`              | une valeur calculée, avant ou après la réponse        |
-| `prompt`, `attempt`                                                                          | `step`              | l'énoncé et la ligne de réponse                       |
-| `grade`                                                                                      | `step`              | la correction                                         |
-| `migration`                                                                                  | `step`              | une migration des réponses enregistrées               |
-| `value x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
-| `answer`, `accept`, `ask`, `correct`                                                         | `feedback`          | la bonne réponse, d'autres justes, la question finale |
-| `explain`, `mistake`, `guide`                                                                | `feedback`          | un cas, nommé                                         |
-| `if`, `when`, `example`                                                                      | un cas              | quand il s'applique, et une réponse qui y mène        |
-| `tell`, `again`, `hint`, `choice`, `tip`                                                     | `mistake`           | ce que dit le coach                                   |
-| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `on`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
+| Clause                                                                                 | Où                  | Ce qu'elle donne                                      |
+| -------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| `name`, `skill`                                                                        | `step`              | son nom permanent et sa compétence                    |
+| `data`, `inputs`                                                                       | `step`              | les schémas de ses données et de ses réponses         |
+| `x = …`                                                                                | `step`              | une valeur calculée, avant ou après la réponse        |
+| `prompt`, `attempt`                                                                    | `step`              | l'énoncé et la ligne de réponse                       |
+| `grade`                                                                                | `step`              | la correction                                         |
+| `migration`                                                                            | `step`              | une migration des réponses enregistrées               |
+| `x = …`                                                                                | `feedback`          | une valeur que seuls les cas lisent                   |
+| `answer`, `accept`, `ask`, `correct`                                                   | `feedback`          | la bonne réponse, d'autres justes, la question finale |
+| `explain`, `mistake`, `guide`                                                          | `feedback`          | un cas, nommé                                         |
+| `if`, `when`, `example`                                                                | un cas              | quand il s'applique, et une réponse qui y mène        |
+| `when x = …`, `when x`                                                                 | `guide`, `branch`   | une valeur qui doit exister, que la suite lit         |
+| `tell`, `again`, `hint`, `choice`, `tip`                                               | `mistake`           | ce que dit le coach                                   |
+| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `choose`, `move on` | `guide`, `fragment` | les étapes d'un guidage                               |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
 ou une seule, avec ses clauses à elle en dessous (`if`, `example`…), par `mistake from distance.lengths`,

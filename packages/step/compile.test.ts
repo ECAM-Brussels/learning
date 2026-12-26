@@ -335,3 +335,72 @@ describe('an expression that awaits', () => {
     expect(code).toContain('tell: (scope) => <>{(scope.list.map(async (x) => await x).length)}</>')
   })
 })
+
+describe('values', () => {
+  const compile = (lines: string[]) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { y: 'exact', z: 'exact' }",
+        ...lines.map((line) => `  ${line}`),
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+  const prompt = ['prompt', '  attempt #fields.y']
+
+  test('are computed before the answer, or once it is given when they read it or a value that does', () => {
+    const code = compile([
+      'expected = x * 2',
+      'gap = y.subtract(expected)',
+      'far = gap.abs()',
+      'name = names[0]',
+      'name math/S',
+      ...prompt,
+      'grade y.isEqual(expected)',
+    ])
+    expect(code).toContain(
+      "compute: (v) => v.asked('expected', (scope) => (scope.x * 2)).answered('gap', (scope) => (scope.y.subtract(scope.expected))).answered('far', (scope) => (scope.gap.abs())).asked('name', (scope) => (scope.names[0])),",
+    )
+    expect(code).toContain('name: "math/S"')
+  })
+
+  test('in a feedback, are what only its cases read; when names one in a guide, which holds when it exists', () => {
+    const code = compile([
+      ...prompt,
+      'grade y.isEqual(1)',
+      'feedback',
+      '  found = findFactor(y)',
+      '  guide factor',
+      '    when found',
+      '    say Mets #found en évidence.',
+      "    example { y: '2' }",
+      '  guide arrow',
+      '    when arrow = drawable ? P : null',
+      '    say Dessine #arrow.',
+      "    example { y: '3' }",
+    ])
+    expect(code).toContain(
+      "compute: (v) => v.answered('found', (scope) => (scope.findFactor(scope.y))),",
+    )
+    expect(code).toContain("then: (g) => g.on('found').say(")
+    expect(code).toContain(
+      "then: (g) => g.on('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
+    )
+    expect(code).not.toContain('when: ')
+  })
+
+  test('refuse a mistake whose when names a value', () => {
+    expect(() =>
+      compile([
+        ...prompt,
+        'grade y.isEqual(1)',
+        'feedback',
+        '  mistake m',
+        '    when m = y',
+        "    example { y: '2' }",
+      ]),
+    ).toThrow('Only a guide or a branch names a value')
+  })
+})

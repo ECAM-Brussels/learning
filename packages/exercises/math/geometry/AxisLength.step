@@ -46,10 +46,10 @@ step AxisLength
   skill geometry/distance
   data AxisLengthData
   inputs { length: 'exact' }
-  asked axis = findDiffering(P, Q)[0] as 0 | 1
-  asked from = P.components[axis]!
-  asked to = Q.components[axis]!
-  asked expected = Q.subtract(P).abs().components[axis]!
+  axis = findDiffering(P, Q)[0] as 0 | 1
+  from = P.components[axis]!
+  to = Q.components[axis]!
+  expected = Q.subtract(P).abs().components[axis]!
 
   prompt
     On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.

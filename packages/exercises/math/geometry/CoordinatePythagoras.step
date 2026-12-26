@@ -61,7 +61,7 @@ step CoordinatePythagoras
   skill geometry/distance
   data CoordinatePythagorasData
   inputs { length: 'exact' }
-  asked AB = B.subtract(A).norm()
+  AB = B.subtract(A).norm()
 
   prompt
     Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
@@ -74,8 +74,8 @@ step CoordinatePythagoras
   grade length.isEqual(AB)
 
   feedback
-    value from = A
-    value to = B
+    from = A
+    to = B
     answer { length: AB }
     accept { A: ['1', '-2'], B: ['4', '2'], length: '\\sqrt{25}' }
 

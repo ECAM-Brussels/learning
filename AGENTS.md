@@ -278,7 +278,7 @@ These rules hold whatever the task:
 - What a page leaves out of a step's data, such as a variable or whether to draw a figure, is filled in once by its schema
   (`v.transform`, or `v.rawTransform` to refuse data without it), as `Factor`'s and `Root`'s data do.
   What the step computes from its data for its question, such as the expected answer or the points an arrow joins,
-  is an `asked` value (`compute` in TypeScript), declared beside what reads it, not a transform hidden in the schema,
+  is a value (`expected = …` in a `.step` file, an `asked` value of `compute` in TypeScript), declared beside what reads it, not a transform hidden in the schema,
   and never recomputed wherever it is used.
 
 ## Grading reports

@@ -132,12 +132,12 @@ step RightTriangleAngle
   skill geometry/trigonometry/angle
   data RightTriangleAngleData
   inputs { measure: schemas.expr }
-  asked radians = expr(`${ratio.inverse}\\left(\\frac{${ratio.num}}{${ratio.den}}\\right)`).subs(known(scope))
-  asked expected = unit === 'degrees' ? radians.toDegrees() : radians
+  radians = expr(`${ratio.inverse}\\left(\\frac{${ratio.num}}{${ratio.den}}\\right)`).subs(known(scope))
+  expected = unit === 'degrees' ? radians.toDegrees() : radians
   // The other acute angle, and the units' marks.
-  asked complement = expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(expected)
-  asked unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
-  asked unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
+  complement = expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}').subtract(expected)
+  unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
+  unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
 
   prompt
     if exact
@@ -166,7 +166,7 @@ step RightTriangleAngle
         : measure.isRoundingOf(expected, decimals)
 
   feedback
-    value rounding = findRounding(scope)
+    rounding = findRounding(scope)
     answer { measure: expected }
     accept { b: '5', c: '13', angle: 'B', unit: 'radians', measure: '\\arcsin(\\frac{5}{13})' }
 

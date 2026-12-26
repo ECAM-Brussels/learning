@@ -75,10 +75,10 @@ step VectorNorm
   data VectorNormData
   inputs { norm: 'exact' }
   // The points its arrow joins, from the origin when the vector is given by its components.
-  asked from = A ?? vector(['0', '0'])
-  asked to = B ?? components ?? from
-  asked expected = to.subtract(from).norm()
-  asked name = A ? '\\overrightarrow{AB}' : '\\vec v'
+  from = A ?? vector(['0', '0'])
+  to = B ?? components ?? from
+  expected = to.subtract(from).norm()
+  name = A ? '\\overrightarrow{AB}' : '\\vec v'
 
   prompt
     if A
@@ -136,7 +136,7 @@ step VectorNorm
     guide right-triangle
       choose
         branch arrow
-          on arrow = components && !figure && drawable(components) ? components : null
+          when arrow = components && !figure && drawable(components) ? components : null
           say Représentons $\vec v$ dans un repère.
           ask VectorArrow { components: arrow }
       choose

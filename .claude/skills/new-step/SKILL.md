@@ -166,7 +166,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Let the schema do the work before writing a function:
   what the page leaves out of the data, such as a variable, is filled in once by a `v.rawTransform` (`Root`'s data),
   and what the step computes from the data for its question, such as its expected answer, is an `asked` value
-  (`asked expected = …` in a `.step` file, `VectorNorm.step`), rather than recomputed in `prompt`, `grade` and `feedback`,
+  (`expected = …` in a `.step` file, `VectorNorm.step`, which the compiler computes once the answer is given if it reads it), rather than recomputed in `prompt`, `grade` and `feedback`,
   and never through a row of one-line helpers that each hand a piece of the data to `expr`;
   a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
   even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,

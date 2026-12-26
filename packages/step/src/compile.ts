@@ -8,17 +8,23 @@ import { findTagEnd, ProseError, proseToJsx } from './text'
 const core = '$step'
 const components = '$components'
 
-const chainKeywords = new Set([
-  'on',
-  'say',
-  'show',
-  'ask',
-  'again',
-  'use',
-  'move',
-  'each',
-  'choose',
-])
+const chainKeywords = new Set(['say', 'show', 'ask', 'again', 'use', 'move', 'each', 'choose'])
+
+/** A line that defines a value, `name = expression`, which no keyword starts. */
+type Definition = { line: Line; name: string; text: string; start: number }
+
+/** The value a line defines, `expected = to.subtract(from).norm()`, if it defines one. */
+function readDefinition(source: string, line: Line): Definition | undefined {
+  const { text, start } = clauseText(source, { ...line, restStart: line.start })
+  const match = /^([A-Za-z_]\w*)\s*=(?!=)\s*/.exec(text)
+  if (!match) return undefined
+  return {
+    line,
+    name: match[1]!,
+    text: text.slice(match[0].length),
+    start: start + match[0].length,
+  }
+}
 
 /** A step's id of a skill, as `packages/skills` writes them, rather than a function that finds one. */
 const skillId = /^[\w-]+(\/[\w-]+)*$/
@@ -41,6 +47,8 @@ export function compileStep(
   const lines = parseLines(source)
   const out = new Builder()
   const verbatim = lines.filter((line) => line.keyword !== 'step' && line.keyword !== 'fragment')
+  /** The values the feedback defines, which `when` in a guide narrows by its name alone. */
+  let feedbackValues = new Set<string>()
   const known = findDeclarations(
     verbatim.map((line) => source.slice(line.start, lastLine(line).end)).join('\n'),
   )
@@ -177,24 +185,13 @@ export function compileStep(
   }
 
   /** The steps of a chain, from `g`: what the coach says, the steps asked… */
-  const chain = (lines: Line[], g: string) => {
+  const chain = (lines: Line[], g: string, binding?: Line) => {
     out.emit(g)
+    if (binding) bind(binding)
     for (const line of lines) {
       if (!chainKeywords.has(line.keyword)) continue
       const { text, start } = clause(line)
       switch (line.keyword) {
-        case 'on': {
-          const match = /^(\w+)(\s*=\s*)?/.exec(text)
-          if (!match) fail('Name the value: `on reducible`, or `on found = chosen.found`', start)
-          out.emit(`.on('${match![1]}'`, start)
-          if (match![2]) {
-            out.emit(', ')
-            const at = match![0].length
-            scopeFunction(text.slice(at), start + at)
-          }
-          out.emit(')')
-          break
-        }
         case 'say':
         case 'show':
           out.emit(`.${line.keyword}(`, line.start)
@@ -245,9 +242,13 @@ export function compileStep(
           for (const branch of line.children) {
             if (branch.keyword !== 'branch') fail('A `choose` holds `branch` blocks', branch.start)
             out.emit(`{ name: '${branch.rest}', `, branch.start)
-            whenClause(branch.children)
+            whenClause(branch.children, true)
             out.emit('then: (b) => ')
-            chain(branch.children, 'b')
+            chain(
+              branch.children,
+              'b',
+              readBinding(branch.children.find((l) => l.keyword === 'when')),
+            )
             out.emit(' }, ')
           }
           out.emit('])')
@@ -256,11 +257,38 @@ export function compileStep(
     }
   }
 
-  /** The `if` and `when` of a case, as functions of the scope. */
-  const whenClause = (lines: Line[]) => {
+  /**
+   * A `when` that binds a value, which a guide or a branch holds for when it is neither null nor false,
+   * and what follows reads narrowed: `when arrow = components && !figure ? components : null`,
+   * or, by its name alone, a value the feedback defines (`when reducible`).
+   */
+  const readBinding = (line: Line | undefined) => {
+    if (line?.keyword !== 'when') return undefined
+    const { text } = clause(line)
+    if (/^[A-Za-z_]\w*\s*=(?!=)/.test(text) || feedbackValues.has(text.trim())) return line
+    return undefined
+  }
+
+  const bind = (line: Line) => {
+    const { text, start } = clause(line)
+    const match = /^([A-Za-z_]\w*)(\s*=\s*)?/.exec(text)!
+    out.emit(`.on('${match[1]}'`, line.start)
+    if (match[2]) {
+      out.emit(', ')
+      scopeFunction(text.slice(match[0].length), start + match[0].length)
+    }
+    out.emit(')')
+  }
+
+  /** The `if` and `when` of a case, as functions of the scope, but for a `when` that binds a value (`readBinding`). */
+  const whenClause = (lines: Line[], binds: boolean) => {
     for (const keyword of ['if', 'when']) {
       const line = lines.find((l) => l.keyword === keyword)
       if (!line) continue
+      if (readBinding(line)) {
+        if (!binds) fail('Only a guide or a branch names a value in its `when`', line.start)
+        continue
+      }
       out.emit(`${keyword}: `, line.start)
       const { text, start } = clause(line)
       scopeFunction(text, start)
@@ -297,14 +325,16 @@ export function compileStep(
       raw(from[1]!, line.restStart + line.rest.indexOf(from[1]!))
       out.emit(', ')
     } else out.emit(`{ name: '${line.rest}', `, line.start)
-    whenClause(line.children)
+    const binds = line.keyword === 'guide'
+    whenClause(line.children, binds)
     texts(line.children, keywords)
     const steps = line.children.filter(
       (l) => chainKeywords.has(l.keyword) && !keywords.includes(l.keyword),
     )
-    if (steps.length > 0) {
+    const binding = binds ? readBinding(line.children.find((l) => l.keyword === 'when')) : undefined
+    if (steps.length > 0 || binding) {
       out.emit('then: (g) => ')
-      chain(steps, 'g')
+      chain(steps, 'g', binding)
       out.emit(', ')
     }
     if (!from || line.children.some((l) => l.keyword === 'example')) {
@@ -317,10 +347,11 @@ export function compileStep(
   const feedback = (block: Line) => {
     const lines = block.children
     out.emit(`feedback: ${core}.feedback({\n`, block.start)
-    const values = lines.filter((l) => l.keyword === 'value')
+    const values = lines.flatMap((line) => readDefinition(source, line) ?? [])
+    feedbackValues = new Set(values.map((value) => value.name))
     if (values.length > 0) {
       out.emit('compute: (v) => v')
-      for (const line of values) computed(line, 'answered')
+      for (const value of values) computed(value, 'answered')
       out.emit(',\n')
     }
     const answer = lines.find((l) => l.keyword === 'answer')
@@ -351,21 +382,19 @@ export function compileStep(
     }
     for (const line of lines)
       if (
-        !['value', 'answer', 'accept', 'correct', 'ask', 'explain', 'mistake', 'guide'].includes(
+        !['answer', 'accept', 'correct', 'ask', 'explain', 'mistake', 'guide'].includes(
           line.keyword,
-        )
+        ) &&
+        !values.some((value) => value.line === line)
       )
         fail(`A feedback doesn't know \`${line.keyword}\``, line.start)
     out.emit('}),\n')
   }
 
   /** A value of a chain, `name = expression`, as `asked` or `answered`. */
-  const computed = (line: Line, moment: string) => {
-    const { text, start } = clause(line)
-    const match = /^(\w+)\s*=\s*/.exec(text)
-    if (!match) fail('Write `name = expression`', start)
-    out.emit(`.${moment}('${match![1]}', `, line.start)
-    scopeFunction(text.slice(match![0].length), start + match![0].length)
+  const computed = (value: Definition, moment: 'asked' | 'answered') => {
+    out.emit(`.${moment}('${value.name}', `, value.line.start)
+    scopeFunction(value.text, value.start)
     out.emit(')')
   }
 
@@ -430,22 +459,13 @@ export function compileStep(
       /^\w+$/.exec(block.rest)?.[0] ?? fail('Name the step: `step Factor`', block.restStart)
     out.emit(`export const ${name} = ${core}.createStep({\n`, block.start)
     const lines = block.children
-    const allowed = [
-      'name',
-      'skill',
-      'data',
-      'inputs',
-      'asked',
-      'answered',
-      'prompt',
-      'grade',
-      'feedback',
-      'migration',
-    ]
+    const allowed = ['name', 'skill', 'data', 'inputs', 'prompt', 'grade', 'feedback', 'migration']
+    const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const line of lines)
-      if (!allowed.includes(line.keyword))
+      if (!allowed.includes(line.keyword) && !definitions.some((d) => d.line === line))
         fail(`A step doesn't know \`${line.keyword}\``, line.start)
-    const find = (keyword: string) => lines.find((l) => l.keyword === keyword)
+    const find = (keyword: string) =>
+      lines.find((l) => l.keyword === keyword && !definitions.some((d) => d.line === l))
     const data = find('data') ?? fail('A step has `data`', block.start)
     const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
     out.emit('schema: { data: ', data.start)
@@ -462,10 +482,16 @@ export function compileStep(
       else scopeFunction(clause(skill).text, clause(skill).start)
       out.emit(',\n')
     }
-    const values = lines.filter((l) => l.keyword === 'asked' || l.keyword === 'answered')
-    if (values.length > 0) {
+    if (definitions.length > 0) {
+      // A value that reads the answer, or a value that does, is computed once it is given.
+      const answered = new Set(readInputNames(clause(inputs).text, clause(inputs).start, fail))
       out.emit('compute: (v) => v')
-      for (const line of values) computed(line, line.keyword)
+      for (const value of definitions) {
+        const read = readScope(value.text, known).names
+        const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
+        if (moment === 'answered') answered.add(value.name)
+        computed(value, moment)
+      }
       out.emit(',\n')
     }
     prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
@@ -507,6 +533,32 @@ export function compileStep(
     else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
   return out
+}
+
+/** The names of a step's inputs, from `inputs { length: 'exact' }`, which values read to be computed once it is answered. */
+function readInputNames(
+  code: string,
+  start: number,
+  fail: (message: string, offset: number) => never,
+) {
+  const file = ts.createSourceFile('x.ts', `(${code}\n)`, ts.ScriptTarget.Latest, true)
+  const statement = file.statements[0]
+  const literal =
+    statement &&
+    ts.isExpressionStatement(statement) &&
+    ts.isParenthesizedExpression(statement.expression)
+      ? statement.expression.expression
+      : undefined
+  if (!literal || !ts.isObjectLiteralExpression(literal))
+    fail(
+      'Write the inputs as `{ name: schema }`, which tells the values that read the answer',
+      start,
+    )
+  return literal.properties.flatMap((property) =>
+    property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+      ? [property.name.text]
+      : [],
+  )
 }
 
 /** Whether an expression awaits, outside any function of its own: its function is then `async`. */

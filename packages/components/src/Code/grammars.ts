@@ -189,6 +189,17 @@ export const stepLanguage: LanguageRegistration = {
       patterns: [
         { include: '#comment' },
         {
+          // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
+          begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
+          end: '$',
+          beginCaptures: {
+            1: { name: 'variable.other.constant.step' },
+            2: { name: 'keyword.operator.assignment.step' },
+          },
+          contentName: 'meta.embedded.expression.step',
+          patterns: [{ include: 'source.tsx' }],
+        },
+        {
           match: '^\\s+(name|skill)\\s+(\\S+)',
           captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
         },
@@ -203,9 +214,7 @@ export const stepLanguage: LanguageRegistration = {
           match: '^\\s+(prompt|feedback|choose|move on)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
-        stepCode(
-          'data|inputs|asked|answered|grade|answer|accept|value|when|if|example|migration|on|again|use|each',
-        ),
+        stepCode('data|inputs|grade|answer|accept|when|if|else|example|migration|again|use|each'),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
         {

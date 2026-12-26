@@ -94,6 +94,10 @@ for (const name of listed.split('\n').filter(Boolean))
           : []),
       ])
     const blocks = parseLines(text).filter((l) => l.keyword === 'step' || l.keyword === 'fragment')
-    const undocumented = clauses(blocks).filter((line) => !describeKeyword(text, line.start))
+    // A value, `expected = …`, is defined by no keyword.
+    const definition = (line: Line) => /^\w+\s*=(?!=)/.test(text.slice(line.start, line.end))
+    const undocumented = clauses(blocks).filter(
+      (line) => !definition(line) && !describeKeyword(text, line.start),
+    )
     expect(undocumented.map((line) => line.keyword)).toEqual([])
   })

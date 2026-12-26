@@ -59,20 +59,6 @@ export const keywords: Keyword[] = [
     example: "inputs { length: 'exact' }",
   },
   {
-    name: 'asked',
-    in: ['step'],
-    summary:
-      'Une valeur calculée dès que la question s’affiche, à partir des données : l’énoncé, la correction et les cas la lisent par son nom.',
-    example: 'asked found = expr.findIntegrationTechnique()',
-  },
-  {
-    name: 'answered',
-    in: ['step'],
-    summary:
-      'Une valeur calculée après chaque réponse, qui peut lire les réponses : la correction et les cas la lisent par son nom.',
-    example: 'answered equal = attempt.isEqual(expected)',
-  },
-  {
     name: 'prompt',
     in: ['step'],
     summary:
@@ -106,12 +92,6 @@ export const keywords: Keyword[] = [
     summary:
       'Ce que fait le coach après une réponse, en cas : `answer`, puis les erreurs fréquentes (`mistake`), les explications (`explain`) et les guidages (`guide`). Chaque cas donne des réponses qui y mènent (`example`), que les tests rejouent.',
     example: 'feedback\n  answer { length: expected }\n  mistake added\n    …',
-  },
-  {
-    name: 'value',
-    in: ['feedback'],
-    summary: 'Une valeur que seuls les cas lisent, calculée après une réponse fausse seulement.',
-    example: 'value from = names[0]',
   },
   {
     name: 'answer',
@@ -265,13 +245,6 @@ export const keywords: Keyword[] = [
     in: chains,
     summary: 'Poursuit par les étapes d’un `fragment`.',
     example: 'use rightTriangleScaffold',
-  },
-  {
-    name: 'on',
-    in: chains,
-    summary:
-      'Ne poursuit que si une valeur existe (ni `null` ni `false`), et la donne aux étapes suivantes, précisée ; `on nom = …` la calcule d’abord.',
-    example: 'on found = chosen.found',
   },
   {
     name: 'each',
