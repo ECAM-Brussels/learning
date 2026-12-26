@@ -158,6 +158,8 @@ ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…),
 Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
 `mistake quotient-sign from comesFrom` est `comesFrom('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
 Un `fragment nom: { … }` partage une suite d'étapes, la portée qu'il lit entre accolades.
+Une vérification peut attendre SymAPI : `grade`, `when` et `possible if` l'attendent seuls,
+`when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
 Une valeur d'une erreur, `target = at(name)`, se lit dans ses textes comme dans ses étapes :
 `hint Regarde le quotient <Part json={target} />.`

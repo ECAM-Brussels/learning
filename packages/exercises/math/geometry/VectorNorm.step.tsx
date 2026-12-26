@@ -65,7 +65,7 @@ feedback: $step.feedback({
 answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ components: ['3', '4'], attempt: '\\sqrt{25}' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$step.tex`\|${scope.name}\| = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
-{ name: 'components-added', possible: (scope) => (!byPoints(scope)), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
+{ name: 'components-added', possible: async (scope) => (!(await byPoints(scope))), when: (scope) => (gives(scope.attempt, addComponents(scope.components!), { except: scope.expected })), choice: (scope) => <>J'ai additionné les composantes au lieu de leurs carrés</>, tip: (scope) => <>Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.</>, examples: [{ components: ['3', '4'], attempt: '7' }, ] }, 
 { ...distance.lengths, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '7' }, ] }, 
 { ...distance.square, examples: [{ components: ['-3', '4'], attempt: '\\sqrt{7}' }, ] }, 
 { ...distance.sum, possible: (scope) => (byPoints(scope)), examples: [{ A: ['1', '-2'], B: ['4', '2'], attempt: '\\sqrt{41}' }, ] }, 

@@ -101,7 +101,7 @@ guides: [
 ],
 }),
 migrations: [({ data, state: { angle, ...state } }) => ({ data, state: { ...state, measure: angle } }), ({ data, state: { measure, ...state } }) => ({ data, state: { ...state, attempt: measure } }), ],
-grade: (ctx) => {
+grade: async (ctx) => {
 const scope = $step.flatScope(ctx.data, ctx.inputs, ctx.computed)
 $step.checkModuleName<typeof scope>()('expr')
 $step.checkModuleName<typeof scope>()('known')
@@ -119,7 +119,7 @@ $step.checkModuleName<typeof scope>()('sameAngle')
 return (
     scope.exact
       ? [scope.attempt.isExact(), scope.attempt.isEqual(scope.expected)]
-      : scope.attempt.isExact()
+      : (await scope.attempt.isExact())
         ? scope.attempt.isEqual(scope.expected)
         : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
 )

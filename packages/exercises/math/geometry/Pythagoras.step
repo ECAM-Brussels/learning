@@ -89,8 +89,8 @@ step PythagorasEquation
 
     mistake hypotenuse
       when
-        (await attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA))) ||
-        (await attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB)))
+        attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseA)) ||
+        attempt.subs(byName(scope)).isEquivalent(relation(scope, relations.hypotenuseB))
       hint Regarde bien la figure : quel côté est opposé à l'angle droit ?
       choice J'ai pris un côté de l'angle droit pour l'hypoténuse
       tip #markHypotenuse

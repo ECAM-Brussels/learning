@@ -611,6 +611,32 @@ test("refuses a mistake's `again` written as before, which is `tell again`", () 
   expect(() => compileStep(source, 'S.step')).toThrow('or `tell again`')
 })
 
+test('awaits the checks a test decides on, so that a teacher writes no await', () => {
+  const source = [
+    'step S',
+    '  data D',
+    "  inputs { y: 'exact' }",
+    '  prompt',
+    '    #fields.y',
+    '  grade y.isEqual(1)',
+    '  feedback',
+    '    answer { y: 1 }',
+    '    mistake m',
+    '      when !y.isEqual(0) && y.isEqual(2)',
+    '      when y.isPositive()',
+    '      choice Non',
+    "      example { y: '2' }",
+    '',
+  ].join('\n')
+  const compiled = compileStep(source, 'S.step')
+  const code = compiled.code
+  for (const name of ['isEqual(2)', 'isPositive'])
+    expect(source.slice(compiled.toSource(code.indexOf(name)))).toStartWith(name)
+  expect(code).toContain(
+    'when: async (scope) => ((await (!(await scope.y.isEqual(0)) && (await scope.y.isEqual(2)))) && (await (scope.y.isPositive())))',
+  )
+})
+
 test('refuses a right answer or a final question in a feedback without mistakes, which only they read', () => {
   const compile = (clause: string) =>
     compileStep(

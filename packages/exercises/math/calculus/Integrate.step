@@ -90,7 +90,7 @@ step Antiderivative
       use checkByDifferentiating
 
     mistake constant
-      when (await attempt.diff(variable).isEqual(expr)) && !(await hasConstant(expr, attempt, variable))
+      when attempt.diff(variable).isEqual(expr) && !hasConstant(expr, attempt, variable)
       tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
       example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
 
@@ -280,12 +280,12 @@ step Integrate
       example { expr: 'x', low: '0', high: '2', attempt: '-2' }
 
     mistake lower-forgotten
-      when !(await atLow.isEqual(0)) && (await attempt.isEqual(atHigh))
+      when !atLow.isEqual(0) && attempt.isEqual(atHigh)
       tell Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
       example { expr: 'x', low: '1', high: '2', attempt: '2' }
 
     mistake lower-added
-      when !(await atLow.isEqual(0)) && (await attempt.isEqual(atHigh.add(atLow)))
+      when !atLow.isEqual(0) && attempt.isEqual(atHigh.add(atLow))
       tell On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
       example { expr: 'x', low: '1', high: '2', attempt: '\frac{5}{2}' }
 

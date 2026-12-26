@@ -92,19 +92,26 @@ export function compileStep(
   const raw = (text: string, start: number) => out.emit(text, start, true)
 
   /** An expression whose free names read `scope`. */
-  const expression = (text: string, start: number) => {
-    const scoped = readScope(text, known)
-    for (const read of scoped.reads) if (read.module) noteModuleRead(read.name, start + read.at)
+  const expression = (text: string, start: number, test = false) => {
+    const awaited = test
+      ? awaitOperands(text)
+      : { code: text, toOriginal: (offset: number) => offset }
+    const scoped = readScope(awaited.code, known)
+    for (const read of scoped.reads)
+      if (read.module) noteModuleRead(read.name, start + awaited.toOriginal(read.at))
     out.emitMapped(scoped.code, (offset) => {
       const input = scoped.toInput(offset)
-      return input === undefined ? undefined : start + input
+      return input === undefined ? undefined : start + awaited.toOriginal(input)
     })
   }
 
-  /** A function of the scope that gives an expression. */
-  const scopeFunction = (text: string, start: number) => {
-    out.emit(awaits(text) ? 'async (scope) => (' : '(scope) => (', start)
-    expression(text, start)
+  /** A function of the scope that gives an expression, or decides a test, which awaits its operands. */
+  const scopeFunction = (text: string, start: number, test = false) => {
+    out.emit(
+      awaits(test ? awaitOperands(text).code : text) ? 'async (scope) => (' : '(scope) => (',
+      start,
+    )
+    expression(text, start, test)
     out.emit(')')
   }
 
@@ -391,15 +398,18 @@ export function compileStep(
             fail('Only a guide or a branch names a value in its `when`', line.start)
       if (found.length === 0) continue
       out.emit(`${keyword === 'possible if' ? 'possible' : keyword}: `, found[0]!.start)
-      out.emit(
-        found.some((line) => awaits(clause(line).text)) ? 'async (scope) => (' : '(scope) => (',
-      )
       const several = found.length > 1
+      out.emit(
+        several || found.some((line) => awaits(awaitOperands(clause(line).text).code))
+          ? 'async (scope) => ('
+          : '(scope) => (',
+      )
       found.forEach((line, i) => {
         if (i > 0) out.emit(' && ')
-        if (several) out.emit('(')
-        expression(clause(line).text, clause(line).start)
-        if (several) out.emit(')')
+        // Each line may be pending: `&&` would take a promise for true.
+        if (several) out.emit('(await (')
+        expression(clause(line).text, clause(line).start, true)
+        if (several) out.emit('))')
       })
       out.emit(')')
       out.emit(', ')
@@ -794,13 +804,13 @@ export function compileStep(
       for (const read of readScope(clause(grade).text, known).reads)
         if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
       out.emit(
-        `grade: ${awaits(clause(grade).text) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
+        `grade: ${awaits(awaitOperands(clause(grade).text).code) ? 'async ' : ''}(ctx) => {\nconst scope = ${core}.flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,
       )
       checkModuleNames(() => out.emit('typeof scope'))
       // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
       out.emit('return (')
-      expression(clause(grade).text, clause(grade).start)
+      expression(clause(grade).text, clause(grade).start, true)
       out.emit('\n)\n},\n')
     }
     out.emit('})\n')
@@ -922,6 +932,68 @@ function readInputNames(
       ? [property.name.text]
       : [],
   )
+}
+
+/** The operators whose operands a test decides on: a promise there would read as true, or never equal. */
+const testOperators = new Set([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+/**
+ * A test with `await` before each call it decides on, as the operand of `!`, `&&`, `===`, `?:`…,
+ * so that a teacher writes `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`: a check may ask SymAPI.
+ * Awaiting a value already there changes nothing; a pending value used otherwise, TypeScript reports.
+ */
+function awaitOperands(code: string) {
+  const file = ts.createSourceFile('x.ts', `(${code}\n)`, ts.ScriptTarget.Latest, true)
+  const inserts: { at: number; text: string }[] = []
+  const wrap = (node: ts.Expression) => {
+    let inner: ts.Expression = node
+    while (ts.isParenthesizedExpression(inner)) inner = inner.expression
+    if (!ts.isCallExpression(inner)) return
+    inserts.push({ at: node.getStart(file) - 1, text: '(await ' }, { at: node.end - 1, text: ')' })
+  }
+  const visit = (node: ts.Node): void => {
+    if (ts.isFunctionLike(node)) return
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken)
+      wrap(node.operand)
+    if (ts.isBinaryExpression(node) && testOperators.has(node.operatorToken.kind)) {
+      wrap(node.left)
+      wrap(node.right)
+    }
+    if (ts.isConditionalExpression(node)) wrap(node.condition)
+    ts.forEachChild(node, visit)
+  }
+  visit(file)
+  inserts.sort((a, b) => a.at - b.at || (a.text === ')' ? -1 : 1))
+  let result = ''
+  const original: number[] = []
+  let from = 0
+  for (const insert of [...inserts, { at: code.length, text: '' }]) {
+    for (let k = from; k < insert.at; k++) {
+      original.push(k)
+      result += code.charAt(k)
+    }
+    for (const _ of insert.text) original.push(insert.at)
+    result += insert.text
+    from = insert.at
+  }
+  original.push(code.length)
+  return {
+    code: result,
+    /** An offset in the test as written, from one in the test with its awaits. */
+    toOriginal: (offset: number) => original[offset] ?? code.length,
+  }
 }
 
 /** Whether an expression awaits, outside any function of its own: its function is then `async`. */

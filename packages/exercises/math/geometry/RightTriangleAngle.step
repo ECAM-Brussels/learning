@@ -98,12 +98,12 @@ step RightTriangleAngle
       example { attempt: '53.13' }
 
     mistake rounded-to-fewer
-      when (await findRounding(scope)) !== null
+      when findRounding(scope) !== null
       tell Tu as arrondi #describeRounding(rounding ?? 0), mais il faut arrondir #describeRounding(decimals).
       example { attempt: '53' }
 
     mistake ratio-rounded
-      when (await roundedRatio(scope, attempt)) !== undefined
+      when roundedRatio(scope, attempt) !== undefined
       tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
       example { attempt: '52.4' }
 

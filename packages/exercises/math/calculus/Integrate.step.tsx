@@ -26,7 +26,7 @@ import {
  * The answer checked by differentiating it, then the question again;
  * for an integral that needs a technique, the student chooses it and applies it instead.
  */
-export const checkByDifferentiating: $step.Fragment<Data & Inputs> = (g) => g.choose([{ name: 'differentiate', when: (scope) => (integrateByTable(scope.expr, scope.variable) !== undefined), steps: (b) => b.say((scope) => <>Vérifions ta réponse en la dérivant.</>).ask(Derivative, (scope) => ({ f: scope.attempt, variable: scope.variable })).say((scope) => <>Compare avec {$step.tex`${scope.expr}`}, la fonction à intégrer.</>) }, { name: 'technique', steps: (b) => b.use(techniqueScaffold).say((scope) => <>Termine le calcul.</>) }, ])
+export const checkByDifferentiating: $step.Fragment<Data & Inputs> = (g) => g.choose([{ name: 'differentiate', when: async (scope) => ((await integrateByTable(scope.expr, scope.variable)) !== undefined), steps: (b) => b.say((scope) => <>Vérifions ta réponse en la dérivant.</>).ask(Derivative, (scope) => ({ f: scope.attempt, variable: scope.variable })).say((scope) => <>Compare avec {$step.tex`${scope.expr}`}, la fonction à intégrer.</>) }, { name: 'technique', steps: (b) => b.use(techniqueScaffold).say((scope) => <>Termine le calcul.</>) }, ])
 $step.checkModuleName<Data & Inputs>()('integrateByTable')
 /** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
 export const linearInsideOrCheck: $step.Fragment<Data & Inputs> = (g) => g.choose([{ name: 'linear-inside', steps: (b) => b.on('inside', (scope) => (findWrongInside(scope))).ask(LinearInside, (scope) => ({ f: parse({ json: scope.inside }), variable: scope.variable })) }, { name: 'check', steps: (b) => b.use(checkByDifferentiating) }, ])
