@@ -1,0 +1,98 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { NO_SOLUTION, PUZZLE } from './_sudoku'
+
+exercise Allowed from PythonCode
+  skill algorithms/graphs/dfs
+  prompt
+    A grid is a list of 9 rows, each a list of 9 digits, 0 for an empty cell.
+    Write `allowed(grid, r, c, d)`, which tells whether the digit `d` can go in the empty cell of row `r` and column `c`: it is neither in the row, nor in the column, nor in the 3 × 3 box of the cell.
+
+    **Example**: with the grid of the slides, `allowed(grid, 0, 2, 1)` is `True`, and `allowed(grid, 0, 2, 9)` is `False`, since 9 is in the box.
+  initialCode
+    def allowed(grid, r, c, d):
+        pass
+  model
+    def allowed(grid, r, c, d):
+        if d in grid[r] or d in [grid[i][c] for i in range(9)]:
+            return False
+        r0, c0 = r - r % 3, c - c % 3
+        return all(grid[i][j] != d for i in range(r0, r0 + 3) for j in range(c0, c0 + 3))
+  check The examples
+    allowed with PUZZLE, 0, 2, 1
+    allowed with PUZZLE, 0, 2, 9
+  check Already in the row
+    allowed with PUZZLE, 4, 1, 3
+  check Already in the column
+    allowed with PUZZLE, 8, 0, 4
+  check Already in the box
+    allowed with PUZZLE, 7, 7, 2
+  check Allowed elsewhere
+    allowed with PUZZLE, 8, 0, 1
+    allowed with PUZZLE, 4, 4, 5
+    allowed with PUZZLE, 2, 0, 1
+  solution
+    def allowed(grid, r, c, d):
+        box_r, box_c = r - r % 3, c - c % 3
+        box = [grid[i][j] for i in range(box_r, box_r + 3) for j in range(box_c, box_c + 3)]
+        column = [row[c] for row in grid]
+        return d not in grid[r] and d not in column and d not in box
+
+exercise Solve from PythonCode
+  skill algorithms/graphs/dfs
+  prompt
+    Write `solve(grid)`, which fills `grid` by DFS and returns `True`, or returns `False` if it has no solution.
+    Find the first empty cell, try each allowed digit there and solve the rest; if no digit leads to a solution, empty the cell again and return `False`.
+
+    **Example**: `solve(grid)` fills the grid of the slides, whose first row becomes `[5, 3, 4, 6, 7, 8, 9, 1, 2]`.
+  initialCode
+    def allowed(grid, r, c, d):
+        pass
+
+    def solve(grid):
+        pass
+  checker
+    def check(solve, grid):
+        given = [row[:] for row in grid]
+        result = solve(grid)
+        if result is not True:
+            return f"solve returns {result!r} rather than True"
+        for r in range(9):
+            for c in range(9):
+                if given[r][c] and grid[r][c] != given[r][c]:
+                    return f"the given digit at row {r}, column {c} has changed"
+        boxes = [[grid[r][c] for r in range(r0, r0 + 3) for c in range(c0, c0 + 3)]
+                 for r0 in (0, 3, 6) for c0 in (0, 3, 6)]
+        for group in grid + [list(column) for column in zip(*grid)] + boxes:
+            if sorted(group) != list(range(1, 10)):
+                return f"the grid is not solved: {grid}"
+  check `solve` calls itself
+    code calls solve
+  check The grid of the slides
+    solve with PUZZLE
+  check An empty grid
+    solve with Array.from({ length: 9 }, () => Array<number>(9).fill(0))
+  check A grid with no solution
+    solve with NO_SOLUTION
+    checker
+      def check(solve, grid):
+          result = solve(grid)
+          return None if result is False else f"solve returns {result!r} rather than False"
+  solution
+    def allowed(grid, r, c, d):
+        box_r, box_c = r - r % 3, c - c % 3
+        box = [grid[i][j] for i in range(box_r, box_r + 3) for j in range(box_c, box_c + 3)]
+        column = [row[c] for row in grid]
+        return d not in grid[r] and d not in column and d not in box
+
+    def solve(grid):
+        for r in range(9):
+            for c in range(9):
+                if grid[r][c] == 0:
+                    for d in range(1, 10):
+                        if allowed(grid, r, c, d):
+                            grid[r][c] = d
+                            if solve(grid):
+                                return True
+                    grid[r][c] = 0
+                    return False
+        return True

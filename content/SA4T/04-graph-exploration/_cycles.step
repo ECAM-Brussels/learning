@@ -1,0 +1,51 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { DIRECTED } from './_graphs'
+import { CLOTHES } from './_topological-sort'
+
+exercise HasCycle from PythonCode
+  skill algorithms/graphs/dfs
+  prompt
+    Write `has_cycle(graph)`, which tells whether the directed graph `graph` has a cycle.
+    Keep the state of each vertex, new, in progress or done, and start a DFS from every new vertex.
+
+    **Example**: `has_cycle({"a": ["b"], "b": ["c"], "c": ["a"]})` is `True`, but `has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []})` is `False`: d is reached twice, but by no cycle.
+  initialCode
+    def has_cycle(graph):
+        pass
+  model
+    def has_cycle(graph):
+        state = {}
+        def visit(u):
+            state[u] = "in progress"
+            for v in graph[u]:
+                if state.get(v) == "in progress" or (v not in state and visit(v)):
+                    return True
+            state[u] = "done"
+            return False
+        return any(u not in state and visit(u) for u in graph)
+  check The examples
+    has_cycle({"a": ["b"], "b": ["c"], "c": ["a"]})
+    has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []})
+  check An edge to itself
+    has_cycle({"a": ["a"]})
+  check The cycle is far from the first vertex
+    has_cycle({"a": [], "b": ["c"], "c": ["d"], "d": ["e"], "e": ["c"]})
+  check No cycles
+    has_cycle with CLOTHES
+    has_cycle with DIRECTED
+    has_cycle({})
+  solution
+    def has_cycle(graph):
+        state = {vertex: "new" for vertex in graph}
+
+        def visit(vertex):
+            state[vertex] = "in progress"
+            for neighbour in graph.get(vertex, []):
+                if state.get(neighbour, "new") == "in progress":
+                    return True
+                if state.get(neighbour, "new") == "new" and visit(neighbour):
+                    return True
+            state[vertex] = "done"
+            return False
+
+        return any(state[vertex] == "new" and visit(vertex) for vertex in graph)

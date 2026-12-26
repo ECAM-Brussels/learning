@@ -1,8 +1,7 @@
 import { TreeDiagram, type TreeNode } from '@learning/components'
 import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { PythonCode } from '@learning/exercises/python/Code'
-import { dedent } from 'es-toolkit/string'
+export { FibCalls } from './_fibonacci.step.tsx'
 
 const colors = { 3: 'orange', 2: 'blue' } as const
 
@@ -34,53 +33,6 @@ export const NaiveComplexity = () => (
       D: tex`\text{exponential in } n`,
     }}
     answer={'D'}
-  />
-)
-
-export const FibCalls = () => (
-  <PythonCode
-    skill="algorithms/dynamic-programming/memoization"
-    id="dp-fib-calls"
-    prompt={
-      <>
-        <p>
-          The naive <code>fib</code> calls itself again and again. Add a global counter{' '}
-          <code>calls</code>, increased by 1 at the start of each call (declare it with{' '}
-          <code>global calls</code> inside the function), then print how many calls{' '}
-          <code>fib(20)</code> makes.
-        </p>
-        <p>
-          <strong>Example</strong>: <code>fib(3)</code> makes 5 calls, to <code>fib(3)</code>,{' '}
-          <code>fib(2)</code>, <code>fib(1)</code> twice and <code>fib(0)</code>.
-        </p>
-      </>
-    }
-    initialCode={dedent /* python */ `
-    calls = 0
-
-    def fib(n):
-        if n < 2:
-            return 1
-        return fib(n - 1) + fib(n - 2)
-
-    fib(20)
-  `}
-    tests={(expect) => ({ 'The number of calls of fib(20)': expect.toShow(21891) })}
-    solution={{
-      code: dedent /* python */ `
-        calls = 0
-
-        def fib(n):
-            global calls
-            calls += 1
-            if n < 2:
-                return 1
-            return fib(n - 1) + fib(n - 2)
-
-        fib(20)
-        print(calls)
-      `,
-    }}
   />
 )
 

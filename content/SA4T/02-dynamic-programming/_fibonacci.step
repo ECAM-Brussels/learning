@@ -1,0 +1,33 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise FibCalls from PythonCode
+  id dp-fib-calls
+  skill algorithms/dynamic-programming/memoization
+  prompt
+    The naive `fib` calls itself again and again.
+    Add a global counter `calls`, increased by 1 at the start of each call (declare it with `global calls` inside the function), then print how many calls `fib(20)` makes.
+
+    **Example**: `fib(3)` makes 5 calls, to `fib(3)`, `fib(2)`, `fib(1)` twice and `fib(0)`.
+  initialCode
+    calls = 0
+
+    def fib(n):
+        if n < 2:
+            return 1
+        return fib(n - 1) + fib(n - 2)
+
+    fib(20)
+  check The number of calls of fib(20)
+    shows 21891
+  solution
+    calls = 0
+
+    def fib(n):
+        global calls
+        calls += 1
+        if n < 2:
+            return 1
+        return fib(n - 1) + fib(n - 2)
+
+    fib(20)
+    print(calls)

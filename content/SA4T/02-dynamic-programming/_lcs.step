@@ -1,0 +1,111 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { fast } from './_tests'
+
+exercise Lcs from PythonCode
+  skill algorithms/dynamic-programming/recurrence
+  prompt
+    A subsequence of a string keeps some of its characters, in their order, but not necessarily next to each other.
+    Write `lcs(a, b)`, the length of the longest subsequence common to the strings `a` and `b`.
+
+    **Example**: `lcs("ABCBDAB", "BDCABA")` is 4, for the common subsequence `"BCBA"`.
+  initialCode
+    from functools import cache
+
+    def lcs(a, b):
+        pass
+  model
+    from functools import cache
+
+    def lcs(a, b):
+        @cache
+        def L(i, j):
+            if i == len(a) or j == len(b):
+                return 0
+            if a[i] == b[j]:
+                return 1 + L(i + 1, j + 1)
+            return max(L(i + 1, j), L(i, j + 1))
+        return L(0, 0)
+  check `lcs` is correct
+    lcs("ABCBDAB", "BDCABA")
+    lcs("", "ABC")
+    lcs("ABC", "ABC")
+    lcs("AGGTAB", "GXTXAYB")
+  check #fast
+    lcs("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")
+  solution
+    def table(a, b):
+        lengths = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+        for i in range(len(a) - 1, -1, -1):
+            for j in range(len(b) - 1, -1, -1):
+                if a[i] == b[j]:
+                    lengths[i][j] = 1 + lengths[i + 1][j + 1]
+                else:
+                    lengths[i][j] = max(lengths[i + 1][j], lengths[i][j + 1])
+        return lengths
+
+    def lcs(a, b):
+        return table(a, b)[0][0]
+
+exercise LcsString from PythonCode
+  skill algorithms/dynamic-programming/parent-pointers
+  prompt
+    **Parent pointers.** Write `lcs_string(a, b)`, which returns a longest common subsequence itself rather than its length.
+    At each step, follow the choice that gives the best value: when `a[i] == b[j]`, keep the character and move on in both strings; otherwise, leave out the character whose removal keeps the longest subsequence.
+
+    **Example**: `lcs_string("ABCBDAB", "BDCABA")` can return `"BCBA"` or `"BDAB"`: any common subsequence of length 4 is right.
+  initialCode
+    from functools import cache
+
+    def lcs_string(a, b):
+        pass
+  checker
+    def check(lcs_string, a, b):
+        from functools import cache
+        @cache
+        def best(i, j):
+            if i == len(a) or j == len(b):
+                return 0
+            if a[i] == b[j]:
+                return 1 + best(i + 1, j + 1)
+            return max(best(i + 1, j), best(i, j + 1))
+        def subsequence(s, t):
+            it = iter(t)
+            return all(c in it for c in s)
+        s = lcs_string(a, b)
+        if not isinstance(s, str):
+            return f"lcs_string({a!r}, {b!r}) should return a string, not {type(s).__name__}"
+        if not subsequence(s, a) or not subsequence(s, b):
+            return f"{s!r} is not a subsequence of both {a!r} and {b!r}"
+        if len(s) != best(0, 0):
+            return f"{s!r} has length {len(s)}, but the longest has length {best(0, 0)}"
+  check `lcs_string` is defined
+    lcs_string exists
+  check A longest common subsequence of `ABCBDAB` and `BDCABA`
+    lcs_string("ABCBDAB", "BDCABA")
+  check An empty string has none
+    lcs_string("", "ABC")
+  check On long strings
+    lcs_string("AGACTTTCAAAGATATGCTGGGTAGAGGTCGAGGTTATTA", "TTTGTTACCAATTCTCATTGTGTTTCGGAACTTGCGTTTT")
+  solution
+    def table(a, b):
+        lengths = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+        for i in range(len(a) - 1, -1, -1):
+            for j in range(len(b) - 1, -1, -1):
+                if a[i] == b[j]:
+                    lengths[i][j] = 1 + lengths[i + 1][j + 1]
+                else:
+                    lengths[i][j] = max(lengths[i + 1][j], lengths[i][j + 1])
+        return lengths
+
+    def lcs_string(a, b):
+        lengths = table(a, b)
+        common, i, j = "", 0, 0
+        while i < len(a) and j < len(b):
+            if a[i] == b[j]:
+                common += a[i]
+                i, j = i + 1, j + 1
+            elif lengths[i + 1][j] >= lengths[i][j + 1]:
+                i += 1
+            else:
+                j += 1
+        return common

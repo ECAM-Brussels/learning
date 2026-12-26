@@ -1,0 +1,105 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { DIRECTED, GRAPH, GRID } from './_graphs'
+
+exercise Distances from PythonCode
+  skill algorithms/graphs/bfs
+  prompt
+    Write `distances(graph, start)`, which returns a dictionary of the distance, in number of edges, from `start` to every vertex it can reach.
+
+    **Example**: with the graph of the slides, `distances(graph, "A")` is `{"A": 0, "B": 1, "C": 1, "D": 2, "E": 2, "F": 2, "G": 3}`.
+  initialCode
+    def distances(graph, start):
+        pass
+  model
+    def distances(graph, start):
+        dist = {start: 0}
+        queue = [start]
+        while queue:
+            u = queue.pop(0)
+            for v in graph[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    queue.append(v)
+        return dist
+  check The example
+    distances with GRAPH, 'A'
+  check From another vertex
+    distances with GRAPH, 'G'
+    distances with GRID, 'C'
+  check A directed graph, where some vertices are out of reach
+    distances with DIRECTED, 'a'
+    distances with DIRECTED, 'c'
+    distances with DIRECTED, 'f'
+  solution
+    from collections import deque
+
+    def distances(graph, start):
+        found = {start: 0}
+        queue = deque([start])
+        while queue:
+            vertex = queue.popleft()
+            for neighbour in graph.get(vertex, []):
+                if neighbour not in found:
+                    found[neighbour] = found[vertex] + 1
+                    queue.append(neighbour)
+        return found
+
+exercise ShortestPath from PythonCode
+  skill algorithms/graphs/bfs
+  prompt
+    **Bonus.** Write `shortest_path(graph, start, end)`, which returns a shortest path from `start` to `end`, as the list of its vertices, or `None` if `end` can't be reached.
+    Remember the vertex that discovered each vertex, its **parent**, then walk back from `end`.
+
+    **Example**: with the graph of the slides, `shortest_path(graph, "A", "G")` is `["A", "B", "E", "G"]`.
+    When there are several shortest paths, any of them is right.
+  initialCode
+    def shortest_path(graph, start, end):
+        pass
+  checker
+    def check(shortest_path, graph, start, end):
+        path = shortest_path(graph, start, end)
+        dist, queue = {start: 0}, [start]
+        for u in queue:
+            for v in graph[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    queue.append(v)
+        if end not in dist:
+            return None if path is None else f"{end} can't be reached from {start}, but the path is {path}"
+        if not path or path[0] != start or path[-1] != end:
+            return f"{path} doesn't go from {start} to {end}"
+        for u, v in zip(path, path[1:]):
+            if v not in graph[u]:
+                return f"{u} → {v} is not an edge"
+        if len(path) - 1 != dist[end]:
+            return f"{path} takes {len(path) - 1} edges, but {dist[end]} are enough"
+  check `shortest_path` is defined
+    shortest_path exists
+  check The example
+    shortest_path with GRAPH, 'A', 'G'
+  check Several shortest paths
+    shortest_path with GRID, 'A', 'F'
+  check From a vertex to itself
+    shortest_path with GRAPH, 'D', 'D'
+  check A directed graph
+    shortest_path with DIRECTED, 'g', 'f'
+  check Out of reach
+    shortest_path with DIRECTED, 'c', 'b'
+  solution
+    from collections import deque
+
+    def shortest_path(graph, start, end):
+        parent = {start: None}
+        queue = deque([start])
+        while queue:
+            vertex = queue.popleft()
+            for neighbour in graph.get(vertex, []):
+                if neighbour not in parent:
+                    parent[neighbour] = vertex
+                    queue.append(neighbour)
+        if end not in parent:
+            return None
+        path = [end]
+        while parent[path[-1]] is not None:
+            path.append(parent[path[-1]])
+        return path[::-1]

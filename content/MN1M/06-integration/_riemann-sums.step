@@ -1,0 +1,62 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise Midpoints from PythonCode
+  skill numerical/integration/partition
+  prompt
+    Donnez le **vecteur des points milieux** d'une partition de l'intervalle $[-2, 2]$ en $50$ intervalles.
+  check Le vecteur donné est correct
+    output equals
+      x = np.linspace(-2, 2, 51)
+      (x[:-1] + x[1:]) / 2
+    given
+      import numpy as np
+    mistake Pour 50 intervalles, il faut 51 points : `np.linspace(-2, 2, 50)` n’en fait que 49.
+      x = np.linspace(-2, 2, 50)
+      (x[:-1] + x[1:]) / 2
+    mistake Tu donnes les bornes des intervalles : le milieu de chacun est la moyenne de ses deux bornes.
+      np.linspace(-2, 2, 51)
+  solution
+    import numpy as np
+
+    x = np.linspace(-2, 2, 51)
+    (x[:-1] + x[1:]) / 2
+
+exercise RightEnds from PythonCode
+  skill numerical/integration/partition
+  prompt
+    Donnez les **bornes droites** d'une partition de l'intervalle $[-3, 1]$ en $70$ intervalles.
+  check Le vecteur donné est correct
+    output equals
+      x = np.linspace(-3, 1, 71)
+      x[1:]
+    given
+      import numpy as np
+    mistake `x[:-1]` donne les bornes gauches : les bornes droites commencent au deuxième point, `x[1:]`.
+      np.linspace(-3, 1, 71)[:-1]
+    mistake Pour 70 intervalles, il faut 71 points : `np.linspace(-3, 1, 70)` n’en fait que 69.
+      np.linspace(-3, 1, 70)[1:]
+    mistake Tu donnes tous les points de la partition : les bornes droites laissent de côté le premier.
+      np.linspace(-3, 1, 71)
+  solution
+    import numpy as np
+
+    x = np.linspace(-3, 1, 71)
+    x[1:]
+
+exercise PartitionStep from PythonCode
+  skill numerical/integration/partition
+  prompt
+    Donnez le **pas** d'une partition de l'intervalle $[-\pi, \pi]$ en $40$ intervalles.
+  check Le vecteur donné est correct
+    output equals (2 * np.pi) / 40
+    given
+      import numpy as np
+    mistake Avec 40 points, `np.linspace` fait 39 intervalles : pour 40 intervalles, il faut 41 points.
+      2 * np.pi / 39
+    mistake L’intervalle [−π, π] a une longueur de 2π, pas π.
+      np.pi / 40
+  solution
+    import numpy as np
+
+    x = np.linspace(-np.pi, np.pi, 41)
+    x[1] - x[0]

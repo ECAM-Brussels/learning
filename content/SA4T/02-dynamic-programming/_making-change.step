@@ -1,0 +1,88 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { fast } from './_tests'
+
+exercise MinCoins from PythonCode
+  skill algorithms/dynamic-programming/recurrence
+  prompt
+    Write `min_coins(coins, amount)`, the fewest coins that add up to `amount`, each value of `coins` being usable as many times as needed.
+    There is always a coin of 1, so every amount can be given.
+
+    **Example**: `min_coins([1, 3, 4], 6)` is 2, for 3 + 3, whereas taking the largest coin first gives 4 + 1 + 1.
+  initialCode
+    from functools import cache
+
+    def min_coins(coins, amount):
+        pass
+  model
+    from functools import cache
+
+    def min_coins(coins, amount):
+        @cache
+        def M(a):
+            if a == 0:
+                return 0
+            return 1 + min(M(a - c) for c in coins if c <= a)
+        return M(amount)
+  check `min_coins` is correct
+    min_coins([1, 3, 4], 6)
+    min_coins([1, 5, 10, 25], 63)
+    min_coins([1, 7, 10], 14)
+    min_coins([1, 2, 5], 0)
+  check #fast
+    min_coins([1, 5, 6, 9], 150)
+  solution
+    def min_coins(coins, amount):
+        fewest = [0] + [float("inf")] * amount
+        for total in range(1, amount + 1):
+            fewest[total] = 1 + min(fewest[total - coin] for coin in coins if coin <= total)
+        return fewest[amount]
+
+exercise CoinsUsed from PythonCode
+  skill algorithms/dynamic-programming/parent-pointers
+  prompt
+    **Parent pointers.** Write `coins_used(coins, amount)`, which returns the list of the coins to give rather than their number.
+    Remember, for each amount, the first coin of a best solution, then give it and continue with what is left.
+
+    **Example**: `coins_used([1, 3, 4], 6)` returns `[3, 3]`.
+  initialCode
+    from functools import cache
+
+    def coins_used(coins, amount):
+        pass
+  checker
+    def check(coins_used, coins, amount):
+        from functools import cache
+        @cache
+        def best(a):
+            if a == 0:
+                return 0
+            return 1 + min(best(a - c) for c in coins if c <= a)
+        used = list(coins_used(coins, amount))
+        if not all(c in coins for c in used):
+            return f"{used} contains a coin that is not in {coins}"
+        if sum(used) != amount:
+            return f"the coins {used} add up to {sum(used)}, not {amount}"
+        if len(used) != best(amount):
+            return f"{used} uses {len(used)} coins, but {best(amount)} are enough"
+  check `coins_used` is defined
+    coins_used exists
+  check Where greedy fails: 6 with 1, 3 and 4
+    coins_used([1, 3, 4], 6)
+  check Where greedy fails: 14 with 1, 7 and 10
+    coins_used([1, 7, 10], 14)
+  check A larger amount
+    coins_used([1, 5, 6, 9], 150)
+  solution
+    def coins_used(coins, amount):
+        fewest = [0] + [float("inf")] * amount
+        first = [0] * (amount + 1)
+        for total in range(1, amount + 1):
+            for coin in coins:
+                if coin <= total and fewest[total - coin] + 1 < fewest[total]:
+                    fewest[total] = fewest[total - coin] + 1
+                    first[total] = coin
+        used = []
+        while amount > 0:
+            used.append(first[amount])
+            amount -= first[amount]
+        return used
