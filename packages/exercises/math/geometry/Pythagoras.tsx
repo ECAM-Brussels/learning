@@ -1,4 +1,4 @@
-import { Attempt, Coach } from '@learning/components'
+import { Attempt } from '@learning/components'
 import {
   createDerivedStep,
   createStep,
@@ -154,18 +154,24 @@ export const PythagorasSquare = createStep({
     </>
   ),
   grade: (ctx) => ctx.inputs.square.isEqual(squareValue(ctx.data)),
-  feedback: (ctx) => (
-    <Show when={!ctx.correct}>
-      <Coach>
-        {tex.steps([
-          `${ctx.data.sides[ctx.data.missing]}^2`,
-          withNames(squareFormulas[ctx.data.missing], ctx.data.sides),
-          ...squareValue(ctx.data).steps(),
-        ])}
-      </Coach>
-      {ctx.next}
-    </Show>
-  ),
+  feedback: feedback({
+    guides: [
+      {
+        name: 'calculation',
+        then: (g) =>
+          g
+            .say((triangle) =>
+              tex.steps([
+                `${triangle.sides[triangle.missing]}^2`,
+                withNames(squareFormulas[triangle.missing], triangle.sides),
+                ...squareValue(triangle).steps(),
+              ]),
+            )
+            .moveOn(),
+        examples: [{ a: '3', b: '4', square: '49' }],
+      },
+    ],
+  }),
   name: 'math/geometry/Pythagoras/PythagorasSquare',
 })
 
@@ -304,16 +310,24 @@ export const PythagorasTheorem = createDerivedStep(MultipleChoice, {
       shuffle: true,
     }
   },
-  feedback: (choice) => (
-    <Show when={!choice.correct}>
-      <Coach>
-        C'est {tex`${withNames(relations.right, choice.data.sides)}`}
-        {'\u00a0'}: le carré de l'hypoténuse {tex`${choice.data.sides.c}`}, opposée à l'angle droit,
-        est la somme des carrés des deux autres côtés.
-      </Coach>
-      {choice.next}
-    </Show>
-  ),
+  feedback: feedback({
+    guides: [
+      {
+        name: 'theorem',
+        then: (g) =>
+          g
+            .say(({ sides }) => (
+              <>
+                C'est {tex`${withNames(relations.right, sides)}`}
+                {'\u00a0'}: le carré de l'hypoténuse {tex`${sides.c}`}, opposée à l'angle droit, est
+                la somme des carrés des deux autres côtés.
+              </>
+            ))
+            .moveOn(),
+        examples: [{ a: '3', b: '4', selection: ['lengths'] }],
+      },
+    ],
+  }),
   name: 'math/geometry/Pythagoras/PythagorasTheorem',
 })
 

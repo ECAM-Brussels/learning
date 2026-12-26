@@ -136,8 +136,9 @@ Sa suite (`then`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la
 | `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue                      |
 | `.on('found', (…) => …)`            | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
 | `.use(fragment)`                    | Déroule une suite partagée par plusieurs exercices (`fragment`)                                                   |
+| `.moveOn()`                         | En dernier : passe à la suite de l'exercice sans reposer la question, pour une correction à lire                  |
 
-La suite finit toujours par la question de départ, qu'elle n'écrit pas.
+La suite finit par la question de départ, qu'elle n'écrit pas, sauf après `.moveOn()`.
 Ce que seule la correction calcule, comme `reducible`, se calcule dans son `compute`,
 qui s'écrit comme celui de l'exercice mais ne calcule qu'après une mauvaise réponse.
 

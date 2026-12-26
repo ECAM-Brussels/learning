@@ -65,9 +65,11 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
   const answer: Record<string, string> = {}
   for (const name of inputNames) {
     const value = example[name]
-    if (typeof value !== 'string')
-      throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
-    answer[name] = value
+    // A selection, such as a multiple choice's, is ticked by its keys, as `answers` writes them.
+    if (Array.isArray(value) && value.every((key) => typeof key === 'string'))
+      answer[name] = value.join(', ')
+    else if (typeof value === 'string') answer[name] = value
+    else throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
   }
   const Step = step as unknown as Component<Record<string, unknown>>
   const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')

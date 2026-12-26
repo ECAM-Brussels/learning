@@ -285,9 +285,9 @@ describe('feedback', () => {
           },
           {
             name: 'taken',
-            // @ts-expect-error -- `expr` is a data field already.
             then: (g) =>
               g.each(
+                // @ts-expect-error -- `expr` is a data field already.
                 'expr',
                 () => [1],
                 (b) => b,
@@ -336,6 +336,36 @@ describe('feedback', () => {
                 ]),
             examples: [],
           },
+        ],
+      }),
+    })
+  })
+
+  test('moves on only at the end of a chain', () => {
+    createStep({
+      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+      prompt: () => null,
+      grade: () => true,
+      feedback: feedback({
+        guides: [
+          {
+            name: 'then-more',
+            // @ts-expect-error -- nothing follows `moveOn`.
+            then: (g) => g.moveOn().say(() => null),
+            examples: [],
+          },
+          {
+            name: 'in-each',
+            then: (g) =>
+              g.each(
+                'term',
+                ({ expr }) => [expr],
+                // @ts-expect-error -- moving on would leave the other items unasked.
+                (b) => b.moveOn(),
+              ),
+            examples: [],
+          },
+          { name: 'shown', then: (g) => g.say(() => null).moveOn(), examples: [] },
         ],
       }),
     })

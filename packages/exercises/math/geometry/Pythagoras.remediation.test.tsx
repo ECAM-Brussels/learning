@@ -14,6 +14,8 @@ import { OppositeSide } from './TrigonometricRatios'
 
 testFeedback(Pythagoras)
 testFeedback(PythagorasEquation)
+testFeedback(PythagorasSquare)
+testFeedback(PythagorasTheorem)
 
 describe("Pythagoras's feedback", () => {
   testConversation('a near miss, with a hint, then tried again', () => <Pythagoras a="3" b="4" />, [

@@ -64,7 +64,38 @@ const Sum = createStep({
 
 testFeedback(Sum)
 
+const Product = createStep({
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      {ctx.data.a} × {ctx.data.b} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a * ctx.data.b,
+  feedback: feedback({
+    guides: [
+      {
+        name: 'shown',
+        then: (g) => g.say(({ a, b }) => `C'était ${a * b}.`).moveOn(),
+        examples: [{ a: 2, b: 3, answer: '5' }],
+      },
+    ],
+  }),
+})
+
+testFeedback(Product)
+
 describe('a feedback written as its cases', () => {
+  testConversation(
+    'a correction to read, then what follows, without the question again',
+    () => (
+      <Product a={2} b={3}>
+        <Copy n={4} />
+      </Product>
+    ),
+    [answers(Product, '5'), shows("C'était 6."), answers(Copy, '4'), ends()],
+  )
+
   testConversation('each term, then the question again', () => <Sum a={2} b={3} />, [
     answers(Sum, '7'),
     shows('Recopie chaque terme.'),

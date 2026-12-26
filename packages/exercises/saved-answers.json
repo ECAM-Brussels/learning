@@ -354,6 +354,25 @@
     "correct": false
   },
   {
+    "step": "math/geometry/Pythagoras.tsx#PythagorasTheorem",
+    "data": {
+      "a": "3",
+      "b": "4",
+      "rotation": 0,
+      "names": "abc",
+      "missing": "c",
+      "sides": {
+        "a": "a",
+        "b": "b",
+        "c": "c"
+      }
+    },
+    "state": {
+      "selection": ["lengths"]
+    },
+    "correct": false
+  },
+  {
     "step": "math/geometry/Pythagoras.tsx#PythagorasSquare",
     "data": {
       "a": "3",

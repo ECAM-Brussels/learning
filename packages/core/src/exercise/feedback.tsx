@@ -64,6 +64,12 @@ export type Chain<Scope, DataInput> = {
   again: (data: (scope: Scope) => DataInput) => Chain<Scope, DataInput>
   /** A chain several steps share (`fragment`), then what follows. */
   use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput>
+  /**
+   * Ends the chain with what follows the step, rather than the question again:
+   * for a correction that the student only reads, such as a calculation shown, or a choice corrected.
+   * No final question follows.
+   */
+  moveOn: () => MovedOn
   /** The chain of the first branch that holds, as the first guide that holds, then what follows. */
   choose: (branches: Branch<Scope, DataInput>[]) => Chain<Scope, DataInput>
   /**
@@ -78,11 +84,14 @@ export type Chain<Scope, DataInput> = {
   ) => Chain<Scope, DataInput>
 }
 
+/** A chain ended by `moveOn`, which nothing follows. */
+export type MovedOn = { readonly movedOn: true }
+
 /** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
 export type Branch<Scope, DataInput> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
-  then: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput>
+  then: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
 }
 
 /**
@@ -152,7 +161,7 @@ export type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
 export type Guide<Scope, T extends StepTypes> = {
   name: string
   when?: (scope: Scope) => MaybeAsync<boolean>
-  then: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']>
+  then: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']> | MovedOn
   examples: Example<T>[]
 }
 
@@ -200,7 +209,9 @@ export type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<AskedS
         /** What the coach says once the student has picked a choice, when the answer came from it. */
         tip?: Text<Scope>
         /** The scaffold when the answer comes from it, instead of the first guide that holds. */
-        then?: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']>
+        then?: (
+          chain: GuideChain<Scope, T['dataInput']>,
+        ) => Chain<unknown, T['dataInput']> | MovedOn
       }
   )
 
@@ -243,6 +254,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
 type Op =
   | { kind: 'on'; name: string; value?: (scope: object) => unknown }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
+  | { kind: 'moveOn' }
   | { kind: 'show'; content: (scope: object) => JSX.Element }
   | {
       kind: 'each'
@@ -272,6 +284,9 @@ class Recorder {
   }
   say(text: (scope: object) => JSX.Element) {
     return this.add({ kind: 'say', text })
+  }
+  moveOn() {
+    return this.add({ kind: 'moveOn' })
   }
   show(content: (scope: object) => JSX.Element) {
     return this.add({ kind: 'show', content })
@@ -449,15 +464,18 @@ const show = (text: AnyText | undefined, scope: object) =>
 
 type Self = Component<{ data?: unknown; note?: string; children?: JSX.Element }>
 
+/** Where a chain goes back to: its step asked again (`Self`), or what follows the step (`next`), by `moveOn`. */
+type Ends = { Self: Self; next: () => JSX.Element }
+
 /**
  * Renders a chain from its `index`th step: each step asked holds what follows,
- * and the question again ends it, followed by `end` once right.
+ * and the question again ends it, followed by `end` once right; `moveOn` ends it with what follows the step instead.
  */
 function play(
   ops: readonly Op[],
   index: number,
   scope: Record<string, unknown>,
-  Self: Self,
+  to: Ends,
   end: () => JSX.Element,
 ): JSX.Element {
   const op = ops[index]
@@ -468,21 +486,21 @@ function play(
         ops,
         index + 1,
         op.value ? { ...scope, [op.name]: op.value(scope) } : scope,
-        Self,
+        to,
         end,
       )
     case 'say':
       return (
         <>
           <Coach>{op.text(scope)}</Coach>
-          {play(ops, index + 1, scope, Self, end)}
+          {play(ops, index + 1, scope, to, end)}
         </>
       )
     case 'show':
       return (
         <>
           {op.content(scope)}
-          {play(ops, index + 1, scope, Self, end)}
+          {play(ops, index + 1, scope, to, end)}
         </>
       )
     case 'each': {
@@ -491,8 +509,8 @@ function play(
         // Each item's chain ends with the next item's, and the last with what follows the list.
         const from = (i: number): JSX.Element =>
           i === items().length
-            ? play(ops, index + 1, scope, Self, end)
-            : play(op.ops, 0, { ...scope, [op.name]: items()[i] }, Self, () => from(i + 1))
+            ? play(ops, index + 1, scope, to, end)
+            : play(op.ops, 0, { ...scope, [op.name]: items()[i] }, to, () => from(i + 1))
         return <>{from(0)}</>
       }
       return <Items />
@@ -510,7 +528,7 @@ function play(
           },
           { name: 'feedback-choose' },
         )
-        return <>{play([...chosen(), ...rest], 0, scope, Self, end)}</>
+        return <>{play([...chosen(), ...rest], 0, scope, to, end)}</>
       }
       return <Chosen />
     }
@@ -527,15 +545,17 @@ function play(
               ops,
               index + 1,
               name ? { ...scope, [name]: { ...answered.computed, ...answered.inputs } } : scope,
-              Self,
+              to,
               end,
             )
           }
         </Step>
       )
     }
+    case 'moveOn':
+      return to.next()
     case 'again':
-      return <Self data={op.data(scope)}>{play(ops, index + 1, scope, Self, end)}</Self>
+      return <to.Self data={op.data(scope)}>{play(ops, index + 1, scope, to, end)}</to.Self>
   }
 }
 
@@ -632,25 +652,35 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
               </Match>
               <Match when={true}>
                 <ScaffoldDepth value={depth + 1}>
-                  {play(found().ops, 0, found().scope, ctx.Self, () => (
-                    <ScaffoldDepth value={depth}>
-                      <ctx.Self note="scaffold">
-                        <Show when={depth === 0 && found().found.length > 0} fallback={ctx.next}>
-                          <FinalQuestion
-                            ask={
-                              run.ask?.(found().scope) ?? (
-                                <p>D'où venait ta première réponse{'\u202f'}?</p>
-                              )
-                            }
-                            found={offer(found().found, found().scope)}
-                            others={offer(found().others, found().scope)}
-                          >
-                            {ctx.next}
-                          </FinalQuestion>
-                        </Show>
-                      </ctx.Self>
-                    </ScaffoldDepth>
-                  ))}
+                  {play(
+                    found().ops,
+                    0,
+                    found().scope,
+                    {
+                      Self: ctx.Self,
+                      // What follows the step isn't part of its scaffold: its own steps keep their final question.
+                      next: () => <ScaffoldDepth value={depth}>{ctx.next}</ScaffoldDepth>,
+                    },
+                    () => (
+                      <ScaffoldDepth value={depth}>
+                        <ctx.Self note="scaffold">
+                          <Show when={depth === 0 && found().found.length > 0} fallback={ctx.next}>
+                            <FinalQuestion
+                              ask={
+                                run.ask?.(found().scope) ?? (
+                                  <p>D'où venait ta première réponse{'\u202f'}?</p>
+                                )
+                              }
+                              found={offer(found().found, found().scope)}
+                              others={offer(found().others, found().scope)}
+                            >
+                              {ctx.next}
+                            </FinalQuestion>
+                          </Show>
+                        </ctx.Self>
+                      </ScaffoldDepth>
+                    ),
+                  )}
                 </ScaffoldDepth>
               </Match>
             </Switch>
