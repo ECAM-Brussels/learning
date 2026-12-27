@@ -116,9 +116,9 @@ export type AnyReaction<S extends string = string, E extends Element = Element> 
    * @example
    * reaction('2H2 + O2 -> 2H2O').coefficient('H2O') // 2
    */
-  coefficient(species: S): number
+  coefficient: (species: S) => number
   /** Whether each element, and the charge, are the same on both sides. */
-  isBalanced(): boolean
+  isBalanced: () => boolean
   /**
    * The elements, and the charge, that differ between the sides: empty when balanced.
    *
@@ -126,7 +126,7 @@ export type AnyReaction<S extends string = string, E extends Element = Element> 
    * reaction('Fe + O2 -> Fe2O3').imbalance()
    * // { elements: { O: { reactants: 2, products: 3 }, Fe: { reactants: 1, products: 2 } } }
    */
-  imbalance(): Imbalance<E>
+  imbalance: () => Imbalance<E>
   /**
    * The same species with the smallest whole coefficients that balance them.
    * Throws when no coefficients balance them, or when several unrelated ones do.
@@ -134,19 +134,19 @@ export type AnyReaction<S extends string = string, E extends Element = Element> 
    * @example
    * reaction('Fe + O2 -> Fe2O3').balance().toString() // 4Fe + 3O2 -> 2Fe2O3
    */
-  balance(): AnyReaction<S, E>
+  balance: () => AnyReaction<S, E>
   /**
    * Whether the other reaction has the same species on the same sides, written the same way,
    * with coefficients in the same proportions: `H2 + 1/2 O2 -> H2O` and `2H2 + O2 -> 2H2O`.
    */
-  isEquivalent<const T extends string>(other: AnyReaction | CheckReaction<T>): boolean
+  isEquivalent: <const T extends string>(other: AnyReaction | CheckReaction<T>) => boolean
   /** Whether the coefficients are whole numbers without a common factor. */
-  isSimplest(): boolean
+  isSimplest: () => boolean
   /**
    * What differs from the expected reaction, from the most telling, empty when they are equivalent:
    * see `ReactionIssue`, and `describe` for the feedback in French.
    */
-  diagnose<const T extends string>(expected: AnyReaction | CheckReaction<T>): ReactionIssue<E>[]
+  diagnose: <const T extends string>(expected: AnyReaction | CheckReaction<T>) => ReactionIssue<E>[]
   /**
    * How much of a species reacts or forms, given how much of another does, in a balanced reaction:
    * an amount in mol, or a mass if `unit` measures one.
@@ -155,12 +155,12 @@ export type AnyReaction<S extends string = string, E extends Element = Element> 
    * reaction('4Fe + 3O2 -> 2Fe2O3').stoichiometry({ given: ['Fe', ['5.585', 'g']], find: 'Fe2O3', unit: 'g' })
    * // 7.985 g
    */
-  stoichiometry(options: { given: [S, QuantityLike]; find: S; unit?: string }): Quantity
+  stoichiometry: (options: { given: [S, QuantityLike]; find: S; unit?: string }) => Quantity
   /** The reaction in LaTeX, with upright formulas and a long arrow. */
-  latex(): string
+  latex: () => string
   /** The reaction in plain text, the same for every way of writing it, without states: `2H2 + O2 -> 2H2O`. */
-  toString(): string
-  toJSON(): string
+  toString: () => string
+  toJSON: () => string
 }
 
 /** A chemical reaction; `S` is the union of its species, and `E` of its elements, when it is written in the code. */

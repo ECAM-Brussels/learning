@@ -22,10 +22,10 @@ type StepScope<T extends StepTypes, B, A> = Simplify<T['data'] & T['inputs'] & M
  * each reads the scope and the values declared before it.
  */
 type FeedbackValues<Scope, Found = Nothing> = {
-  answered<N extends string, V>(
+  answered: <N extends string, V>(
     name: N & Fresh<N, Scope & Found>,
     compute: (scope: Simplify<Scope & Found>) => MaybeAsync<V>,
-  ): FeedbackValues<Scope, Simplify<Found & Record<N, V>>>
+  ) => FeedbackValues<Scope, Simplify<Found & Record<N, V>>>
 }
 
 /**

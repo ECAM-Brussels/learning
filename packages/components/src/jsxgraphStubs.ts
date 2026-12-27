@@ -23,6 +23,6 @@ export function drag(point: JXG.Point, to: [number, number]) {
   // The board updates the dragged element before firing `drag`, e.g. so that a glider knows its position.
   point.update()
   ;(
-    point as unknown as { triggerEventHandlers(e: string[], a: unknown[]): void }
+    point as unknown as { triggerEventHandlers: (e: string[], a: unknown[]) => void }
   ).triggerEventHandlers(['drag'], [{}])
 }

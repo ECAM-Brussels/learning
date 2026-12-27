@@ -273,32 +273,32 @@ export type AnyFormula = {
    * @example
    * formula('H2O').molarMass() // 18.015 g/mol
    */
-  molarMass(): Quantity
+  molarMass: () => Quantity
   /**
    * The amount of substance in a mass of it.
    *
    * @example
    * formula('H2O').amount(['36.03', 'g']) // 2 mol
    */
-  amount(mass: QuantityLike): Quantity
+  amount: (mass: QuantityLike) => Quantity
   /**
    * The mass of an amount of substance.
    *
    * @example
    * formula('H2O').mass(['2', 'mol']) // 36.03 g
    */
-  mass(amount: QuantityLike): Quantity
+  mass: (amount: QuantityLike) => Quantity
   /**
    * Whether the other formula is written the same way, notation aside,
    * with the same charge, and the same state if both give one:
    * `SO4^{2-}` and `SO₄²⁻` are equal, but not `C2H4O2` and `CH3COOH`.
    */
-  isEqual<const S extends string>(other: AnyFormula | CheckFormula<S>): boolean
+  isEqual: <const S extends string>(other: AnyFormula | CheckFormula<S>) => boolean
   /**
    * Whether the other formula has the same atoms and charge, however it is written:
    * `C2H4O2` and `CH3COOH`, or two isomers.
    */
-  hasSameComposition<const S extends string>(other: AnyFormula | CheckFormula<S>): boolean
+  hasSameComposition: <const S extends string>(other: AnyFormula | CheckFormula<S>) => boolean
   /**
    * What differs from the expected formula, from the most telling, empty when they are equal:
    * see `FormulaIssue`, and `describe` for the feedback in French.
@@ -307,17 +307,17 @@ export type AnyFormula = {
    * formula('CO').diagnose('Co') // [{ code: 'case', expected: 'Co' }]
    * formula('C2H4O2').diagnose('CH3COOH') // [{ code: 'writing', expected: 'CH3COOH' }]
    */
-  diagnose<const S extends string>(expected: AnyFormula | CheckFormula<S>): FormulaIssue[]
+  diagnose: <const S extends string>(expected: AnyFormula | CheckFormula<S>) => FormulaIssue[]
   /**
    * The formula in LaTeX, upright, with subscripts and the charge as a superscript.
    *
    * @example
    * formula('SO4^2-').latex() // \mathrm{SO_{4}^{2-}}
    */
-  latex(): string
+  latex: () => string
   /** The formula in plain text, the same for every way of writing it, without its state: `SO4^2-`. */
-  toString(): string
-  toJSON(): string
+  toString: () => string
+  toJSON: () => string
 }
 
 /** A chemical formula; `E` is the union of its elements when it is written in the code. */
