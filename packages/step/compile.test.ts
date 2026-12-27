@@ -746,6 +746,63 @@ describe('the mistakes a .step file could hide', () => {
   })
 })
 
+describe('a text that several cases say', () => {
+  const compile = (lines: string[], report?: (error: StepError) => void) =>
+    compileStep(
+      [
+        'step S',
+        '  data D',
+        "  inputs { attempt: 'exact' }",
+        '  prompt',
+        '    attempt [attempt]',
+        '  grade attempt.isEqual(1)',
+        '  feedback',
+        ...lines,
+        '',
+      ].join('\n'),
+      'S.step',
+      report,
+    ).code
+
+  test('is written where it is said, its values those of its arguments', () => {
+    const code = compile([
+      '    mistake twice',
+      '      when attempt.isEqual(2)',
+      "      example { attempt: '2' }",
+      '      tell #squareOf(attempt)',
+      'text squareOf(side)',
+      '  Ta réponse est-elle $#side^2$\u202f?',
+    ])
+    expect(code).toContain(
+      'tell: (scope) => ((scope) => <>Ta réponse est-elle {$tex`${scope.side}^2`}',
+    )
+    expect(code).toContain(')($flatScope({ side: scope.attempt, }, scope))')
+  })
+
+  test('is refused with other arguments than it takes, inside a sentence, or said by nothing', () => {
+    const tell = (text: string) => [
+      '    mistake twice',
+      '      when attempt.isEqual(2)',
+      "      example { attempt: '2' }",
+      `      tell ${text}`,
+      'text squareOf(side)',
+      '  Le carré de $#side$.',
+    ]
+    expect(() => compile(tell('#squareOf'))).toThrow(
+      '`squareOf` takes side: write `#squareOf(side)`',
+    )
+    const errors: string[] = []
+    compile(tell('Non : #squareOf(attempt)'), (error) => errors.push(error.message))
+    expect(errors[0]).toStartWith('Write `#squareOf` alone on the line of what the coach says')
+    errors.length = 0
+    compile(
+      ['    guide g', "      example { attempt: '2' }", '      say Non.', 'text unsaid', '  Rien.'],
+      (error) => errors.push(error.message),
+    )
+    expect(errors).toEqual(['`unsaid` is said by nothing: remove it'])
+  })
+})
+
 test("refuses a mistake's `again` written as before, which is `tell again`", () => {
   const source = [
     'step S',

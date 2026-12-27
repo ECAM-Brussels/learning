@@ -161,27 +161,28 @@ comme une figure montrée sous condition :
 
 ## Les clauses
 
-| Clause                                                                             | Où                  | Ce qu'elle donne                                       |
-| ---------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------ |
-| `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                     |
-| `data`, `data … as x`, `inputs`                                                    | `step`              | les schémas de ses données et de ses réponses          |
-| `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse         |
-| `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                        |
-| `grade`                                                                            | `step`              | la correction                                          |
-| `options`                                                                          | `step`              | les options par défaut, `video`…                       |
-| `migration`, `migration rename a to b`                                             | `step`              | une migration des réponses enregistrées                |
-| `then`                                                                             | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu      |
-| `x = …`                                                                            | `feedback`          | une valeur que seuls les cas lisent                    |
-| `answer`, `accept`, `ask`                                                          | `feedback`          | la bonne réponse, d'autres justes, la question finale  |
-| `exampleData`                                                                      | `feedback`          | les données des exemples qui n'écrivent que la réponse |
-| `explain`, `mistake`, `guide`                                                      | `feedback`          | un cas, nommé                                          |
-| `correct`                                                                          | `feedback`          | ce que dit le coach après une réponse juste            |
-| `when`, `example`                                                                  | un cas              | quand il s'applique, et une réponse qui y mène         |
-| `possible if`                                                                      | `mistake`           | si l'erreur peut se produire avec ces données          |
-| `when x = …`, `when x`                                                             | `guide`             | une valeur qui doit exister, que la suite lit          |
-| `tell`, `tell again`, `hint`, `description`, `tip`                                 | `mistake`           | ce que dit le coach, et l'erreur décrite               |
-| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `if`, `move on` | `guide`, `fragment` | les étapes d'un guidage                                |
-| `helpers`                                                                          | le fichier          | la fin de l'exercice : ses fonctions, en dessous       |
+| Clause                                                                             | Où                  | Ce qu'elle donne                                         |
+| ---------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------- |
+| `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                       |
+| `data`, `data … as x`, `inputs`                                                    | `step`              | les schémas de ses données et de ses réponses            |
+| `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse           |
+| `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                          |
+| `grade`                                                                            | `step`              | la correction                                            |
+| `options`                                                                          | `step`              | les options par défaut, `video`…                         |
+| `migration`, `migration rename a to b`                                             | `step`              | une migration des réponses enregistrées                  |
+| `then`                                                                             | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu        |
+| `x = …`                                                                            | `feedback`          | une valeur que seuls les cas lisent                      |
+| `answer`, `accept`, `ask`                                                          | `feedback`          | la bonne réponse, d'autres justes, la question finale    |
+| `exampleData`                                                                      | `feedback`          | les données des exemples qui n'écrivent que la réponse   |
+| `explain`, `mistake`, `guide`                                                      | `feedback`          | un cas, nommé                                            |
+| `correct`                                                                          | `feedback`          | ce que dit le coach après une réponse juste              |
+| `when`, `example`                                                                  | un cas              | quand il s'applique, et une réponse qui y mène           |
+| `possible if`                                                                      | `mistake`           | si l'erreur peut se produire avec ces données            |
+| `when x = …`, `when x`                                                             | `guide`             | une valeur qui doit exister, que la suite lit            |
+| `tell`, `tell again`, `hint`, `description`, `tip`                                 | `mistake`           | ce que dit le coach, et l'erreur décrite                 |
+| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `if`, `move on` | `guide`, `fragment` | les étapes d'un guidage                                  |
+| `fragment nom`, `text nom(valeur)`                                                 | le fichier          | une suite d'étapes, un texte que plusieurs cas partagent |
+| `helpers`                                                                          | le fichier          | la fin de l'exercice : ses fonctions, en dessous         |
 
 Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
 ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…), par `mistake from distanceMistakes.lengthsAdded`.
@@ -194,6 +195,11 @@ il lit les noms de l'exercice qui l'utilise (`use nom`),
 et son nom, survolé, montre ceux qu'il peut lire, avec leur type.
 Seul un fragment qu'un autre fichier utilise, ou qui pose un exercice qui l'utilise, nomme le type de sa portée :
 `fragment sidesOfAngle: AngleTriangleData`, un type écrit parmi les fonctions, sous `helpers`.
+Un `text nom` partage ce que dit le coach, en prose, écrit lui aussi après les exercices :
+un cas le dit par `#nom`, seul sur sa ligne, `tip #markHypotenuse`,
+et son nom, survolé, montre ce qu'il dit.
+Il peut prendre des valeurs, `text squareHint(side)`, que le cas donne, `hint #squareHint(missingSide)`.
+Ce qu'un autre fichier dit aussi reste un composant sous `helpers`, comme `<NegativeHint />`.
 `data PythagorasData as triangle`, ou `fragment backToTheorem: Triangle as triangle`, nomme la portée tout entière,
 pour la donner d'un coup à une fonction ou à un composant : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`.
 Une vérification peut attendre SymAPI : `grade`, `when`, `possible if` et les valeurs l'attendent seuls,

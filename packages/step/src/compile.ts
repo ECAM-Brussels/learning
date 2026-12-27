@@ -70,7 +70,7 @@ function splitConditions(text: string) {
 }
 
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
-const blocks = new Set(['step', 'fragment', 'exercise'])
+const blocks = new Set(['step', 'fragment', 'exercise', 'text'])
 
 /** The clauses that say which case of a feedback this is, written before what the coach does. */
 const caseIdentity = new Set(['description', 'possible if', 'when', 'example'])
@@ -136,7 +136,6 @@ function splitTopLevel(text: string) {
   return parts
 }
 
-/** A line that defines a value, `name = expression`, which no keyword starts. */
 /**
  * A value a line defines; or, `shared`, the values a case shared by several steps adds (`caseValues`),
  * `text` being its helper's name, which `mistake name from helper` reads.
@@ -361,6 +360,14 @@ export function compileStep(
       if (error instanceof ProseError) fail(error.message, start + error.offset)
       throw error
     }
+    for (const use of text.matchAll(/#(\w+)/g))
+      if (sharedTexts.has(use[1]!))
+        report(
+          new StepError(
+            `Write \`#${use[1]}\` alone on the line of what the coach says, \`tip #${use[1]}\`: a text stands for all of it`,
+            start + use.index,
+          ),
+        )
     if (lang === 'fr')
       for (const issue of checkProse(text))
         report(new StepError(issue.message, start + issue.offset))
@@ -459,24 +466,70 @@ export function compileStep(
     return i
   }
 
+  /** Lines of prose as JSX children, or the lines that `if` chooses among them. */
+  const branch = (lines: Line[]): void => {
+    if (lines[0]?.keyword === 'if') {
+      const read = conditional(lines, branch)
+      if (read < lines.length)
+        fail('Only `else` follows the lines that `if` chooses', lines[read]!.start)
+      return
+    }
+    const last = lines.at(-1)!
+    prose(source.slice(lines[0]!.start, lastLine(last).end), lines[0]!.start, 'children')
+  }
+
+  /** The texts that several cases share, `text sizeCheck` or `text squareHint(side)`, by name. */
+  const sharedTexts = new Map<string, { line: Line; params: string[] }>()
+  const usedTexts = new Set<string>()
+
+  /**
+   * A shared text where `#sizeCheck` or `#squareHint(missingSide)` stands alone in a clause:
+   * its lines, written there, read the scope there, with its parameters as values of the arguments.
+   */
+  const sharedText = (line: Line) => {
+    const { text, start } = clause(line)
+    const use = /^#(\w+)(?:\(([\s\S]*)\))?\s*$/.exec(text)
+    const shared = use && sharedTexts.get(use[1]!)
+    if (!use || !shared) return false
+    const [, name, argumentText] = use as unknown as [string, string, string | undefined]
+    const args = argumentText?.trim() ? splitTopLevel(argumentText) : []
+    if (args.length !== shared.params.length)
+      fail(
+        `\`${name}\` takes ${shared.params.length === 0 ? 'nothing' : shared.params.join(', ')}: write \`#${name}${shared.params.length === 0 ? '' : `(${shared.params.join(', ')})`}\``,
+        start,
+      )
+    usedTexts.add(name)
+    copiedRegions.push([shared.line.start, lastLine(shared.line).end])
+    out.emit('(scope) => ', line.start)
+    withCaseValues(() => {
+      out.emit('((scope) => <>')
+      branch(shared.line.children)
+      out.emit('</>)(')
+      if (args.length === 0) out.emit('scope')
+      else {
+        out.emit('$flatScope({ ')
+        const argumentsStart = start + text.indexOf('(') + 1
+        args.forEach((argument, i) => {
+          out.emit(`${shared.params[i]}: `)
+          expression(argument.text, argumentsStart + argument.start)
+          out.emit(', ')
+        })
+        out.emit('}, scope)')
+      }
+      out.emit(')')
+    })
+    return true
+  }
+
   /** What the coach says, a function of the scope: the clause's text, or the lines that `if` chooses below it. */
   const textFunction = (line: Line) => {
+    if (sharedText(line)) return
     if (line.rest !== '' || line.children[0]?.keyword !== 'if') {
       const { text, start } = clause(line)
       proseFunction(text, start)
       return
     }
     out.emit('(scope) => ', line.start)
-    const branch = (lines: Line[]): void => {
-      if (lines[0]?.keyword === 'if') {
-        const read = conditional(lines, branch)
-        if (read < lines.length)
-          fail('Only `else` follows the lines that `if` chooses', lines[read]!.start)
-        return
-      }
-      const last = lines.at(-1)!
-      prose(source.slice(lines[0]!.start, lastLine(last).end), lines[0]!.start, 'children')
-    }
     withCaseValues(() => {
       out.emit('<>')
       branch(line.children)
@@ -1930,16 +1983,31 @@ export function compileStep(
 
   for (const line of lines)
     if (line.keyword === 'fragment' && /^\w+$/.test(line.rest)) copiedFragments.set(line.rest, line)
+  for (const line of lines.filter((l) => l.keyword === 'text')) {
+    const match = /^(\w+)(?:\(([^)]*)\))?$/.exec(line.rest)
+    if (!match)
+      fail('Write `text name`, or `text name(value, …)`, then its lines below it', line.restStart)
+    if (line.children.length === 0) fail('Write its lines below it, indented', line.start)
+    const params = match![2]?.split(',').map((param) => param.trim()) ?? []
+    for (const param of params)
+      if (!/^[A-Za-z_]\w*$/.test(param))
+        fail(`Name each value it takes: \`${param}\``, line.restStart)
+    sharedTexts.set(match![1]!, { line, params })
+  }
 
   for (const line of lines) {
     if (line.keyword === 'step') step(line)
     else if (line.keyword === 'fragment') fragment(line)
     else if (line.keyword === 'exercise') exercise(line)
-    else out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
+    else if (line.keyword !== 'text')
+      out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
   for (const [name, fragment] of copiedFragments)
     if (!usedFragments.has(name))
       report(new StepError(`\`${name}\` is used by nothing: remove it`, fragment.restStart))
+  for (const [name, text] of sharedTexts)
+    if (!usedTexts.has(name))
+      report(new StepError(`\`${name}\` is said by nothing: remove it`, text.line.restStart))
   refuseCycles(asks, fail)
   return out
 }

@@ -215,6 +215,10 @@ fragment backToTheorem
     say Remplace les côtés connus par leurs longueurs.
     ask PythagorasSquare sameTriangle(triangle)
 
+/** What the coach advises after another side taken for the hypotenuse: mark it on the figure first. */
+text markHypotenuse
+  Marque l'hypoténuse sur la figure avant d'écrire le théorème.
+
 helpers
 
 /** The square of each side from the other two, the legs `a` and `b` and the hypotenuse `c`: `c^2 = a^2 + b^2`, `a^2 = c^2 - b^2`… */
@@ -280,9 +284,6 @@ const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 /** What the coach advises after a square or a negative length given for a length: compare it with the sides of the figure. */
 export const sizeCheck =
   "Compare ta réponse aux côtés de la figure\u00a0: l'hypoténuse est le plus long, mais elle est plus courte que les deux autres mis bout à bout."
-
-/** What the coach advises after another side taken for the hypotenuse: mark it on the figure first. */
-export const markHypotenuse = "Marque l'hypoténuse sur la figure avant d'écrire le théorème."
 
 /** What the coach asks after a square given for a length: « Ta réponse est-elle r, ou r² ? ». */
 export function SquareHint(props: { name: string }) {

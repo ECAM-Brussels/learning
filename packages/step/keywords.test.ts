@@ -1,7 +1,14 @@
 import { $ } from 'bun'
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { describeKeyword, keywords, listKeywords, texts } from './src/keywords'
+import {
+  describeKeyword,
+  describeText,
+  keywords,
+  listKeywords,
+  listTexts,
+  texts,
+} from './src/keywords'
 import { parseLines, type Line } from './src/parse'
 
 const source = [
@@ -63,7 +70,7 @@ describe('listKeywords', () => {
   test('offers the keywords of the block that the indentation puts the line in', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
-    expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'exercise'])
+    expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
     for (const name of ['tell', 'hint', 'description', 'when', 'example', 'say', 'ask'])
@@ -142,3 +149,29 @@ for (const name of listed.split('\n').filter(Boolean))
     )
     expect(undocumented.map((line) => line.keyword)).toEqual([])
   })
+
+describe('a shared text', () => {
+  const source = [
+    'step S',
+    '  feedback',
+    '    mistake m',
+    '      tip #squareHint(side)',
+    '',
+    '/** What the coach asks after a square given for a length. */',
+    'text squareHint(side)',
+    '  Ta réponse est-elle $#side$, ou $#side^2$\u202f?',
+    '',
+  ].join('\n')
+
+  test('shows on hover what it says, with its doc comment', () => {
+    const described = describeText(source, source.indexOf('#squareHint') + 3)
+    expect(described?.text).toBe(
+      'What the coach asks after a square given for a length.\n\n```step\ntext squareHint(side)\n  Ta réponse est-elle $#side$, ou $#side^2$\u202f?\n```',
+    )
+    expect(describeText(source, source.indexOf('(side)') + 2)).toBeUndefined()
+  })
+
+  test('is offered after #, by its name and the values it takes', () => {
+    expect(listTexts(source).map((text) => text.signature)).toEqual(['squareHint(side)'])
+  })
+})

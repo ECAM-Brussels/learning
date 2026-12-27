@@ -10,7 +10,7 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
-import { describeKeyword, listKeywords } from '@learning/step/keywords'
+import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
@@ -252,16 +252,36 @@ function startStepServer(context: vscode.ExtensionContext) {
 /** What a keyword of a `.step` file does (`@learning/step/keywords`). */
 const stepKeywordHover: vscode.HoverProvider = {
   provideHover(document, position) {
-    const described = describeKeyword(document.getText(), document.offsetAt(position))
+    const source = document.getText()
+    const offset = document.offsetAt(position)
+    const described = describeKeyword(source, offset) ?? describeText(source, offset)
     if (!described) return undefined
     return new vscode.Hover(new vscode.MarkdownString(described.text), toRange(document, described))
   },
 }
 
-/** The keywords a line of a `.step` file may start with, in the block its indentation puts it in. */
+/** The keywords a line of a `.step` file may start with, in the block its indentation puts it in, and its texts after `#`. */
 const stepKeywordCompletion: vscode.CompletionItemProvider = {
   provideCompletionItems(document, position) {
     const line = document.lineAt(position.line).text.slice(0, position.character)
+    // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
+    if (/(?:^|[^\\])#\w*$/.test(line))
+      return listTexts(document.getText()).map((text) => {
+        const item = new vscode.CompletionItem(text.signature, vscode.CompletionItemKind.Text)
+        // `squareHint(side)` with a placeholder for each value it takes.
+        item.insertText = new vscode.SnippetString(
+          text.signature.replace(
+            /\(([^)]*)\)/,
+            (_, params: string) =>
+              `(${params
+                .split(',')
+                .map((param, i) => `\${${i + 1}:${param.trim()}}`)
+                .join(', ')})`,
+          ),
+        )
+        item.documentation = new vscode.MarkdownString(`${text.doc ?? ''}\n\n${text.said}`)
+        return item
+      })
     if (!/^\s*[a-z]*$/.test(line)) return undefined
     return listKeywords(document.getText(), document.offsetAt(position)).map((keyword) => {
       const item = new vscode.CompletionItem(keyword.name, vscode.CompletionItemKind.Keyword)
@@ -652,7 +672,7 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
     vscode.languages.registerHoverProvider('step', stepKeywordHover),
-    vscode.languages.registerCompletionItemProvider('step', stepKeywordCompletion),
+    vscode.languages.registerCompletionItemProvider('step', stepKeywordCompletion, '#'),
     vscode.languages.registerHoverProvider('mdx', skillHover),
     vscode.languages.registerCompletionItemProvider('mdx', completion, '<', ':', '"', '/'),
     vscode.languages.registerDocumentSymbolProvider('mdx', symbols),

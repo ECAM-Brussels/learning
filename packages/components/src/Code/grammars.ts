@@ -275,7 +275,7 @@ export const stepLanguage: LanguageRegistration = {
     },
     {
       // `fragment breakDown: { … }` gives the type of the scope it reads.
-      begin: '^(step|fragment|exercise)\\b\\s*(\\w+)?(.*)$',
+      begin: '^(step|fragment|exercise|text)\\b\\s*(\\w+)?(.*)$',
       end: '^(?=\\S)',
       beginCaptures: {
         1: { name: 'storage.type.step' },

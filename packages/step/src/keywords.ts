@@ -7,7 +7,7 @@ const chains = ['guide', 'each', 'fragment', 'mistake', 'scaffold']
 export const texts = ['tell', 'tell again', 'hint', 'description', 'tip', 'say', 'show', 'ask']
 
 /** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch; in a chain, steps. */
-const choosing = ['prompt', ...texts, 'if', 'else']
+const choosing = ['prompt', ...texts, 'if', 'else', 'text']
 
 /**
  * A keyword of `.step` files: the blocks it may be written in (`top` for the file itself),
@@ -39,6 +39,13 @@ export const keywords: Keyword[] = [
       "Une suite d'étapes de guidage que plusieurs cas partagent : un guidage ou une erreur la déroule par `use`. Écrivez-la après les exercices du fichier.\n\nElle lit les noms de l'exercice qui l'utilise : survolez son nom pour voir lesquels, avec leur type. Seul un fragment qu'un autre fichier utilise, ou qui pose un exercice qui l'utilise, nomme le type de ce qu'il lit, `fragment sidesOfAngle: AngleTriangleData`, et l'éditeur vérifie que chaque exercice qui l'utilise l'a.\n\n**Pourquoi** : un même raisonnement (revenir au théorème, vérifier une primitive en la dérivant) se guide de la même façon partout ; l'écrire une fois garde les explications cohérentes d'un exercice à l'autre.",
     example:
       'fragment checkByDifferentiating\n  say Vérifions ta réponse en la dérivant.\n  ask Derivative { f: attempt, variable }',
+  },
+  {
+    name: 'text',
+    in: ['top'],
+    summary:
+      "Ce que dit le coach dans plusieurs cas, écrit une fois : une erreur ou un guidage le dit par `#nom`, seul sur sa ligne, `tip #markHypotenuse`.\n\nIl peut prendre des valeurs, `text squareHint(side)`, que chaque cas donne, `hint #squareHint(missingSide)` : elles se lisent comme les autres, `$#side^2$`. Il lit aussi les noms de l'exercice qui le dit. Écrivez-le après les exercices du fichier.\n\n**Pourquoi** : un même conseil, dit par plusieurs erreurs, reste le même partout ; et il s'écrit en prose, comme le reste, plutôt qu'en code sous `helpers`.",
+    example: 'text squareHint(side)\n  Ta réponse est-elle $#side$, ou $#side^2$ ?',
   },
   {
     name: 'name',
@@ -549,4 +556,39 @@ export function listKeywords(source: string, offset: number) {
   const parent = resolveParent(parents)
   const seen = new Set<string>()
   return keywords.filter((k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name))
+}
+
+/** The texts a `.step` file shares, `text squareHint(side)`, with what they say and the doc comment above them. */
+export function listTexts(source: string) {
+  const helpers = findHelpers(source)
+  const body = source.slice(0, helpers?.start)
+  return parseLines(body)
+    .filter((line) => line.keyword === 'text')
+    .map((line) => {
+      const [, name = '', params] = /^(\w+)(?:\(([^)]*)\))?/.exec(line.rest) ?? []
+      const comment = /\/\*\*([\s\S]*?)\*\/\s*$/.exec(body.slice(0, line.start))?.[1]
+      const last = line.children.at(-1)
+      return {
+        name,
+        signature: params === undefined ? name : `${name}(${params})`,
+        doc: comment?.replace(/^\s*\* ?/gm, '').trim(),
+        said: last
+          ? source.slice(line.children[0]!.start, findLastEnd(last)).replace(/^[ \t]+/gm, '')
+          : '',
+      }
+    })
+}
+
+/** What the shared text named at `offset`, `#markHypotenuse`, says, or `undefined` elsewhere. */
+export function describeText(source: string, offset: number) {
+  const at = source.lastIndexOf('#', offset)
+  const name = /^#(\w+)/.exec(source.slice(at))?.[1]
+  if (at < 0 || !name || offset > at + name.length) return undefined
+  const text = listTexts(source).find((t) => t.name === name)
+  if (!text) return undefined
+  return {
+    start: at,
+    end: at + 1 + name.length,
+    text: `${text.doc ? `${text.doc}\n\n` : ''}\`\`\`step\ntext ${text.signature}\n${text.said.replace(/^/gm, '  ')}\n\`\`\``,
+  }
 }

@@ -67,9 +67,6 @@ const lengthFormulas = { a: 'c - b', b: 'c - a', c: 'a + b' } as const
 export const sizeCheck =
   "Compare ta réponse aux côtés de la figure\u00a0: l'hypoténuse est le plus long, mais elle est plus courte que les deux autres mis bout à bout."
 
-/** What the coach advises after another side taken for the hypotenuse: mark it on the figure first. */
-export const markHypotenuse = "Marque l'hypoténuse sur la figure avant d'écrire le théorème."
-
 /** What the coach asks after a square given for a length: « Ta réponse est-elle r, ou r² ? ». */
 export function SquareHint(props: { name: string }) {
   return (
@@ -231,7 +228,7 @@ answer: (scope) => ({ attempt: relation(scope, relations.right) }),
 correctExamples: [{ a: '3', b: '4', names: 'pqr', attempt: '3^2 + 4^2 = r^2', }, ],
 ask: (scope) => <>Tu avais d'abord écrit {$tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'hypotenuse', when: async (scope) => (
-        (await Promise.resolve(wroteRelation(scope, relations.hypotenuseA))) || (await Promise.resolve(wroteRelation(scope, relations.hypotenuseB)))), description: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, tip: (scope) => <>{markHypotenuse}</>, steps: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2', }, ] }, 
+        (await Promise.resolve(wroteRelation(scope, relations.hypotenuseA))) || (await Promise.resolve(wroteRelation(scope, relations.hypotenuseB)))), description: (scope) => <>J'ai pris un côté de l'angle droit pour l'hypoténuse</>, hint: (scope) => <>Regarde bien la figure{'\u00a0'}: quel côté est opposé à l'angle droit{'\u202f'}?</>, tip: (scope) => ((scope) => <>Marque l'hypoténuse sur la figure avant d'écrire le théorème.</>)(scope), steps: (g) => g.ask(OppositeSide, (scope) => ({ a: scope.a, b: scope.b, c: scope.c, names: scope.names, rotation: scope.rotation })).say((scope) => <>{$tex`${scope.sides.c}`} est l'hypoténuse{'\u00a0'}: écris à nouveau le théorème.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'p^2 = q^2 + r^2', }, ] }, 
 ],
 guides: [
 { name: 'water', steps: (g) => g.say((scope) => <>Clique sur «{'\u00a0'}Verser{'\u00a0'}» et regarde où va l'eau.</>).show((scope) => <><PythagorasWater a={scope.a} b={scope.b} c={scope.c} sides={scope.sides} /></>).say((scope) => <>Écris maintenant le théorème à nouveau.</>), examples: [{ a: '3', b: '4', names: 'pqr', attempt: 'r = p + q', }, ] }, 
@@ -244,7 +241,6 @@ $checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('relation')
 $checkModuleName<typeof scope>()('relations')
 $checkModuleName<typeof scope>()('wroteRelation')
-$checkModuleName<typeof scope>()('markHypotenuse')
 return ((await Promise.resolve(scope.attempt.unknowns().includes(scope.sides[scope.missing]))) && (await Promise.resolve(wroteRelation(scope, relations.right)))
 )
 },
@@ -334,7 +330,7 @@ answer: (scope) => ({ attempt: scope.expected }),
 correctExamples: [{ a: '3', b: '4', attempt: '\\sqrt{25}', }, { a: '1', b: '1', attempt: '\\sqrt{2}' }, ],
 ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.missingSide} = ${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?</>, mistakes: [
 { name: 'lengths', when: (scope) => (scope.attempt.isEqual(withoutSquares(scope))), description: (scope) => <>{(scope.missing === 'c') ? <>J'ai additionné les longueurs au lieu de leurs carrés</> : <>J'ai soustrait les longueurs au lieu de leurs carrés</>}</>, tip: (scope) => <>Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.</>, examples: [{ a: '3', b: '4', attempt: '7', }, ] }, 
-{ name: 'other-operation', when: (scope) => (scope.attempt.isEqual(withOtherOperation(scope))), description: (scope) => <>{(scope.missing === 'c') ? <>J'ai soustrait les carrés au lieu de les additionner</> : <>J'ai additionné les carrés au lieu de les soustraire</>}</>, tip: (scope) => <>{markHypotenuse}</>, examples: [{ a: '3', b: '4', attempt: '\\sqrt{7}', }, ] }, 
+{ name: 'other-operation', when: (scope) => (scope.attempt.isEqual(withOtherOperation(scope))), description: (scope) => <>{(scope.missing === 'c') ? <>J'ai soustrait les carrés au lieu de les additionner</> : <>J'ai additionné les carrés au lieu de les soustraire</>}</>, tip: (scope) => ((scope) => <>Marque l'hypoténuse sur la figure avant d'écrire le théorème.</>)(scope), examples: [{ a: '3', b: '4', attempt: '\\sqrt{7}', }, ] }, 
 { name: 'square', when: (scope) => (scope.attempt.isEqual(computeSquare(scope))), description: (scope) => <>J'ai oublié la racine carrée</>, hint: (scope) => <><SquareHint name={scope.missingSide} /></>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '25', }, ] }, 
 { name: 'negative', when: (scope) => (scope.attempt.isEqual(scope.expected.negate())), description: (scope) => <>J'ai gardé la racine carrée négative</>, hint: (scope) => <><NegativeHint /></>, tip: (scope) => <>{sizeCheck}</>, examples: [{ a: '3', b: '4', attempt: '-5', }, ] }, 
 ],
@@ -349,7 +345,6 @@ $checkAlias<typeof scope>()('triangle')
 $checkModuleName<typeof scope>()('computeLength')
 $checkModuleName<typeof scope>()('withoutSquares')
 $checkModuleName<typeof scope>()('withOtherOperation')
-$checkModuleName<typeof scope>()('markHypotenuse')
 $checkModuleName<typeof scope>()('computeSquare')
 $checkModuleName<typeof scope>()('sizeCheck')
 $checkModuleName<typeof scope>()('sameTriangle')
@@ -362,3 +357,4 @@ return (scope.attempt.isEqual(scope.expected)
  * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
  * then the square of the side (`PythagorasSquare`).
  */
+/** What the coach advises after another side taken for the hypotenuse: mark it on the figure first. */

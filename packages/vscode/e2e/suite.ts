@@ -391,6 +391,18 @@ const tests: Record<string, () => Promise<void>> = {
     assert.equal(findPreviewTab(), undefined)
   },
 
+  async 'shows on hover what a shared text says, where a step says it'() {
+    const { document, find } = await open('content/demo/_texts.step')
+    const at = find('#halve').translate(0, 2)
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      document.uri,
+      at,
+    )
+    const text = hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
+    assert.match(text, /text halve\n {2}Divise par deux\./)
+  },
+
   async 'opens the .step file in place of the compiled step, where the step is declared'() {
     const { document } = await open('content/demo/_steps.step.tsx')
     const at = new vscode.Position(1, 0)
