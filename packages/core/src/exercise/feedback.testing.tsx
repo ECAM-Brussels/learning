@@ -95,7 +95,7 @@ const show = (example: object) =>
     .join(', ')
 
 /**
- * Tests a step's feedback, made by `feedback`: its right answers (`correctExamples`) must be accepted,
+ * Tests a step's feedback, made by `feedback`: its right answers (`accept`) must be accepted,
  * and the examples of each of its cases,
  * decided without rendering, then played as a student would, its case shown on the page:
  * an explanation's examples must come under it,
@@ -126,7 +126,7 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
     )
   }
   describe(`the feedback of ${step.config.name ?? 'the step'}`, () => {
-    for (const example of spec.correctExamples ?? []) {
+    for (const example of spec.accept ?? []) {
       test(
         `accepts ${show(example)}`,
         async () => {

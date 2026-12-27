@@ -157,7 +157,7 @@ Sa suite (`steps`) s'écrit étape par étape, dans l'ordre où l'étudiant·e l
 | `.ask(Root, (…) => …)`      | Pose cet exercice, avec les données que la fonction renvoie                                              |
 | `.ask(Root, (…) => …, 'r')` | Pareil, et la suite lit sa réponse et ses valeurs sous ce nom, `r.root`                                  |
 | `.use(fragment)`            | Déroule une suite partagée par plusieurs exercices (`fragment`)                                          |
-| `.on('reducible')`          | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null` |
+| `.when('reducible')`        | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null` |
 
 La suite finit par la question de départ, qu'elle n'écrit pas.
 
@@ -166,7 +166,7 @@ La suite finit par la question de départ, qu'elle n'écrit pas.
 Chaque cas donne des **exemples** (`examples`) :
 les données et la réponse telles qu'on les tape, qui doivent mener à ce cas.
 Ils servent de tests (voir « Vérifier une remédiation »),
-comme les bonnes réponses écrites autrement qu'on ne les attend (`correctExamples`), que l'exercice doit accepter,
+comme les bonnes réponses écrites autrement qu'on ne les attend (`accept`), que l'exercice doit accepter,
 et sont retirés de ce que reçoit le navigateur.
 L'éditeur vérifie le reste : une valeur que l'exercice ne calcule pas, une donnée qui n'existe pas, un nom pris deux fois.
 
@@ -194,7 +194,7 @@ Une suite peut aussi :
 | `.again((…) => …)`                  | Repose la question de départ avec d'autres données, avant la suite                                                |
 | `.choose([…])`                      | Déroule la suite du premier de ces guides qui s'applique, puis continue                                           |
 | `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue                      |
-| `.on('found', (…) => …)`            | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
+| `.when('found', (…) => …)`          | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
 | `.moveOn()`                         | En dernier : passe à la suite de l'exercice sans reposer la question, pour une correction à lire                  |
 
 Un exercice simple n'en a pas besoin et écrit son `feedback` lui-même.

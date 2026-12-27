@@ -28,7 +28,7 @@ const Sum = createStep({
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
   feedback: feedback({
     answer: ({ a, b }) => ({ answer: String(a + b) }),
-    correctExamples: [{ a: 2, b: 3, answer: '5.0' }],
+    accept: [{ a: 2, b: 3, answer: '5.0' }],
     mistakes: [
       {
         name: 'product',
@@ -169,8 +169,8 @@ const Double = createStep({
               {
                 steps: (b) =>
                   b
-                    .on('half', ({ a }) => (a % 2 === 0 ? a / 2 : null))
-                    .on('third', ({ a }) => (a % 3 === 0 ? a / 3 : null))
+                    .when('half', ({ a }) => (a % 2 === 0 ? a / 2 : null))
+                    .when('third', ({ a }) => (a % 3 === 0 ? a / 3 : null))
                     .say(({ half, third }) => `${half} et ${third}.`),
               },
               { steps: (b) => b.say(() => 'Ajoute-le à lui-même.') },

@@ -743,7 +743,7 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
         name: 'found',
         steps: (b) =>
           b
-            .on('found', ({ chosen }) => chosen.found)
+            .when('found', ({ chosen }) => chosen.found)
             .choose([
               {
                 name: 'substitution',
@@ -795,7 +795,7 @@ export const techniqueScaffold = fragment<{ expr: Expression<'output'>; variable
                 name: 'trigonometric-substitution',
                 steps: (c) =>
                   c
-                    .on(
+                    .when(
                       'substitution',
                       ({ found }) => found.technique === 'trigonometric-substitution' && found.x,
                     )

@@ -452,6 +452,51 @@ sauf `solution` : chaque page donne la sienne, avec ses données.
 Le compilateur vérifie la typographie française,
 sauf dans un cours en anglais, dont le `_layout.tsx` dit `lang="en"`.
 
+## Le même exercice en TypeScript
+
+Un fichier `.step` se compile en appels de `@learning/core`, ceux qu'écrit un exercice en TypeScript,
+sous les mêmes noms autant que TypeScript le permet :
+un exercice se lit de la même façon dans l'une ou l'autre forme.
+
+| `.step`                                    | TypeScript                                             |
+| ------------------------------------------ | ------------------------------------------------------ |
+| `step S`                                   | `export const S = createStep({ … })`                   |
+| `data` et ses champs, `data Points`        | `data({ … })`                                          |
+| `x?: kind`, `x: kind = 1`                  | `field(kind, { optional: true })`, `{ default: 1 }`    |
+| `x: kind = …` qui lit d'autres champs      | `.default('x', (data) => …)`                           |
+| `default x = …`, `...Points`               | `.default('x', …)`, `Points.extend({ … })`             |
+| `variable: variable of f`                  | `variableOf('f')`                                      |
+| `unsaved x: jsx`                           | `unsaved('jsx')`                                       |
+| `require …` et son message                 | `.require((data) => …, 'message')`                     |
+| `complete nameSides`                       | `.complete(nameSides)`                                 |
+| `inputs` et ses champs                     | `inputs: { … }`                                        |
+| `require …` sous `inputs`                  | `field(kind).require(…)`, ou `.requireAsync(…)`        |
+| `technique: choice` et ses options         | `choice({ … })`                                        |
+| `code: string = initialCode` sous `inputs` | `initialState: (data) => ({ code: data.initialCode })` |
+| `bind="attempt"`                           | `{...ctx.bind('attempt')}`                             |
+| `name`, `skill`, `options`                 | `name`, `skill`, `options`                             |
+| `prompt`, `grade`, `feedback`              | `prompt`, `grade`, `feedback: feedback({ … })`         |
+| `answer`, `accept`, `ask`, `scaffold`      | `answer`, `accept`, `ask`, `scaffold`                  |
+| `explain`, `correct`                       | `explain`, `correct`                                   |
+| `mistake`, `guide`, `example`, `migration` | `mistakes`, `guides`, `examples`, `migrations`         |
+| `tell`, `tell again`, `hint`, `tip`        | `tell`, `tellAgain`, `hint`, `tip`                     |
+| `description`, `possible if`, `when`       | `description`, `possible`, `when`                      |
+| `say`, `show`, `ask`, `again`, `use`       | `.say`, `.show`, `.ask`, `.again`, `.use`              |
+| `each`, `move on`, `when x = …`            | `.each`, `.moveOn()`, `.when('x', …)`                  |
+
+Ce qui diffère encore, et pourquoi :
+
+- Une liste se nomme au pluriel en TypeScript (`mistakes`, `guides`, `examples`, `migrations`),
+  qui la donne d'un coup, et le fichier `.step` en écrit chaque élément par son mot (`mistake`).
+- Un nom de deux mots s'écrit d'un seul (`tellAgain`, `moveOn`), et `possible if` perd son `if`, comme `when`.
+- Une valeur, `x = …`, est en TypeScript un `asked` ou un `answered` de `compute` :
+  le compilateur sait si elle lit la réponse, TypeScript doit se le faire dire.
+- `if` et `else` choisissent des lignes ;
+  en TypeScript, `.choose([…])` et `Show` les choisissent, une instruction `if` ne donnant pas de valeur.
+- `then`, ce qu'affiche un exercice dérivé, est `children`, le nom que Solid donne à ce qu'un composant contient.
+- `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
+- Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.
+
 ## Compiler et vérifier
 
 Dans VS Code, avec l'extension du dépôt,

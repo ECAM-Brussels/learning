@@ -13,7 +13,7 @@ type Node = {
 /**
  * The ranges to blank out in the browser's build, and what to write at their start:
  * the `solution={…}` attributes of a module's JSX,
- * and the value of `examples` and `correctExamples` in a call to `feedback`, which only its tests read.
+ * and the value of `examples` and `accept` in a call to `feedback`, which only its tests read.
  */
 function findStripped(node: unknown, inFeedback = false, found: [number, number, string][] = []) {
   if (Array.isArray(node)) for (const child of node) findStripped(child, inFeedback, found)
@@ -26,7 +26,7 @@ function findStripped(node: unknown, inFeedback = false, found: [number, number,
     if (
       inFeedback &&
       n.type === 'Property' &&
-      (n.key?.name === 'examples' || n.key?.name === 'correctExamples') &&
+      (n.key?.name === 'examples' || n.key?.name === 'accept') &&
       n.value
     ) {
       found.push([n.value.start, n.value.end, '[]'])

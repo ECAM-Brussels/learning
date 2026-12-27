@@ -232,7 +232,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     or neither, the scaffold; all but `tell` give a `description` of the mistake, as the student would say it, which the final question offers, and a `tip`,
     and may bring their own scaffold, `steps`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
-  - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
+  - `guides`, the scaffold: the first that holds (`when`, or `g.when('value')` at the start of its chain) runs its chain,
     `g.say(…).ask(Step, data, 'name').use(fragment)`, which ends with the question again;
     `'name'` binds the step's inputs and values for what follows, as `common.factor`.
     A guide without condition comes last.
@@ -247,7 +247,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     and `.moveOn()`, ending on what follows the step, for a correction only read.
   - Every case gives `examples`, the data and the answer as typed, which must lead to it:
     `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
-    `correctExamples` are right answers written otherwise than the expected one, which the step must accept.
+    `accept` are right answers written otherwise than the expected one, which the step must accept.
     They stay out of the browser's build.
     Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
     A step that needs none of it writes its `feedback` itself.

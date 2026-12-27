@@ -305,13 +305,14 @@ export const buildRightTriangle = fragment<{
       when: ({ legs }) => !legs,
       steps: (b) =>
         b
-          .on('vertex', ({ start, end }) => ({ C: corner(start, end) }))
+          .when('vertex', ({ start, end }) => ({ C: corner(start, end) }))
           .say(() => "Calculons les côtés de l'angle droit.")
           .use(legsAndHypotenuse),
     },
     {
       name: 'hypotenuse',
-      steps: (b) => b.on('vertex', ({ start, end }) => ({ C: corner(start, end) })).use(hypotenuse),
+      steps: (b) =>
+        b.when('vertex', ({ start, end }) => ({ C: corner(start, end) })).use(hypotenuse),
     },
   ]),
 )

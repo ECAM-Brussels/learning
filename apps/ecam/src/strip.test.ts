@@ -26,12 +26,12 @@ describe('what the browser gets of a module', () => {
     const code = [
       "import { feedback as $feedback } from '@learning/core'",
       'const f = $feedback({',
-      "  correctExamples: [{ attempt: '\\sqrt{25}' }],",
+      "  accept: [{ attempt: '\\sqrt{25}' }],",
       "  mistakes: [{ name: 'm', examples: [{ attempt: '7' }] }],",
       '})',
     ].join('\n')
     const stripped = stripForBrowser(code, 'X.step.tsx')!
-    expect(stripped).toContain('correctExamples: []')
+    expect(stripped).toContain('accept: []')
     expect(stripped).not.toContain('sqrt')
     expect(stripped).not.toContain("'7'")
   })

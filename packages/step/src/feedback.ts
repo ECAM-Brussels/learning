@@ -279,7 +279,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       declare(match[1]!, start)
       if (c.block.bindingCase) noteValue(match[1]!, start, c.block.bindingCase)
     }
-    c.out.emit(`.on('${match[1]}'`, line.start)
+    c.out.emit(`.when('${match[1]}'`, line.start)
     if (match[2]) {
       c.out.emit(', ')
       scopeFunction(text.slice(match[0].length), start + match[0].length)
@@ -461,7 +461,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       // Only a chain's first step waits for a value: the case's name is read where each value is computed.
       c.block.caseValues = named ? [values[0]!] : []
       for (const value of defined) {
-        c.out.emit(`.on('${value.name}', `, value.line.start)
+        c.out.emit(`.when('${value.name}', `, value.line.start)
         c.out.emit(
           awaits(awaitOperands(value.text).code) ? 'async (scope) => ' : '(scope) => ',
           value.start,
@@ -526,7 +526,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       c.out.emit(',\n')
     }
     if (lines.some((l) => l.keyword === 'accept')) {
-      c.out.emit('correctExamples: ')
+      c.out.emit('accept: ')
       examples(lines, 'accept')
       c.out.emit(',\n')
     }
