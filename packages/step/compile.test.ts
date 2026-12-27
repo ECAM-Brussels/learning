@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import ts from 'typescript'
 import { compileStep, findLang, locate, StepError } from './index'
 import { readScope } from './src/scope'
-import { proseToJsx } from './src/text'
+import { checkProse, proseToJsx } from './src/text'
 
 describe('readScope', () => {
   test('reads the names an expression leaves free from the scope', () => {
@@ -72,6 +72,28 @@ describe('proseToJsx', () => {
 
   test('refuses a formula never closed', () => {
     expect(() => proseToJsx('Que vaut $x', 'tex')).toThrow('never closed')
+  })
+
+  test("reads Markdown's inline syntax as a page does: italics, bold, code, links and struck-out text", () => {
+    expect(proseToJsx('*Lis* _bien_ **ceci**, `f(#x)` et ~~non~~', 'tex').code).toBe(
+      '<em>Lis</em> <em>bien</em> <strong>ceci</strong>, <code>f({x})</code> et <s>non</s>',
+    )
+    expect(proseToJsx('Relis [le cours](#definition) et [ceci](/MN1M "Titre").', 'tex').code).toBe(
+      'Relis <a href="#definition">le cours</a> et <a href="/MN1M">ceci</a>.',
+    )
+    expect(proseToJsx('**Note** : *voir $#a$*', 'tex').code).toBe(
+      '<strong>Note</strong> : <em>voir {tex`${a}`}</em>',
+    )
+  })
+
+  test('leaves a star or an underscore that opens nothing as it is, and a value or a tag to itself', () => {
+    expect(proseToJsx('2 * 3 et f_1 et #(a * b * c)', 'tex').code).toBe(
+      '2 * 3 et f_1 et {(a * b * c)}',
+    )
+    expect(proseToJsx('*voir <Hint when={a * b} />*', 'tex').code).toBe(
+      '<em>voir <Hint when={a * b} /></em>',
+    )
+    expect(proseToJsx('\\*pas\\* en \\_italique\\_', 'tex').code).toBe('*pas* en _italique_')
   })
 })
 
@@ -1077,6 +1099,12 @@ describe('what a .step file writes once', () => {
     '  feedback',
     ...feedback.map((line) => `    ${line}`),
   ]
+
+  test("leaves a link's address out of French typography", () => {
+    expect([...checkProse('Voir [le cours](/MN1M?vue=1) et [ceci](https://example.org).')]).toEqual(
+      [],
+    )
+  })
 
   test('refuses French prose that the site refuses: a space before ?, a masculine for people', () => {
     expect(() =>

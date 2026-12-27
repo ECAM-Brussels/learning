@@ -5,13 +5,19 @@ import {
   frenchSpace,
   spaceNames,
 } from '@learning/playground/prose'
+import type { Nodes, Parent } from 'mdast'
+import { fromMarkdown } from 'mdast-util-from-markdown'
+import { gfmStrikethroughFromMarkdown } from 'mdast-util-gfm-strikethrough'
+import { mathFromMarkdown } from 'mdast-util-math'
+import { gfmStrikethrough } from 'micromark-extension-gfm-strikethrough'
+import { math } from 'micromark-extension-math'
 import { Builder } from './map'
 
 /** Spaces that Solid's compiler turns into normal ones in JSX text, written as expressions instead. */
-const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\\u202f'}" }
+export const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\\u202f'}" }
 
 /** Characters that JSX text can't hold as they are. */
-const reserved: Record<string, string> = { '{': "{'{'}", '}': "{'}'}", '>': "{'>'}" }
+export const reserved: Record<string, string> = { '{': "{'{'}", '}': "{'}'}", '>': "{'>'}" }
 
 // Without `$`, which JavaScript allows in a name but ends a formula: `$#names$`.
 const identifierStart = /[A-Za-z_]/
@@ -71,11 +77,97 @@ export function readValue(text: string, at: number): { start: number; end: numbe
 }
 
 /**
- * Prose as JSX children: its text as it is, `$…$` a formula (`$$…$$` on a line of its own),
- * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX,
- * as Markdown writes them, `` `code` `` code, in which only `#value` is read, and `**…**` bold.
- * Braces are text, and LaTeX's in a formula: `$\frac{#a}{2}$`. `\#`, `` \` `` and `\*` write the sign itself.
- * Its characters map back to `text`, from 0.
+ * Markdown's inline syntax, as pages read it, with formulas, and nothing else:
+ * `prompt.ts` makes paragraphs and blocks of JSX, and a tag is JSX, read before Markdown, not HTML.
+ */
+const inlineMarkdown = {
+  extensions: [
+    math(),
+    gfmStrikethrough({ singleTilde: false }),
+    {
+      disable: {
+        null: [
+          'autolink',
+          'blockQuote',
+          'codeFenced',
+          'codeIndented',
+          'definition',
+          'headingAtx',
+          'htmlFlow',
+          'htmlText',
+          'labelStartImage',
+          'list',
+          'mathFlow',
+          'setextUnderline',
+          'thematicBreak',
+        ],
+      },
+    },
+  ],
+  mdastExtensions: [mathFromMarkdown(), gfmStrikethroughFromMarkdown()],
+}
+
+/** What stands for a value, a tag or a field while Markdown reads the text, so that it reads none of their signs. */
+const hidden = '\uE000'
+
+/**
+ * The text that Markdown reads: values, tags and the answer's fields hidden by as many characters,
+ * so that offsets stay those of the text, and `#(a * b)` or `when={a * b}` hold no emphasis.
+ */
+function hideFromMarkdown(text: string, fields: boolean) {
+  let shown = ''
+  let i = 0
+  let code: number | undefined
+  let math: string | undefined
+  const hide = (end: number) => {
+    shown += hidden.repeat(end - i)
+    i = end
+  }
+  const keep = (length = 1) => {
+    shown += text.slice(i, i + length)
+    i += length
+  }
+  while (i < text.length) {
+    const c = text[i]!
+    const value = c === '#' && text[i - 1] !== '\\' ? readValue(text, i) : undefined
+    const run = /^`+/.exec(text.slice(i))?.[0].length ?? 0
+    if (value) hide(value.end)
+    else if (code !== undefined) {
+      if (run === code) code = undefined
+      keep(Math.max(run, 1))
+    } else if (math !== undefined) {
+      if (text.startsWith(math, i)) {
+        keep(math.length)
+        math = undefined
+      } else keep()
+    } else if (c === '\\') keep(2)
+    else if (run > 0) {
+      code = run
+      keep(run)
+    } else if (c === '$') {
+      math = text[i + 1] === '$' ? '$$' : '$'
+      keep(math.length)
+    } else if (c === '<' && /[A-Za-z/>]/.test(text[i + 1] ?? '') && findTagEnd(text, i) >= 0)
+      hide(findTagEnd(text, i) + 1)
+    else if (fields && /^\[[A-Za-z_]\w*\]/.test(text.slice(i)))
+      hide(i + /^\[[A-Za-z_]\w*\]/.exec(text.slice(i))![0].length)
+    else keep()
+  }
+  return shown
+}
+
+/** Markdown's escapes: a backslash before ASCII punctuation writes it as it is. */
+const escapable = /[!-/:-@[-`{-~]/
+
+const tags = { strong: 'strong', emphasis: 'em', delete: 's' } as const
+
+/**
+ * Prose as JSX children, its inline syntax Markdown's, as on a page: `*…*` italics, `**…**` bold,
+ * `` `code` `` code, in which only `#value` is read, `[text](address)` a link and `~~…~~` struck out,
+ * and a backslash before a sign writes it as it is (`\*`, `\#`).
+ * `$…$` is a formula (`$$…$$` centred), whose braces are LaTeX's: `$\frac{#a}{2}$`,
+ * `#value` a value, in the text as in a formula (`readValue`), and `<Component …>` JSX.
+ * Elsewhere, braces are text. Its characters map back to `text`, from 0.
  * A `#` followed by no value is a mistake that leaves the rest whole: given `report`, it is reported there,
  * and the `#` written as it is, so that an editor still reads the file while the value is being typed.
  * With `fields`, on the answer's line, `[attempt]` is the box where the student types the input `attempt`.
@@ -88,114 +180,191 @@ export function proseToJsx(
   },
   fields = false,
 ): Builder {
+  return proseParser.toJsx(text, tex, report, fields)
+}
+
+/** Which parser reads prose: `prose.compare.test.ts` swaps in the hand-written one, while both exist. */
+export const proseParser = { toJsx: markdownToJsx }
+
+function markdownToJsx(
+  text: string,
+  tex: string,
+  report: (error: ProseError) => void,
+  fields: boolean,
+): Builder {
   const out = new Builder()
-  let i = 0
-  let math: 'inline' | 'display' | undefined
-  let code: number | undefined
-  let bold: number | undefined
-  while (i < text.length) {
-    const c = text[i]!
-    const next = text[i + 1]
-    const value = c === '#' ? readValue(text, i) : undefined
-    const field =
-      fields && !math && code === undefined && c === '['
-        ? /^\[([A-Za-z_]\w*)\]/.exec(text.slice(i))
-        : null
-    if (field) {
-      out
-        .emit('{fields.', i)
-        .emit(field[1]!, i + 1, true)
-        .emit('}', i + field[0].length - 1)
-      i += field[0].length
-    } else if (
-      code !== undefined &&
-      !value &&
-      c !== '`' &&
-      !(c === '\\' && (next === '#' || next === '`'))
-    ) {
-      out.emit(
-        spaces[c] ?? reserved[c] ?? (c === '<' ? "{'<'}" : c),
-        i,
-        !(spaces[c] ?? reserved[c]) && c !== '<',
-      )
-      i++
-    } else if (!math && c === '`') {
-      out.emit(code === undefined ? '<code>' : '</code>', i)
-      code = code === undefined ? i : undefined
-      i++
-    } else if (!math && code === undefined && c === '*' && next === '*') {
-      out.emit(bold === undefined ? '<strong>' : '</strong>', i)
-      bold = bold === undefined ? i : undefined
-      i += 2
-    } else if (c === '\\' && (next === '`' || next === '*') && !math) {
-      out.emit(next, i + 1, true)
-      i += 2
-    } else if (value) {
-      out
-        .emit(math ? '${' : '{', i)
-        .emit(text.slice(value.start, value.end), value.start, true)
-        .emit('}', value.end - 1)
-      i = value.end
-    } else if (c === '#') {
-      report(new ProseError('A # starts a value, such as #names: write \\# for the sign itself', i))
-      out.emit(c, i, true)
-      i++
-    } else if (c === '\\' && next === '#') {
-      // LaTeX writes `\#` too.
-      out.emit(math ? '\\#' : '#', i)
-      i += 2
-    } else if (c === '$') {
-      const display = next === '$'
-      if (math) {
-        out.emit('`}', i)
-        math = undefined
-      } else {
-        math = display ? 'display' : 'inline'
-        out.emit(display ? `{${tex}.display\`` : `{${tex}\``, i)
-      }
-      i += display ? 2 : 1
-    } else if (math) {
-      // A backtick would end the template.
-      out.emit(c === '`' ? '\\`' : c, i, true)
-      i++
-    } else if (c === '<' && next !== undefined && /[A-Za-z/>]/.test(next)) {
-      const end = findTagEnd(text, i)
-      if (end < 0) throw new ProseError('This tag is never closed', i)
-      // `bind="attempt"` gives a field of the prompt's own an input's value, how to change it and whether it can.
-      let from = i
-      for (const bound of text.slice(i, end + 1).matchAll(/(?<=\s)bind="([A-Za-z_]\w*)"/g)) {
-        const at = i + bound.index
-        out.emit(text.slice(from, at), from, true)
+  const tree = fromMarkdown(hideFromMarkdown(text, fields), inlineMarkdown)
+  const at = (node: Nodes) => [node.position!.start.offset!, node.position!.end.offset!] as const
+  // How far the text is written: joining lines skips the next one's indentation, which Markdown leaves out of a node.
+  let written = 0
+
+  /** Text outside Markdown's syntax: values, fields, tags, escapes, and lines joined by a space. */
+  const plain = (from: number, to: number) => {
+    let i = from
+    while (i < to) {
+      const c = text[i]!
+      const next = text[i + 1]
+      const value = c === '#' ? readValue(text, i) : undefined
+      const field = fields && c === '[' ? /^\[([A-Za-z_]\w*)\]/.exec(text.slice(i)) : null
+      if (field) {
         out
-          .emit('{...bind(', at)
-          .emit(`'${bound[1]}'`, at + 5, true)
-          .emit(')}', at + bound[0].length - 1)
-        from = at + bound[0].length
+          .emit('{fields.', i)
+          .emit(field[1]!, i + 1, true)
+          .emit('}', i + field[0].length - 1)
+        i += field[0].length
+      } else if (value) {
+        out
+          .emit('{', i)
+          .emit(text.slice(value.start, value.end), value.start, true)
+          .emit('}', value.end - 1)
+        i = value.end
+      } else if (c === '#') {
+        report(
+          new ProseError('A # starts a value, such as #names: write \\# for the sign itself', i),
+        )
+        out.emit(c, i, true)
+        i++
+      } else if (c === '\\' && next !== undefined && escapable.test(next)) {
+        const sign = spaces[next] ?? reserved[next] ?? (next === '<' ? "{'<'}" : undefined)
+        if (sign) out.emit(sign, i + 1)
+        else out.emit(next, i + 1, true)
+        i += 2
+      } else if (c === '$') throw new ProseError('This formula is never closed', i)
+      else if (c === '`') throw new ProseError('This ` is never closed', i)
+      else if (c === '<' && next !== undefined && /[A-Za-z/>]/.test(next)) {
+        const end = findTagEnd(text, i)
+        if (end < 0) throw new ProseError('This tag is never closed', i)
+        // `bind="attempt"` gives a field of the prompt's own an input's value, how to change it and whether it can.
+        let start = i
+        for (const bound of text.slice(i, end + 1).matchAll(/(?<=\s)bind="([A-Za-z_]\w*)"/g)) {
+          const offset = i + bound.index
+          out.emit(text.slice(start, offset), start, true)
+          out
+            .emit('{...bind(', offset)
+            .emit(`'${bound[1]}'`, offset + 5, true)
+            .emit(')}', offset + bound[0].length - 1)
+          start = offset + bound[0].length
+        }
+        out.emit(text.slice(start, end + 1), start, true)
+        i = end + 1
+      } else if (
+        c === '\n' &&
+        /\S/.test(text.slice(0, i)) &&
+        text.slice(0, i).trimEnd().at(-1) !== '>' &&
+        /^[ \t]*[^\s<]/.test(text.slice(i + 1))
+      ) {
+        // Lines of prose join with a space, as in Markdown: JSX would drop a line break next to code or a value.
+        // Next to a tag, the line break stays, which JSX drops, as between blocks.
+        out.emit(' ', i)
+        i++
+        while (text[i] === ' ' || text[i] === '\t') i++
+      } else if (spaces[c] ?? reserved[c]) {
+        out.emit((spaces[c] ?? reserved[c])!, i)
+        i++
+      } else {
+        out.emit(c, i, true)
+        i++
       }
-      out.emit(text.slice(from, end + 1), from, true)
-      i = end + 1
-    } else if (
-      c === '\n' &&
-      /\S/.test(text.slice(0, i)) &&
-      text.slice(0, i).trimEnd().at(-1) !== '>' &&
-      /^[ \t]*[^\s<]/.test(text.slice(i + 1))
-    ) {
-      // Lines of prose join with a space, as in Markdown: JSX would drop a line break next to code or a value.
-      // Next to a tag, the line break stays, which JSX drops, as between blocks.
-      out.emit(' ', i)
-      i++
-      while (text[i] === ' ' || text[i] === '\t') i++
-    } else if (spaces[c] ?? reserved[c]) {
-      out.emit((spaces[c] ?? reserved[c])!, i)
-      i++
-    } else {
-      out.emit(c, i, true)
-      i++
+    }
+    written = i
+  }
+
+  /** Code, in which only `#value` is read: everything else is written as it is. */
+  const code = (from: number, to: number) => {
+    for (let i = from; i < to;) {
+      const c = text[i]!
+      const value = c === '#' ? readValue(text, i) : undefined
+      if (value) {
+        out
+          .emit('{', i)
+          .emit(text.slice(value.start, value.end), value.start, true)
+          .emit('}', value.end - 1)
+        i = value.end
+      } else if (c === '\\' && text[i + 1] === '#') {
+        out.emit('#', i)
+        i += 2
+      } else {
+        const sign = spaces[c] ?? reserved[c] ?? (c === '<' ? "{'<'}" : undefined)
+        if (sign) out.emit(sign, i)
+        else out.emit(c, i, true)
+        i++
+      }
     }
   }
-  if (math) throw new ProseError('This formula is never closed', text.length)
-  if (code !== undefined) throw new ProseError('This ` is never closed', code)
-  if (bold !== undefined) throw new ProseError('This ** is never closed', bold)
+
+  /** A formula, LaTeX in a template, its values inserted. */
+  const formula = (from: number, to: number) => {
+    for (let i = from; i < to;) {
+      const c = text[i]!
+      const value = c === '#' ? readValue(text, i) : undefined
+      if (value) {
+        out
+          .emit('${', i)
+          .emit(text.slice(value.start, value.end), value.start, true)
+          .emit('}', value.end - 1)
+        i = value.end
+      } else if (c === '\\' && text[i + 1] === '#') {
+        // LaTeX writes `\#` too.
+        out.emit('\\#', i)
+        i += 2
+      } else {
+        // A backtick would end the template.
+        out.emit(c === '`' ? '\\`' : c, i, true)
+        i++
+      }
+    }
+  }
+
+  /** The children of a node, and the text between them, from `from` to `to`. */
+  const children = (node: Parent, from: number, to: number) => {
+    let i = from
+    for (const child of node.children) {
+      const [start, end] = at(child)
+      if (start > i) plain(i, start)
+      if (written > start) {
+        // Only text starts in an indentation, which joining lines skipped.
+        if (end > written) plain(written, end)
+        i = Math.max(end, written)
+        continue
+      }
+      write(child)
+      i = Math.max(end, written)
+    }
+    if (to > i) plain(i, to)
+  }
+
+  const write = (node: Nodes): void => {
+    const [start, end] = at(node)
+    if (node.type === 'inlineCode') {
+      const fence = /^`+/.exec(text.slice(start))![0].length
+      out.emit('<code>', start)
+      code(start + fence, end - fence)
+      out.emit('</code>', end - fence)
+    } else if (node.type === 'inlineMath') {
+      const display = text[start + 1] === '$'
+      const fence = display ? 2 : 1
+      out.emit(display ? `{${tex}.display\`` : `{${tex}\``, start)
+      formula(start + fence, end - fence)
+      out.emit('`}', end - fence)
+    } else if (node.type === 'strong' || node.type === 'emphasis' || node.type === 'delete') {
+      const fence = node.type === 'emphasis' ? 1 : 2
+      out.emit(`<${tags[node.type]}>`, start)
+      children(node, start + fence, end - fence)
+      out.emit(`</${tags[node.type]}>`, end - fence)
+    } else if (node.type === 'link') {
+      const label = node.children.length > 0 ? at(node.children.at(-1)!)[1] : start + 1
+      const address = text
+        .slice(label + 2, end - 1)
+        .trim()
+        .split(/\s/)[0]!
+      out.emit(`<a href=${JSON.stringify(address)}>`, start)
+      children(node, start + 1, label)
+      out.emit('</a>', end - 1)
+    } else if ('children' in node) children(node, start, end)
+    else plain(start, end)
+  }
+
+  children(tree, 0, text.length)
   return out
 }
 
@@ -266,6 +435,9 @@ function maskProse(text: string) {
       const display = text[i + 1] === '$'
       const close = text.indexOf(display ? '$$' : '$', i + (display ? 2 : 1))
       end = close < 0 ? text.length : close + (display ? 2 : 1)
+    } else if (c === ']' && text[i + 1] === '(' && text.indexOf(')', i) > 0) {
+      // A link's address: `[le cours](/MN1M?vue=1)`.
+      end = text.indexOf(')', i) + 1
     } else if (c === '<' && /[A-Za-z/>]/.test(text[i + 1] ?? '')) {
       const tag = findTagEnd(text, i)
       end = tag < 0 ? text.length : tag + 1

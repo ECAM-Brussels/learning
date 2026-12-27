@@ -50,7 +50,7 @@
     "katex": "catalog:",
     "mathlive": "catalog:",
     "micromark": "^4.0.2",
-    "micromark-extension-math": "^3.1.0",
+    "micromark-extension-math": "catalog:",
     "monaco-editor": "catalog:",
     "perfect-freehand": "^1.2.3",
     "reveal.js": "6.0.2",

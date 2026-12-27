@@ -7,7 +7,8 @@
     "test": "bun test --conditions=browser"
   },
   "devDependencies": {
-    "@types/bun": "catalog:"
+    "@types/bun": "catalog:",
+    "@types/mdast": "^4.0.4"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -26,6 +27,11 @@
     "@volar/language-server": "2.4.33",
     "@volar/language-service": "2.4.33",
     "@volar/typescript": "catalog:",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-strikethrough": "^2.0.1",
+    "mdast-util-math": "^3.0.0",
+    "micromark-extension-gfm-strikethrough": "^2.1.0",
+    "micromark-extension-math": "catalog:",
     "vite": "catalog:",
     "volar-service-typescript": "^0.0.72",
     "vscode-uri": "^3.0.8"
