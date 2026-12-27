@@ -28,7 +28,7 @@ step Antiderivative
 
   prompt
     Détermine <strong>les primitives</strong> :
-    attempt $$\int #expr \, \mathrm{d}#formula(variable) =$$ [attempt]
+    attempt $$\int #expr \, \mathrm{d}#variable =$$ [attempt]
 
   grade isAntiderivative && withConstant
 
@@ -85,7 +85,7 @@ step Antiderivative
     mistake reciprocal-power-as-log from diagnosis
       description J'ai intégré $#written(part)$ avec un logarithme
       example { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
-      hint Écris $#written(part)$ comme une puissance de $#formula(variable)$.
+      hint Écris $#written(part)$ comme une puissance de $#variable$.
       tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
 
     mistake log-of-denominator from diagnosis
@@ -109,7 +109,7 @@ step Antiderivative
     mistake exponential-as-power from diagnosis
       description J'ai intégré l'exponentielle $#written(part)$ comme une puissance
       example { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
-      hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#formula(variable)$ ?
+      hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
       tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
 
     mistake exponential-no-log from diagnosis
@@ -160,7 +160,7 @@ step LinearInside
 
   prompt
     L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
-    attempt $\displaystyle \int #f \, \mathrm{d}#formula(variable) =$ [attemptFactor] $\cdot$ [attemptPrimitive] $+ C$
+    attempt $\displaystyle \int #f \, \mathrm{d}#variable =$ [attemptFactor] $\cdot$ [attemptPrimitive] $+ C$
 
   grade factorFirst || swapped
 
@@ -175,7 +175,7 @@ step LinearInside
       example { f: '\cos(3x)', attemptFactor: '\frac{1}{3}', attemptPrimitive: '-\sin(3x)' }
       say Intégrons l'extérieur seul.
       ask Antiderivative { expr: outside, variable }
-      say Remplace $#formula(variable)$ par $#inside$ dans cette primitive.
+      say Remplace $#variable$ par $#inside$ dans cette primitive.
 
     guide differentiate
       example { f: '\frac{1}{2x+1}', attemptFactor: '\frac{1}{2}', attemptPrimitive: '\ln(x)' }
@@ -205,7 +205,7 @@ step Integrate
 
   prompt
     Calcule l'<strong>intégrale définie</strong> suivante :
-    attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#formula(variable) =$$ [attempt]
+    attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#variable =$$ [attempt]
 
   grade attempt.isEqual(expected)
 

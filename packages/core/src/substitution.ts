@@ -24,7 +24,8 @@ export async function writeLatex(promised: Substitution, notation?: Notation) {
   // Steps hand out plain data, but a page may still interpolate a store's value.
   // Not `instanceof Promise`: while a page hydrates, Solid replaces the global `Promise` to trace async memos.
   const value = isPromise(promised) ? await promised : promised
-  if (typeof value === 'number' || typeof value === 'string') return value
+  if (typeof value === 'string') return greekLetters.has(value) ? `\\${value}` : value
+  if (typeof value === 'number') return value
   if (!value) return ''
   if (typeof value === 'object' && 'rawInput' in value && typeof value.rawInput === 'string')
     return value.rawInput
@@ -34,6 +35,18 @@ export async function writeLatex(promised: Substitution, notation?: Notation) {
   if (typeof value === 'object' && 'json' in value) return expr({ json: value.json }).latex()
   throw new Error(`tex can't write ${JSON.stringify(value)}`)
 }
+
+/**
+ * The Greek letters LaTeX names, which a variable's name may be (`theta`):
+ * written in a formula as the letter, as an expression of that variable writes it,
+ * rather than as the word, so that `${variable}` reads as the variable wherever it is.
+ */
+const greekLetters = new Set([
+  ...'alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa lambda mu nu xi pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega'.split(
+    ' ',
+  ),
+  ...'Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega'.split(' '),
+])
 
 function isPromise(value: Substitution): value is Promise<Value> {
   return typeof (value as { then?: unknown } | null | undefined)?.then === 'function'
