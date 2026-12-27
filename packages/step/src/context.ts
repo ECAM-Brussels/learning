@@ -1,0 +1,266 @@
+import { awaitOperands, awaits, type Definition } from './code'
+import { Builder } from './map'
+import { clauseText, lastLine, type Line, StepError } from './parse'
+import { readScope } from './scope'
+
+/** A step that asks another in its feedback, directly: such asks must not cycle. */
+export type Ask = { from: string; to: string; offset: number }
+
+/** What the compiler knows of the block it compiles, a step, a fragment or an exercise: each starts with its own. */
+function createBlockState() {
+  return {
+    /** The names the block reads from its module, and where first: each is checked against its scope. */
+    moduleReads: undefined as Map<string, number> | undefined,
+    /** What the step reads of its scope, and where. */
+    scopeReads: [] as { name: string; offset: number }[],
+    /** The values the step defines, each with the lines that may read it. */
+    stepValues: [] as { name: string; offset: number; region: [number, number] }[],
+    /** The fragments and shared cases the step uses, which read their scope as their types say (`checkRead`). */
+    readers: [] as { text: string; start: number }[],
+    /** Where the fragments and texts the step copies are written: what they read, the step reads. */
+    copiedRegions: [] as [number, number][],
+    /** The name the step gives its data, `data PythagorasData as triangle`, which reads its whole scope, and where. */
+    alias: undefined as string | undefined,
+    aliasAt: -1,
+    /**
+     * Whether expressions and prose read the module only, as in an `exercise`, which has no scope:
+     * its names are the module's and its own values', which TypeScript checks.
+     */
+    unscoped: false,
+    /** The values of the case being compiled, such as a mistake's `target = at('…')`, which its texts read too. */
+    caseValues: [] as Definition[],
+    /** The answer's line of the step, from which its final question is written. */
+    attemptLine: undefined as Line | undefined,
+    /** The step's name, whose asks are checked for cycles. */
+    currentStep: undefined as string | undefined,
+    /** The names of the step's inputs, which tell an example's answer from its data. */
+    inputNames: undefined as Set<string> | undefined,
+    /**
+     * The `exampleData` of the feedback: the data of its examples that write none of their own,
+     * only the student's answer; one that writes some writes them all.
+     */
+    given: undefined as { name: string; text: string; start: number }[] | undefined,
+    /** The `scaffold` of the feedback. */
+    scaffold: undefined as Line | undefined,
+    /** The case whose `when name = …` lines are being bound, which may read the names they bind. */
+    bindingCase: undefined as Line | undefined,
+  }
+}
+
+/**
+ * The compilation of a `.step` file: the code written so far (`out`), what each block reads and defines (`block`),
+ * and what every part of the compiler writes with: expressions that read the scope, values, checks of names.
+ */
+export function createContext(
+  source: string,
+  out: Builder,
+  known: Set<string>,
+  report: (error: StepError) => void,
+  lang: string,
+) {
+  const c = {
+    out,
+    block: createBlockState(),
+    /** The names that the code the compiler writes binds, such as the `expect` of a Python exercise's checks. */
+    locals: new Set<string>(),
+    /** The steps each step of the file asks in its feedback, directly. */
+    asks: [] as Ask[],
+    /** Starts a block, a step, a fragment or an exercise, with nothing of the one before. */
+    startBlock: () => {
+      c.block = createBlockState()
+    },
+  }
+
+  const fail = (message: string, offset: number): never => {
+    throw new StepError(message, offset)
+  }
+
+  const noteModuleRead = (name: string, offset: number) => {
+    if (c.block.moduleReads && !name.startsWith('$') && !c.block.moduleReads.has(name))
+      c.block.moduleReads.set(name, offset)
+  }
+  /** Emits the check that no name read from the module is also one of `scope`'s (`checkModuleName`). */
+  const checkModuleNames = (scopeType: () => void) => {
+    for (const [name, offset] of c.block.moduleReads ?? []) {
+      c.out.emit(name === c.block.alias ? '$checkAlias<' : `$checkModuleName<`)
+      scopeType()
+      c.out.emit('>()(').emit(`'${name}'`, offset).emit(')\n')
+    }
+  }
+
+  const noteValue = (name: string, offset: number, region: Line) =>
+    c.block.stepValues.push({ name, offset, region: [region.start, lastLine(region).end] })
+
+  /**
+   * Refuses the values of the step that nothing reads: when it uses fragments or shared cases,
+   * TypeScript checks that one of them reads it, after the step.
+   */
+  const refuseUnread = () => {
+    const unread = c.block.stepValues.filter(
+      (value) =>
+        !c.block.scopeReads.some(
+          (read) =>
+            read.name === value.name &&
+            read.offset !== value.offset &&
+            ((read.offset >= value.region[0] && read.offset <= value.region[1]) ||
+              c.block.copiedRegions.some(([from, to]) => read.offset >= from && read.offset <= to)),
+        ),
+    )
+    if (unread.length === 0) return
+    if (c.block.readers.length === 0) {
+      for (const value of unread)
+        report(new StepError(`\`${value.name}\` is read by nothing: remove it`, value.offset))
+      return
+    }
+    c.out.emit(`void (() => {\nconst read = $checkRead([`)
+    const distinct = c.block.readers.filter(
+      (r, i) => c.block.readers.findIndex((o) => o.text === r.text) === i,
+    )
+    for (const reader of distinct) raw(reader.text, reader.start).emit(', ')
+    c.out.emit('])\n')
+    for (const value of unread)
+      c.out.emit('read(').emit(`'${value.name}'`, value.offset).emit(')\n')
+    c.out.emit('})\n')
+  }
+
+  /** The names that every step defines or binds, which mustn't be the module's: it would read them instead. */
+  const declare = (name: string, offset: number) => {
+    if (name === c.block.alias && offset !== c.block.aliasAt)
+      fail(`\`${name}\` is the name the step gives its data: rename this value`, offset)
+    if (known.has(name))
+      fail(
+        `\`${name}\` names a value of the step and one of the module, which the step would read instead: rename one`,
+        offset,
+      )
+  }
+
+  /** An expression as it is written, its free names reading nothing: a schema, an example. */
+  const raw = (text: string, start: number) => c.out.emit(text, start, true)
+
+  const readScopeOf = (code: string) =>
+    readScope(
+      code,
+      c.locals.size === 0 ? known : new Set([...known, ...c.locals]),
+      'scope',
+      c.block.alias,
+    )
+
+  /**
+   * An expression whose free names read `scope`.
+   * `toText` maps an offset of `text` to the source's, from `start`, when the compiler wrote `text` from it,
+   * such as a template literal from Python (`pythonTemplate`); `undefined` for what it wrote itself.
+   */
+  const expression = (
+    text: string,
+    start: number,
+    test = false,
+    toText: (offset: number) => number | undefined = (offset) => offset,
+  ) => {
+    const awaited = test
+      ? awaitOperands(text)
+      : { code: text, toOriginal: (offset: number) => offset }
+    const toSource = (offset: number) => {
+      const at = toText(awaited.toOriginal(offset))
+      return at === undefined ? undefined : start + at
+    }
+    if (c.block.unscoped) {
+      c.out.emitMapped(awaited.code, toSource)
+      return
+    }
+    const scoped = readScopeOf(awaited.code)
+    for (const read of scoped.reads) {
+      const at = toSource(read.at)
+      if (at === undefined || c.locals.has(read.name)) continue
+      if (read.module) noteModuleRead(read.name, at)
+      else c.block.scopeReads.push({ name: read.name, offset: at })
+    }
+    c.out.emitMapped(scoped.code, (offset) => {
+      const input = scoped.toInput(offset)
+      return input === undefined ? undefined : toSource(input)
+    })
+  }
+
+  /** A function of the scope that gives an expression, or decides a test, which awaits its operands. */
+  const scopeFunction = (text: string, start: number, test = false) => {
+    c.out.emit(
+      awaits(test ? awaitOperands(text).code : text) ? 'async (scope) => (' : '(scope) => (',
+      start,
+    )
+    expression(text, start, test)
+    c.out.emit(')')
+  }
+
+  /** Writes `body`, a function's of the scope, with the case's values added to its scope, each reading those before it. */
+  const withCaseValues = (body: () => void) => {
+    for (const _ of c.block.caseValues) c.out.emit('((scope) => ')
+    body()
+    for (const value of c.block.caseValues.toReversed()) {
+      if (value.shared) {
+        c.out.emit(`)($flatScope(`, value.line.start)
+        sharedValues(value)
+        c.out.emit(', scope))')
+        continue
+      }
+      c.out.emit(`)($flatScope({ `, value.line.start)
+      valueName(value).emit(': ')
+      expression(value.text, value.start)
+      c.out.emit(' }, scope))')
+    }
+  }
+
+  /** The values a shared case adds, `$caseValues(helper('name'), scope)`, the case's name its `caseName`. */
+  const sharedValues = (value: Definition) => {
+    c.out.emit('$caseValues(')
+    raw(value.text, value.start)
+    c.out.emit(`('${value.name}'), scope)`)
+  }
+
+  const clause = (line: Line) => clauseText(source, line)
+
+  /** A value's name as the file writes it, so that the editor gives its type on hover. */
+  const valueName = (value: Definition) =>
+    source.startsWith(value.name, value.line.start)
+      ? c.out.emit(value.name, value.line.start, true)
+      : c.out.emit(value.name)
+
+  /**
+   * A value of the step, computed before the answer or once it is given.
+   * Its checks are awaited as a test's are, so that `right = a.isEqual(b) && c.isEqual(d)` waits for both.
+   */
+  const computed = (value: Definition, moment: 'asked' | 'answered') => {
+    c.out.emit(`.${moment}('${value.name}', `, value.line.start)
+    c.out.emit(
+      awaits(awaitOperands(value.text).code)
+        ? 'async (scope) => {\nconst '
+        : '(scope) => {\nconst ',
+      value.start,
+    )
+    valueName(value).emit(' = ')
+    expression(value.text, value.start, true)
+    c.out.emit(`\nreturn ${value.name}\n})`)
+  }
+
+  return Object.assign(c, {
+    source,
+    known,
+    report,
+    lang,
+    fail,
+    noteModuleRead,
+    checkModuleNames,
+    noteValue,
+    refuseUnread,
+    declare,
+    raw,
+    readScopeOf,
+    expression,
+    scopeFunction,
+    withCaseValues,
+    sharedValues,
+    clause,
+    valueName,
+    computed,
+  })
+}
+
+export type Context = ReturnType<typeof createContext>
