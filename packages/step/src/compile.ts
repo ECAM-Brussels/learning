@@ -1,9 +1,11 @@
 import { findDeclarations } from './code'
 import { type Ask, createContext } from './context'
+import { createDataCompiler } from './data'
 import { createExerciseCompiler } from './exercise'
 import { createFeedbackCompiler } from './feedback'
+import { createFieldCompiler } from './fields'
 import { Builder } from './map'
-import { findHelpers, lastLine, parseLines, StepError } from './parse'
+import { findHelpers, lastLine, type Line, parseLines, StepError } from './parse'
 import { createPromptCompiler } from './prompt'
 import { createProseCompiler } from './prose'
 import { createStepCompiler } from './step'
@@ -20,12 +22,19 @@ const imports = {
     'checkRead',
     'createDerivedStep',
     'createStep',
+    'data',
+    'type DataOf',
     'feedback',
+    'field',
+    'schemas',
     'flatScope',
     'type Expanded',
     'type Fragment',
     'tex',
+    'unsaved',
+    'variableOf',
   ],
+  valibot: ['array', 'literal', 'picklist', 'record', 'string', 'tuple', 'union'],
   '@learning/components': ['Attempt'],
 }
 const imported = Object.values(imports).flatMap((names) =>
@@ -33,7 +42,7 @@ const imported = Object.values(imports).flatMap((names) =>
 )
 
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
-const blocks = new Set(['step', 'fragment', 'exercise', 'text'])
+const blocks = new Set(['step', 'fragment', 'exercise', 'text', 'data'])
 
 /**
  * Compiles a `.step` file to TypeScript, which Vite and the tests load in its place (`load.ts`),
@@ -89,11 +98,39 @@ export function compileStep(
   const promptCompiler = createPromptCompiler(c, proseCompiler)
   const feedbackCompiler = createFeedbackCompiler(c, proseCompiler)
   const exerciseCompiler = createExerciseCompiler(c, promptCompiler)
-  const { step } = createStepCompiler(c, promptCompiler, feedbackCompiler, exerciseCompiler)
+  const dataCompiler = createDataCompiler(c, createFieldCompiler(c))
+  const { step, ownData } = createStepCompiler(
+    c,
+    promptCompiler,
+    feedbackCompiler,
+    exerciseCompiler,
+    dataCompiler,
+  )
 
   feedbackCompiler.readFragments(lines)
   proseCompiler.readTexts(lines)
+  // First, as steps read them when the module loads, wherever the file writes them.
+  /** The `/** … *\/` comment right above a line, which describes what it declares. */
+  const findDoc = (siblings: Line[], line: Line) => {
+    const before = siblings[siblings.indexOf(line) - 1]
+    return before?.keyword.startsWith('/**') ? before : undefined
+  }
+  const docs = new Set<Line>()
+  for (const line of lines.filter((l) => l.keyword === 'data')) {
+    c.startBlock()
+    const doc = findDoc(lines, line)
+    if (doc) docs.add(doc)
+    const name = /^[A-Z]\w*$/.exec(line.rest)?.[0]
+    if (!name) c.fail('Name the data that steps share: `data Triangle`', line.restStart)
+    if (line.children.length === 0) c.fail("Write the data's fields below it", line.start)
+    dataCompiler.block(line, name!, line.restStart, doc)
+  }
+  for (const line of lines.filter((l) => l.keyword === 'step')) {
+    c.startBlock()
+    ownData(line)
+  }
   for (const line of lines) {
+    if (line.keyword === 'data' || docs.has(line)) continue
     if (blocks.has(line.keyword)) c.startBlock()
     if (line.keyword === 'step') step(line)
     else if (line.keyword === 'fragment') feedbackCompiler.fragment(line)

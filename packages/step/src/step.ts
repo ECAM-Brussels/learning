@@ -8,6 +8,7 @@ import {
   skillId,
 } from './code'
 import type { Context } from './context'
+import type { DataCompiler } from './data'
 import { type ExerciseCompiler, type Prop, pythonKeywords } from './exercise'
 import type { FeedbackCompiler } from './feedback'
 import { Builder } from './map'
@@ -22,6 +23,7 @@ export function createStepCompiler(
   promptCompiler: PromptCompiler,
   feedbackCompiler: FeedbackCompiler,
   exerciseCompiler: ExerciseCompiler,
+  dataCompiler: DataCompiler,
 ) {
   const {
     source,
@@ -119,7 +121,8 @@ export function createStepCompiler(
       offset: value.line.start,
       region: [block.start, lastLine(block).end],
     }))
-    const isDefinition = (line: Line) => definitions.some((d) => d.line === line)
+    const isDefinition = (line: Line) =>
+      definitions.some((d) => d.line === line) || line.keyword.startsWith('/**')
     const own = base
       ? ['name', 'skill', 'data', 'feedback', 'migration', 'then']
       : ['name', 'skill', 'data', 'inputs', 'options', 'prompt', 'grade', 'feedback', 'migration']
@@ -129,9 +132,16 @@ export function createStepCompiler(
           fail(`A step doesn't know \`${line.keyword}\``, line.start)
     const find = (keyword: string) => lines.find((l) => l.keyword === keyword && !isDefinition(l))
     const dataLine = find('data') ?? fail('A step has `data`', block.start)
+    // A data of its own, its fields below it: written before the step, exported as `FactorData`.
+    const ownData = dataLine.rest === '' || /^as\s/.test(dataLine.rest)
+    // Written with the file's other data (`ownData`).
+    if (ownData && dataLine.children.length === 0)
+      fail("Write the data's fields below it", dataLine.start)
     // `data PythagorasData as triangle`: the step reads its scope as `triangle`, where it passes it whole.
-    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
-    c.block.alias = aliased && aliased[1] !== 'const' ? aliased[1] : undefined
+    const aliased = ownData
+      ? /^()as\s+([a-z_]\w*)\s*$/.exec(dataLine.rest)
+      : /\s+(as)\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
+    c.block.alias = aliased && aliased[2] !== 'const' ? aliased[2] : undefined
     const aliasStart = c.block.alias
       ? clause(dataLine).start + aliased!.index + aliased![0].indexOf(c.block.alias, 2)
       : 0
@@ -141,23 +151,29 @@ export function createStepCompiler(
       // TypeScript refuses it where the scope holds a field, an input or a value of that name.
       noteModuleRead(c.block.alias, aliasStart)
     }
-    const data = {
-      text: c.block.alias ? clause(dataLine).text.slice(0, aliased!.index) : clause(dataLine).text,
-      start: clause(dataLine).start,
-      line: dataLine,
-    }
+    const data = ownData
+      ? { text: `${name}Data`, start: dataLine.start, line: dataLine }
+      : {
+          text: c.block.alias
+            ? clause(dataLine).text.slice(0, aliased!.index)
+            : clause(dataLine).text,
+          start: clause(dataLine).start,
+          line: dataLine,
+        }
     if (base) {
       c.out.emit(`export const ${name} = $createDerivedStep(`, block.start)
       c.out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
       c.out.emit('schema: ', data.line.start)
-      raw(data.text, data.start)
+      if (ownData) c.out.emit(data.text, data.start)
+      else raw(data.text, data.start)
       c.out.emit(',\n')
     } else {
       const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
       c.block.inputNames = new Set(listProperties(clause(inputs).text)?.map((p) => p.name))
       c.out.emit(`export const ${name} = $createStep({\n`, block.start)
       c.out.emit('schema: { data: ', data.line.start)
-      raw(data.text, data.start)
+      if (ownData) c.out.emit(data.text, data.start)
+      else raw(data.text, data.start)
       c.out.emit(', inputs: ', inputs.start)
       raw(clause(inputs).text, clause(inputs).start)
       c.out.emit(' },\n')
@@ -314,5 +330,21 @@ export function createStepCompiler(
     c.out.emit('],\n')
   }
 
-  return { step }
+  /** A step's own data, `data` and its fields below it, written before the file's steps as `FactorData`. */
+  const ownData = (block: Line) => {
+    const name = /^\w+/.exec(block.rest)?.[0]
+    const lines = block.children
+    const dataLine = lines.find((l) => l.keyword === 'data')
+    if (!name || !dataLine || !(dataLine.rest === '' || /^as\s/.test(dataLine.rest))) return
+    if (dataLine.children.length === 0) return
+    const before = lines[lines.indexOf(dataLine) - 1]
+    dataCompiler.block(
+      dataLine,
+      `${name}Data`,
+      undefined,
+      before?.keyword.startsWith('/**') ? before : undefined,
+    )
+  }
+
+  return { step, ownData }
 }

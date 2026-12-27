@@ -209,6 +209,15 @@ export type Data<F extends RawShape, O, I = Input<F>> = v.GenericSchema<I, O> & 
    * What the step computes for its question, such as the expected answer, is a value of the step instead.
    */
   complete: <P extends object>(fill: (data: O) => P | string) => Data<F, P, I>
+  /**
+   * This data with more fields: its defaults, checks and completions first, then those added to it.
+   *
+   * @example
+   * export const LabelledAxis = AxisData.extend({ label: 'string' })
+   */
+  extend: <const G extends RawShape>(
+    fields: G,
+  ) => Data<F & G, Simplify<O & Output<G>>, Simplify<I & Input<G>>>
 }
 
 type Action =
@@ -282,6 +291,7 @@ function buildData<F extends RawShape>(fields: F, actions: Action[]): Data<F, Ou
     require: (check: (data: never) => boolean, message: string) =>
       next({ kind: 'require', check, message }),
     complete: (fill: (data: never) => unknown) => next({ kind: 'complete', fill }),
+    extend: (more: RawShape) => buildData({ ...fields, ...more }, actions) as never,
   })
 }
 

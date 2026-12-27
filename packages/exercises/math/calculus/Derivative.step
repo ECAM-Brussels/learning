@@ -1,5 +1,5 @@
 import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
-import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes, withVariable } from '@learning/core'
+import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes } from '@learning/core'
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
@@ -18,7 +18,17 @@ import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative,
 step Derivative
   name math/calculus/Derivative
   skill analysis/derivatives
-  data DerivativeData
+  /**
+   * What a page gives this exercise: the function, `<Derivative f="x^3 - 2x" />`,
+   * its variable when it has several letters (`variable="t"`; otherwise its only letter),
+   * and how the derivative is written (`notation`): `f'(x)` or `\frac{df}{dx}`.
+   */
+  data
+    /** The function to differentiate, such as `x^3 - 2x`. */
+    f: expr
+    notation: notationSchema
+    /** The variable of the function, needed when it has other letters, such as `x`. */
+    variable: variable of f
   inputs { attempt: 'expr' }
   expected = f.diff(variable)
 
@@ -233,16 +243,3 @@ export function isRule(part: Json, variable: string, rule: 'chain' | 'product' |
   return found.rule === rule
 }
 
-/**
- * What a page gives this exercise: the function, `<Derivative f="x^3 - 2x" />`,
- * its variable when it has several letters (`variable="t"`; otherwise its only letter),
- * and how the derivative is written (`notation`): `f'(x)` or `\frac{df}{dx}`.
- */
-export const DerivativeData = withVariable(
-  {
-    /** The function to differentiate, such as `x^3 - 2x`. */
-    f: 'expr',
-    notation: notationSchema,
-  },
-  'f',
-)

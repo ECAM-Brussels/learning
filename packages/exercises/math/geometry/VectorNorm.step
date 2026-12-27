@@ -1,6 +1,5 @@
-import * as v from 'valibot'
-import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
-import { AxesFigure, buildRightTriangle, drawable, makeDistanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
+import { gives, vector, type Expression, type Vector } from '@learning/core'
+import { AxesFigure, buildRightTriangle, drawable, makeDistanceMistakes, Scaffolding } from './distance'
 import { VectorArrow } from './VectorComponents.step'
 
 /**
@@ -25,7 +24,24 @@ import { VectorArrow } from './VectorComponents.step'
 step VectorNorm
   name math/geometry/VectorNorm
   skill geometry/vectors/norm
-  data VectorNormData
+  /**
+   * What a page gives this exercise: the vector, by its components, `<VectorNorm components={['3', '4']} />`,
+   * or as the vector from one point to another, `<VectorNorm A={['1', '2']} B={['4', '6']} />`,
+   * and how much of the figure is shown: `figure`, `triangle` and `legs`, as for `CoordinatePythagoras`.
+   */
+  data
+    ...Scaffolding
+    /** The components of the vector, such as `['3', '4']`. */
+    components?: point
+    /** The coordinates of `A`, for the vector from `A` to `B`. */
+    A?: point
+    /** The coordinates of `B`. */
+    B?: point
+    default figure = [components, A, B].every(drawable)
+    require components ? !A && !B : !!A && !!B
+      Give the components of the vector, or the points A and B
+    require !(figure || triangle) || [components, A, B].every(drawable)
+      A figure needs numbers as coordinates: remove figure and triangle
   inputs { attempt: 'exact' }
   // The arrow starts at the origin when the vector is given by its components.
   start = A ?? origin
@@ -97,33 +113,6 @@ step VectorNorm
   migration rename norm to attempt
 
 helpers
-
-/**
- * What a page gives this exercise: the vector, by its components, `<VectorNorm components={['3', '4']} />`,
- * or as the vector from one point to another, `<VectorNorm A={['1', '2']} B={['4', '6']} />`,
- * and how much of the figure is shown: `figure`, `triangle` and `legs`, as for `CoordinatePythagoras`.
- */
-export const VectorNormData = v.pipe(
-  v.object({
-    /** The components of the vector, such as `['3', '4']`. */
-    components: v.optional(schemas.point),
-    /** The coordinates of `A`, for the vector from `A` to `B`. */
-    A: v.optional(schemas.point),
-    /** The coordinates of `B`. */
-    B: v.optional(schemas.point),
-    ...scaffoldingEntries,
-  }),
-  v.check(
-    (data) => (data.components ? !data.A && !data.B : !!data.A && !!data.B),
-    'Give the components of the vector, or the points A and B',
-  ),
-  v.transform((data) => withFigure(data, [data.components, data.A, data.B])),
-  v.rawCheck(({ dataset, addIssue }) => {
-    const { components, A, B } = dataset.typed ? dataset.value : {}
-    const message = dataset.typed && scaffoldingIssue(dataset.value, [components, A, B])
-    if (message) addIssue({ message })
-  }),
-)
 
 /**
  * The frequent mistakes in a distance between two points, each with what the coach says, written once for several exercises:

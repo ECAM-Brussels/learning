@@ -1,7 +1,17 @@
-import { expr as parse, withVariable, type Expression } from '@learning/core'
+import { expr as parse, type Expression } from '@learning/core'
 import { IdentityFigure } from './IdentityFigure'
 import { Quotient } from './Quotient.step'
 import { type SkillId } from '@learning/skills'
+
+/**
+ * What a page gives this exercise: a polynomial of the second degree, `<CompleteSquare expr="x^2 + 6x + 1" />`,
+ * and its variable when it has several letters, `variable="t"`. Without `variable`, it is the polynomial's only letter.
+ */
+data CompleteSquareData
+  /** The polynomial of the second degree, in any form, such as `2(x - 1)^2 + 3`: the question shows it expanded. */
+  expr: expr
+  /** The variable of the polynomial, needed when it has other letters, such as `x`. */
+  variable: variable of expr
 
 /**
  * Asks to complete the square of a polynomial of the second degree, shown expanded:
@@ -195,18 +205,6 @@ step SquareRemainder
       say $#square = #square.expand()$ : que faut-il lui ajouter pour obtenir le terme constant de $#expr$ ?
 
 helpers
-
-/**
- * What a page gives this exercise: a polynomial of the second degree, `<CompleteSquare expr="x^2 + 6x + 1" />`,
- * and its variable when it has several letters, `variable="t"`. Without `variable`, it is the polynomial's only letter.
- */
-export const CompleteSquareData = withVariable(
-  {
-    /** The polynomial of the second degree, in any form, such as `2(x - 1)^2 + 3`: the question shows it expanded. */
-    expr: 'expr',
-  },
-  'expr',
-)
 
 /** The skill practised: completing the square when the coefficient of `x^2` is 1, as in `x^2 + 6x + 1`, or in general, as in `2x^2 + 4x + 5`. */
 export async function findSquareSkill(

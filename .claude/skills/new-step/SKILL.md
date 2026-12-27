@@ -129,8 +129,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   `bun run steps` writes it (VS Code's extension, whenever a `.step` file changes, and `bun run lint`, first); never commit or edit it.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
   hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
+  Its data is a `data` block, one field a line, `A: point`, `unit: 'degrees' | 'radians' = 'degrees'`, `figure?: boolean`,
+  `variable: variable of f`, `unsaved calculate: jsx`, then `require …` with the teacher's message below it and `complete helper`;
+  data several steps share is a top-level `data Points`, which a step extends with `...Points` on its first line, and `default figure = …` there.
+  Each block exports its schema and type (`AxisLengthData`); in TypeScript, the same data is `data({ … })` with `field`, `variableOf`, `unsaved`,
+  `.default`, `.require`, `.complete` and `.extend` from `@learning/core`, which the block compiles to: write TypeScript steps with them too.
   What the language has no clause for stays TypeScript, in the same file:
-  imports at the top, and the step's functions, data schemas and components below a `helpers` line, after the steps,
+  imports at the top, and the step's functions, the schemas a block can't write (a union of shapes) and components below a `helpers` line, after the steps,
   never in a file of their own (no `X.helpers.tsx`); another step imports them from `./X.step`.
   A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
@@ -184,7 +189,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
-  what the page leaves out of the data, such as a variable, is filled in once by a `v.rawTransform` (`Root`'s data),
+  what the page leaves out of the data, such as a variable, is filled in once by its field's default or `variable of` (`Root`'s data),
   and what the step computes from the data for its question, such as its expected answer, is an `asked` value
   (`expected = …` in a `.step` file, `VectorNorm.step`, which the compiler computes once the answer is given if it reads it), rather than recomputed in `prompt`, `grade` and `feedback`,
   and never through a row of one-line helpers that each hand a piece of the data to `expr`;

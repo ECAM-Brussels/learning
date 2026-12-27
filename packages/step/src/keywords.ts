@@ -63,10 +63,33 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'data',
-    in: ['step'],
+    in: ['step', 'top'],
     summary:
-      "Les données que la page donne à l'exercice, comme ses props : leur schéma (valibot), qui vérifie qu'elles ont un sens, `P` et `Q` sur une parallèle à un axe par exemple, et refuse les autres avec un message pour l'enseignant·e.\n\nChaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée.\n\nCe qui se calcule à partir d'elles, comme la réponse attendue, ne va pas dans le schéma mais dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.\n\n`as triangle` les nomme ensemble, pour les donner d'un coup à une fonction ou à un exercice du guidage : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`. Ce nom lit aussi les valeurs de l'exercice et, après la réponse, les réponses.",
-    example: 'data PythagorasData as triangle',
+      "Les données que la page donne à l'exercice, comme ses props, un champ par ligne en dessous : son nom, puis sa sorte, `A: point`, `f: expr`, `unit: 'degrees' | 'radians'`, `names: string[]`. Un commentaire `/** … */` au-dessus d'un champ le décrit au survol.\n\n`?` le rend facultatif, `figure?: boolean` ; `= valeur` le remplit quand la page l'omet, `decimals: number = 1`, et cette valeur peut lire les autres champs, `figure: boolean = [A, B].every(drawable)`. `variable: variable of f` est la variable de l'expression `f` : celle que la page donne, ou sa seule lettre. `unsaved calculate: jsx` est donné par la page mais pas enregistré.\n\n`require` refuse des données qui n'ont pas de sens, avec un message pour l'enseignant·e, et `complete` les complète par une fonction. Chaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Ce qui se calcule à partir d'elles, comme la réponse attendue, va dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.\n\nÉcrit hors d'un exercice, `data Triangle` nomme des données que plusieurs exercices partagent : `...Triangle`, en première ligne, les reprend avec leurs vérifications. `data PythagorasData` reprend des données définies ailleurs, et `as triangle` les nomme ensemble, pour les donner d'un coup à une fonction ou à un exercice du guidage : `computeSquare(triangle)`.\n\n**Pourquoi** : elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée ; les vérifier dès la page évite une question qui n'a pas de sens.",
+    example:
+      '  data\n    /** Les noms des deux points, comme `AC`. */\n    names: string\n    P: point\n    Q: point\n    require findDiffering(P, Q).length === 1\n      The two points are on a parallel to an axis',
+  },
+  {
+    name: 'require',
+    in: ['data'],
+    summary:
+      "Une condition que les données doivent remplir, et en dessous, en retrait, le message que lit l'enseignant·e quand elle ne l'est pas. Elle lit les champs par leur nom, une fois remplis ceux que la page omet.\n\n**Pourquoi** : une page qui donne des données sans sens, comme deux points confondus, est refusée à l'écriture plutôt que de poser une question fausse aux étudiant·es.",
+    example:
+      'require A.N().every((a, i) => a !== B.N()[i])\n  A and B on a parallel to an axis make no triangle: change a coordinate',
+  },
+  {
+    name: 'complete',
+    in: ['data'],
+    summary:
+      "Une fonction qui complète les données de ce qui en découle, comme les noms des côtés d'un triangle : elle rend les données complétées, ou un message qui les refuse. `complete nameSides` lui donne toutes les données, `complete nameSides(vertices)` ce qu'elle lit.\n\nCe que l'exercice calcule pour sa question, comme la réponse attendue, est plutôt une valeur de l'exercice.",
+    example: 'complete completeAngle',
+  },
+  {
+    name: 'default',
+    in: ['data'],
+    summary:
+      "Remplit un champ des données reprises (`...Scaffolding`) quand la page l'omet, à partir des autres champs. Un champ de ces données-ci prend sa valeur sur sa ligne : `figure: boolean = false`.",
+    example: 'default figure = [A, B].every(drawable)',
   },
   {
     name: 'inputs',

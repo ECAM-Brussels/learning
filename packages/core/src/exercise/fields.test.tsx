@@ -65,6 +65,18 @@ describe('data', () => {
     expect(parse(Labelled, { A: ['0', '0'], B: ['1', '0'], label: 'AB' }).success).toBe(true)
   })
 
+  test('extended data keeps the defaults and checks of the data it extends', () => {
+    const Labelled = Axis.extend({ label: 'string' })
+    expect(parse(Labelled, { A: ['0', '0'], B: ['1', '0'], label: 'AB' }).output).toMatchObject({
+      figure: false,
+      label: 'AB',
+    })
+    const refused = parse(Labelled, { A: ['0', '0'], B: ['1', '0'], legs: true, label: 'AB' })
+    expect(messages(refused)).toEqual(['The legs are labelled on a triangle'])
+    expectTypeOf<v.InferOutput<typeof Labelled>['figure']>().toEqualTypeOf<boolean>()
+    expectTypeOf<v.InferOutput<typeof Labelled>['label']>().toEqualTypeOf<string>()
+  })
+
   test('completed data is what complete returns, or refused with the message it returns', () => {
     const Sides = data({ a: 'number', b: 'number' }).complete(({ a, b }) =>
       a > 0 && b > 0 ? { a, b, hypotenuse: Math.hypot(a, b) } : 'A side is positive',

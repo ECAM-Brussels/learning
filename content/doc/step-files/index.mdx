@@ -21,7 +21,13 @@ L'exercice `AxisLength` demande la longueur d'un segment parallèle à un axe :
 step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
-  data AxisLengthData
+  data
+    /** The names of the two points, such as `AC`. */
+    names: string
+    P: point
+    Q: point
+    require findDiffering(P, Q).length === 1
+      The two points of AxisLength are on a parallel to an axis
   inputs { attempt: 'exact' }
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
@@ -68,7 +74,7 @@ Une expression lit directement les données de l'exercice, ses réponses et ses 
 comme `attempt`, `expected` ou `names` ci-dessus,
 sans `ctx.data` ni fonction à écrire.
 Ses imports, en tête du fichier, et ses fonctions, sous la ligne `helpers`, sont du TypeScript ordinaire,
-qui se lit tel quel : `AxisLengthData` et `findAxis` sont écrits sous l'exercice,
+qui se lit tel quel : `findDiffering` et `findAxis` sont écrits sous l'exercice,
 après tout ce qu'il demande, pour qu'il se lise sans ce code :
 
 ```step
@@ -85,7 +91,7 @@ là où l'exercice l'utilise :
 il dit ce qu'elle calcule, avec un exemple, pour un·e enseignant·e qui ne lit pas son code.
 Une fonction dont un autre exercice a besoin s'exporte (`export`), et il l'importe du fichier `.step`,
 `import { identityLetters } from './RemarkableIdentity.step'`.
-Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
+Les données (`data`, plus bas) se vérifient et se complètent de ce que la page omet ;
 ce que l'exercice en calcule, comme la réponse attendue,
 est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
 Elle est calculée dès que la question s'affiche,
@@ -161,12 +167,66 @@ comme une figure montrée sous condition :
     attempt $AB =$ [attempt]
 ```
 
+## Les données
+
+Sous `data`, chaque ligne est un champ que la page donne à l'exercice, comme une prop :
+son nom, puis sa sorte.
+Le commentaire `/** … */` au-dessus d'un champ est ce que l'éditeur montre au survol de son nom.
+
+```step
+  data
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: point
+    B: point
+    unit: 'degrees' | 'radians' = 'degrees'
+    decimals: number = 1
+    figure: boolean = [A, B].every(drawable)
+    legend?: string
+    require A.N().every((a, i) => a !== B.N()[i])
+      A and B on a parallel to an axis make no triangle: change a coordinate
+```
+
+- La sorte est un mot de `schemas` (`expr`, `exact`, `polynomial`, `point`, `vector`, `quantity`, `number`, `string`, `boolean`, `jsx`…),
+  un type de TypeScript : `'degrees' | 'radians'`, `string[]`, `[number, number]`, `Record<string, expr>`,
+  ou le nom d'un schéma, importé ou écrit sous `helpers`.
+- `= …` remplit le champ quand la page l'omet ;
+  cette valeur peut lire les autres champs, comme `figure` ci-dessus.
+  `?` le laisse vide, `legend?: string`.
+- `variable: variable of f` est la variable de l'expression `f` :
+  celle que la page donne, ou sa seule lettre, et une erreur pour l'enseignant·e quand elle en a plusieurs ;
+  `variable?: variable of f` la laisse inconnue dans ce cas.
+- `unsaved calculate: jsx` est donné par la page, mais pas enregistré avec les réponses.
+- `require` refuse des données qui n'ont pas de sens, avec en dessous le message que lit l'enseignant·e,
+  et `complete nameSides` les complète par une fonction, qui rend les données complétées ou un message.
+
+Des données que plusieurs exercices partagent s'écrivent une fois, hors de tout exercice, `data Points`,
+et un exercice les reprend, avec leurs vérifications, par `...Points` en première ligne de ses données ;
+`default figure = …` y remplit un de leurs champs à partir des siens.
+Chaque bloc s'exporte, avec son type, sous son nom :
+`Points`, ou `AxisLengthData` pour celles de l'exercice `AxisLength`,
+qu'une fonction sous `helpers` prend en paramètre, `(data: AxisLengthData) => …`.
+En TypeScript, les mêmes données s'écrivent avec `data`, `field` et `variableOf` de `@learning/core`,
+dans le même ordre :
+
+```ts
+export const PointsData = data({
+  A: 'point',
+  B: 'point',
+  unit: field(v.picklist(['degrees', 'radians']), { default: 'degrees' }),
+  figure: field('boolean', { optional: true }),
+})
+  .default('figure', ({ A, B }) => [A, B].every(drawable))
+  .require(({ A, B }) => A.N().every((a, i) => a !== B.N()[i]), 'A and B on a parallel to an axis')
+```
+
 ## Les clauses
 
 | Clause                                                                             | Où                  | Ce qu'elle donne                                         |
 | ---------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------- |
 | `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                       |
-| `data`, `data … as x`, `inputs`                                                    | `step`              | les schémas de ses données et de ses réponses            |
+| `data`, `data … as x`, `inputs`                                                    | `step`              | ses données et le schéma de ses réponses                 |
+| `require`, `complete`, `default`                                                   | `data`              | une vérification, un complément, une valeur par défaut   |
+| `data Name`                                                                        | le fichier          | des données que plusieurs exercices partagent            |
 | `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse           |
 | `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                          |
 | `grade`                                                                            | `step`              | la correction                                            |
