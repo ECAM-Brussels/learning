@@ -117,8 +117,16 @@ Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer�
 
 ## Le texte
 
-Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme dans une page,
-à une différence près : une valeur s'insère par `#`, comme dans Typst.
+Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit en Markdown, comme dans une page,
+pour ce qui s'écrit à l'intérieur d'une phrase :
+`*…*` ou `_…_` pour l'italique, `**…**` pour le gras, `~~…~~` pour du texte barré,
+`` `code` `` pour du code et `[le cours](/MN1M)` pour un lien.
+Une étoile ou un tiret bas qui n'ouvre rien reste tel quel : `2 * 3`, `f_1`.
+Les paragraphes et les blocs sont ceux de la clause (`prompt`, plus bas) ;
+les listes, les titres et les directives (`:::`) n'y ont pas cours.
+
+Deux différences avec une page :
+une valeur s'insère par `#`, comme dans Typst, et les accolades ne sont pas du code.
 
 - `$…$` est une formule, et les accolades y sont celles de LaTeX : `$\frac{#a}{2}$`.
 - `#names` insère une valeur, dans le texte comme dans une formule :
@@ -127,11 +135,9 @@ Le texte d'une clause (`say`, `tip`, une ligne de `prompt`…) s'écrit comme da
   Elle se poursuit par ce qui la lit, sans espace (`#P.coordinates()`, `#axis.coordinates`),
   si bien qu'une phrase peut finir juste après : `la longueur #names.`
   Toute autre expression s'écrit entre parenthèses : `#(to.add(from))`.
-- `\#` écrit un `#`,
+- Une barre oblique inverse écrit le signe qui la suit tel quel : `\#`, `\*`, `\_`,
   et un `#` que ne suit aucune valeur est une erreur, souvent une faute de frappe (`# names`).
-- `` `code` `` écrit du code, où seul `#valeur` se lit,
-  et `**…**` du gras, comme en Markdown ;
-  `` \` `` et `\*` écrivent le signe lui-même.
+- Dans `` `code` ``, seul `#valeur` se lit.
 - `<NegativeHint />` place un composant.
 
 Hors d'une formule, les accolades sont du texte.

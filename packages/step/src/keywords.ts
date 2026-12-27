@@ -103,7 +103,7 @@ export const keywords: Keyword[] = [
     name: 'prompt',
     in: ['step'],
     summary:
-      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), `` `code` `` pour du code et `**…**` pour du gras, une balise pour un composant (`<TriangleOf triangle={triangle} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
+      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `$…$` pour une formule, `$$…$$` pour une formule centrée, `#nom` pour une valeur (`#names`, `#P.coordinates()`), `*…*` pour l'italique, `**…**` pour le gras, `` `code` `` pour du code et `[texte](adresse)` pour un lien, comme en Markdown, une balise pour un composant (`<TriangleOf triangle={triangle} />`).\n\n`attempt` écrit la ligne de réponse, et `if` / `else` une partie qui dépend des données. Le compilateur vérifie la typographie (espaces insécables avant `?`, `:`…) et l'écriture inclusive, comme ailleurs sur le site.",
     example:
       'prompt\n  On donne $#names[0] #P.coordinates()$ et $#names[1] #Q.coordinates()$.\n  Calcule la longueur $#names$.\n  attempt $#names =$ [attempt]',
   },
@@ -403,7 +403,7 @@ export const keywords: Keyword[] = [
     name: 'prompt',
     in: ['exercise'],
     summary:
-      'L\'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `` `code` `` pour du code, `**…**` pour du gras, `$…$` pour une formule, `#nom` pour une valeur de la page, une balise pour un composant (`<SmallWeb />`).\n\nLe compilateur vérifie la typographie française (espaces insécables avant `?`, `:`…) et l\'écriture inclusive, sauf dans un cours en anglais (`lang="en"` dans son `_layout.tsx`).',
+      "L'énoncé, écrit comme un texte : une ligne par proposition, une ligne vide entre deux paragraphes, `*…*` pour l'italique, `**…**` pour le gras, `` `code` `` pour du code, `[texte](adresse)` pour un lien, comme en Markdown, `$…$` pour une formule, `#nom` pour une valeur de la page, une balise pour un composant (`<SmallWeb />`).\n\nLe compilateur vérifie la typographie française (espaces insécables avant `?`, `:`…) et l'écriture inclusive, sauf dans un cours en anglais (`lang=\"en\"` dans son `_layout.tsx`).",
     example:
       'prompt\n  Write `knapsack(weights, values, capacity)`.\n\n  **Example**: `knapsack([1, 3], [1, 4], 3)` is 4.',
   },

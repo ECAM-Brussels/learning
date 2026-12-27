@@ -419,7 +419,7 @@ export const stepLanguage: LanguageRegistration = {
     },
     prose: {
       patterns: [
-        { match: '\\\\[`*]', name: 'constant.character.escape.step' },
+        { match: '\\\\[!-/:-@\\[-`{-~]', name: 'constant.character.escape.step' },
         {
           begin: '`',
           end: '`',
@@ -431,6 +431,34 @@ export const stepLanguage: LanguageRegistration = {
           end: '\\*\\*',
           name: 'markup.bold.step',
           patterns: [{ include: '#prose' }],
+        },
+        // Italics, `*…*` or `_…_`, as Markdown reads them: not `2 * 3`, nor `f_1`, nor past the line.
+        {
+          begin: '(?<![\\w*\\\\])\\*(?=[^\\s*/])',
+          end: '(?<=[^\\s\\\\])\\*(?!\\*)|$',
+          name: 'markup.italic.step',
+          patterns: [{ include: '#prose' }],
+        },
+        {
+          begin: '(?<![\\w\\\\])_(?=\\S)',
+          end: '(?<=[^\\s\\\\])_(?!\\w)|$',
+          name: 'markup.italic.step',
+          patterns: [{ include: '#prose' }],
+        },
+        {
+          begin: '~~',
+          end: '~~|$',
+          name: 'markup.strikethrough.step',
+          patterns: [{ include: '#prose' }],
+        },
+        {
+          // `[le cours](#definition)`: a link, its text prose.
+          match: '(\\[)([^\\]]*)(\\])(\\()([^)\\s]*)([^)]*)(\\))',
+          name: 'meta.link.inline.step',
+          captures: {
+            2: { name: 'string.other.link.title.step' },
+            5: { name: 'markup.underline.link.step' },
+          },
         },
         {
           begin: '\\$\\$',
