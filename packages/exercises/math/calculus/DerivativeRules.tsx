@@ -11,7 +11,7 @@ import {
 import { allKeyed } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { Derivative } from './Derivative.step.tsx'
+import { Derivative } from './Derivative.step'
 
 // The rules of differentiation, each asked in one step, the shape of the rule written out with a box for each derivative it needs:
 // the student who knows the parts' derivatives practises the rule itself, and goes down to a part only after getting it wrong.

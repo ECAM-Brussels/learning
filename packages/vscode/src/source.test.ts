@@ -14,7 +14,7 @@ const source = [
 ].join('\n')
 
 const compiled = [
-  '// Generated from Pythagoras.step by @learning/step: edit that file, then run `bun run steps`.',
+  '// Compiled from Pythagoras.step by @learning/step, for editors and ESLint: edit that file.',
   'export const computeLength = (data: Triangle) => computeSquare(data).sqrt()',
   '}',
   'export const Pythagoras = $createStep({',

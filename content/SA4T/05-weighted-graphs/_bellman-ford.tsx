@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { BellmanFord, HasNegativeCycle } from './_bellman-ford.step.tsx'
+import { BellmanFord, HasNegativeCycle } from './_bellman-ford.step'
 import { type WeightedGraph } from './_graphs'
 
 /** Negative edges and a cycle of positive weight, c → b → d → e → f → c; g can't be reached from a. */

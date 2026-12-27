@@ -1,6 +1,6 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, test } from 'bun:test'
-import { CompleteSquare } from './CompleteSquare.step.tsx'
+import { CompleteSquare } from './CompleteSquare.step'
 
 describe('CompleteSquare', () => {
   const question = { expr: '2(x - 1)^2 + 3' }

@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { CoinsUsed, MinCoins } from './_making-change.step.tsx'
+import { CoinsUsed, MinCoins } from './_making-change.step'
 
 export const GreedyCoins = () => (
   <MultipleChoice

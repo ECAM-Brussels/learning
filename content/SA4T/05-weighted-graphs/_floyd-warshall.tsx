@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { FloydWarshall } from './_floyd-warshall.step.tsx'
+import { FloydWarshall } from './_floyd-warshall.step'
 
 export const FloydWarshallSubproblems = () => (
   <>

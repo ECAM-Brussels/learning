@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { MinPath, MinPathCells } from './_min-path.step.tsx'
+import { MinPath, MinPathCells } from './_min-path.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const MinPathSequence = () => (

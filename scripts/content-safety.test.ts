@@ -40,6 +40,11 @@ describe('the check lets through', () => {
     expect(await listMessages(exercises, text)).toEqual([])
   })
 
+  test('an exercise written as a .step file', async () => {
+    const file = 'content/SA4T/04-graph-exploration/_cycles.step'
+    expect(await listMessages(file, await Bun.file(file).text())).toEqual([])
+  })
+
   test('images, documents and tests', async () => {
     expect(await listMessages('content/MA1M/card.jpg', '')).toEqual([])
     expect(await listMessages('content/MA1M/plot.svg', '<svg><path d="M0 0" /></svg>')).toEqual([])
@@ -147,5 +152,28 @@ describe('an approval', () => {
   test('taken back does not', () => {
     const reviews = [review('admin', 'APPROVED'), review('admin', 'CHANGES_REQUESTED')]
     expect(isApproved(reviews, 'new', teachers)).toBe(false)
+  })
+})
+
+describe('a .step file', () => {
+  const step = 'content/MA1M/limits/_limits.step'
+
+  test("is refused at its line in the file when its code does what lessons don't", async () => {
+    const text = [
+      "import { tex } from '@learning/core'",
+      '',
+      'helpers',
+      'export const a = 1',
+      'export const b = process.env.A',
+    ].join('\n')
+    expect(await listSafetyIssues(step, text)).toEqual([
+      { file: step, line: 5, message: 'uses process, which courses have no use for' },
+    ])
+  })
+
+  test("is refused when it doesn't compile, since the site couldn't run it", async () => {
+    expect(await listMessages(step, 'step A\n  bogus')).toEqual([
+      expect.stringContaining("doesn't compile"),
+    ])
   })
 })

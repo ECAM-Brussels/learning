@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Distances, ShortestPath } from './_shortest-paths.step.tsx'
+import { Distances, ShortestPath } from './_shortest-paths.step'
 
 /** BFS's distances, their complexity, why not DFS, then the paths themselves with parent pointers. */
 export const ShortestPaths = () => (

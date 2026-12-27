@@ -163,20 +163,43 @@ function findRepositoryRoot(path: string) {
 }
 
 /**
- * Compiles a `.step` file to the `.step.tsx` beside it when it is saved, for the development server to pick up.
- * The repository's `bun run steps` does it, with the workspace's own code;
- * the language server shows its errors as it is edited (`startStepServer`).
+ * Keeps the `.step.tsx` beside each `.step` file, which git ignores, up to date:
+ * the editor's TypeScript reads it in place of the `.step` file that pages import,
+ * the native one being unable to load a plugin that reads the `.step` file itself.
+ * The repository's `bun run steps` writes them all, with the workspace's own code, and removes those left without a `.step` file:
+ * once the extension starts, then whenever a `.step` file is saved, created or deleted, by the editor or by git.
+ * The language server shows a file's errors as it is edited (`startStepServer`).
  */
-function compileStepsOnSave(context: vscode.ExtensionContext) {
-  context.subscriptions.push(
-    vscode.workspace.onDidSaveTextDocument((document) => {
-      if (document.languageId !== 'step' || document.uri.scheme !== 'file') return
-      const root = findRepositoryRoot(document.uri.fsPath)
-      if (root)
-        execFile('bun', [join(root, 'packages', 'step', 'cli.ts'), document.uri.fsPath], {
-          cwd: root,
-        })
+function keepStepsCompiled(context: vscode.ExtensionContext) {
+  const roots = new Set(
+    (vscode.workspace.workspaceFolders ?? []).flatMap((folder) => {
+      const root = findRepositoryRoot(join(folder.uri.fsPath, 'package.json'))
+      return root ? [root] : []
     }),
+  )
+  const compile = (root: string) =>
+    execFile('bun', [join(root, 'packages', 'step', 'cli.ts')], { cwd: root })
+  for (const root of roots) compile(root)
+  // A checkout changes many files at once: one run once it is done.
+  let waiting: ReturnType<typeof setTimeout> | undefined
+  const changed = new Set<string>()
+  const schedule = (uri: vscode.Uri) => {
+    const root = uri.scheme === 'file' && findRepositoryRoot(uri.fsPath)
+    if (!root) return
+    changed.add(root)
+    clearTimeout(waiting)
+    waiting = setTimeout(() => {
+      for (const each of changed) compile(each)
+      changed.clear()
+    }, 300)
+  }
+  const watcher = vscode.workspace.createFileSystemWatcher('**/*.step')
+  context.subscriptions.push(
+    watcher,
+    watcher.onDidChange(schedule),
+    watcher.onDidCreate(schedule),
+    watcher.onDidDelete(schedule),
+    { dispose: () => clearTimeout(waiting) },
   )
 }
 
@@ -667,7 +690,7 @@ export function activate(context: vscode.ExtensionContext) {
   let waiting: ReturnType<typeof setTimeout> | undefined
   let latest: vscode.TextEditor | undefined
   watchDiagnostics(context)
-  compileStepsOnSave(context)
+  keepStepsCompiled(context)
   startStepServer(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),

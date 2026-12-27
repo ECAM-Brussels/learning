@@ -1,10 +1,10 @@
 import * as v from 'valibot'
 import { tex, expr as parse, schemas, type Expression } from '@learning/core'
-import { CommonFactor } from './CommonFactor.step.tsx'
-import { FactorFromRoot } from './FactorFromRoot.step.tsx'
-import { Quotient } from './Quotient.step.tsx'
-import { RemarkableIdentity, identityFor, identityLetters } from './RemarkableIdentity.step.tsx'
-import { Root } from './Root.step.tsx'
+import { CommonFactor } from './CommonFactor.step'
+import { FactorFromRoot } from './FactorFromRoot.step'
+import { Quotient } from './Quotient.step'
+import { RemarkableIdentity, identityFor, identityLetters } from './RemarkableIdentity.step'
+import { Root } from './Root.step'
 import { type SkillId } from '@learning/skills'
 
 /**

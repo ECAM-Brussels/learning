@@ -2,44 +2,113 @@
   "name": "@learning/exercises",
   "license": "AGPL-3.0-or-later",
   "exports": {
-    "./math/algebra/Expand": "./math/algebra/Expand.step.tsx",
-    "./math/algebra/Factor": "./math/algebra/Factor.step.tsx",
-    "./math/algebra/CommonFactor": "./math/algebra/CommonFactor.step.tsx",
-    "./math/algebra/FactorFromRoot": "./math/algebra/FactorFromRoot.step.tsx",
-    "./math/algebra/Quotient": "./math/algebra/Quotient.step.tsx",
-    "./math/algebra/RemarkableIdentity": "./math/algebra/RemarkableIdentity.step.tsx",
-    "./math/algebra/CompleteSquare": "./math/algebra/CompleteSquare.step.tsx",
-    "./math/algebra/Root": "./math/algebra/Root.step.tsx",
-    "./math/calculus/Derivative": "./math/calculus/Derivative.step.tsx",
+    "./math/algebra/Expand": {
+      "types": "./math/algebra/Expand.step.tsx",
+      "default": "./math/algebra/Expand.step"
+    },
+    "./math/algebra/Factor": {
+      "types": "./math/algebra/Factor.step.tsx",
+      "default": "./math/algebra/Factor.step"
+    },
+    "./math/algebra/CommonFactor": {
+      "types": "./math/algebra/CommonFactor.step.tsx",
+      "default": "./math/algebra/CommonFactor.step"
+    },
+    "./math/algebra/FactorFromRoot": {
+      "types": "./math/algebra/FactorFromRoot.step.tsx",
+      "default": "./math/algebra/FactorFromRoot.step"
+    },
+    "./math/algebra/Quotient": {
+      "types": "./math/algebra/Quotient.step.tsx",
+      "default": "./math/algebra/Quotient.step"
+    },
+    "./math/algebra/RemarkableIdentity": {
+      "types": "./math/algebra/RemarkableIdentity.step.tsx",
+      "default": "./math/algebra/RemarkableIdentity.step"
+    },
+    "./math/algebra/CompleteSquare": {
+      "types": "./math/algebra/CompleteSquare.step.tsx",
+      "default": "./math/algebra/CompleteSquare.step"
+    },
+    "./math/algebra/Root": {
+      "types": "./math/algebra/Root.step.tsx",
+      "default": "./math/algebra/Root.step"
+    },
+    "./math/calculus/Derivative": {
+      "types": "./math/calculus/Derivative.step.tsx",
+      "default": "./math/calculus/Derivative.step"
+    },
     "./math/calculus/DerivativeRules": "./math/calculus/DerivativeRules.tsx",
-    "./math/geometry/CoordinatePythagoras": "./math/geometry/CoordinatePythagoras.step.tsx",
+    "./math/geometry/CoordinatePythagoras": {
+      "types": "./math/geometry/CoordinatePythagoras.step.tsx",
+      "default": "./math/geometry/CoordinatePythagoras.step"
+    },
     "./math/geometry/distance": "./math/geometry/distance.tsx",
-    "./math/geometry/Pythagoras": "./math/geometry/Pythagoras.step.tsx",
-    "./math/geometry/RightTriangleAngle": "./math/geometry/RightTriangleAngle.step.tsx",
-    "./math/geometry/TrigonometricRatios": "./math/geometry/TrigonometricRatios.step.tsx",
-    "./math/geometry/VectorComponents": "./math/geometry/VectorComponents.step.tsx",
-    "./math/geometry/VectorNorm": "./math/geometry/VectorNorm.step.tsx",
+    "./math/geometry/Pythagoras": {
+      "types": "./math/geometry/Pythagoras.step.tsx",
+      "default": "./math/geometry/Pythagoras.step"
+    },
+    "./math/geometry/RightTriangleAngle": {
+      "types": "./math/geometry/RightTriangleAngle.step.tsx",
+      "default": "./math/geometry/RightTriangleAngle.step"
+    },
+    "./math/geometry/TrigonometricRatios": {
+      "types": "./math/geometry/TrigonometricRatios.step.tsx",
+      "default": "./math/geometry/TrigonometricRatios.step"
+    },
+    "./math/geometry/VectorComponents": {
+      "types": "./math/geometry/VectorComponents.step.tsx",
+      "default": "./math/geometry/VectorComponents.step"
+    },
+    "./math/geometry/VectorNorm": {
+      "types": "./math/geometry/VectorNorm.step.tsx",
+      "default": "./math/geometry/VectorNorm.step"
+    },
     "./math/calculus/DerivativeAtPoint": "./math/calculus/DerivativeAtPoint.tsx",
-    "./math/calculus/Integrate": "./math/calculus/Integrate.step.tsx",
+    "./math/calculus/Integrate": {
+      "types": "./math/calculus/Integrate.step.tsx",
+      "default": "./math/calculus/Integrate.step"
+    },
     "./math/calculus/IntegrationTechniques": "./math/calculus/IntegrationTechniques.tsx",
     "./math/Simple": "./math/Simple.tsx",
-    "./numerical/AutomaticDifferentiation": "./numerical/AutomaticDifferentiation.step.tsx",
+    "./numerical/AutomaticDifferentiation": {
+      "types": "./numerical/AutomaticDifferentiation.step.tsx",
+      "default": "./numerical/AutomaticDifferentiation.step"
+    },
     "./numerical/Calculator": "./numerical/Calculator.tsx",
-    "./numerical/DifferentialQuotient": "./numerical/DifferentialQuotient.step.tsx",
+    "./numerical/DifferentialQuotient": {
+      "types": "./numerical/DifferentialQuotient.step.tsx",
+      "default": "./numerical/DifferentialQuotient.step"
+    },
     "./numerical/DualNumbers": "./numerical/DualNumbers.tsx",
     "./numerical/Maclaurin": "./numerical/Maclaurin.tsx",
-    "./numerical/NewtonRaphson": "./numerical/NewtonRaphson.step.tsx",
-    "./numerical/NumericalIntegral": "./numerical/NumericalIntegral.step.tsx",
-    "./numerical/Optimisation": "./numerical/Optimisation.step.tsx",
+    "./numerical/NewtonRaphson": {
+      "types": "./numerical/NewtonRaphson.step.tsx",
+      "default": "./numerical/NewtonRaphson.step"
+    },
+    "./numerical/NumericalIntegral": {
+      "types": "./numerical/NumericalIntegral.step.tsx",
+      "default": "./numerical/NumericalIntegral.step"
+    },
+    "./numerical/Optimisation": {
+      "types": "./numerical/Optimisation.step.tsx",
+      "default": "./numerical/Optimisation.step"
+    },
     "./numerical/Representable": "./numerical/Representable.tsx",
     "./javascript/Code": "./javascript/Code.tsx",
     "./python/Code": "./python/Code.tsx",
     "./python/Function": "./python/Function.tsx",
     "./python/Matplotlib": "./python/Matplotlib.tsx",
     "./python/mistakes": "./python/mistakes.ts",
-    "./python/Numpy": "./python/Numpy.step.tsx",
+    "./python/Numpy": {
+      "types": "./python/Numpy.step.tsx",
+      "default": "./python/Numpy.step"
+    },
     "./python/Print": "./python/Print.tsx",
-    "./python/Variables": "./python/Variables.step.tsx",
+    "./python/Variables": {
+      "types": "./python/Variables.step.tsx",
+      "default": "./python/Variables.step"
+    },
     "./MultipleChoice": "./MultipleChoice.tsx"
   },
   "private": true,

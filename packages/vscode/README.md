@@ -31,7 +31,8 @@ Pour les exercices écrits en fichier `.step` (`packages/step`, `/doc/step-files
   qui lit chaque fichier avec le TypeScript du dépôt, à côté du serveur natif de l'éditeur, qui n'en lit aucun :
   erreurs soulignées pendant la frappe, type d'un nom au survol, complétion, définition et renommage ;
 - ce que fait un mot-clé au survol, et ceux qu'une ligne peut commencer, en complétion ;
-- le fichier `.step.tsx` compilé à chaque enregistrement.
+- le fichier `.step.tsx` à côté de chaque fichier `.step`, que Git ignore, réécrit dès qu'un fichier `.step` change :
+  le serveur TypeScript natif de l'éditeur le lit pour connaître les exercices des pages qui importent le fichier `.step`.
 
 L'éditeur du bac à sable fait de même :
 tous deux tiennent ce qu'ils savent d'une page de `@learning/mdx/language`,

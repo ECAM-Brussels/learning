@@ -1,7 +1,7 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { For } from 'solid-js'
-import { Allowed, Solve } from './_sudoku.step.tsx'
+import { Allowed, Solve } from './_sudoku.step'
 
 /** The grid of the slides and of the exercise, 0 for an empty cell. */
 export const PUZZLE = [

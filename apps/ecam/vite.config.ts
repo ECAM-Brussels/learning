@@ -1,5 +1,6 @@
 import { mdx } from '@learning/mdx/vite'
 import { playgroundTypes } from '@learning/playground/types.vite'
+import { step } from '@learning/step/vite'
 import { video } from '@learning/video/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
@@ -124,9 +125,10 @@ const stripSolutions = (): Plugin => ({
   enforce: 'pre',
   applyToEnvironment: (environment) => environment.config.consumer === 'client',
   transform: {
-    filter: { id: /\.tsx?$/, code: /solution=|examples:/ },
+    filter: { id: /\.(tsx?|step)$/, code: /solution=|examples:/ },
     handler(code, id) {
-      const stripped = stripForBrowser(code, id)
+      // The code of a `.step` file, compiled by now, is TypeScript and JSX: the parser reads it by its extension.
+      const stripped = stripForBrowser(code, id.endsWith('.step') ? `${id}.tsx` : id)
       return stripped === null ? null : { code: stripped, map: null }
     },
   },
@@ -165,6 +167,7 @@ export default defineConfig({
     { ...browserPath, enforce: 'pre', applyToEnvironment: (env) => env.name === 'client' },
     sendSecurityHeaders(),
     clientOnlyLoaders(),
+    step(),
     stripSolutions(),
     mdx(),
     playgroundTypes(),
@@ -172,7 +175,7 @@ export default defineConfig({
       ssr: true,
       diagnostics: true,
       env: './env.ts',
-      extensions: ['.mdx'],
+      extensions: ['.mdx', '.step'],
       start: {
         middleware: 'src/middleware.ts',
       },

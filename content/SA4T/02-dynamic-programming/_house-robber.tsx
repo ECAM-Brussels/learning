@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { LootHouses, MaxLoot } from './_house-robber.step.tsx'
+import { LootHouses, MaxLoot } from './_house-robber.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const HouseRobber = () => (

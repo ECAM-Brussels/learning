@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 // `expr` as `parse`: in the steps, `expr` is the function to integrate.
 import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
-import { Derivative } from './Derivative.step.tsx'
+import { Derivative } from './Derivative.step'
 import { techniqueScaffold } from './IntegrationTechniques'
 /**
  * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.

@@ -3,7 +3,7 @@ import { expr, Sequence, tex } from '@learning/core'
 import { NumericalIntegral } from '@learning/exercises/numerical/NumericalIntegral'
 import { dedent, range, sum } from 'es-toolkit'
 import { createSignal, Repeat, Show, type ComponentProps } from 'solid-js'
-import { Midpoints, PartitionStep, RightEnds } from './_riemann-sums.step.tsx'
+import { Midpoints, PartitionStep, RightEnds } from './_riemann-sums.step'
 
 export function RiemannSum(props: {
   latex?: string

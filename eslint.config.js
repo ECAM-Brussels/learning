@@ -28,7 +28,9 @@ const courses = readdirSync(new URL('content', import.meta.url), { withFileTypes
 export default defineConfig(
   includeIgnoreFile(gitignore),
   { ignores: ['**/*gen.*.ts', '**/*.d.ts'] },
-  // Only the helpers of a compiled `.step` file are code someone wrote (`eslint/step-helpers.js`).
+  // Git ignores what `bun run steps` writes from a `.step` file, which `bun run lint` runs first,
+  // but its helpers are code someone wrote (`eslint/step-helpers.js`), checked with the types of what they read.
+  { ignores: ['!**/*.step.tsx'] },
   { files: ['**/*.step.tsx'], processor: stepHelpers },
 
   {

@@ -1,7 +1,7 @@
 import { TreeDiagram, type TreeNode } from '@learning/components'
 import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-export { FibCalls } from './_fibonacci.step.tsx'
+export { FibCalls } from './_fibonacci.step'
 
 const colors = { 3: 'orange', 2: 'blue' } as const
 

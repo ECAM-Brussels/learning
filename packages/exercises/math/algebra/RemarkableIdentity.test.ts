@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
 await import('../../../core/src/exercise/test.mocks')
-const { identityLetters } = await import('./RemarkableIdentity.step.tsx')
+const { identityLetters } = await import('./RemarkableIdentity.step')
 
 describe('identityLetters', () => {
   it('keeps a and b unless the polynomial uses one of them', () => {

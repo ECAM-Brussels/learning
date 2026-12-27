@@ -1,4 +1,4 @@
-// A `.step.tsx` file is compiled from its `.step` file: what ESLint reports in the generated code is no mistake of anyone's,
+// A `.step.tsx` file is compiled from its `.step` file (`bun run steps`): what ESLint reports in the generated code is no mistake of anyone's,
 // but its helpers, the TypeScript below `helpers`, are copied as written, between two marks the compiler leaves.
 // This processor keeps the reports on them, by their lines, and offers no fix: a fix belongs in the `.step` file.
 const start = '// helpers: copied from the .step file\n'

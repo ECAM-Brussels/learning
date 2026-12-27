@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { describeRounding, gives, schemas, expr, type Expression } from '@learning/core'
 import { RightTriangleFigure, known } from './RightTriangle'
-import { sameAngle, AngleRelation, sidesOfAngle, angleTriangleEntries, completeAngle, ratios } from './TrigonometricRatios.step.tsx'
+import { sameAngle, AngleRelation, sidesOfAngle, angleTriangleEntries, completeAngle, ratios } from './TrigonometricRatios.step'
 
 /**
  * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,

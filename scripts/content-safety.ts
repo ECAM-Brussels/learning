@@ -11,12 +11,14 @@ import globals from 'globals'
 import { lstatSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import tseslint from 'typescript-eslint'
+import { compileStep, findLang, locate, StepError } from '../packages/step/index'
 
 type Teachers = { maintainers: string[]; courses: Record<string, string[]> }
 
 const root = join(import.meta.dir, '..')
 
-const code = /\.(tsx?|mdx)$/
+// A `.step` file is checked as the TypeScript it compiles to, which the site runs in its place.
+const code = /\.(tsx?|mdx|step)$/
 // `_limits.test.tsx`, and what tests share, `test.helpers.tsx`.
 const test = /(\.test|\/test\.\w+)\.tsx?$/
 // Files that run nothing. An SVG is read for scripts, and code goes through ESLint.
@@ -184,11 +186,32 @@ export async function listSafetyIssues(file: string, text: string): Promise<Issu
     return inert.test(file) || /\/LICENSE$/.test(file)
       ? []
       : [{ file, message: 'is a kind of file courses have no use for' }]
-  const [result] = await createLinter(file).lintText(text, { filePath: join(root, file) })
+  let lint = { text, file, toLine: (line: number) => line }
+  if (file.endsWith('.step')) {
+    let compiled
+    try {
+      compiled = compileStep(text, file.split('/').at(-1)!, undefined, findLang(join(root, file)))
+    } catch (error) {
+      if (!(error instanceof StepError)) throw error
+      const line = locate(text, error.offset).line + 1
+      return [{ file, line, message: `doesn't compile: ${error.message}` }]
+    }
+    const { code } = compiled
+    const starts = [0, ...[...code.matchAll(/\n/g)].map((match) => match.index + 1)]
+    const toLine = (line: number) => locate(text, compiled.toSource(starts[line - 1] ?? 0)).line + 1
+    lint = { text: code, file: `${file}.tsx`, toLine }
+  }
+  const [result] = await createLinter(lint.file).lintText(lint.text, {
+    filePath: join(root, lint.file),
+  })
   const issues = result!.messages
     // ESLint warns that it ignores `eslint-disable` comments.
     .filter(({ severity }) => severity === 2)
-    .map(({ line, message }) => ({ file, line, message: describeGlobal(message) }))
+    .map(({ line, message }) => ({
+      file,
+      line: lint.toLine(line),
+      message: describeGlobal(message),
+    }))
   text.split('\n').forEach((content, index) => {
     if (/\]\(\s*<?\s*javascript:/i.test(content))
       issues.push({ file, line: index + 1, message: 'has a javascript: address' })

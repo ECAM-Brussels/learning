@@ -1,6 +1,6 @@
 import { expr as parse, withVariable, type Expression } from '@learning/core'
 import { IdentityFigure } from './IdentityFigure'
-import { Quotient } from './Quotient.step.tsx'
+import { Quotient } from './Quotient.step'
 import { type SkillId } from '@learning/skills'
 
 /**

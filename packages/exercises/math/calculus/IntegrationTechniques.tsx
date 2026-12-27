@@ -14,7 +14,7 @@ import {
 import type { SkillId } from '@learning/skills'
 import { Match, Show, Switch, useContext } from 'solid-js'
 import * as v from 'valibot'
-import { Antiderivative } from './Integrate.step.tsx'
+import { Antiderivative } from './Integrate.step'
 
 /** The techniques, as `findIntegrationTechnique` names them, and as a student reads them. */
 const TECHNIQUES = {

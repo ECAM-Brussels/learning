@@ -58,6 +58,7 @@
         "@learning/playground": "workspace:*",
         "@learning/repl": "workspace:*",
         "@learning/skills": "workspace:*",
+        "@learning/step": "workspace:*",
         "@learning/video": "workspace:*",
         "@solidjs/diagnostics": "catalog:",
         "@solidjs/router": "catalog:",
@@ -176,6 +177,7 @@
         "valibot": "catalog:",
       },
       "devDependencies": {
+        "@learning/step": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@testing-library/jest-dom": "catalog:",
         "@types/bun": "catalog:",
@@ -315,10 +317,12 @@
       "name": "@learning/step",
       "dependencies": {
         "@learning/playground": "workspace:*",
+        "@solidjs/compiler": "catalog:",
         "@volar/language-core": "2.4.33",
         "@volar/language-server": "2.4.33",
         "@volar/language-service": "2.4.33",
         "@volar/typescript": "catalog:",
+        "vite": "catalog:",
         "volar-service-typescript": "^0.0.72",
         "vscode-uri": "^3.0.8",
       },

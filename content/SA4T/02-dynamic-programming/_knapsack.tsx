@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Knapsack, KnapsackItems } from './_knapsack.step.tsx'
+import { Knapsack, KnapsackItems } from './_knapsack.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const KnapsackSequence = () => (

@@ -1,7 +1,7 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { Optimisation } from './Optimisation.step.tsx'
+import { Optimisation } from './Optimisation.step'
 
 setDefaultTimeout(120_000)
 

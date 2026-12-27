@@ -66,6 +66,11 @@ export class Builder {
     return this
   }
 
+  /** Each piece of the code, in order, and where it comes from: copied from the source, or written for what starts there. */
+  listSegments(): readonly Readonly<Segment>[] {
+    return this.segments
+  }
+
   /** Where the source holds the character at `gen`, when it is copied from it. */
   findCopied(gen: number): number | undefined {
     const segment = this.segments.find((s) => s.exact && s.gen <= gen && gen < s.gen + s.length)

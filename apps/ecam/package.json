@@ -29,6 +29,7 @@
     "@learning/playground": "workspace:*",
     "@learning/repl": "workspace:*",
     "@learning/skills": "workspace:*",
+    "@learning/step": "workspace:*",
     "@learning/video": "workspace:*",
     "@solidjs/diagnostics": "catalog:",
     "@solidjs/router": "catalog:",

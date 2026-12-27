@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 
 await import('../../../core/src/exercise/test.mocks')
 const { expr } = await import('@learning/core')
-const { FactorData, findTechnique } = await import('./Factor.step.tsx')
+const { FactorData, findTechnique } = await import('./Factor.step')
 const v = await import('valibot')
 
 describe('findTechnique', () => {

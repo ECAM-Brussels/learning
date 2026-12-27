@@ -49,7 +49,7 @@ await writeFile(
 )
 await writeFile(
   join(workspace, 'content', 'demo', '_steps.step.tsx'),
-  '// Generated from _steps.step\nexport const Square = $createStep({\n})\n',
+  '// Compiled from _steps.step\nexport const Square = $createStep({\n})\n',
 )
 
 try {

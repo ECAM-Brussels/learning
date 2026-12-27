@@ -1,7 +1,7 @@
 import { GraphDiagram } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { FiftyClicks, Pagerank, ThreeClicks, TransitionMatrix } from './_small-web.step.tsx'
+import { FiftyClicks, Pagerank, ThreeClicks, TransitionMatrix } from './_small-web.step'
 
 /** A pentagon with two chords: no link goes both ways, and its PageRank is (4, 4, 2, 1, 4) / 15. */
 const SMALL_WEB = {

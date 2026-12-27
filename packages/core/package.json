@@ -8,6 +8,7 @@
     "*.css"
   ],
   "devDependencies": {
+    "@learning/step": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@types/bun": "catalog:",

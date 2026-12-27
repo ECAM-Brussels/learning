@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Lcs, LcsString } from './_lcs.step.tsx'
+import { Lcs, LcsString } from './_lcs.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const LCS = () => (
