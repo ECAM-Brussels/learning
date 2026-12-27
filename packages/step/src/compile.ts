@@ -487,7 +487,7 @@ export function compileStep(
    * their conditions and verdicts, in order, the last `else`'s verdict without a condition.
    */
   const readGradeBranches = (lines: Line[]) => {
-    const branches: {
+    const read: {
       condition?: { text: string; start: number }
       verdict: { text: string; start: number }
     }[] = []
@@ -504,7 +504,7 @@ export function compileStep(
         text: source.slice(first.start, lastLine(line.children.at(-1)!).end),
         start: first.start,
       }
-      branches.push({
+      read.push({
         condition: condition
           ? { text: condition, start: line.restStart + line.rest.indexOf(condition) }
           : undefined,
@@ -512,7 +512,7 @@ export function compileStep(
       })
       if (!condition) {
         if (i < lines.length - 1) fail('Nothing follows `else`', lines[i + 1]!.start)
-        return branches
+        return read
       }
     }
     return fail(
@@ -603,10 +603,6 @@ export function compileStep(
     })
   }
 
-  /**
-   * The examples of a case, `example` lines, as they are written,
-   * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
-   */
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
   const emitWritten = (text: string, start: number) => {
     const written = writeStringsAsWritten(text)
@@ -631,6 +627,10 @@ export function compileStep(
     return properties.map((property) => ({ ...property, start: start + property.start }))
   }
 
+  /**
+   * The examples of a case, `example` lines, as they are written,
+   * their strings LaTeX as a page writes it, each backslash one: `'\\frac{1}{x}'`.
+   */
   const examples = (lines: Line[], keyword = 'example') => {
     out.emit('[')
     for (const line of lines.filter((l) => l.keyword === keyword)) {
@@ -682,7 +682,7 @@ export function compileStep(
       const line = lines[i]!
       if (!chainKeywords.has(line.keyword)) continue
       if (line.keyword === 'if') {
-        i += choice(lines.slice(i)) - 1
+        i += branches(lines.slice(i)) - 1
         continue
       }
       const { text, start } = clause(line)
@@ -762,7 +762,7 @@ export function compileStep(
    * `if arrow = arrowToDraw(…)` or `if names`, holds when it exists, and the steps read it narrowed.
    * Returns how many of `lines` it read.
    */
-  const choice = (lines: Line[]) => {
+  const branches = (lines: Line[]) => {
     out.emit('.choose([', lines[0]!.start)
     let read = 0
     for (;;) {
@@ -1370,8 +1370,8 @@ export function compileStep(
       out.emit('</>)\n},\n')
     }
     if (grade) {
-      const branches = grade.rest === '' && grade.children[0]?.keyword === 'if'
-      const parts = branches ? listGradeParts(grade.children) : [clause(grade)]
+      const chosen = grade.rest === '' && grade.children[0]?.keyword === 'if'
+      const parts = chosen ? listGradeParts(grade.children) : [clause(grade)]
       for (const part of parts) {
         // A list holds when all its checks do, which `&&` says in words a teacher reads, and waits for each as well.
         if (part.text.trimStart().startsWith('['))
@@ -1385,7 +1385,7 @@ export function compileStep(
         for (const read of readScope(part.text, known).reads)
           if (read.module) noteModuleRead(read.name, part.start + read.at)
       }
-      const async = branches || parts.some((part) => awaits(awaitOperands(part.text).code))
+      const async = chosen || parts.some((part) => awaits(awaitOperands(part.text).code))
       out.emit(
         `grade: ${async ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,
@@ -1393,7 +1393,7 @@ export function compileStep(
       checkModuleNames(() => out.emit('typeof scope'))
       // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
       out.emit('return (')
-      if (branches) gradeBranches(grade.children)
+      if (chosen) gradeBranches(grade.children)
       else expression(clause(grade).text, clause(grade).start, true)
       out.emit('\n)\n},\n')
     }
