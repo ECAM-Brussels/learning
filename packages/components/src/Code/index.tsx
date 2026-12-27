@@ -15,6 +15,7 @@ import {
   type Component,
   type ComponentProps,
 } from 'solid-js'
+import { Boundary, Skeleton } from '../Boundary'
 import { cn } from '../classes'
 import { ClientOnly } from '../ClientOnly'
 import { Fa } from '../Fa'
@@ -148,7 +149,13 @@ export const Code: Component<Props> = (rawProps) => {
   onCleanup(() => clearTimeout(pause))
 
   return (
-    <Loading fallback={<p>Chargement de l'éditeur...</p>}>
+    <Boundary
+      fallback={
+        <Skeleton label="Chargement de l'éditeur" class="my-5">
+          <Skeleton.Bar class="h-32 rounded-lg" />
+        </Skeleton>
+      }
+    >
       <div
         class={[
           'my-5',
@@ -316,7 +323,7 @@ export const Code: Component<Props> = (rawProps) => {
           </div>
         </Show>
       </div>
-    </Loading>
+    </Boundary>
   )
 }
 

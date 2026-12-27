@@ -16,6 +16,14 @@
   --font-sans: 'Fira Sans', sans-serif;
   --font-display: 'Fira Sans Display', 'Fira Sans', sans-serif;
   --animate-loading-progress: loading-progress 1.2s ease-in-out infinite;
+  /* What says that something loads appears after a moment: what loads quickly doesn't flash. */
+  --animate-appear: appear 0.2s ease-out 0.3s both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes loading-progress {
     0% {

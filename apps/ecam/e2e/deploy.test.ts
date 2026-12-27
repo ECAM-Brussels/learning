@@ -34,7 +34,7 @@ describe.skipIf(!Bun.env.E2E_BUILD)('after a deployment', () => {
 
     await page.waitForURL('**/doc/exercises')
     await scrollToExercise(page, 'demo-choix-multiple')
-    expect(await page.getByText('Erreur', { exact: true }).count()).toBe(0)
+    expect(await page.getByText("Cette partie n'a pas pu s'afficher").count()).toBe(0)
     await close()
   })
 })

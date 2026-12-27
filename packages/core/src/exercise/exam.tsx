@@ -38,7 +38,7 @@ export function Exam(props: { start: Date | string; end: Date | string; children
   return (
     <PageRecorder value={recordStart}>
       {/* Who is asking is waited for here, not by the page around the test. */}
-      <Boundary fallback="Chargement du test...">
+      <Boundary loading="Chargement du test">
         <Show
           when={user() && (started() || isTeacher())}
           fallback={

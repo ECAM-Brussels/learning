@@ -21,15 +21,64 @@ describe('Boundary', () => {
     expect(screen.getByText('Contenu')).toBeInTheDocument()
   })
 
-  test('shows and logs an error thrown inside', () => {
+  test('says that a part failed, and why, with its stack folded, and logs the error', () => {
     render(() => (
       <Boundary>
         <Throws />
       </Boundary>
     ))
-    expect(screen.getByText('Erreur')).toBeInTheDocument()
-    expect(screen.getByRole('group')).toHaveTextContent('Error: Boom')
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent("Cette partie n'a pas pu s'afficher")
+    expect(alert).toHaveTextContent('Boom')
+    expect(screen.getByText('Détails techniques').closest('details')).not.toHaveAttribute('open')
+    expect(alert.querySelector('pre')).toHaveTextContent('Error: Boom')
     expect(consoleError).toHaveBeenCalled()
+  })
+
+  test('« Réessayer » renders the part again, which may then succeed', () => {
+    let fails = true
+    function Flaky() {
+      if (fails) throw new Error('Boom')
+      return <p>Rétabli</p>
+    }
+    render(() => (
+      <Boundary>
+        <Flaky />
+      </Boundary>
+    ))
+    fails = false
+    screen.getByRole('button', { name: 'Réessayer' }).click()
+    flush()
+    expect(screen.getByText('Rétabli')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  test('shows what loads beside a spinner while its content loads', async () => {
+    let resolve!: (value: string) => void
+    const text = new Promise<string>((r) => (resolve = r))
+    render(() => (
+      <Boundary loading="Chargement du profil">
+        {(() => {
+          const value = createMemo(() => text)
+          return <p>{value()}</p>
+        })()}
+      </Boundary>
+    ))
+    expect(screen.getByRole('status')).toHaveTextContent('Chargement du profil')
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    resolve('Prêt')
+    await waitFor(() => expect(screen.getByText('Prêt')).toBeInTheDocument())
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  test('takes what loads or a placeholder, not both', () => {
+    const both = () => (
+      // @ts-expect-error -- a label and a placeholder would say two things.
+      <Boundary loading="Chargement" fallback={<p />}>
+        {null}
+      </Boundary>
+    )
+    expect(both).toBeFunction()
   })
 
   test('shows its fallback while its content loads', async () => {

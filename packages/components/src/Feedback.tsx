@@ -1,4 +1,5 @@
-import { createMemo, Loading, useContext, type ParentComponent } from 'solid-js'
+import { createMemo, useContext, type ParentComponent } from 'solid-js'
+import { Boundary } from './Boundary'
 import { FeedbackContext } from './FeedbackContext'
 
 export const Feedback: ParentComponent<{
@@ -10,7 +11,7 @@ export const Feedback: ParentComponent<{
       (typeof props.correct === 'function' ? props.correct() : props.correct) ?? context.correct,
   )
   return (
-    <Loading fallback={<p>Chargement du feedback...</p>}>
+    <Boundary loading="Chargement du feedback">
       <details
         open
         class={[
@@ -34,6 +35,6 @@ export const Feedback: ParentComponent<{
         </summary>
         {props.children}
       </details>
-    </Loading>
+    </Boundary>
   )
 }

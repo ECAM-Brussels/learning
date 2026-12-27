@@ -670,7 +670,7 @@ describe('Step', () => {
 
     test('without an id, of its own or from a sequence, the step shows an error instead', async () => {
       render(() => <SumStep />)
-      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
       expect(screen.queryByTestId('question')).not.toBeInTheDocument()
     })
 
@@ -682,7 +682,7 @@ describe('Step', () => {
           </Loading>
         </StepContext>
       ))
-      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
     })
 
     test('the error replaces only that step', async () => {
@@ -692,7 +692,7 @@ describe('Step', () => {
           <SumStep id="beside-missing" />
         </>
       ))
-      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
       expect(await screen.findByTestId('question')).toHaveTextContent('2 + 3 = ?')
     })
 
@@ -934,7 +934,9 @@ describe('createDerivedStep', () => {
     console.error = () => {}
     try {
       render(() => <Broken id="derived-broken" n={1} />)
-      expect(await screen.findByText('Erreur')).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "Cette partie n'a pas pu s'afficher",
+      )
     } finally {
       console.error = error
     }

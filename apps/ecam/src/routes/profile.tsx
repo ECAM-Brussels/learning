@@ -4,7 +4,7 @@ import { getMyProgress, getRole, getUser, hasPermissions, login } from '@learnin
 import { type RouteDefinition } from '@solidjs/router'
 import { createMemo, Show } from 'solid-js'
 import { paths } from '../router'
-import { Identity, ProgressView } from './_profile'
+import { Identity, ProgressSkeleton, ProgressView } from './_profile'
 
 export const route = {
   preload() {
@@ -44,9 +44,7 @@ export default function Profile() {
                   <Boundary>
                     <StudentsLink />
                   </Boundary>
-                  <Boundary
-                    fallback={<p class="text-gray-500">Chargement de votre progression...</p>}
-                  >
+                  <Boundary fallback={<ProgressSkeleton label="Chargement de votre progression" />}>
                     <MyProgress />
                   </Boundary>
                 </div>

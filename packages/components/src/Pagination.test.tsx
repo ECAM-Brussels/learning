@@ -80,7 +80,7 @@ describe('Pagination', () => {
       }
       render(() => <Pagination>{[pages[0]!, broken]}</Pagination>)
       expect(visible()).toEqual(['Page A'])
-      expect(screen.getByText('Erreur')).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('Boom')
     })
   })
 })
