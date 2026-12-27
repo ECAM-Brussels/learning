@@ -12,7 +12,7 @@ import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
 import { readScope } from './scope'
 import { proseToJsx } from './text'
-export const chainKeywords = new Set([
+const chainKeywords = new Set([
   'say',
   'show',
   'ask',

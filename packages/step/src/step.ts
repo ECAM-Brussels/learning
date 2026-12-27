@@ -316,5 +316,3 @@ export function createStepCompiler(
 
   return { step }
 }
-
-export type StepCompiler = ReturnType<typeof createStepCompiler>

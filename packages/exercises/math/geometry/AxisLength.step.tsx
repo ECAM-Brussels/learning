@@ -19,17 +19,17 @@ const findDiffering = (P: Vector, Q: Vector) => {
 }
 
 /** The axis the segment is parallel to, one of `axes`: the axis of abscissas when only the abscissa changes from one point to the other. */
-export const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as 0 | 1]
+const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as 0 | 1]
 
 /** The coordinate of a point along the axis: its abscissa on the axis of abscissas, `-1` for `(-1 ; 2)`. */
-export const coordinate = (P: Vector, axis: (typeof axes)[number]) => P.components[axis.index]!
+const coordinate = (P: Vector, axis: (typeof axes)[number]) => P.components[axis.index]!
 
 /**
  * What a page gives this exercise: the names of two points and their coordinates,
  * `<AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />`, which asks for the length `AC = 4`.
  * Two points that aren't on a parallel to an axis are refused, with a message for the teacher.
  */
-export const AxisLengthData = v.pipe(
+const AxisLengthData = v.pipe(
   v.object({
     /** The names of the two points, such as `AC`. */
     names: v.pipe(v.string(), v.regex(/^[A-Z]{2}$/, 'Name the two points, such as AC')),
