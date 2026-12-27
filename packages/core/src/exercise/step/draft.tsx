@@ -15,10 +15,14 @@ import {
   isPending,
   latest,
   snapshot,
+  useContext,
   type Accessor,
 } from 'solid-js'
 import type * as v from 'valibot'
 import { findInputName, NewAnswerSchema, safeParseAnswer, withoutBlanks } from '../answer'
+import { Choices } from '../Choices'
+import { StepContext } from '../context'
+import { findChoiceLabels } from '../fields'
 import { CustomSchemas } from '../schemas'
 import { isAsync, type RawShape } from '../shape'
 import type { StepProps, StepSchema } from '../stepProps'
@@ -116,10 +120,37 @@ export function useDraft<S extends StepSchema, B, A>(
   const isInvalid = (name: string) =>
     canSubmit() && latest(shownIssues).some((issue) => findInputName(issue) === name)
 
+  const context = useContext(StepContext)
+  /** The radio buttons' name, the same for every copy of a step so that they read as one question. */
+  const group = (name: string) => {
+    const s = context?.()
+    return `${name}:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
+  }
+
   const fields = createMemo(() =>
     mapValues<S['inputs'], keyof S['inputs'] & string, JSX.Element>(
       props.schema.inputs,
       (schema, name) => {
+        const labels = findChoiceLabels(schema)
+        if (labels)
+          return (
+            <Choices
+              entries={Object.entries(labels).map(([key, label]) => [
+                key,
+                typeof label === 'string' ? label : label(),
+              ])}
+              single
+              group={group(name)}
+              field={name}
+              selection={state[name] === undefined ? [] : [state[name]]}
+              readOnly={!canSubmit()}
+              onChange={([key]) => {
+                setState((s) => {
+                  ;(s as Record<string, unknown>)[name] = key
+                })
+              }}
+            />
+          )
         const kind = findFieldKind(schema)
         const Field = dynamic(() => fieldComponents[kind])
         return (
@@ -170,6 +201,21 @@ export function useDraft<S extends StepSchema, B, A>(
     },
   } satisfies Parameters<StepProps<S, B, A>['prompt']>[0]['draft']
 
+  /** An input's value and how to change it, for a field of the prompt's own, `<PointInput {...ctx.bind('attempt')} />`. */
+  const bind = ((name: string) => ({
+    get value() {
+      return (state as Record<string, unknown>)[name]
+    },
+    onChange: (value: unknown) => {
+      setState((s) => {
+        ;(s as Record<string, unknown>)[name] = value
+      })
+    },
+    get readOnly() {
+      return !canSubmit()
+    },
+  })) as Parameters<StepProps<S, B, A>['prompt']>[0]['bind']
+
   return {
     state,
     answerSchema,
@@ -183,6 +229,7 @@ export function useDraft<S extends StepSchema, B, A>(
     isChecking: () => isAsync(answerSchema()) && isPending(validation),
     fields,
     promptState,
+    bind,
   }
 }
 

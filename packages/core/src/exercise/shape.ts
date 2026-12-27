@@ -4,7 +4,7 @@ import type { Expression } from '../expr'
 import { CustomSchemas } from './schemas'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */
-type ResolveSchema<T> =
+export type ResolveSchema<T> =
   T extends v.BaseSchema<any, any, any>
     ? T
     : // An input's async checks don't change its types: it is typed as the sync schema it is once read.
