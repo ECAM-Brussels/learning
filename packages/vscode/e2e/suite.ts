@@ -201,6 +201,21 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(reversed?.t ?? '', /entity\.name\.function\.step/)
   },
 
+  async "colours a grade's verdicts as TypeScript, chosen by if and else"() {
+    const document = await openInRepository(
+      'packages/exercises/math/geometry/RightTriangleAngle.step',
+    )
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const grade = tokens.findIndex((token) => token.c.trim() === 'grade')
+    const branch = tokens.slice(grade).find((token) => token.c.trim() === 'else if')
+    assert.match(branch?.t ?? '', /keyword\.control\.step/)
+    const rounding = tokens.slice(grade).find((token) => token.c === 'isRoundingOf')
+    assert.match(rounding?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+  },
+
   async 'colours a case taken from a helper, with or without a name of its own'() {
     const lines = async (path: string) => {
       const document = await openInRepository(path)

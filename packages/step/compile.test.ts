@@ -551,6 +551,41 @@ describe('the mistakes a .step file could hide', () => {
     expect(code).toContain("examples: [{ attempt: '2' }, ]")
   })
 
+  test('a grade written with if decides in turn, each condition awaited, and ends with else', () => {
+    const grade = (lines: string[]) =>
+      compile(
+        [],
+        step('S', []).flatMap((line) => (line === '  grade attempt.isEqual(1)' ? lines : [line])),
+      )
+    const code = grade([
+      '  grade',
+      '    if attempt.isPositive()',
+      '      attempt.isEqual(1)',
+      '    else if attempt.isZero()',
+      '      false',
+      '    else',
+      '      attempt.isEqual(-1)',
+    ])
+    expect(code).toContain('grade: async (ctx) => {')
+    expect(code).toContain(
+      'return ((await Promise.resolve(scope.attempt.isPositive())) ? (scope.attempt.isEqual(1)) : (await Promise.resolve(scope.attempt.isZero())) ? (false) : (scope.attempt.isEqual(-1))',
+    )
+    expect(() => grade(['  grade', '    if attempt.isPositive()', '      true'])).toThrow(
+      'End with `else` and its verdict',
+    )
+    expect(() =>
+      grade([
+        '  grade',
+        '    if attempt.isPositive()',
+        '      true',
+        '    else',
+        '      false',
+        '    else',
+        '      true',
+      ]),
+    ).toThrow('Nothing follows `else`')
+  })
+
   test('a grade joins its checks with &&, not as a list', () => {
     expect(() =>
       compile(

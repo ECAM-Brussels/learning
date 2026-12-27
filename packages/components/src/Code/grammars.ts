@@ -327,6 +327,25 @@ export const stepLanguage: LanguageRegistration = {
           match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
           captures: { 1: { name: 'keyword.control.step' } },
         },
+        {
+          // A grade alone on its line, its verdict below it: TypeScript, chosen by `if`, `else if` and `else`.
+          begin: '^(\\s+)(grade)\\s*$',
+          end: '^(?!\\1\\s)(?=\\s*\\S)',
+          beginCaptures: { 2: { name: 'keyword.control.step' } },
+          patterns: [
+            { include: '#comment' },
+            {
+              match: '^\\s+(if|else if|else)\\b',
+              captures: { 1: { name: 'keyword.control.step' } },
+            },
+            {
+              begin: '(?=\\S)',
+              end: '$',
+              contentName: 'meta.embedded.expression.step',
+              patterns: [{ include: 'source.tsx' }],
+            },
+          ],
+        },
         stepCode(
           'data|inputs|options|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
         ),

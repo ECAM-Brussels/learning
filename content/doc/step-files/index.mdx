@@ -206,6 +206,16 @@ Une vérification peut attendre SymAPI : `grade`, `when`, `possible if` et les 
 `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Une correction qui demande plusieurs vérifications les joint par `&&`, jamais en liste :
 `grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)`.
+Une correction qui dépend des données ou de la réponse s'écrit par `if`, `else if` et `else`, chaque verdict en dessous, et finit par `else` :
+
+```step
+  grade
+    if exact
+      attempt.isExact() && attempt.isEqual(expected)
+    else
+      attempt.isRoundingOf(expected, decimals)
+```
+
 Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
 Une explication sans `when` se dit après toute réponse fausse.
 `correct`, sous `feedback`, dit un texte après une réponse juste, quand son `when` tient,

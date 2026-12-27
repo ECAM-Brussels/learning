@@ -98,9 +98,11 @@ test('VS Code indents the line after a keyword that opens a block, or after a te
   const blocks = new Set(
     keywords.flatMap((keyword) => keyword.in).filter((block) => block !== 'top'),
   )
-  expect(alone!.toSorted()).toEqual(texts.toSorted())
+  // A grade opens a block only when written alone: `grade attempt.isEqual(1)` holds its verdict on its line.
+  const aloneBlocks = [...texts, 'grade']
+  expect(alone!.toSorted()).toEqual(aloneBlocks.toSorted())
   expect(always!.toSorted()).toEqual(
-    [...blocks].filter((block) => !texts.includes(block)).toSorted(),
+    [...blocks].filter((block) => !aloneBlocks.includes(block)).toSorted(),
   )
 })
 

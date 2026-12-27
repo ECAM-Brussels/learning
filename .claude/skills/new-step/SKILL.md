@@ -137,6 +137,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A case says first what it is, `description`, `possible if`, `when` and `example`, then what the coach does, in the order the student meets it (`tell` or `hint`, the steps, `tip`): the compiler refuses the first ones written lower.
   A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
   Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
+  A `grade` joins its checks with `&&`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
   What several cases say goes in a `text` after the steps, `text squareHint(side)`, said by `hint #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,

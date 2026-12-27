@@ -478,6 +478,68 @@ export function compileStep(
     prose(source.slice(lines[0]!.start, lastLine(last).end), lines[0]!.start, 'children')
   }
 
+  /**
+   * The branches of a grade written with `if`, `else if` and `else`, each its verdict below it:
+   * their conditions and verdicts, in order, the last `else`'s verdict without a condition.
+   */
+  const readGradeBranches = (lines: Line[]) => {
+    const branches: {
+      condition?: { text: string; start: number }
+      verdict: { text: string; start: number }
+    }[] = []
+    for (const [i, line] of lines.entries()) {
+      if (i > 0 && line.keyword !== 'else')
+        fail('Only `else if …` or `else` follows the verdict of an `if`', line.start)
+      const condition = i === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]
+      if (i > 0 && condition === undefined && line.rest !== '')
+        fail('Write `else if …`, or `else` alone', line.restStart)
+      if (i === 0 && !condition) fail('Write the condition: `if …`', line.start)
+      if (line.children.length === 0) fail('Write its verdict below it, indented', line.start)
+      const first = line.children[0]!
+      const verdict = {
+        text: source.slice(first.start, lastLine(line.children.at(-1)!).end),
+        start: first.start,
+      }
+      branches.push({
+        condition: condition
+          ? { text: condition, start: line.restStart + line.rest.indexOf(condition) }
+          : undefined,
+        verdict,
+      })
+      if (!condition) {
+        if (i < lines.length - 1) fail('Nothing follows `else`', lines[i + 1]!.start)
+        return branches
+      }
+    }
+    return fail(
+      'End with `else` and its verdict: a grade decides every answer',
+      lines.at(-1)!.start,
+    )
+  }
+
+  /** The conditions and verdicts of a grade written with `if`, for what the compiler checks of each. */
+  const listGradeParts = (lines: Line[]) =>
+    readGradeBranches(lines).flatMap((branch) => [
+      ...(branch.condition ? [branch.condition] : []),
+      branch.verdict,
+    ])
+
+  /**
+   * A grade written with `if`, `else if` and `else`, as conditions in turn: each awaited, as it may ask SymAPI.
+   * `if exact` then `attempt.isExact() && attempt.isEqual(expected)` below it.
+   */
+  const gradeBranches = (lines: Line[]) => {
+    for (const branch of readGradeBranches(lines)) {
+      if (branch.condition) {
+        out.emit('(await Promise.resolve(')
+        expression(branch.condition.text, branch.condition.start, true)
+        out.emit(')) ? (')
+      } else out.emit('(')
+      expression(branch.verdict.text, branch.verdict.start, true)
+      out.emit(branch.condition ? ') : ' : ')')
+    }
+  }
+
   /** The texts that several cases share, `text sizeCheck` or `text squareHint(side)`, by name. */
   const sharedTexts = new Map<string, { line: Line; params: string[] }>()
   const usedTexts = new Set<string>()
@@ -1286,26 +1348,31 @@ export function compileStep(
       out.emit('</>)\n},\n')
     }
     if (grade) {
-      const verdict = clause(grade)
-      // A list holds when all its checks do, which `&&` says in words a teacher reads, and waits for each as well.
-      if (verdict.text.trimStart().startsWith('['))
-        report(
-          new StepError(
-            'Write `a && b`: a grade holds when all its checks do',
-            verdict.start + verdict.text.indexOf('['),
-          ),
-        )
-      // Last, once every name the step reads from its module is known, to check them against its whole scope.
-      for (const read of readScope(clause(grade).text, known).reads)
-        if (read.module) noteModuleRead(read.name, clause(grade).start + read.at)
+      const branches = grade.rest === '' && grade.children[0]?.keyword === 'if'
+      const parts = branches ? listGradeParts(grade.children) : [clause(grade)]
+      for (const part of parts) {
+        // A list holds when all its checks do, which `&&` says in words a teacher reads, and waits for each as well.
+        if (part.text.trimStart().startsWith('['))
+          report(
+            new StepError(
+              'Write `a && b`: a grade holds when all its checks do',
+              part.start + part.text.indexOf('['),
+            ),
+          )
+        // Last, once every name the step reads from its module is known, to check them against its whole scope.
+        for (const read of readScope(part.text, known).reads)
+          if (read.module) noteModuleRead(read.name, part.start + read.at)
+      }
+      const async = branches || parts.some((part) => awaits(awaitOperands(part.text).code))
       out.emit(
-        `grade: ${awaits(awaitOperands(clause(grade).text).code) ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
+        `grade: ${async ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,
       )
       checkModuleNames(() => out.emit('typeof scope'))
       // In parentheses: a grade written below its keyword would otherwise return nothing, after `return` and a line break.
       out.emit('return (')
-      expression(clause(grade).text, clause(grade).start, true)
+      if (branches) gradeBranches(grade.children)
+      else expression(clause(grade).text, clause(grade).start, true)
       out.emit('\n)\n},\n')
     }
     out.emit('})\n')

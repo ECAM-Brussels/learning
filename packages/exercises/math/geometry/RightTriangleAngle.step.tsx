@@ -232,12 +232,7 @@ $checkModuleName<typeof scope>()('gives')
 $checkModuleName<typeof scope>()('findSwappedSidesAngles')
 $checkModuleName<typeof scope>()('findOtherRatioAngles')
 $checkModuleName<typeof scope>()('sameAngle')
-return (
-    scope.exact
-      ? (await Promise.resolve(scope.attempt.isExact())) && (await Promise.resolve(scope.attempt.isEqual(scope.expected)))
-      : (await Promise.resolve(scope.attempt.isExact()))
-        ? scope.attempt.isEqual(scope.expected)
-        : scope.attempt.isRoundingOf(scope.expected, scope.decimals)
+return ((await Promise.resolve(scope.exact)) ? ((await Promise.resolve(scope.attempt.isExact())) && (await Promise.resolve(scope.attempt.isEqual(scope.expected)))) : (await Promise.resolve(scope.attempt.isExact())) ? (scope.attempt.isEqual(scope.expected)) : (scope.attempt.isRoundingOf(scope.expected, scope.decimals))
 )
 },
 })

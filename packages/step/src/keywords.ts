@@ -202,6 +202,22 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'if',
+    in: ['grade'],
+    summary:
+      'Une correction qui dépend des données ou de la réponse : sous `if condition`, le verdict quand elle tient ; `else if` et `else` donnent les autres, et `else` finit, car une correction décide de toute réponse.\n\n**Pourquoi** : une suite de cas se lit ligne à ligne, là où des `? :` imbriqués demandent de compter les parenthèses.',
+    example:
+      'grade\n  if exact\n    attempt.isExact() && attempt.isEqual(expected)\n  else\n    attempt.isRoundingOf(expected, decimals)',
+  },
+  {
+    name: 'else',
+    in: ['grade'],
+    summary:
+      'Le verdict quand les conditions des `if` au-dessus ne tiennent pas : `else if condition` en pose une autre, `else` seul finit la correction.',
+    example:
+      'grade\n  if exact\n    attempt.isEqual(expected)\n  else\n    attempt.isRoundingOf(expected, decimals)',
+  },
+  {
+    name: 'if',
     in: choosing,
     summary:
       "Les lignes écrites en dessous, seulement si la condition est vraie ; `else if` et `else` donnent les autres. Pour un énoncé ou un texte qui dépend des données : des sommets nommés ou non, une valeur exacte ou arrondie.\n\nDans chaque branche, l'éditeur sait ce que la condition a vérifié : sous `if vertices`, `#vertices` existe.",
