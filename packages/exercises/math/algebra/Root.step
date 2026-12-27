@@ -1,4 +1,4 @@
-import { tex, withVariable, type Expression } from '@learning/core'
+import { tex, type Expression } from '@learning/core'
 
 /**
  * Asks for a root of an expression in one variable: any value that makes it 0 is right.
@@ -15,8 +15,18 @@ import { tex, withVariable, type Expression } from '@learning/core'
 step Root
   name math/algebra/Root
   skill algebra/polynomial-roots
-  data RootData
-  inputs { attempt: 'expr' }
+  /**
+   * What a page gives this exercise: the expression, `<Root expr="x^2 - 5x + 6" />`,
+   * and its variable when it has several letters, `<Root expr="x^2 - (a + 1)x + a" variable="x" />`.
+   * Without `variable`, it is the expression's only letter.
+   */
+  data
+    /** The expression whose root is asked, such as `x^2 - 5x + 6`. */
+    expr: expr
+    /** The variable of the expression, needed when it has other letters, such as `x`. */
+    variable: variable of expr
+  inputs
+    attempt: expr
 
   prompt
     Détermine une racine de $#expr$.
@@ -43,19 +53,6 @@ step Root
   migration rename root to attempt
 
 helpers
-
-/**
- * What a page gives this exercise: the expression, `<Root expr="x^2 - 5x + 6" />`,
- * and its variable when it has several letters, `<Root expr="x^2 - (a + 1)x + a" variable="x" />`.
- * Without `variable`, it is the expression's only letter.
- */
-export const RootData = withVariable(
-  {
-    /** The expression whose root is asked, such as `x^2 - 5x + 6`. */
-    expr: 'expr',
-  },
-  'expr',
-)
 
 /**
  * Where to look for a root, by the rational root theorem, for a polynomial whose coefficients are integers.

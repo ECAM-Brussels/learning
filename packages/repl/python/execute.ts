@@ -24,11 +24,11 @@ export type Helpers = {
  * Pyodide is loaded on the first run, and again after a failed load.
  */
 /** What a run uses of the globals dict, whose proxy Pyodide types loosely. */
-type Globals = { clear(): void; set(name: string, value: unknown): void }
+type Globals = { clear: () => void; set: (name: string, value: unknown) => void }
 /** A run's last value: a Python object kept by JavaScript, or a value converted to JavaScript. */
 type PythonValue =
   // A proxy's toString is Python's str().
-  | { _repr_latex_?: () => string; destroy?: () => void; toString(): string }
+  | { _repr_latex_?: () => string; destroy?: () => void; toString: () => string }
   | string
   | number
   | boolean

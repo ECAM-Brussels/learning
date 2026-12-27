@@ -23,14 +23,14 @@ type Fresh<N extends string, Scope> = N extends keyof Scope
  *   .answered('factored', ({ attempt }) => attempt.isFactored())
  */
 type Values<Data, Inputs, Asked = Nothing, Answered = Nothing> = {
-  asked<N extends string, V>(
+  asked: <N extends string, V>(
     name: N & Fresh<N, Data & Inputs & Asked & Answered>,
     compute: (scope: Simplify<Data & Asked>) => MaybeAsync<V>,
-  ): Values<Data, Inputs, Simplify<Asked & Record<N, V>>, Answered>
-  answered<N extends string, V>(
+  ) => Values<Data, Inputs, Simplify<Asked & Record<N, V>>, Answered>
+  answered: <N extends string, V>(
     name: N & Fresh<N, Data & Inputs & Asked & Answered>,
     compute: (scope: Simplify<Data & Inputs & Asked & Answered>) => MaybeAsync<V>,
-  ): Values<Data, Inputs, Asked, Simplify<Answered & Record<N, V>>>
+  ) => Values<Data, Inputs, Asked, Simplify<Answered & Record<N, V>>>
 }
 
 /** The names a step's data and inputs share, which a flat scope can't hold both of. */

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { MultipleChoice, tex, expr, schemas, type Expression } from '@learning/core'
+import { MultipleChoice, tex, expr, type Expression } from '@learning/core'
 import { PythagorasWater } from './PythagorasWater'
 import { sameTriangle, withNames, completeTriangle, known, namedTriangleEntries, RightTriangleFigure, triangleSchema, type Side, type SideNames, type Sides } from './RightTriangle'
 import { OppositeSide } from './TrigonometricRatios.step'
@@ -17,7 +17,8 @@ step PythagorasSquare
   name math/geometry/Pythagoras/PythagorasSquare
   skill geometry/pythagoras
   data PythagorasData as triangle
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   missingSide = sides[missing]
   square = computeSquare(triangle)
 
@@ -51,7 +52,11 @@ step PythagorasEquation
   name math/geometry/Pythagoras/PythagorasEquation
   skill geometry/pythagoras
   data PythagorasEquationData as triangle
-  inputs { attempt: equationInput }
+  inputs
+    /** The student's equation, such as `3^2 + 4^2 = r^2`. */
+    attempt: expr
+    require attempt.isEquation()
+      Écris une égalité, avec le signe =.
 
   prompt
     Écris le théorème de Pythagore dans ce triangle.
@@ -139,7 +144,8 @@ step Pythagoras
   name math/geometry/Pythagoras
   skill geometry/pythagoras
   data PythagorasData as triangle
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   missingSide = sides[missing]
   expected = computeLength(triangle)
 
@@ -359,8 +365,3 @@ export const PythagorasEquationData = v.pipe(
   }),
 )
 
-/** The student's equation, such as `3^2 + 4^2 = r^2`: an answer without `=` is refused before it is graded, and doesn't count as a mistake. */
-export const equationInput = v.pipe(
-  schemas.expr,
-  v.check((equation) => equation.isEquation(), 'Écris une égalité, avec le signe =.'),
-)

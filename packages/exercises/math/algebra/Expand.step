@@ -23,8 +23,12 @@
 step Expand
   name math/algebra/Expand
   skill algebra/expanding
-  data ExpandData
-  inputs { attempt: 'expr' }
+  /** What a page gives this exercise: the expression to expand, `<Expand expr="(x + 2)^2" />`. */
+  data
+    /** The expression to expand, such as `(x + 2)^2`. */
+    expr: expr
+  inputs
+    attempt: expr
   equal = attempt.isEqual(expr)
   expanded = attempt.isExpanded()
 
@@ -48,8 +52,3 @@ step Expand
 
 helpers
 
-/** What a page gives this exercise: the expression to expand, `<Expand expr="(x + 2)^2" />`. */
-export const ExpandData = {
-  /** The expression to expand, such as `(x + 2)^2`. */
-  expr: 'expr',
-} as const

@@ -264,6 +264,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
                 fields={draft.fields()}
                 Attempt={Attempt}
                 draft={draft.promptState}
+                bind={draft.bind}
               />
               {/* Its own boundary: checks that ask the CAS run as the student types, around the fields. */}
               <Loading>

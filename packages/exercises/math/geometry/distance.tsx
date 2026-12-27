@@ -1,8 +1,10 @@
 import { Attempt, Board, Coach, Figure, type FigurePoint, PointInput } from '@learning/components'
 import {
   createStep,
+  data,
   expr,
   type Expression,
+  field,
   fragment,
   gives,
   schemas,
@@ -81,35 +83,26 @@ export function AxesFigure(props: {
   )
 }
 
-/** How much of the figure is shown: the scaffolding, saved with the data, so that an answer tells what the student saw. */
-export const scaffoldingEntries = {
+/**
+ * How much of the figure is shown: the scaffolding, saved with the data, so that an answer tells what the student saw.
+ * A step that extends it fills in `figure` from its points, and refuses a figure of points it can't draw.
+ */
+export const Scaffolding = data({
   /** Whether the points are drawn in a coordinate system: by default, when their coordinates are numbers. */
-  figure: v.optional(v.boolean()),
+  figure: field('boolean', { optional: true }),
   /** Whether the right triangle whose hypotenuse joins them is drawn, its sides parallel to the axes. */
-  triangle: v.optional(v.boolean(), false),
+  triangle: field('boolean', { default: false }),
   /** Whether the sides of its right angle are labelled with their lengths. */
-  legs: v.optional(v.boolean(), false),
-}
-
-/** The scaffolding with `figure` filled in when left out: drawn when the points can be. */
-export const withFigure = <T extends { figure?: boolean }>(
-  data: T,
-  points: (Vector | undefined)[],
-) => ({
-  ...data,
-  figure: data.figure ?? points.every(drawable),
+  legs: field('boolean', { default: false }),
 })
-
-/** What is wrong with the scaffolding, given the points to draw, if anything. */
-export function scaffoldingIssue(
-  data: { figure: boolean; triangle: boolean; legs: boolean },
-  points: (Vector | undefined)[],
-) {
-  if (data.legs && !data.triangle) return 'The legs are labelled on a triangle: add triangle'
-  if ((data.figure || data.triangle) && !points.every(drawable))
-    return 'A figure needs numbers as coordinates: remove figure and triangle'
-  if (data.triangle && !data.figure) return 'A triangle is drawn on a figure: remove figure={false}'
-}
+  .require(
+    ({ legs, triangle }) => !legs || triangle,
+    'The legs are labelled on a triangle: add triangle',
+  )
+  .require(
+    ({ triangle, figure }) => !triangle || figure !== false,
+    'A triangle is drawn on a figure: remove figure={false}',
+  )
 
 /** The two coordinates of a point, as expressions. */
 const xy = (p: Vector) => [p.components[0]!, p.components[1]!] as const
@@ -175,9 +168,7 @@ export const RightAngleVertex = createStep({
             name="C"
             boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
             start={[Math.round((A()[0] + B()[0]) / 2), Math.round((A()[1] + B()[1]) / 2)]}
-            value={ctx.draft.current.C}
-            onChange={(C) => ctx.draft.set('C', C)}
-            readOnly={ctx.draft.readOnly}
+            {...ctx.bind('C')}
           >
             {(C) => (
               <>
@@ -314,13 +305,14 @@ export const buildRightTriangle = fragment<{
       when: ({ legs }) => !legs,
       steps: (b) =>
         b
-          .on('vertex', ({ start, end }) => ({ C: corner(start, end) }))
+          .when('vertex', ({ start, end }) => ({ C: corner(start, end) }))
           .say(() => "Calculons les côtés de l'angle droit.")
           .use(legsAndHypotenuse),
     },
     {
       name: 'hypotenuse',
-      steps: (b) => b.on('vertex', ({ start, end }) => ({ C: corner(start, end) })).use(hypotenuse),
+      steps: (b) =>
+        b.when('vertex', ({ start, end }) => ({ C: corner(start, end) })).use(hypotenuse),
     },
   ]),
 )

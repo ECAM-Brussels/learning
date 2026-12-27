@@ -21,8 +21,15 @@ L'exercice `AxisLength` demande la longueur d'un segment parallèle à un axe :
 step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
-  data AxisLengthData
-  inputs { attempt: 'exact' }
+  data
+    /** The names of the two points, such as `AC`. */
+    names: string
+    P: point
+    Q: point
+    require findDiffering(P, Q).length === 1
+      The two points of AxisLength are on a parallel to an axis
+  inputs
+    attempt: exact
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
   coordinateQ = coordinate(Q, axis)
@@ -68,7 +75,7 @@ Une expression lit directement les données de l'exercice, ses réponses et ses 
 comme `attempt`, `expected` ou `names` ci-dessus,
 sans `ctx.data` ni fonction à écrire.
 Ses imports, en tête du fichier, et ses fonctions, sous la ligne `helpers`, sont du TypeScript ordinaire,
-qui se lit tel quel : `AxisLengthData` et `findAxis` sont écrits sous l'exercice,
+qui se lit tel quel : `findDiffering` et `findAxis` sont écrits sous l'exercice,
 après tout ce qu'il demande, pour qu'il se lise sans ce code :
 
 ```step
@@ -85,7 +92,7 @@ là où l'exercice l'utilise :
 il dit ce qu'elle calcule, avec un exemple, pour un·e enseignant·e qui ne lit pas son code.
 Une fonction dont un autre exercice a besoin s'exporte (`export`), et il l'importe du fichier `.step`,
 `import { identityLetters } from './RemarkableIdentity.step'`.
-Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
+Les données (`data`, plus bas) se vérifient et se complètent de ce que la page omet ;
 ce que l'exercice en calcule, comme la réponse attendue,
 est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
 Elle est calculée dès que la question s'affiche,
@@ -161,12 +168,98 @@ comme une figure montrée sous condition :
     attempt $AB =$ [attempt]
 ```
 
+## Les données
+
+Sous `data`, chaque ligne est un champ que la page donne à l'exercice, comme une prop :
+son nom, puis sa sorte.
+Le commentaire `/** … */` au-dessus d'un champ est ce que l'éditeur montre au survol de son nom.
+
+```step
+  data
+    /** The coordinates of `A`, such as `['1', '-2']`. */
+    A: point
+    B: point
+    unit: 'degrees' | 'radians' = 'degrees'
+    decimals: number = 1
+    figure: boolean = [A, B].every(drawable)
+    legend?: string
+    require A.N().every((a, i) => a !== B.N()[i])
+      A and B on a parallel to an axis make no triangle: change a coordinate
+```
+
+- La sorte est un mot de `schemas` (`expr`, `exact`, `polynomial`, `point`, `vector`, `quantity`, `number`, `string`, `boolean`, `jsx`…),
+  un type de TypeScript : `'degrees' | 'radians'`, `string[]`, `[number, number]`, `Record<string, expr>`,
+  ou le nom d'un schéma, importé ou écrit sous `helpers`.
+- `= …` remplit le champ quand la page l'omet ;
+  cette valeur peut lire les autres champs, comme `figure` ci-dessus.
+  `?` le laisse vide, `legend?: string`.
+- `variable: variable of f` est la variable de l'expression `f` :
+  celle que la page donne, ou sa seule lettre, et une erreur pour l'enseignant·e quand elle en a plusieurs ;
+  `variable?: variable of f` la laisse inconnue dans ce cas.
+- `unsaved calculate: jsx` est donné par la page, mais pas enregistré avec les réponses.
+- `require` refuse des données qui n'ont pas de sens, avec en dessous le message que lit l'enseignant·e,
+  et `complete nameSides` les complète par une fonction, qui rend les données complétées ou un message.
+
+Des données que plusieurs exercices partagent s'écrivent une fois, hors de tout exercice, `data Points`,
+et un exercice les reprend, avec leurs vérifications, par `...Points` en première ligne de ses données ;
+`default figure = …` y remplit un de leurs champs à partir des siens.
+Chaque bloc s'exporte, avec son type, sous son nom :
+`Points`, ou `AxisLengthData` pour celles de l'exercice `AxisLength`,
+qu'une fonction sous `helpers` prend en paramètre, `(data: AxisLengthData) => …`.
+En TypeScript, les mêmes données s'écrivent avec `data`, `field` et `variableOf` de `@learning/core`,
+dans le même ordre :
+
+```ts
+export const PointsData = data({
+  A: 'point',
+  B: 'point',
+  unit: field(v.picklist(['degrees', 'radians']), { default: 'degrees' }),
+  figure: field('boolean', { optional: true }),
+})
+  .default('figure', ({ A, B }) => [A, B].every(drawable))
+  .require(({ A, B }) => A.N().every((a, i) => a !== B.N()[i]), 'A and B on a parallel to an axis')
+```
+
+## Les réponses
+
+Sous `inputs`, chaque ligne est une réponse de l'étudiant·e, écrite comme un champ des données :
+son nom, puis sa forme, qui choisit son champ : `expr`, `exact`, `polynomial` (un champ de formule), `quantity`, `number`, `string`…
+
+```step
+  inputs
+    attempt: expr
+    require attempt.isEquation()
+      Écris une égalité, avec le signe =.
+    technique: choice
+      table: La table et la linéarité
+      parts: Une intégration par parties
+      'cyclic-parts': Deux intégrations par parties (cas cyclique)
+    code?: string = initialCode
+```
+
+- `require` refuse une réponse qui n'a pas la forme demandée,
+  avec en dessous le message que lit l'étudiant·e tant qu'elle ne l'a pas :
+  la réponse n'est pas soumise, et ne compte pas comme une erreur.
+  La condition ne lit que cette réponse, et peut interroger le CAS, `require !attempt.isEqual(0)`.
+  Ce que la correction évalue, comme une factorisation incomplète, reste dans `grade`, pour que le coach guide.
+- `choice` fait choisir parmi des boutons, une option par ligne en dessous, sa clé puis son texte ;
+  la clé de l'option choisie est enregistrée, et le texte peut contenir une formule.
+- `?` laisse la réponse vide possible, et `= …` la fait commencer avec une valeur des données, comme un code à compléter.
+
+Un champ propre à l'énoncé, comme un point à faire glisser, se relie à sa réponse par `bind` :
+`<PointInput bind="attempt" boundingBox={…} />` lui donne sa valeur, de quoi la changer, et s'il peut encore l'être.
+En TypeScript, `inputs: { attempt: field('expr').require((attempt) => attempt.isEquation(), '…') }`,
+`choice({ table: 'La table et la linéarité' })` et `<PointInput {...ctx.bind('attempt')} />` disent la même chose.
+
 ## Les clauses
 
 | Clause                                                                             | Où                  | Ce qu'elle donne                                         |
 | ---------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------- |
 | `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                       |
-| `data`, `data … as x`, `inputs`                                                    | `step`              | les schémas de ses données et de ses réponses            |
+| `data`, `data … as x`, `inputs`                                                    | `step`              | ses données et le schéma de ses réponses                 |
+| `require`, `complete`, `default`                                                   | `data`              | une vérification, un complément, une valeur par défaut   |
+| `require`                                                                          | `inputs`            | une forme exigée de la réponse, avec son message         |
+| `data Name`                                                                        | le fichier          | des données que plusieurs exercices partagent            |
 | `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse           |
 | `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                          |
 | `grade`                                                                            | `step`              | la correction                                            |
@@ -358,6 +451,51 @@ sauf `solution` : chaque page donne la sienne, avec ses données.
 
 Le compilateur vérifie la typographie française,
 sauf dans un cours en anglais, dont le `_layout.tsx` dit `lang="en"`.
+
+## Le même exercice en TypeScript
+
+Un fichier `.step` se compile en appels de `@learning/core`, ceux qu'écrit un exercice en TypeScript,
+sous les mêmes noms autant que TypeScript le permet :
+un exercice se lit de la même façon dans l'une ou l'autre forme.
+
+| `.step`                                    | TypeScript                                             |
+| ------------------------------------------ | ------------------------------------------------------ |
+| `step S`                                   | `export const S = createStep({ … })`                   |
+| `data` et ses champs, `data Points`        | `data({ … })`                                          |
+| `x?: kind`, `x: kind = 1`                  | `field(kind, { optional: true })`, `{ default: 1 }`    |
+| `x: kind = …` qui lit d'autres champs      | `.default('x', (data) => …)`                           |
+| `default x = …`, `...Points`               | `.default('x', …)`, `Points.extend({ … })`             |
+| `variable: variable of f`                  | `variableOf('f')`                                      |
+| `unsaved x: jsx`                           | `unsaved('jsx')`                                       |
+| `require …` et son message                 | `.require((data) => …, 'message')`                     |
+| `complete nameSides`                       | `.complete(nameSides)`                                 |
+| `inputs` et ses champs                     | `inputs: { … }`                                        |
+| `require …` sous `inputs`                  | `field(kind).require(…)`, ou `.requireAsync(…)`        |
+| `technique: choice` et ses options         | `choice({ … })`                                        |
+| `code: string = initialCode` sous `inputs` | `initialState: (data) => ({ code: data.initialCode })` |
+| `bind="attempt"`                           | `{...ctx.bind('attempt')}`                             |
+| `name`, `skill`, `options`                 | `name`, `skill`, `options`                             |
+| `prompt`, `grade`, `feedback`              | `prompt`, `grade`, `feedback: feedback({ … })`         |
+| `answer`, `accept`, `ask`, `scaffold`      | `answer`, `accept`, `ask`, `scaffold`                  |
+| `explain`, `correct`                       | `explain`, `correct`                                   |
+| `mistake`, `guide`, `example`, `migration` | `mistakes`, `guides`, `examples`, `migrations`         |
+| `tell`, `tell again`, `hint`, `tip`        | `tell`, `tellAgain`, `hint`, `tip`                     |
+| `description`, `possible if`, `when`       | `description`, `possible`, `when`                      |
+| `say`, `show`, `ask`, `again`, `use`       | `.say`, `.show`, `.ask`, `.again`, `.use`              |
+| `each`, `move on`, `when x = …`            | `.each`, `.moveOn()`, `.when('x', …)`                  |
+
+Ce qui diffère encore, et pourquoi :
+
+- Une liste se nomme au pluriel en TypeScript (`mistakes`, `guides`, `examples`, `migrations`),
+  qui la donne d'un coup, et le fichier `.step` en écrit chaque élément par son mot (`mistake`).
+- Un nom de deux mots s'écrit d'un seul (`tellAgain`, `moveOn`), et `possible if` perd son `if`, comme `when`.
+- Une valeur, `x = …`, est en TypeScript un `asked` ou un `answered` de `compute` :
+  le compilateur sait si elle lit la réponse, TypeScript doit se le faire dire.
+- `if` et `else` choisissent des lignes ;
+  en TypeScript, `.choose([…])` et `Show` les choisissent, une instruction `if` ne donnant pas de valeur.
+- `then`, ce qu'affiche un exercice dérivé, est `children`, le nom que Solid donne à ce qu'un composant contient.
+- `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
+- Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.
 
 ## Compiler et vérifier
 

@@ -396,9 +396,9 @@ describe('values', () => {
     expect(code).toContain(
       "compute: (v) => v.answered('found', (scope) => {\nconst found = scope.findFactor(scope.y)\nreturn found\n}),",
     )
-    expect(code).toContain("steps: (g) => g.on('found').say(")
+    expect(code).toContain("steps: (g) => g.when('found').say(")
     expect(code).toContain(
-      "steps: (g) => g.on('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
+      "steps: (g) => g.when('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
     )
     expect(code).not.toContain('when: ')
   })
@@ -415,7 +415,7 @@ describe('values', () => {
       '    ask Equation { target }',
     ])
     expect(code).toContain(
-      "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), steps: (g) => g.on('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
+      "{ name: 'doubled', when: (scope) => (scope.y.isEqual(2)), steps: (g) => g.when('target', (scope) => (scope.y.add(1))).ask(Equation, (scope) => ({ target: scope.target })), ",
     )
   })
 
@@ -446,7 +446,7 @@ describe('values', () => {
       '      say Choisis le théorème.',
     ])
     expect(code).toContain(
-      ".choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.on('names').ask(Equation, (scope) => ({ names: scope.names })) }, { steps: (b) => b.say(",
+      ".choose([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.when('names').ask(Equation, (scope) => ({ names: scope.names })) }, { steps: (b) => b.say(",
     )
   })
 
@@ -464,7 +464,7 @@ describe('values', () => {
       '    say Ensuite.',
     ])
     expect(code).toContain(
-      "steps: (g) => g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })) }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
+      "steps: (g) => g.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })) }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
     )
     expect(code).toMatch(/\]\)\.say\(\(scope\) => <>Ensuite\.<\/>\)/)
   })
@@ -480,7 +480,7 @@ describe('values', () => {
       '      ask Equation { names }',
     ])
     expect(code).toContain(
-      "g.choose([{ steps: (b) => b.on('arrow', (scope) => (scope.findArrow(scope.y))).on('names', (scope) => (scope.arrow.names)).ask(",
+      "g.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).when('names', (scope) => (scope.arrow.names)).ask(",
     )
   })
 
@@ -1162,7 +1162,7 @@ describe('what a .step file writes once', () => {
       ]),
     )
     expect(code).toContain(
-      "correctExamples: [{ a: '3', b: '4', attempt: '1.0', }, { a: '1', attempt: '1' }, ]",
+      "accept: [{ a: '3', b: '4', attempt: '1.0', }, { a: '1', attempt: '1' }, ]",
     )
   })
 })

@@ -1556,9 +1556,9 @@ export type Dimension = {
   /** Its coherent SI unit in plain text, such as `m/s` or `kg·m/s²`, for feedback. */
   readonly text: string
   /** Its coherent SI unit in LaTeX. */
-  latex(): string
+  latex: () => string
   /** Whether `unit` measures it. */
-  measuresSameAs(unit: Unit): boolean
+  measuresSameAs: (unit: Unit) => boolean
 }
 
 function describeDimension(vector: Dimensions): Dimension {

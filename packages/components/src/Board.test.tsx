@@ -10,14 +10,14 @@ const { Board, BoardDefaults } = await import('./Board')
 setDefaultTimeout(15_000)
 const { Boundary } = await import('./Boundary')
 
-type XY = { X(): number; Y(): number }
-type XYZ = XY & { Z(): number }
+type XY = { X: () => number; Y: () => number }
+type XYZ = XY & { Z: () => number }
 // `+ 0` turns -0 into 0, which toEqual tells apart.
 const xy = (p: XY) => [p.X() + 0, p.Y() + 0]
 const xyz = (p: XYZ) => [p.X() + 0, p.Y() + 0, p.Z() + 0]
 // Not in JSXGraph's types for every element that has it.
-const value = (el: unknown) => (el as { Value(): number }).Value()
-const slope = (line: unknown) => (line as { getSlope(): number }).getSlope()
+const value = (el: unknown) => (el as { Value: () => number }).Value()
+const slope = (line: unknown) => (line as { getSlope: () => number }).getSlope()
 
 async function renderBoard<T>(children: (ref: (el: T) => null) => JSX.Element) {
   let element: T | undefined
@@ -845,7 +845,7 @@ describe('multivariable elements', () => {
       )
     })
     const at = (u: number, v: number) =>
-      (el() as unknown as { Z(u: number, v: number): number }).Z(u, v)
+      (el() as unknown as { Z: (u: number, v: number) => number }).Z(u, v)
     expect(at(1, 2)).toBe(3)
     setK(2)
     await waitFor(() => expect(at(1, 2)).toBe(6))
@@ -902,7 +902,7 @@ describe('multivariable elements', () => {
         </Board.Curve3D>
       )
     })
-    const z = (t: number) => (el() as unknown as { Z(t: number): number }).Z(t)
+    const z = (t: number) => (el() as unknown as { Z: (t: number) => number }).Z(t)
     expect(z(2)).toBe(2)
     setPitch(3)
     await waitFor(() => expect(z(2)).toBe(6))

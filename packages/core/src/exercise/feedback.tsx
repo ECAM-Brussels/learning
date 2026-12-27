@@ -22,10 +22,10 @@ type StepScope<T extends StepTypes, B, A> = Simplify<T['data'] & T['inputs'] & M
  * each reads the scope and the values declared before it.
  */
 type FeedbackValues<Scope, Found = Nothing> = {
-  answered<N extends string, V>(
+  answered: <N extends string, V>(
     name: N & Fresh<N, Scope & Found>,
     compute: (scope: Simplify<Scope & Found>) => MaybeAsync<V>,
-  ): FeedbackValues<Scope, Simplify<Found & Record<N, V>>>
+  ) => FeedbackValues<Scope, Simplify<Found & Record<N, V>>>
 }
 
 /**
@@ -149,11 +149,11 @@ type MayFail<Scope> = {
 type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
   /**
    * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
-   * and what follows reads it so narrowed: `g.on('reducible').say(({ reducible }) => …)`.
+   * and what follows reads it so narrowed: `g.when('reducible').say(({ reducible }) => …)`.
    * With a function, the value is the one it reads from the scope, named so for what follows:
-   * `g.on('found', ({ chosen }) => chosen.found)`; it is computed at once, so it can't wait.
+   * `g.when('found', ({ chosen }) => chosen.found)`; it is computed at once, so it can't wait.
    */
-  on: {
+  when: {
     <K extends MayFail<Scope>>(
       name: K,
     ): GuideChain<
@@ -242,7 +242,7 @@ type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<Scope, AskedS
 
 type Cases<T extends StepTypes, B, A, Found> = {
   /** Right answers, written in other ways than the obvious one, which the step must accept. */
-  correctExamples?: Example<T>[]
+  accept?: Example<T>[]
   explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
   /** The scaffold: after a wrong answer, or one from a mistake without `tell` or `hint`. */
   guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
@@ -290,7 +290,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
 
 /** A step of a chain, as `steps` records it. */
 type Op =
-  | { kind: 'on'; name: string; value?: (scope: object) => unknown }
+  | { kind: 'when'; name: string; value?: (scope: object) => unknown }
   | { kind: 'withValues'; values: (scope: object) => object }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
   | { kind: 'moveOn' }
@@ -318,8 +318,8 @@ class Recorder {
   private add(op: Op) {
     return new Recorder([...this.ops, op])
   }
-  on(name: string, value?: (scope: object) => unknown) {
-    return this.add({ kind: 'on', name, value })
+  when(name: string, value?: (scope: object) => unknown) {
+    return this.add({ kind: 'when', name, value })
   }
   withValues(values: (scope: object) => object) {
     return this.add({ kind: 'withValues', values })
@@ -385,7 +385,7 @@ type AnyMistake = {
 /** What a spec is once its types are no longer needed. */
 type AnySpec = {
   compute?: (values: ValueChain) => ValueChain
-  correctExamples?: object[]
+  accept?: object[]
   explain?: {
     name: string
     when?: (scope: object) => MaybeAsync<boolean>
@@ -416,7 +416,7 @@ async function branchHolds(
   let bound = scope
   for (const op of ops) {
     if (op.kind === 'withValues') bound = { ...bound, ...op.values(bound) }
-    else if (op.kind !== 'on') break
+    else if (op.kind !== 'when') break
     else {
       const value = op.value ? op.value(bound) : bound[op.name]
       if (!holds(value)) return false
@@ -550,7 +550,7 @@ function play(
   const op = ops[index]
   if (!op) return end()
   switch (op.kind) {
-    case 'on':
+    case 'when':
       return play(
         ops,
         index + 1,
@@ -655,7 +655,7 @@ export const findSpec = (feedback: unknown) =>
  *   guides: [
  *     {
  *       name: 'reducible-factor',
- *       steps: (g) => g.on('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
+ *       steps: (g) => g.when('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
  *       examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
  *     },
  *   ],

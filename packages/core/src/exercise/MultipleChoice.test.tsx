@@ -16,7 +16,8 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
-const { Choices, MultipleChoice } = await import('./MultipleChoice')
+const { MultipleChoice } = await import('./MultipleChoice')
+const { Choices } = await import('./Choices')
 
 const stored = (id: string) =>
   (JSON.parse(localStorage.getItem(`/:${id}:0`) ?? 'null') as { state: unknown }[] | null)?.[0]

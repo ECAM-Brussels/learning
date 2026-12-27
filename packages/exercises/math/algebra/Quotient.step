@@ -14,8 +14,17 @@ import { tex } from '@learning/core'
 step Quotient
   name math/algebra/Quotient
   skill algebra/polynomial-division
-  data QuotientData
-  inputs { attempt: 'polynomial' }
+  /**
+   * What a page gives this exercise: a polynomial and one of its factors,
+   * `<Quotient expr="x^2 - 5x + 6" factor="x - 2" />`, which asks for `x - 3`.
+   */
+  data
+    /** The polynomial, such as `x^2 - 5x + 6`. */
+    expr: expr
+    /** A factor of the polynomial, such as `x - 2`. */
+    factor: expr
+  inputs
+    attempt: polynomial
 
   prompt
     Complète la factorisation :
@@ -34,13 +43,3 @@ step Quotient
 
 helpers
 
-/**
- * What a page gives this exercise: a polynomial and one of its factors,
- * `<Quotient expr="x^2 - 5x + 6" factor="x - 2" />`, which asks for `x - 3`.
- */
-export const QuotientData = {
-  /** The polynomial, such as `x^2 - 5x + 6`. */
-  expr: 'expr',
-  /** A factor of the polynomial, such as `x - 2`. */
-  factor: 'expr',
-} as const

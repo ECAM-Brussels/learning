@@ -48,7 +48,7 @@ describe('feedback', () => {
             name: 'reducible',
             steps: (g) =>
               g
-                .on('reducible')
+                .when('reducible')
                 .say(({ reducible }) => {
                   expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
                   return null
@@ -132,21 +132,21 @@ describe('feedback', () => {
           {
             name: 'always',
             // @ts-expect-error -- `attempt` always holds.
-            steps: (g) => g.on('attempt'),
+            steps: (g) => g.when('attempt'),
             examples: [],
           },
           {
             name: 'late',
             // @ts-expect-error -- `on` starts the chain.
-            steps: (g) => g.say(() => null).on('reducible'),
+            steps: (g) => g.say(() => null).when('reducible'),
             examples: [],
           },
           {
             name: 'both',
             steps: (g) =>
               g
-                .on('reducible')
-                .on('degree', ({ reducible }) => {
+                .when('reducible')
+                .when('degree', ({ reducible }) => {
                   expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
                   return reducible.hasSymbol() ? 2 : null
                 })
@@ -171,7 +171,7 @@ describe('feedback', () => {
           {
             name: 'no-value',
             // @ts-expect-error -- The feedback computes no `missing`.
-            steps: (g) => g.on('missing'),
+            steps: (g) => g.when('missing'),
             examples: [],
           },
         ],
@@ -187,7 +187,7 @@ describe('feedback', () => {
           {
             name: 'no-value',
             // @ts-expect-error -- The feedback computes `reducible` only.
-            steps: (g) => g.on('missing'),
+            steps: (g) => g.when('missing'),
             examples: [],
           },
         ],
@@ -334,7 +334,7 @@ describe('feedback', () => {
                     name: 'half',
                     steps: (b) =>
                       b
-                        .on('half', ({ valued }) => valued.half)
+                        .when('half', ({ valued }) => valued.half)
                         .say(({ half, valued }) => {
                           expectTypeOf(half).toEqualTypeOf<Expression<'output'>>()
                           expectTypeOf(valued.attempt).toEqualTypeOf<Expression<'output'>>()
@@ -344,12 +344,12 @@ describe('feedback', () => {
                   {
                     name: 'taken',
                     // @ts-expect-error -- `expr` is a data field already.
-                    steps: (b) => b.on('expr', ({ valued }) => valued.half),
+                    steps: (b) => b.when('expr', ({ valued }) => valued.half),
                   },
                   {
                     name: 'promise',
                     // @ts-expect-error -- a value that waits can't decide a branch.
-                    steps: (b) => b.on('later', async () => 1),
+                    steps: (b) => b.when('later', async () => 1),
                   },
                 ]),
             examples: [],

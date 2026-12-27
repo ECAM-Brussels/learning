@@ -19,7 +19,7 @@ import { Boundary } from './Boundary'
 import { cn } from './classes'
 import { useWaitsUntilNear, whenNear } from './ClientOnly'
 
-/* eslint-disable @typescript-eslint/consistent-type-definitions -- Only interfaces merge into JSXGraph's declarations. */
+/* eslint-disable @typescript-eslint/consistent-type-definitions, @typescript-eslint/method-signature-style -- Only interfaces merge into JSXGraph's declarations, and only methods as overloads of its own. */
 declare global {
   namespace JXG {
     /** Options merged into a board's when created with `theme: name`. */
@@ -107,7 +107,7 @@ declare global {
     }
   }
 }
-/* eslint-enable @typescript-eslint/consistent-type-definitions */
+/* eslint-enable @typescript-eslint/consistent-type-definitions, @typescript-eslint/method-signature-style */
 
 export const BoardContext = createContext<() => JXG.Board | null>(() => null)
 export const View3DContext = createContext<() => JXG.View3D | null>(() => null)

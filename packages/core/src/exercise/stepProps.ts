@@ -314,6 +314,21 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
       /** Whether the answer can't be changed: submitted without a resubmission allowed, or read-only. */
       readOnly: boolean
     }
+    /**
+     * An input's value as its field holds it, how to change it, and whether it can't be changed,
+     * as a field of the prompt's own takes them, such as a point to drag:
+     * TypeScript refuses a field whose value isn't the input's.
+     *
+     * @example
+     * <PointInput {...ctx.bind('attempt')} boundingBox={[-5, 5, 5, -5]} />
+     */
+    bind: <K extends InputName<T>>(
+      name: K,
+    ) => {
+      value: T['draft'][K] | undefined
+      onChange: (value: T['draft'][K]) => void
+      readOnly: boolean
+    }
   }) => JSX.Element
   /**
    * Help the student may ask for while the step awaits an answer, with the button « Aide »,

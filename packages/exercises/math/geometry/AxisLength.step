@@ -1,6 +1,5 @@
-import * as v from 'valibot'
 import { NegativeHint } from './Pythagoras.step'
-import { schemas, type Vector } from '@learning/core'
+import { type Vector } from '@learning/core'
 
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
@@ -16,8 +15,24 @@ import { schemas, type Vector } from '@learning/core'
 step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
-  data AxisLengthData
-  inputs { attempt: 'exact' }
+  /**
+   * What a page gives this exercise: the names of two points and their coordinates,
+   * `<AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />`, which asks for the length `AC = 4`.
+   * Two points that aren't on a parallel to an axis are refused, with a message for the teacher.
+   */
+  data
+    /** The names of the two points, such as `AC`. */
+    names: string
+    /** The coordinates of the first point. */
+    P: point
+    /** The coordinates of the second. */
+    Q: point
+    require /^[A-Z]{2}$/.test(names)
+      Name the two points, such as AC
+    require findDiffering(P, Q).length === 1
+      The two points of AxisLength are on a parallel to an axis
+  inputs
+    attempt: exact
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
   coordinateQ = coordinate(Q, axis)
@@ -75,22 +90,3 @@ const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as 0 | 1]
 /** The coordinate of a point along the axis: its abscissa on the axis of abscissas, `-1` for `(-1 ; 2)`. */
 const coordinate = (P: Vector, axis: (typeof axes)[number]) => P.components[axis.index]!
 
-/**
- * What a page gives this exercise: the names of two points and their coordinates,
- * `<AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />`, which asks for the length `AC = 4`.
- * Two points that aren't on a parallel to an axis are refused, with a message for the teacher.
- */
-const AxisLengthData = v.pipe(
-  v.object({
-    /** The names of the two points, such as `AC`. */
-    names: v.pipe(v.string(), v.regex(/^[A-Z]{2}$/, 'Name the two points, such as AC')),
-    /** The coordinates of the first point. */
-    P: schemas.point,
-    /** The coordinates of the second. */
-    Q: schemas.point,
-  }),
-  v.check(
-    ({ P, Q }) => findDiffering(P, Q).length === 1,
-    'The two points of AxisLength are on a parallel to an axis',
-  ),
-)

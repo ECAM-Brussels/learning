@@ -276,14 +276,18 @@ These rules hold whatever the task:
   `attempt` for a step's only input, `attemptX`, `attemptFactor`… for several, never `norm` or `length`.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
-  `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,
+  `require attempt.isEquation()` and its message below it in an `inputs` block,
+  `field('expr').require((attempt) => attempt.isEquation(), 'message')` in TypeScript (`requireAsync` for a check that asks the CAS),
   whose message the student sees until it holds; the check may ask the CAS.
   A form that is what the exercise evaluates, such as `Factor`'s `isFactored`, stays in `grade`,
   so that a wrong answer is saved and remediated.
   Such checks see the answer only, and validate new answers, not saved ones.
   A check several steps need becomes a word of `schemas`, as `'polynomial'` is.
 - What a page leaves out of a step's data, such as a variable or whether to draw a figure, is filled in once by its schema
-  (`v.transform`, or `v.rawTransform` to refuse data without it), as `Factor`'s and `Root`'s data do.
+  (a field's default, `figure: boolean = [A, B].every(drawable)` in a `data` block, `.default` of `data()` in TypeScript,
+  or `variable of f`, `variableOf('f')`), as `Factor`'s and `Root`'s data do.
+  The `data` block of a `.step` file and `data()` from `@learning/core` say the same things in the same order:
+  keep them so, and give a new concept of one a form in the other, unless TypeScript's types can't express it.
   What the step computes from its data for its question, such as the expected answer or the points an arrow joins,
   is a value (`expected = …` in a `.step` file, an `asked` value of `compute` in TypeScript), declared beside what reads it, not a transform hidden in the schema,
   and never recomputed wherever it is used.

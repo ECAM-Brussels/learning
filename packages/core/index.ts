@@ -12,6 +12,7 @@ export {
   type DerivativeRule,
 } from './src/derivatives'
 export * from './src/exercise/bank'
+export { Choices } from './src/exercise/Choices'
 export {
   AnswerStorage,
   SkillContext,
@@ -29,6 +30,16 @@ export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
 export { feedback, fragment, type Expanded, type Fragment } from './src/exercise/feedback'
 export {
+  choice,
+  data,
+  field,
+  unsaved,
+  variableOf,
+  type Data,
+  type DataOf,
+  type Field,
+} from './src/exercise/fields'
+export {
   caseValues,
   checkAlias,
   checkModuleName,
@@ -37,7 +48,7 @@ export {
 } from './src/exercise/flatScope'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
-export { Choices, MultipleChoice } from './src/exercise/MultipleChoice'
+export { MultipleChoice } from './src/exercise/MultipleChoice'
 export * from './src/exercise/options'
 export { Preview, createMemoryContext } from './src/exercise/preview'
 export {

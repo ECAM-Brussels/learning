@@ -1,5 +1,4 @@
-import * as v from 'valibot'
-import { tex, expr as parse, schemas, type Expression } from '@learning/core'
+import { tex, expr as parse, type Expression } from '@learning/core'
 import { CommonFactor } from './CommonFactor.step'
 import { FactorFromRoot } from './FactorFromRoot.step'
 import { Quotient } from './Quotient.step'
@@ -40,8 +39,18 @@ import { type SkillId } from '@learning/skills'
 step Factor
   name math/algebra/Factor
   skill #findTechnique(expr, variable)
-  data FactorData
-  inputs { attempt: 'polynomial' }
+  /**
+   * What a page gives this exercise: the polynomial, `<Factor expr="x^2 - 5x + 6" />`,
+   * and the variable when it has several letters, `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
+   * Without `variable`, it is the polynomial's only letter; with several letters and no `variable`, the coach doesn't look for roots.
+   */
+  data
+    /** The polynomial to factor, such as `x^2 - 5x + 6`. */
+    expr: expr
+    /** The variable in which the coach looks for roots, such as `x` in `x^2 - (a + 1)x + a`: by default the only letter. */
+    variable?: variable of expr
+  inputs
+    attempt: polynomial
   options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }
   equal = attempt.isEqual(expr)
   factored = attempt.isFactored()
@@ -106,21 +115,6 @@ step Factor
       say <UseFactorAndQuotient expr={expr} />
 
 helpers
-
-/**
- * What a page gives this exercise: the polynomial, `<Factor expr="x^2 - 5x + 6" />`,
- * and the variable when it has several letters, `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
- * Without `variable`, it is the polynomial's only letter; with several letters and no `variable`, the coach doesn't look for roots.
- */
-export const FactorData = v.pipe(
-  v.object({
-    /** The polynomial to factor, such as `x^2 - 5x + 6`. */
-    expr: schemas.expr,
-    /** The variable in which the coach looks for roots, such as `x` in `x^2 - (a + 1)x + a`: by default the only letter. */
-    variable: v.optional(v.string()),
-  }),
-  v.transform((value) => ({ ...value, variable: value.expr.variable(value.variable) })),
-)
 
 /**
  * The technique the polynomial calls for, which is also the skill the exercise practises, tried in this order:

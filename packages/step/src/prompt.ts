@@ -10,7 +10,7 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
 
   const prompt = (block: Line) => {
     c.out.emit(
-      `prompt: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft })\nreturn (<>\n`,
+      `prompt: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft, bind: ctx.bind })\nreturn (<>\n`,
       block.start,
     )
     promptLines(block.children)

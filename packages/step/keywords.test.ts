@@ -70,7 +70,7 @@ describe('listKeywords', () => {
   test('offers the keywords of the block that the indentation puts the line in', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
-    expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'exercise'])
+    expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'data', 'exercise'])
     expect(names(source.indexOf('    mistake'))).toContain('guide')
     const inMistake = names(source.indexOf('      tell'))
     for (const name of ['tell', 'hint', 'description', 'when', 'example', 'say', 'ask'])
@@ -99,7 +99,7 @@ test('VS Code indents the line after a keyword that opens a block, or after a te
     keywords.flatMap((keyword) => keyword.in).filter((block) => block !== 'top'),
   )
   // A grade opens a block only when written alone: `grade attempt.isEqual(1)` holds its verdict on its line.
-  const aloneBlocks = [...texts, 'grade']
+  const aloneBlocks = [...texts, 'grade', 'data', 'inputs']
   expect(alone!.toSorted()).toEqual(aloneBlocks.toSorted())
   expect(always!.toSorted()).toEqual(
     [...blocks].filter((block) => !aloneBlocks.includes(block)).toSorted(),
@@ -146,8 +146,11 @@ for (const name of listed.split('\n').filter(Boolean))
       )
     // A value, `expected = …`, is defined by no keyword.
     const definition = (line: Line) => /^\w+\s*=(?!=)/.test(text.slice(line.start, line.end))
+    // A field of data, its comment and the data it extends are TypeScript's, which describes them on hover.
+    const field = (line: Line) =>
+      /^(unsaved\s+)?\w+\??\s*:|^\/\*\*|^\.\.\./.test(text.slice(line.start, line.end))
     const undocumented = clauses(blocks).filter(
-      (line) => !definition(line) && !describeKeyword(text, line.start),
+      (line) => !definition(line) && !field(line) && !describeKeyword(text, line.start),
     )
     expect(undocumented.map((line) => line.keyword)).toEqual([])
   })

@@ -63,17 +63,41 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'data',
-    in: ['step'],
+    in: ['step', 'top'],
     summary:
-      "Les données que la page donne à l'exercice, comme ses props : leur schéma (valibot), qui vérifie qu'elles ont un sens, `P` et `Q` sur une parallèle à un axe par exemple, et refuse les autres avec un message pour l'enseignant·e.\n\nChaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée.\n\nCe qui se calcule à partir d'elles, comme la réponse attendue, ne va pas dans le schéma mais dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.\n\n`as triangle` les nomme ensemble, pour les donner d'un coup à une fonction ou à un exercice du guidage : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`. Ce nom lit aussi les valeurs de l'exercice et, après la réponse, les réponses.",
-    example: 'data PythagorasData as triangle',
+      "Les données que la page donne à l'exercice, comme ses props, un champ par ligne en dessous : son nom, puis sa sorte, `A: point`, `f: expr`, `unit: 'degrees' | 'radians'`, `names: string[]`. Un commentaire `/** … */` au-dessus d'un champ le décrit au survol.\n\n`?` le rend facultatif, `figure?: boolean` ; `= valeur` le remplit quand la page l'omet, `decimals: number = 1`, et cette valeur peut lire les autres champs, `figure: boolean = [A, B].every(drawable)`. `variable: variable of f` est la variable de l'expression `f` : celle que la page donne, ou sa seule lettre. `unsaved calculate: jsx` est donné par la page mais pas enregistré.\n\n`require` refuse des données qui n'ont pas de sens, avec un message pour l'enseignant·e, et `complete` les complète par une fonction. Chaque champ se lit ensuite par son nom, dans l'énoncé (`#names`), la correction et le coach. Ce qui se calcule à partir d'elles, comme la réponse attendue, va dans une valeur de l'exercice : `expected = Q.subtract(P).abs()`.\n\nÉcrit hors d'un exercice, `data Triangle` nomme des données que plusieurs exercices partagent : `...Triangle`, en première ligne, les reprend avec leurs vérifications. `data PythagorasData` reprend des données définies ailleurs, et `as triangle` les nomme ensemble, pour les donner d'un coup à une fonction ou à un exercice du guidage : `computeSquare(triangle)`.\n\n**Pourquoi** : elles sont enregistrées avec chaque réponse, pour retrouver la question telle qu'elle a été posée ; les vérifier dès la page évite une question qui n'a pas de sens.",
+    example:
+      '  data\n    /** Les noms des deux points, comme `AC`. */\n    names: string\n    P: point\n    Q: point\n    require findDiffering(P, Q).length === 1\n      The two points are on a parallel to an axis',
+  },
+  {
+    name: 'require',
+    in: ['data', 'inputs'],
+    summary:
+      "Une condition que les données, ou une réponse, doivent remplir, et en dessous, en retrait, le message lu quand elle ne l'est pas. Sous `data`, l'enseignant·e le lit, et la condition lit les champs une fois remplis ceux que la page omet. Sous `inputs`, l'étudiant·e le lit tant que sa réponse ne la remplit pas : la réponse n'est pas soumise, et ne compte pas comme une erreur ; la condition ne lit que cette réponse, et peut interroger le CAS, `require !attempt.isEqual(0)`.\n\n**Pourquoi** : une page qui donne des données sans sens, comme deux points confondus, est refusée à l'écriture plutôt que de poser une question fausse aux étudiant·es.",
+    example:
+      'require A.N().every((a, i) => a !== B.N()[i])\n  A and B on a parallel to an axis make no triangle: change a coordinate',
+  },
+  {
+    name: 'complete',
+    in: ['data'],
+    summary:
+      "Une fonction qui complète les données de ce qui en découle, comme les noms des côtés d'un triangle : elle rend les données complétées, ou un message qui les refuse. `complete nameSides` lui donne toutes les données, `complete nameSides(vertices)` ce qu'elle lit.\n\nCe que l'exercice calcule pour sa question, comme la réponse attendue, est plutôt une valeur de l'exercice.",
+    example: 'complete completeAngle',
+  },
+  {
+    name: 'default',
+    in: ['data'],
+    summary:
+      "Remplit un champ des données reprises (`...Scaffolding`) quand la page l'omet, à partir des autres champs. Un champ de ces données-ci prend sa valeur sur sa ligne : `figure: boolean = false`.",
+    example: 'default figure = [A, B].every(drawable)',
   },
   {
     name: 'inputs',
     in: ['step'],
     summary:
-      "Les réponses de l'étudiant·e et leur forme : `exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`… Un champ de la bonne forme est exigé avant même la correction, avec un message, sans compter comme une erreur.\n\nChacune se lit par son nom dans la correction et le coach, et `[nom]` place son champ sur la ligne de réponse (`attempt`). Nommez-la comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule réponse, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur.",
-    example: "inputs { attempt: 'exact' }",
+      "Les réponses de l'étudiant·e, une par ligne en dessous, comme les données : son nom, puis sa forme, `attempt: exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`, `[number, number]` (un point à placer)… Chaque forme a son champ, que `[attempt]` place sur la ligne de réponse.\n\n`technique: choice`, avec en dessous une option par ligne, `parts: Une intégration par parties`, fait choisir parmi des boutons ; la clé de l'option choisie est enregistrée. `attempt?: expr` peut rester vide, et `code: string = initialCode` commence avec une valeur tirée des données.\n\n`require`, sous une réponse, refuse une réponse qui n'a pas la forme demandée, avec en dessous le message que lit l'étudiant·e tant qu'elle ne l'a pas : elle n'est pas soumise, et ne compte pas comme une erreur. Il ne lit que cette réponse. Ce que la correction évalue, comme une factorisation incomplète, reste dans `grade`, pour être guidé.\n\nNommez une réponse comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur. Un champ propre à l'énoncé, comme un point à faire glisser, s'y relie par `bind=\"attempt\"`.",
+    example:
+      '  inputs\n    attempt: expr\n    require attempt.isEquation()\n      Écris une égalité, avec le signe =.',
   },
   {
     name: 'prompt',

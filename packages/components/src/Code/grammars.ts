@@ -275,7 +275,7 @@ export const stepLanguage: LanguageRegistration = {
     },
     {
       // `fragment breakDown: { … }` gives the type of the scope it reads.
-      begin: '^(step|fragment|exercise|text)\\b\\s*(\\w+)?(.*)$',
+      begin: '^(step|fragment|exercise|text|data)\\b\\s*(\\w+)?(.*)$',
       end: '^(?=\\S)',
       beginCaptures: {
         1: { name: 'storage.type.step' },
@@ -284,6 +284,12 @@ export const stepLanguage: LanguageRegistration = {
       },
       patterns: [
         { include: '#comment' },
+        {
+          // A doc above a data block or a field, `/** The coordinates of A. */`, which prose would read as bold.
+          begin: '^\\s+/\\*\\*',
+          end: '\\*/',
+          name: 'comment.block.documentation.step',
+        },
         {
           // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
           begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
@@ -347,7 +353,7 @@ export const stepLanguage: LanguageRegistration = {
           ],
         },
         stepCode(
-          'data|inputs|options|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
+          'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
         ),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),

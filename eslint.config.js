@@ -41,6 +41,8 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      // A method is checked loosely, which would let a field bound to an input (`ctx.bind`) take another value.
+      '@typescript-eslint/method-signature-style': ['error', 'property'],
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/triple-slash-reference': ['error', { path: 'always' }],
