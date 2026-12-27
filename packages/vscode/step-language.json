@@ -1,0 +1,39 @@
+{
+  "comments": { "lineComment": "//", "blockComment": ["/*", "*/"] },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] },
+    { "open": "\"", "close": "\"", "notIn": ["string"] },
+    { "open": "`", "close": "`", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["$", "$"],
+    ["'", "'"],
+    ["\"", "\""]
+  ],
+  "folding": { "offSide": true },
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*(step|fragment|exercise|text|check|prompt|feedback|scaffold|mistake|guide|explain|correct|each|if|else)\\b.*$",
+      "action": { "indent": "indent" }
+    },
+    {
+      "beforeText": "^\\s*(tell|tell again|hint|description|tip|say|show|ask|grade)\\s*$",
+      "action": { "indent": "indent" }
+    },
+    {
+      "beforeText": "^\\s*(initialCode|reference|checker|given|solution)\\s*$",
+      "action": { "indent": "indent" }
+    }
+  ]
+}

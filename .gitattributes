@@ -1,2 +1,4 @@
 # LF everywhere, a Windows checkout included: the dev container runs its shell scripts with bash, which a CRLF breaks.
 * text=auto eol=lf
+# What the compiler writes from a .step file: GitHub folds it in a pull request's diff, whose .step file is what to read.
+*.step.tsx linguist-generated=true

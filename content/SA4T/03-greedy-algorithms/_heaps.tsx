@@ -1,8 +1,6 @@
 import { TreeDiagram, type TreeNode } from '@learning/components'
-import { tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { PythonCode } from '@learning/exercises/python/Code'
-import { dedent } from 'es-toolkit/string'
+export { JobsWithHeap } from './_heaps.step.tsx'
 
 const HEAP = [1, 3, 5, 7, 4, 8, 6, 9]
 
@@ -58,74 +56,5 @@ export const HeapSwaps = () => (
     prompt={<p>At most, how many swaps does a push take in a min heap of 1000 elements?</p>}
     choices={{ A: '1', B: 'About 10', C: 'About 500', D: '999' }}
     answer={'B'}
-  />
-)
-
-// A common deadline halfway makes half the jobs search through half the slots,
-// far beyond the 10 seconds a run may last, whereas a heap takes a fraction of a second.
-const JOBS_HEAP_MODEL = dedent /* python */ `
-  from heapq import heappop, heappush
-  def job_sequencing(deadlines, profits):
-      heap = []
-      for d, p in sorted(zip(deadlines, profits)):
-          heappush(heap, p)
-          if len(heap) > d:
-              heappop(heap)
-      return sum(heap)
-`
-
-const MANY_JOBS = '[50_000] * 100_000, [i * 7919 % 100_003 for i in range(100_000)]'
-
-export const JobsWithHeap = () => (
-  <PythonCode
-    skill="algorithms/heap"
-    id="greedy-jobs-heap"
-    prompt={
-      <>
-        <p>
-          <strong>Job sequencing, faster.</strong> Write{' '}
-          <code>job_sequencing(deadlines, profits)</code> again, in {tex`O(n \log n)`}: take the
-          jobs by increasing deadline, and keep the profits of the jobs chosen so far in a min heap.
-          When a job doesn't fit before its deadline, the least profitable job chosen so far is
-          dropped, at the top of the heap.
-        </p>
-        <p>
-          <strong>Example</strong>:{' '}
-          <code>job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])</code> is still 142.
-        </p>
-      </>
-    }
-    initialCode={dedent /* python */ `
-      from heapq import heappop, heappush
-      def job_sequencing(deadlines, profits):
-          pass
-    `}
-    tests={(expect) => ({
-      '`job_sequencing` is correct': expect
-        .function('job_sequencing')
-        .toBehaveLike(JOBS_HEAP_MODEL, [
-          'job_sequencing([2, 1, 2, 1, 3], [100, 19, 27, 25, 15])',
-          'job_sequencing([], [])',
-          'job_sequencing([5], [10])',
-          'job_sequencing([4, 1, 1, 1], [20, 10, 40, 30])',
-          'job_sequencing([3, 1, 2, 4, 2, 3, 1, 5, 4, 2], [35, 30, 25, 20, 15, 12, 10, 8, 5, 3])',
-        ]),
-      'Fast enough on 100 000 jobs (does it use a heap?)': expect
-        .function('job_sequencing')
-        .toBehaveLike(JOBS_HEAP_MODEL, [`job_sequencing(${MANY_JOBS})`]),
-    })}
-    solution={{
-      code: dedent /* python */ `
-        from heapq import heappop, heappush
-
-        def job_sequencing(deadlines, profits):
-            chosen = []
-            for deadline, profit in sorted(zip(deadlines, profits)):
-                heappush(chosen, profit)
-                if len(chosen) > deadline:
-                    heappop(chosen)
-            return sum(chosen)
-      `,
-    }}
   />
 )

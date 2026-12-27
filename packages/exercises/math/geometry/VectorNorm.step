@@ -1,0 +1,156 @@
+import * as v from 'valibot'
+import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
+import { AxesFigure, buildRightTriangle, drawable, makeDistanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
+import { VectorArrow } from './VectorComponents.step.tsx'
+
+/**
+ * Asks for the exact norm of a vector of the plane,
+ * given by its `components`, or as the vector from `A` to `B`, whose coordinates are given.
+ * Its scaffolding is part of its data, as for `CoordinatePythagoras`:
+ * the vector drawn in a coordinate system (by default when their coordinates are numbers, or `figure={false}`),
+ * `triangle` the right triangle whose hypotenuse it is, `legs` the lengths of its sides.
+ * After a near miss, the square root forgotten or negative, a hint, and the question again;
+ * a second near miss goes to the scaffold.
+ * After any other answer, the student places the tip of the arrow from the origin (`VectorArrow`)
+ * when the vector, given by its components, isn't drawn,
+ * then builds the right triangle whose hypotenuse is the arrow (`buildRightTriangle`), then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
+ *
+ * @example
+ * <VectorNorm id="norme" components={['-2', '5']} triangle />
+ * <VectorNorm id="norme-ab" A={['1', '-2']} B={['4', '2']} />
+ * <VectorNorm id="norme-coordonnees" components={['6', '2']} figure={false} />
+ * With letters as components or coordinates, nothing is drawn, and the remediation skips the figure.
+ */
+step VectorNorm
+  name math/geometry/VectorNorm
+  skill geometry/vectors/norm
+  data VectorNormData
+  inputs { attempt: 'exact' }
+  // The arrow starts at the origin when the vector is given by its components.
+  start = A ?? origin
+  end = B ?? components ?? start
+  expected = end.subtract(start).norm()
+  vectorName = A ? '\\overrightarrow{AB}' : '\\vec v'
+  givenByPoints = components === undefined
+
+  prompt
+    if A
+      Dans un repère orthonormé, on donne les points $A#start.coordinates()$ et $B#end.coordinates()$.
+      Calcule la valeur exacte de la norme du vecteur $\overrightarrow{AB}$.
+    else if figure
+      Calcule la valeur exacte de la norme du vecteur $\vec v$ représenté ci-dessous.
+    else if components
+      Calcule la valeur exacte de la norme du vecteur $\vec v#components.coordinates()$.
+    if figure
+      <AxesFigure
+        from={start.N()}
+        to={end.N()}
+        vector={vectorName}
+        names={A ? 'ABC' : undefined}
+        triangle={triangle}
+        legs={legs}
+      />
+    attempt $\|#vectorName\| =$ [attempt]
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+    accept { components: ['3', '4'], attempt: '\sqrt{25}' }
+
+    mistake components-added
+      description J'ai additionné les composantes au lieu de leurs carrés
+      possible if !givenByPoints
+      when gives(attempt, addComponents(components), { except: expected })
+      example { components: ['3', '4'], attempt: '7' }
+      tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
+    mistake from distanceMistakes.lengthsAdded
+      possible if givenByPoints
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '7' }
+    mistake from distanceMistakes.negativeSquare
+      example { components: ['-3', '4'], attempt: '\sqrt{7}' }
+    mistake from distanceMistakes.coordinatesAdded
+      possible if givenByPoints
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{41}' }
+    mistake from distanceMistakes.rootForgotten
+      example { components: ['3', '4'], attempt: '25' }
+    mistake from distanceMistakes.originToB
+      possible if givenByPoints
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{20}' }
+    mistake from distanceMistakes.originToA
+      possible if givenByPoints
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '\sqrt{5}' }
+    mistake from distanceMistakes.negativeRoot
+      example { components: ['3', '4'], attempt: '-5' }
+
+    guide right-triangle
+      example { components: ['3', '4'], attempt: '6' }
+      example { A: ['1', '-2'], B: ['4', '2'], attempt: '6' }
+      if arrow = arrowToDraw(components, figure)
+        say Représentons $\vec v$ dans un repère.
+        ask VectorArrow { components: arrow }
+      if A === undefined
+        say Appelons A l'origine et B l'extrémité de la flèche.
+      use buildRightTriangle
+      say C'est la norme de $#vectorName$.
+  migration rename norm to attempt
+
+helpers
+
+/**
+ * What a page gives this exercise: the vector, by its components, `<VectorNorm components={['3', '4']} />`,
+ * or as the vector from one point to another, `<VectorNorm A={['1', '2']} B={['4', '6']} />`,
+ * and how much of the figure is shown: `figure`, `triangle` and `legs`, as for `CoordinatePythagoras`.
+ */
+export const VectorNormData = v.pipe(
+  v.object({
+    /** The components of the vector, such as `['3', '4']`. */
+    components: v.optional(schemas.point),
+    /** The coordinates of `A`, for the vector from `A` to `B`. */
+    A: v.optional(schemas.point),
+    /** The coordinates of `B`. */
+    B: v.optional(schemas.point),
+    ...scaffoldingEntries,
+  }),
+  v.check(
+    (data) => (data.components ? !data.A && !data.B : !!data.A && !!data.B),
+    'Give the components of the vector, or the points A and B',
+  ),
+  v.transform((data) => withFigure(data, [data.components, data.A, data.B])),
+  v.rawCheck(({ dataset, addIssue }) => {
+    const { components, A, B } = dataset.typed ? dataset.value : {}
+    const message = dataset.typed && scaffoldingIssue(dataset.value, [components, A, B])
+    if (message) addIssue({ message })
+  }),
+)
+
+/**
+ * The frequent mistakes in a distance between two points, each with what the coach says, written once for several exercises:
+ * `lengthsAdded`, the two sides added rather than their squares;
+ * `negativeSquare`, a negative difference squared as negative, `(-3)^2 = -9`;
+ * `coordinatesAdded`, the coordinates added rather than subtracted;
+ * `rootForgotten`, the square root forgotten;
+ * `originToA` and `originToB`, the distance from the origin to one point;
+ * `negativeRoot`, a negative distance.
+ * A `mistake from distanceMistakes.rootForgotten` takes one, its choice and its tip, and adds its own `test` lines.
+ */
+export const distanceMistakes = makeDistanceMistakes(
+  ({ start, end }: { start: Vector; end: Vector; vectorName: string }) => [start, end] as const,
+  ({ attempt }: { attempt: Expression<'output'> }) => attempt,
+  { name: ({ vectorName }) => `\\|${vectorName}\\|`, quantity: 'Une norme' },
+)
+
+/** The wrong norms of a student who adds the components rather than their squares: `7` and `-1` for `(3 ; -4)`, with or without their signs. */
+export const addComponents = (components: Vector | undefined) => {
+  if (!components) return []
+  const [a, b] = components.components
+  return [a!.abs().add(b!.abs()), a!.add(b!)]
+}
+
+/** The origin, where the arrow of a vector given by its components starts. */
+export const origin = vector(['0', '0'])
+
+/** The vector whose arrow the coach draws: one given by its components, with numbers, when the question shows no figure; none otherwise. */
+export const arrowToDraw = (components: Vector | undefined, figure: boolean) =>
+  components && !figure && drawable(components) ? components : null

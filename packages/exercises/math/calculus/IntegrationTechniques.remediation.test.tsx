@@ -1,6 +1,6 @@
 import { answers, asks, asksHelp, ends, shows, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
-import { Antiderivative } from './Integrate'
+import { Antiderivative } from './Integrate.step.tsx'
 import {
   ChooseU,
   CyclicParts,

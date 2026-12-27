@@ -1,0 +1,193 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { SLIDES_T, SMALL_T, SmallWeb } from './_small-web'
+
+exercise TransitionMatrix from PythonCode
+  skill algorithms/graphs/pagerank
+  prompt
+    <SmallWeb />
+
+    Write the transition matrix `T` of this web as a list of lists.
+    Python counts from 0: `T[0][1]` is the probability that the monkey goes from page 2 to page 1.
+  initialCode
+    T = [
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+    ]
+  check Each column sums to 1
+    [sum(row[j] for row in T) for j in range(5)] equals [1, 1, 1, 1, 1]
+    within 1e-9
+  check `T` is the transition matrix
+    T equals
+      [
+          [0, 0, 0, 0, 1],
+          [1, 0, 0, 0, 0],
+          [0, 1/2, 0, 0, 0],
+          [0, 0, 1/2, 0, 0],
+          [0, 1/2, 1/2, 1, 0],
+      ]
+    within 1e-9
+  solution
+    links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+    T = [[0] * 5 for _ in range(5)]
+    for page, targets in links.items():
+        for target in targets:
+            T[target - 1][page - 1] = 1 / len(targets)
+
+exercise ThreeClicks from PythonCode
+  skill algorithms/graphs/pagerank
+  prompt
+    Write `step(T, p)`, which returns the list $T \vec p$, with loops: the probabilities after one more click.
+    Then, starting from $\vec p_0 = \begin{pmatrix} 1/5 \\ 1/5 \\ 1/5 \\ 1/5 \\ 1/5 \end{pmatrix}$, print $\vec p_3$.
+  initialCode
+    T = [
+        [0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0],
+        [0, 1/2, 0, 0, 0],
+        [0, 0, 1/2, 0, 0],
+        [0, 1/2, 1/2, 1, 0],
+    ]
+
+    def step(T, p):
+        pass
+
+    p = [1/5] * 5
+  reference
+    def step(T, p):
+        return [sum(T[i][j] * p[j] for j in range(len(p))) for i in range(len(T))]
+  check `step` multiplies `T` by `p`
+    step with SLIDES_T, [1, 0, 0, 0]
+    step with SLIDES_T, [0.25, 0.25, 0.25, 0.25]
+    within 1e-9
+  check p₃ is printed
+    output equals
+      def step(T, p):
+          return [sum(T[i][j] * p[j] for j in range(len(p))) for i in range(len(T))]
+      T = [
+          [0, 0, 0, 0, 1],
+          [1, 0, 0, 0, 0],
+          [0, 1/2, 0, 0, 0],
+          [0, 0, 1/2, 0, 0],
+          [0, 1/2, 1/2, 1, 0],
+      ]
+      p = [1/5] * 5
+      for _ in range(3):
+          p = step(T, p)
+      p
+    within 1e-9
+  solution
+    links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+    T = [[0] * 5 for _ in range(5)]
+    for page, targets in links.items():
+        for target in targets:
+            T[target - 1][page - 1] = 1 / len(targets)
+
+    def step(T, p):
+        return [sum(T[i][j] * p[j] for j in range(len(p))) for i in range(len(T))]
+
+    p = [1/5] * 5
+    for _ in range(3):
+        p = step(T, p)
+    print(p)
+
+exercise FiftyClicks from PythonCode
+  skill algorithms/graphs/pagerank
+  math
+  prompt
+    NumPy does the same in one line: with `T = np.array(T)` and `p = np.array(p)`, `T @ p` is the product $T \vec p$.
+    Print $\vec p_{50}$, starting from $\vec p_0$ as before.
+  initialCode
+    import numpy as np
+
+    T = [
+        [0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0],
+        [0, 1/2, 0, 0, 0],
+        [0, 0, 1/2, 0, 0],
+        [0, 1/2, 1/2, 1, 0],
+    ]
+
+    p = [1/5] * 5
+  check NumPy is imported
+    code imports numpy
+  check p₅₀ is printed
+    output equals
+      import numpy as np
+      T = [
+          [0, 0, 0, 0, 1],
+          [1, 0, 0, 0, 0],
+          [0, 1/2, 0, 0, 0],
+          [0, 0, 1/2, 0, 0],
+          [0, 1/2, 1/2, 1, 0],
+      ]
+      T = np.array(T)
+      p = np.full(5, 1/5)
+      for _ in range(50):
+          p = T @ p
+      p
+    within 1e-9
+  solution
+    import numpy as np
+
+    links = {1: [2], 2: [3, 5], 3: [4, 5], 4: [5], 5: [1]}
+    T = [[0] * 5 for _ in range(5)]
+    for page, targets in links.items():
+        for target in targets:
+            T[target - 1][page - 1] = 1 / len(targets)
+
+    T = np.array(T)
+    p = np.array([1/5] * 5)
+    for _ in range(50):
+        p = T @ p
+    print(p)
+
+exercise Pagerank from PythonCode
+  skill algorithms/graphs/pagerank
+  math
+  prompt
+    Write `pagerank(T)`, which starts from equal probabilities and multiplies by `T` until the probabilities change by less than $10^{-12}$ in all, the sum of the changes, then returns them.
+    `T` is a list of lists: turn it into an array first.
+  initialCode
+    import numpy as np
+
+    def pagerank(T):
+        pass
+
+    T = [
+        [0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0],
+        [0, 1/2, 0, 0, 0],
+        [0, 0, 1/2, 0, 0],
+        [0, 1/2, 1/2, 1, 0],
+    ]
+    print(pagerank(T))
+  reference
+    import numpy as np
+
+    def pagerank(T):
+        T = np.array(T, dtype=float)
+        p = np.full(len(T), 1 / len(T))
+        while True:
+            new = T @ p
+            if np.abs(new - p).sum() < 1e-12:
+                return new
+            p = new
+  check The small web
+    pagerank with SMALL_T
+    within 1e-9
+  check The web of the slides
+    pagerank with SLIDES_T
+    within 1e-9
+  solution
+    import numpy as np
+
+    def pagerank(T):
+        T = np.array(T, dtype=float)
+        p = np.full(len(T), 1 / len(T))
+        while True:
+            following = T @ p
+            if np.sum(np.abs(following - p)) < 1e-12:
+                return following
+            p = following

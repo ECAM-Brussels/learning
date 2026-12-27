@@ -1,12 +1,12 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
 import { showFeedback } from '../python/feedback.testing'
-import { DiffAtPoint } from './AutomaticDifferentiation'
+import { DiffAtPoint } from './AutomaticDifferentiation.step.tsx'
 import { Calculator } from './Calculator'
-import { DifferentialQuotient } from './DifferentialQuotient'
-import { NewtonRaphson } from './NewtonRaphson'
-import { NumericalIntegral } from './NumericalIntegral'
-import { Optimisation } from './Optimisation'
+import { DifferentialQuotient } from './DifferentialQuotient.step.tsx'
+import { NewtonRaphson } from './NewtonRaphson.step.tsx'
+import { NumericalIntegral } from './NumericalIntegral.step.tsx'
+import { Optimisation } from './Optimisation.step.tsx'
 
 setDefaultTimeout(120_000)
 

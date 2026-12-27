@@ -1,9 +1,9 @@
 import { Board } from '@learning/components'
 import { expr, Sequence, tex } from '@learning/core'
 import { NumericalIntegral } from '@learning/exercises/numerical/NumericalIntegral'
-import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent, range, sum } from 'es-toolkit'
 import { createSignal, Repeat, Show, type ComponentProps } from 'solid-js'
+import { Midpoints, PartitionStep, RightEnds } from './_riemann-sums.step.tsx'
 
 export function RiemannSum(props: {
   latex?: string
@@ -135,105 +135,9 @@ export function Partition() {
 export const PartitionSequence = () => {
   return (
     <Sequence id="partition">
-      <PythonCode
-        skill="numerical/integration/partition"
-        prompt={
-          <p>
-            Donnez le <strong>vecteur des points milieux</strong> d'une partition de l'intervalle{' '}
-            {tex`[-2, 2]`} en {tex`50`} intervalles.
-          </p>
-        }
-        tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf(
-            dedent /* python */ `
-            x = np.linspace(-2, 2, 51)
-            (x[:-1] + x[1:]) / 2
-            `,
-            {
-              given: 'import numpy as np',
-              mistakes: {
-                'Pour 50 intervalles, il faut 51 points\u00a0: `np.linspace(-2, 2, 50)` n’en fait que 49.': dedent /* python */ `
-                    x = np.linspace(-2, 2, 50)
-                    (x[:-1] + x[1:]) / 2
-                `,
-                'Tu donnes les bornes des intervalles\u00a0: le milieu de chacun est la moyenne de ses deux bornes.':
-                  'np.linspace(-2, 2, 51)',
-              },
-            },
-          ),
-        })}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            x = np.linspace(-2, 2, 51)
-            (x[:-1] + x[1:]) / 2
-          `,
-        }}
-      />
-      <PythonCode
-        skill="numerical/integration/partition"
-        prompt={
-          <p>
-            Donnez les <strong>bornes droites</strong> d'une partition de l'intervalle{' '}
-            {tex`[-3, 1]`} en {tex`70`} intervalles.
-          </p>
-        }
-        tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf(
-            dedent /* python */ `
-            x = np.linspace(-3, 1, 71)
-            x[1:]
-            `,
-            {
-              given: 'import numpy as np',
-              mistakes: {
-                '`x[:-1]` donne les bornes gauches\u00a0: les bornes droites commencent au deuxième point, `x[1:]`.':
-                  'np.linspace(-3, 1, 71)[:-1]',
-                'Pour 70 intervalles, il faut 71 points\u00a0: `np.linspace(-3, 1, 70)` n’en fait que 69.':
-                  'np.linspace(-3, 1, 70)[1:]',
-                'Tu donnes tous les points de la partition\u00a0: les bornes droites laissent de côté le premier.':
-                  'np.linspace(-3, 1, 71)',
-              },
-            },
-          ),
-        })}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            x = np.linspace(-3, 1, 71)
-            x[1:]
-          `,
-        }}
-      />
-      <PythonCode
-        skill="numerical/integration/partition"
-        prompt={
-          <p>
-            Donnez le <strong>pas</strong> d'une partition de l'intervalle {tex`[-\pi, \pi]`}
-            en {tex`40`} intervalles.
-          </p>
-        }
-        tests={(expect) => ({
-          'Le vecteur donné est correct': expect.output().toEqualThatOf('(2 * np.pi) / 40', {
-            given: 'import numpy as np',
-            mistakes: {
-              'Avec 40 points, `np.linspace` fait 39 intervalles\u00a0: pour 40 intervalles, il faut 41 points.':
-                '2 * np.pi / 39',
-              'L’intervalle [−π, π] a une longueur de 2π, pas π.': 'np.pi / 40',
-            },
-          }),
-        })}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            x = np.linspace(-np.pi, np.pi, 41)
-            x[1] - x[0]
-          `,
-        }}
-      />
+      <Midpoints />
+      <RightEnds />
+      <PartitionStep />
     </Sequence>
   )
 }

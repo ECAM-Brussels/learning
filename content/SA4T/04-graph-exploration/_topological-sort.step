@@ -1,0 +1,50 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { DIRECTED } from './_graphs'
+import { CLOTHES } from './_topological-sort'
+
+exercise TopologicalSort from PythonCode
+  skill algorithms/graphs/topological-sort
+  prompt
+    A **topological sort** of a directed graph without cycles lists its vertices so that every edge goes from a vertex to a later one.
+    Since every vertex finishes after those it leads to, the vertices sorted by decreasing finishing time are one.
+    Write `topological_sort(graph)`, which returns such a list: start a DFS from every vertex not yet seen, add each vertex to a list when its call finishes, and reverse the list.
+
+    **Example**: `topological_sort(clothes)` can return `["watch", "socks", "shirt", "tie", "underwear", "trousers", "shoes", "belt", "jacket"]`: any order that works is right.
+  initialCode
+    def topological_sort(graph):
+        pass
+  checker
+    def check(topological_sort, graph):
+        order = topological_sort(graph)
+        if sorted(order) != sorted(graph):
+            return f"{order} doesn't hold every vertex exactly once"
+        position = {u: i for i, u in enumerate(order)}
+        for u in graph:
+            for v in graph[u]:
+                if position[u] > position[v]:
+                    return f"{v} comes before {u}, despite the edge {u} → {v}"
+  check `topological_sort` is defined
+    topological_sort exists
+  check The example
+    topological_sort with CLOTHES
+  check An empty graph
+    topological_sort({})
+  check The first vertex is not the start
+    topological_sort({"a": [], "b": ["a"], "c": ["b"]})
+  check Several paths to the same vertex
+    topological_sort with DIRECTED
+  solution
+    def topological_sort(graph):
+        seen, finished = set(), []
+
+        def visit(vertex):
+            seen.add(vertex)
+            for neighbour in graph.get(vertex, []):
+                if neighbour not in seen:
+                    visit(neighbour)
+            finished.append(vertex)
+
+        for vertex in graph:
+            if vertex not in seen:
+                visit(vertex)
+        return finished[::-1]

@@ -1,5 +1,7 @@
 **
 !dist/extension.js
+!dist/server.js
 !syntaxes/**
 !package.json
 !README.md
+!step-language.json

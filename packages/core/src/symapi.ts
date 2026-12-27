@@ -34,10 +34,17 @@ type ApiTree<P extends string> = {
 
 const symapiRequest = query(async ({ path, body }: { path: string; body: string }) => {
   'use server'
-  const res = await fetch(`${env.SYMAPI_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body,
+  const post = () =>
+    fetch(`${env.SYMAPI_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    })
+  // SymAPI closes a connection idle for 5 seconds (uvicorn's keep-alive), which fetch may reuse at that very moment:
+  // the request is a computation, so asking again is safe.
+  const res = await post().catch((error: unknown) => {
+    if ((error as { code?: unknown } | null)?.code !== 'ECONNRESET') throw error
+    return post()
   })
   if (!res.ok) {
     const detail = await res

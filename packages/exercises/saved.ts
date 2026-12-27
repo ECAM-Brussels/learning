@@ -9,8 +9,8 @@ import stringify from 'safe-stable-stringify'
 const savedFile = `${import.meta.dir}/saved-answers.json`
 
 /**
- * An answer as the database keeps it, with the step that saved it, `module#export`, such as `MultipleChoice.tsx#MultipleChoice`,
- * and the step's version then, left out for version 1.
+ * An answer as the database keeps it, with the `name` of the step that saved it, such as `math/algebra/Factor`,
+ * which moving the step to another file doesn't change, and the step's version then, left out for version 1.
  */
 export type SavedAnswer = {
   step: string
@@ -36,7 +36,7 @@ export function writeSaved(answers: SavedAnswer[]) {
   writeFileSync(savedFile, JSON.stringify(sorted, null, 2) + '\n')
 }
 
-/** Every step of the package made by `createStep`, by its name in `SavedAnswer`. */
+/** Every step of the package made by `createStep`, by its `name`, or else `module#export`, as `SavedAnswer` names it. */
 export async function findSteps() {
   const steps = new Map<string, unknown>()
   const files = new Glob('**/*.tsx').scanSync({ cwd: import.meta.dir })
@@ -44,7 +44,9 @@ export async function findSteps() {
     if (file.startsWith('node_modules/') || file.endsWith('.test.tsx')) continue
     const module = (await import(`${import.meta.dir}/${file}`)) as Record<string, unknown>
     for (const [name, value] of Object.entries(module)) {
-      if (typeof value === 'function' && 'config' in value) steps.set(`${file}#${name}`, value)
+      if (typeof value !== 'function' || !('config' in value)) continue
+      const config = value.config as { name?: string }
+      steps.set(config.name ?? `${file}#${name}`, value)
     }
   }
   return steps

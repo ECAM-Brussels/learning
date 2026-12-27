@@ -1,0 +1,426 @@
+import * as v from 'valibot'
+// `expr` as `parse`: in the steps, `expr` is the function to integrate.
+import { integrateByTable, type AntiderivativeMistake, type AntiderivativeMistakeCode, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, listAntiderivativeMistakes, expr as parse, withVariable } from '@learning/core'
+import { Derivative } from './Derivative.step.tsx'
+import { techniqueScaffold } from './IntegrationTechniques'
+/**
+ * Asks for the antiderivatives of a function, in its variable: `variable`, or else its only unknown.
+ * The answer must have the function as derivative and a constant, such as `+ C`:
+ * without it, the coach asks whether it is the only one.
+ * A wrong answer is diagnosed by differentiating it (`diagnoseAntiderivative`):
+ * a frequent mistake gets a hint where it is made, then the question again;
+ * if it comes back, the rule at that place in one step (`LinearInside` for an inside `ax + b`),
+ * or the answer checked by differentiating it.
+ * An answer no frequent mistake gives leads to each term of a sum, or to the check.
+ * Once right, the student says which mistake the first answer came from.
+ *
+ * @example
+ * <Antiderivative id="primitive" expr="3x^2 + 2x" />
+ * <Antiderivative id="primitive-t" expr="g t" variable="t" />
+ */
+step Antiderivative
+  name math/calculus/Integrate/Antiderivative
+  skill #(integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table')
+  data AntiderivativeData
+  inputs { attempt: 'expr' }
+  isAntiderivative = attempt.diff(variable).isEqual(expr)
+  withConstant = hasConstant(expr, attempt, variable)
+
+  prompt
+    Détermine <strong>les primitives</strong> :
+    attempt $$\int #expr \, \mathrm{d}#variable =$$ [attempt]
+
+  grade isAntiderivative && withConstant
+
+  feedback
+    wrongFactor = findWrongFactor(expr, attempt, variable)
+    answer { attempt: expr.integrate(variable).add('C') }
+    accept { expr: 'x^3', attempt: '\frac{1}{4}x^4 + K' }
+    scaffold
+      use checkByDifferentiating
+
+    mistake constant
+      when isAntiderivative && !withConstant
+      example { expr: '3x^2 + 2x', attempt: 'x^3 + x^2' }
+      tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
+
+    mistake inner-not-divided from diagnosis
+      description J'ai oublié de diviser par la dérivée de l'intérieur de $#written(part)$
+      example { expr: '\cos(3x)', attempt: '\sin(3x) + C' }
+      hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
+      tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
+      use linearInsideOrCheck
+
+    mistake inner-multiplied from diagnosis
+      description J'ai multiplié par la dérivée de l'intérieur de $#written(part)$ au lieu de diviser
+      example { expr: '\cos(3x)', attempt: '3\sin(3x) + C' }
+      hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
+      tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
+      use linearInsideOrCheck
+
+    mistake power-not-divided from diagnosis
+      description J'ai augmenté l'exposant de $#written(part)$ sans diviser par le nouvel exposant
+      example { expr: 'x^3', attempt: 'x^4 + C' }
+      hint Dérive ta primitive de $#written(part)$ : retrouves-tu $#written(part)$ ?
+      tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
+
+    mistake differentiated from diagnosis
+      description J'ai dérivé au lieu d'intégrer
+      example { expr: 'x^3', attempt: '3x^2' }
+      hint On cherche une fonction dont la dérivée est $#written(part)$ : dérive ta réponse pour le vérifier.
+      tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
+
+    mistake trig-sign from diagnosis
+      description Je me suis trompé·e de signe en intégrant $#written(part)$
+      example { expr: '\sin(3x)', attempt: '\frac{1}{3}\cos(3x) + C' }
+      hint Vérifie le signe de ta primitive de $#written(part)$ en la dérivant.
+      tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
+
+    mistake constant-kept from diagnosis
+      description J'ai gardé la constante $#written(part)$ au lieu de l'intégrer
+      example { expr: 'x + 3', attempt: '\frac{x^2}{2} + 3' }
+      hint Quelle fonction a pour dérivée $#written(part)$ ?
+      tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
+
+    mistake reciprocal-power-as-log from diagnosis
+      description J'ai intégré $#written(part)$ avec un logarithme
+      example { expr: '\frac{1}{x^2}', attempt: '\ln(x^2)' }
+      hint Écris $#written(part)$ comme une puissance de $#variable$.
+      tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
+
+    mistake log-of-denominator from diagnosis
+      description J'ai pris le logarithme du dénominateur de $#written(part)$
+      example { expr: '\frac{1}{x^2+1}', attempt: '\ln(x^2+1)' }
+      hint Dérive le logarithme que tu as écrit pour $#written(part)$ : retrouves-tu $#written(part)$ ?
+      tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
+
+    mistake product-as-product from diagnosis
+      description J'ai intégré le produit $#written(part)$ facteur par facteur
+      example { expr: 'x e^x', attempt: '\frac{x^2}{2} e^x' }
+      hint $#written(part)$ est un produit : dérive ta réponse pour la vérifier.
+      tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
+
+    mistake quotient-as-quotient from diagnosis
+      description J'ai divisé les primitives du numérateur et du dénominateur de $#written(part)$
+      example { expr: '\frac{x^2}{e^x}', attempt: '\frac{x^3}{3e^x} + C' }
+      hint $#written(part)$ est un quotient : dérive ta réponse pour la vérifier.
+      tip La primitive d'un quotient n'est pas le quotient des primitives.
+
+    mistake exponential-as-power from diagnosis
+      description J'ai intégré l'exponentielle $#written(part)$ comme une puissance
+      example { expr: 'e^x', attempt: '\frac{e^{x+1}}{x+1}' }
+      hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
+      tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
+
+    mistake exponential-no-log from diagnosis
+      description J'ai intégré $#written(part)$ comme si sa base était $e$
+      example { expr: '2^x', attempt: '2^x + C' }
+      hint Dérive ta primitive de $#written(part)$ : que donne sa base ?
+      tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
+
+    mistake coefficient from diagnosis
+      description Je me suis trompé·e d'un facteur constant
+      example { expr: 'x\cos(x^2)', attempt: '\sin(x^2) + C' }
+      hint Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
+      tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
+
+    guide each-term
+      when terms = listTerms(expr, variable)
+      example { expr: '3x^2 + 2x', attempt: 'x^2 + C' }
+      say Intégrons chaque terme.
+      use eachTerm
+      say On additionne leurs primitives, avec une seule constante.
+
+    guide check
+      example { expr: 'x^3', attempt: 'x^2 + x + C' }
+      use checkByDifferentiating
+
+/**
+ * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
+ * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
+ * The factors may come in either order.
+ * After a wrong factor, the coach says what it is; after a wrong antiderivative,
+ * the student integrates the outside alone, then puts the inside back.
+ *
+ * @example
+ * <LinearInside id="interieur" f="\cos(3x)" />
+ */
+step LinearInside
+  name math/calculus/Integrate/LinearInside
+  skill analysis/integrals/table
+  data LinearInsideData
+  inputs { attemptFactor: 'expr', attemptPrimitive: 'expr' }
+  inside = findInside(f, variable)
+  slope = findSlope(f, variable)
+  factor = findFactor(f, variable)
+  outside = findOuter(f, variable)
+  // The derivative of a primitive of the outside at the inside: the function times the slope.
+  factorFirst = attemptFactor.isEqual(factor) && attemptPrimitive.diff(variable).isEqual(f.multiply(slope))
+  swapped = attemptPrimitive.isEqual(factor) && attemptFactor.diff(variable).isEqual(f.multiply(slope))
+
+  prompt
+    L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
+    attempt $\displaystyle \int #f \, \mathrm{d}#variable =$ [attemptFactor] $\cdot$ [attemptPrimitive] $+ C$
+
+  grade factorFirst || swapped
+
+  feedback
+    guide factor
+      when !attemptFactor.isEqual(factor) && !attemptPrimitive.isEqual(factor)
+      example { f: '\cos(3x)', attemptFactor: '3', attemptPrimitive: '\sin(3x)' }
+      say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
+
+    guide outside
+      when outside
+      example { f: '\cos(3x)', attemptFactor: '\frac{1}{3}', attemptPrimitive: '-\sin(3x)' }
+      say Intégrons l'extérieur seul.
+      ask Antiderivative { expr: outside, variable }
+      say Remplace $#variable$ par $#inside$ dans cette primitive.
+
+    guide differentiate
+      example { f: '\frac{1}{2x+1}', attemptFactor: '\frac{1}{2}', attemptPrimitive: '\ln(x)' }
+      say Dérive ta primitive : tu dois retrouver $#f$ fois $#slope$.
+  migration rename factor to attemptFactor, primitive to attemptPrimitive
+
+/**
+ * Asks for a definite integral.
+ * Its evaluation slips are recognised from the number, and the coach says so at once:
+ * the bounds swapped, `F(a)` forgotten, or added rather than subtracted.
+ * After any other wrong answer, the student finds the antiderivatives (`Antiderivative`, with its own help),
+ * then is asked again.
+ *
+ * @example
+ * <Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+ * <Integrate id="travail" expr="F(s)" low="0" high="L" variable="s" />
+ */
+step Integrate
+  name math/calculus/Integrate
+  skill analysis/integrals/definite
+  data IntegrateData
+  inputs { attempt: 'expr' }
+  // An antiderivative at each bound, which the frequent slips of the evaluation give.
+  primitiveAtHigh = evaluatePrimitive(expr, variable, high)
+  primitiveAtLow = evaluatePrimitive(expr, variable, low)
+  expected = expr.integrate(variable, low, high)
+
+  prompt
+    Calcule l'<strong>intégrale définie</strong> suivante :
+    attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#variable =$$ [attempt]
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+    accept { expr: 'x', low: '1', high: '2', attempt: '1.5' }
+
+    mistake bounds-swapped
+      when attempt.isEqual(primitiveAtLow.subtract(primitiveAtHigh))
+      example { expr: 'x', low: '0', high: '2', attempt: '-2' }
+      tell Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
+
+    mistake lower-forgotten
+      when !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh)
+      example { expr: 'x', low: '1', high: '2', attempt: '2' }
+      tell Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
+
+    mistake lower-added
+      when !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh.add(primitiveAtLow))
+      example { expr: 'x', low: '1', high: '2', attempt: '\frac{5}{2}' }
+      tell On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
+
+    guide antiderivative
+      example { expr: 'x', low: '0', high: '2', attempt: '1' }
+      ask Antiderivative { expr, variable }
+      say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
+
+/**
+ * The answer checked by differentiating it, then the question again;
+ * for an integral that needs a technique, the student chooses it and applies it instead.
+ */
+fragment checkByDifferentiating
+  if integrateByTable(expr, variable) !== undefined
+    say Vérifions ta réponse en la dérivant.
+    ask Derivative { f: attempt, variable }
+    say Compare avec $#expr$, la fonction à intégrer.
+  else
+    use techniqueScaffold
+    say Termine le calcul.
+
+/** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
+fragment linearInsideOrCheck: AntiderivativeAnswer
+  if inside = findWrongInside(expr, attempt, variable)
+    ask LinearInside { f: formula(inside), variable }
+  else
+    use checkByDifferentiating
+
+/**
+ * The antiderivatives of a sum's terms, asked one after the other:
+ * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
+ */
+fragment eachTerm: FunctionTerms
+  each term in terms
+    ask Antiderivative { expr: formula(term), variable }
+
+helpers
+
+export type Json = AntiderivativeMistake['at']
+
+export type Data = { expr: Expression<'output'>; variable: string }
+
+export type Inputs = { attempt: Expression<'output'> }
+
+/** The function to integrate, its variable and the student's antiderivative: what `linearInsideOrCheck` reads. */
+export type AntiderivativeAnswer = Data & Inputs
+
+/** The terms of the function to integrate, and its variable: what `eachTerm` reads. */
+export type FunctionTerms = { terms: Json[]; variable: string }
+
+/** A part of the function as an expression, to give to an exercise of the guide. */
+export const formula = (json: Json) => parse({ json })
+
+/** A part of the function written as the student sees it in the question, for what the coach says: `$#written(part)$`. */
+export const written = (part: Json) => parse({ json: part }).asWritten()
+
+/**
+ * The number by which the student's antiderivative is off, when that is the mistake:
+ * for `\cos(3x)`, the answer `\sin(3x)` differentiates to `3\cos(3x)`, 3 times the function; none for another mistake.
+ */
+export const findWrongFactor = (
+  f: Expression<'output'>,
+  attempt: Expression<'output'>,
+  variable: string,
+) => diagnose(f, attempt, variable).find((m) => m.code === 'coefficient')?.factor ?? ''
+
+/** Whether the student's antiderivative has a constant of integration, such as the `+ C` of `x^2 + C`. */
+export const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
+  attempt
+    .subtract(f.integrate(x))
+    .simplify()
+    .apply()
+    .then((e) => e.hasSymbol())
+
+/** The mistakes an antiderivative `attempt` of `f` comes from, diagnosed once per answer. */
+const diagnoses = new WeakMap<Expression<'output'>, AntiderivativeMistake[]>()
+
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseAntiderivative(f, attempt, x))
+  return diagnoses.get(attempt)!
+}
+
+/**
+ * The part of the function where the student made the mistake `code`:
+ * where the answer shows it, otherwise the first part where it can happen, otherwise the whole function.
+ */
+function locateMistake(
+  { expr: f, variable, attempt }: Data & Inputs,
+  code: AntiderivativeMistakeCode,
+) {
+  const found = diagnose(f, attempt, variable).find((m) => m.code === code)
+  return (
+    (found ?? listAntiderivativeMistakes(f, variable).find((m) => m.code === code))?.at ?? f.json
+  )
+}
+
+/**
+ * Recognises the frequent mistake that a `mistake … from diagnosis` names in the student's antiderivative.
+ * The mistake is only considered when the function allows it: dividing by the slope of the inside needs an inside `ax + b`.
+ * Its texts and its guide read `part`, the part of the function where it was made.
+ */
+export const diagnosis = (code: AntiderivativeMistakeCode) => ({
+  name: code,
+  possible: ({ expr: f, variable }: Data) =>
+    code === 'coefficient' || listAntiderivativeMistakes(f, variable).some((m) => m.code === code),
+  when: ({ expr: f, variable, attempt }: Data & Inputs) =>
+    diagnose(f, attempt, variable).some((m) => m.code === code),
+  /** Where the mistake is, `part`, which its texts and its scaffold read. */
+  values: (scope: Data & Inputs) => ({ part: locateMistake(scope, code) }),
+})
+
+/** The inside `ax + b`, such as the `3x` of `\cos(3x)`, of the part the student integrated wrong at such an inside; none otherwise. */
+export function findWrongInside(
+  f: Expression<'output'>,
+  attempt: Expression<'output'>,
+  variable: string,
+) {
+  const found = diagnose(f, attempt, variable).find(
+    (m) => m.code === 'inner-not-divided' || m.code === 'inner-multiplied',
+  )
+  return found && findLinearInside({ json: found.at }, variable) ? found.at : null
+}
+
+/** The terms of the function when it is a sum of functions of the table: `x^2` and `\cos x` for `x^2 + \cos x`; none otherwise. */
+export function listTerms(f: Expression<'output'>, variable: string) {
+  const found = findDerivativeRule(f, variable)
+  return found.rule === 'sum' &&
+    found.parts.length > 1 &&
+    integrateByTable(f, variable) !== undefined
+    ? found.parts
+    : null
+}
+
+/**
+ * What a page gives this exercise: the function to integrate, `<Antiderivative expr="x^2 + \cos x" />`,
+ * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
+ */
+export const AntiderivativeData = withVariable(
+  {
+    /** The function to integrate, such as `x^2 + \cos x`. */
+    expr: 'expr',
+  },
+  'expr',
+)
+
+/**
+ * What a page gives this exercise: a function of the table at an inside `ax + b`, `<LinearInside f="\cos(3x)" />`,
+ * and its variable when it has several letters. A function without such an inside is refused, with a message for the teacher.
+ */
+export const LinearInsideData = v.pipe(
+  withVariable(
+    {
+      /** The function to integrate, such as `\cos(3x)` or `e^{2x+1}`. */
+      f: 'expr',
+    },
+    'f',
+  ),
+  v.check(
+    ({ f, variable }) => findLinearInside(f, variable) !== undefined,
+    'LinearInside needs a function of the table at an inside ax + b, such as \\cos(3x)',
+  ),
+)
+
+/** The inside `ax + b` of the function: `3x` for `\cos(3x)`, `2x + 1` for `e^{2x+1}`. */
+export const findInside = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.inside })
+
+/** The slope `a` of the inside `ax + b`: 3 for `\cos(3x)`, 2 for `e^{2x+1}`. */
+export const findSlope = (f: Expression<'output'>, x: string) =>
+  parse({ json: findLinearInside(f, x)!.slope })
+
+/** The factor of a primitive, `\frac{1}{a}`, the inverse of the slope of the inside: `\frac{1}{3}` for `\cos(3x)`. */
+export const findFactor = (f: Expression<'output'>, x: string) => parse(1).divide(findSlope(f, x))
+
+/** The outside function, written in the variable: `\cos x` for `\cos(3x)`, `e^x` for `e^{2x+1}`. */
+export function findOuter(f: Expression<'output'>, x: string) {
+  const { outer } = findDerivativeRule(f, x)
+  return outer === undefined ? undefined : parse({ json: outer })
+}
+
+/** The value of an antiderivative of the function at a bound: `F(2)`, for `F` the simplest antiderivative, without constant. */
+export const evaluatePrimitive = (f: Expression<'output'>, x: string, at: Expression<'output'>) =>
+  parse({ json: ['Subs', ['Integrate', f.json, x], x, at.json] })
+
+/**
+ * What a page gives this exercise: the function and its bounds, `<Integrate expr="x^2" low="0" high="2" />`,
+ * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
+ */
+export const IntegrateData = withVariable(
+  {
+    /** The function to integrate, such as `x^2`. */
+    expr: 'expr',
+    /** The lower bound, such as `0`. */
+    low: 'expr',
+    /** The upper bound, such as `2`. */
+    high: 'expr',
+  },
+  'expr',
+)

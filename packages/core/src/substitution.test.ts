@@ -29,4 +29,12 @@ describe('writeLatex, what tex writes of a value', () => {
     expect(await writeLatex({ json: 3 })).toBe('3')
     expect(await writeLatex({ json: 'Pi' })).toBe('\\pi')
   })
+
+  test('a variable named after a Greek letter, as the letter, like an expression of it', async () => {
+    expect(await writeLatex('theta')).toBe('\\theta')
+    expect(await writeLatex('Omega')).toBe('\\Omega')
+    expect(await writeLatex('theta')).toBe(await expr('\\theta').latex())
+    expect(await writeLatex('x')).toBe('x')
+    expect(await writeLatex('thetas')).toBe('thetas')
+  })
 })

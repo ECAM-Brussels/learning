@@ -1,0 +1,71 @@
+import * as v from 'valibot'
+import { tex, type Expression } from '@learning/core'
+
+/**
+ * Asks for a factor of the first degree in a variable associated with a root:
+ * `x - 2` for the root `2`, and `2x - 1` as well as `x - 1/2` for the root `1/2`.
+ * After a factor of another degree, its degree is shown;
+ * after one that isn't 0 at the root, the calculation of its value there, step by step.
+ * `Factor` uses it in its remediation.
+ *
+ * @example
+ * <FactorFromRoot id="facteur" root="2" variable="x" />
+ */
+step FactorFromRoot
+  name math/algebra/FactorFromRoot
+  skill algebra/factoring/factor-of-root
+  data FactorFromRootData
+  inputs { attempt: 'polynomial' }
+  degree = findDegree(attempt, variable)
+  vanishes = attempt.checkRoot(root, variable)
+
+  prompt
+    Quel facteur du premier degré en $#variable$ est associé à la racine <strong>$#root$</strong> ?
+    attempt [attempt]
+
+  grade degree === 1 && vanishes
+
+  feedback
+    exampleData { root: '2', variable: 'x' }
+
+    guide not-zero-at-root
+      when degree === 1
+      example { attempt: '2x + 1' }
+      example { root: '-1', variable: 'x', attempt: '2x - 1' }
+      say
+        <p>Le facteur associé à la racine $#root$ doit s'annuler en $#variable = #root$. Or, en remplaçant $#variable$ par $#root$ dans $#attempt$, on obtient</p>
+        #(tex.steps(attempt.subs({ [variable]: root }).steps(), '\\neq 0'))
+
+    // 0 has degree -Infinity: the general sentence suits it better.
+    guide other-degree
+      when Number.isFinite(degree)
+      example { attempt: 'x^2 - 4' }
+      say Ta réponse est de degré #degree en $#variable$, or le facteur associé à une racine est du premier degré.
+
+    guide not-first-degree
+      example { attempt: '0' }
+      say Le facteur associé à une racine est du premier degré en $#variable$.
+  migration rename factor to attempt
+
+helpers
+
+/**
+ * What a page gives this exercise: a root and the variable,
+ * `<FactorFromRoot root="2" variable="x" />`, which asks for `x - 2`.
+ */
+export const FactorFromRootData = {
+  /** The root, such as `2` or `\frac{1}{2}`. */
+  root: 'expr',
+  /** The variable of the factor, such as `x`. */
+  variable: v.string(),
+} as const
+
+/**
+ * The degree of the student's factor in the variable: 1 for `2x - 1`, 2 for `x^2 - 4`.
+ * 0 has no degree (`-Infinity`), and an answer that isn't a polynomial, such as `\frac{1}{x}`, has none either (`null`).
+ */
+export const findDegree = (factor: Expression<'output'>, variable: string) =>
+  factor.degree(variable).then(
+    (degree) => degree,
+    () => null,
+  )

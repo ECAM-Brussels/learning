@@ -1,0 +1,81 @@
+import * as v from 'valibot'
+import { schemas } from '@learning/core'
+import { PythonCode } from '../python/Code'
+import { dedent } from 'es-toolkit/string'
+
+/** `n` iterations of Newton-Raphson's method on `expr` from `x0`, with dual numbers, in a loop unless `loop` is false. */
+step NewtonRaphson from PythonCode
+  name numerical/NewtonRaphson
+  skill numerical/newton-raphson
+  data { expr: 'expr', x0: 'number', n: 'number', loop: v.optional(v.boolean(), true), prompt: v.optional(schemas.jsx) }
+  f = expr.python()
+  usesLoop = loop && n > 1
+  writesEachIteration = !usesLoop
+  math
+  prompt
+    if prompt
+      <>#prompt</>
+    else
+      Appliquez #n itération#(n > 1 ? 's' : '') de la méthode de Newton-Raphson à la
+      fonction $f(x) = #expr$ en partant de $x = #x0$.
+  check Le code utilise epsilon
+    code matches /epsilon/
+  check Le code utilise la dérivation automatique
+    code matches /\.dual/
+  if usesLoop
+    check Le code utilise une boucle
+      code uses for
+    check Le nombre d'itérations est correct
+      code matches new RegExp(`range\\(${n}\\)`)
+  check Le résultat final est correct
+    output equals #{iterate(f, x0, n)}
+    if n > 1
+      mistake Chaque itération part du x que la précédente a trouvé : ton code repart chaque fois de x₀.
+        #{iterate(f, x0, n, { step: 'x0 - f(x0) / f(x0 + epsilon).dual' })}
+    // With a loop, `range(…)` shows the count, a cause named first: these are for code that writes each iteration.
+    if writesEachIteration && n > 2
+      mistake Ton code fait une itération de moins que les #n demandées : `range(#n)` en fait exactement #n.
+        #{iterate(f, x0, n - 1, { unrolled: true })}
+    if writesEachIteration
+      mistake Ton code fait une itération de plus que #(n === 1 ? 'celle demandée' : `les ${n} demandées`) : compte combien de fois x change.
+        #{iterate(f, x0, n + 1, { unrolled: true })}
+    mistake La méthode soustrait `f(x) / f′(x)` à x : vérifie le signe.
+      #{iterate(f, x0, n, { step: 'x + f(x) / f(x + epsilon).dual' })}
+    mistake C’est `f(x) / f′(x)` que la méthode soustrait à x, pas son inverse.
+      #{iterate(f, x0, n, { step: 'x - f(x + epsilon).dual / f(x)' })}
+  if usesLoop
+    mistake L’énoncé demande #n itérations : écris `range(#n)`.
+      when code.toSatisfy((text) => [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== n))
+
+helpers
+
+/**
+ * The Python of `n` iterations of Newton's method from `x0`, for the model answer and for the mistakes:
+ * by default the right iteration, `x - f(x) / f'(x)`, the derivative computed with a dual number;
+ * `step` another one, as a mistake writes it; `unrolled`, each iteration written out rather than in a loop, as a student who miscounts them does.
+ */
+export const iterate = (
+  f: string,
+  x0: number,
+  n: number,
+  { step = 'x - f(x) / f(x + epsilon).dual', unrolled = false } = {},
+) => {
+  const loop = unrolled
+    ? Array.from({ length: n }, () => `x = ${step}`).join('\n')
+    : dedent /* python */ `
+        for _ in range(${n}):
+            x = ${step}
+      `
+  return dedent /* python */ `
+    import numpy as np
+
+    def f(x):
+        return ${f}
+
+    x0 = ${x0}
+    x = x0
+    ${loop}
+
+    x
+  `
+}

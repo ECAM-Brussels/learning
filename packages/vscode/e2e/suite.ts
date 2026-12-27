@@ -1,12 +1,13 @@
 // What a teacher sees in VS Code on a page of a course (`page.ts`), the extension running there (`run.ts`).
 import assert from 'node:assert/strict'
+import { join } from 'node:path'
 import * as vscode from 'vscode'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function until<T>(read: () => T | Promise<T>, done: (value: T) => boolean) {
+async function until<T>(read: () => T | Promise<T>, done: (value: T) => boolean, seconds = 10) {
   let value = await read()
-  for (let tries = 0; tries < 50 && !done(value); tries++) {
+  for (let tries = 0; tries < seconds * 5 && !done(value); tries++) {
     await wait(200)
     value = await read()
   }
@@ -42,6 +43,51 @@ const findPreviewTab = () =>
   vscode.window.tabGroups.all
     .flatMap((group) => group.tabs)
     .find((each) => each.label.startsWith('Aperçu'))
+
+/** The repository, around the extension that runs from its `dist`: `.step` files are checked there only. */
+const repository = join(__dirname, '../../..')
+
+const axisLength = 'packages/exercises/math/geometry/AxisLength.step'
+
+/** A file of the repository, open, whatever folder VS Code opened. */
+async function openInRepository(path: string) {
+  const document = await vscode.workspace.openTextDocument(vscode.Uri.file(join(repository, path)))
+  await vscode.window.showTextDocument(document)
+  return document
+}
+
+/** What completion offers at `offset` of a document, once it offers `expected`, or after a minute. */
+async function completeAt(document: vscode.TextDocument, offset: number, expected: string) {
+  return until(
+    async () =>
+      (
+        await vscode.commands.executeCommand<vscode.CompletionList>(
+          'vscode.executeCompletionItemProvider',
+          document.uri,
+          document.positionAt(offset),
+        )
+      ).items.map(label),
+    (labels) => labels.includes(expected),
+    60,
+  )
+}
+
+/** Inserts `text` at `offset` of a document, unsaved, for `check`, then reverts the file. */
+async function whileTyped(
+  document: vscode.TextDocument,
+  offset: number,
+  text: string,
+  check: () => Promise<void>,
+) {
+  const edit = new vscode.WorkspaceEdit()
+  edit.insert(document.uri, document.positionAt(offset), text)
+  await vscode.workspace.applyEdit(edit)
+  try {
+    await check()
+  } finally {
+    await vscode.commands.executeCommand('workbench.action.files.revert')
+  }
+}
 
 const tests: Record<string, () => Promise<void>> = {
   async 'colours formulas as LaTeX and directives as tags'() {
@@ -131,6 +177,222 @@ const tests: Record<string, () => Promise<void>> = {
     )
   },
 
+  async "runs TypeScript's native server, as the repository's editor does, which reads no .step file"() {
+    assert.equal(vscode.workspace.getConfiguration('typescript').get('experimental.useTsgo'), true)
+    const native = vscode.extensions.getExtension('typescriptteam.native-preview')
+    await native?.activate()
+    assert.ok(native?.isActive)
+  },
+
+  async "colours a step's clauses, its code as TypeScript and its formulas as LaTeX"() {
+    const document = await openInRepository(axisLength)
+    assert.equal(document.languageId, 'step')
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const grade = tokens.find((token) => token.c === 'grade')
+    assert.match(grade?.t ?? '', /keyword\.control\.step/)
+    const isEqual = tokens.find((token) => token.c === 'isEqual')
+    assert.match(isEqual?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+    const coordinates = tokens.find((token) => token.c === 'coordinates')
+    assert.match(coordinates?.t ?? '', /markup\.math\.inline\.step/)
+    const reversed = tokens.find((token) => token.c === 'reversed')
+    assert.match(reversed?.t ?? '', /entity\.name\.function\.step/)
+  },
+
+  async "colours a grade's verdicts as TypeScript, chosen by if and else"() {
+    const document = await openInRepository(
+      'packages/exercises/math/geometry/RightTriangleAngle.step',
+    )
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const grade = tokens.findIndex((token) => token.c.trim() === 'grade')
+    const branch = tokens.slice(grade).find((token) => token.c.trim() === 'else if')
+    assert.match(branch?.t ?? '', /keyword\.control\.step/)
+    const rounding = tokens.slice(grade).find((token) => token.c === 'isRoundingOf')
+    assert.match(rounding?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+  },
+
+  async 'colours a case taken from a helper, with or without a name of its own'() {
+    const lines = async (path: string) => {
+      const document = await openInRepository(path)
+      return vscode.commands.executeCommand<{ c: string; t: string }[]>(
+        '_workbench.captureSyntaxTokens',
+        document.uri,
+      )
+    }
+    const norm = await lines('packages/exercises/math/geometry/VectorNorm.step')
+    const helper = norm.findIndex((token) => token.c.trim() === 'distanceMistakes.lengthsAdded')
+    assert.match(norm[helper]?.t ?? '', /entity\.name\.function\.step/)
+    const from = norm.slice(0, helper).findLast((token) => token.c.trim() !== '')
+    assert.ok(from)
+    assert.equal(from.c.trim(), 'from')
+    assert.match(from.t, /keyword\.control\.step/)
+    const derivative = await lines('packages/exercises/math/calculus/Derivative.step')
+    const name = derivative.findIndex((token) => token.c.trim() === 'trig-sign')
+    assert.match(derivative[name]?.t ?? '', /entity\.name\.function\.step/)
+    const caseHelper = derivative.slice(name).find((token) => token.c.trim() === 'diagnosis')
+    assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
+  },
+
+  async "colours a Python exercise's code as Python, and tells what its clauses do on hover"() {
+    const document = await openInRepository('content/SA4T/02-dynamic-programming/_knapsack.step')
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    const def = tokens.find((token) => token.c === 'def')
+    assert.match(def?.t ?? '', /meta\.embedded\.python\.step.*storage\.type\.function\.python/)
+    const check = tokens.find((token) => token.c === 'check')
+    assert.match(check?.t ?? '', /keyword\.control\.step/)
+    const code = tokens.find((token) => token.c === '`i`')
+    assert.match(code?.t ?? '', /markup\.inline\.raw\.step/)
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      document.uri,
+      document.positionAt(document.getText().indexOf('  check ') + 2),
+    )
+    assert.match(
+      hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n'),
+      /Une vérification/,
+    )
+  },
+
+  async "shows a name's type and a keyword's meaning on hover, in a step"() {
+    const document = await openInRepository(axisLength)
+    const hoverAt = async (text: string, offset = 0) => {
+      const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+        'vscode.executeHoverProvider',
+        document.uri,
+        document.positionAt(document.getText().indexOf(text) + offset),
+      )
+      return hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
+    }
+    // TypeScript's server reads the project the first time: wait for it.
+    const type = await until(
+      () => hoverAt('grade attempt', 'grade '.length),
+      (shown) => shown.includes('Expr'),
+      60,
+    )
+    assert.match(type, /attempt: Expr/)
+    assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
+    assert.match(await hoverAt('    mistake added', 4), /Une erreur fréquente/)
+    assert.match(await hoverAt('    guide on-the-axis', 4), /Un guidage/)
+  },
+
+  async 'underlines a mistake in a step as it is typed, before it is saved'() {
+    const document = await openInRepository(axisLength)
+    const at = document.getText().indexOf('when attempt.isEqual(coordinateQ') + 'when '.length
+    const edit = new vscode.WorkspaceEdit()
+    edit.replace(
+      document.uri,
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 'attempt'.length)),
+      'attmept',
+    )
+    await vscode.workspace.applyEdit(edit)
+    try {
+      const found = await until(
+        () =>
+          vscode.languages
+            .getDiagnostics(document.uri)
+            .filter((d) => d.message.includes('attmept')),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.match(found[0]?.message ?? '', /Did you mean 'attempt'/)
+      assert.equal(document.getText(found[0]!.range), 'attmept')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
+
+  async 'underlines a clause that a step does not know, as it is typed'() {
+    const document = await openInRepository(axisLength)
+    const at = document.getText().indexOf('  grade ') + 2
+    const edit = new vscode.WorkspaceEdit()
+    edit.replace(
+      document.uri,
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 5)),
+      'grad',
+    )
+    await vscode.workspace.applyEdit(edit)
+    try {
+      const found = await until(
+        () =>
+          vscode.languages.getDiagnostics(document.uri).filter((d) => d.message.includes('grad`')),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.equal(document.getText(found[0]!.range), 'grad')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
+
+  async "offers a step's inputs after [ on the answer's line"() {
+    const document = await openInRepository(axisLength)
+    const items = await until(
+      async () =>
+        (
+          await vscode.commands.executeCommand<vscode.CompletionList>(
+            'vscode.executeCompletionItemProvider',
+            document.uri,
+            document.positionAt(document.getText().indexOf('=$ [attempt]') + '=$ ['.length),
+            '[',
+          )
+        ).items.map(label),
+      (labels) => labels.includes('attempt'),
+      60,
+    )
+    assert.ok(items.includes('attempt'), items.join())
+  },
+
+  async "offers the step's names and the module's after a bare #, and underlines it until a value follows"() {
+    const document = await openInRepository(axisLength)
+    const at =
+      document.getText().indexOf('Calcule la longueur $#names$.') +
+      'Calcule la longueur $#names$.'.length
+    await whileTyped(document, at, ' #', async () => {
+      const items = await completeAt(document, at + 2, 'findAxis')
+      for (const name of ['names', 'expected', 'axis', 'findAxis', 'NegativeHint'])
+        assert.ok(items.includes(name), `${name} in ${items.join()}`)
+      const found = await until(
+        () => vscode.languages.getDiagnostics(document.uri).filter((d) => d.source === 'step'),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.match(found[0]?.message ?? '', /write \\# for the sign itself/)
+      assert.equal(document.getText(found[0]!.range), '#')
+    })
+  },
+
+  async 'offers the members of a value after #value., which may yet end a sentence'() {
+    const document = await openInRepository(axisLength)
+    const at =
+      document.getText().indexOf('Calcule la longueur $#names$.') +
+      'Calcule la longueur $#names$.'.length
+    await whileTyped(document, at, ' #axis.', async () => {
+      const items = await completeAt(document, at + ' #axis.'.length, 'coordinates')
+      assert.deepEqual(items.toSorted(), ['coordinates', 'index', 'letter', 'name'])
+    })
+  },
+
+  async 'indents the line that Enter opens after a keyword that starts a block'() {
+    const document = await openInRepository(axisLength)
+    const editor = vscode.window.activeTextEditor!
+    const line = document.positionAt(document.getText().indexOf('  prompt\n')).line
+    editor.selection = new vscode.Selection(line, 8, line, 8)
+    await vscode.commands.executeCommand('type', { text: '\n' })
+    try {
+      assert.equal(document.lineAt(line + 1).text, '    ')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
+
   async 'opens the preview with an MDX page, and not again once closed'() {
     await open('content/demo/index.mdx')
     const tab = await until(findPreviewTab, Boolean)
@@ -142,6 +404,30 @@ const tests: Record<string, () => Promise<void>> = {
     await open('content/demo/index.mdx')
     await wait(1000)
     assert.equal(findPreviewTab(), undefined)
+  },
+
+  async 'shows on hover what a shared text says, where a step says it'() {
+    const { document, find } = await open('content/demo/_texts.step')
+    const at = find('#halve').translate(0, 2)
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      document.uri,
+      at,
+    )
+    const text = hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
+    assert.match(text, /text halve\n {2}Divise par deux\./)
+  },
+
+  async 'opens the .step file in place of the compiled step, where the step is declared'() {
+    const { document } = await open('content/demo/_steps.step.tsx')
+    const at = new vscode.Position(1, 0)
+    await vscode.window.showTextDocument(document, { selection: new vscode.Selection(at, at) })
+    const editor = await until(
+      () => vscode.window.activeTextEditor,
+      (active) => active?.document.fileName.endsWith('_steps.step') ?? false,
+    )
+    assert.ok(editor?.document.fileName.endsWith('_steps.step'))
+    assert.equal(editor?.selection.active.line, 0)
   },
 
   async 'opens the preview of the page being edited, at its address'() {

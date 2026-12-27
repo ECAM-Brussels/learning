@@ -31,6 +31,24 @@ describe('symapi', () => {
     },
   )
 
+  test('asks again when SymAPI closed the connection as it was reused', async () => {
+    server.mockImplementationOnce(async () => {
+      throw Object.assign(new TypeError('The socket connection was closed unexpectedly'), {
+        code: 'ECONNRESET',
+      })
+    })
+    expect((await symapi.expr.latex({ expr: 'reset' })) as unknown).toBe(true)
+    expect(server).toHaveBeenCalledTimes(2)
+  })
+
+  test('rejects at once when SymAPI is unreachable', async () => {
+    server.mockImplementation(async () => {
+      throw Object.assign(new TypeError('Unable to connect'), { code: 'ConnectionRefused' })
+    })
+    await expect(symapi.expr.latex({ expr: 'refused' })).rejects.toThrow('Unable to connect')
+    expect(server).toHaveBeenCalledTimes(1)
+  })
+
   test('rejects with the detail of an error', async () => {
     server.mockImplementation(async () =>
       Response.json({ detail: 'x is not a polynomial in x' }, { status: 422 }),

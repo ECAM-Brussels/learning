@@ -6,9 +6,10 @@ import { createMemo, For, Match, Show, Switch } from 'solid-js'
  * The figures of remarkable identities:
  * `difference` for `a^2 - b^2 = (a - b)(a + b)`,
  * `sum-square` for `(a + b)^2 = a^2 + 2ab + b^2`,
- * `difference-square` for `(a - b)^2 = a^2 - 2ab + b^2`.
+ * `difference-square` for `(a - b)^2 = a^2 - 2ab + b^2`;
+ * and `square-to-complete`, `a^2 + 2ab` as the square of side `a + b` without its corner, to complete the square.
  */
-export type IdentityKind = 'difference' | 'sum-square' | 'difference-square'
+export type IdentityKind = 'difference' | 'sum-square' | 'difference-square' | 'square-to-complete'
 
 type Side = Expression<'output'>
 
@@ -46,8 +47,12 @@ type Layout = {
 
 function layout(kind: IdentityKind, a: Side, b: Side): Layout {
   const area = (template: string) => of(template, a, b).simplify()
-  if (kind === 'sum-square') {
+  if (kind === 'sum-square' || kind === 'square-to-complete') {
     const centre: FigurePoint = [(A + B) / 2, (A + B) / 2]
+    const corner: Piece =
+      kind === 'sum-square'
+        ? { at: [A, A], width: B, height: B, fill: colors.b, label: area('b^2') }
+        : { at: [A, A], width: B, height: B, dashed: true }
     return {
       width: A + B,
       height: A + B,
@@ -55,7 +60,7 @@ function layout(kind: IdentityKind, a: Side, b: Side): Layout {
         { at: [0, 0], width: A, height: A, fill: colors.a, label: area('a^2') },
         { at: [A, 0], width: B, height: A, fill: colors.ab, label: area('ab') },
         { at: [0, A], width: A, height: B, fill: colors.ab, label: area('ab') },
-        { at: [A, A], width: B, height: B, fill: colors.b, label: area('b^2') },
+        corner,
       ],
       lengths: [
         { from: [0, 0], to: [A, 0], awayFrom: centre, label: a },
@@ -165,6 +170,11 @@ export function IdentityFigure(props: { kind: IdentityKind; a: Side; b: Side }) 
             Le carré de côté {tex`${of('a + b', props.a, props.b)}`} se compose d'un carré de côté{' '}
             {tex`${props.a}`}, d'un carré de côté {tex`${props.b}`} et de deux rectangles de côtés{' '}
             {tex`${props.a}`} et {tex`${props.b}`}.
+          </Match>
+          <Match when={props.kind === 'square-to-complete'}>
+            Un carré de côté {tex`${props.a}`} et deux rectangles de côtés {tex`${props.a}`} et{' '}
+            {tex`${props.b}`}
+            {'\u00a0'}: il leur manque un coin pour former un carré.
           </Match>
           <Match when={props.kind === 'difference-square'}>
             Le carré de côté {tex`${props.a}`} se compose du carré de côté{' '}

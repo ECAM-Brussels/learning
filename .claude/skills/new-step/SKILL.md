@@ -114,6 +114,32 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 5. Write it
 
+- A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
+  (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
+  its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#(a + b)`;
+  the answer's line places an input's box as its name in brackets, `attempt $AB =$ [attempt]`.
+  Name values for a teacher who reads the file, not a programmer:
+  a helper that needs the whole scope takes the name the step gives it, `data PythagorasData as triangle`, then `computeSquare(triangle)`,
+  or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
+  A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
+  `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
+  It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
+  edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
+  `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
+  hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
+  What the language has no clause for stays TypeScript, in the same file:
+  imports at the top, and the step's functions, data schemas and components below a `helpers` line, after the steps,
+  never in a file of their own (no `X.helpers.tsx`); another step imports them from `./X.step.tsx`.
+  A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
+  say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
+  ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
+  `correct` under `feedback` says something after a right answer, when its `when` holds; an `explain` without `when` follows any wrong one.
+  A feedback writes `answer`, `accept`, `exampleData`, its values and the final question `ask` above its cases, which the compiler checks.
+  A case says first what it is, `description`, `possible if`, `when` and `example`, then what the coach does, in the order the student meets it (`tell` or `hint`, the steps, `tip`): the compiler refuses the first ones written lower.
+  A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
+  Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
+  A `grade` joins its checks with `&&`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
+  What several cases say goes in a `text` after the steps, `text squareHint(side)`, said by `hint #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.
@@ -156,8 +182,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Read `ctx.data`, `ctx.inputs` and `ctx.correct` where they are used, in the JSX:
   they are reactive getters, and destructuring them freezes them.
 - Let the schema do the work before writing a function:
-  what follows from the data, such as a variable left out, is filled in once by a `v.rawTransform`
-  (`Root`'s data, `RightTriangleAngle`'s ratio and angle), rather than recomputed in `prompt`, `grade` and `feedback`,
+  what the page leaves out of the data, such as a variable, is filled in once by a `v.rawTransform` (`Root`'s data),
+  and what the step computes from the data for its question, such as its expected answer, is an `asked` value
+  (`expected = …` in a `.step` file, `VectorNorm.step`, which the compiler computes once the answer is given if it reads it), rather than recomputed in `prompt`, `grade` and `feedback`,
   and never through a row of one-line helpers that each hand a piece of the data to `expr`;
   a type or check several steps need becomes a word of `schemas` (`'polynomial'`, `'point'`),
   even when those steps share a file, as the objects of a domain (points, vectors) will serve its other steps,
@@ -192,7 +219,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     What the coach does follows from the text it gives:
     `tell`, said at once before the question comes back,
     `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
-    or neither, the scaffold; all but `tell` give the `choice` of the final question and a `tip`,
+    or neither, the scaffold; all but `tell` give a `description` of the mistake, as the student would say it, which the final question offers, and a `tip`,
     and may bring their own scaffold, `steps`.
     The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
   - `guides`, the scaffold: the first that holds (`when`, or `g.on('value')` at the start of its chain) runs its chain,
@@ -202,7 +229,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
   - Rarer, when a case needs it:
     `compute`, the values only the feedback needs, computed after a wrong answer only
-    (a mistake's `when` can't read them: what it compares the answer with is an `asked` value of the step);
+    (a mistake's `when` reads them too: on the right answer, which it is also tried on, they are computed for it);
     a mistake's `possible`, whether it can happen with these data, and `tellAgain`, what `tell` becomes when it comes back at once;
     `explain`, said after any wrong answer for which its `when` holds, before the mistake or guide that follows;
     in a chain, `.show(…)`, `.again(data)` (the question on other data), `.choose([…])`, `.each('item', list, body)`,
@@ -306,7 +333,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
-- A feedback made by `feedback`: `testFeedback(Step)` beside its conversations, which tests every case on its examples.
+- A feedback made by `feedback`: `testFeedback(Step)`, which tests every case on its examples;
+  a `.step` file's are its `example` lines, which `packages/exercises/steps.test.tsx` runs for every `.step` file of the package.
 - A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
   one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
   rather than checking it in a browser.

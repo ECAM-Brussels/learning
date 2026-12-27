@@ -1,0 +1,76 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { lengthMistakes, orderMistake, uniform } from './_discretization'
+import { Code } from './_functions'
+
+exercise ZeroToTen from PythonCode
+  skill python/numpy/linspace
+  prompt
+    Créez une variable <Code>x</Code> contenant $100$ points uniformément répartis entre $0$ et $10$.
+  check La variable `x` est un vecteur de 100 points
+    len(x) returns 100
+    mistake from lengthMistakes(100)
+  check La première composante de `x` est `0`
+    x[0] returns 0
+  check La dernière composante de `x` est `10`
+    x[-1] returns 10
+    mistake from orderMistake(100)
+  check Les points de `x` sont uniformément répartis entre 0 et 10
+    expect.with(uniform).toReturn(true)
+  mistake `np.arange` s’arrête avant la borne de fin : `np.linspace` donne des points de 0 à 10 inclus.
+    when code calls np.arange
+  solution
+    import numpy as np
+
+    x = np.linspace(0, 10, 100)
+
+exercise MinusPiToPi from PythonCode
+  skill python/numpy/linspace
+  prompt
+    Définissez un vecteur <Code>x</Code> contenant $50$ points uniformément répartis entre $-\pi$ et $\pi$.
+  check La variable `x` est un vecteur de 50 points
+    len(x) returns 50
+    mistake from lengthMistakes(50)
+  check La première composante de `x` est `-pi`
+    x[0] returns -Math.PI
+  check La dernière composante de `x` est `pi`
+    x[-1] returns Math.PI
+    mistake from orderMistake(50)
+  check Les points de `x` sont uniformément répartis
+    expect.with(uniform).toReturn(true)
+  mistake `np.arange` s’arrête avant la borne de fin : `np.linspace` donne des points de -π à π inclus.
+    when code calls np.arange
+  solution
+    import numpy as np
+
+    x = np.linspace(-np.pi, np.pi, 50)
+
+exercise GeometricSequence from PythonCode
+  skill python/numpy/linspace
+  prompt
+    Définissez un vecteur <Code>x</Code> contenant les nombres entiers naturels de $0$ à $10$.
+    Ensuite, utilisez <Code>x</Code> pour définir un vecteur <Code>y</Code> contenant les 11 premiers termes de la suite géométrique $3, 6, 12, \dots$.
+
+    <em>Indication</em> : l'exponentielle est bien vectorisée également.
+  check La variable `x` a le bon nombre de composantes
+    len(x) returns 11
+    mistake `np.arange(10)` s’arrête à 9 : la borne de fin n’est pas incluse.
+      10
+  check La première composante de `x` est `0`
+    x[0] returns 0
+  check La dernière composante de `x` est `10`
+    x[-1] returns 10
+  check Les points de `x` sont uniformément répartis
+    expect.with(uniform).toReturn(true)
+  check La variable `y` est la suite géométrique de raison 2 et de premier terme 3
+    result of y equals 3 * 2 ** np.arange(11)
+    given
+      import numpy as np
+    mistake Ta suite multiplie chaque terme par 3 : ici, chaque terme est le double du précédent.
+      3 * 3 ** np.arange(11)
+    mistake Ta suite commence à 6 : son premier terme, pour `x = 0`, est 3.
+      6 * 2 ** np.arange(11)
+  solution
+    import numpy as np
+
+    x = np.arange(11)
+    y = 3 * 2**x

@@ -1,0 +1,219 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise Satisfied from PythonCode
+  skill algorithms/greedy/design
+  prompt
+    Child `i` is happy with a cookie of size at least `greed[i]`, and each child gets at most one cookie.
+    Write `satisfied(greed, sizes)`, the largest number of happy children with cookies of the sizes in `sizes`.
+
+    **Example**: `satisfied([1, 2, 3], [1, 1])` is 1, and `satisfied([1, 2], [1, 2, 3])` is 2.
+  initialCode
+    def satisfied(greed, sizes):
+        pass
+  reference
+    def satisfied(greed, sizes):
+        greed, sizes = sorted(greed), sorted(sizes)
+        i = 0
+        for size in sizes:
+            if i < len(greed) and greed[i] <= size:
+                i += 1
+        return i
+  check The examples
+    satisfied([1, 2, 3], [1, 1])
+    satisfied([1, 2], [1, 2, 3])
+  check No cookie, or no child
+    satisfied([1, 2], [])
+    satisfied([], [3])
+  check Unsorted lists
+    satisfied([4, 1, 3, 2], [3, 1, 2])
+    satisfied([5, 5, 1], [4, 6, 2, 1])
+  check A large cookie should not go to a small appetite
+    satisfied([1, 3], [3, 1])
+    satisfied([2, 1], [1, 5])
+  solution
+    def satisfied(greed, sizes):
+        happy = 0
+        children = sorted(greed, reverse=True)
+        cookies = sorted(sizes, reverse=True)
+        for child in children:
+            if happy < len(cookies) and cookies[happy] >= child:
+                happy += 1
+        return happy
+
+exercise MinArrows from PythonCode
+  skill algorithms/greedy/design
+  prompt
+    Balloon `(start, end)` spans the positions from `start` to `end`, both included; an arrow shot at a position bursts every balloon that spans it.
+    Write `min_arrows(balloons)`, the fewest arrows that burst every balloon.
+
+    **Example**: `min_arrows([(1, 6), (2, 8), (7, 12), (10, 16)])` is 2: at 6 and at 12, say.
+  initialCode
+    def min_arrows(balloons):
+        pass
+  reference
+    def min_arrows(balloons):
+        arrows = 0
+        last = float("-inf")
+        for start, end in sorted(balloons, key=lambda b: b[1]):
+            if start > last:
+                arrows += 1
+                last = end
+        return arrows
+  check The example
+    min_arrows([[1, 6], [2, 8], [7, 12], [10, 16]])
+  check No balloon, one balloon
+    min_arrows([])
+    min_arrows([[3, 4]])
+  check Touching balloons share an arrow
+    min_arrows([[1, 2], [2, 3], [3, 4], [4, 5]])
+  check Apart, nested, unsorted
+    min_arrows([[1, 2], [5, 6], [9, 10]])
+    min_arrows([[1, 10], [2, 3], [4, 5], [6, 7]])
+    min_arrows([[10, 16], [2, 8], [1, 6], [7, 12]])
+  solution
+    def min_arrows(balloons):
+        arrows, position = 0, None
+        for start, end in sorted(balloons, key=lambda balloon: balloon[1]):
+            if position is None or start > position:
+                arrows += 1
+                position = end
+        return arrows
+
+exercise Boats from PythonCode
+  skill algorithms/greedy/design
+  prompt
+    A boat carries at most two people, whose weights add up to at most `limit`; nobody weighs more than `limit`.
+    Write `boats(weights, limit)`, the fewest boats that carry everyone.
+    Who should the heaviest person share a boat with?
+
+    **Example**: `boats([3, 2, 2, 1], 3)` is 3: (3), (2, 1) and (2).
+  initialCode
+    def boats(weights, limit):
+        pass
+  reference
+    def boats(weights, limit):
+        weights = sorted(weights)
+        i, j = 0, len(weights) - 1
+        count = 0
+        while i <= j:
+            if weights[i] + weights[j] <= limit:
+                i += 1
+            j -= 1
+            count += 1
+        return count
+  check The example
+    boats([3, 2, 2, 1], 3)
+  check Nobody, one person
+    boats([], 5)
+    boats([4], 5)
+  check Everyone in pairs
+    boats([1, 2, 3, 4], 5)
+  check Everyone alone
+    boats([4, 5, 4], 6)
+  check Not the two lightest together
+    boats([1, 2, 4, 5], 6)
+    boats([3, 5, 3, 4, 1, 2], 6)
+  solution
+    def boats(weights, limit):
+        people = sorted(weights, reverse=True)
+        lightest, count = len(people) - 1, 0
+        for heaviest in range(len(people)):
+            if heaviest > lightest:
+                break
+            if heaviest < lightest and people[heaviest] + people[lightest] <= limit:
+                lightest -= 1
+            count += 1
+        return count
+
+exercise JoinRopes from PythonCode
+  skill algorithms/greedy/design
+  prompt
+    Joining two ropes of lengths $a$ and $b$ costs $a + b$, and gives a rope of length $a + b$.
+    Write `join_ropes(lengths)`, the least total cost of joining all the ropes into one, in $O(n \log n)$.
+    Which two ropes should be joined first?
+
+    **Example**: `join_ropes([4, 3, 2, 6])` is 29: 2 + 3 = 5, 4 + 5 = 9, then 6 + 9 = 15.
+  initialCode
+    from heapq import heapify, heappop, heappush
+
+    def join_ropes(lengths):
+        pass
+  reference
+    from heapq import heapify, heappop, heappush
+
+    def join_ropes(lengths):
+        heap = list(lengths)
+        heapify(heap)
+        cost = 0
+        while len(heap) > 1:
+            a, b = heappop(heap), heappop(heap)
+            cost += a + b
+            heappush(heap, a + b)
+        return cost
+  check The example
+    join_ropes([4, 3, 2, 6])
+  check Nothing to join
+    join_ropes([])
+    join_ropes([7])
+  check Equal ropes
+    join_ropes([1, 1, 1, 1])
+  check Short ropes first
+    join_ropes([20, 4, 8, 2])
+    join_ropes([5, 2, 1, 9, 3])
+  check Fast enough on 20 000 ropes (a heap?)
+    join_ropes([(i * 7919) % 1000 + 1 for i in range(20_000)])
+  solution
+    from heapq import heappop, heappush
+
+    def join_ropes(lengths):
+        ropes, total = [], 0
+        for length in lengths:
+            heappush(ropes, length)
+        while len(ropes) >= 2:
+            joined = heappop(ropes) + heappop(ropes)
+            total += joined
+            heappush(ropes, joined)
+        return total
+
+exercise MinJumps from PythonCode
+  skill algorithms/greedy/design
+  prompt
+    From square `i` of a board, you may jump forward by at most `jumps[i]` squares.
+    Write `min_jumps(jumps)`, the fewest jumps from the first square to the last, which can always be reached.
+    Jump by jump, how far can you get?
+
+    **Example**: `min_jumps([2, 3, 1, 1, 4])` is 2: from square 0 to 1, then to 4.
+  initialCode
+    def min_jumps(jumps):
+        pass
+  reference
+    def min_jumps(jumps):
+        count = 0
+        end = farthest = 0
+        for i in range(len(jumps) - 1):
+            farthest = max(farthest, i + jumps[i])
+            if i == end:
+                count += 1
+                end = farthest
+        return count
+  check The example
+    min_jumps([2, 3, 1, 1, 4])
+  check Already there
+    min_jumps([0])
+    min_jumps([5])
+  check One square at a time
+    min_jumps([1, 1, 1, 1])
+  check The longest jump is not always the best
+    min_jumps([3, 4, 1, 1, 1, 1])
+    min_jumps([2, 1, 2, 1, 1])
+    min_jumps([4, 1, 1, 3, 1, 1, 1])
+  check A long board
+    min_jumps([(i * 7919) % 5 + 1 for i in range(20_000)])
+  solution
+    def min_jumps(jumps):
+        count, reach, start = 0, 0, 0
+        while reach < len(jumps) - 1:
+            farthest = max(i + jumps[i] for i in range(start, reach + 1))
+            start, reach = reach + 1, farthest
+            count += 1
+        return count

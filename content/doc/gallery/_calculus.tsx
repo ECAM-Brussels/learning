@@ -134,7 +134,7 @@ export const AntiderivativeTrigSubstitution = () => (
 )
 
 export const LinearInsideWrongFactor = () => (
-  <Preview turns={[answers(LinearInside, { factor: '3', primitive: '\\sin(3x)' })]}>
+  <Preview turns={[answers(LinearInside, { attemptFactor: '3', attemptPrimitive: '\\sin(3x)' })]}>
     <LinearInside id="gallery-linear-inside-wrong-factor" f="\cos(3x)" />
   </Preview>
 )

@@ -1,0 +1,46 @@
+import { tex } from '@learning/core'
+
+/**
+ * Asks to complete the factoring of a polynomial by one of its factors: the other factor, the quotient.
+ * Any polynomial `Q` in the symbols of the expression such that `factor · Q` equals it is right,
+ * factored or not.
+ * A fraction that only simplifies to a polynomial can't be submitted: the CAS checks it as it is typed.
+ * After a wrong answer, the product is expanded step by step (`steps`), to compare with the polynomial.
+ * `Factor` uses it in its remediation, after a common factor or the factor of a root.
+ *
+ * @example
+ * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
+ */
+step Quotient
+  name math/algebra/Quotient
+  skill algebra/polynomial-division
+  data QuotientData
+  inputs { attempt: 'polynomial' }
+
+  prompt
+    Complète la factorisation :
+    attempt $#expr = #factor.asFactor() \cdot \Big($ [attempt] $\Big)$
+
+  grade attempt.multiply(factor).isEqual(expr)
+
+  feedback
+    guide expanded
+      example { expr: 'x^2 - 5x + 6', factor: 'x - 2', attempt: 'x + 3' }
+      say
+        <p>En développant ce produit, on obtient</p>
+        #(tex.steps(factor.multiply(attempt).expand().steps()))
+        <p>et non $#expr$.</p>
+  migration rename quotient to attempt
+
+helpers
+
+/**
+ * What a page gives this exercise: a polynomial and one of its factors,
+ * `<Quotient expr="x^2 - 5x + 6" factor="x - 2" />`, which asks for `x - 3`.
+ */
+export const QuotientData = {
+  /** The polynomial, such as `x^2 - 5x + 6`. */
+  expr: 'expr',
+  /** A factor of the polynomial, such as `x - 2`. */
+  factor: 'expr',
+} as const

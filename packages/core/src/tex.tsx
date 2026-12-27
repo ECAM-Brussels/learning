@@ -44,7 +44,7 @@ function Tex(props: {
 /**
  * Displays LaTeX, written as a template: `` {tex`\frac{a}{b}`} ``.
  * Between `${` and `}`, a value is inserted:
- * a number or text as it is,
+ * a number or text as it is, but for the name of a Greek letter, a variable's (`theta`), written as the letter,
  * and an expression of `expr` as its LaTeX, computed if needed,
  * so that a solution is written nowhere but computed.
  * Their decimals are written as the page's language does (`Meta`'s `lang`): with a comma in French,

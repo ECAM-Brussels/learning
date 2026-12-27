@@ -1,0 +1,106 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { CYCLE_OUT_OF_REACH, NEGATIVE, NEGATIVE_CYCLE } from './_bellman-ford'
+import { ELECTRIC, WEIGHTED } from './_graphs'
+
+exercise BellmanFord from PythonCode
+  skill algorithms/graphs/bellman-ford
+  prompt
+    Write `bellman_ford(graph, start)`, which returns a dictionary of the distance from `start` to every vertex it can reach, in a directed graph whose weights may be negative, but without a negative cycle.
+
+    **Example**: with the electric car's graph, `bellman_ford(graph, "S")` is `{"S": 0, "A": 2, "B": 6, "T": 4}`.
+  initialCode
+    def bellman_ford(graph, start):
+        pass
+
+    graph = {
+        "S": {"A": 3, "B": 6},
+        "A": {"T": 2},
+        "B": {"A": -4, "T": 5},
+        "T": {},
+    }
+    print(bellman_ford(graph, "S"))
+  reference
+    def bellman_ford(graph, start):
+        dist = {start: 0}
+        for _ in range(len(graph) - 1):
+            for u in graph:
+                if u in dist:
+                    for v, w in graph[u].items():
+                        if v not in dist or dist[u] + w < dist[v]:
+                            dist[v] = dist[u] + w
+        return dist
+  check The example
+    bellman_ford with ELECTRIC, 'S'
+  check Positive weights, undirected
+    bellman_ford with WEIGHTED, 'A'
+    bellman_ford with WEIGHTED, 'F'
+  check Negative edges, a cycle, and vertices out of reach
+    bellman_ford with NEGATIVE, 'a'
+    bellman_ford with NEGATIVE, 'g'
+    bellman_ford with NEGATIVE, 'e'
+  solution
+    import math
+
+    def relax_all(graph, dist):
+        improved = False
+        for u in graph:
+            if u not in dist:
+                continue
+            for v, weight in graph[u].items():
+                if dist[u] + weight < dist.get(v, math.inf):
+                    dist[v] = dist[u] + weight
+                    improved = True
+        return improved
+
+    def bellman_ford(graph, start):
+        dist = {start: 0}
+        for _ in range(len(graph) - 1):
+            relax_all(graph, dist)
+        return dist
+
+exercise HasNegativeCycle from PythonCode
+  skill algorithms/graphs/bellman-ford
+  prompt
+    **Bonus.** Write `has_negative_cycle(graph, start)`, which tells whether a negative cycle can be reached from `start`.
+    After $V - 1$ rounds, what would one more round do?
+  initialCode
+    def has_negative_cycle(graph, start):
+        pass
+  reference
+    def has_negative_cycle(graph, start):
+        dist = {start: 0}
+        for _ in range(len(graph) - 1):
+            for u in graph:
+                if u in dist:
+                    for v, w in graph[u].items():
+                        if v not in dist or dist[u] + w < dist[v]:
+                            dist[v] = dist[u] + w
+        return any(dist[u] + w < dist[v] for u in dist for v, w in graph[u].items())
+  check Without a negative cycle
+    has_negative_cycle with ELECTRIC, 'S'
+    has_negative_cycle with NEGATIVE, 'a'
+  check With a negative cycle
+    has_negative_cycle with NEGATIVE_CYCLE, 'a'
+    has_negative_cycle with NEGATIVE_CYCLE, 'c'
+  check A negative cycle out of reach
+    has_negative_cycle with CYCLE_OUT_OF_REACH, 's'
+    has_negative_cycle with CYCLE_OUT_OF_REACH, 'x'
+  solution
+    import math
+
+    def relax_all(graph, dist):
+        improved = False
+        for u in graph:
+            if u not in dist:
+                continue
+            for v, weight in graph[u].items():
+                if dist[u] + weight < dist.get(v, math.inf):
+                    dist[v] = dist[u] + weight
+                    improved = True
+        return improved
+
+    def has_negative_cycle(graph, start):
+        dist = {start: 0}
+        for _ in range(len(graph) - 1):
+            relax_all(graph, dist)
+        return relax_all(graph, dist)

@@ -1,7 +1,7 @@
 import { answers, asks, ends, testConversation } from '@learning/core/testing'
 import { describe } from 'bun:test'
 import { Simple } from '../Simple'
-import { Derivative } from './Derivative'
+import { Derivative } from './Derivative.step.tsx'
 import { DerivativeAtPoint } from './DerivativeAtPoint'
 
 describe('DerivativeAtPoint', () => {

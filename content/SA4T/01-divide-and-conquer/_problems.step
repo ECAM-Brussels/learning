@@ -1,0 +1,192 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise Maximum from PythonCode
+  skill algorithms/divide-and-conquer/design
+  prompt
+    Write `maximum(nums)`, the largest number of the non-empty list `nums`, by divide and conquer.
+
+    **Example**: `maximum([3, 8, 1, 5])` is 8.
+  initialCode
+    def maximum(nums):
+        pass
+  reference
+    def maximum(nums):
+        if len(nums) == 1:
+            return nums[0]
+        mid = len(nums) // 2
+        return max(maximum(nums[:mid]), maximum(nums[mid:]))
+  check `maximum` calls itself
+    code calls maximum
+  check The example
+    maximum([3, 8, 1, 5])
+  check A single number
+    maximum([7])
+  check Negative numbers and odd lengths
+    maximum([-4, -2, -9])
+    maximum([5, 3, 8, 8, 2, 7, 1, 0, 6])
+  check A list of 10 000 numbers
+    maximum([i * 7919 % 10_007 for i in range(10_000)])
+  solution
+    def maximum(nums):
+        if len(nums) == 1:
+            return nums[0]
+        left = maximum(nums[: len(nums) // 2])
+        right = maximum(nums[len(nums) // 2 :])
+        return left if left > right else right
+
+exercise Contains from PythonCode
+  skill algorithms/divide-and-conquer/binary-search
+  prompt
+    `nums` is sorted in increasing order.
+    Write `contains(nums, x)`, which tells whether `x` is in `nums`, by divide and conquer.
+
+    **Example**: `contains([1, 3, 4, 8, 9], 8)` is `True`, and `contains([1, 3, 4, 8, 9], 5)` is `False`.
+  initialCode
+    def contains(nums, x):
+        pass
+  reference
+    def contains(nums, x):
+        if not nums:
+            return False
+        mid = len(nums) // 2
+        if nums[mid] == x:
+            return True
+        if nums[mid] < x:
+            return contains(nums[mid + 1:], x)
+        return contains(nums[:mid], x)
+  check `contains` calls itself
+    code calls contains
+  check The examples
+    contains([1, 3, 4, 8, 9], 8)
+    contains([1, 3, 4, 8, 9], 5)
+  check An empty list
+    contains([], 3)
+  check The first and the last
+    contains([2, 4, 6, 8, 10, 12], 2)
+    contains([2, 4, 6, 8, 10, 12], 12)
+    contains([2, 4, 6, 8, 10, 12], 13)
+    contains([2, 4, 6, 8, 10, 12], 1)
+  check A list of 10 000 numbers
+    contains(list(range(0, 20_000, 2)), 13_578)
+    contains(list(range(0, 20_000, 2)), 13_579)
+  solution
+    def contains(nums, x, low=0, high=None):
+        if high is None:
+            high = len(nums)
+        if low >= high:
+            return False
+        mid = (low + high) // 2
+        if nums[mid] == x:
+            return True
+        if nums[mid] < x:
+            return contains(nums, x, mid + 1, high)
+        return contains(nums, x, low, mid)
+
+exercise Power from PythonCode
+  skill algorithms/divide-and-conquer/design
+  prompt
+    Write `power(x, n)`, $x^n$ for an integer $n \geq 0$, without `**` or `pow`, by divide and conquer.
+
+    **Example**: `power(3, 4)` is 81, and `power(2, 5)` is 32.
+  initialCode
+    def power(x, n):
+        pass
+  reference
+    def power(x, n):
+        if n == 0:
+            return 1
+        half = power(x, n // 2)
+        if n % 2 == 0:
+            return half * half
+        return half * half * x
+  check Neither `**` nor `pow`
+    code doesn't match /\*\*|\bpow\b/
+  check `power` calls itself
+    code calls power
+  check The examples
+    power(3, 4)
+    power(2, 5)
+  check `n = 0` and `n = 1`
+    power(7, 0)
+    power(7, 1)
+  check Odd and even exponents
+    power(2, 10)
+    power(3, 13)
+    power(-2, 7)
+    power(1.5, 6)
+  check Fast enough on `n = 10**18`
+    power(1, 10 ** 18)
+  solution
+    def power(x, n):
+        if n == 0:
+            return 1
+        if n % 2 == 1:
+            return x * power(x, n - 1)
+        half = power(x, n // 2)
+        return half * half
+
+exercise CountInversions from PythonCode
+  skill algorithms/divide-and-conquer/design
+  prompt
+    An **inversion** of `nums` is a pair of positions $i < j$ where `nums[i] &gt; nums[j]`.
+    Write `count_inversions(nums)`, the number of inversions, in $O(n \log n)$.
+
+    **Example**: `count_inversions([3, 1, 2])` is 2: 3 comes before 1 and before 2.
+  initialCode
+    def count_inversions(nums):
+        pass
+  reference
+    def count_inversions(nums):
+        return sort_and_count(nums)[1]
+
+    def sort_and_count(nums):
+        if len(nums) <= 1:
+            return nums, 0
+        mid = len(nums) // 2
+        left, count_left = sort_and_count(nums[:mid])
+        right, count_right = sort_and_count(nums[mid:])
+        merged, count = [], count_left + count_right
+        while left and right:
+            if left[0] <= right[0]:
+                merged.append(left.pop(0))
+            else:
+                merged.append(right.pop(0))
+                count += len(left)
+        return merged + left + right, count
+  check The example
+    count_inversions([3, 1, 2])
+  check Sorted, and in reverse
+    count_inversions([1, 2, 3, 4, 5])
+    count_inversions([5, 4, 3, 2, 1])
+  check Empty, and a single number
+    count_inversions([])
+    count_inversions([4])
+  check Equal numbers are not inversions
+    count_inversions([2, 2, 2])
+    count_inversions([3, 1, 3, 1])
+  check Longer lists
+    count_inversions([5, 2, 4, 7, 1, 3, 2, 6])
+    count_inversions([8, 1, 9, 3, 3, 7, 0, 2, 6, 5])
+  check Fast enough on 30 000 numbers
+    count_inversions([i * 7919 % 30_011 for i in range(30_000)])
+  solution
+    def count_inversions(nums):
+        return sort(nums)[1]
+
+    def sort(nums):
+        if len(nums) <= 1:
+            return list(nums), 0
+        mid = len(nums) // 2
+        left, inversions_left = sort(nums[:mid])
+        right, inversions_right = sort(nums[mid:])
+        merged, count = [], inversions_left + inversions_right
+        i = j = 0
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+                count += len(left) - i
+        return merged + left[i:] + right[j:], count

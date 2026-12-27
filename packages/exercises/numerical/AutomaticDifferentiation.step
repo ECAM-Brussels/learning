@@ -1,0 +1,70 @@
+import { DerivativeAtPoint } from '@learning/exercises/math/calculus/DerivativeAtPoint'
+import { range } from 'es-toolkit'
+import * as v from 'valibot'
+import { PythonCode } from '../python/Code'
+import { dualMistakes, printsInsteadOfReturning } from '../python/mistakes'
+
+/**
+ * Asks for the derivative of `expr` at `a` with dual numbers, in Python;
+ * with `check`, then the same derivative by hand (`DerivativeAtPoint`).
+ *
+ * @example
+ * <DiffAtPoint expr="\cos(x^3)" a={2} />
+ */
+step DiffAtPoint from PythonCode
+  name numerical/AutomaticDifferentiation/DiffAtPoint
+  skill numerical/automatic-differentiation/dual-numbers
+  data { expr: 'expr', a: 'number', check: v.optional(v.boolean()) }
+  math
+  prompt
+    Calculez la dérivée de $\displaystyle f(x) = #expr$ en $\displaystyle x = #a$ avec la **dérivation automatique**.
+  check Epsilon est utilisé
+    code matches /epsilon/
+  check `.dual` est utilisé
+    code matches /\.dual/
+  check Le résultat final est correct
+    output equals
+      import numpy as np
+
+      def f(x):
+          return #{expr.python()}
+
+      f(#{a} + epsilon).dual
+  mistake from dualMistakes
+  mistake `.real` donne f(a), la partie réelle : la dérivée est la partie `.dual`.
+    when code matches /\.real\b/
+  mistake `f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.
+    when code.toSatisfy((text) => text.includes('epsilon') && !text.includes('.dual'))
+  then
+    if check
+      Vérifions que cela correspond au résultat théorique.
+      <DerivativeAtPoint f={expr} x={a} />
+
+/** Asks for `diff2(x)`, the second derivative of `f`, with two dual numbers, `epsilon` and `delta`. */
+step SecondDerivative from PythonCode
+  name numerical/AutomaticDifferentiation/SecondDerivative
+  skill numerical/automatic-differentiation/second-derivative
+  data { f: 'expr' }
+  math
+  prompt
+    Définissez la fonction `diff2(x)` qui correspond à la dérivée seconde de $f(x) = #f$, calculée avec la dérivation automatique.
+  check Le code utilise epsilon
+    code matches /epsilon/
+  check Le code utilise delta
+    code matches /delta/
+  check Le code utilise la dérivation automatique
+    code matches /dual/
+  each n in range(-5, 6)
+    check diff2(#n) est correct
+      result of diff2(#{n}) equals
+        import numpy as np
+
+        def f(x):
+            return #{f.python()}
+
+        f(#{n} + epsilon + delta).dual.dual
+  mistake from printsInsteadOfReturning, dualMistakes
+  mistake Dériver deux fois demande deux nombres duaux distincts : `x + epsilon + delta`, car `epsilon * epsilon` vaut 0.
+    when code doesn't match /delta/
+  mistake `.dual` une seule fois donne encore un nombre dual : la dérivée seconde est la partie `.dual.dual`.
+    when code.toSatisfy((text) => text.includes('.dual') && !/\.dual\s*\.dual/.test(text))

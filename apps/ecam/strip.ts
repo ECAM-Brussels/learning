@@ -13,7 +13,7 @@ type Node = {
 /**
  * The ranges to blank out in the browser's build, and what to write at their start:
  * the `solution={…}` attributes of a module's JSX,
- * and the value of `examples` in a call to `feedback`, which only its tests read.
+ * and the value of `examples` and `correctExamples` in a call to `feedback`, which only its tests read.
  */
 function findStripped(node: unknown, inFeedback = false, found: [number, number, string][] = []) {
   if (Array.isArray(node)) for (const child of node) findStripped(child, inFeedback, found)
@@ -23,12 +23,20 @@ function findStripped(node: unknown, inFeedback = false, found: [number, number,
       found.push([n.start, n.end, ''])
       return found
     }
-    if (inFeedback && n.type === 'Property' && n.key?.name === 'examples' && n.value) {
+    if (
+      inFeedback &&
+      n.type === 'Property' &&
+      (n.key?.name === 'examples' || n.key?.name === 'correctExamples') &&
+      n.value
+    ) {
       found.push([n.value.start, n.value.end, '[]'])
       return found
     }
+    // `$feedback`, as the code of `.step` files imports it.
     const entering =
-      n.type === 'CallExpression' && n.callee?.type === 'Identifier' && n.callee.name === 'feedback'
+      n.type === 'CallExpression' &&
+      n.callee?.type === 'Identifier' &&
+      (n.callee.name === 'feedback' || n.callee.name === '$feedback')
     for (const child of Object.values(node)) findStripped(child, inFeedback || entering, found)
   }
   return found
@@ -36,7 +44,7 @@ function findStripped(node: unknown, inFeedback = false, found: [number, number,
 
 /**
  * A module as the browser gets it: steps' model answers (`solution`), which students could read,
- * and the examples of a feedback's cases, which only its tests read, are blanked out,
+ * and the examples of a feedback, right or wrong, which only its tests read, are blanked out,
  * their line breaks kept, so that the rest keeps its place and needs no source map.
  * What they refer to stays: a model answer and examples are written in place.
  * `null` when there is nothing to strip.

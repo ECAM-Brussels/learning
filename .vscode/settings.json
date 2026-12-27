@@ -6,8 +6,13 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   },
-  // Teachers browse `content`: its links to the packages and its test coverage are of no use to them.
-  "files.exclude": { "content/node_modules": true, "content/coverage": true },
+  // Teachers browse `content`: its links to the packages and its test coverage are of no use to them,
+  // nor what the compiler writes from a `.step` file, which the extension opens in its place (`learning.openStepSource`).
+  "files.exclude": {
+    "content/node_modules": true,
+    "content/coverage": true,
+    "**/*.step.tsx": true
+  },
   // Tailwind's completions, hovers and warnings where ESLint checks classes too (eslint.config.js).
   "tailwindCSS.experimental.configFile": "apps/ecam/src/style.css",
   "tailwindCSS.classFunctions": ["tw", "cn"],
@@ -31,7 +36,13 @@
     "**/__pycache__/**": true,
     "**/db-data/**": true
   },
-  "search.exclude": { "**/coverage": true, "**/dist": true, "**/db-data": true, "lcov.info": true },
+  "search.exclude": {
+    "**/coverage": true,
+    "**/dist": true,
+    "**/db-data": true,
+    "lcov.info": true,
+    "**/*.step.tsx": true
+  },
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },

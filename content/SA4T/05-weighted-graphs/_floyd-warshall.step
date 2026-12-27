@@ -1,0 +1,60 @@
+import { PythonCode } from '@learning/exercises/python/Code'
+import { NEGATIVE } from './_bellman-ford'
+import { ELECTRIC, WEIGHTED } from './_graphs'
+
+exercise FloydWarshall from PythonCode
+  skill algorithms/graphs/floyd-warshall
+  prompt
+    Write `floyd_warshall(graph)`, which returns a dictionary of dictionaries: `dist[u][v]` is the distance from `u` to `v`, for every pair of vertices, and `math.inf` when `v` can't be reached from `u`.
+    The weights may be negative, but there is no negative cycle.
+
+    **Example**: with the electric car's graph, `floyd_warshall(graph)["S"]` is `{"S": 0, "A": 2, "B": 6, "T": 4}`, and `floyd_warshall(graph)["T"]["S"]` is `math.inf`.
+  initialCode
+    import math
+
+    def floyd_warshall(graph):
+        pass
+
+    graph = {
+        "S": {"A": 3, "B": 6},
+        "A": {"T": 2},
+        "B": {"A": -4, "T": 5},
+        "T": {},
+    }
+    print(floyd_warshall(graph))
+  reference
+    import math
+
+    def floyd_warshall(graph):
+        dist = {u: {v: math.inf for v in graph} for u in graph}
+        for u in graph:
+            dist[u][u] = 0
+            for v, w in graph[u].items():
+                dist[u][v] = min(dist[u][v], w)
+        for k in graph:
+            for i in graph:
+                for j in graph:
+                    if dist[i][k] + dist[k][j] < dist[i][j]:
+                        dist[i][j] = dist[i][k] + dist[k][j]
+        return dist
+  check The example
+    floyd_warshall with ELECTRIC
+  check Positive weights, undirected
+    floyd_warshall with WEIGHTED
+  check Negative edges, a cycle, and vertices out of reach
+    floyd_warshall with NEGATIVE
+  solution
+    import math
+
+    def floyd_warshall(graph):
+        dist = {u: {v: math.inf for v in graph} for u in graph}
+        for u in graph:
+            dist[u][u] = 0
+            for v, weight in graph[u].items():
+                dist[u][v] = min(dist[u][v], weight)
+        for k in graph:
+            for u in graph:
+                for v in graph:
+                    if dist[u][k] + dist[k][v] < dist[u][v]:
+                        dist[u][v] = dist[u][k] + dist[k][v]
+        return dist

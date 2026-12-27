@@ -27,7 +27,14 @@ export {
 export { createDerivedStep } from './src/exercise/createDerivedStep'
 export { createStep, patchStep } from './src/exercise/createStep'
 export { Exam } from './src/exercise/exam'
-export { feedback, fragment, type Fragment } from './src/exercise/feedback'
+export { feedback, fragment, type Expanded, type Fragment } from './src/exercise/feedback'
+export {
+  caseValues,
+  checkAlias,
+  checkModuleName,
+  checkRead,
+  flatScope,
+} from './src/exercise/flatScope'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
 export { Choices, MultipleChoice } from './src/exercise/MultipleChoice'

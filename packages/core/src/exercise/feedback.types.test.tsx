@@ -141,6 +141,21 @@ describe('feedback', () => {
             steps: (g) => g.say(() => null).on('reducible'),
             examples: [],
           },
+          {
+            name: 'both',
+            steps: (g) =>
+              g
+                .on('reducible')
+                .on('degree', ({ reducible }) => {
+                  expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
+                  return reducible.hasSymbol() ? 2 : null
+                })
+                .say(({ degree }) => {
+                  expectTypeOf(degree).toEqualTypeOf<number>()
+                  return null
+                }),
+            examples: [],
+          },
         ],
       }),
     })
@@ -194,7 +209,7 @@ describe('feedback', () => {
           {
             name: 'derivative',
             when: ({ attempt, derivative }) => attempt.isEqual(derivative),
-            choice: "J'ai dérivé",
+            description: "J'ai dérivé",
             tip: ({ equal }) => {
               expectTypeOf(equal).toEqualTypeOf<boolean>()
               return null
@@ -203,8 +218,11 @@ describe('feedback', () => {
           },
           {
             name: 'reads-the-grade',
-            // @ts-expect-error -- `equal` is computed from the student's answer, which the right answer isn't.
-            when: ({ equal }) => equal,
+            // Computed from the answer: the right answer, on which the mistake is also tried, has its own.
+            when: ({ equal }) => {
+              expectTypeOf(equal).toEqualTypeOf<boolean>()
+              return !equal
+            },
             tell: 'Non.',
             examples: [],
           },
@@ -213,7 +231,7 @@ describe('feedback', () => {
             name: 'told-and-offered',
             when: () => true,
             tell: 'Non.',
-            choice: 'Je ne sais pas',
+            description: 'Je ne sais pas',
             examples: [],
           },
         ],
@@ -228,7 +246,7 @@ describe('feedback', () => {
       grade: () => true,
       // @ts-expect-error -- `answer` is missing.
       feedback: feedback({
-        mistakes: [{ name: 'any', when: () => true, choice: 'Je ne sais pas', examples: [] }],
+        mistakes: [{ name: 'any', when: () => true, description: 'Je ne sais pas', examples: [] }],
       }),
     })
   })

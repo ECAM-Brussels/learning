@@ -1,0 +1,256 @@
+import * as v from 'valibot'
+import { describeRounding, gives, schemas, expr, type Expression } from '@learning/core'
+import { RightTriangleFigure, known } from './RightTriangle'
+import { sameAngle, AngleRelation, sidesOfAngle, angleTriangleEntries, completeAngle, ratios } from './TrigonometricRatios.step.tsx'
+
+/**
+ * Asks for an acute angle of a right triangle ABC, right-angled at C, given two of its sides,
+ * named as for `Pythagoras`: `a = BC`, `b = AC`, `c = AB`,
+ * its figure to scale, its vertices named otherwise with `vertices`, and turned with `rotation`.
+ * The student chooses the ratio: the tangent, the sine or the cosine, from the sides given.
+ * The answer is in degrees, or radians with `unit="radians"`,
+ * rounded to `decimals` decimals (1 by default), an exact value also being right;
+ * with `exact`, only an exact value is right, such as `30` or `\arctan(\frac{4}{3})`.
+ * A mistake of form is named at once, then the question asked again:
+ * an answer close to the angle, to round right, or to give exactly when the exact value is asked;
+ * the angle rounded to fewer decimals than asked, or computed from its ratio rounded first;
+ * the angle in the other unit, to check the calculator's mode,
+ * even when another mistake gives it too, as `\arcsin(\frac{1}{2})` and the ratio `\frac{1}{2}` do in degrees.
+ * After the ratio rather than the angle, a near miss, a hint, and the question again.
+ * After any other answer, the student picks the sides seen from the angle (`sidesOfAngle`),
+ * then the equality they give (`AngleRelation`), then the question again.
+ * Once right, the student says which mistake the first answer came from, when one gives it,
+ * named as they computed it (the opposite and adjacent sides mixed up, the wrong ratio), then reads a tip.
+ *
+ * @example
+ * <RightTriangleAngle id="angle" a="4" b="3" angle="A" />
+ * <RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
+ * <RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+ * <RightTriangleAngle id="angle-tourne" a="5" b="12" angle="L" vertices="KLM" rotation={200} />
+ */
+step RightTriangleAngle
+  name math/geometry/RightTriangleAngle
+  skill geometry/trigonometry/angle
+  data RightTriangleAngleData as triangle
+  inputs { attempt: schemas.expr }
+  radians = computeRadians(triangle)
+  expected = unit === 'degrees' ? radians.toDegrees() : radians
+  // The other acute angle, and the units' words and marks.
+  otherAngle = rightAngle(unit).subtract(expected)
+  unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
+  unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
+  otherUnit = unit === 'degrees' ? 'radians' : 'degrés'
+  inOtherUnit = unit === 'degrees' ? radians : radians.toDegrees()
+  calculatorMode = unit === 'degrees' ? 'DEG' : 'RAD'
+  // How close an answer must be to count, from the decimals asked.
+  tolerance = 10 ** -decimals
+
+  prompt
+    Le triangle $#vertices$ est rectangle en $#vertices[2]$.
+    if exact
+      Calcule la valeur exacte de l'angle $\widehat{#angle}$, #unitWords.
+    else
+      Calcule la mesure de l'angle $\widehat{#angle}$, #unitWords, arrondie #describeRounding(decimals).
+    <RightTriangleFigure
+      a={a}
+      b={b}
+      c={c}
+      ask={at}
+      sides={sides}
+      vertices={vertices}
+      rotation={rotation}
+    />
+    attempt $\widehat{#angle} =$ [attempt]$#unitMark$
+
+  // Exact when asked so; otherwise rounded as asked, or exact.
+  grade
+    if exact
+      attempt.isExact() && attempt.isEqual(expected)
+    else if attempt.isExact()
+      attempt.isEqual(expected)
+    else
+      attempt.isRoundingOf(expected, decimals)
+
+  feedback
+    roundedTo = findRounding(triangle)
+    answer { attempt: expected }
+    exampleData { a: '4', b: '3', angle: 'A' }
+    accept { b: '5', c: '13', angle: 'B', unit: 'radians', attempt: '\arcsin(\frac{5}{13})' }
+
+    // Within the rounding, the angle is right, but rounded badly or not exact.
+    mistake not-rounded
+      when attempt.isEqual(expected, tolerance)
+      example { attempt: '53.13' }
+      tell
+        if exact
+          Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
+        else
+          Il faut l'arrondir #describeRounding(decimals).
+      tell again
+        if exact
+          Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
+        else
+          Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#roundTo(expected, decimals + 2)\ldots$ devient $#roundTo(expected, decimals)$.
+
+    mistake rounded-to-fewer
+      when isRoundedToFewer(triangle)
+      example { attempt: '53' }
+      tell Tu as arrondi #describeRounding(roundedTo ?? 0), mais il faut arrondir #describeRounding(decimals).
+
+    mistake ratio-rounded
+      when isFromRoundedRatio(triangle)
+      example { attempt: '52.4' }
+      tell Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
+
+    // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
+    mistake other-unit
+      when gives(attempt, [inOtherUnit], { error: tolerance })
+      example { attempt: '0.93' }
+      tell Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
+      tell again Ta calculatrice est toujours en #otherUnit : passe-la en mode #calculatorMode, puis calcule à nouveau.
+
+    mistake opposite-adjacent
+      description J'ai confondu le côté opposé et le côté adjacent
+      when gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
+      example { attempt: '36.9' }
+      tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
+
+    mistake wrong-ratio
+      description J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
+      when gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
+      example { attempt: '48.6' }
+      tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
+
+    mistake ratio
+      description J'ai donné #ratio.the au lieu de l'angle
+      when gives(attempt, [ratio.value], { error: tolerance, except: expected })
+      example { attempt: '1.33' }
+      hint Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
+      tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
+
+    guide sides-of-angle
+      example { attempt: '40' }
+      say Repérons les côtés vus de l'angle $\widehat{#angle}$.
+      use sidesOfAngle
+      say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
+      ask AngleRelation sameAngle(triangle)
+      say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
+
+  // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
+  migration rename angle to measure
+  migration rename measure to attempt
+
+helpers
+
+/**
+ * What a page gives this exercise: a right triangle by two of its sides and its vertices, and the acute angle asked,
+ * `<RightTriangleAngle a="3" b="4" vertices="ABC" angle="A" />`, which asks for `\widehat{A} \approx 36,9°`;
+ * then the unit (`unit`, degrees by default), the decimals (`decimals`, 1 by default), or an exact answer (`exact`).
+ * The exercise finds the ratio the two known sides give, here the tangent.
+ * Data that give no such angle are refused, with a message for the teacher.
+ */
+export const RightTriangleAngleData = v.pipe(
+  v.object({
+    ...angleTriangleEntries,
+    /** The unit of the answer, degrees by default. */
+    unit: v.optional(v.picklist(['degrees', 'radians']), 'degrees'),
+    /** How many decimals a rounded answer has, 1 by default. */
+    decimals: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 1),
+    /** Whether the answer must be exact, such as `30` or `\arctan(\frac{4}{3})`, rather than rounded. */
+    exact: v.optional(v.boolean(), false),
+  }),
+  v.rawTransform(({ dataset: { value }, addIssue, NEVER }) => {
+    const triangle = completeAngle(value)
+    if (typeof triangle !== 'string') return triangle
+    addIssue({ message: `${triangle} of RightTriangleAngle` })
+    return NEVER
+  }),
+)
+
+export type Data = v.InferOutput<typeof RightTriangleAngleData>
+
+/** The question, with the angle asked in radians (`radians`) and as expected, in the unit asked (`expected`). */
+export type Question = Data & { radians: Expression<'output'>; expected: Expression<'output'> }
+
+/** The angle in the unit asked, from its measure in radians. */
+const inUnit = (data: Data, radians: Expression<'output'>) =>
+  data.unit === 'degrees' ? radians.toDegrees() : radians
+
+/** The angle asked, in radians, from the two known sides: `\arctan(\frac{3}{4})` at `A` for the legs `BC = 3` and `AC = 4`. */
+export const computeRadians = (data: Data) =>
+  expr(`${data.ratio.inverse}\\left(\\frac{${data.ratio.num}}{${data.ratio.den}}\\right)`).subs(
+    known(data),
+  )
+
+/** A right angle in the unit asked: `90` in degrees, `\frac{\pi}{2}` in radians. */
+export const rightAngle = (unit: Data['unit']) =>
+  expr(unit === 'degrees' ? '90' : '\\frac{\\pi}{2}')
+
+/** The wrong angles of a student who swaps the opposite and adjacent sides, the ratio upside down: `\arctan(\frac{4}{3})` rather than `\arctan(\frac{3}{4})`. */
+export const findSwappedSidesAngles = (data: Data) =>
+  angleFrom(data, data.ratio.inverse, data.ratio.den, data.ratio.num)
+
+/** A number rounded to so many decimals: `36,87` to 1 decimal is `36,9`. */
+export const roundTo = (value: Expression<'output'>, decimals: number) => expr(value.N(decimals))
+
+/** The angle a ratio of two sides gives, in the unit asked: `\arcsin(\frac{3}{5})`; none when a sine or a cosine would be above 1. */
+export const angleFrom = (data: Data, inverse: string, num: string, den: string) => {
+  const ratio = expr(`\\frac{${num}}{${den}}`).subs(known(data))
+  return inverse !== '\\arctan' && !(Math.abs(ratio.N()) <= 1)
+    ? []
+    : [inUnit(data, expr(`${inverse}\\left(x\\right)`).subs({ x: ratio }))]
+}
+
+/** How close an answer must be to count, from the decimals asked. */
+const errorFor = (data: Data) => 10 ** -data.decimals
+
+/** To how many decimals, fewer than asked, the student rounded the angle: 0 for `37` when `36,9` is asked; `53` counts as `53,0`. */
+export async function findRounding({
+  attempt,
+  ...data
+}: Question & { attempt: Expression<'output'> }) {
+  for (let k = 0; k < (data.exact ? 0 : data.decimals); k++)
+    if (
+      Math.abs(attempt.N() - data.expected.N(k)) < 1e-9 ||
+      (await attempt.isRoundingOf(data.expected, k))
+    )
+      return k
+  return null
+}
+
+/** Whether the student rounded the angle to fewer decimals than asked: `37` when `36,9` is asked. */
+export const isRoundedToFewer = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRounding(data)) !== null
+
+/** Whether the student rounded the ratio before finding the angle: `\arctan(0,8) = 38,7°` rather than `\arctan(\frac{3}{4}) = 36,9°`. */
+export const isFromRoundedRatio = async (data: Question & { attempt: Expression<'output'> }) =>
+  (await findRatioRounding(data, data.attempt)) !== undefined
+
+/** To how many decimals the student rounded the ratio before finding the angle, 0, 1 or 2; none when the angle doesn't come from a rounded ratio. */
+export async function findRatioRounding(data: Question, answer: Expression<'output'>) {
+  const error = errorFor(data)
+  const value = data.ratio.value.N()
+  for (const k of [0, 1, 2]) {
+    const ratio = Math.round(value * 10 ** k) / 10 ** k
+    if (ratio === value || (data.ratio.fn !== '\\tan' && Math.abs(ratio) > 1)) continue
+    const radians = expr(`${data.ratio.inverse}\\left(x\\right)`).subs({ x: expr(ratio) })
+    const angle = data.unit === 'degrees' ? radians.toDegrees() : radians
+    if (!(await angle.isEqual(data.expected, error)) && (await answer.isEqual(angle, error)))
+      return k
+  }
+}
+
+/** The wrong angles of a student who uses another ratio than the right one with the two known sides: `\arcsin(\frac{3}{4})` for the legs 3 and 4. */
+export const findOtherRatioAngles = (data: Data) =>
+  Object.values(ratios)
+    .filter((ratio) => ratio.fn !== data.ratio.fn)
+    .flatMap((ratio) => [
+      ...angleFrom(data, ratio.inverse, data.ratio.num, data.ratio.den),
+      ...angleFrom(data, ratio.inverse, data.ratio.den, data.ratio.num),
+    ])
+
+/** How to round to so many decimals, in words, for what the coach says: « garder un chiffre après la virgule, en regardant le suivant » for 1. */
+export const describeRoundingRule = (decimals: number) =>
+  decimals === 0
+    ? "prendre l'entier le plus proche"
+    : `garder ${decimals === 1 ? 'un chiffre' : `${decimals} chiffres`} après la virgule, en regardant le suivant`

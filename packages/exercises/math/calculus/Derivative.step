@@ -1,0 +1,248 @@
+import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
+import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes, withVariable } from '@learning/core'
+/**
+ * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
+ * The answer must equal the derivative, however it is written.
+ * After a wrong answer that a frequent mistake gives (the chain rule, the product or quotient rule,
+ * a power, a sign, a constant kept…), a hint points at where it is made, and the question is asked again.
+ * If the mistake comes back, the student applies the rule where it is made, in one step,
+ * the rule written out with a box for each derivative it needs (see `breakDown`), then answers again;
+ * if the answer comes from no frequent mistake, the same at the top of the function.
+ * Once right, the student says which mistake the first answer came from.
+ *
+ * @example
+ * <Derivative id="derivee" f="x^3 - 2x" />
+ * <Derivative id="derivee-leibniz" f="x^3 - 2x" notation="leibniz" />
+ * <Derivative id="derivee-t" f="a t^2" variable="t" />
+ */
+step Derivative
+  name math/calculus/Derivative
+  skill analysis/derivatives
+  data DerivativeData
+  inputs { attempt: 'expr' }
+  expected = f.diff(variable)
+
+  prompt
+    Calcule la dérivée de $#f$
+    attempt <DerivativeOf f={f} variable={variable} notation={notation} /> [attempt]
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+    accept { f: 'x^2\sin(3x)', attempt: 'x(2\sin(3x) + 3x\cos(3x))' }
+    scaffold
+      use breakDown
+
+    mistake chain-inner-forgotten from diagnosis
+      description J'ai oublié de multiplier par la dérivée de l'intérieur de $#written(part)$
+      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x) + x^2\cos(3x)' }
+      hint $#written(part)$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
+      tip On dérive une composée de l'extérieur vers l'intérieur : $\big(g(u)\big)' = g'(u) \cdot u'$.
+
+    mistake product-as-product from diagnosis
+      description J'ai dérivé le produit $#written(part)$ facteur par facteur
+      example { f: 'x^2\sin(3x)', attempt: '2x \cdot 3\cos(3x)' }
+      hint Regarde le produit $#written(part)$ : comment dérive-t-on un produit ?
+      tip La dérivée d'un produit n'est pas le produit des dérivées : $(uv)' = u'v + uv'$.
+
+    mistake product-one-term from diagnosis
+      description J'ai oublié un des deux termes de la dérivée du produit $#written(part)$
+      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x)' }
+      hint Regarde le produit $#written(part)$ : combien de termes a la dérivée d'un produit ?
+      tip Chaque facteur est dérivé à son tour : $(uv)' = u'v + uv'$.
+
+    mistake quotient-sign from diagnosis
+      description J'ai inversé les termes du numérateur de la dérivée de $#written(part)$
+      example { f: '\frac{e^{2x}}{x+1}', attempt: '\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }
+      hint Regarde le numérateur de la dérivée de $#written(part)$ : dans quel ordre viennent ses termes ?
+      tip Le terme où l'on dérive le numérateur vient en premier : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+
+    mistake quotient-no-square from diagnosis
+      description J'ai oublié le carré au dénominateur de la dérivée de $#written(part)$
+      example { f: '\frac{x}{x+1}', attempt: '\frac{1}{x+1}' }
+      hint Regarde le dénominateur de la dérivée de $#written(part)$.
+      tip Le dénominateur est élevé au carré : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+
+    mistake quotient-as-quotient from diagnosis
+      description J'ai divisé la dérivée du numérateur de $#written(part)$ par celle de son dénominateur
+      example { f: '\frac{x^2}{x+1}', attempt: '2x' }
+      hint Regarde le quotient $#written(part)$ : comment dérive-t-on un quotient ?
+      tip La dérivée d'un quotient n'est pas le quotient des dérivées : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+
+    mistake power-exponent-kept from diagnosis
+      description J'ai gardé l'exposant de $#written(part)$ au lieu de le diminuer de 1
+      example { f: 'x^3 - 2x', attempt: '3x^3 - 2' }
+      hint Regarde l'exposant dans la dérivée de $#written(part)$.
+      tip L'exposant descend en coefficient et diminue de 1 : $(x^n)' = n x^{n-1}$.
+
+    mistake power-no-coefficient from diagnosis
+      description J'ai oublié de multiplier par l'exposant dans la dérivée de $#written(part)$
+      example { f: 'x^3 - 2x', attempt: 'x^2 - 2' }
+      hint Dans la dérivée de $#written(part)$, où est passé l'exposant ?
+      tip L'exposant descend en coefficient : $(x^n)' = n x^{n-1}$.
+
+    mistake trig-sign from diagnosis
+      description Je me suis trompé·e de signe en dérivant $#written(part)$
+      example { f: '\sqrt{x}\cos(x)', attempt: '\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x' }
+      hint Vérifie le signe de la dérivée de $#written(part)$.
+      tip Seule la dérivée du cosinus a un signe moins : $(\sin x)' = \cos x$ et $(\cos x)' = -\sin x$.
+
+    mistake constant-kept from diagnosis
+      description J'ai gardé la constante $#written(part)$
+      example { f: 'x^2 + 3', attempt: '2x + 3' }
+      hint Que vaut la dérivée de $#written(part)$ ?
+      tip Une constante ne varie pas : sa dérivée est nulle.
+
+    mistake exponential-as-power from diagnosis
+      description J'ai dérivé l'exponentielle $#written(part)$ comme une puissance
+      example { f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \cdot 2x' }
+      hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#formula(variable)$ ?
+      tip Une exponentielle n'est pas une puissance de $x$ : $(e^x)' = e^x$ et $(a^x)' = a^x \ln a$.
+
+    mistake exponential-no-log from diagnosis
+      description J'ai dérivé $#written(part)$ comme si sa base était $e$
+      example { f: '2^x', attempt: '2^x' }
+      hint Regarde la base de $#written(part)$ : est-ce $e$ ?
+      tip Une autre base que $e$ donne un logarithme : $(a^x)' = a^x \ln a$.
+
+    mistake log-base-forgotten from diagnosis
+      description J'ai dérivé $#written(part)$ comme le logarithme népérien
+      example { f: '\log(x)', attempt: '\frac{1}{x}' }
+      hint Regarde la base du logarithme $#written(part)$.
+      tip Une autre base que $e$ divise par son logarithme : $(\log_a x)' = \frac{1}{x \ln a}$.
+
+    guide break-down
+      when part = whole(f)
+      example { f: 'x^3 - 2x', attempt: 'x^2' }
+      use breakDown
+
+/**
+ * The student differentiates `part` with the rule at its top, then is asked the question again.
+ * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
+ * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
+ * and goes down to a part only after getting its box wrong.
+ * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
+ * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
+ */
+fragment breakDown: BreakDownScope
+  if isRule(part, variable, 'chain')
+    ask ChainRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'product')
+    ask ProductRule { f: formula(part), variable, notation }
+  else if isRule(part, variable, 'quotient')
+    ask QuotientRule { f: formula(part), variable, notation }
+  else if rule = findRule(part, variable)
+    if countParts(part, variable) > 0
+      say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#written(part)$.
+    each inner in listParts(part, variable)
+      ask Derivative { f: formula(inner), variable, notation }
+    say
+      if rule === 'sum'
+        On additionne les dérivées des termes.
+      else if rule === 'constant-multiple'
+        Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
+      else if rule === 'quotient'
+        $#written(part)$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+      else if rule === 'chain'
+        $#written(part)$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
+      else if rule === 'table'
+        Retrouve la dérivée de $#written(part)$ dans le tableau des dérivées usuelles.
+    if isOnlyAPart(part, f)
+      ask Derivative { f: formula(part), variable, notation }
+
+helpers
+
+/** A subexpression of the function, as written, in MathJSON. */
+export type Json = DerivativeMistake['at']
+
+export type Data = { f: Expression<'output'>; notation: Notation; variable: string }
+
+export type Inputs = { attempt: Expression<'output'> }
+
+/** A part of the function as an expression, to give to an exercise of the guide: `formula(part)` for the `f` of `ChainRule`. */
+export const formula = (json: Json) => expr({ json })
+
+/** A part of the function written as the student sees it in the question, for what the coach says: `$#written(part)$`. */
+export const written = (part: Json) => expr({ json: part }).asWritten()
+
+/** The whole function, as a part of it, for a guide that starts at the top of the function. */
+export const whole = (f: Expression<'output'>) => f.json
+
+/** The mistakes an answer `attempt` for the derivative of `f` comes from, diagnosed once per answer. */
+const diagnoses = new WeakMap<Expression<'output'>, DerivativeMistake[]>()
+
+const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
+  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseDerivative(f, attempt, x))
+  return diagnoses.get(attempt)!
+}
+
+/**
+ * The part of the function where the student made the mistake `code`, such as the `\sin(3x)` whose inside was forgotten:
+ * where the answer shows it, otherwise the first part where it can happen, otherwise the whole function.
+ */
+function locateMistake({ f, variable, attempt }: Data & Inputs, code: DerivativeMistakeCode) {
+  const found = diagnose(f, attempt, variable).find((m) => m.code === code)
+  return (found ?? listDerivativeMistakes(f, variable).find((m) => m.code === code))?.at ?? f.json
+}
+
+/**
+ * Recognises the frequent mistake that a `mistake … from diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
+ * The mistake is only considered when the function allows it: forgetting the inside needs a composition.
+ * Its texts and its guide read `part`, the part of the function where it was made, such as `\sin(3x)`.
+ */
+export const diagnosis = (code: DerivativeMistakeCode) => ({
+  name: code,
+  possible: ({ f, variable }: Data) =>
+    listDerivativeMistakes(f, variable).some((m) => m.code === code),
+  when: ({ f, variable, attempt }: Data & Inputs) =>
+    diagnose(f, attempt, variable).some((m) => m.code === code),
+  /** Where the mistake is, `part`, which its texts and its scaffold read. */
+  values: (scope: Data & Inputs) => ({ part: locateMistake(scope, code) }),
+})
+
+/** What `breakDown` reads: the part of the function to differentiate, `part`, with the function, its variable and the notation. */
+export type BreakDownScope = Data & { part: Json }
+
+/** The parts whose derivatives the rule of `part` needs: `x^2` and `\sin x` for `x^2 + \sin x`; never the variable alone. */
+export const listParts = (part: Json, variable: string) =>
+  findDerivativeRule({ json: part }, variable).parts.filter((inner) => inner !== variable)
+
+/** How many parts `listParts` gives: 2 for `x^2 + \sin x`, 0 for `x^3`, a derivative of the table. */
+export const countParts = (part: Json, variable: string) => listParts(part, variable).length
+
+/**
+ * The rule to differentiate `part` with, the last operation of its formula:
+ * `'sum'` for `x^2 + \sin x`, `'product'` for `x \sin x`, `'chain'` for `\sin(3x)`, `'table'` for `x^3`…
+ */
+export const findRule = (part: Json, variable: string) =>
+  findDerivativeRule({ json: part }, variable).rule
+
+/** Whether `part` is only a part of the function, not the whole: its derivative is then asked on its own. */
+export const isOnlyAPart = (part: Json, f: Expression<'output'>) =>
+  JSON.stringify(part) !== JSON.stringify(f.json)
+
+/**
+ * Whether `part` is a composition (`'chain'`), a product or a quotient whose derivative is asked in one step,
+ * the rule written out with a box for each derivative it needs, as `ChainRule` does for `\sin(3x)`.
+ */
+export function isRule(part: Json, variable: string, rule: 'chain' | 'product' | 'quotient') {
+  const found = findDerivativeRule({ json: part }, variable)
+  if (rule === 'chain') return found.rule === 'chain' && found.outer !== undefined
+  if (rule === 'quotient') return found.rule === 'quotient' && found.parts.length === 2
+  return found.rule === rule
+}
+
+/**
+ * What a page gives this exercise: the function, `<Derivative f="x^3 - 2x" />`,
+ * its variable when it has several letters (`variable="t"`; otherwise its only letter),
+ * and how the derivative is written (`notation`): `f'(x)` or `\frac{df}{dx}`.
+ */
+export const DerivativeData = withVariable(
+  {
+    /** The function to differentiate, such as `x^3 - 2x`. */
+    f: 'expr',
+    notation: notationSchema,
+  },
+  'f',
+)

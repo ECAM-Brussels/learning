@@ -131,3 +131,336 @@ export const texTemplate: LanguageRegistration = {
     },
   ],
 }
+
+/**
+ * A value, read as TypeScript, in prose as in a formula: `#names`, `#P.coordinates()`, `#(a + b)`,
+ * as `readValue` in `packages/step` reads one, brackets nested one level deep.
+ */
+const stepValue = {
+  match:
+    '(#)(\\((?:[^()]|\\([^()]*\\))*\\)|[A-Za-z_]\\w*(?:\\??\\.[A-Za-z_]\\w*|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]|\\((?:[^()]|\\([^()]*\\))*\\))*)',
+  captures: {
+    1: { name: 'punctuation.section.embedded.begin.step' },
+    2: { name: 'meta.embedded.expression.step', patterns: [{ include: 'source.tsx' }] },
+  },
+}
+
+const stepEscape = { match: '\\\\#', name: 'constant.character.escape.step' }
+
+/** JSX's braces, in a tag's attributes. */
+const stepAttribute = {
+  begin: '\\{',
+  end: '\\}',
+  beginCaptures: { 0: { name: 'punctuation.section.embedded.begin.step' } },
+  endCaptures: { 0: { name: 'punctuation.section.embedded.end.step' } },
+  contentName: 'meta.embedded.expression.step',
+  patterns: [{ include: 'source.tsx' }],
+}
+
+/** A clause whose rest is TypeScript, to the end of its line. */
+const stepCode = (keywords: string, name = 'keyword.control.step') => ({
+  begin: `^\\s+(${keywords})\\b`,
+  end: '$',
+  beginCaptures: { 1: { name } },
+  contentName: 'meta.embedded.expression.step',
+  patterns: [{ include: 'source.tsx' }],
+})
+
+type Rule = LanguageRegistration['patterns'][number]
+
+/** A value inserted into Python, `#{n + 1}`, and `\#{`, which writes the sign. */
+const pythonValue = {
+  begin: '#\\{',
+  end: '\\}',
+  beginCaptures: { 0: { name: 'punctuation.section.embedded.begin.step' } },
+  endCaptures: { 0: { name: 'punctuation.section.embedded.end.step' } },
+  contentName: 'meta.embedded.expression.step',
+  patterns: [{ include: 'source.tsx' }],
+}
+const python: Rule[] = [
+  { match: '\\\\#\\{', name: 'constant.character.escape.step' },
+  pythonValue,
+  { include: 'source.python' },
+]
+
+/** A clause whose code, Python, is on the lines below it, more indented. */
+const pythonBlock = (keywords: string) => ({
+  begin: `^(\\s+)(${keywords})\\s*$`,
+  end: '^(?!\\1\\s+\\S)(?=\\s*\\S)',
+  beginCaptures: { 2: { name: 'keyword.control.step' } },
+  contentName: 'meta.embedded.python.step',
+  patterns: python,
+})
+
+/**
+ * The lines of a Python exercise's `check`: calls of the student's function, in Python,
+ * or a phrase, `f(2) returns 4`, `shows 21`, `output equals …`, `code doesn't call min`, each followed by its settings.
+ */
+const pythonCheck: Rule = {
+  begin: '^(\\s+)(check)\\b',
+  end: '^(?!\\1\\s+\\S)(?=\\s*\\S)',
+  beginCaptures: { 2: { name: 'keyword.control.step' } },
+  patterns: [
+    { begin: '\\G', end: '$', patterns: [{ include: '#sentence' }] },
+    { include: '#comment' },
+    pythonBlock('reference|checker|given'),
+    { include: '#mistakeFrom' },
+    // A check written in TypeScript.
+    {
+      begin: '^\\s+(?=(?:expect|code)\\.)',
+      end: '$',
+      contentName: 'meta.embedded.expression.step',
+      patterns: [{ include: 'source.tsx' }],
+    },
+    {
+      begin: '^\\s+(mistake)\\b',
+      end: '$',
+      beginCaptures: { 1: { name: 'keyword.control.step' } },
+      patterns: [{ include: '#sentence' }],
+    },
+    stepCode('within|points'),
+    { include: '#codeCheck' },
+    {
+      match: '^\\s+(shows|prints)\\b(.*)$',
+      captures: {
+        1: { name: 'keyword.control.step' },
+        2: { name: 'meta.embedded.expression.step', patterns: [{ include: 'source.tsx' }] },
+      },
+    },
+    {
+      match: '^\\s+(axes named)\\b',
+      captures: { 1: { name: 'keyword.control.step' } },
+    },
+    {
+      // `f(2) returns 4` compares with a value, `f(2) equals g(2)` with Python, `prim with NETWORK` calls with values.
+      begin: '^\\s+(?=\\S)',
+      end: '$',
+      contentName: 'meta.embedded.python.step',
+      patterns: [
+        {
+          match: '\\b(returns|with)\\b(.*)$',
+          captures: {
+            1: { name: 'keyword.control.step' },
+            2: { name: 'meta.embedded.expression.step', patterns: [{ include: 'source.tsx' }] },
+          },
+        },
+        {
+          match: '^(output|result)\\b|\\b(of|equals|raises|exists|plots|on)\\b',
+          name: 'keyword.control.step',
+        },
+        ...python,
+      ],
+    },
+  ],
+}
+
+/**
+ * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
+ * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
+ * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.
+ */
+export const stepLanguage: LanguageRegistration = {
+  name: 'step',
+  scopeName: 'source.step',
+  fileTypes: ['step'],
+  patterns: [
+    { include: '#comment' },
+    {
+      // Below `helpers`, the rest of the file is TypeScript.
+      begin: '^(helpers)[ \\t]*$',
+      end: '(?!)',
+      beginCaptures: { 1: { name: 'storage.type.step' } },
+      contentName: 'meta.embedded.block.tsx',
+      patterns: [{ include: 'source.tsx' }],
+    },
+    {
+      // `fragment breakDown: { … }` gives the type of the scope it reads.
+      begin: '^(step|fragment|exercise|text)\\b\\s*(\\w+)?(.*)$',
+      end: '^(?=\\S)',
+      beginCaptures: {
+        1: { name: 'storage.type.step' },
+        2: { name: 'entity.name.type.step' },
+        3: { patterns: [{ include: 'source.tsx' }] },
+      },
+      patterns: [
+        { include: '#comment' },
+        {
+          // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
+          begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
+          end: '$',
+          beginCaptures: {
+            1: { name: 'variable.other.constant.step' },
+            2: { name: 'keyword.operator.assignment.step' },
+          },
+          contentName: 'meta.embedded.expression.step',
+          patterns: [{ include: 'source.tsx' }],
+        },
+        // `skill #technique` finds the skill: TypeScript, as a value in prose.
+        stepCode('skill(?=\\s+#)'),
+        {
+          match: '^\\s+(name|skill|id)\\s+(\\S+)',
+          captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
+        },
+        {
+          // `mistake trig-sign from diagnosis` names the case that the helper makes;
+          // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
+          match:
+            '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\b)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+          captures: {
+            1: { name: 'keyword.control.step' },
+            2: { name: 'entity.name.function.step' },
+            3: { name: 'keyword.control.step' },
+            4: { name: 'entity.name.function.step' },
+          },
+        },
+        // A Python exercise: its code, its checks, and the mistakes read in its code.
+        pythonBlock('initialCode|reference|checker|given|solution'),
+        pythonCheck,
+        { include: '#mistakeFrom' },
+        {
+          begin: '^\\s+(when)\\s+(?=code\\b)',
+          end: '$',
+          beginCaptures: { 1: { name: 'keyword.control.step' } },
+          patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
+        },
+        {
+          match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
+          captures: { 1: { name: 'keyword.control.step' } },
+        },
+        {
+          // A grade alone on its line, its verdict below it: TypeScript, chosen by `if`, `else if` and `else`.
+          begin: '^(\\s+)(grade)\\s*$',
+          end: '^(?!\\1\\s)(?=\\s*\\S)',
+          beginCaptures: { 2: { name: 'keyword.control.step' } },
+          patterns: [
+            { include: '#comment' },
+            {
+              match: '^\\s+(if|else if|else)\\b',
+              captures: { 1: { name: 'keyword.control.step' } },
+            },
+            {
+              begin: '(?=\\S)',
+              end: '$',
+              contentName: 'meta.embedded.expression.step',
+              patterns: [{ include: 'source.tsx' }],
+            },
+          ],
+        },
+        stepCode(
+          'data|inputs|options|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
+        ),
+        // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
+        stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
+        {
+          // The answer's line, whose `[attempt]` is the box of an input.
+          begin: '^\\s+(attempt)\\b',
+          end: '$',
+          beginCaptures: { 1: { name: 'keyword.control.step' } },
+          patterns: [
+            {
+              match: '(\\[)([A-Za-z_]\\w*)(\\])',
+              captures: {
+                1: { name: 'punctuation.section.embedded.begin.step' },
+                2: { name: 'variable.other.property.step' },
+                3: { name: 'punctuation.section.embedded.end.step' },
+              },
+            },
+            { include: '#prose' },
+          ],
+        },
+        {
+          begin: '^\\s+(say|show|tell again|tell|hint|description|tip|ask|mistake)\\b',
+          end: '$',
+          beginCaptures: { 1: { name: 'keyword.control.step' } },
+          patterns: [{ include: '#prose' }],
+        },
+        { begin: '^\\s+(?=\\S)', end: '$', patterns: [{ include: '#prose' }] },
+      ],
+    },
+    { include: 'source.tsx' },
+  ],
+  repository: {
+    comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
+    // `code calls np.arange`, `code doesn't match /for /`: what a mistake or a check reads in the student's code.
+    codeCheck: {
+      match:
+        "(?:^\\s+|\\G)(code)\\s+(doesn't\\s+)?(match(?:es)?|calls?|imports?|uses?|defines?)\\b(.*)$",
+      captures: {
+        1: { name: 'variable.language.step' },
+        2: { name: 'keyword.control.step' },
+        3: { name: 'keyword.control.step' },
+        4: {
+          name: 'meta.embedded.expression.step',
+          patterns: [{ include: '#sentence' }, { include: 'source.tsx' }],
+        },
+      },
+    },
+    // A check's description or a coach's words: text with values, `#name`, and code.
+    sentence: {
+      patterns: [
+        stepEscape,
+        stepValue,
+        { begin: '`', end: '`', name: 'markup.inline.raw.step', patterns: [stepEscape, stepValue] },
+      ],
+    },
+    // `mistake from wrongQuotients(kind)`: the mistakes a helper gives.
+    mistakeFrom: {
+      begin: '^\\s+(mistake)\\s+(from)\\b',
+      end: '$',
+      beginCaptures: { 1: { name: 'keyword.control.step' }, 2: { name: 'keyword.control.step' } },
+      contentName: 'meta.embedded.expression.step',
+      patterns: [{ include: 'source.tsx' }],
+    },
+    prose: {
+      patterns: [
+        { match: '\\\\[`*]', name: 'constant.character.escape.step' },
+        {
+          begin: '`',
+          end: '`',
+          name: 'markup.inline.raw.step',
+          patterns: [stepEscape, stepValue],
+        },
+        {
+          begin: '\\*\\*',
+          end: '\\*\\*',
+          name: 'markup.bold.step',
+          patterns: [{ include: '#prose' }],
+        },
+        {
+          begin: '\\$\\$',
+          end: '\\$\\$',
+          name: 'markup.math.block.step',
+          beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+          endCaptures: { 0: { name: 'constant.character.math.tex' } },
+          contentName: 'meta.embedded.math.step',
+          patterns: [stepEscape, stepValue, { include: 'text.tex.latex' }],
+        },
+        {
+          begin: '\\$',
+          end: '\\$',
+          name: 'markup.math.inline.step',
+          beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+          endCaptures: { 0: { name: 'constant.character.math.tex' } },
+          contentName: 'meta.embedded.math.step',
+          patterns: [stepEscape, stepValue, { include: 'text.tex.latex' }],
+        },
+        stepEscape,
+        stepValue,
+        {
+          begin: '(</?)([A-Za-z][\\w.]*)',
+          end: '/?>',
+          beginCaptures: {
+            1: { name: 'punctuation.definition.tag.begin.step' },
+            2: { name: 'entity.name.tag.step' },
+          },
+          endCaptures: { 0: { name: 'punctuation.definition.tag.end.step' } },
+          patterns: [
+            stepAttribute,
+            { match: '[\\w-]+(?==)', name: 'entity.other.attribute-name.step' },
+            { match: '"[^"]*"|\'[^\']*\'', name: 'string.quoted.step' },
+          ],
+        },
+      ],
+    },
+  },
+}

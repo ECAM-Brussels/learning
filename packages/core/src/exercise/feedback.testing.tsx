@@ -36,7 +36,7 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
     inputs,
   )
   const { correct } = await settleVerdicts(step.config.grade({ data, inputs, computed }))
-  return { correct, scope: { ...(data as object), ...inputs, ...computed } }
+  return { correct, data, scope: { ...(data as object), ...inputs, ...computed } }
 }
 
 /**
@@ -44,9 +44,11 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
  * its data and answer read as the page reads them, then graded, which it must fail, as the feedback's cases follow a wrong answer.
  */
 async function classifyExample(step: AnyStep, example: Record<string, unknown>) {
-  const { correct, scope } = await gradeExample(step, example)
+  const { correct, data, scope } = await gradeExample(step, example)
   if (correct) throw new Error('It is a right answer, which the feedback does not remediate')
-  return classify(findSpec(step.config.feedback)!, scope)
+  return classify(findSpec(step.config.feedback)!, scope, (inputs) =>
+    computeAnswered<TypesOf<StepSchema>, object, object>(step.config, data, inputs),
+  )
 }
 
 // Bun's 5 seconds don't fit an answer that waits for SymAPI several times, slower on CI's runners.
@@ -68,6 +70,9 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
     // A selection, such as a multiple choice's, is ticked by its keys, as `answers` writes them.
     if (Array.isArray(value) && value.every((key) => typeof key === 'string'))
       answer[name] = value.join(', ')
+    // A field of several parts, such as a point's coordinates, is typed as its values apart by `;`.
+    else if (Array.isArray(value) && value.every((part) => typeof part === 'number'))
+      answer[name] = value.join(' ; ')
     else if (typeof value === 'string') answer[name] = value
     else throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
   }
@@ -78,7 +83,9 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
       <Step {...data} />
     </StepContext>
   ))
-  await student.answer(answer)
+  // One input is one field, whatever its name, as a point's, named after the point.
+  if (inputNames.length === 1) await student.answer(answer[inputNames[0]!]!)
+  else await student.answer(answer)
   return student.cases()
 }
 
@@ -144,4 +151,16 @@ export function testFeedback<S extends StepSchema, B, A>(tested: TestedStep<S, B
       }
     }
   })
+}
+
+/**
+ * Tests the feedback of each step a module exports whose feedback `feedback({…})` made, as `testFeedback` does:
+ * a `.step` file's cases, each with the answers that lead to it, are its tests.
+ */
+export function testFeedbacks(module: Record<string, unknown>) {
+  for (const value of Object.values(module)) {
+    const step = value as Partial<AnyStep> | undefined
+    if (typeof value === 'function' && findSpec(step?.config?.feedback))
+      testFeedback(value as unknown as Parameters<typeof testFeedback>[0])
+  }
 }

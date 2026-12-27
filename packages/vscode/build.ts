@@ -1,7 +1,8 @@
-// The extension as one CommonJS file, as VS Code loads it, with all it imports but VS Code's API.
-// And the tests that VS Code runs (`e2e/run.ts`), which the package leaves out.
+// The extension as one CommonJS file, as VS Code loads it, with all it imports but VS Code's API,
+// the language server of `.step` files that it starts (`packages/step/server.ts`),
+// and the tests that VS Code runs (`e2e/run.ts`), which the package leaves out.
 const result = await Bun.build({
-  entrypoints: ['./src/extension.ts', './e2e/suite.ts'],
+  entrypoints: ['./src/extension.ts', '../step/server.ts', './e2e/suite.ts'],
   naming: { entry: '[name].js' },
   outdir: './dist',
   target: 'node',
@@ -20,6 +21,7 @@ const files = {
   'mdx-math': grammars.mdxMath,
   'mdx-directives': grammars.mdxDirectives,
   'tex-template': grammars.texTemplate,
+  step: grammars.stepLanguage,
 }
 for (const [file, { name, injectTo, ...grammar }] of Object.entries(files))
   await Bun.write(`./syntaxes/${file}.json`, JSON.stringify(grammar, null, 2))

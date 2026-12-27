@@ -1,9 +1,6 @@
 import { answers, Preview } from '@learning/core'
-import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import {
-  CoordinatePythagoras,
-  RightAngleVertex,
-} from '@learning/exercises/math/geometry/CoordinatePythagoras'
+import { CoordinatePythagoras } from '@learning/exercises/math/geometry/CoordinatePythagoras'
+import { RightAngleVertex } from '@learning/exercises/math/geometry/distance'
 import {
   Pythagoras,
   PythagorasEquation,
@@ -13,6 +10,7 @@ import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTrian
 import { AngleRelation } from '@learning/exercises/math/geometry/TrigonometricRatios'
 import { VectorArrow, VectorFromPoints } from '@learning/exercises/math/geometry/VectorComponents'
 import { VectorNorm } from '@learning/exercises/math/geometry/VectorNorm'
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 
 export const PythagorasNear = () => (
   <Preview turns={[answers(Pythagoras, '-5')]}>
@@ -171,8 +169,8 @@ export const VectorNormPythagoras = () => (
 export const VectorFromPointsMistake = () => (
   <Preview
     turns={[
-      answers(VectorFromPoints, { x: '5', y: '0' }),
-      answers(VectorFromPoints, { x: '3', y: '4' }),
+      answers(VectorFromPoints, { attemptX: '5', attemptY: '0' }),
+      answers(VectorFromPoints, { attemptX: '3', attemptY: '4' }),
     ]}
   >
     <VectorFromPoints id="gallery-vector-from-points" A={['1', '-2']} B={['4', '2']} />
