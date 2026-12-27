@@ -1,2 +1,6 @@
 # LF everywhere, a Windows checkout included: the dev container runs its shell scripts with bash, which a CRLF breaks.
 * text=auto eol=lf
+
+# GitHub highlights only the languages Linguist knows: Pug's grammar, by indentation, colors a .step file's keywords,
+# values and tags best, and French apostrophes don't open strings there. Not counted as Pug in the repository's languages.
+*.step linguist-language=Pug linguist-detectable=false
