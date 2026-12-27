@@ -134,6 +134,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
   `correct` under `feedback` says something after a right answer, when its `when` holds; an `explain` without `when` follows any wrong one.
+  A feedback writes `answer`, `accept`, `exampleData`, its values and the final question `ask` above its cases, which the compiler checks.
   A case says first what it is, `description`, `possible if`, `when` and `example`, then what the coach does, in the order the student meets it (`tell` or `hint`, the steps, `tip`): the compiler refuses the first ones written lower.
   A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
   Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.

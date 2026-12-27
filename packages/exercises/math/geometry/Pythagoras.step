@@ -65,6 +65,8 @@ step PythagorasEquation
     exampleData { a: '3', b: '4', names: 'pqr' }
     accept { attempt: '3^2 + 4^2 = r^2' }
 
+    ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?
+
     mistake hypotenuse
       description J'ai pris un côté de l'angle droit pour l'hypoténuse
       when
@@ -74,8 +76,6 @@ step PythagorasEquation
       tip #markHypotenuse
       ask OppositeSide { a, b, c, names, rotation }
       say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
-
-    ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?
 
     guide water
       example { attempt: 'r = p + q' }

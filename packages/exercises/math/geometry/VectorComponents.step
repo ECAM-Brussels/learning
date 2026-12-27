@@ -38,6 +38,8 @@ step VectorFromPoints
     answer { attemptX: expectedX, attemptY: expectedY }
     exampleData { A: ['1', '-2'], B: ['4', '2'] }
 
+    ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
+
     mistake reversed
       description J'ai soustrait les coordonnées de $B$ de celles de $A$
       when gaveVector({ attemptX, attemptY }, A.subtract(B))
@@ -56,8 +58,6 @@ step VectorFromPoints
       when gaveVector({ attemptX, attemptY }, B)
       example { attemptX: '4', attemptY: '2' }
       tip Suis la flèche de $A$ à $B$ sur le quadrillage.
-
-    ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
     guide follow-the-arrow
       when drawable(A) && drawable(B)

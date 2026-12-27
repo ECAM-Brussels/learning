@@ -611,6 +611,30 @@ describe('the mistakes a .step file could hide', () => {
     )
   })
 
+  test('a feedback says what holds for every answer before its cases', () => {
+    const source = [
+      ...step('S', [
+        'feedback',
+        '  mistake doubled',
+        '    when attempt.isEqual(2)',
+        "    example { attempt: '2' }",
+        '    hint Le double.',
+        '  ask D’où venait cette réponse\u202f?',
+        '  gap = attempt.subtract(1)',
+        '  guide g',
+        "    example { attempt: '3' }",
+        '    say Il manque $#gap$.',
+      ]),
+      '',
+    ].join('\n')
+    const errors: StepError[] = []
+    compileStep(source, 'S.step', (error) => errors.push(error))
+    expect(errors.map((error) => [error.message.split(':')[0], error.offset])).toEqual([
+      ['Write `ask` above `mistake doubled`', source.indexOf('  ask') + 2],
+      ['Write `gap = …` above `mistake doubled`', source.indexOf('gap')],
+    ])
+  })
+
   test('a value of a case may be computed anywhere among its clauses', () => {
     const code = compile(
       [],
@@ -982,7 +1006,9 @@ describe('what a .step file no longer has to write', () => {
     expect(compile(step(mistake, 'attempt <F /> [attempt]'))).toContain(
       "ask: (scope) => <>Tu avais d'abord trouvé {$tex`${scope.attempt}`}.",
     )
-    expect(compile(step([...mistake, '  ask Pourquoi\u202f?']))).not.toContain("Tu avais d'abord")
+    expect(compile(step(['feedback', '  ask Pourquoi\u202f?', ...mistake.slice(1)]))).not.toContain(
+      "Tu avais d'abord",
+    )
   })
 
   test('a migration that renames inputs is written as such', () => {

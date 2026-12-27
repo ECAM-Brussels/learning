@@ -72,6 +72,10 @@ function splitConditions(text: string) {
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
 const blocks = new Set(['step', 'fragment', 'exercise', 'text'])
 
+/** What a feedback says of every answer, written above its cases. */
+const feedbackHeader = new Set(['answer', 'accept', 'exampleData', 'ask'])
+const feedbackCases = new Set(['mistake', 'guide', 'explain'])
+
 /** The clauses that say which case of a feedback this is, written before what the coach does. */
 const caseIdentity = new Set(['description', 'possible if', 'when', 'example'])
 
@@ -871,6 +875,23 @@ export function compileStep(
     }
   }
 
+  /**
+   * Reports what the whole feedback says, its answer, the answers it accepts, its examples' data, its values and its final question,
+   * written below its first case: a reader learns what is right before the cases of what is wrong.
+   */
+  const refuseLateHeader = (lines: Line[]) => {
+    const first = lines.find((line) => feedbackCases.has(line.keyword))
+    if (!first) return
+    for (const line of lines.slice(lines.indexOf(first)))
+      if (feedbackHeader.has(line.keyword) || readDefinition(source, line))
+        report(
+          new StepError(
+            `Write \`${readDefinition(source, line) ? `${line.keyword} = …` : line.keyword}\` above \`${first.keyword} ${first.rest}\`: what the feedback says of every answer comes before its cases`,
+            line.start,
+          ),
+        )
+  }
+
   /** The `scaffold` of the feedback being compiled. */
   let scaffold: Line | undefined
 
@@ -1015,6 +1036,7 @@ export function compileStep(
   const feedback = (block: Line, inherited: Definition[] = []) => {
     const lines = block.children
     scaffold = undefined
+    refuseLateHeader(lines)
     const shared = lines.find((l) => l.keyword === 'exampleData')
     if (shared && !inputNames)
       fail("A derived step's examples write their data: its inputs are its base's", shared.start)

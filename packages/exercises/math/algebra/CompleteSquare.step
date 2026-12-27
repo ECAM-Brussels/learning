@@ -41,6 +41,9 @@ step CompleteSquare
     answer { attempt: expected }
     exampleData { expr: 'x^2 + 6x + 1' }
 
+    xTerms = writeXTerms(canonical.a, canonical.b, variable)
+    monicTerms = writeXTerms(parse('1'), canonical.b.divide(canonical.a).simplify(), variable)
+
     mistake not-completed
       when attempt.isEqual(expr) && attempt.count(variable) !== 1
       example { attempt: 'x(x + 6) + 1' }
@@ -74,9 +77,6 @@ step CompleteSquare
       example { expr: '2x^2 + 4x + 5', attempt: '(x + 2)^2 + 1' }
       hint Le coefficient de $#variable^2$ est $#canonical.a$ : où est-il dans ta réponse ?
       tip Mets d'abord le coefficient de $#variable^2$ en évidence, puis complète le carré dans la parenthèse.
-
-    xTerms = writeXTerms(canonical.a, canonical.b, variable)
-    monicTerms = writeXTerms(parse('1'), canonical.b.divide(canonical.a).simplify(), variable)
 
     guide build-the-square
       example { attempt: '(x + 1)^2' }
