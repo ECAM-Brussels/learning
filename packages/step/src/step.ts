@@ -355,6 +355,7 @@ export function createStepCompiler(
       `${name}Data`,
       undefined,
       before?.keyword.startsWith('/**') ? before : undefined,
+      false,
     )
   }
 

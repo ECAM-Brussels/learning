@@ -16,7 +16,11 @@ export function createDataCompiler(c: Context, fieldCompiler: FieldCompiler) {
   /** Whether an expression reads the data, rather than the module only. */
   const readsData = (text: string) => c.readScopeOf(text).names.length > 0
 
-  const block = (line: Line, name: string, nameAt?: number, doc?: Line) => {
+  /**
+   * `shared` is a top-level `data Name`, which other code reads or nothing does:
+   * a step's own data is exported for whatever needs it, marked public so that knip doesn't report it.
+   */
+  const block = (line: Line, name: string, nameAt?: number, doc?: Line, shared = true) => {
     const lines = line.children
     const spread = lines[0]?.keyword.startsWith('...') ? lines[0] : undefined
     for (const other of lines.slice(1))
@@ -29,7 +33,12 @@ export function createDataCompiler(c: Context, fieldCompiler: FieldCompiler) {
     const moduleReads = c.block.moduleReads
     c.block.moduleReads = undefined
 
-    if (doc) c.out.emit(source.slice(doc.start, lastLine(doc).end), doc.start, true).emit('\n')
+    if (doc) {
+      const text = source.slice(doc.start, lastLine(doc).end)
+      if (shared) c.out.emit(text, doc.start, true)
+      else c.out.emit(text.replace(/\s*\*\/$/, ''), doc.start, true).emit('\n * @public\n */')
+      c.out.emit('\n')
+    } else if (!shared) c.out.emit('/** @public */\n')
     c.out.emit('export const ', line.start)
     if (nameAt === undefined) c.out.emit(name)
     else c.out.emit(name, nameAt, true)

@@ -285,6 +285,12 @@ export const stepLanguage: LanguageRegistration = {
       patterns: [
         { include: '#comment' },
         {
+          // A doc above a data block or a field, `/** The coordinates of A. */`, which prose would read as bold.
+          begin: '^\\s+/\\*\\*',
+          end: '\\*/',
+          name: 'comment.block.documentation.step',
+        },
+        {
           // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
           begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
           end: '$',

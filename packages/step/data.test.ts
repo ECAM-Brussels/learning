@@ -113,7 +113,7 @@ describe('a data block', () => {
 
   test('writes the comment above it on the data it exports', () => {
     const code = compile(step(['a: number'], '  /** What a page gives. */\n  data'))
-    expect(code).toContain('/** What a page gives. */\nexport const SData')
+    expect(code).toContain('/** What a page gives.\n * @public\n */\nexport const SData')
   })
 })
 
