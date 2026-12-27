@@ -3,6 +3,7 @@ import {
   CourseProgress,
   Fa,
   ProgressLegend,
+  Skeleton,
   statusColors,
   useStatusLabel,
 } from '@learning/components'
@@ -58,6 +59,42 @@ export function Identity(props: { name: string; email: string; role?: string }) 
         <p class="truncate text-gray-500">{props.email}</p>
       </div>
     </header>
+  )
+}
+
+/** What stands for `ProgressView` while it loads: its summary's tiles, then its two columns. */
+export function ProgressSkeleton(props: { label: string }) {
+  return (
+    <Skeleton label={props.label}>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Skeleton.Bar class="h-20 rounded-xl" />
+        <Skeleton.Bar class="h-20 rounded-xl" />
+        <Skeleton.Bar class="h-20 rounded-xl" />
+        <Skeleton.Bar class="h-20 rounded-xl" />
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Skeleton.Bar class="h-48 rounded-xl" />
+        <Skeleton.Bar class="h-48 rounded-xl" />
+      </div>
+    </Skeleton>
+  )
+}
+
+/** What stands for a student's profile while it loads: their identity, then their progress. */
+export function ProfileSkeleton() {
+  return (
+    <div>
+      <div class="mb-8 flex items-center gap-5 p-8" aria-hidden="true">
+        <Skeleton.Bar class="size-16 shrink-0 rounded-full" />
+        <div class="flex flex-1 flex-col gap-2">
+          <Skeleton.Bar class="h-8 w-64 max-w-full" />
+          <Skeleton.Bar class="w-48 max-w-full" />
+        </div>
+      </div>
+      <div class="px-8">
+        <ProgressSkeleton label="Chargement du profil" />
+      </div>
+    </div>
   )
 }
 

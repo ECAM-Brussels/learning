@@ -68,7 +68,7 @@ describe('Exam', () => {
         </Exam>
       </Loading>
     ))
-    expect(await screen.findByText('Chargement du test...')).toBeInTheDocument()
+    expect(await screen.findByText('Chargement du test')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Interrogation' })).toBeInTheDocument()
     user.resolve({ id: 'user' })
     expect(await screen.findByRole('textbox')).toBeInTheDocument()

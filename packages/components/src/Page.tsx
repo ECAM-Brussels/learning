@@ -13,7 +13,7 @@ import {
   type Accessor,
   type ParentComponent,
 } from 'solid-js'
-import { Boundary } from './Boundary'
+import { Boundary, Skeleton } from './Boundary'
 import { cn } from './classes'
 import { RendersWhenNear } from './ClientOnly'
 import { Fa } from './Fa'
@@ -39,13 +39,13 @@ const labels = {
     show: 'Afficher la table des matières',
     hide: 'Masquer la table des matières',
     contents: 'Table des matières',
-    loading: 'Chargement de la page...',
+    loading: 'Chargement de la page',
   },
   en: {
     show: 'Show the table of contents',
     hide: 'Hide the table of contents',
     contents: 'Contents',
-    loading: 'Loading the page...',
+    loading: 'Loading the page',
   },
 } satisfies Record<Lang, Record<string, string>>
 
@@ -185,7 +185,19 @@ export const Page: ParentComponent<{
           >
             <TOCContext value={context}>
               <RendersWhenNear value={true}>
-                <Boundary fallback={label().loading}>{props.children}</Boundary>
+                <Boundary
+                  fallback={
+                    <Skeleton label={label().loading} class="mt-2">
+                      <Skeleton.Bar class="mb-3 h-9 w-2/3" />
+                      <Skeleton.Bar />
+                      <Skeleton.Bar class="w-11/12" />
+                      <Skeleton.Bar class="w-4/5" />
+                      <Skeleton.Bar class="mt-4 h-40" />
+                    </Skeleton>
+                  }
+                >
+                  {props.children}
+                </Boundary>
               </RendersWhenNear>
             </TOCContext>
           </MDXProvider>

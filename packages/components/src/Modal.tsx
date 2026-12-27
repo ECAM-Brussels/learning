@@ -13,8 +13,8 @@ export function Modal(props: {
   trigger: JSX.Element
   title: JSX.Element
   children: JSX.Element
-  /** Shown while the content is loading. */
-  fallback?: JSX.Element
+  /** What loads, beside a spinner while it does: `Chargement des statistiques`. */
+  loading?: string
   /** Classes of the button, replacing its default look. */
   triggerClass?: JSX.ClassValue
   /** Width class of the dialog, replacing `max-w-2xl`. */
@@ -59,7 +59,7 @@ export function Modal(props: {
           </button>
         </div>
         <Show when={open()}>
-          <Boundary fallback={props.fallback ?? 'Chargement...'}>{props.children}</Boundary>
+          <Boundary loading={props.loading ?? true}>{props.children}</Boundary>
         </Show>
       </dialog>
     </>

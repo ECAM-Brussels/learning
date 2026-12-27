@@ -4,7 +4,7 @@ import { useParams } from '@solidjs/router'
 import { defineFileRoute } from '@solidjs/router/fs'
 import { createMemo, Show } from 'solid-js'
 import { paths } from '../../router'
-import { Identity, ProgressView } from '../_profile'
+import { Identity, ProfileSkeleton, ProgressView } from '../_profile'
 
 export const route = defineFileRoute('/students/:id', {
   preload({ params }) {
@@ -26,7 +26,7 @@ export default function StudentProfile() {
               <p class="p-8">Seul·es les enseignant·es peuvent voir le profil des étudiant·es.</p>
             }
           >
-            <Boundary fallback={<p class="p-8 text-gray-500">Chargement du profil...</p>}>
+            <Boundary fallback={<ProfileSkeleton />}>
               <Student id={params.id} />
             </Boundary>
           </Show>

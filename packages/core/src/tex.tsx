@@ -27,12 +27,21 @@ function Tex(props: {
   })
   const displayMode = createMemo(() => isDisplayedTex(latex(), props.displayMode))
   return (
+    // Inline, as the formula is, in its sentence: what went wrong shows on hover, and in the console.
     <Errored
-      fallback={
-        <span class="border border-red-900 px-1 text-red-900">
-          Erreur lors de l'affichage de la formule
-        </span>
-      }
+      fallback={(error) => {
+        const thrown = error()
+        console.error(thrown)
+        return (
+          <span
+            role="alert"
+            title={thrown instanceof Error ? thrown.message : String(thrown)}
+            class="rounded-sm border border-red-300 bg-red-50 px-1 text-red-900"
+          >
+            Erreur lors de l'affichage de la formule
+          </span>
+        )
+      }}
     >
       <Loading>
         <Latex value={latex()} displayMode={displayMode()} />

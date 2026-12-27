@@ -145,7 +145,7 @@ function SequenceBody<T extends object>(props: SequenceProps<T>) {
   return (
     <OptionsContext value={rawOptions}>
       <div ref={anchor} id={exerciseAnchor(props.id)} class="scroll-mt-4">
-        <Boundary fallback="Chargement des exercices...">
+        <Boundary fallback={<ExercisePlaceholder />}>
           {'children' in props ? (
             <WrittenPages
               sequence={sequence()}
@@ -258,7 +258,7 @@ function MadePages<T extends object>(props: {
           generated: true,
         })}
       >
-        <Boundary fallback="Chargement de l'exercice...">
+        <Boundary fallback={<ExercisePlaceholder />}>
           {'exercise' in props.exercises ? (
             <DrawnExercise exercises={props.exercises} next={next} />
           ) : (

@@ -35,7 +35,7 @@ export function ExerciseStats(props: { watch: () => AsyncIterable<Stats> }) {
       trigger="Montrer les statistiques de cet exercice"
       title="Statistiques de l'exercice"
       triggerClass={toolClass}
-      fallback="Chargement des statistiques..."
+      loading="Chargement des statistiques"
     >
       <StatsContent watch={props.watch} />
     </Modal>
@@ -48,7 +48,7 @@ export function SequenceStats(props: { fetch: () => Promise<StudentProgress[]> }
       trigger="Montrer la progression des étudiant·es"
       title="Progression des étudiant·es"
       triggerClass={linkClass}
-      fallback="Chargement des statistiques..."
+      loading="Chargement des statistiques"
       width="max-w-4xl"
     >
       <SequenceTable fetch={props.fetch} />

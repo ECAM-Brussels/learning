@@ -96,7 +96,7 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
   const anchor = () => (!inherited && props.id ? exerciseAnchor(props.id) : undefined)
   return (
     <ClientOnly fallback={<ExercisePlaceholder />} whenNear id={anchor()}>
-      <Errored fallback={(err) => <ErrorFallback error={err()} />}>
+      <Errored fallback={(err, reset) => <ErrorFallback error={err()} reset={reset} />}>
         {/*
           What the body reads outside the step's own boundaries, such as whether to show its tools, waits here, not the page.
           A step within another, or within a sequence, waits in the boundary they have around it:
@@ -232,7 +232,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
     >
       {/* Hovering the step or its tools shows its tools (`toolClass`), not those of the steps in its feedback. */}
       <div class="group/step">
-        <StepBoundary step={boundary} fallback="Chargement de l'exercice...">
+        <StepBoundary step={boundary} fallback={<ExercisePlaceholder />}>
           <Form
             class={[
               'relative mb-4 rounded-2xl border-l-4 p-5 pl-6 ring-1 transition-shadow',
@@ -339,7 +339,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
         </div>
       </div>
       <Show when={step.submitted && options().showFeedback}>
-        <StepBoundary step={boundary} fallback="Chargement du feedback..." offset={1}>
+        <StepBoundary step={boundary} loading="Chargement du feedback" offset={1}>
           <Feedback
             data={saved.data()}
             computed={answered()}

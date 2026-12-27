@@ -3,7 +3,8 @@ import { mock } from 'bun:test'
 
 /** The components exercises use, without the editors and renderers that need a real browser. */
 await mock.module('@learning/components', async () => {
-  const { Boundary, ErrorFallback } = await import('../../../components/src/Boundary')
+  const { Boundary, ErrorFallback, Pending, Skeleton } =
+    await import('../../../components/src/Boundary')
   const { ClientOnly } = await import('../../../components/src/ClientOnly')
   const { Form } = await import('../../../components/src/Form')
   const { FeedbackContext } = await import('../../../components/src/FeedbackContext')
@@ -63,6 +64,8 @@ await mock.module('@learning/components', async () => {
     Question,
     Coach,
     Boundary,
+    Pending,
+    Skeleton,
     ClientOnly,
     Figure,
     GraphDiagram,

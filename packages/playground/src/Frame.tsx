@@ -2,6 +2,7 @@ import * as components from '@learning/components'
 import {
   AnnotationsContext,
   Deck,
+  ErrorFallback,
   Formula,
   Highlight,
   PageRecorder,
@@ -268,15 +269,10 @@ export function ShownPage(props: {
         <PageRecorder value={null}>
           <MDXProvider components={props.components}>
             <Errored
-              fallback={(error) => {
+              fallback={(error, reset) => {
                 const thrown = error()
-                const text = thrown instanceof Error ? thrown.message : String(thrown)
-                props.onError?.(text)
-                return (
-                  <p role="alert" class="text-red-800">
-                    {text}
-                  </p>
-                )
+                props.onError?.(thrown instanceof Error ? thrown.message : String(thrown))
+                return <ErrorFallback error={thrown} reset={reset} />
               }}
             >
               <Loading>

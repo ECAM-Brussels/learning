@@ -21,7 +21,9 @@ export type BoundaryStep = {
  */
 export function StepBoundary(props: {
   step: BoundaryStep
+  /** What stands for the step while it loads, such as its placeholder; or `loading`, what loads, beside a spinner. */
   fallback?: JSX.Element
+  loading?: string
   children?: JSX.Element
   offset?: number
 }) {
@@ -57,7 +59,12 @@ export function StepBoundary(props: {
           }}
         >
           <SkillContext value={null}>
-            <Boundary fallback={props.fallback}>{props.children}</Boundary>
+            <Show
+              when={props.loading}
+              fallback={<Boundary fallback={props.fallback}>{props.children}</Boundary>}
+            >
+              {(loading) => <Boundary loading={loading()}>{props.children}</Boundary>}
+            </Show>
           </SkillContext>
         </FeedbackContext>
       </OptionsContext>

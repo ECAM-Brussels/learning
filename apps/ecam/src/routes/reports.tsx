@@ -1,4 +1,4 @@
-import { Boundary, Meta, tw } from '@learning/components'
+import { Boundary, Meta, Skeleton, tw } from '@learning/components'
 import { exerciseAnchor, formatAnswer, listReports, type GradingReport } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, For, Show } from 'solid-js'
@@ -37,7 +37,14 @@ export default function Reports() {
             Tous
           </a>
         </nav>
-        <Boundary fallback={<p class="text-gray-500">Chargement des signalements...</p>}>
+        <Boundary
+          fallback={
+            <Skeleton label="Chargement des signalements">
+              <Skeleton.Bar class="h-24 rounded-xl" />
+              <Skeleton.Bar class="h-24 rounded-xl" />
+            </Skeleton>
+          }
+        >
           <List status={params.all ? 'all' : 'open'} />
         </Boundary>
       </main>

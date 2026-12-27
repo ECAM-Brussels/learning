@@ -1,5 +1,5 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { Boundary, Fa, Meta, tw } from '@learning/components'
+import { Boundary, Fa, Meta, Skeleton, tw } from '@learning/components'
 import { getStudents, hasPermissions, type PageEntry, type Student } from '@learning/core'
 import { useSearchParams, type RouteDefinition } from '@solidjs/router'
 import { createMemo, createSignal, For, Show } from 'solid-js'
@@ -37,7 +37,16 @@ export default function Students() {
             fallback={<p>Seul·es les enseignant·es peuvent voir le profil des étudiant·es.</p>}
           >
             <Courses current={params.course} />
-            <Boundary fallback={<p class="text-gray-500">Chargement des étudiant·es...</p>}>
+            <Boundary
+              fallback={
+                <Skeleton label="Chargement des étudiant·es">
+                  <Skeleton.Bar class="h-10" />
+                  <Skeleton.Bar class="h-10" />
+                  <Skeleton.Bar class="h-10" />
+                  <Skeleton.Bar class="h-10" />
+                </Skeleton>
+              }
+            >
               <Show when={params.course} fallback={<Directory />}>
                 {(course) => <CourseTable course={course()} />}
               </Show>

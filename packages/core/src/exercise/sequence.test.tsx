@@ -103,7 +103,9 @@ describe('Sequence with static children', () => {
       ),
     ).toBe(true)
     // A pending child suspends a boundary inside the sequence, not one above it
-    expect(await screen.findByText(/^Chargement/)).toBeInTheDocument()
+    expect(
+      await screen.findAllByRole('status', { name: "Chargement de l'exercice" }),
+    ).not.toHaveLength(0)
     resolve('ready')
     await waitFor(() => expect(screen.getAllByTestId('question')[0]).toHaveTextContent('#0 ready'))
     expect(created).toHaveLength(2)

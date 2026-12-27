@@ -32,7 +32,7 @@ export function Regrade(props: { scope: RegradeScope; grade: GradeSaved }) {
       // Open reports are news for the teacher: always shown.
       triggerClass={open() > 0 ? cn(linkClass, 'font-bold text-amber-700') : toolClass}
       title="Recorriger l'exercice"
-      fallback="Chargement..."
+      loading="Chargement des signalements"
       width="max-w-4xl"
     >
       <div class="flex flex-col gap-6">

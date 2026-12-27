@@ -201,6 +201,10 @@ These rules hold whatever the task:
   edit the `.step` and run `bun run steps`, never the `.step.tsx`, which `packages/step`'s tests check is up to date.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
+  A `Boundary` says what loads with `loading="Chargement du test"`, beside a spinner, never with bare text,
+  and a large block, such as a list or a profile, stands as a `Skeleton` of its layout (`fallback`);
+  its errors show `ErrorFallback`, which says what failed and tries again.
+  A raw `Loading` is only for what keeps showing while it waits, inline, such as a formula or a mark.
 - Reading an async memo waits for it under the nearest `Loading`, never giving an empty value while it loads:
   wrap it in `Show` only when its value itself can be missing (`null`, `undefined`, `false`), never to wait for it.
 - A step reads as what it asks and how it guides, for a human:
