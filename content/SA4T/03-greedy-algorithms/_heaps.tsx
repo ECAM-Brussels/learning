@@ -1,6 +1,6 @@
 import { TreeDiagram, type TreeNode } from '@learning/components'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-export { JobsWithHeap } from './_heaps.step.tsx'
+export { JobsWithHeap } from './_heaps.step'
 
 const HEAP = [1, 3, 5, 7, 4, 8, 6, 9]
 

@@ -8,9 +8,8 @@ Un exercice écrit en TypeScript mêle ce qu'il demande à la façon de le progr
 `createStep`, des fonctions, des accolades.
 Un fichier `.step` n'en garde que ce qu'il demande et la façon dont il guide,
 une clause par ligne,
-et se compile en un fichier TypeScript à côté de lui :
-`AxisLength.step` donne `AxisLength.step.tsx`,
-que la page importe comme tout autre exercice.
+et se compile en TypeScript quand le site ou les tests le chargent :
+la page l'importe comme tout autre exercice, `import { AxisLength } from './AxisLength.step'`.
 TypeScript vérifie ce fichier comme le reste :
 un nom mal écrit est souligné dans le fichier `.step` lui-même, à sa place.
 
@@ -84,8 +83,8 @@ export const findAxis = (P: Vector, Q: Vector) => axes[findDiffering(P, Q)[0] as
 Le commentaire `/** … */` au-dessus d'une fonction est ce que l'éditeur montre au survol de son nom,
 là où l'exercice l'utilise :
 il dit ce qu'elle calcule, avec un exemple, pour un·e enseignant·e qui ne lit pas son code.
-Une fonction dont un autre exercice a besoin s'exporte (`export`), et il l'importe du fichier compilé,
-`import { identityLetters } from './RemarkableIdentity.step.tsx'`.
+Une fonction dont un autre exercice a besoin s'exporte (`export`), et il l'importe du fichier `.step`,
+`import { identityLetters } from './RemarkableIdentity.step'`.
 Le schéma des données (`data`) les vérifie et complète ce que la page omet ;
 ce que l'exercice en calcule, comme la réponse attendue,
 est une valeur, `nom = expression`, écrite à côté de ce qui la lit.
@@ -370,12 +369,12 @@ le survol d'un nom en donne le type, là où une valeur est définie aussi, et c
 `#` propose les noms de l'exercice (ses données, ce qu'il calcule) et ceux du fichier (`findAxis`),
 `#P.` ce qu'on peut lire de `P`, et `[` sur la ligne de réponse les réponses de l'exercice,
 et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.
-Chaque enregistrement le compile.
-Ailleurs, `bun run steps` compile tous les fichiers `.step`,
-et `bun run typecheck` les vérifie avec le reste du dépôt.
+`bun run typecheck` les vérifie avec le reste du dépôt.
 Le compilateur vérifie aussi la typographie et l'écriture inclusive des textes, en français,
 comme ESLint ailleurs : une espace normale avant `?`, ou un nom de personne au masculin seul, est une erreur.
 Pour afficher une partie d'un énoncé à une condition, on écrit `if`, comme pour un texte, plutôt que `<Show>`.
-Le fichier `.step.tsx` est commité avec le fichier `.step` :
-les tests de `packages/step` échouent en CI s'il ne correspond plus.
-On ne le modifie jamais à la main.
+L'extension écrit aussi, à côté de chaque fichier `.step`, le fichier `.step.tsx` qu'il donne,
+dès qu'un fichier `.step` change,
+pour que l'éditeur connaisse ses exercices dans les pages qui l'importent ;
+`bun run steps` en fait autant sans VS Code.
+Git l'ignore : on ne le commite pas, et on ne le modifie jamais à la main.

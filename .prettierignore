@@ -11,5 +11,5 @@ apps/ecam/src/pages.json
 # Written by `bun run db:generate`
 packages/db/drizzle
 
-# Compiled from the `.step` file beside each (`bun run steps`), which `packages/step` checks is up to date
+# Compiled from the `.step` file beside each, for editors (`bun run steps`)
 **/*.step.tsx

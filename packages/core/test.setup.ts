@@ -1,3 +1,4 @@
+import '@learning/step/bun'
 import { mock } from 'bun:test'
 import '../components/test.setup'
 import { loadRootEnv, watchSymapi } from './symapi.testing'

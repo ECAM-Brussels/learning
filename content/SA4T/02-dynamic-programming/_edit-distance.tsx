@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { EditDistance, EditPath } from './_edit-distance.step.tsx'
+import { EditDistance, EditPath } from './_edit-distance.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const EditDistanceSequence = () => (

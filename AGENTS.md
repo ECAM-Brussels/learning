@@ -197,8 +197,9 @@ These rules hold whatever the task:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`.
 - Declare steps at module level, never inside a component.
-- A step written as a `.step` file (`packages/step`) compiles to the `.step.tsx` beside it, which is committed with it:
-  edit the `.step` and run `bun run steps`, never the `.step.tsx`, which `packages/step`'s tests check is up to date.
+- A step written as a `.step` file (`packages/step`) is imported as itself (`./X.step`): Vite and the tests compile it as they load it.
+  The `.step.tsx` beside it, which git ignores, is for the editor's TypeScript and ESLint only,
+  written by `bun run steps`, VS Code's extension and `bun run lint`: never edit or commit it.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
   A `Boundary` says what loads with `loading="Chargement du test"`, beside a spinner, never with bare text,

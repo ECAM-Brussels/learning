@@ -36,7 +36,8 @@ const imported = Object.values(imports).flatMap((names) =>
 const blocks = new Set(['step', 'fragment', 'exercise', 'text'])
 
 /**
- * Compiles a `.step` file to the TypeScript module beside it, `.step.tsx`:
+ * Compiles a `.step` file to TypeScript, which Vite and the tests load in its place (`load.ts`),
+ * and which editors read in the `.step.tsx` beside it (`bun run steps`):
  * its TypeScript as it is, and each `step` and `fragment` block as the `createStep` or `fragment` it stands for.
  * The returned builder maps each offset of the code back to the file, to report TypeScript's errors there.
  * It throws a `StepError` at the file's first mistake;
@@ -67,7 +68,7 @@ export function compileStep(
   for (const name of imported) known.add(name)
 
   out.emit(
-    `// Generated from ${file} by @learning/step: edit that file, then run \`bun run steps\`.\n` +
+    `// Compiled from ${file} by @learning/step, for editors and ESLint: edit that file.\n` +
       Object.entries(imports)
         .map(
           ([module, names]) =>

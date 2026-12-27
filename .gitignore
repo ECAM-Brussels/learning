@@ -37,3 +37,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 lcov.info
 db-data
 apps/ecam/e2e/artifacts/
+
+# Compiled from the `.step` file beside each, for editors whose TypeScript reads no `.step` file (packages/step)
+*.step.tsx

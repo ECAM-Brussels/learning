@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Contains, CountInversions, Maximum, Power } from './_problems.step.tsx'
+import { Contains, CountInversions, Maximum, Power } from './_problems.step'
 
 /** The exercise, then its complexity. */
 export const MaximumSequence = () => (

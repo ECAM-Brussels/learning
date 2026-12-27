@@ -2,7 +2,7 @@ import { GraphDiagram } from '@learning/components'
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { ByHandTable, type WeightedGraph } from './_graphs'
-import { Prim } from './_prim.step.tsx'
+import { Prim } from './_prim.step'
 
 /** Prim from A adds C, B, D, F, G, E, without a tie; its tree, of weight 15, differs from Dijkstra's. */
 export const NETWORK: WeightedGraph = {

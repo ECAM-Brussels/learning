@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { TopologicalSort } from './_topological-sort.step.tsx'
+import { TopologicalSort } from './_topological-sort.step'
 
 export const CLOTHES = {
   underwear: ['trousers', 'shoes'],

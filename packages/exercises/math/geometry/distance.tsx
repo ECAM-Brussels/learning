@@ -11,8 +11,8 @@ import {
 } from '@learning/core'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
-import { AxisLength } from './AxisLength.step.tsx'
-import { NegativeHint, Pythagoras, sizeCheck, SquareHint } from './Pythagoras.step.tsx'
+import { AxisLength } from './AxisLength.step'
+import { NegativeHint, Pythagoras, sizeCheck, SquareHint } from './Pythagoras.step'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)

@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { gives, schemas, vector, type Expression, type Vector } from '@learning/core'
 import { AxesFigure, buildRightTriangle, drawable, makeDistanceMistakes, scaffoldingEntries, scaffoldingIssue, withFigure } from './distance'
-import { VectorArrow } from './VectorComponents.step.tsx'
+import { VectorArrow } from './VectorComponents.step'
 
 /**
  * Asks for the exact norm of a vector of the plane,

@@ -2,7 +2,7 @@ import { Attempt } from '@learning/components'
 import { createStep, expr, tex, withVariable } from '@learning/core'
 import { Show } from 'solid-js'
 import { Simple } from '../Simple'
-import { Derivative } from './Derivative.step.tsx'
+import { Derivative } from './Derivative.step'
 
 /**
  * Asks for the value of a function's derivative at a point.

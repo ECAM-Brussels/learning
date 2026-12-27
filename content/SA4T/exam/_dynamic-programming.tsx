@@ -6,7 +6,7 @@ import {
   GridPaths,
   LongestPalindrome,
   Stairs,
-} from './_dynamic-programming.step.tsx'
+} from './_dynamic-programming.step'
 
 /** The answers to the five questions of session 2, folded away until a student opens them. */
 export function Hint(props: {

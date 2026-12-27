@@ -1,7 +1,7 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { DiffAtPoint, SecondDerivative } from './AutomaticDifferentiation.step.tsx'
+import { DiffAtPoint, SecondDerivative } from './AutomaticDifferentiation.step'
 
 setDefaultTimeout(120_000)
 

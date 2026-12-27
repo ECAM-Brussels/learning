@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { HasCycle } from './_cycles.step.tsx'
+import { HasCycle } from './_cycles.step'
 
 /** Which edges close a cycle, the code, its complexity, then undirected graphs. */
 export const Cycles = () => (

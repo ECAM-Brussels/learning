@@ -5,7 +5,7 @@ import {
   ParallelepipedVolume,
   PointDistance,
   VectorProjection,
-} from './_review.step.tsx'
+} from './_review.step'
 
 export function Review() {
   return (

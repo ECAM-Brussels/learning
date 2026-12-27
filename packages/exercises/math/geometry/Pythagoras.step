@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import { MultipleChoice, tex, expr, schemas, type Expression } from '@learning/core'
 import { PythagorasWater } from './PythagorasWater'
 import { sameTriangle, withNames, completeTriangle, known, namedTriangleEntries, RightTriangleFigure, triangleSchema, type Side, type SideNames, type Sides } from './RightTriangle'
-import { OppositeSide } from './TrigonometricRatios.step.tsx'
+import { OppositeSide } from './TrigonometricRatios.step'
 /**
  * Asks for the square of the missing side of a right triangle, given as for `Pythagoras`,
  * the theorem written in the names of its sides above its figure, to put the lengths in.

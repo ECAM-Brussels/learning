@@ -123,13 +123,15 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
   A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
-  It compiles to the `.step.tsx` beside it, which pages and other steps import (`./AxisLength.step.tsx`):
-  edit the `.step` only, run `bun run steps` (VS Code's extension does it on save), and commit both.
+  Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
+  (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.
+  That `.step.tsx` beside it is for the editor's TypeScript and ESLint only, and git ignores it:
+  `bun run steps` writes it (VS Code's extension, whenever a `.step` file changes, and `bun run lint`, first); never commit or edit it.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
   hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
   What the language has no clause for stays TypeScript, in the same file:
   imports at the top, and the step's functions, data schemas and components below a `helpers` line, after the steps,
-  never in a file of their own (no `X.helpers.tsx`); another step imports them from `./X.step.tsx`.
+  never in a file of their own (no `X.helpers.tsx`); another step imports them from `./X.step`.
   A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.

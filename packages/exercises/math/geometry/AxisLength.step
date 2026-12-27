@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { NegativeHint } from './Pythagoras.step.tsx'
+import { NegativeHint } from './Pythagoras.step'
 import { schemas, type Vector } from '@learning/core'
 
 /**
@@ -58,7 +58,7 @@ helpers
  * The two axes, each with how the coach names it and its coordinates:
  * `coordinates` « abscisses », `name` « l'axe des abscisses », `letter` `x`; then the same for the ordinates.
  */
-export const axes = [
+const axes = [
   { index: 0, coordinates: 'abscisses', name: "l'axe des abscisses", letter: 'x' },
   { index: 1, coordinates: 'ordonnées', name: "l'axe des ordonnées", letter: 'y' },
 ] as const

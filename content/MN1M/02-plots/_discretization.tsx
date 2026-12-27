@@ -1,6 +1,6 @@
 import { Sequence } from '@learning/core'
 import { dedent } from 'es-toolkit/string'
-import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step.tsx'
+import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step'
 
 /** Whether the points of `x` are evenly spaced. */
 export const uniform = dedent /* python */ `

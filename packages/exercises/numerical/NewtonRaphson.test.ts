@@ -1,7 +1,7 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { NewtonRaphson } from './NewtonRaphson.step.tsx'
+import { NewtonRaphson } from './NewtonRaphson.step'
 
 setDefaultTimeout(120_000)
 

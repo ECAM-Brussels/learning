@@ -5,7 +5,7 @@ import {
   JobSequencing,
   LargestNumber,
   SelectActivities,
-} from './_problems.step.tsx'
+} from './_problems.step'
 
 export const GreedyCoins = () => (
   <MultipleChoice

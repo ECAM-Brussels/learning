@@ -1,7 +1,7 @@
 import { grade } from '@learning/core/testing'
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { dedent } from 'es-toolkit/string'
-import { NumericalIntegral } from './NumericalIntegral.step.tsx'
+import { NumericalIntegral } from './NumericalIntegral.step'
 
 setDefaultTimeout(120_000)
 

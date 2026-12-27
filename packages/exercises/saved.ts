@@ -39,9 +39,10 @@ export function writeSaved(answers: SavedAnswer[]) {
 /** Every step of the package made by `createStep`, by its `name`, or else `module#export`, as `SavedAnswer` names it. */
 export async function findSteps() {
   const steps = new Map<string, unknown>()
-  const files = new Glob('**/*.tsx').scanSync({ cwd: import.meta.dir })
+  // A `.step` file's steps load from it, never from the `.step.tsx` an editor reads beside it, which git ignores.
+  const files = new Glob('**/*.{tsx,step}').scanSync({ cwd: import.meta.dir })
   for (const file of files) {
-    if (file.startsWith('node_modules/') || file.endsWith('.test.tsx')) continue
+    if (file.startsWith('node_modules/') || /\.(test|step)\.tsx$/.test(file)) continue
     const module = (await import(`${import.meta.dir}/${file}`)) as Record<string, unknown>
     for (const [name, value] of Object.entries(module)) {
       if (typeof value !== 'function' || !('config' in value)) continue

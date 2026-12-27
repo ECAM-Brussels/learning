@@ -1,7 +1,7 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
 import { For } from 'solid-js'
-import { MinThrows } from './_snakes-and-ladders.step.tsx'
+import { MinThrows } from './_snakes-and-ladders.step'
 
 const LADDERS = [
   [3, 22],

@@ -1,4 +1,5 @@
 import type { KnipConfig } from 'knip'
+import { compileStepToJs } from './packages/step/vite'
 
 // Every file of a page folder is a page, but those starting with `_` (besides `_layout`)
 // or with an extra dot, which pages import (AGENTS.md, "Where code goes").
@@ -37,8 +38,12 @@ function mdx(text: string) {
   return [...imports, ...members].join(';\n')
 }
 
+/** What knip reads of a `.step` file, which pages import as the file itself: its code, parsed as `.ts`, without JSX. */
+const step = async (text: string, path: string) => (await compileStepToJs(path, text, 'calls')).code
+
 export default {
   compilers: { mdx },
+  asyncCompilers: { step },
   ignoreBinaries: ['uv'],
   rules: {
     // A component that `clientOnly` loads is its module's default export, and its tests import it by name.

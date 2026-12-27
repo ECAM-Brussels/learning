@@ -1,6 +1,6 @@
 import { Sequence, tex } from '@learning/core'
 import { MultipleChoice } from '@learning/exercises/MultipleChoice'
-import { Lis, LisSequence } from './_lis.step.tsx'
+import { Lis, LisSequence } from './_lis.step'
 
 /** The exercise, its complexity, then its solution rebuilt from parent pointers. */
 export const LIS = () => (
