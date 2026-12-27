@@ -19,8 +19,18 @@ import { IdentityFigure, type IdentityKind } from './IdentityFigure'
 step RemarkableIdentity
   name math/algebra/RemarkableIdentity
   skill algebra/remarkable-identities
-  data RemarkableIdentityData
-  inputs { attemptA: 'expr', attemptB: 'expr' }
+  /**
+   * What a page gives this exercise: a polynomial and the identity it is,
+   * `<RemarkableIdentity expr="x^2 - 9" identity="a^2 - b^2" />`, which asks for `a = x` and `b = 3`.
+   */
+  data
+    /** The polynomial, such as `x^2 - 9`. */
+    expr: expr
+    /** The identity, written in `a` and `b`, such as `a^2 - b^2` or `a^2 + 2ab + b^2`. */
+    identity: expr
+  inputs
+    attemptA: expr
+    attemptB: expr
   letters = identityLetters(expr.unknowns())
   inLetters = identityFor(identity, expr)
   figure = findIdentityFigure(identity, expr)
@@ -74,17 +84,6 @@ step RemarkableIdentity
   migration rename a to attemptA, b to attemptB
 
 helpers
-
-/**
- * What a page gives this exercise: a polynomial and the identity it is,
- * `<RemarkableIdentity expr="x^2 - 9" identity="a^2 - b^2" />`, which asks for `a = x` and `b = 3`.
- */
-export const RemarkableIdentityData = {
-  /** The polynomial, such as `x^2 - 9`. */
-  expr: 'expr',
-  /** The identity, written in `a` and `b`, such as `a^2 - b^2` or `a^2 + 2ab + b^2`. */
-  identity: 'expr',
-} as const
 
 const pairs = [
   ['a', 'b'],

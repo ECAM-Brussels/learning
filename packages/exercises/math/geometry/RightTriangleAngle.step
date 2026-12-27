@@ -32,7 +32,8 @@ step RightTriangleAngle
   name math/geometry/RightTriangleAngle
   skill geometry/trigonometry/angle
   data RightTriangleAngleData as triangle
-  inputs { attempt: schemas.expr }
+  inputs
+    attempt: expr
   radians = computeRadians(triangle)
   expected = unit === 'degrees' ? radians.toDegrees() : radians
   // The other acute angle, and the units' words and marks.

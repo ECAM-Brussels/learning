@@ -168,9 +168,7 @@ export const RightAngleVertex = createStep({
             name="C"
             boundingBox={[bounds(0)[0]!, bounds(1)[1]!, bounds(0)[1]!, bounds(1)[0]!]}
             start={[Math.round((A()[0] + B()[0]) / 2), Math.round((A()[1] + B()[1]) / 2)]}
-            value={ctx.draft.current.C}
-            onChange={(C) => ctx.draft.set('C', C)}
-            readOnly={ctx.draft.readOnly}
+            {...ctx.bind('C')}
           >
             {(C) => (
               <>

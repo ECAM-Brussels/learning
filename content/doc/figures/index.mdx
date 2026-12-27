@@ -122,8 +122,9 @@ export function Triangle() {
 <Demo.Triangle />
 
 Le point part de `start`, et ses champs restent vides tant que l'élève ne l'a pas placé.
-Dans un exercice, `value` et `onChange` sont la réponse de l'étape,
-`ctx.draft.current.C` et `(C) => ctx.draft.set('C', C)`.
+Dans un exercice, `value`, `onChange` et `readOnly` sont la réponse de l'étape :
+`{...ctx.bind('C')}` les donne tous trois, et TypeScript refuse un champ dont la valeur n'est pas celle de la réponse ;
+dans un fichier `.step`, `<PointInput bind="C" … />`.
 
 ## Une figure animée
 

@@ -1,4 +1,3 @@
-import * as v from 'valibot'
 import { PointInput, Board } from '@learning/components'
 import { vector, type Expression, type Vector } from '@learning/core'
 import { AxesFigure, drawable } from './distance'
@@ -32,7 +31,9 @@ step VectorFromPoints
     figure: boolean = false
     require !figure || (drawable(A) && drawable(B))
       A figure needs numbers as coordinates: remove figure
-  inputs { attemptX: 'expr', attemptY: 'expr' }
+  inputs
+    attemptX: expr
+    attemptY: expr
   AB = B.subtract(A)
   expectedX = AB.components[0]!
   expectedY = AB.components[1]!
@@ -100,7 +101,8 @@ step VectorArrow
     components: point
     require drawable(components)
       VectorArrow draws its vector: give numbers
-  inputs { attempt: v.tuple([v.number(), v.number()]) }
+  inputs
+    attempt: [number, number]
   expected = components.N() as [number, number]
 
   prompt
@@ -110,9 +112,7 @@ step VectorArrow
         name="B"
         boundingBox={frameArrow(expected)}
         start={[1, 1]}
-        value={draft.current.attempt}
-        onChange={(tip) => draft.set('attempt', tip)}
-        readOnly={draft.readOnly}
+        bind="attempt"
         children={drawArrow}
       />
 

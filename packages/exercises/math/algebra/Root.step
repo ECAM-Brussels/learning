@@ -25,7 +25,8 @@ step Root
     expr: expr
     /** The variable of the expression, needed when it has other letters, such as `x`. */
     variable: variable of expr
-  inputs { attempt: 'expr' }
+  inputs
+    attempt: expr
 
   prompt
     Détermine une racine de $#expr$.

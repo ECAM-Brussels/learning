@@ -49,7 +49,8 @@ step Factor
     expr: expr
     /** The variable in which the coach looks for roots, such as `x` in `x^2 - (a + 1)x + a`: by default the only letter. */
     variable?: variable of expr
-  inputs { attempt: 'polynomial' }
+  inputs
+    attempt: polynomial
   options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }
   equal = attempt.isEqual(expr)
   factored = attempt.isFactored()

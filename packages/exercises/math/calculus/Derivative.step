@@ -29,7 +29,8 @@ step Derivative
     notation: notationSchema
     /** The variable of the function, needed when it has other letters, such as `x`. */
     variable: variable of f
-  inputs { attempt: 'expr' }
+  inputs
+    attempt: expr
   expected = f.diff(variable)
 
   prompt

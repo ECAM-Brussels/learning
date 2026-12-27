@@ -71,9 +71,9 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'require',
-    in: ['data'],
+    in: ['data', 'inputs'],
     summary:
-      "Une condition que les données doivent remplir, et en dessous, en retrait, le message que lit l'enseignant·e quand elle ne l'est pas. Elle lit les champs par leur nom, une fois remplis ceux que la page omet.\n\n**Pourquoi** : une page qui donne des données sans sens, comme deux points confondus, est refusée à l'écriture plutôt que de poser une question fausse aux étudiant·es.",
+      "Une condition que les données, ou une réponse, doivent remplir, et en dessous, en retrait, le message lu quand elle ne l'est pas. Sous `data`, l'enseignant·e le lit, et la condition lit les champs une fois remplis ceux que la page omet. Sous `inputs`, l'étudiant·e le lit tant que sa réponse ne la remplit pas : la réponse n'est pas soumise, et ne compte pas comme une erreur ; la condition ne lit que cette réponse, et peut interroger le CAS, `require !attempt.isEqual(0)`.\n\n**Pourquoi** : une page qui donne des données sans sens, comme deux points confondus, est refusée à l'écriture plutôt que de poser une question fausse aux étudiant·es.",
     example:
       'require A.N().every((a, i) => a !== B.N()[i])\n  A and B on a parallel to an axis make no triangle: change a coordinate',
   },
@@ -95,8 +95,9 @@ export const keywords: Keyword[] = [
     name: 'inputs',
     in: ['step'],
     summary:
-      "Les réponses de l'étudiant·e et leur forme : `exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`… Un champ de la bonne forme est exigé avant même la correction, avec un message, sans compter comme une erreur.\n\nChacune se lit par son nom dans la correction et le coach, et `[nom]` place son champ sur la ligne de réponse (`attempt`). Nommez-la comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule réponse, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur.",
-    example: "inputs { attempt: 'exact' }",
+      "Les réponses de l'étudiant·e, une par ligne en dessous, comme les données : son nom, puis sa forme, `attempt: exact` (une valeur exacte, un décimal approché est refusé), `expr` (une expression), `number`, `polynomial`, `[number, number]` (un point à placer)… Chaque forme a son champ, que `[attempt]` place sur la ligne de réponse.\n\n`technique: choice`, avec en dessous une option par ligne, `parts: Une intégration par parties`, fait choisir parmi des boutons ; la clé de l'option choisie est enregistrée. `attempt?: expr` peut rester vide, et `code: string = initialCode` commence avec une valeur tirée des données.\n\n`require`, sous une réponse, refuse une réponse qui n'a pas la forme demandée, avec en dessous le message que lit l'étudiant·e tant qu'elle ne l'a pas : elle n'est pas soumise, et ne compte pas comme une erreur. Il ne lit que cette réponse. Ce que la correction évalue, comme une factorisation incomplète, reste dans `grade`, pour être guidé.\n\nNommez une réponse comme ce que l'étudiant·e a donné, qui peut être faux : `attempt` pour une seule, `attemptX`, `attemptY` pour plusieurs, jamais `length` ou `norm`, qu'on lirait comme la bonne valeur. Un champ propre à l'énoncé, comme un point à faire glisser, s'y relie par `bind=\"attempt\"`.",
+    example:
+      '  inputs\n    attempt: expr\n    require attempt.isEquation()\n      Écris une égalité, avec le signe =.',
   },
   {
     name: 'prompt',

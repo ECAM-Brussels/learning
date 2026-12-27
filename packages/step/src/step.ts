@@ -11,6 +11,7 @@ import type { Context } from './context'
 import type { DataCompiler } from './data'
 import { type ExerciseCompiler, type Prop, pythonKeywords } from './exercise'
 import type { FeedbackCompiler } from './feedback'
+import type { InputsCompiler } from './inputs'
 import { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
@@ -24,6 +25,7 @@ export function createStepCompiler(
   feedbackCompiler: FeedbackCompiler,
   exerciseCompiler: ExerciseCompiler,
   dataCompiler: DataCompiler,
+  inputsCompiler: InputsCompiler,
 ) {
   const {
     source,
@@ -169,13 +171,18 @@ export function createStepCompiler(
       c.out.emit(',\n')
     } else {
       const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
-      c.block.inputNames = new Set(listProperties(clause(inputs).text)?.map((p) => p.name))
+      c.block.inputNames = new Set(
+        inputsCompiler.isBlock(inputs)
+          ? inputsCompiler.listNames(inputs)
+          : listProperties(clause(inputs).text)?.map((p) => p.name),
+      )
       c.out.emit(`export const ${name} = $createStep({\n`, block.start)
       c.out.emit('schema: { data: ', data.line.start)
       if (ownData) c.out.emit(data.text, data.start)
       else raw(data.text, data.start)
       c.out.emit(', inputs: ', inputs.start)
-      raw(clause(inputs).text, clause(inputs).start)
+      if (inputsCompiler.isBlock(inputs)) inputsCompiler.block(inputs)
+      else raw(clause(inputs).text, clause(inputs).start)
       c.out.emit(' },\n')
     }
     const named = find('name')
@@ -204,7 +211,11 @@ export function createStepCompiler(
       if (definitions.length > 0) {
         // A value that reads the answer, or a value that does, is computed once it is given.
         const inputs = find('inputs')!
-        const answered = new Set(readInputNames(clause(inputs).text, clause(inputs).start, fail))
+        const answered = new Set(
+          inputsCompiler.isBlock(inputs)
+            ? inputsCompiler.listNames(inputs)
+            : readInputNames(clause(inputs).text, clause(inputs).start, fail),
+        )
         c.out.emit('compute: (v) => v')
         for (const value of definitions) {
           declare(value.name, value.line.start)
@@ -221,6 +232,7 @@ export function createStepCompiler(
         raw(clause(options).text, clause(options).start)
         c.out.emit(',\n')
       }
+      inputsCompiler.initialState(find('inputs')!)
       prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
     }
     const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))

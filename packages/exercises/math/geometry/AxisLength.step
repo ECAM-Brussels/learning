@@ -31,7 +31,8 @@ step AxisLength
       Name the two points, such as AC
     require findDiffering(P, Q).length === 1
       The two points of AxisLength are on a parallel to an axis
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
   coordinateQ = coordinate(Q, axis)

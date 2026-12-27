@@ -1,5 +1,6 @@
 import { Attempt, Coach, Figure, type FigurePoint } from '@learning/components'
 import {
+  choice,
   Choices,
   createStep,
   expr,
@@ -28,8 +29,6 @@ const TECHNIQUES = {
 } as const
 
 export type Technique = keyof typeof TECHNIQUES
-
-const techniques = Object.keys(TECHNIQUES) as Technique[]
 
 const SKILLS: Record<Technique, SkillId> = {
   table: 'analysis/integrals/table',
@@ -79,36 +78,21 @@ export const IntegrationTechnique = createStep({
       },
       'expr',
     ),
-    inputs: { technique: v.picklist(techniques) },
+    inputs: { technique: choice(TECHNIQUES) },
   },
   compute: (v) =>
     v.asked('found', ({ expr, variable }) =>
       expr.findIntegrationTechnique(variable, chooseAngle(expr)),
     ),
-  prompt: (ctx) => {
-    const step = useContext(StepContext)
-    const group = () => {
-      const s = step?.()
-      return `integration-technique:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
-    }
-    return (
-      <>
-        <p>
-          Quelle technique permet de calculer <Integral f={ctx.data.expr} d={ctx.data.variable} />
-          {' '}?
-        </p>
-        <Choices
-          entries={Object.entries(TECHNIQUES)}
-          single
-          group={group()}
-          field="technique"
-          selection={ctx.draft.current.technique ? [ctx.draft.current.technique] : []}
-          readOnly={ctx.draft.readOnly}
-          onChange={([technique]) => ctx.draft.set('technique', technique as Technique)}
-        />
-      </>
-    )
-  },
+  prompt: (ctx) => (
+    <>
+      <p>
+        Quelle technique permet de calculer <Integral f={ctx.data.expr} d={ctx.data.variable} />
+        {' '}?
+      </p>
+      {ctx.fields.technique}
+    </>
+  ),
   grade: (ctx) => ctx.computed.found?.technique === ctx.inputs.technique,
   feedback: (ctx) => {
     const found = () => ctx.computed.found

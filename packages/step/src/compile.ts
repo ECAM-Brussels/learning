@@ -4,6 +4,7 @@ import { createDataCompiler } from './data'
 import { createExerciseCompiler } from './exercise'
 import { createFeedbackCompiler } from './feedback'
 import { createFieldCompiler } from './fields'
+import { createInputsCompiler } from './inputs'
 import { Builder } from './map'
 import { findHelpers, lastLine, type Line, parseLines, StepError } from './parse'
 import { createPromptCompiler } from './prompt'
@@ -20,6 +21,7 @@ const imports = {
     'checkAlias',
     'checkModuleName',
     'checkRead',
+    'choice',
     'createDerivedStep',
     'createStep',
     'data',
@@ -98,13 +100,16 @@ export function compileStep(
   const promptCompiler = createPromptCompiler(c, proseCompiler)
   const feedbackCompiler = createFeedbackCompiler(c, proseCompiler)
   const exerciseCompiler = createExerciseCompiler(c, promptCompiler)
-  const dataCompiler = createDataCompiler(c, createFieldCompiler(c))
+  const fieldCompiler = createFieldCompiler(c)
+  const dataCompiler = createDataCompiler(c, fieldCompiler)
+  const inputsCompiler = createInputsCompiler(c, fieldCompiler, proseCompiler)
   const { step, ownData } = createStepCompiler(
     c,
     promptCompiler,
     feedbackCompiler,
     exerciseCompiler,
     dataCompiler,
+    inputsCompiler,
   )
 
   feedbackCompiler.readFragments(lines)

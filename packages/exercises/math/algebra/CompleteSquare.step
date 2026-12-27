@@ -33,7 +33,8 @@ step CompleteSquare
   name math/algebra/CompleteSquare
   skill #findSquareSkill(expr, variable)
   data CompleteSquareData
-  inputs { attempt: 'expr' }
+  inputs
+    attempt: expr
   expanded = expr.expand()
   canonical = findCanonicalForm(expr, variable)
   monic = canonical.a.isEqual(1)
@@ -116,7 +117,8 @@ step CompletedSquare
   name math/algebra/CompleteSquare/CompletedSquare
   skill algebra/completing-the-square/monic
   data CompleteSquareData
-  inputs { attempt: 'expr' }
+  inputs
+    attempt: expr
   canonical = findCanonicalForm(expr, variable)
   half = canonical.h.negate()
   figure = isWrittenPositive(half)
@@ -167,7 +169,8 @@ step SquareRemainder
   name math/algebra/CompleteSquare/SquareRemainder
   skill algebra/completing-the-square/monic
   data CompleteSquareData
-  inputs { attempt: 'expr' }
+  inputs
+    attempt: expr
   canonical = findCanonicalForm(expr, variable)
   half = canonical.h.negate()
   figure = isWrittenPositive(half)

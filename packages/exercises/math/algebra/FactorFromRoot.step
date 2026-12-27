@@ -1,4 +1,3 @@
-import * as v from 'valibot'
 import { tex, type Expression } from '@learning/core'
 
 /**
@@ -14,8 +13,17 @@ import { tex, type Expression } from '@learning/core'
 step FactorFromRoot
   name math/algebra/FactorFromRoot
   skill algebra/factoring/factor-of-root
-  data FactorFromRootData
-  inputs { attempt: 'polynomial' }
+  /**
+   * What a page gives this exercise: a root and the variable,
+   * `<FactorFromRoot root="2" variable="x" />`, which asks for `x - 2`.
+   */
+  data
+    /** The root, such as `2` or `\frac{1}{2}`. */
+    root: expr
+    /** The variable of the factor, such as `x`. */
+    variable: string
+  inputs
+    attempt: polynomial
   degree = findDegree(attempt, variable)
   vanishes = attempt.checkRoot(root, variable)
 
@@ -48,17 +56,6 @@ step FactorFromRoot
   migration rename factor to attempt
 
 helpers
-
-/**
- * What a page gives this exercise: a root and the variable,
- * `<FactorFromRoot root="2" variable="x" />`, which asks for `x - 2`.
- */
-export const FactorFromRootData = {
-  /** The root, such as `2` or `\frac{1}{2}`. */
-  root: 'expr',
-  /** The variable of the factor, such as `x`. */
-  variable: v.string(),
-} as const
 
 /**
  * The degree of the student's factor in the variable: 1 for `2x - 1`, 2 for `x^2 - 4`.

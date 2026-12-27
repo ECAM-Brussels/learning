@@ -276,7 +276,8 @@ These rules hold whatever the task:
   `attempt` for a step's only input, `attemptX`, `attemptFactor`… for several, never `norm` or `length`.
 - An answer that can't be graded because it hasn't the form the question asks for,
   such as a fraction where a polynomial is asked, is refused in the input's schema, not in `grade`:
-  `v.pipeAsync(schemas.expr, v.checkAsync((q) => q.isPolynomial(), 'message'))`,
+  `require attempt.isEquation()` and its message below it in an `inputs` block,
+  `field('expr').require((attempt) => attempt.isEquation(), 'message')` in TypeScript (`requireAsync` for a check that asks the CAS),
   whose message the student sees until it holds; the check may ask the CAS.
   A form that is what the exercise evaluates, such as `Factor`'s `isFactored`, stays in `grade`,
   so that a wrong answer is saved and remediated.

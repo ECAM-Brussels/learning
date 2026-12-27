@@ -1,5 +1,4 @@
-import * as v from 'valibot'
-import { schemas, type Expression } from '@learning/core'
+import { type Expression } from '@learning/core'
 
 /**
  * Asks for the greatest common factor of a polynomial's terms, or its opposite,
@@ -16,8 +15,15 @@ import { schemas, type Expression } from '@learning/core'
 step CommonFactor
   name math/algebra/CommonFactor
   skill algebra/factoring/common-factor
-  data CommonFactorData
-  inputs { attempt: factorInput }
+  /** What a page gives this exercise: the polynomial, `<CommonFactor expr="6x^2 + 4x" />`. */
+  data
+    /** The polynomial whose terms share a factor, such as `6x^2 + 4x`. */
+    expr: expr
+  inputs
+    /** The student's factor: a polynomial, such as `2x`. */
+    attempt: polynomial
+    require !attempt.isEqual(0)
+      0 n'est un facteur d'aucun terme.
   greatest = expr.termsGcd()
 
   prompt
@@ -46,21 +52,6 @@ step CommonFactor
   migration rename factor to attempt
 
 helpers
-
-/** What a page gives this exercise: the polynomial, `<CommonFactor expr="6x^2 + 4x" />`. */
-export const CommonFactorData = {
-  /** The polynomial whose terms share a factor, such as `6x^2 + 4x`. */
-  expr: 'expr',
-} as const
-
-/**
- * The student's factor: a polynomial, such as `2x`.
- * 0 is refused before grading, with « 0 n'est un facteur d'aucun terme. », and doesn't count as a mistake.
- */
-export const factorInput = v.pipeAsync(
-  ...schemas.polynomial.pipe,
-  v.checkAsync(async (factor) => !(await factor.isEqual(0)), "0 n'est un facteur d'aucun terme."),
-)
 
 /**
  * Whether the bracket left once the polynomial is divided by the student's factor still has a common factor:

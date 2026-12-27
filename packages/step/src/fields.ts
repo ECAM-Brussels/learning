@@ -21,7 +21,7 @@ const words = new Set([
 ])
 
 /** A field of a `data` or `inputs` block, as it is written: `figure?: boolean = drawable(A)`. */
-type FieldLine = {
+export type FieldLine = {
   line: Line
   unsaved: boolean
   name: string
@@ -138,13 +138,15 @@ export function createFieldCompiler(c: Context) {
         doc = { text, start: line.start }
         continue
       }
-      const match = fieldPattern.exec(text)
+      // A field is its line, the lines below it being the options of a choice.
+      const own = source.slice(line.start, line.end)
+      const match = fieldPattern.exec(own)
       if (!match || line.keyword === 'require' || line.keyword === 'complete') {
         if (doc) fail('A comment `/** … */` describes the field below it', doc.start)
         others.push(line)
         continue
       }
-      const after = text.slice(match[0].length)
+      const after = own.slice(match[0].length)
       const at = findDefault(after)
       const kindText = (at === -1 ? after : after.slice(0, at)).trimEnd()
       const initial = at === -1 ? undefined : after.slice(at + 1).trimStart()
@@ -171,7 +173,11 @@ export function createFieldCompiler(c: Context) {
    * `fixed` tells whether a field's default reads nothing of the others, written in place;
    * one that does is filled in by `default` (`data`) or `initialState` (`inputs`).
    */
-  const field = (f: FieldLine, fixed: (f: FieldLine) => boolean) => {
+  const field = (
+    f: FieldLine,
+    fixed: (f: FieldLine) => boolean,
+    input?: { checked: boolean; choice: (f: FieldLine) => void },
+  ) => {
     if (f.doc) c.out.emit(f.doc.text, f.doc.start, true).emit('\n')
     c.out.emit(f.name, f.nameAt, true).emit(': ')
     const variable = /^variable\s+of\s+([A-Za-z_]\w*)$/.exec(f.kind.text)
@@ -184,11 +190,28 @@ export function createFieldCompiler(c: Context) {
       return
     }
     if (f.unsaved) {
+      if (input) fail('Every input is saved', f.line.start)
       if (f.optional || f.initial)
         fail('An unsaved field is given by the page, whole', f.line.start)
       c.out.emit('$unsaved(', f.line.start)
       kind(f.kind.text, f.kind.start)
       c.out.emit(')')
+      return
+    }
+    if (input) {
+      // An input's starting value is the draft's (`initialState`), not a default: a field left empty stays so.
+      if (f.kind.text === 'choice') {
+        if (f.optional) fail('A choice is answered by picking an option', f.line.start)
+        input.choice(f)
+        return
+      }
+      if (!f.optional && !input.checked) {
+        kind(f.kind.text, f.kind.start)
+        return
+      }
+      c.out.emit('$field(', f.line.start)
+      kind(f.kind.text, f.kind.start)
+      c.out.emit(f.optional ? ', { optional: true })' : ')')
       return
     }
     const inPlace = f.initial && fixed(f)

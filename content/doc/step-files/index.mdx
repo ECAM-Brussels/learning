@@ -28,7 +28,8 @@ step AxisLength
     Q: point
     require findDiffering(P, Q).length === 1
       The two points of AxisLength are on a parallel to an axis
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
   coordinateQ = coordinate(Q, axis)
@@ -219,6 +220,37 @@ export const PointsData = data({
   .require(({ A, B }) => A.N().every((a, i) => a !== B.N()[i]), 'A and B on a parallel to an axis')
 ```
 
+## Les réponses
+
+Sous `inputs`, chaque ligne est une réponse de l'étudiant·e, écrite comme un champ des données :
+son nom, puis sa forme, qui choisit son champ : `expr`, `exact`, `polynomial` (un champ de formule), `quantity`, `number`, `string`…
+
+```step
+  inputs
+    attempt: expr
+    require attempt.isEquation()
+      Écris une égalité, avec le signe =.
+    technique: choice
+      table: La table et la linéarité
+      parts: Une intégration par parties
+      'cyclic-parts': Deux intégrations par parties (cas cyclique)
+    code?: string = initialCode
+```
+
+- `require` refuse une réponse qui n'a pas la forme demandée,
+  avec en dessous le message que lit l'étudiant·e tant qu'elle ne l'a pas :
+  la réponse n'est pas soumise, et ne compte pas comme une erreur.
+  La condition ne lit que cette réponse, et peut interroger le CAS, `require !attempt.isEqual(0)`.
+  Ce que la correction évalue, comme une factorisation incomplète, reste dans `grade`, pour que le coach guide.
+- `choice` fait choisir parmi des boutons, une option par ligne en dessous, sa clé puis son texte ;
+  la clé de l'option choisie est enregistrée, et le texte peut contenir une formule.
+- `?` laisse la réponse vide possible, et `= …` la fait commencer avec une valeur des données, comme un code à compléter.
+
+Un champ propre à l'énoncé, comme un point à faire glisser, se relie à sa réponse par `bind` :
+`<PointInput bind="attempt" boundingBox={…} />` lui donne sa valeur, de quoi la changer, et s'il peut encore l'être.
+En TypeScript, `inputs: { attempt: field('expr').require((attempt) => attempt.isEquation(), '…') }`,
+`choice({ table: 'La table et la linéarité' })` et `<PointInput {...ctx.bind('attempt')} />` disent la même chose.
+
 ## Les clauses
 
 | Clause                                                                             | Où                  | Ce qu'elle donne                                         |
@@ -226,6 +258,7 @@ export const PointsData = data({
 | `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                       |
 | `data`, `data … as x`, `inputs`                                                    | `step`              | ses données et le schéma de ses réponses                 |
 | `require`, `complete`, `default`                                                   | `data`              | une vérification, un complément, une valeur par défaut   |
+| `require`                                                                          | `inputs`            | une forme exigée de la réponse, avec son message         |
 | `data Name`                                                                        | le fichier          | des données que plusieurs exercices partagent            |
 | `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse           |
 | `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                          |

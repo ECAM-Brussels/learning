@@ -41,7 +41,8 @@ step CoordinatePythagoras
       A figure needs numbers as coordinates: remove figure and triangle
     require A.N().every((a, i) => a !== B.N()[i])
       A and B on a parallel to an axis make no triangle: change a coordinate
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   AB = B.subtract(A).norm()
 
   prompt

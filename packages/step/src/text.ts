@@ -161,7 +161,18 @@ export function proseToJsx(
     } else if (c === '<' && next !== undefined && /[A-Za-z/>]/.test(next)) {
       const end = findTagEnd(text, i)
       if (end < 0) throw new ProseError('This tag is never closed', i)
-      out.emit(text.slice(i, end + 1), i, true)
+      // `bind="attempt"` gives a field of the prompt's own an input's value, how to change it and whether it can.
+      let from = i
+      for (const bound of text.slice(i, end + 1).matchAll(/(?<=\s)bind="([A-Za-z_]\w*)"/g)) {
+        const at = i + bound.index
+        out.emit(text.slice(from, at), from, true)
+        out
+          .emit('{...bind(', at)
+          .emit(`'${bound[1]}'`, at + 5, true)
+          .emit(')}', at + bound[0].length - 1)
+        from = at + bound[0].length
+      }
+      out.emit(text.slice(from, end + 1), from, true)
       i = end + 1
     } else if (
       c === '\n' &&

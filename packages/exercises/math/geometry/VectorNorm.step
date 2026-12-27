@@ -42,7 +42,8 @@ step VectorNorm
       Give the components of the vector, or the points A and B
     require !(figure || triangle) || [components, A, B].every(drawable)
       A figure needs numbers as coordinates: remove figure and triangle
-  inputs { attempt: 'exact' }
+  inputs
+    attempt: exact
   // The arrow starts at the origin when the vector is given by its components.
   start = A ?? origin
   end = B ?? components ?? start

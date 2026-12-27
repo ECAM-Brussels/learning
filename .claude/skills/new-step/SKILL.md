@@ -132,6 +132,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Its data is a `data` block, one field a line, `A: point`, `unit: 'degrees' | 'radians' = 'degrees'`, `figure?: boolean`,
   `variable: variable of f`, `unsaved calculate: jsx`, then `require …` with the teacher's message below it and `complete helper`;
   data several steps share is a top-level `data Points`, which a step extends with `...Points` on its first line, and `default figure = …` there.
+  Its inputs are an `inputs` block of the same fields, each kind bringing its field (`expr` a math field, `choice` buttons, its options below it, `key: label`),
+  with `require …` below an input for a form the student must give, its message below it, and `code: string = initialCode` for a starting value;
+  a field of the prompt's own takes its input with `bind="attempt"` (`ctx.bind('attempt')` in TypeScript), never through `draft`.
   Each block exports its schema and type (`AxisLengthData`); in TypeScript, the same data is `data({ … })` with `field`, `variableOf`, `unsaved`,
   `.default`, `.require`, `.complete` and `.extend` from `@learning/core`, which the block compiles to: write TypeScript steps with them too.
   What the language has no clause for stays TypeScript, in the same file:
