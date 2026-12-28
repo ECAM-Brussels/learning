@@ -53,8 +53,7 @@ test('the editor reads the helper of a case it names, `from diagnosis`, as the h
 })
 
 test("the type check reads a page's step blocks as a .step file beside it, each at its place in the page", () => {
-  const page =
-    '# Une page\n\n```step\nstep A\n  prompt\n    Combien\n  grade attempt.isEqul(4)\n```\n'
+  const page = '# Une page\n\n```step A\nprompt\n  Combien\ngrade attempt.isEqul(4)\n```\n'
   const path = '/content/A/index.mdx'
   const host = ts.createCompilerHost({})
   const options: ts.CreateProgramOptions = {
@@ -67,6 +66,6 @@ test("the type check reads a page's step blocks as a .step file beside it, each 
   const steps = options.host!.readFile(`${path}.step`)!
   expect(steps).toHaveLength(page.length)
   expect(steps.indexOf('isEqul')).toBe(page.indexOf('isEqul'))
-  expect(steps.trim().startsWith('step A')).toBe(true)
+  expect(steps.trim().startsWith('```step A')).toBe(true)
   expect(options.host!.getSourceFile(`${path}.step`, ts.ScriptTarget.Latest)?.text).toBe(steps)
 })

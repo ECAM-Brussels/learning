@@ -7,11 +7,10 @@ const page = [
   '',
   'Une question :',
   '',
-  '```step',
-  'step SineDerivative',
-  '  prompt',
-  '    Dérive $\\sin(3x)$.',
-  "  grade attempt.isEqual('3\\\\cos(3x)')",
+  '```step SineDerivative',
+  'prompt',
+  '  Dérive $\\sin(3x)$.',
+  'grade attempt.isEqual($3\\cos(3x)$)',
   '```',
   '',
   '```step example',
@@ -25,8 +24,9 @@ test("a page's step blocks compile as a .step file, whose mistakes keep their li
   }
   const { code } = await transform.handler(page, '/content/A/page.mdx?step')
   expect(code).toContain('export const SineDerivative = $createStep(')
+  expect(code).toContain('scope.attempt.isEqual($expr($tex.raw`3\\cos(3x)`))')
   expect(code).not.toContain('Shown')
-  expect(() => loadStep('/content/A/page.mdx', page.replace('  grade', '  grad'))).toThrow(
-    /^\/content\/A\/page\.mdx:9:3: A step doesn't know `grad`/,
+  expect(() => loadStep('/content/A/page.mdx', page.replace('grade', 'grad'))).toThrow(
+    /^\/content\/A\/page\.mdx:8:1: A step doesn't know `grad`/,
   )
 })

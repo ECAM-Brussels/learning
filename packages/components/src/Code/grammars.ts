@@ -269,13 +269,18 @@ export const mdxStep: LanguageRegistration = {
   repository: {},
   patterns: [
     {
-      begin: '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b([^`\\n]*)$',
+      // ```` ```step SineDerivative id="derivee" ````: the block is the step it names, its clauses from the first column.
+      begin:
+        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b(?:[ \\t]+([A-Z]\\w*)(?:[ \\t]+(from)[ \\t]+([A-Z]\\w*))?)?([^`\\n]*)$',
       end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
       name: 'markup.fenced_code.block.mdx',
       beginCaptures: {
         3: { name: 'punctuation.definition.markdown' },
         4: { name: 'fenced_code.block.language.markdown' },
-        5: { name: 'fenced_code.block.language.attributes.markdown' },
+        5: { name: 'entity.name.type.step' },
+        6: { name: 'storage.modifier.step' },
+        7: { name: 'entity.name.type.step' },
+        8: { name: 'fenced_code.block.language.attributes.markdown' },
       },
       endCaptures: { 3: { name: 'punctuation.definition.markdown' } },
       patterns: [
@@ -283,9 +288,155 @@ export const mdxStep: LanguageRegistration = {
           begin: '(^|\\G)(\\s*)(.*)',
           while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
           contentName: 'meta.embedded.block.step',
-          patterns: [{ include: 'source.step' }],
+          patterns: [
+            { include: 'source.step#comment' },
+            {
+              begin: '^(?=import\\b)',
+              end: '$',
+              contentName: 'meta.embedded.block.tsx',
+              patterns: [{ include: 'source.tsx' }],
+            },
+            { include: 'source.step#pageBody' },
+          ],
         },
       ],
+    },
+  ],
+}
+
+/** The clauses of a `step`, `fragment` or `exercise` block, each indented below it. */
+const stepClauses: LanguageRegistration['patterns'] = [
+  { include: '#comment' },
+  {
+    // A doc above a data block or a field, `/** The coordinates of A. */`, which prose would read as bold.
+    begin: '^\\s+/\\*\\*',
+    end: '\\*/',
+    name: 'comment.block.documentation.step',
+  },
+  {
+    // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
+    begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
+    end: '$',
+    beginCaptures: {
+      1: { name: 'variable.other.constant.step' },
+      2: { name: 'keyword.operator.assignment.step' },
+    },
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
+  },
+  // `skill #technique` finds the skill: TypeScript, as a value in prose.
+  stepCode('skill(?=\\s+#)'),
+  {
+    match: '^\\s+(name|skill|id)\\s+(\\S+)',
+    captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
+  },
+  {
+    // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own;
+    // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
+    match:
+      '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+    captures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'entity.name.function.step' },
+      3: { name: 'keyword.control.step' },
+      4: { name: 'entity.name.function.step' },
+    },
+  },
+  // A Python exercise: its code, its checks, and the mistakes read in its code.
+  pythonBlock('initialCode|reference|checker|given|solution'),
+  pythonCheck,
+  { include: '#mistakeFrom' },
+  {
+    begin: '^\\s+(when)\\s+(?=code\\b)',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
+  },
+  {
+    match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
+    captures: { 1: { name: 'keyword.control.step' } },
+  },
+  {
+    // A grade alone on its line, its verdict below it: TypeScript, chosen by `if`, `else if` and `else`.
+    begin: '^(\\s+)(grade)\\s*$',
+    end: '^(?!\\1\\s)(?=\\s*\\S)',
+    beginCaptures: { 2: { name: 'keyword.control.step' } },
+    patterns: [
+      { include: '#comment' },
+      {
+        match: '^\\s+(if|else if|else)\\b',
+        captures: { 1: { name: 'keyword.control.step' } },
+      },
+      {
+        begin: '(?=\\S)',
+        end: '$',
+        contentName: 'meta.embedded.expression.step',
+        patterns: [{ include: 'source.tsx' }],
+      },
+    ],
+  },
+  stepCode(
+    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
+  ),
+  // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
+  stepCode('prompt(?=\\s+\\S)'),
+  // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
+  stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
+  {
+    // The answer's line, whose `[attempt]` is the box of an input.
+    begin: '^\\s+(attempt)\\b',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    patterns: [
+      {
+        match: '(\\[)([A-Za-z_]\\w*)(\\])',
+        captures: {
+          1: { name: 'punctuation.section.embedded.begin.step' },
+          2: { name: 'variable.other.property.step' },
+          3: { name: 'punctuation.section.embedded.end.step' },
+        },
+      },
+      { include: '#prose' },
+    ],
+  },
+  {
+    begin: '^\\s+(say|show|tell again|tell|hint|description|tip|ask|mistake)\\b',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    patterns: [{ include: '#prose' }],
+  },
+  { begin: '^\\s+(?=\\S)', end: '$', patterns: [{ include: '#prose' }] },
+]
+
+/**
+ * The same clauses from the first column, as in a page's `step` block, whose fence names the step:
+ * every rule that wants a line indented takes one that isn't.
+ */
+const pageClauses = JSON.parse(
+  JSON.stringify(stepClauses)
+    .replaceAll(String.raw`^\\s+`, String.raw`^\\s*`)
+    .replaceAll(String.raw`^(\\s+)`, String.raw`^(\\s*)`),
+) as LanguageRegistration['patterns']
+
+/**
+ * A formula in a step's code, `attempt.isEqual($\\cos(3x)$)`, a value written in LaTeX (`writeFormulas` in `packages/step`),
+ * wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
+ */
+export const stepFormula: LanguageRegistration = {
+  name: 'step-formula',
+  scopeName: 'text.step.formula',
+  injectTo: ['source.step', 'source.mdx'],
+  injectionSelector: 'L:meta.embedded.expression.step -markup.math -string -comment',
+  repository: {},
+  patterns: [
+    {
+      begin: '(?<![\\w$])\\$(?=[^\\s`$][^$`\\n]*\\$)',
+      end: '\\$',
+      name: 'markup.math.inline.step',
+      beginCaptures: { 0: { name: 'constant.character.math.tex' } },
+      endCaptures: { 0: { name: 'constant.character.math.tex' } },
+      contentName: 'meta.embedded.math.step',
+      patterns: [{ include: 'text.tex.latex' }],
     },
   ],
 }
@@ -318,108 +469,7 @@ export const stepLanguage: LanguageRegistration = {
         2: { name: 'entity.name.type.step' },
         3: { patterns: [{ include: 'source.tsx' }] },
       },
-      patterns: [
-        { include: '#comment' },
-        {
-          // A doc above a data block or a field, `/** The coordinates of A. */`, which prose would read as bold.
-          begin: '^\\s+/\\*\\*',
-          end: '\\*/',
-          name: 'comment.block.documentation.step',
-        },
-        {
-          // A value, `expected = to.subtract(from).norm()`, before `name` takes one named so for a step's name.
-          begin: '^\\s+([A-Za-z_]\\w*)\\s*(=)(?!=)',
-          end: '$',
-          beginCaptures: {
-            1: { name: 'variable.other.constant.step' },
-            2: { name: 'keyword.operator.assignment.step' },
-          },
-          contentName: 'meta.embedded.expression.step',
-          patterns: [{ include: 'source.tsx' }],
-        },
-        // `skill #technique` finds the skill: TypeScript, as a value in prose.
-        stepCode('skill(?=\\s+#)'),
-        {
-          match: '^\\s+(name|skill|id)\\s+(\\S+)',
-          captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
-        },
-        {
-          // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own;
-          // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
-          match:
-            '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
-          captures: {
-            1: { name: 'keyword.control.step' },
-            2: { name: 'entity.name.function.step' },
-            3: { name: 'keyword.control.step' },
-            4: { name: 'entity.name.function.step' },
-          },
-        },
-        // A Python exercise: its code, its checks, and the mistakes read in its code.
-        pythonBlock('initialCode|reference|checker|given|solution'),
-        pythonCheck,
-        { include: '#mistakeFrom' },
-        {
-          begin: '^\\s+(when)\\s+(?=code\\b)',
-          end: '$',
-          beginCaptures: { 1: { name: 'keyword.control.step' } },
-          patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
-        },
-        {
-          match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
-          captures: { 1: { name: 'keyword.control.step' } },
-        },
-        {
-          // A grade alone on its line, its verdict below it: TypeScript, chosen by `if`, `else if` and `else`.
-          begin: '^(\\s+)(grade)\\s*$',
-          end: '^(?!\\1\\s)(?=\\s*\\S)',
-          beginCaptures: { 2: { name: 'keyword.control.step' } },
-          patterns: [
-            { include: '#comment' },
-            {
-              match: '^\\s+(if|else if|else)\\b',
-              captures: { 1: { name: 'keyword.control.step' } },
-            },
-            {
-              begin: '(?=\\S)',
-              end: '$',
-              contentName: 'meta.embedded.expression.step',
-              patterns: [{ include: 'source.tsx' }],
-            },
-          ],
-        },
-        stepCode(
-          'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
-        ),
-        // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
-        stepCode('prompt(?=\\s+\\S)'),
-        // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
-        stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
-        {
-          // The answer's line, whose `[attempt]` is the box of an input.
-          begin: '^\\s+(attempt)\\b',
-          end: '$',
-          beginCaptures: { 1: { name: 'keyword.control.step' } },
-          patterns: [
-            {
-              match: '(\\[)([A-Za-z_]\\w*)(\\])',
-              captures: {
-                1: { name: 'punctuation.section.embedded.begin.step' },
-                2: { name: 'variable.other.property.step' },
-                3: { name: 'punctuation.section.embedded.end.step' },
-              },
-            },
-            { include: '#prose' },
-          ],
-        },
-        {
-          begin: '^\\s+(say|show|tell again|tell|hint|description|tip|ask|mistake)\\b',
-          end: '$',
-          beginCaptures: { 1: { name: 'keyword.control.step' } },
-          patterns: [{ include: '#prose' }],
-        },
-        { begin: '^\\s+(?=\\S)', end: '$', patterns: [{ include: '#prose' }] },
-      ],
+      patterns: stepClauses,
     },
     { include: 'source.tsx' },
   ],
@@ -429,6 +479,7 @@ export const stepLanguage: LanguageRegistration = {
     'L:meta.embedded.python.step': { patterns: [python[0]!, pythonValue] },
   },
   repository: {
+    pageBody: { patterns: pageClauses },
     comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
     // `code calls np.arange`, `code doesn't match /for /`: what a mistake or a check reads in the student's code.
     codeCheck: {

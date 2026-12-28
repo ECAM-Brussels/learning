@@ -234,23 +234,30 @@ describe('syntaxIssues', () => {
 })
 
 describe('a step block', () => {
-  test('shows the exercise it defines, saved under its id, or its name in kebab case', () => {
-    expect(readFence('step', null, 'step SineDerivative\n  prompt').step).toEqual({
+  test('shows the step its fence names, saved under its id, or its name in kebab case', () => {
+    expect(readFence('step', 'SineDerivative', 'prompt\n  Dérive.').step).toEqual({
       name: 'SineDerivative',
       id: 'sine-derivative',
     })
-    expect(readFence('step', 'id="derivee"', 'exercise Sine from PythonCode').step).toEqual({
+    expect(readFence('step', 'Sine id="derivee"', 'prompt').step).toEqual({
       name: 'Sine',
       id: 'derivee',
+    })
+    expect(readFence('step', 'Quadruple from Double', 'data\n  n: number').step).toEqual({
+      name: 'Quadruple',
+      id: 'quadruple',
     })
     expect(readFence('step', 'example', 'step Shown').step).toBeUndefined()
   })
 
-  test('is refused when it defines no exercise, or when a list or a directive holds it', () => {
-    expect(messages('```step\nhelpers\n```\n')).toEqual([
-      'A `step` block holds the `step` or `exercise` the page shows there: write `step example` to show its code instead',
+  test('is refused without a name on its fence, with a step line of its own, or inside a list or a directive', () => {
+    expect(messages('```step\nprompt\n```\n')).toEqual([
+      'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
     ])
-    expect(issues('- Item\n\n  ```step\n  step A\n  ```\n')).toEqual([
+    expect(messages('```step A\nstep A\n  prompt\n```\n')).toEqual([
+      'The fence names the step: write its clauses from the first column, without a `step A` line',
+    ])
+    expect(issues('- Item\n\n  ```step A\n  prompt\n  ```\n')).toEqual([
       {
         message: 'Write a `step` block at the top level of the page, outside lists and directives',
         line: 3,
@@ -260,11 +267,11 @@ describe('a step block', () => {
 })
 
 test("finds the step block, example or not, around a place of the page, for an editor's help there", () => {
-  const page = '# A\n\n```step example\nstep A\n  prompt\n```\n\nText\n'
+  const page = '# A\n\n```step A\nprompt\n  Combien ?\n```\n\nText\n'
   const block = findStepBlock(page, page.indexOf('prompt'))!
-  expect(page.slice(block.codeStart, block.codeEnd)).toBe('step A\n  prompt')
+  expect(page.slice(block.codeStart, block.codeEnd)).toBe('prompt\n  Combien ?')
   expect(findStepBlock(page, page.indexOf('Text'))).toBeUndefined()
   const read = readStepBlock(page, page.indexOf('prompt'))!
   expect(read).toHaveLength(page.length)
-  expect(read.trim()).toBe('step A\n  prompt')
+  expect(read.trim()).toBe('```step A\nprompt\n  Combien ?\n```')
 })

@@ -696,3 +696,25 @@ export function describeText(source: string, offset: number) {
     text: `${text.doc ? `${text.doc}\n\n` : ''}\`\`\`step\ntext ${text.signature}\n${text.said.replace(/^/gm, '  ')}\n\`\`\``,
   }
 }
+
+/**
+ * What a step's clauses are when it leaves them out, `data {}` and `inputs attempt: expr`,
+ * each at the end of its step's line, for an editor to show there (an inlay hint): a step says them without writing them.
+ * A derived step, whose data and inputs are its base's, has none.
+ */
+export function listDefaultClauses(source: string) {
+  const helpers = findHelpers(source)
+  return parseLines(source.slice(0, helpers?.marker))
+    .filter((line) => line.keyword === 'step' && !/\sfrom\s/.test(` ${line.rest} `))
+    .flatMap((line) => {
+      const left = [
+        ...(line.children.some((child) => child.keyword === 'data') ? [] : ['data {}']),
+        ...(line.children.some((child) => child.keyword === 'inputs')
+          ? []
+          : ['inputs attempt: expr']),
+      ]
+      if (left.length === 0) return []
+      const lineEnd = source.indexOf('\n', line.start)
+      return [{ offset: lineEnd === -1 ? source.length : lineEnd, text: left.join(' · ') }]
+    })
+}

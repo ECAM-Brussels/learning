@@ -8,6 +8,7 @@ import {
   describeText,
   findExamplePath,
   keywords,
+  listDefaultClauses,
   listKeywords,
   listTexts,
   texts,
@@ -206,4 +207,27 @@ describe('a shared text', () => {
   test('is offered after #, by its name and the values it takes', () => {
     expect(listTexts(source).map((text) => text.signature)).toEqual(['squareHint(side)'])
   })
+})
+
+test('an editor shows, after a step that leaves them out, the data and inputs it has', () => {
+  const source = [
+    'step A',
+    '  prompt',
+    '    Combien\u202f?',
+    '',
+    'step B',
+    '  data',
+    '    n: number',
+    '  prompt',
+    '    Combien\u202f?',
+  ].join('\n')
+  expect(listDefaultClauses(source)).toEqual([
+    { offset: 'step A'.length, text: 'data {} · inputs attempt: expr' },
+    { offset: source.indexOf('\n  data'), text: 'inputs attempt: expr' },
+  ])
+  const page = '# P\n\n```step Sine id="sinus"\nprompt\n  Dérive.\n```\n'
+  expect(listDefaultClauses(page)).toEqual([
+    { offset: page.indexOf('\nprompt'), text: 'data {} · inputs attempt: expr' },
+  ])
+  expect(listDefaultClauses('step C from Root\n  data { f: x }\n')).toEqual([])
 })

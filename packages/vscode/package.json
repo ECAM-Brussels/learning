@@ -62,6 +62,14 @@
         ]
       },
       {
+        "scopeName": "text.step.formula",
+        "path": "./syntaxes/step-formula.json",
+        "injectTo": [
+          "source.step",
+          "source.mdx"
+        ]
+      },
+      {
         "scopeName": "text.mdx.step",
         "path": "./syntaxes/mdx-step.json",
         "injectTo": [

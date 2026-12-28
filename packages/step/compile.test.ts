@@ -173,6 +173,45 @@ describe('a step that asks the same question every time', () => {
     expect(code).not.toContain('<$Attempt>')
   })
 
+  test('reads a formula as a value: an expression in code, the LaTeX a student types in an example', () => {
+    const code = compileStep(
+      [
+        'step Derivative',
+        '  expected = $3\\cos(3x)$',
+        '  prompt',
+        '    Dérive $\\sin(3x)$.',
+        '  grade attempt.isEqual(expected)',
+        '  feedback',
+        '    answer { attempt: expected }',
+        '    mistake chain-rule',
+        '      when attempt.isEqual($\\cos(3x)$)',
+        '      example { attempt: $\\cos(3x)$ }',
+        "      tell Dérive aussi l'intérieur.",
+      ].join('\n'),
+      'Derivative.step',
+    ).code
+    expect(code).toContain('$expr($tex.raw`3\\cos(3x)`)')
+    expect(code).toContain('scope.attempt.isEqual($expr($tex.raw`\\cos(3x)`))')
+    expect(code).toContain('examples: [{ attempt: $tex.raw`\\cos(3x)` }')
+  })
+
+  test('asks for the right answer before its mistakes, which rules out one that gives it', () => {
+    const told = [
+      'step Sum',
+      '  prompt',
+      '    Combien.',
+      '  grade attempt.isEqual(4)',
+      '  feedback',
+      '    mistake three',
+      '      when attempt.isEqual(3)',
+      "      example { attempt: '3' }",
+      '      tell Non.',
+    ].join('\n')
+    expect(() => compileStep(told, 'Sum.step')).toThrow(
+      'Mistakes need the right answer, which rules out one that gives it: write `answer { attempt: … }` under `feedback`',
+    )
+  })
+
   test('is refused as a derived step, whose data is what it gives its base', () => {
     expect(() => compileStep('step Sum from Twice\n  prompt\n    Combien\n', 'Sum.step')).toThrow(
       'A derived step has `data`',
@@ -191,6 +230,7 @@ describe('the cases of a feedback', () => {
         '    attempt [y]',
         '  grade y.isEqual(1)',
         '  feedback',
+        "    answer { y: '1' }",
         ...lines.map((line) => `    ${line}`),
       ].join('\n'),
       'S.step',
@@ -312,7 +352,9 @@ describe('lines chosen by if', () => {
         ...prompt.map((line) => `    ${line}`),
         '    attempt [y]',
         '  grade y.isEqual(1)',
-        ...(feedback.length ? ['  feedback', ...feedback.map((line) => `    ${line}`)] : []),
+        ...(feedback.length
+          ? ['  feedback', "    answer { y: '1' }", ...feedback.map((line) => `    ${line}`)]
+          : []),
         '',
       ].join('\n'),
       'S.step',
@@ -365,6 +407,7 @@ describe('an expression that awaits', () => {
         '    attempt [y]',
         '  grade y.isEqual(1)',
         '  feedback',
+        '    answer { attempt: 1 }',
         '    mistake rounded',
         '      when (await findRounding(scope)) !== null',
         "      example { y: '2' }",
@@ -442,6 +485,7 @@ describe('values', () => {
       ...prompt,
       'grade y.isEqual(1)',
       'feedback',
+      '  answer { attempt: 1 }',
       '  mistake doubled',
       '    when y.isEqual(2)',
       "    example { y: '2' }",
@@ -545,6 +589,7 @@ describe('values', () => {
         ...prompt,
         'grade y.isEqual(1)',
         'feedback',
+        '  answer { attempt: 1 }',
         '  mistake m',
         '    when m = y',
         "    example { y: '2' }",
@@ -569,6 +614,7 @@ describe('the mistakes a .step file could hide', () => {
   test('a case says what it is, its description, when and examples, before what the coach does', () => {
     const lines = [
       'feedback',
+      '  answer { attempt: 1 }',
       '  mistake doubled',
       '    when attempt.isEqual(2)',
       '    hint Regarde le double.',
@@ -649,6 +695,7 @@ describe('the mistakes a .step file could hide', () => {
     const source = [
       ...step('S', [
         'feedback',
+        '  answer { attempt: 1 }',
         '  mistake doubled',
         '    when attempt.isEqual(2)',
         "    example { attempt: '2' }",
@@ -674,6 +721,7 @@ describe('the mistakes a .step file could hide', () => {
       [],
       step('S', [
         'feedback',
+        '  answer { attempt: 1 }',
         '  mistake doubled',
         '    target = attempt.add(1)',
         '    when attempt.isEqual(2)',
@@ -721,6 +769,7 @@ describe('the mistakes a .step file could hide', () => {
       step('S', [
         'twice = attempt.multiply(2)',
         'feedback',
+        '  answer { attempt: 1 }',
         '  gap = attempt.subtract(1)',
         '  mistake doubled',
         '    when twice.isEqual(4) || gap.isEqual(4)',
@@ -739,6 +788,7 @@ describe('the mistakes a .step file could hide', () => {
         step('S', [
           'expected = x * 2',
           'feedback',
+          '  answer { attempt: 1 }',
           '  mistake negative',
           '    when attempt.isEqual(expected.negate())',
           "    example { attempt: '-2' }",
@@ -850,6 +900,9 @@ describe('a text that several cases say', () => {
         '    attempt [attempt]',
         '  grade attempt.isEqual(1)',
         '  feedback',
+        ...(lines.some((line) => line.trim().startsWith('mistake'))
+          ? ["    answer { attempt: '1' }"]
+          : []),
         ...lines,
         '',
       ].join('\n'),
@@ -905,6 +958,7 @@ test("refuses a mistake's `again` written as before, which is `tell again`", () 
     '    attempt [y]',
     '  grade y.isEqual(1)',
     '  feedback',
+    '    answer { attempt: 1 }',
     '    mistake sign',
     '      when y.isEqual(-1)',
     '      tell Attention au signe.',
@@ -1014,6 +1068,7 @@ describe('what a .step file no longer has to write', () => {
     const code = compile(
       step([
         'feedback',
+        '  answer { attempt: 1 }',
         '  mistake doubled',
         '    when attempt.isEqual(2)',
         "    example { attempt: '2' }",
@@ -1029,6 +1084,7 @@ describe('what a .step file no longer has to write', () => {
   test('the final question repeats the first answer as the answer line writes it', () => {
     const mistake = [
       'feedback',
+      '  answer { attempt: 1 }',
       '  mistake doubled',
       '    description J’ai doublé',
       '    when attempt.isEqual(2)',
@@ -1109,6 +1165,7 @@ describe('what a .step file writes once', () => {
     '    Que vaut $x$\u202f? [attempt]',
     '  grade attempt.isEqual(1)',
     '  feedback',
+    ...(feedback.some((line) => line.startsWith('mistake')) ? ["    answer { attempt: '1' }"] : []),
     ...feedback.map((line) => `    ${line}`),
   ]
 

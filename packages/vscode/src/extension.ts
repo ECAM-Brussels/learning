@@ -11,7 +11,14 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
-import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
+import {
+  describeKeyword,
+  describeText,
+  listDefaultClauses,
+  listKeywords,
+  listTexts,
+} from '@learning/step/keywords'
+import { readPageSteps } from '@learning/step/page'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
@@ -287,6 +294,20 @@ function startStepServer(context: vscode.ExtensionContext) {
 /** The `.step` source around a place of a document: a `.step` file whole, or the `step` block of a page that holds it. */
 const readStepSource = (document: vscode.TextDocument, offset: number) =>
   document.languageId === 'step' ? document.getText() : readStepBlock(document.getText(), offset)
+
+/** What a step leaves out is, after its name: `data {} · inputs attempt: expr` (`listDefaultClauses`). */
+const stepDefaults: vscode.InlayHintsProvider = {
+  provideInlayHints(document) {
+    const text = document.getText()
+    const source = document.languageId === 'step' ? text : readPageSteps(text)
+    return listDefaultClauses(source).map((clause) => {
+      const hint = new vscode.InlayHint(document.positionAt(clause.offset), clause.text)
+      hint.paddingLeft = true
+      hint.tooltip = 'Ce que l’exercice a sans le dire\u00a0: écrivez la clause pour le changer.'
+      return hint
+    })
+  },
+}
 
 /** What a keyword of a `.step` file or a page's `step` block does (`@learning/step/keywords`). */
 const stepKeywordHover: vscode.HoverProvider = {
@@ -717,6 +738,7 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
     vscode.languages.registerHoverProvider(['step', 'mdx'], stepKeywordHover),
+    vscode.languages.registerInlayHintsProvider(['step', 'mdx'], stepDefaults),
     vscode.languages.registerCompletionItemProvider(['step', 'mdx'], stepKeywordCompletion, '#'),
     vscode.languages.registerHoverProvider('mdx', skillHover),
     vscode.languages.registerCompletionItemProvider('mdx', completion, '<', ':', '"', '/'),

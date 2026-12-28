@@ -1,7 +1,14 @@
 import { setUpMonaco } from '@learning/components/src/Code/monacoSetup'
 import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
-import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
+import {
+  describeKeyword,
+  describeText,
+  listDefaultClauses,
+  listKeywords,
+  listTexts,
+} from '@learning/step/keywords'
 import { indentsAfter, stepLanguageConfiguration } from '@learning/step/language'
+import { readPageSteps } from '@learning/step/page'
 import { activateAutoInsertion, activateMarkers, registerProviders } from '@volar/monaco'
 import type { WorkerLanguageService } from '@volar/monaco/worker'
 import 'client-only'
@@ -96,6 +103,24 @@ monaco.languages.registerCompletionItemProvider(LANGUAGES, {
         documentation: { value: keyword.summary },
         range,
       })),
+    }
+  },
+})
+
+// What a step leaves out is, after its name: `data {} · inputs attempt: expr` (`listDefaultClauses`).
+monaco.languages.registerInlayHintsProvider(LANGUAGES, {
+  provideInlayHints(model) {
+    const text = model.getValue()
+    const source = model.getLanguageId() === 'step' ? text : readPageSteps(text)
+    return {
+      hints: listDefaultClauses(source).map((clause) => ({
+        position: model.getPositionAt(clause.offset),
+        label: clause.text,
+        paddingLeft: true,
+        tooltip: 'Ce que l’exercice a sans le dire\u00a0: écrivez la clause pour le changer.',
+      })),
+      // The hints hold nothing to release.
+      dispose: () => undefined,
     }
   },
 })

@@ -13,17 +13,54 @@ export type Line = {
   children: Line[]
 }
 
-/** The lines of a file, each with those indented below it, blank lines and `//` comments left out. */
+/**
+ * The opening line of a page's `step` block, ```` ```step SineDerivative ````, which names the step its lines make
+ * (`readPageSteps`): its `name`, with the step it derives from, ```` ```step Quadruple from Double ````.
+ */
+export const stepFence =
+  /^(?<fence>`{3,}|~{3,})step(?<space>[ \t]+)(?<name>[A-Za-z_]\w*(?:[ \t]+from[ \t]+[A-Za-z_]\w*)?)/
+
+/**
+ * The lines of a file, each with those indented below it, blank lines and `//` comments left out.
+ * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses,
+ * but for its imports, which stay the module's.
+ */
 export function parseLines(source: string): Line[] {
   const roots: Line[] = []
   const stack: Line[] = []
   let offset = 0
+  let fence: { line: Line; marker: string } | undefined
+  let openImport: Line | undefined
   for (const raw of source.split('\n')) {
     const start = offset
     offset += raw.length + 1
     const text = raw.trimEnd()
     const trimmed = text.trimStart()
     if (trimmed === '' || trimmed.startsWith('//')) continue
+    const opening = stepFence.exec(text)
+    if (opening) {
+      const { fence: marker = '', space = '', name = '' } = opening.groups!
+      const keywordStart = start + marker.length
+      const line: Line = {
+        indent: -1,
+        keyword: 'step',
+        rest: name,
+        start: keywordStart,
+        restStart: keywordStart + 'step'.length + space.length,
+        end: keywordStart + 'step'.length + space.length + name.length,
+        children: [],
+      }
+      roots.push(line)
+      stack.length = 0
+      stack.push(line)
+      fence = { line, marker }
+      continue
+    }
+    if (fence && trimmed.startsWith(fence.marker) && /^[`~]+$/.test(trimmed)) {
+      fence = undefined
+      stack.length = 0
+      continue
+    }
     const indent = text.length - trimmed.length
     // `tell again` and `possible if` are one keyword each, apart from a chain's `again` and prose's `if`.
     const keyword = /^(?:tell again(?=\s|$)|possible if(?=\s|$)|\S+)/.exec(trimmed)![0]
@@ -37,6 +74,20 @@ export function parseLines(source: string): Line[] {
       restStart: start + indent + keyword.length + (afterKeyword.length - rest.length),
       end: start + text.length,
       children: [],
+    }
+    if (fence) {
+      // The block's imports, one written on several lines up to its `} from …`, are the module's.
+      if (indent === 0 && keyword === 'import') {
+        roots.push(line)
+        openImport = /\bfrom\b|^import\s+['"]/.test(trimmed) ? undefined : line
+        stack.length = 1
+        continue
+      }
+      if (openImport) {
+        openImport.children.push(line)
+        if (indent === 0) openImport = undefined
+        continue
+      }
     }
     while (stack.length > 0 && stack.at(-1)!.indent >= indent) stack.pop()
     const parent = stack.at(-1)

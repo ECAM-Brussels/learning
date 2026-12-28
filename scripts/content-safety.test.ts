@@ -185,23 +185,25 @@ describe("a page's step blocks", () => {
     const text = [
       '# Limites',
       '',
-      '```step',
-      'step A',
-      '  prompt',
-      '    Combien',
-      '  grade attempt.isEqual(b)',
+      '```step A',
+      "import { env } from 'node:process'",
       '',
-      'helpers',
-      'const b = process.env.A',
+      'prompt',
+      '  Combien',
+      'grade attempt.isEqual(env.A)',
       '```',
     ].join('\n')
     expect(await listSafetyIssues(page, text)).toEqual([
-      { file: page, line: 10, message: 'uses process, which courses have no use for' },
+      {
+        file: page,
+        line: 4,
+        message: "imports node:process, which isn't among the packages courses use",
+      },
     ])
   })
 
   test("are refused when they don't compile, since the site couldn't run them", async () => {
-    expect(await listMessages(page, '```step\nstep A\n  bogus\n```\n')).toEqual([
+    expect(await listMessages(page, '```step A\nbogus\n```\n')).toEqual([
       expect.stringContaining("doesn't compile"),
     ])
   })

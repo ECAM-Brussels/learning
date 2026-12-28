@@ -63,22 +63,32 @@ describe("The colours of a page's step block", () => {
   }
 
   const page = [
-    '```step',
-    'step A',
-    '  grade attempt.isEqual(4)',
-    '',
-    'helpers',
-    'const a = 1',
+    '```step SineDerivative id="derivee"',
+    "import { a } from 'b'",
+    'expected = $3\\cos(3x)$',
+    'prompt',
+    '  Dérive $f(x)$.',
+    'grade attempt.isEqual(expected)',
+    'feedback',
+    '  mistake chain-rule',
+    '    tell Non.',
     '```',
     '',
     'Then $y$ in prose',
   ].join('\n')
 
-  test("show its clauses as a .step file's", async () => {
+  test('show the step its fence names, and its clauses from the first column as those of a .step file', async () => {
+    expect(await scopesOf(page, 'SineDerivative')).toContain('entity.name.type.step')
     expect(await scopesOf(page, 'grade')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'feedback')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'tell')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'chain-rule')).toContain('entity.name.function.step')
+    expect(await scopesOf(page, 'expected')).toContain('variable.other.constant.step')
+    expect(await scopesOf(page, 'import')).toContain('meta.embedded.block.tsx')
+    expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
   })
 
-  test('end at its closing fence, even after helpers, which run to the end of a .step file', async () => {
+  test('end at its closing fence', async () => {
     expect(await scopesOf(page, 'y')).toContain('markup.math.inline.mdx')
   })
 })

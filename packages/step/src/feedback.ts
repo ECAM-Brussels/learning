@@ -5,12 +5,13 @@ import {
   listProperties,
   readDefinition,
   splitConditions,
+  writeFormulas,
   writeStringsAsWritten,
 } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
-import { readScope } from './scope'
+import { readScope, readWrittenScope } from './scope'
 import { proseToJsx } from './text'
 const chainKeywords = new Set([
   'say',
@@ -70,10 +71,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
   const emitWritten = (text: string, start: number) => {
-    const written = writeStringsAsWritten(text)
+    const formulas = writeFormulas(text, true)
+    const written = writeStringsAsWritten(formulas.code)
     c.out.emitMapped(written.code, (offset) => {
       const input = written.toInput(offset)
-      return input === undefined ? undefined : start + input
+      const at = input === undefined ? undefined : formulas.toInput(input)
+      return at === undefined ? undefined : start + at
     })
   }
 
@@ -518,7 +521,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       const value = inherited.find((d) => d.name === name)
       if (!value || needed.has(name)) return
       needed.add(name)
-      for (const read of readScope(value.text, known).names) need(read)
+      for (const read of readWrittenScope(value.text, known).names) need(read)
     }
     for (const value of inherited)
       if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
@@ -529,6 +532,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       c.out.emit(',\n')
     }
     const answer = lines.find((l) => l.keyword === 'answer')
+    const firstMistake = lines.find((l) => l.keyword === 'mistake')
+    if (firstMistake && !answer)
+      fail(
+        'Mistakes need the right answer, which rules out one that gives it: write `answer { attempt: … }` under `feedback`',
+        firstMistake.start,
+      )
     if (answer) {
       c.out.emit('answer: ', answer.start)
       scopeFunction(clause(answer).text, clause(answer).start)

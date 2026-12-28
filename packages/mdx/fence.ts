@@ -43,7 +43,11 @@ export function readFence(
   const issues: string[] = []
   const given = new Map<string, string | true>()
   const pair = /\s*([A-Za-z][\w-]*)(?:="([^"]*)")?\s*/y
-  const source = meta ?? ''
+  // A `step` block names its step first, ```` ```step SineDerivative ````, with the one it derives from:
+  // ```` ```step Quadruple from Double ````. A step's name starts with a capital.
+  const named =
+    lang === 'step' ? /^\s*([A-Z]\w*)(?:\s+from\s+[A-Z]\w*)?(?=\s|$)/.exec(meta ?? '') : null
+  const source = named ? (meta ?? '').slice(named[0].length) : (meta ?? '')
   while (pair.lastIndex < source.length) {
     const start = pair.lastIndex
     const match = pair.exec(source)
@@ -106,10 +110,14 @@ export function readFence(
       : kind === 'js' && (framework === 'solid' || framework === 'react')
   if (kind === 'step') {
     if (flag('example')) return { runs: false, props: {}, issues }
-    const name = /^(?:step|exercise)\s+([A-Za-z_]\w*)/m.exec(value)?.[1]
+    const name = named?.[1]
     if (!name)
       issues.push(
-        'A `step` block holds the `step` or `exercise` the page shows there: write `step example` to show its code instead',
+        'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
+      )
+    else if (/^(?:step|exercise)\s/m.test(value))
+      issues.push(
+        `The fence names the step: write its clauses from the first column, without a \`step ${name}\` line`,
       )
     const id = text('id') ?? name?.replaceAll(/(?<=[a-z\d])(?=[A-Z])/g, '-').toLowerCase()
     return { runs: false, ...(name ? { step: { name, id: id! } } : {}), props: {}, issues }
@@ -255,7 +263,7 @@ export function listStepBlocks(source: string) {
         .trim()
         .startsWith(match[2]!)
     const codeEnd = closed ? lastLine : end
-    return [{ meta: match[3], codeStart, codeEnd, nested: match[1] !== '' }]
+    return [{ meta: match[3], start, end, codeStart, codeEnd, nested: match[1] !== '' }]
   })
 }
 
@@ -272,9 +280,9 @@ export function readStepBlock(source: string, offset: number) {
   if (!block) return undefined
   const blank = (part: string) => part.replaceAll(/[^\n]/g, ' ')
   return (
-    blank(source.slice(0, block.codeStart)) +
-    source.slice(block.codeStart, block.codeEnd) +
-    blank(source.slice(block.codeEnd))
+    blank(source.slice(0, block.start)) +
+    source.slice(block.start, block.end) +
+    blank(source.slice(block.end))
   )
 }
 
@@ -285,9 +293,9 @@ export function readStepBlock(source: string, offset: number) {
  * A block written in a list or a directive, indented, is `nested`: its lines would no longer read as a step's.
  */
 export function listStepFences(source: string) {
-  return listStepBlocks(source).flatMap(({ meta, codeStart, codeEnd, nested }) => {
+  return listStepBlocks(source).flatMap(({ meta, start, end, codeStart, codeEnd, nested }) => {
     const fence = readFence('step', meta, source.slice(codeStart, codeEnd))
-    return fence.step ? [{ ...fence.step, codeStart, codeEnd, nested }] : []
+    return fence.step ? [{ ...fence.step, start, end, codeStart, codeEnd, nested }] : []
   })
 }
 

@@ -82,7 +82,7 @@ Never a function component that takes props and passes them to a step (see `AGEN
 a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
 An exercise that appears once is the step itself, with all its props, `id` included,
 in a component without props when the MDX should stay short.
-A step of its own that only one page asks may be a ` ```step ` block of that page, where it shows (section 5).
+A step of its own that only one page asks may be a ` ```step Name ` block of that page, where it shows (section 5).
 
 ## 3. Choose where it goes
 
@@ -124,9 +124,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
   A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
-  A step only its page asks may be written in the page, as a ` ```step ` block where it shows,
-  saved under its name in kebab case or the block's `id="…"`; it leaves out `data` when it has none,
+  A step only its page asks may be written in the page, as a ` ```step SineDerivative ` block where it shows,
+  its clauses from the first column, saved under its name in kebab case or the block's `id="…"`; it leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
+  In its code, as in a `.step` file's, a formula is a value: `attempt.isEqual($\cos(3x)$)`, `example { attempt: $\cos(3x)$ }`.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.
   That `.step.tsx` beside it is for the editor's TypeScript and ESLint only, and git ignores it:

@@ -96,7 +96,7 @@ const tests: Record<string, () => Promise<void>> = {
     await whileTyped(
       document,
       document.getText().length,
-      '\n\n```step\nstep A\n  grad attempt.isEqual(4)\n```\n',
+      '\n\n```step A\ngrad attempt.isEqual(4)\n```\n',
       async () => {
         const found = await until(
           () =>
@@ -461,7 +461,8 @@ const tests: Record<string, () => Promise<void>> = {
   async "reads a page's step block as a step: a name's type on hover, a mistake underlined as it is typed"() {
     const document = await openInRepository('content/doc/step-files/index.mdx')
     // The page shows the block's code, then the block itself, which the page asks.
-    const grade = document.getText().lastIndexOf("grade attempt.isEqual('3") + 'grade '.length
+    const grade =
+      document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + '\ngrade '.length
     const hover = async () =>
       (
         await vscode.commands.executeCommand<vscode.Hover[]>(
@@ -513,18 +514,29 @@ const tests: Record<string, () => Promise<void>> = {
           /meta\.embedded\.expression\.step.*entity\.name\.function/.test(token.t),
       ),
     )
-    const grade = document.getText().lastIndexOf("  grade attempt.isEqual('3")
+    const grade = document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + 1
     const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
       'vscode.executeHoverProvider',
       document.uri,
-      document.positionAt(grade + 3),
+      document.positionAt(grade + 2),
     )
     const shown = hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
     assert.match(shown, /`grade`/)
+    // What the step leaves out, after its name on the fence.
+    const fence = document.getText().lastIndexOf('\n```step SineDerivative\n') + 1
+    const hints = await vscode.commands.executeCommand<vscode.InlayHint[]>(
+      'vscode.executeInlayHintProvider',
+      document.uri,
+      new vscode.Range(document.positionAt(fence), document.positionAt(grade)),
+    )
+    assert.deepEqual(
+      hints.map((hint) => hint.label),
+      ['data {} · inputs attempt: expr'],
+    )
     const end = document.getText().indexOf('\n```', grade)
-    await whileTyped(document, end, '\n\n  feed', async () => {
-      const labels = await completeAt(document, end + '\n\n  feed'.length, 'feedback')
-      assert.ok(labels.includes('feedback'))
+    await whileTyped(document, end, '\n\nmigr', async () => {
+      const labels = await completeAt(document, end + '\n\nmigr'.length, 'migration')
+      assert.ok(labels.includes('migration'))
       assert.ok(!labels.some((name) => name.startsWith(':::')))
     })
   },
@@ -532,12 +544,12 @@ const tests: Record<string, () => Promise<void>> = {
   async "indents the line that Enter opens after a keyword, in a page's step block"() {
     const document = await openInRepository('content/doc/step-files/index.mdx')
     const editor = vscode.window.activeTextEditor!
-    const prompt = document.getText().lastIndexOf('  prompt\n')
+    const prompt = document.getText().lastIndexOf('\nprompt\n') + 1
     const line = document.positionAt(prompt).line
-    editor.selection = new vscode.Selection(line, 8, line, 8)
+    editor.selection = new vscode.Selection(line, 6, line, 6)
     await vscode.commands.executeCommand('type', { text: '\n' })
     try {
-      assert.equal(document.lineAt(line + 1).text, '    ')
+      assert.equal(document.lineAt(line + 1).text, '  ')
     } finally {
       await vscode.commands.executeCommand('workbench.action.files.revert')
     }

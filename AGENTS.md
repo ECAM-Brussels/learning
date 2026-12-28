@@ -201,10 +201,14 @@ These rules hold whatever the task:
 - A step written as a `.step` file (`packages/step`) is imported as itself (`./X.step`): Vite and the tests compile it as they load it.
   The `.step.tsx` beside it, which git ignores, is for the editor's TypeScript and ESLint only,
   written by `bun run steps`, VS Code's extension and `bun run lint`: never edit or commit it.
-  A page's ` ```step ` blocks are the exercises it shows there, saved under the block's `id="…"` or the step's name in kebab case,
+  A page's ` ```step SineDerivative ` block is the step its fence names, its clauses from the first column, shown where it is
+  and saved under the block's `id="…"` or the name in kebab case,
   which the page imports from itself, `./page.mdx?step` (`listStepFences` in `packages/mdx/fence.ts`, `readPageSteps` in `packages/step`);
-  ` ```step example ` only shows the code.
-  A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes.
+  it may start with imports, and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
+  A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,
+  which editors show after the step's name (`listDefaultClauses`).
+  In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);
+  feedback with `mistake`s gives the right `answer`, which rules out a mistake that gives it.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
   A `Boundary` says what loads with `loading="Chargement du test"`, beside a spinner, never with bare text,

@@ -2,7 +2,7 @@ import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import { bundledLanguages } from 'shiki/langs'
 import { bundledThemes } from 'shiki/themes'
-import { mdxDirectives, mdxMath, mdxStep, stepLanguage, texTemplate } from './grammars'
+import { mdxDirectives, mdxMath, mdxStep, stepFormula, stepLanguage, texTemplate } from './grammars'
 
 /** The colours of every piece of code, highlighted or in an editor. */
 export const CODE_THEME = 'github-light'
@@ -43,7 +43,7 @@ export async function loadLanguage(lang: string) {
     await shiki.loadLanguage(bundledLanguages.mdx, mdxMath, mdxDirectives, texTemplate, mdxStep)
   } else if (name === 'step') {
     await Promise.all([loadLanguage('typescript'), loadLanguage('latex'), loadLanguage('python')])
-    await shiki.loadLanguage(stepLanguage)
+    await shiki.loadLanguage(stepLanguage, stepFormula)
   } else if (name === 'typescript') {
     const { default: tsx } = await bundledLanguages.tsx()
     // `tsx` too: the language of the sources an editor opens without Monaco's TypeScript checking them,

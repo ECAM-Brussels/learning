@@ -6,6 +6,7 @@ import {
   readDefinition,
   readInputNames,
   skillId,
+  writeFormulas,
 } from './code'
 import type { Context } from './context'
 import type { DataCompiler } from './data'
@@ -15,7 +16,7 @@ import type { InputsCompiler } from './inputs'
 import { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
-import { readScope } from './scope'
+import { readWrittenScope } from './scope'
 import { readValue } from './text'
 
 /** Writes a step, `createStep` or `createDerivedStep`: its schema, values, prompt, grade, feedback and migrations. */
@@ -245,7 +246,7 @@ export function createStepCompiler(
         c.out.emit('compute: (v) => v')
         for (const value of definitions) {
           declare(value.name, value.line.start)
-          const read = readScope(value.text, known).names
+          const read = readWrittenScope(value.text, known).names
           const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
           if (moment === 'answered') answered.add(value.name)
           computed(value, moment)
@@ -289,10 +290,11 @@ export function createStepCompiler(
             ),
           )
         // Last, once every name the step reads from its module is known, to check them against its whole scope.
-        for (const read of readScope(part.text, known).reads)
+        for (const read of readWrittenScope(part.text, known).reads)
           if (read.module) noteModuleRead(read.name, part.start + read.at)
       }
-      const async = chosen || parts.some((part) => awaits(awaitOperands(part.text).code))
+      const async =
+        chosen || parts.some((part) => awaits(awaitOperands(writeFormulas(part.text).code).code))
       c.out.emit(
         `grade: ${async ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,

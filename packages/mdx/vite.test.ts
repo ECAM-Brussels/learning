@@ -202,10 +202,9 @@ test('shows each step block of a page as an exercise, saved under its name in ke
   const page = [
     '# Dérivées',
     '',
-    '```step',
-    'step SineDerivative',
-    '  prompt',
-    '    Dérive $\\sin(3x)$.',
+    '```step SineDerivative',
+    'prompt',
+    '  Dérive $\\sin(3x)$.',
     '```',
     '',
     '```step example',

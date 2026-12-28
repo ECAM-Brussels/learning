@@ -251,41 +251,79 @@ Un champ propre à l'énoncé, comme un point à faire glisser, se relie à sa r
 En TypeScript, `inputs: { attempt: field('expr').require((attempt) => attempt.isEquation(), '…') }`,
 `choice({ table: 'La table et la linéarité' })` et `<PointInput {...ctx.bind('attempt')} />` disent la même chose.
 
+## Les formules
+
+Dans le code d'un exercice, une formule entre `$` est une valeur :
+`$3\cos(3x)$` est l'expression qu'écrirait `expr('3\\cos(3x)')`,
+sans guillemets ni barres obliques doublées.
+Là où l'on écrit une réponse comme l'étudiant·e la tape, dans un `example`, `exampleData` ou une valeur par défaut,
+elle donne son LaTeX tel quel.
+
+```step example
+  expected = $3\cos(3x)$
+  grade attempt.isEqual(expected)
+  feedback
+    answer { attempt: expected }
+    mistake chain-rule
+      when attempt.isEqual($\cos(3x)$)
+      example { attempt: $\cos(3x)$ }
+```
+
 ## Un exercice dans la page
 
 Un exercice que la page pose une seule fois s'écrit dans la page même,
-dans un bloc `step`, là où elle le montre :
+dans un bloc `step` qui le nomme, là où elle le montre :
 l'exercice y apparaît à la place du code.
+Ses clauses commencent au début des lignes, sans ligne `step` :
+le bloc est l'exercice qu'il nomme.
 Sans `data`, il pose toujours la même question ;
 sans `inputs`, il demande une expression, `attempt: expr`,
 dont le champ suit l'énoncé, à moins qu'une ligne `attempt` ne le place.
-Ce bloc suffit donc à un exercice complet :
+L'éditeur rappelle ces deux valeurs à côté du nom de l'exercice.
+Chaque valeur va dans la clause qui la nomme :
+`grade` dit ce qui est juste, et `answer`, sous `feedback`, la bonne réponse qui écarte une erreur qui la donnerait,
+nécessaire dès qu'il y a des `mistake`.
 
 ````mdx
-```step
-step SineDerivative
-  prompt
-    Dérive $f(x) = \sin(3x)$.
-  grade attempt.isEqual('3\\cos(3x)')
+```step SineDerivative
+expected = $3\cos(3x)$
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual(expected)
+
+feedback
+  answer { attempt: expected }
+  mistake chain-rule
+    when attempt.isEqual($\cos(3x)$)
+    example { attempt: $\cos(3x)$ }
+    tell Tu as oublié de dériver l'intérieur du sinus, $3x$.
 ```
 ````
 
 ce qui donne :
 
-```step
-step SineDerivative
-  prompt
-    Dérive $f(x) = \sin(3x)$.
-  grade attempt.isEqual('3\\cos(3x)')
+```step SineDerivative
+expected = $3\cos(3x)$
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual(expected)
+
+feedback
+  answer { attempt: expected }
+  mistake chain-rule
+    when attempt.isEqual($\cos(3x)$)
+    example { attempt: $\cos(3x)$ }
+    tell Tu as oublié de dériver l'intérieur du sinus, $3x$.
 ```
 
 Les réponses s'enregistrent sous l'id de l'exercice,
 son nom en minuscules et en tirets, `sine-derivative`,
-ou celui que le bloc donne, ` ```step id="derivee-sinus" ` :
+ou celui que le bloc donne, ` ```step SineDerivative id="derivee-sinus" ` :
 renommer l'exercice ou changer son id sépare les nouvelles réponses des anciennes.
 Le bloc s'écrit au début de ses lignes, hors d'une liste ou d'une directive,
-et peut tout ce que peut un fichier `.step` : des cas de `feedback`, des imports, des `helpers`.
-Un exercice que plusieurs pages posent, ou que la page pose avec d'autres données, va dans un fichier `.step`.
+et peut commencer par des imports.
+Un exercice que plusieurs pages posent, que la page pose avec d'autres données,
+ou dont le code partage des `helpers` avec d'autres, va dans un fichier `.step`.
 Un bloc `step example`, comme ceux de cette page, montre son code sans poser l'exercice.
 
 ## Les clauses
