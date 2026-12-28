@@ -46,6 +46,7 @@
         "filesystem-routing": "catalog:",
         "satteri": "catalog:",
         "solid-js": "catalog:",
+        "typescript": "^5",
         "valibot": "catalog:",
       },
       "devDependencies": {
@@ -70,7 +71,6 @@
         "pathe": "^2.0.3",
         "playwright-core": "^1.66.0",
         "tailwindcss": "^4.2.2",
-        "typescript": "^5",
         "vite": "catalog:",
       },
     },
