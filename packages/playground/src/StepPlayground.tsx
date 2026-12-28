@@ -25,7 +25,6 @@ const starter = dedent /* step */ `
    * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
    */
   step Quotient
-    skill algebra/polynomial-division
     data
       /** The polynomial, such as \`x^2 - 5x + 6\`. */
       expr: expr

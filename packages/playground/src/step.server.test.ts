@@ -16,6 +16,15 @@ describe('A .step file of the step playground', () => {
     expect(page!.imports).not.toContain('./Quotient')
   })
 
+  test('takes a step of any name, without a skill or a name to save its answers under', () => {
+    const own = quotient
+      .replace(/^ {2}(name|skill|migration) .*\n/gm, '')
+      .replaceAll('Quotient', 'Essai')
+    const { page, issues } = compileStepSource(own)
+    expect(issues).toEqual([])
+    expect(page!.body).toContain('default: Examples')
+  })
+
   test("shows the teacher the compiler's mistake on its line", () => {
     const broken = quotient.replace('  grade attempt', '  grad attempt')
     const { page, issues } = compileStepSource(broken)
@@ -34,7 +43,7 @@ describe('A .step file of the step playground', () => {
       quotient.replace(/ \* @example\n \* <Quotient[^\n]*\n/, ''),
     )
     expect(page).toBeNull()
-    expect(issues[0]!.message).toContain('@example')
+    expect(issues[0]!.message).toContain('`<Quotient id="exemple" … />`')
     // `step Quotient`, two lines up once the example is gone.
     expect(issues[0]!.position.line).toBe(12)
   })

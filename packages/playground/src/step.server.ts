@@ -61,10 +61,11 @@ export function compileStepSource(source: string): Compiled {
   }
   const examples = findExamples(source)
   if (examples.length === 0) {
+    const step = /^step\s+(\w+)/m.exec(source)
+    const name = step?.[1] ?? 'Exercice'
     issues.push({
-      message:
-        'Écrivez un exemple de l\'exercice dans son commentaire, sous `@example`, tel qu\'une page l\'écrit\u00a0: `<Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />`. L\'atelier le montre.',
-      position: toPosition(source, Math.max(0, source.search(/^step\b/m))),
+      message: `Écrivez un exemple de l'exercice dans son commentaire, sous \`@example\`, tel qu'une page l'écrit, avec ses données\u00a0: \`<${name} id="exemple" … />\`. L'atelier le montre.`,
+      position: toPosition(source, step?.index ?? 0),
       severity: 'error',
     })
   }
