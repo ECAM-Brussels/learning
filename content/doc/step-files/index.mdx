@@ -497,37 +497,36 @@ Ce qui diffère encore, et pourquoi :
 - `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
 - Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.
 
-## L'essayer dans l'atelier
+## L'essayer dans le bac à sable
 
-L'[atelier d'exercices](/playground/step) montre un fichier `.step` en action,
+Le [bac à sable](/playground) montre un fichier `.step` en action,
 sans rien installer ni se connecter :
-le fichier à gauche,
-l'exercice à droite,
-qui suit chaque modification.
-On y répond comme un·e étudiant·e,
-et le feedback s'affiche comme dans un cours.
-L'exercice montré est l'exemple de son commentaire,
-écrit sous `@example` comme une page l'écrit :
+le modèle « Un exercice en fichier .step » de « Nouvelle page… » ouvre une page
+avec, dans un onglet à côté d'elle, un fichier `FactorQuadratic.step`.
+La page l'importe comme une page de cours importe le sien,
+et montre l'exercice, qui suit chaque modification :
 
-```step
-/**
- * Asks to complete the factoring of a polynomial by one of its factors.
- *
- * @example
- * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
- */
-step Quotient
+```mdx
+import { FactorQuadratic } from './FactorQuadratic.step'
+
+<FactorQuadratic id="factorisation" expr="x^2 - 5x + 6" />
 ```
 
-Plusieurs exemples, ou un exemple de plusieurs lignes, s'affichent l'un sous l'autre.
-L'atelier n'accepte qu'un fichier qui se suffit à lui-même :
-il importe seulement `@learning/core`, `@learning/components` et `solid-js`,
-et non un autre fichier du cours.
+On y répond comme un·e étudiant·e,
+et le feedback s'affiche comme dans un cours.
+« + », à droite des onglets, ajoute un fichier `.step`,
+un double clic sur un onglet le renomme,
+avec ce que la page et ses fichiers en importent,
+et « × » le supprime.
+Un fichier peut importer un autre fichier de la page (`./FactorQuadratic.step`),
+`@learning/core`, `@learning/components`, `solid-js` et `valibot`,
+mais pas un fichier d'un cours.
 L'éditeur aide comme VS Code,
 avec le même serveur de langage :
 il complète les mots-clés, les noms et ce qui suit un point,
 montre les paramètres d'une fonction pendant qu'on les écrit,
 souligne les erreurs du compilateur et celles de types,
+même dans ce qu'un fichier importe d'un autre,
 et le survol d'un mot-clé dit ce qu'il fait,
 en anglais,
 avec un exemple et le code qu'il devient,
@@ -535,11 +534,14 @@ celui d'un nom son type et sa documentation.
 F12 va à la définition d'un nom,
 et Ctrl+Maj+F10 la montre sous la ligne,
 même dans le code de la plateforme.
-Une erreur qui empêche de montrer l'exercice est aussi rappelée au-dessus de lui.
-Comme dans le [bac à sable](/doc/playground),
-le fichier et les réponses restent dans le navigateur,
-« Partager » copie un lien qui en donne une copie,
-et « Télécharger » l'enregistre dans un fichier `.step`.
+L'éditeur de la page connaît aussi les exercices de ses fichiers :
+il complète leurs données et souligne celle qui manque ou qui n'en est pas une.
+Une erreur qui empêche de montrer la page est aussi rappelée au-dessus d'elle,
+avec le nom de son fichier.
+Comme pour toute page du [bac à sable](/doc/playground),
+les fichiers et les réponses restent dans le navigateur,
+« Partager » copie un lien qui donne une copie de la page et de ses fichiers,
+et « Télécharger » enregistre le fichier de l'onglet ouvert.
 
 ## Compiler et vérifier
 

@@ -3,15 +3,16 @@ import { PlaygroundLoading } from '@learning/playground/Loading'
 import { clientOnly } from '@solidjs/web'
 import { paths } from '../../router'
 
-// Monaco, and the exercise kept in the browser: nothing for the server to render.
-const StepPlayground = clientOnly(() => import('@learning/playground/StepPlayground'), {
-  lazy: true,
-})
+const Playground = clientOnly(() => import('@learning/playground/Playground'), { lazy: true })
 
+/**
+ * The step playground's address, whose `.step` file is now a file of a page of the playground:
+ * a link to it opens its file as a page there.
+ */
 export default function StepPlaygroundPage() {
   return (
-    <Meta href={paths.playground.step} title="Atelier d'exercices">
-      <StepPlayground fallback={<PlaygroundLoading />} />
+    <Meta href={paths.playground.step} title="Bac à sable">
+      <Playground fallback={<PlaygroundLoading />} fromStepPlayground={paths.playground()} />
     </Meta>
   )
 }

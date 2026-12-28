@@ -9,14 +9,15 @@ type Template = { code: string; toText: (offset: number) => number | undefined }
 /** Where a `{` at `start` closes, strings and nested braces skipped, or -1. */
 function findBrace(text: string, start: number) {
   let depth = 0
-  for (let i = start; i < text.length; i++) {
+  let i = start
+  while (i < text.length) {
     const c = text[i]!
     if (c === '"' || c === "'" || c === '`') {
-      const end = text.indexOf(c, i + 1)
-      if (end < 0) return -1
-      i = end
+      i = text.indexOf(c, i + 1)
+      if (i < 0) return -1
     } else if (c === '{') depth++
     else if (c === '}' && --depth === 0) return i
+    i++
   }
   return -1
 }
@@ -67,7 +68,8 @@ export function pythonTemplate(text: string, fail: (message: string, at: number)
     if (index > 0) out.text('\n', offset - 1)
     const start = offset + Math.min(indent, line.length)
     const end = offset + line.trimEnd().length
-    for (let i = start; i < end; i++) {
+    let i = start
+    while (i < end) {
       const c = text[i]!
       if (c === '\\' && text[i + 1] === '#' && text[i + 2] === '{') {
         out.text('#', i + 1)
@@ -78,6 +80,7 @@ export function pythonTemplate(text: string, fail: (message: string, at: number)
         out.value(text, i + 2, close)
         i = close
       } else out.text(c, i, text[i + 1])
+      i++
     }
     offset += line.length + 1
   })
@@ -90,15 +93,14 @@ export function pythonTemplate(text: string, fail: (message: string, at: number)
  */
 export function textTemplate(text: string, fail: (message: string, at: number) => never) {
   const out = new TemplateBuilder()
-  for (let i = 0; i < text.length; i++) {
+  let i = 0
+  while (i < text.length) {
     const c = text[i]!
+    const value = c === '#' ? readValue(text, i) : undefined
     if (c === '\\' && text[i + 1] === '#') {
       out.text('#', i + 1)
       i++
-      continue
-    }
-    const value = c === '#' ? readValue(text, i) : undefined
-    if (value) {
+    } else if (value) {
       const [start, end] =
         text[value.start] === '(' ? [value.start + 1, value.end - 1] : [value.start, value.end]
       out.value(text, start, end)
@@ -106,6 +108,7 @@ export function textTemplate(text: string, fail: (message: string, at: number) =
     } else if (c === '#')
       fail('A # starts a value, such as #name: write \\# for the sign itself', i)
     else out.text(c, i, text[i + 1])
+    i++
   }
   return out.done()
 }

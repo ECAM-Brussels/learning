@@ -8,6 +8,7 @@ import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
 import { CodeSkeleton } from './Loading'
+import type { Issue } from './tree'
 
 setUpMonaco()
 // Monaco knows no `.step` language: Shiki colours only those it knows.
@@ -117,7 +118,7 @@ function startLanguageServer() {
 /** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
 const toSnippet = (signature: string) =>
   signature.replace(
-    /\(([^)]*)\)/,
+    /\(([^()]*)\)/,
     (_, params: string) =>
       `(${params
         .split(',')
@@ -186,13 +187,19 @@ function configureStep() {
   })
 }
 
-let files = 0
-
 /**
  * A `.step` file in Monaco, coloured, completed, checked and described on hover as VS Code does,
  * by the same language server (`startLanguageServer`).
+ * Its address is `path`, such as `/playground/<page>/Factor.step`:
+ * the language server reads the files of one folder as those of one page, which import each other.
+ * `issues` are what the server finds that the language server doesn't, such as a module the frame doesn't have.
  */
-export default function StepEditor(props: { value: string; onChange: (value: string) => void }) {
+export default function StepEditor(props: {
+  path: string
+  value: string
+  onChange: (value: string) => void
+  issues?: Issue[]
+}) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   const [loaded, setLoaded] = createSignal(false, { name: 'step-editor-loaded' })
@@ -203,6 +210,25 @@ export default function StepEditor(props: { value: string; onChange: (value: str
       if (editor && editor.getValue() !== value) editor.setValue(value)
     },
   )
+
+  const mark = (issues: readonly Issue[]) => {
+    const model = editor?.getModel()
+    if (!model) return
+    monaco.editor.setModelMarkers(
+      model,
+      'playground',
+      issues.map((issue) => ({
+        message: issue.message,
+        severity:
+          issue.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+        startLineNumber: issue.position.line,
+        startColumn: issue.position.column,
+        endLineNumber: issue.position.endLine,
+        endColumn: issue.position.endColumn,
+      })),
+    )
+  }
+  createEffect(() => props.issues ?? [], mark)
 
   onSettled(() => {
     let disposed = false
@@ -216,7 +242,7 @@ export default function StepEditor(props: { value: string; onChange: (value: str
         model: monaco.editor.createModel(
           untrack(() => props.value),
           'step',
-          monaco.Uri.file(`/playground/Exercice-${++files}.step`),
+          monaco.Uri.file(untrack(() => props.path)),
         ),
         theme: CODE_THEME,
         fontFamily: font.fontFamily,
@@ -243,6 +269,8 @@ export default function StepEditor(props: { value: string; onChange: (value: str
       setLoaded(true)
       void startLanguageServer()
       editor.onDidChangeModelContent(() => props.onChange(editor!.getValue()))
+      // Those found while Monaco loaded: the effect above marks the next ones.
+      mark(untrack(() => props.issues ?? []))
     })
     return () => {
       disposed = true

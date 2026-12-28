@@ -10,10 +10,10 @@ export function loadRootEnv() {
   const file = resolve(import.meta.dir, '../../.env')
   if (!existsSync(file)) return
   for (const line of readFileSync(file, 'utf8').split('\n')) {
-    const match = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line)
+    const match = /^([A-Z_][A-Z0-9_]*)\s*=(.*)$/.exec(line.trim())
     if (!match) continue
     const [, name, value] = match as unknown as [string, string, string]
-    process.env[name] ??= value.replace(/^(['"])(.*)\1$/, '$2')
+    process.env[name] ??= value.trim().replace(/^(['"])(.*)\1$/, '$2')
   }
 }
 

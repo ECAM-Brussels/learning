@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import { clauseText, type Line } from './parse'
+import { findStringEnd } from './text'
 
 /**
  * The operands of a condition joined by `&&` outside brackets and strings, each with its offset:
@@ -9,17 +10,18 @@ export function splitConditions(text: string) {
   const parts: { text: string; start: number }[] = []
   let depth = 0
   let from = 0
-  for (let i = 0; i < text.length; i++) {
+  let i = 0
+  while (i < text.length) {
     const char = text[i]!
-    if (char === '"' || char === "'" || char === '`') {
-      for (i++; i < text.length && text[i] !== char; i++) if (text[i] === '\\') i++
-    } else if ('([{'.includes(char)) depth++
+    if (char === '"' || char === "'" || char === '`') i = findStringEnd(text, i)
+    else if ('([{'.includes(char)) depth++
     else if (')]}'.includes(char)) depth--
     else if (depth === 0 && text.startsWith('&&', i)) {
       parts.push({ text: text.slice(from, i), start: from })
       from = i + 2
       i++
     }
+    i++
   }
   parts.push({ text: text.slice(from), start: from })
   return parts.map((part) => {

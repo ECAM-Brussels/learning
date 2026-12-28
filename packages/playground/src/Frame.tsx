@@ -88,23 +88,49 @@ const mountKeyboard = () =>
   ))
 
 /**
- * Runs a compiled page: its imports and the components its code names are loaded first,
+ * Runs a compiled page with its `.step` files' modules, by the name it imports them under (`./Factor.step`):
+ * its imports and the components its code names are loaded first,
  * so that it meets them as they are, a step as a step, rather than as a component that loads.
+ * A file runs once the page or another file first imports it, and once only.
  */
-export async function runPage(page: FunctionBody) {
+export async function runPage(page: FunctionBody, files: Record<string, FunctionBody> = {}) {
   const loaded = new Map<string, unknown>()
   const names = Object.keys(allowed).filter(
     (name) => !name.includes('.') && new RegExp(`\\b${name}\\b`).test(page.body),
   )
   await Promise.all(names.map(async (name) => loaded.set(name, await allowed[name]!.load())))
+  const imports = [page, ...Object.values(files)].flatMap((module) => module.imports)
   const imported: Record<string, Record<string, unknown>> = {}
   for (const [name, entry] of Object.entries(allowed)) {
-    if (name.includes('.') || !page.imports.includes(entry.module)) continue
+    if (name.includes('.') || !imports.includes(entry.module)) continue
     imported[entry.module] ??= {}
     imported[entry.module]![entry.export] = await entry.load()
   }
-  const unknown = page.imports.find((module) => !(module in modules) && !(module in imported))
+  const unknown = imports.find(
+    (module) => !(module in modules) && !(module in imported) && !Object.hasOwn(files, module),
+  )
   if (unknown) throw new Error(`Le module ${unknown} n'est pas disponible dans le bac à sable.`)
+
+  const ran = new Map<string, Record<string, unknown>>()
+  const running = new Set<string>()
+  const load = (module: string): unknown => {
+    if (!Object.hasOwn(files, module)) return modules[module] ?? imported[module]
+    const done = ran.get(module)
+    if (done) return done
+    if (running.has(module))
+      throw new Error(
+        `${module.slice(2)} s'importe lui-même, par les fichiers qu'il importe\u00a0: mettez ce qu'ils partagent dans un fichier qu'aucun d'eux n'importe.`,
+      )
+    running.add(module)
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- A file of the page, which runs here only: the frame is sandboxed.
+    const run = new Function('__import', files[module]!.body) as (
+      load: (module: string) => unknown,
+    ) => Record<string, unknown>
+    const exports = run(load)
+    running.delete(module)
+    ran.set(module, exports)
+    return exports
+  }
 
   const given: Record<string, unknown> = { ...globals }
   for (const [name, entry] of Object.entries(allowed)) {
@@ -114,10 +140,7 @@ export async function runPage(page: FunctionBody) {
   const run = new Function('__import', ...Object.keys(given), page.body) as (
     ...args: unknown[]
   ) => Record<string, unknown>
-  const exports = run(
-    (module: string) => modules[module] ?? imported[module],
-    ...Object.values(given),
-  )
+  const exports = run(load, ...Object.values(given))
   const provided = Object.fromEntries(
     Object.keys(allowed)
       .filter((name) => !name.includes('.'))
@@ -178,7 +201,7 @@ export default function Frame() {
         document.querySelectorAll('h1, h2, h3')[message.heading]?.scrollIntoView({ block: 'start' })
         return
       }
-      Promise.all([runPage(message.page), mountKeyboard()]).then(
+      Promise.all([runPage(message.page, message.files), mountKeyboard()]).then(
         ([{ Page, components }]) =>
           setShownPage({
             Page,

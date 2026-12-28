@@ -1,6 +1,7 @@
 import type { Context } from './context'
 import type { FieldCompiler } from './fields'
 import { lastLine, type Line, StepError } from './parse'
+import { joinLines } from './text'
 
 /**
  * Writes a `data` block, a step's own or one that steps share (`data Triangle` at the top of a file),
@@ -36,7 +37,8 @@ export function createDataCompiler(c: Context, fieldCompiler: FieldCompiler) {
     if (doc) {
       const text = source.slice(doc.start, lastLine(doc).end)
       if (shared) c.out.emit(text, doc.start, true)
-      else c.out.emit(text.replace(/\s*\*\/$/, ''), doc.start, true).emit('\n * @public\n */')
+      else
+        c.out.emit(text.replace(/\*\/$/, '').trimEnd(), doc.start, true).emit('\n * @public\n */')
       c.out.emit('\n')
     } else if (!shared) c.out.emit('/** @public */\n')
     c.out.emit('export const ', line.start)
@@ -87,7 +89,7 @@ export function createDataCompiler(c: Context, fieldCompiler: FieldCompiler) {
         c.out.emit('\n.require(', other.start)
         scopeFunction(other.rest, other.restStart)
         const text = source.slice(message[0]!.start, lastLine(message.at(-1)!).end)
-        c.out.emit(', ').emit(JSON.stringify(text.replace(/\s*\n\s*/g, ' ')), message[0]!.start)
+        c.out.emit(', ').emit(JSON.stringify(joinLines(text)), message[0]!.start)
         c.out.emit(')')
       } else if (other.keyword === 'complete') {
         const { text, start } = clause(other)

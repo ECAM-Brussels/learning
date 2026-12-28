@@ -61,7 +61,7 @@ const read = <M>(settings: number | Settings<M> | undefined): Settings<M> =>
 /** The code without its comments and the contents of its strings, whose characters aren't Python's. */
 export const stripLiterals = (code: string) =>
   code.replaceAll(
-    /#.*$|"""(?:[^"]|"(?!""))*"""|'''(?:[^']|'(?!''))*'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
+    /#[^\n]*|"""(?:[^"]|"(?!""))*"""|'''(?:[^']|'(?!''))*'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,
     (match) => (match.startsWith('#') ? '' : match.slice(0, 1).repeat(2)),
   )
 

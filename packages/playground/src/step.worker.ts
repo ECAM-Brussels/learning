@@ -5,7 +5,8 @@ import {
   createTypeScriptWorkerLanguageService,
   type FileStat,
   type FileSystem,
-  FileType,
+  type FileType,
+  type LanguageServiceEnvironment,
   type WorkerLanguageService,
 } from '@volar/monaco/worker'
 import { initialize } from 'monaco-editor/internal/common/initialize'
@@ -24,7 +25,27 @@ import { checkExamples } from './stepExamples'
 const LIB = '/node_modules/typescript/lib/'
 const libs = new Map(Object.entries(lib).map(([name, text]) => [LIB + name, text]))
 
-function createFileSystem({ files }: PlaygroundTypes): FileSystem {
+/**
+ * Volar's `FileType`, which its `export *` of a CommonJS module leaves out of Vite's prebundled worker:
+ * importing it makes the worker fail as it loads, on the dev server.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- Its `File`, which the worker can't import.
+const FILE = 1 as FileType
+// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- Its `Directory`.
+const DIRECTORY = 2 as FileType
+
+type Models = () => { uri: { path: string } }[]
+type Watcher = Parameters<NonNullable<LanguageServiceEnvironment['onDidChangeWatchedFiles']>>[0]
+type FileEvent = Parameters<Watcher>[0]['changes'][number]
+/** LSP's `FileChangeType`, whose module the worker doesn't load. */
+const CREATED = 1 as FileEvent['type']
+const DELETED = 3 as FileEvent['type']
+
+/**
+ * The platform's types and TypeScript's lib files, and the `.step` files open in the editors,
+ * which a file imports as `./Factor.step`: TypeScript asks the file system whether one exists before it reads it.
+ */
+function createFileSystem({ files }: PlaygroundTypes, models: Models): FileSystem {
   const contents = new Map([
     ...Object.entries(files).map(([file, text]) => [`/${file}`, text] as const),
     ...libs,
@@ -35,18 +56,16 @@ function createFileSystem({ files }: PlaygroundTypes): FileSystem {
     for (let i = 1; i < parts.length; i++) {
       const folder = parts.slice(0, i).join('/') || '/'
       if (!folders.has(folder)) folders.set(folder, new Map())
-      folders
-        .get(folder)!
-        .set(parts[i]!, i === parts.length - 1 ? FileType.File : FileType.Directory)
+      folders.get(folder)!.set(parts[i]!, i === parts.length - 1 ? FILE : DIRECTORY)
     }
   }
   const stat = (type: FileType): FileStat => ({ type, ctime: 0, mtime: 0, size: 0 })
   return {
     stat: ({ path }) =>
-      contents.has(path)
-        ? stat(FileType.File)
+      contents.has(path) || models().some((model) => model.uri.path === path)
+        ? stat(FILE)
         : folders.has(path)
-          ? stat(FileType.Directory)
+          ? stat(DIRECTORY)
           : undefined,
     readFile: ({ path }) => contents.get(path),
     readDirectory: ({ path }) => [...(folders.get(path) ?? [])],
@@ -56,6 +75,19 @@ function createFileSystem({ files }: PlaygroundTypes): FileSystem {
 self.onmessage = () => {
   initialize((context, types: PlaygroundTypes) => {
     let service: WorkerLanguageService | undefined
+    const models = () => context.getMirrorModels()
+    // TypeScript remembers whether a file exists: it is told of each file opened or closed since the last request.
+    const watchers = new Set<Watcher>()
+    let open = new Set<string>()
+    const notice = () => {
+      const now = new Set(models().map((model) => model.uri.toString()))
+      const changes: FileEvent[] = [
+        ...[...now].filter((uri) => !open.has(uri)).map((uri) => ({ uri, type: CREATED })),
+        ...[...open].filter((uri) => !now.has(uri)).map((uri) => ({ uri, type: DELETED })),
+      ]
+      open = now
+      if (changes.length > 0) for (const watcher of watchers) watcher({ changes })
+    }
     // Monaco calls this while it builds the server that `context` reads, which Volar does at once:
     // the service is made for the first request.
     const create = () =>
@@ -75,13 +107,20 @@ self.onmessage = () => {
           baseUrl: '/',
           paths: types.paths,
         },
-        env: { workspaceFolders: [URI.file('/')], fs: createFileSystem(types) },
+        env: {
+          workspaceFolders: [URI.file('/')],
+          fs: createFileSystem(types, models),
+          onDidChangeWatchedFiles(watcher) {
+            watchers.add(watcher)
+            return { dispose: () => watchers.delete(watcher) }
+          },
+        },
         uriConverter: {
           asUri: (fileName) => URI.file(fileName),
           asFileName: (uri) => uri.path,
         },
         workerContext: context,
-        // What the playground needs beyond what VS Code checks: an example to show, in JSX.
+        // What the playground checks beyond what VS Code does: that its examples are JSX.
         languagePlugins: [
           createStepLanguagePlugin(
             () => 'fr',
@@ -95,6 +134,7 @@ self.onmessage = () => {
       {},
       {
         get(_, method) {
+          notice()
           const value: unknown = Reflect.get(create(), method)
           return typeof value === 'function'
             ? (value as (...args: unknown[]) => unknown).bind(service)

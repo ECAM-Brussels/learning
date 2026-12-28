@@ -46,7 +46,7 @@ function refuseImport(file: string, source: string) {
       ? undefined
       : `imports ${source}, which isn't among the packages courses use`
   const course = file.split('/').slice(0, 2).join('/')
-  const target = posix.join(posix.dirname(file), source.replace(/\?.*$/, ''))
+  const target = posix.join(posix.dirname(file), source.split('?')[0]!)
   if (!target.startsWith(`${course}/`) || target.includes('node_modules'))
     return `imports ${source}, outside its course`
   // Tests aren't checked, so a page can't bring one in.
@@ -213,7 +213,7 @@ export async function listSafetyIssues(file: string, text: string): Promise<Issu
       message: describeGlobal(message),
     }))
   text.split('\n').forEach((content, index) => {
-    if (/\]\(\s*<?\s*javascript:/i.test(content))
+    if (/\]\((?:\s*<\s*|\s*)javascript:/i.test(content))
       issues.push({ file, line: index + 1, message: 'has a javascript: address' })
   })
   return issues

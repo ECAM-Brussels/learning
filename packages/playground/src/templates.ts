@@ -1,12 +1,11 @@
+import { starterStep } from './starter'
+import type { StepFile } from './tree'
+
 /** The pages the playground starts from, as « Nouvelle page » offers them. */
-export const templates = [
+export const templates: { name: string; source: string; files?: StepFile[] }[] = [
   {
     name: 'Découvrir le bac à sable',
-    source: `---
-title: Bienvenue dans le bac à sable
----
-
-# Bienvenue dans le bac à sable
+    source: `# Bienvenue dans le bac à sable
 
 Écrivez à gauche,
 la page s'affiche à droite.
@@ -44,11 +43,7 @@ ou choisissez-en un dans le menu « Insérer ».
   },
   {
     name: "Une série d'exercices",
-    source: `---
-title: Factoriser
----
-
-# Factoriser un trinôme
+    source: `# Factoriser un trinôme
 
 Une série se fait dans l'ordre,
 un exercice à la fois.
@@ -93,6 +88,21 @@ si cette limite existe.
 
 :::::
 `,
+  },
+  {
+    name: 'Un exercice en fichier .step',
+    source: `import { FactorQuadratic } from './FactorQuadratic.step'
+
+# Un exercice en fichier \`.step\`
+
+L'exercice est écrit dans l'onglet \`FactorQuadratic.step\`,
+que la page importe comme une page de cours importe le sien.
+Modifiez-le :
+la page le montre aussitôt.
+
+<FactorQuadratic id="factorisation" expr="x^2 - 5x + 6" />
+`,
+    files: [{ name: 'FactorQuadratic.step', source: starterStep }],
   },
   {
     name: 'Une page vide',

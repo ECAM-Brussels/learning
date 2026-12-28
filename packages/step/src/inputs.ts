@@ -3,7 +3,7 @@ import type { Context } from './context'
 import type { FieldCompiler, FieldLine } from './fields'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
-import { checkProse } from './text'
+import { checkProse, joinLines } from './text'
 
 /**
  * Writes an `inputs` block, one field a line, as a step's inputs are written in TypeScript:
@@ -49,9 +49,7 @@ export function createInputsCompiler(
           other.restStart,
         )
       const message = other.children
-      const text = source
-        .slice(message[0]!.start, lastLine(message.at(-1)!).end)
-        .replace(/\s*\n\s*/g, ' ')
+      const text = joinLines(source.slice(message[0]!.start, lastLine(message.at(-1)!).end))
       if (lang === 'fr')
         for (const issue of checkProse(text))
           report(new StepError(issue.message, message[0]!.start + issue.offset))

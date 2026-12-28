@@ -11,8 +11,18 @@ export type ServerAnswer = { status: number; headers: [string, string][]; body: 
 
 /** What the page around the frame sends it, through the port the frame gives it. */
 export type ToFrame =
-  /** Runs a compiled page, its answers kept under `url`, starting from those already saved. */
-  | { type: 'run'; id: number; page: FunctionBody; url: string; answers: Record<string, string> }
+  /**
+   * Runs a compiled page with the modules of its `.step` files, by the name it imports them under,
+   * its answers kept under `url`, starting from those already saved.
+   */
+  | {
+      type: 'run'
+      id: number
+      page: FunctionBody
+      files: Record<string, FunctionBody>
+      url: string
+      answers: Record<string, string>
+    }
   | { type: 'answer'; id: number; answer: ServerAnswer | { error: string } }
   /** Scrolls to a heading of levels 1 to 3, by its place among them, from 0: the one the editor shows. */
   | { type: 'scroll'; heading: number }

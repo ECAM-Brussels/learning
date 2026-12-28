@@ -2,7 +2,7 @@ import 'client-only'
 import { createSignal, untrack } from 'solid-js'
 import Editor from './Editor'
 import { createMemoryStore, PagePreview, readPage } from './Preview'
-import { encodeSource } from './share'
+import { encodePage } from './share'
 
 /**
  * An example of MDX, written ```` ```mdx playground ```` in a page, that the reader edits and sees beside it:
@@ -35,7 +35,9 @@ export default function PlaygroundExample(props: {
           type="button"
           class="cursor-pointer text-sm text-sky-800 hover:underline"
           onClick={async () => {
-            window.location.assign(`${props.playground}#${await encodeSource(source())}`)
+            window.location.assign(
+              `${props.playground}#${await encodePage({ source: source(), files: [] })}`,
+            )
           }}
         >
           Ouvrir dans le bac à sable

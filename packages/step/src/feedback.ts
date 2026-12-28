@@ -151,19 +151,21 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           c.out.emit(')')
           break
         case 'ask': {
-          const match = /^(\w+)\s+([\s\S]*?)(?:\s+as\s+(\w+))?$/.exec(text)
+          const match = /^(\w+)\s+(\S[\s\S]*)$/.exec(text)
           if (!match)
             fail('Write the step and its data: `ask Root { expr }`, or `… as root`', start)
-          const [, step, data, name] = match!
+          const [, step, rest] = match as unknown as [string, string, string]
+          const alias = /(?<=\s)as\s+(\w+)$/.exec(rest)
+          const data = alias ? rest.slice(0, alias.index).trimEnd() : rest
+          const name = alias?.[1]
           if (name) declare(name, start + text.lastIndexOf(name))
-          if (c.block.currentStep)
-            asks.push({ from: c.block.currentStep, to: step!, offset: start })
-          c.out.emit('.ask(', line.start).emit(step!, start, true).emit(', ')
+          if (c.block.currentStep) asks.push({ from: c.block.currentStep, to: step, offset: start })
+          c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
           scopeFunction(
-            data!,
+            data,
             start +
-              step!.length +
-              (text.length - step!.length - text.slice(step!.length).trimStart().length),
+              step.length +
+              (text.length - step.length - text.slice(step.length).trimStart().length),
           )
           if (name) c.out.emit(`, '${name}'`, start + text.lastIndexOf(name))
           c.out.emit(')')
@@ -194,7 +196,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           c.out.emit('.moveOn()', line.start)
           break
         case 'each': {
-          const match = /^(\w+)\s+in\s+([\s\S]+)$/.exec(line.rest)
+          const match = /^(\w+)\s+in\s+(\S[\s\S]*)$/.exec(line.rest)
           if (!match) fail('Write `each term in terms`, then its steps below it', line.restStart)
           declare(match![1]!, line.restStart)
           const listStart = line.restStart + line.rest.indexOf(match![2]!, match![1]!.length)
@@ -225,7 +227,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     let read = 0
     for (;;) {
       const line = lines[read]!
-      const condition = read === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]?.trim()
+      const condition = read === 0 ? line.rest : /^if\s+(\S[\s\S]*)$/.exec(line.rest)?.[1]?.trim()
       if (read > 0 && condition === undefined && line.rest !== '')
         fail('Write `else if …`, or `else` alone', line.restStart)
       if (read === 0 && condition === '') fail('Write the condition: `if …`', line.start)
@@ -385,7 +387,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       raw(helper, helperAt)
       c.out.emit(`('${caseName}'), `)
     }
-    const from = named ? null : /^from\s+([\s\S]+)$/.exec(line.rest)
+    const from = named ? null : /^from\s+(\S[\s\S]*)$/.exec(line.rest)
     if (from)
       c.block.readers.push({ text: from[1]!, start: line.restStart + line.rest.indexOf(from[1]!) })
     if (from && line.children.length === 0) {
@@ -643,7 +645,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       if (!chainKeywords.has(child.keyword))
         fail(`A fragment holds steps, not \`${child.keyword}\``, child.start)
     if (copiedFragments.has(block.rest)) return
-    const match = /^(\w+)\s*:\s*([\s\S]+)$/.exec(block.rest)
+    const match = /^(\w+)\s*:\s*(\S[\s\S]*)$/.exec(block.rest)
     if (!match)
       fail(
         'Write `fragment name`, or `fragment name: Scope` when another file uses it',
@@ -651,8 +653,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       )
     const [, name, typeText] = match as unknown as [string, string, string]
     const typeStart = block.restStart + block.rest.indexOf(typeText, name.length)
-    const aliased = /\s+as\s+([a-z_]\w*)\s*$/.exec(typeText)
-    const type = aliased ? typeText.slice(0, aliased.index) : typeText
+    const aliased = /(?<=\s)as\s+([a-z_]\w*)\s*$/.exec(typeText)
+    const type = aliased ? typeText.slice(0, aliased.index).trimEnd() : typeText
     const scopeType = () => raw(type, typeStart)
     c.out.emit(`export const ${name}: $Fragment<$Expanded<`, block.start)
     scopeType()

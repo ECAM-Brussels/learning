@@ -171,3 +171,53 @@ function readLines(list: string, count: number, issues: string[]) {
   }
   return lines
 }
+
+/**
+ * The fenced code blocks of a source, each from its opening fence to the end of its closing one,
+ * or to the end of the source when it never closes.
+ */
+export function findFencedBlocks(source: string) {
+  const blocks: { start: number; end: number }[] = []
+  let open: { fence: string; start: number } | undefined
+  let offset = 0
+  for (const line of source.split('\n')) {
+    const fence = /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1]
+    if (!open) {
+      if (fence) open = { fence, start: offset }
+    } else if (line.trimStart().startsWith(open.fence)) {
+      blocks.push({ start: open.start, end: offset + line.length })
+      open = undefined
+    }
+    offset += line.length + 1
+  }
+  if (open) blocks.push({ start: open.start, end: source.length })
+  return blocks
+}
+
+/** The inline code of a text, `` `…` `` and ``` `` … `` ```, each closed on its line by as many backticks. */
+export function findCodeSpans(text: string) {
+  const spans: { start: number; end: number }[] = []
+  let i = 0
+  while (i < text.length) {
+    if (text[i] !== '`') {
+      i++
+      continue
+    }
+    let length = 0
+    while (text[i + length] === '`') length++
+    const run = '`'.repeat(length)
+    const lineEnd = text.includes('\n', i) ? text.indexOf('\n', i) : text.length
+    let close = text.indexOf(run, i + length + 1)
+    while (
+      close >= 0 &&
+      close < lineEnd &&
+      (text[close - 1] === '`' || text[close + length] === '`')
+    )
+      close = text.indexOf(run, close + 1)
+    if (close >= 0 && close + length <= lineEnd) {
+      spans.push({ start: i, end: close + length })
+      i = close + length
+    } else i++
+  }
+  return spans
+}

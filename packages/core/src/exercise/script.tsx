@@ -16,7 +16,10 @@ function callerFile(): string | undefined {
     new Error().stack
       ?.split('\n')
       // A frame ends with `file:line:column`, in parentheses or not, or with `file:line` alone.
-      .map((line) => /(\/[^\s()]+?):\d+(?::\d+)?\)?$/.exec(line)?.[1])
+      .map((line) => {
+        const location = line.slice(Math.max(line.lastIndexOf(' '), line.lastIndexOf('(')) + 1)
+        return /^(\/.+?)(?::\d+){1,2}$/.exec(location.replace(/\)$/, ''))?.[1]
+      })
       .find((file) => file && file !== import.meta.path)
   )
 }
@@ -59,9 +62,11 @@ function callsIn(source: string): Call[] {
       for (i++; i < source.length && source[i] !== '`'; i++) {
         if (source[i] === '\\') i++
         else if (source.startsWith('${', i)) {
-          for (let depth = 0; i < source.length; i++) {
+          let depth = 0
+          while (i < source.length) {
             if (source[i] === '{') depth++
             if (source[i] === '}' && --depth === 0) break
+            i++
           }
         }
       }
