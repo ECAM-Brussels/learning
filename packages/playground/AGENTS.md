@@ -58,6 +58,19 @@ which keeps them in `localStorage` under `/playground/<page id>`, even for whoev
 the documentation's examples keep theirs in memory.
 Its exercises are no page's of the site's: `PageRecorder` is hidden from them.
 
+## The step playground
+
+`/playground/step` (`StepPlayground.tsx`) shows a `.step` file beside the exercise it declares, to answer as a student.
+The server compiles it as the site compiles one (`step.server.ts`):
+`@learning/step`, TypeScript's types stripped, then Solid's compiler and `module.ts`, as a page is.
+What it shows is the file's examples, the JSX below `@example` in its doc comments (`findExamples`),
+so a file with none shows nothing but the message that asks for one.
+It runs in the same frame, which also has `valibot`, the steps' schemas.
+Its editor (`StepEditor.tsx`) colours the file with the site's grammar and marks the compiler's mistakes;
+unlike a page's, it doesn't ask TypeScript or ESLint, which would need the generated code mapped back (`map.ts` does it for VS Code).
+A file importing another one, as `Derivative.step` imports `./DerivativeRules`, doesn't run there:
+it covers the exercises that need only the platform.
+
 ## Tests
 
 `parse.testing.ts` compiles a page in a process of its own:

@@ -497,6 +497,40 @@ Ce qui diffère encore, et pourquoi :
 - `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
 - Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.
 
+## L'essayer dans l'atelier
+
+L'[atelier d'exercices](/playground/step) montre un fichier `.step` en action,
+sans rien installer ni se connecter :
+le fichier à gauche,
+l'exercice à droite,
+qui suit chaque modification.
+On y répond comme un·e étudiant·e,
+et le feedback s'affiche comme dans un cours.
+L'exercice montré est l'exemple de son commentaire,
+écrit sous `@example` comme une page l'écrit :
+
+```step
+/**
+ * Asks to complete the factoring of a polynomial by one of its factors.
+ *
+ * @example
+ * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
+ */
+step Quotient
+```
+
+Plusieurs exemples, ou un exemple de plusieurs lignes, s'affichent l'un sous l'autre.
+L'atelier n'accepte qu'un fichier qui se suffit à lui-même :
+il importe seulement `@learning/core`, `@learning/components` et `solid-js`,
+et non un autre fichier du cours.
+Une erreur du compilateur est soulignée à sa ligne
+et rappelée au-dessus de l'exercice ;
+l'éditeur ne vérifie pas les types, comme le fait VS Code.
+Comme dans le [bac à sable](/doc/playground),
+le fichier et les réponses restent dans le navigateur,
+« Partager » copie un lien qui en donne une copie,
+et « Télécharger » l'enregistre dans un fichier `.step`.
+
 ## Compiler et vérifier
 
 Dans VS Code, avec l'extension du dépôt,

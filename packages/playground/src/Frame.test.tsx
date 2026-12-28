@@ -4,6 +4,8 @@ import { checkPage } from './check'
 import { createStore, runPage, ShownPage } from './Frame'
 import { compileOnServer } from './parse.testing'
 import type { FromFrame } from './protocol'
+import { compileStepSource } from './step.server'
+import type { Compiled } from './tree'
 
 // Exercises render once near the screen: here, at once.
 globalThis.IntersectionObserver = class {
@@ -24,8 +26,8 @@ globalThis.IntersectionObserver = class {
 let runs = 0
 
 /** A page compiled as the server compiles it, run as the frame runs it, and what it sends the playground. */
-async function show(source: string) {
-  const { page, issues } = compileOnServer(source)
+async function show(source: string, compile: (source: string) => Compiled = compileOnServer) {
+  const { page, issues } = compile(source)
   if (!page) throw new Error(issues.map((issue) => issue.message).join('\n'))
   const sent: FromFrame[] = []
   const store = createStore({}, (message) => sent.push(message))
@@ -138,5 +140,16 @@ describe('What a page imports', () => {
       "Le bac à sable n'a pas @learning/db",
     )
     expect(findIssues("import { tex } from '@learning/core'\n\n# Titre")).toBe('')
+  })
+})
+
+describe('An exercise of the step playground', () => {
+  test('shows the example of its .step file, as a page using it would', async () => {
+    const quotient = await Bun.file(
+      `${import.meta.dir}/../../exercises/math/algebra/Quotient.step`,
+    ).text()
+    const { sent } = await show(quotient, compileStepSource)
+    expect(await screen.findByText(/Complète la factorisation/)).toBeInTheDocument()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 })
