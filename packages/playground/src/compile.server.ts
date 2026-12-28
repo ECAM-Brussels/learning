@@ -1,4 +1,5 @@
 import config, { sourceLines } from '@learning/mdx/config'
+import { writeStepImport } from '@learning/mdx/fence'
 import { readFrontmatter } from '@learning/mdx/frontmatter'
 import { transform } from '@solidjs/compiler'
 import { mdxToJs } from 'satteri'
@@ -14,6 +15,9 @@ function blankFrontmatter(source: string) {
   return source.slice(0, frontmatter.end).replaceAll(/[^\n]/g, '') + source.slice(frontmatter.end)
 }
 
+/** The module of a page's `step` blocks, which it imports its exercises from, as the site's `./page.mdx?step`. */
+export const PAGE_STEPS = './index.mdx?step'
+
 /**
  * A page compiled as the site compiles its pages (`packages/mdx/vite.ts`), with Solid's compiler,
  * into the body of a function that the playground's frame runs, and what is wrong in it.
@@ -24,7 +28,9 @@ export function compilePageSource(source: string): Compiled {
   if (!parsed.nodes || parsed.issues.some((issue) => issue.severity === 'error'))
     return { ...parsed, page: null }
   try {
-    const { code } = mdxToJs(blankFrontmatter(source), {
+    // At the end, so that the page's lines stay where they are.
+    const steps = writeStepImport(source, PAGE_STEPS)
+    const { code } = mdxToJs(`${blankFrontmatter(source)}${steps ? `\n\n${steps}\n` : ''}`, {
       features: config.features,
       // Each block with its line, which a double click in the frame leads the editor to.
       mdastPlugins: [sourceLines, ...config.mdastPlugins],

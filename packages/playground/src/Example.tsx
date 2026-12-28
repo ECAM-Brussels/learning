@@ -26,7 +26,12 @@ export default function PlaygroundExample(props: {
     <div class="not-prose my-6 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
       <div class="grid grid-cols-1 lg:grid-cols-2">
         <div class="min-w-0 border-b border-slate-200 lg:border-r lg:border-b-0">
-          <Editor value={source()} onChange={setSource} issues={page.issues()} grow />
+          <Editor
+            value={source()}
+            onChange={setSource}
+            issues={page.issues().filter((issue) => !issue.inEditor)}
+            grow
+          />
         </div>
         <PagePreview page={page} store={store} url="/playground/example" grow class="min-w-0" />
       </div>

@@ -18,6 +18,7 @@
     "./service": "./src/service.ts",
     "./examples": "./src/examples.ts",
     "./parse": "./src/parse.ts",
+    "./page": "./src/page.ts",
     "./keywords": "./src/keywords.ts",
     "./vite": "./vite.ts",
     "./bun": "./bun.ts"

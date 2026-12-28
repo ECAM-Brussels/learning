@@ -17,6 +17,7 @@ import { allowed } from './components'
 import { showFormulas } from './formulaHover'
 import type { Report } from './lint'
 import { CodeSkeleton } from './Loading'
+import { startLanguageServer } from './stepServer'
 import type { Issue } from './tree'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
 
@@ -220,6 +221,13 @@ function configureMdx() {
   })
 }
 
+let pages = 0
+
+/** Starts the language server of `.step` files once the page has a `step` block, which it reads too. */
+const readSteps = (source: string) => {
+  if (/^(`{3,}|~{3,})step\b/m.test(source)) void startLanguageServer()
+}
+
 /** What the page around the editor may ask it. */
 export type EditorHandle = {
   /** Writes a snippet where the cursor is, `$1` being where it goes next. */
@@ -244,6 +252,11 @@ export default function Editor(props: {
   ref?: (handle: EditorHandle) => void
   /** The line at the top of the editor, counted from 0, as it scrolls. */
   onTopLine?: (line: number) => void
+  /**
+   * The page's address in the editor, `/playground/<page>/index.mdx`, beside its `.step` files (`StepEditor`),
+   * which its `step` blocks may import.
+   */
+  path?: string
 }) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
@@ -339,8 +352,11 @@ export default function Editor(props: {
       const font = getComputedStyle(container)
       editor = monaco.editor.create(container, {
         // The source as it is now: the effect above follows it from here.
-        value: untrack(() => props.value),
-        language: 'mdx',
+        model: monaco.editor.createModel(
+          untrack(() => props.value),
+          'mdx',
+          monaco.Uri.file(untrack(() => props.path) ?? `/page-${++pages}/index.mdx`),
+        ),
         theme: CODE_THEME,
         fontFamily: font.fontFamily,
         fontSize: Number.parseFloat(font.fontSize),
@@ -365,12 +381,14 @@ export default function Editor(props: {
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
       setLoaded(true)
+      readSteps(untrack(() => props.value))
       showFormulas(editor)
       pageTypes.set(editor.getModel()!.uri.toString(), types)
       editor.onDidChangeModelContent(() => {
         // Their places are those of the text before: the next check finds them again.
         fixes.delete(editor!.getModel()!.uri.toString())
         const value = editor!.getValue()
+        readSteps(value)
         types.update(value)
         check()
         props.onChange(value)
