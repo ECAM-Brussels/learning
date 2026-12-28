@@ -33,6 +33,7 @@
   },
   "catalog": {
     "@volar/typescript": "2.4.33",
+    "vscode-uri": "^3.0.8",
     "@cortex-js/compute-engine": "0.58.0",
     "@eslint/js": "^10.0.1",
     "acorn": "^8.19.0",

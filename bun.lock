@@ -271,7 +271,7 @@
         "satteri": "catalog:",
         "solid-js": "catalog:",
         "valibot": "catalog:",
-        "vscode-uri": "^3.0.8",
+        "vscode-uri": "catalog:",
       },
       "devDependencies": {
         "@solidjs/testing-library": "catalog:",
@@ -328,7 +328,7 @@
         "@volar/typescript": "catalog:",
         "vite": "catalog:",
         "volar-service-typescript": "^0.0.72",
-        "vscode-uri": "^3.0.8",
+        "vscode-uri": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -395,6 +395,7 @@
     "solid-js": "^2.0.5",
     "valibot": "^1.6.0",
     "vite": "^8.4.2",
+    "vscode-uri": "^3.0.8",
   },
   "packages": {
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],

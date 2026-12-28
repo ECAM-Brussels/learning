@@ -50,6 +50,6 @@
     "satteri": "catalog:",
     "solid-js": "catalog:",
     "valibot": "catalog:",
-    "vscode-uri": "^3.0.8"
+    "vscode-uri": "catalog:"
   }
 }
