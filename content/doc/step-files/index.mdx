@@ -523,11 +523,17 @@ Plusieurs exemples, ou un exemple de plusieurs lignes, s'affichent l'un sous l'a
 L'atelier n'accepte qu'un fichier qui se suffit à lui-même :
 il importe seulement `@learning/core`, `@learning/components` et `solid-js`,
 et non un autre fichier du cours.
-Une erreur du compilateur est soulignée à sa ligne
-et rappelée au-dessus de l'exercice ;
-comme dans VS Code, le survol d'un mot-clé dit ce qu'il fait,
-et celui d'un nom son type et sa documentation,
-mais l'éditeur ne souligne pas les erreurs de types.
+L'éditeur aide comme VS Code,
+avec le même serveur de langage :
+il complète les mots-clés, les noms et ce qui suit un point,
+montre les paramètres d'une fonction pendant qu'on les écrit,
+souligne les erreurs du compilateur et celles de types,
+et le survol d'un mot-clé dit ce qu'il fait,
+celui d'un nom son type et sa documentation.
+F12 va à la définition d'un nom,
+et Ctrl+Maj+F10 la montre sous la ligne,
+même dans le code de la plateforme.
+Une erreur qui empêche de montrer l'exercice est aussi rappelée au-dessus de lui.
 Comme dans le [bac à sable](/doc/playground),
 le fichier et les réponses restent dans le navigateur,
 « Partager » copie un lien qui en donne une copie,

@@ -1,14 +1,13 @@
 import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
 import { CODE_THEME } from '@learning/components/src/Code/highlighter'
 import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
-import { describeKeyword, describeText } from '@learning/step/keywords'
+import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
+import { activateAutoInsertion, activateMarkers, registerProviders } from '@volar/monaco'
+import type { WorkerLanguageService } from '@volar/monaco/worker'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
-import { shortenType } from './explain'
 import { CodeSkeleton } from './Loading'
-import type { Issue, StepCode } from './tree'
-import { loadTypes } from './typescript'
 
 setUpMonaco()
 // Monaco knows no `.step` language: Shiki colours only those it knows.
@@ -21,91 +20,116 @@ monaco.languages.setLanguageConfiguration('step', {
     ['(', ')'],
   ],
 })
+// The platform's sources, which a definition opens (`openSources`).
+monaco.languages.register({ id: 'tsx' })
 const colours = colourMonaco(['step'])
 
-/** The TypeScript a `.step` file compiles to, with the source it compiled. */
-type Generated = StepCode & { source: string }
+const listModels = () =>
+  monaco.editor
+    .getModels()
+    .filter((model) => model.getLanguageId() === 'step')
+    .map((model) => model.uri)
+
+/** What the worker answers with places, maybe in other files. */
+const LOCATING = new Set([
+  'getDefinition',
+  'getTypeDefinition',
+  'getImplementations',
+  'getReferences',
+])
 
 /**
- * Written above the compiled code: Monaco's worker resolves the module that JSX's types come from
- * only once a file imports it.
+ * The places a definition or a reference leads to, each in a file Monaco has a model of,
+ * which it makes for a file of the platform, as VS Code opens it: Monaco shows only a file it has one of.
+ * Those in no file it can show, such as the code a `.step` file compiles to, are left out.
  */
-const PRELUDE = "import type {} from '@solidjs/web/jsx-runtime'\n"
-
-/** Each editor's compiled file, and the model of TypeScript's that holds it, by the address of the editor's model. */
-const compiledFiles = new Map<
-  string,
-  { generated: () => Generated | undefined; model: monaco.editor.ITextModel }
->()
-let files = 0
-
-type Part = { text: string }
-const join = (parts: Part[] | undefined) => (parts ?? []).map((part) => part.text).join('')
-
-/** Where a place of the file is in its code, when the code copies it, as it does a name. */
-function toCode(generated: StepCode, offset: number) {
-  const segment = generated.segments.find((s) => s.src <= offset && offset < s.src + s.length)
-  return segment && segment.gen + offset - segment.src
+function openSources(places: unknown, files: Record<string, string>): unknown {
+  if (!Array.isArray(places)) return places
+  return (places as { targetUri?: string; uri?: string }[]).filter((place) => {
+    const address = place.targetUri ?? place.uri
+    if (!address) return false
+    const uri = monaco.Uri.parse(address)
+    if (monaco.editor.getModel(uri)) return true
+    const text = files[uri.path.slice(1)]
+    if (text === undefined) return false
+    monaco.editor.createModel(text, 'tsx', uri)
+    return true
+  })
 }
 
-/** Where a place of the code is in the file, when it is copied from it. */
-function toFile(generated: StepCode, offset: number) {
-  const segment = generated.segments.find((s) => s.gen <= offset && offset <= s.gen + s.length)
-  return segment && segment.src + offset - segment.gen
-}
-
-/**
- * What TypeScript knows of the name at `offset` of a `.step` file, as VS Code shows it:
- * its type, its documentation and its tags, such as the `@example` of a function of `@learning/core`.
- */
-async function describeName(
-  model: monaco.editor.ITextModel,
-  offset: number,
-): Promise<monaco.languages.Hover | undefined> {
-  const file = compiledFiles.get(model.uri.toString())
-  const generated = file?.generated()
-  // The code of an older source: its places are no longer the file's.
-  if (!file || generated?.source !== model.getValue()) return undefined
-  const at = toCode(generated, offset)
-  if (at === undefined) return undefined
-  await loadTypes()
-  const worker = await (await monaco.typescript.getTypeScriptWorker())(file.model.uri)
-  const info = (await worker.getQuickInfoAtPosition(
-    file.model.uri.toString(),
-    PRELUDE.length + at,
-  )) as
-    | {
-        displayParts?: Part[]
-        documentation?: Part[]
-        tags?: { name: string; text?: Part[] }[]
-        textSpan: { start: number; length: number }
-      }
-    | undefined
-  if (!info) return undefined
-  const start = toFile(generated, info.textSpan.start - PRELUDE.length)
-  const end = toFile(generated, info.textSpan.start - PRELUDE.length + info.textSpan.length)
-  const tags = (info.tags ?? []).map((tag) =>
-    tag.name === 'example'
-      ? `*@example*\n\`\`\`tsx\n${join(tag.text)}\n\`\`\``
-      : `*@${tag.name}* ${join(tag.text)}`,
-  )
+/** The worker, whose places lead to files that Monaco can show (`openSources`). */
+function openingSources(
+  client: monaco.editor.MonacoWebWorker<WorkerLanguageService>,
+  files: Record<string, string>,
+): monaco.editor.MonacoWebWorker<WorkerLanguageService> {
+  // One for each service: Volar numbers the requests of each, to cancel them, by the object it is given.
+  const wrapped = new WeakMap<WorkerLanguageService, WorkerLanguageService>()
+  const wrap = (service: WorkerLanguageService) => {
+    let opening = wrapped.get(service)
+    if (!opening) {
+      opening = new Proxy(service, {
+        get(target, method) {
+          const value: unknown = Reflect.get(target, method)
+          if (typeof value !== 'function' || typeof method !== 'string' || !LOCATING.has(method))
+            return value
+          return async (...args: unknown[]) =>
+            openSources(await (value as (...args: unknown[]) => unknown).apply(target, args), files)
+        },
+      })
+      wrapped.set(service, opening)
+    }
+    return opening
+  }
   return {
-    contents: [
-      { value: `\`\`\`typescript\n${shortenType(join(info.displayParts))}\n\`\`\`` },
-      { value: [join(info.documentation), ...tags].filter(Boolean).join('\n\n') },
-    ],
-    range:
-      start === undefined || end === undefined
-        ? undefined
-        : monaco.Range.fromPositions(model.getPositionAt(start), model.getPositionAt(end)),
+    dispose: () => client.dispose(),
+    getProxy: async () => wrap(await client.getProxy()),
+    withSyncedResources: async (resources) => wrap(await client.withSyncedResources(resources)),
   }
 }
 
+let started: Promise<void> | undefined
+/**
+ * The language server of `.step` files that VS Code runs, in a worker (`step.worker.ts`):
+ * TypeScript's completions, hovers, signatures, definitions and mistakes in the code each file compiles to,
+ * with the compiler's own, as VS Code shows them.
+ * The worker's first message, after Monaco's, gives it the platform's types, as Monaco's TypeScript gets its settings.
+ */
+function startLanguageServer() {
+  started ??= (async () => {
+    const [{ default: types }, { default: StepWorker }] = await Promise.all([
+      import('virtual:playground-types'),
+      import('./step.worker?worker'),
+    ])
+    const worker = new StepWorker()
+    worker.postMessage('ignore')
+    worker.postMessage(types)
+    const client = openingSources(
+      monaco.editor.createWebWorker<WorkerLanguageService>({ worker, keepIdleModels: true }),
+      types.files,
+    )
+    activateMarkers(client, ['step'], 'step', listModels, monaco.editor)
+    activateAutoInsertion(client, ['step'], listModels, monaco.editor)
+    await registerProviders(client, ['step'], listModels, monaco.languages)
+  })()
+  return started
+}
+
+/** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
+const toSnippet = (signature: string) =>
+  signature.replace(
+    /\(([^)]*)\)/,
+    (_, params: string) =>
+      `(${params
+        .split(',')
+        .map((param, i) => `\${${i + 1}:${param.trim()}}`)
+        .join(', ')})`,
+  )
+
 let configured = false
 /**
- * Hovers in `.step` files, as VS Code's extension gives them:
- * what a keyword does and what a shared text says (`@learning/step/keywords`),
- * otherwise what TypeScript knows of a name, in the code the file compiles to.
+ * What VS Code's extension adds to the language server (`packages/vscode/src/extension.ts`):
+ * what a keyword does and what a shared text says on hover (`@learning/step/keywords`),
+ * the keywords a line may start with, and the texts after `#`.
  */
 function configureStep() {
   if (configured) return
@@ -115,7 +139,7 @@ function configureStep() {
       const source = model.getValue()
       const offset = model.getOffsetAt(position)
       const described = describeKeyword(source, offset) ?? describeText(source, offset)
-      if (!described) return describeName(model, offset)
+      if (!described) return undefined
       return {
         contents: [{ value: described.text }],
         range: monaco.Range.fromPositions(
@@ -125,33 +149,53 @@ function configureStep() {
       }
     },
   })
+  monaco.languages.registerCompletionItemProvider('step', {
+    triggerCharacters: ['#'],
+    provideCompletionItems(model, position) {
+      const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1)
+      const word = model.getWordUntilPosition(position)
+      const range = new monaco.Range(
+        position.lineNumber,
+        word.startColumn,
+        position.lineNumber,
+        word.endColumn,
+      )
+      // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
+      if (/(?:^|[^\\])#\w*$/.test(line))
+        return {
+          suggestions: listTexts(model.getValue()).map((text) => ({
+            label: text.signature,
+            kind: monaco.languages.CompletionItemKind.Text,
+            insertText: toSnippet(text.signature),
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: { value: `${text.doc ?? ''}\n\n${text.said}` },
+            range,
+          })),
+        }
+      if (!/^\s*[a-z]*$/.test(line)) return undefined
+      return {
+        suggestions: listKeywords(model.getValue(), model.getOffsetAt(position)).map((keyword) => ({
+          label: keyword.name,
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          insertText: keyword.name,
+          documentation: { value: keyword.summary },
+          range,
+        })),
+      }
+    },
+  })
 }
 
+let files = 0
+
 /**
- * A `.step` file in Monaco, coloured as VS Code colours it, with what the compiler finds wrong in it (`issues`)
- * and, on hover, what a keyword does or what TypeScript knows of a name, in the code it compiles to (`generated`).
- * Unlike a page's editor (`Editor.tsx`), it marks none of TypeScript's mistakes.
+ * A `.step` file in Monaco, coloured, completed, checked and described on hover as VS Code does,
+ * by the same language server (`startLanguageServer`).
  */
-export default function StepEditor(props: {
-  value: string
-  onChange: (value: string) => void
-  issues: Issue[]
-  generated: Generated | undefined
-}) {
+export default function StepEditor(props: { value: string; onChange: (value: string) => void }) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
-  void loadTypes()
-  const code = monaco.editor.createModel(
-    '',
-    'typescript',
-    monaco.Uri.parse(`file:///playground/step-${++files}.tsx`),
-  )
-  createEffect(
-    () => props.generated?.code,
-    (text) => {
-      if (text !== undefined && code.getValue() !== PRELUDE + text) code.setValue(PRELUDE + text)
-    },
-  )
+  void startLanguageServer()
   const [loaded, setLoaded] = createSignal(false, { name: 'step-editor-loaded' })
 
   createEffect(
@@ -160,24 +204,6 @@ export default function StepEditor(props: {
       if (editor && editor.getValue() !== value) editor.setValue(value)
     },
   )
-  const mark = (issues: readonly Issue[]) => {
-    const model = editor?.getModel()
-    if (!model) return
-    monaco.editor.setModelMarkers(
-      model,
-      'step',
-      issues.map((issue) => ({
-        message: issue.message,
-        severity:
-          issue.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
-        startLineNumber: issue.position.line,
-        startColumn: issue.position.column,
-        endLineNumber: issue.position.endLine,
-        endColumn: issue.position.endColumn,
-      })),
-    )
-  }
-  createEffect(() => props.issues, mark)
 
   onSettled(() => {
     let disposed = false
@@ -187,8 +213,12 @@ export default function StepEditor(props: {
       const font = getComputedStyle(container)
       editor = monaco.editor.create(container, {
         // The source as it is now: the effect above follows it from here.
-        value: untrack(() => props.value),
-        language: 'step',
+        // A file of its own, `.step`, which the language server reads as one.
+        model: monaco.editor.createModel(
+          untrack(() => props.value),
+          'step',
+          monaco.Uri.file(`/playground/Exercice-${++files}.step`),
+        ),
         theme: CODE_THEME,
         fontFamily: font.fontFamily,
         fontSize: Number.parseFloat(font.fontSize),
@@ -212,21 +242,13 @@ export default function StepEditor(props: {
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
       setLoaded(true)
-      compiledFiles.set(editor.getModel()!.uri.toString(), {
-        generated: () => props.generated,
-        model: code,
-      })
       editor.onDidChangeModelContent(() => props.onChange(editor!.getValue()))
-      // Those found while Monaco loaded: the effect above marks the next ones.
-      mark(untrack(() => props.issues))
     })
     return () => {
       disposed = true
       const model = editor?.getModel()
-      if (model) compiledFiles.delete(model.uri.toString())
       editor?.dispose()
       model?.dispose()
-      code.dispose()
       editor = undefined
     }
   })

@@ -15,6 +15,9 @@
   "exports": {
     ".": "./index.ts",
     "./volar": "./src/volar.ts",
+    "./service": "./src/service.ts",
+    "./examples": "./src/examples.ts",
+    "./parse": "./src/parse.ts",
     "./keywords": "./src/keywords.ts",
     "./vite": "./vite.ts",
     "./bun": "./bun.ts"

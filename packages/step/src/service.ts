@@ -4,10 +4,17 @@ import type {
   LanguageServicePlugin,
 } from '@volar/language-service'
 import type * as ts from 'typescript'
-import type { Provide } from 'volar-service-typescript'
+import { create as createTypeScriptServices, type Provide } from 'volar-service-typescript'
 import { URI } from 'vscode-uri'
 import { readValue } from './text'
 import { compileErrors } from './volar'
+
+/** What an editor of `.step` files knows of them, in VS Code's language server (`server.ts`) as in the playground. */
+export const createStepServices = (typescript: typeof ts): LanguageServicePlugin[] => [
+  ...createTypeScriptServices(typescript),
+  stepErrors,
+  createStepValues(typescript),
+]
 
 /** What the compiler refuses in a `.step` file, at the blanks its code holds for each mistake (`compileErrors`). */
 export const stepErrors: LanguageServicePlugin = {

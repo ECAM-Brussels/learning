@@ -7,6 +7,7 @@ import { createMdxLanguagePlugin, resolvePlugins } from '@mdx-js/language-servic
 import { runTsc } from '@volar/typescript/lib/quickstart/runTsc.js'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { findScriptLang } from '../packages/step/src/lang.ts'
 import { createStepLanguagePlugin } from '../packages/step/src/volar.ts'
 
 const require = createRequire(import.meta.url)
@@ -19,7 +20,7 @@ const loaded = Object.fromEntries(
 const [remarkPlugins, virtualCodePlugins] = resolvePlugins(config.mdx, (name) => loaded[name])
 
 runTsc(require.resolve('typescript/lib/tsc'), ['.mdx', '.step'], (_ts, options) => [
-  createStepLanguagePlugin(),
+  createStepLanguagePlugin(findScriptLang),
   createMdxLanguagePlugin(
     remarkPlugins,
     virtualCodePlugins,

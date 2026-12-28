@@ -3,7 +3,8 @@ import { transform } from '@solidjs/compiler'
 import 'server-only'
 import ts from 'typescript'
 import { toFunctionBody } from './module'
-import type { Compiled, Issue, Position, StepCode } from './tree'
+import { checkExamples, TRANSPILE } from './stepExamples'
+import type { Compiled, Issue, Position } from './tree'
 
 /** The file the compiler names in what it generates. */
 const FILE = 'Exercice.step'
@@ -17,23 +18,6 @@ function toPosition(source: string, offset: number): Position {
     endLine: line + 1,
     endColumn: (end === -1 ? source.length : end) - offset + column + 1,
   }
-}
-
-const TRANSPILE: ts.CompilerOptions = {
-  jsx: ts.JsxEmit.Preserve,
-  module: ts.ModuleKind.ESNext,
-  target: ts.ScriptTarget.ESNext,
-}
-
-/** What TypeScript can't read in some code, before it reads its types: its first syntax error. */
-function findSyntaxError(code: string, file: string) {
-  const { diagnostics } = ts.transpileModule(code, {
-    compilerOptions: TRANSPILE,
-    fileName: file,
-    reportDiagnostics: true,
-  })
-  const first = diagnostics?.[0]
-  return first && ts.flattenDiagnosticMessageText(first.messageText, '\n')
 }
 
 /**
@@ -51,44 +35,20 @@ export function compileStepSource(source: string): Compiled {
       position: toPosition(source, error.offset),
       severity: 'error',
     })
-  let step: StepCode
+  let code: string
   try {
-    const built = compileStep(source, FILE, report)
-    step = {
-      code: built.code,
-      segments: built
-        .listSegments()
-        .filter((segment) => segment.exact)
-        .map(({ gen, length, src }) => ({ gen, length, src })),
-    }
+    code = compileStep(source, FILE, report).code
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     report(error)
     return { nodes: [], issues, page: null }
   }
+  for (const { message, offset } of checkExamples(source))
+    issues.push({ message, position: toPosition(source, offset), severity: 'error' })
   const examples = findExamples(source)
-  if (examples.length === 0) {
-    const declared = /^step\s+(\w+)/m.exec(source)
-    const name = declared?.[1] ?? 'Exercice'
-    issues.push({
-      message: `Écrivez un exemple de l'exercice dans son commentaire, sous \`@example\`, tel qu'une page l'écrit, avec ses données\u00a0: \`<${name} id="exemple" … />\`. L'atelier le montre.`,
-      position: toPosition(source, declared?.index ?? 0),
-      severity: 'error',
-    })
-  }
-  for (const example of examples) {
-    const error = findSyntaxError(`<>\n${example.code}</>`, 'example.tsx')
-    if (error) {
-      issues.push({
-        message: `L'exemple n'est pas du JSX valide\u00a0: ${error}`,
-        position: toPosition(source, example.offset),
-        severity: 'error',
-      })
-    }
-  }
-  if (issues.length > 0) return { nodes: [], issues, page: null, step }
+  if (issues.length > 0) return { nodes: [], issues, page: null }
 
-  const page = `${step.code}\nexport default function Examples() {\n  return <>\n${examples.map((example) => example.code).join('')}</>\n}\n`
+  const page = `${code}\nexport default function Examples() {\n  return <>\n${examples.map((example) => example.code).join('')}</>\n}\n`
   try {
     const javascript = ts.transpileModule(page, {
       compilerOptions: TRANSPILE,
@@ -99,12 +59,11 @@ export function compileStepSource(source: string): Compiled {
       moduleName: '@solidjs/web',
       filename: 'exercise.jsx',
     }).code
-    return { nodes: [], issues, page: toFunctionBody(compiled), step }
+    return { nodes: [], issues, page: toFunctionBody(compiled) }
   } catch (error) {
     return {
       nodes: [],
       page: null,
-      step,
       issues: [
         {
           message: `L'exercice ne peut pas être compilé\u00a0: ${error instanceof Error ? error.message : String(error)}`,

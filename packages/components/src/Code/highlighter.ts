@@ -46,7 +46,11 @@ export async function loadLanguage(lang: string) {
     await shiki.loadLanguage(stepLanguage)
   } else if (name === 'typescript') {
     const { default: tsx } = await bundledLanguages.tsx()
-    await shiki.loadLanguage(tsx.map((grammar) => ({ ...grammar, name: 'typescript' })))
+    // `tsx` too: the language of the sources an editor opens without Monaco's TypeScript checking them,
+    // which reads only `typescript` models, such as those the step playground's definitions lead to.
+    await shiki.loadLanguage(
+      tsx.map((grammar) => ({ ...grammar, name: 'typescript', aliases: ['tsx'] })),
+    )
   } else if (name in bundledLanguages) {
     await shiki.loadLanguage(bundledLanguages[name as keyof typeof bundledLanguages])
   } else {

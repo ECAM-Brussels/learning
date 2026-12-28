@@ -39,6 +39,7 @@
     "@solidjs/compiler": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
+    "@volar/monaco": "2.4.33",
     "acorn": "catalog:",
     "es-toolkit": "catalog:",
     "eslint": "catalog:",
@@ -48,6 +49,7 @@
     "monaco-editor": "catalog:",
     "satteri": "catalog:",
     "solid-js": "catalog:",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "vscode-uri": "^3.0.8"
   }
 }

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const metaLang = /<Meta\b(?:[^>]|=>)*?\blang=["'](\w+)["']/
 
@@ -16,3 +17,7 @@ export function findLang(file: string) {
   }
   return 'fr'
 }
+
+/** The language of a file that the language server names by URI, `file:///…`, and the type check by path. */
+export const findScriptLang = (path: string) =>
+  findLang(path.startsWith('file://') ? fileURLToPath(path) : path)

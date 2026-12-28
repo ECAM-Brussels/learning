@@ -7,8 +7,8 @@ import {
   createTypeScriptProject,
   loadTsdkByPath,
 } from '@volar/language-server/node'
-import { create as createTypeScriptServices } from 'volar-service-typescript'
-import { createStepValues, stepErrors } from './src/service'
+import { findScriptLang } from './src/lang'
+import { createStepServices } from './src/service'
 import { createStepLanguagePlugin } from './src/volar'
 
 const connection = createConnection()
@@ -22,9 +22,9 @@ connection.onInitialize((params) => {
   return server.initialize(
     params,
     createTypeScriptProject(typescript, diagnosticMessages, () => ({
-      languagePlugins: [createStepLanguagePlugin()],
+      languagePlugins: [createStepLanguagePlugin(findScriptLang)],
     })),
-    [...createTypeScriptServices(typescript), stepErrors, createStepValues(typescript)],
+    createStepServices(typescript),
   )
 })
 connection.onInitialized(() => server.initialized())
