@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { compileStep } from './src/compile'
 import { findScriptLang } from './src/lang'
-import { compileErrors, createStepLanguagePlugin } from './src/volar'
+import { addPageSteps, compileErrors, createStepLanguagePlugin } from './src/volar'
 
 test('the editor checks an English course’s .step file as English, though the server names it by URI', async () => {
   const path = join(import.meta.dir, '../../content/SA4T/05-weighted-graphs/_prim.step')
@@ -50,4 +50,23 @@ test('the editor reads the helper of a case it names, `from diagnosis`, as the h
   expect(new Set(copied.map(({ text, code }) => `${text} → ${code}`))).toEqual(
     new Set(['diagnosis → diagnosis']),
   )
+})
+
+test("the type check reads a page's step blocks as a .step file beside it, each at its place in the page", () => {
+  const page =
+    '# Une page\n\n```step\nstep A\n  prompt\n    Combien\n  grade attempt.isEqul(4)\n```\n'
+  const path = '/content/A/index.mdx'
+  const host = ts.createCompilerHost({})
+  const options: ts.CreateProgramOptions = {
+    rootNames: [path, '/content/A/other.mdx'],
+    options: {},
+    host: { ...host, readFile: (name) => (name === path ? page : '# Other') },
+  }
+  addPageSteps(options)
+  expect(options.rootNames).toEqual([path, '/content/A/other.mdx', `${path}.step`])
+  const steps = options.host!.readFile(`${path}.step`)!
+  expect(steps).toHaveLength(page.length)
+  expect(steps.indexOf('isEqul')).toBe(page.indexOf('isEqul'))
+  expect(steps.trim().startsWith('step A')).toBe(true)
+  expect(options.host!.getSourceFile(`${path}.step`, ts.ScriptTarget.Latest)?.text).toBe(steps)
 })

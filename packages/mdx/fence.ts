@@ -12,11 +12,13 @@ const jsLangs: Record<string, string> = {
  * The options a code block takes after its language, `true` for a word and `string` for `name="value"`.
  * `run` is the word that makes a Python block run; a JavaScript block runs with `framework`.
  */
-const options: Record<'python' | 'js' | 'mdx', Record<string, true | string>> = {
+const options: Record<'python' | 'js' | 'mdx' | 'step', Record<string, true | string>> = {
   python: { run: true, math: true, highlight: '', manual: true, side: true },
   js: { framework: '', root: '', highlight: '', manual: true, side: true },
   // An example that the reader edits, and sees as a page beside it (`@learning/playground`).
   mdx: { playground: true },
+  // An exercise, which the page shows where the block is (`listStepFences`), unless it is an `example` of the language.
+  step: { example: true, id: '' },
 }
 
 type Fence = {
@@ -24,6 +26,8 @@ type Fence = {
   runs: boolean
   /** Whether the block, in MDX, is a playground: an editor beside the page it writes. */
   playground?: boolean
+  /** The exercise a `step` block shows, and the id its answers are saved under. */
+  step?: { name: string; id: string }
   /** The props of `Code`, for a block that runs. */
   props: Record<string, unknown>
   /** What is wrong with its options, which the pipeline leaves out and `issues.ts` reports. */
@@ -57,8 +61,8 @@ export function readFence(
   const kind =
     lang === 'python'
       ? 'python'
-      : lang === 'mdx'
-        ? 'mdx'
+      : lang === 'mdx' || lang === 'step'
+        ? lang
         : lang && lang in jsLangs
           ? 'js'
           : undefined
@@ -100,6 +104,16 @@ export function readFence(
     kind === 'python'
       ? flag('run')
       : kind === 'js' && (framework === 'solid' || framework === 'react')
+  if (kind === 'step') {
+    if (flag('example')) return { runs: false, props: {}, issues }
+    const name = /^(?:step|exercise)\s+([A-Za-z_]\w*)/m.exec(value)?.[1]
+    if (!name)
+      issues.push(
+        'A `step` block holds the `step` or `exercise` the page shows there: write `step example` to show its code instead',
+      )
+    const id = text('id') ?? name?.replaceAll(/(?<=[a-z\d])(?=[A-Z])/g, '-').toLowerCase()
+    return { runs: false, ...(name ? { step: { name, id: id! } } : {}), props: {}, issues }
+  }
   if (kind && kind !== 'mdx' && !runs) {
     const needs = kind === 'python' ? '`run`' : '`framework="…"`'
     for (const name of ['math', 'root', 'highlight', 'manual', 'side'].filter((n) =>
@@ -220,4 +234,38 @@ export function findCodeSpans(text: string) {
     } else i++
   }
   return spans
+}
+
+/**
+ * The `step` blocks a page shows as exercises, as `readFence` reads them, with where their code is:
+ * the page imports what they define from itself, `./page.mdx?step` (`writeStepImport`),
+ * which compiles them with the page's other lines blank, so that its errors keep their lines.
+ * A block written in a list or a directive, indented, is `nested`: its lines would no longer read as a step's.
+ */
+export function listStepFences(source: string) {
+  return findFencedBlocks(source).flatMap(({ start, end }) => {
+    const newline = source.indexOf('\n', start)
+    const opening = source.slice(start, newline === -1 || newline > end ? end : newline)
+    const match = /^([ \t]*)(`{3,}|~{3,})step(?:[ \t]+(.*))?$/.exec(opening)
+    if (!match) return []
+    const codeStart = Math.min(start + opening.length + 1, end)
+    const lastLine = source.lastIndexOf('\n', end - 1)
+    const closed =
+      lastLine >= codeStart &&
+      source
+        .slice(lastLine + 1, end)
+        .trim()
+        .startsWith(match[2]!)
+    const codeEnd = closed ? lastLine : end
+    const code = source.slice(codeStart, codeEnd)
+    const fence = readFence('step', match[3], code)
+    if (!fence.step) return []
+    return [{ ...fence.step, codeStart, codeEnd, nested: match[1] !== '' }]
+  })
+}
+
+/** The import of the exercises a page's `step` blocks define, from the page itself, `from` (`./page.mdx?step`). */
+export function writeStepImport(source: string, from: string) {
+  const names = [...new Set(listStepFences(source).map((fence) => fence.name))]
+  return names.length ? `import { ${names.join(', ')} } from ${JSON.stringify(from)}` : ''
 }

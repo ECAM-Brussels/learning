@@ -177,3 +177,32 @@ describe('a .step file', () => {
     ])
   })
 })
+
+describe("a page's step blocks", () => {
+  const page = 'content/MA1M/limits/index.mdx'
+
+  test("are refused at their line in the page when their code does what lessons don't", async () => {
+    const text = [
+      '# Limites',
+      '',
+      '```step',
+      'step A',
+      '  prompt',
+      '    Combien',
+      '  grade attempt.isEqual(b)',
+      '',
+      'helpers',
+      'const b = process.env.A',
+      '```',
+    ].join('\n')
+    expect(await listSafetyIssues(page, text)).toEqual([
+      { file: page, line: 10, message: 'uses process, which courses have no use for' },
+    ])
+  })
+
+  test("are refused when they don't compile, since the site couldn't run them", async () => {
+    expect(await listMessages(page, '```step\nstep A\n  bogus\n```\n')).toEqual([
+      expect.stringContaining("doesn't compile"),
+    ])
+  })
+})

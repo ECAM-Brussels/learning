@@ -17,7 +17,7 @@ un nom mal écrit est souligné dans le fichier `.step` lui-même, à sa place.
 
 L'exercice `AxisLength` demande la longueur d'un segment parallèle à un axe :
 
-```step
+```step example
 step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
@@ -78,7 +78,7 @@ Ses imports, en tête du fichier, et ses fonctions, sous la ligne `helpers`, son
 qui se lit tel quel : `findDiffering` et `findAxis` sont écrits sous l'exercice,
 après tout ce qu'il demande, pour qu'il se lise sans ce code :
 
-```step
+```step example
   grade attempt.isEqual(expected)
 
 helpers
@@ -148,7 +148,7 @@ TypeScript sait, dans chaque branche, ce que la condition a vérifié :
 sous `if components`, `#components` est défini.
 Une clause de texte (`tell`, `say`…) écrite seule sur sa ligne choisit de même ses mots :
 
-```step
+```step example
       tell
         if exact
           Il faut sa valeur exacte.
@@ -159,7 +159,7 @@ Une clause de texte (`tell`, `say`…) écrite seule sur sa ligne choisit de mê
 Une ligne qui commence par une balise est du JSX jusqu'à la ligne qui la ferme,
 comme une figure montrée sous condition :
 
-```step
+```step example
   prompt
     Calcule la valeur exacte de la longueur $AB$.
     <Show when={figure}>
@@ -174,7 +174,7 @@ Sous `data`, chaque ligne est un champ que la page donne à l'exercice, comme un
 son nom, puis sa sorte.
 Le commentaire `/** … */` au-dessus d'un champ est ce que l'éditeur montre au survol de son nom.
 
-```step
+```step example
   data
     /** The coordinates of `A`, such as `['1', '-2']`. */
     A: point
@@ -225,7 +225,7 @@ export const PointsData = data({
 Sous `inputs`, chaque ligne est une réponse de l'étudiant·e, écrite comme un champ des données :
 son nom, puis sa forme, qui choisit son champ : `expr`, `exact`, `polynomial` (un champ de formule), `quantity`, `number`, `string`…
 
-```step
+```step example
   inputs
     attempt: expr
     require attempt.isEquation()
@@ -250,6 +250,45 @@ Un champ propre à l'énoncé, comme un point à faire glisser, se relie à sa r
 `<PointInput bind="attempt" boundingBox={…} />` lui donne sa valeur, de quoi la changer, et s'il peut encore l'être.
 En TypeScript, `inputs: { attempt: field('expr').require((attempt) => attempt.isEquation(), '…') }`,
 `choice({ table: 'La table et la linéarité' })` et `<PointInput {...ctx.bind('attempt')} />` disent la même chose.
+
+## Un exercice dans la page
+
+Un exercice que la page pose une seule fois s'écrit dans la page même,
+dans un bloc `step`, là où elle le montre :
+l'exercice y apparaît à la place du code.
+Sans `data`, il pose toujours la même question ;
+sans `inputs`, il demande une expression, `attempt: expr`,
+dont le champ suit l'énoncé, à moins qu'une ligne `attempt` ne le place.
+Ce bloc suffit donc à un exercice complet :
+
+````mdx
+```step
+step SineDerivative
+  skill analysis/derivatives
+  prompt
+    Dérive $f(x) = \sin(3x)$.
+  grade attempt.isEqual('3\\cos(3x)')
+```
+````
+
+ce qui donne :
+
+```step
+step SineDerivative
+  skill analysis/derivatives
+  prompt
+    Dérive $f(x) = \sin(3x)$.
+  grade attempt.isEqual('3\\cos(3x)')
+```
+
+Les réponses s'enregistrent sous l'id de l'exercice,
+son nom en minuscules et en tirets, `sine-derivative`,
+ou celui que le bloc donne, ` ```step id="derivee-sinus" ` :
+renommer l'exercice ou changer son id sépare les nouvelles réponses des anciennes.
+Le bloc s'écrit au début de ses lignes, hors d'une liste ou d'une directive,
+et peut tout ce que peut un fichier `.step` : des cas de `feedback`, des imports, des `helpers`.
+Un exercice que plusieurs pages posent, ou que la page pose avec d'autres données, va dans un fichier `.step`.
+Un bloc `step example`, comme ceux de cette page, montre son code sans poser l'exercice.
 
 ## Les clauses
 
@@ -303,7 +342,7 @@ Une correction qui demande plusieurs vérifications les joint par `&&`, jamais e
 `grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)`.
 Une correction qui dépend des données ou de la réponse s'écrit par `if`, `else if` et `else`, chaque verdict en dessous, et finit par `else` :
 
-```step
+```step example
   grade
     if exact
       attempt.isExact() && attempt.isEqual(expected)
@@ -316,7 +355,7 @@ Une explication sans `when` se dit après toute réponse fausse.
 `correct`, sous `feedback`, dit un texte après une réponse juste, quand son `when` tient,
 comme la figure d'une identité remarquable dessinée avec les valeurs de l'étudiant·e :
 
-```step
+```step example
     correct
       when figureOfAnswer !== null
       say D'où vient cette identité : <DrawIdentity figure={figureOfAnswer} />
@@ -331,7 +370,7 @@ Ses conditions se joignent par `&&`,
 et `if arrow = arrowToDraw(components, figure)` ou `if names` ne s'applique que si la valeur existe,
 que ses étapes lisent alors :
 
-```step
+```step example
     guide right-triangle
       if arrow = arrowToDraw(components, figure)
         say Représentons $\vec v$ dans un repère.
@@ -367,7 +406,7 @@ une expression sur la même ligne, ou un texte écrit en dessous comme un `promp
 Le `feedback` lit les données et les réponses de l'exercice de base,
 et ses valeurs comme l'énoncé les lit : `opposite = findOpposite(triangle)` s'écrit une seule fois.
 
-```step
+```step example
 step PythagorasTheorem from MultipleChoice
   name math/geometry/Pythagoras/PythagorasTheorem
   data PythagorasData as triangle
@@ -390,7 +429,7 @@ Le survol d'une prop, comme `choices`, en donne le type.
 Un exercice Python posé une seule fois s'écrit dans un bloc `exercise`,
 dans un fichier `.step` à côté de la page :
 
-```step
+```step example
 import { PythonCode } from '@learning/exercises/python/Code'
 
 exercise MinCoins from PythonCode

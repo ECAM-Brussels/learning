@@ -10,7 +10,7 @@ export async function compileStepToJs(
   source?: string,
   jsx: 'preserve' | 'calls' = 'preserve',
 ) {
-  const { code, map } = loadStep(id, source)
+  const { code, map } = loadStep(id.split('?')[0]!, source)
   const stripped = await transformWithOxc(
     code,
     `${id}.tsx`,
@@ -21,7 +21,7 @@ export async function compileStepToJs(
 }
 
 /**
- * Compiles `.step` files as they are imported, to the JSX that Solid's plugin then compiles:
+ * Compiles `.step` files as they are imported, and a page's `step` blocks (`page.mdx?step`), to the JSX that Solid's plugin then compiles:
  * give it `.step` among its `extensions`, and put this plugin before it.
  * Vite strips TypeScript from `.ts` and `.tsx` modules only, and Solid's plugin keeps it: the types go here.
  */
@@ -29,7 +29,7 @@ export const step = (): Plugin => ({
   name: 'step',
   enforce: 'pre',
   transform: {
-    filter: { id: /\.step$/ },
+    filter: { id: [/\.step$/, /\.mdx\?step$/] },
     handler: (source, id) => compileStepToJs(id, source),
   },
 })

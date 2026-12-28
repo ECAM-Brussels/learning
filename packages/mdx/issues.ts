@@ -15,14 +15,21 @@ const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDire
 export function syntaxIssues(tree: Node): Issue[] {
   const issues: Issue[] = []
   const deckIds = new Map<string, Node>()
+  const topLevel = new Set(tree.children)
   const report = (message: string, node: Node) =>
     issues.push({ message, node, rule: node.type === 'code' ? 'code' : 'directive' })
 
   /** Visits `node`, `around` naming the directives around it and `parent` the one it is directly in. */
   const visit = (node: Node, around: string[], parent: string | undefined) => {
     if (node.type === 'code') {
-      for (const message of readFence(node.lang, node.meta, node.value ?? '').issues)
-        report(message, node)
+      const fence = readFence(node.lang, node.meta, node.value ?? '')
+      for (const message of fence.issues) report(message, node)
+      // Its lines are compiled as they are written (`listStepFences`), where a list's indentation would shift them.
+      if (fence.step && !topLevel.has(node))
+        report(
+          'Write a `step` block at the top level of the page, outside lists and directives',
+          node,
+        )
     }
     if (directiveTypes.has(node.type)) checkDirective(node, around, parent)
     const isContainer = node.type === 'containerDirective'

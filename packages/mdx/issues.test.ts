@@ -232,3 +232,29 @@ describe('syntaxIssues', () => {
     ])
   })
 })
+
+describe('a step block', () => {
+  test('shows the exercise it defines, saved under its id, or its name in kebab case', () => {
+    expect(readFence('step', null, 'step SineDerivative\n  prompt').step).toEqual({
+      name: 'SineDerivative',
+      id: 'sine-derivative',
+    })
+    expect(readFence('step', 'id="derivee"', 'exercise Sine from PythonCode').step).toEqual({
+      name: 'Sine',
+      id: 'derivee',
+    })
+    expect(readFence('step', 'example', 'step Shown').step).toBeUndefined()
+  })
+
+  test('is refused when it defines no exercise, or when a list or a directive holds it', () => {
+    expect(messages('```step\nhelpers\n```\n')).toEqual([
+      'A `step` block holds the `step` or `exercise` the page shows there: write `step example` to show its code instead',
+    ])
+    expect(issues('- Item\n\n  ```step\n  step A\n  ```\n')).toEqual([
+      {
+        message: 'Write a `step` block at the top level of the page, outside lists and directives',
+        line: 3,
+      },
+    ])
+  })
+})
