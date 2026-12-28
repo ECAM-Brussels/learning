@@ -129,9 +129,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   `bun run steps` writes it (VS Code's extension, whenever a `.step` file changes, and `bun run lint`, first); never commit or edit it.
   `bun run typecheck` checks `.step` files themselves, through Volar (`packages/step/src/volar.ts`), as VS Code does while they are edited;
   hover a keyword in VS Code for what it does (`packages/step/src/keywords.ts`, which documents every keyword: add a new one there).
-  A keyword's documentation is in English, for a teacher who neither knows the platform nor programs;
-  it says why whatever the keyword names needs a name (who reads it: a page, the tests, another step),
-  shows the keyword in a whole file of `keywordExamples.ts`, and gives what it compiles to, which `keywords.test.ts` checks.
+  A keyword's documentation is in English, short, for a teacher who neither knows the platform nor programs:
+  it describes the keyword in general, and a name of a particular exercise appears only after "for example";
+  it says who reads whatever the keyword names (a page, the tests, another step),
+  and gives what one example compiles to, which `keywords.test.ts` checks against a file of `keywordExamples.ts`.
   Its data is a `data` block, one field a line, `A: point`, `unit: 'degrees' | 'radians' = 'degrees'`, `figure?: boolean`,
   `variable: variable of f`, `unsaved calculate: jsx`, then `require …` with the teacher's message below it and `complete helper`;
   data several steps share is a top-level `data Points`, which a step extends with `...Points` on its first line, and `default figure = …` there.

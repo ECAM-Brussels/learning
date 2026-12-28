@@ -1,15 +1,13 @@
 /**
- * The whole `.step` files that the hover of a keyword shows the part of around it (`keywords.ts`):
- * each compiles, which `keywords.test.ts` checks, with what the hover says it compiles to.
+ * Whole `.step` files that use every keyword, for `keywords.test.ts`: each compiles,
+ * holds the example a keyword's hover gives, and compiles that example to the code the hover shows.
  */
 export const examples = {
   /** An exercise with its data, its grading and its feedback: the most common shape. */
-  length: `step SegmentLength
-  name math/geometry/SegmentLength
+  length: `step Length
+  name math/geometry/Length
   skill geometry/distance
   data
-    /** The names of the two points, such as \`AB\`. */
-    names: string
     a: number
     b: number
     require a !== b
@@ -21,16 +19,16 @@ export const examples = {
   expected = Math.abs(b - a)
 
   prompt
-    Sur une droite graduée, $#names[0]$ est en $#a$ et $#names[1]$ en $#b$.
-    Calcule la longueur $#names$.
-    attempt $#names =$ [attempt]
+    Sur une droite graduée, $A$ est en $#a$ et $B$ en $#b$.
+    Calcule la longueur $AB$.
+    attempt $AB =$ [attempt]
 
   grade attempt.isEqual(expected)
 
   feedback
     answer { attempt: expected }
-    accept { names: 'AB', a: 1, b: 4, attempt: '\\sqrt{9}' }
-    exampleData { names: 'AB', a: 1, b: 4 }
+    accept { a: 1, b: 4, attempt: '\\sqrt{9}' }
+    exampleData { a: 1, b: 4 }
     ask Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
     mistake reversed
@@ -42,11 +40,11 @@ export const examples = {
 
     guide on-the-line
       example { attempt: '5' }
-      say $#names[0]$ est en $#a$ et $#names[1]$ en $#b$ : compte les graduations entre les deux.
+      say $A$ est en $#a$ et $B$ en $#b$ : compte les graduations entre les deux.
       ask Difference { from: a, to: b } as difference
 
     correct
-      say Bravo : $#names = #expected$.
+      say Bravo : $AB = #expected$.
   migration rename length to attempt
 `,
   /** An exercise whose grading and texts depend on its data, and whose coach names mistakes at once. */
