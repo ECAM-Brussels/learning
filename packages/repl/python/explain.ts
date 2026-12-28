@@ -107,6 +107,13 @@ const CHARACTERS: Record<string, string> = {
 
 const OPERATORS = '+-*/%<>=!&|^'
 
+/** The characters that end a text and that `test` accepts, the longest such run. */
+function takeLastWhile(text: string, test: (char: string) => boolean) {
+  let start = text.length
+  while (start > 0 && test(text[start - 1]!)) start--
+  return text.slice(start)
+}
+
 /** The single cause a plain `invalid syntax` has on a beginner's line, read from where Python marks it. */
 function invalidSyntax({ line, column, marked }: Source) {
   const header = HEADER.exec(line)?.[1]
@@ -115,7 +122,7 @@ function invalidSyntax({ line, column, marked }: Source) {
   const before = line.slice(0, column).trimEnd()
   const last = before.at(-1) ?? ''
   if (column >= line.trimEnd().length && OPERATORS.includes(last))
-    return `La ligne se termine par \`${/[^\w\s()[\]{}'"]+$/.exec(before)?.[0] ?? last}\` : il manque la valeur qui suit.`
+    return `La ligne se termine par \`${takeLastWhile(before, (char) => !/[\w\s()[\]{}'"]/.test(char)) || last}\` : il manque la valeur qui suit.`
   if (OPERATORS.includes(last) && OPERATORS.includes(marked.charAt(0)))
     return `Deux opérateurs se suivent, \`${last}\` et \`${marked.charAt(0)}\` : retire celui de trop.`
   if (/^[A-Za-z_]\w*(\s+[A-Za-z_]\w*)+\s*=(?!=)/.test(line) && column < line.indexOf('='))
@@ -226,8 +233,10 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
     /^SyntaxError: invalid decimal literal/,
     (_, { line, column }) => {
       // Python marks the decimals of `2.5x`: the number starts before.
-      const start = column - (/[\d.]*$/.exec(line.slice(0, column))?.[0].length ?? 0)
-      const [token = '', number, name] = /^(\d*\.?\d+)([A-Za-z_]\w*)/.exec(line.slice(start)) ?? []
+      const start =
+        column - takeLastWhile(line.slice(0, column), (char) => /[\d.]/.test(char)).length
+      const [token = '', number, name] =
+        /^(\d+(?:\.\d+)?|\.\d+)([A-Za-z_]\w*)/.exec(line.slice(start)) ?? []
       if (/^\s*=(?!=)/.test(line.slice(start + token.length)))
         return `Un nom de variable ne commence pas par un chiffre : renomme \`${token}\`, par exemple en mettant le chiffre à la fin.`
       if (name === 'i')
@@ -240,9 +249,15 @@ const RULES: [RegExp, (match: RegExpExecArray, source: Source) => string][] = [
   [
     /^SyntaxError: invalid syntax\. Perhaps you forgot a comma\?/,
     (_, { line, column, marked }) => {
-      const [, left = '', right = ''] = /^(\S+)\s.*?(\S+)$/.exec(marked) ?? []
+      const words = marked.split(/\s+/)
+      const [left, right] =
+        words.length > 1 && words[0] && words.at(-1) ? [words[0], words.at(-1)!] : ['', '']
       const bracket = enclosing(line, column)
-      const call = /(\w+)\($/.exec(line.slice(0, line.lastIndexOf('(', column) + 1))?.[1]
+      const open = line.lastIndexOf('(', column)
+      const call =
+        open < 0
+          ? undefined
+          : takeLastWhile(line.slice(0, open), (char) => /\w/.test(char)) || undefined
       if (bracket === '(' && !call)
         return `Il manque un opérateur entre \`${left}\` et \`${right}\`.`
       if (bracket === '(' && call !== 'print' && /^\d/.test(left) && /^[A-Za-z_(]/.test(right))

@@ -133,7 +133,12 @@ export const fillSnippet = (snippet: string) =>
 /** The word TypeScript underlines in the shadow, and the tag it is in, to name both. */
 export function findPlace(shadow: string, start: number, length: number): Place {
   const word = shadow.slice(start, start + length)
-  const tag = /<([A-Z][\w.]*)[^<>]*$/.exec(shadow.slice(0, start + length))?.[1]
+  const before = shadow.slice(0, start + length)
+  const open = before.lastIndexOf('<')
+  const tag =
+    open < 0 || before.includes('>', open)
+      ? undefined
+      : /^<([A-Z][\w.]*)/.exec(before.slice(open))?.[1]
   return { word, tag }
 }
 

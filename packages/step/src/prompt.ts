@@ -4,6 +4,13 @@ import type { ProseCompiler } from './prose'
 import { findTagEnd } from './text'
 
 /** Writes a prompt, its paragraphs, blocks of JSX and answer's line, and a prop's value as a clause writes it. */
+/** Whether a line starts with an element that closes on it, followed by text: `<em>Note</em> : …`. */
+function isParagraph(line: string) {
+  const tag = /^<([\w.]+)/.exec(line)?.[1]
+  const close = tag === undefined ? -1 : line.indexOf(`</${tag}>`)
+  return close >= 0 && line.slice(close + tag!.length + 3).trim() !== ''
+}
+
 export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
   const { source, fail, expression, clause } = c
   const { prose, conditional } = proseCompiler
@@ -19,8 +26,7 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
 
   /** Whether a line starts a block of JSX, rather than a paragraph that starts with a tag, `<em>Note</em> : …`. */
   const opensBlock = (line: Line) =>
-    line.keyword.startsWith('<') &&
-    !/^<([\w.]+)[^>]*>.*?<\/\1>\s*\S/.test(source.slice(line.start, line.end).split('\n')[0]!)
+    line.keyword.startsWith('<') && !isParagraph(source.slice(line.start, line.end).split('\n')[0]!)
 
   /** The lines of a prompt: paragraphs, blocks of JSX, the answer's line, and lines chosen by `if`. */
   const promptLines = (lines: Line[]) => {

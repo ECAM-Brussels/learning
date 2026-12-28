@@ -13,6 +13,22 @@ const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\
 /** Characters that JSX text can't hold as they are. */
 const reserved: Record<string, string> = { '{': "{'{'}", '}': "{'}'}", '>': "{'>'}" }
 
+/** Where the string whose quote is at `start` closes, its escapes skipped, or the text's length. */
+export function findStringEnd(text: string, start: number) {
+  let i = start + 1
+  while (i < text.length && text[i] !== text[start]) i += text[i] === '\\' ? 2 : 1
+  return i
+}
+
+/** A message written over several lines, as one: its lines trimmed, joined by a space. */
+export function joinLines(text: string) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(' ')
+}
+
 // Without `$`, which JavaScript allows in a name but ends a formula: `$#names$`.
 const identifierStart = /[A-Za-z_]/
 const identifierPart = /\w/
@@ -20,12 +36,12 @@ const identifierPart = /\w/
 /** Where a bracket opened at `start` closes, strings and nested brackets skipped, or -1. */
 function findClosing(text: string, start: number, open = '{', close = '}') {
   let depth = 0
-  for (let i = start; i < text.length; i++) {
+  let i = start
+  while (i < text.length) {
     const c = text[i]!
     if (c === '"' || c === "'" || c === '`') {
-      const end = text.indexOf(c, i + 1)
-      if (end < 0) return -1
-      i = end
+      i = text.indexOf(c, i + 1)
+      if (i < 0) return -1
     } else if (
       c === '<' &&
       /[A-Za-z>]/.test(text[i + 1] ?? '') &&
@@ -36,6 +52,7 @@ function findClosing(text: string, start: number, open = '{', close = '}') {
       if (i < 0) return -1
     } else if (c === open) depth++
     else if (c === close && --depth === 0) return i
+    i++
   }
   return -1
 }
@@ -199,11 +216,11 @@ export function proseToJsx(
   return out
 }
 
-/** Where a JSX tag that opens at `start` ends, its attributes' braces and strings skipped. */
 /** Where the JSX element opening at `start` ends, its children and closing tag included. */
 function findElementEnd(text: string, start: number) {
   let depth = 0
-  for (let i = start; i < text.length; i++) {
+  let i = start
+  while (i < text.length) {
     const c = text[i]!
     if (c === '{') {
       i = findClosing(text, i)
@@ -218,12 +235,15 @@ function findElementEnd(text: string, start: number) {
       if (text[i - 1] !== '/') depth++
       else if (depth === 0) return i
     }
+    i++
   }
   return -1
 }
 
+/** Where a JSX tag that opens at `start` ends, its attributes' braces and strings skipped. */
 export function findTagEnd(text: string, start: number) {
-  for (let i = start; i < text.length; i++) {
+  let i = start
+  while (i < text.length) {
     const c = text[i]!
     if (c === '{') {
       i = findClosing(text, i)
@@ -232,6 +252,7 @@ export function findTagEnd(text: string, start: number) {
       i = text.indexOf(c, i + 1)
       if (i < 0) return -1
     } else if (c === '>') return i
+    i++
   }
   return -1
 }

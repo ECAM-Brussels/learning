@@ -122,7 +122,7 @@ test('VS Code indents the line after a keyword that opens a block, or after a te
     onEnterRules: { beforeText: string }[]
   }
   const [always, alone] = language.onEnterRules.map((rule) =>
-    /\((.*?)\)/.exec(rule.beforeText)![1]!.split('|'),
+    /\(([^()]*)\)/.exec(rule.beforeText)![1]!.split('|'),
   )
   const blocks = new Set(
     keywords.flatMap((keyword) => keyword.in).filter((block) => block !== 'top'),

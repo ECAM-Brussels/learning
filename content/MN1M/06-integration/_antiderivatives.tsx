@@ -22,7 +22,7 @@ const Antiderivative = createDerivedStep(PythonCode, {
       'Les axes sont nommés': expect.matplotlib.axesNamed(/x/, /y/),
       'Graphe de f': expect.matplotlib.plot(props.f, ...props.domain),
       'Graphe de la dérivée de F': expect.matplotlib.plot(props.f, ...props.domain),
-      "Calcul d'intégrale indéfinie": expect.code.toMatch(/^\s+.*\bsum\b.*$/m),
+      "Calcul d'intégrale indéfinie": expect.code.toMatch(/^[ \t]+(?=\S).*\bsum\b/m),
       'Vectorisation de F': expect.code.toMatch(/vectorize/),
     }),
     mistakes: (code) => ({

@@ -1,5 +1,6 @@
 // Kept apart from deck.ts, which needs satteri: the server reads decks' teachers with these.
 import { deckBrackets } from './directives.ts'
+import { findFencedBlocks } from './fence.ts'
 import { readFrontmatter } from './frontmatter.ts'
 
 /** Splits a list of emails, such as a deck's `teachers`, written with commas or spaces. */
@@ -10,8 +11,15 @@ export const emails = (list: string) =>
     .map((email) => email.toLowerCase())
 
 /** A page's source without its fenced code blocks, whose examples are not decks. */
-const withoutCode = (source: string) =>
-  source.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
+function withoutCode(source: string) {
+  let text = ''
+  let from = 0
+  for (const { start, end } of findFencedBlocks(source)) {
+    text += source.slice(from, start)
+    from = end
+  }
+  return text + source.slice(from)
+}
 
 /** The attributes of each `<Name …>` tag, not of `<Name.Part>` nor `<NameElse>`. */
 const tags = (source: string, name: string) =>

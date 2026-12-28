@@ -675,7 +675,7 @@ export function listTexts(source: string) {
       return {
         name,
         signature: params === undefined ? name : `${name}(${params})`,
-        doc: comment?.replace(/^\s*\* ?/gm, '').trim(),
+        doc: comment?.replace(/^[ \t]*\* ?/gm, '').trim(),
         said: last
           ? source.slice(line.children[0]!.start, findLastEnd(last)).replace(/^[ \t]+/gm, '')
           : '',

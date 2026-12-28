@@ -118,7 +118,7 @@ function startLanguageServer() {
 /** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
 const toSnippet = (signature: string) =>
   signature.replace(
-    /\(([^)]*)\)/,
+    /\(([^()]*)\)/,
     (_, params: string) =>
       `(${params
         .split(',')

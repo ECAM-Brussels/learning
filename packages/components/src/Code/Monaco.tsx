@@ -191,8 +191,8 @@ export default function Code(props: EditorProps) {
       model,
       theme: CODE_THEME,
       fontFamily: font.fontFamily,
-      fontSize: parseFloat(font.fontSize),
-      lineHeight: parseFloat(font.lineHeight),
+      fontSize: Number.parseFloat(font.fontSize),
+      lineHeight: Number.parseFloat(font.lineHeight),
       padding: { top: CODE_PADDING, bottom: CODE_PADDING },
       // Laid out as the highlighted code it replaces: line numbers, then the code.
       lineNumbersMinChars: LINE_NUMBERS.minDigits,

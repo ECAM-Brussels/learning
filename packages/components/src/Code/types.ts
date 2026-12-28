@@ -47,7 +47,7 @@ function specifiers(text: string) {
     (match) => (match[1]!.startsWith('.') ? match[1]! : `./${match[1]!}`),
   )
   const types = [...text.matchAll(/\/\/\/\s*<reference\s+types\s*=\s*['"]([^'"]+)['"]/g)]
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
   const imports = code.matchAll(/(?:\bfrom|\bimport\s*\(|\bimport)\s*['"]([^'"]+)['"]/g)
   return [...paths, ...[...types, ...imports].map((match) => match[1]!)].filter((specifier) =>
     /^[@\w./-]+$/.test(specifier),

@@ -1,4 +1,5 @@
 import { findExamples } from '@learning/step/examples'
+import { trim, trimEnd } from 'es-toolkit/string'
 import * as v from 'valibot'
 import type { StepFile } from './tree'
 
@@ -82,8 +83,16 @@ export function deleteAnswers(id: string) {
 /** A page's name, as its source gives it: the title of its frontmatter or of its deck, else its first heading. */
 export function findTitle(source: string) {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1]
-  const title = frontmatter && /^title:\s*["']?(.*?)["']?\s*$/m.exec(frontmatter)?.[1]
+  const title = frontmatter && /^title:(.*)$/m.exec(frontmatter)?.[1]
   const deck = /^:{3,}deck\[[^\]]*\btitle="([^"]*)"/m.exec(source)?.[1]
-  const heading = /^#{1,6}\s+(.+?)\s*#*\s*$/m.exec(source)?.[1]
-  return title || deck || heading?.replace(/[*_`$]/g, '') || 'Page sans titre'
+  const heading = /^#{1,6}[ \t]+(\S.*)$/m.exec(source)?.[1]
+  return (
+    (title && trim(title.trim(), ['"', "'"])) ||
+    deck ||
+    (heading &&
+      trimEnd(heading.trimEnd(), '#')
+        .trimEnd()
+        .replace(/[*_`$]/g, '')) ||
+    'Page sans titre'
+  )
 }

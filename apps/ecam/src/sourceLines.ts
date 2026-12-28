@@ -40,7 +40,8 @@ if (!isServer && import.meta.env.DEV && parent?.startsWith('vscode-webview://'))
     }))
     const end = { line: lines + 1, top: document.documentElement.scrollHeight - innerHeight }
     // Below the navigation bar, which stays at the top of a wide page.
-    const navbar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const navbar =
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
     return { blocks, end, navbar }
   }
 

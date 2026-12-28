@@ -29,7 +29,7 @@ test('the editor reads the helper of a case it names, `from diagnosis`, as the h
   const path = join(import.meta.dir, '../exercises/math/calculus/Derivative.step')
   const source = await Bun.file(path).text()
   const compiled = compileStep(source, 'Derivative.step', () => {})
-  const cases = [...source.matchAll(/^\s+mistake [\w-]+ from diagnosis$/gm)].map(
+  const cases = [...source.matchAll(/^[ \t]+mistake [\w-]+ from diagnosis$/gm)].map(
     (match) => [match.index, match.index + match[0].length] as const,
   )
   expect(cases.length).toBeGreaterThan(0)

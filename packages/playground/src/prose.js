@@ -6,7 +6,8 @@ export const NBSP = '\u00A0'
 
 // Only the space before the mark is checked, and only when the mark ends a word (followed by a
 // space or the end of the text), so that URLs, times and `a:b` in JSX text are left alone.
-export const frenchSpace = () => /([\p{L}\p{N}).»*_]?)([ \t\n\u00A0\u202F]*)([?!;:])(?=\s|$)/gu
+export const frenchSpace = () =>
+  /([\p{L}\p{N}).»*_]?)(?<![ \t\n\u00A0\u202F])([ \t\n\u00A0\u202F]*)([?!;:])(?=\s|$)/gu
 
 /** The space a mark takes before it. */
 export const expectedSpace = (mark) => (mark === ':' ? NBSP : NARROW)

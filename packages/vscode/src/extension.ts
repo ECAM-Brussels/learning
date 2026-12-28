@@ -294,7 +294,7 @@ const stepKeywordCompletion: vscode.CompletionItemProvider = {
         // `squareHint(side)` with a placeholder for each value it takes.
         item.insertText = new vscode.SnippetString(
           text.signature.replace(
-            /\(([^)]*)\)/,
+            /\(([^()]*)\)/,
             (_, params: string) =>
               `(${params
                 .split(',')

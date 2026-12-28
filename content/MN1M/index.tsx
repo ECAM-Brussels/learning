@@ -115,7 +115,10 @@ function SessionCard(props: { session: Session }) {
   const url = () => paths.MN1M[props.session.link]()
   const page = () => pageEntry(url())
   /** "Séance 1: Introduction à Python", the session's number above its subject. */
-  const title = () => page()?.title.split(/\s*:\s*/) ?? []
+  const title = () =>
+    page()
+      ?.title.split(':')
+      .map((part) => part.trim()) ?? []
   const isDraft = createMemo(() => {
     const release = page()?.release
     return release !== undefined && new Date() < new Date(release)

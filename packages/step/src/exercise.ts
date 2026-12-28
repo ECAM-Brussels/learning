@@ -96,7 +96,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         for (;;) {
           const branch = lines[i]!
           const condition =
-            branch === line ? branch.rest : /^if\s+([\s\S]+)$/.exec(branch.rest)?.[1]
+            branch === line ? branch.rest : /^if\s+(\S[\s\S]*)$/.exec(branch.rest)?.[1]
           if (branch.children.length === 0)
             fail('Write the clauses it chooses below it, indented', branch.start)
           if (condition) {
@@ -125,7 +125,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       }
       if (line.keyword === 'each') {
         // `each x in list`, or `each [name, value] in Object.entries(vars)`.
-        const match = /^(\w+|\[\s*\w+(?:\s*,\s*\w+)*\s*\])\s+in\s+([\s\S]+)$/.exec(line.rest)
+        const match = /^(\w+|\[\s*\w+(?:\s*,\s*\w+)*\s*\])\s+in\s+(\S[\s\S]*)$/.exec(line.rest)
         if (!match) fail('Write `each x in list`, then its clauses below it', line.restStart)
         const [, pattern, list] = match as unknown as [string, string, string]
         const names = pattern.match(/\w+/g)!
@@ -169,7 +169,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
    * such as `code.toSatisfy(…)`. A name may be a value, `code calls #name`; what `matches` takes is a regular expression.
    */
   const codeCheck = (text: string, start: number) => {
-    const match = /^code\s+(?:(doesn't|does not)\s+)?(\w+)\s+([\s\S]+)$/.exec(text)
+    const match = /^code\s+(?:(doesn't|does not)\s+)?(\w+)\s+(\S[\s\S]*)$/.exec(text)
     const method = match && codeVerbs[match[2]!]
     if (!match || !method) {
       if (/^code\b(?!\.)/.test(text))
@@ -251,7 +251,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
           entries(mistakes, (mistake) => {
             if (mistake.keyword !== 'mistake')
               fail(`A check knows \`mistake\`, not \`${mistake.keyword}\``, mistake.start)
-            const helper = /^from\s+([\s\S]+)$/.exec(mistake.rest)
+            const helper = /^from\s+(\S[\s\S]*)$/.exec(mistake.rest)
             if (helper && mistake.children.length === 0)
               return {
                 spread: () =>
@@ -321,7 +321,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       return
     }
     let match: RegExpExecArray | null
-    if ((match = /^(shows|prints)\s+([\s\S]+)$/.exec(text))) {
+    if ((match = /^(shows|prints)\s+(\S[\s\S]*)$/.exec(text))) {
       only()
       c.out.emit(`expect.${match[1] === 'shows' ? 'toShow' : 'toPrint'}(`, first.start)
       expression(match[2]!, at(match[2]!))
@@ -330,7 +330,9 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       c.out.emit(')')
       return
     }
-    if ((match = /^(output|result)(?:\s+of\s+(.+?))?\s+equals(?:\s+(.+))?$/.exec(text))) {
+    if (
+      (match = /^(output|result)(?:\s+of\s+(\S.*?)(?<=\S))?\s+equals(?:\s+(\S.*))?$/.exec(text))
+    ) {
       only()
       c.out.emit('expect', first.start)
       if (match[2]) {
@@ -344,7 +346,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       c.out.emit(')')
       return
     }
-    if ((match = /^plots\s+(.+)\s+on\s+\[(.+)\]$/.exec(text))) {
+    if ((match = /^plots\s+(\S.*)(?<=\S)\s+on\s+\[(.+)\]$/.exec(text))) {
       only()
       const bounds = splitTopLevel(match[2]!)
       if (bounds.length !== 2) fail('Write the interval as `[a, b]`', at(match[2]!))
@@ -359,7 +361,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       c.out.emit(')')
       return
     }
-    if ((match = /^axes\s+named(?:\s+(.+))?$/.exec(text))) {
+    if ((match = /^axes\s+named(?:\s+(\S.*))?$/.exec(text))) {
       only()
       settings('none', {})
       c.out.emit('expect.matplotlib.axesNamed(', first.start)
@@ -373,7 +375,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       c.out.emit(`expect.function('${match[1]}').toExist()`, first.start)
       return
     }
-    if ((match = /^(.+?)\s+(returns|raises|equals)(?:\s+(.+))?$/.exec(text))) {
+    if ((match = /^(\S.*?)(?<=\S)\s+(returns|raises|equals)(?:\s+(\S.*))?$/.exec(text))) {
       only()
       const [, call, verb, rest] = match as unknown as [string, string, string, string | undefined]
       c.out.emit('expect.with(', first.start)
@@ -451,7 +453,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
   const codeMistake = (line: Line) => {
     if (line.keyword !== 'mistake')
       fail(`A Python exercise doesn't know \`${line.keyword}\` here`, line.start)
-    const helpers = /^from\s+([\s\S]+)$/.exec(line.rest)
+    const helpers = /^from\s+(\S[\s\S]*)$/.exec(line.rest)
     if (helpers) {
       if (line.children.length > 0)
         fail(

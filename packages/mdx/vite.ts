@@ -57,7 +57,7 @@ export function mdx(): Plugin {
       const transform = (serving ? withLines : plugin).transform as Hook<'transform'>
       if (/[?&]raw(?:&|$)/.test(id)) return null
       if (!/\.mdx?(?:\?|$)/.test(id)) return null
-      const issues = findIssues(code, id.replace(/\?.*$/, ''))
+      const issues = findIssues(code, id.split('?')[0]!)
       // Outside Vite, as the tests compile pages (`apps/ecam/mdx.compile.ts`), there is no `this`.
       const context = this as typeof this | undefined
       for (const issue of issues) {

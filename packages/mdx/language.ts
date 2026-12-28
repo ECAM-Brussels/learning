@@ -1,5 +1,6 @@
 import { skills, type SkillId } from '@learning/skills'
 import { directives } from './directives.ts'
+import { findCodeSpans, findFencedBlocks } from './fence.ts'
 import { snippets, type Snippet } from './snippets.ts'
 
 /**
@@ -35,6 +36,20 @@ export type PageSymbol = Span & {
   children: PageSymbol[]
 }
 
+function blankRanges(
+  text: string,
+  ranges: { start: number; end: number }[],
+  blank: (text: string) => string,
+) {
+  let out = ''
+  let from = 0
+  for (const { start, end } of ranges) {
+    out += text.slice(from, start) + blank(text.slice(start, end))
+    from = end
+  }
+  return out + text.slice(from)
+}
+
 /**
  * The source with what isn't the page's prose or components blanked out, its offsets kept:
  * the frontmatter, code blocks and inline code, whose `<Factor id="…">` or `skill="…"` are examples.
@@ -42,11 +57,8 @@ export type PageSymbol = Span & {
 export function blankCode(source: string) {
   const blank = (text: string) => text.replaceAll(/[^\n]/g, ' ')
   let text = source.replace(/^---\n[\s\S]*?\n---(?=\n|$)/, blank)
-  text = text.replaceAll(
-    /^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:\n[ \t]*\2[^\n]*|(?![\s\S]))/gm,
-    (block) => blank(block),
-  )
-  return text.replaceAll(/(`+)(?!`)[^\n]*?[^`]\1(?!`)/g, blank)
+  text = blankRanges(text, findFencedBlocks(text), blank)
+  return blankRanges(text, findCodeSpans(text), blank)
 }
 
 /** A skill's French name. */
@@ -220,8 +232,10 @@ export function outline(source: string): PageSymbol[] {
     })
   })
   const open: { colons: string; symbol: PageSymbol }[] = []
-  for (const match of text.matchAll(/^[ \t]*(:{3,})([a-zA-Z][\w-]*)?(?:\[([^\]\n]*)\])?.*$/gm)) {
-    const [line, colons, name, label] = match
+  for (const match of text.matchAll(/^[ \t]*(:{3,})([a-zA-Z][\w-]*)?(?:\[([^\]\n]*)\])?/gm)) {
+    const [, colons, name, label] = match
+    const lineEnd = text.includes('\n', match.index) ? text.indexOf('\n', match.index) : text.length
+    const line = text.slice(match.index, lineEnd)
     if (name) {
       const symbol: PageSymbol = {
         name: label ? `${name} · ${label}` : name,

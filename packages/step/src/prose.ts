@@ -86,7 +86,7 @@ export function createProseCompiler(c: Context) {
     c.out.emit('{')
     for (;;) {
       const line = lines[i]!
-      const condition = i === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]
+      const condition = i === 0 ? line.rest : /^if\s+(\S[\s\S]*)$/.exec(line.rest)?.[1]
       const start = i === 0 ? line.restStart : line.restStart + line.rest.indexOf(condition ?? '')
       if (line.children.length === 0)
         fail('Write the lines it chooses below it, indented', line.start)

@@ -1,6 +1,7 @@
 import { splitTopLevel } from './code'
 import type { Context } from './context'
 import { lastLine, type Line } from './parse'
+import { findStringEnd } from './text'
 
 /** The words of `schemas` in `@learning/core`, which a field's kind names as they are. */
 const words = new Set([
@@ -35,11 +36,11 @@ export type FieldLine = {
 /** Where a field's default starts: its first `=` outside brackets and strings, not part of `==`, `=>`, `<=`… */
 function findDefault(text: string) {
   let depth = 0
-  for (let i = 0; i < text.length; i++) {
+  let i = 0
+  while (i < text.length) {
     const char = text[i]!
-    if (char === '"' || char === "'" || char === '`') {
-      for (i++; i < text.length && text[i] !== char; i++) if (text[i] === '\\') i++
-    } else if ('([{<'.includes(char)) depth++
+    if (char === '"' || char === "'" || char === '`') i = findStringEnd(text, i)
+    else if ('([{<'.includes(char)) depth++
     else if (')]}>'.includes(char) && text[i - 1] !== '=') depth--
     else if (
       char === '=' &&
@@ -48,6 +49,7 @@ function findDefault(text: string) {
       !'=!<>'.includes(text[i - 1] ?? '')
     )
       return i
+    i++
   }
   return -1
 }
@@ -98,7 +100,7 @@ export function createFieldCompiler(c: Context) {
       c.out.emit('])')
       return
     }
-    const record = /^Record<\s*string\s*,\s*([\s\S]+)>$/.exec(text)
+    const record = /^Record<\s*string\s*,\s*(\S[\s\S]*)>$/.exec(text)
     if (record) {
       c.out.emit('$record($string(), ', start)
       kind(record[1]!.trim(), start + text.indexOf(record[1]!), true)
@@ -238,11 +240,11 @@ function splitOn(text: string, separator: string) {
   const parts: { text: string; start: number }[] = []
   let depth = 0
   let from = 0
-  for (let i = 0; i <= text.length; i++) {
+  let i = 0
+  while (i <= text.length) {
     const char = text[i]
-    if (char === '"' || char === "'" || char === '`') {
-      for (i++; i < text.length && text[i] !== char; i++) if (text[i] === '\\') i++
-    } else if (char !== undefined && '([{<'.includes(char)) depth++
+    if (char === '"' || char === "'" || char === '`') i = findStringEnd(text, i)
+    else if (char !== undefined && '([{<'.includes(char)) depth++
     else if (char !== undefined && ')]}>'.includes(char)) depth--
     else if (char === undefined || (char === separator && depth === 0)) {
       const part = text.slice(from, i)
@@ -250,6 +252,7 @@ function splitOn(text: string, separator: string) {
       parts.push({ text: part.trim(), start: from + lead })
       from = i + 1
     }
+    i++
   }
   return parts
 }

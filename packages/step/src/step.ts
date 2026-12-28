@@ -59,7 +59,7 @@ export function createStepCompiler(
     for (const [i, line] of lines.entries()) {
       if (i > 0 && line.keyword !== 'else')
         fail('Only `else if …` or `else` follows the verdict of an `if`', line.start)
-      const condition = i === 0 ? line.rest : /^if\s+([\s\S]+)$/.exec(line.rest)?.[1]
+      const condition = i === 0 ? line.rest : /^if\s+(\S[\s\S]*)$/.exec(line.rest)?.[1]
       if (i > 0 && condition === undefined && line.rest !== '')
         fail('Write `else if …`, or `else` alone', line.restStart)
       if (i === 0 && !condition) fail('Write the condition: `if …`', line.start)
@@ -142,7 +142,7 @@ export function createStepCompiler(
     // `data PythagorasData as triangle`: the step reads its scope as `triangle`, where it passes it whole.
     const aliased = ownData
       ? /^()as\s+([a-z_]\w*)\s*$/.exec(dataLine.rest)
-      : /\s+(as)\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
+      : /(?<=\s)(as)\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
     c.block.alias = aliased && aliased[2] !== 'const' ? aliased[2] : undefined
     const aliasStart = c.block.alias
       ? clause(dataLine).start + aliased!.index + aliased![0].indexOf(c.block.alias, 2)
@@ -157,7 +157,7 @@ export function createStepCompiler(
       ? { text: `${name}Data`, start: dataLine.start, line: dataLine }
       : {
           text: c.block.alias
-            ? clause(dataLine).text.slice(0, aliased!.index)
+            ? clause(dataLine).text.slice(0, aliased!.index).trimEnd()
             : clause(dataLine).text,
           start: clause(dataLine).start,
           line: dataLine,
@@ -325,7 +325,7 @@ export function createStepCompiler(
     c.out.emit('migrations: [')
     for (const line of lines) {
       const { text, start } = clause(line)
-      const rename = /^rename\s+([\s\S]+)$/.exec(text)
+      const rename = /^rename\s+(\S[\s\S]*)$/.exec(text)
       if (rename) {
         const pairs = rename[1]!.split(',').map((pair) => {
           const names = /^\s*(\w+)\s+to\s+(\w+)\s*$/.exec(pair)
