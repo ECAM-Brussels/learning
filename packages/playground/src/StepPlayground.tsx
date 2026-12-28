@@ -1,11 +1,11 @@
 import { tw } from '@learning/components'
 import { useLocation, useNavigate } from '@solidjs/router'
 import 'client-only'
-import { dedent } from 'es-toolkit/string'
 import { createEffect, createSignal, For, Show } from 'solid-js'
 import { compileStepPage } from './parse.remote'
 import { browserStore, PagePreview, readPage } from './Preview'
 import { decodeSource, encodeSource } from './share'
+import { starter } from './starter'
 import StepEditor from './StepEditor'
 
 const button = tw`h-8 cursor-pointer rounded-md px-2.5 text-sm whitespace-nowrap text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-sky-50 hover:text-sky-800`
@@ -13,40 +13,6 @@ const button = tw`h-8 cursor-pointer rounded-md px-2.5 text-sm whitespace-nowrap
 /** Where this browser keeps the exercise being written, and its answers. */
 const SOURCE_KEY = 'playground-step'
 const ANSWERS = '/playground/step'
-
-/** The exercise the step playground starts from: one that needs nothing but the platform. */
-const starter = dedent /* step */ `
-  import { tex } from '@learning/core'
-
-  /**
-   * Asks to complete the factoring of a polynomial by one of its factors: the other factor, the quotient.
-   *
-   * @example
-   * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
-   */
-  step Quotient
-    data
-      /** The polynomial, such as \`x^2 - 5x + 6\`. */
-      expr: expr
-      /** A factor of the polynomial, such as \`x - 2\`. */
-      factor: expr
-    inputs
-      attempt: polynomial
-
-    prompt
-      Complète la factorisation\u00a0:
-      attempt $#expr = #factor.asFactor() \\cdot \\Big($ [attempt] $\\Big)$
-
-    grade attempt.multiply(factor).isEqual(expr)
-
-    feedback
-      guide expanded
-        example { expr: 'x^2 - 5x + 6', factor: 'x - 2', attempt: 'x + 3' }
-        say
-          <p>En développant ce produit, on obtient</p>
-          #(tex.steps(factor.multiply(attempt).expand().steps()))
-          <p>et non $#expr$.</p>
-`
 
 function deleteAnswers() {
   for (const key of Object.keys(localStorage))

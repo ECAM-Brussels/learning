@@ -4,6 +4,7 @@ import { checkPage } from './check'
 import { createStore, runPage, ShownPage } from './Frame'
 import { compileOnServer } from './parse.testing'
 import type { FromFrame } from './protocol'
+import { starter } from './starter'
 import { compileStepSource } from './step.server'
 import type { Compiled } from './tree'
 
@@ -150,6 +151,12 @@ describe('An exercise of the step playground', () => {
     ).text()
     const { sent } = await show(quotient, compileStepSource)
     expect(await screen.findByText(/Complète la factorisation/)).toBeInTheDocument()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test('starts from an exercise that shows', async () => {
+    const { sent } = await show(starter, compileStepSource)
+    expect(await screen.findByText(/Factorise/)).toBeInTheDocument()
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 })
