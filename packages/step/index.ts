@@ -1,4 +1,4 @@
-export { compileStep } from './src/compile'
+export { compileStep, compiledImports } from './src/compile'
 export { findExamples } from './src/examples'
 export { findLang } from './src/lang'
 export { loadStep } from './src/load'

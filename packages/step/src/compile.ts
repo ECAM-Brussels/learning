@@ -39,6 +39,9 @@ const imports = {
   valibot: ['array', 'literal', 'picklist', 'record', 'string', 'tuple', 'union'],
   '@learning/components': ['Attempt'],
 }
+/** The modules the compiled code imports: whatever runs it, such as the playground's frame, must have them. */
+export const compiledImports = Object.keys(imports)
+
 const imported = Object.values(imports).flatMap((names) =>
   names.map((name) => `$${name.replace(/^type /, '')}`),
 )

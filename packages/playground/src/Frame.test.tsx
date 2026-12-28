@@ -1,5 +1,7 @@
+import { compiledImports } from '@learning/step'
 import { render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { checkPage } from './check'
 import { createStore, runPage, ShownPage } from './Frame'
 import { compileOnServer } from './parse.testing'
@@ -158,5 +160,30 @@ describe('An exercise of the step playground', () => {
     const { sent } = await show(starter, compileStepSource)
     expect(await screen.findByText(/Factorise/)).toBeInTheDocument()
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test('has every module that the code of a .step file imports, as the compiler writes it', async () => {
+    const page = { body: '"use strict";\nreturn {}', imports: compiledImports }
+    expect(await runPage(page)).toBeDefined()
+  })
+
+  // Those that import only the platform: the others import another file, or PythonCode, which the frame doesn't run.
+  const selfContained = Bun.spawnSync(['git', 'ls-files', '*.step'], {
+    cwd: `${import.meta.dir}/../../..`,
+  })
+    .stdout.toString()
+    .trim()
+    .split('\n')
+    .map((file) => ({ file, source: readFileSync(`${import.meta.dir}/../../../${file}`, 'utf8') }))
+    .filter(({ source }) =>
+      [...source.matchAll(/^import [^]*? from '([^']+)'/gm)].every(([, module]) =>
+        ['@learning/core', '@learning/components', 'solid-js', 'valibot'].includes(module!),
+      ),
+    )
+
+  test.each(selfContained)('runs $file as the site does, without a mistake', async ({ source }) => {
+    const { page, issues } = compileStepSource(source)
+    expect(issues.map((issue) => issue.message)).toEqual([])
+    await runPage(page!)
   })
 })

@@ -65,7 +65,9 @@ The server compiles it as the site compiles one (`step.server.ts`):
 `@learning/step`, TypeScript's types stripped, then Solid's compiler and `module.ts`, as a page is.
 What it shows is the file's examples, the JSX below `@example` in its doc comments (`findExamples`),
 so a file with none shows nothing but the message that asks for one.
-It runs in the same frame, which also has `valibot`, the steps' schemas.
+It runs in the same frame, which also has `valibot`, the steps' schemas:
+the frame must have every module the compiled code imports (`compiledImports` from `@learning/step`), which `Frame.test.tsx` checks,
+with the `.step` files of the repository that import only the platform, each compiled and run as the playground does.
 Its editor (`StepEditor.tsx`) colours the file with the site's grammar and marks the compiler's mistakes.
 Its hovers are VS Code's: a keyword's description (`@learning/step/keywords`), otherwise TypeScript's quick info,
 asked in a hidden model of the code the file compiles to, which the server returns with the pieces copied from the file (`StepCode`).
