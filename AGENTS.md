@@ -212,7 +212,7 @@ These rules hold whatever the task:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
   and a feedback is written as its cases with `feedback({ … })` from `@learning/core`,
-  each case with the answers that lead to it (`examples`), which `testFeedback` checks;
+  each case with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
   a chain several steps share becomes a `fragment`, other JSX they share a component at module level.
@@ -323,8 +323,8 @@ CI starts the same commit's SymAPI for the tests,
 so that a change to SymAPI that breaks an exercise fails that exercise's tests in the same pull request:
 SymAPI and the site are deployed together, from one commit.
 A package whose tests ask SymAPI preloads `packages/core/test.setup.ts`, which sends them there.
-A remediation is tested as a script of the conversation, with `testConversation` from `@learning/core/testing`,
-one line per turn (`answers`, `shows`, `asks`, `refuses`, `ends`), so that teachers who don't code can read it;
+A remediation is tested as a script of the conversation, `test(title, conversation(exercise, turns))`
+with `conversation` from `@learning/core/testing`, one line per turn (`answers`, `shows`, `asks`, `refuses`, `ends`);
 it waits for SymAPI between turns, so that each turn sees the answers to the requests of the one before.
 
 ## Chemistry and physics

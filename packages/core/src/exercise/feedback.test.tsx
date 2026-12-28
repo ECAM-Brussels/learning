@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 await import('./test.mocks')
-const { testConversation, testFeedback } = await import('../../testing')
+const { conversation, listFeedbackTests } = await import('../../testing')
 const { answers, asks, ends, shows } = await import('./turns')
 const { createStep } = await import('./createStep')
 const { feedback } = await import('./feedback')
@@ -63,7 +63,7 @@ const Sum = createStep({
   }),
 })
 
-testFeedback(Sum)
+for (const [title, run] of listFeedbackTests(Sum)) test(title, run)
 
 const Product = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
@@ -84,7 +84,7 @@ const Product = createStep({
   }),
 })
 
-testFeedback(Product)
+for (const [title, run] of listFeedbackTests(Product)) test(title, run)
 
 const Difference = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
@@ -115,7 +115,7 @@ const Difference = createStep({
   }),
 })
 
-testFeedback(Difference)
+for (const [title, run] of listFeedbackTests(Difference)) test(title, run)
 
 // A mistake that reads what the step computes from the answer: tried on the right answer, it reads the right answer's.
 // With the student's value instead, `3` for the double of 3, it would seem to give the right answer too, and be left out.
@@ -149,7 +149,7 @@ const Twice = createStep({
   }),
 })
 
-testFeedback(Twice)
+for (const [title, run] of listFeedbackTests(Twice)) test(title, run)
 
 const Double = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
@@ -182,7 +182,7 @@ const Double = createStep({
   }),
 })
 
-testFeedback(Double)
+for (const [title, run] of listFeedbackTests(Double)) test(title, run)
 
 const Half = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
@@ -207,19 +207,21 @@ const Half = createStep({
   }),
 })
 
-testFeedback(Half)
+for (const [title, run] of listFeedbackTests(Half)) test(title, run)
 
 describe('a feedback written as its cases', () => {
-  testConversation(
+  test(
     'an explanation without when after any wrong answer, then a word after the right one',
-    () => <Half n={8} />,
-    [
-      answers(Half, '3'),
-      shows('La moitié se calcule en divisant par 2.'),
-      answers(Half, '4'),
-      shows('Et sa moitié est encore paire\u00a0: 4.'),
-      ends(),
-    ],
+    conversation(
+      () => <Half n={8} />,
+      [
+        answers(Half, '3'),
+        shows('La moitié se calcule en divisant par 2.'),
+        answers(Half, '4'),
+        shows('Et sa moitié est encore paire\u00a0: 4.'),
+        ends(),
+      ],
+    ),
   )
 
   test("says nothing after a right answer when correct's when doesn't hold", async () => {
@@ -229,71 +231,87 @@ describe('a feedback written as its cases', () => {
     expect(document.body.textContent).not.toContain('encore paire')
   })
 
-  testConversation(
+  test(
     'a branch whose second value is missing: the next branch, then what follows',
-    () => <Double a={4} b={0} />,
-    [
-      answers(Double, '9'),
-      shows('Ajoute-le à lui-même.'),
-      shows('Recommence.'),
-      answers(Double, '8'),
-      ends(),
-    ],
-  )
-
-  testConversation(
-    'a correction to read, then what follows, without the question again',
-    () => (
-      <Product a={2} b={3}>
-        <Copy n={4} />
-      </Product>
+    conversation(
+      () => <Double a={4} b={0} />,
+      [
+        answers(Double, '9'),
+        shows('Ajoute-le à lui-même.'),
+        shows('Recommence.'),
+        answers(Double, '8'),
+        ends(),
+      ],
     ),
-    [answers(Product, '5'), shows("C'était 6."), answers(Copy, '4'), ends()],
   )
 
-  testConversation('each term, then the question again', () => <Sum a={2} b={3} />, [
-    answers(Sum, '7'),
-    shows('Recopie chaque terme.'),
-    answers(Copy, '2'),
-    answers(Copy, '3'),
-    shows('Additionne-les maintenant.'),
-    answers(Sum, '5'),
-    ends(),
-  ])
+  test(
+    'a correction to read, then what follows, without the question again',
+    conversation(
+      () => (
+        <Product a={2} b={3}>
+          <Copy n={4} />
+        </Product>
+      ),
+      [answers(Product, '5'), shows("C'était 6."), answers(Copy, '4'), ends()],
+    ),
+  )
 
-  testConversation(
+  test(
+    'each term, then the question again',
+    conversation(
+      () => <Sum a={2} b={3} />,
+      [
+        answers(Sum, '7'),
+        shows('Recopie chaque terme.'),
+        answers(Copy, '2'),
+        answers(Copy, '3'),
+        shows('Additionne-les maintenant.'),
+        answers(Sum, '5'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
     'a hint, the same mistake again, the scaffold, then the final question',
-    () => <Sum a={2} b={3} />,
-    [
-      answers(Sum, '6'),
-      shows('As-tu bien additionné\u202f?'),
-      answers(Sum, '6'),
-      answers(Copy, '2'),
-      answers(Copy, '3'),
-      answers(Sum, '5'),
-      asks(MultipleChoice, "D'où venait ta première réponse"),
-      answers(MultipleChoice, "J'ai multiplié"),
-      shows('Le signe + demande une somme.'),
-      ends(),
-    ],
+    conversation(
+      () => <Sum a={2} b={3} />,
+      [
+        answers(Sum, '6'),
+        shows('As-tu bien additionné\u202f?'),
+        answers(Sum, '6'),
+        answers(Copy, '2'),
+        answers(Copy, '3'),
+        answers(Sum, '5'),
+        asks(MultipleChoice, "D'où venait ta première réponse"),
+        answers(MultipleChoice, "J'ai multiplié"),
+        shows('Le signe + demande une somme.'),
+        ends(),
+      ],
+    ),
   )
 
-  testConversation(
+  test(
     "a mistake without steps of its own: the feedback's scaffold, not the first guide",
-    () => <Difference a={3} b={2} />,
-    [
-      answers(Difference, '5'),
-      shows('Le signe − demande une différence.'),
-      answers(Difference, '1'),
-      asks(MultipleChoice, "D'où venait ta première réponse"),
-      answers(MultipleChoice, "J'ai additionné"),
-      ends(),
-    ],
+    conversation(
+      () => <Difference a={3} b={2} />,
+      [
+        answers(Difference, '5'),
+        shows('Le signe − demande une différence.'),
+        answers(Difference, '1'),
+        asks(MultipleChoice, "D'où venait ta première réponse"),
+        answers(MultipleChoice, "J'ai additionné"),
+        ends(),
+      ],
+    ),
   )
 
-  testConversation(
+  test(
     'an answer no mistake gives: the first guide',
-    () => <Difference a={3} b={2} />,
-    [answers(Difference, '7'), shows('Relis la question.'), answers(Difference, '1'), ends()],
+    conversation(
+      () => <Difference a={3} b={2} />,
+      [answers(Difference, '7'), shows('Relis la question.'), answers(Difference, '1'), ends()],
+    ),
   )
 })

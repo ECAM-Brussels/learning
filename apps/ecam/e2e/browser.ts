@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test'
+import { test as bunTest, expect } from 'bun:test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import {
   chromium,
@@ -43,12 +43,12 @@ const pages = new Set<OpenPage>()
 let opened = 0
 
 /**
- * A test that drives pages opened with `openPage`.
+ * A test that drives pages opened with `openPage`, in place of Bun's own, as Playwright extends its `test`.
  * If it fails, it leaves in `artifacts/<its name>` a Playwright trace of each page
  * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open.
  */
-export function scenario(name: string, run: () => Promise<void>) {
-  test(name, async () => {
+export function test(name: string, run: () => Promise<void>) {
+  bunTest(name, async () => {
     const folder = `${artifacts}/${name.replaceAll(/[^\w-]+/g, '-')}`
     rmSync(folder, { recursive: true, force: true })
     try {

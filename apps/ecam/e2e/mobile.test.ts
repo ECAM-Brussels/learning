@@ -1,7 +1,7 @@
 // Every page on a phone: what it shows fits the screen's width, and its menus open and lead where they say.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import { devices, type Browser, type Page } from 'playwright-core'
-import { eventually, openPage, scenario, useChrome } from './browser'
+import { eventually, openPage, test, useChrome } from './browser'
 import { membersOnly, pages } from './pages'
 import { admin, artifacts, startSite, type Site } from './site'
 
@@ -101,7 +101,7 @@ function findOverflows(page: Page) {
   })
 }
 
-scenario('on a phone, every page fits the width of the screen', async () => {
+test('on a phone, every page fits the width of the screen', async () => {
   const problems: string[] = []
   for (const email of [undefined, admin]) {
     const queue = pages
@@ -136,7 +136,7 @@ scenario('on a phone, every page fits the width of the screen', async () => {
   expect(problems.join('\n')).toBe('')
 })
 
-scenario('on a phone, the menus open within the screen and lead where they say', async () => {
+test('on a phone, the menus open within the screen and lead where they say', async () => {
   const { page, errors, close } = await openPage(browser, site, admin, phone)
   await page.goto('/doc/exercises')
 

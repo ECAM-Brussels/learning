@@ -2,7 +2,7 @@
 // and finds the answer again after a reload.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -40,7 +40,7 @@ async function startAgain(page: Page) {
   }
 }
 
-scenario('a signed-in student finds their answer and its grade after a reload', async () => {
+test('a signed-in student finds their answer and its grade after a reload', async () => {
   const email = '24001@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto(url)
@@ -69,39 +69,36 @@ scenario('a signed-in student finds their answer and its grade after a reload', 
   expect(errors).toEqual([])
 })
 
-scenario(
-  "a guest's answer stays in their browser, until they start the exercise again",
-  async () => {
-    const countRows = async () =>
-      (await site.sql<[{ count: number }]>`select count(*)::int as count from steps`)[0].count
-    const rowsBefore = await countRows()
-    const { page, errors, close } = await openPage(browser, site)
-    await page.goto(url)
-    const step = await findStep(page)
-    await step.locator('[data-choice="B"]').check()
-    await step.getByRole('button', { name: 'Soumettre' }).click()
-    await findMark(step, 'Correct').waitFor()
+test("a guest's answer stays in their browser, until they start the exercise again", async () => {
+  const countRows = async () =>
+    (await site.sql<[{ count: number }]>`select count(*)::int as count from steps`)[0].count
+  const rowsBefore = await countRows()
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto(url)
+  const step = await findStep(page)
+  await step.locator('[data-choice="B"]').check()
+  await step.getByRole('button', { name: 'Soumettre' }).click()
+  await findMark(step, 'Correct').waitFor()
 
-    const stored = await page.evaluate((key) => localStorage.getItem(key), `${url}:${sequenceId}:0`)
-    expect(JSON.parse(stored!)).toMatchObject([
-      { state: { selection: ['B'] }, submitted: true, correct: true },
-    ])
-    expect(await countRows()).toBe(rowsBefore)
+  const stored = await page.evaluate((key) => localStorage.getItem(key), `${url}:${sequenceId}:0`)
+  expect(JSON.parse(stored!)).toMatchObject([
+    { state: { selection: ['B'] }, submitted: true, correct: true },
+  ])
+  expect(await countRows()).toBe(rowsBefore)
 
-    // The server renders the step without the answer, which the browser then reads from localStorage.
-    await page.reload()
-    await findStep(page)
-    await eventually(() => step.locator('[data-choice="B"]').isChecked(), true)
-    await findMark(step, 'Correct').waitFor()
-    // Only a signed-in student can report a grade.
-    await eventually(
-      () => step.getByRole('button', { name: 'Signaler une erreur de correction' }).count(),
-      0,
-    )
+  // The server renders the step without the answer, which the browser then reads from localStorage.
+  await page.reload()
+  await findStep(page)
+  await eventually(() => step.locator('[data-choice="B"]').isChecked(), true)
+  await findMark(step, 'Correct').waitFor()
+  // Only a signed-in student can report a grade.
+  await eventually(
+    () => step.getByRole('button', { name: 'Signaler une erreur de correction' }).count(),
+    0,
+  )
 
-    await startAgain(page)
+  await startAgain(page)
 
-    await close()
-    expect(errors).toEqual([])
-  },
-)
+  await close()
+  expect(errors).toEqual([])
+})

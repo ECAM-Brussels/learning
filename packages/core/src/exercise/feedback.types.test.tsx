@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, test } from 'bun:test'
+import { describe, expect, expectTypeOf, test } from 'bun:test'
 import type { Expression } from '../expr'
 import { tex } from '../tex'
 import { createStep } from './createStep'
@@ -77,47 +77,51 @@ describe('feedback', () => {
 
   /* eslint-disable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- What these tests expect TypeScript to refuse has no type. */
   test('refuses what its step has not', () => {
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      compute: (v) => v.answered('equal', ({ expr, attempt }) => attempt.isEqual(expr)),
-      prompt: () => null,
-      grade: (ctx) => ctx.computed.equal,
-      feedback: feedback({
-        compute: (v) =>
-          v
-            // @ts-expect-error -- The step has a value `equal` already.
-            .answered('equal', () => true),
-        explain: [
-          {
-            name: 'unknown',
-            // @ts-expect-error -- The step has no `other`.
-            when: ({ other }) => other,
-            say: () => null,
-            // @ts-expect-error -- The step's data has no `variable`.
-            examples: [{ expr: 'x', variable: 'x' }],
-          },
-        ],
-      }),
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        compute: (v) => v.answered('equal', ({ expr, attempt }) => attempt.isEqual(expr)),
+        prompt: () => null,
+        grade: (ctx) => ctx.computed.equal,
+        feedback: feedback({
+          compute: (v) =>
+            v
+              // @ts-expect-error -- The step has a value `equal` already.
+              .answered('equal', () => true),
+          explain: [
+            {
+              name: 'unknown',
+              // @ts-expect-error -- The step has no `other`.
+              when: ({ other }) => other,
+              say: () => null,
+              // @ts-expect-error -- The step's data has no `variable`.
+              examples: [{ expr: 'x', variable: 'x' }],
+            },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
 
   test('refuses a case that reads a value the feedback does not compute', () => {
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      feedback: feedback({
-        explain: [
-          {
-            name: 'unknown',
-            // @ts-expect-error -- The feedback computes no `other`.
-            when: ({ other }) => other,
-            say: () => null,
-            examples: [],
-          },
-        ],
-      }),
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          explain: [
+            {
+              name: 'unknown',
+              // @ts-expect-error -- The feedback computes no `other`.
+              when: ({ other }) => other,
+              say: () => null,
+              examples: [],
+            },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
 
   test('refuses a guide on a value that always holds, or that it reads after the start', () => {
@@ -162,37 +166,39 @@ describe('feedback', () => {
   })
 
   test('refuses a guide on a value the feedback does not compute', () => {
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      feedback: feedback({
-        guides: [
-          {
-            name: 'no-value',
-            // @ts-expect-error -- The feedback computes no `missing`.
-            steps: (g) => g.when('missing'),
-            examples: [],
-          },
-        ],
-      }),
-    })
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      feedback: feedback({
-        compute: (v) => v.answered('reducible', ({ attempt }) => attempt),
-        guides: [
-          {
-            name: 'no-value',
-            // @ts-expect-error -- The feedback computes `reducible` only.
-            steps: (g) => g.when('missing'),
-            examples: [],
-          },
-        ],
-      }),
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          guides: [
+            {
+              name: 'no-value',
+              // @ts-expect-error -- The feedback computes no `missing`.
+              steps: (g) => g.when('missing'),
+              examples: [],
+            },
+          ],
+        }),
+      })
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          compute: (v) => v.answered('reducible', ({ attempt }) => attempt),
+          guides: [
+            {
+              name: 'no-value',
+              // @ts-expect-error -- The feedback computes `reducible` only.
+              steps: (g) => g.when('missing'),
+              examples: [],
+            },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
   test('reads a mistake on the data, the values asked and the inputs, which the right answer has too', () => {
     createStep({
@@ -240,39 +246,45 @@ describe('feedback', () => {
   })
 
   test('refuses mistakes without the right answer, which they must not give', () => {
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      // @ts-expect-error -- `answer` is missing.
-      feedback: feedback({
-        mistakes: [{ name: 'any', when: () => true, description: 'Je ne sais pas', examples: [] }],
-      }),
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        // @ts-expect-error -- `answer` is missing.
+        feedback: feedback({
+          mistakes: [
+            { name: 'any', when: () => true, description: 'Je ne sais pas', examples: [] },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
 
   test('shares a chain with any step whose scope holds what it reads, and no other', () => {
-    const onExpr = fragment<{ expr: Expression<'output'> }>((g) =>
-      g
-        .show(({ expr }) => tex`${expr}`)
-        .choose([
-          { name: 'one', when: ({ expr }) => expr.hasSymbol(), steps: (b) => b.say(() => null) },
-          { name: 'other', steps: (b) => b },
-        ]),
-    )
-    const onCount = fragment<{ count: number }>((g) => g.say(({ count }) => count))
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      feedback: feedback({
-        guides: [
-          { name: 'shared', steps: (g) => g.use(onExpr), examples: [] },
-          // @ts-expect-error -- The step has no `count`.
-          { name: 'foreign', steps: (g) => g.use(onCount), examples: [] },
-        ],
-      }),
-    })
+    expect(() => {
+      const onExpr = fragment<{ expr: Expression<'output'> }>((g) =>
+        g
+          .show(({ expr }) => tex`${expr}`)
+          .choose([
+            { name: 'one', when: ({ expr }) => expr.hasSymbol(), steps: (b) => b.say(() => null) },
+            { name: 'other', steps: (b) => b },
+          ]),
+      )
+      const onCount = fragment<{ count: number }>((g) => g.say(({ count }) => count))
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          guides: [
+            { name: 'shared', steps: (g) => g.use(onExpr), examples: [] },
+            // @ts-expect-error -- The step has no `count`.
+            { name: 'foreign', steps: (g) => g.use(onCount), examples: [] },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
 
   test('runs a chain for each item, which it reads by name, for that item only', () => {
@@ -360,33 +372,35 @@ describe('feedback', () => {
   })
 
   test('moves on only at the end of a chain', () => {
-    createStep({
-      schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-      prompt: () => null,
-      grade: () => true,
-      feedback: feedback({
-        guides: [
-          {
-            name: 'then-more',
-            // @ts-expect-error -- nothing follows `moveOn`.
-            steps: (g) => g.moveOn().say(() => null),
-            examples: [],
-          },
-          {
-            name: 'in-each',
-            steps: (g) =>
-              g.each(
-                'term',
-                ({ expr }) => [expr],
-                // @ts-expect-error -- moving on would leave the other items unasked.
-                (b) => b.moveOn(),
-              ),
-            examples: [],
-          },
-          { name: 'shown', steps: (g) => g.say(() => null).moveOn(), examples: [] },
-        ],
-      }),
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          guides: [
+            {
+              name: 'then-more',
+              // @ts-expect-error -- nothing follows `moveOn`.
+              steps: (g) => g.moveOn().say(() => null),
+              examples: [],
+            },
+            {
+              name: 'in-each',
+              steps: (g) =>
+                g.each(
+                  'term',
+                  ({ expr }) => [expr],
+                  // @ts-expect-error -- moving on would leave the other items unasked.
+                  (b) => b.moveOn(),
+                ),
+              examples: [],
+            },
+            { name: 'shown', steps: (g) => g.say(() => null).moveOn(), examples: [] },
+          ],
+        }),
+      })
+    }).not.toThrow()
   })
 
   /* eslint-enable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call */

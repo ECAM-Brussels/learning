@@ -846,13 +846,15 @@ describe('compute', () => {
   })
 
   test('types what it computes for each moment: the prompt sees only what is computed before an answer', () => {
-    createStep({
-      schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
-      compute: (v) => v.answered('length', ({ answer }) => answer.length),
-      // @ts-expect-error -- What is computed once answered isn't there before.
-      prompt: (ctx) => <p>{ctx.computed.length}</p>,
-      grade: (ctx) => ctx.computed.length > 0,
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
+        compute: (v) => v.answered('length', ({ answer }) => answer.length),
+        // @ts-expect-error -- What is computed once answered isn't there before.
+        prompt: (ctx) => <p>{ctx.computed.length}</p>,
+        grade: (ctx) => ctx.computed.length > 0,
+      })
+    }).not.toThrow()
   })
 
   test('gives what it computes once asked to the prompt, and with what it computes once answered to the grade and the feedback', async () => {
@@ -1064,19 +1066,24 @@ describe('a grade for each input', () => {
   })
 
   test('a grade must judge every input, and a line can only name one of them', () => {
-    const schema = { data: { a: 'number' }, inputs: { sum: 'string', product: 'string' } } as const
-    createStep({
-      schema,
-      // @ts-expect-error -- `product` would go ungraded.
-      grade: (ctx) => ({ sum: ctx.inputs.sum === '' }),
-      prompt: () => null,
-    })
-    createStep({
-      schema,
-      grade: () => true,
-      // @ts-expect-error -- not an input of the step.
-      prompt: (ctx) => <ctx.Attempt field="summ">{ctx.fields.sum}</ctx.Attempt>,
-    })
+    expect(() => {
+      const schema = {
+        data: { a: 'number' },
+        inputs: { sum: 'string', product: 'string' },
+      } as const
+      createStep({
+        schema,
+        // @ts-expect-error -- `product` would go ungraded.
+        grade: (ctx) => ({ sum: ctx.inputs.sum === '' }),
+        prompt: () => null,
+      })
+      createStep({
+        schema,
+        grade: () => true,
+        // @ts-expect-error -- not an input of the step.
+        prompt: (ctx) => <ctx.Attempt field="summ">{ctx.fields.sum}</ctx.Attempt>,
+      })
+    }).not.toThrow()
   })
 })
 

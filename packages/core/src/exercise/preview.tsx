@@ -81,7 +81,7 @@ export function createMemoryContext(): ExerciseContext {
  * Each is graded by the step itself, as a student's would be,
  * and steps inside are left out of the page's list of exercises.
  *
- * `turns` are those of a conversation, as `testConversation` reads them:
+ * `turns` are those of a conversation, as `conversation` reads them:
  * each `answers(Step, …)` waits for that step to ask, and `asksHelp(Step)` opens its help (« Aide »),
  * while the turns that check the page (`asks`, `shows`, `refuses`, `ends`) are passed,
  * so that a script tested beside its step shows as it is checked.

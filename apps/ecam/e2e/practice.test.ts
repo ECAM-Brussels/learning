@@ -2,7 +2,7 @@
 // and a question bank's generated questions.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Locator } from 'playwright-core'
-import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -34,7 +34,7 @@ async function typeFormula(field: Locator, latex: string) {
   }, true)
 }
 
-scenario('a link inside the site opens its page without loading the whole site again', async () => {
+test('a link inside the site opens its page without loading the whole site again', async () => {
   const { page, errors, close } = await openPage(browser, site, '24003@ecam.be')
   await page.goto('/doc')
   // Lost if the browser loads the next page itself, rather than the router.
@@ -51,7 +51,7 @@ scenario('a link inside the site opens its page without loading the whole site a
   expect(errors).toEqual([])
 })
 
-scenario('a factorisation is graded with SymAPI, and its grade and skill are kept', async () => {
+test('a factorisation is graded with SymAPI, and its grade and skill are kept', async () => {
   const email = '24004@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.goto('/doc/exercises')
@@ -77,31 +77,28 @@ scenario('a factorisation is graded with SymAPI, and its grade and skill are kep
   expect(errors).toEqual([])
 })
 
-scenario(
-  'a question bank asks the same question again after a reload, then a new one',
-  async () => {
-    const email = '24005@ecam.be'
-    const { page, errors, close } = await openPage(browser, site, email)
-    await page.goto('/doc/random-questions')
-    const practice = page.locator('#exercise-demo-entrainement')
-    const question = practice.getByText('Quelle est la dérivée de').filter({ visible: true })
-    const first = await question.innerText()
-    await page.reload()
-    await eventually(() => question.innerText(), first)
+test('a question bank asks the same question again after a reload, then a new one', async () => {
+  const email = '24005@ecam.be'
+  const { page, errors, close } = await openPage(browser, site, email)
+  await page.goto('/doc/random-questions')
+  const practice = page.locator('#exercise-demo-entrainement')
+  const question = practice.getByText('Quelle est la dérivée de').filter({ visible: true })
+  const first = await question.innerText()
+  await page.reload()
+  await eventually(() => question.innerText(), first)
 
-    await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
-    await practice.getByRole('button', { name: 'Soumettre' }).click()
-    await findMark(practice, 'Correct').waitFor()
-    const [saved] = await site.sql<[{ data: { kind: string } }]>`
+  await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
+  await practice.getByRole('button', { name: 'Soumettre' }).click()
+  await findMark(practice, 'Correct').waitFor()
+  const [saved] = await site.sql<[{ data: { kind: string } }]>`
     select data from steps where user_email = ${email} and sequence_id = 'demo-entrainement'`
-    // What the question was drawn from is saved, so that it can be asked again, and regraded.
-    expect(saved.data.kind).toBe('doc/power-rule')
+  // What the question was drawn from is saved, so that it can be asked again, and regraded.
+  expect(saved.data.kind).toBe('doc/power-rule')
 
-    await page.reload()
-    await findMark(practice, 'Correct').waitFor()
-    await eventually(() => question.innerText(), first)
+  await page.reload()
+  await findMark(practice, 'Correct').waitFor()
+  await eventually(() => question.innerText(), first)
 
-    await close()
-    expect(errors).toEqual([])
-  },
-)
+  await close()
+  expect(errors).toEqual([])
+})

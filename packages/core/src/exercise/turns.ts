@@ -1,6 +1,6 @@
 /**
  * The words of a conversation with an exercise, one per turn:
- * `testConversation` checks them in a test, and `Preview` plays the student's on a page,
+ * `conversation` checks them in a test, and `Preview` plays the student's on a page,
  * so that a page can show what a test checks.
  */
 

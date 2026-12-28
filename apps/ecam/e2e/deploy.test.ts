@@ -2,7 +2,7 @@
 // Only the build has chunks named after their content, which a deployment replaces: the dev server has none to lose.
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { openPage, scrollToExercise, test, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -20,7 +20,7 @@ describe.skipIf(!Bun.env.E2E_BUILD)('after a deployment', () => {
     await site.stop()
   })
 
-  scenario('a link followed after a deployment opens its page', async () => {
+  test('a link followed after a deployment opens its page', async () => {
     const { page, close } = await openPage(browser, site, '24003@ecam.be')
     await page.goto('/doc')
     await page.waitForLoadState('networkidle')

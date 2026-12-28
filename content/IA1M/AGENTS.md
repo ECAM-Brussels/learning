@@ -199,7 +199,7 @@ Next to each topic file, in `_topic.test.tsx`, importing `./test.helpers` first,
 
 - call each function that draws numbers a few hundred times (`drawsWholeNumbers`),
   and check that every question is well formed;
-- test each remediation as a conversation (`testConversation` from `@learning/core/testing`),
+- test each remediation as a conversation (`conversation` from `@learning/core/testing`),
   one line per turn, right and wrong answers included,
   as the root `AGENTS.md` asks ("SymAPI"):
   the tests ask the SymAPI running in the dev container, so answers graded with `isEqual` are tested too.

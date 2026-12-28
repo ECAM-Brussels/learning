@@ -646,7 +646,7 @@ export const findSpec = (feedback: unknown) =>
  *   and once right, when the answer came from a mistake without `tell`, which it came from (`ask`):
  *   only for the exercise itself, not a step of another one's scaffold.
  * Its values (`compute`) are computed after a wrong answer only.
- * Each case's `examples` are answers it must decide, which `testFeedback` checks.
+ * Each case's `examples` are answers it must decide, which `listFeedbackTests` checks.
  *
  * @example
  * feedback: feedback({

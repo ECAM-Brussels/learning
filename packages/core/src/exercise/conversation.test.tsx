@@ -4,7 +4,7 @@ import { For, Show } from 'solid-js'
 import * as v from 'valibot'
 
 await import('./test.mocks')
-const { testConversation, conversation } = await import('./script')
+const { conversation } = await import('./script')
 // The words of a script as a test imports them.
 const { answers, shows, asks, refuses, ends } = await import('../../testing')
 const { createStep } = await import('./createStep')
@@ -160,25 +160,30 @@ const findLine = (text: string) =>
     .split('\n')
     .findIndex((line) => line.includes(text)) + 1
 
-describe('testConversation', () => {
-  testConversation('tells which step asks, and what the page says', () => <Double n={3} />, [
-    asks(Double, 'Le double de 3'),
-    answers(Double, '5'),
-    shows('La moitié de 6'),
-    answers(Half, '3'),
-    answers(Double, { answer: '6' }),
-    ends(),
-  ])
+describe('conversation', () => {
+  test(
+    'tells which step asks, and what the page says',
+    conversation(
+      () => <Double n={3} />,
+      [
+        asks(Double, 'Le double de 3'),
+        answers(Double, '5'),
+        shows('La moitié de 6'),
+        answers(Half, '3'),
+        answers(Double, { answer: '6' }),
+        ends(),
+      ],
+    ),
+  )
 
-  testConversation(
+  test(
     'compares text without its spaces, as formulas vary in them',
-    () => <Double n={3} />,
-    [asks(Double, 'Le    double de 3')],
+    conversation(() => <Double n={3} />, [asks(Double, 'Le    double de 3')]),
   )
 
   test('an exercise of a page goes on after the question its feedback asks', async () => {
     localStorage.clear()
-    // With an id, as on a page: `testConversation` puts its exercise within a step's context.
+    // With an id, as on a page: `conversation` puts its exercise within a step's context.
     const student = converse(() => <Double id="on-a-page" n={3} />)
     await student.answer('5')
     expect(await student.waiting()).toBe(Half)
@@ -188,47 +193,53 @@ describe('testConversation', () => {
     expect(await student.waitingCount()).toBe(0)
   })
 
-  testConversation('shows only what appeared since the last answer', () => <Double n={3} />, [
-    answers(Double, '5'),
-    shows('La moitié de 6'),
-    answers(Half, '3'),
-    shows('Le double de 3'),
-  ])
+  test(
+    'shows only what appeared since the last answer',
+    conversation(
+      () => <Double n={3} />,
+      [answers(Double, '5'), shows('La moitié de 6'), answers(Half, '3'), shows('Le double de 3')],
+    ),
+  )
 
-  testConversation(
+  test(
     'ticks a choice by its key, or by its text, commas included',
-    () => <Pick options={{ allowResubmissions: true }} />,
-    [answers(Pick, 'b'), shows('Non'), answers(Pick, 'Un, deux'), shows('Bien')],
+    conversation(
+      () => <Pick options={{ allowResubmissions: true }} />,
+      [answers(Pick, 'b'), shows('Non'), answers(Pick, 'Un, deux'), shows('Bien')],
+    ),
   )
 
-  testConversation('names fields by their input', () => <Pair />, [
-    answers(Pair, { b: '2', a: '1' }),
-    ends(),
-  ])
+  test(
+    'names fields by their input',
+    conversation(() => <Pair />, [answers(Pair, { b: '2', a: '1' }), ends()]),
+  )
 
-  testConversation(
+  test(
     'answers a step that allows resubmissions again after a wrong answer',
-    () => <Half n={8} options={{ allowResubmissions: true }} />,
-    [answers(Half, '3'), answers(Half, '4'), ends()],
+    conversation(
+      () => <Half n={8} options={{ allowResubmissions: true }} />,
+      [answers(Half, '3'), answers(Half, '4'), ends()],
+    ),
   )
 
-  testConversation(
+  test(
     'reads a mark drawn as an icon by its label, in its place',
-    () => <MarkedPair />,
-    [
-      answers(MarkedPair, { a: '1', b: '3' }),
-      shows('CorrectIncorrect'),
-      answers(MarkedPair, { a: '1', b: '2' }),
-      shows('Correct'),
-      ends(),
-    ],
+    conversation(
+      () => <MarkedPair />,
+      [
+        answers(MarkedPair, { a: '1', b: '3' }),
+        shows('CorrectIncorrect'),
+        answers(MarkedPair, { a: '1', b: '2' }),
+        shows('Correct'),
+        ends(),
+      ],
+    ),
   )
 
-  testConversation('reads the labels inside a figure, not its description', () => <Side />, [
-    answers(Side, '3'),
-    shows('AC = 4'),
-    ends(),
-  ])
+  test(
+    'reads the labels inside a figure, not its description',
+    conversation(() => <Side />, [answers(Side, '3'), shows('AC = 4'), ends()]),
+  )
 
   test('text shown before the last answer no longer counts', async () => {
     localStorage.clear()
@@ -238,67 +249,76 @@ describe('testConversation', () => {
   })
 
   test('names fields only as the exercise does', () => {
-    // @ts-expect-error -- Pair has no field c.
-    answers(Pair, { a: '1', c: '2' })
-    // @ts-expect-error -- Pair has two fields: they must be named.
-    answers(Pair, '1')
+    expect(() => {
+      // @ts-expect-error -- Pair has no field c.
+      answers(Pair, { a: '1', c: '2' })
+      // @ts-expect-error -- Pair has two fields: they must be named.
+      answers(Pair, '1')
+    }).not.toThrow()
   })
 
-  testConversation('refuses an answer its checks refuse, and says why', () => <Whole />, [
-    refuses(Whole, '1/2', { because: 'Pas de fraction' }),
-    answers(Whole, '2'),
-    ends(),
-  ])
+  test('refuses an answer its checks refuse, and says why', async () => {
+    const run = conversation(
+      () => <Whole />,
+      [refuses(Whole, '1/2', { because: 'Pas de fraction' }), answers(Whole, '2'), ends()],
+    )
+    await expect(run()).resolves.toBeUndefined()
+  })
 })
 
 describe('a failing conversation', () => {
   test('names the turn as written, and its line', async () => {
-    const run = conversation('fails on its second turn', () => <Double n={3} />, [
-      answers(Double, '5'),
-      asks(Double), // the turn that fails
-    ])
+    const run = conversation(
+      () => <Double n={3} />,
+      [
+        answers(Double, '5'),
+        asks(Double), // the turn that fails
+      ],
+    )
     await expect(run()).rejects.toThrow(
       `Turn 2, line ${findLine('the turn that fails')}: asks(Double): another exercise asks instead: La moitié de 6`,
     )
   })
 
   test('names a turn written in a string as a string', async () => {
-    const run = conversation('the same title', () => <Double n={3} />, [
-      asks(Double, 'answers(1)'), // first of the same title
-    ])
+    const run = conversation(
+      () => <Double n={3} />,
+      [
+        asks(Double, 'answers(1)'), // a turn in a string
+      ],
+    )
     await expect(run()).rejects.toThrow(
-      `Turn 1, line ${findLine('first of the same title')}: asks(Double, 'answers(1)'): the question says instead`,
+      `Turn 1, line ${findLine('a turn in a string')}: asks(Double, 'answers(1)'): the question says instead`,
     )
   })
 
-  test('tells apart scripts of the same title', async () => {
-    const run = conversation('the same title', () => <Double n={3} />, [
-      answers(Double, '5'),
-      ends(), // second of the same title
-    ])
+  test('tells apart scripts of the same words', async () => {
+    const run = conversation(
+      () => <Double n={3} />,
+      [
+        answers(Double, '5'),
+        ends(), // the second of these words
+      ],
+    )
     await expect(run()).rejects.toThrow(
-      `Turn 2, line ${findLine('second of the same title')}: ends(): 1 question(s) still wait for an answer`,
+      `Turn 2, line ${findLine('the second of these words')}: ends(): 1 question(s) still wait for an answer`,
     )
   })
 
   test('names only the turn when the file shows other turns', async () => {
     const turns = [answers(Double, '5'), ends()]
-    await expect(conversation('built elsewhere', () => <Double n={3} />, turns)()).rejects.toThrow(
+    await expect(conversation(() => <Double n={3} />, turns)()).rejects.toThrow(
       /^Turn 2: 1 question/,
     )
   })
 
   test('says which fields the exercise has', async () => {
-    const run = conversation('a field it lacks', () => <Pair />, [
-      answers(Pair, { a: '1', c: '2' } as never),
-    ])
+    const run = conversation(() => <Pair />, [answers(Pair, { a: '1', c: '2' } as never)])
     await expect(run()).rejects.toThrow('The step waiting has no field c, but a, b')
   })
 
   test("says what refused an answer that can't be refused", async () => {
-    const run = conversation('nothing to refuse', () => <Whole />, [
-      refuses(Whole, '2', { because: 'Pas de fraction' }),
-    ])
+    const run = conversation(() => <Whole />, [refuses(Whole, '2', { because: 'Pas de fraction' })])
     await expect(run()).rejects.toThrow('Turn 1')
   })
 })

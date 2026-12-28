@@ -199,18 +199,20 @@ describe('defineQuestion', () => {
   })
 
   test('every question must name its step and its skill', () => {
-    // @ts-expect-error: the step is missing
-    defineQuestion('missing', {
-      skill: 'algebra/expanding',
-      generate: () => ({}),
-      render: () => ({ a: 1, b: 1 }),
-    })
-    // @ts-expect-error: the skill is missing
-    defineQuestion('missing', {
-      step: Sum,
-      generate: () => ({}),
-      render: () => ({ a: 1, b: 1 }),
-    })
+    expect(() => {
+      // @ts-expect-error: the step is missing
+      defineQuestion('missing', {
+        skill: 'algebra/expanding',
+        generate: () => ({}),
+        render: () => ({ a: 1, b: 1 }),
+      })
+      // @ts-expect-error: the skill is missing
+      defineQuestion('missing', {
+        step: Sum,
+        generate: () => ({}),
+        render: () => ({ a: 1, b: 1 }),
+      })
+    }).not.toThrow()
   })
 
   test('an id given to two questions is rejected', () => {

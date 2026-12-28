@@ -74,7 +74,7 @@ describe('ClientOnly whenNear', () => {
         <p>exercise</p>
       </ClientOnly>
     ))
-    await screen.findByText('exercise')
+    expect((await screen.findByText('exercise')).textContent).toBe('exercise')
   })
 
   test("listing a page's exercises renders them all without scrolling", async () => {
@@ -84,6 +84,8 @@ describe('ClientOnly whenNear', () => {
         <Exercise />
       </PageRecorder>
     ))
-    await screen.findByText('step of the sequence')
+    expect((await screen.findByText('step of the sequence')).textContent).toBe(
+      'step of the sequence',
+    )
   })
 })
