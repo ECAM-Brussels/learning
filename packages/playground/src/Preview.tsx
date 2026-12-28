@@ -34,7 +34,7 @@ const failure = (error: unknown): Compiled => ({
 })
 
 /** What the frame runs: a page, and the modules of its `.step` files, by the name it imports them under. */
-export type PageCode = { page: FunctionBody; files: Record<string, FunctionBody> }
+type PageCode = { page: FunctionBody; files: Record<string, FunctionBody> }
 
 /** A page's source as the playground reads it, a moment after each change: what it runs, and what is wrong in it. */
 export type PageReading = {

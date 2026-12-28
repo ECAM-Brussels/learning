@@ -12,7 +12,7 @@ const MODULES = new Set(['@learning/core', '@learning/components', 'solid-js', '
  * What the frame has no module for, as a message, or none:
  * `files` are the names of the page's `.step` files, which it and they import as `./Factor.step`.
  */
-export function checkImport(module: string, files: readonly string[]): string | undefined {
+function checkImport(module: string, files: readonly string[]): string | undefined {
   if (MODULES.has(module) || Object.values(allowed).some((entry) => entry.module === module))
     return undefined
   if (module.startsWith('./')) {

@@ -239,7 +239,7 @@ describe('A .step file of a page', () => {
       { name: 'B.step', source: "import { A } from './A.step'\n\nexport const B = A\n" },
     ]
     const { page, modules } = compileOnServer("import { A } from './A.step'\n\n# Titre", files)
-    expect(runPage(page!, modules)).rejects.toThrow("s'importe lui-même")
+    await expect(runPage(page!, modules)).rejects.toThrow("s'importe lui-même")
   })
 })
 
